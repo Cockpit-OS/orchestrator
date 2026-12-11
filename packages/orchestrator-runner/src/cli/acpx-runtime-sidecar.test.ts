@@ -578,7 +578,7 @@ describe("qualified ACPX runtime sidecar", () => {
       expect(tools.size).toBe(0);
       expect(emitted).toEqual([]);
       expect(wire.writes).toEqual([]);
-      expect(wire.errors).toEqual(["[paperclip-acpx-sidecar] output_frame_too_large\n"]);
+      expect(wire.errors).toEqual(["[orchestrator-acpx-sidecar] output_frame_too_large\n"]);
       expect(wire.sequence()).toBe(0);
       expect(wire.emit("runtime.diagnostic", { code: "bounded", message: "rejected" })).toBe(true);
       expect(JSON.parse(wire.writes[0]!)).toMatchObject({ sequence: 1, eventType: "runtime.diagnostic" });
@@ -612,7 +612,7 @@ describe("qualified ACPX runtime sidecar", () => {
     expect(wire.emit("runtime.diagnostic", { message: "cannot fit" })).toBe(false);
     expect(wire.sequence()).toBe(1);
     expect(wire.shutdownReasons).toEqual(["ACPX sidecar output buffer limit exceeded"]);
-    expect(wire.errors).toEqual(["[paperclip-acpx-sidecar] output_buffer_limit_exceeded\n"]);
+    expect(wire.errors).toEqual(["[orchestrator-acpx-sidecar] output_buffer_limit_exceeded\n"]);
     wire.bufferedBytes(0);
     expect(wire.emit("runtime.turn_terminal", { status: "completed" })).toBe(false);
     expect(wire.writes).toHaveLength(1);
