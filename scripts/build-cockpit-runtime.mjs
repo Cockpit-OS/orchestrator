@@ -9,12 +9,16 @@ import { materializePublishManifest, prepareBundledPackage } from "./prepare-bun
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { values } = parseArgs({
-  options: { output: { type: "string" }, daemons: { type: "string" } },
+  options: { output: { type: "string" }, daemons: { type: "string" }, "provider-packs": { type: "string" } },
 });
 if (!values.output) throw new Error("Specify a new --output package directory");
 const output = resolve(values.output);
 if (existsSync(output)) throw new Error("Choose a new package output directory");
 const daemons = values.daemons && resolve(values.daemons);
+const providerPacks = values["provider-packs"] && resolve(values["provider-packs"]);
+if (Boolean(daemons) !== Boolean(providerPacks)) {
+  throw new Error("Release assembly requires both daemon and provider-pack artifacts");
+}
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const writeJson = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + "\n");
 const hash = (path) => "sha256:" + createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -40,8 +44,8 @@ try {
   // Use a fresh runner dist so a native build can't inherit a multi-platform manifest.
   rmSync(runnerDist, { recursive: true, force: true });
   pnpm("--filter", runner, "run", "build:typescript");
-  if (daemons) {
-    run(process.execPath, [runnerRelease, "assemble-daemons", daemons, revision]);
+  if (daemons && providerPacks) {
+    run(process.execPath, [runnerRelease, "assemble-daemons", daemons, revision, providerPacks]);
   } else {
     pnpm("--filter", runner, "run", "build:binary");
     const target = `${process.platform}-${process.arch}`;
