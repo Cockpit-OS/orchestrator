@@ -31,7 +31,7 @@ use std::time::{Duration, Instant};
 /// Code's Bash wrapper sources a shell snapshot first and lives far longer.
 const SAMPLE_INTERVAL: Duration = Duration::from_millis(50);
 
-pub(crate) use paperclip_process_table::ProcessEntry;
+pub(crate) use orchestrator_process_table::ProcessEntry;
 
 /// One read of the process table. Session IDs are read only on demand.
 pub(crate) trait ProcessTable {
@@ -46,7 +46,7 @@ pub(crate) trait ProcessTable {
 }
 
 struct LiveProcessTable {
-    snapshot: paperclip_process_table::Snapshot,
+    snapshot: orchestrator_process_table::Snapshot,
 }
 
 impl ProcessTable for LiveProcessTable {
@@ -214,7 +214,7 @@ impl LineageState {
 }
 
 fn read_process_table() -> Option<LiveProcessTable> {
-    paperclip_process_table::list().map(|snapshot| LiveProcessTable { snapshot })
+    orchestrator_process_table::list().map(|snapshot| LiveProcessTable { snapshot })
 }
 
 /// Reads the table while holding the state, so reads are applied in the
@@ -335,7 +335,7 @@ impl Drop for LineageTracker {
 /// process. The re-check and the signal are not atomic, but a PID is not
 /// reused within the few microseconds between them in practice.
 fn signal_member(entry: &ProcessEntry, signal: rustix::process::Signal) {
-    let Some(current) = paperclip_process_table::read(entry.pid).entry() else {
+    let Some(current) = orchestrator_process_table::read(entry.pid).entry() else {
         return;
     };
     if current.started != entry.started || current.zombie {

@@ -1487,7 +1487,7 @@ mod tests {
     ) -> (
         SupervisedProcess,
         PathBuf,
-        paperclip_process_table::ProcessEntry,
+        orchestrator_process_table::ProcessEntry,
     ) {
         let directory = std::env::temp_dir().join(format!(
             "paperclip-escaped-tool-{name}-{}-{}",
@@ -1523,11 +1523,11 @@ mod tests {
                 .ok()
                 .and_then(|text| text.trim().parse::<i32>().ok())
             {
-                let job = paperclip_process_table::read(pid)
+                let job = orchestrator_process_table::read(pid)
                     .entry()
                     .expect("tool job is running");
                 // Wait until the wrapper has exited and the job is orphaned.
-                if paperclip_process_table::read(job.ppid)
+                if orchestrator_process_table::read(job.ppid)
                     .entry()
                     .is_none_or(|parent| parent.pgid != job.pgid)
                 {
@@ -1541,8 +1541,8 @@ mod tests {
         (process, directory, job)
     }
 
-    fn assert_stopped_and_clean_up(job: paperclip_process_table::ProcessEntry, directory: &Path) {
-        let alive = paperclip_process_table::read(job.pid)
+    fn assert_stopped_and_clean_up(job: orchestrator_process_table::ProcessEntry, directory: &Path) {
+        let alive = orchestrator_process_table::read(job.pid)
             .entry()
             .is_some_and(|current| current.started == job.started && !current.zombie);
         if alive {

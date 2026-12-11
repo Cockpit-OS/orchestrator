@@ -59,7 +59,7 @@ describe("service definition generation", () => {
 
   it("generates a launchd agent with keepalive and instance logs", () => {
     const plist = renderLaunchdPlist({ instanceId: "team-a", shimPath: "/Users/alice/.local/bin/paperclipai", homeDir: "/Users/alice/.paperclip", stdoutPath: "/Users/alice/.paperclip/instances/team-a/logs/service.log", stderrPath: "/Users/alice/.paperclip/instances/team-a/logs/service.err.log" });
-    expect(plist).toContain("ing.paperclip.paperclipai.team-a");
+    expect(plist).toContain("com.cockpit-os.orchestrator.team-a");
     expect(plist).toContain("<key>RunAtLoad</key><true/>");
     expect(plist).toContain("<key>KeepAlive</key><true/>");
     expect(plist).toContain("service.err.log");
@@ -123,26 +123,46 @@ describe("service adapter dispatch", () => {
 });
 
 describe("launchd lifecycle", () => {
+  it("continues to use an installed legacy launchd label", async () => {
+    const userHome = await temporaryDirectory();
+    const label = "ing.paperclip.paperclipai.team-a";
+    const directory = path.join(userHome, "Library", "LaunchAgents");
+    await fs.mkdir(directory, { recursive: true });
+    const previousDefinition = path.join(directory, `${label}.plist`);
+    await fs.writeFile(previousDefinition, "legacy launchd definition");
+
+    const manager = new LaunchdServiceManager(
+      "team-a",
+      async () => ({ stdout: "", stderr: "" }),
+      path.join(userHome, ".paperclip"),
+      path.join(userHome, ".local/bin/cockpit-orchestrator"),
+      userHome,
+    );
+    expect(manager.serviceName).toBe(label);
+    expect(manager.definitionPath).toBe(previousDefinition);
+    expect(manager.renderDefinition()).toContain(`<key>Label</key><string>${label}</string>`);
+  });
+
   it("starts without changing the saved login preference", async () => {
     const userHome = await temporaryDirectory();
     const calls: string[] = [];
     const runner: CommandRunner = async (command, args) => {
       calls.push([command, ...args].join(" "));
-      if (args[0] === "print-disabled") return { stdout: `\"ing.paperclip.paperclipai.team-a\" => true`, stderr: "" };
+      if (args[0] === "print-disabled") return { stdout: `\"com.cockpit-os.orchestrator.team-a\" => true`, stderr: "" };
       return { stdout: "", stderr: "" };
     };
     const manager = new LaunchdServiceManager("team-a", runner, path.join(userHome, ".paperclip"), path.join(userHome, ".local/bin/paperclipai"), userHome);
 
     await manager.start();
 
-    expect(calls).toContain(`launchctl disable gui/${process.getuid?.() ?? 0}/ing.paperclip.paperclipai.team-a`);
-    expect(calls).not.toContain(`launchctl enable gui/${process.getuid?.() ?? 0}/ing.paperclip.paperclipai.team-a`);
+    expect(calls).toContain(`launchctl disable gui/${process.getuid?.() ?? 0}/com.cockpit-os.orchestrator.team-a`);
+    expect(calls).not.toContain(`launchctl enable gui/${process.getuid?.() ?? 0}/com.cockpit-os.orchestrator.team-a`);
   });
 
   it("preserves disabled state when the service name contains regex metacharacters", async () => {
     const userHome = await temporaryDirectory();
     const calls: string[] = [];
-    const serviceName = "ing.paperclip.paperclipai.team[qa]+";
+    const serviceName = "com.cockpit-os.orchestrator.team[qa]+";
     const runner: CommandRunner = async (command, args) => {
       calls.push([command, ...args].join(" "));
       if (args[0] === "print-disabled") return { stdout: `"${serviceName}" => true`, stderr: "" };
@@ -168,8 +188,8 @@ describe("launchd lifecycle", () => {
     await manager.install({ startNow: false, startOnLogin: false });
     await manager.stop();
 
-    expect(calls).toContain(`launchctl disable gui/${process.getuid?.() ?? 0}/ing.paperclip.paperclipai.team-a`);
-    expect(calls).toContain(`launchctl bootout gui/${process.getuid?.() ?? 0}/ing.paperclip.paperclipai.team-a`);
+    expect(calls).toContain(`launchctl disable gui/${process.getuid?.() ?? 0}/com.cockpit-os.orchestrator.team-a`);
+    expect(calls).toContain(`launchctl bootout gui/${process.getuid?.() ?? 0}/com.cockpit-os.orchestrator.team-a`);
     expect(calls.some((call) => call.includes("launchctl kill"))).toBe(false);
   });
 
@@ -184,7 +204,7 @@ describe("launchd lifecycle", () => {
 
     await manager.uninstall();
 
-    expect(calls).toContain(`launchctl disable gui/${process.getuid?.() ?? 0}/ing.paperclip.paperclipai.team-a`);
+    expect(calls).toContain(`launchctl disable gui/${process.getuid?.() ?? 0}/com.cockpit-os.orchestrator.team-a`);
   });
 });
 

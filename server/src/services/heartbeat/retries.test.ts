@@ -96,6 +96,24 @@ describe("heartbeat retry module callbacks", () => {
     expect(database.access).not.toHaveBeenCalled();
   });
 
+  it("requires manual resumption after Cockpit Agent Security blocks a run", async () => {
+    const database = guardedDatabase();
+    const deps = callbacks();
+    const run = { ...unitRun(), errorCode: "cockpit_agent_security_blocked" } as Run;
+
+    const retry = await extracted.createHeartbeatRetries(database.db, deps).scheduleBoundedRetryForRun(
+      run, { adapterType: "cockpit_hermes" } as Agent,
+    );
+
+    expect(retry).toEqual({
+      outcome: "not_scheduled",
+      reason: "Agent Security requires manual issue resumption.",
+      issueId: "issue",
+    });
+    expect(database.access).not.toHaveBeenCalled();
+    expect(deps.appendRunEvent).not.toHaveBeenCalled();
+  });
+
   it("records exhaustion before escalating a plan-resume failure", async () => {
     const database = guardedDatabase();
     const deps = callbacks();

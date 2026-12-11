@@ -86,23 +86,8 @@ pub struct AuthorizedTool {
 }
 
 impl AuthorizedTool {
-    // Presentation is projected only after the durable tool set has been
-    // validated. Never use these values to recompute or compare catalog digests.
-    fn has_orchestrator_presentation(&self) -> bool {
-        matches!(
-            self.operation_id.as_str(),
-            "block_task" | "call_api" | "discover_capabilities" | "finish_task"
-                | "hire_agent" | "invoke_discovered_capability" | "paperclip_block"
-                | "paperclip_finish" | "request_human_input" | "search_api" | "set_task_monitor"
-        )
-    }
-
     pub(crate) fn provider_description(&self) -> String {
-        if self.has_orchestrator_presentation() {
-            orchestrator_tool_copy(&self.description)
-        } else {
-            self.description.clone()
-        }
+        self.description.clone()
     }
 
     pub(crate) fn managed_provider_description(&self) -> String {
@@ -119,73 +104,7 @@ impl AuthorizedTool {
     }
 
     pub(crate) fn provider_input_schema(&self) -> Value {
-        let mut schema = self.input_schema.clone();
-        if self.has_orchestrator_presentation() {
-            rebrand_provider_schema_annotations(&mut schema);
-        }
-        schema
-    }
-}
-
-fn orchestrator_tool_copy(text: &str) -> String {
-    let mut result = String::with_capacity(text.len());
-    let mut consumed = 0;
-    for (index, word) in text.match_indices("Paperclip") {
-        let before = text[..index].chars().next_back();
-        let suffix = &text[index + word.len()..];
-        let after = suffix.chars().next();
-        if index < consumed
-            || before.is_some_and(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '.' | '/' | '-'))
-            || after.is_some_and(|ch| ch.is_alphanumeric() || matches!(ch, '_' | '/'))
-            || suffix.strip_prefix('.').and_then(|rest| rest.chars().next()).is_some_and(char::is_alphanumeric)
-        {
-            continue;
-        }
-        let mut replacement = "Cockpit Orchestrator";
-        let mut length = word.len();
-        for (name, label) in [
-            (" Labs", "the external feedback service"),
-            (" Cloud", "the upstream cloud service"),
-            (" AI", "Cockpit Orchestrator"),
-        ] {
-            if let Some(rest) = suffix.strip_prefix(name) {
-                if !rest.chars().next().is_some_and(|ch| ch.is_alphanumeric() || ch == '_') {
-                    replacement = label;
-                    length += name.len();
-                    break;
-                }
-            }
-        }
-        result.push_str(&text[consumed..index]);
-        result.push_str(replacement);
-        consumed = index + length;
-    }
-    result.push_str(&text[consumed..]);
-    result
-}
-
-fn rebrand_provider_schema_annotations(schema: &mut Value) {
-    match schema {
-        Value::Array(items) => items.iter_mut().for_each(rebrand_provider_schema_annotations),
-        Value::Object(fields) => {
-            for (key, value) in fields {
-                match key.as_str() {
-                    "title" | "description" | "markdownDescription" => {
-                        if let Some(text) = value.as_str() {
-                            *value = Value::String(orchestrator_tool_copy(text));
-                        }
-                    }
-                    "const" | "default" | "enum" | "example" | "examples" => {}
-                    "properties" | "patternProperties" | "$defs" | "definitions" | "dependentSchemas" => {
-                        if let Some(schemas) = value.as_object_mut() {
-                            schemas.values_mut().for_each(rebrand_provider_schema_annotations);
-                        }
-                    }
-                    _ => rebrand_provider_schema_annotations(value),
-                }
-            }
-        }
-        _ => {}
+        self.input_schema.clone()
     }
 }
 
@@ -1673,16 +1592,16 @@ fn json_size(value: &impl Serialize, label: &str) -> Result<usize, ProviderBridg
 mod tests {
 
     #[test]
-    fn branded_provider_copy_preserves_catalog_bytes_and_validation_values() {
+    fn provider_presentation_preserves_catalog_copy_and_validation_values() {
         let tool = AuthorizedTool {
             operation_id: "search_api".to_owned(),
             version: 1,
-            description: "Discover Paperclip AI operations using X-Paperclip-Run-Id.".to_owned(),
+            description: "Discover Orchestrator API operations using X-Orchestrator-Run-Id.".to_owned(),
             input_schema: serde_json::json!({
                 "type": "object",
                 "properties": {
                     "description": {
-                        "description": "A Paperclip search term",
+                        "description": "An Orchestrator search term",
                         "const": "Paperclip",
                         "default": { "description": "Paperclip" }
                     }
@@ -1691,15 +1610,19 @@ mod tests {
             response_schema: serde_json::json!({"type": "object"}),
         };
         let digest = authorized_tool_catalog_digest(std::slice::from_ref(&tool)).unwrap();
-        assert_eq!(tool.provider_description(), "Discover Cockpit Orchestrator operations using X-Paperclip-Run-Id.");
+        assert_eq!(tool.provider_description(), "Discover Orchestrator API operations using X-Orchestrator-Run-Id.");
         let schema = tool.provider_input_schema();
         let field = &schema["properties"]["description"];
-        assert_eq!(field["description"], "A Cockpit Orchestrator search term");
+        assert_eq!(field["description"], "An Orchestrator search term");
         assert_eq!(field["const"], "Paperclip");
         assert_eq!(field["default"]["description"], "Paperclip");
         assert_eq!(authorized_tool_catalog_digest(std::slice::from_ref(&tool)).unwrap(), digest);
-        let external = AuthorizedTool { operation_id: "customer_tool".to_owned(), ..tool };
-        assert!(external.provider_description().contains("Paperclip AI"));
+        let external = AuthorizedTool {
+            operation_id: "customer_tool".to_owned(),
+            description: "Paperclip AI is the customer name.".to_owned(),
+            ..tool
+        };
+        assert_eq!(external.provider_description(), "Paperclip AI is the customer name.");
         assert_eq!(external.provider_input_schema(), external.input_schema);
     }
     use super::*;

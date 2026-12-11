@@ -1,8 +1,8 @@
-<!-- GENERATED FILE — DO NOT EDIT. Run `pnpm --filter @paperclipai/paperclip-runner exec tsx scripts/generate-operation-groups.ts`. -->
+<!-- GENERATED FILE — DO NOT EDIT. Run `pnpm --filter @cockpit-orchestrator/orchestrator-runner exec tsx scripts/generate-operation-groups.ts`. -->
 
 # Paperclip agent operation groups
 
-Status: canonical explanatory contract for the Paperclip runner V1 surface.
+Status: canonical explanatory contract for the Orchestrator runner V1 surface.
 
 This document keeps three independent meanings of **group** separate. PRP families describe wire evidence and controller commands; capability placement decides who owns an operation; behavioral eval groups organize the 106 scenario corpus. None of the three axes can be used as a substitute for another.
 
@@ -10,7 +10,7 @@ The generated totals are **108 PRP events in 32 event families**, **18 controlle
 
 ## Axis 1: PRP v1 event and command families
 
-PRP records ordered, replayable execution evidence. It is not the model's Paperclip tool API. Events are ordered per `sourceInstanceId`; duplicate `sourceEventId` values are idempotent; source-sequence gaps remain evidence; replay is side-effect free; unknown required versions fail closed.
+PRP records ordered, replayable execution evidence. It is not the model's Orchestrator tool API. Events are ordered per `sourceInstanceId`; duplicate `sourceEventId` values are idempotent; source-sequence gaps remain evidence; replay is side-effect free; unknown required versions fail closed.
 
 ### Event families
 
@@ -65,7 +65,7 @@ PRP records ordered, replayable execution evidence. It is not the model's Paperc
 
 Placement has exactly three outcomes:
 
-- `control_plane_owned`: Paperclip or the runner performs the operation; it is absent from the model tool catalog.
+- `control_plane_owned`: Orchestrator or the runner performs the operation; it is absent from the model tool catalog.
 - `always_agent_tool`: every eligible active-task run receives the operation after task-mode and actor checks.
 - `optional_agent_tool`: the operation is exposed only when every declared claim, task-mode, role, and policy condition passes.
 
@@ -111,7 +111,7 @@ Grant groups are documentation/exposure bundles, not additional authority. The o
 
 ### Reconciled semantic-operation ledger
 
-`live_codex` means a live provider dispatcher exists. Production binding is tracked separately: `bound` rows are advertised by Paperclip's run-scoped authority over the shared PRP route, while `audit_pending` rows remain unavailable to production agents. `generic_api_request` is test-only and cannot satisfy product coverage.
+`live_codex` means a live provider dispatcher exists. Production binding is tracked separately: `bound` rows are advertised by Orchestrator's run-scoped authority over the shared PRP route, while `audit_pending` rows remain unavailable to production agents. `generic_api_request` is test-only and cannot satisfy product coverage.
 
 | Operation | Placement | Claims | Modes / roles | Side effect | Idempotency | Redacts | Mock | Catalogs / current runner | Production / PRP evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -192,7 +192,7 @@ Behavior groups describe expected outcomes and trajectories. They do not grant t
 
 ### Coverage matrix
 
-| Group | Owner | Semantic operations | Control-plane operations | Real Paperclip surface | Mock state | Scenarios | PRP evidence | Gap / disposition |
+| Group | Owner | Semantic operations | Control-plane operations | Real Orchestrator surface | Mock state | Scenarios | PRP evidence | Gap / disposition |
 | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- |
 | [`hb` — Heartbeat](#behavior-group-hb-heartbeat) | control plane + always tools | `get_task_context`<br>`set_task_title` | `select_work`<br>`enforce_budget` | agent identity, inbox-lite, heartbeat context, budget and active-issue services | `company`<br>`actor`<br>`wake`<br>`task`<br>`budget`<br>`run` | 5 | runner/session/run context plus bounded task-context tool results | Production semantic binding is unbound; identity and work selection remain injected/control-plane-owned. |
 | [`co` — Checkout](#behavior-group-co-checkout) | control plane | none | `checkout_task` | POST /api/issues/:id/checkout and execution-lock services | `task`<br>`actor`<br>`run`<br>`idempotency`<br>`fault` | 6 | run preparation and issue-status decision evidence with checkout receipt | Intentionally no model tool; the production checkout receipt still needs the additive semantic-receipt envelope. |
@@ -469,9 +469,9 @@ The machine-readable authority for this document's decisions is `spec/operation-
 Regenerate and check reproducibly:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner exec tsx scripts/generate-operation-groups.ts
-pnpm --filter @paperclipai/paperclip-runner exec tsx scripts/generate-operation-groups.ts --check
-pnpm --filter @paperclipai/paperclip-runner exec vitest run src/catalog/operation-groups-doc.test.ts src/catalog/reconciliation.test.ts src/catalog/catalog-docs.test.ts
+pnpm --filter @cockpit-orchestrator/orchestrator-runner exec tsx scripts/generate-operation-groups.ts
+pnpm --filter @cockpit-orchestrator/orchestrator-runner exec tsx scripts/generate-operation-groups.ts --check
+pnpm --filter @cockpit-orchestrator/orchestrator-runner exec vitest run src/catalog/operation-groups-doc.test.ts src/catalog/reconciliation.test.ts src/catalog/catalog-docs.test.ts
 ```
 
 The `--check` path fails on catalog membership, optional-group coverage, control-plane coverage, PRP schema families/counts, behavior/scenario membership, legacy alias folds, source-contract targets, generated live contracts, package exports, or byte-level Markdown drift. Generation is offline and uses only checked-in inputs.

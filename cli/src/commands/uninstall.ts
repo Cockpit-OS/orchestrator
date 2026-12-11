@@ -25,12 +25,13 @@ function otherServiceDefinitions(platform: NodeJS.Platform, userHomeDir: string,
       ? path.join(userHomeDir, "Library", "LaunchAgents")
       : null;
   if (!directory || !fs.existsSync(directory)) return [];
-  const currentName = platform === "linux"
-    ? systemdServiceName(instanceId)
-    : `${launchdServiceName(instanceId)}.plist`;
+  const names = platform === "linux"
+    ? [systemdServiceName(instanceId, true), systemdServiceName(instanceId)]
+    : [`${launchdServiceName(instanceId, true)}.plist`, `${launchdServiceName(instanceId)}.plist`];
+  const currentName = names.find((name) => fs.existsSync(path.join(directory, name)));
   const pattern = platform === "linux"
-    ? /^cockpit-orchestrator(?:-.+)?\.service$/
-    : /^ing\.paperclip\.paperclipai(?:\..+)?\.plist$/;
+    ? /^(?:cockpit-orchestrator|paperclipai)(?:-.+)?\.service$/
+    : /^(?:com\.cockpit-os\.orchestrator|ing\.paperclip\.paperclipai)(?:\..+)?\.plist$/;
   return fs.readdirSync(directory)
     .filter((name) => name !== currentName && pattern.test(name))
     .map((name) => path.join(directory, name));
@@ -56,7 +57,8 @@ export async function uninstallCommand(
       "user",
       systemdServiceName(instanceId),
     );
-    if (fs.existsSync(definitionPath)) {
+    const legacyPath = path.join(path.dirname(definitionPath), systemdServiceName(instanceId, true));
+    if (fs.existsSync(definitionPath) || fs.existsSync(legacyPath)) {
       throw new Error(
         `Cannot verify or remove the background service: ${detection.reason}. Retry when the service manager is available.`,
       );

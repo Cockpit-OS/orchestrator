@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const helperPath = path.resolve(__dirname, "../../skills/paperclip-task-bridge/paperclip-task.mjs");
+const helperPath = path.resolve(__dirname, "../../skills/orchestrator-task-bridge/orchestrator-task.mjs");
 const apiKey = "pc_test_secret_should_not_print";
 
 type RequestRecord = {
@@ -39,7 +39,7 @@ function runHelper(args: string[], env: Record<string, string>) {
   });
 }
 
-describe("paperclip-task-bridge helper", () => {
+describe("orchestrator-task-bridge helper", () => {
   let server: http.Server;
   let baseUrl: string;
   let requests: RequestRecord[];
@@ -158,7 +158,7 @@ describe("paperclip-task-bridge helper", () => {
     expect(result.code).toBe(0);
     expect(result.stdout).toContain('"identifier": "PAP-124"');
     const createRequest = requests.find((request) => request.method === "POST" && request.url.includes("/companies/"));
-    expect(createRequest?.headers["x-paperclip-run-id"]).toBe("66666666-6666-4666-8666-666666666666");
+    expect(createRequest?.headers["x-orchestrator-run-id"]).toBe("66666666-6666-4666-8666-666666666666");
     expect(createRequest?.body).toMatchObject({
       title: "Bridge task",
       description: "Created from Hermes",

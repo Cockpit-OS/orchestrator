@@ -1821,7 +1821,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "paperclip-process-table"
+name = "orchestrator-process-table"
 version = "0.0.0"
 dependencies = [
  "libc",
@@ -1845,7 +1845,7 @@ dependencies = [
  "notify",
  "num-bigint",
  "num-traits",
- "paperclip-process-table",
+ "orchestrator-process-table",
  "reqwest",
  "rustix",
  "rustls",

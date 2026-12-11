@@ -24,7 +24,7 @@ import {
 
 const execFileAsync = promisify(execFile);
 export const PUBLIC_NPM_REGISTRY = "https://registry.npmjs.org";
-const DEFAULT_GITHUB_REPO = "paperclipai/paperclip";
+const DEFAULT_GITHUB_REPO = "Cockpit-OS/orchestrator";
 const EXACT_VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 export type InstallOptions = { canary?: boolean; version?: string; ref?: string; repo?: string; yes?: boolean };
@@ -34,8 +34,6 @@ export type CommandRunner = (
   args: string[],
   options?: Parameters<typeof execFileAsync>[2],
 ) => Promise<{ stdout: string; stderr: string }>;
-
-type ReleasePackageEntry = { dir: string; name: string };
 
 export async function runCommandWithDiagnostics(
   file: string,
@@ -53,40 +51,9 @@ export async function runCommandWithDiagnostics(
   }
 }
 
-export function resolveGitInstallWorkspacePackages(checkoutPath: string): ReleasePackageEntry[] {
-  const manifestPath = path.join(checkoutPath, "scripts", "release-package-manifest.json");
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as ReleasePackageEntry[];
-  const packageByName = new Map(manifest.map((entry) => [entry.name, entry]));
-  const visiting = new Set<string>();
-  const visited = new Set<string>();
-  const ordered: ReleasePackageEntry[] = [];
-
-  const visit = (packageName: string): void => {
-    if (visited.has(packageName)) return;
-    if (visiting.has(packageName)) throw new Error(`Circular workspace dependency while staging ${packageName}.`);
-    const entry = packageByName.get(packageName);
-    if (!entry) throw new Error(`Git install cannot stage workspace dependency ${packageName}; it is missing from scripts/release-package-manifest.json.`);
-    visiting.add(packageName);
-    const packageJson = JSON.parse(fs.readFileSync(path.join(checkoutPath, entry.dir, "package.json"), "utf8")) as Record<string, unknown>;
-    for (const section of ["dependencies", "optionalDependencies", "peerDependencies"] as const) {
-      const dependencies = packageJson[section];
-      if (!dependencies || typeof dependencies !== "object") continue;
-      for (const dependencyName of Object.keys(dependencies)) {
-        if (dependencyName.startsWith("@cockpit-orchestrator/")) visit(dependencyName);
-      }
-    }
-    visiting.delete(packageName);
-    visited.add(packageName);
-    ordered.push(entry);
-  };
-
-  visit("@cockpit-orchestrator/server");
-  return ordered;
-}
-
 export function assertSupportedNodeVersion(): void {
   if (!isSupportedNodeVersion(process.versions.node)) {
-    throw new Error(`Installing or updating Paperclip requires Node.js ${MINIMUM_NODE_VERSION} or newer (found ${process.version} at ${process.execPath}). Put a supported Node bin directory first on PATH and run 'npx cockpit-orchestrator@latest install --yes' to re-pin an existing managed install.`);
+    throw new Error(`Installing or updating Cockpit Orchestrator requires Node.js ${MINIMUM_NODE_VERSION} or newer (found ${process.version} at ${process.execPath}). Put a supported Node bin directory first on PATH and run 'npx cockpit-orchestrator@latest install --yes' to re-pin an existing managed install.`);
   }
 }
 
@@ -149,7 +116,7 @@ async function runGitHubCurl(
   // The token travels via a curl --config file so it never appears in process args.
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
   if (!token) return runCommand("curl", args, options);
-  const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "paperclipai-gh-"));
+  const configDir = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-gh-"));
   const configFile = path.join(configDir, "headers");
   try {
     fs.writeFileSync(configFile, `header = "Authorization: Bearer ${token}"\n`, { mode: 0o600 });
@@ -160,7 +127,7 @@ async function runGitHubCurl(
 }
 
 export async function resolveGitHubRef(repo: string, ref: string, runCommand: CommandRunner): Promise<string> {
-  const result = await runGitHubCurl(["--fail", "--silent", "--show-error", "--location", "--header", "Accept: application/vnd.github+json", "--header", "User-Agent: paperclipai-install", `https://api.github.com/repos/${repo}/commits/${encodeURIComponent(ref)}`], runCommand, { maxBuffer: 4 * 1024 * 1024 });
+  const result = await runGitHubCurl(["--fail", "--silent", "--show-error", "--location", "--header", "Accept: application/vnd.github+json", "--header", "User-Agent: cockpit-orchestrator-install", `https://api.github.com/repos/${repo}/commits/${encodeURIComponent(ref)}`], runCommand, { maxBuffer: 4 * 1024 * 1024 });
   let sha: unknown;
   try { sha = (JSON.parse(result.stdout) as { sha?: unknown }).sha; } catch { throw new Error(`GitHub returned an invalid response while resolving ${repo}@${ref}.`); }
   if (typeof sha !== "string" || !/^[0-9a-f]{40}$/i.test(sha)) throw new Error(`GitHub did not return a full commit SHA for ${repo}@${ref}.`);
@@ -263,7 +230,7 @@ export async function installGitPayload(repo: string, sha: string, runCommand: C
   fs.chmodSync(sourceRoot, 0o700);
   const stagingRoot = path.join(sourceRoot, `.${identifier}.tmp-${process.pid}-${Date.now()}`);
   const checkoutPath = path.join(stagingRoot, "source");
-  const archivePath = path.join(stagingRoot, "source.tar.gz");
+  const archiveDirectory = path.join(stagingRoot, "packages");
   const stagedPayload = path.join(stagingRoot, "payload");
   fs.rmSync(stagingRoot, { recursive: true, force: true });
   fs.mkdirSync(checkoutPath, { recursive: true, mode: 0o700 });
@@ -274,34 +241,31 @@ export async function installGitPayload(repo: string, sha: string, runCommand: C
   const buildEnv = (extra: NodeJS.ProcessEnv = {}) =>
     gitBuildEnv({ PATH: [pnpmShimDir, process.env.PATH].filter(Boolean).join(path.delimiter), ...extra });
   try {
-    await runGitHubCurl(["--fail", "--silent", "--show-error", "--location", "--output", archivePath, `https://codeload.github.com/${repo}/tar.gz/${sha}`], runCommand, { maxBuffer: 4 * 1024 * 1024 });
-    await runCommand("tar", ["-xzf", archivePath, "--strip-components=1", "-C", checkoutPath], { maxBuffer: 4 * 1024 * 1024 });
-    await runCommand("corepack", ["enable", "pnpm", "--install-directory", pnpmShimDir], { cwd: checkoutPath, env: buildEnv(), maxBuffer: 4 * 1024 * 1024 });
-    await runCommand("corepack", ["pnpm", "install", "--frozen-lockfile"], { cwd: checkoutPath, env: buildEnv(), maxBuffer: 32 * 1024 * 1024 });
-    await runCommand("bash", ["scripts/build-npm.sh", "--skip-checks", "--skip-typecheck"], { cwd: checkoutPath, env: buildEnv(), maxBuffer: 32 * 1024 * 1024 });
-    await runCommand("corepack", ["pnpm", "-r", "--filter", "@cockpit-orchestrator/server...", "--if-present", "run", "build"], { cwd: checkoutPath, env: buildEnv(), maxBuffer: 32 * 1024 * 1024 });
+    const repository = `https://github.com/${repo}.git`;
+    const env = buildEnv();
+    await runCommand("git", ["init", "--quiet"], { cwd: checkoutPath, env });
+    await runCommand("git", ["fetch", "--quiet", "--depth=1", "--no-tags", repository, sha], { cwd: checkoutPath, env });
+    await runCommand("git", ["checkout", "--quiet", "--detach", sha], { cwd: checkoutPath, env });
+    const head = await runCommand("git", ["rev-parse", "HEAD"], { cwd: checkoutPath, env });
+    if (head.stdout.trim() !== sha) throw new Error(`Expected the requested checkout at ${sha}.`);
+    await runCommand("corepack", ["enable", "pnpm", "--install-directory", pnpmShimDir], { cwd: checkoutPath, env, maxBuffer: 4 * 1024 * 1024 });
+    await runCommand("corepack", ["pnpm", "install", "--frozen-lockfile"], { cwd: checkoutPath, env, maxBuffer: 32 * 1024 * 1024 });
+    await runCommand(process.execPath, ["scripts/build-cockpit-runtime.mjs", "--output", archiveDirectory], { cwd: checkoutPath, env, maxBuffer: 32 * 1024 * 1024 });
     const metadata = JSON.parse(fs.readFileSync(path.join(checkoutPath, "cli", "package.json"), "utf8")) as { version: string };
-    const workspacePackages = resolveGitInstallWorkspacePackages(checkoutPath);
-    for (const [index, workspacePackage] of workspacePackages.entries()) {
-      const packageDir = path.join(checkoutPath, workspacePackage.dir);
-      const packageJson = JSON.parse(fs.readFileSync(path.join(packageDir, "package.json"), "utf8")) as { bundleDependencies?: string[]; bundledDependencies?: string[] };
-      const bundledDependencies = packageJson.bundleDependencies ?? packageJson.bundledDependencies ?? [];
-      if (bundledDependencies.length > 0) {
-        const stagedPackage = path.join(stagingRoot, `workspace-package-${index}`);
-        await runCommand(process.execPath, [path.join(checkoutPath, "scripts", "prepare-bundled-package.mjs"), packageDir, stagedPackage], { cwd: checkoutPath, env: buildEnv(), maxBuffer: 32 * 1024 * 1024 });
-        await runCommand("npm", ["pack", stagedPackage, "--pack-destination", stagingRoot], { cwd: checkoutPath, env: buildEnv(), maxBuffer: 16 * 1024 * 1024 });
-      } else {
-        await runCommand("corepack", ["pnpm", "--dir", workspacePackage.dir, "pack", "--pack-destination", stagingRoot], { cwd: checkoutPath, env: buildEnv({ PAPERCLIP_RELEASE_REUSE_UI_DIST: "1" }), maxBuffer: 32 * 1024 * 1024 });
-      }
+    const release = JSON.parse(fs.readFileSync(path.join(archiveDirectory, "manifest.json"), "utf8")) as {
+      revision: string;
+      packages: { name: string; file: string }[];
+    };
+    if (
+      release.revision !== sha ||
+      !release.packages.some(({ name }) => name === "cockpit-orchestrator") ||
+      !release.packages.some(({ name }) => name === "@cockpit-orchestrator/server") ||
+      release.packages.some(({ file }) => !/^[A-Za-z0-9._-]+\.tgz$/.test(file))
+    ) {
+      throw new Error(`Invalid Orchestrator package manifest for ${sha}.`);
     }
-    await runCommand("npm", ["pack", "--pack-destination", stagingRoot], { cwd: path.join(checkoutPath, "cli"), env: buildEnv(), maxBuffer: 16 * 1024 * 1024 });
-    const tarballs = fs.readdirSync(stagingRoot).filter((entry) => entry.endsWith(".tgz"));
-    const cliTarball = tarballs.find((entry) => entry === `paperclipai-${metadata.version}.tgz`);
-    const workspaceTarballs = tarballs.filter((entry) => entry !== cliTarball);
-    if (!cliTarball || workspaceTarballs.length !== workspacePackages.length) {
-      throw new Error(`Git install packaging produced ${workspaceTarballs.length} workspace tarballs; expected ${workspacePackages.length}.`);
-    }
-    await runCommand("npm", ["install", "--prefix", stagedPayload, path.join(stagingRoot, cliTarball), ...workspaceTarballs.map((entry) => path.join(stagingRoot, entry)), "--no-audit", "--no-fund"], { cwd: stagingRoot, maxBuffer: 32 * 1024 * 1024 });
+    const archives = release.packages.map(({ file }) => path.join(archiveDirectory, file));
+    await runCommand("npm", ["install", "--prefix", stagedPayload, ...archives, "--no-audit", "--no-fund"], { cwd: stagingRoot, maxBuffer: 32 * 1024 * 1024 });
     await smokePayload(stagedPayload, metadata.version, runCommand);
     fs.renameSync(stagedPayload, payloadPath);
     return { payloadPath, reused: false, version: metadata.version };

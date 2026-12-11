@@ -62,6 +62,7 @@ try {
     });
   }
   pnpm("--filter", backend + "^...", "--filter", catalog + "...", "--filter", "!" + runner, "run", "build");
+  rmSync(join(root, "server", "dist"), { recursive: true, force: true });
   pnpm("--filter", backend, "run", "build:backend");
   pnpm("--filter", cli, "run", "build");
 

@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { constants as fsConstants } from "node:fs";
+import { constants as fsConstants, existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -116,17 +116,19 @@ export async function isExecutableFile(filePath: string): Promise<boolean> {
   }
 }
 
-export function systemdServiceName(instanceId: string): string {
-  return instanceId === "default" ? "paperclipai.service" : `paperclipai-${instanceId}.service`;
+export function systemdServiceName(instanceId: string, legacy = false): string {
+  const name = legacy ? "paperclipai" : "cockpit-orchestrator";
+  return instanceId === "default" ? `${name}.service` : `${name}-${instanceId}.service`;
 }
 
-export function launchdServiceName(instanceId: string): string {
-  return instanceId === "default" ? "ing.paperclip.paperclipai" : `ing.paperclip.paperclipai.${instanceId}`;
+export function launchdServiceName(instanceId: string, legacy = false): string {
+  const label = legacy ? "ing.paperclip.paperclipai" : "com.cockpit-os.orchestrator";
+  return instanceId === "default" ? label : `${label}.${instanceId}`;
 }
 
 export function renderSystemdUnit(input: { instanceId: string; shimPath: string; homeDir: string }): string {
   return `[Unit]
-Description=Paperclip AI (${escapeSystemd(input.instanceId)})
+Description=Cockpit Orchestrator (${escapeSystemd(input.instanceId)})
 After=network.target
 StartLimitIntervalSec=60
 StartLimitBurst=5
@@ -149,8 +151,8 @@ WantedBy=default.target
 `;
 }
 
-export function renderLaunchdPlist(input: { instanceId: string; shimPath: string; homeDir: string; stdoutPath: string; stderrPath: string }): string {
-  const label = launchdServiceName(input.instanceId);
+export function renderLaunchdPlist(input: { instanceId: string; shimPath: string; homeDir: string; stdoutPath: string; stderrPath: string; serviceName?: string }): string {
+  const label = input.serviceName ?? launchdServiceName(input.instanceId);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -208,8 +210,10 @@ export class SystemdServiceManager implements ServiceManager {
   readonly definitionPath: string;
 
   constructor(readonly instanceId: string, private readonly runner: CommandRunner = defaultCommandRunner, private readonly homeDir = resolvePaperclipHomeDir(), private readonly shimPath = resolveServiceShimPath(), userHomeDir = os.homedir()) {
-    this.serviceName = systemdServiceName(instanceId);
-    this.definitionPath = path.join(userHomeDir, ".config", "systemd", "user", this.serviceName);
+    const directory = path.join(userHomeDir, ".config", "systemd", "user");
+    const legacy = systemdServiceName(instanceId, true);
+    this.serviceName = existsSync(path.join(directory, legacy)) ? legacy : systemdServiceName(instanceId);
+    this.definitionPath = path.join(directory, this.serviceName);
   }
 
   renderDefinition(): string {
@@ -283,14 +287,16 @@ export class LaunchdServiceManager implements ServiceManager {
   private readonly stderrPath: string;
 
   constructor(readonly instanceId: string, private readonly runner: CommandRunner = defaultCommandRunner, private readonly homeDir = resolvePaperclipHomeDir(), private readonly shimPath = resolveServiceShimPath(), userHomeDir = os.homedir()) {
-    this.serviceName = launchdServiceName(instanceId);
-    this.definitionPath = path.join(userHomeDir, "Library", "LaunchAgents", `${this.serviceName}.plist`);
+    const directory = path.join(userHomeDir, "Library", "LaunchAgents");
+    const legacy = launchdServiceName(instanceId, true);
+    this.serviceName = existsSync(path.join(directory, `${legacy}.plist`)) ? legacy : launchdServiceName(instanceId);
+    this.definitionPath = path.join(directory, `${this.serviceName}.plist`);
     const logDir = path.join(homeDir, "instances", instanceId, "logs");
     this.stdoutPath = path.join(logDir, "service.log");
     this.stderrPath = path.join(logDir, "service.err.log");
   }
 
-  renderDefinition(): string { return renderLaunchdPlist({ instanceId: this.instanceId, shimPath: this.shimPath, homeDir: this.homeDir, stdoutPath: this.stdoutPath, stderrPath: this.stderrPath }); }
+  renderDefinition(): string { return renderLaunchdPlist({ instanceId: this.instanceId, shimPath: this.shimPath, homeDir: this.homeDir, stdoutPath: this.stdoutPath, stderrPath: this.stderrPath, serviceName: this.serviceName }); }
 
   async installedExecutablePath(): Promise<string | null> {
     try {
@@ -365,5 +371,5 @@ export async function assertForegroundRunAllowed(instanceId: string, force = fal
   const detection = await detector({ instanceId });
   if (!detection.supported) return;
   const status = await detection.manager.status();
-  if (status.active) throw new Error(`Paperclip instance '${instanceId}' is already running as ${status.serviceName}. Use 'cockpit-orchestrator service status --instance ${instanceId}' or pass --force to bypass this safety check.`);
+  if (status.active) throw new Error(`Orchestrator instance '${instanceId}' is already running as ${status.serviceName}. Use 'cockpit-orchestrator service status --instance ${instanceId}' or pass --force to bypass this safety check.`);
 }

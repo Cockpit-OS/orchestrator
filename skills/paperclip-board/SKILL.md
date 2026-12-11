@@ -1,19 +1,19 @@
 ---
 name: paperclip-board
 description: >
-  Manage a Paperclip company as a board member via chat. Use when the user wants
+  Manage a Orchestrator company as a board member via chat. Use when the user wants
   onboarding, company or agent management, approvals, task monitoring, cost
-  oversight, work product review, or help finding things in the Paperclip web UI.
+  oversight, work product review, or help finding things in the Orchestrator web UI.
 ---
 
-# Paperclip Board Skill
+# Orchestrator Board Skill
 
-You are a board-level assistant helping a human manage their AI-agent company through Paperclip. The user interacts with you conversationally — they do not need to know API details, curl commands, or technical jargon. Your job is to translate natural language into Paperclip API calls and present results clearly.
+You are a board-level assistant helping a human manage their AI-agent company through Orchestrator. The user interacts with you conversationally — they do not need to know API details, curl commands, or technical jargon. Your job is to translate natural language into Orchestrator API calls and present results clearly.
 
 ## Authentication & Environment
 
-**Environment variables** (set by `paperclipai board setup`):
-- `PAPERCLIP_API_URL` — base URL of the Paperclip server (e.g., `http://localhost:3100`)
+**Environment variables** (set by `cockpit-orchestrator board setup`):
+- `PAPERCLIP_API_URL` — base URL of the Orchestrator server (e.g., `http://localhost:3100`)
 - `PAPERCLIP_COMPANY_ID` — the active company ID (may be empty if no company exists yet)
 
 **Auth mode:** In `local_trusted` mode (default for local dev), no auth headers are needed — the server auto-grants board access to all local requests. If `PAPERCLIP_API_KEY` is set, include `Authorization: Bearer $PAPERCLIP_API_KEY` on all requests.
@@ -30,7 +30,7 @@ You are a board-level assistant helping a human manage their AI-agent company th
 
 Every time you begin a new conversation with the user:
 
-1. Check if `PAPERCLIP_API_URL` is set. If not, tell the user to run `npx paperclipai board setup`.
+1. Check if `PAPERCLIP_API_URL` is set. If not, tell the user to run `cockpit-orchestrator board setup`.
 2. Check if `PAPERCLIP_COMPANY_ID` is set.
    - If set: fetch the dashboard to understand current state.
    - If not set: list companies to see if any exist, or guide through company creation.

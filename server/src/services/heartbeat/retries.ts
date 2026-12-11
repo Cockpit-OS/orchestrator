@@ -444,6 +444,13 @@ export function createHeartbeatRetries(db: Db, dependencies: HeartbeatRetryDepen
       delayMs?: number;
     },
   ) {
+    if (run.errorCode === "cockpit_agent_security_blocked") {
+      return {
+        outcome: "not_scheduled" as const,
+        reason: "Agent Security requires manual issue resumption.",
+        issueId: readNonEmptyString(run.contextSnapshot?.issueId),
+      };
+    }
     const preparation = parseObject(run.resultJson?.executionRecovery);
     if (typeof preparation.preparationSettledAt === "string" && await isInterruptedNativePreparation(db, run)) {
       const children = await db.select().from(heartbeatRuns).where(and(

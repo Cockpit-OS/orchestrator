@@ -8,7 +8,6 @@ import {
   installGitPayload,
   resolveGitHubRef,
   resolveGitInstallRequest,
-  resolveGitInstallWorkspacePackages,
   resolveNpmInstallRequest,
   resolvePublishedVersion,
   runCommandWithDiagnostics,
@@ -88,7 +87,7 @@ describe("managed install commands", () => {
 
   it("supports fork overrides and classifies SHA refs as pinned", () => {
     expect(resolveGitInstallRequest({ ref: "feature/test", repo: "HenkDz/paperclip" })).toEqual({ repo: "HenkDz/paperclip", ref: "feature/test", pinned: false });
-    expect(resolveGitInstallRequest({ ref: "abcdef1" })).toEqual({ repo: "paperclipai/paperclip", ref: "abcdef1", pinned: true });
+    expect(resolveGitInstallRequest({ ref: "abcdef1" })).toEqual({ repo: "Cockpit-OS/orchestrator", ref: "abcdef1", pinned: true });
     expect(() => resolveGitInstallRequest({ repo: "HenkDz/paperclip" })).toThrow("requires --ref");
   });
 
@@ -115,108 +114,76 @@ describe("managed install commands", () => {
     expect(runCommand.mock.calls[0]?.[0]).toBe(process.execPath);
   });
 
-  const createGitCheckoutRunCommand = (sha: string) =>
-    vi.fn(async (file: string, args: string[], _options?: Parameters<CommandRunner>[2]) => {
-      if (file === "curl" && !args.includes("--output")) return { stdout: JSON.stringify({ sha }), stderr: "" };
-      if (file === "curl") { fs.writeFileSync(args[args.indexOf("--output") + 1], "archive"); return { stdout: "", stderr: "" }; }
-      if (file === "tar") {
-        const checkout = args[args.indexOf("-C") + 1];
+  const createGitCheckoutRunCommand = (sha: string, packagedRevision = sha) =>
+    vi.fn(async (file: string, args: string[], options?: Parameters<CommandRunner>[2]) => {
+      if (file === "curl") return { stdout: JSON.stringify({ sha }), stderr: "" };
+      if (file === "git") {
+        if (args[0] === "checkout") {
+          const checkout = options?.cwd as string;
+          fs.mkdirSync(path.join(checkout, "cli"), { recursive: true });
+          fs.writeFileSync(path.join(checkout, "cli", "package.json"), JSON.stringify({ version: "0.3.1" }));
+        }
+        return { stdout: args[0] === "rev-parse" ? sha + "\n" : "", stderr: "" };
+      }
+      if (file === "corepack") return { stdout: "", stderr: "" };
+      if (file === process.execPath && args[0] === "scripts/build-cockpit-runtime.mjs") {
         const packages = [
-          { dir: "packages/shared", name: "@cockpit-orchestrator/shared", packageJson: { name: "@cockpit-orchestrator/shared", version: "0.3.1" } },
-          { dir: "packages/db", name: "@cockpit-orchestrator/db", packageJson: { name: "@cockpit-orchestrator/db", version: "0.3.1", dependencies: { "@cockpit-orchestrator/shared": "workspace:*" }, bundleDependencies: ["embedded-postgres"] } },
-          { dir: "server", name: "@cockpit-orchestrator/server", packageJson: { name: "@cockpit-orchestrator/server", version: "0.3.1", dependencies: { "@cockpit-orchestrator/db": "workspace:*" } } },
+          { name: "cockpit-orchestrator", file: "cockpit-orchestrator-0.3.1.tgz" },
+          { name: "@cockpit-orchestrator/server", file: "cockpit-orchestrator-server-0.3.1.tgz" },
         ];
-        fs.mkdirSync(path.join(checkout, "cli"), { recursive: true });
-        fs.writeFileSync(path.join(checkout, "cli", "package.json"), JSON.stringify({ version: "0.3.1" }));
-        fs.mkdirSync(path.join(checkout, "scripts"), { recursive: true });
-        fs.writeFileSync(path.join(checkout, "scripts", "release-package-manifest.json"), JSON.stringify(packages.map(({ dir, name }) => ({ dir, name }))));
-        for (const workspacePackage of packages) {
-          fs.mkdirSync(path.join(checkout, workspacePackage.dir), { recursive: true });
-          fs.writeFileSync(path.join(checkout, workspacePackage.dir, "package.json"), JSON.stringify(workspacePackage.packageJson));
-        }
-        return { stdout: "", stderr: "" };
-      }
-      if (file === "corepack") {
-        if (args.includes("pack")) {
-          const destination = args[args.indexOf("--pack-destination") + 1];
-          const packageDir = args[args.indexOf("--dir") + 1];
-          const packageName = packageDir === "server" ? "paperclipai-server" : "paperclipai-shared";
-          fs.writeFileSync(path.join(destination, `${packageName}-0.3.1.tgz`), "package");
-        }
-        return { stdout: "", stderr: "" };
-      }
-      if (file === "bash") return { stdout: "", stderr: "" };
-      if (file === "npm" && args[0] === "pack") {
-        const packageName = args[1]?.includes("workspace-package-") ? "paperclipai-db" : "cockpit-orchestrator";
-        fs.writeFileSync(path.join(args[args.indexOf("--pack-destination") + 1], `${packageName}-0.3.1.tgz`), "package");
-        return { stdout: "", stderr: "" };
-      }
-      if (file === "npm" && args[0] === "install") { const prefix = args[args.indexOf("--prefix") + 1]; const packageRoot = path.join(prefix, "node_modules", "cockpit-orchestrator"); fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true }); fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({ version: "0.3.1" })); fs.writeFileSync(path.join(packageRoot, "dist", "index.js"), "#!/usr/bin/env node\n"); return { stdout: "", stderr: "" }; }
-      if (file === process.execPath && args[0]?.endsWith("prepare-bundled-package.mjs")) {
         fs.mkdirSync(args[2], { recursive: true });
-        fs.writeFileSync(path.join(args[2], "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/db", version: "0.3.1" }));
+        fs.writeFileSync(path.join(args[2], "manifest.json"), JSON.stringify({ revision: packagedRevision, packages }));
+        return { stdout: "", stderr: "" };
+      }
+      if (file === "npm" && args[0] === "install") {
+        const packageRoot = path.join(args[args.indexOf("--prefix") + 1], "node_modules", "cockpit-orchestrator");
+        fs.mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
+        fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({ version: "0.3.1" }));
+        fs.writeFileSync(path.join(packageRoot, "dist", "index.js"), "#!/usr/bin/env node\n");
         return { stdout: "", stderr: "" };
       }
       if (file === process.execPath) return { stdout: "0.3.1\n", stderr: "" };
       throw new Error(`Unexpected command: ${file} ${args.join(" ")}`);
     });
 
-  it("installs a GitHub branch through codeload and reuses the resolved SHA", async () => {
+  it("builds the fork at the resolved SHA and reuses the installed payload", async () => {
     const sha = "c".repeat(40);
     const runCommand = createGitCheckoutRunCommand(sha);
-    await installCommand({ ref: "master", repo: "HenkDz/paperclip", yes: true }, { runCommand });
-    await installCommand({ ref: "master", repo: "HenkDz/paperclip", yes: true }, { runCommand });
+    await installCommand({ ref: "main", yes: true }, { runCommand });
+    await installCommand({ ref: "main", yes: true }, { runCommand });
     const manifest = readInstallManifest(resolveInstallStorePaths());
-    expect(manifest).toMatchObject({ source: "git", repo: "HenkDz/paperclip", ref: "master", sha });
+    expect(manifest).toMatchObject({ source: "git", repo: "Cockpit-OS/orchestrator", ref: "main", sha });
     expect(manifest?.payloadPath).toContain(path.join("git", sha.slice(0, 12)));
-    expect(runCommand.mock.calls.filter(([command, args]) => command === "curl" && args.includes("--output"))).toHaveLength(1);
-    expect(runCommand.mock.calls.filter(([command, args]) => command === "corepack" && args[1] === "install")).toHaveLength(1);
-    expect(runCommand.mock.calls.filter(([command, args]) => command === "corepack" && args.includes("pack"))).toHaveLength(2);
-    expect(runCommand.mock.calls.filter(([command, args]) => command === process.execPath && args[0]?.endsWith("prepare-bundled-package.mjs"))).toHaveLength(1);
-    expect(runCommand.mock.calls.filter(([command, args]) => command === "npm" && args[0] === "pack")).toHaveLength(2);
-    const installCall = runCommand.mock.calls.find(([command, args]) => command === "npm" && args[0] === "install");
-    expect(installCall?.[1].filter((arg) => arg.endsWith(".tgz"))).toHaveLength(4);
+    const fetches = runCommand.mock.calls.filter(([command, args]) => command === "git" && args[0] === "fetch");
+    expect(fetches.map(([, args]) => args.slice(-2))).toEqual([["https://github.com/Cockpit-OS/orchestrator.git", sha]]);
+    const installs = runCommand.mock.calls.filter(([command, args]) => command === "npm" && args[0] === "install");
+    expect(installs).toHaveLength(1);
+    expect(installs[0]?.[1].filter((arg) => arg.endsWith(".tgz")).map((arg) => path.basename(arg))).toEqual([
+      "cockpit-orchestrator-0.3.1.tgz",
+      "cockpit-orchestrator-server-0.3.1.tgz",
+    ]);
+  });
+
+  it("rejects packages stamped with another revision without activating the payload", async () => {
+    const sha = "d".repeat(40);
+    const runCommand = createGitCheckoutRunCommand(sha, "e".repeat(40));
+    await expect(installCommand({ ref: sha, yes: true }, { runCommand })).rejects.toThrow("Invalid Orchestrator package manifest");
+    expect(readInstallManifest(resolveInstallStorePaths())).toBeNull();
+    expect(runCommand.mock.calls.some(([file]) => file === "npm")).toBe(false);
   });
 
   it("builds git checkouts with NODE_ENV cleared so ambient production mode keeps devDependencies", async () => {
     process.env.NODE_ENV = "production";
     const sha = "d".repeat(40);
     const runCommand = createGitCheckoutRunCommand(sha);
-    await expect(installGitPayload("paperclipai/paperclip", sha, runCommand, resolveInstallStorePaths())).resolves.toMatchObject({ version: "0.3.1", reused: false });
+    await expect(installGitPayload("Cockpit-OS/orchestrator", sha, runCommand)).resolves.toMatchObject({ version: "0.3.1", reused: false });
     const buildCalls = runCommand.mock.calls.filter(([file, args]) =>
-      file === "bash" ||
-      file === "corepack" ||
-      (file === "npm" && args[0] === "pack") ||
-      (file === process.execPath && args[0]?.endsWith("prepare-bundled-package.mjs")));
-    expect(buildCalls).toHaveLength(9);
-    for (const call of buildCalls) {
-      const env = call[2]?.env;
-      expect(env, `${call[0]} ${call[1].join(" ")} must run with an explicit env`).toBeDefined();
-      expect(env, `${call[0]} ${call[1].join(" ")} must not inherit NODE_ENV`).not.toHaveProperty("NODE_ENV");
+      file === "corepack" || (file === process.execPath && args[0] === "scripts/build-cockpit-runtime.mjs"));
+    expect(buildCalls).toHaveLength(3);
+    for (const [file, args, options] of buildCalls) {
+      expect(options?.env, `${file} ${args.join(" ")} must run with an explicit env`).toBeDefined();
+      expect(options?.env).not.toHaveProperty("NODE_ENV");
     }
-    const uiPackCall = buildCalls.find(([file, , options]) => file === "corepack" && options?.env?.PAPERCLIP_RELEASE_REUSE_UI_DIST === "1");
-    expect(uiPackCall).toBeDefined();
-  });
-
-  it("resolves the complete server workspace dependency closure in dependency order", () => {
-    const checkout = path.join(root, "checkout");
-    const packages = [
-      { dir: "packages/shared", name: "@cockpit-orchestrator/shared", dependencies: {} },
-      { dir: "packages/db", name: "@cockpit-orchestrator/db", dependencies: { "@cockpit-orchestrator/shared": "workspace:*" } },
-      { dir: "server", name: "@cockpit-orchestrator/server", dependencies: { "@cockpit-orchestrator/db": "workspace:*" } },
-    ];
-    fs.mkdirSync(path.join(checkout, "scripts"), { recursive: true });
-    fs.writeFileSync(path.join(checkout, "scripts", "release-package-manifest.json"), JSON.stringify(packages.map(({ dir, name }) => ({ dir, name }))));
-    for (const workspacePackage of packages) {
-      fs.mkdirSync(path.join(checkout, workspacePackage.dir), { recursive: true });
-      fs.writeFileSync(path.join(checkout, workspacePackage.dir, "package.json"), JSON.stringify({ name: workspacePackage.name, dependencies: workspacePackage.dependencies }));
-    }
-
-    expect(resolveGitInstallWorkspacePackages(checkout).map(({ name }) => name)).toEqual([
-      "@cockpit-orchestrator/shared",
-      "@cockpit-orchestrator/db",
-      "@cockpit-orchestrator/server",
-    ]);
   });
 
   it("includes child-process stderr in command failures", async () => {
@@ -280,9 +247,9 @@ describe("managed install commands", () => {
     expect(fs.readFileSync(userData, "utf8")).toBe("keep");
   });
 
-  it("refuses to remove the shared CLI while another instance service is installed", async () => {
+  it.each([false, true])("refuses to remove the shared CLI while another instance service is installed (legacy=%s)", async (legacy) => {
     const paths = resolveInstallStorePaths();
-    const otherUnitPath = path.join(process.env.HOME!, ".config", "systemd", "user", systemdServiceName("team-a"));
+    const otherUnitPath = path.join(process.env.HOME!, ".config", "systemd", "user", systemdServiceName("team-a", legacy));
     fs.mkdirSync(path.dirname(otherUnitPath), { recursive: true });
     fs.writeFileSync(otherUnitPath, "unit");
 
