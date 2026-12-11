@@ -203,14 +203,14 @@ export async function buildInventories({ repoRoot, evalRoot }) {
   const caseNames = (await readdir(evalDirectory)).filter((name) => name.endsWith(".yaml")).sort();
   const evalRows = await Promise.all(caseNames.map(async (name) => parseCase(
     await readFile(resolve(evalDirectory, name), "utf8"),
-    `orchestrator-evals/orchestrator-skill-optimization/skills/orchestrator/tests/cases/${name}`,
+    `orchestrator-evals/paperclip-skill-optimization/skills/paperclip/tests/cases/${name}`,
   )));
 
   const legacyMcpAliases = await buildMcpInventory(repoRoot);
   const evaluations = foldLegacyMcpAliases({
     schemaVersion: 2,
     inventoryRole: "normative",
-    generatedFrom: "orchestrator-evals/orchestrator-skill-optimization/skills/orchestrator/tests/cases",
+    generatedFrom: "orchestrator-evals/paperclip-skill-optimization/skills/paperclip/tests/cases",
     rows: evalRows,
   }, legacyMcpAliases);
   return {

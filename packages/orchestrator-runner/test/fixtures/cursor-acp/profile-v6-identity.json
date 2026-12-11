@@ -1,14 +1,14 @@
 {
   "commandDigest": "sha256:377dcea64a727ce799cc112458d4b40ba4bc6574cd6c6f7233b6efd5917a6c4b",
   "declaration": {
-    "schema": "orchestrator.acpx_profile_declaration.v1",
+    "schema": "paperclip.acpx_profile_declaration.v1",
     "agent": "cursor",
     "agentProfileVersion": 6,
     "acpxVersion": "0.13.1",
     "agentServerVersion": "2026.09.26-dd393fe",
-    "patchVersion": "orchestrator-cursor-instructions-v2",
+    "patchVersion": "paperclip-cursor-instructions-v2",
     "distribution": {
-      "schema": "orchestrator.cursor_distribution.v1",
+      "schema": "paperclip.cursor_distribution.v1",
       "version": "2026.09.26-dd393fe",
       "platforms": {
         "darwin-arm64": {
@@ -36,7 +36,7 @@
           "vendorClosureSha256": "bf04ef8ea6a63191067a6b3e15139aa2c793d8419daab246aa3f0a012e1bbcd9"
         }
       },
-      "patchVersion": "orchestrator-cursor-instructions-v2"
+      "patchVersion": "paperclip-cursor-instructions-v2"
     },
     "agentFilesBinding": "registered-runtime-context-v1",
     "instructionBinding": "native-global-rules-v1",
@@ -49,6 +49,6 @@
       "ask"
     ],
     "defaultSessionMode": "agent",
-    "sharedRuntimeContract": "orchestrator.acpx-runtime-contract.v1"
+    "sharedRuntimeContract": "paperclip.acpx-runtime-contract.v1"
   }
 }

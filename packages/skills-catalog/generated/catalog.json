@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@cockpit-orchestrator/skills-catalog",
   "packageVersion": "0.3.1",
-  "generatedAt": "2026-12-11T19:34:58.157Z",
+  "generatedAt": "2026-12-11T23:13:33.579Z",
   "skills": [
     {
       "id": "cockpit-orchestrator:bundled:docs:doc-maintenance",
@@ -32,11 +32,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 4478,
-          "sha256": "fb0353386c5e5e5e13bcbb3233f044e3dccecf371f429d6328f26c26d7cb6169"
+          "sizeBytes": 4487,
+          "sha256": "686152bebc2c418cc1af5d0d0d1a852b9880b745807898ce8b57373c2f9a6561"
         }
       ],
-      "contentHash": "sha256:2e02299210fd17c1fe1867b4ee8c144a11b6fe1fe481f83b8268cfbaaf10f9aa"
+      "contentHash": "sha256:d34c9993d6d43e07311cfbd3fcbf7b1a24c1f0a42ca681f90d1de7aa69f8fda3"
     },
     {
       "id": "cockpit-orchestrator:bundled:orchestrator-operations:issue-triage",
@@ -67,11 +67,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 4045,
-          "sha256": "e2307b62018dc6fcb80711a4d272f139edd33bce542b972fac66e9c4f91b377e"
+          "sizeBytes": 4060,
+          "sha256": "ac6699d7f11ab4011194f9bbff8dde71eec9ea097bec6ae08ed69aa376afd0c3"
         }
       ],
-      "contentHash": "sha256:1127954ce68f4411c27b102f5a5f10bb0afdbf6ae8f586b5a06a7ef0c92cc363"
+      "contentHash": "sha256:76140630da25846a4b5a8c2dfa5add45b002510d999a317cae156387d5329149"
     },
     {
       "id": "cockpit-orchestrator:bundled:orchestrator-operations:reflection-coach",
@@ -102,11 +102,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 12031,
-          "sha256": "ad6889bb884897e42d2e1e01266ad5c5ed45ee55a84e489f4627775f65798d70"
+          "sizeBytes": 12082,
+          "sha256": "7175e13a64021bd6034071838ddd587f6c0968e42874342d4a80ddd02dee2654"
         }
       ],
-      "contentHash": "sha256:e28ea88b1f11632b95f377815fc8e061b1f6e508f8a363dc9411d2e799f3e96e"
+      "contentHash": "sha256:ecb25a99c4ad471a0d0a8143bb45e23fe28e37d03e2d748e22d18312fefba00d"
     },
     {
       "id": "cockpit-orchestrator:bundled:orchestrator-operations:status-card-query",
@@ -137,11 +137,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 6374,
-          "sha256": "1af81f13ebad62ed5192dbc550cf5a5922904b20ff0040a6aa342b4bd5073a91"
+          "sizeBytes": 6422,
+          "sha256": "2323a071fe830d0c2ab633759f78333de56b4c67401a6cf2a2cf476cd3d72fac"
         }
       ],
-      "contentHash": "sha256:12064496dffb4d62f329102e885fdf229476b1762201abfb85f6c2afdf3bb4e7"
+      "contentHash": "sha256:8503cc9308a81f5c224303d1764ae0f3f4ccf8b51ac03b88cd3836096296ac03"
     },
     {
       "id": "cockpit-orchestrator:bundled:orchestrator-operations:summarize-status",
@@ -172,11 +172,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 8891,
-          "sha256": "857d26265f338118aa8740009d57f555e714c6f7a93bf11f850d65af08257885"
+          "sizeBytes": 8912,
+          "sha256": "8cafce351e3819581f89b407905e16f21976438fe474495432419f1525f95ebb"
         }
       ],
-      "contentHash": "sha256:96fd9fd41527fb46c4a381a93c809d7c8128715ff536ff59aff56156a47ac630"
+      "contentHash": "sha256:08d2f80731144d1d681354321cdd4a4288e852a5211ae2ffd04a7172dc6a6a85"
     },
     {
       "id": "cockpit-orchestrator:bundled:orchestrator-operations:task-planning",
@@ -207,11 +207,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 1520,
-          "sha256": "c6e3a13ee341f35382d6f1dd1c8c7049e8983fa51ccf95fe9d9ef4ed2a3fed02"
+          "sizeBytes": 1541,
+          "sha256": "7b7b326cb5f86d8d41b6cdee560c2b048fddfbbc3244058548d9046c239da9d8"
         }
       ],
-      "contentHash": "sha256:18a82a151b0349bc42be5aba162143a3da357716dc37c67abbc6e3d48682e84d"
+      "contentHash": "sha256:93ebb6c095a04b8e98483d1fb3fe1c9619490fc9b79566971c403bc583715fe8"
     },
     {
       "id": "cockpit-orchestrator:bundled:product:orchestrator-capsules",
@@ -245,35 +245,35 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 5855,
-          "sha256": "3e5f7162547e0358a0a35315d7cb3b7bd5f660a530593ba19f74fce020db649b"
+          "sizeBytes": 5873,
+          "sha256": "843caea790b67f6bbd4f4bbf55f70fda264f212c8fca4e96ffabc1911d90d222"
         },
         {
           "path": "references/generator-workflows.md",
           "kind": "reference",
-          "sizeBytes": 4368,
-          "sha256": "450a2aec9bcdea7dcbe34828d1de9f36cfa19e1c7daf790e687035b9bddde15f"
+          "sizeBytes": 4389,
+          "sha256": "be6cc43eab5bd770114ee49dad19969155c788c7960743e1783957303eac04b6"
         },
         {
           "path": "references/hero-capsule-bank.md",
           "kind": "reference",
-          "sizeBytes": 5987,
-          "sha256": "8c05ceaefde8a91b88ea7a3deeab1a0858ef9a1aa4445edca0fd75e89e988e13"
+          "sizeBytes": 5993,
+          "sha256": "3a78e1e3f931981435636b75b0799db4b962318e61ed713cd16b3dafd8199cce"
         },
         {
           "path": "references/identicon-prototyper.md",
           "kind": "reference",
-          "sizeBytes": 6675,
-          "sha256": "8a3b47f6442e87e9de73dcb48275880a90d00af232a60ef57cfc4f1929054788"
+          "sizeBytes": 6696,
+          "sha256": "c665463604db55545afb258c49d10d6abc4d3ec723398c1eff63a3adc941c317"
         },
         {
           "path": "references/individual-status-capsules.md",
           "kind": "reference",
-          "sizeBytes": 5034,
-          "sha256": "4de20e736ad42412fdb59d9e623500483f3a4fdde7824aa80a8e5267010b4ce9"
+          "sizeBytes": 5037,
+          "sha256": "d9402cf726738caaf18b5c23fe2e968c93a513c2cccd4b5fda129a3580d97e71"
         }
       ],
-      "contentHash": "sha256:a6b87a135b952b69427a3a85350e526a2f622b100e0aa3402da912fbd1ddef85"
+      "contentHash": "sha256:eb0107207dfb8a400aff599521388c43ece0bfa674b2c91b735ecb0f76ccd7ec"
     },
     {
       "id": "cockpit-orchestrator:bundled:product:wireframe",
@@ -305,8 +305,8 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 11509,
-          "sha256": "6992047cc97b67211cc8c1183718ab9aa26b8afc34c70d54d20558c215daaf48"
+          "sizeBytes": 11518,
+          "sha256": "5d84391973ceeda97cd0b7a5c777f3692826a41d1d22565b3cd1f4a46140a59d"
         },
         {
           "path": "assets/site-template.html",
@@ -345,7 +345,7 @@
           "sha256": "017260d2216859d57e5fa869e0efc6b88c7ed4d8a8a4f5af04fe89a3ef2445bd"
         }
       ],
-      "contentHash": "sha256:7106d84fc9db2053090f692706e41cfc586e7dd85a44f568e3319c4eefbdde46"
+      "contentHash": "sha256:dbf1fda7508855e4e651e4459327d4e1ae2f5f3726b80a4fde9e894f99dbd996"
     },
     {
       "id": "cockpit-orchestrator:bundled:quality:qa-acceptance",
@@ -376,11 +376,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 3861,
-          "sha256": "c631b437ab26d104af6cdb963d8f679a9341439041b3cb3ec8835f4ff551b378"
+          "sizeBytes": 3870,
+          "sha256": "69a3b7787685350a12dc20dd809988ac2bb0240c08db00b417a9655af4e6cf29"
         }
       ],
-      "contentHash": "sha256:32372dacaf62e93454b9855968c4eec96456ba78b509f450b3dfaa48e31ef356"
+      "contentHash": "sha256:657aa50e4815f7aa5685eff7e73d41b279e685c524d86fd02fcad6b3749a9b52"
     },
     {
       "id": "cockpit-orchestrator:bundled:software-development:github-pr-workflow",
@@ -409,11 +409,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 3970,
-          "sha256": "f498ec4ebb1779dea37adeb1db8a8b22316282798e35ee02e2fc5ff627d7e261"
+          "sizeBytes": 3979,
+          "sha256": "2e094ef85936e0ca72bc8db555e4ef5017edb1d41e3f431a5b7d63ab9461b2ba"
         }
       ],
-      "contentHash": "sha256:90f278c89aa0711be150c1cd2456ca25620d02f36995b113ca9837d756a37f6c"
+      "contentHash": "sha256:3e63e7ac75a003eef3eb370e8b2724c924d75ee3f60236a7e06be12fbe0337fb"
     },
     {
       "id": "cockpit-orchestrator:optional:browser:agent-browser",
@@ -444,11 +444,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 5133,
-          "sha256": "362f7b9d02297782bc6f0c093f495b8a0304a75bcf4b42e5c280a42b1f757b7d"
+          "sizeBytes": 5142,
+          "sha256": "2b01211f512f6ea02f27683e8d8f1dd8a0d00525b3dcbc74bf6992c8cfbd5ef2"
         }
       ],
-      "contentHash": "sha256:eabb2c9f7b5e1a27ebb1e05a711d61433a266478154cd671a685e99e67aadea2"
+      "contentHash": "sha256:41b3dcbab86c43f17f1fdf44bd03873ffc84b75c6a5114be4e37d49fb8e64d16"
     },
     {
       "id": "cockpit-orchestrator:optional:content:release-announcement",
@@ -479,11 +479,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 6951,
-          "sha256": "c93b2a2aebd2247e1071e40ebad0785de7235f88b0321dfb2cd1c74d5481cf80"
+          "sizeBytes": 6990,
+          "sha256": "0755ce9b533df220962fe50b8b3d8c9f640e16036fcac12b71d127403b5107ac"
         }
       ],
-      "contentHash": "sha256:63d029360949e6eb2a0418501d351f5593bd4bbac68659bb060478fc8ecd3143"
+      "contentHash": "sha256:affebcd508582ca2a7db9920de8a17e9af5de91568ca257f95dcd6f5b1832433"
     },
     {
       "id": "cockpit-orchestrator:optional:content:simplified-english",
@@ -515,11 +515,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 1578,
-          "sha256": "a0f7385599873910e2fabf400346016a07dacbc7ece27c0e3616ae8fd94ebfbb"
+          "sizeBytes": 1587,
+          "sha256": "655b842ebd495b4beb6b365fb0179f716462587eeb425f9fd2db2ff2cb6c0845"
         }
       ],
-      "contentHash": "sha256:642321f40d51e0125df05c6fbace49aeb07ec30392058756909c259c9c5eac6a"
+      "contentHash": "sha256:505a222016f6c7417f4ec9d0ee8b951a58f7b0ccbc4a9b62f1533e5d4b888a87"
     },
     {
       "id": "cockpit-orchestrator:optional:finance:ramp",
@@ -552,11 +552,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 7070,
-          "sha256": "413ebefbce660cbf83c72c5710e11c2c37a78e6157a0edffc3d5468b2f3977de"
+          "sizeBytes": 7079,
+          "sha256": "7ff856218a2e7121afbee3b8802dac815be6529467f9199480b42c6fe0f10981"
         }
       ],
-      "contentHash": "sha256:c620c780a5824466b5aaa026690410fba682deb9470ba8fd7003d4c941d093c8"
+      "contentHash": "sha256:072edcf2401cb3df6d7f7ac1440b1d8c1d9c8422adf89fcc44439787cb301a0f"
     },
     {
       "id": "cockpit-orchestrator:optional:product:design-critique",
@@ -587,11 +587,11 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 4851,
-          "sha256": "022e619baf6cc25725946279cb8052d22af090dd6cd6dc8c20f17867f71a5d8e"
+          "sizeBytes": 4860,
+          "sha256": "6f2242564d514a026903df41902b5cd49ef93e685905ae91af769d01d7ef71d0"
         }
       ],
-      "contentHash": "sha256:429f94df398a0697042b5bbe4755b1ff1a230aa5f41d99118ad37493ac65d21c"
+      "contentHash": "sha256:a19d4d2dda7f79e7404f3e76520de3b2dbe2e665eaf14e4b308eb34bcb590312"
     },
     {
       "id": "cockpit-orchestrator:optional:research:last30days",
@@ -1149,17 +1149,17 @@
         {
           "path": "SKILL.md",
           "kind": "skill",
-          "sizeBytes": 12455,
-          "sha256": "019c4746f3ba342aa8aa4980041a7e1cbe22c552468e1af0fbd909f7f55be22c"
+          "sizeBytes": 12485,
+          "sha256": "381d2e2a9e16185f54b224f6ce348fc3f195df1d44268269151b8f82b21b9f4d"
         },
         {
           "path": "examples/notion-mcp-research-gate.md",
           "kind": "markdown",
-          "sizeBytes": 1909,
-          "sha256": "9ca7af9d2fcc05003d51c494c66b09edaef3f27be93b6eb49239d68ce3a5972d"
+          "sizeBytes": 1915,
+          "sha256": "de10cb4cb298a618c0bef77450e7f95826d79ccdd79e4c96c7c6a5f244956249"
         }
       ],
-      "contentHash": "sha256:30cea61d8a1ff80dbdfcc7e2118ad63efa3760222c63d6ce772d8fac05cda3bc"
+      "contentHash": "sha256:8afd2538d3a79394866c6fec3bdc2c4c9dae9eb99d0e3662e7b051dddc0693af"
     }
   ]
 }

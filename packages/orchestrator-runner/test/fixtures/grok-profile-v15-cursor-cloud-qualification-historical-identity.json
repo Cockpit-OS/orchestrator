@@ -2,7 +2,7 @@
   "commandDigest": "sha256:e6b403b765b25c9b1591472a31d046da76d4f2e711b6020e7c862e9e6474ab96",
   "sourceDigest": "sha256:8c1a78a75770089e7a92285ce9ffbda227c3f01d0626a452de7fe663e0f5f306",
   "declaration": {
-    "schema": "orchestrator.grok-profile-identity.v1",
+    "schema": "paperclip.grok-profile-identity.v1",
     "agent": "grok",
     "agentProfileVersion": 15,
     "agentServerPackage": "builtin:grok-acp",

@@ -89,7 +89,7 @@ function parseCase(entry, group, contract) {
     id,
     title,
     group,
-    sourceAnchor: `orchestrator-evals/orchestrator-skill-optimization/${group}.yaml#${id}`,
+    sourceAnchor: `orchestrator-evals/paperclip-skill-optimization/${group}.yaml#${id}`,
     primaryDisposition,
     fixtureProfile: `${group}-baseline`,
     dominantValidationKind: validationKind,

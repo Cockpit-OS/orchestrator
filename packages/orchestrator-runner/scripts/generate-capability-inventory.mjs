@@ -12,8 +12,8 @@ import {
 const packageRoot = resolve(import.meta.dirname, "..");
 const repoRoot = resolve(packageRoot, "../..");
 const evalCandidates = [
-  resolve(repoRoot, "../orchestrator-evals/orchestrator-skill-optimization"),
-  resolve(repoRoot, "../../../../orchestrator-evals/orchestrator-skill-optimization"),
+  resolve(repoRoot, "../orchestrator-evals/paperclip-skill-optimization"),
+  resolve(repoRoot, "../../../../orchestrator-evals/paperclip-skill-optimization"),
 ];
 const evalRoot = process.env.ORCHESTRATOR_EVALS_ROOT
   ?? (await (async () => {

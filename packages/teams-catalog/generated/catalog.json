@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@cockpit-orchestrator/teams-catalog",
   "packageVersion": "0.1.0",
-  "generatedAt": "2026-12-11T19:34:35.105Z",
+  "generatedAt": "2026-12-11T23:13:04.665Z",
   "teams": [
     {
       "id": "cockpit-orchestrator:bundled:company-defaults:core-exec-team",
@@ -96,8 +96,8 @@
         {
           "path": "TEAM.md",
           "kind": "team",
-          "sizeBytes": 2021,
-          "sha256": "0da8f9dbeddc0d03a6c17c2b7bd08919c97ebb8d884d2f13633b12a8234847c7"
+          "sizeBytes": 2072,
+          "sha256": "fedb536026c6ae3a70df97638585ae058fa0b5a6fc9054f169f52037d32fef3d"
         },
         {
           "path": "agents/ceo/AGENTS.md",
@@ -132,7 +132,7 @@
       ],
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
-      "contentHash": "sha256:152152db558e4915fd5c9a926251eee77241086fb4dedc8417994a445e9f2d00"
+      "contentHash": "sha256:7ed9b204a79ae98f0593e322c944ea6c8ddcd38d67572665a2bdc973ce2b65fe"
     },
     {
       "id": "cockpit-orchestrator:bundled:product:product-design",
@@ -212,8 +212,8 @@
         {
           "path": "TEAM.md",
           "kind": "team",
-          "sizeBytes": 2025,
-          "sha256": "f950f4f77a26afa458ca0696994b51353a6bcfac81471fdc00c05f63950fcac5"
+          "sizeBytes": 2067,
+          "sha256": "30fc12c290bf21194fdef4aa606d127bc091829292b9b9defc7d12bdd8682531"
         },
         {
           "path": "agents/ux-designer/AGENTS.md",
@@ -236,7 +236,7 @@
       ],
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
-      "contentHash": "sha256:67b041c3adc20583f844fd2415e1c67859a8342b59e46ec32b038b70b7af0108"
+      "contentHash": "sha256:64e6752af4dd60034bd3fa38cc9f0d6fd0c0496b280cb403f86d3bd2e99f49e1"
     },
     {
       "id": "cockpit-orchestrator:bundled:software-development:product-engineering",
@@ -331,8 +331,8 @@
         {
           "path": "TEAM.md",
           "kind": "team",
-          "sizeBytes": 2583,
-          "sha256": "7204eeef78a48714dd3f82b82e171a4039adc6325e91a6bdf51a442105ee33b0"
+          "sizeBytes": 2634,
+          "sha256": "22d971e6b60d5963dd76599d89c0c8a0e78fc3db9281b831e2eb09fb4727cdc5"
         },
         {
           "path": ".orchestrator.yaml",
@@ -373,7 +373,7 @@
       ],
       "trustLevel": "assets",
       "compatibility": "compatible",
-      "contentHash": "sha256:b9076b17a551b704a97df2e0204cefb83edfda4d36e909889071bb02d251e5ea"
+      "contentHash": "sha256:d180ef95047eab0d4e99355a6560ffbbb29e341a74dd7a8d83bd2120e9b52e26"
     },
     {
       "id": "cockpit-orchestrator:optional:communications:speko-company-phone-agent",
@@ -421,8 +421,8 @@
         {
           "path": "TEAM.md",
           "kind": "team",
-          "sizeBytes": 1103,
-          "sha256": "79fa4d092c8e66a4eb924a5489c379d35428b4660e7cb8c754791e4e60df1671"
+          "sizeBytes": 1112,
+          "sha256": "cca1c438c04ad3f15a9aaf4a8462a884cea2e320db0678b3cb790f9f1b4f3841"
         },
         {
           "path": "agents/speko-company-phone-agent/AGENTS.md",
@@ -439,13 +439,13 @@
         {
           "path": "README.md",
           "kind": "readme",
-          "sizeBytes": 1423,
-          "sha256": "110f44c61d1e6544bd7101dd594a19d617ee2482845519f7835ce99830acf526"
+          "sizeBytes": 1434,
+          "sha256": "39275aeb7e4830d5f10db2a465d8a6aacaba494ed6b345d9e4f12e8b26f4fb6a"
         }
       ],
       "trustLevel": "assets",
       "compatibility": "compatible",
-      "contentHash": "sha256:4639f7765a363fe6ed69ed82b4744765b5b196b5552e818232424a8bb999ebdd"
+      "contentHash": "sha256:5470a41e23dfc1a076335e8c05e31ff84ce9beed3ede3ff77d0bbf1d0b2a9154"
     },
     {
       "id": "cockpit-orchestrator:optional:content:content-machine",
@@ -503,8 +503,8 @@
         {
           "path": "TEAM.md",
           "kind": "team",
-          "sizeBytes": 1032,
-          "sha256": "f7c272c8b0c183fc840d49eb4851b7cdd1a30a5aa8d6415d215110f3238f6f13"
+          "sizeBytes": 1041,
+          "sha256": "eb3bc5da44dd9ea271bee4c536fd80117e8634c3539b9a78c2d9866fd550914f"
         },
         {
           "path": "agents/content-lead/AGENTS.md",
@@ -533,7 +533,7 @@
       ],
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
-      "contentHash": "sha256:06822cec5f2b6910cb37ba0ebd5e04ed5c7e34f77225564ddddc2470779cdaa6"
+      "contentHash": "sha256:019071161bdb77fe2eb17b2f21a24efd375f02e25e67806c18c94a7bfd295533"
     }
   ]
 }
