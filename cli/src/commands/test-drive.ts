@@ -494,7 +494,7 @@ export async function testDriveCommand(
 export function registerTestDriveCommand(program: Command): void {
   program
     .command("test-drive")
-    .description("Start an isolated, initialized Paperclip instance for manual testing")
+    .description("Start an isolated, initialized Cockpit Orchestrator instance for manual testing")
     .option("-d, --data-dir <path>", "Paperclip data directory to create or reuse")
     .option("--company-name <name>", "Initial company name", "Test Company")
     .option("--agent-name <name>", "Initial CEO agent name", "CEO")
