@@ -639,7 +639,7 @@ describe("pi remote execution", () => {
     expect(deliveredPrompt).toContain("Change the final scope to the launch checklist.");
   });
 
-  it("keeps the default Paperclip policy in the system carrier without duplicating it in user input", async () => {
+  it("keeps the default Orchestrator policy in the system carrier without duplicating it in user input", async () => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-default-policy-"));
     cleanupDirs.push(rootDir);
 

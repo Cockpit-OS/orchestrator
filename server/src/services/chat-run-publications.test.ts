@@ -63,7 +63,7 @@ describe("chat run milestone projection", () => {
     expect(text).not.toMatch(/digest|source.seq|semantic|replay.conflict/i);
   });
 
-  it("keeps every other run failure generic outside Paperclip", () => {
+  it("keeps every other run failure generic outside Orchestrator", () => {
     expect(
       safeMilestoneText({
         agentName: "Maya",

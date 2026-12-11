@@ -17,7 +17,7 @@ import type { EnvironmentLease } from "@cockpit-orchestrator/shared";
 import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
 import { materializeAsset } from "./runtime-context.js";
 import { nativeRuntimeContextFixture } from "./runtime-context.test-fixture.js";
-import { executePaperclipNativeSession } from "./native-session-executor.js";
+import { executeOrchestratorNativeSession } from "./native-session-executor.js";
 import { registerNativeRunnerCheckpoint } from "./native-runner-checkpoint.js";
 import { claimNativeRestartRecoveries } from "./native-restart-recovery.js";
 import { remotePreparedWorkspace, nativeRestartFixture, describeEmbeddedPostgres } from "../../__tests__/helpers/native-restart.js";
@@ -150,7 +150,7 @@ describeEmbeddedPostgres("native runner restart recovery: preparation", () => {
         const backend = createNativeSessionBackend(execution, { runnerInstanceId: fixture.native.runnerInstanceId,
           environment: { CODEX_HOME: home, PATH: process.env.PATH }, codexTransportFactory: () => bundle.transport });
         try {
-          expect(await executePaperclipNativeSession({ db: fixture.db, execution, backend, useRunnerd: true,
+          expect(await executeOrchestratorNativeSession({ db: fixture.db, execution, backend, useRunnerd: true,
             runnerInstanceId: fixture.native.runnerInstanceId, leaseOwner: claim.leaseOwner,
             runnerExecutionTarget: { kind: "remote", transport: "sandbox", environmentId, leaseId, remoteCwd: remoteSandbox,
               runner: { execute: async () => { throw new Error("Unexpected remote preparation after the controlled backend owns execution"); } } as never },
@@ -209,7 +209,7 @@ describeEmbeddedPostgres("native runner restart recovery: preparation", () => {
       });
       await lockTaken;
     }
-    const running = executePaperclipNativeSession({ db: fixture.db, execution,
+    const running = executeOrchestratorNativeSession({ db: fixture.db, execution,
       runnerInstanceId: fixture.native.runnerInstanceId, backend,
       runnerExecutionTarget: { kind: "remote", transport: "sandbox", environmentId, leaseId, remoteCwd: runtimeRoot },
       onEvent: async event => {

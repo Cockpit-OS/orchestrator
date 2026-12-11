@@ -49,7 +49,7 @@ function component(customId: string, overrides: Record<string, unknown> = {}) {
 }
 
 // Exercise the installed, compatibility-checked adapter and Chat SDK. Only the
-// Discord socket/API and final Paperclip service/DB callback are test doubles;
+// Discord socket/API and final Orchestrator service/DB callback are test doubles;
 // this suite does not claim a provider login or a native model continuation.
 interface DiscordAdapterSeam {
   handleGatewayInteraction(event: ReturnType<typeof component>): Promise<void>;

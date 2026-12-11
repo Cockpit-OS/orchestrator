@@ -527,7 +527,7 @@ export async function createApp(
 
   // Provider-authenticated ingress is intentionally outside the board
   // mutation guard. The Chat SDK adapter verifies the provider signature
-  // before Paperclip persists or acts on any event.
+  // before Orchestrator persists or acts on any event.
   const emailChannels = emailChannelService(db, {
     isReconciliationEnabled: () => !isWarmStandby(),
     isBackgroundWorkEnabled: () => !isWarmStandby() && !isIdleTaskDrainActive(),

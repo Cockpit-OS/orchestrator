@@ -9,7 +9,7 @@ import express from "express";
 import { DurablePrpControlPlane } from "../vendor/orchestrator-runner/index.js";
 import { registerRunnerPrpAuthority, runnerPrpWebSocketInternals } from "../realtime/runner-prp-ws.js";
 import { LocalRuntimeApiListenerClosedError, resolveLocalRuntimeApiUrl } from "../runtime-api.js";
-import { createPaperclipHttpServer } from "./server.js";
+import { createOrchestratorHttpServer } from "./server.js";
 import { privateHostnameGuard } from "../middleware/private-hostname-guard.js";
 
 async function guardedNativeRead(bindHost: string, configuredHost = bindHost) {
@@ -18,7 +18,7 @@ async function guardedNativeRead(bindHost: string, configuredHost = bindHost) {
   app.get("/api/native-read", (req, res) => {
     res.status(req.header("authorization") === "Bearer synthetic-readonly-run-token" ? 200 : 401).json({ readonly: true });
   });
-  const server = createPaperclipHttpServer(app, { apiUrl: "https://advertised.example.test" });
+  const server = createOrchestratorHttpServer(app, { apiUrl: "https://advertised.example.test" });
   try {
     server.listen(0, bindHost);
     await once(server, "listening");
@@ -35,7 +35,7 @@ async function guardedNativeRead(bindHost: string, configuredHost = bindHost) {
   }
 }
 
-describe("Paperclip HTTP server runner transport", () => {
+describe("Orchestrator HTTP server runner transport", () => {
   afterEach(() => {
     runnerPrpWebSocketInternals.resetForTests();
     vi.restoreAllMocks();
@@ -43,7 +43,7 @@ describe("Paperclip HTTP server runner transport", () => {
   });
 
   it("registers native runner authority without a separate startup call", async () => {
-    const server = createPaperclipHttpServer((_req, res) => res.end("ok"), {
+    const server = createOrchestratorHttpServer((_req, res) => res.end("ok"), {
       apiUrl: "http://127.0.0.1:3210",
     });
     const handleUpgrade = vi.fn();
@@ -61,7 +61,7 @@ describe("Paperclip HTTP server runner transport", () => {
   });
 
   it("serves HTTP and rejects an unregistered runner over the real listener", async () => {
-    const server = createPaperclipHttpServer((_req, res) => res.end("ready"), {
+    const server = createOrchestratorHttpServer((_req, res) => res.end("ready"), {
       apiUrl: "http://127.0.0.1:3210",
     });
     server.listen(0, "127.0.0.1");
@@ -90,7 +90,7 @@ describe("Paperclip HTTP server runner transport", () => {
     vi.stubEnv("PAPERCLIP_API_URL", "https://advertised.example.test");
     vi.stubEnv("PAPERCLIP_LISTEN_HOST", "controller.example.test");
     vi.stubEnv("PAPERCLIP_LISTEN_PORT", "3210");
-    const server = createPaperclipHttpServer((_req, res) => res.end("ready"), {
+    const server = createOrchestratorHttpServer((_req, res) => res.end("ready"), {
       apiUrl: "https://advertised.example.test",
     });
     const binding = { companyId: "company-1", runId: "00000000-0000-4000-8000-000000000779",
@@ -126,7 +126,7 @@ describe("Paperclip HTTP server runner transport", () => {
     vi.stubEnv("PAPERCLIP_API_URL", "https://advertised.example.test");
     vi.stubEnv("PAPERCLIP_LISTEN_HOST", hostname);
     vi.stubEnv("PAPERCLIP_LISTEN_PORT", "1");
-    const server = createPaperclipHttpServer((req, res) => {
+    const server = createOrchestratorHttpServer((req, res) => {
       res.statusCode = req.headers.authorization === "Bearer synthetic-run-token" ? 200 : 401;
       res.end("local-controller");
     }, { apiUrl: "https://advertised.example.test" });
@@ -171,7 +171,7 @@ describe("Paperclip HTTP server runner transport", () => {
   it.each([
     ["0.0.0.0", "127.0.0.1"], ["::", "[::1]"], ["::1", "[::1]"],
   ])("uses matching loopback for a real %s bind", async (host, connectHost) => {
-    const server = createPaperclipHttpServer((_req, res) => res.end("bound"), { apiUrl: "https://advertised.example.test" });
+    const server = createOrchestratorHttpServer((_req, res) => res.end("bound"), { apiUrl: "https://advertised.example.test" });
     server.listen(0, host);
     await once(server, "listening");
     try {
@@ -186,8 +186,8 @@ describe("Paperclip HTTP server runner transport", () => {
   });
 
   it("fails closed for unavailable or nonnumeric bound addresses and competing listeners", async () => {
-    const first = createPaperclipHttpServer((_req, res) => res.end("first"), { apiUrl: "http://ignored.example.test" });
-    const second = createPaperclipHttpServer((_req, res) => res.end("second"), { apiUrl: "http://ignored.example.test" });
+    const first = createOrchestratorHttpServer((_req, res) => res.end("first"), { apiUrl: "http://ignored.example.test" });
+    const second = createOrchestratorHttpServer((_req, res) => res.end("second"), { apiUrl: "http://ignored.example.test" });
     first.listen(0, "127.0.0.1");
     await once(first, "listening");
     try {
@@ -209,7 +209,7 @@ describe("Paperclip HTTP server runner transport", () => {
   it("distinguishes a listener closed for shutdown from one that never served", async () => {
     expect(() => resolveLocalRuntimeApiUrl()).toThrow("local_runtime_api_listener_unavailable");
     expect(() => resolveLocalRuntimeApiUrl()).not.toThrow(LocalRuntimeApiListenerClosedError);
-    const server = createPaperclipHttpServer((_req, res) => res.end("closing"), { apiUrl: "http://ignored.example.test" });
+    const server = createOrchestratorHttpServer((_req, res) => res.end("closing"), { apiUrl: "http://ignored.example.test" });
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     const client = await fetch(resolveLocalRuntimeApiUrl(), { keepalive: true });

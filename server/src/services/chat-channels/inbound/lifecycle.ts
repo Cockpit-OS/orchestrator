@@ -105,7 +105,7 @@ export function createChatMessageLifecycle(db: Db, options: MessageLifecycleOpti
       .then((rows) => rows[0] ?? null);
     if (exact || !threadId.startsWith("teams:")) return exact;
 
-    // Before Paperclip made Teams route state independent, the adapter
+    // Before Orchestrator made Teams route state independent, the adapter
     // embedded the mutable Bot Connector serviceUrl in every thread id. Read
     // those rows by the immutable conversation id so a regional route change
     // continues the same task. New rows use the canonical route-free id.

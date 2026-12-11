@@ -864,7 +864,7 @@ type ManagedMcpGatewayRunConfig = {
   }>;
 };
 
-export function configuredPaperclipApiBaseUrl(): string | null {
+export function configuredOrchestratorApiBaseUrl(): string | null {
   const configured = readNonEmptyString(process.env.PAPERCLIP_API_URL);
   return configured
     ? configured.replace(/\/+$/, "").replace(/\/api$/, "")
@@ -872,7 +872,7 @@ export function configuredPaperclipApiBaseUrl(): string | null {
 }
 
 export function paperclipApiBaseUrl(): string {
-  const configured = configuredPaperclipApiBaseUrl();
+  const configured = configuredOrchestratorApiBaseUrl();
   if (!configured) {
     throw new Error(
       "PAPERCLIP_API_URL is required to deliver managed runtime MCP servers",
@@ -900,7 +900,7 @@ export async function revokeHeartbeatRunGatewayTokens(input: {
     );
 }
 
-export async function buildPaperclipRuntimeMcpServers(input: {
+export async function buildOrchestratorRuntimeMcpServers(input: {
   db: Db;
   agent: Pick<typeof agents.$inferSelect, "id" | "companyId" | "name">;
   runId: string;
@@ -1250,7 +1250,7 @@ export function createAdapterRuntimeToolAccess(input: {
   // tests invoke heartbeat execution without booting an HTTP server, however;
   // in that context there is no reachable endpoint to advertise and runtime
   // tools should simply remain unavailable instead of failing the run.
-  const baseUrl = configuredPaperclipApiBaseUrl();
+  const baseUrl = configuredOrchestratorApiBaseUrl();
   if (!baseUrl) return undefined;
   return Object.freeze({
     version: 1,
@@ -2280,7 +2280,7 @@ export async function readHeartbeatWakeComments(db: Db, companyId: string, issue
     );
 }
 
-export async function buildPaperclipWakePayload(input: {
+export async function buildOrchestratorWakePayload(input: {
   db: Db;
   companyId: string;
   agentId?: string | null;

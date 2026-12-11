@@ -38,7 +38,7 @@ import {
 } from "./helpers/embedded-postgres.js";
 import { errorHandler } from "../middleware/index.js";
 import { issueRoutes } from "../routes/issues.js";
-import { buildPaperclipWakePayload, heartbeatService } from "../services/heartbeat.js";
+import { buildOrchestratorWakePayload, heartbeatService } from "../services/heartbeat.js";
 import { deliverReconciledExecutions, markExecutionReconciliation } from "../services/execution-recovery-resolution.js";
 import { workspaceOperationService, isNativeWorkspaceFinalizationOperationActive } from "../services/workspace-operations.js";
 import { issueRecoveryActionService } from "../services/issue-recovery-actions.js";
@@ -2073,7 +2073,7 @@ describeEmbeddedPostgres("issue recovery actions", () => {
       maxAttempts: 3,
     });
 
-    const payload = await buildPaperclipWakePayload({
+    const payload = await buildOrchestratorWakePayload({
       db,
       companyId,
       contextSnapshot: {
@@ -2105,7 +2105,7 @@ describeEmbeddedPostgres("issue recovery actions", () => {
     });
     await db.update(issueRecoveryActions).set({ status, outcome: "handed_back", resolvedAt: new Date() })
       .where(eq(issueRecoveryActions.id, action.id));
-    const payload = await buildPaperclipWakePayload({ db, companyId, contextSnapshot: {
+    const payload = await buildOrchestratorWakePayload({ db, companyId, contextSnapshot: {
       issueId: sourceIssueId, wakeReason: "issue_recovery_action_restored",
       recoveryActionId: action.id, recoveryCause: action.cause,
     } });

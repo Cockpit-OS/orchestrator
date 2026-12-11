@@ -653,7 +653,7 @@ function resolveAttachmentResponseContentType(input: {
   );
 }
 
-function requiresPaperclipAttachmentMetadata(
+function requiresOrchestratorAttachmentMetadata(
   input: {
     type?: unknown;
     provider?: unknown;
@@ -4664,7 +4664,7 @@ export function issueRoutes(
     };
   }
 
-  async function canonicalizePaperclipArtifactMetadata(input: {
+  async function canonicalizeOrchestratorArtifactMetadata(input: {
     issue: { id: string; companyId: string };
     metadata: Record<string, unknown> | null | undefined;
   }) {
@@ -11963,8 +11963,8 @@ export function issueRoutes(
               : null),
         );
       }
-      if (requiresPaperclipAttachmentMetadata(createInput)) {
-        createInput.metadata = await canonicalizePaperclipArtifactMetadata({
+      if (requiresOrchestratorAttachmentMetadata(createInput)) {
+        createInput.metadata = await canonicalizeOrchestratorArtifactMetadata({
           issue,
           metadata: req.body.metadata ?? null,
         });
@@ -12377,13 +12377,13 @@ export function issueRoutes(
       )
         return;
       if (createdByRunId !== undefined) patch.createdByRunId = createdByRunId;
-      if (requiresPaperclipAttachmentMetadata(patch, existing)) {
+      if (requiresOrchestratorAttachmentMetadata(patch, existing)) {
         if (patch.metadata !== undefined) {
-          patch.metadata = await canonicalizePaperclipArtifactMetadata({
+          patch.metadata = await canonicalizeOrchestratorArtifactMetadata({
             issue,
             metadata: patch.metadata ?? null,
           });
-        } else if (!requiresPaperclipAttachmentMetadata(existing)) {
+        } else if (!requiresOrchestratorAttachmentMetadata(existing)) {
           res
             .status(422)
             .json({ error: "Attachment-backed artifact metadata is required" });

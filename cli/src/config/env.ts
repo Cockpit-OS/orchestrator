@@ -41,7 +41,7 @@ function paperclipOwnedEntries(entries: Record<string, string>): Record<string, 
   );
 }
 
-export function resolvePaperclipEnvFile(configPath?: string): string {
+export function resolveOrchestratorEnvFile(configPath?: string): string {
   return resolveEnvFilePath(configPath);
 }
 
@@ -49,7 +49,7 @@ export function resolveAgentJwtEnvFile(configPath?: string): string {
   return resolveEnvFilePath(configPath);
 }
 
-export function loadPaperclipEnvFile(configPath?: string): void {
+export function loadOrchestratorEnvFile(configPath?: string): void {
   loadAgentJwtEnvFile(resolveEnvFilePath(configPath));
 }
 
@@ -102,27 +102,27 @@ export function ensureToolActionSigningSecret(configPath?: string): { secret: st
   }
 
   const envFilePath = resolveEnvFilePath(configPath);
-  const existingFile = readPaperclipEnvEntries(envFilePath)[TOOL_ACTION_SIGNING_SECRET_ENV_KEY];
+  const existingFile = readOrchestratorEnvEntries(envFilePath)[TOOL_ACTION_SIGNING_SECRET_ENV_KEY];
   const secret = isNonEmpty(existingFile) ? existingFile.trim() : randomBytes(32).toString("hex");
   const created = !isNonEmpty(existingFile);
 
   if (created) {
-    mergePaperclipEnvEntries({ [TOOL_ACTION_SIGNING_SECRET_ENV_KEY]: secret }, envFilePath);
+    mergeOrchestratorEnvEntries({ [TOOL_ACTION_SIGNING_SECRET_ENV_KEY]: secret }, envFilePath);
   }
 
   return { secret, created };
 }
 
 export function writeAgentJwtEnv(secret: string, filePath = resolveEnvFilePath()): void {
-  mergePaperclipEnvEntries({ [JWT_SECRET_ENV_KEY]: secret }, filePath);
+  mergeOrchestratorEnvEntries({ [JWT_SECRET_ENV_KEY]: secret }, filePath);
 }
 
-export function readPaperclipEnvEntries(filePath = resolveEnvFilePath()): Record<string, string> {
+export function readOrchestratorEnvEntries(filePath = resolveEnvFilePath()): Record<string, string> {
   if (!fs.existsSync(filePath)) return {};
   return parseEnvFile(fs.readFileSync(filePath, "utf-8"));
 }
 
-export function writePaperclipEnvEntries(entries: Record<string, string>, filePath = resolveEnvFilePath()): void {
+export function writeOrchestratorEnvEntries(entries: Record<string, string>, filePath = resolveEnvFilePath()): void {
   const previousContents = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
   const nextContents = updateEnvFileContents(previousContents ?? emptyEnvFileContents(), paperclipOwnedEntries(entries), {
     valueEncoding: "minimal",
@@ -130,16 +130,16 @@ export function writePaperclipEnvEntries(entries: Record<string, string>, filePa
   writeEnvFileAtomicallyIfChanged(filePath, previousContents, nextContents);
 }
 
-export function mergePaperclipEnvEntries(
+export function mergeOrchestratorEnvEntries(
   entries: Record<string, string>,
   filePath = resolveEnvFilePath(),
 ): Record<string, string> {
-  const current = readPaperclipEnvEntries(filePath);
+  const current = readOrchestratorEnvEntries(filePath);
   const managedEntries = paperclipOwnedEntries(entries);
   const next = {
     ...current,
     ...managedEntries,
   };
-  writePaperclipEnvEntries(managedEntries, filePath);
+  writeOrchestratorEnvEntries(managedEntries, filePath);
   return next;
 }

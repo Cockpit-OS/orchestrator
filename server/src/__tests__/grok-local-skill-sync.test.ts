@@ -7,7 +7,7 @@ import {
 describe("grok local skill sync", () => {
   const paperclipKey = "paperclipai/paperclip/paperclip";
 
-  it("defaults the operational Paperclip skill as ephemeral workspace-mounted state", async () => {
+  it("defaults the operational Orchestrator skill as ephemeral workspace-mounted state", async () => {
     const snapshot = await listGrokSkills({
       agentId: "agent-1",
       companyId: "company-1",

@@ -201,7 +201,7 @@ export function createChatPublicationQueue(db: Db, options: PublicationQueueOpti
     const now = new Date();
     const staleBefore = new Date(now.getTime() - 60_000);
     // A process that disappears after the provider accepted a post but before
-    // Paperclip persisted its message id leaves an ambiguous delivery. Never
+    // Orchestrator persisted its message id leaves an ambiguous delivery. Never
     // resend it automatically; an operator can explicitly replay after
     // checking the provider conversation.
     const quarantinedPublications = await db.transaction(async tx => {

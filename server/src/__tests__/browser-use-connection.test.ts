@@ -1,6 +1,6 @@
 import { budgetService, computeObservedSpend, flushBudgetEvaluationWork } from "../services/budgets.js";
 import * as costAccounting from "../services/costs.js";
-import { buildPaperclipRuntimeMcpServers } from "../services/heartbeat.js";
+import { buildOrchestratorRuntimeMcpServers } from "../services/heartbeat.js";
 import { resolveNativeRuntimeMcpSnapshot } from "../services/native-runtime/runtime-context.js";
 import express from "express";
 import http from "supertest";
@@ -548,7 +548,7 @@ const actor = { actorType: "user" as const, actorId: "browser-reviewer" };
         runId: f.run.id,
       });
       expect(snapshot.bindingId).not.toBeNull();
-      const servers = await buildPaperclipRuntimeMcpServers({
+      const servers = await buildOrchestratorRuntimeMcpServers({
         db,
         agent: f.agent,
         runId: f.run.id,

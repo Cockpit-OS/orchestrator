@@ -659,7 +659,7 @@ export function environmentService(db: Db) {
         //   just documented.
         // - Archive-reaffirmation. A `sandbox_image` update must never
         //   resurrect a row something else deliberately kept archived after
-        //   Paperclip's own provider-unavailability archival, so that path
+        //   Orchestrator's own provider-unavailability archival, so that path
         //   still skips below regardless of this flag.
         if (
           input.platformFullyManaged &&
@@ -678,7 +678,7 @@ export function environmentService(db: Db) {
           let baselineHash = baseline?.stockHash ?? latestStockHash;
 
           // Provider unavailability is an operational state transition, not
-          // an operator edit. If the binding records that Paperclip archived
+          // an operator edit. If the binding records that Orchestrator archived
           // this row, restore only its availability status. Keep every other
           // operator-modified field intact and leave the stock update pending.
           // A manually archived row still has an active binding baseline, so

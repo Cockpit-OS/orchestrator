@@ -28,7 +28,7 @@
  * pair there under an open lease with no listener bound, which is the exact
  * incident this file reproduces, so a scan that starts there could seize a
  * pair a live instance still owns. The scan also rejects a port that any
- * local Paperclip instance's on-disk service registry still names, even with
+ * local Orchestrator instance's on-disk service registry still names, even with
  * no listener bound — the same open-lease shape, for a real instance instead
  * of this suite's own fixture, which a listener-only probe cannot see. Guests
  * do bind the two selected pairs on loopback, so the readiness and exposure
@@ -97,7 +97,7 @@ let NEXT_APP_PORT: number;
 let NEXT_HMR_PORT: number;
 
 /**
- * The real, unredirected Paperclip home directory. `beforeEach` later points
+ * The real, unredirected Orchestrator home directory. `beforeEach` later points
  * `PAPERCLIP_HOME` at a throwaway temp dir for the suite under test, so this
  * must be read before that happens. Mirrors the default in
  * `resolvePaperclipHomeDir`.
@@ -107,8 +107,8 @@ const REAL_PAPERCLIP_HOME = process.env.PAPERCLIP_TEST_HOST_HOME?.trim()
   || path.join(os.homedir(), ".paperclip");
 
 /**
- * Every port a local Paperclip instance's on-disk service registry currently
- * records, read once per case from the real, unredirected Paperclip home. A
+ * Every port a local Orchestrator instance's on-disk service registry currently
+ * records, read once per case from the real, unredirected Orchestrator home. A
  * registry record survives a stopped process with no listener, so it can
  * still name the port even after the exact "listener-free lease" condition
  * this suite reproduces. A listener-only scan cannot see that: it would treat
@@ -288,7 +288,7 @@ const GUEST_COMMAND =
     let db: Db;
     let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
     let previousHttpsMode: string | undefined;
-    let previousPaperclipHome: string | undefined;
+    let previousOrchestratorHome: string | undefined;
     let previousInstanceId: string | undefined;
     /**
      * An EMPTY workspace root, never the repo checkout.
@@ -321,8 +321,8 @@ const GUEST_COMMAND =
       paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "pap17419-home-"));
       // Redirect the local-service registry into a throwaway instance. Without
       // this the suite would write runtime-service records into the real
-      // Paperclip instance on this host and could confuse a live server.
-      previousPaperclipHome = process.env.PAPERCLIP_HOME;
+      // Orchestrator instance on this host and could confuse a live server.
+      previousOrchestratorHome = process.env.PAPERCLIP_HOME;
       previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
       process.env.PAPERCLIP_HOME = paperclipHome;
       process.env.PAPERCLIP_INSTANCE_ID = `pap17419-${randomUUID()}`;
@@ -337,8 +337,8 @@ const GUEST_COMMAND =
     afterEach(async () => {
       // Terminate first, while the suite's fake broker is still installed.
       await resetRuntimeServicesForTests({ terminateProcesses: true });
-      if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousPaperclipHome;
+      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
       if (previousInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
       else process.env.PAPERCLIP_INSTANCE_ID = previousInstanceId;
       await fs.rm(workspaceRoot, { recursive: true, force: true });

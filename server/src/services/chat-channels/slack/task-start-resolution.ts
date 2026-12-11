@@ -451,7 +451,7 @@ export function createSlackTaskStartResolution(db: Db, options: ResolutionOption
             .set({
               // The provider send is now confirmed, but task admission is a
               // separate durable phase. Persist this fence before constructing the
-              // Paperclip delivery so a crash cannot turn into another Slack post.
+              // Orchestrator delivery so a crash cannot turn into another Slack post.
               status: "provider_confirmed",
               result: {
                 attemptCount: retryAttempt,

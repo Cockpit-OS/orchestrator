@@ -2144,7 +2144,7 @@ export function toolAccessService(
             mcpPreserveAccess: Boolean(retainedConnection && (retainedConnection.status === "active" || asRecord(retainedConnection.config).mcpPreserveAccess === true)),
           } : {}),
           ...(galleryEntry.slug === "posthog" ? { safeDefault: true } : {}),
-          // Telem.AI attributes each search to the Paperclip company, agent,
+          // Telem.AI attributes each search to the Orchestrator company, agent,
           // run and issue, so its catalog connection forwards those context
           // headers by default (the gateway still drops empty values). A
           // reconnect keeps the policy the operator saved on the connection.
@@ -2182,7 +2182,7 @@ export function toolAccessService(
     }
     // A pasted URL or an explicitly customer-owned curated method may arrive
     // with a client the operator preregistered in the provider's console. Record
-    // the client id now; the secret becomes an encrypted Paperclip secret below.
+    // the client id now; the secret becomes an encrypted Orchestrator secret below.
     if (input.oauthClient) {
       config.oauth = {
         clientId: input.oauthClient.clientId.trim(),

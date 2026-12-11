@@ -3,7 +3,7 @@ import * as cloudIdentity from "../cloud-runtime-identity.js";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
-import { createPaperclipHttpServer } from "../../http/server.js";
+import { createOrchestratorHttpServer } from "../../http/server.js";
 import { LOW_TRUST_REVIEW_PRESET, upsertIssueDocumentSchema } from "@cockpit-orchestrator/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import {
@@ -30,7 +30,7 @@ import { initializeRunIdentity, reserveSteeredIdentity, reconcileSteeredIdentity
 import { documentService } from "../documents.js";
 import { issueService } from "../issues.js";
 import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
-import { PaperclipRunnerSemanticAuthority } from "./runner-semantic-authority.js";
+import { OrchestratorRunnerSemanticAuthority } from "./runner-semantic-authority.js";
 import { createAssignedMcpTools } from "./assigned-mcp-tools.js";
 import type { ToolGatewayService } from "../tool-gateway.js";
 import { CURRENT_WAKE_COMMENTS_BINDING_SCHEMA, READ_CURRENT_WAKE_COMMENTS_TOOL_NAME } from "./current-wake-comments.js";
@@ -110,7 +110,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
   it("routes call_api through the private controller instead of the public callback origin", async () => {
     const privateRequests: Array<{ path: string | undefined; authenticated: boolean }> = [];
     const callbackRequests: string[] = [];
-    const controller = createPaperclipHttpServer((request, response) => {
+    const controller = createOrchestratorHttpServer((request, response) => {
       privateRequests.push({ path: request.url, authenticated: /^Bearer /.test(request.headers.authorization ?? "") });
       response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ workProducts: [] }));
     }, { apiUrl: "https://advertised.example.test" });
@@ -444,7 +444,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
     ]);
     try {
       const tool = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
-      const semantic = new PaperclipRunnerSemanticAuthority(db, { companyId, agentId, issueId, runId });
+      const semantic = new OrchestratorRunnerSemanticAuthority(db, { companyId, agentId, issueId, runId });
       const histories = [
         async (limit: number) => tool.execute({ tool: "get_task_history", callId: `mixed-tool-history-${limit}`, arguments: { limit } }),
         async (limit: number) => {
@@ -504,7 +504,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
         // Relaxing the live task must not relabel the already-admitted reader run.
         await db.update(issues).set({ executionPolicy: null }).where(eq(issues.id, issueId));
       }
-      const semantic = new PaperclipRunnerSemanticAuthority(db, { companyId, agentId, issueId, runId });
+      const semantic = new OrchestratorRunnerSemanticAuthority(db, { companyId, agentId, issueId, runId });
       const result = await semantic.dispatch({
         callId: `legacy-trust-history-${lowTrustReader}`, operationId: "get_task_history", input: { limit: 4 },
         correlation: { runId, normalizedSessionId: randomUUID(), turnId: "history", itemId: "history" },

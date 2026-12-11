@@ -19,8 +19,8 @@ import { parseNativeSessionGoalControl } from "./scheduling.js";
 import { isHeartbeatRunTerminalStatus } from "./run-lifecycle.js";
 import {
   PAPERCLIP_WAKE_PAYLOAD_KEY,
-  configuredPaperclipApiBaseUrl,
-  buildPaperclipRuntimeMcpServers,
+  configuredOrchestratorApiBaseUrl,
+  buildOrchestratorRuntimeMcpServers,
   createAdapterRuntimeToolAccess,
   paperclipApiBaseUrl,
   createAdapterRuntimeMcpAccess,
@@ -31,7 +31,7 @@ import {
   WorkspaceValidationFailure,
   isWorkspaceValidationFailure,
   fingerprintFinalizeWorkspaceBranchValidation,
-  attachPaperclipSessionMetadataToSessionParams,
+  attachOrchestratorSessionMetadataToSessionParams,
 } from "./workspaces.js";
 import { recordLegacyWorkspaceRestoreFailure } from "../legacy-execution-recovery.js";
 import { configuredEnvironmentProjection } from "../../vendor/orchestrator-runner/index.js";
@@ -60,7 +60,7 @@ import { getStartupTraceContext } from "../../instrumentation.js";
 import { logger } from "../../middleware/logger.js";
 import {
   buildNativeProviderEnvironment,
-  executePaperclipNativeSession,
+  executeOrchestratorNativeSession,
   finalizeNativeRun,
   isRunnerIngressAuthorized,
   materializeLegacyQuestionResponseWakeProjection,
@@ -110,7 +110,7 @@ import type { reserveWarmNativeInstructionDirectory } from "../native-runtime/in
 
 type Selection = HeartbeatRuntimeSelectionInput;
 type Selected = Extract<HeartbeatRuntimeSelectionResult, { selected: true }>;
-type NativeSessionInput = Parameters<typeof executePaperclipNativeSession>[0];
+type NativeSessionInput = Parameters<typeof executeOrchestratorNativeSession>[0];
 type RunState = ReturnType<typeof createHeartbeatRunState>;
 type Lifecycle = ReturnType<typeof createHeartbeatLifecycle>;
 
@@ -530,7 +530,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
         nativeExecution.runtimeContext.mcp.bindingId
           ? nativeExecution.runtimeContext.mcp.digest
           : null;
-      const nativeMcpServers = "homeMode" in nativeExecution && nativeExecution.homeMode === "preconfigured" ? [] : await measureRunPhase("execution.mcp_handoff", () => buildPaperclipRuntimeMcpServers({
+      const nativeMcpServers = "homeMode" in nativeExecution && nativeExecution.homeMode === "preconfigured" ? [] : await measureRunPhase("execution.mcp_handoff", () => buildOrchestratorRuntimeMcpServers({
         db,
         agent,
         runId: run.id,
@@ -579,7 +579,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
         ? {
             taskKey,
             adapterType: agent.adapterType,
-            sessionParamsJson: attachPaperclipSessionMetadataToSessionParams(
+            sessionParamsJson: attachOrchestratorSessionMetadataToSessionParams(
               { ...runtimeSessionParamsForAdapter, cwd: executionWorkspace.cwd },
               configuredModel,
               sessionConfigMetadata,
@@ -622,7 +622,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
       const guardedDispatch =
         await dispatchWithTiming(
           (markDispatchStarted) => {
-            return executePaperclipNativeSession({
+            return executeOrchestratorNativeSession({
               casesEnabled: context.paperclipCasesEnabled === true,
               db,
               execution: nativeExecution,
@@ -650,7 +650,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
               onGoalCheckpoint: async (snapshot) => {
                 if (!taskKey) return;
                 const params =
-                  attachPaperclipSessionMetadataToSessionParams(
+                  attachOrchestratorSessionMetadataToSessionParams(
                     {
                       ...runtimeSessionParamsForAdapter,
                       sessionId: snapshot.identity.sessionId,
@@ -816,7 +816,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
           "runtime connection tools could not be delivered",
         );
       }
-      const runtimeMcpServers = await buildPaperclipRuntimeMcpServers({
+      const runtimeMcpServers = await buildOrchestratorRuntimeMcpServers({
         db,
         agent,
         runId: run.id,
@@ -831,7 +831,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
           connectionId: "paperclip-runtime-tools",
         });
       }
-      if (authToken && configuredPaperclipApiBaseUrl() && issueRef) {
+      if (authToken && configuredOrchestratorApiBaseUrl() && issueRef) {
         runtimeMcpServers.unshift({ name: "Paperclip projects", url: `${paperclipApiBaseUrl()}/api/mcp/project-tools`,
           token: authToken, connectionId: "paperclip-project-tools" });
       }

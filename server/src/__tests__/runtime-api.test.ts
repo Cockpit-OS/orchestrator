@@ -7,7 +7,7 @@ import {
   collectReachableInterfaceHosts,
   resolveLocalRuntimeApiUrl,
 } from "../runtime-api.js";
-import { createPaperclipHttpServer } from "../http/server.js";
+import { createOrchestratorHttpServer } from "../http/server.js";
 import { registerRunnerPrpAuthority, runnerPrpWebSocketInternals } from "../realtime/runner-prp-ws.js";
 import type { DurablePrpControlPlane } from "../vendor/orchestrator-runner/index.js";
 
@@ -32,7 +32,7 @@ describe("runtime API discovery", () => {
       port: 3218,
     };
     expect(choosePrimaryRuntimeApiUrl(input)).toBe("https://callbacks.example.test");
-    const server = createPaperclipHttpServer((_req, response) => response.end("ready"), {
+    const server = createOrchestratorHttpServer((_req, response) => response.end("ready"), {
       apiUrl: chooseLocalRuntimeApiUrl(input),
     });
     const runId = "00000000-0000-4000-8000-000000000887";

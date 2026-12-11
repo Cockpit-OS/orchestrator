@@ -29,7 +29,7 @@ vi.mock("../../vendor/orchestrator-runner/index.js", async (importOriginal) => (
   executeNativeSession: provider.execute,
 }));
 
-import { executePaperclipNativeSession, prepareNativeSessionOpenTimeoutRetry, scopedRunnerdStateRoot } from "./native-session-executor.js";
+import { executeOrchestratorNativeSession, prepareNativeSessionOpenTimeoutRetry, scopedRunnerdStateRoot } from "./native-session-executor.js";
 import { buildNativeCompletionContract } from "./completion-contracts.js";
 import { prepareNativeHeartbeatRun } from "./prepare-native-run.js";
 import { claimNativeSessionResumptions } from "./native-finalization-reconciler.js";
@@ -219,7 +219,7 @@ describe("native provider startup retry", () => {
     });
     const startedAt = new Date();
     await expect(
-      executePaperclipNativeSession({
+      executeOrchestratorNativeSession({
         db,
         execution: seeded.execution,
         runnerInstanceId: seeded.runnerInstanceId,
@@ -384,7 +384,7 @@ describe("native provider startup retry", () => {
       throw new Error("ingress failure must precede process launch");
     });
     try {
-      await expect(executePaperclipNativeSession({ db, execution: seeded.execution,
+      await expect(executeOrchestratorNativeSession({ db, execution: seeded.execution,
         runnerInstanceId: seeded.runnerInstanceId, useRunnerd: true,
         runnerExecutionTarget: { kind: "remote", transport: "sandbox", remoteCwd: "/workspace", runner: {} } as never,
         backend: { descriptor: async () => { throw new Error("unexpected descriptor"); },
@@ -548,7 +548,7 @@ describe("native provider startup retry", () => {
       }
       throw new Error(message);
     });
-    await expect(executePaperclipNativeSession({
+    await expect(executeOrchestratorNativeSession({
       db,
       execution: seeded.execution,
       runnerInstanceId: seeded.runnerInstanceId,
@@ -672,7 +672,7 @@ describe("native provider startup retry", () => {
       throw new Error("expected the closed listener to stop startup");
     });
     const failedAt = new Date();
-    await expect(executePaperclipNativeSession({
+    await expect(executeOrchestratorNativeSession({
       db,
       execution: seeded.execution,
       runnerInstanceId: seeded.runnerInstanceId,
@@ -719,7 +719,7 @@ describe("native provider startup retry", () => {
       });
       resolveLocalRuntimeApiUrl();
     });
-    await expect(executePaperclipNativeSession({
+    await expect(executeOrchestratorNativeSession({
       db,
       execution: seeded.execution,
       runnerInstanceId: seeded.runnerInstanceId,

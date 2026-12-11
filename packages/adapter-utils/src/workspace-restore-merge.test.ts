@@ -342,7 +342,7 @@ describe("workspace restore merge", () => {
 
   describe("instance-scoped directory merge lock", () => {
     // Points PAPERCLIP_HOME (and, where noted, PAPERCLIP_INSTANCE_ID) at a
-    // temporary directory so the lock root never touches the real Paperclip
+    // temporary directory so the lock root never touches the real Orchestrator
     // instance, then restores the previous values. Mirrors the save-and-restore
     // pattern in acpx-engine/execute.test.ts.
     let previousHome: string | undefined;

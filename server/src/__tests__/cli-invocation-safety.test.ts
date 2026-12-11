@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { generateReadme } from "../services/company-export-readme.js";
 
-// The Paperclip CLI is unsafe when an operator or an agent runs it through
+// The Orchestrator CLI is unsafe when an operator or an agent runs it through
 // `pnpm cockpit-orchestrator <sub> <arg>` with a content-bearing argument. `pnpm` treats
 // `cockpit-orchestrator` as a `package.json` script. It appends the argument to a
 // double-quoted `/bin/sh` command string, so the shell reads the argument first

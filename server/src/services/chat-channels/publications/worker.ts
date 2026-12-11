@@ -663,7 +663,7 @@ export function createChatPublicationWorker(db: Db, options: PublicationWorkerOp
         }
         // Status is sampled when it reaches the head of the provider lane,
         // not when the command was admitted. If an already-streaming final
-        // publication won the race, this reply reflects Paperclip's latest
+        // publication won the race, this reply reflects Orchestrator's latest
         // authoritative task state after that earlier send commits.
         let payload = await currentTaskControlPayload(publication);
         await withCredentialMutationLease(

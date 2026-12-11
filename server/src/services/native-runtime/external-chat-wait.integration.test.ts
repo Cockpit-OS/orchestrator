@@ -88,7 +88,7 @@ import {
   isExternalChatWaitAuthorizationContention,
   resolveExternalChatResponseWaitAuthorization,
 } from "./chat-attachment-reuse.js";
-import { attestReviewedExternalChatRun, buildPaperclipWakePayload, heartbeatService } from "../heartbeat.js";
+import { attestReviewedExternalChatRun, buildOrchestratorWakePayload, heartbeatService } from "../heartbeat.js";
 import { voiceCredentialFingerprint } from "../voice/voice-session-store.js";
 import { nativeSha256 } from "./canonical.js";
 import { questionResponseDeliveryValues } from "../question-response-delivery.js";
@@ -941,7 +941,7 @@ describe("native external-chat response wait", () => {
     },
   );
 
-  it("resumes an oversized Slack multi-select answered through its Paperclip handoff", async () => {
+  it("resumes an oversized Slack multi-select answered through its Orchestrator handoff", async () => {
     const fixture = await seedBoardAnsweredTurn(true, "slack", true);
     const [publication] = await db.select().from(chatPublications).where(eq(chatPublications.id, fixture.publicationId));
     expect(publication!.payload.card?.actions).toEqual([
@@ -1334,7 +1334,7 @@ describe("native external-chat response wait", () => {
     const [wake] = await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.id, fixture.wakeId));
     expect(await attestReviewedExternalChatRun({ db, ...binding, contextSnapshot: context })).toBe(true);
     context.paperclipExternalChatExecutionBound = true;
-    context.paperclipWake = await buildPaperclipWakePayload({ db, companyId: fixture.companyId,
+    context.paperclipWake = await buildOrchestratorWakePayload({ db, companyId: fixture.companyId,
       agentId: fixture.agentId, runId: child.id, contextSnapshot: context });
     await db.update(heartbeatRuns).set({ contextSnapshot: context }).where(eq(heartbeatRuns.id, child.id));
     expect(await resolveExternalChatQuestionResponse(db, binding, context, "read"))
@@ -1412,7 +1412,7 @@ describe("native external-chat response wait", () => {
       },
     );
     fixture.context.paperclipExternalChatExecutionBound = true;
-    fixture.context.paperclipWake = await buildPaperclipWakePayload({
+    fixture.context.paperclipWake = await buildOrchestratorWakePayload({
       db,
       companyId: fixture.companyId,
       agentId: fixture.agentId,

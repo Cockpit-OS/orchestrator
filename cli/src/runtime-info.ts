@@ -4,7 +4,7 @@ import { resolvePaperclipInstanceRoot } from "./config/home.js";
 
 export const PAPERCLIP_RUNTIME_INFO_FILENAME = "runtime-info.json";
 
-export type PaperclipRuntimeInfo = {
+export type OrchestratorRuntimeInfo = {
   schemaVersion: 1;
   instanceId: string;
   pid: number;
@@ -18,7 +18,7 @@ export function resolveRuntimeInfoPath(instanceId?: string): string {
   return path.join(resolvePaperclipInstanceRoot(instanceId), PAPERCLIP_RUNTIME_INFO_FILENAME);
 }
 
-function parseRuntimeInfo(value: unknown): PaperclipRuntimeInfo | null {
+function parseRuntimeInfo(value: unknown): OrchestratorRuntimeInfo | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
   if (
@@ -35,10 +35,10 @@ function parseRuntimeInfo(value: unknown): PaperclipRuntimeInfo | null {
   ) {
     return null;
   }
-  return record as PaperclipRuntimeInfo;
+  return record as OrchestratorRuntimeInfo;
 }
 
-export function readRuntimeInfo(instanceId?: string, filePath = resolveRuntimeInfoPath(instanceId)): PaperclipRuntimeInfo | null {
+export function readRuntimeInfo(instanceId?: string, filePath = resolveRuntimeInfoPath(instanceId)): OrchestratorRuntimeInfo | null {
   try {
     const info = parseRuntimeInfo(JSON.parse(fs.readFileSync(filePath, "utf8")));
     if (!info) return null;
@@ -50,7 +50,7 @@ export function readRuntimeInfo(instanceId?: string, filePath = resolveRuntimeIn
 }
 
 export function writeRuntimeInfo(
-  info: PaperclipRuntimeInfo,
+  info: OrchestratorRuntimeInfo,
   filePath = resolveRuntimeInfoPath(info.instanceId),
 ): void {
   const directoryPath = path.dirname(filePath);

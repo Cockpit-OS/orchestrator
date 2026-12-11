@@ -112,10 +112,10 @@ import type {
   ImportIssueAttachmentRow,
 } from "./import-write-types.js";
 import {
-  PaperclipRunnerProviderProfileError,
-  resolvePaperclipRunnerProviderProfile,
-  validatePaperclipRunnerDotConfig,
-  validatePaperclipRunnerMuseConfig,
+  OrchestratorRunnerProviderProfileError,
+  resolveOrchestratorRunnerProviderProfile,
+  validateOrchestratorRunnerDotConfig,
+  validateOrchestratorRunnerMuseConfig,
 } from "./native-runtime/provider-profile.js";
 import { managedAgentProfileService } from "./managed-agent-profiles.js";
 import { CEO_HIRING_DENIAL_KEY, ceoHiringDenial } from "../lib/agent-permissions.js";
@@ -694,7 +694,7 @@ type CompanyPackageIncludeEntry = {
   path: string;
 };
 
-type PaperclipExtensionDoc = {
+type OrchestratorExtensionDoc = {
   schema?: string;
   company?: Record<string, unknown> | null;
   agents?: Record<string, Record<string, unknown>> | null;
@@ -2248,7 +2248,7 @@ function filterExportFiles(
   return filtered;
 }
 
-function findPaperclipExtensionPath(files: Record<string, CompanyPortabilityFileEntry>) {
+function findOrchestratorExtensionPath(files: Record<string, CompanyPortabilityFileEntry>) {
   if (typeof files[".paperclip.yaml"] === "string") return ".paperclip.yaml";
   if (typeof files[".paperclip.yml"] === "string") return ".paperclip.yml";
   return Object.keys(files).find((entry) => entry.endsWith("/.paperclip.yaml") || entry.endsWith("/.paperclip.yml")) ?? null;
@@ -2688,7 +2688,7 @@ async function buildSkillSourceEntry(skill: CompanySkill) {
 
 function shouldReferenceSkillOnExport(skill: CompanySkill, expandReferencedSkills: boolean) {
   const metadata = isPlainRecord(skill.metadata) ? skill.metadata : null;
-  // Bundled Paperclip skills ship with every build and may contain executable
+  // Bundled Orchestrator skills ship with every build and may contain executable
   // scripts that import policy rejects when expanded; the target re-resolves
   // them from its own catalog via the pinned reference stub instead.
   if (asString(metadata?.sourceKind) === "paperclip_bundled") return true;
@@ -3123,7 +3123,7 @@ function buildManifestFromPackageFiles(
   }
   const companyDoc = parseFrontmatterMarkdown(companyMarkdown);
   const companyFrontmatter = companyDoc.frontmatter;
-  const paperclipExtensionPath = findPaperclipExtensionPath(normalizedFiles);
+  const paperclipExtensionPath = findOrchestratorExtensionPath(normalizedFiles);
   const paperclipExtension = paperclipExtensionPath
     ? parseYamlFile(readPortableTextFile(normalizedFiles, paperclipExtensionPath) ?? "")
     : {};
@@ -3629,16 +3629,16 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
       let profile;
       try {
         if (adapterConfig.provider === "muse") {
-          validatePaperclipRunnerMuseConfig(adapterConfig, false);
+          validateOrchestratorRunnerMuseConfig(adapterConfig, false);
           return;
         }
         if (adapterConfig.provider === "openai_dot") {
-          validatePaperclipRunnerDotConfig(adapterConfig, false);
+          validateOrchestratorRunnerDotConfig(adapterConfig, false);
           return;
         }
-        profile = resolvePaperclipRunnerProviderProfile(adapterConfig);
+        profile = resolveOrchestratorRunnerProviderProfile(adapterConfig);
       } catch (error) {
-        if (error instanceof PaperclipRunnerProviderProfileError) {
+        if (error instanceof OrchestratorRunnerProviderProfileError) {
           throw unprocessable(error.message, { code: error.code });
         }
         throw error;

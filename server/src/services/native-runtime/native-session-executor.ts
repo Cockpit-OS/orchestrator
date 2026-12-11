@@ -286,7 +286,7 @@ import {
 } from "./status-arbiter.js";
 import { conflict, HttpError } from "../../errors.js";
 import { redactSensitiveText } from "../../redaction.js";
-import { resolvePaperclipRunnerBinary, resolveRemotePaperclipRunnerBinary } from "./native-codex-runner.js";
+import { resolveOrchestratorRunnerBinary, resolveRemoteOrchestratorRunnerBinary } from "./native-codex-runner.js";
 import {
   createNativeRunTrace,
   isNativeRunRootHistoricalSpan,
@@ -5005,7 +5005,7 @@ async function verifyWarmTransitionRestart(input: {
     return deny();
   const root = scopedRunnerdStateRoot(input.execution);
   const snapshot = readWarmTransitionSnapshot(root);
-  const artifact = readRunnerdArtifactBinding(resolvePaperclipRunnerBinary());
+  const artifact = readRunnerdArtifactBinding(resolveOrchestratorRunnerBinary());
   const controller = await currentNativeControllerIdentity();
   const binding = input.execution.binding;
   let finalAuthorityCheck: (() => boolean) | undefined;
@@ -5310,7 +5310,7 @@ async function verifyWarmTransitionRestart(input: {
       )
         return false;
       const selected = readRunnerdArtifactBinding(
-        resolvePaperclipRunnerBinary(),
+        resolveOrchestratorRunnerBinary(),
       );
       if (
         selected.version !== artifact.version ||
@@ -7645,7 +7645,7 @@ function legacyNativeSessionCheckpointPath(
 
 type ReleasedWarmRunner = { source: DurableRecoveryIdentity; taskId: string; scopeDigest: string };
 
-function releasedWarmScope(input: Parameters<typeof executePaperclipNativeSession>[0]): string {
+function releasedWarmScope(input: Parameters<typeof executeOrchestratorNativeSession>[0]): string {
   const target = input.runnerExecutionTarget;
   return nativeSha256({ companyId: input.execution.binding.companyId, agentId: input.execution.binding.agentId,
     environmentId: target?.kind === "remote" ? target.environmentId ?? null : null, workspace: nativeSessionWorkspaceScope(input.execution),
@@ -7654,7 +7654,7 @@ function releasedWarmScope(input: Parameters<typeof executePaperclipNativeSessio
     accountIdentity: input.managedAiAccountIdentity ?? null, credentialIdentity: input.managedAiCredentialIdentity ?? null });
 }
 
-function requireReleasedWarmScope(input: Parameters<typeof executePaperclipNativeSession>[0],
+function requireReleasedWarmScope(input: Parameters<typeof executeOrchestratorNativeSession>[0],
   proof: ReleasedWarmRunner | undefined, identity: unknown): DurableRecoveryIdentity {
   const target = input.runnerExecutionTarget;
   if (!proof || target?.kind !== "remote" || target.transport !== "sandbox" || !target.runnerTask
@@ -7731,12 +7731,12 @@ function persistWarmNativeCheckpoint(
   });
 }
 
-function needsCoreGitHubAccess(input: Pick<Parameters<typeof executePaperclipNativeSession>[0], "managedGitHub" | "runnerExecutionTarget">): boolean {
+function needsCoreGitHubAccess(input: Pick<Parameters<typeof executeOrchestratorNativeSession>[0], "managedGitHub" | "runnerExecutionTarget">): boolean {
   const target = input.runnerExecutionTarget;
   return Boolean(input.managedGitHub && !(target?.kind === "remote" && target.transport === "sandbox" && target.runnerTask));
 }
 
-function nativeProcessReuseKey(input: Parameters<typeof executePaperclipNativeSession>[0]): string | undefined {
+function nativeProcessReuseKey(input: Parameters<typeof executeOrchestratorNativeSession>[0]): string | undefined {
   const environment = input.runnerEnvironment;
   if (!input.managedGitHub && environment?.PAPERCLIP_GITHUB_BROKER_TOKEN) return undefined;
   const schema = "paperclip.native-process-reuse.v2";
@@ -7755,7 +7755,7 @@ function nativeProcessReuseKey(input: Parameters<typeof executePaperclipNativeSe
   });
 }
 
-function canReuseNativeProcess(input: Parameters<typeof executePaperclipNativeSession>[0], processConfigDigest: unknown): boolean {
+function canReuseNativeProcess(input: Parameters<typeof executeOrchestratorNativeSession>[0], processConfigDigest: unknown): boolean {
   return input.refreshTools !== true && typeof processConfigDigest === "string" && processConfigDigest === nativeProcessReuseKey(input);
 }
 
@@ -9231,7 +9231,7 @@ export function resolveNativeCancellationStatus(input: {
   };
 }
 
-export async function executePaperclipNativeSession(input: {
+export async function executeOrchestratorNativeSession(input: {
   casesEnabled?: boolean;
   getFreshSessionHandoff?: () => Promise<string | null>;
   /** Retire a retained transport so recovery can replace provider tool declarations. */
@@ -9257,7 +9257,7 @@ export async function executePaperclipNativeSession(input: {
   /** Test seam at the provider boundary; production uses a qualified package backend. */
   backend?: NativeSessionBackend;
   useRunnerd?: boolean;
-  /** Paperclip adapter identity used to scope the durable goal projection. */
+  /** Orchestrator adapter identity used to scope the durable goal projection. */
   adapterType?: string;
   /** Internal, run-owned file inspection lifetime; never supplied by tool arguments. */
   chatAttachmentReadScope?: NativeChatAttachmentReadScope;
@@ -9394,7 +9394,7 @@ export async function executePaperclipNativeSession(input: {
       throw new Error(input.execution.provider.kind === "muse" ? "muse_cloud_requires_managed_runner" : "dot_cloud_requires_managed_runner");
     }
     if (!input.useRunnerd) {
-      return await executePaperclipNativeSessionWithinScope(input, undefined, false, ownDiagnosticLease);
+      return await executeOrchestratorNativeSessionWithinScope(input, undefined, false, ownDiagnosticLease);
     }
     // The session scope is unaffected by appending server-staged attachment
     // descriptors. Claim it before any workspace scrub/write so a duplicate
@@ -9414,7 +9414,7 @@ export async function executePaperclipNativeSession(input: {
     await closingWarmNativeSessions.get(sessionScopeId);
 
     if (input.execution.schema === "paperclip.native-execution-input.v6" || input.execution.schema === "paperclip.native-execution-input.v8") {
-      return await executePaperclipNativeSessionWithinScope(input, undefined, false, ownDiagnosticLease);
+      return await executeOrchestratorNativeSessionWithinScope(input, undefined, false, ownDiagnosticLease);
     }
     if (input.restartRecovery?.kind === "reattach_remote_runner"
       && input.restartRecovery.runId === input.execution.binding.runId
@@ -9424,7 +9424,7 @@ export async function executePaperclipNativeSession(input: {
         eq(heartbeatRuns.agentId, input.execution.binding.agentId), eq(heartbeatRuns.nativeIssueId, input.execution.binding.issueId),
       )).limit(1);
       if (stoppedRun && await readClaimedNativeStopRecovery(input.db, stoppedRun, input.leaseOwner)) {
-        return await executePaperclipNativeSessionWithinScope(input, undefined, true, ownDiagnosticLease);
+        return await executeOrchestratorNativeSessionWithinScope(input, undefined, true, ownDiagnosticLease);
       }
     }
     const workspaceRoot = input.execution.workspace.cwd;
@@ -9481,8 +9481,8 @@ export async function executePaperclipNativeSession(input: {
       return preparedInput;
     };
     return needsWarmRetirement
-      ? await executePaperclipNativeSessionWithinScope(input, prepareAttachments, false, ownDiagnosticLease)
-      : await executePaperclipNativeSessionWithinScope(await prepareAttachments(), undefined, false, ownDiagnosticLease);
+      ? await executeOrchestratorNativeSessionWithinScope(input, prepareAttachments, false, ownDiagnosticLease)
+      : await executeOrchestratorNativeSessionWithinScope(await prepareAttachments(), undefined, false, ownDiagnosticLease);
   } catch (error) {
     executionFailure = error;
     if (error instanceof NativeControllerRecoveryWaitingError) {
@@ -9591,9 +9591,9 @@ export async function executePaperclipNativeSession(input: {
   }
 }
 
-async function executePaperclipNativeSessionWithinScope(
-  input: Parameters<typeof executePaperclipNativeSession>[0],
-  prepareAfterClaim?: () => Promise<Parameters<typeof executePaperclipNativeSession>[0]>,
+async function executeOrchestratorNativeSessionWithinScope(
+  input: Parameters<typeof executeOrchestratorNativeSession>[0],
+  prepareAfterClaim?: () => Promise<Parameters<typeof executeOrchestratorNativeSession>[0]>,
   cleanupOnly = false,
   ownDiagnosticLease?: (lease: NativeDiagnosticLease) => void,
 ): Promise<AdapterExecutionResult> {
@@ -9602,16 +9602,16 @@ async function executePaperclipNativeSessionWithinScope(
   const runId = input.execution.binding.runId;
   const priorFlush = nativeRunRecoveryFlushers.get(runId);
   try {
-    return await executePaperclipNativeSessionAttempt(input, prepareAfterClaim, cleanupOnly, ownDiagnosticLease);
+    return await executeOrchestratorNativeSessionAttempt(input, prepareAfterClaim, cleanupOnly, ownDiagnosticLease);
   } finally {
     const current = nativeRunRecoveryFlushers.get(runId);
     if (current !== undefined && current !== priorFlush) nativeRunRecoveryFlushers.delete(runId);
   }
 }
 
-async function executePaperclipNativeSessionAttempt(
-  input: Parameters<typeof executePaperclipNativeSession>[0],
-  prepareAfterClaim?: () => Promise<Parameters<typeof executePaperclipNativeSession>[0]>,
+async function executeOrchestratorNativeSessionAttempt(
+  input: Parameters<typeof executeOrchestratorNativeSession>[0],
+  prepareAfterClaim?: () => Promise<Parameters<typeof executeOrchestratorNativeSession>[0]>,
   cleanupOnly = false,
   ownDiagnosticLease?: (lease: NativeDiagnosticLease) => void,
 ): Promise<AdapterExecutionResult> {
@@ -14021,7 +14021,7 @@ export function createRemoteRunnerProcessLauncher(input: {
       }
       // Do not keep runnerd as the foreground command of a provider RPC. Some
       // sandbox command/session transports impose a provider-side lifetime on
-      // that RPC even when Paperclip requests a longer timeout. Detach runnerd
+      // that RPC even when Orchestrator requests a longer timeout. Detach runnerd
       // into its own session instead; its own bounded diagnostics directory and
       // durable PRP state remain the authorities, and the controller monitors
       // the exact persisted process identity below.
@@ -14299,7 +14299,7 @@ export async function createRunnerdBackend(input: {
   try {
     input.executionContext?.signal.throwIfAborted();
     let retainedTransition: VerifiedWarmTransitionBinding | undefined;
-    // executePaperclipNativeSession holds the full session-scope claim and
+    // executeOrchestratorNativeSession holds the full session-scope claim and
     // verifies/migrates the durable root before it acquires the coordinator
     // lease. Avoid reclassifying the same root after that path has marked its
     // retained warm owner busy for this run. Direct backend construction still
@@ -14357,7 +14357,7 @@ async function prepareRemoteExternalRunner({ input, target, runner, root, identi
   const muse = input.execution.provider.kind === "muse";
   const checkpointFile = muse ? "muse-provider-state.json" : "dot-provider-state.json";
   const checkpointSchema = muse ? "paperclip.runner.muse-provider-state.v1" : "paperclip.runner.dot-provider-state.v1";
-  const runnerBinary = input.runnerRemoteBinaryPath?.trim() || resolvePaperclipRunnerBinary();
+  const runnerBinary = input.runnerRemoteBinaryPath?.trim() || resolveOrchestratorRunnerBinary();
   const remoteRoot = posix.join(target.remoteCwd, ".paperclip-runtime", "paperclip-runner");
   const remoteBinary = posix.join(remoteRoot, "bin", "orchestrator-runnerd");
   const runnerStateDirectory = posix.join(remoteRoot, "sessions",
@@ -14867,7 +14867,7 @@ async function createRunnerdBackendWithinSessionClaim(
     const recoveredProcess = input.restartRecovery?.kind === "reattach_existing_runner" ? input.restartRecovery.process : null;
     const externalExecution = input.execution;
     const externalOptions = {
-        stateDirectory: root, runnerBinary: remoteDot?.runnerBinary ?? resolvePaperclipRunnerBinary(),
+        stateDirectory: root, runnerBinary: remoteDot?.runnerBinary ?? resolveOrchestratorRunnerBinary(),
         runnerArtifact: input.controllerPersistence?.runnerArtifact,
         runnerReconnectGraceMs: remoteDot ? REMOTE_RUNNER_RECONNECT_GRACE_MS : undefined,
         recoverSemanticToolInput: input.controllerPersistence ? (call: { operationId: string; callId: string; input: unknown }) =>
@@ -14938,7 +14938,7 @@ async function createRunnerdBackendWithinSessionClaim(
     && input.controllerPersistence?.runnerArtifact !== undefined;
   const remoteClaude = remoteTarget !== null && input.execution.provider.kind === "acpx" && input.execution.provider.agent === "claude";
   const remoteClaudeRunnerBinary = remoteClaude && !adoptingPersistedRemoteRunner
-    ? await resolveRemotePaperclipRunnerBinary({ runner: remoteCommandRunner!, remoteCwd: remoteTarget!.remoteCwd, configuredPath: input.runnerRemoteBinaryPath })
+    ? await resolveRemoteOrchestratorRunnerBinary({ runner: remoteCommandRunner!, remoteCwd: remoteTarget!.remoteCwd, configuredPath: input.runnerRemoteBinaryPath })
     : null;
   const remoteClaudeTarget = remoteClaudeRunnerBinary ? runnerBinaryTarget(readFileSync(remoteClaudeRunnerBinary)) : null;
   const useBundledClaudePack = remoteClaude && !adoptingPersistedRemoteRunner && !input.runnerRemoteProviderPackPath?.trim();
@@ -15001,12 +15001,12 @@ async function createRunnerdBackendWithinSessionClaim(
   // The persisted admission owns a surviving runner's identity. Local release
   // files are launch inputs and may no longer exist on a replacement controller.
   const controllerRunnerBinary = adoptingPersistedRemoteRunner
-    ? input.runnerRemoteBinaryPath?.trim() || resolvePaperclipRunnerBinary()
+    ? input.runnerRemoteBinaryPath?.trim() || resolveOrchestratorRunnerBinary()
     : targetMatchedCodexArtifact
-    ? await timeController("runner_binary", () => resolveRemotePaperclipRunnerBinary({ runner: remoteCommandRunner!, remoteCwd: remoteTarget.remoteCwd, configuredPath: input.runnerRemoteBinaryPath }))
+    ? await timeController("runner_binary", () => resolveRemoteOrchestratorRunnerBinary({ runner: remoteCommandRunner!, remoteCwd: remoteTarget.remoteCwd, configuredPath: input.runnerRemoteBinaryPath }))
     : remoteTarget
-    ? remoteClaudeRunnerBinary || input.runnerRemoteBinaryPath?.trim() || remotePiCompanion?.runnerBinary || (useBundledRemoteImageAssets ? bundledRemoteRunnerBinary() : resolvePaperclipRunnerBinary())
-    : resolvePaperclipRunnerBinary();
+    ? remoteClaudeRunnerBinary || input.runnerRemoteBinaryPath?.trim() || remotePiCompanion?.runnerBinary || (useBundledRemoteImageAssets ? bundledRemoteRunnerBinary() : resolveOrchestratorRunnerBinary())
+    : resolveOrchestratorRunnerBinary();
   const selectProviderPackAuthority = (reattach: boolean) => requiresRemoteProviderPack ? resolveRemoteProviderPackAuthority({
     stateDirectory: root,
     binding: { companyId: input.execution.binding.companyId, agentId: input.execution.binding.agentId,
@@ -15490,7 +15490,7 @@ async function createRunnerdBackendWithinSessionClaim(
     if (!updated) throw new Error("runner_harness_backup_lease_missing");
   };
 
-  // A created lease may restore the backup when Paperclip destroyed its
+  // A created lease may restore the backup when Orchestrator destroyed its
   // source sandbox and no provider work followed the checkpoint.
   // The verified backup is reused by the restore, so files are hashed once.
   let retiredSourceBackup: VerifiedHarnessBackup | null = null;

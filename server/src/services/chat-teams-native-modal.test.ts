@@ -200,7 +200,7 @@ function invoke(
 }
 
 // This crosses the real pinned HTTP bridge, Teams event dispatch, adapter and
-// Chat SDK into Paperclip's callbacks. Only the instance JWT check is replaced;
+// Chat SDK into Orchestrator's callbacks. Only the instance JWT check is replaced;
 // this is not Microsoft tenant authentication, DB authorization or live proof.
 describe("Teams native task module adapter-to-runtime boundary", () => {
   const runtimes: ChatSdkEndpointRuntime[] = [];
@@ -303,7 +303,7 @@ describe("Teams native task module adapter-to-runtime boundary", () => {
     return { runtime, check, dispatch, onMessage };
   }
 
-  it("round-trips the Paperclip form through task/fetch and task/submit with exact opaque fields and source", async () => {
+  it("round-trips the Orchestrator form through task/fetch and task/submit with exact opaque fields and source", async () => {
     const form = questionForm();
     const onAction = vi.fn<ActionCallback>(async ({ event }) => {
       await event.openModal(form.modal);

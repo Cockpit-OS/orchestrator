@@ -124,7 +124,7 @@ export function createChatResourceReconciliation(db: Db, options: ResourceReconc
       for (const item of inventory.resources) {
         const resource = await upsertProviderResourceRow(tx, endpoint, item);
         if (resource) {
-          // Resource recovery reopens only bindings that Paperclip marked
+          // Resource recovery reopens only bindings that Orchestrator marked
           // unavailable. Completed historical tasks stay completed.
           await setResourceConversationAvailability(tx, endpoint, resource.id, true, new Date());
         }

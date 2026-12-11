@@ -24,7 +24,7 @@ import {
   resolveDefaultLogsDir,
   resolvePaperclipInstanceId,
 } from "../config/home.js";
-import { printPaperclipCliBanner } from "../utils/banner.js";
+import { printOrchestratorCliBanner } from "../utils/banner.js";
 
 type Section = "llm" | "database" | "logging" | "server" | "storage" | "secrets";
 
@@ -85,7 +85,7 @@ export async function configure(opts: {
   config?: string;
   section?: string;
 }): Promise<void> {
-  printPaperclipCliBanner();
+  printOrchestratorCliBanner();
   p.intro(pc.bgCyan(pc.black(" cockpit-orchestrator configure ")));
   const configPath = resolveConfigPath(opts.config);
 

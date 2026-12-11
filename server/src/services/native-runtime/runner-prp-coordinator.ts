@@ -23,7 +23,7 @@ import {
   projectNativeRuntimeRequest,
   registerNativeQuestionCommandTarget,
 } from "./native-question-bridge.js";
-import { PaperclipRunnerSemanticAuthority } from "./runner-semantic-authority.js";
+import { OrchestratorRunnerSemanticAuthority } from "./runner-semantic-authority.js";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -226,7 +226,7 @@ export function runnerPrpCoordinator(
       );
       if (!criterionIds) throw new Error("runner_prp_run_not_authorized");
 
-      const semanticAuthority = new PaperclipRunnerSemanticAuthority(db, {
+      const semanticAuthority = new OrchestratorRunnerSemanticAuthority(db, {
         companyId: input.companyId,
         issueId: input.issueId,
         runId: input.runId,

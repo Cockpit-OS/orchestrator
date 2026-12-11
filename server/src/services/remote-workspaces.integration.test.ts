@@ -580,7 +580,7 @@ suite("remote workspace lifecycle with real Postgres and independent filesystem 
     const childSaved = await saveRemoteWorkspace({ db, storage, workspace: childPrepared.workspace, runId: child.runId,
       lease: childPrepared.lease, target: childSandbox, assertOwned: async () => undefined });
     if (mode === "receipt missing") {
-      // An occupant without a Paperclip preparation or restore receipt is unknown.
+      // An occupant without an Orchestrator preparation or restore receipt is unknown.
       await fs.rm(path.join(prepared.remoteRoot, ".paperclip-runtime"), { recursive: true, force: true });
     }
     if (mode === "own restored root" || mode === "forged receipt") {

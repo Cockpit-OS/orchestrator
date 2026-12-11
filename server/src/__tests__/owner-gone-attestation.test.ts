@@ -104,7 +104,7 @@ describe("board confirmation that an unrecorded owner stopped", () => {
     expect((await lease(leaseId)).metadata).not.toHaveProperty("ownerGoneAttestation");
   });
 
-  it("does not ask about an owner Paperclip can judge, or a record with no task", async () => {
+  it("does not ask about an owner Orchestrator can judge, or a record with no task", async () => {
     const stamped = await seed({ bootId: "boot", pid: 7, hostHash: "another-host", processStartedAt: null });
     await pass();
     expect(await actionFor(stamped.issueId)).toBeUndefined();

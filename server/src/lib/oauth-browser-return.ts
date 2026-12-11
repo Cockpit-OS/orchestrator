@@ -6,7 +6,7 @@ import type { Request } from "express";
 // discovering the tool catalog routinely takes longer than that, so the
 // provider's timer wins and the browser never lands back in Paperclip even
 // though the connection completed. For a cross-site browser navigation, commit
-// a Paperclip document immediately and repeat the same request from it; the
+// an Orchestrator document immediately and repeat the same request from it; the
 // repeat is same-origin and does the slow work.
 export function isCrossSiteOAuthCallbackNavigation(req: Request): boolean {
   return req.get("sec-fetch-site") === "cross-site"

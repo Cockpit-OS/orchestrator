@@ -49,7 +49,7 @@ const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_ROUTINES_TEST_DATA
 const embeddedPostgresSupport = externalUrl ? { supported: true, reason: undefined } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 const originalSecretsProviderEnv = process.env.PAPERCLIP_SECRETS_PROVIDER;
-const originalPaperclipApiUrlEnv = process.env.PAPERCLIP_API_URL;
+const originalOrchestratorApiUrlEnv = process.env.PAPERCLIP_API_URL;
 
 if (!embeddedPostgresSupport.supported) {
   console.warn(
@@ -112,10 +112,10 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
 
   afterAll(async () => {
     await tempDb?.cleanup();
-    if (originalPaperclipApiUrlEnv === undefined) {
+    if (originalOrchestratorApiUrlEnv === undefined) {
       delete process.env.PAPERCLIP_API_URL;
     } else {
-      process.env.PAPERCLIP_API_URL = originalPaperclipApiUrlEnv;
+      process.env.PAPERCLIP_API_URL = originalOrchestratorApiUrlEnv;
     }
   });
 

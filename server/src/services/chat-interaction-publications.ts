@@ -223,7 +223,7 @@ export function nativeChatCheckbox(interaction: IssueThreadInteraction): Request
 /**
  * Slack and Telegram can render ordinary binary confirmations as inline buttons.
  * Confirmations that collect a rejection reason or authorize a credential,
- * connection, or tool side effect stay in Paperclip, where the complete
+ * connection, or tool side effect stay in Orchestrator, where the complete
  * governed review UI and permission checks are available.
  */
 export function nativeChatConfirmation(
@@ -551,7 +551,7 @@ export async function enqueueIssueInteractionChatPublications(
  *
  * The terminal publication shares the provider callback idempotency key. If a
  * provider click wins the race, its handler converges on the same row; if the
- * Paperclip UI wins, all still-issued callback tokens expire in this same
+ * Orchestrator UI wins, all still-issued callback tokens expire in this same
  * authoritative resolution transaction.
  */
 export async function enqueueTerminalIssueInteractionChatPublications(

@@ -1355,7 +1355,7 @@ function stableJsonEqual(left: unknown, right: unknown) {
   return JSON.stringify(stableJsonComparable(left)) === JSON.stringify(stableJsonComparable(right));
 }
 
-function isPaperclipBundledSkillKey(key: string) {
+function isOrchestratorBundledSkillKey(key: string) {
   return key.startsWith("paperclipai/paperclip/");
 }
 
@@ -1364,7 +1364,7 @@ function paperclipBundledFolderCategory(key: string, metadata?: unknown) {
   if (keyParts[0] === "cockpit-orchestrator" && keyParts[1] === "bundled" && keyParts[2]) {
     return keyParts[2];
   }
-  if (isPaperclipBundledSkillKey(key)) return "paperclip-core";
+  if (isOrchestratorBundledSkillKey(key)) return "paperclip-core";
   if (isPlainRecord(metadata) && asString(metadata.sourceKind) === "paperclip_bundled") {
     return "paperclip-core";
   }
@@ -1379,7 +1379,7 @@ function bundledFolderLabel(category: string) {
     .join(" ");
 }
 
-function stripDerivedPaperclipBundledMetadata(key: string, metadata: unknown): unknown {
+function stripDerivedOrchestratorBundledMetadata(key: string, metadata: unknown): unknown {
   if (metadata === null || metadata === undefined) return {};
   const comparable = stableJsonComparable(metadata);
   if (!isPlainRecord(comparable)) return comparable;
@@ -1393,9 +1393,9 @@ function stripDerivedPaperclipBundledMetadata(key: string, metadata: unknown): u
 
 function importedSkillMetadataEqual(existing: CompanySkill, values: ImportedSkillPersistValues) {
   const incomingMetadata = isPlainRecord(values.metadata) ? values.metadata : null;
-  if (isPaperclipBundledSkillKey(values.key) && asString(incomingMetadata?.sourceKind) === "paperclip_bundled") {
-    return JSON.stringify(stripDerivedPaperclipBundledMetadata(existing.key, existing.metadata))
-      === JSON.stringify(stripDerivedPaperclipBundledMetadata(values.key, values.metadata));
+  if (isOrchestratorBundledSkillKey(values.key) && asString(incomingMetadata?.sourceKind) === "paperclip_bundled") {
+    return JSON.stringify(stripDerivedOrchestratorBundledMetadata(existing.key, existing.metadata))
+      === JSON.stringify(stripDerivedOrchestratorBundledMetadata(values.key, values.metadata));
   }
   return stableJsonEqual(existing.metadata ?? null, values.metadata);
 }
@@ -2457,7 +2457,7 @@ function resolveManagedSkillsRoot(companyId: string) {
  * reserved subtrees, project-scanned skills, unmanaged `local_path` skills, and
  * all remote source types, which keep their own identity/update semantics.
  */
-function isPaperclipManagedRenameTarget(skill: CompanySkill): boolean {
+function isOrchestratorManagedRenameTarget(skill: CompanySkill): boolean {
   if (skill.sourceType !== "local_path") return false;
   if (getSkillMeta(skill).sourceKind !== "managed_local") return false;
   const skillDir = normalizeSkillDirectory(skill);
@@ -3163,7 +3163,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
     }
   }
 
-  async function reconcilePaperclipSkillFolders(companyId: string) {
+  async function reconcileOrchestratorSkillFolders(companyId: string) {
     const shippedSkills = await db
       .select({
         id: companySkills.id,
@@ -3223,7 +3223,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
     for (const skill of skills) {
       if (skill.sourceType !== "local_path") continue;
       if (asString(skill.metadata?.sourceKind) === "managed_local") continue;
-      if (isPaperclipBundledSkillKey(skill.key) || asString(skill.metadata?.sourceKind) === "paperclip_bundled") continue;
+      if (isOrchestratorBundledSkillKey(skill.key) || asString(skill.metadata?.sourceKind) === "paperclip_bundled") continue;
 
       if (!missingIds.has(skill.id)) {
         const metadata = getMissingSourceMarker(skill.metadata)
@@ -3296,7 +3296,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       }
       const bundledSkills = await measureRunPhase("skills.inventory.bundled", () => ensureBundledSkills(companyId));
       await measureRunPhase("skills.inventory.releases", () => ensureBundledSkillReleases(companyId, bundledSkills));
-      await measureRunPhase("skills.inventory.folders", () => reconcilePaperclipSkillFolders(companyId));
+      await measureRunPhase("skills.inventory.folders", () => reconcileOrchestratorSkillFolders(companyId));
       await measureRunPhase("skills.inventory.local_sources", () => reconcileLocalPathSkillSources(companyId));
     })();
 
@@ -4206,7 +4206,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
     await removeRuntimeSkillCache(managedRoot, skillId, async () => {
       try {
         result = await withSkillFileMutation(companyId, skillId, async (skill, tx) => {
-          if (!isPaperclipManagedRenameTarget(skill)) {
+          if (!isOrchestratorManagedRenameTarget(skill)) {
             throw unprocessable(
               "Only Orchestrator-managed skills can be renamed. Catalog, external, project-scanned, and unmanaged local skills are read-only.",
               { skillId: skill.id, sourceType: skill.sourceType, sourceKind: getSkillMeta(skill).sourceKind ?? null },
@@ -5415,7 +5415,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
 
         const existingBundledBySlug = acceptedSkills.find((skill) => (
           skill.slug === nextSkill.slug
-          && (isPaperclipBundledSkillKey(skill.key) || asString(skill.metadata?.sourceKind) === "paperclip_bundled")
+          && (isOrchestratorBundledSkillKey(skill.key) || asString(skill.metadata?.sourceKind) === "paperclip_bundled")
         )) ?? null;
         if (existingBundledBySlug) {
           candidates.push({
@@ -7445,7 +7445,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
             if (skill.sourceType !== "managed") {
               await fs.rm(resolveRuntimeSkillMaterializedPath(companyId, skill), { recursive: true, force: true });
             }
-            if (isPaperclipManagedRenameTarget(skill)) {
+            if (isOrchestratorManagedRenameTarget(skill)) {
               const source = normalizeSkillDirectory(skill)!;
               const stat = await fs.lstat(source).catch((error: NodeJS.ErrnoException) => {
                 if (error.code === "ENOENT") return null;

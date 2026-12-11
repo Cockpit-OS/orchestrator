@@ -5,7 +5,7 @@ import { registerLocalRuntimeApiServer } from "../../runtime-api.js";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { executePaperclipNativeSession, closeIdleWarmNativeSessionsForRestart, nativeSessionFailureSourceCode } from "../native-runtime/native-session-executor.js";
+import { executeOrchestratorNativeSession, closeIdleWarmNativeSessionsForRestart, nativeSessionFailureSourceCode } from "../native-runtime/native-session-executor.js";
 import { createHeartbeatRunOutput } from "./run-output.js";
 import { createHeartbeatRunControl } from "./run-control.js";
 import { callbacks as controlCallbacks } from "./__tests__/run-control-fixtures.js";
@@ -61,7 +61,7 @@ const diagnosticNativeFixture = vi.hoisted(() => ({
 }));
 vi.mock("../native-runtime/native-codex-runner.js", async importOriginal => {
   const actual = await importOriginal<typeof import("../native-runtime/native-codex-runner.js")>();
-  return { ...actual, resolvePaperclipRunnerBinary: () => diagnosticNativeFixture.enabled ? process.execPath : actual.resolvePaperclipRunnerBinary() };
+  return { ...actual, resolveOrchestratorRunnerBinary: () => diagnosticNativeFixture.enabled ? process.execPath : actual.resolveOrchestratorRunnerBinary() };
 });
 vi.mock("../../vendor/orchestrator-runner/index.js", async importOriginal => {
   const actual = await importOriginal<typeof import("../../vendor/orchestrator-runner/index.js")>();
@@ -322,7 +322,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
         nativeSource: { sourceInstanceId: event.sourceInstanceId, sourceEventId: event.sourceEventId,
           sourceSeq: event.sourceSeq, protocolSchemaVersion: 1, canonicalPayload: event as unknown as Record<string, unknown> } });
       if (!stalledAppend) await handlers.onPersistedNativeLog!(persisted.row.seq, formatNativeRunLogEvent(event));
-      const adapter = await executePaperclipNativeSession({ db, execution: execution as never,
+      const adapter = await executeOrchestratorNativeSession({ db, execution: execution as never,
         runnerInstanceId: "synthetic-controller", useRunnerd: true, onLog: (stream, chunk) => {
           const write = handlers.onLog(stream, chunk);
           if (chunk.includes("runnerd diagnostic")) diagnosticWrites.push(write);

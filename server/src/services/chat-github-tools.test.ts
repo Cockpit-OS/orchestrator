@@ -37,7 +37,7 @@ describe("GitHub review tool contract", () => {
     });
     expect(submit.schema).not.toHaveProperty("properties.findings.items.properties.category.enum");
   });
-  it("tells new bots which review sections Paperclip renders", () => {
+  it("tells new bots which review sections Orchestrator renders", () => {
     const submit = GITHUB_BOT_TOOLS.find(tool => tool.name === "submit_review")!;
     const properties = submit.schema.properties!;
     expect(properties.summary).toMatchObject({

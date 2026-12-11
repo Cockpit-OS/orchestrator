@@ -18,18 +18,18 @@ const config = {
   server: { host: "127.0.0.1", port: 3100 },
 } as PaperclipConfig;
 
-let previousPaperclipHome: string | undefined;
+let previousOrchestratorHome: string | undefined;
 let previousServiceManaged: string | undefined;
 
 beforeEach(() => {
-  previousPaperclipHome = process.env.PAPERCLIP_HOME;
+  previousOrchestratorHome = process.env.PAPERCLIP_HOME;
   previousServiceManaged = process.env.PAPERCLIP_SERVICE_MANAGED;
   process.env.PAPERCLIP_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-service-restart-"));
 });
 
 afterEach(() => {
-  if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-  else process.env.PAPERCLIP_HOME = previousPaperclipHome;
+  if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+  else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
   if (previousServiceManaged === undefined) delete process.env.PAPERCLIP_SERVICE_MANAGED;
   else process.env.PAPERCLIP_SERVICE_MANAGED = previousServiceManaged;
 });

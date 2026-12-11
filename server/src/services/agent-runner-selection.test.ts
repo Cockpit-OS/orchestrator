@@ -743,7 +743,7 @@ describe("Runner-only plugin environments", () => {
     state.kubernetesEnvironment.mockReset().mockResolvedValue(null); state.ssh.mockReset(); state.sandboxQualification.mockReset();
     state.pluginByKey.mockReset().mockResolvedValue(plugin({ supportsTasks: true }));
   });
-  it("offers only Paperclip Runner for Codex and Claude without a platform", async () => {
+  it("offers only Orchestrator Runner for Codex and Claude without a platform", async () => {
     const target = await resolveAgentRunnerTargetForCompany({} as never, "company", "computer");
     expect(target).toEqual({ driver: "plugin", runnerTasks: true });
     expect(state.pluginByKey).toHaveBeenCalledWith("acme.computers");
@@ -771,7 +771,7 @@ describe("Runner-only plugin environments", () => {
       .rejects.toThrow("The fake sandbox provider cannot execute runs.");
   });
 
-  it("saves a Claude agent on the plugin environment as Paperclip Runner", async () => {
+  it("saves a Claude agent on the plugin environment as Orchestrator Runner", async () => {
     const saved = await resolveNewAgentRunnerForCompany({} as never, "company", { adapterType: "claude_local", defaultEnvironmentId: "computer" });
     expect(saved).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude" } });
     const explicit = await resolveNewAgentRunnerForCompany({} as never, "company", { adapterType: "claude_local", runner: "paperclip", defaultEnvironmentId: "computer" });

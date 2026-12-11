@@ -202,7 +202,7 @@ describe("cursor_cloud execute", () => {
     expect(sdkAgent.send.mock.calls[0]?.[0]).toContain(description);
   });
 
-  it("creates a fresh Cursor agent and injects Paperclip env without CURSOR_API_KEY", async () => {
+  it("creates a fresh Cursor agent and injects Orchestrator env without CURSOR_API_KEY", async () => {
     const run = createMockRun({
       agentId: "agent-fresh",
       streamMessages: [
@@ -240,7 +240,7 @@ describe("cursor_cloud execute", () => {
       PAPERCLIP_API_KEY: "paperclip-run-jwt",
     });
     // When a run JWT is present the callback URL is retained so the worker can
-    // authenticate its Paperclip API calls.
+    // authenticate its Orchestrator API calls.
     expect(createMock.mock.calls[0]?.[0]?.cloud?.envVars).toHaveProperty("PAPERCLIP_API_URL");
     expect(createMock.mock.calls[0]?.[0]?.cloud?.envVars).not.toHaveProperty("CURSOR_API_KEY");
 
@@ -339,7 +339,7 @@ describe("cursor_cloud execute", () => {
     expect(onDispatch.mock.invocationCallOrder[0]).toBeLessThan(createMock.mock.invocationCallOrder[0]!);
   });
 
-  it("omits the Paperclip API callback when no run JWT is issued (remote worker cannot call home)", async () => {
+  it("omits the Orchestrator API callback when no run JWT is issued (remote worker cannot call home)", async () => {
     const run = createMockRun({ agentId: "agent-no-jwt" });
     const sdkAgent = createMockSdkAgent({ agentId: "agent-no-jwt", sendRun: run });
     createMock.mockResolvedValue(sdkAgent);
@@ -354,7 +354,7 @@ describe("cursor_cloud execute", () => {
     expect(envVars).not.toHaveProperty("PAPERCLIP_API_KEY");
     expect(envVars).not.toHaveProperty("PAPERCLIP_API_URL");
     expect(envVars).not.toHaveProperty("PAPERCLIP_API_BRIDGE_MODE");
-    // Informational Paperclip env (non-credential) still flows through.
+    // Informational Orchestrator env (non-credential) still flows through.
     expect(envVars).toMatchObject({
       PAPERCLIP_RUN_ID: "run-heartbeat-1",
       PAPERCLIP_AGENT_ID: "agent-1",
@@ -504,7 +504,7 @@ describe("cursor_cloud execute", () => {
     expect(sdkAgent.send).toHaveBeenCalledTimes(1);
   });
 
-  it("maps non-finished Cursor results to failing Paperclip runs", async () => {
+  it("maps non-finished Cursor results to failing Orchestrator runs", async () => {
     const cancelledRun = createMockRun({
       id: "run-cancelled",
       agentId: "agent-cancelled",

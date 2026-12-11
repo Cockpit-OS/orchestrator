@@ -323,7 +323,7 @@ export function createDiscordRootThreads(db: Db, options: DiscordRootThreadsOpti
         } catch (error) {
           // The durable provisional receipt owns recovery. Do not let a
           // transient REST failure escape the Gateway event handler or ask the
-          // adapter to create the same thread outside Paperclip's lifecycle
+          // adapter to create the same thread outside Orchestrator's lifecycle
           // fence.
           logger.warn(
             {
@@ -368,7 +368,7 @@ export function createDiscordRootThreads(db: Db, options: DiscordRootThreadsOpti
         });
         if (promoted)
           scheduleConversationDrain(configuredEndpoint.id, threadId);
-        // Paperclip created the provider thread inside its credential/reach
+        // Orchestrator created the provider thread inside its credential/reach
         // lease. Returning false prevents the adapter from creating it again;
         // the durable drain owns the remaining task mutation.
         return false;

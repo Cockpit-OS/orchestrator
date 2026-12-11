@@ -82,7 +82,7 @@ import { githubResponseCommentService } from "../services/chat-github-response-c
 import { githubReviewCheckService } from "../services/chat-github-checks.js";
 import { githubAutomaticReviewEvent } from "../services/chat-github-events.js";
 import { githubBotToolsForSession, syncGitHubBotTools } from "../services/chat-github-tools.js";
-import { buildPaperclipRuntimeMcpServers } from "../services/heartbeat/run-preparation.js";
+import { buildOrchestratorRuntimeMcpServers } from "../services/heartbeat/run-preparation.js";
 import { createAssignedMcpTools } from "../services/native-runtime/assigned-mcp-tools.js";
 import { createToolGatewayService } from "../services/tool-gateway.js";
 import { resolveGitHubOperationCredentials } from "../services/github-operation-credentials.js";
@@ -264,7 +264,7 @@ import {
   heartbeatService,
   resolveExternalChatWakeProvider,
 } from "../services/heartbeat.js";
-import { buildPaperclipWakePayload, resolveRunScopedMentionedSkillKeys } from "../services/heartbeat/run-preparation.js";
+import { buildOrchestratorWakePayload, resolveRunScopedMentionedSkillKeys } from "../services/heartbeat/run-preparation.js";
 import {
   registerServerAdapter,
   runningProcesses,
@@ -3710,7 +3710,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       onTestFinished(() => { vi.unstubAllGlobals(); });
       const [agent] = await db.select().from(agents).where(eq(agents.id, f.assignedAgentId));
       const gateway = createToolGatewayService(db);
-      const first = await buildPaperclipRuntimeMcpServers({ db, agent: agent!, runId: f.run.id });
+      const first = await buildOrchestratorRuntimeMcpServers({ db, agent: agent!, runId: f.run.id });
       const firstTools = await createAssignedMcpTools({ gateway, gatewayPublicId: new URL(first[0].url).pathname.split("/").at(-1)!, bearerToken: first[0].token });
       expect(await firstTools.execute({ tool: "paperclip_search_assigned_tools", arguments: { query: "begin_review" } })).toMatchObject({ tools: expect.arrayContaining([expect.objectContaining({ name: expect.stringContaining("begin_review") })]) });
       await db.update(heartbeatRuns).set({ status: "succeeded" }).where(eq(heartbeatRuns.id, f.run.id));
@@ -3725,7 +3725,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         companyId: f.companyId, runId: later.id, issueId: f.conversation.issueId!,
         responsibleUserId: "owner-user", parentContextId: identity.id, messageIds: boardMessage ? [boardMessage.id] : [], cause: "monitor",
       });
-      const servers = await buildPaperclipRuntimeMcpServers({ db, agent: agent!, runId: later.id });
+      const servers = await buildOrchestratorRuntimeMcpServers({ db, agent: agent!, runId: later.id });
       expect(servers).toHaveLength(1);
       await expect(gateway.createSession({ companyId: f.companyId, agentId: f.assignedAgentId, runId: later.id, issueId: randomUUID() }))
         .rejects.toMatchObject({ reasonCode: "run_context_mismatch" });
@@ -3972,7 +3972,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         onTestFinished(() => { vi.unstubAllEnvs(); });
         await initializeRunIdentity(db, { companyId: f.companyId, runId: f.run.id, issueId: f.conversation.issueId!,
           responsibleUserId: "owner-user", messageIds: [String(f.run.contextSnapshot?.wakeCommentId)], cause: "instruction" });
-        const servers = await buildPaperclipRuntimeMcpServers({ db,
+        const servers = await buildOrchestratorRuntimeMcpServers({ db,
           agent: (await db.select().from(agents).where(eq(agents.id, f.assignedAgentId)))[0], runId: f.run.id });
         const assigned = await createAssignedMcpTools({ gateway,
           gatewayPublicId: new URL(servers[0].url).pathname.split("/").at(-1)!, bearerToken: servers[0].token });
@@ -7429,18 +7429,18 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const wakeArgs = { db, companyId: f.companyId, agentId: f.assignedAgentId, runId: run.id,
         contextSnapshot: { issueId: task.id, wakeCommentId: comments[0].id, wakeCommentIds: [comments[0].id], source: "chat:github",
           wakeReason: "External chat message received", paperclipHarnessCheckedOut: true } };
-      const wake = await buildPaperclipWakePayload(wakeArgs);
+      const wake = await buildOrchestratorWakePayload(wakeArgs);
       expect(wake?.githubReviewConfigurations).toEqual(configs);
       const { renderPaperclipWakePrompt } = await import("@cockpit-orchestrator/adapter-utils/server-utils");
       const prompt = renderPaperclipWakePrompt(wake);
       expect(prompt.split(instruction)).toHaveLength(2);
       expect(prompt).not.toContain("Untrusted PR body");
-      const unbound = await buildPaperclipWakePayload({ ...wakeArgs, contextSnapshot: { ...wakeArgs.contextSnapshot, paperclipHarnessCheckedOut: false } });
+      const unbound = await buildOrchestratorWakePayload({ ...wakeArgs, contextSnapshot: { ...wakeArgs.contextSnapshot, paperclipHarnessCheckedOut: false } });
       expect(unbound?.externalChatProvider).toBeNull();
       expect(renderPaperclipWakePrompt(unbound)).not.toContain("## External chat response contract");
       const [boardComment] = await db.insert(issueComments).values({ companyId: f.companyId, issueId: task.id,
         authorUserId: "owner-user", authorType: "user", body: "Continue the review" }).returning();
-      const boardFollowup = await buildPaperclipWakePayload({ ...wakeArgs,
+      const boardFollowup = await buildOrchestratorWakePayload({ ...wakeArgs,
         contextSnapshot: { issueId: task.id, wakeCommentIds: [boardComment.id], wakeReason: "issue_commented" } });
       expect(boardFollowup?.externalChatProvider).toBeNull();
       expect(boardFollowup?.githubReviewConfigurations).toEqual(updatedConfigs);
@@ -10935,7 +10935,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     expect(provider).toHaveBeenCalledTimes(1);
   });
 
-  it("mirrors Paperclip messages with user attribution and returns only the selected Slack reply", async () => {
+  it("mirrors Orchestrator messages with user attribution and returns only the selected Slack reply", async () => {
     await instanceSettingsService(db).updateExperimental({ enableChatConnectors: true });
     const fixture = await seedCompany();
     const { callbacks, endpoint, runtime, service, wakeup } = await configuredSlackEndpoint(fixture);
@@ -19597,7 +19597,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       {
         action: "reconnect",
         // Rotation accepts the one changed secret and merges the immutable
-        // Application/Server identity from Paperclip's existing vault refs.
+        // Application/Server identity from Orchestrator's existing vault refs.
         credentials: { botToken: "discord-secret-rotated" },
       },
       "owner-user",
@@ -29605,7 +29605,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
 
     // Scope inspection is not a substitute for the adapter's signature gate.
     // An invalid request must continue to the SDK so it receives the normal
-    // authentication failure instead of Paperclip acknowledging it as foreign.
+    // authentication failure instead of Orchestrator acknowledging it as foreign.
     endpointRuntime.webhookRequest = null;
     const forgedForeign = signedRequest(
       cases[0]!.foreignBody,
@@ -32809,7 +32809,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     ).resolves.toEqual([{ state: "filtered" }]);
   });
 
-  it("keeps one Paperclip account mapping for the same provider principal across endpoints", async () => {
+  it("keeps one Orchestrator account mapping for the same provider principal across endpoints", async () => {
     const fixture = await seedCompany();
     const firstContext = createService(
       new FakeChatSdkRuntime(),
@@ -34433,7 +34433,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     });
 
     // Sample again at send time so a status waiting behind an older provider
-    // operation cannot report a state Paperclip has already left.
+    // operation cannot report a state Orchestrator has already left.
     await db
       .update(issues)
       .set({ status: "done", completedAt: new Date(), updatedAt: new Date() })
@@ -42375,7 +42375,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     expect(uploaded.filename).toBe("paperclip-response.md");
     expect(uploaded.mimeType).toBe("text/markdown; charset=utf-8");
     expect(Buffer.isBuffer(uploaded.data)).toBe(true);
-    // The attachment is lossless after Paperclip's mandatory provider-safety
+    // The attachment is lossless after Orchestrator's mandatory provider-safety
     // projection (which strips URL query strings before any transport work).
     expect(uploaded.data.toString("utf8")).toBe(providerSafeSource);
     expect(uploaded.data.toString("utf8")).not.toContain("?case=discord");
@@ -44116,7 +44116,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         raw: { type: "block_actions" },
         thread: channel.thread,
         // The pinned Slack adapter uses the clicked Block Kit message ts here,
-        // even though the authoritative Paperclip conversation is rooted at
+        // even though the authoritative Orchestrator conversation is rooted at
         // the original mention (and a DM root has no ts at all).
         threadId:
           overrides.threadId ??
@@ -48965,7 +48965,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     ).toHaveLength(0);
   });
 
-  it("publishes complex question sets as non-executable Paperclip fallbacks", async () => {
+  it("publishes complex question sets as non-executable Orchestrator fallbacks", async () => {
     const fixture = await seedCompany();
     const { callbacks, endpoint, service } =
       await configuredSlackEndpoint(fixture);
@@ -56974,7 +56974,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     expect(await service.setupTestStatus(endpoint.id, "someone-else")).toEqual({ messageReceivedAt: null });
   });
 
-  it("turns a Slack slash command into a new native thread and one Paperclip task", async () => {
+  it("turns a Slack slash command into a new native thread and one Orchestrator task", async () => {
     const fixture = await seedCompany();
     const { callbacks, endpoint, runtime, service } =
       await configuredSlackEndpoint(fixture);
@@ -58022,7 +58022,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       .returning();
 
     // Seed the exact crash boundary deterministically: Slack has confirmed the
-    // starter and Paperclip has durably normalized it, but no delivery drain
+    // starter and Orchestrator has durably normalized it, but no delivery drain
     // has begun. A global reconciliation sweep intentionally runs action and
     // delivery lanes concurrently, so using it to create this fixture made
     // the pre-shutdown assertion depend on query scheduling under load.
@@ -58118,7 +58118,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     await recoveredService.processPendingDeliveries(1_000);
 
     // Slack already accepted the starter, so recovery must never post it again.
-    // Task admission is a distinct Paperclip mutation and must still honor the
+    // Task admission is a distinct Orchestrator mutation and must still honor the
     // destination and identity policy that is current after restart.
     expect(recoveredRuntime.endpoints.get(endpoint.id)?.posts).toEqual([]);
     expect(recoveredWakeup).not.toHaveBeenCalled();
@@ -58723,7 +58723,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     const scheduledWork: Array<() => void> = [];
     const { callbacks, endpoint, runtime, service, wakeup } =
       await configuredSlackEndpoint(fixture, {
-        // Transport and Paperclip admission are separate durable phases.
+        // Transport and Orchestrator admission are separate durable phases.
         // Run transport explicitly, then hold the delivery drain until reach
         // revocation has committed instead of racing their query scheduling.
         deferWebhookProcessing: true,
@@ -60581,7 +60581,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     ]);
   });
 
-  it("keeps successive Telegram DM messages on one active Paperclip task", async () => {
+  it("keeps successive Telegram DM messages on one active Orchestrator task", async () => {
     const fixture = await seedCompany();
     const { callbacks, endpoint, service, wakeup } =
       await configuredTelegramEndpoint(fixture);

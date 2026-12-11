@@ -47,7 +47,7 @@ import {
   resetRuntimeServicesForTests,
   resetRuntimeServicePortReservationsForTests,
   MANAGED_RUNTIME_PUBLIC_URL_ENV,
-  resolveManagedPaperclipRuntimePublicOrigin,
+  resolveManagedOrchestratorRuntimePublicOrigin,
   resolveRuntimeProvisionCommand,
   resolveWorkspaceRuntimeReadinessTimeoutSec,
   resolveShell,
@@ -472,7 +472,7 @@ afterEach(async () => {
 });
 
 describe("sanitizeRuntimeServiceBaseEnv", () => {
-  it("removes inherited Paperclip and pnpm auth flags before spawning runtime services", () => {
+  it("removes inherited Orchestrator and pnpm auth flags before spawning runtime services", () => {
     const sanitized = sanitizeRuntimeServiceBaseEnv({
       PATH: process.env.PATH,
       DATABASE_URL: "postgres://example.test/paperclip",
@@ -496,20 +496,20 @@ describe("sanitizeRuntimeServiceBaseEnv", () => {
   });
 });
 
-describe("resolveManagedPaperclipRuntimePublicOrigin", () => {
+describe("resolveManagedOrchestratorRuntimePublicOrigin", () => {
   const baseInput = {
     serviceName: "paperclip-dev",
     command: "pnpm dev --bind lan",
   };
 
   it("leaves explicit operator origin configuration unchanged", () => {
-    expect(resolveManagedPaperclipRuntimePublicOrigin({
+    expect(resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: { PAPERCLIP_PUBLIC_URL: "https://operator.example.com" },
       exposedUrl: "https://managed-worktree.example.com",
     })).toBeNull();
 
-    expect(resolveManagedPaperclipRuntimePublicOrigin({
+    expect(resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: { BETTER_AUTH_URL: "https://auth.example.com" },
       exposedUrl: "https://managed-worktree.example.com",
@@ -517,13 +517,13 @@ describe("resolveManagedPaperclipRuntimePublicOrigin", () => {
   });
 
   it("infers browser-reachable HTTPS and loopback origins", () => {
-    expect(resolveManagedPaperclipRuntimePublicOrigin({
+    expect(resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
       exposedUrl: "https://paperclip-dev.tail29c1aa.ts.net/path?ignored=true",
       exposedUrlTemplate: "https://{{workspace.branchName}}.tail29c1aa.ts.net",
     })).toBe("https://paperclip-dev.tail29c1aa.ts.net");
-    expect(resolveManagedPaperclipRuntimePublicOrigin({
+    expect(resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
       exposedUrl: "http://127.0.0.1:45439",
@@ -531,12 +531,12 @@ describe("resolveManagedPaperclipRuntimePublicOrigin", () => {
   });
 
   it("rejects internal-only and unsafe inferred origins with actionable guidance", () => {
-    expect(() => resolveManagedPaperclipRuntimePublicOrigin({
+    expect(() => resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
       exposedUrl: "http://paperclip-dev:45439",
     })).toThrow(/internal-only.*Configure PAPERCLIP_PUBLIC_URL or BETTER_AUTH_URL/);
-    expect(() => resolveManagedPaperclipRuntimePublicOrigin({
+    expect(() => resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
       exposedUrl: "http://10.0.0.8:45439",
@@ -544,14 +544,14 @@ describe("resolveManagedPaperclipRuntimePublicOrigin", () => {
   });
 
   it("keeps interpolated hostnames inside the operator-configured domain", () => {
-    expect(() => resolveManagedPaperclipRuntimePublicOrigin({
+    expect(() => resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
       exposedUrl: "https://evil.com/workaround.tail29c1aa.ts.net",
       exposedUrlTemplate: "https://{{workspace.branchName}}.tail29c1aa.ts.net",
     })).toThrow(/outside the hostname boundary configured by expose\.urlTemplate/);
 
-    expect(() => resolveManagedPaperclipRuntimePublicOrigin({
+    expect(() => resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
       exposedUrl: "https://managed-worktree.paperclip.dev",
@@ -4250,15 +4250,15 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
 describe("ensureRuntimeServicesForRun", () => {
   function configureRuntimeProvisionTestHome(workspaceRoot: string, suffix: string) {
-    const previousPaperclipHome = process.env.PAPERCLIP_HOME;
-    const previousPaperclipInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
+    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     process.env.PAPERCLIP_HOME = workspaceRoot;
     process.env.PAPERCLIP_INSTANCE_ID = `${suffix}-${randomUUID()}`;
     return () => {
-      if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousPaperclipHome;
-      if (previousPaperclipInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousPaperclipInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
+      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
     };
   }
 
@@ -4315,7 +4315,7 @@ describe("ensureRuntimeServicesForRun", () => {
 
   it.each(["configured", "builtin"] as const)("suppresses %s runtime provision scripts for remote runs without disabling local provisioning", async kind => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-remote-runtime-provision-"));
-    const restorePaperclipEnv = configureRuntimeProvisionTestHome(workspaceRoot, "remote-runtime-provision");
+    const restoreOrchestratorEnv = configureRuntimeProvisionTestHome(workspaceRoot, "remote-runtime-provision");
     const marker = path.join(workspaceRoot, "runtime-script-ran");
     const command = `printf host-runtime > '${marker}'`;
     await fs.mkdir(path.join(workspaceRoot, "scripts"));
@@ -4337,13 +4337,13 @@ describe("ensureRuntimeServicesForRun", () => {
     } finally {
       await stopRuntimeServicesForExecutionWorkspace({ executionWorkspaceId: input.executionWorkspaceId, workspaceCwd: workspaceRoot });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      restorePaperclipEnv();
+      restoreOrchestratorEnv();
     }
   });
 
   it("runs runtime provisioning once when service starts race for the same workspace", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-provision-race-"));
-    const restorePaperclipEnv = configureRuntimeProvisionTestHome(workspaceRoot, "runtime-provision-race");
+    const restoreOrchestratorEnv = configureRuntimeProvisionTestHome(workspaceRoot, "runtime-provision-race");
     const counterPath = path.join(workspaceRoot, "runtime-provision-count.txt");
     const provisionScript = [
       "const fs = require('node:fs');",
@@ -4382,13 +4382,13 @@ describe("ensureRuntimeServicesForRun", () => {
         workspaceCwd: workspaceRoot,
       });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      restorePaperclipEnv();
+      restoreOrchestratorEnv();
     }
   });
 
   it("logs runtime provisioning failure and retries it on the next service start", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-provision-retry-"));
-    const restorePaperclipEnv = configureRuntimeProvisionTestHome(workspaceRoot, "runtime-provision-retry");
+    const restoreOrchestratorEnv = configureRuntimeProvisionTestHome(workspaceRoot, "runtime-provision-retry");
     const attemptPath = path.join(workspaceRoot, "runtime-provision-attempt.txt");
     const provisionScript = [
       "const fs = require('node:fs');",
@@ -4434,13 +4434,13 @@ describe("ensureRuntimeServicesForRun", () => {
         workspaceCwd: workspaceRoot,
       });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      restorePaperclipEnv();
+      restoreOrchestratorEnv();
     }
   });
 
   it("records the built-in deferred seed as failed when its manifest is not verified", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-workspace-seed-operation-"));
-    const restorePaperclipEnv = configureRuntimeProvisionTestHome(workspaceRoot, "workspace-seed-operation");
+    const restoreOrchestratorEnv = configureRuntimeProvisionTestHome(workspaceRoot, "workspace-seed-operation");
     const scriptsDir = path.join(workspaceRoot, "scripts");
     const markerDir = path.join(workspaceRoot, ".paperclip");
     await fs.mkdir(scriptsDir, { recursive: true });
@@ -4492,13 +4492,13 @@ describe("ensureRuntimeServicesForRun", () => {
         workspaceCwd: workspaceRoot,
       });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      restorePaperclipEnv();
+      restoreOrchestratorEnv();
     }
   });
 
   it("keeps an explicit command matching the built-in seed command as runtime provisioning", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-explicit-runtime-provision-"));
-    const restorePaperclipEnv = configureRuntimeProvisionTestHome(workspaceRoot, "explicit-runtime-provision");
+    const restoreOrchestratorEnv = configureRuntimeProvisionTestHome(workspaceRoot, "explicit-runtime-provision");
     const scriptsDir = path.join(workspaceRoot, "scripts");
     await fs.mkdir(scriptsDir, { recursive: true });
     await fs.writeFile(
@@ -4535,13 +4535,13 @@ describe("ensureRuntimeServicesForRun", () => {
         workspaceCwd: workspaceRoot,
       });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      restorePaperclipEnv();
+      restoreOrchestratorEnv();
     }
   });
 
   it("does not create a runtime provision operation when the command is absent", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-provision-noop-"));
-    const restorePaperclipEnv = configureRuntimeProvisionTestHome(workspaceRoot, "runtime-provision-noop");
+    const restoreOrchestratorEnv = configureRuntimeProvisionTestHome(workspaceRoot, "runtime-provision-noop");
     const workspace = buildWorkspace(workspaceRoot);
     const config = runtimeProvisionTestConfig({});
     const { recorder, operations } = createWorkspaceOperationRecorderDouble();
@@ -4558,14 +4558,14 @@ describe("ensureRuntimeServicesForRun", () => {
         workspaceCwd: workspaceRoot,
       });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      restorePaperclipEnv();
+      restoreOrchestratorEnv();
     }
   });
 
   it("preserves the selected persisted runtime id when starting one configured service", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-selected-id-"));
     const workspace = buildWorkspace(workspaceRoot);
-    const restorePaperclipEnv = configureRuntimeProvisionTestHome(workspaceRoot, "runtime-selected-id");
+    const restoreOrchestratorEnv = configureRuntimeProvisionTestHome(workspaceRoot, "runtime-selected-id");
     const runtimeServiceId = randomUUID();
     const config = runtimeProvisionTestConfig({});
 
@@ -4584,7 +4584,7 @@ describe("ensureRuntimeServicesForRun", () => {
         workspaceCwd: workspaceRoot,
       });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      restorePaperclipEnv();
+      restoreOrchestratorEnv();
     }
   });
 
@@ -4619,7 +4619,7 @@ describe("ensureRuntimeServicesForRun", () => {
     expect(services).toEqual([]);
   });
 
-  it("enables UI dev middleware by default for managed Paperclip worktree runtimes", async () => {
+  it("enables UI dev middleware by default for managed Orchestrator worktree runtimes", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-ui-dev-"));
     const workspace = buildWorkspace(workspaceRoot);
     const serviceScript =
@@ -4759,7 +4759,7 @@ describe("ensureRuntimeServicesForRun", () => {
     }
   }, 15_000);
 
-  it("requires Paperclip dev runtime services to pass /api/health readiness", async () => {
+  it("requires Orchestrator dev runtime services to pass /api/health readiness", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-health-"));
     const workspace = buildWorkspace(workspaceRoot);
     const runId = "run-paperclip-health";
@@ -4815,7 +4815,7 @@ describe("ensureRuntimeServicesForRun", () => {
     }
   });
 
-  it("replaces a reused Paperclip dev runtime whose 2xx health payload is unhealthy", async () => {
+  it("replaces a reused Orchestrator dev runtime whose 2xx health payload is unhealthy", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-misreported-health-"));
     const workspace = buildWorkspace(workspaceRoot);
     const serviceCommand =
@@ -4860,7 +4860,7 @@ describe("ensureRuntimeServicesForRun", () => {
     }
   }, 30_000);
 
-  it("reuses a shared Paperclip dev runtime after one transient unhealthy response", async () => {
+  it("reuses a shared Orchestrator dev runtime after one transient unhealthy response", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-transient-health-"));
     const workspace = buildWorkspace(workspaceRoot);
     const serviceCommand =
@@ -5062,7 +5062,7 @@ describe("ensureRuntimeServicesForRun", () => {
       branchName: "PAP-874-chat-speed-issues",
       worktreePath: worktreeWorkspaceRoot,
     };
-    // A Paperclip dev runtime must answer `/api/health` semantically before it may
+    // A Orchestrator dev runtime must answer `/api/health` semantically before it may
     // be published, so the fake serves the same shape a real one does.
     const serviceCommand =
       "node -e \"require('node:http').createServer((req,res)=>{if(req.url==='/api/health'){res.setHeader('content-type','application/json');res.end(JSON.stringify({status:'ok'}));return;}res.end(process.env.PAPERCLIP_HOME)}).listen(Number(process.env.PORT), '127.0.0.1')\"";
@@ -5145,7 +5145,7 @@ describe("ensureRuntimeServicesForRun", () => {
     expect(await executionResponse.text()).toBe(path.join(worktreeWorkspaceRoot, ".paperclip", "runtime-services"));
   });
 
-  it("does not leak parent Paperclip instance env into runtime service commands", async () => {
+  it("does not leak parent Orchestrator instance env into runtime service commands", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-env-"));
     const workspace = buildWorkspace(workspaceRoot);
     const envCapturePath = path.join(workspaceRoot, "captured-env.json");
@@ -6716,8 +6716,8 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
   it("persists provisioning before starting and excludes provision time from readiness timeout", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-slow-control-"));
     const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-control-home-"));
-    const previousPaperclipHome = process.env.PAPERCLIP_HOME;
-    const previousPaperclipInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
+    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     process.env.PAPERCLIP_HOME = paperclipHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-control-${randomUUID()}`;
 
@@ -6930,10 +6930,10 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
         workspaceCwd: workspaceRoot,
       });
       await fs.rm(paperclipHome, { recursive: true, force: true });
-      if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousPaperclipHome;
-      if (previousPaperclipInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousPaperclipInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
+      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
     }
   }, 15_000);
 
@@ -7061,15 +7061,15 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
 
   async function createRuntimeHome() {
     const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-port-home-"));
-    const previousPaperclipHome = process.env.PAPERCLIP_HOME;
-    const previousPaperclipInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
+    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     process.env.PAPERCLIP_HOME = paperclipHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-ports-${randomUUID()}`;
     return async () => {
-      if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousPaperclipHome;
-      if (previousPaperclipInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousPaperclipInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
+      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
       await fs.rm(paperclipHome, { recursive: true, force: true });
     };
   }
@@ -7977,8 +7977,8 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
     // — and must never keep its HTTP URL as a healthy fallback.
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-https-backfill-"));
     const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-home-"));
-    const previousPaperclipHome = process.env.PAPERCLIP_HOME;
-    const previousPaperclipInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
+    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     const previousHttpsMode = process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS;
     process.env.PAPERCLIP_HOME = paperclipHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-https-backfill-${randomUUID()}`;
@@ -8127,7 +8127,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       await expect(fetch(`http://127.0.0.1:${legacyPort}`)).resolves.toMatchObject({ ok: true });
       expect(brokerCalls).toEqual([]);
 
-      // ---- Deploy: the feature turns on and Paperclip restarts. ----
+      // ---- Deploy: the feature turns on and Orchestrator restarts. ----
       await resetRuntimeServicesForTests();
       delete process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS;
       installExposureDeps();
@@ -8175,10 +8175,10 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       await resetRuntimeServicesForTests();
       await fs.rm(paperclipHome, { recursive: true, force: true });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousPaperclipHome;
-      if (previousPaperclipInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousPaperclipInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
+      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
       if (previousHttpsMode === undefined) delete process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS;
       else process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS = previousHttpsMode;
     }
@@ -8309,7 +8309,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
   it("re-adopts a live service whose shell command differs from the surviving process argv", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-pnpm-reconcile-"));
     const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-home-"));
-    const previousPaperclipHome = process.env.PAPERCLIP_HOME;
+    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     const previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     process.env.PAPERCLIP_HOME = paperclipHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-pnpm-reconcile-${randomUUID()}`;
@@ -8518,8 +8518,8 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
         }
       }
       await resetRuntimeServicesForTests();
-      if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousPaperclipHome;
+      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
       if (previousInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
       else process.env.PAPERCLIP_INSTANCE_ID = previousInstanceId;
       await fs.rm(paperclipHome, { recursive: true, force: true });

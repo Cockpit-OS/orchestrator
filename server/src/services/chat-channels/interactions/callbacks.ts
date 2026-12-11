@@ -603,7 +603,7 @@ export function createChatInteractionCallbacks(db: Db, options: InteractionCallb
     );
     // Executable external actions are deliberately stricter than ordinary
     // sponsored-guest messages. They require a current endpoint-scoped link to
-    // an active non-viewer Paperclip member, and never run as a guest sponsor.
+    // an active non-viewer Orchestrator member, and never run as a guest sponsor.
     if (
       principal.linkedDenied ||
       !principal.userId ||
@@ -683,7 +683,7 @@ export function createChatInteractionCallbacks(db: Db, options: InteractionCallb
     // The opaque provider action is the immutable link to the original
     // publication. Resolve the conversation from that token, then verify the
     // provider's thread independently; never trust a callback message id to
-    // select a Paperclip task.
+    // select an Orchestrator task.
     const conversation = await db
       .select()
       .from(chatConversations)

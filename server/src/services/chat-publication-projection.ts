@@ -237,7 +237,7 @@ function truncateByCodePoint(input: string, limit: number): string {
 }
 
 /**
- * The only text projection allowed to cross from Paperclip into a provider.
+ * The only text projection allowed to cross from Orchestrator into a provider.
  * It strips internal reasoning/tool/log content, redacts credentials, removes
  * dangerous or token-bearing links, and neutralizes provider-wide mentions.
  */

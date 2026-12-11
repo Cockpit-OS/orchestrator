@@ -327,7 +327,7 @@ export function createChatConfiguration(db: Db, options: ChatConfigurationOption
           }
           // Fail closed for any legacy or racing delivery that remained open
           // while this endpoint was paused. Resume must never execute traffic
-          // that Paperclip acknowledged during the inactive interval.
+          // that Orchestrator acknowledged during the inactive interval.
           await notifyChatDeliveryWork(tx);
           await tx
             .update(chatDeliveries)

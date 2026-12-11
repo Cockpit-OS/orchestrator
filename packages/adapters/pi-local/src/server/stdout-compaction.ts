@@ -3,7 +3,7 @@ import { parseJson } from "@cockpit-orchestrator/adapter-utils/server-utils";
 
 /**
  * Stateful JSONL compaction for Pi `--mode json` stdout before it enters
- * the Paperclip run-log pipeline.
+ * the Orchestrator run-log pipeline.
  *
  * Pi emits `message_update` events that repeat the FULL cumulative assistant
  * message on every streaming delta. Persisting each line makes run-log size
@@ -14,7 +14,7 @@ import { parseJson } from "@cockpit-orchestrator/adapter-utils/server-utils";
  * can split a secret across the cut boundary. The server re-caps after
  * redaction; oversized content is its responsibility.
  *
- * Tool update streams become throttled Paperclip progress events so the
+ * Tool update streams become throttled Orchestrator progress events so the
  * stale-run watchdog's `lastOutputAt` stays fresh during long tools.
  */
 

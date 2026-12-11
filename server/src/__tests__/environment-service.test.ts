@@ -26,7 +26,7 @@ import {
   startEmbeddedPostgresTestDatabase,
 } from "./helpers/embedded-postgres.js";
 import { environmentService } from "../services/environments.ts";
-import { attachPaperclipSessionMetadataToSessionParams, buildEffectiveRunSessionConfigMetadata, resolveTaskSessionConfigFreshness } from "../services/heartbeat/workspaces.js";
+import { attachOrchestratorSessionMetadataToSessionParams, buildEffectiveRunSessionConfigMetadata, resolveTaskSessionConfigFreshness } from "../services/heartbeat/workspaces.js";
 
 const externalTestDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
 if (externalTestDatabaseUrl && !new URL(externalTestDatabaseUrl).pathname.endsWith("_test")) {
@@ -1309,7 +1309,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
       environmentEnv: environment.envVars, projectEnv: null, routineEnv: null, runtimeSkills: [],
     });
     const before = await metadata({ ...created, updatedAt: revision });
-    const taskSessionParams = attachPaperclipSessionMetadataToSessionParams({ sessionId: "saved-session" }, "model-a", before);
+    const taskSessionParams = attachOrchestratorSessionMetadataToSessionParams({ sessionId: "saved-session" }, "model-a", before);
     const reconciled = await svc.ensureManagedSandboxEnvironment({ ...input, name: "Managed sandbox",
       description: "New description", extraMetadata: { platformLabel: "new label" } });
     expect(reconciled.action).toBe("updated");

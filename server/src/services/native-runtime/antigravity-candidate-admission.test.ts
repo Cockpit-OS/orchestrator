@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { QUALIFIED_ACPX_PROFILES } from "../../vendor/orchestrator-runner/index.js";
 import { ANTIGRAVITY_CANDIDATE_ADMISSION_ENV, resolveAntigravityCandidateAdmission } from "./acpx-qualification.js";
-import { resolvePaperclipRunnerNativeProviderInput, resolvePaperclipRunnerProviderProfile } from "./provider-profile.js";
+import { resolveOrchestratorRunnerNativeProviderInput, resolveOrchestratorRunnerProviderProfile } from "./provider-profile.js";
 import { resolveNativeRuntimeMode } from "./runtime-mode.js";
 
 const companyId = "candidate-company";
@@ -22,7 +22,7 @@ describe("Antigravity operator candidate admission", () => {
     vi.stubEnv(ANTIGRAVITY_CANDIDATE_ADMISSION_ENV, undefined);
     const injected = { ...config, candidateAdmission: admission(),
       env: { [ANTIGRAVITY_CANDIDATE_ADMISSION_ENV]: JSON.stringify(admission()) } };
-    expect(() => resolvePaperclipRunnerProviderProfile(injected, { companyId }))
+    expect(() => resolveOrchestratorRunnerProviderProfile(injected, { companyId }))
       .toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_agent_unavailable" }));
   });
 
@@ -30,8 +30,8 @@ describe("Antigravity operator candidate admission", () => {
     vi.stubEnv(ANTIGRAVITY_CANDIDATE_ADMISSION_ENV, JSON.stringify(admission()));
     expect(resolveAntigravityCandidateAdmission({})).toBeUndefined();
     expect(resolveAntigravityCandidateAdmission({ companyId: "another-company", model })).toBeUndefined();
-    expect(() => resolvePaperclipRunnerProviderProfile(config)).toThrow(/awaiting native Runner acceptance/);
-    expect(() => resolvePaperclipRunnerProviderProfile(config, { companyId: "another-company" }))
+    expect(() => resolveOrchestratorRunnerProviderProfile(config)).toThrow(/awaiting native Runner acceptance/);
+    expect(() => resolveOrchestratorRunnerProviderProfile(config, { companyId: "another-company" }))
       .toThrow(/awaiting native Runner acceptance/);
   });
 
@@ -43,10 +43,10 @@ describe("Antigravity operator candidate admission", () => {
       return;
     }
     expect(resolveAntigravityCandidateAdmission({ companyId })).toMatchObject({ companyId, model, agent: "antigravity" });
-    expect(resolvePaperclipRunnerProviderProfile(config, { companyId })).toMatchObject(config);
-    expect(resolvePaperclipRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config, companyId }))
+    expect(resolveOrchestratorRunnerProviderProfile(config, { companyId })).toMatchObject(config);
+    expect(resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config, companyId }))
       .toMatchObject({ ...config, acpxPermissionMode: "approve-all" });
-    expect(() => resolvePaperclipRunnerProviderProfile({ ...config, model: "different-model" }, { companyId }))
+    expect(() => resolveOrchestratorRunnerProviderProfile({ ...config, model: "different-model" }, { companyId }))
       .toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_qualification_invalid" }));
     expect(resolveNativeRuntimeMode({ enabled: false, runtimeConfig: {}, adapterConfig: config,
       agent: { id: "candidate-agent", companyId, adapterType: "paperclip_runner", status: "active" },
@@ -61,7 +61,7 @@ describe("Antigravity operator candidate admission", () => {
   ])("rejects expired, changed or broad operator authorization %j", changes => {
     vi.stubEnv(ANTIGRAVITY_CANDIDATE_ADMISSION_ENV, JSON.stringify({ ...admission(), ...changes }));
     expect(() => resolveAntigravityCandidateAdmission({ companyId, model })).toThrow();
-    expect(() => resolvePaperclipRunnerProviderProfile(config, { companyId }))
+    expect(() => resolveOrchestratorRunnerProviderProfile(config, { companyId }))
       .toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_qualification_invalid" }));
   });
 });

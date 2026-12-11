@@ -66,7 +66,7 @@ function hasNonEmptyEnvValue(env: Record<string, string | undefined>, key: strin
   return typeof raw === "string" && raw.trim().length > 0;
 }
 
-function renderPaperclipEnvNote(env: Record<string, string>): string {
+function renderOrchestratorEnvNote(env: Record<string, string>): string {
   const paperclipKeys = Object.keys(env)
     .filter((key) => key.startsWith("PAPERCLIP_"))
     .sort();
@@ -548,7 +548,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       context,
     };
     const sessionHandoffNote = asString(context.paperclipSessionHandoffMarkdown, "").trim();
-    const paperclipEnvNote = renderPaperclipEnvNote(env);
+    const paperclipEnvNote = renderOrchestratorEnvNote(env);
     const apiAccessNote = renderApiAccessNote(env);
 
     const buildArgs = (resumeSessionId: string | null, prompt: string) => {

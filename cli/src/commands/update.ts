@@ -21,7 +21,7 @@ type Dependencies = { executablePath: string; runCommand: CommandRunner; backup:
 
 const DATABASE_UNREACHABLE_CODES = new Set(["ECONNREFUSED", "EHOSTUNREACH", "ENETUNREACH", "ETIMEDOUT"]);
 
-function hasPaperclipInstanceData(): boolean {
+function hasOrchestratorInstanceData(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim())
     || fs.existsSync(resolveConfigPath())
     || fs.existsSync(resolvePaperclipInstanceRoot());
@@ -48,7 +48,7 @@ function isDatabaseUnreachableError(error: unknown): boolean {
   return false;
 }
 
-async function runPreUpdateBackup(options: UpdateOptions, backup: () => Promise<void>, hasInstanceData = hasPaperclipInstanceData): Promise<void> {
+async function runPreUpdateBackup(options: UpdateOptions, backup: () => Promise<void>, hasInstanceData = hasOrchestratorInstanceData): Promise<void> {
   if (!hasInstanceData()) {
     const message = "Skipping the pre-update backup because this Orchestrator instance has not been onboarded and has no data to back up.";
     if (options.json) console.error(message); else console.log(pc.yellow(message));

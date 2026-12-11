@@ -171,22 +171,22 @@ function executableName(): string {
   return process.platform === "win32" ? "orchestrator-runnerd.exe" : "orchestrator-runnerd";
 }
 
-function controllerPaperclipRunnerBinaryConfiguration(): string | undefined {
+function controllerOrchestratorRunnerBinaryConfiguration(): string | undefined {
   return process.env.PAPERCLIP_RUNNER_BINARY;
 }
 
-export function assertPaperclipRunnerBinaryConfiguration(
-  configuredPath = controllerPaperclipRunnerBinaryConfiguration(),
+export function assertOrchestratorRunnerBinaryConfiguration(
+  configuredPath = controllerOrchestratorRunnerBinaryConfiguration(),
 ): void {
   if (configuredPath && !isAbsolute(configuredPath)) {
     throw new Error("PAPERCLIP_RUNNER_BINARY must be an absolute path");
   }
 }
 
-export function resolvePaperclipRunnerBinary(
-  configuredPath = controllerPaperclipRunnerBinaryConfiguration(),
+export function resolveOrchestratorRunnerBinary(
+  configuredPath = controllerOrchestratorRunnerBinaryConfiguration(),
 ): string {
-  assertPaperclipRunnerBinaryConfiguration(configuredPath);
+  assertOrchestratorRunnerBinaryConfiguration(configuredPath);
   if (configuredPath) {
     try {
       accessSync(configuredPath, constants.R_OK | (process.platform === "win32" ? 0 : constants.X_OK));
@@ -218,7 +218,7 @@ export function resolvePaperclipRunnerBinary(
   );
 }
 
-export async function resolveRemotePaperclipRunnerBinary(input: {
+export async function resolveRemoteOrchestratorRunnerBinary(input: {
   runner: CommandManagedRuntimeRunner;
   remoteCwd: string;
   configuredPath?: string | null;
@@ -236,7 +236,7 @@ export async function resolveRemotePaperclipRunnerBinary(input: {
   const controllerOverride = platform === process.platform && architecture === process.arch
     ? process.env.PAPERCLIP_RUNNER_BINARY : undefined;
   const binary = configured || (controllerOverride
-    ? resolvePaperclipRunnerBinary(controllerOverride)
+    ? resolveOrchestratorRunnerBinary(controllerOverride)
     : defaultCapabilityRunnerdBinary(platform, architecture));
   let bytes: Buffer;
   try { bytes = readFileSync(binary); }
@@ -363,7 +363,7 @@ export async function executeNativeCodexRunner(input: {
     startedAt: string;
   }) => Promise<void>;
 }): Promise<AdapterExecutionResult> {
-  const binary = input.runnerBinary ?? resolvePaperclipRunnerBinary();
+  const binary = input.runnerBinary ?? resolveOrchestratorRunnerBinary();
   const runnerDigest = `sha256:${createHash("sha256").update(readFileSync(binary)).digest("hex")}`;
   const runtimeRoot = input.runtimeRoot
     ? resolve(input.runtimeRoot)

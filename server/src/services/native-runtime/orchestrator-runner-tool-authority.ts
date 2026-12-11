@@ -216,7 +216,7 @@ type Binding = {
   dotRuntime?: boolean;
   museRuntime?: boolean;
   externalAuthorizingUserId?: string;
-  /** Grok retains its provider apps; this release exposes first-party Paperclip tools only. */
+  /** Grok retains its provider apps; this release exposes first-party Orchestrator tools only. */
   firstPartyOnly?: boolean;
   /** Operator-approved Dot attachment access, pinned when the turn opens. */
   taskAttachmentRead?: boolean;
@@ -334,7 +334,7 @@ export class OrchestratorRunnerToolAuthority {
 
   definitions(): Array<Record<string, unknown>> {
     if (this.binding.nativeReview) {
-      // Scope Paperclip control-plane actions. Provider file and shell access
+      // Scope Orchestrator control-plane actions. Provider file and shell access
       // still follow the configured agent/environment policy, including tests.
       return [
         ...CAPABILITY_SEMANTIC_TOOL_CATALOG

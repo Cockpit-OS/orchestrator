@@ -91,7 +91,7 @@ export async function resolveChatRunPresentationAuthorizationReason(
   if (bindings.length === 0) return "internal_agent_write";
   // A native question/confirmation is the provider-visible result of its
   // originating run. Keep the runner's final presentation as an internal
-  // Paperclip comment even if a fast provider answer resolves the interaction
+  // Orchestrator comment even if a fast provider answer resolves the interaction
   // before this check; otherwise model metadata can appear as a noisy sibling
   // beside the card or its continuation response.
   if (await hasChatRunOwnedProviderInteraction(db, input)) {
@@ -601,7 +601,7 @@ export async function loadChatRunLifecycleMilestoneScopes(
 
 /**
  * Project only coarse run lifecycle into bound external conversations. Raw
- * output, errors, tool events, and reasoning stay in Paperclip. Idempotency is
+ * output, errors, tool events, and reasoning stay in Orchestrator. Idempotency is
  * keyed by run, milestone, and endpoint so polling and restarts are harmless.
  */
 export async function enqueueChatRunLifecycleMilestones(

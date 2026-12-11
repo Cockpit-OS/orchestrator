@@ -628,7 +628,7 @@ describe("adapter skill snapshots", () => {
     );
   });
 
-  it("reports stale managed persistent skills when Paperclip owns an undesired available skill", () => {
+  it("reports stale managed persistent skills when Orchestrator owns an undesired available skill", () => {
     const snapshot = buildPersistentSkillSnapshot({
       adapterType: "cursor",
       availableEntries: [optionalEntry],
@@ -3802,7 +3802,7 @@ describe("rewriteWorkspaceCwdEnvVarsForExecution", () => {
 });
 
 describe("refreshPaperclipWorkspaceEnvForExecution", () => {
-  it("rewrites Paperclip workspace env to the prepared remote runtime cwd", () => {
+  it("rewrites Orchestrator workspace env to the prepared remote runtime cwd", () => {
     const env: Record<string, string> = {
       PAPERCLIP_WORKSPACE_CWD: "/remote/workspace",
       PAPERCLIP_WORKSPACE_WORKTREE_PATH: "/host/worktree",
@@ -3859,7 +3859,7 @@ describe("refreshPaperclipWorkspaceEnvForExecution", () => {
     ]);
   });
 
-  it("forwards resolved adapter env but never overrides Paperclip runtime env", () => {
+  it("forwards resolved adapter env but never overrides Orchestrator runtime env", () => {
     const env: Record<string, string> = {
       PAPERCLIP_RUN_ID: "run-1",
       PAPERCLIP_TASK_ID: "issue-1",
@@ -3886,7 +3886,7 @@ describe("refreshPaperclipWorkspaceEnvForExecution", () => {
     expect(env.PAPERCLIP_API_URL).toBe("http://runtime:3100");
   });
 
-  it("applies a configured PAPERCLIP_* key only when Paperclip has not set it", () => {
+  it("applies a configured PAPERCLIP_* key only when Orchestrator has not set it", () => {
     const env: Record<string, string> = {};
 
     refreshPaperclipWorkspaceEnvForExecution({
@@ -3897,7 +3897,7 @@ describe("refreshPaperclipWorkspaceEnvForExecution", () => {
       workspaceCwd: null,
     });
 
-    // Paperclip did not assign this PAPERCLIP_*-named key for the run, so the
+    // Orchestrator did not assign this PAPERCLIP_*-named key for the run, so the
     // configured value flows through to the spawned process.
     expect(env.PAPERCLIP_CLOUD_PROVIDER_TOKEN).toBe("cloud-token");
   });
@@ -3924,7 +3924,7 @@ describe("refreshPaperclipWorkspaceEnvForExecution", () => {
     });
 
     // The harness-minted run token is the only PAPERCLIP_API_KEY source;
-    // a configured value is dropped even when Paperclip has not set one.
+    // a configured value is dropped even when Orchestrator has not set one.
     expect(env.PAPERCLIP_API_KEY).toBeUndefined();
   });
 });

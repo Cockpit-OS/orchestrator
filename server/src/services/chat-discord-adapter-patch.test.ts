@@ -108,7 +108,7 @@ function harness(config: Record<string, unknown> = {}) {
   return { adapter, chat, client, handlers, logger };
 }
 
-describe("Paperclip Discord adapter patch", () => {
+describe("Orchestrator Discord adapter patch", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
@@ -476,7 +476,7 @@ describe("Paperclip Discord adapter patch", () => {
     expect(threadId).toBe("discord:@me:dm-1");
   });
 
-  it("never logs inbound message content before Paperclip admission", async () => {
+  it("never logs inbound message content before Orchestrator admission", async () => {
     const { adapter, chat, client, handlers, logger } = harness();
     await adapter.initialize(chat as never);
     (
@@ -871,7 +871,7 @@ describe("Paperclip Discord adapter patch", () => {
     );
   });
 
-  it("checks Paperclip admission before creating a root provider thread", async () => {
+  it("checks Orchestrator admission before creating a root provider thread", async () => {
     const shouldCreateThread = vi.fn().mockResolvedValue(false);
     const { adapter, chat } = harness({ shouldCreateThread });
     await adapter.initialize(chat as never);
@@ -1279,7 +1279,7 @@ describe("Paperclip Discord adapter patch", () => {
     );
   });
 
-  it("acknowledges a duplicate that Paperclip reports as already durable", async () => {
+  it("acknowledges a duplicate that Orchestrator reports as already durable", async () => {
     const { adapter, chat, client, handlers } = harness();
     await adapter.initialize(chat as never);
     (

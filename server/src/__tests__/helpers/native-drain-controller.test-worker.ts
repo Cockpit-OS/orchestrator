@@ -3,12 +3,12 @@ import { closeRegisteredClients, createDb, heartbeatRunEvents } from "@cockpit-o
 import { registerLocalRuntimeApiServer } from "../../runtime-api.js";
 import { setStartupRecoveryPhase } from "../../startup-recovery-state.js";
 import { heartbeatService } from "../../services/heartbeat.js";
-import { executePaperclipNativeSession } from "../../services/native-runtime/native-session-executor.js";
+import { executeOrchestratorNativeSession } from "../../services/native-runtime/native-session-executor.js";
 
 process.send?.({ ready: true });
 process.once("message", async (input: {
   connectionString: string;
-  options: Omit<Parameters<typeof executePaperclipNativeSession>[0], "db">;
+  options: Omit<Parameters<typeof executeOrchestratorNativeSession>[0], "db">;
   providerEvidence?: boolean;
 }) => {
   const api = createServer((_request, response) => response.writeHead(404).end());
@@ -20,7 +20,7 @@ process.once("message", async (input: {
     await new Promise<void>(resolve => api.listen(0, "127.0.0.1", resolve));
     const db = createDb(input.connectionString);
     try {
-      await executePaperclipNativeSession({ ...input.options, db,
+      await executeOrchestratorNativeSession({ ...input.options, db,
         runnerExecutionTarget: { ...input.options.runnerExecutionTarget!,
           runner: { execute: async () => { commands++; throw new Error("Drained controller launched remote work"); } },
         } as never,

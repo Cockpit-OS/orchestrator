@@ -454,12 +454,12 @@ describe("grok_local execute", () => {
 
   describe("local lane GROK_HOME", () => {
     let previousApiKey: string | undefined;
-    let previousPaperclipHome: string | undefined;
+    let previousOrchestratorHome: string | undefined;
     let previousGrokHome: string | undefined;
 
     beforeEach(async () => {
       previousApiKey = process.env.XAI_API_KEY;
-      previousPaperclipHome = process.env.PAPERCLIP_HOME;
+      previousOrchestratorHome = process.env.PAPERCLIP_HOME;
       previousGrokHome = process.env.GROK_HOME;
       process.env.PAPERCLIP_HOME = await makeTempRoot();
       delete process.env.XAI_API_KEY;
@@ -469,8 +469,8 @@ describe("grok_local execute", () => {
     afterEach(() => {
       if (previousApiKey === undefined) delete process.env.XAI_API_KEY;
       else process.env.XAI_API_KEY = previousApiKey;
-      if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousPaperclipHome;
+      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
       if (previousGrokHome === undefined) delete process.env.GROK_HOME;
       else process.env.GROK_HOME = previousGrokHome;
     });
@@ -694,12 +694,12 @@ describe("grok_local execute", () => {
 
   describe("remote lane credential staging", () => {
     let previousApiKey: string | undefined;
-    let previousPaperclipHome: string | undefined;
+    let previousOrchestratorHome: string | undefined;
     let paperclipHomeRoot: string;
 
     beforeEach(async () => {
       previousApiKey = process.env.XAI_API_KEY;
-      previousPaperclipHome = process.env.PAPERCLIP_HOME;
+      previousOrchestratorHome = process.env.PAPERCLIP_HOME;
       // Point the managed Grok home at a private tmp root, so staging never
       // touches a real developer or CI-host `~/.paperclip` tree.
       paperclipHomeRoot = await makeTempRoot();
@@ -711,8 +711,8 @@ describe("grok_local execute", () => {
     afterEach(() => {
       if (previousApiKey === undefined) delete process.env.XAI_API_KEY;
       else process.env.XAI_API_KEY = previousApiKey;
-      if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousPaperclipHome;
+      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
     });
 
     async function seedHostGrokAuth(contents: string): Promise<string> {

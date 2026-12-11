@@ -6,7 +6,7 @@ import {
   nativeRunFinalizations,
 } from "@cockpit-orchestrator/db";
 import { resolveMigrationConnection } from "@cockpit-orchestrator/db/migration-runtime";
-import { localPaperclipRunnerSupported } from "./lib/agent-runner-platform.js";
+import { localOrchestratorRunnerSupported } from "./lib/agent-runner-platform.js";
 
 import { instanceSettingsService } from "./services/instance-settings.js";
 
@@ -49,7 +49,7 @@ async function main(): Promise<void> {
 
     console.log(
       JSON.stringify({
-        nativeRunnerRequired: localPaperclipRunnerSupported()
+        nativeRunnerRequired: localOrchestratorRunnerSupported()
           || experimental.enableNativeRunner === true
           || experimental.enableOpenAiDot === true
           || persistedNativeRun,

@@ -510,7 +510,7 @@ export function createOAuthAuthorizationStart(db: Db, dependencies: Dependencies
     // unvetted target.
     const authorizationUrl = new URL(
       assertOAuthEndpointUrl("authorization", endpoints.authorizationUrl, {
-        // Paperclip's own callback origin: a first-party authorization endpoint is
+        // Orchestrator's own callback origin: a first-party authorization endpoint is
         // served however this deployment is served, plaintext LAN host included.
         firstPartyOrigin: originOf(input.redirectUri),
       }),
@@ -531,7 +531,7 @@ export function createOAuthAuthorizationStart(db: Db, dependencies: Dependencies
     // Curated definitions are an allowlist, not a suggestion. Never copy every
     // scope advertised by discovery into a provider consent screen: a curated
     // method either sends its reviewed hint or omits scope entirely. Generic
-    // MCP URLs retain discovery-first behavior because Paperclip has no manifest
+    // MCP URLs retain discovery-first behavior because Orchestrator has no manifest
     // against which it could safely judge the caller's requested scope.
     if (authorizationScopes.length > 0)
       authorizationUrl.searchParams.set("scope", authorizationScopes.join(" "));
@@ -686,7 +686,7 @@ export function createOAuthAuthorizationStart(db: Db, dependencies: Dependencies
         metadataUrl: endpoints.metadataUrl ?? null,
         // Curated apps persist only the reviewed scopes attached to this OAuth
         // state. Discovery metadata can advertise a provider's entire scope
-        // universe and must never silently become Paperclip's requested set.
+        // universe and must never silently become Orchestrator's requested set.
         scopes: authorizationScopes,
         offlineAccessSupported: endpoints.offlineAccessSupported,
         grantTypesSupported: endpoints.grantTypesSupported ?? [],

@@ -481,7 +481,7 @@ export interface AdapterConfigSchema {
 
 export interface AdapterRuntimeCommandSpec {
   /**
-   * The command Paperclip should execute for this adapter in the current config.
+   * The command Orchestrator should execute for this adapter in the current config.
    */
   command: string;
   /**
@@ -517,7 +517,7 @@ export interface ServerAdapterModule {
   /** Selected harness can resume its conversation with this run's tool bindings. */
   supportsToolRefreshOnResume?: boolean | ((config: Record<string, unknown>) => boolean);
   supportsLocalAgentJwt?: boolean;
-  /** How this adapter receives Paperclip's run-scoped control tools. */
+  /** How this adapter receives Orchestrator's run-scoped control tools. */
   runtimeToolDelivery?: AdapterRuntimeToolDelivery;
   models?: AdapterModel[];
   listModels?: () => Promise<AdapterModel[]>;
@@ -525,7 +525,7 @@ export interface ServerAdapterModule {
    * Optional explicit refresh hook for model discovery.
    * Use this when the adapter caches discovered models and needs a bypass path
    * so the UI can fetch newly released models without waiting for cache expiry
-   * or a Paperclip code update.
+   * or an Orchestrator code update.
    */
   refreshModels?: () => Promise<AdapterModel[]>;
   agentConfigurationDoc?: string;

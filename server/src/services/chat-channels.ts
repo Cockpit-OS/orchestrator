@@ -1085,7 +1085,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
               // auditable social signal, never an approval or task instruction.
               // Telegram exposes bot commands through Chat SDK's slash-command
               // callback even though it does not support arbitrary registered slash
-              // commands. Paperclip still needs that callback for /new, /close, and
+              // commands. Orchestrator still needs that callback for /new, /close, and
               // /status session controls.
               // Discord must always install the guarded private-response path:
               // an unavailable registration still needs a terminal denial for a
@@ -1826,7 +1826,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
         (destinationAllowed || setupDestinationCanBeEnabledByEarlierMention)
       ) {
         // GitHub, Slack, and Teams can deliver a thread reply before the older
-        // root callback that creates its Paperclip task. Keep this exact
+        // root callback that creates its Orchestrator task. Keep this exact
         // delivery for a bounded minute, without admitting or waking it, so
         // the durable thread drain can sort again if a delayed root arrives.
         // A standalone unaddressed message is filtered after the bounded
@@ -2622,7 +2622,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
             })
           : Promise.resolve()),
         // Slack implements this through assistant.threads.setStatus, which
-        // requires assistant:write. The least-privilege Paperclip manifest
+        // requires assistant:write. The least-privilege Orchestrator manifest
         // deliberately does not request that scope; the coalesced lifecycle
         // reply below is the visible working state instead.
         endpoint.provider === "slack"
@@ -2977,7 +2977,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
       return new Response("superseded", { status: 200 });
     // A pause is a durable ingress fence. Providers generally retry non-2xx
     // webhooks, so acknowledge late callbacks without recreating a runtime or
-    // admitting any Paperclip mutation.
+    // admitting any Orchestrator mutation.
     if (endpoint.status === "paused") {
       if (replayingDurableGitHubIngress) return ignoreSupersededIngress();
       return new Response("ignored", { status: 200 });

@@ -39,7 +39,7 @@ vi.mock("../services/heartbeat/run-preparation.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../services/heartbeat/run-preparation.js")>();
   return {
     ...actual,
-    buildPaperclipRuntimeMcpServers: async (input: Parameters<typeof actual.buildPaperclipRuntimeMcpServers>[0]) => {
+    buildOrchestratorRuntimeMcpServers: async (input: Parameters<typeof actual.buildOrchestratorRuntimeMcpServers>[0]) => {
       if (preparationGate.blockNext) {
         preparationGate.blockNext = false;
         preparationGate.blockedRunId = input.runId;
@@ -48,7 +48,7 @@ vi.mock("../services/heartbeat/run-preparation.js", async (importOriginal) => {
           preparationGate.reached?.();
         });
       }
-      return actual.buildPaperclipRuntimeMcpServers(input);
+      return actual.buildOrchestratorRuntimeMcpServers(input);
     },
   };
 });

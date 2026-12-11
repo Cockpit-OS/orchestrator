@@ -2358,7 +2358,7 @@ describe("sandbox adapter execution targets", () => {
     }));
   });
 
-  it("starts a localhost Paperclip bridge for sandbox targets in bridge mode", async () => {
+  it("starts a localhost Orchestrator bridge for sandbox targets in bridge mode", async () => {
     const rootDir = await createSandboxRoot("paperclip-execution-target-bridge-");
     const remoteCwd = path.join(rootDir, "workspace");
     const runtimeRootDir = path.join(remoteCwd, ".paperclip-runtime", "codex");
@@ -2649,7 +2649,7 @@ describe("sandbox adapter execution targets", () => {
     );
   });
 
-  it("exposes the Paperclip bridge to the sandbox shell surface", async () => {
+  it("exposes the Orchestrator bridge to the sandbox shell surface", async () => {
     const rootDir = await createSandboxRoot("paperclip-execution-target-bridge-shell-");
     const remoteCwd = path.join(rootDir, "workspace");
     const runtimeRootDir = path.join(remoteCwd, ".paperclip-runtime", "claude");

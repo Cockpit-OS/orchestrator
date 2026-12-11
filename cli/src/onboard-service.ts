@@ -6,7 +6,7 @@ import type { PaperclipConfig } from "./config/schema.js";
 import { openUrl } from "./client/board-auth.js";
 import { installCommand, runCommandWithDiagnostics, smokePayload } from "./commands/install.js";
 import { resolvePaperclipInstanceId } from "./config/home.js";
-import { readRuntimeInfo, type PaperclipRuntimeInfo } from "./runtime-info.js";
+import { readRuntimeInfo, type OrchestratorRuntimeInfo } from "./runtime-info.js";
 import {
   readInstallManifest,
   resolveInstallStorePaths,
@@ -35,7 +35,7 @@ type OnboardServiceDashboardConfig = {
 
 type OnboardServiceDashboardDependencies = {
   isInteractive: () => boolean;
-  waitUntilReady: () => Promise<PaperclipRuntimeInfo | null>;
+  waitUntilReady: () => Promise<OrchestratorRuntimeInfo | null>;
   openDashboard: (url: string) => Promise<boolean>;
   info: (message: string) => void;
   success: (message: string) => void;
@@ -47,7 +47,7 @@ function envDisablesBrowser(value = process.env.PAPERCLIP_NO_BROWSER): boolean {
   return normalized === "1" || normalized === "true" || normalized === "yes";
 }
 
-async function waitUntilDashboardReady(timeoutMs = 60_000): Promise<PaperclipRuntimeInfo | null> {
+async function waitUntilDashboardReady(timeoutMs = 60_000): Promise<OrchestratorRuntimeInfo | null> {
   const instanceId = resolvePaperclipInstanceId();
   const detection = await detectServiceManager({ instanceId });
   if (!detection.supported) return null;
@@ -82,7 +82,7 @@ const defaultDashboardDependencies: OnboardServiceDashboardDependencies = {
 
 export function resolveOnboardServiceDashboardUrl(
   config: OnboardServiceDashboardConfig,
-  runtime?: Pick<PaperclipRuntimeInfo, "dashboardUrl"> | null,
+  runtime?: Pick<OrchestratorRuntimeInfo, "dashboardUrl"> | null,
 ): string {
   if (runtime?.dashboardUrl.trim()) return runtime.dashboardUrl.trim().replace(/\/+$/, "");
   if (config.auth.baseUrlMode === "explicit" && config.auth.publicBaseUrl?.trim()) {

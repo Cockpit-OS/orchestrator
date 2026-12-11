@@ -27,7 +27,7 @@ vi.mock("../../vendor/orchestrator-runner/index.js", async (importOriginal) => (
   executeNativeSession: provider.execute,
 }));
 
-import { executePaperclipNativeSession } from "./native-session-executor.js";
+import { executeOrchestratorNativeSession } from "./native-session-executor.js";
 import { buildNativeCompletionContract } from "./completion-contracts.js";
 import { OrchestratorControlPlanePort } from "./orchestrator-control-plane-port.js";
 import { prepareNativeHeartbeatRun } from "./prepare-native-run.js";
@@ -234,7 +234,7 @@ describe("native provider capacity failure persistence", () => {
           },
         );
       await expect(
-        executePaperclipNativeSession({
+        executeOrchestratorNativeSession({
           db,
           execution,
           runnerInstanceId: native.runnerInstanceId,

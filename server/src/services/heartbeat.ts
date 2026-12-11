@@ -168,7 +168,7 @@ import {
   clearInteractionContinuationWakeContext,
   PAPERCLIP_WAKE_PAYLOAD_KEY,
   MANAGED_GITHUB_TOKEN_KEYS,
-  configuredPaperclipApiBaseUrl,
+  configuredOrchestratorApiBaseUrl,
   createHeartbeatRunPreparation,
 } from "./heartbeat/run-preparation.js";
 export {
@@ -177,12 +177,12 @@ export {
   extractMentionedSkillIdsFromSources,
   applyRunScopedMentionedSkillKeys,
   revokeHeartbeatRunGatewayTokens,
-  buildPaperclipRuntimeMcpServers,
+  buildOrchestratorRuntimeMcpServers,
   createManagedMcpRunConfig,
   mergeCoalescedContextSnapshot,
   resolveExternalChatWakeProvider,
   attestReviewedExternalChatRun,
-  buildPaperclipWakePayload,
+  buildOrchestratorWakePayload,
 } from "./heartbeat/run-preparation.js";
 import {
   resolveRuntimeSessionParamsForWorkspace,
@@ -246,7 +246,7 @@ export {
   isTaskSessionCredentialCompatible,
   shouldResetTaskSessionForModelChange,
   stripConfiguredModelFromSessionParams,
-  stripPaperclipSessionMetadataFromSessionParams,
+  stripOrchestratorSessionMetadataFromSessionParams,
   resolveTaskSessionConfigFreshness,
 } from "./heartbeat/workspaces.js";
 import { boundHeartbeatRunEventPayloadForStorage } from "./heartbeat/run-log.js";
@@ -254,7 +254,7 @@ export {
   boundHeartbeatRunEventPayloadForStorage,
   compactRunLogChunk,
 } from "./heartbeat/run-log.js";
-export { buildPaperclipTaskMarkdown } from "./heartbeat/task-markdown.js";
+export { buildOrchestratorTaskMarkdown } from "./heartbeat/task-markdown.js";
 
 import { decisionModelService } from "./decision-models.js";
 import { TASK_QUESTION_GUIDANCE } from "./issue-question-context.js";
@@ -3061,7 +3061,7 @@ export function heartbeatService(
           target: executionTarget,
           cwd: executionWorkspace.cwd,
           env: gitExecutionEnv,
-          brokerUrl: configuredPaperclipApiBaseUrl() ?? "",
+          brokerUrl: configuredOrchestratorApiBaseUrl() ?? "",
           createBrokerToken: () => createRuntimeToolsToken({
             agentId: agent.id,
             companyId: agent.companyId,

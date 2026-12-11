@@ -328,7 +328,7 @@ describe("tool_execution_update liveness", () => {
   });
 });
 
-describe("replay through Paperclip parsers", () => {
+describe("replay through Orchestrator parsers", () => {
   const raw = buildTranscript();
 
   it("compact preserves full parsePiJsonl output (finalMessage, usage, toolCalls, errors, messages)", () => {
@@ -348,7 +348,7 @@ describe("replay through Paperclip parsers", () => {
     expect(render(filterTranscript(raw, "compact"))).toEqual(render(raw));
   });
 
-  it("Paperclip progress events stay out of the UI transcript", () => {
+  it("Orchestrator progress events stay out of the UI transcript", () => {
     const event = {
       type: "paperclip_progress",
       sourceEventType: "tool_execution_update",

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildPaperclipTaskMarkdown } from "../services/heartbeat.js";
+import { buildOrchestratorTaskMarkdown } from "../services/heartbeat.js";
 import { runtimeCanonicalOrigin } from "../services/cloud-runtime-identity.js";
 import { readConfigFile } from "../config-file.js";
 
@@ -25,7 +25,7 @@ describe("external chat task link context", () => {
       vi.mocked(runtimeCanonicalOrigin).mockReturnValue("https://vanity.example");
       for (const includeDescription of [true, false]) {
         for (const nativeRunner of [true, false]) {
-          const markdown = buildPaperclipTaskMarkdown({ issue, externalChatProvider, nativeRunner, includeDescription });
+          const markdown = buildOrchestratorTaskMarkdown({ issue, externalChatProvider, nativeRunner, includeDescription });
           expect(markdown).toContain("Public task URL: https://vanity.example/issues/task-123");
           expect(markdown).toContain("use this exact URL");
           expect(markdown).toContain("Opening it still requires Paperclip access");
@@ -43,7 +43,7 @@ describe("external chat task link context", () => {
       vi.stubEnv("PAPERCLIP_PUBLIC_URL", publicUrl);
       vi.stubEnv("PAPERCLIP_API_URL", "https://api.example");
       vi.stubEnv("PAPERCLIP_CHAT_WEBHOOK_PUBLIC_URL", "https://ingress.example");
-      const markdown = buildPaperclipTaskMarkdown({ issue, externalChatProvider: "slack" });
+      const markdown = buildOrchestratorTaskMarkdown({ issue, externalChatProvider: "slack" });
       expect(markdown).toContain("No public task URL is configured");
       expect(markdown).toContain("do not invent a URL");
       expect(markdown).not.toContain("Public task URL:");

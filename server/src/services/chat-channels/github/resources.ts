@@ -219,7 +219,7 @@ export function createGitHubResources(db: Db, options: GitHubResourceOptions) {
       const resource = await upsertProviderResourceRow(tx, endpoint, item);
       if (!resource) return;
       // A correctly signed repository callback is current provider proof. Keep
-      // Paperclip's enabled choice, and reopen only conversations previously
+      // Orchestrator's enabled choice, and reopen only conversations previously
       // quarantined for provider availability loss.
       await restoreResourceConversations(tx, endpoint, resource.id);
       await credentialLease.assertOwned(tx);

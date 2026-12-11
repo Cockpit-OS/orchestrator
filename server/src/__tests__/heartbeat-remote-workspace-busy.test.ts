@@ -215,7 +215,7 @@ describe.skipIf(!support.supported)("inherited remote workspace heartbeat wait",
     await heartbeat.drainActiveRunExecutions();
   });
 
-  // A writer stopped by reassignment whose retained files Paperclip is still
+  // A writer stopped by reassignment whose retained files Orchestrator is still
   // saving (an in-progress workspace recovery) is still settling, even after the
   // one-hour cutoff from its end. A waiter already parked for it stays parked
   // instead of being released into a setup failure; the save's own retry budget

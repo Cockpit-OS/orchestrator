@@ -22,16 +22,16 @@ import {
 const digest = "a".repeat(64);
 
 describe("native workspace sync durable metadata", () => {
-  const originalPaperclipHome = process.env.PAPERCLIP_HOME;
-  const originalPaperclipInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+  const originalOrchestratorHome = process.env.PAPERCLIP_HOME;
+  const originalOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
   const cleanupDirs: string[] = [];
 
   afterEach(async () => {
-    if (originalPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = originalPaperclipHome;
-    if (originalPaperclipInstanceId === undefined)
+    if (originalOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+    else process.env.PAPERCLIP_HOME = originalOrchestratorHome;
+    if (originalOrchestratorInstanceId === undefined)
       delete process.env.PAPERCLIP_INSTANCE_ID;
-    else process.env.PAPERCLIP_INSTANCE_ID = originalPaperclipInstanceId;
+    else process.env.PAPERCLIP_INSTANCE_ID = originalOrchestratorInstanceId;
     await Promise.all(
       cleanupDirs
         .splice(0)

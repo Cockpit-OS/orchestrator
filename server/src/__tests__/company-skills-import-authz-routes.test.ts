@@ -40,8 +40,8 @@ describeEmbeddedPostgres("company skill import authorization routes", () => {
   let paperclipHome: string | null = null;
   const cleanupDirs = new Set<string>();
   const previousAgentJwtSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
-  const previousPaperclipHome = process.env.PAPERCLIP_HOME;
-  const previousPaperclipInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+  const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
+  const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
 
   beforeAll(async () => {
     process.env.PAPERCLIP_AGENT_JWT_SECRET = "company-skills-import-authz-test-secret";
@@ -72,10 +72,10 @@ describeEmbeddedPostgres("company skill import authorization routes", () => {
     }
     if (previousAgentJwtSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET;
     else process.env.PAPERCLIP_AGENT_JWT_SECRET = previousAgentJwtSecret;
-    if (previousPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = previousPaperclipHome;
-    if (previousPaperclipInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-    else process.env.PAPERCLIP_INSTANCE_ID = previousPaperclipInstanceId;
+    if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+    else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+    if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
+    else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
   });
 
   function authenticatedApp() {

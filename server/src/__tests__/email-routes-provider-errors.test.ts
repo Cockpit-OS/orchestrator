@@ -102,7 +102,7 @@ describe("AgentMail provider errors at the HTTP boundary", () => {
     expect(response.body.details.operation).toBe("create_inbox_key");
   });
 
-  it("keeps a rejected provider key distinct from Paperclip session authentication", async () => {
+  it("keeps a rejected provider key distinct from Orchestrator session authentication", async () => {
     const api = agentmailApi("private-api-key", vi.fn(async () => new Response(null, { status: 401 })));
     const response = await request(app(() => api.whoami()))
       .post(`/api/companies/${companyId}/email/inspect`).send({ apiKey: "private-api-key" }).expect(422);

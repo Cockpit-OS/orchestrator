@@ -1904,7 +1904,7 @@ describe("rebindNativeSessionCheckpoint", () => {
       expect(result.execution.task.prompt).toBe(
         "Full context for the same Paperclip task",
       );
-      // No deletion/reset of the existing provider checkpoint or Paperclip history.
+      // No deletion/reset of the existing provider checkpoint or Orchestrator history.
       expect(prior).toEqual(priorSnapshot);
       expect(prior.runnerProfileJson.sessionCheckpoint.sessionId).toBe(
         "provider-thread-123",

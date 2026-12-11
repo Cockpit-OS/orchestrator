@@ -63,7 +63,7 @@ export async function readRemoteWorkspaceWriterHold(tx: Db, input: {
   if (unusedReservation) return { kind: "free" };
   // An ended writer still holds the workspace until its save and sandbox
   // release settle, within the same bounded cutoff as a live writer. While
-  // Paperclip is still saving the writer's retained files, that save's last
+  // Orchestrator is still saving the writer's retained files, that save's last
   // progress is the writer's activity, so a waiter keeps waiting instead of
   // failing setup. The save's own retry budget bounds it; a completed or
   // board-handed-off save no longer extends the cutoff.

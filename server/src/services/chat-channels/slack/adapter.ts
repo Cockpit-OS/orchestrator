@@ -2,7 +2,7 @@ import { SlackAdapter } from "@chat-adapter/slack";
 import type { AdapterPostableMessage, LinkPreview, RawMessage } from "chat";
 import { slackSelectionMessage } from "./cards.js";
 
-export class PaperclipSlackAdapter extends SlackAdapter {
+export class OrchestratorSlackAdapter extends SlackAdapter {
   override async postMessage(threadId: string, message: AdapterPostableMessage): Promise<RawMessage> {
     const payload = slackSelectionMessage(message);
     if (!payload) return super.postMessage(threadId, message);

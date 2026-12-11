@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Db } from "@cockpit-orchestrator/db";
 import { isPaperclipRecoveryWakePayload, renderPaperclipWakePrompt, selectPaperclipPromptSections, stringifyPaperclipWakePayload } from "@cockpit-orchestrator/adapter-utils/server-utils";
-import { buildPaperclipWakePayload } from "./run-preparation.js";
+import { buildOrchestratorWakePayload } from "./run-preparation.js";
 import { decideIssueReviewPathRecovery, REVIEW_PATH_RECOVERY_INSTRUCTION } from "../recovery/review-path-recovery.js";
 
 const issueSummary = { id: "task-1", identifier: "TEST-1", title: "Finish the pull request review", description: "Check CI and the external review.", status: "in_review", priority: "medium", workMode: "standard" };
 
 async function buildWake(contextSnapshot: Record<string, unknown>) {
   const db = { select: vi.fn(() => ({ from: () => ({ where: () => Promise.resolve([]) }) })) } as unknown as Db;
-  return buildPaperclipWakePayload({ db, companyId: "company-1", issueSummary, contextSnapshot });
+  return buildOrchestratorWakePayload({ db, companyId: "company-1", issueSummary, contextSnapshot });
 }
 
 function recoveryContext() {

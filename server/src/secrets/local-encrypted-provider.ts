@@ -332,7 +332,7 @@ export const localEncryptedProvider: SecretProviderModule = {
     return createLocalEncryptedCipher("read").decrypt(input.material);
   },
   async deleteOrArchive() {
-    // Secret metadata deletion is handled in Paperclip DB; the local key is shared and must remain.
+    // Secret metadata deletion is handled in Orchestrator DB; the local key is shared and must remain.
   },
   async healthCheck() {
     return inspectLocalEncryptedHealth();

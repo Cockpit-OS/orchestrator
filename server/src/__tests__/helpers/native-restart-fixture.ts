@@ -81,7 +81,7 @@ export function nativeRestartFixture(options: { dedicatedDatabaseUrl?: string } 
   let paperclipHome: string;
   let server: Server | null = null;
   let apiUrl: string;
-  const originalPaperclipHome = process.env.PAPERCLIP_HOME;
+  const originalOrchestratorHome = process.env.PAPERCLIP_HOME;
   let isolatedHome: ReturnType<typeof createIsolatedTestHome>;
 
   const companyId = randomUUID();
@@ -150,8 +150,8 @@ export function nativeRestartFixture(options: { dedicatedDatabaseUrl?: string } 
     await temporary?.cleanup();
     if (runtimeRoot) await rm(runtimeRoot, { recursive: true, force: true });
     isolatedHome?.cleanup();
-    if (originalPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = originalPaperclipHome;
+    if (originalOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+    else process.env.PAPERCLIP_HOME = originalOrchestratorHome;
   });
 
   async function seedRun(

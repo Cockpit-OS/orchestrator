@@ -262,7 +262,7 @@ function installMcpOAuthFixture(options: FixtureOptions = {}) {
       const requested = parsedBody as Record<string, unknown>;
       return jsonResponse({
         client_id: "fixture-dcr-client",
-        // A conforming server echoes back what it registered, and Paperclip
+        // A conforming server echoes back what it registered, and Orchestrator
         // requires its own callback even when the provider adds a routing URI.
         redirect_uris: [
           ...(requested.redirect_uris as string[]),
@@ -2282,7 +2282,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
       actor: { actorType: "user", actorId: "board-user" },
     }).then(() => null, (error: unknown) => error);
 
-    // Paperclip's own copy for `invalid_grant`, not a syllable of the provider's.
+    // Orchestrator's own copy for `invalid_grant`, not a syllable of the provider's.
     expect(thrown).toMatchObject({
       status: 502,
       message: "The authorization server rejected the authorization code or refresh token.",
@@ -2322,7 +2322,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
     }).then(() => null, (error: unknown) => error);
 
     // Off the allowlist, so the label collapses and the message falls back to
-    // Paperclip's generic copy rather than naming the provider's code.
+    // Orchestrator's generic copy rather than naming the provider's code.
     expect(thrown).toMatchObject({
       status: 502,
       message: "OAuth token exchange failed",
@@ -2471,7 +2471,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
     const service = toolAccessService(db);
     await service.connectGalleryApp(company.id, { link: MCP_URL, name: "Fixture unsolicited denial" });
 
-    // An unsolicited callback carries no state Paperclip issued, so it is
+    // An unsolicited callback carries no state Orchestrator issued, so it is
     // rejected on that ground and never reaches the provider-error branch.
     await expect(service.completeOAuthCallback({
       state: "state-paperclip-never-issued",
@@ -2527,7 +2527,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
       const state = new URL(start.authorizationUrl).searchParams.get("state")!;
       const code = fixture.issueAuthorizationCode(start.authorizationUrl);
 
-      // Real providers invent their own cancel codes. Whether or not Paperclip
+      // Real providers invent their own cancel codes. Whether or not Orchestrator
       // recognizes the label, the request is over.
       const thrown = await service.completeOAuthCallback({
         state,
@@ -2736,7 +2736,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
       actor: { actorType: "user", actorId: "board-user" },
     });
 
-    // The callback moved. Paperclip cannot re-register in the operator's console,
+    // The callback moved. Orchestrator cannot re-register in the operator's console,
     // so it must stop and say so rather than silently minting a new client.
     await expect(service.startOAuth(company.id, connected.connectionId, {
       redirectUri: "https://other.fixture.test/api/tools/oauth/callback",
@@ -2745,7 +2745,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
   });
 
   /**
-   * PAP-17099 — the authorization endpoint is the one discovered value Paperclip
+   * PAP-17099 — the authorization endpoint is the one discovered value Orchestrator
    * hands to the operator's browser as a top-level navigation, so a hostile
    * server must not be able to advertise a scheme that runs code in the board's
    * origin, reads a local file, or downgrades the authorization request.
@@ -2781,7 +2781,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
 
       const connected = await service.connectGalleryApp(company.id, { link: MCP_URL, name: "Fixture poisoned config" });
       // A row written before the gate existed (or by any other writer) is not
-      // trusted just because it is in Paperclip's own database.
+      // trusted just because it is in Orchestrator's own database.
       const poisonStoredAuthorizationUrl = async () => {
         const [row] = await db.select().from(toolConnections).where(eq(toolConnections.id, connected.connectionId));
         const poisoned = {

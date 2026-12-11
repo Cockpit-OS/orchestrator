@@ -11867,7 +11867,7 @@ describeEmbeddedPostgres("tool access service", () => {
           json: async () => ({
             authorization_endpoint: "https://narrow.example.test/oauth/authorize",
             token_endpoint: "https://narrow.example.test/oauth/token",
-            // Discovery advertises both; Paperclip will ask for only one.
+            // Discovery advertises both; Orchestrator will ask for only one.
             scopes_supported: ["tools.read", "tools.write"],
           }),
         } as Response;
@@ -13390,7 +13390,7 @@ describeEmbeddedPostgres("tool access service", () => {
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
         token_endpoint_auth_method: "none",
-        // PAP-17087: Paperclip's callback is a server-side HTTPS endpoint, so
+        // PAP-17087: Orchestrator's callback is a server-side HTTPS endpoint, so
         // registration must declare a `web` client rather than let the
         // authorization server apply native-client redirect rules.
         application_type: "web",

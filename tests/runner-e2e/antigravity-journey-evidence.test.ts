@@ -11,10 +11,10 @@ import { readLinuxProcessStartedAt } from "../../packages/orchestrator-runner/sr
 it("consumes the activity router's public runId summary rather than a full heartbeat row", () => {
   const service = readFileSync(new URL("../../server/src/services/activity.ts", import.meta.url), "utf8");
   const router = readFileSync(new URL("../../server/src/routes/activity.ts", import.meta.url), "utf8");
-  const client = readFileSync(new URL("../../ui/src/api/activity.ts", import.meta.url), "utf8");
+  const client = readFileSync(new URL("./antigravity-journey-evidence.ts", import.meta.url), "utf8");
   expect(service).toMatch(/runsForIssue:[\s\S]*?\.select\(\{\s*runId: heartbeatRuns\.id/u);
   expect(router).toMatch(/router\.get\("\/issues\/:id\/runs"[\s\S]*?svc\.runsForIssue\(issue\.companyId, issue\.id/u);
-  expect(client).toMatch(/interface RunForIssue\s*\{\s*runId: string/u);
+  expect(client).toContain("selectAntigravityIssueRun(summaries, input.agentId, input.afterRunIds)");
   expect(selectAntigravityIssueRun([{ runId: "old", agentId: "agent" }, { runId: "new", agentId: "agent" }], "agent", ["old"])).toBe("new");
   expect(selectAntigravityIssueRun([], "agent", [])).toBeNull();
 });

@@ -347,7 +347,7 @@ export type WorkspaceRuntimeExposureDeps = ExposureManagerDeps & {
   isPortAvailable: (port: number) => Promise<boolean>;
   /**
    * Whether this host can actually broker HTTPS exposures right now. Gating the
-   * automatic default on broker availability is what keeps a Paperclip install
+   * automatic default on broker availability is what keeps an Orchestrator install
    * without the host broker from failing every managed runtime start closed.
    * An explicit opt-in still bypasses this and fails loudly.
    */
@@ -435,10 +435,10 @@ export function resolveManagedRuntimeHttpsMode(): ManagedRuntimeHttpsMode {
  *
  * Intentionally narrow: only the Paperclip-managed dev runtime. Unmanaged and
  * custom external services are left exactly as they are, because the broker
- * only publishes allowlisted loopback ports it can prove Paperclip owns and we
+ * only publishes allowlisted loopback ports it can prove Orchestrator owns and we
  * do not want to relocate a service somebody else addresses by port.
  *
- * A *pinned* port is still a candidate. The pre-feature Paperclip App template
+ * A *pinned* port is still a candidate. The pre-feature Orchestrator App template
  * hard-codes `port: 45439`, which the broker's dedicated allowlist can never
  * publish, so defaulting it to HTTPS necessarily relocates it into the
  * dedicated range. "Keep existing runtime ports when safe" is honored one layer
@@ -534,7 +534,7 @@ type ProcessOutputAccumulator = {
  * Drops in-memory runtime state between tests.
  *
  * By default the spawned backend processes are deliberately left running: the
- * startup-reconciliation suites use this to simulate a Paperclip restart, where
+ * startup-reconciliation suites use this to simulate an Orchestrator restart, where
  * the point is that a live backend survives and has to be adopted.
  *
  * Suites that spawn real backends and do *not* need that must pass
@@ -558,7 +558,7 @@ export async function resetRuntimeServicesForTests(
     if (opts.simulateSupervisorExit) {
       // A real supervisor exit closes its side of every inherited pipe. Tests
       // use this to prove surviving request-logging services do not depend on
-      // Paperclip keeping an anonymous stdio peer alive.
+      // Orchestrator keeping an anonymous stdio peer alive.
       record.child?.stdout?.destroy();
       record.child?.stderr?.destroy();
     }
@@ -4746,7 +4746,7 @@ async function buildCompanyExposureReservationLedger(input: {
 }
 
 /**
- * Rows Paperclip reports stopped/removed whose reserved pair is still live on
+ * Rows Orchestrator reports stopped/removed whose reserved pair is still live on
  * the host or still mapped to someone else (PAP-17419 regression #3).
  *
  * The point is visibility. A false `stopped`/`removed` row used to be
@@ -5661,10 +5661,10 @@ function trustedRuntimeHostnameBoundary(
 }
 
 /**
- * Resolve the low-priority public URL hint injected into a managed Paperclip dev
+ * Resolve the low-priority public URL hint injected into a managed Orchestrator dev
  * service. Explicit operator origin settings are deliberately left untouched.
  */
-export function resolveManagedPaperclipRuntimePublicOrigin(input: {
+export function resolveManagedOrchestratorRuntimePublicOrigin(input: {
   serviceName: string;
   command: string;
   environment: Record<string, string>;
@@ -6526,7 +6526,7 @@ async function spawnLocalRuntimeService(input: StartLocalRuntimeServiceInput): P
     ...sanitizeRuntimeServiceBaseEnv(process.env),
     ...runtimeEnvOverrides,
   } as Record<string, string>;
-  // Managed Paperclip worktrees are development environments, so their UI
+  // Managed Orchestrator worktrees are development environments, so their UI
   // should track source edits without each project repeating this setting.
   // An HTTPS profile must publish the companion HMR listener before it can use
   // this default. Otherwise, leave the value unset so dev-runner keeps its
@@ -6545,7 +6545,7 @@ async function spawnLocalRuntimeService(input: StartLocalRuntimeServiceInput): P
   }
 
   // Per-workspace handoff key, readiness token, and workspace id. Injected for
-  // the Paperclip dev runtime whether or not it is HTTPS-exposed, because the
+  // the Orchestrator dev runtime whether or not it is HTTPS-exposed, because the
   // password-independent login handoff and the protected readiness probe are
   // both needed for a plain-HTTP loopback workspace too (PAP-17572).
   const managedWorkspaceIdentity = isPaperclipDevRuntimeService({ serviceName, command })
@@ -6560,7 +6560,7 @@ async function spawnLocalRuntimeService(input: StartLocalRuntimeServiceInput): P
   }
 
   if (exposureConfig) {
-    // Paperclip dev-runtime-specific hardening. Other managed processes are
+    // Orchestrator dev-runtime-specific hardening. Other managed processes are
     // still rejected by the broker unless /proc proves loopback-only listeners.
     //
     // Three independent layers force the loopback bind, because a guest checkout
@@ -6587,7 +6587,7 @@ async function spawnLocalRuntimeService(input: StartLocalRuntimeServiceInput): P
   let url = exposureConfig ? null : backendUrl;
   const readinessUrlTemplate = asString(readiness.urlTemplate, "");
   const readinessUrl = readinessUrlTemplate ? renderTemplate(readinessUrlTemplate, templateData) : null;
-  const managedRuntimePublicOrigin = resolveManagedPaperclipRuntimePublicOrigin({
+  const managedRuntimePublicOrigin = resolveManagedOrchestratorRuntimePublicOrigin({
     serviceName,
     command,
     // Includes the trusted public origin injected above for managed HTTPS
@@ -6801,7 +6801,7 @@ async function spawnLocalRuntimeService(input: StartLocalRuntimeServiceInput): P
       env,
       detached: process.platform !== "win32",
       // The service receives duplicate append-only file descriptors. Closing
-      // Paperclip (or this parent handle below) cannot strand a request logger
+      // Orchestrator (or this parent handle below) cannot strand a request logger
       // on an orphaned socketpair during startup reconciliation.
       stdio: ["ignore", serviceLog.handle.fd, serviceLog.handle.fd],
     });

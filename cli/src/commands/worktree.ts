@@ -68,11 +68,11 @@ import {
   prepareEmbeddedPostgresNativeRuntime,
 } from "@cockpit-orchestrator/db";
 import type { Command } from "commander";
-import { ensureAgentJwtSecret, ensureToolActionSigningSecret, loadPaperclipEnvFile, mergePaperclipEnvEntries, readPaperclipEnvEntries, resolvePaperclipEnvFile } from "../config/env.js";
+import { ensureAgentJwtSecret, ensureToolActionSigningSecret, loadOrchestratorEnvFile, mergeOrchestratorEnvEntries, readOrchestratorEnvEntries, resolveOrchestratorEnvFile } from "../config/env.js";
 import { expandHomePrefix } from "../config/home.js";
 import type { PaperclipConfig } from "../config/schema.js";
 import { readConfig, resolveConfigPath, writeConfig } from "../config/store.js";
-import { printPaperclipCliBanner } from "../utils/banner.js";
+import { printOrchestratorCliBanner } from "../utils/banner.js";
 import { resolveRuntimeLikePath } from "../utils/path-resolver.js";
 import {
   buildWorktreeConfig,
@@ -394,7 +394,7 @@ function buildS3ObjectKey(prefix: string, objectKey: string): string {
 
 const dynamicImport = new Function("specifier", "return import(specifier);") as (specifier: string) => Promise<any>;
 
-function createConfiguredStorageFromPaperclipConfig(config: PaperclipConfig): ConfiguredStorage {
+function createConfiguredStorageFromOrchestratorConfig(config: PaperclipConfig): ConfiguredStorage {
   if (config.storage.provider === "local_disk") {
     const baseDir = expandHomePrefix(config.storage.localDisk.baseDir);
     return {
@@ -463,7 +463,7 @@ function openConfiguredStorage(configPath: string): ConfiguredStorage {
   if (!config) {
     throw new Error(`Config not found at ${configPath}.`);
   }
-  return createConfiguredStorageFromPaperclipConfig(config);
+  return createConfiguredStorageFromOrchestratorConfig(config);
 }
 
 async function streamToBuffer(stream: NodeJS.ReadableStream): Promise<Buffer> {
@@ -923,7 +923,7 @@ export function resolveWorktreeReseedTargetPaths(input: {
   configPath: string;
   rootPath: string;
 }): WorktreeLocalPaths {
-  const envEntries = readPaperclipEnvEntries(resolvePaperclipEnvFile(input.configPath));
+  const envEntries = readOrchestratorEnvEntries(resolveOrchestratorEnvFile(input.configPath));
   const homeDir = nonEmpty(envEntries.PAPERCLIP_HOME);
   const instanceId = nonEmpty(envEntries.PAPERCLIP_INSTANCE_ID);
 
@@ -1469,7 +1469,7 @@ export async function inspectLegacyWorktreeDatabase(
   const config = readConfig(configPath);
   if (!config) return null;
 
-  const envEntries = readPaperclipEnvEntries(resolvePaperclipEnvFile(configPath));
+  const envEntries = readOrchestratorEnvEntries(resolveOrchestratorEnvFile(configPath));
   let embeddedHandle: EmbeddedPostgresHandle | null = null;
   let db: ReturnType<typeof createDb> | null = null;
   try {
@@ -1654,8 +1654,8 @@ async function seedWorktreeDatabase(input: {
   onPhase?: (phase: WorktreeSeedPhase, status: "started" | "succeeded", message?: string) => void;
 }): Promise<SeedWorktreeDatabaseResult> {
   const seedPlan = resolveWorktreeSeedPlan(input.seedMode);
-  const sourceEnvFile = resolvePaperclipEnvFile(input.sourceConfigPath);
-  const sourceEnvEntries = readPaperclipEnvEntries(sourceEnvFile);
+  const sourceEnvFile = resolveOrchestratorEnvFile(input.sourceConfigPath);
+  const sourceEnvEntries = readOrchestratorEnvEntries(sourceEnvFile);
   let sourceHandle: EmbeddedPostgresHandle | null = null;
   let targetHandle: EmbeddedPostgresHandle | null = null;
 
@@ -1844,7 +1844,7 @@ type LegacyWorktreeSeedPendingMarker = {
 };
 
 function resolveSeedInstanceId(configPath: string): string {
-  const envEntries = readPaperclipEnvEntries(resolvePaperclipEnvFile(configPath));
+  const envEntries = readOrchestratorEnvEntries(resolveOrchestratorEnvFile(configPath));
   return nonEmpty(envEntries.PAPERCLIP_INSTANCE_ID)
     ?? sanitizeWorktreeInstanceId(path.basename(path.dirname(path.resolve(configPath))));
 }
@@ -2507,14 +2507,14 @@ async function runWorktreeInit(opts: WorktreeInitOptions): Promise<void> {
       seedMode,
     });
   }
-  const sourceEnvEntries = readPaperclipEnvEntries(resolvePaperclipEnvFile(sourceConfigPath));
+  const sourceEnvEntries = readOrchestratorEnvEntries(resolveOrchestratorEnvFile(sourceConfigPath));
   const existingAgentJwtSecret =
     opts.empty ? randomBytes(32).toString("base64url") : nonEmpty(sourceEnvEntries.PAPERCLIP_AGENT_JWT_SECRET) ??
     nonEmpty(process.env.PAPERCLIP_AGENT_JWT_SECRET);
   const existingToolActionSigningSecret =
     opts.empty ? randomBytes(32).toString("base64url") : nonEmpty(sourceEnvEntries.PAPERCLIP_TOOL_ACTION_SIGNING_SECRET) ??
     nonEmpty(process.env.PAPERCLIP_TOOL_ACTION_SIGNING_SECRET);
-  mergePaperclipEnvEntries(
+  mergeOrchestratorEnvEntries(
     {
       ...buildWorktreeEnvEntries(paths, branding),
       ...(existingAgentJwtSecret ? { PAPERCLIP_AGENT_JWT_SECRET: existingAgentJwtSecret } : {}),
@@ -2524,7 +2524,7 @@ async function runWorktreeInit(opts: WorktreeInitOptions): Promise<void> {
   );
   ensureAgentJwtSecret(paths.configPath);
   ensureToolActionSigningSecret(paths.configPath);
-  loadPaperclipEnvFile(paths.configPath);
+  loadOrchestratorEnvFile(paths.configPath);
   const copiedGitHooks = copyGitHooksToWorktreeGitDir(cwd);
 
   let seedSummary: string | null = null;
@@ -2604,13 +2604,13 @@ async function runWorktreeInit(opts: WorktreeInitOptions): Promise<void> {
 }
 
 export async function worktreeInitCommand(opts: WorktreeInitOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printOrchestratorCliBanner();
   p.intro(pc.bgCyan(pc.black(" cockpit-orchestrator worktree init ")));
   await runWorktreeInit(opts);
 }
 
 export async function worktreeEnsureSeededCommand(opts: WorktreeEnsureSeededOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printOrchestratorCliBanner();
   p.intro(pc.bgCyan(pc.black(" cockpit-orchestrator worktree ensure-seeded ")));
 
   const spinner = p.spinner();
@@ -2648,7 +2648,7 @@ export async function worktreeEnsureSeededCommand(opts: WorktreeEnsureSeededOpti
 }
 
 export async function worktreeMakeCommand(nameArg: string, opts: WorktreeMakeOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printOrchestratorCliBanner();
   p.intro(pc.bgCyan(pc.black(" cockpit-orchestrator worktree:make ")));
 
   const name = resolveWorktreeMakeName(nameArg);
@@ -2881,7 +2881,7 @@ function worktreePathHasUncommittedChanges(worktreePath: string): boolean {
 }
 
 export async function worktreeCleanupCommand(nameArg: string, opts: WorktreeCleanupOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printOrchestratorCliBanner();
   p.intro(pc.bgCyan(pc.black(" cockpit-orchestrator worktree:cleanup ")));
 
   const name = resolveWorktreeMakeName(nameArg);
@@ -3018,8 +3018,8 @@ export async function worktreeCleanupCommand(nameArg: string, opts: WorktreeClea
 
 export async function worktreeEnvCommand(opts: WorktreeEnvOptions): Promise<void> {
   const configPath = resolveConfigPath(opts.config);
-  const envPath = resolvePaperclipEnvFile(configPath);
-  const envEntries = readPaperclipEnvEntries(envPath);
+  const envPath = resolveOrchestratorEnvFile(configPath);
+  const envEntries = readOrchestratorEnvEntries(envPath);
   const out = {
     PAPERCLIP_CONFIG: configPath,
     ...(envEntries.PAPERCLIP_HOME ? { PAPERCLIP_HOME: envEntries.PAPERCLIP_HOME } : {}),
@@ -3095,7 +3095,7 @@ async function openConfiguredDb(configPath: string): Promise<OpenDbHandle> {
   if (!config) {
     throw new Error(`Config not found at ${configPath}.`);
   }
-  const envEntries = readPaperclipEnvEntries(resolvePaperclipEnvFile(configPath));
+  const envEntries = readOrchestratorEnvEntries(resolveOrchestratorEnvFile(configPath));
   let embeddedHandle: EmbeddedPostgresHandle | null = null;
 
   try {
@@ -4371,13 +4371,13 @@ async function runWorktreeReseed(opts: WorktreeReseedOptions): Promise<void> {
 }
 
 export async function worktreeReseedCommand(opts: WorktreeReseedOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printOrchestratorCliBanner();
   p.intro(pc.bgCyan(pc.black(" cockpit-orchestrator worktree reseed ")));
   await runWorktreeReseed(opts);
 }
 
 export async function worktreeRepairCommand(opts: WorktreeRepairOptions): Promise<void> {
-  printPaperclipCliBanner();
+  printOrchestratorCliBanner();
   p.intro(pc.bgCyan(pc.black(" cockpit-orchestrator worktree repair ")));
 
   const seedMode = opts.seedMode ?? "minimal";
@@ -4405,7 +4405,7 @@ export async function worktreeRepairCommand(opts: WorktreeRepairOptions): Promis
   }
 
   const targetConfig = existsSync(target.configPath) ? readConfig(target.configPath) : null;
-  const targetEnvEntries = readPaperclipEnvEntries(resolvePaperclipEnvFile(target.configPath));
+  const targetEnvEntries = readOrchestratorEnvEntries(resolveOrchestratorEnvFile(target.configPath));
   const targetHasWorktreeEnv = Boolean(
     nonEmpty(targetEnvEntries.PAPERCLIP_HOME) && nonEmpty(targetEnvEntries.PAPERCLIP_INSTANCE_ID),
   );

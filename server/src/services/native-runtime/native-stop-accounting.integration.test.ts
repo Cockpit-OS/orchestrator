@@ -25,7 +25,7 @@ import { reserveRunBudget } from "../budget-reservations.js";
 import { requestedRunCancellation } from "../run-cancellation.js";
 import { readClaimedNativeStopRecovery } from "./native-cancellation-request.js";
 import { currentNativeControllerIdentity } from "./native-restart-recovery.js";
-import { executePaperclipNativeSession } from "./native-session-executor.js";
+import { executeOrchestratorNativeSession } from "./native-session-executor.js";
 import { buildNativeCompletionContract } from "./completion-contracts.js";
 import { prepareNativeHeartbeatRun } from "./prepare-native-run.js";
 import { createRunUsageRecorder } from "../usage-receipts.js";
@@ -111,7 +111,7 @@ describe("native Stop accounting after the last usage receipt", () => {
     const unexpected = async () => { throw new Error("Unexpected real provider access"); };
     let beforeClosure = 0;
     try {
-      await expect(executePaperclipNativeSession({ db, execution, runnerInstanceId: native.runnerInstanceId,
+      await expect(executeOrchestratorNativeSession({ db, execution, runnerInstanceId: native.runnerInstanceId,
         backend: { descriptor: unexpected, openSession: unexpected }, onUsage: receipt => usage.capture(receipt).then(() => undefined) }))
         .rejects.toThrow("native_cancellation_pending_recovery");
       expect((await db.select().from(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, runId)))[0])
@@ -209,7 +209,7 @@ describe("native Stop accounting after the last usage receipt", () => {
         snapshot: async () => ({ identity, sessionId: identity.sessionId, backendKind: "mock" as const }) })) };
     Object.assign(backend, { recoverSession: async () => ({ recovered: true, session: await backend.openSession() }) });
     provider.execute.mockReset().mockImplementationOnce(executeActualNativeSession);
-    const dispatch = vi.fn(() => executePaperclipNativeSession({ db, execution, runnerInstanceId: native.runnerInstanceId,
+    const dispatch = vi.fn(() => executeOrchestratorNativeSession({ db, execution, runnerInstanceId: native.runnerInstanceId,
       backend: backend as never, leaseOwner: owner, restartRecovery: { kind: "reattach_remote_runner", runId, leaseOwner: owner,
         controllerGeneration: 2, providerAttempt: 1, restartKind: "hard", recoveryRequestId: null,
         remote: { providerLeaseId: "existing-sandbox", remoteCwd: "/workspace" } },

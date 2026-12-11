@@ -34,7 +34,7 @@ export const KUBERNETES_PROVIDER_KEY = "kubernetes" as const;
  *   refused. This is the run-time backstop behind the local-hiding UI and
  *   the resolver's local→managed redirect: even if selection or a
  *   tenant-set env var reached a `local` environment, the run fails here
- *   rather than executing on Paperclip compute.
+ *   rather than executing on Orchestrator compute.
  */
 export interface ExecutionPolicy {
   executionMode?: "kubernetes" | "any";

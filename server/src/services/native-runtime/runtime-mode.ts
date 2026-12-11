@@ -4,9 +4,9 @@ import {
   type NativeStatusDecision,
 } from "./status-arbiter.js";
 import {
-  PaperclipRunnerProviderProfileError,
-  resolvePaperclipRunnerProviderProfile,
-  type PaperclipRunnerProviderProfile,
+  OrchestratorRunnerProviderProfileError,
+  resolveOrchestratorRunnerProviderProfile,
+  type OrchestratorRunnerProviderProfile,
 } from "./provider-profile.js";
 
 /**
@@ -29,7 +29,7 @@ export type HeartbeatRuntimeResolution =
       kind: "native";
       resolverVersion: typeof NATIVE_RUNTIME_RESOLVER_VERSION;
       reason: "explicit_paperclip_runner" | "persisted_native_selection";
-      provider: PaperclipRunnerProviderProfile["provider"];
+      provider: OrchestratorRunnerProviderProfile["provider"];
     };
 
 export type NativeRuntimeResolution =
@@ -122,11 +122,11 @@ export function resolveNativeRuntimeMode(input: {
       reason: "direct_adapter",
     };
   }
-  let runnerProfile: PaperclipRunnerProviderProfile;
+  let runnerProfile: OrchestratorRunnerProviderProfile;
   try {
-    runnerProfile = resolvePaperclipRunnerProviderProfile(input.adapterConfig, { companyId: input.agent.companyId });
+    runnerProfile = resolveOrchestratorRunnerProviderProfile(input.adapterConfig, { companyId: input.agent.companyId });
   } catch (error) {
-    if (error instanceof PaperclipRunnerProviderProfileError) {
+    if (error instanceof OrchestratorRunnerProviderProfileError) {
       throw ineligible(error.code, error.message);
     }
     throw error;

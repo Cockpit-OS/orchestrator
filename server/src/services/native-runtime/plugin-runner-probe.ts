@@ -9,7 +9,7 @@ import { environmentTaskResultSchema } from "@cockpit-orchestrator/plugin-sdk";
 import { NativeEnvironmentProbeCleanupError, probeNativeRunnerEnvironment, resolveClaudeEffort, resolveGrokEffort } from "../../vendor/orchestrator-runner/index.js";
 import { preparePluginRunnerCredentials } from "./plugin-runner-credentials.js";
 import { createPluginRunnerTaskOwner } from "./plugin-runner-task.js";
-import { resolvePaperclipRunnerProviderProfile } from "./provider-profile.js";
+import { resolveOrchestratorRunnerProviderProfile } from "./provider-profile.js";
 import { resolveAcpxQualification } from "./acpx-qualification.js";
 import { isRunnerRevisionMismatch, runnerRevisionMismatchTestResult } from "../runner-revision-mismatch.js";
 
@@ -29,7 +29,7 @@ export async function probePluginRunnerEnvironment(context: AdapterEnvironmentTe
   let cleanupConfirmed = false;
   let probeStarted = false;
   try {
-    const profile = resolvePaperclipRunnerProviderProfile(context.config);
+    const profile = resolveOrchestratorRunnerProviderProfile(context.config);
     if (profile.provider !== "codex" && profile.provider !== "opencode" && profile.provider !== "acpx") throw new Error("Plugin Runner setup requires a workspace harness");
     const environment = (context.config.env ?? {}) as NodeJS.ProcessEnv;
     if (!managed && (context.config.managedAiConnection || Object.values(environment).some(value => Boolean(value)))) {

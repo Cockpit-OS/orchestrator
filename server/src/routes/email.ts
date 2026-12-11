@@ -31,7 +31,7 @@ function actor(req: Request): EmailActor {
       };
 }
 
-// Provider rejections describe setup/account problems, not Paperclip crashes.
+// Provider rejections describe setup/account problems, not Orchestrator crashes.
 // Only local messages and operation names reach the UI; never forward a body.
 const agentmailErrorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   if (!(error instanceof AgentmailApiError)) return next(error);

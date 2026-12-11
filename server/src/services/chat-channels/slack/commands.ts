@@ -233,7 +233,7 @@ export function createSlackCommands(db: Db, options: SlackCommandsOptions) {
       if (!slashIsDirectMessage) {
         // Slack slash-command payloads are channel-scoped and do not carry a
         // thread timestamp, so they cannot safely identify one of several
-        // Paperclip tasks in the channel. Native @mention threads remain the
+        // Orchestrator tasks in the channel. Native @mention threads remain the
         // task-management surface there; the control vocabulary is exact only
         // in a DM, whose provider channel identity is stable.
         await queueSlackNotice(
@@ -244,7 +244,7 @@ export function createSlackCommands(db: Db, options: SlackCommandsOptions) {
       }
       const endpointRuntime =
         runtime.get(event.endpointId) ?? (await runtimeFor(record.endpoint));
-      // A slash-command task starts a real Slack root and binds Paperclip to
+      // A slash-command task starts a real Slack root and binds Orchestrator to
       // that returned thread id. Later slash controls carry only the DM channel
       // id, so target the most recently active task instead of synthesizing an
       // unrelated base-DM thread that cannot find the binding.
@@ -364,7 +364,7 @@ export function createSlackCommands(db: Db, options: SlackCommandsOptions) {
         .then((rows) => rows[0] ?? null));
     if (!action) throw new Error("Slack command admission was not persisted");
     // Slack has a tight acknowledgement budget. The unique action row is the
-    // durable receipt; provider publication and Paperclip admission run behind
+    // durable receipt; provider publication and Orchestrator admission run behind
     // the acknowledgement under an atomic `received -> resolving` claim.
     // Duplicate callbacks schedule the same id and converge without waiting
     // on Slack's Web API or creating a second root.

@@ -36,7 +36,7 @@ export function localAgentRunnerTarget(): LocalRunnerTarget {
   return { ...localTarget };
 }
 
-export function localPaperclipRunnerSupported(): boolean {
+export function localOrchestratorRunnerSupported(): boolean {
   const target = localAgentRunnerTarget();
   return paperclipRunnerSupportsPlatform("codex_local", target.platform, target.architecture, target.libc, target.glibcVersion);
 }

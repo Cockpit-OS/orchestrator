@@ -41,7 +41,7 @@ import {
   stripWorkspaceRuntimeFromExecutionRunConfig,
   shouldResetTaskSessionForModelChange,
   stripConfiguredModelFromSessionParams,
-  stripPaperclipSessionMetadataFromSessionParams,
+  stripOrchestratorSessionMetadataFromSessionParams,
   normalizeSessionParams,
   isTaskSessionCredentialCompatible,
   shouldResetTaskSessionForWake,
@@ -2836,10 +2836,10 @@ describe("stripConfiguredModelFromSessionParams", () => {
   });
 });
 
-describe("stripPaperclipSessionMetadataFromSessionParams", () => {
-  it("removes all internal Paperclip session metadata before adapter invocation", () => {
+describe("stripOrchestratorSessionMetadataFromSessionParams", () => {
+  it("removes all internal Orchestrator session metadata before adapter invocation", () => {
     expect(
-      stripPaperclipSessionMetadataFromSessionParams({
+      stripOrchestratorSessionMetadataFromSessionParams({
         sessionId: "thread-1",
         cwd: "/tmp/project",
         paperclipAiCredentialIdentity: "grant:user:generation",

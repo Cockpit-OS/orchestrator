@@ -23,7 +23,7 @@ export function nativeHarnessBackupManifestSha256(manifestBytes: Buffer | string
 /**
  * A created sandbox normally refuses a per-turn backup that has no recorded
  * reusable lease, because the backup's source sandbox may still hold newer
- * provider state. That ambiguity is absent when Paperclip itself destroyed the
+ * provider state. That ambiguity is absent when Orchestrator itself destroyed the
  * source sandbox: the provider confirmed the termination, the source lease's
  * stamp names exactly this backup, and no provider work for the session was
  * recorded after the backup completed. This is the same proof a confirmed

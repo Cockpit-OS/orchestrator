@@ -39,7 +39,7 @@ vi.mock("../../vendor/orchestrator-runner/index.js", async original => {
       return actual.createNativeSessionBackend(input, { ...options, codexTransportFactory: () => state.transport as ProviderTransport });
     } };
 });
-import { closeWarmNativeSessionsForEnvironment, detachNativeSessionsForRestart, executePaperclipNativeSession, NativeControllerDetachedForRestartError } from "./native-session-executor.js";
+import { closeWarmNativeSessionsForEnvironment, detachNativeSessionsForRestart, executeOrchestratorNativeSession, NativeControllerDetachedForRestartError } from "./native-session-executor.js";
 import * as executionLease from "./native-execution-lease.js";
 import { finalizeNativeRun } from "./native-run-finalizer.js";
 import { prepareNativeHeartbeatRun } from "./prepare-native-run.js";
@@ -140,7 +140,7 @@ describeEmbeddedPostgres("managed warm checkpoint ownership", () => {
     const runCurrent = async () => {
       await fixture.db.update(heartbeatRuns).set({ runnerProfileJson: { ...fixture.preparedProfile, nativeExecutionInput: execution } })
         .where(eq(heartbeatRuns.id, fixture.runId));
-      return executePaperclipNativeSession({ db: fixture.db, execution, runnerInstanceId: fixture.native.runnerInstanceId,
+      return executeOrchestratorNativeSession({ db: fixture.db, execution, runnerInstanceId: fixture.native.runnerInstanceId,
         useRunnerd: true, runnerIngressAuthorized: true,
         runnerRemoteBinaryPath: defaultCapabilityRunnerdBinary(), runnerRemoteCodexPath: defaultCapabilityRunnerdBinary(),
         runnerExecutionTarget: { kind: "remote", transport: "sandbox", remoteCwd: root, environmentId,

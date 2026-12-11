@@ -3156,7 +3156,7 @@ Runner's settled-provider check. A staged target does not yet certify a resumabl
 session. Its eventual snapshot still uses the existing checkpoint transaction.
 
 Custom source-mode HTTP launchers should create their listener with
-`createPaperclipHttpServer` from `server/src/http/server.ts`, passing the selected
+`createOrchestratorHttpServer` from `server/src/http/server.ts`, passing the selected
 API origin as `apiUrl`. This registers the native Runner WebSocket transport
 before execution is admitted. Plain Express `app.listen()` or Node
 `createServer(app)` alone does not initialize that transport and native runs

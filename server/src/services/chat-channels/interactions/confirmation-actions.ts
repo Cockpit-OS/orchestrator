@@ -609,7 +609,7 @@ export function createChatConfirmationActions(db: Db, options: ChatConfirmationO
           .onConflictDoNothing();
       }
       // A provider callback can lose the pending -> terminal interaction race
-      // to the Paperclip UI. In that case this transaction only retires the
+      // to the Orchestrator UI. In that case this transaction only retires the
       // now-redundant provider action and must not fabricate a second external
       // resolution event attributed to the board winner.
       if (resolvedByThisProviderAction) {

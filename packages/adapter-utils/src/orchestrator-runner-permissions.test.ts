@@ -11,7 +11,7 @@ import {
   resolvePaperclipRunnerCursorMode,
 } from "./orchestrator-runner-permissions.js";
 
-describe("Paperclip Runner permission defaults", () => {
+describe("Orchestrator Runner permission defaults", () => {
   it("exposes qualified Kimi Code with an explicit runtime credential", () => {
     expect(PAPERCLIP_RUNNER_ACPX_PROFILES.find(profile => profile.value === "kimi"))
       .toMatchObject({ qualified: true, credentialEnvironment: ["KIMI_API_KEY"] });

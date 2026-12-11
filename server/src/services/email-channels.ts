@@ -2528,7 +2528,7 @@ export function emailChannelService(db: Db, options: EmailChannelOptions) {
       }
       await actor.managementContext?.reauthorize();
       await stopEndpoint(endpoint);
-      // Only registrations and scoped keys created by Paperclip are removed.
+      // Only registrations and scoped keys created by Orchestrator are removed.
       if (config.webhookId)
         await api
           .deleteWebhook(endpoint.botExternalId!, config.webhookId)

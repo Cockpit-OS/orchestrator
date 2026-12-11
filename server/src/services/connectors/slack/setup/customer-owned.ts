@@ -93,7 +93,7 @@ export function createCustomerOwnedSetup(store: SlackRegistrationStore) {
       await endpoint(row.endpointId, actor);
       await lease.assertOwned();
       // Cloud ingress requires a tenant session. Send the preset PNG bytes so
-      // Slack does not need to fetch an authenticated Paperclip URL.
+      // Slack does not need to fetch an authenticated Orchestrator URL.
       const render = renderAvatar;
       const appearance = { ...resolveAgentAppearance(current.agentAppearance, current.endpoint.assignedAgentId) };
       delete appearance.customAvatarAssetId; // The preset renderer cannot read private uploaded assets.

@@ -70,7 +70,7 @@ export function createDirectOAuthCallback(db: Db, dependencies: Dependencies) {
     actor?: ActorInfo;
   }): Promise<ConnectToolAppResult> {
     // Binding first, outcome second: the provider's report of a failure is only
-    // acted on once the callback is bound to a state Paperclip issued and to the
+    // acted on once the callback is bound to a state Orchestrator issued and to the
     // actor that started the flow, so an unsolicited callback cannot drive any
     // path here. Consuming the state up front is what makes a denial terminal —
     // a refused request must not stay completable by a later code (PAP-17109).

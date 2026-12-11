@@ -20,7 +20,7 @@ vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", () => ({ runAdap
 vi.mock("./native-ssh-command-runner.js", () => ({ createNativeSshCommandRunner: sshRunner }));
 vi.mock("../../realtime/runner-prp-ws.js", () => ({ registerRunnerPrpAuthority: registerPrp }));
 vi.mock("../../realtime/runner-prp-outbound.js", () => ({ connectRunnerPrpIngress: ingressConnect }));
-vi.mock("./native-codex-runner.js", () => ({ resolvePaperclipRunnerBinary: selectedRunner, resolveRemotePaperclipRunnerBinary: selectedRemoteRunner }));
+vi.mock("./native-codex-runner.js", () => ({ resolveOrchestratorRunnerBinary: selectedRunner, resolveRemoteOrchestratorRunnerBinary: selectedRemoteRunner }));
 vi.mock("../../vendor/orchestrator-runner/index.js", async original => ({ ...await original<typeof import("../../vendor/orchestrator-runner/index.js")>(), probeNativeRunnerEnvironment: nativeProbe }));
 vi.mock("./native-session-executor.js", async original => ({ ...await original<typeof import("./native-session-executor.js")>(), createRemoteNativeArtifactPreparation: nativeArtifacts, createRemoteRunnerProcessLauncher: remoteLauncher }));
 import { testNativeRunnerAuthentication } from "./setup-readiness.js";

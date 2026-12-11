@@ -30,7 +30,7 @@ import {
   type PaperclipSemanticToolResult,
 } from "../../vendor/orchestrator-runner/index.js";
 
-export interface PaperclipRunnerSemanticBinding {
+export interface OrchestratorRunnerSemanticBinding {
   readonly companyId: string;
   readonly issueId: string;
   readonly runId: string;
@@ -79,12 +79,12 @@ function activeAgentStatus(status: string): "active" | "inactive" {
  * This first server slice binds only same-task read operations. A catalog
  * entry remains undiscoverable until a later PR adds its guarded binding.
  */
-export class PaperclipRunnerSemanticAuthority {
+export class OrchestratorRunnerSemanticAuthority {
   readonly #db: Db;
-  readonly #binding: PaperclipRunnerSemanticBinding;
+  readonly #binding: OrchestratorRunnerSemanticBinding;
   readonly #dispatcher: PaperclipSemanticDispatcher;
 
-  constructor(db: Db, binding: PaperclipRunnerSemanticBinding) {
+  constructor(db: Db, binding: OrchestratorRunnerSemanticBinding) {
     this.#db = db;
     this.#binding = structuredClone(binding);
     this.#dispatcher = new PaperclipSemanticDispatcher({

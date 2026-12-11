@@ -394,7 +394,7 @@ describe("automatic retained workspace recovery", () => {
             expect(await readFile(path.join(snapshotRetained.remoteRoot, newest!.path, "files", "ticks.log"), "utf8")).toBe(editedLog);
           }
           if (kind === "ordinary_followup" || kind === "retired_followup") {
-            // The agent removes the copy itself, or leaves it for Paperclip to retire.
+            // The agent removes the copy itself, or leaves it for Orchestrator to retire.
             if (kind === "ordinary_followup") await rm(path.join(cold.remoteRoot, newest!.path), { recursive: true });
             await saveRemoteWorkspace({ db, storage, workspace: cold.workspace, runId: successor.id,
               lease: cold.lease, target: { ...target, leaseId: coldLease.id, remoteCwd: cold.remoteRoot }, assertOwned: async () => {} });

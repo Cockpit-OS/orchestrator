@@ -320,7 +320,7 @@ describe("sandbox callback bridge", () => {
     expect(seenRequests[0]?.headers.authorization).toBeUndefined();
     expect(seenRequests[0]?.headers["x-paperclip-run-id"]).toBeUndefined();
 
-    // The public Paperclip API documents the "X-API-Key" header, so an agent in
+    // The public Orchestrator API documents the "X-API-Key" header, so an agent in
     // the sandbox sends that header before it sends "Authorization: Bearer".
     // The gateway accepts the same per-run token through either header.
     const apiKeyResponse = await fetch(`${bridge.baseUrl}/api/agents/me`, {

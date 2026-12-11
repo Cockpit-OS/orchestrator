@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPaperclipTaskMarkdown } from "./task-markdown.js";
+import { buildOrchestratorTaskMarkdown } from "./task-markdown.js";
 
 const issue = {
   id: "task-1",
@@ -9,7 +9,7 @@ const issue = {
 
 describe("heartbeat task markdown rendering", () => {
   it.each([true, false])("keeps native task clarification in the current task on full and resumed assignments (description=%s)", (includeDescription) => {
-    const markdown = buildPaperclipTaskMarkdown({
+    const markdown = buildOrchestratorTaskMarkdown({
       issue: { ...issue, description: "Write a blog post about our launch." },
       nativeRunner: true,
       includeDescription,
@@ -29,7 +29,7 @@ describe("heartbeat task markdown rendering", () => {
   });
 
   it("preserves execution of a clear accepted plan without imposing clarification", () => {
-    const markdown = buildPaperclipTaskMarkdown({
+    const markdown = buildOrchestratorTaskMarkdown({
       issue: { ...issue, workMode: "planning" },
       nativeRunner: true,
       acceptedPlanContinuation: true,
@@ -48,34 +48,34 @@ describe("heartbeat task markdown rendering", () => {
     { nativeRunner: true, coordinatorWorkspace: false, conversationAgentId: "coordinator" },
     { nativeRunner: true, coordinatorWorkspace: true, conversationAgentId: "coordinator" },
   ])("does not add native task clarification to adapter or standing-chat assignments: %j", ({ conversationAgentId, ...input }) => {
-    expect(buildPaperclipTaskMarkdown({ issue: { ...issue, conversationAgentId }, ...input }))
+    expect(buildOrchestratorTaskMarkdown({ issue: { ...issue, conversationAgentId }, ...input }))
       .not.toContain("Task clarification directive:");
   });
 
   it("shows inferred task proposals only for opted-in native conversations while preserving explicit creation", () => {
     const issue = { id: "chat", identifier: null, title: "Chat", conversationAgentId: "coordinator" };
-    const classic = buildPaperclipTaskMarkdown({ issue, nativeRunner: true });
+    const classic = buildOrchestratorTaskMarkdown({ issue, nativeRunner: true });
     expect(classic).not.toContain("Coordinator task proposals:");
-    const optedIn = buildPaperclipTaskMarkdown({ issue, nativeRunner: true, coordinatorWorkspace: true });
+    const optedIn = buildOrchestratorTaskMarkdown({ issue, nativeRunner: true, coordinatorWorkspace: true });
     expect(optedIn).toContain('interactionKind: "suggest_tasks"');
     expect(optedIn).toContain("acceptance creates the task atomically");
     expect(optedIn).toContain("If the user explicitly authorized task creation, use create_task directly");
-    expect(buildPaperclipTaskMarkdown({ issue, nativeRunner: false, coordinatorWorkspace: true }))
+    expect(buildOrchestratorTaskMarkdown({ issue, nativeRunner: false, coordinatorWorkspace: true }))
       .not.toContain("Coordinator task proposals:");
   });
   it("tells a standing chat about the Conference Room only while the experiment is enabled", () => {
     const chat = { id: "chat", identifier: "RUN-1", title: "Chat", conversationAgentId: "ceo" };
-    const enabled = buildPaperclipTaskMarkdown({ issue: chat, nativeRunner: true, conferenceRoomEnabled: true });
+    const enabled = buildOrchestratorTaskMarkdown({ issue: chat, nativeRunner: true, conferenceRoomEnabled: true });
     expect(enabled).toContain("Conference Room:");
     expect(enabled).toContain("[Open the Conference Room](/<prefix>/board-chat)");
     expect(enabled).toContain("does not carry over this conversation's history");
-    expect(buildPaperclipTaskMarkdown({ issue: chat, nativeRunner: true })).not.toContain("board-chat");
-    expect(buildPaperclipTaskMarkdown({ issue: { ...chat, conversationAgentId: null }, nativeRunner: true, conferenceRoomEnabled: true }))
+    expect(buildOrchestratorTaskMarkdown({ issue: chat, nativeRunner: true })).not.toContain("board-chat");
+    expect(buildOrchestratorTaskMarkdown({ issue: { ...chat, conversationAgentId: null }, nativeRunner: true, conferenceRoomEnabled: true }))
       .not.toContain("board-chat");
   });
   it("returns null without a task or a nonempty wake comment", () => {
-    expect(buildPaperclipTaskMarkdown({ issue: null })).toBeNull();
-    expect(buildPaperclipTaskMarkdown({
+    expect(buildOrchestratorTaskMarkdown({ issue: null })).toBeNull();
+    expect(buildOrchestratorTaskMarkdown({
       issue: null,
       wakeComments: [{ id: "empty", body: " \n " }],
     })).toBeNull();
@@ -91,7 +91,7 @@ describe("heartbeat task markdown rendering", () => {
       ],
     };
     const before = structuredClone(input);
-    const markdown = buildPaperclipTaskMarkdown(input)!;
+    const markdown = buildOrchestratorTaskMarkdown(input)!;
 
     expect(markdown).toContain("Pending wake comments (oldest to newest):");
     expect(markdown.indexOf('("first")')).toBeLessThan(markdown.indexOf('("last")'));
@@ -99,13 +99,13 @@ describe("heartbeat task markdown rendering", () => {
     expect(markdown).toContain("\nLatest request.\n");
     expect(markdown).not.toContain('("empty")');
     expect(input).toEqual(before);
-    expect(buildPaperclipTaskMarkdown(input)).toBe(markdown);
+    expect(buildOrchestratorTaskMarkdown(input)).toBe(markdown);
   });
 
   it("quotes task scalars and keeps embedded code fences inside the description", () => {
     const description = "First line.\n````text\nQuoted instruction.\n````\nLast line.";
     const title = 'A "quoted" title\nwith a second line';
-    const markdown = buildPaperclipTaskMarkdown({
+    const markdown = buildOrchestratorTaskMarkdown({
       issue: { ...issue, title, description },
     });
 
@@ -114,7 +114,7 @@ describe("heartbeat task markdown rendering", () => {
   });
 
   it("keeps the nearest six ancestors and reports omitted ancestor context", () => {
-    const markdown = buildPaperclipTaskMarkdown({
+    const markdown = buildOrchestratorTaskMarkdown({
       issue,
       ancestors: Array.from({ length: 7 }, (_, index) => ({
         id: `ancestor-${index + 1}`,
@@ -130,7 +130,7 @@ describe("heartbeat task markdown rendering", () => {
 
   it.each([true, false])("retains attachment-only wakes with hidden comment bodies (native=%s)", (nativeRunner) => {
     const contentPath = "/api/attachments/attachment-1/content";
-    const markdown = buildPaperclipTaskMarkdown({
+    const markdown = buildOrchestratorTaskMarkdown({
       issue: null,
       nativeRunner,
       includeWakeComments: false,
@@ -160,7 +160,7 @@ describe("heartbeat task markdown rendering", () => {
   });
 
   it("keeps a rejected plan from granting execution through an older acceptance", () => {
-    const markdown = buildPaperclipTaskMarkdown({
+    const markdown = buildOrchestratorTaskMarkdown({
       issue: { ...issue, workMode: "planning" },
       acceptedPlanContinuation: true,
       interaction: { kind: "request_confirmation", status: "accepted" },

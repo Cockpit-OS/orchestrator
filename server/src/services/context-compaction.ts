@@ -49,7 +49,7 @@ export function isContextCompactionRun(context: unknown): boolean {
 }
 
 /**
- * Harnesses that can compact on request. Compaction needs the Paperclip
+ * Harnesses that can compact on request. Compaction needs the Orchestrator
  * runner, which resumes the provider session: Codex through its app-server,
  * Claude through ACP.
  */

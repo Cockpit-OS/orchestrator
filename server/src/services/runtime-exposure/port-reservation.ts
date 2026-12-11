@@ -19,7 +19,7 @@
  * set even though its `port` column still names the pair the lease owns. That
  * is exactly how the pair leased to workspace `b7ce28b4` (`42001/52001`) was
  * handed to the unrelated workspace `PAP-16986-add-posthog-mcp`, while
- * Paperclip went on reporting the leased lane `stopped` and its exposure
+ * Orchestrator went on reporting the leased lane `stopped` and its exposure
  * `removed`.
  *
  * ## The mediation this module centralizes
@@ -417,7 +417,7 @@ export class ExposurePortOwnershipConflictError extends Error {
 }
 
 export interface ExposureReservationDrift {
-  /** The row Paperclip believes is stopped/removed. */
+  /** The row Orchestrator believes is stopped/removed. */
   runtimeServiceId: string;
   owner: ExposureOwnerIdentity;
   port: number;

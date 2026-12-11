@@ -83,7 +83,7 @@ const credential = "daytona-fixture-secret";
       expect(f.connected.catalog.find(c => c.toolName === name), name).toMatchObject({ isDestructive: true, isReadOnly: false });
     }
     expect(JSON.stringify(await f.service.getConnection(f.connected.connectionId))).not.toContain(credential);
-    // The sandbox has no Paperclip environment lease or task ownership record.
+    // The sandbox has no Orchestrator environment lease or task ownership record.
     expect(JSON.stringify(await f.call("daytona_api_list_sandboxes", {}))).toContain(f.sandboxId);
     expect(JSON.stringify(await f.call("daytona_api_create_sandbox", { body: { name: "Created through gateway" } }))).toContain("Created through gateway");
     const result = JSON.stringify(await f.call("daytona_toolbox_execute_command", { sandboxId: f.sandboxId, body: { command: "echo done" } }));

@@ -9,7 +9,7 @@ import { getDisabledAdapterTypes } from "./adapter-plugin-store.js";
 import { adapterSettingsService, effectiveDisabledAdapterTypes } from "./adapter-settings.js";
 import { listServerAdapters } from "../adapters/registry.js";
 import { isCloudManagedInstance } from "./cloud-instance.js";
-import { claudeRunnerUnsupportedSettings, PaperclipRunnerProviderProfileError, resolvePaperclipRunnerNativeProviderInput } from "./native-runtime/provider-profile.js";
+import { claudeRunnerUnsupportedSettings, OrchestratorRunnerProviderProfileError, resolveOrchestratorRunnerNativeProviderInput } from "./native-runtime/provider-profile.js";
 import { forbidden, unprocessable } from "../errors.js";
 import { runSshCommand } from "@cockpit-orchestrator/adapter-utils/ssh";
 import { parseEnvironmentDriverConfig, resolveEnvironmentDriverConfigForRuntime, resolveSandboxProviderSecretRefPaths } from "./environment-config.js";
@@ -22,7 +22,7 @@ import { pluginEnvironmentRunnerTaskDriver } from "./plugin-runner-ai-connection
 
 export type RunnerTarget = {
   driver: string; platform?: string; architecture?: string; libc?: "glibc" | "musl" | "unknown"; glibcVersion?: string;
-  /** A plugin environment whose driver declares Runner task execution. It runs agents only through Paperclip Runner. */
+  /** A plugin environment whose driver declares Runner task execution. It runs agents only through Orchestrator Runner. */
   runnerTasks?: boolean;
   managedCloudImage?: boolean;
   warmTaskVersion?: 1;
@@ -278,18 +278,18 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
     }
     config = { ...config, provider: "cursor_cloud", lifecycleMode: "per_turn" };
     if (input.setupOnly && !config.model) return { adapterType: "paperclip_runner", adapterConfig: config };
-    try { resolvePaperclipRunnerNativeProviderInput({ backend: "cursor_cloud_api", adapterConfig: config }); }
+    try { resolveOrchestratorRunnerNativeProviderInput({ backend: "cursor_cloud_api", adapterConfig: config }); }
     catch (error) {
-      if (error instanceof PaperclipRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
+      if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
     return { adapterType: "paperclip_runner", adapterConfig: config };
   }
   if (harness === "grok_local") {
     config = resolveGrokRunnerConfig(config);
-    try { resolvePaperclipRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config }); }
+    try { resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config }); }
     catch (error) {
-      if (error instanceof PaperclipRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
+      if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
     return { adapterType: "paperclip_runner", adapterConfig: config };
@@ -298,9 +298,9 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
     config = resolvePiRunnerConfig(config);
     if (input.setupOnly && !config.model) return { adapterType: "paperclip_runner", adapterConfig: config };
     if (typeof config.model !== "string" || !/^[^/\s]+\/\S+$/.test(config.model)) throw unprocessable("Pi requires an explicit provider/model. Select a model before testing or hiring.", { code: "agent_runner_config_incompatible", fields: ["model"] });
-    try { resolvePaperclipRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config }); }
+    try { resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config }); }
     catch (error) {
-      if (error instanceof PaperclipRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
+      if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
     return { adapterType: "paperclip_runner", adapterConfig: config };
@@ -308,18 +308,18 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
   if (harness === "opencode_local") {
     config = resolveOpenCodeRunnerConfig(config);
     if (input.setupOnly && !config.model) return { adapterType: "paperclip_runner", adapterConfig: config };
-    try { resolvePaperclipRunnerNativeProviderInput({ backend: "opencode_server", adapterConfig: config }); }
+    try { resolveOrchestratorRunnerNativeProviderInput({ backend: "opencode_server", adapterConfig: config }); }
     catch (error) {
-      if (error instanceof PaperclipRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
+      if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
     return { adapterType: "paperclip_runner", adapterConfig: config };
   }
   if (harness === "claude_local") {
     config = resolveClaudeRunnerConfig(config);
-    try { resolvePaperclipRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config }); }
+    try { resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config }); }
     catch (error) {
-      if (error instanceof PaperclipRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
+      if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
     return { adapterType: "paperclip_runner", adapterConfig: config };
@@ -370,9 +370,9 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
   for (const key of ["engine", "command", "extraArgs", "args", "agentCommand", "mode", "nonInteractivePermissions", "stateDir", "warmHandleIdleMs", "dangerouslyBypassApprovalsAndSandbox", "dangerouslyBypassSandbox", "fastMode", "reasoningEffort", "effort"]) delete config[key];
   if (config.model !== undefined && typeof config.model !== "string") incompatible(["model"]);
   config = { ...config, provider: "codex", model: typeof config.model === "string" && config.model.trim() ? config.model.trim() : PAPERCLIP_RUNNER_DEFAULT_MODELS.codex, codexPermissionMode: config.codexPermissionMode ?? "never", ...(config.lifecycleMode === undefined ? {} : { lifecycleMode: config.lifecycleMode }), ...(effort === undefined ? {} : { modelReasoningEffort: effort }) };
-  try { resolvePaperclipRunnerNativeProviderInput({ backend: "codex_app_server", adapterConfig: config }); }
+  try { resolveOrchestratorRunnerNativeProviderInput({ backend: "codex_app_server", adapterConfig: config }); }
   catch (error) {
-    if (error instanceof PaperclipRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
+    if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
     throw error;
   }
   return { adapterType: "paperclip_runner", adapterConfig: config };
@@ -400,7 +400,7 @@ export async function resolveNewAgentRunnerForCompany(db: Db, companyId: string,
       const selected = resolveNewAgentRunner({ ...input, ...(useSetupDefault ? { runner: "paperclip" as const } : {}), target: localAgentRunnerTarget() });
       try { if (!input.setupOnly) resolveProviderApiPlacement({ agent: selected }); }
       catch (error) {
-        if (error instanceof PaperclipRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
+        if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
         throw error;
       }
       return { ...selected, defaultEnvironmentId: null };

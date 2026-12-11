@@ -143,7 +143,7 @@ async function startupFixture(mode: "normal" | "wrong-model" | "ambient-codex" |
   await writeFile(daemon, "fixture-daemon");
   await writeFile(codex, "#!/bin/sh\nprintf 'codex-cli 0.149.5\\n'\n");
   await chmod(codex, 0o755);
-  await writeFile(join(f.server, "dist/services/native-runtime/native-codex-runner.js"), `export function resolvePaperclipRunnerBinary() { return ${JSON.stringify(daemon)}; }`);
+  await writeFile(join(f.server, "dist/services/native-runtime/native-codex-runner.js"), `export function resolveOrchestratorRunnerBinary() { return ${JSON.stringify(daemon)}; }`);
   await writeFile(join(vendor, "index.js"), `
     import {writeFileSync} from "node:fs";
     const state={calls:[],environmentKeys:[],fileAuthPinned:false};let retired=false;

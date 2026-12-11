@@ -13,7 +13,7 @@ import { finalizeNativeRun, pendingNativeGovernance } from "./native-run-finaliz
 import { OrchestratorControlPlanePort } from "./orchestrator-control-plane-port.js";
 import { CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../../vendor/orchestrator-runner/testing.js";
 import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
-import { PaperclipRunnerSemanticAuthority } from "./runner-semantic-authority.js";
+import { OrchestratorRunnerSemanticAuthority } from "./runner-semantic-authority.js";
 import type { PrpStructuredRunResult } from "../../vendor/orchestrator-runner/index.js";
 
 const questionTime = new Date("2026-01-01T12:00:00Z");
@@ -79,7 +79,7 @@ describe("historical task questions", () => {
     const authority = new OrchestratorRunnerToolAuthority(db, f);
     expect(await authority.execute({ tool: "get_task_context", callId: "context", arguments: {} }))
       .toMatchObject({ taskQuestionContext: { questions: [{ id: f.question.id, historical: true }], truncated: false } });
-    const semantic = new PaperclipRunnerSemanticAuthority(db, f);
+    const semantic = new OrchestratorRunnerSemanticAuthority(db, f);
     expect(await semantic.dispatch({ callId: "context", operationId: "get_task_context", input: {},
       correlation: { runId: f.runId, normalizedSessionId: randomUUID(), turnId: "turn", itemId: "item" } }))
       .toMatchObject({ ok: true, value: { taskQuestionContext: { questions: [{ id: f.question.id, historical: true }] } } });

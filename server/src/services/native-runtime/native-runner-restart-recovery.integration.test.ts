@@ -61,7 +61,7 @@ import { waitForPendingRunFailureReports } from "../run-failure-report.js";
 import {
   closeIdleWarmNativeSessionsForRestart,
   detachNativeSessionsForRestart,
-  executePaperclipNativeSession,
+  executeOrchestratorNativeSession,
   NativeControllerDetachedForRestartError,
   restoreRemoteBootstrapCheckpointForRecovery,
   runnerdStateProvesIncompleteBootstrap,
@@ -514,7 +514,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       onLog: async (_stream: "stdout" | "stderr", text: string) => { logs.push(text); },
     };
     let controller: ReturnType<typeof spawn> | undefined;
-    const executeInController = (executionOptions: Parameters<typeof executePaperclipNativeSession>[0]) => new Promise<{ exitCode: number | null; inspectionOverridden?: boolean }>((resolveResult, reject) => {
+    const executeInController = (executionOptions: Parameters<typeof executeOrchestratorNativeSession>[0]) => new Promise<{ exitCode: number | null; inspectionOverridden?: boolean }>((resolveResult, reject) => {
         controller = spawn(process.execPath, ["--import", createRequire(import.meta.url).resolve("tsx"), resolve("server/src/__tests__/helpers/remote-warm-controller.test-worker.ts")],
           { stdio: ["ignore", "pipe", "pipe", "ipc"], env: process.env });
         let timer = setTimeout(() => { controller?.kill("SIGKILL"); reject(new Error("Controller fixture imports exceeded 120 seconds")); }, 120_000);
@@ -537,7 +537,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     try {
       const firstOptions = { ...options, execution, runnerExecutionTarget: target };
       const executeFirst = async () => {
-        if (scenario !== "same-server") return executePaperclipNativeSession(firstOptions);
+        if (scenario !== "same-server") return executeOrchestratorNativeSession(firstOptions);
         await fixture.db.update(heartbeatRuns).set({ runnerProfileJson: {
           ...fixture.preparedProfile, nativeExecutionInput: execution,
           nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v1", state: "prepared",
@@ -545,7 +545,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
             workspaceId: randomUUID(), leaseId: target.leaseId, providerLeaseId: container, remoteCwd },
         } }).where(eq(heartbeatRuns.id, fixture.runId));
         let detach: ReturnType<typeof detachNativeSessionsForRestart> | undefined;
-        await expect(executePaperclipNativeSession({ ...firstOptions, onLog: async (stream, text) => {
+        await expect(executeOrchestratorNativeSession({ ...firstOptions, onLog: async (stream, text) => {
           await options.onLog(stream, text);
           if (!detach && text.includes('"eventType":"turn.started"')) {
             detach = detachNativeSessionsForRestart([fixture.runId]);
@@ -581,7 +581,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         if (!claim || claim.kind !== "reattach_remote_runner") {
           throw new Error(`same-server claim missing: ${claim && "reason" in claim ? claim.reason : claim?.kind}`);
         }
-        const result = await executePaperclipNativeSession({ ...firstOptions, leaseOwner: claim.leaseOwner, restartRecovery: claim,
+        const result = await executeOrchestratorNativeSession({ ...firstOptions, leaseOwner: claim.leaseOwner, restartRecovery: claim,
           onExecutionLeaseAcquired: () => preparation!.stop(),
           instructionWorkingCopy: {
             hasChanges: async () => {
@@ -643,7 +643,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         (controller as ReturnType<typeof spawn>).kill("SIGKILL");
         await exited;
         controller = undefined;
-        if (!resumedAfterSuspension) await expect(executePaperclipNativeSession({ ...nextOptions,
+        if (!resumedAfterSuspension) await expect(executeOrchestratorNativeSession({ ...nextOptions,
           runnerExecutionTarget: { ...nextOptions.runnerExecutionTarget,
             sandboxLeaseAcquisition: { outcome: "replacement", providerLeaseId: "unrelated-sandbox" } },
         })).rejects.toThrow("prior_owner_terminal_state_indeterminate");
@@ -708,7 +708,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         const retryAt = new Date(Date.now() + 60_000);
         await fixture.db.update(nativeRunFinalizations).set({ leaseOwner: "fixture-finalizer", leaseExpiresAt: retryAt })
           .where(eq(nativeRunFinalizations.runId, fixture.runId));
-        await expect(executePaperclipNativeSession(nextOptions)).rejects.toBeInstanceOf(NativeControllerRecoveryWaitingError);
+        await expect(executeOrchestratorNativeSession(nextOptions)).rejects.toBeInstanceOf(NativeControllerRecoveryWaitingError);
         const [waiting] = await fixture.db.select().from(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, nextRunId));
         expect(waiting).toMatchObject({ phase: "retryable_failure", attempt: 0, nextAttemptAt: retryAt });
         const calls = await runner.execute({ command: "cat", args: [`${remoteCwd}/provider-calls.log`] });
@@ -722,7 +722,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       }
       if (scenario.endsWith("-read-retry")) {
         let rejectedReads = 0;
-        await expect(executePaperclipNativeSession({ ...nextOptions,
+        await expect(executeOrchestratorNativeSession({ ...nextOptions,
           runnerExecutionTarget: { ...nextOptions.runnerExecutionTarget, runner: { ...runner,
             execute: async request => {
               if (request.args?.some(arg => arg.includes("base64 <") && arg.includes("runner-state.json"))) {
@@ -737,7 +737,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         // Retry with the partial PRP projection left by the failed read. No
         // fixture writes a suspended receipt or changes the surviving Runner.
       }
-      const second = diskless ? await executeInController(nextOptions) : await executePaperclipNativeSession({ ...nextOptions,
+      const second = diskless ? await executeInController(nextOptions) : await executeOrchestratorNativeSession({ ...nextOptions,
         ...(continuationLeaseOwner ? { leaseOwner: continuationLeaseOwner } : {}) });
       expect(second.exitCode).toBe(0);
       if (scenario === "diskless-live-inspection") expect("inspectionOverridden" in second && second.inspectionOverridden).toBe(true);
@@ -782,7 +782,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       const thirdExecution = { ...nextOptions.execution, completionContract: await boundContract(thirdRunId),
         binding: { ...execution.binding, runId: thirdRunId }, task: { ...execution.task, prompt: "Complete the third conversation turn." } };
       await admitContinuation(thirdExecution);
-      const third = await executePaperclipNativeSession({ ...nextOptions, runnerInstanceId: thirdNative.runnerInstanceId,
+      const third = await executeOrchestratorNativeSession({ ...nextOptions, runnerInstanceId: thirdNative.runnerInstanceId,
         execution: thirdExecution,
         runnerExecutionTarget: { ...nextOptions.runnerExecutionTarget, leaseId: thirdLeaseId },
       });
@@ -1446,7 +1446,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: contract.schemaVersion, contract: contract.contractJson as never },
       });
       const fixtureStoppedAfterRealClaim = new Error("fixture stopped before next provider dispatch");
-      await expect(executePaperclipNativeSession({ db: fixture.db, execution: nextExecution, runnerInstanceId: next.runnerInstanceId,
+      await expect(executeOrchestratorNativeSession({ db: fixture.db, execution: nextExecution, runnerInstanceId: next.runnerInstanceId,
         onExecutionLeaseAcquired: async () => {
           const [claimed] = await fixture.db.select().from(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, nextRunId));
           expect(claimed.controllerBootId).toBe(retirementController.bootId);
@@ -2376,7 +2376,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     const continuePreparation = new Promise<void>(resolveContinue => { release = resolveContinue; });
     const openSession = vi.fn(async () => { throw new Error("Losing preparation must not open a provider"); });
     const descriptor = vi.fn(async () => { throw new Error("Losing preparation must not configure a provider"); });
-    const original = executePaperclipNativeSession({
+    const original = executeOrchestratorNativeSession({
       db: fixture.db, execution, runnerInstanceId: fixture.native.runnerInstanceId,
       backend: { descriptor, openSession },
       preparationSpans: [{ name: "heartbeat.prepare_after_environment", startedAtMs: Date.now(), endedAtMs: Date.now() }],

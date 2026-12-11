@@ -117,7 +117,7 @@ function buildWakeEnv(ctx: AdapterExecutionContext, configEnv: Record<string, st
     PAPERCLIP_RUN_ID: runId,
   };
   // PAPERCLIP_API_KEY is never accepted from config — the harness-minted run
-  // token is the only source of Paperclip API identity.
+  // token is the only source of Orchestrator API identity.
   delete env.PAPERCLIP_API_KEY;
   // Wake context travels in the prompt; a configured copy can exceed spawn limits.
   delete env.PAPERCLIP_WAKE_PAYLOAD_JSON;
@@ -144,10 +144,10 @@ function buildWakeEnv(ctx: AdapterExecutionContext, configEnv: Record<string, st
   }
 
   // cursor_cloud runs remotely in Cursor's cloud and is intentionally not
-  // issued a Paperclip run JWT (registry: supportsLocalAgentJwt=false).
+  // issued an Orchestrator run JWT (registry: supportsLocalAgentJwt=false).
   // buildPaperclipEnv always sets PAPERCLIP_API_URL, defaulting to the local
   // runtime host — which a remote worker can neither reach nor authenticate
-  // against, so any agent-initiated Paperclip API call would fail with a 401
+  // against, so any agent-initiated Orchestrator API call would fail with a 401
   // (or be unreachable) and add noise. When there is no usable key, drop the
   // callback wiring so cloud-side Paperclip tools degrade to a clean no-op.
   // Run results are delivered server-side via the Cursor Agent SDK (getRun /
@@ -175,7 +175,7 @@ function buildWakeEnv(ctx: AdapterExecutionContext, configEnv: Record<string, st
 
   delete env.CURSOR_API_KEY;
   // Cursor rejects the entire request when any envVars value is empty.
-  // Paperclip may use empty values to unset optional host credentials; remote
+  // Orchestrator may use empty values to unset optional host credentials; remote
   // workers do not inherit those host variables, so omit the empty entries.
   return Object.fromEntries(Object.entries(env).filter(([, value]) => value.length > 0));
 }
@@ -217,7 +217,7 @@ async function buildInstructionsPrefix(
   }
 }
 
-function renderPaperclipEnvNote(env: Record<string, string>): string {
+function renderOrchestratorEnvNote(env: Record<string, string>): string {
   const keys = Object.keys(env)
     .filter((key) => key.startsWith("PAPERCLIP_"))
     .sort();
@@ -433,7 +433,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     (canReuseSession && wakePrompt.length > 0) || isPaperclipRecoveryWakePayload(context.paperclipWake)
       ? ""
       : renderTemplate(promptTemplate, templateData).trim();
-  const paperclipEnvNote = renderPaperclipEnvNote(remoteEnv);
+  const paperclipEnvNote = renderOrchestratorEnvNote(remoteEnv);
   const prompt = joinPromptSections([
     selectInitialCommunicationGuidance(context, { resumedSession: canReuseSession }),
     instructions.prefix,

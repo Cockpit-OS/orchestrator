@@ -22,7 +22,7 @@ import { isRunnerRevisionMismatch, RUNNER_REVISION_MISMATCH_CODE, RUNNER_REVISIO
 import { type RunSessionOutcome, resolveNextSessionState, normalizeUsageTotals, resolveCacheAdjustedCostUsd, resolveLedgerBiller, resolveLedgerCostStatus, normalizeLedgerBillingType } from "./run-state.js";
 import { readGitConnectionFailure } from "../git-connection-failure.js";
 import { CONFIGURATION_INCOMPLETE_FAILURE_CODE, ConfigurationIncompleteFailure } from "./run-preparation.js";
-import { isWorkspaceValidationFailedRun, isWorkspaceValidationFailure, attachPaperclipSessionMetadataToSessionParams } from "./workspaces.js";
+import { isWorkspaceValidationFailedRun, isWorkspaceValidationFailure, attachOrchestratorSessionMetadataToSessionParams } from "./workspaces.js";
 import { preserveWorkspaceRestoreRecoveryMetadataSql } from "../legacy-workspace-restore-recovery.js";
 import { cancellationResultJson, controllerLeaseLossCancellation, readRunCancellation } from "../run-cancellation.js";
 import { CONTROLLER_LEASE_LOST_FAILURE_CODE, LegacyControllerLeaseLostError } from "../legacy-controller-lease.js";
@@ -527,7 +527,7 @@ export function createHeartbeatRunCompletion(db: Db, dependencies: HeartbeatRunC
           agentId: agent.id,
           adapterType: agent.adapterType,
           taskKey,
-          sessionParamsJson: attachPaperclipSessionMetadataToSessionParams(
+          sessionParamsJson: attachOrchestratorSessionMetadataToSessionParams(
             nextSessionState.params,
             configuredModel,
             sessionConfigMetadata,
@@ -1326,7 +1326,7 @@ export function createHeartbeatRunCompletion(db: Db, dependencies: HeartbeatRunC
           taskKey,
           sessionParamsJson:
             goalCheckpointSession.current?.params ??
-            attachPaperclipSessionMetadataToSessionParams(
+            attachOrchestratorSessionMetadataToSessionParams(
               previousSessionParams,
               configuredModel,
               sessionConfigMetadata,

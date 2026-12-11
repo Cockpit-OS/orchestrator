@@ -144,10 +144,10 @@ import { processAdapter } from "./process/index.js";
 import { httpAdapter } from "./http/index.js";
 import {
   DEFAULT_OPENCODE_RUNNER_MODEL,
-  PaperclipRunnerProviderProfileError,
+  OrchestratorRunnerProviderProfileError,
   DEFAULT_ACPX_RUNNER_MODELS,
   QUALIFIED_OPENCODE_RUNNER_VERSION,
-  resolvePaperclipRunnerProviderProfile,
+  resolveOrchestratorRunnerProviderProfile,
 } from "../services/native-runtime/provider-profile.js";
 
 async function verifyNativeAcpxApiKey(
@@ -418,13 +418,13 @@ const paperclipRunnerAdapter: ServerAdapterModule = {
     };
   },
   async testEnvironment(context) {
-    let profile: ReturnType<typeof resolvePaperclipRunnerProviderProfile>;
+    let profile: ReturnType<typeof resolveOrchestratorRunnerProviderProfile>;
     try {
-      profile = resolvePaperclipRunnerProviderProfile(context.config, { companyId: context.companyId });
+      profile = resolveOrchestratorRunnerProviderProfile(context.config, { companyId: context.companyId });
     } catch (error) {
-      const profileError = error instanceof PaperclipRunnerProviderProfileError
+      const profileError = error instanceof OrchestratorRunnerProviderProfileError
         ? error
-        : new PaperclipRunnerProviderProfileError(
+        : new OrchestratorRunnerProviderProfileError(
             "paperclip_runner_provider_unsupported",
             "Paperclip Runner provider configuration is invalid.",
           );

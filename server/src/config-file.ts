@@ -9,7 +9,7 @@ import {
 import { ZodError } from "zod";
 import { resolvePaperclipConfigPath } from "./paths.js";
 import { isCloudManagedInstance } from "./services/cloud-instance.js";
-import { getCloudRuntimeConfigSnapshot, toPaperclipConfig } from "./services/cloud-runtime-config-snapshot.js";
+import { getCloudRuntimeConfigSnapshot, toOrchestratorConfig } from "./services/cloud-runtime-config-snapshot.js";
 
 function formatConfigValidationError(error: ZodError): string {
   return error.issues
@@ -30,7 +30,7 @@ export function readConfigFile(): PaperclipConfig | null;
 export function readConfigFile(options?: { includeProvenance: true }): PaperclipConfig | ConfigFileWithProvenance | null {
   if (isCloudManagedInstance()) {
     const saved = getCloudRuntimeConfigSnapshot().config;
-    const config = toPaperclipConfig(saved);
+    const config = toOrchestratorConfig(saved);
     // A stored snapshot is canonical configuration, including its bucket.
     // It must not inherit local-file provenance or inspect an old home.
     return config && options?.includeProvenance ? { config, explicitStorageS3Bucket: true } : config;
