@@ -65,16 +65,16 @@ async function makeWritable(target: string): Promise<void> {
 describeEmbeddedPostgres("skill version snapshot retention", () => {
   let db!: ReturnType<typeof createDb>;
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
-  let oldPaperclipHome: string | undefined;
-  let oldPaperclipInstanceId: string | undefined;
+  let oldOrchestratorHome: string | undefined;
+  let oldOrchestratorInstanceId: string | undefined;
   let paperclipHome: string | null = null;
 
   beforeAll(async () => {
-    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-skill-version-retention-");
+    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-skill-version-retention-");
     if (external) await applyPendingMigrations(external);
-    oldPaperclipHome = process.env.PAPERCLIP_HOME;
-    oldPaperclipInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-skill-version-retention-home-"));
+    oldOrchestratorHome = process.env.PAPERCLIP_HOME;
+    oldOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+    paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-skill-version-retention-home-"));
     process.env.PAPERCLIP_HOME = paperclipHome;
     process.env.PAPERCLIP_INSTANCE_ID = "default";
     db = createDb(external ?? tempDb!.connectionString, { maxConnections: 6, idleTimeoutSeconds: 0, maxLifetimeSeconds: 0 });
@@ -103,10 +103,10 @@ describeEmbeddedPostgres("skill version snapshot retention", () => {
   });
 
   afterAll(async () => {
-    if (oldPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = oldPaperclipHome;
-    if (oldPaperclipInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-    else process.env.PAPERCLIP_INSTANCE_ID = oldPaperclipInstanceId;
+    if (oldOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+    else process.env.PAPERCLIP_HOME = oldOrchestratorHome;
+    if (oldOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
+    else process.env.PAPERCLIP_INSTANCE_ID = oldOrchestratorInstanceId;
     if (paperclipHome) await fs.rm(paperclipHome, { recursive: true, force: true });
     await db?.$client.end({ timeout: 1 });
     await tempDb?.cleanup();

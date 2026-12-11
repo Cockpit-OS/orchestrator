@@ -45,7 +45,7 @@ describe("P6-16/P6-25/P6-28 native finalization recovery", () => {
   const staleRunId = "72000000-0000-4000-8000-000000000015";
 
   beforeAll(async () => {
-    if (!external) temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-recovery-");
+    if (!external) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-recovery-");
     db = createDb(external ?? temporary.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Native recovery", issuePrefix: "NRC" });
     await db.insert(agents).values({
@@ -361,7 +361,7 @@ describe("retained native cleanup discovery", () => {
 
   beforeAll(async () => {
     if (!external) temporary = await startEmbeddedPostgresTestDatabase(
-      "paperclip-native-cleanup-sweep-",
+      "orchestrator-native-cleanup-sweep-",
     );
     db = createDb(external ?? temporary.connectionString);
     await db

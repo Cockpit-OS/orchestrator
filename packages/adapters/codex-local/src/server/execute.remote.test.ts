@@ -89,7 +89,7 @@ describe("codex remote execution", () => {
   });
 
   it("prepares the workspace, syncs CODEX_HOME, and restores workspace changes for remote SSH execution", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-remote-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-remote-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const codexHomeDir = path.join(rootDir, "codex-home");
@@ -217,7 +217,7 @@ describe("codex remote execution", () => {
   });
 
   it("stages only the allowlist into the home asset: keeps config.toml/skills/auth, drops session+sqlite state, no exclude", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-allowlist-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-allowlist-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const codexHomeDir = path.join(rootDir, "codex-home");
@@ -336,7 +336,7 @@ describe("codex remote execution", () => {
   });
 
   it("does not resume saved Codex sessions for remote SSH execution without a matching remote identity", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-remote-resume-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-remote-resume-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const codexHomeDir = path.join(rootDir, "codex-home");
@@ -401,7 +401,7 @@ describe("codex remote execution", () => {
   });
 
   it("resumes saved Codex sessions for remote SSH execution when the remote identity matches", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-remote-resume-match-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-remote-resume-match-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const codexHomeDir = path.join(rootDir, "codex-home");
@@ -476,7 +476,7 @@ describe("codex remote execution", () => {
   });
 
   it("uses the provider-neutral execution target contract for remote SSH execution", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-target-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-target-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const codexHomeDir = path.join(rootDir, "codex-home");
@@ -559,7 +559,7 @@ describe("codex remote execution", () => {
   });
 
   it("runs in place at the authoritative root without archive prepare or restore", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-in-place-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-in-place-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const codexHomeDir = path.join(rootDir, "codex-home");
@@ -628,7 +628,7 @@ describe("codex remote execution", () => {
   });
 
   it("reselects the full assignment and bootstrap guidance after a failed resume", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-cli-fallback-context-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-cli-fallback-context-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     await mkdir(workspaceDir, { recursive: true });

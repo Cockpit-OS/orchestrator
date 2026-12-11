@@ -17,7 +17,7 @@ const response = {
 };
 
 async function fixture(t, behavior = "success") {
-  const root = await mkdtemp(join(tmpdir(), "paperclip-antigravity-probe-test-"));
+  const root = await mkdtemp(join(tmpdir(), "orchestrator-antigravity-probe-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const scripts = join(root, "scripts");
   await mkdir(scripts);

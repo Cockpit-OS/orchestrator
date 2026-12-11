@@ -12,7 +12,7 @@ const contextRoots: string[] = [];
 afterEach(() => { for (const root of contextRoots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
 function preparedExecution(base: NativeExecutionInput, version: "v5" | "v7" | "v9" = "v5"): NativeExecutionInput {
-  const root = mkdtempSync(join(tmpdir(), "paperclip-prepared-backend-"));
+  const root = mkdtempSync(join(tmpdir(), "orchestrator-prepared-backend-"));
   contextRoots.push(root);
   writeFileSync(join(root, "AGENTS.md"), "Keep assigned instructions.");
   const digest = "0".repeat(64);

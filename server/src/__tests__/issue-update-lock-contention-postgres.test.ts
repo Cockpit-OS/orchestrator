@@ -20,7 +20,7 @@ describePostgres("issue PATCH response under PostgreSQL lock contention", () => 
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-issue-write-lock-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-issue-write-lock-");
     db = createDb(temporary.connectionString);
   }, 90_000);
 

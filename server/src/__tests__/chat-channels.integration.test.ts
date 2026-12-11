@@ -56,7 +56,7 @@ import { githubResponseAuthorityFields } from "../services/chat-channels/github/
 import * as activityLogModule from "../services/activity-log.js";
 import * as connectionCredentialBindings from "../services/connection-credential-bindings.js";
 import { chatSlackManagerGrants, chatSlackRegistrations, toolOauthStates } from "@cockpit-orchestrator/db";
-import type { PaperclipCloudConnector, SealedConnectorCredentials } from "../services/paperclip-cloud-connector.js";
+import type { OrchestratorCloudConnector, SealedConnectorCredentials } from "../services/orchestrator-cloud-connector.js";
 import { buildSlackAppManifest, SLACK_MANAGER_SCOPES } from "@cockpit-orchestrator/shared";
 import { registerChatActionWork, dueChatAction } from "../services/chat-action-work.js";
 import { chatRunMilestoneWork } from "../services/chat-run-milestone-work.js";
@@ -1159,7 +1159,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       "master.key",
     );
     if (!externalTestDatabaseUrl) {
-      tempDb = await startEmbeddedPostgresTestDatabase("paperclip-chat-channels-");
+      tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-chat-channels-");
     }
     // Scheduler tests advance virtual time while PostgreSQL uses real I/O.
     // Do not expire or time out its connections on those virtual clock jumps.
@@ -5355,7 +5355,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             ({
               githubAppsAvailable: async () => true,
               githubApp,
-            }) as unknown as PaperclipCloudConnector,
+            }) as unknown as OrchestratorCloudConnector,
           startDirect: service.startGitHubRegistration,
           storeApp: wizardStoreApp(service),
           storeCredentials: async () => {},
@@ -5435,7 +5435,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           callbackUrls: { manifest: "https://gateway.example.test/manifest", install: "https://gateway.example.test/install", oauth: "https://gateway.example.test/oauth" },
         }));
         const wizard = githubChatWizardService(db, {
-          origin: () => "http://127.0.0.1:3104", connector: () => ({ githubApp }) as unknown as PaperclipCloudConnector,
+          origin: () => "http://127.0.0.1:3104", connector: () => ({ githubApp }) as unknown as OrchestratorCloudConnector,
           startDirect: service.startGitHubRegistration, storeApp: wizardStoreApp(service), storeCredentials: async () => {},
           refreshRepositories: service.refreshGitHubRepositories, resources: service.listResources, replaceResources: service.replaceResources,
           configure: async () => {}, finish: async () => {},
@@ -5529,7 +5529,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             ({
               githubApp: async () => ({ id: "claim-recovery" }),
               claimGitHubApp,
-            }) as unknown as PaperclipCloudConnector,
+            }) as unknown as OrchestratorCloudConnector,
           startDirect: service.startGitHubRegistration,
           storeApp,
           storeCredentials: async () => {},
@@ -5603,7 +5603,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               webhookUrl: "https://gateway.example.test/github-apps/partial-oauth/webhook",
             }),
             claimGitHubApp,
-          }) as unknown as PaperclipCloudConnector,
+          }) as unknown as OrchestratorCloudConnector,
         startDirect: f.service.startGitHubRegistration,
         storeApp: wizardStoreApp(f.service),
         storeCredentials: async () => {},
@@ -5687,7 +5687,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const wizard = githubChatWizardService(db, {
         origin: () => "https://new.example.test",
         connector: () =>
-          ({ githubApp, claimGitHubApp }) as unknown as PaperclipCloudConnector,
+          ({ githubApp, claimGitHubApp }) as unknown as OrchestratorCloudConnector,
         startDirect: service.startGitHubRegistration,
         storeApp: wizardStoreApp(service),
         storeCredentials: async () => {},
@@ -5815,7 +5815,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const wizard = githubChatWizardService(db, {
         origin: () => "https://reviews.example.test",
         fetch: providerFetch,
-        connector: () => ({ githubApp }) as unknown as PaperclipCloudConnector,
+        connector: () => ({ githubApp }) as unknown as OrchestratorCloudConnector,
         startDirect: context.service.startGitHubRegistration,
         storeApp: wizardStoreApp(context.service),
         storeCredentials: async () => {},
@@ -5975,7 +5975,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                 callbackKind: "install",
                 registrationId: cloudId,
               }),
-            }) as unknown as PaperclipCloudConnector,
+            }) as unknown as OrchestratorCloudConnector,
           startDirect: f.service.startGitHubRegistration,
           storeApp: wizardStoreApp(f.service),
           storeCredentials: async () => {},
@@ -9762,7 +9762,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         startAuthorization: vi.fn(async (_input: { returnState: string }) => ({ authorizationUrl: "https://slack.com/oauth/v2/authorize?state=broker", expiresAt: new Date(Date.now() + 600_000).toISOString() })),
         claim: vi.fn(), refresh: vi.fn(), revoke: vi.fn(async () => undefined),
       };
-      const f = await fixture({ slackManaged: { enabled: true, broker: broker as unknown as PaperclipCloudConnector } });
+      const f = await fixture({ slackManaged: { enabled: true, broker: broker as unknown as OrchestratorCloudConnector } });
       const credentials: SealedConnectorCredentials = { v: 1, provider: "slack", profile: "slack.manager", instanceId: "test", environment: "staging", subject: actor.userId, companyId: f.companyId,
         accessToken: "xoxe.xoxp-manager-access-canary", refreshToken: "xoxe-manager-refresh-canary", tokenType: "user", accessTokenExpiresAt: new Date(Date.now() + 43_200_000).toISOString(), refreshTokenExpiresAt: null,
         scopes: [...SLACK_MANAGER_SCOPES], slackManager: { appId: "AMANAGER", workspaceId: "TAUTO", workspaceName: "Test workspace", userId: f.installerId } };
@@ -9995,7 +9995,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           if (url.endsWith("bots.info")) return Response.json({ ok: true, bot: { id: "BSECOND", app_id: secondApp, user_id: secondBot, deleted: false } });
           return f.provider(input, init);
         };
-        const { service } = createService(new FakeChatSdkRuntime(), provider, { renderSlackAvatar: f.renderAvatar, slackManaged: { enabled: true, broker: f.broker as unknown as PaperclipCloudConnector } });
+        const { service } = createService(new FakeChatSdkRuntime(), provider, { renderSlackAvatar: f.renderAvatar, slackManaged: { enabled: true, broker: f.broker as unknown as OrchestratorCloudConnector } });
         const second = await service.create(f.companyId, { provider: "slack", assignedAgentId: f.assignedAgentId, slackSetupMethod: "managed", slackApp: appDetails }, actor.userId);
         await service.slackRegistration.managed.provision(second.id, actor, { grantId: f.grantId, requestId: randomUUID() });
         expect((await service.get(second.id)).setup.slackRegistration).toMatchObject({ status: "configured", appId: secondApp });
@@ -10190,7 +10190,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       it("rejects manager identity changes and both callback-origin and ingress-origin drift", async () => {
         const f = await managedFixture(); const state = await f.authorize();
         for (const change of [{ publicBaseUrl: "https://changed.example" }, { webhookPublicBaseUrl: "https://changed.example" }]) {
-          const changed = createService(new FakeChatSdkRuntime(), f.provider, { ...change, slackManaged: { enabled: true, broker: f.broker as unknown as PaperclipCloudConnector } }).service;
+          const changed = createService(new FakeChatSdkRuntime(), f.provider, { ...change, slackManaged: { enabled: true, broker: f.broker as unknown as OrchestratorCloudConnector } }).service;
           await expect(changed.slackRegistration.managerGrants.complete(state, "claim", null, actor)).rejects.toThrow();
         }
         f.broker.getSlackManagerAppId.mockResolvedValue("ANEWMANAGER");
@@ -67313,7 +67313,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               : providerAccount;
       const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
       const directory = mkdtempSync(
-        path.join(os.tmpdir(), "paperclip-chat-cleanup-retry-"),
+        path.join(os.tmpdir(), "orchestrator-chat-cleanup-retry-"),
       );
       process.env.PAPERCLIP_RUNNER_STATE_DIR = directory;
       try {
@@ -68144,7 +68144,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           });
         if (hasCheckpoint) {
           stateDirectory = mkdtempSync(
-            path.join(os.tmpdir(), "paperclip-chat-retry-checkpoint-"),
+            path.join(os.tmpdir(), "orchestrator-chat-retry-checkpoint-"),
           );
           process.env.PAPERCLIP_RUNNER_STATE_DIR = stateDirectory;
           const canonical = (value: unknown): string =>

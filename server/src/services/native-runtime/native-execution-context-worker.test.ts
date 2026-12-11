@@ -23,7 +23,7 @@ const params = {
 let directory: string;
 let entrypointPath: string;
 beforeAll(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "paperclip-startup-worker-"));
+  directory = await mkdtemp(path.join(tmpdir(), "orchestrator-startup-worker-"));
   entrypointPath = path.join(directory, "worker.cjs");
   await writeFile(entrypointPath, `
 const readline = require("node:readline");

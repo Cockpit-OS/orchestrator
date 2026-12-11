@@ -60,7 +60,7 @@ postgresTests("upgrade readiness persisted execution evidence", () => {
     if (externalUrl) {
       await applyPendingMigrations(externalUrl);
       database = { connectionString: externalUrl, cleanup: async () => {} };
-    } else database = await startEmbeddedPostgresTestDatabase("paperclip-upgrade-readiness-");
+    } else database = await startEmbeddedPostgresTestDatabase("orchestrator-upgrade-readiness-");
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "a".repeat(64));
     db = createDb(database.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);

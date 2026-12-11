@@ -17,7 +17,7 @@ describe("runner update_skill through the real skill API", () => {
   const previousHome = process.env.PAPERCLIP_HOME;
   beforeAll(async () => {
     process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID();
-    home = await mkdtemp(join(tmpdir(), "paperclip-update-skill-"));
+    home = await mkdtemp(join(tmpdir(), "orchestrator-update-skill-"));
     process.env.PAPERCLIP_HOME = home;
     server = await startRunnerApiTestServer();
   }, 60_000);

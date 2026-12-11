@@ -40,7 +40,7 @@ import { execute } from "./execute.js";
 const tempRoots: string[] = [];
 
 async function makeTempRoot() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-kimi-local-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-kimi-local-"));
   tempRoots.push(root);
   return root;
 }

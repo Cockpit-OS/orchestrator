@@ -32,11 +32,11 @@ import {
 } from "./chat-github-webhook-config.js";
 import { githubChatManagementService } from "./chat-github-management.js";
 import {
-  createPaperclipCloudConnector,
-  paperclipCloudConnectorConfigFromEnv,
-  type PaperclipCloudConnector,
-} from "./paperclip-cloud-connector.js";
-import { paperclipCloudConnectorEnrollmentStatus } from "./paperclip-cloud-connector-enrollment.js";
+  createOrchestratorCloudConnector,
+  orchestratorCloudConnectorConfigFromEnv,
+  type OrchestratorCloudConnector,
+} from "./orchestrator-cloud-connector.js";
+import { orchestratorCloudConnectorEnrollmentStatus } from "./orchestrator-cloud-connector-enrollment.js";
 import { pollGitHubBotCloudSetupEvents } from "./chat-github-cloud-ingress.js";
 
 /** Loopback aliases are equivalent locally, but Cloud requires the approved exact origin. */
@@ -72,7 +72,7 @@ export function githubChatWizardService(
   options: {
     origin: () => string | null;
     fetch?: typeof fetch;
-    connector?: () => PaperclipCloudConnector | null;
+    connector?: () => OrchestratorCloudConnector | null;
     startDirect: (
       endpointId: string,
       userId: string,
@@ -125,9 +125,9 @@ export function githubChatWizardService(
   const connector =
     options.connector ??
     (() => {
-      const config = paperclipCloudConnectorConfigFromEnv();
+      const config = orchestratorCloudConnectorConfigFromEnv();
       return config
-        ? createPaperclipCloudConnector({ config, request: fetchImpl })
+        ? createOrchestratorCloudConnector({ config, request: fetchImpl })
         : null;
     });
   const pending = new Map<string, Promise<GitHubAppWizardState>>();
@@ -200,7 +200,7 @@ export function githubChatWizardService(
     return `${options.origin()}/${company!.prefix}/apps/chat/connect?provider=github&purpose=chat&resume=${bot.id}`;
   }
   function origin() {
-    const enrollment = paperclipCloudConnectorEnrollmentStatus();
+    const enrollment = orchestratorCloudConnectorEnrollmentStatus();
     const value = githubWizardBrowserOrigin(
       options.origin(),
       enrollment.status === "active" ? enrollment.origins : [],

@@ -99,7 +99,7 @@ it.skipIf(!live || Boolean(worker))("preserves provider files across an interrup
   const snapshotId = process.env.PAPERCLIP_RECOVERY_SNAPSHOT_ID;
   if (!image?.includes("@sha256:") && !/^[0-9a-f-]{36}$/i.test(snapshotId ?? ""))
     throw new Error("An immutable qualification image or snapshot ID is required");
-  const directory = await mkdtemp(path.join(os.tmpdir(), "paperclip-provider-recovery-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "orchestrator-provider-recovery-"));
   const priorHome = process.env.PAPERCLIP_HOME;
   process.env.PAPERCLIP_HOME = path.join(directory, "home");
   const priorStorage = process.env.PAPERCLIP_STORAGE_LOCAL_DIR;

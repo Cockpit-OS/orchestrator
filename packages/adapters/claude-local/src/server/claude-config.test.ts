@@ -57,7 +57,7 @@ describe("prepareClaudeConfigSeed", () => {
   }
 
   it("reuses the same snapshot path when the seeded files are unchanged", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-config-seed-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-config-seed-"));
     cleanupDirs.push(root);
     const sourceDir = path.join(root, "claude-source");
     await fs.mkdir(sourceDir, { recursive: true });
@@ -81,7 +81,7 @@ describe("prepareClaudeConfigSeed", () => {
   });
 
   it("keeps an existing snapshot intact when the seeded files change", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-config-race-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-config-race-"));
     cleanupDirs.push(root);
     const sourceDir = path.join(root, "claude-source");
     await fs.mkdir(sourceDir, { recursive: true });
@@ -102,7 +102,7 @@ describe("prepareClaudeConfigSeed", () => {
   });
 
   it("seeds bypassPermissions only when it is requested", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-config-bypass-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-config-bypass-"));
     cleanupDirs.push(root);
     const sourceDir = path.join(root, "claude-source");
     await fs.mkdir(sourceDir, { recursive: true });
@@ -127,7 +127,7 @@ describe("prepareClaudeConfigSeed", () => {
   });
 
   it("writes a bypassPermissions settings file when the host has none", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-config-bypass-empty-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-config-bypass-empty-"));
     cleanupDirs.push(root);
     const sourceDir = path.join(root, "claude-source");
     await fs.mkdir(sourceDir, { recursive: true });
@@ -146,7 +146,7 @@ describe("prepareClaudeConfigSeed", () => {
   });
 
   it("strips local-only settings from remote Claude config seeds", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-config-boundary-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-config-boundary-"));
     cleanupDirs.push(root);
     const sourceDir = path.join(root, "claude-source");
     await fs.mkdir(sourceDir, { recursive: true });
@@ -229,7 +229,7 @@ describe("prepareSandboxClaudeProbeRuntime managed-config diagnostics", () => {
     const opaqueCredMarker = "OPAQUECREDMARKERconfig";
     const proxyMarker = "http://user:pass@proxy.corp.internal:3128";
 
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-config-mgmt-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-config-mgmt-"));
     cleanupDirs.push(root);
     const sourceDir = path.join(root, "claude-source");
     await fs.mkdir(sourceDir, { recursive: true });
@@ -290,7 +290,7 @@ describe("Claude tool shell prefix", () => {
   });
 
   async function installPrefix() {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-tool-prefix-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-tool-prefix-"));
     cleanupDirs.push(root);
     const prefixPath = path.join(root, "runtime", "tool-shell-prefix.sh");
     const command = buildRemoteClaudeConfigMaterializationCommand({

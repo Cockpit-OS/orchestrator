@@ -5,7 +5,7 @@ import { startMcpRevocationIndexSync } from "./revocation-index-sync.js";
 
 const managed=vi.hoisted(()=>({value:null as {stackId:string;canonicalOrigin:string}|null}));
 vi.mock("../cloud-runtime-identity.js",()=>({getCloudRuntimeIdentity:()=>managed.value}));
-vi.mock("../paperclip-cloud-connector.js",()=>({paperclipCloudConnectorConfigFromEnv:()=>undefined,createPaperclipCloudConnector:vi.fn()}));
+vi.mock("../orchestrator-cloud-connector.js",()=>({orchestratorCloudConnectorConfigFromEnv:()=>undefined,createOrchestratorCloudConnector:vi.fn()}));
 beforeEach(()=>{managed.value=null;});
 function unitOwner(db:Db){
   const register=vi.fn(),publish=vi.fn();

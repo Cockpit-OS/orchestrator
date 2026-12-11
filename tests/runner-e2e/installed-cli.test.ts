@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runnerMatrix } from "./catalog.js";
 import { assertInstalledCliSelection, installedCliKeys, probeInstalledCodexStartup, verifyInstalledCli } from "./installed-cli.js";
-import { buildPaperclipServerEnvironment, buildRunnerE2EProcessEnvironment } from "./harness-env.js";
+import { buildOrchestratorServerEnvironment, buildRunnerE2EProcessEnvironment } from "./harness-env.js";
 const cells = runnerMatrix.filter(e => !isRollingWebDeployment(e) && !isLegacyWorkspaceMigration(e) && e.profile.id === "runner-acpx-pi"
   // The explicit reliability facade cell is not an installed-CLI Pi qualification case.
   && e.task.explicitGroup === undefined);
@@ -96,7 +96,7 @@ it("rejects linked entrypoints and source-export package identities", async () =
   await expect(verifyInstalledCli(f.env, [cells[0]!])).rejects.toThrow("public package identity");
 });
 it("keeps installed proof inputs out of the production server environment", async () => {
-  const { env } = await fixture(); const server = buildPaperclipServerEnvironment(env);
+  const { env } = await fixture(); const server = buildOrchestratorServerEnvironment(env);
   for (const key of installedCliKeys) expect(server[key]).toBeUndefined();
   await expect(verifyInstalledCli({}, [])).resolves.toBeUndefined();
 });

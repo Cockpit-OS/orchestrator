@@ -32,7 +32,7 @@ describeEmbeddedPostgres("documentService system issue documents", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-documents-service-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-documents-service-");
     db = createDb(tempDb.connectionString);
     svc = documentService(db);
   }, 20_000);

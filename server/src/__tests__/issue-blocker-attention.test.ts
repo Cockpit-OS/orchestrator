@@ -49,7 +49,7 @@ describeEmbeddedPostgres("issue blocker attention", () => {
 
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else tempDb = await startEmbeddedPostgresTestDatabase("paperclip-issue-blocker-attention-");
+    else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-issue-blocker-attention-");
     db = createDb(externalUrl ?? tempDb!.connectionString, { maxConnections: 6 });
     svc = issueService(db);
   }, 20_000);

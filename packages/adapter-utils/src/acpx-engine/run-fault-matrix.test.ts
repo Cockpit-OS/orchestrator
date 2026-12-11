@@ -57,7 +57,7 @@ function makeStagingLocks() {
 }
 
 async function makeTempRoot() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-acpx-fault-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-acpx-fault-"));
   tempRoots.push(root);
   return root;
 }

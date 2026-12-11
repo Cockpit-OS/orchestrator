@@ -14,7 +14,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let recording = false;
   let jsonBytes: number[] = [];
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase('paperclip-authorization-context-');
+    database = await startEmbeddedPostgresTestDatabase('orchestrator-authorization-context-');
     db = createDb(database.connectionString, { maxConnections: 1 });
     client = db.$client;
     client.options.transform.value.from = (value, column) => {

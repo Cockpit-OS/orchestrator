@@ -649,7 +649,7 @@ describe("resolveExecutionRunAdapterConfig codex_local credential pre-dispatch g
   });
 
   async function stubManagedCodexEnv(options: { seedSharedAuth: boolean }) {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-gate-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-gate-"));
     cleanupDirs.push(root);
     const paperclipHome = path.join(root, "paperclip-home");
     const sharedCodexHome = path.join(root, "shared-codex-home");

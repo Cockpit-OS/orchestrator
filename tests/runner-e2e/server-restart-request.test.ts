@@ -10,7 +10,7 @@ let root: string;
 let requestPath: string;
 const profilesModule = "../../packages/orchestrator-runner/src/drivers/acpx/qualified-profiles.js";
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "paperclip-supervisor-request-"));
+  root = await mkdtemp(join(tmpdir(), "orchestrator-supervisor-request-"));
   requestPath = join(root, "restart.json");
 });
 afterEach(async () => {

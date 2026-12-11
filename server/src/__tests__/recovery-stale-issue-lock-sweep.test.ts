@@ -50,7 +50,7 @@ describeEmbeddedPostgres("recovery sweepStaleIssueLocks", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-stale-lock-sweep-");
+    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-stale-lock-sweep-");
     db = createDb(external ?? tempDb!.connectionString);
   }, 20_000);
 

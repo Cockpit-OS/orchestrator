@@ -44,7 +44,7 @@ const support = await getEmbeddedPostgresTestSupport();
   const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), boundaryId = randomUUID(), requestId = randomUUID();
   const workflowDocumentId = randomUUID(), workflowRevisionId = randomUUID();
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-native-handoff-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-native-handoff-");
     db = createDb(database.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Handoff", issuePrefix: "HAND" });
     await db.insert(agents).values({ id: agentId, companyId, name: "Dickens", role: "general", adapterType: "paperclip_runner" });

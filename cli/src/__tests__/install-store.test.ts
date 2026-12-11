@@ -38,7 +38,7 @@ describe("managed install store", () => {
   let paths: ReturnType<typeof resolveInstallStorePaths>;
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-install-store-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-install-store-"));
     paths = resolveInstallStorePaths({
       homeDir: path.join(root, "home"),
       paperclipHome: path.join(root, "home", ".paperclip"),

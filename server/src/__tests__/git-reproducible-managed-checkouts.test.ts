@@ -52,7 +52,7 @@ describe("assertReproducibleGitFiles with Paperclip-managed files", () => {
   }
 
   beforeEach(async () => {
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-reproducible-")));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-reproducible-")));
     const main = await upstream("main", {
       "README.md": "main\n",
       ".gitignore": "node_modules/\n.claude/settings.local.json\nsecret.txt\n",

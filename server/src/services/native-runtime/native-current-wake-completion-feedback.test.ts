@@ -22,7 +22,7 @@ describe.skipIf(!support.supported)("current-wake completion feedback", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-wake-feedback-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-wake-feedback-");
     db = createDb(temporary.connectionString);
   }, 120_000);
   afterAll(async () => { await db?.$client.end({ timeout: 0 }); await temporary?.cleanup(); });
@@ -168,7 +168,7 @@ describe.skipIf(!support.supported)("current-wake completion feedback", () => {
 
   it("delivers corrective MCP feedback and completes one OpenCode turn after the real paginated reader", async () => {
     const value = await seed(["A".repeat(16_001)]);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-wake-feedback-provider-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-wake-feedback-provider-"));
     const command = join(root, "fake-opencode-server.mjs");
     await copyFile(new URL("../../../../packages/orchestrator-runner/test/fixtures/fake-opencode-server.mjs", import.meta.url), command);
     await chmod(command, 0o755);

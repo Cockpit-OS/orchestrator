@@ -12,7 +12,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { digestPaperclipSemanticContent } from "../src/vendor/orchestrator-runner/index.js";
+import { digestOrchestratorSemanticContent } from "../src/vendor/orchestrator-runner/index.js";
 
 type Json = Record<string, unknown>;
 function object(value: unknown): Json {
@@ -258,7 +258,7 @@ try {
     answers: [{ questionId: "environment", optionIds: ["test"] }] })); assert.equal(answered.status, "answered");
   const input = await until("durable answer input", () => query({ query: "input.pending", assignmentId: first.assignmentId, nativeRequestId }), value => typeof value.inputDigest === "string");
   assert.equal(input.requestId, nativeRequestId); assert.equal(input.turnId, object(first.binding).turnId);
-  assert.equal(input.inputDigest, digestPaperclipSemanticContent({ requestId: nativeRequestId, turnId: input.turnId, response: input.response }));
+  assert.equal(input.inputDigest, digestOrchestratorSemanticContent({ requestId: nativeRequestId, turnId: input.turnId, response: input.response }));
   const resolvedEvent = await until("durable native answer resolution", async () =>
     rows(await board(`/api/heartbeat-runs/${runIds[0]}/events?limit=1000`)).find(row => {
       if (row.eventType !== "runtime_request.resolved") return false;

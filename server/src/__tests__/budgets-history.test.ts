@@ -12,7 +12,7 @@ describe.skipIf(!support.supported)("budget history for deleted scopes", () => {
   let db: ReturnType<typeof createDb>;
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-budget-history-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-budget-history-");
     db = createDb(database.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterEach(async () => {

@@ -66,7 +66,7 @@ test("Hermes adapter exposes bundled Orchestrator task bridge skill", async () =
 });
 
 test("Hermes keeps the operational Orchestrator skill linked after an empty replacement", async () => {
-  const home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-hermes-core-skill-"));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-hermes-core-skill-"));
   try {
     const source = path.join(home, "runtime-skills", "paperclip");
     await fs.mkdir(source, { recursive: true });
@@ -95,7 +95,7 @@ test("Hermes keeps the operational Orchestrator skill linked after an empty repl
 });
 
 test("Hermes rejects a conflicting operational skill target", async () => {
-  const home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-hermes-core-conflict-"));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-hermes-core-conflict-"));
   try {
     const source = path.join(home, "runtime-skills", "paperclip");
     const target = path.join(home, ".hermes", "skills", "paperclip");
@@ -124,7 +124,7 @@ test("Hermes rejects a conflicting operational skill target", async () => {
 });
 
 test("Hermes rejects a live symlink owned by another operational skill", async () => {
-  const home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-hermes-core-link-conflict-"));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-hermes-core-link-conflict-"));
   try {
     const source = path.join(home, "runtime-skills", "paperclip");
     const conflictingSource = path.join(home, "external-skills", "paperclip");

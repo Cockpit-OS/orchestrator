@@ -113,7 +113,7 @@ describeEmbeddedPostgres("plugin operational reads are company-scoped", () => {
   };
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-plugin-operational-reads-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-plugin-operational-reads-");
     db = createDb(tempDb.connectionString);
 
     await db.insert(companies).values([

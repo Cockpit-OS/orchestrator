@@ -41,7 +41,7 @@ describe("git restore points", () => {
 
   beforeEach(async () => {
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "31".repeat(32));
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-restore-point-test-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-point-test-"));
     remote = path.join(root, "remote.git");
     work = path.join(root, "work");
     git(root, "init", "-q", "--bare", "-b", "master", remote);

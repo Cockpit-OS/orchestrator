@@ -26,7 +26,7 @@ suite("sandbox_creation_intent on the shared ownership path", () => {
   let companyId = "";
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-sandbox-creation-intent-ownership-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-sandbox-creation-intent-ownership-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "SCI",

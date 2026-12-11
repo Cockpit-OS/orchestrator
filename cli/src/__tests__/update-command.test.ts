@@ -20,7 +20,7 @@ function createPayload(payloadPath: string, version: string): string {
   return entrypoint;
 }
 beforeEach(() => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-update-"));
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-update-"));
   previousHome = process.env.HOME;
   previousOrchestratorHome = process.env.PAPERCLIP_HOME;
   process.env.HOME = path.join(root, "home");

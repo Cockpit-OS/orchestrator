@@ -6,7 +6,7 @@ import type { OrchestratorConfig } from "../config/schema.js";
 import { addAllowedHostname } from "../commands/allowed-hostname.js";
 
 function createTempConfigPath() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-allowed-hostname-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-allowed-hostname-"));
   return path.join(dir, "config.json");
 }
 

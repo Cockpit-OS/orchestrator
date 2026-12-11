@@ -31,7 +31,7 @@ afterEach(async () => {
 });
 
 async function fixture(mode = "success") {
-  const home = await realpath(await mkdtemp(join(tmpdir(), "paperclip-antigravity-models-test-"))); roots.push(home);
+  const home = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-antigravity-models-test-"))); roots.push(home);
   const peer = join(home, "peer.cjs");
   await writeFile(peer, `
 const fs=require('node:fs'),path=require('node:path'),readline=require('node:readline');

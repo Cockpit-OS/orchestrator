@@ -39,7 +39,7 @@ describeEmbeddedPostgres("tool OAuth legacy backfill", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-tool-oauth-backfill-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-tool-oauth-backfill-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 

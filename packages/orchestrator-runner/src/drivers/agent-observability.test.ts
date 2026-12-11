@@ -25,7 +25,7 @@ it("transports a valid encoded header set in both Codex exporters without reject
   expect(() => providerObservabilityEnvironment({ PAPERCLIP_OBSERVABILITY_CODEX_CONFIG: "x".repeat(128 * 1024 + 1) }, "codex")).toThrow("Invalid observability launch environment");
 });
 it("materializes the real native home with both governed MCP and protected export config", async () => {
-  const home = await mkdtemp(join(tmpdir(), "paperclip-native-otel-")); roots.push(home);
+  const home = await mkdtemp(join(tmpdir(), "orchestrator-native-otel-")); roots.push(home);
   await mkdir(join(home, "source"));
   await writeFile(join(home, "source", "auth.json"), '{"OPENAI_API_KEY":"fixture"}');
   await prepareIsolatedCodexHome({ context: null, codexHome: home, sourceCodexHome: join(home, "source"), observability: launch,

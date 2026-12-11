@@ -19,15 +19,15 @@ import {
   issues,
 } from "@cockpit-orchestrator/db";
 import {
-  PaperclipSemanticDispatcher,
-  type PaperclipJsonValue,
-  type PaperclipSemanticActionBinding,
-  type PaperclipSemanticActionId,
-  type PaperclipSemanticAuthorizationRecord,
-  type PaperclipSemanticRunContext,
-  type PaperclipSemanticToolCall,
-  type PaperclipSemanticToolDefinition,
-  type PaperclipSemanticToolResult,
+  OrchestratorSemanticDispatcher,
+  type OrchestratorJsonValue,
+  type OrchestratorSemanticActionBinding,
+  type OrchestratorSemanticActionId,
+  type OrchestratorSemanticAuthorizationRecord,
+  type OrchestratorSemanticRunContext,
+  type OrchestratorSemanticToolCall,
+  type OrchestratorSemanticToolDefinition,
+  type OrchestratorSemanticToolResult,
 } from "../../vendor/orchestrator-runner/index.js";
 
 export interface OrchestratorRunnerSemanticBinding {
@@ -43,7 +43,7 @@ const READ_OPERATION_IDS = [
   "list_documents",
   "read_document",
   "list_document_revisions",
-] as const satisfies readonly PaperclipSemanticActionId[];
+] as const satisfies readonly OrchestratorSemanticActionId[];
 
 type BoundContext = {
   readonly run: typeof heartbeatRuns.$inferSelect;
@@ -64,8 +64,8 @@ function requiredString(value: unknown): string {
   return value;
 }
 
-function jsonValue(value: unknown): PaperclipJsonValue {
-  return JSON.parse(JSON.stringify(value)) as PaperclipJsonValue;
+function jsonValue(value: unknown): OrchestratorJsonValue {
+  return JSON.parse(JSON.stringify(value)) as OrchestratorJsonValue;
 }
 
 function activeAgentStatus(status: string): "active" | "inactive" {
@@ -82,12 +82,12 @@ function activeAgentStatus(status: string): "active" | "inactive" {
 export class OrchestratorRunnerSemanticAuthority {
   readonly #db: Db;
   readonly #binding: OrchestratorRunnerSemanticBinding;
-  readonly #dispatcher: PaperclipSemanticDispatcher;
+  readonly #dispatcher: OrchestratorSemanticDispatcher;
 
   constructor(db: Db, binding: OrchestratorRunnerSemanticBinding) {
     this.#db = db;
     this.#binding = structuredClone(binding);
-    this.#dispatcher = new PaperclipSemanticDispatcher({
+    this.#dispatcher = new OrchestratorSemanticDispatcher({
       contextProvider: (runId) => this.#context(runId),
       bindings: READ_OPERATION_IDS.map((operationId) =>
         this.#readBinding(operationId),
@@ -96,24 +96,24 @@ export class OrchestratorRunnerSemanticAuthority {
   }
 
   listAlwaysAvailableTools(): Promise<
-    readonly PaperclipSemanticToolDefinition[]
+    readonly OrchestratorSemanticToolDefinition[]
   > {
     return this.#dispatcher.listAlwaysAvailableTools(this.#binding.runId);
   }
 
   dispatch(
-    call: Omit<PaperclipSemanticToolCall, "runId">,
-  ): Promise<PaperclipSemanticToolResult> {
+    call: Omit<OrchestratorSemanticToolCall, "runId">,
+  ): Promise<OrchestratorSemanticToolResult> {
     return this.#dispatcher.dispatch({ ...call, runId: this.#binding.runId });
   }
 
-  authorizationRecords(): readonly PaperclipSemanticAuthorizationRecord[] {
+  authorizationRecords(): readonly OrchestratorSemanticAuthorizationRecord[] {
     return this.#dispatcher.authorizationRecords();
   }
 
   #readBinding(
     operationId: (typeof READ_OPERATION_IDS)[number],
-  ): PaperclipSemanticActionBinding {
+  ): OrchestratorSemanticActionBinding {
     return {
       operationId,
       execute: async (invocation) => {
@@ -300,7 +300,7 @@ export class OrchestratorRunnerSemanticAuthority {
     };
   }
 
-  async #context(requestedRunId: string): Promise<PaperclipSemanticRunContext> {
+  async #context(requestedRunId: string): Promise<OrchestratorSemanticRunContext> {
     if (requestedRunId !== this.#binding.runId) {
       throw new Error("paperclip_runner_semantic_run_mismatch");
     }
@@ -323,7 +323,7 @@ export class OrchestratorRunnerSemanticAuthority {
         executionRunId: context.issue.executionRunId,
         status: context.issue.status,
         workMode: context.issue
-          .workMode as PaperclipSemanticRunContext["activeTask"]["workMode"],
+          .workMode as OrchestratorSemanticRunContext["activeTask"]["workMode"],
       },
       delegatedClaims: [],
     };

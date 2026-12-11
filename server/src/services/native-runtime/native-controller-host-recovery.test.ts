@@ -16,7 +16,7 @@ describe("native controller rows saved before their host was recorded", () => {
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-controller-host-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-controller-host-");
     db = createDb(temporary.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => temporary?.cleanup());

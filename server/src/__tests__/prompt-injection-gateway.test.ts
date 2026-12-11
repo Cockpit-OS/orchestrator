@@ -22,9 +22,9 @@ import type { PluginToolDispatcher } from "../services/plugin-tool-dispatcher.js
 import { promptInjectionCorpus } from "./fixtures/prompt-injection-corpus.js";
 let db: ReturnType<typeof createDb>, database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>, home: string;
 beforeAll(async () => {
-  home = await realpath(await mkdtemp(path.join(os.tmpdir(), "paperclip-guard-gateway-")));
+  home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-guard-gateway-")));
   vi.stubEnv("PAPERCLIP_HOME", home);
-  database = await startEmbeddedPostgresTestDatabase("paperclip-guard-gateway-db-"); db = createDb(database.connectionString);
+  database = await startEmbeddedPostgresTestDatabase("orchestrator-guard-gateway-db-"); db = createDb(database.connectionString);
 }, 90000);
 afterAll(async () => { await database?.cleanup(); vi.unstubAllEnvs(); if (home) await rm(home, { recursive: true, force: true }); });
 async function createRunFixture(db: ReturnType<typeof createDb>) {

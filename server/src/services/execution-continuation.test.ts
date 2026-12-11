@@ -55,7 +55,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
         await applyPendingMigrations(externalUrl);
         database = { connectionString: externalUrl, cleanup: async () => {} };
       } else database = await startEmbeddedPostgresTestDatabase(
-        "paperclip-continuation-context-",
+        "orchestrator-continuation-context-",
       );
       db = createDb(database.connectionString);
       await db

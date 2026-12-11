@@ -141,7 +141,7 @@ describe("computeEmbeddedPostgresTemplateKey", () => {
   }
 
   it("is stable for identical inputs and changes with any migration, flag, or version", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-template-key-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-template-key-"));
     try {
       const a = path.join(root, "a");
       const b = path.join(root, "b");
@@ -190,7 +190,7 @@ describe("isUsableTemplate", () => {
   });
 
   it("accepts a private directory that holds a cleanly stopped cluster", () => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-template-usable-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-template-usable-"));
     const template = path.join(root, "template");
     writeCluster(template);
     expect(isUsableTemplate(template)).toBe(true);
@@ -208,7 +208,7 @@ describe("isUsableTemplate", () => {
   });
 
   it("rejects a symbolic link even when it points at a usable cluster", () => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-template-usable-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-template-usable-"));
     const template = path.join(root, "template");
     writeCluster(template);
     const link = path.join(root, "link");
@@ -219,7 +219,7 @@ describe("isUsableTemplate", () => {
 
   describeOnPosix("on POSIX", () => {
     it("rejects a cluster directory that group or others can write", () => {
-      root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-template-usable-"));
+      root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-template-usable-"));
       const template = path.join(root, "template");
       writeCluster(template);
       for (const mode of [0o720, 0o702, 0o777]) {
@@ -275,7 +275,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
 
   it("does not start a replacement when a copied cluster cannot stop", { timeout: EMBEDDED_POSTGRES_TEST_TIMEOUT_MS }, async () => {
     delete process.env.PAPERCLIP_TEST_POSTGRES_TEMPLATE;
-    const ready = await startEmbeddedPostgresTestDatabase("paperclip-template-stop-ready-");
+    const ready = await startEmbeddedPostgresTestDatabase("orchestrator-template-stop-ready-");
     await ready.cleanup();
     const { ctor, constructed } = makeFakeCtor(Number.POSITIVE_INFINITY);
     let stops = 0;
@@ -286,7 +286,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
     }
     __setEmbeddedPostgresCtorProviderForTests(async () => FailedStopPostgres);
     try {
-      await expect(startEmbeddedPostgresTestDatabase("paperclip-template-stop-fail-")).rejects.toBeInstanceOf(TestPostgresShutdownError);
+      await expect(startEmbeddedPostgresTestDatabase("orchestrator-template-stop-fail-")).rejects.toBeInstanceOf(TestPostgresShutdownError);
       expect(constructed).toHaveLength(1);
       expect(fs.existsSync(constructed[0].databaseDir)).toBe(true);
     } finally {
@@ -302,7 +302,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
     // start then builds the template if the support probe did not.
     delete process.env.PAPERCLIP_TEST_POSTGRES_TEMPLATE;
 
-    const database = await startEmbeddedPostgresTestDatabase("paperclip-template-copy-");
+    const database = await startEmbeddedPostgresTestDatabase("orchestrator-template-copy-");
     try {
       expect(lastStartMode()).toBe("template");
       // The copy is fully migrated and independent of the template.
@@ -332,7 +332,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
     }
     // Writing to the copy never touches the template, so a second copy does
     // not see the table.
-    const second = await startEmbeddedPostgresTestDatabase("paperclip-template-copy-");
+    const second = await startEmbeddedPostgresTestDatabase("orchestrator-template-copy-");
     try {
       expect(lastStartMode()).toBe("template");
       const sql = postgres(second.connectionString, { max: 1 });
@@ -353,7 +353,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
     // not publish one under PAPERCLIP_TEST_POSTGRES_TEMPLATE=0, and a name
     // filter can run this test on its own.
     resetTemplateState();
-    const first = await startEmbeddedPostgresTestDatabase("paperclip-template-touch-");
+    const first = await startEmbeddedPostgresTestDatabase("orchestrator-template-touch-");
     await first.cleanup();
     expect(lastStartMode()).toBe("template");
     const templateDir = path.join(templateRootDir(), computeEmbeddedPostgresTemplateKey());
@@ -364,7 +364,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
     expect(fs.statSync(templateDir).mtimeMs).toBeLessThan(Date.now() - 9 * 24 * 60 * 60 * 1000);
 
     resetTemplateState();
-    const database = await startEmbeddedPostgresTestDatabase("paperclip-template-touch-");
+    const database = await startEmbeddedPostgresTestDatabase("orchestrator-template-touch-");
     try {
       expect(lastStartMode()).toBe("template");
     } finally {
@@ -378,7 +378,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
     const scratch = useScratchTmpdir("paperclip-template-pruned-");
     try {
       resetTemplateState();
-      const first = await startEmbeddedPostgresTestDatabase("paperclip-template-pruned-copy-");
+      const first = await startEmbeddedPostgresTestDatabase("orchestrator-template-pruned-copy-");
       await first.cleanup();
       expect(lastStartMode()).toBe("template");
       const templateDir = path.join(templateRootDir(), computeEmbeddedPostgresTemplateKey());
@@ -386,12 +386,12 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
 
       // Another process prunes the template while this one still holds its path.
       fs.rmSync(templateDir, { recursive: true, force: true });
-      const second = await startEmbeddedPostgresTestDatabase("paperclip-template-pruned-copy-");
+      const second = await startEmbeddedPostgresTestDatabase("orchestrator-template-pruned-copy-");
       await second.cleanup();
       // This start fell back without retrying the missing path; the fallback
       // forgot the stale path, so the next start rebuilt the template.
       expect(lastStartMode()).toBe("fresh");
-      const third = await startEmbeddedPostgresTestDatabase("paperclip-template-pruned-copy-");
+      const third = await startEmbeddedPostgresTestDatabase("orchestrator-template-pruned-copy-");
       await third.cleanup();
       expect(lastStartMode()).toBe("template");
       expect(isUsableTemplate(templateDir)).toBe(true);
@@ -402,7 +402,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
 
   it("runs the fresh initdb path when PAPERCLIP_TEST_POSTGRES_TEMPLATE=0", { timeout: EMBEDDED_POSTGRES_TEST_TIMEOUT_MS }, async () => {
     process.env.PAPERCLIP_TEST_POSTGRES_TEMPLATE = "0";
-    const database = await startEmbeddedPostgresTestDatabase("paperclip-template-bypass-");
+    const database = await startEmbeddedPostgresTestDatabase("orchestrator-template-bypass-");
     try {
       expect(lastStartMode()).toBe("fresh");
       const state = await inspectMigrations(database.connectionString);
@@ -430,7 +430,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
         fs.chmodSync(rootDir, 0o777);
 
         resetTemplateState();
-        const database = await startEmbeddedPostgresTestDatabase("paperclip-template-root-copy-");
+        const database = await startEmbeddedPostgresTestDatabase("orchestrator-template-root-copy-");
         try {
           expect(lastStartMode()).toBe("fresh");
         } finally {
@@ -461,7 +461,7 @@ describeWithPostgres("startEmbeddedPostgresTestDatabase template path", () => {
         fs.symlinkSync(target, templateRootDir(), "dir");
 
         resetTemplateState();
-        const database = await startEmbeddedPostgresTestDatabase("paperclip-template-root-copy-");
+        const database = await startEmbeddedPostgresTestDatabase("orchestrator-template-root-copy-");
         try {
           expect(lastStartMode()).toBe("fresh");
         } finally {

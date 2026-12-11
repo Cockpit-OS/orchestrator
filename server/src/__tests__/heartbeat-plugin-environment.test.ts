@@ -96,7 +96,7 @@ describeEmbeddedPostgres("heartbeat plugin environments", () => {
   it("refuses a plugin Runner-task run without a managed AI connection before any plugin call", async () => {
     const companyId = randomUUID(), projectId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), sourceId = randomUUID();
     const environmentId = randomUUID(), pluginId = randomUUID(), pluginKey = `test.tasks.${pluginId}`;
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-task-heartbeat-")); tempRoots.push(root);
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-task-heartbeat-")); tempRoots.push(root);
     await db.insert(companies).values({ id: companyId, name: "Task fixture", issuePrefix: "TASK", defaultResponsibleUserId: "task-user" });
     await grantResponsibleUser(companyId, "task-user");
     await db.insert(projects).values({ id: projectId, companyId, name: "Task fixture", status: "active",
@@ -147,7 +147,7 @@ describeEmbeddedPostgres("heartbeat plugin environments", () => {
     const pluginId = randomUUID();
     const pluginKey = `acme.environments.${pluginId}`;
     const agentId = randomUUID();
-    const workspaceRoot = await mkdtemp(path.join(os.tmpdir(), "paperclip-plugin-env-heartbeat-"));
+    const workspaceRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-plugin-env-heartbeat-"));
     tempRoots.push(workspaceRoot);
     const workerManager = {
       isRunning: vi.fn((id: string) => id === pluginId),
@@ -318,8 +318,8 @@ describeEmbeddedPostgres("heartbeat plugin environments", () => {
     const workspaceBId = randomUUID();
     const agentAId = randomUUID();
     const agentBId = randomUUID();
-    const workspaceRootA = await mkdtemp(path.join(os.tmpdir(), "paperclip-plugin-env-company-a-"));
-    const workspaceRootB = await mkdtemp(path.join(os.tmpdir(), "paperclip-plugin-env-company-b-"));
+    const workspaceRootA = await mkdtemp(path.join(os.tmpdir(), "orchestrator-plugin-env-company-a-"));
+    const workspaceRootB = await mkdtemp(path.join(os.tmpdir(), "orchestrator-plugin-env-company-b-"));
     tempRoots.push(workspaceRootA, workspaceRootB);
     const workerManager = {
       isRunning: vi.fn((id: string) => id === pluginId),
@@ -555,7 +555,7 @@ describeEmbeddedPostgres("heartbeat plugin environments", () => {
     const agentId = randomUUID();
     const issueId = randomUUID();
     const staleExecutionWorkspaceId = randomUUID();
-    const workspaceRoot = await mkdtemp(path.join(os.tmpdir(), "paperclip-plugin-env-issue-"));
+    const workspaceRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-plugin-env-issue-"));
     tempRoots.push(workspaceRoot);
     const workerManager = {
       isRunning: vi.fn((id: string) => id === pluginId),

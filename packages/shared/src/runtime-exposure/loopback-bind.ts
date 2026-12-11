@@ -64,7 +64,7 @@ export function isOrchestratorDevRunnerCommand(command: string): boolean {
  * The legacy `--tailscale-auth` / `--authenticated-private` aliases are
  * deliberately *left in place*: an explicit `--bind` already wins over them in
  * every dev-runner version, they still correctly select the authenticated
- * deployment mode an exposed lane wants, and `isPaperclipDevRuntimeService`
+ * deployment mode an exposed lane wants, and `isOrchestratorDevRuntimeService`
  * matches on `--tailscale-auth` as a substring, so stripping it would silently
  * change readiness handling.
  */

@@ -4,12 +4,12 @@ import type {
   CapabilityRunContext,
 } from "../mock-core/capability-control-plane-types.js";
 import type {
-  PaperclipJsonSchema,
-  PaperclipJsonValue,
-  PaperclipSemanticActionDescriptor,
-  PaperclipSemanticActionEffect,
-  PaperclipSemanticActionId,
-  PaperclipSemanticActionMode,
+  OrchestratorJsonSchema,
+  OrchestratorJsonValue,
+  OrchestratorSemanticActionDescriptor,
+  OrchestratorSemanticActionEffect,
+  OrchestratorSemanticActionId,
+  OrchestratorSemanticActionMode,
 } from "../catalog/semantic-action-types.js";
 import type { PrpSemanticToolEnvelope } from "../protocol/replay-contract.js";
 
@@ -221,7 +221,7 @@ export type CapabilitySemanticToolResult =
   | CapabilitySemanticToolSuccess
   | CapabilitySemanticToolDenial;
 
-export interface PaperclipSemanticRunContext {
+export interface OrchestratorSemanticRunContext {
   readonly runId: string;
   readonly companyId: string;
   readonly actor: {
@@ -237,45 +237,45 @@ export interface PaperclipSemanticRunContext {
     readonly assigneeActorId: string | null;
     readonly executionRunId: string | null;
     readonly status: string;
-    readonly workMode: PaperclipSemanticActionMode;
+    readonly workMode: OrchestratorSemanticActionMode;
   };
   /** Claims explicitly delegated to this run. Actor claims can only narrow them. */
   readonly delegatedClaims: readonly string[];
   readonly policy?: {
-    readonly deniedOperationIds?: readonly PaperclipSemanticActionId[];
+    readonly deniedOperationIds?: readonly OrchestratorSemanticActionId[];
     readonly allowedInteractionKinds?: readonly string[];
   };
 }
 
-export type PaperclipSemanticContextProvider = (
+export type OrchestratorSemanticContextProvider = (
   runId: string,
-) => PaperclipSemanticRunContext | Promise<PaperclipSemanticRunContext>;
+) => OrchestratorSemanticRunContext | Promise<OrchestratorSemanticRunContext>;
 
-export interface PaperclipSemanticToolDefinition {
-  readonly name: PaperclipSemanticActionId;
+export interface OrchestratorSemanticToolDefinition {
+  readonly name: OrchestratorSemanticActionId;
   readonly description: string;
-  readonly inputSchema: PaperclipJsonSchema;
-  readonly outputSchema: PaperclipJsonSchema;
+  readonly inputSchema: OrchestratorJsonSchema;
+  readonly outputSchema: OrchestratorJsonSchema;
   readonly annotations: {
     readonly semanticContract: "paperclip.semantic-action.v1";
     readonly version: 1;
-    readonly placement: PaperclipSemanticActionDescriptor["placement"];
-    readonly effect: PaperclipSemanticActionEffect;
+    readonly placement: OrchestratorSemanticActionDescriptor["placement"];
+    readonly effect: OrchestratorSemanticActionEffect;
     readonly requiredClaims: readonly string[];
   };
 }
 
-export interface PaperclipSemanticDiscoveryResult {
+export interface OrchestratorSemanticDiscoveryResult {
   readonly schema: "paperclip.semantic-discovery.v1";
   readonly query: string;
   readonly namespace: string | null;
-  readonly operations: readonly PaperclipSemanticToolDefinition[];
+  readonly operations: readonly OrchestratorSemanticToolDefinition[];
   readonly truncated: boolean;
 }
 
-export type PaperclipSemanticAuthorizationPhase = "exposure" | "invocation";
+export type OrchestratorSemanticAuthorizationPhase = "exposure" | "invocation";
 
-export type PaperclipSemanticDenialCode =
+export type OrchestratorSemanticDenialCode =
   | "operation_absent"
   | "authority_context_invalid"
   | "run_mismatch"
@@ -298,16 +298,16 @@ export type PaperclipSemanticDenialCode =
   | "binding_failed"
   | "binding_output_invalid";
 
-export interface PaperclipSemanticAuthorizationDecision {
+export interface OrchestratorSemanticAuthorizationDecision {
   readonly allowed: boolean;
-  readonly phase: PaperclipSemanticAuthorizationPhase;
-  readonly operationId: PaperclipSemanticActionId;
-  readonly code: "allowed" | PaperclipSemanticDenialCode;
+  readonly phase: OrchestratorSemanticAuthorizationPhase;
+  readonly operationId: OrchestratorSemanticActionId;
+  readonly code: "allowed" | OrchestratorSemanticDenialCode;
   readonly reason: string;
   readonly effectiveClaims: readonly string[];
 }
 
-export interface PaperclipSemanticAuthorizationRecord extends PaperclipSemanticAuthorizationDecision {
+export interface OrchestratorSemanticAuthorizationRecord extends OrchestratorSemanticAuthorizationDecision {
   readonly schema: "paperclip.semantic-authorization-record.v1";
   readonly id: string;
   readonly runId: string;
@@ -319,7 +319,7 @@ export interface PaperclipSemanticAuthorizationRecord extends PaperclipSemanticA
   readonly operationReceiptId: string | null;
 }
 
-export interface PaperclipSemanticSafeReference {
+export interface OrchestratorSemanticSafeReference {
   readonly kind:
     | "task"
     | "document_revision"
@@ -335,32 +335,32 @@ export interface PaperclipSemanticSafeReference {
   readonly id: string;
 }
 
-export interface PaperclipSemanticBindingResult {
-  readonly value: PaperclipJsonValue;
+export interface OrchestratorSemanticBindingResult {
+  readonly value: OrchestratorJsonValue;
   readonly code?: string;
   readonly stateRevision?: number;
-  readonly references?: readonly PaperclipSemanticSafeReference[];
+  readonly references?: readonly OrchestratorSemanticSafeReference[];
   readonly auditReceiptId?: string;
 }
 
-export interface PaperclipAuthorizedSemanticInvocation {
+export interface OrchestratorAuthorizedSemanticInvocation {
   readonly runId: string;
   readonly companyId: string;
   readonly actorId: string;
   readonly taskId: string;
   readonly callId: string;
-  readonly operationId: PaperclipSemanticActionId;
-  readonly input: Readonly<Record<string, PaperclipJsonValue>>;
+  readonly operationId: OrchestratorSemanticActionId;
+  readonly input: Readonly<Record<string, OrchestratorJsonValue>>;
 }
 
-export interface PaperclipSemanticActionBinding {
-  readonly operationId: PaperclipSemanticActionId;
+export interface OrchestratorSemanticActionBinding {
+  readonly operationId: OrchestratorSemanticActionId;
   execute(
-    invocation: PaperclipAuthorizedSemanticInvocation,
-  ): PaperclipSemanticBindingResult | Promise<PaperclipSemanticBindingResult>;
+    invocation: OrchestratorAuthorizedSemanticInvocation,
+  ): OrchestratorSemanticBindingResult | Promise<OrchestratorSemanticBindingResult>;
 }
 
-export interface PaperclipSemanticCorrelation {
+export interface OrchestratorSemanticCorrelation {
   readonly runId: string;
   readonly normalizedSessionId: string;
   readonly turnId: string;
@@ -368,30 +368,30 @@ export interface PaperclipSemanticCorrelation {
   readonly requestId?: string;
 }
 
-export interface PaperclipSemanticToolCall {
+export interface OrchestratorSemanticToolCall {
   readonly runId: string;
   readonly callId: string;
   readonly operationId: string;
-  readonly correlation: PaperclipSemanticCorrelation;
+  readonly correlation: OrchestratorSemanticCorrelation;
   readonly input: unknown;
 }
 
-export interface PaperclipSemanticStoredOutcome {
-  readonly operationId: PaperclipSemanticActionId;
+export interface OrchestratorSemanticStoredOutcome {
+  readonly operationId: OrchestratorSemanticActionId;
   readonly inputDigest: string;
   readonly operationReceiptId: string;
-  readonly value: PaperclipJsonValue;
+  readonly value: OrchestratorJsonValue;
   readonly code: string;
   readonly stateRevision?: number;
-  readonly references: readonly PaperclipSemanticSafeReference[];
+  readonly references: readonly OrchestratorSemanticSafeReference[];
   readonly auditReceiptId?: string;
 }
 
-export type PaperclipSemanticIdempotencyClaim =
+export type OrchestratorSemanticIdempotencyClaim =
   | { readonly kind: "claimed"; readonly token: string }
   | {
       readonly kind: "duplicate";
-      readonly outcome: PaperclipSemanticStoredOutcome;
+      readonly outcome: OrchestratorSemanticStoredOutcome;
     }
   | { readonly kind: "conflict" }
   | { readonly kind: "in_progress" };
@@ -404,30 +404,30 @@ export type PaperclipSemanticIdempotencyClaim =
  * transient failure. A store without an independent recovery path cannot be
  * used to expose mutation actions.
  */
-export interface PaperclipSemanticIdempotencyStore {
+export interface OrchestratorSemanticIdempotencyStore {
   claim(input: {
     readonly scope: string;
-    readonly operationId: PaperclipSemanticActionId;
+    readonly operationId: OrchestratorSemanticActionId;
     readonly inputDigest: string;
   }):
-    | PaperclipSemanticIdempotencyClaim
-    | Promise<PaperclipSemanticIdempotencyClaim>;
+    | OrchestratorSemanticIdempotencyClaim
+    | Promise<OrchestratorSemanticIdempotencyClaim>;
   complete(
     token: string,
-    outcome: PaperclipSemanticStoredOutcome,
+    outcome: OrchestratorSemanticStoredOutcome,
   ): void | Promise<void>;
   recover(
     token: string,
-    outcome: PaperclipSemanticStoredOutcome,
+    outcome: OrchestratorSemanticStoredOutcome,
   ): void | Promise<void>;
   release(token: string): void | Promise<void>;
 }
 
-export interface PaperclipSemanticToolSuccess {
+export interface OrchestratorSemanticToolSuccess {
   readonly ok: true;
-  readonly operationId: PaperclipSemanticActionId;
+  readonly operationId: OrchestratorSemanticActionId;
   readonly callId: string;
-  readonly value: PaperclipJsonValue;
+  readonly value: OrchestratorJsonValue;
   readonly code: string;
   readonly duplicate: boolean;
   readonly stateRevision?: number;
@@ -435,12 +435,12 @@ export interface PaperclipSemanticToolSuccess {
   readonly resultReceipt: PrpSemanticToolEnvelope;
 }
 
-export interface PaperclipSemanticToolDenial {
+export interface OrchestratorSemanticToolDenial {
   readonly ok: false;
   readonly operationId: string;
   readonly callId: string;
   readonly error: {
-    readonly code: PaperclipSemanticDenialCode;
+    readonly code: OrchestratorSemanticDenialCode;
     readonly message: string;
     readonly retryable: boolean;
   };
@@ -448,5 +448,5 @@ export interface PaperclipSemanticToolDenial {
   readonly resultReceipt: PrpSemanticToolEnvelope | null;
 }
 
-export type PaperclipSemanticToolResult =
-  PaperclipSemanticToolSuccess | PaperclipSemanticToolDenial;
+export type OrchestratorSemanticToolResult =
+  OrchestratorSemanticToolSuccess | OrchestratorSemanticToolDenial;

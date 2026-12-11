@@ -60,7 +60,7 @@ describeEmbedded("Paperclip semantic mock/production conformance", () => {
   };
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-semantic-conformance-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-semantic-conformance-");
     const db = createDb(temporary.connectionString);
     await seedOrchestratorSemanticConformance(db, ids);
     mock = await CapabilityMockSemanticConformanceAdapter.create();

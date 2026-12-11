@@ -68,20 +68,20 @@ import { ToolGatewayHttpError, type ToolGatewayService } from "../services/tool-
 import { RailwayError } from "../services/railway.js";
 import type { VercelConnectClient } from "../services/vercel-connect.js";
 import {
-  appWithPaperclipCloudConnectorAvailability,
-  isPaperclipCloudConnectorStrategy,
-  invalidatePaperclipCloudConnectorCapabilities,
-  type PaperclipCloudConnector,
-  paperclipCloudConnectorCapabilitiesFromEnv,
-} from "../services/paperclip-cloud-connector.js";
+  appWithOrchestratorCloudConnectorAvailability,
+  isOrchestratorCloudConnectorStrategy,
+  invalidateOrchestratorCloudConnectorCapabilities,
+  type OrchestratorCloudConnector,
+  orchestratorCloudConnectorCapabilitiesFromEnv,
+} from "../services/orchestrator-cloud-connector.js";
 import { runtimeCanonicalOrigin } from "../services/cloud-runtime-identity.js";
 import { instanceSettingsService } from "../services/instance-settings.js";
 import {
-  completePaperclipCloudConnectorEnrollment,
-  loadPaperclipCloudConnectorIdentity,
-  startPaperclipCloudConnectorEnrollment,
-} from "../services/paperclip-cloud-connector-enrollment.js";
-import { reconcilePaperclipCloudConnectorEnrollmentStatus } from "../services/paperclip-cloud-connector-status.js";
+  completeOrchestratorCloudConnectorEnrollment,
+  loadOrchestratorCloudConnectorIdentity,
+  startOrchestratorCloudConnectorEnrollment,
+} from "../services/orchestrator-cloud-connector-enrollment.js";
+import { reconcileOrchestratorCloudConnectorEnrollmentStatus } from "../services/orchestrator-cloud-connector-status.js";
 import {
   OAUTH_CLIENT_ID_METADATA_DOCUMENT_PATH,
   oauthClientIdMetadataDocument,
@@ -248,7 +248,7 @@ export function toolAccessRoutes(
     remoteHttpEndpointLookup?: NonNullable<Parameters<typeof toolAccessService>[1]>["remoteHttpEndpointLookup"];
     remoteHttpRequest?: NonNullable<Parameters<typeof toolAccessService>[1]>["remoteHttpRequest"];
     vercelConnectClient?: VercelConnectClient | null;
-    paperclipCloudConnector?: PaperclipCloudConnector | null;
+    paperclipCloudConnector?: OrchestratorCloudConnector | null;
     connectionIntentHeartbeat?: Pick<Heartbeat, "wakeup">;
   } = {},
 ) {
@@ -394,7 +394,7 @@ export function toolAccessRoutes(
     // request. The durable binding is only a callback/metadata fallback for
     // provider GETs, which do not carry the initiating browser's Origin.
     if (req.method !== "GET" && req.method !== "HEAD") return null;
-    const identity = loadPaperclipCloudConnectorIdentity();
+    const identity = loadOrchestratorCloudConnectorIdentity();
     if (identity?.status !== "active") return null;
     const forwardedHost = req.header("x-forwarded-host")?.split(",")[0]?.trim();
     const requestHost = (forwardedHost || req.header("host")?.trim())?.toLowerCase();
@@ -841,7 +841,7 @@ function connectorEnrollmentPrincipal(req: Request): string {
     const companyId = req.params.companyId as string;
     assertCompanyAccess(req, companyId);
     const advertisedProfiles = options.paperclipCloudConnector === undefined
-      ? await paperclipCloudConnectorCapabilitiesFromEnv()
+      ? await orchestratorCloudConnectorCapabilitiesFromEnv()
       : options.paperclipCloudConnector
         ? await options.paperclipCloudConnector.getCapabilities()
         : [];
@@ -879,7 +879,7 @@ function connectorEnrollmentPrincipal(req: Request): string {
       },
       apps: [...APP_STORE_DEFINITIONS.filter((app) => (settings.enableMemoryConnectors || !isMemoryConnectorId(app.slug))
         && isConnectorFeatureEnabled(app, settings)).map((app) =>
-        appWithPaperclipCloudConnectorAvailability(app, advertisedProfiles)
+        appWithOrchestratorCloudConnectorAvailability(app, advertisedProfiles)
       ), ...await aiConnectionRouterService(db).catalog()],
     });
   });
@@ -1051,7 +1051,7 @@ function connectorEnrollmentPrincipal(req: Request): string {
 
   router.get("/tools/oauth/cloud-connector/enrollment", async (req, res) => {
     assertBoard(req);
-    res.json(await reconcilePaperclipCloudConnectorEnrollmentStatus());
+    res.json(await reconcileOrchestratorCloudConnectorEnrollmentStatus());
   });
 
   router.post("/tools/oauth/cloud-connector/enrollment", async (req, res) => {
@@ -1065,7 +1065,7 @@ function connectorEnrollmentPrincipal(req: Request): string {
     ) ?? undefined;
     let status;
     try {
-      status = await startPaperclipCloudConnectorEnrollment({
+      status = await startOrchestratorCloudConnectorEnrollment({
         origin,
         companyId,
         initiatedBy: connectorEnrollmentPrincipal(req),
@@ -1095,7 +1095,7 @@ function connectorEnrollmentPrincipal(req: Request): string {
     const approvalCode = typeof req.query.approval_code === "string" ? req.query.approval_code : "";
     const state = typeof req.query.state === "string" ? req.query.state : "";
     if (!enrollmentId || !approvalCode || !state) throw badRequest("Invalid Paperclip Cloud enrollment callback");
-    const pending = loadPaperclipCloudConnectorIdentity()?.pending;
+    const pending = loadOrchestratorCloudConnectorIdentity()?.pending;
     if (pending?.companyId && !hasCompanyAccess(req, pending.companyId)) {
       throw notFound("Paperclip Cloud enrollment not found");
     }
@@ -1112,8 +1112,8 @@ function connectorEnrollmentPrincipal(req: Request): string {
     if (!company) throw notFound("Paperclip Cloud enrollment not found");
     let status;
     try {
-      status = await completePaperclipCloudConnectorEnrollment({ enrollmentId, approvalCode, state });
-      invalidatePaperclipCloudConnectorCapabilities();
+      status = await completeOrchestratorCloudConnectorEnrollment({ enrollmentId, approvalCode, state });
+      invalidateOrchestratorCloudConnectorCapabilities();
     } catch {
       throw badRequest("Invalid or expired Paperclip Cloud enrollment callback");
     }
@@ -1148,7 +1148,7 @@ function connectorEnrollmentPrincipal(req: Request): string {
     res.redirect(303, cloudConnectorEnrollmentReturnPath(company.issuePrefix, returnTo));
   });
 
-  const handlePaperclipCloudConnectorCallback = async (req: Request, res: Response) => {
+  const handleOrchestratorCloudConnectorCallback = async (req: Request, res: Response) => {
     assertBoard(req);
     const state = typeof req.query.state === "string" ? req.query.state : "";
     const claimId = typeof req.query.claim_id === "string" ? req.query.claim_id : null;
@@ -1166,7 +1166,7 @@ function connectorEnrollmentPrincipal(req: Request): string {
     }
     const acceptsHtml = req.get("accept")?.includes("text/html") === true;
     try {
-      const result = await svc.completePaperclipCloudConnectorCallback({
+      const result = await svc.completeOrchestratorCloudConnectorCallback({
         state,
         claimId,
         error,
@@ -1260,8 +1260,8 @@ function connectorEnrollmentPrincipal(req: Request): string {
       ));
     }
   };
-  router.get("/tools/oauth/cloud-connector/callback", handlePaperclipCloudConnectorCallback);
-  router.get("/tools/oauth/paperclip-id/callback", handlePaperclipCloudConnectorCallback);
+  router.get("/tools/oauth/cloud-connector/callback", handleOrchestratorCloudConnectorCallback);
+  router.get("/tools/oauth/paperclip-id/callback", handleOrchestratorCloudConnectorCallback);
 
   router.get("/tools/vercel-connect/callback", async (req, res) => {
     assertBoard(req);

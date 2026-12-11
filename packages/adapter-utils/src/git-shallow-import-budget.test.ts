@@ -22,7 +22,7 @@ vi.mock("node:child_process", async importOriginal => {
 });
 
 it.each([14_000, 16_000])("separates transfer and probe budgets (probe duration %s)", async probeDurationMs => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-git-probe-budget-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-git-probe-budget-"));
   const git = async (cwd: string, args: string[]) => (await runLocalGit(cwd, args)).stdout.trim();
   const realNow = Date.now.bind(Date);
   try {

@@ -64,7 +64,7 @@ describe.skipIf(!support.supported)("public MCP OAuth and tool boundary", () => 
   beforeAll(async () => {
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else temp = await startEmbeddedPostgresTestDatabase("paperclip-public-mcp-");
+    else temp = await startEmbeddedPostgresTestDatabase("orchestrator-public-mcp-");
     db = createDb(externalUrl ?? temp.connectionString);
     oauth = createPublicMcpOAuth(db, config);
     expect(await oauth.isEnabled()).toBe(false);

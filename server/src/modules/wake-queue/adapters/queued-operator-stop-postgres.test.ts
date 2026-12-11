@@ -14,7 +14,7 @@ describePostgres("queued operator stop release", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-queued-operator-stop-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-queued-operator-stop-");
     db = createDb(database.connectionString);
   }, 20_000);
 

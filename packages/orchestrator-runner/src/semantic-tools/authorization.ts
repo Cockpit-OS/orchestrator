@@ -1,20 +1,20 @@
-import type { PaperclipSemanticActionDescriptor } from "../catalog/semantic-action-types.js";
+import type { OrchestratorSemanticActionDescriptor } from "../catalog/semantic-action-types.js";
 import type {
-  PaperclipSemanticAuthorizationDecision,
-  PaperclipSemanticAuthorizationPhase,
-  PaperclipSemanticDenialCode,
-  PaperclipSemanticRunContext,
+  OrchestratorSemanticAuthorizationDecision,
+  OrchestratorSemanticAuthorizationPhase,
+  OrchestratorSemanticDenialCode,
+  OrchestratorSemanticRunContext,
 } from "./types.js";
 
 const TERMINAL_TASK_STATES = new Set(["done", "cancelled", "canceled"]);
 
-export function decidePaperclipSemanticAuthorization(
-  descriptor: PaperclipSemanticActionDescriptor,
-  context: PaperclipSemanticRunContext,
-  phase: PaperclipSemanticAuthorizationPhase,
+export function decideOrchestratorSemanticAuthorization(
+  descriptor: OrchestratorSemanticActionDescriptor,
+  context: OrchestratorSemanticRunContext,
+  phase: OrchestratorSemanticAuthorizationPhase,
   requestedRunId: string,
   input?: unknown,
-): PaperclipSemanticAuthorizationDecision {
+): OrchestratorSemanticAuthorizationDecision {
   if (!validAuthorityContext(context, requestedRunId)) {
     return {
       allowed: false,
@@ -35,9 +35,9 @@ export function decidePaperclipSemanticAuthorization(
     effectiveClaims,
   } as const;
   const deny = (
-    code: PaperclipSemanticDenialCode,
+    code: OrchestratorSemanticDenialCode,
     reason: string,
-  ): PaperclipSemanticAuthorizationDecision => ({
+  ): OrchestratorSemanticAuthorizationDecision => ({
     ...base,
     allowed: false,
     code,
@@ -138,7 +138,7 @@ export function decidePaperclipSemanticAuthorization(
 function validAuthorityContext(
   context: unknown,
   requestedRunId: string,
-): context is PaperclipSemanticRunContext {
+): context is OrchestratorSemanticRunContext {
   if (
     !isRecord(context) ||
     !isRecord(context.actor) ||

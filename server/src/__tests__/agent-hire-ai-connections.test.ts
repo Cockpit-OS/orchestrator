@@ -38,13 +38,13 @@ let db: ReturnType<typeof createDb>;
 let home: string;
 
 beforeAll(async () => {
-  home = await mkdtemp(path.join(os.tmpdir(), "paperclip-hire-ai-"));
+  home = await mkdtemp(path.join(os.tmpdir(), "orchestrator-hire-ai-"));
   vi.stubEnv("PAPERCLIP_HOME", home);
   vi.stubEnv("PAPERCLIP_INSTANCE_ID", "hire-ai");
   vi.stubEnv("PAPERCLIP_IN_WORKTREE", "false");
   if (externalTestDatabaseUrl) db = createDb(externalTestDatabaseUrl);
   else {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-hire-ai-db-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-hire-ai-db-");
     db = createDb(database.connectionString);
   }
 }, 90_000);

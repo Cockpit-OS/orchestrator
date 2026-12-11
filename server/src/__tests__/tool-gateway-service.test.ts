@@ -223,7 +223,7 @@ describeEmbeddedPostgres("tool gateway service", () => {
   let stopReviewWorker: (() => Promise<void>) | undefined;
 
   beforeAll(async () => {
-    if (!externalDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-tool-gateway-");
+    if (!externalDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-tool-gateway-");
     db = createDb(externalDatabaseUrl ?? tempDb!.connectionString, {
       maxConnections: 6, idleTimeoutSeconds: 0, maxLifetimeSeconds: 0,
     });

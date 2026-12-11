@@ -59,7 +59,7 @@ describeEmbeddedPostgres("issueThreadInteractionService", () => {
 
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else tempDb = await startEmbeddedPostgresTestDatabase("paperclip-issue-thread-interactions-");
+    else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-issue-thread-interactions-");
     db = createDb(externalUrl ?? tempDb!.connectionString);
     issuesSvc = issueService(db);
     interactionsSvc = issueThreadInteractionService(db);

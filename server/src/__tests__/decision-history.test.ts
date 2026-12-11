@@ -34,7 +34,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let temp: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    temp = await startEmbeddedPostgresTestDatabase("paperclip-decision-history-");
+    temp = await startEmbeddedPostgresTestDatabase("orchestrator-decision-history-");
     db = createDb(temp.connectionString);
   }, 30_000);
   afterAll(async () => { vi.unstubAllEnvs(); await temp?.cleanup(); });

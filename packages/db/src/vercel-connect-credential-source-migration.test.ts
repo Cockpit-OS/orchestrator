@@ -18,7 +18,7 @@ afterEach(async () => {
 
 describeEmbeddedPostgres("Vercel Connect credential-source migration", () => {
   it("defaults legacy rows to the vault and rejects mixed credential custody", async () => {
-    const database = await startEmbeddedPostgresTestDatabase("paperclip-vercel-connect-migration-");
+    const database = await startEmbeddedPostgresTestDatabase("orchestrator-vercel-connect-migration-");
     cleanups.push(database.cleanup);
     const sql = postgres(database.connectionString, { max: 1, onnotice: () => {} });
     cleanups.push(async () => sql.end());

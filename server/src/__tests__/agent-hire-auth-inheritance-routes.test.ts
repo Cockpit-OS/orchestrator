@@ -75,7 +75,7 @@ describeEmbeddedPostgres("hired agent provider credential inheritance", () => {
   beforeAll(async () => {
     mkdirSync(secretsTmpDir, { recursive: true });
     process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE = path.join(secretsTmpDir, "master.key");
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-agent-hire-auth-inheritance-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-agent-hire-auth-inheritance-");
     db = createDb(tempDb.connectionString);
   }, 60_000);
 

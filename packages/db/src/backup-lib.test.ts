@@ -25,7 +25,7 @@ function createTempDir(prefix: string): string {
 }
 
 async function createTempDatabase(): Promise<string> {
-  const db = await startEmbeddedPostgresTestDatabase("paperclip-db-backup-");
+  const db = await startEmbeddedPostgresTestDatabase("orchestrator-db-backup-");
   cleanups.push(db.cleanup);
   return db.connectionString;
 }

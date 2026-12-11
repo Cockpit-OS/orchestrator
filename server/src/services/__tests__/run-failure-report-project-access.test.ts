@@ -31,7 +31,7 @@ describeEmbeddedPostgres("reportRunFailure low-trust project denials", () => {
       await applyPendingMigrations(testDatabaseUrl);
       db = createDb(testDatabaseUrl);
     } else {
-      tempDb = await startEmbeddedPostgresTestDatabase("paperclip-run-failure-project-access-");
+      tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-run-failure-project-access-");
       db = createDb(tempDb.connectionString);
     }
   }, 20_000);

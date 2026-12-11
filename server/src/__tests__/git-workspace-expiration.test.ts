@@ -61,7 +61,7 @@ describeEmbeddedPostgres("reconstructable Git expiration", () => {
     if (external) await applyPendingMigrations(external);
     else database = await startEmbeddedPostgresTestDatabase("git-cache-expiration-");
     db = createDb(external ?? database.connectionString);
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-git-expiration-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-git-expiration-"));
     process.env.PAPERCLIP_HOME = path.join(root, "home");
     process.env.PAPERCLIP_INSTANCE_ID = "default";
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);

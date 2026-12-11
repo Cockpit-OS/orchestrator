@@ -61,7 +61,7 @@ describeEmbeddedPostgres("cloud tenant company provisioning", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-tenant-provisioning-");
+    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-tenant-provisioning-");
     db = createDb(external ?? tempDb!.connectionString);
   }, 20_000);
 

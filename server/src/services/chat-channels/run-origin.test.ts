@@ -12,7 +12,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-channel-origin-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-channel-origin-");
     db = createDb(database.connectionString);
   }, 30_000);
   afterAll(async () => { await database?.cleanup(); }, 60_000);

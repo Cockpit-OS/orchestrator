@@ -43,7 +43,7 @@ describeEmbeddedPostgres("budgetService release gate enforcement", () => {
 
   beforeAll(async () => {
     await import("../services/agent-lifecycle.js");
-    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-budgets-service-");
+    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-budgets-service-");
     db = createDb(externalUrl ?? tempDb!.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
 

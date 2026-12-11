@@ -42,9 +42,9 @@ describe.skipIf(!support.supported)('automatic project skill sources', () => {
     }, authorize: async () => {}, audit: async () => {} };
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else testDb = await startEmbeddedPostgresTestDatabase('paperclip-project-skills-');
+    else testDb = await startEmbeddedPostgresTestDatabase('orchestrator-project-skills-');
     db = createDb(externalUrl ?? testDb.connectionString, { maxConnections: 4 });
-    home = await fs.mkdtemp(path.join(os.tmpdir(), 'paperclip-project-skills-home-'));
+    home = await fs.mkdtemp(path.join(os.tmpdir(), 'orchestrator-project-skills-home-'));
     process.env.PAPERCLIP_HOME = home;
     await db.insert(companies).values({ id: companyId, name: 'Project skills', issuePrefix: 'PSK' });
   }, 30000);

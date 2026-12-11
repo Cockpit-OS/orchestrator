@@ -53,7 +53,7 @@ describe.skipIf(!support.supported)("heartbeat resume of an idle-expired workspa
   beforeAll(async () => {
     database = await startEmbeddedPostgresTestDatabase("heartbeat-git-restore-point-resume-");
     db = createDb(database.connectionString);
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-heartbeat-restore-point-")));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-heartbeat-restore-point-")));
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterEach(async () => {
     await drainHeartbeatRunsToQuiescence(db, heartbeatService(db));

@@ -115,7 +115,7 @@ describe.skipIf(!support.supported)("heartbeat lifecycle database wiring", () =>
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: Db;
   beforeAll(async () => {
-    if (!external) database = await startEmbeddedPostgresTestDatabase("paperclip-heartbeat-lifecycle-module");
+    if (!external) database = await startEmbeddedPostgresTestDatabase("orchestrator-heartbeat-lifecycle-module");
     db = createDb(external ?? database.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => {

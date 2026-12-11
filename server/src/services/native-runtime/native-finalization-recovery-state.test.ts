@@ -43,7 +43,7 @@ describeEmbeddedPostgres("native finalization recovery state", () => {
   const agentId = randomUUID();
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-native-recovery-state-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-native-recovery-state-");
     db = createDb(tempDb.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Recovery state", issuePrefix: "RST" });
     await db.insert(agents).values({ id: agentId, companyId, name: "Native worker", adapterType: "codex_local", status: "running" });

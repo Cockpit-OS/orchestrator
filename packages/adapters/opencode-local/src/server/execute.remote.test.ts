@@ -105,7 +105,7 @@ describe("opencode remote execution", () => {
   const originalOpenCodeAllowAllModels = process.env.OPENCODE_ALLOW_ALL_MODELS;
 
   beforeEach(async () => {
-    const configHome = await mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-test-config-"));
+    const configHome = await mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-test-config-"));
     cleanupDirs.push(configHome);
     vi.stubEnv("XDG_CONFIG_HOME", configHome);
     delete process.env.OPENCODE_ALLOW_ALL_MODELS;
@@ -158,7 +158,7 @@ describe("opencode remote execution", () => {
   );
 
   it.each([false, true])("prepares the workspace, syncs OpenCode skills, and restores workspace changes for remote SSH execution (managed=%s)", async (managed) => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-remote-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-remote-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const alternateWorkspaceDir = path.join(rootDir, "workspace-other");
@@ -316,7 +316,7 @@ describe("opencode remote execution", () => {
       startedAt: new Date().toISOString(),
     }));
 
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-remote-model-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-remote-model-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     await mkdir(workspaceDir, { recursive: true });
@@ -369,7 +369,7 @@ describe("opencode remote execution", () => {
   });
 
   it("resumes matching remote sessions and preserves an explicit run directory", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-remote-resume-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-remote-resume-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const managedRemoteWorkspace = "/remote/workspace/.paperclip-runtime/runs/run-ssh-resume/workspace";

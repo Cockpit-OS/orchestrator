@@ -546,7 +546,7 @@ test("pinned native closure reproducibly loads exact admission and rejects reque
   skip: !source || process.platform !== "darwin" || process.arch !== "arm64",
   timeout: 180_000,
 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), "paperclip-antigravity-native-patch-test-"));
+  const root = await mkdtemp(join(tmpdir(), "orchestrator-antigravity-native-patch-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const originalHash = hash(await readFile(join(source, "agy_acp_server.par")));
   const { patchAntigravityRuntime } = await import("./patch-antigravity-runtime.mjs");
@@ -594,7 +594,7 @@ test("native client file callbacks settle exact tool identity without broadcasti
   skip: !source || process.platform !== "darwin" || process.arch !== "arm64",
   timeout: 90_000,
 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), "paperclip-antigravity-tool-lifecycle-test-"));
+  const root = await mkdtemp(join(tmpdir(), "orchestrator-antigravity-tool-lifecycle-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const fixtureScripts = join(root, "scripts");
   const { mkdir } = await import("node:fs/promises");

@@ -29,7 +29,7 @@ type PendingEnrollment = {
   returnTo?: string;
 };
 
-export type PaperclipCloudConnectorIdentity = {
+export type OrchestratorCloudConnectorIdentity = {
   version: 1;
   instanceId: string;
   environment: LocalConnectorEnvironment;
@@ -44,9 +44,9 @@ export type PaperclipCloudConnectorIdentity = {
   enrolledAt?: string;
 };
 
-export type PaperclipCloudConnectorEnrollmentStatus = {
+export type OrchestratorCloudConnectorEnrollmentStatus = {
   configured: boolean;
-  status: PaperclipCloudConnectorIdentity["status"] | "not_configured" | "suspended" | "unverified";
+  status: OrchestratorCloudConnectorIdentity["status"] | "not_configured" | "suspended" | "unverified";
   brokerBaseUrl: string;
   instanceId: string | null;
   environment: LocalConnectorEnvironment;
@@ -55,12 +55,12 @@ export type PaperclipCloudConnectorEnrollmentStatus = {
   expiresAt?: string;
 };
 
-export function paperclipCloudConnectorIdentityPath(): string {
+export function orchestratorCloudConnectorIdentityPath(): string {
   return path.join(resolveOrchestratorInstanceRoot(), "secrets", ENROLLMENT_FILE);
 }
 
-export function loadPaperclipCloudConnectorIdentity(): PaperclipCloudConnectorIdentity | null {
-  const filePath = paperclipCloudConnectorIdentityPath();
+export function loadOrchestratorCloudConnectorIdentity(): OrchestratorCloudConnectorIdentity | null {
+  const filePath = orchestratorCloudConnectorIdentityPath();
   if (!existsSync(filePath)) return null;
   try {
     const parsed = JSON.parse(readFileSync(filePath, "utf8")) as unknown;
@@ -70,10 +70,10 @@ export function loadPaperclipCloudConnectorIdentity(): PaperclipCloudConnectorId
   }
 }
 
-export function paperclipCloudConnectorEnrollmentStatus(
+export function orchestratorCloudConnectorEnrollmentStatus(
   env: NodeJS.ProcessEnv = process.env,
-): PaperclipCloudConnectorEnrollmentStatus {
-  const identity = loadPaperclipCloudConnectorIdentity();
+): OrchestratorCloudConnectorEnrollmentStatus {
+  const identity = loadOrchestratorCloudConnectorIdentity();
   const managedInstanceId = env.PAPERCLIP_CLOUD_CONNECTOR_INSTANCE_ID?.trim();
   const managedSignPrivateKey = env.PAPERCLIP_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY?.trim();
   const managedSealPrivateKey = env.PAPERCLIP_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY?.trim();
@@ -130,7 +130,7 @@ export function paperclipCloudConnectorEnrollmentStatus(
   };
 }
 
-export async function startPaperclipCloudConnectorEnrollment(input: {
+export async function startOrchestratorCloudConnectorEnrollment(input: {
   origin: string;
   label?: string;
   companyId?: string;
@@ -138,11 +138,11 @@ export async function startPaperclipCloudConnectorEnrollment(input: {
   returnTo?: string;
   env?: NodeJS.ProcessEnv;
   request?: typeof fetch;
-}): Promise<PaperclipCloudConnectorEnrollmentStatus> {
-  return withEnrollmentMutationLock(() => startPaperclipCloudConnectorEnrollmentUnlocked(input));
+}): Promise<OrchestratorCloudConnectorEnrollmentStatus> {
+  return withEnrollmentMutationLock(() => startOrchestratorCloudConnectorEnrollmentUnlocked(input));
 }
 
-async function startPaperclipCloudConnectorEnrollmentUnlocked(input: {
+async function startOrchestratorCloudConnectorEnrollmentUnlocked(input: {
   origin: string;
   label?: string;
   companyId?: string;
@@ -150,16 +150,16 @@ async function startPaperclipCloudConnectorEnrollmentUnlocked(input: {
   returnTo?: string;
   env?: NodeJS.ProcessEnv;
   request?: typeof fetch;
-}): Promise<PaperclipCloudConnectorEnrollmentStatus> {
+}): Promise<OrchestratorCloudConnectorEnrollmentStatus> {
   const env = input.env ?? process.env;
   const request = input.request ?? fetch;
   if (hasManagedConnectorIdentityOverride(env)) {
     throw new Error("Paperclip Cloud self-host enrollment is unavailable with managed identity configuration");
   }
   const origin = normalizeInstanceOrigin(input.origin);
-  const existingIdentity = loadPaperclipCloudConnectorIdentity();
+  const existingIdentity = loadOrchestratorCloudConnectorIdentity();
   const target = connectorTarget(env, existingIdentity);
-  let identity: PaperclipCloudConnectorIdentity;
+  let identity: OrchestratorCloudConnectorIdentity;
   if (!existingIdentity) {
     identity = createIdentity(env);
   } else if (!identityMatchesTarget(existingIdentity, target)) {
@@ -180,7 +180,7 @@ async function startPaperclipCloudConnectorEnrollmentUnlocked(input: {
     if (input.initiatedBy && identity.pending.initiatedBy && identity.pending.initiatedBy !== input.initiatedBy) {
       throw new Error("Paperclip Cloud enrollment is already pending for another administrator");
     }
-    return paperclipCloudConnectorEnrollmentStatus(env);
+    return orchestratorCloudConnectorEnrollmentStatus(env);
   }
   const returnState = randomBytes(32).toString("base64url");
   const returnUri = `${origin}/api/tools/oauth/cloud-connector/enrollment-callback`;
@@ -227,30 +227,30 @@ async function startPaperclipCloudConnectorEnrollmentUnlocked(input: {
   };
   saveIdentity(identity);
   return {
-    ...paperclipCloudConnectorEnrollmentStatus(env),
+    ...orchestratorCloudConnectorEnrollmentStatus(env),
     verificationUrl: verificationUrl.toString(),
     expiresAt: body.expiresAt,
   };
 }
 
-export async function completePaperclipCloudConnectorEnrollment(input: {
+export async function completeOrchestratorCloudConnectorEnrollment(input: {
   enrollmentId: string;
   approvalCode: string;
   state: string;
   env?: NodeJS.ProcessEnv;
   request?: typeof fetch;
-}): Promise<PaperclipCloudConnectorEnrollmentStatus> {
-  return withEnrollmentMutationLock(() => completePaperclipCloudConnectorEnrollmentUnlocked(input));
+}): Promise<OrchestratorCloudConnectorEnrollmentStatus> {
+  return withEnrollmentMutationLock(() => completeOrchestratorCloudConnectorEnrollmentUnlocked(input));
 }
 
-async function completePaperclipCloudConnectorEnrollmentUnlocked(input: {
+async function completeOrchestratorCloudConnectorEnrollmentUnlocked(input: {
   enrollmentId: string;
   approvalCode: string;
   state: string;
   env?: NodeJS.ProcessEnv;
   request?: typeof fetch;
-}): Promise<PaperclipCloudConnectorEnrollmentStatus> {
-  const identity = loadPaperclipCloudConnectorIdentity();
+}): Promise<OrchestratorCloudConnectorEnrollmentStatus> {
+  const identity = loadOrchestratorCloudConnectorIdentity();
   const pending = identity?.pending;
   if (hasManagedConnectorIdentityOverride(input.env ?? process.env)
     || !identity || !pending || identity.status !== "pending"
@@ -292,14 +292,14 @@ async function completePaperclipCloudConnectorEnrollmentUnlocked(input: {
     pending: undefined,
     enrolledAt: new Date().toISOString(),
   });
-  return paperclipCloudConnectorEnrollmentStatus(input.env ?? process.env);
+  return orchestratorCloudConnectorEnrollmentStatus(input.env ?? process.env);
 }
 
-function createIdentity(env: NodeJS.ProcessEnv): PaperclipCloudConnectorIdentity {
+function createIdentity(env: NodeJS.ProcessEnv): OrchestratorCloudConnectorIdentity {
   const signing = generateKeyPairSync("ed25519");
   const sealing = generateKeyPairSync("x25519");
   const { brokerBaseUrl, environment } = connectorTarget(env);
-  const identity: PaperclipCloudConnectorIdentity = {
+  const identity: OrchestratorCloudConnectorIdentity = {
     version: IDENTITY_VERSION,
     instanceId: `inst_${randomUUID()}`,
     environment,
@@ -315,8 +315,8 @@ function createIdentity(env: NodeJS.ProcessEnv): PaperclipCloudConnectorIdentity
   return identity;
 }
 
-function saveIdentity(identity: PaperclipCloudConnectorIdentity): void {
-  const filePath = paperclipCloudConnectorIdentityPath();
+function saveIdentity(identity: OrchestratorCloudConnectorIdentity): void {
+  const filePath = orchestratorCloudConnectorIdentityPath();
   const directory = path.dirname(filePath);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   chmodSync(directory, 0o700);
@@ -327,7 +327,7 @@ function saveIdentity(identity: PaperclipCloudConnectorIdentity): void {
   chmodSync(filePath, 0o600);
 }
 
-function parseIdentity(value: unknown): PaperclipCloudConnectorIdentity {
+function parseIdentity(value: unknown): OrchestratorCloudConnectorIdentity {
   if (!isRecord(value) || value.version !== IDENTITY_VERSION
     || typeof value.instanceId !== "string" || !value.instanceId.startsWith("inst_")
     || !isEnvironment(value.environment) || typeof value.brokerBaseUrl !== "string"
@@ -337,7 +337,7 @@ function parseIdentity(value: unknown): PaperclipCloudConnectorIdentity {
     || !Array.isArray(value.origins) || !value.origins.every((origin) => typeof origin === "string")) {
     throw new Error("Invalid Paperclip Cloud connector identity");
   }
-  return value as PaperclipCloudConnectorIdentity;
+  return value as OrchestratorCloudConnectorIdentity;
 }
 
 function connectorEnvironment(
@@ -365,8 +365,8 @@ function connectorEnvironment(
 
 function connectorTarget(
   env: NodeJS.ProcessEnv,
-  identity?: PaperclipCloudConnectorIdentity | null,
-): Pick<PaperclipCloudConnectorIdentity, "brokerBaseUrl" | "environment"> {
+  identity?: OrchestratorCloudConnectorIdentity | null,
+): Pick<OrchestratorCloudConnectorIdentity, "brokerBaseUrl" | "environment"> {
   const brokerOverride = env.PAPERCLIP_CLOUD_CONNECTOR_BASE_URL?.trim() || undefined;
   const brokerBaseUrl = normalizeBrokerOrigin(
     brokerOverride ?? identity?.brokerBaseUrl ?? "https://my.paperclip.app",
@@ -378,8 +378,8 @@ function connectorTarget(
 }
 
 function identityMatchesTarget(
-  identity: PaperclipCloudConnectorIdentity,
-  target: Pick<PaperclipCloudConnectorIdentity, "brokerBaseUrl" | "environment">,
+  identity: OrchestratorCloudConnectorIdentity,
+  target: Pick<OrchestratorCloudConnectorIdentity, "brokerBaseUrl" | "environment">,
 ): boolean {
   return identity.brokerBaseUrl === target.brokerBaseUrl && identity.environment === target.environment;
 }

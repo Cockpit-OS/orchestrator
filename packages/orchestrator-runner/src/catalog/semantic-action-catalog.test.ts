@@ -13,7 +13,7 @@ import { handoffCaseAction } from "../protocol-actions/handoff-case.js";
 
 import {
   PAPERCLIP_SEMANTIC_ACTION_CATALOG,
-  canonicalPaperclipSemanticActionCatalog,
+  canonicalOrchestratorSemanticActionCatalog,
   paperclipSemanticAction,
 } from "./semantic-action-catalog.js";
 
@@ -232,7 +232,7 @@ describe("semantic action catalog", () => {
       "utf8",
     );
 
-    expect(generated).toBe(canonicalPaperclipSemanticActionCatalog());
+    expect(generated).toBe(canonicalOrchestratorSemanticActionCatalog());
   });
 
   it("does not carry executable authorization or binding hooks", () => {

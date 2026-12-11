@@ -84,7 +84,7 @@ describeEmbeddedPostgres("companySearchService", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    if (!externalDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-company-search-");
+    if (!externalDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-company-search-");
     db = createDb(externalDatabaseUrl ?? tempDb!.connectionString, { maxConnections: 6 });
     // External suites can reuse this dedicated database sequentially. Match
     // the fresh embedded fixture before this suite creates its own rows.

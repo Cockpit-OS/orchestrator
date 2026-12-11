@@ -573,7 +573,7 @@ describe("claude CLI local hello probe hardening", () => {
   let savedEnv: Record<string, string | undefined> = {};
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-cli-localprobe-"));
+    tempDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-cli-localprobe-"));
     claudePath = path.join(tempDir, "claude");
     await writeFile(claudePath, "#!/bin/sh\nexit 0\n");
     await chmod(claudePath, 0o755);
@@ -644,7 +644,7 @@ describe("claude CLI local hello probe hardening", () => {
     ["claude-opus-5-5", "2.1.280"],
     ["claude-sonnet-5-5", "2.1.284"],
   ])("warns without executing %s when runtime PATH selects a different executable", async (model, minimumVersion) => {
-    const runtimeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-cli-runtime-path-"));
+    const runtimeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-cli-runtime-path-"));
     const runtimeClaudePath = path.join(runtimeDir, "claude");
     await writeFile(runtimeClaudePath, "#!/bin/sh\nexit 0\n");
     await chmod(runtimeClaudePath, 0o755);

@@ -85,9 +85,9 @@ describeEmbeddedPostgres("workspace operation reconciliation", () => {
   let previousLogRoot: string | undefined;
 
   beforeAll(async () => {
-    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-workspace-operation-reconcile-");
+    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-workspace-operation-reconcile-");
     db = createDb(externalUrl ?? tempDb!.connectionString);
-    logRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-workspace-operation-logs-"));
+    logRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-workspace-operation-logs-"));
     previousLogRoot = process.env.WORKSPACE_OPERATION_LOG_BASE_PATH;
     process.env.WORKSPACE_OPERATION_LOG_BASE_PATH = logRoot;
   }, 20_000);

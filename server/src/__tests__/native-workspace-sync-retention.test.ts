@@ -78,7 +78,7 @@ describeEmbeddedPostgres("native workspace sync retention", () => {
   const now = new Date();
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-native-workspace-sync-retention-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-native-workspace-sync-retention-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 
@@ -100,7 +100,7 @@ describeEmbeddedPostgres("native workspace sync retention", () => {
   });
 
   async function root() {
-    if (!stateRoot) stateRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-native-workspace-sync-"));
+    if (!stateRoot) stateRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-native-workspace-sync-"));
     return stateRoot;
   }
 
@@ -580,7 +580,7 @@ describeEmbeddedPostgres("native workspace sync retention", () => {
     });
 
     it("wakes the quiet coordinator when a run creates its folder", async () => {
-      const home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-sync-home-"));
+      const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-sync-home-"));
       const originalHome = process.env.PAPERCLIP_HOME;
       const originalInstance = process.env.PAPERCLIP_INSTANCE_ID;
       process.env.PAPERCLIP_HOME = home;

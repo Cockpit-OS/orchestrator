@@ -46,7 +46,7 @@ describe("native reassessment worker lifecycle", () => {
     logRoot = await mkdtemp(join(tmpdir(), "reassessment-workspace-logs-"));
     process.env.WORKSPACE_OPERATION_LOG_BASE_PATH = logRoot;
     const external = resolveExternalTestDatabaseUrl("PAPERCLIP_STATUS_REASSESSMENT_TEST_DATABASE_URL");
-    if (!external) temporary = await startEmbeddedPostgresTestDatabase("paperclip-status-reassessment-");
+    if (!external) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-status-reassessment-");
     db = createDb(external ?? temporary!.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Reassessment lifecycle", issuePrefix: `RS${randomUUID().slice(0, 8)}` });
     await db.insert(agents).values({ id: agentId, companyId, name: "Reassessment agent", adapterType: "codex_local", status: "idle" });

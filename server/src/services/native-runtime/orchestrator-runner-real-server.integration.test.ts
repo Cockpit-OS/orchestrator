@@ -37,7 +37,7 @@ describe("paperclip-runner real server vertical slice", () => {
   const resumedRunId = "00000000-0000-4000-8000-000000000705";
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-runner-real-server-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-runner-real-server-");
   });
 
   afterAll(async () => {

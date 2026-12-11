@@ -153,7 +153,7 @@ describe("cursor execute", () => {
       command: input.command, env: input.env, remoteSystemHomeDir: null,
       addedPathEntry: null, preferredCommandPath: null,
     }));
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-cursor-legacy-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-cursor-legacy-"));
     const command = path.join(root, "agent.sh");
     await fs.writeFile(command, `#!/bin/sh
 cat >/dev/null
@@ -187,7 +187,7 @@ exit ${exitCode}
       command: input.command, env: input.env, remoteSystemHomeDir: null,
       addedPathEntry: null, preferredCommandPath: null,
     }));
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-cursor-diagnostic-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-cursor-diagnostic-"));
     const command = path.join(root, "agent.sh");
     const trace = "cursor-retrieval: tracing to '/tmp/fixture-cursor-retrieval.log'";
     // Values are fixed test fixtures, passed through env rather than shell code.
@@ -221,7 +221,7 @@ exit 7
       return actual.prepareCursorSandboxCommand(input);
     });
 
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-cursor-fresh-lease-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-cursor-fresh-lease-"));
     const homeDir = path.join(root, "home");
     const workspace = path.join(root, "workspace");
     const remoteWorkspace = path.join(root, "remote-workspace");
@@ -295,7 +295,7 @@ exit 7
     const prepareInputs: PrepareCursorSandboxCommandInput[] = [];
     let finalPreparedCommand: string | null = null;
 
-    const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-cursor-fresh-lease-managed-"));
+    const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-cursor-fresh-lease-managed-"));
     const workspaceDir = path.join(rootDir, "workspace");
     const remoteWorkspace = path.join(rootDir, "remote-workspace");
     const systemHomeDir = path.join(rootDir, "system-home");
@@ -459,7 +459,7 @@ printf '%s\\n' '{"type":"result","subtype":"success","session_id":"cursor-sessio
       addedPathEntry: null,
       preferredCommandPath: null,
     }));
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-cursor-resume-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-cursor-resume-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "agent.sh");
     const capturePath = path.join(root, "prompts.txt");

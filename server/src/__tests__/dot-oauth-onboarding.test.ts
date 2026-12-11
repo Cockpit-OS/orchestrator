@@ -17,7 +17,7 @@ describe("Dot onboarding with an operator-issued pairing capability", () => {
   let temp: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    temp = await startEmbeddedPostgresTestDatabase("paperclip-dot-onboarding-");
+    temp = await startEmbeddedPostgresTestDatabase("orchestrator-dot-onboarding-");
     db = createDb(temp.connectionString);
   }, 120000);
   beforeEach(async () => { await instanceSettingsService(db).updateExperimental({ enablePublicMcp: true, enableOpenAiDot: true, enableNativeRunner: false }); });

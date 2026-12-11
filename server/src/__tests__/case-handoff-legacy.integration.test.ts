@@ -105,7 +105,7 @@ describe("case handoff through actual legacy process and HTTP boundaries", () =>
 
   it.each([false, true])("keeps the recipient stopped until the source process tree settles, then executes the same task (scratch failure=%s)", async scratchFailure => {
     const companyId = randomUUID(), triage = randomUUID(), engineer = randomUUID(), userId = randomUUID();
-    const writerDir = await mkdtemp(path.join(tmpdir(), "paperclip-case-legacy-writer-"));
+    const writerDir = await mkdtemp(path.join(tmpdir(), "orchestrator-case-legacy-writer-"));
     fixtureDirs.add(writerDir);
     const writerFile = path.join(writerDir, "writes.txt");
     if (scratchFailure) {

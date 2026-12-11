@@ -29,7 +29,7 @@ async function executeFailure(
   extraEnv: Record<string, string> = {},
   details?: string,
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-acp-quota-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-acp-quota-"));
   roots.push(root);
   const failureFile = path.join(root, "failure.json");
   await fs.writeFile(failureFile, JSON.stringify({ title, category, details }));

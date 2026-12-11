@@ -55,7 +55,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let db: ReturnType<typeof createDb>;
   let temp: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   beforeAll(async () => {
-    temp = await startEmbeddedPostgresTestDatabase("paperclip-braintrust-");
+    temp = await startEmbeddedPostgresTestDatabase("orchestrator-braintrust-");
     db = createDb(temp.connectionString);
   }, 30000);
   afterAll(async () => { await temp?.cleanup(); });

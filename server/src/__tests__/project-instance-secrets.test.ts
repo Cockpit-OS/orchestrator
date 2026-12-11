@@ -47,7 +47,7 @@ const support = await getEmbeddedPostgresTestSupport();
         randomBytes(32).toString("base64"),
       );
       database = await startEmbeddedPostgresTestDatabase(
-        "paperclip-project-instance-secrets-",
+        "orchestrator-project-instance-secrets-",
       );
       db = createDb(database.connectionString);
       await db.insert(companies).values({
@@ -456,7 +456,7 @@ describe("project instance secret patches", () => {
   it.skipIf(!support.supported)("requires a config row unless the managed config enables the plugin for this company", async () => {
     const root = await mkdtemp(path.join(tmpdir(), "instance-secrets-managed-"));
     await mkdir(path.join(root, "sandbox-providers/daytona"), { recursive: true });
-    const database = await startEmbeddedPostgresTestDatabase("paperclip-instance-secrets-managed-");
+    const database = await startEmbeddedPostgresTestDatabase("orchestrator-instance-secrets-managed-");
     const db = createDb(database.connectionString);
     try {
       const companyId = randomUUID(), pluginId = randomUUID();

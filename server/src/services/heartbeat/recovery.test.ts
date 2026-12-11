@@ -198,7 +198,7 @@ describePostgres("heartbeat recovery module ownership", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else database = await startEmbeddedPostgresTestDatabase("paperclip-heartbeat-recovery-module-");
+    else database = await startEmbeddedPostgresTestDatabase("orchestrator-heartbeat-recovery-module-");
     db = createDb(externalUrl ?? database.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => { await db?.$client.end(); await database?.cleanup(); });

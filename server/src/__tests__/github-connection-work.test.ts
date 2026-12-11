@@ -10,7 +10,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { applyPendingMigrations, agents, companies, activityLog, companySecrets, connectionEventDeliveries, connectionGrants, createDb, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS, resourceLifecycleEvents, toolApplications, toolConnections } from "@cockpit-orchestrator/db";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 import { createGitHubGrantContinuity, githubGrantContinuityDeadline, githubContinuityRevision } from "../services/tool-access/github-grant-continuity.js";
-import { createPaperclipCloudConnector } from "../services/paperclip-cloud-connector.js";
+import { createOrchestratorCloudConnector } from "../services/orchestrator-cloud-connector.js";
 import { githubConnectionEventService } from "../services/github-connection-events.js";
 import { createDeliveryWorkCoordinator } from "../services/delivery-work-coordinator.js";
 import { registerGitHubConnectionContinuityWork, registerGitHubConnectionEventWork } from "../services/github-connection-work.js";
@@ -44,7 +44,7 @@ describeDatabase("GitHub coordinator with PostgreSQL and controlled Cloud HTTP (
   let companyIds: string[] = [];
   beforeAll(async () => {
     if (databaseUrl) await applyPendingMigrations(databaseUrl);
-    else temporaryDatabase = await startEmbeddedPostgresTestDatabase("paperclip-github-work-");
+    else temporaryDatabase = await startEmbeddedPostgresTestDatabase("orchestrator-github-work-");
     // Only scheduler time is virtual here. Driver housekeeping must not expire
     // a real socket connection while that fake clock advances across idle windows.
     db = createDb(databaseUrl ?? temporaryDatabase!.connectionString, {
@@ -129,7 +129,7 @@ describeDatabase("GitHub coordinator with PostgreSQL and controlled Cloud HTTP (
         userId: "42", login: "octocat", installationCount: ids.length, repositoryCount: 1, repositorySelection: "all", installationIds: ids,
         installationOwnerLogins: ["octocat"], accessRevision: randomUUID(), lastAccessRefreshAt: new Date().toISOString(), webhookHealth: "healthy",
       } } }).returning();
-    const connector = createPaperclipCloudConnector({ config: { baseUrl: origin, instanceId: "instance", environment: "test",
+    const connector = createOrchestratorCloudConnector({ config: { baseUrl: origin, instanceId: "instance", environment: "test",
       signPrivateKey: signing.privateKey.export({ format: "jwk" }).d!, sealPrivateKey: sealing.privateKey.export({ format: "jwk" }).d! } });
     type Dependencies = Parameters<typeof createGitHubGrantContinuity>[1];
     const dependencies: Dependencies = {

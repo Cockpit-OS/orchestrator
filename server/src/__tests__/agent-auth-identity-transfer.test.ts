@@ -18,7 +18,7 @@ const support = await getEmbeddedPostgresTestSupport();
   beforeAll(async () => {
     vi.stubEnv("PAPERCLIP_AGENT_JWT_SECRET", "identity-transfer-test-secret");
     vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
-    database = await startEmbeddedPostgresTestDatabase("paperclip-auth-identity-transfer-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-auth-identity-transfer-");
     db = createDb(database.connectionString);
   }, 30_000);
   afterAll(async () => {

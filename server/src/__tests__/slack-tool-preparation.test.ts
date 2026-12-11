@@ -31,7 +31,7 @@ describeDatabase("Slack tool preparation", () => {
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-slack-preparation-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-slack-preparation-");
     db = createDb(database.connectionString, { maxConnections: 1 });
     await instanceSettingsService(db).updateExperimental({ enableChatConnectors: true });
   });

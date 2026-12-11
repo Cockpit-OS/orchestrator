@@ -40,7 +40,7 @@ describeEmbeddedPostgres("isolated repository source re-home", () => {
     if (external) await applyPendingMigrations(external);
     else database = await startEmbeddedPostgresTestDatabase("isolated-repository-rehome-");
     db = createDb(external ?? database!.connectionString);
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-isolated-rehome-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-isolated-rehome-"));
     process.env.PAPERCLIP_HOME = path.join(root, "home");
     process.env.PAPERCLIP_INSTANCE_ID = "default";
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "41".repeat(32));

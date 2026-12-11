@@ -53,7 +53,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    if (!external) database = await startEmbeddedPostgresTestDatabase("paperclip-slack-idle-");
+    if (!external) database = await startEmbeddedPostgresTestDatabase("orchestrator-slack-idle-");
     db = createDb(external ?? database!.connectionString);
   }, 90000);
   afterAll(async () => {

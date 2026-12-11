@@ -30,7 +30,7 @@ describe("Codex API-key image tools (pinned binary)", () => {
     });
     await new Promise<void>(done => server.listen(0, "127.0.0.1", done));
     const port = (server.address() as { port: number }).port;
-    const codexHome = mkdtempSync(join(tmpdir(), "paperclip-n12-api-key-home-"));
+    const codexHome = mkdtempSync(join(tmpdir(), "orchestrator-n12-api-key-home-"));
     // The same files prepareIsolatedCodexHome writes for an API-key agent.
     writeFileSync(join(codexHome, "config.toml"), 'cli_auth_credentials_store = "file"\n[features]\nshell_snapshot = false\n');
     writeFileSync(join(codexHome, "auth.json"), JSON.stringify({ OPENAI_API_KEY: "sk-test-not-a-real-key" }), { mode: 0o600 });

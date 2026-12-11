@@ -45,7 +45,7 @@ suite("retained orphan sandbox on the shared ownership path", () => {
   let issueId = "";
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-retained-orphan-sandbox-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-retained-orphan-sandbox-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID(); agentId = randomUUID(); environmentId = randomUUID(); issueId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "ROS",

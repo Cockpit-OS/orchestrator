@@ -13,7 +13,7 @@ describe.skipIf(!support.supported)("personal task toast eligibility (persisted 
   const companyId = randomUUID();
   const agentId = randomUUID();
   beforeAll(async () => {
-    temp = await startEmbeddedPostgresTestDatabase("paperclip-task-toasts-");
+    temp = await startEmbeddedPostgresTestDatabase("orchestrator-task-toasts-");
     db = createDb(temp.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Toast test", issuePrefix: "TST" });
     await db.insert(agents).values({ id: agentId, companyId, name: "Shared agent", role: "engineer", adapterType: "process" });

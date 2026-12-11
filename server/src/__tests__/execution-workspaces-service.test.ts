@@ -182,7 +182,7 @@ async function readGit(cwd: string, args: string[]) {
 }
 
 async function createTempRepo() {
-  const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-execution-workspace-"));
+  const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-execution-workspace-"));
   await runGit(repoRoot, ["init"]);
   await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
   await runGit(repoRoot, ["config", "user.email", "test@paperclip.local"]);
@@ -262,7 +262,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else tempDb = await startEmbeddedPostgresTestDatabase("paperclip-execution-workspaces-service-");
+    else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-execution-workspaces-service-");
     db = createDb(externalUrl ?? tempDb!.connectionString);
     await resetDatabase();
     svc = executionWorkspaceService(db, {
@@ -2463,7 +2463,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   }
 
   it("treats an existing workspace directory that is not a git repository as ready", async () => {
-    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-non-git-workspace-"));
+    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-non-git-workspace-"));
     tempDirs.add(workspaceDir);
     await fs.writeFile(path.join(workspaceDir, "notes.txt"), "plain files\n", "utf8");
     const { executionWorkspaceId } = await seedSharedLocalWorkspace(workspaceDir);
@@ -2480,7 +2480,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   });
 
   it("plans removal of a runtime-created plain workspace directory", async () => {
-    const parentDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-non-git-runtime-"));
+    const parentDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-non-git-runtime-"));
     tempDirs.add(parentDir);
     const workspaceDir = path.join(parentDir, "task");
     await fs.mkdir(workspaceDir);
@@ -2498,7 +2498,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   });
 
   it("still blocks close when an ancestor directory holds an unreadable .git marker", async () => {
-    const parentDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-ancestor-git-workspace-"));
+    const parentDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-ancestor-git-workspace-"));
     tempDirs.add(parentDir);
     await fs.writeFile(path.join(parentDir, ".git"), `gitdir: ${path.join(parentDir, "missing-git-dir")}\n`, "utf8");
     const workspaceDir = path.join(parentDir, "nested", "task");
@@ -2514,7 +2514,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   });
 
   it("still blocks close when the workspace .git marker is a dangling symlink", async () => {
-    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-dangling-git-workspace-"));
+    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-dangling-git-workspace-"));
     tempDirs.add(workspaceDir);
     await fs.symlink(path.join(workspaceDir, "unmounted-repo", ".git"), path.join(workspaceDir, ".git"));
     const { executionWorkspaceId } = await seedSharedLocalWorkspace(workspaceDir);
@@ -2528,7 +2528,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   });
 
   it("still blocks close when a workspace git repository cannot be inspected", async () => {
-    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-broken-git-workspace-"));
+    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-broken-git-workspace-"));
     tempDirs.add(workspaceDir);
     // A worktree-style .git pointer whose git dir is missing: git refuses to read it.
     await fs.writeFile(path.join(workspaceDir, ".git"), `gitdir: ${path.join(workspaceDir, "missing-git-dir")}\n`, "utf8");

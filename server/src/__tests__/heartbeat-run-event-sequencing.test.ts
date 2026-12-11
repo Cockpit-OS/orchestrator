@@ -27,7 +27,7 @@ async function clearExternalFixture(db: ReturnType<typeof createDb>, companyId: 
 
 describe("P6-11..13 / P6-17 canonical event allocator", () => {
   it("keeps native cursor responses bounded with long histories and a late gap fill", async () => {
-    const temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-cursor-budget-");
+    const temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-cursor-budget-");
     const db = createDb(temporary.connectionString);
     const companyId = "20000000-0000-4000-8000-000000000001";
     const agentId = "20000000-0000-4000-8000-000000000002";
@@ -83,7 +83,7 @@ describe("P6-11..13 / P6-17 canonical event allocator", () => {
   }, 60_000);
 
   it.each([false, true])("deduplicates concurrent retry exhaustion (historical receipt: %s)", async (historical) => {
-    const temporary = externalUrl ? undefined : await startEmbeddedPostgresTestDatabase("paperclip-exhaustion-events-");
+    const temporary = externalUrl ? undefined : await startEmbeddedPostgresTestDatabase("orchestrator-exhaustion-events-");
     const db = createDb(externalUrl ?? temporary!.connectionString);
     const otherDb = createDb(externalUrl ?? temporary!.connectionString);
     const companyId = "20000000-0000-4000-8000-000000000001";
@@ -147,7 +147,7 @@ describe("P6-11..13 / P6-17 canonical event allocator", () => {
   }, 60_000);
 
   it("serializes concurrent writers and rejects conflicting replay without cursor drift", async () => {
-    const temporary = externalUrl ? undefined : await startEmbeddedPostgresTestDatabase("paperclip-native-events-");
+    const temporary = externalUrl ? undefined : await startEmbeddedPostgresTestDatabase("orchestrator-native-events-");
     const db = createDb(externalUrl ?? temporary!.connectionString);
     const companyId = "20000000-0000-4000-8000-000000000001";
     const agentId = "20000000-0000-4000-8000-000000000002";
@@ -239,7 +239,7 @@ describe("P6-11..13 / P6-17 canonical event allocator", () => {
   }, 60_000);
 
   it("reports the highest contiguous source seq per source instance across gaps and late arrivals", async () => {
-    const temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-cursor-");
+    const temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-cursor-");
     const db = createDb(temporary.connectionString);
     const companyId = "20000000-0000-4000-8000-000000000001";
     const agentId = "20000000-0000-4000-8000-000000000002";

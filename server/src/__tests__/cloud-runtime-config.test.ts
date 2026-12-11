@@ -50,7 +50,7 @@ function legacyConfig() {
 }
 
 beforeEach(() => {
-  home = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-runtime-config-"));
+  home = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-runtime-config-"));
   configPath = path.join(home, "config.json");
   vi.stubEnv("PAPERCLIP_HOME", home);
   vi.stubEnv("PAPERCLIP_CONFIG", configPath);
@@ -151,7 +151,7 @@ describePostgres("Cloud runtime configuration in PostgreSQL", () => {
       await applyPendingMigrations(externalDatabaseUrl);
       database = { connectionString: externalDatabaseUrl, cleanup: () => closeRegisteredClients(externalDatabaseUrl, { scope: "database" }) };
     } else {
-      database = await startEmbeddedPostgresTestDatabase("paperclip-runtime-config-db-");
+      database = await startEmbeddedPostgresTestDatabase("orchestrator-runtime-config-db-");
     }
     first = createDb(database.connectionString);
     second = createDb(database.connectionString);

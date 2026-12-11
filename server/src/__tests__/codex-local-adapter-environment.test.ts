@@ -8,7 +8,7 @@ const itWindows = process.platform === "win32" ? it : it.skip;
 const itPosix = process.platform === "win32" ? it.skip : it;
 
 async function runProbeFixture(options: { failCleanup?: boolean; error?: string; managedProvider?: boolean } = {}) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-probe-result-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-probe-result-"));
   const capture = path.join(root, "capture.json");
   const command = path.join(root, "codex");
   const managedHome = path.join(root, "managed");

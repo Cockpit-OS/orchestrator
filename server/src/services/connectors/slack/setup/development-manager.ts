@@ -1,10 +1,10 @@
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { SLACK_MANAGER_SCOPES } from "@cockpit-orchestrator/shared";
-import type { PaperclipCloudConnector, SealedConnectorCredentials } from "../../../paperclip-cloud-connector.js";
+import type { OrchestratorCloudConnector, SealedConnectorCredentials } from "../../../orchestrator-cloud-connector.js";
 import { createSlackSetupClient, object, providerFailure } from "./provider-client.js";
 
-export type SlackManagerClient = Pick<PaperclipCloudConnector,
+export type SlackManagerClient = Pick<OrchestratorCloudConnector,
   "getSlackManagerAppId" | "startAuthorization" | "claim" | "refresh" | "revoke"
 > & { authorizationMode?: "code" };
 

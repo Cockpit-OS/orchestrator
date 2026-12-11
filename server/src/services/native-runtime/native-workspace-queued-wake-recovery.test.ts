@@ -38,11 +38,11 @@ describe("native workspace recovery with a queued answer wake", () => {
   const projectId = randomUUID();
 
   beforeAll(async () => {
-    workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-native-queued-wake-recovery-"));
+    workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-native-queued-wake-recovery-"));
     priorLogRoot = process.env.WORKSPACE_OPERATION_LOG_BASE_PATH;
     process.env.WORKSPACE_OPERATION_LOG_BASE_PATH = path.join(workspaceRoot, "operation-logs");
     const external = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_WORKSPACE_FINALIZER_TEST_DATABASE_URL");
-    if (!external) temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-queued-wake-recovery-");
+    if (!external) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-queued-wake-recovery-");
     db = createDb(external ?? temporary!.connectionString, { maxConnections: 6 });
     await db.insert(companies).values({ id: companyId, name: "Queued wake recovery", issuePrefix: "QWR" });
     await db.insert(agents).values({ id: agentId, companyId, name: "Native workspace agent", adapterType: "paperclip_runner", status: "running" });

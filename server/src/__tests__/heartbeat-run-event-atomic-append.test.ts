@@ -32,7 +32,7 @@ describeEmbeddedPostgres("atomic ordinary run events", () => {
     .where(eq(heartbeatRunEvents.runId, id)).orderBy(heartbeatRunEvents.seq);
 
   beforeAll(async () => {
-    if (!externalTestDatabaseUrl) temporary = await startEmbeddedPostgresTestDatabase("paperclip-atomic-events-");
+    if (!externalTestDatabaseUrl) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-atomic-events-");
     const connectionString = externalTestDatabaseUrl ?? temporary!.connectionString;
     db = createDb(connectionString);
     otherDb = createDb(connectionString);

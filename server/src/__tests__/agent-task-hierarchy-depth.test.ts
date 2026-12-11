@@ -18,7 +18,7 @@ describeEmbeddedPostgres("agent task hierarchy depth", () => {
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-agent-task-depth-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-agent-task-depth-");
     db = createDb(tempDb.connectionString);
   });
 

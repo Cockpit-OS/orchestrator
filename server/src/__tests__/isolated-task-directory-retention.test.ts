@@ -54,7 +54,7 @@ describeEmbeddedPostgres("isolated task directory retention", () => {
   beforeAll(async () => {
     database = await startEmbeddedPostgresTestDatabase("isolated-task-directory-retention-");
     db = createDb(database.connectionString);
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-task-directory-retention-")));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-task-directory-retention-")));
     process.env.PAPERCLIP_HOME = path.join(root, "home");
     process.env.PAPERCLIP_INSTANCE_ID = "default";
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "31".repeat(32));

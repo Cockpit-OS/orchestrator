@@ -18,7 +18,7 @@ let configDir: string;
 
 beforeEach(() => {
   setCloudRuntimeConfigSnapshot({ version: 1, revision: 0, config: null });
-  configDir = mkdtempSync(path.join(tmpdir(), "paperclip-cloud-config-"));
+  configDir = mkdtempSync(path.join(tmpdir(), "orchestrator-cloud-config-"));
   vi.stubEnv("PAPERCLIP_CONFIG", path.join(configDir, "config.json"));
   vi.stubEnv("PAPERCLIP_MANAGED_CONFIG", managed);
   vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "s3");

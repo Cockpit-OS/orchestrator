@@ -41,7 +41,7 @@ describeEmbeddedPostgres("stalled review decision routes", () => {
   const enqueueWakeup = vi.fn(async (_agentId: string, _options: unknown) => ({ id: randomUUID() }));
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-stalled-review-decision-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-stalled-review-decision-");
     db = createDb(tempDb.connectionString);
   }, 30_000);
 

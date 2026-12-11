@@ -79,7 +79,7 @@ describeEmbeddedPostgres("native question bridge", () => {
   let runnerInstanceId: string;
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-question-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-question-");
     db = createDb(temporary.connectionString);
     heartbeat = heartbeatService(db);
   }, 20_000);

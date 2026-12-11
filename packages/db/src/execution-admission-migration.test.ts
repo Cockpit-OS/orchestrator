@@ -15,7 +15,7 @@ const describePostgres = support.supported ? describe : describe.skip;
 
 describePostgres("execution admission migration", () => {
   it("adds empty admission storage without changing existing projects or runs", async () => {
-    const database = await startEmbeddedPostgresTestDatabase("paperclip-execution-admission-migration-");
+    const database = await startEmbeddedPostgresTestDatabase("orchestrator-execution-admission-migration-");
     const sql = postgres(database.connectionString, { max: 1, onnotice: () => {} });
     try {
       await sql`DROP TABLE execution_admission_project_charges, execution_admissions, project_task_execution_policies`;
@@ -55,7 +55,7 @@ describePostgres("execution admission migration", () => {
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
 
   it("keeps the admitted sets of shipped 0426 rows that still have charges and marks settled ones unknown", async () => {
-    const database = await startEmbeddedPostgresTestDatabase("paperclip-execution-admission-sets-");
+    const database = await startEmbeddedPostgresTestDatabase("orchestrator-execution-admission-sets-");
     const sql = postgres(database.connectionString, { max: 1, onnotice: () => {} });
     try {
       await sql`DROP TRIGGER paperclip_execution_admission_project_set_immutable ON execution_admissions`;

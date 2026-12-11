@@ -42,7 +42,7 @@ describeDatabase("Google AI connection authority with real PostgreSQL", () => {
     isolatedHome = createIsolatedTestHome();
     vi.stubEnv("PAPERCLIP_HOME", isolatedHome.home);
     vi.stubEnv("PAPERCLIP_INSTANCE_ID", "google-ai-real-db");
-    if (!external) embedded = await startEmbeddedPostgresTestDatabase("paperclip-google-ai-db-");
+    if (!external) embedded = await startEmbeddedPostgresTestDatabase("orchestrator-google-ai-db-");
     db = createDb(external ?? embedded!.connectionString);
     request = vi.spyOn(globalThis, "fetch");
   }, 90_000);

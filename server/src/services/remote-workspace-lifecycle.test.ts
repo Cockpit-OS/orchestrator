@@ -40,7 +40,7 @@ describe.skipIf(!url)("remote workspace close and allocation cleanup", () => {
     const [run] = await db.insert(heartbeatRuns).values({ companyId: company.id, agentId: agent.id, issueId: issue.id,
       nativeIssueId: issue.id, runtimeMode: "native", status: "succeeded", finishedAt: new Date() }).returning();
     const [environment] = await db.insert(environments).values({ name: `Remote close ${randomUUID()}`, driver: "sandbox", config: { provider: "daytona" } }).returning();
-    const cwd = await mkdtemp(join(tmpdir(), "paperclip-remote-close-")); directories.push(cwd);
+    const cwd = await mkdtemp(join(tmpdir(), "orchestrator-remote-close-")); directories.push(cwd);
     await writeFile(join(cwd, "host-sentinel.txt"), "Host files must never be cleaned as remote files.");
     const workspaceId = randomUUID(), leaseId = randomUUID(), snapshotId = randomUUID(), providerLeaseId = `allocation-${randomUUID()}`;
     const authority: RemoteWorkspaceAuthority = { schema: "paperclip.remote-workspace.v1", epoch: 1,

@@ -34,7 +34,7 @@ describe("workspace restore merge", () => {
   });
 
   it("locks absent publications independently while sharing the published target's merge lock", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-publication-lock-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-publication-lock-"));
     cleanupDirs.push(root);
     const env = { PAPERCLIP_HOME: path.join(root, "home"), PAPERCLIP_INSTANCE_ID: "publication" };
     const first = path.join(root, "first"), second = path.join(root, "second");
@@ -55,7 +55,7 @@ describe("workspace restore merge", () => {
   });
 
   it.skipIf(process.platform === "win32")("canonicalizes publication parents and rejects unsafe existing leaves", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-publication-alias-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-publication-alias-"));
     cleanupDirs.push(root);
     const env = { PAPERCLIP_HOME: path.join(root, "home"), PAPERCLIP_INSTANCE_ID: "publication" };
     const parent = path.join(root, "parent"), alias = path.join(root, "alias");
@@ -71,7 +71,7 @@ describe("workspace restore merge", () => {
 
   it("round-trips a deterministic durable snapshot and rejects traversal", async () => {
     const rootDir = await mkdtemp(
-      path.join(os.tmpdir(), "paperclip-snapshot-"),
+      path.join(os.tmpdir(), "orchestrator-snapshot-"),
     );
     cleanupDirs.push(rootDir);
     await mkdir(path.join(rootDir, "nested"), { recursive: true });
@@ -101,7 +101,7 @@ describe("workspace restore merge", () => {
   });
 
   it("preserves sibling files when sequential stale-baseline restores create the same nested directory tree", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
     cleanupDirs.push(rootDir);
 
     const targetDir = path.join(rootDir, "target");
@@ -144,7 +144,7 @@ describe("workspace restore merge", () => {
   });
 
   it("preserves a host file replacing a deleted baseline directory and continues the restore", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-conflict-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-conflict-"));
     cleanupDirs.push(rootDir);
     const targetDir = path.join(rootDir, "target");
     const sourceDir = path.join(rootDir, "source");
@@ -164,7 +164,7 @@ describe("workspace restore merge", () => {
   it("ignores non-file entries when capturing snapshots", async () => {
     if (process.platform === "win32") return;
 
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
     cleanupDirs.push(rootDir);
     const socketPath = path.join(rootDir, "runtime.sock");
     const server = net.createServer();
@@ -188,7 +188,7 @@ describe("workspace restore merge", () => {
       removeAt: "before-lstat" | "after-lstat",
       setup: (rootDir: string) => Promise<string>,
     ) {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       await writeFile(path.join(rootDir, "kept.txt"), "kept");
       const vanishing = await setup(rootDir);
@@ -241,7 +241,7 @@ describe("workspace restore merge", () => {
     });
 
     it("still fails when the capture root itself is missing", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
 
       await expect(captureDirectorySnapshot(path.join(rootDir, "missing"), { exclude: [] }))
@@ -249,7 +249,7 @@ describe("workspace restore merge", () => {
     });
 
     it("still fails on errors other than a vanished entry", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const unreadable = path.join(rootDir, "unreadable.txt");
       await writeFile(unreadable, "secret");
@@ -348,7 +348,7 @@ describe("workspace restore merge", () => {
     let previousHome: string | undefined;
     let previousInstanceId: string | undefined;
 
-    function useTempPaperclipHome(homeDir: string, instanceId: string): void {
+    function useTempOrchestratorHome(homeDir: string, instanceId: string): void {
       previousHome = process.env.PAPERCLIP_HOME;
       previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
       process.env.PAPERCLIP_HOME = homeDir;
@@ -367,9 +367,9 @@ describe("workspace restore merge", () => {
     it.skipIf(process.platform === "win32")(
       "restores successfully when the parent directory of the target is not writable",
       async () => {
-        const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+        const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
         cleanupDirs.push(rootDir);
-        useTempPaperclipHome(path.join(rootDir, "paperclip-home"), "test-instance");
+        useTempOrchestratorHome(path.join(rootDir, "paperclip-home"), "test-instance");
 
         // The old lock sat beside the target, so it needed mkdir rights in the
         // target's parent. The new lock root lives under PAPERCLIP_HOME instead,
@@ -398,10 +398,10 @@ describe("workspace restore merge", () => {
     it.skipIf(process.platform === "win32")(
       "acquires the same lock for two alias paths that resolve to one canonical target",
       async () => {
-        const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+        const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
         cleanupDirs.push(rootDir);
         const paperclipHome = path.join(rootDir, "paperclip-home");
-        useTempPaperclipHome(paperclipHome, "test-instance");
+        useTempOrchestratorHome(paperclipHome, "test-instance");
 
         const targetDir = path.join(rootDir, "target");
         const aliasDir = path.join(rootDir, "target-alias");
@@ -428,10 +428,10 @@ describe("workspace restore merge", () => {
     );
 
     it("rejects a lock root that already exists as a symlink", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const paperclipHome = path.join(rootDir, "paperclip-home");
-      useTempPaperclipHome(paperclipHome, "test-instance");
+      useTempOrchestratorHome(paperclipHome, "test-instance");
 
       const locksDir = path.join(paperclipHome, "instances", "test-instance", "locks");
       const decoyDir = path.join(rootDir, "decoy");
@@ -448,10 +448,10 @@ describe("workspace restore merge", () => {
     });
 
     it("rejects a lock root that already exists as a non-directory", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const paperclipHome = path.join(rootDir, "paperclip-home");
-      useTempPaperclipHome(paperclipHome, "test-instance");
+      useTempOrchestratorHome(paperclipHome, "test-instance");
 
       const locksDir = path.join(paperclipHome, "instances", "test-instance", "locks");
       await mkdir(locksDir, { recursive: true });
@@ -466,10 +466,10 @@ describe("workspace restore merge", () => {
     });
 
     it("closes the create/validate TOCTOU window: rejects a lock root a racing writer swapped for a symlink during creation", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const paperclipHome = path.join(rootDir, "paperclip-home");
-      useTempPaperclipHome(paperclipHome, "test-instance");
+      useTempOrchestratorHome(paperclipHome, "test-instance");
 
       const targetDir = path.join(rootDir, "target");
       await mkdir(targetDir, { recursive: true });
@@ -501,10 +501,10 @@ describe("workspace restore merge", () => {
     });
 
     it("keeps the private lock database and removes diagnostic ownership after release", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const paperclipHome = path.join(rootDir, "paperclip-home");
-      useTempPaperclipHome(paperclipHome, "test-instance");
+      useTempOrchestratorHome(paperclipHome, "test-instance");
 
       const targetDir = path.join(rootDir, "target");
       await mkdir(targetDir, { recursive: true });
@@ -524,10 +524,10 @@ describe("workspace restore merge", () => {
     });
 
     it("classifies the real lock-timeout error by its stable code, never by the message text", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const paperclipHome = path.join(rootDir, "paperclip-home");
-      useTempPaperclipHome(paperclipHome, "test-instance");
+      useTempOrchestratorHome(paperclipHome, "test-instance");
 
       const targetDir = path.join(rootDir, "target");
       await mkdir(targetDir, { recursive: true });
@@ -577,9 +577,9 @@ describe("workspace restore merge", () => {
     });
 
     it("reports a known live holder without releasing it when a contender times out", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-lock-holder-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-lock-holder-"));
       cleanupDirs.push(rootDir);
-      useTempPaperclipHome(path.join(rootDir, "home"), "test-instance");
+      useTempOrchestratorHome(path.join(rootDir, "home"), "test-instance");
       const targetDir = path.join(rootDir, "target");
       await mkdir(targetDir);
       const lockRoot = path.join(rootDir, "home", "instances", "test-instance", "locks", "directory-merge");
@@ -602,9 +602,9 @@ describe("workspace restore merge", () => {
     });
 
     it("delivers the timeout when the diagnostic owner read stalls and ignores its late rejection", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-lock-read-stall-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-lock-read-stall-"));
       cleanupDirs.push(rootDir);
-      useTempPaperclipHome(path.join(rootDir, "home"), "test-instance");
+      useTempOrchestratorHome(path.join(rootDir, "home"), "test-instance");
       const targetDir = path.join(rootDir, "target");
       await mkdir(targetDir);
       const contender = vi.fn();
@@ -654,9 +654,9 @@ describe("workspace restore merge", () => {
       { label: "a missing file", raw: undefined, code: "ENOENT", ownerState: "missing" },
       { label: "an unreadable file", raw: undefined, code: "EACCES", ownerState: "unknown" },
     ])("distinguishes $label in the diagnostic read", async ({ raw, code, ownerState }) => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-lock-read-state-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-lock-read-state-"));
       cleanupDirs.push(rootDir);
-      useTempPaperclipHome(path.join(rootDir, "home"), "test-instance");
+      useTempOrchestratorHome(path.join(rootDir, "home"), "test-instance");
       const targetDir = path.join(rootDir, "target");
       await mkdir(targetDir);
       const contender = vi.fn();
@@ -685,9 +685,9 @@ describe("workspace restore merge", () => {
     });
 
     it("reports an owner older than this process without reclaiming a live PID", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-lock-older-owner-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-lock-older-owner-"));
       cleanupDirs.push(rootDir);
-      useTempPaperclipHome(path.join(rootDir, "home"), "test-instance");
+      useTempOrchestratorHome(path.join(rootDir, "home"), "test-instance");
       const targetDir = path.join(rootDir, "target");
       await mkdir(targetDir);
       const lockKey = createHash("sha256").update(await realpath(targetDir)).digest("hex");
@@ -715,9 +715,9 @@ describe("workspace restore merge", () => {
     it.skipIf(process.platform === "win32")(
       "serializes two concurrent writers that address one target through different aliases",
       async () => {
-        const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+        const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
         cleanupDirs.push(rootDir);
-        useTempPaperclipHome(path.join(rootDir, "paperclip-home"), "test-instance");
+        useTempOrchestratorHome(path.join(rootDir, "paperclip-home"), "test-instance");
 
         const targetDir = path.join(rootDir, "target");
         const aliasDir = path.join(rootDir, "target-alias");
@@ -751,7 +751,7 @@ describe("workspace restore merge", () => {
     // always reading `process.env`.
 
     it("two callers that pass the same env with a temporary PAPERCLIP_HOME take the same lock under that home", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const explicitHome = path.join(rootDir, "explicit-home");
       const env: NodeJS.ProcessEnv = { PAPERCLIP_HOME: explicitHome, PAPERCLIP_INSTANCE_ID: "test-instance" };
@@ -787,7 +787,7 @@ describe("workspace restore merge", () => {
     });
 
     it("does not write a lock entry under process.env.PAPERCLIP_HOME when the caller passes its own env", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const explicitHome = path.join(rootDir, "explicit-home");
       const env: NodeJS.ProcessEnv = { PAPERCLIP_HOME: explicitHome, PAPERCLIP_INSTANCE_ID: "test-instance" };
@@ -811,7 +811,7 @@ describe("workspace restore merge", () => {
     });
 
     it("resolves the lock root under the default instance id when the caller env sets PAPERCLIP_HOME but not PAPERCLIP_INSTANCE_ID, ignoring process.env.PAPERCLIP_INSTANCE_ID", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const explicitHome = path.join(rootDir, "explicit-home");
       const env: NodeJS.ProcessEnv = { PAPERCLIP_HOME: explicitHome };
@@ -839,7 +839,7 @@ describe("workspace restore merge", () => {
     });
 
     it("does not read process.env.PAPERCLIP_HOME when the caller env sets neither variable", async () => {
-      const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-restore-merge-"));
+      const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-merge-"));
       cleanupDirs.push(rootDir);
       const fakeProcessHome = path.join(rootDir, "process-home");
       const fallbackOsHome = path.join(rootDir, "os-home");

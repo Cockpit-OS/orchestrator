@@ -57,7 +57,7 @@ describe("codex home auth merge on sandbox asset extract", () => {
     finalMode: number;
     combinedOutput: string;
   }> {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-auth-merge-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-auth-merge-"));
     cleanupDirs.push(rootDir);
 
     const localWorkspaceDir = path.join(rootDir, "local-workspace");
@@ -448,7 +448,7 @@ describe("codex home auth merge on sandbox asset extract", () => {
   });
 
   it("routes the Codex home asset through a single native syncIn operation whose post-command is the auth-merge (#4, C5/C6)", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-native-route-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-native-route-"));
     cleanupDirs.push(rootDir);
     const localWorkspaceDir = path.join(rootDir, "local-workspace");
     const remoteWorkspaceDir = path.join(rootDir, "remote-workspace");
@@ -623,7 +623,7 @@ describe("codex-auth-merge-decision predicate (source/destination)", () => {
     sourceAuth: string;
     destinationAuth: string;
   }): Promise<{ code: number; output: string }> {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-auth-decision-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-auth-decision-"));
     cleanupDirs.push(dir);
     const sourcePath = path.join(dir, "source-auth.json");
     const destinationPath = path.join(dir, "destination-auth.json");

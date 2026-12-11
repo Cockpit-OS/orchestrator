@@ -51,14 +51,14 @@ import {
   type CapabilityRunnerdProcessEvidence,
 } from "./runnerd-codex-transport.js";
 import {
-  capturePaperclipWorkspace,
-  diffPaperclipWorkspace,
-  type PaperclipWorkspaceDiff,
-  type PaperclipWorkspaceSnapshot,
+  captureOrchestratorWorkspace,
+  diffOrchestratorWorkspace,
+  type OrchestratorWorkspaceDiff,
+  type OrchestratorWorkspaceSnapshot,
 } from "./workspace-diff.js";
 import {
-  discoverPaperclipWorkspaceFileReferences,
-  type PaperclipWorkspaceFileReference,
+  discoverOrchestratorWorkspaceFileReferences,
+  type OrchestratorWorkspaceFileReference,
 } from "./workspace-file-reference.js";
 
 const LIVE_SESSION_SCHEMA = "paperclip.capability.live-session.v1" as const;
@@ -234,13 +234,13 @@ export interface CapabilityLiveStateRevision {
 export interface CapabilityLiveWorkspaceDiffEntry {
   turnId: string;
   at: string;
-  diff: PaperclipWorkspaceDiff;
+  diff: OrchestratorWorkspaceDiff;
 }
 
 export interface CapabilityLiveWorkspaceFileReferenceEntry {
   turnId: string;
   at: string;
-  reference: PaperclipWorkspaceFileReference;
+  reference: OrchestratorWorkspaceFileReference;
 }
 
 export interface RecordCapabilityLiveUsageInput {
@@ -464,12 +464,12 @@ const CAPABILITY_ADMISSION_SHUTDOWN_DEADLINE_MS = 1_000;
 
 async function captureWorkspaceBaselineBeforeAdmission(
   workingDirectory: string,
-): Promise<PaperclipWorkspaceSnapshot | null> {
+): Promise<OrchestratorWorkspaceSnapshot | null> {
   const controller = new AbortController();
   let timeout: ReturnType<typeof setTimeout> | null = null;
   try {
     return await Promise.race([
-      capturePaperclipWorkspace(workingDirectory, { signal: controller.signal }),
+      captureOrchestratorWorkspace(workingDirectory, { signal: controller.signal }),
       new Promise<null>((resolveTimeout) => {
         timeout = setTimeout(() => {
           resolveTimeout(null);
@@ -1578,7 +1578,7 @@ export class CapabilityLiveSession {
       // turns inside this capability session's existing governed run. This is
       // distinct from reusing the provider under a different PRP authority.
     }
-    let workspaceBefore: PaperclipWorkspaceSnapshot | null = null;
+    let workspaceBefore: OrchestratorWorkspaceSnapshot | null = null;
     try {
       workspaceBefore = await workspaceBeforePromise;
     } catch (error) {
@@ -1688,7 +1688,7 @@ export class CapabilityLiveSession {
       this.#releaseTurnAdmission(admission);
       result = await terminal;
     }
-    const workspaceFileReferences = await discoverPaperclipWorkspaceFileReferences(
+    const workspaceFileReferences = await discoverOrchestratorWorkspaceFileReferences(
       this.#config.workingDirectory,
       result.assistantText,
       result.turnId,
@@ -1705,9 +1705,9 @@ export class CapabilityLiveSession {
     }
     const workspaceDiff = workspaceBefore === null
       ? null
-      : diffPaperclipWorkspace(
+      : diffOrchestratorWorkspace(
           workspaceBefore,
-          await capturePaperclipWorkspace(this.#config.workingDirectory),
+          await captureOrchestratorWorkspace(this.#config.workingDirectory),
           `${this.id}:${result.turnId}:workspace`,
         );
     if (workspaceDiff !== null) {

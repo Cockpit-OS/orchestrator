@@ -75,7 +75,7 @@ suite(
       if (external) db = createDb(external);
       else {
         temporary = await startEmbeddedPostgresTestDatabase(
-          "paperclip-teams-transfers-",
+          "orchestrator-teams-transfers-",
         );
         db = createDb(temporary.connectionString);
       }

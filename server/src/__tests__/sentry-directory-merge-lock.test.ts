@@ -44,7 +44,7 @@ describe("Sentry directory-merge lock timeout context", () => {
     const { captureException, sentryReady } = await importFreshSentry();
     await sentryReady;
 
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-sentry-lock-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-sentry-lock-"));
     cleanupDirs.push(rootDir);
     vi.stubEnv("PAPERCLIP_HOME", path.join(rootDir, "home"));
     vi.stubEnv("PAPERCLIP_INSTANCE_ID", "test-instance");

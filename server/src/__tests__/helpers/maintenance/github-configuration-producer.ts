@@ -7,7 +7,7 @@ import { createOAuthCredentialStore } from '../../../services/tool-access/oauth/
 import { createOAuthRefreshLeases } from '../../../services/tool-access/oauth/refresh-leases.js';
 import { createOAuthGrantRefresh } from '../../../services/tool-access/oauth/grant-refresh.js';
 import { createGitHubGrantContinuity } from '../../../services/tool-access/github-grant-continuity.js';
-import { createPaperclipCloudConnector, paperclipCloudConnectorConfigFromEnv } from '../../../services/paperclip-cloud-connector.js';
+import { createOrchestratorCloudConnector, orchestratorCloudConnectorConfigFromEnv } from '../../../services/orchestrator-cloud-connector.js';
 
 /** Bootstrap the named OAuth consent boundary, then use real vault, binding and continuity owners. */
 export async function prepareGitHubConfiguration(db: Db, companyId: string) {
@@ -31,9 +31,9 @@ export async function settleGitHubConfiguration(db: Db, input: { connectionId: s
   const getConnection = async () => (await db.select().from(toolConnections).where(eq(toolConnections.id, input.connectionId)))[0];
   const connection = await getConnection();
   const [grant] = await db.select().from(connectionGrants).where(eq(connectionGrants.id, input.grantId));
-  const config = paperclipCloudConnectorConfigFromEnv();
+  const config = orchestratorCloudConnectorConfigFromEnv();
   if (!config) throw new Error('Owned qualification connector is not configured');
-  const connector = createPaperclipCloudConnector({ config });
+  const connector = createOrchestratorCloudConnector({ config });
   const credentials = createOAuthCredentialStore(db, secretService(db));
   const leases = createOAuthRefreshLeases(db, () => new Date(), getConnection, credentials.getOAuthGrantRow);
   const refresh = createOAuthGrantRefresh(db, { now: () => new Date(), store: credentials, leases, getConnectionRow: getConnection,

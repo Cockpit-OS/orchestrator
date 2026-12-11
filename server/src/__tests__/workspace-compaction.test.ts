@@ -27,7 +27,7 @@ async function write(filePath: string, contents = "x\n") {
 }
 
 async function createRepoWithWorktree(gitignore: string[]) {
-  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-compaction-unit-")));
+  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-compaction-unit-")));
   tempDirs.push(root);
   const repoRoot = path.join(root, "repo");
   await fs.mkdir(repoRoot);

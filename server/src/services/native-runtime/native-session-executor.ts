@@ -165,7 +165,7 @@ import type {
   NativeRuntimeContextSnapshot,
   NativeSession,
   NativeSessionBackend,
-  PaperclipQuestionSet,
+  OrchestratorQuestionSet,
   PersistedNativeSession,
   PrpEvent,
   PrpStructuredRunResult,
@@ -193,7 +193,7 @@ import {
   inspectRetainedRunInstructions,
   inspectWarmRunTransition,
   parseNativeExecutionInput,
-  parsePaperclipQuestionSet,
+  parseOrchestratorQuestionSet,
   resolveSourceCodexHome,
   readRunnerdArtifactBinding,
   retainedRunnerdMaintenanceIsIdle,
@@ -1106,7 +1106,7 @@ type RuntimeQuestionFallback = {
     submitLabel?: string;
     supersedeOnUserComment: false;
     runtimeRequestId: string;
-    questionSet: PaperclipQuestionSet;
+    questionSet: OrchestratorQuestionSet;
     questions: Array<{
       id: string;
       prompt: string;
@@ -1149,9 +1149,9 @@ export function runtimeQuestionFallbackFromEvent(
     typeof request.itemId !== "string"
   )
     return null;
-  let questionSet: PaperclipQuestionSet;
+  let questionSet: OrchestratorQuestionSet;
   try {
-    questionSet = parsePaperclipQuestionSet(request.input);
+    questionSet = parseOrchestratorQuestionSet(request.input);
   } catch {
     return null;
   }

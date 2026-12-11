@@ -10,7 +10,7 @@ describe("commentary permission upgrade", () => {
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-commentary-permission-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-commentary-permission-");
     db = createDb(temporary.connectionString);
   }, 90_000);
 

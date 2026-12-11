@@ -46,7 +46,7 @@ describePostgres("agent action audit routes", () => {
 
   beforeAll(async () => {
     ({ activityRoutes } = await import("../routes/activity.js"));
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-agent-action-audit-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-agent-action-audit-");
     db = createDb(tempDb.connectionString);
   });
 

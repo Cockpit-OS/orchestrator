@@ -64,7 +64,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
         "test-github-broker-signing-secret",
       );
       if (!external) database = await startEmbeddedPostgresTestDatabase(
-        "paperclip-github-operation-",
+        "orchestrator-github-operation-",
       );
       db = createDb(external ?? database!.connectionString);
     }, 30_000);

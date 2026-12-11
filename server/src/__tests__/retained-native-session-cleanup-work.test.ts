@@ -47,7 +47,7 @@ describe("retained native cleanup scheduled lifecycle", () => {
   const cleanup = vi.fn(settle);
   beforeAll(async () => {
     const external = resolveExternalTestDatabaseUrl("PAPERCLIP_RETAINED_CLEANUP_TEST_DATABASE_URL");
-    if (!external) temporary = await startEmbeddedPostgresTestDatabase("paperclip-retained-cleanup-");
+    if (!external) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-retained-cleanup-");
     db = createDb(external ?? temporary!.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Retained cleanup lifecycle", issuePrefix: `RC${randomUUID().slice(0, 8)}` });
     await db.insert(agents).values({ id: agentId, companyId, name: "Cleanup agent", adapterType: "codex_local" });

@@ -14,7 +14,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let sandboxId: string;
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-managed-instance-default-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-managed-instance-default-");
     db = createDb(database.connectionString);
   }, 90_000);
   afterAll(async () => { await database?.cleanup(); });

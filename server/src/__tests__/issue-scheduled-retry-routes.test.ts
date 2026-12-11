@@ -60,7 +60,7 @@ describeEmbeddedPostgres("issue scheduled retry routes", () => {
       db = createDb(externalTestDatabaseUrl);
     }
     else {
-      tempDb = await startEmbeddedPostgresTestDatabase("paperclip-issue-scheduled-retry-routes-");
+      tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-issue-scheduled-retry-routes-");
       db = createDb(tempDb.connectionString);
     }
   }, 20_000);

@@ -305,7 +305,7 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    tempRoot = mkdtempSync(path.join(os.tmpdir(), "paperclip-company-cli-e2e-"));
+    tempRoot = mkdtempSync(path.join(os.tmpdir(), "orchestrator-company-cli-e2e-"));
     configPath = path.join(tempRoot, "config", "config.json");
     exportDir = path.join(tempRoot, "exported-company");
     paperclipHome = path.join(tempRoot, "paperclip-home");
@@ -314,7 +314,7 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
     mkdirSync(paperclipHome, { recursive: true });
     mkdirSync(cliShellHome, { recursive: true });
 
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-company-cli-db-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-company-cli-db-");
 
 
 

@@ -30,19 +30,19 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
   let db!: ReturnType<typeof createDb>;
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
   let tempHome: string | null = null;
-  let oldPaperclipHome: string | undefined;
+  let oldOrchestratorHome: string | undefined;
 
   beforeAll(async () => {
-    oldPaperclipHome = process.env.PAPERCLIP_HOME;
-    tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-teams-catalog-no-overrides-"));
+    oldOrchestratorHome = process.env.PAPERCLIP_HOME;
+    tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-teams-catalog-no-overrides-"));
     process.env.PAPERCLIP_HOME = tempHome;
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-teams-catalog-no-overrides-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-teams-catalog-no-overrides-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 
   afterAll(async () => {
-    if (oldPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = oldPaperclipHome;
+    if (oldOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+    else process.env.PAPERCLIP_HOME = oldOrchestratorHome;
     if (tempHome) await fs.rm(tempHome, { recursive: true, force: true });
     await tempDb?.cleanup();
   });

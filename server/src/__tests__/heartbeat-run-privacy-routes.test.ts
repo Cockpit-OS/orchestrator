@@ -46,7 +46,7 @@ describeEmbeddedPostgres("heartbeat run privacy routes", { concurrent: false }, 
   const previousPrivacyMode = process.env.PAPERCLIP_ISSUE_PRIVACY_MODE;
 
   beforeAll(async () => {
-    if (!externalDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-run-privacy-routes-");
+    if (!externalDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-run-privacy-routes-");
     db = createDb(externalDatabaseUrl ?? tempDb!.connectionString);
     process.env.PAPERCLIP_ISSUE_PRIVACY_MODE = "enforce";
   }, 120_000);

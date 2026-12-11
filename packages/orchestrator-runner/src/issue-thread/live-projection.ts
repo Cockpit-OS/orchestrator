@@ -631,7 +631,7 @@ function networkGuardRecord(
     category: "session",
     outcome: realPaperclipRequests === 0 ? "no_real_paperclip_request" : "real_paperclip_request",
     reason:
-      `Real Paperclip API requests: ${realPaperclipRequests}. ` +
+      `Real Orchestrator API requests: ${realPaperclipRequests}. ` +
       `Child PAPERCLIP_* environment keys: ${
         childPaperclipEnvironmentKeys.length === 0
           ? "none"

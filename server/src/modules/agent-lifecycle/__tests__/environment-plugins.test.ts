@@ -20,7 +20,7 @@ const support = await getEmbeddedPostgresTestSupport();
   const workers: ReturnType<typeof configureAgentLifecycle>[] = [];
   const call = vi.fn(async (_id, _method, input) => ({ operationId: input.operationId, version: input.version, status: "complete" }));
 
-  beforeAll(async () => { database = await startEmbeddedPostgresTestDatabase("paperclip-environment-plugins-"); db = createDb(database.connectionString); }, 90_000);
+  beforeAll(async () => { database = await startEmbeddedPostgresTestDatabase("orchestrator-environment-plugins-"); db = createDb(database.connectionString); }, 90_000);
   afterAll(async () => { for (const work of workers) await work.stop(); await database?.cleanup(); });
   beforeEach(async () => {
     for (const work of workers.splice(0)) await work.stop();

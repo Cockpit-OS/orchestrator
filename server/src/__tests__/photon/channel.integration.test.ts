@@ -98,7 +98,7 @@ describe("iMessage Photon channel control plane", () => {
   const companyIds: string[] = [];
   beforeAll(async () => {
     const external = resolveExternalTestDatabaseUrl("PAPERCLIP_PHOTON_TEST_DATABASE_URL");
-    if (!external) database = await startEmbeddedPostgresTestDatabase("paperclip-photon-");
+    if (!external) database = await startEmbeddedPostgresTestDatabase("orchestrator-photon-");
     if (external) await applyPendingMigrations(external);
     db = createDb(external ?? database!.connectionString);
     secrets = await mkdtemp(path.join(tmpdir(), "photon-secrets-"));

@@ -29,8 +29,8 @@ if (!support.supported) console.warn(`Planning fixture API calibration skipped: 
   let api: Pick<RunnerApi, "get" | "post">;
   let app: express.Express;
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-plan-fixture-");
-    root = await mkdtemp(path.join(os.tmpdir(), "paperclip-plan-fixture-home-"));
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-plan-fixture-");
+    root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-plan-fixture-home-"));
     process.env.PAPERCLIP_HOME = root;
     process.env.PAPERCLIP_INSTANCE_ID = "default";
     db = createDb(tempDb.connectionString);

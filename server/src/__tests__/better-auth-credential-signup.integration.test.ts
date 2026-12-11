@@ -72,7 +72,7 @@ describeEmbeddedPostgres("Better Auth credential sign-up against the real schema
     // the sign-up and sign-in this suite issues back to back.
     process.env.PAPERCLIP_AUTH_RATE_LIMIT_ENABLED = "false";
 
-    database = await startEmbeddedPostgresTestDatabase("paperclip-better-auth-signup-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-better-auth-signup-");
     db = createDb(database.connectionString);
 
     const auth = createBetterAuthInstance(db, testConfig(), [ORIGIN]);

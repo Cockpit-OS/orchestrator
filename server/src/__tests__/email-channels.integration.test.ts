@@ -82,7 +82,7 @@ const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_EMAIL_
 describe("AgentMail durable email pipeline", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
-  const folder = mkdtempSync(path.join(os.tmpdir(), "paperclip-email-"));
+  const folder = mkdtempSync(path.join(os.tmpdir(), "orchestrator-email-"));
   const previous = process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE;
   const services: EmailChannelService[] = [];
   beforeAll(async () => {
@@ -90,7 +90,7 @@ describe("AgentMail durable email pipeline", () => {
       folder,
       "master.key",
     );
-    if (!externalTestDatabaseUrl) database = await startEmbeddedPostgresTestDatabase("paperclip-email-");
+    if (!externalTestDatabaseUrl) database = await startEmbeddedPostgresTestDatabase("orchestrator-email-");
     if (externalTestDatabaseUrl) await applyPendingMigrations(externalTestDatabaseUrl);
     db = createDb(externalTestDatabaseUrl ?? database!.connectionString);
     await instanceSettingsService(db).updateExperimental({

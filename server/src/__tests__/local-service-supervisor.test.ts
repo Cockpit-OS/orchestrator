@@ -24,8 +24,8 @@ describe("local service supervision", () => {
   });
 
   it("keeps request-logging runtime stdio usable after the supervisor side closes", async () => {
-    const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-service-stdio-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-service-home-"));
+    const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-service-stdio-"));
+    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-service-home-"));
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     const previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     process.env.PAPERCLIP_HOME = paperclipHome;

@@ -160,7 +160,7 @@ describe("interrupted managed clone staging", () => {
   it("neither ships nor deletes the staging directory during an SSH round trip without completed repositories", async () => {
     const support = await getSshEnvLabSupport();
     if (!support.supported) return;
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-clone-staging-ssh-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-clone-staging-ssh-"));
     cleanupDirs.push(root);
     const local = path.join(root, "local");
     await createRepo(local, "frontend");

@@ -74,7 +74,7 @@ if (!embeddedPostgresSupport.supported) {
 
 describe("built-in agent asset loading", () => {
   it("uses the first readable candidate path", () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "paperclip-built-in-agent-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "orchestrator-built-in-agent-"));
     try {
       const first = path.join(dir, "missing.md");
       const second = path.join(dir, "asset.md");
@@ -102,7 +102,7 @@ describe("built-in agent asset loading", () => {
 
   it("warns about non-missing read errors before falling back", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const dir = mkdtempSync(path.join(tmpdir(), "paperclip-built-in-agent-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "orchestrator-built-in-agent-"));
     const label = "unreadable:" + randomUUID();
 
     try {
@@ -154,7 +154,7 @@ describeEmbeddedPostgres("built-in agents", () => {
 
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-built-in-agents-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-built-in-agents-");
     db = createDb(tempDb.connectionString);
     lifecycleWorker = configureAgentLifecycle(db, { requiredPluginIds: async () => [], runPlugin: async () => "complete", runHost: async () => "complete" });
   }, 20_000);

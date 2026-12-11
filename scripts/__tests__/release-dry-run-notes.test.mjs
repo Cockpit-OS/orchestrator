@@ -12,7 +12,7 @@ function writeExecutable(path, body) {
 }
 
 function createReleaseFixture() {
-  const fixtureDir = mkdtempSync(join(tmpdir(), "paperclip-release-dry-run-"));
+  const fixtureDir = mkdtempSync(join(tmpdir(), "orchestrator-release-dry-run-"));
   const scriptsDir = join(fixtureDir, "scripts");
   const binDir = join(fixtureDir, "bin");
   const callLog = join(fixtureDir, "calls.log");

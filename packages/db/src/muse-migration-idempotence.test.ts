@@ -27,7 +27,7 @@ const describePostgres = support.supported ? describe : describe.skip;
 afterEach(async () => { while (cleanups.length) await cleanups.pop()?.(); });
 
 async function database() {
-  const db = await startEmbeddedPostgresTestDatabase("paperclip-muse-migration-replay-");
+  const db = await startEmbeddedPostgresTestDatabase("orchestrator-muse-migration-replay-");
   cleanups.push(db.cleanup);
   const sql = postgres(db.connectionString, { max: 1, onnotice: () => {} });
   cleanups.push(async () => { await sql.end(); });

@@ -28,8 +28,8 @@ describe.skipIf(!support.supported)("remote workspace reservation authority", ()
   let home: string;
 
   beforeAll(async () => {
-    home = await mkdtemp(join(tmpdir(), "paperclip-remote-reservation-"));
-    database = await startEmbeddedPostgresTestDatabase("paperclip-remote-reservation-");
+    home = await mkdtemp(join(tmpdir(), "orchestrator-remote-reservation-"));
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-remote-reservation-");
     db = createDb(database.connectionString);
     await instanceSettingsService(db).updateExperimental({ enableIsolatedWorkspaces: true });
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);

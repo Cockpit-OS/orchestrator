@@ -12,7 +12,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { writeConnectionCredential } from "../services/connection-credentials.js";
 import { syncConnectionCredentialBindings } from "../services/connection-credential-bindings.js";
 import { withRunExecutionTiming } from "../services/execution-preparation-timing.js";
-import type { PaperclipCloudConnector } from "../services/paperclip-cloud-connector.js";
+import type { OrchestratorCloudConnector } from "../services/orchestrator-cloud-connector.js";
 import { toolAccessService } from "../services/tool-access.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 
@@ -26,7 +26,7 @@ const support = databaseUrl ? { supported: true } : await getEmbeddedPostgresTes
 
   beforeAll(async () => {
     if (databaseUrl) await applyPendingMigrations(databaseUrl);
-    else temporary = await startEmbeddedPostgresTestDatabase("paperclip-github-catalog-timing-");
+    else temporary = await startEmbeddedPostgresTestDatabase("orchestrator-github-catalog-timing-");
     db = createDb(databaseUrl ?? temporary.connectionString, { maxConnections: 3 });
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   beforeEach(() => {
@@ -74,7 +74,7 @@ const support = databaseUrl ? { supported: true } : await getEmbeddedPostgresTes
     const webhook = vi.fn(async () => trace.getTracer("catalog-fixture").startActiveSpan("fixture.webhook", async span => {
       await Promise.resolve(); span.end();
     }));
-    const connector = { setWebhookBinding: webhook } as unknown as PaperclipCloudConnector;
+    const connector = { setWebhookBinding: webhook } as unknown as OrchestratorCloudConnector;
     const service = toolAccessService(db, { paperclipCloudConnector: connector });
     expect(await service.githubReadHeaders(company.id, connection.id, userId)).toEqual({ Authorization: `Bearer ${token}` });
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async url =>

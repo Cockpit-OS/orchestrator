@@ -11,7 +11,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let temp: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    temp = await startEmbeddedPostgresTestDatabase("paperclip-budget-controls-");
+    temp = await startEmbeddedPostgresTestDatabase("orchestrator-budget-controls-");
     db = createDb(temp.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });

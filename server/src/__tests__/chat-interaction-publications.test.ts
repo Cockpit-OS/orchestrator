@@ -49,7 +49,7 @@ describeEmbeddedPostgres(
     beforeAll(async () => {
       process.env.PAPERCLIP_PUBLIC_URL = "https://paperclip.example";
       if (externalUrl) await applyPendingMigrations(externalUrl);
-      else tempDb = await startEmbeddedPostgresTestDatabase("paperclip-terminal-chat-interaction-");
+      else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-terminal-chat-interaction-");
       db = createDb(externalUrl ?? tempDb!.connectionString);
     }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
 

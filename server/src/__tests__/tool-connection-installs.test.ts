@@ -57,7 +57,7 @@ describeDatabase("connection install permission preservation", () => {
       db = createDb(externalDatabaseUrl);
       return;
     }
-    database = await startEmbeddedPostgresTestDatabase("paperclip-install-permissions-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-install-permissions-");
     db = createDb(database.connectionString);
   }, 90_000);
 

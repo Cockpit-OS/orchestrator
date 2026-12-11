@@ -29,7 +29,7 @@ describe("legacy environment tool access on resumed conversations", () => {
     ["gemini_local", gemini, "--resume"], ["kimi_local", kimi, "-r"],
     ["cursor", cursor, "--resume"], ["opencode_local", opencode, "--session"], ["pi_local", pi, "--session"],
   ] as const)("refreshes %s without dropping its conversation", async (type, execute, resumeFlag) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-cli-tool-refresh-")); roots.push(root);
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-cli-tool-refresh-")); roots.push(root);
     const command = path.join(root, "agent");
     await fs.writeFile(command, "#!/bin/sh\nprintf 'provider  model\\nopenai  gpt-5\\n'\n", { mode: 0o755 });
     const sessionId = type === "pi_local" ? path.join(root, "session.jsonl") : "existing-session";

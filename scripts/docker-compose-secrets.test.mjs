@@ -20,7 +20,7 @@ for (const [file, service] of [
   ["docker/docker-compose.yml", "server"],
 ]) {
   test(`${file} forwards the independent tool signing secret`, () => {
-    const temporary = mkdtempSync(path.join(os.tmpdir(), "paperclip-compose-secrets-"));
+    const temporary = mkdtempSync(path.join(os.tmpdir(), "orchestrator-compose-secrets-"));
     const envFile = path.join(temporary, "empty.env");
     writeFileSync(envFile, "");
     try {

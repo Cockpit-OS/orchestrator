@@ -50,7 +50,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
   let db: ReturnType<typeof createDb>;
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
   beforeAll(async () => {
-    if (!external) database = await startEmbeddedPostgresTestDatabase("paperclip-speko-store-");
+    if (!external) database = await startEmbeddedPostgresTestDatabase("orchestrator-speko-store-");
     if (external && !historyExternal) await applyPendingMigrations(external);
     db = createDb(external ?? database!.connectionString, { idleTimeoutSeconds: 0, maxLifetimeSeconds: 0, ...(historyExternal ? { maxConnections: 4 } : {}) });
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);

@@ -25,7 +25,7 @@ describe("codex managed-home auth fail-fast", () => {
   });
 
   it("fails fast when a managed CODEX_HOME has no auth.json and OPENAI_API_KEY is empty", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-failfast-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-failfast-"));
     cleanupDirs.push(root);
 
     const paperclipHome = path.join(root, "paperclip-home");
@@ -98,7 +98,7 @@ describe("codex sandbox-target credential gate", () => {
   });
 
   async function makeCredentiallessManagedHome() {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-sandbox-gate-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-sandbox-gate-"));
     cleanupDirs.push(root);
     const paperclipHome = path.join(root, "paperclip-home");
     const emptySharedHome = path.join(root, "shared-codex-home");

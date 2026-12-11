@@ -21,7 +21,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
   const workers: Array<{ stop(): Promise<void> }> = [];
   beforeAll(async () => {
     if (external) { await applyPendingMigrations(external); db = createDb(external, { maxConnections: 4 }); }
-    else { database = await startEmbeddedPostgresTestDatabase("paperclip-verification-retry-"); db = createDb(database.connectionString, { maxConnections: 4 }); }
+    else { database = await startEmbeddedPostgresTestDatabase("orchestrator-verification-retry-"); db = createDb(database.connectionString, { maxConnections: 4 }); }
   }, 90_000);
   afterAll(async () => { if (external) await closeRegisteredClients(external); else await database?.cleanup(); });
   beforeEach(async () => {

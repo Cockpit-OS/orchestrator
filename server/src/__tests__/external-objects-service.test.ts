@@ -714,7 +714,7 @@ describeEmbeddedPostgres("externalObjectService", () => {
 
   beforeAll(async () => {
     if (externalDatabaseUrl) await applyPendingMigrations(externalDatabaseUrl);
-    if (!externalDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-external-objects-");
+    if (!externalDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-external-objects-");
     db = createDb(externalDatabaseUrl ?? tempDb!.connectionString, { maxConnections: 6 });
   }, 90_000);
 

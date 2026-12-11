@@ -16,7 +16,7 @@ import type {
   VerifiedIdleCapabilities,
 } from "./idle-incoming-wake-capability.js";
 import { githubConnectionEventBindings } from "./github-connection-events.js";
-import { paperclipCloudConnectorConfigFromEnv } from "./paperclip-cloud-connector.js";
+import { orchestratorCloudConnectorConfigFromEnv } from "./orchestrator-cloud-connector.js";
 import { hasConnectionEventWakeReceiver } from "./connection-event-wake.js";
 
 export interface IdleIncomingWakeProof {
@@ -115,7 +115,7 @@ export async function readIdleIncomingWakeProof(
     return proof;
   }
   const broker = capability.githubBroker;
-  const config = paperclipCloudConnectorConfigFromEnv();
+  const config = orchestratorCloudConnectorConfigFromEnv();
   if (
     !broker ||
     config?.instanceId !== broker.instanceId ||

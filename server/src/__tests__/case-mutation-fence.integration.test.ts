@@ -29,7 +29,7 @@ describePostgres("case REST mutation fencing", () => {
 
   beforeAll(async () => {
     process.env.PAPERCLIP_AGENT_JWT_SECRET = "case-mutation-fence-test-secret";
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-case-mutation-fence-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-case-mutation-fence-");
     db = createDb(temporary.connectionString);
     await instanceSettingsService(db).updateExperimental({ enableCases: true });
   }, 30_000);

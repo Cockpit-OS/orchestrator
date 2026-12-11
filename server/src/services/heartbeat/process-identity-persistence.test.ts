@@ -20,7 +20,7 @@ describe.skipIf(!support.supported)("spawn process identity persistence", () => 
   let other: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-process-identity-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-process-identity-");
     db = createDb(temporary.connectionString);
     other = createDb(temporary.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Identity", issuePrefix: "PID" });

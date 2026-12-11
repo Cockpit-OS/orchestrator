@@ -26,7 +26,7 @@ describeEmbeddedPostgres("insertMissingPrincipalGrants", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-principal-grants-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-principal-grants-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 

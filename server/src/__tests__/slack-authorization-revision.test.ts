@@ -19,7 +19,7 @@ describeDatabase("Slack authorization revision", () => {
   const companyIds: string[] = [];
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-slack-revision-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-slack-revision-");
     db = createDb(database.connectionString);
   }, 20_000);
 

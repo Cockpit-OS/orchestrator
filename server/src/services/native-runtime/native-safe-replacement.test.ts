@@ -65,7 +65,7 @@ const support = externalDatabaseUrl
         return;
       }
       database = await startEmbeddedPostgresTestDatabase(
-        "paperclip-safe-replacement-",
+        "orchestrator-safe-replacement-",
       );
       db = createDb(database.connectionString);
     }, 30_000);
@@ -148,7 +148,7 @@ const support = externalDatabaseUrl
       async (mode) => {
         // The stopped-session verifier is the injected boundary here. These are
         // scheduler/database tests, not evidence that SIGKILL is a safe boundary.
-        const workspace = await mkdtemp(join(tmpdir(), "paperclip-recovery-work-"));
+        const workspace = await mkdtemp(join(tmpdir(), "orchestrator-recovery-work-"));
         try {
           const file = join(workspace, "saved.txt");
           const saved = "Completed work from before the interruption.\n";
@@ -227,7 +227,7 @@ const support = externalDatabaseUrl
     );
     it("wakes a completed replacement scan after actual local stop proof commits", async () => {
       const source = await seed(2);
-      const workspace = await mkdtemp(join(tmpdir(), "paperclip-late-stop-"));
+      const workspace = await mkdtemp(join(tmpdir(), "orchestrator-late-stop-"));
       const child = spawn(process.execPath, ["-e", "process.exit(0)"], { detached: true, stdio: "ignore" });
       const pid = child.pid!;
       await new Promise<void>((resolve, reject) => { child.once("exit", () => resolve()); child.once("error", reject); });
@@ -265,7 +265,7 @@ const support = externalDatabaseUrl
     });
     it("wakes completed recovery when the real task becomes eligible", async () => {
       const source = await seed();
-      const workspace = await mkdtemp(join(tmpdir(), "paperclip-late-eligibility-"));
+      const workspace = await mkdtemp(join(tmpdir(), "orchestrator-late-eligibility-"));
       await db.update(heartbeatRuns).set({ runnerProfileJson: { recoveryEventInventoryVersion: 1,
         nativeExecutionInput: { provider: { kind: "codex" }, workspace: { cwd: workspace } },
       } }).where(eq(heartbeatRuns.id, source.runId));
@@ -288,7 +288,7 @@ const support = externalDatabaseUrl
       } finally { unsubscribe(); await rm(workspace, { recursive: true, force: true }); }
     });
     it("advances past a failed full page and retries it after later work progresses", async () => {
-      const workspace = await mkdtemp(join(tmpdir(), "paperclip-failed-page-"));
+      const workspace = await mkdtemp(join(tmpdir(), "orchestrator-failed-page-"));
       const sources: Awaited<ReturnType<typeof seed>>[] = [];
       for (let index = 0; index < 26; index++) {
         const source = await seed(); sources.push(source);

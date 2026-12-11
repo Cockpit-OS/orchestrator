@@ -44,7 +44,7 @@ describeEmbeddedPostgres("decision queue routes", () => {
 
   beforeAll(async () => {
     if (external) await applyPendingMigrations(external);
-    else tempDb = await startEmbeddedPostgresTestDatabase("paperclip-decision-queues-");
+    else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-decision-queues-");
     db = createDb(external ?? tempDb!.connectionString);
   }, 30_000);
 

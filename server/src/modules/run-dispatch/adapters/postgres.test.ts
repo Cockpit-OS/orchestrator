@@ -65,7 +65,7 @@ describeEmbeddedPostgres("run-dispatch postgres adapter", () => {
 
   beforeAll(async () => {
     if (external) await applyPendingMigrations(external);
-    else tempDb = await startEmbeddedPostgresTestDatabase("paperclip-run-dispatch-postgres-adapter-");
+    else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-run-dispatch-postgres-adapter-");
     db = createDb(external ?? tempDb!.connectionString);
   }, 20_000);
 

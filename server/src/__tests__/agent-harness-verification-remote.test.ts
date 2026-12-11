@@ -20,7 +20,7 @@ import { lifecycleFailureMessage, lifecycleVerificationNeedsRetry } from "../mod
 
 describe("remote harness verification recovery", () => {
   let configHome: string;
-  beforeAll(async () => { configHome = await mkdtemp(path.join(os.tmpdir(), "paperclip-remote-verification-")); });
+  beforeAll(async () => { configHome = await mkdtemp(path.join(os.tmpdir(), "orchestrator-remote-verification-")); });
   afterAll(async () => { if (configHome) await rm(configHome, { recursive: true, force: true }); });
   const context = { stage: "host" as const, phase: "verifying" as const, verificationFailures: 100 };
 

@@ -14,7 +14,7 @@ describe("per-turn OpenCode reasoning", () => {
     expect(() => parseOpenCodeReasoningMode(value)).toThrow("turn.reasoningMode");
   });
   it("selects reasoning independently on successive turns and sends instructions once", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-turn-reasoning-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-turn-reasoning-"));
     const fixture = join(root, "fake-opencode-server.mjs");
     const submitted: Array<{ variant?: string; system?: string; parts: Array<{ text: string }> }> = [];
     const instructions = "Unique shared agent instructions. Keep the requested scope.";

@@ -55,7 +55,7 @@ let fixtureRoot: string | undefined;
 let fixture: string;
 
 beforeAll(async () => {
-  fixtureRoot = await mkdtemp(join(tmpdir(), "paperclip-opencode-fixture-"));
+  fixtureRoot = await mkdtemp(join(tmpdir(), "orchestrator-opencode-fixture-"));
   fixture = join(fixtureRoot, "fake-opencode-server.mjs");
   await copyFile(resolve("test/fixtures/fake-opencode-server.mjs"), fixture);
 });
@@ -156,7 +156,7 @@ afterAll(async () => {
 describe("OpenCodeServerDriver", () => {
   it("bounds schema rejection errors in events and transcript without changing the MCP receipt", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-large-rejection-")); roots.push(root);
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-large-rejection-")); roots.push(root);
     const handler = vi.fn();
     const driver = new OpenCodeServerDriver({ model: "openrouter/test-model", command: fixture, runtimeDirectory: root,
       environment: { PATH: process.env.PATH },
@@ -194,7 +194,7 @@ describe("OpenCodeServerDriver", () => {
     await new Promise<void>(resolve => collector.listen(0, "127.0.0.1", resolve));
     const address = collector.address();
     if (!address || typeof address === "string") throw new Error("collector did not bind");
-    const root = await mkdtemp(join(tmpdir(), "paperclip-argument-diagnostics-")); roots.push(root);
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-argument-diagnostics-")); roots.push(root);
     const calls: unknown[] = [];
     const driver = new OpenCodeServerDriver({ model: "openrouter/test-model", command: fixture, runtimeDirectory: root,
       environment: { PATH: process.env.PATH, PAPERCLIP_OBSERVABILITY_OPENCODE: "1",
@@ -252,7 +252,7 @@ describe("OpenCodeServerDriver", () => {
   });
 
   it("forwards configured bindings to the provider shell and redacts their values", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-configured-env-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-configured-env-"));
     roots.push(root);
     const bindings = { PROBE_PLAIN: "fixture-plain-binding", PROBE_SECRET: 'fixture-"quoted"\\path\nmultiline-binding' };
     const command = join(root, "probe-opencode.mjs");
@@ -328,7 +328,7 @@ describe("OpenCodeServerDriver", () => {
 
   it("preserves empty arrays in traces when all configured bindings are runtime-owned", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-empty-projection-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-empty-projection-"));
     roots.push(root);
     const tracePath = join(root, "provider-trace.ndjson");
     const driver = new OpenCodeServerDriver({
@@ -351,7 +351,7 @@ describe("OpenCodeServerDriver", () => {
 
   it.each([false, true])("ignores an ambient configured-environment projection (explicit environment: %s)", async explicit => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-ambient-env-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-ambient-env-"));
     roots.push(root);
     vi.stubEnv(CONFIGURED_ENVIRONMENT_KEYS, '["PROBE_SECRET"]');
     vi.stubEnv("PROBE_SECRET", "ambient-binding-must-not-cross");
@@ -373,7 +373,7 @@ describe("OpenCodeServerDriver", () => {
 
   it.each([false, true])("uses the native MCP client ceiling only for durable tool requests (%s)", async durableToolRequests => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-tool-budget-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-tool-budget-"));
     roots.push(root);
     const driver = new OpenCodeServerDriver({
       model: "openrouter/test-model", command: fixture, runtimeDirectory: root, durableToolRequests,
@@ -398,7 +398,7 @@ describe("OpenCodeServerDriver", () => {
     await new Promise<void>(resolve => collector.listen(0, "127.0.0.1", resolve));
     const address = collector.address();
     if (!address || typeof address === "string") throw new Error("collector did not bind");
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-company-export-")); roots.push(root);
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-company-export-")); roots.push(root);
     const driver = new OpenCodeServerDriver({ model: "openrouter/test-model", command: fixture, runtimeDirectory: root,
       environment: { PATH: process.env.PATH, PAPERCLIP_OBSERVABILITY_OPENCODE: "1",
         OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: `http://127.0.0.1:${address.port}/v1/traces`,
@@ -463,9 +463,9 @@ describe("OpenCodeServerDriver", () => {
     if (!progress || !final)
       throw new Error("missing golden assistant messages");
 
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-boundary-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-boundary-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-boundary-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-boundary-workspace-"),
     );
     roots.push(root, workspace);
     const tracePath = join(root, "provider-trace.ndjson");
@@ -914,7 +914,7 @@ describe("OpenCodeServerDriver", () => {
 
   it("projects a custom connection into the isolated OpenCode config", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-routing-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-routing-"));
     roots.push(root);
     const driver = new OpenCodeServerDriver({
       model: "paperclip/team/model-alias",
@@ -955,7 +955,7 @@ describe("OpenCodeServerDriver", () => {
     await new Promise<void>(resolve => upstream.listen(0, "127.0.0.1", resolve));
     const address = upstream.address();
     if (!address || typeof address === "string") throw new Error("Missing fixture address");
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-proxy-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-proxy-"));
     roots.push(root);
     let session: Awaited<ReturnType<OpenCodeServerDriver["openSession"]>> | undefined;
     try {
@@ -1010,7 +1010,7 @@ describe("OpenCodeServerDriver", () => {
     if (!address || typeof address === "string") throw new Error("Missing fixture address");
     upstreamTransport.endpoint = `http://127.0.0.1:${address.port}/chat/completions`;
     upstreamTransport.urls = [];
-    const root = await mkdtemp(join(tmpdir(), "paperclip-openrouter-custody-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-openrouter-custody-"));
     roots.push(root);
     let session: Awaited<ReturnType<OpenCodeServerDriver["openSession"]>> | undefined;
     try {
@@ -1075,7 +1075,7 @@ describe("OpenCodeServerDriver", () => {
     await new Promise<void>(resolve => outgoingProxy.listen(0, "127.0.0.1", resolve));
     const address = outgoingProxy.address();
     if (!address || typeof address === "string") throw new Error("Missing proxy fixture address");
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-outgoing-proxy-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-outgoing-proxy-"));
     roots.push(root);
     const certificateDir = join(root, "certificates");
     await mkdir(certificateDir);
@@ -1113,9 +1113,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("starts an authenticated isolated server, creates a session, streams usage, aborts, and cleans up", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     const tracePath = join(root, "provider-trace.ndjson");
@@ -1298,8 +1298,8 @@ describe("OpenCodeServerDriver", () => {
 
   it.each(["role-first", "role-last", "role-last-long"])("preserves incremental text and completion with identity checks (%s)", async (roleOrder) => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-stream-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-stream-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-stream-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-stream-workspace-"));
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
       model: "openrouter/deepseek/deepseek-v4-flash-0731",
@@ -1338,9 +1338,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("maps OpenCode's normal abort error to cancellation without a false provider failure notice", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-abort-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-abort-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-abort-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-abort-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -1371,9 +1371,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("runs two consecutive turns on one session and delivers exactly one terminal event per turn", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-multi-turn-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-multi-turn-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-multi-turn-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-multi-turn-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -1434,10 +1434,10 @@ describe("OpenCodeServerDriver", () => {
   it("drops a distinct late frame for a completed turn instead of attributing it to the next turn", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-late-frame-"),
+      join(tmpdir(), "orchestrator-opencode-late-frame-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-late-frame-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-late-frame-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -1501,10 +1501,10 @@ describe("OpenCodeServerDriver", () => {
   it("keeps rejecting a late frame for a sealed turn no matter how many later turns have already sealed", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-sealed-many-turns-"),
+      join(tmpdir(), "orchestrator-opencode-sealed-many-turns-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-sealed-many-turns-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-sealed-many-turns-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -1571,10 +1571,10 @@ describe("OpenCodeServerDriver", () => {
   it("delivers the settlement event for a runtime request whose turn fails through the same single-pass consumer that reads the turn", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-pending-then-fail-"),
+      join(tmpdir(), "orchestrator-opencode-pending-then-fail-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-pending-then-fail-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-pending-then-fail-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -1652,10 +1652,10 @@ describe("OpenCodeServerDriver", () => {
   it("keeps the session usable after a cancelled turn so the next turn on the same session still completes", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-cancel-then-finish-"),
+      join(tmpdir(), "orchestrator-opencode-cancel-then-finish-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-cancel-then-finish-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-cancel-then-finish-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -1700,10 +1700,10 @@ describe("OpenCodeServerDriver", () => {
   it("keeps the session usable after a failed turn so the next turn on the same session still completes", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-fail-then-finish-"),
+      join(tmpdir(), "orchestrator-opencode-fail-then-finish-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-fail-then-finish-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-fail-then-finish-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -1746,10 +1746,10 @@ describe("OpenCodeServerDriver", () => {
   it("still ends the event stream once the session closes", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-close-ends-stream-"),
+      join(tmpdir(), "orchestrator-opencode-close-ends-stream-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-close-ends-stream-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-close-ends-stream-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -1778,9 +1778,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("keeps OpenCode in an outer supervisor process group when requested", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     let processGroupId: number | null | undefined;
@@ -1808,9 +1808,9 @@ describe("OpenCodeServerDriver", () => {
 
   it.each([false, true])("uses the native system channel, selected skill tree, instruction root, and assigned MCP gateway after startup retry=%s", async (retryStartup) => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-context-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-context-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-context-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-context-workspace-"),
     );
     const skillRoot = join(root, "skill-source");
     const instructionRoot = join(root, "instruction-source");
@@ -1923,9 +1923,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("removes isolated homes left by earlier launches when a session reopens", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-legacy-home-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-legacy-home-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-legacy-home-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-legacy-home-workspace-"),
     );
     const skillRoot = join(root, "skill-source");
     const instructionRoot = join(root, "instruction-source");
@@ -1976,10 +1976,10 @@ describe("OpenCodeServerDriver", () => {
   it("resends system instructions without repeating the task envelope on recovery", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-resume-context-"),
+      join(tmpdir(), "orchestrator-opencode-resume-context-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-resume-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-resume-workspace-"),
     );
     roots.push(root, workspace);
     let submittedPrompt: Record<string, unknown> | null = null;
@@ -2035,9 +2035,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("preserves omitted native custom defaults and replies with ordered OpenCode answer arrays", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-question-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-question-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-question-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-question-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -2140,10 +2140,10 @@ describe("OpenCodeServerDriver", () => {
   it("hands a native question to the durable interaction path without touching permissions", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-question-handoff-"),
+      join(tmpdir(), "orchestrator-opencode-question-handoff-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-question-handoff-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-question-handoff-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -2235,10 +2235,10 @@ describe("OpenCodeServerDriver", () => {
   it("recovers a missed pending question from the list endpoint and rejects it", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-question-recovery-"),
+      join(tmpdir(), "orchestrator-opencode-question-recovery-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-question-recovery-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-question-recovery-workspace-"),
     );
     roots.push(root, workspace);
     const normalizedSessionId = "question-recovery";
@@ -2434,7 +2434,7 @@ describe("OpenCodeServerDriver", () => {
 
   it.skipIf(process.platform === "win32")("allows the selected workspace alias and its canonical path while denying other directories", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-workspace-alias-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-workspace-alias-"));
     roots.push(root);
     const workspace = join(root, "actual-workspace");
     const alias = join(root, "workspace-alias");
@@ -2464,10 +2464,10 @@ describe("OpenCodeServerDriver", () => {
   it("clears a stale active turn that already has a persisted terminal fingerprint", async () => {
     await chmod(fixture, 0o755);
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-stale-turn-"),
+      join(tmpdir(), "orchestrator-opencode-stale-turn-"),
     );
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-stale-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-stale-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -2514,7 +2514,7 @@ describe("OpenCodeServerDriver", () => {
   });
 
   it("validates provider/model form", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     roots.push(root);
     const driver = new OpenCodeServerDriver({
       model: "bad",
@@ -2530,8 +2530,8 @@ describe("OpenCodeServerDriver", () => {
 
   it.each(["wrong", "missing", "duplicate"])("returns a repairable tool error for %s criteria without committing a bad semantic result", async (mode) => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-criteria-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-criteria-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-workspace-"));
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({ model: "openrouter/deepseek/deepseek-v4-flash-0731", runtimeDirectory: root, command: fixture, environment: { PATH: process.env.PATH, OPENROUTER_API_KEY: "fixture-key" }, taskEnvelope: createCodexTaskEnvelope({ objective: "Apply the accepted decision", contractRevision: "approval-v2", criteria: [{ id: "human_response", requirement: "Apply the approved response" }] }) });
     const session = await driver.openSession({ runId: "criteria-repair", normalizedSessionId: "criteria-repair", workingDirectory: workspace });
@@ -2551,8 +2551,8 @@ describe("OpenCodeServerDriver", () => {
 
   it("names the expected revision in a repairable stale-revision tool error", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-revision-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-revision-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-workspace-"));
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({ model: "openrouter/deepseek/deepseek-v4-flash-0731", runtimeDirectory: root, command: fixture, environment: { PATH: process.env.PATH, OPENROUTER_API_KEY: "fixture-key" }, taskEnvelope: createCodexTaskEnvelope({ objective: "Apply the accepted decision", contractRevision: "approval-v2", criteria: [{ id: "human_response", requirement: "Apply the approved response" }] }) });
     const session = await driver.openSession({ runId: "revision-repair", normalizedSessionId: "revision-repair", workingDirectory: workspace });
@@ -2571,8 +2571,8 @@ describe("OpenCodeServerDriver", () => {
   it.each(["monitor", "response_wake"] as const)("resolves an omitted %s through the real OpenCode MCP boundary only from current server state", async kind => {
     for (const eligible of [true, false]) {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-monitor-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-monitor-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-monitor-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-monitor-workspace-"));
     roots.push(root, workspace);
     const continuation = { kind, summary: "Wait for the saved task path.", idempotencyKey: "task-wait:saved" };
     const reads: string[] = [];
@@ -2610,8 +2610,8 @@ describe("OpenCodeServerDriver", () => {
 
   it("keeps assigned discovery operation IDs at the authenticated MCP and controller boundary", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-assigned-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-assigned-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-workspace-"));
     roots.push(root, workspace);
     const calls: string[] = [];
     const operation = "paperclip_search_assigned_tools";
@@ -2631,9 +2631,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("normalizes a structured block result", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -2666,9 +2666,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("designates the substantive pre-finish response instead of a trailing acknowledgement", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -2711,9 +2711,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("does not promote opening commentary to the final response when work follows it", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -2755,9 +2755,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("correlates the final response to the native message containing the semantic tool", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -2839,9 +2839,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("never settles a post-completion response truncated at the output limit", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -2886,9 +2886,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("uses provider structure rather than prose length to select a post-tool answer", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     const driver = new OpenCodeServerDriver({
@@ -2924,8 +2924,8 @@ describe("OpenCodeServerDriver", () => {
 
   it.each(["session.idle", "session.status", "session.error", "aborted"])("settles accepted completion before a racing %s event", async terminalType => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-completion-race-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-completion-race-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-completion-race-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-completion-race-workspace-"));
     roots.push(root, workspace);
     let stream: ReadableStreamDefaultController<Uint8Array>;
     let releaseFeedback!: () => void;
@@ -2971,8 +2971,8 @@ describe("OpenCodeServerDriver", () => {
 
   it.each(["close", "interrupt"] as const)("settles bound completion before explicit %s", async operation => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-completion-stop-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-completion-stop-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-completion-stop-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-completion-stop-workspace-"));
     roots.push(root, workspace);
     let releaseFeedback!: () => void, feedbackStarted!: () => void;
     const started = new Promise<void>(resolve => { feedbackStarted = resolve; });
@@ -3022,8 +3022,8 @@ describe("OpenCodeServerDriver", () => {
 
   it("keeps the turn and the tool outcome when OpenCode sends an event above the payload limit", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-oversized-sse-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-oversized-sse-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-oversized-sse-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-oversized-sse-workspace-"));
     roots.push(root, workspace);
     let stream!: ReadableStreamDefaultController<Uint8Array>;
     let streamOpened!: () => void;
@@ -3078,8 +3078,8 @@ describe("OpenCodeServerDriver", () => {
 
   it("keeps the provider explanation when an API error response body exceeds the payload limit", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-large-error-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-large-error-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-large-error-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-large-error-workspace-"));
     roots.push(root, workspace);
     let stream!: ReadableStreamDefaultController<Uint8Array>;
     let streamOpened!: () => void;
@@ -3112,8 +3112,8 @@ describe("OpenCodeServerDriver", () => {
 
   it("fails the running turn with the exit cause when OpenCode stops mid-turn", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-server-lost-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-server-lost-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-server-lost-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-server-lost-workspace-"));
     roots.push(root, workspace);
     let stream!: ReadableStreamDefaultController<Uint8Array>;
     let streamOpened!: () => void;
@@ -3185,9 +3185,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("restarts OpenCode when session startup fails transiently", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     let failSessionCreate = true;
@@ -3245,7 +3245,7 @@ describe("OpenCodeServerDriver", () => {
   });
 
   it("releases the executable binding when spawning fails before health checks", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-spawn-error-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-spawn-error-"));
     roots.push(root);
     const lifecycle: string[] = [];
     const driver = new OpenCodeServerDriver({
@@ -3265,9 +3265,9 @@ describe("OpenCodeServerDriver", () => {
 
   it("reports startup exit details with stderr captured after spawn and redacted", async () => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
     const workspace = await mkdtemp(
-      join(tmpdir(), "paperclip-opencode-workspace-"),
+      join(tmpdir(), "orchestrator-opencode-workspace-"),
     );
     roots.push(root, workspace);
     const exitingFixture = join(root, "exit-before-health.mjs");
@@ -3312,8 +3312,8 @@ describe("OpenCodeServerDriver", () => {
 
   it.each(["network", "response"])("redacts custom gateway keys in %s errors", async (failure) => {
     await chmod(fixture, 0o755);
-    const root = await mkdtemp(join(tmpdir(), "paperclip-opencode-driver-"));
-    const workspace = await mkdtemp(join(tmpdir(), "paperclip-opencode-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-driver-"));
+    const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-workspace-"));
     roots.push(root, workspace);
     const key = "fixture-custom-gateway-key";
     const driver = new OpenCodeServerDriver({

@@ -19,7 +19,7 @@ import type { ToolGatewayService } from "../../services/tool-gateway.js";
 import { createRunnerdCodexTransport } from "../../vendor/orchestrator-runner/index.js";
 import { RUNNER_TOOL_RESULT_MAX_BYTES } from "../../services/native-runtime/runner-tool-results.js";
 
-const root = await mkdtemp(join(tmpdir(), "paperclip-tool-result-live-"));
+const root = await mkdtemp(join(tmpdir(), "orchestrator-tool-result-live-"));
 let server: Awaited<ReturnType<typeof startRunnerApiTestServer>> | undefined;
 let bundle: ReturnType<typeof createRunnerdCodexTransport> | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;

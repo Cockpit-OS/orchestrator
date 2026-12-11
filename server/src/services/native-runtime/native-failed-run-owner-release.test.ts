@@ -40,7 +40,7 @@ describe("failed native run owner release", () => {
   let agentId: string;
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-owner-release-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-owner-release-");
     db = createDb(temporary.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => temporary?.cleanup());

@@ -138,7 +138,7 @@ test("atomically publishes while the previous executable is running", { skip: pr
 
 test("a source rebuild selects fresh dev bytes while preserving release binaries and their manifest", { skip: process.platform === "win32", timeout: 15_000 }, async () => {
   const root = await mkdtemp(path.join(tmpdir(), "runnerd-stage-rebuild-"));
-  const packageRoot = path.join(root, "packages", "paperclip-runner");
+  const packageRoot = path.join(root, "packages", "orchestrator-runner");
   const binaryRoot = path.join(packageRoot, "dist", "bin");
   const hostTarget = path.join(binaryRoot, `${process.platform}-${process.arch}`, "orchestrator-runnerd");
   const source = path.join(packageRoot, "runner", "crates", "runner-core", "src", "main.rs");

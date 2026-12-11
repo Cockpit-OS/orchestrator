@@ -49,11 +49,11 @@ describe.skipIf(!support.supported)("heartbeat runtime selection boundary", () =
   let db: Db;
   let instructionRoot: string;
   beforeAll(async () => {
-    instructionRoot = await mkdtemp(join(tmpdir(), "paperclip-selection-instructions-"));
+    instructionRoot = await mkdtemp(join(tmpdir(), "orchestrator-selection-instructions-"));
     await writeFile(join(instructionRoot, "AGENTS.md"), "Complete the assigned task.\n");
     if (externalDatabaseUrl) await applyPendingMigrations(externalDatabaseUrl);
     database = externalDatabaseUrl ? { connectionString: externalDatabaseUrl, cleanup: async () => {} }
-      : await startEmbeddedPostgresTestDatabase("paperclip-runtime-selection");
+      : await startEmbeddedPostgresTestDatabase("orchestrator-runtime-selection");
     db = createDb(database.connectionString);
     await db.execute(sql`set client_min_messages = warning`);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);

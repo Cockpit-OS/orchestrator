@@ -33,7 +33,7 @@ describePostgres("refused assignment wake during a temporary admission hold", ()
   beforeAll(async () => {
     temporary = await startRecoveryPostgres("heartbeat-refused-assignment-");
     db = createDb(temporary.connectionString);
-    home = await mkdtemp(path.join(tmpdir(), "paperclip-refused-assignment-"));
+    home = await mkdtemp(path.join(tmpdir(), "orchestrator-refused-assignment-"));
     process.env.PAPERCLIP_HOME = home;
     heartbeat = heartbeatService(db);
     registerServerAdapter({

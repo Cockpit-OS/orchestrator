@@ -32,7 +32,7 @@ it("removes immutable cache directories at process exit even after filesystem sp
 
 it("never follows links from an owned home into another directory", () => {
   const owned = createIsolatedTestHome();
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-cleanup-outside-"));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-cleanup-outside-"));
   try {
     fs.writeFileSync(path.join(outside, "private"), "retained");
     fs.chmodSync(outside, 0o555);

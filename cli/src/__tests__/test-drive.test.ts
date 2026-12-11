@@ -90,7 +90,7 @@ afterEach(() => {
 
 describe("test-drive data isolation", () => {
   it.each([false, true])("reuses the saved port, with occupied=%s", async (occupied) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-test-drive-port-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-test-drive-port-"));
     cleanupDirectories.push(root);
     const listener = createServer();
     await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve));
@@ -128,7 +128,7 @@ describe("test-drive data isolation", () => {
   });
 
   it("resolves an explicit reusable directory without resetting it", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-test-drive-explicit-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-test-drive-explicit-"));
     cleanupDirectories.push(root);
     const marker = path.join(root, "keep.txt");
     fs.writeFileSync(marker, "keep");
@@ -138,7 +138,7 @@ describe("test-drive data isolation", () => {
   });
 
   it("discards inherited Paperclip routing while preserving a custom key source", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-test-drive-env-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-test-drive-env-"));
     cleanupDirectories.push(root);
     process.env.PAPERCLIP_HOME = "/normal/home";
     process.env.PAPERCLIP_CONFIG = "/normal/config.json";
@@ -578,7 +578,7 @@ describe("test-drive foreground lifecycle", () => {
   });
 
   it("uses the credential snapshot captured before downstream server initialization", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-test-drive-credential-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-test-drive-credential-"));
     cleanupDirectories.push(root);
     process.env.PAPERCLIP_HOME = root;
     process.env.PAPERCLIP_INSTANCE_ID = "default";

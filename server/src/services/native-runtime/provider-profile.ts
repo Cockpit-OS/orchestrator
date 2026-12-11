@@ -171,7 +171,7 @@ function optionalString(value: unknown): string | null {
     : null;
 }
 
-export function resolvePaperclipRunnerCursorCloudConfig(config: Record<string, unknown>): NativeCursorCloudConfig {
+export function resolveOrchestratorRunnerCursorCloudConfig(config: Record<string, unknown>): NativeCursorCloudConfig {
   const unsupportedEnvironment = Object.keys(asRecord(config.env)).filter(key => key !== "CURSOR_API_KEY");
   if (unsupportedEnvironment.length) {
     throw new OrchestratorRunnerProviderProfileError("paperclip_runner_cursor_cloud_config_invalid",
@@ -462,7 +462,7 @@ export function resolveOrchestratorRunnerProviderProfile(
   if (candidate === "cursor_cloud") {
     const model = optionalString(config.model);
     if (!model) throw new OrchestratorRunnerProviderProfileError("paperclip_runner_cursor_cloud_model_required", "Cursor Cloud requires an explicit model. Select a model before testing or assigning work.");
-    resolvePaperclipRunnerCursorCloudConfig(config);
+    resolveOrchestratorRunnerCursorCloudConfig(config);
     return { provider: "cursor_cloud", backend: "cursor_cloud_api", model };
   }
 
@@ -710,7 +710,7 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
     );
   }
   if (profile.provider === "cursor_cloud") {
-    return { provider: "cursor_cloud", model: profile.model, cursorCloud: resolvePaperclipRunnerCursorCloudConfig(config) };
+    return { provider: "cursor_cloud", model: profile.model, cursorCloud: resolveOrchestratorRunnerCursorCloudConfig(config) };
   }
   if (profile.provider === "muse") {
     if (!input.museBinding || input.museBinding.bindingId !== profile.museBindingId) throw new OrchestratorRunnerProviderProfileError("paperclip_runner_muse_binding_unavailable", "Muse binding must be resolved by the server after normal admission.");

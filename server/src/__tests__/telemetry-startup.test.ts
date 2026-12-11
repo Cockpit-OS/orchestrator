@@ -75,7 +75,7 @@ describe("server telemetry startup", () => {
   });
 
   it("continues startup when the real state store cannot create its directory", async () => {
-    const fixtureDir = mkdtempSync(path.join(tmpdir(), "paperclip-telemetry-startup-"));
+    const fixtureDir = mkdtempSync(path.join(tmpdir(), "orchestrator-telemetry-startup-"));
     fixtureDirs.push(fixtureDir);
     const blockedStateDir = path.join(fixtureDir, "telemetry");
     writeFileSync(blockedStateDir, "this file prevents directory creation");

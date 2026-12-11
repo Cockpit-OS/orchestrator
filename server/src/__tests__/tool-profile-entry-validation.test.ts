@@ -16,7 +16,7 @@ describeDatabase("tool profile entry validation", () => {
   const companyIds: string[] = [];
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-profile-entry-validation-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-profile-entry-validation-");
     db = createDb(database.connectionString);
   }, 20_000);
 

@@ -256,12 +256,12 @@ describeEmbeddedPostgres("company import transfer routes", () => {
   }
 
   beforeAll(async () => {
-    if (!externalTestDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-import-transfer-routes-");
+    if (!externalTestDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-import-transfer-routes-");
     db = createDb(externalTestDatabaseUrl ?? tempDb!.connectionString);
     // The mocked import result points at this company; the ledger's
     // company_id foreign key needs the row to exist.
     await db.insert(companies).values({ id: companyId, name: "Chunked Import Target", issuePrefix: `IT${companyId.slice(0, 6)}` });
-    spoolRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-import-transfer-spool-"));
+    spoolRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-import-transfer-spool-"));
     app = await createApp();
   });
 

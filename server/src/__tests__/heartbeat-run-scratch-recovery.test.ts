@@ -35,10 +35,10 @@ describeEmbeddedPostgres("heartbeat recovery sweeps orphaned run scratch", () =>
   let scratchRoot = "";
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-run-scratch-recovery-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-run-scratch-recovery-");
     db = createDb(tempDb.connectionString);
     originalTmpdir = process.env.TMPDIR;
-    scratchRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-scratch-root-"));
+    scratchRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-scratch-root-"));
     process.env.TMPDIR = scratchRoot;
   }, 20_000);
 

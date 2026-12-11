@@ -624,7 +624,7 @@ describe("worktree helpers", () => {
   });
 
   itEmbeddedPostgres("recognizes positive legacy database schema evidence", async () => {
-    const tempDb = await startEmbeddedPostgresTestDatabase("paperclip-worktree-legacy-evidence-");
+    const tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-worktree-legacy-evidence-");
     onTestFinished(() => tempDb.cleanup());
     const tempRoot = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "paperclip-worktree-legacy-config-"));
     try {
@@ -1145,7 +1145,7 @@ describe("worktree helpers", () => {
   });
 
   itEmbeddedPostgres("quarantines copied live execution state in seeded worktree databases", async () => {
-    const tempDb = await startEmbeddedPostgresTestDatabase("paperclip-worktree-quarantine-");
+    const tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-worktree-quarantine-");
     onTestFinished(() => tempDb.cleanup());
     const db = createDb(tempDb.connectionString);
     const companyId = randomUUID();
@@ -1566,7 +1566,7 @@ describe("worktree helpers", () => {
       const sourceConfigPath = path.join(sourceConfigDir, "config.json");
       const sourceKeyPath = path.join(sourceConfigDir, "secrets", "master.key");
       const worktreeHome = path.join(tempRoot, ".paperclip-worktrees");
-      const sourceDb = await startEmbeddedPostgresTestDatabase("paperclip-worktree-local-board-source-");
+      const sourceDb = await startEmbeddedPostgresTestDatabase("orchestrator-worktree-local-board-source-");
       onTestFinished(() => sourceDb.cleanup());
 
       await seedValidWorktreeSource(sourceDb.connectionString, {
@@ -1670,7 +1670,7 @@ describe("worktree helpers", () => {
       const sourceEnvPath = path.join(sourceConfigDir, ".env");
       const sourceKeyPath = path.join(sourceConfigDir, "secrets", "master.key");
       const worktreeHome = path.join(tempRoot, ".paperclip-worktrees");
-      const sourceCluster = await startEmbeddedPostgresTestDatabase("paperclip-worktree-auth-source-");
+      const sourceCluster = await startEmbeddedPostgresTestDatabase("orchestrator-worktree-auth-source-");
       const sourceUrl = new URL(sourceCluster.connectionString);
       sourceUrl.pathname = "/lagging_source";
       const sourceDb = { connectionString: sourceUrl.toString() };
@@ -2116,7 +2116,7 @@ describe("worktree helpers", () => {
     const originalOrchestratorConfig = process.env.PAPERCLIP_CONFIG;
     const currentDatabaseReservation = await reserveTestPort();
     const currentDatabasePort = currentDatabaseReservation.port;
-    const sourceDb = await startEmbeddedPostgresTestDatabase("paperclip-worktree-reseed-source-");
+    const sourceDb = await startEmbeddedPostgresTestDatabase("orchestrator-worktree-reseed-source-");
     onTestFinished(() => sourceDb.cleanup());
 
     try {
@@ -2478,7 +2478,7 @@ describe("worktree helpers", () => {
 
 describeEmbeddedPostgres("pauseSeededScheduledRoutines", () => {
   it("pauses only routines with enabled schedule triggers", async () => {
-    const tempDb = await startEmbeddedPostgresTestDatabase("paperclip-worktree-routines-");
+    const tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-worktree-routines-");
     const db = createDb(tempDb.connectionString);
     const companyId = randomUUID();
     const projectId = randomUUID();

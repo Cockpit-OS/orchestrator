@@ -44,7 +44,7 @@ describe.skipIf(!support.supported)("heartbeat resume of a removed task director
   beforeAll(async () => {
     database = await startEmbeddedPostgresTestDatabase("heartbeat-task-directory-restore-");
     db = createDb(database.connectionString);
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-heartbeat-task-directory-")));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-heartbeat-task-directory-")));
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterEach(async () => {
     await drainHeartbeatRunsToQuiescence(db, heartbeatService(db));

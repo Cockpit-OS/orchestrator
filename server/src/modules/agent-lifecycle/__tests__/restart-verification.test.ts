@@ -21,7 +21,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let companyId: string;
   const workers: Array<{ stop(): Promise<void> }> = [];
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-restart-verification-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-restart-verification-");
     db = createDb(database.connectionString, { maxConnections: 4 });
   }, 90_000);
   afterAll(async () => { await database?.cleanup(); });

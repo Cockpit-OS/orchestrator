@@ -10,9 +10,9 @@ import {
   runtimeRequestResponse,
 } from "../drivers/codex/codex-question-adapter.js";
 import {
-  parsePaperclipQuestionResponse,
-  parsePaperclipQuestionSet,
-  type PaperclipQuestionSet,
+  parseOrchestratorQuestionResponse,
+  parseOrchestratorQuestionSet,
+  type OrchestratorQuestionSet,
 } from "./question-set.js";
 import type { HarnessRuntimeRequest } from "./harness-driver.js";
 
@@ -52,8 +52,8 @@ describe("question adapter conformance fixtures", () => {
     const acpxQuestionSet = normalizeAcpFormElicitation(
       acpx.nativeRequest.params as AcpElicitationRequest,
     )?.questionSet;
-    const codexExpected = parsePaperclipQuestionSet(codex.canonicalQuestionSet);
-    const acpxExpected = parsePaperclipQuestionSet(acpx.canonicalQuestionSet);
+    const codexExpected = parseOrchestratorQuestionSet(codex.canonicalQuestionSet);
+    const acpxExpected = parseOrchestratorQuestionSet(acpx.canonicalQuestionSet);
 
     expect(codexQuestionSet).toEqual(codexExpected);
     expect(acpxQuestionSet).toEqual(acpxExpected);
@@ -61,10 +61,10 @@ describe("question adapter conformance fixtures", () => {
       questionPresentation(codexExpected),
     );
     expect(
-      parsePaperclipQuestionResponse(codexExpected, codex.canonicalResponse),
+      parseOrchestratorQuestionResponse(codexExpected, codex.canonicalResponse),
     ).toEqual(codex.canonicalResponse);
     expect(
-      parsePaperclipQuestionResponse(acpxExpected, acpx.canonicalResponse),
+      parseOrchestratorQuestionResponse(acpxExpected, acpx.canonicalResponse),
     ).toEqual(acpx.canonicalResponse);
   });
 
@@ -97,14 +97,14 @@ describe("question adapter conformance fixtures", () => {
         method: String(codex.nativeRequest.method),
       },
     };
-    const codexResponse = parsePaperclipQuestionResponse(
+    const codexResponse = parseOrchestratorQuestionResponse(
       codexQuestionSet,
       codex.canonicalResponse,
     );
     const normalizedAcpx = normalizeAcpFormElicitation(
       acpx.nativeRequest.params as AcpElicitationRequest,
     );
-    const acpxResponse = parsePaperclipQuestionResponse(
+    const acpxResponse = parseOrchestratorQuestionResponse(
       normalizedAcpx!.questionSet,
       acpx.canonicalResponse,
     );
@@ -119,7 +119,7 @@ describe("question adapter conformance fixtures", () => {
   });
 });
 
-function questionPresentation(questionSet: PaperclipQuestionSet): unknown {
+function questionPresentation(questionSet: OrchestratorQuestionSet): unknown {
   return {
     ...questionSet,
     questions: questionSet.questions.map(

@@ -68,7 +68,7 @@ it.each([
 ])("keeps $hold child failure observed and reports the original startup error", async ({ hold, shell, expected }) => {
   boundary.hold = hold;
   boundary.spawnErrors = [];
-  home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-readiness-"));
+  home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-readiness-"));
   vi.stubEnv("PAPERCLIP_HOME", home);
   vi.stubEnv("PAPERCLIP_MANAGED_RUNTIME_HTTPS", "off");
   vi.stubEnv("SHELL", shell);

@@ -14,7 +14,7 @@ describe.skipIf(!support.supported)("agent budget hold activity", () => {
   let db!: ReturnType<typeof createDb>;
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-agent-budget-hold-activity-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-agent-budget-hold-activity-");
     db = createDb(tempDb.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => {

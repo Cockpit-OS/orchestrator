@@ -24,7 +24,7 @@ describe("agent commentary browsing", () => {
   const query = (values: object = {}) => agentCommentaryQuerySchema.parse(values);
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-commentary-reader-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-commentary-reader-");
     db = createDb(temporary.connectionString);
     reader = agentCommentaryReader(db);
     await db.insert(companies).values([

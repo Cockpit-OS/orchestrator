@@ -32,7 +32,7 @@ suite("environment lease owner stamps (login/probe lease, teardown claim)", () =
   let environmentId = "";
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-environment-lease-owner-stamps-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-environment-lease-owner-stamps-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID();
     environmentId = randomUUID();

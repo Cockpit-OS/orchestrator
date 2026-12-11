@@ -15,7 +15,7 @@ import { KIMI_DISTRIBUTION_CLOSURE_SHA256 } from "../src/drivers/acpx/kimi-closu
 const run = promisify(execFile);
 
 test("installed Kimi setup is self-contained, rejects corrupt assets and cancels pending downloads", { timeout: 10_000 }, async t => {
-  const root = await realpath(await mkdtemp(join(tmpdir(), "paperclip-kimi-public-layout-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-kimi-public-layout-")));
   t.after(() => rm(root, { recursive: true, force: true }));
   const pkg = join(root, "package"), cli = join(pkg, "dist/vendor/orchestrator-runner/cli");
   await mkdir(cli, { recursive: true });
@@ -73,7 +73,7 @@ test("fresh archived installed provisioner downloads the exact closure, reuses i
   skip: process.env.PAPERCLIP_TEST_KIMI_PUBLIC_SETUP !== "1" && "Set PAPERCLIP_TEST_KIMI_PUBLIC_SETUP=1 for public registry downloads; no model calls or provider credentials",
   timeout: 180_000,
 }, async t => {
-  const root = await realpath(await mkdtemp(join(tmpdir(), "paperclip-kimi-public-setup-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-kimi-public-setup-")));
   t.after(() => rm(root, { recursive: true, force: true }));
   const packed = join(root, "packed"), pkg = join(packed, "package"), cli = join(pkg, "dist/vendor/orchestrator-runner/cli");
   await mkdir(cli, { recursive: true });

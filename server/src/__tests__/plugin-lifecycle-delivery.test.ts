@@ -40,7 +40,7 @@ describePostgres("durable plugin lifecycle delivery", () => {
   const deliveries = new Set<ReturnType<typeof registerPluginLifecycleDelivery>>();
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else database = await startEmbeddedPostgresTestDatabase("paperclip-plugin-delivery-");
+    else database = await startEmbeddedPostgresTestDatabase("orchestrator-plugin-delivery-");
     db = createDb(externalUrl ?? database.connectionString, { maxConnections: 4 });
   }, 90_000);
   afterAll(async () => { try { await db?.$client.end({ timeout: 1 }); } finally { await database?.cleanup(); } });

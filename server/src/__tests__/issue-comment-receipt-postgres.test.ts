@@ -15,7 +15,7 @@ describePostgres("accepted comment finalization", () => {
   let db: ReturnType<typeof createDb>;
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-comment-receipt-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-comment-receipt-");
     db = createDb(database.connectionString);
   }, 30_000);
   afterAll(async () => {

@@ -52,7 +52,7 @@ suite("environment_run_lease_active on the shared ownership path", () => {
   let sandboxEnvironmentId = "";
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-environment-run-lease-ownership-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-environment-run-lease-ownership-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID();
     agentId = randomUUID();

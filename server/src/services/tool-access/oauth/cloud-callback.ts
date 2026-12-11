@@ -17,7 +17,7 @@ import type { ConnectionGrantKind, ConnectToolAppResult } from "@cockpit-orchest
 import { getConnectableAppDefinition, recommendedDefaultsForApp } from "@cockpit-orchestrator/shared";
 import { badRequest, forbidden, HttpError, unprocessable } from "../../../errors.js";
 import { secretService } from "../../secrets.js";
-import { isPaperclipCloudConnectorStrategy, type PaperclipCloudConnector } from "../../paperclip-cloud-connector.js";
+import { isOrchestratorCloudConnectorStrategy, type OrchestratorCloudConnector } from "../../orchestrator-cloud-connector.js";
 
 import type { OAuthStateStore } from "./state.js";
 import type { OAuthCredentialStore } from "./credential-store.js";
@@ -34,7 +34,7 @@ type Dependencies = {
   refreshCatalog: RefreshConnectionCatalog;
   finishOAuthCatalogWithRecommendedDefaults: OAuthCatalogCompletion;
   store: Pick<OAuthCredentialStore, "createOrRotateOAuthSecret" | "syncCredentialBindings">;
-  currentCloudConnector: () => PaperclipCloudConnector | null;
+  currentCloudConnector: () => OrchestratorCloudConnector | null;
   syncGitHubGrantBindings: ReturnType<typeof createGitHubGrantContinuity>["syncGitHubGrantBindings"];
 };
 
@@ -42,7 +42,7 @@ export function createCloudOAuthCallback(db: Db, dependencies: Dependencies) {
   const { now, getConnectionRow, state, store, refreshCatalog, finishOAuthCatalogWithRecommendedDefaults, currentCloudConnector } = dependencies;
   const { consumeOAuthState, validateOAuthState, rejectPendingOAuthInteraction } = state;
   const { createOrRotateOAuthSecret, syncCredentialBindings } = store;
-  async function completePaperclipCloudConnectorCallback(input: {
+  async function completeOrchestratorCloudConnectorCallback(input: {
     state: string;
     claimId?: string | null;
     error?: string | null;
@@ -109,7 +109,7 @@ export function createCloudOAuthCallback(db: Db, dependencies: Dependencies) {
     const subjectAgentId = stateRow.subjectAgentId;
     if (
       !method ||
-      !isPaperclipCloudConnectorStrategy(method.oauthStrategy) ||
+      !isOrchestratorCloudConnectorStrategy(method.oauthStrategy) ||
       (!subjectUserId && !subjectAgentId)
     ) {
       throw badRequest(
@@ -505,5 +505,5 @@ export function createCloudOAuthCallback(db: Db, dependencies: Dependencies) {
       auth: null,
     };
   }
-  return completePaperclipCloudConnectorCallback;
+  return completeOrchestratorCloudConnectorCallback;
 }

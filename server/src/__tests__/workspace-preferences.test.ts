@@ -16,7 +16,7 @@ if (!support.supported) console.warn(`Workspace preference database tests unavai
   let db: ReturnType<typeof createDb>;
   let temp: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   beforeAll(async () => {
-    temp = await startEmbeddedPostgresTestDatabase("paperclip-workspace-preferences-");
+    temp = await startEmbeddedPostgresTestDatabase("orchestrator-workspace-preferences-");
     db = createDb(temp.connectionString);
   }, 30_000);
   afterAll(async () => { await temp?.cleanup(); });

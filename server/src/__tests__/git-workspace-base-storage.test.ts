@@ -11,7 +11,7 @@ describe("reconstructable base Git metadata", () => {
   let checkout: string;
   let exclude: string;
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-base-storage-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-base-storage-"));
     const source = path.join(root, "source");
     checkout = path.join(root, "checkout");
     await fs.mkdir(source);

@@ -23,7 +23,7 @@ describe("generate_image for OpenAI API-key Codex agents (N-12)", () => {
   const workspaces: string[] = [];
 
   beforeAll(async () => {
-    home = await realpath(await mkdtemp(path.join(os.tmpdir(), "paperclip-image-tool-home-")));
+    home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-image-tool-home-")));
     vi.stubEnv("PAPERCLIP_HOME", home);
     vi.stubEnv("PAPERCLIP_INSTANCE_ID", "image-tool-fixture");
     temporary = await startRecoveryPostgres("paperclip-image-tool-");
@@ -58,7 +58,7 @@ describe("generate_image for OpenAI API-key Codex agents (N-12)", () => {
       nativeIssueId: issueId, invocationSource: "assignment", triggerDetail: "system", responsibleUserId: "alice",
       contextSnapshot: { issueId, aiConnection } });
     await db.update(issues).set({ executionRunId: runId }).where(eq(issues.id, issueId));
-    const workspaceRoot = await realpath(await mkdtemp(path.join(os.tmpdir(), "paperclip-image-tool-ws-")));
+    const workspaceRoot = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-image-tool-ws-")));
     workspaces.push(workspaceRoot);
     const binding = { companyId, agentId, issueId, runId, workspaceRoot,
       imageGeneration: { connectionId: connection.connectionId, grantId: connection.grantId } };

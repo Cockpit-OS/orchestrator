@@ -38,7 +38,7 @@ describe("OpenCode local skill injection", () => {
   let configHome: string;
 
   beforeEach(async () => {
-    configHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-test-config-"));
+    configHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-test-config-"));
     vi.stubEnv("XDG_CONFIG_HOME", configHome);
   });
 
@@ -108,7 +108,7 @@ describe("OpenCode local skill injection", () => {
   });
 
   it("injects runtime skills into the configured child HOME", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-configured-home-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-configured-home-"));
     const processHome = path.join(root, "process-home");
     const configuredHome = path.join(root, "configured-home");
     const workspace = path.join(root, "workspace");
@@ -178,7 +178,7 @@ describe("OpenCode local skill injection", () => {
   });
 
   it.each([false, true])("preserves API billing in streamed usage and final results without leaking keys (timedOut=%s)", async (timedOut) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-openrouter-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-openrouter-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "opencode");
     const apiKey = "openrouter-test-secret";

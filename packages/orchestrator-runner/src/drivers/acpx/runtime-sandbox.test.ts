@@ -566,7 +566,7 @@ it("refreshes Copilot native instructions privately on every admission, includin
 });
 
 async function sandboxFixture(agent: "pi" | "claude" | "codex" | "grok" | "cursor" | "copilot" | "antigravity") {
-  const root = await mkdtemp(join(tmpdir(), "paperclip-acpx-sandbox-"));
+  const root = await mkdtemp(join(tmpdir(), "orchestrator-acpx-sandbox-"));
   temporaryDirectories.push(root);
   const workspace = join(root, "workspace");
   const runtimeDirectory = join(root, "runtime");

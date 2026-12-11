@@ -45,10 +45,10 @@ describeEmbeddedPostgres("company skill import authorization routes", () => {
 
   beforeAll(async () => {
     process.env.PAPERCLIP_AGENT_JWT_SECRET = "company-skills-import-authz-test-secret";
-    paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-company-skills-import-authz-home-"));
+    paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-company-skills-import-authz-home-"));
     process.env.PAPERCLIP_HOME = paperclipHome;
     process.env.PAPERCLIP_INSTANCE_ID = "default";
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-company-skills-import-authz-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-company-skills-import-authz-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 

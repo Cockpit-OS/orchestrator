@@ -754,7 +754,7 @@ describe("Capability clean-room chat server", () => {
     );
 
     expect(guard?.outcome).toBe("no_real_paperclip_request");
-    expect(guard?.reason).toContain("Real Paperclip API requests: 0");
+    expect(guard?.reason).toContain("Real Orchestrator API requests: 0");
     expect(guard?.reason).toContain("Child PAPERCLIP_* environment keys: none");
     // Every request this test made went to its own loopback server.
     expect(requestedUrls.every((url) => url.startsWith(origin))).toBe(true);

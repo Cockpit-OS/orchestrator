@@ -17,7 +17,7 @@ describe.skipIf(!support.supported)("scheduled deadline database queries", () =>
   let db: Db;
   beforeAll(async () => {
     if (external) await applyPendingMigrations(external);
-    else database = await startEmbeddedPostgresTestDatabase("paperclip-scheduled-deadlines");
+    else database = await startEmbeddedPostgresTestDatabase("orchestrator-scheduled-deadlines");
     db = createDb(external ?? database.connectionString);
   }, 30_000);
   afterEach(() => vi.useRealTimers());

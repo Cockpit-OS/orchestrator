@@ -31,7 +31,7 @@ import {
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-cli-plugin-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-cli-plugin-"));
   tempDirs.push(dir);
   return dir;
 }

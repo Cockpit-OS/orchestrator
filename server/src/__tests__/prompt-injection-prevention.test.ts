@@ -27,9 +27,9 @@ import { validateToolContent } from "../services/tool-content-guards.js";
 import { deliverBudgetEnforcement, flushBudgetEvaluationWork } from "../services/budgets.js";
 let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>, db: ReturnType<typeof createDb>, home: string;
 beforeAll(async () => {
-  home = await realpath(await mkdtemp(path.join(os.tmpdir(), "paperclip-injection-")));
+  home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-injection-")));
   vi.stubEnv("PAPERCLIP_HOME", home); vi.stubEnv("PAPERCLIP_INSTANCE_ID", "injection-fixture");
-  database = await startEmbeddedPostgresTestDatabase("paperclip-injection-db-"); db = createDb(database.connectionString);
+  database = await startEmbeddedPostgresTestDatabase("orchestrator-injection-db-"); db = createDb(database.connectionString);
 }, 90000);
 afterAll(async () => { await database?.cleanup(); vi.unstubAllEnvs(); if (home) await rm(home, { recursive: true, force: true }); });
 const outcome: PromptInjectionProviderOutcome = { verdict: { violation: false, findings: [] }, receipt: { ...providerUsageReceipt(),

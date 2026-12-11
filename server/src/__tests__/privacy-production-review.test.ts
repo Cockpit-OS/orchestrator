@@ -19,7 +19,7 @@ describe("private task production review", () => {
   let fixtureCompanyNumber = 0;
   beforeAll(async () => {
     process.env.PAPERCLIP_ISSUE_PRIVACY_MODE = "enforce";
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-private-review-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-private-review-");
     db = createDb(tempDb.connectionString);
     // Load the current route dependency graph during setup, outside assertion timeouts.
     await Promise.all([import("../routes/issues.js"), import("../routes/projects.js")]);

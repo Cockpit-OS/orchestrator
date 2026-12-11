@@ -898,7 +898,7 @@ describeEmbeddedPostgres(
 
     beforeAll(async () => {
       if (!externalTestDatabaseUrl) tempDb = await startEmbeddedPostgresTestDatabase(
-        "paperclip-low-trust-red-team-routes-",
+        "orchestrator-low-trust-red-team-routes-",
       );
       db = createDb(externalTestDatabaseUrl ?? tempDb!.connectionString);
     }, 20_000);

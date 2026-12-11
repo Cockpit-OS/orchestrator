@@ -1,6 +1,6 @@
 import type { ConnectionIntentInteraction } from "./issue.js";
 import type { ToolConnection } from "./tool-access.js";
-import type { AskUserQuestionsQuestion, PaperclipQuestionSetPayload } from "./issue.js";
+import type { AskUserQuestionsQuestion, OrchestratorQuestionSetPayload } from "./issue.js";
 import type { RemoteMcpConnectorId } from "../remote-mcp-connectors.js";
 
 /** A saved setup's next human step. This is not an authorization grant. */
@@ -65,7 +65,7 @@ export interface ConnectionsSearchResult {
   instruction?: string;
   providerQuestion?: AskUserQuestionsQuestion;
   /** Canonical native form of the same provider choice; IDs and disclosure are identical. */
-  providerQuestionSet?: PaperclipQuestionSetPayload;
+  providerQuestionSet?: OrchestratorQuestionSetPayload;
   selectionInteractionId?: string;
 }
 

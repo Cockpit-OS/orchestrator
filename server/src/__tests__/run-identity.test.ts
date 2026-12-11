@@ -13,7 +13,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
   beforeAll(async () => {
     if (externalDatabaseUrl) { await applyPendingMigrations(externalDatabaseUrl); db = createDb(externalDatabaseUrl); }
     else {
-      database = await startEmbeddedPostgresTestDatabase("paperclip-run-identity-");
+      database = await startEmbeddedPostgresTestDatabase("orchestrator-run-identity-");
       db = createDb(database.connectionString);
     }
   }, 30_000);

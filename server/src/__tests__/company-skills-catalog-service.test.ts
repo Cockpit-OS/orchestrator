@@ -81,7 +81,7 @@ describeEmbeddedPostgres("companySkillService.installFromCatalog", () => {
   let db!: ReturnType<typeof createDb>;
   let svc!: Awaited<ReturnType<typeof createService>>;
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
-  let oldPaperclipHome: string | undefined;
+  let oldOrchestratorHome: string | undefined;
   const cleanupDirs = new Set<string>();
 
   async function createService() {
@@ -101,14 +101,14 @@ describeEmbeddedPostgres("companySkillService.installFromCatalog", () => {
   }
 
   beforeAll(async () => {
-    oldPaperclipHome = process.env.PAPERCLIP_HOME;
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-company-skills-catalog-");
+    oldOrchestratorHome = process.env.PAPERCLIP_HOME;
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-company-skills-catalog-");
     db = createDb(tempDb.connectionString);
     svc = await createService();
   }, process.env.PAPERCLIP_TEST_POSTGRES_ADMIN_URL ? 90_000 : 20_000);
 
   beforeEach(async () => {
-    const home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-catalog-home-"));
+    const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-catalog-home-"));
     cleanupDirs.add(home);
     process.env.PAPERCLIP_HOME = home;
     mockCatalogService.getCatalogSkillOrThrow.mockReturnValue(sampleCatalogSkill);
@@ -140,8 +140,8 @@ describeEmbeddedPostgres("companySkillService.installFromCatalog", () => {
   });
 
   afterAll(async () => {
-    if (oldPaperclipHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = oldPaperclipHome;
+    if (oldOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
+    else process.env.PAPERCLIP_HOME = oldOrchestratorHome;
     await tempDb?.cleanup();
   });
 
@@ -558,7 +558,7 @@ describeEmbeddedPostgres("companySkillService.installFromCatalog", () => {
 
   it("rejects duplicate slug conflicts", async () => {
     const companyId = await createCompany();
-    const skillDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-existing-skill-"));
+    const skillDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-existing-skill-"));
     cleanupDirs.add(skillDir);
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "# Existing\n", "utf8");
     await db.insert(companySkills).values({

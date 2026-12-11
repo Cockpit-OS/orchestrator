@@ -1114,7 +1114,7 @@ const recoveryFakeCodex = resolve(
   () => {
     it("uses scoped latest checkpoints, preserves progress barriers, and guards bootstrap persistence after the row lock", async () => {
       const database = await startEmbeddedPostgresTestDatabase(
-        "paperclip-native-resume-selection-",
+        "orchestrator-native-resume-selection-",
       );
       const db = createDb(database.connectionString);
       try {

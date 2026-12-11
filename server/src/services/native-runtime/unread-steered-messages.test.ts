@@ -27,7 +27,7 @@ describeEmbeddedPostgres("unread steered messages", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-unread-steered-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-unread-steered-");
     db = createDb(tempDb.connectionString);
   }, 120_000);
 

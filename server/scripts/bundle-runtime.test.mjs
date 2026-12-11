@@ -20,7 +20,7 @@ describe("bundleRuntime", () => {
   let root;
 
   beforeEach(() => {
-    root = realpathSync(mkdtempSync(path.join(tmpdir(), "paperclip-bundle-runtime-")));
+    root = realpathSync(mkdtempSync(path.join(tmpdir(), "orchestrator-bundle-runtime-")));
     const pkg = path.join(root, "packages", "fixture");
     write(path.join(pkg, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/fixture", type: "module", exports: { ".": "./src/index.ts" } }));
     write(path.join(pkg, "src", "asset.txt"), "asset beside its source\n");

@@ -709,7 +709,7 @@ describe("startServer feedback export wiring", () => {
     const originalHome = process.env.PAPERCLIP_HOME;
     const originalManaged = process.env.PAPERCLIP_MANAGED_CONFIG;
     const originalStorage = process.env.PAPERCLIP_STORAGE_PROVIDER;
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paperclip-cloud-refusal-"));
+    const tempHome = mkdtempSync(path.join(tmpdir(), "orchestrator-cloud-refusal-"));
     process.env.PAPERCLIP_HOME = tempHome;
     process.env.PAPERCLIP_MANAGED_CONFIG = JSON.stringify({
       v: 1, mode: "cloud", catalogVersion: "2026.720.0", features: {}, plugins: { autoInstall: [] },
@@ -740,7 +740,7 @@ describe("startServer feedback export wiring", () => {
   it("rejects missing effective Cloud storage after the snapshot and before local signing mutations", async () => {
     const realConfig = await vi.importActual<typeof import("../config.js")>("../config.js");
     const { setCloudRuntimeConfigSnapshot } = await import("../services/cloud-runtime-config-snapshot.js");
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paperclip-cloud-storage-refusal-"));
+    const tempHome = mkdtempSync(path.join(tmpdir(), "orchestrator-cloud-storage-refusal-"));
     vi.stubEnv("PAPERCLIP_HOME", tempHome);
     vi.stubEnv("PAPERCLIP_MANAGED_CONFIG", JSON.stringify({ v: 1, mode: "cloud", catalogVersion: "2026.720.0", features: {}, plugins: { autoInstall: [] } }));
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "12345678901234567890123456789012");
@@ -1297,7 +1297,7 @@ describe("startServer feedback export wiring", () => {
   it("starts without PAPERCLIP_DECISION_SIGNING_SECRET by generating a persisted key", async () => {
     const originalHome = process.env.PAPERCLIP_HOME;
     const originalInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paperclip-decision-key-"));
+    const tempHome = mkdtempSync(path.join(tmpdir(), "orchestrator-decision-key-"));
     process.env.PAPERCLIP_HOME = tempHome;
     process.env.PAPERCLIP_INSTANCE_ID = "default";
     delete process.env.PAPERCLIP_DECISION_SIGNING_SECRET;
@@ -1322,7 +1322,7 @@ describe("startServer feedback export wiring", () => {
   it("repairs permissive permissions on an existing generated decision signing key", async () => {
     const originalHome = process.env.PAPERCLIP_HOME;
     const originalInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paperclip-decision-key-mode-"));
+    const tempHome = mkdtempSync(path.join(tmpdir(), "orchestrator-decision-key-mode-"));
     const keyPath = path.join(tempHome, "instances", "default", "secrets", "decision-signing.key");
     const existingKey = Buffer.alloc(32, 7).toString("base64");
     mkdirSync(path.dirname(keyPath), { recursive: true, mode: 0o777 });
@@ -1354,7 +1354,7 @@ describe("startServer feedback export wiring", () => {
 
     const originalHome = process.env.PAPERCLIP_HOME;
     const originalInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paperclip-decision-key-symlink-"));
+    const tempHome = mkdtempSync(path.join(tmpdir(), "orchestrator-decision-key-symlink-"));
     const keyPath = path.join(tempHome, "instances", "default", "secrets", "decision-signing.key");
     const plantedTarget = path.join(tempHome, "planted.key");
     const plantedKey = Buffer.alloc(32, 9).toString("base64");

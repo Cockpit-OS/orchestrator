@@ -59,7 +59,7 @@ describeEmbeddedPostgres("nested repository clone migration", () => {
     if (external) await applyPendingMigrations(external);
     else database = await startEmbeddedPostgresTestDatabase("nested-clone-migration-");
     db = createDb(external ?? database!.connectionString);
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-nested-migration-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-nested-migration-"));
     process.env.PAPERCLIP_HOME = path.join(root, "home");
     process.env.PAPERCLIP_INSTANCE_ID = "default";
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "51".repeat(32));

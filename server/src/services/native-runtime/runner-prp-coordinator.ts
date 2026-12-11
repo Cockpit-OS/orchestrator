@@ -11,7 +11,7 @@ import {
 } from "@cockpit-orchestrator/db";
 import {
   DurablePrpControlPlane,
-  type PaperclipSemanticToolDefinition,
+  type OrchestratorSemanticToolDefinition,
   type PrpStructuredRunResult,
   type PrpTerminalState,
 } from "../../vendor/orchestrator-runner/index.js";
@@ -50,7 +50,7 @@ export interface PreparedRunnerPrpSession {
   readonly connectUrl: string;
   /** One-use secret. Pass it only through the runner's protected bootstrap channel. */
   readonly bootstrapTicket: string;
-  readonly semanticTools: readonly PaperclipSemanticToolDefinition[];
+  readonly semanticTools: readonly OrchestratorSemanticToolDefinition[];
   queueCommand(
     type: string,
     payload?: Record<string, unknown>,

@@ -1,4 +1,4 @@
-export type PaperclipSemanticActionId =
+export type OrchestratorSemanticActionId =
   | "search_api"
   | "call_api"
   | "set_task_title"
@@ -51,32 +51,32 @@ export type PaperclipSemanticActionId =
   | "comment_on_approval"
   | "schedule_wake";
 
-export type PaperclipSemanticActionPlacement = "always" | "optional";
-export type PaperclipSemanticActionMode =
+export type OrchestratorSemanticActionPlacement = "always" | "optional";
+export type OrchestratorSemanticActionMode =
   "standard" | "ask" | "planning" | "skill_test";
-export type PaperclipSemanticActionEffect = "read" | "write" | "governance";
+export type OrchestratorSemanticActionEffect = "read" | "write" | "governance";
 
-export type PaperclipJsonValue =
+export type OrchestratorJsonValue =
   | null
   | boolean
   | number
   | string
-  | readonly PaperclipJsonValue[]
-  | { readonly [key: string]: PaperclipJsonValue };
+  | readonly OrchestratorJsonValue[]
+  | { readonly [key: string]: OrchestratorJsonValue };
 
 /** The JSON Schema subset used by the v1 semantic action catalog. */
-export interface PaperclipJsonSchema {
+export interface OrchestratorJsonSchema {
   readonly type?: string | readonly string[];
   readonly title?: string;
   readonly description?: string;
-  readonly properties?: Readonly<Record<string, PaperclipJsonSchema>>;
+  readonly properties?: Readonly<Record<string, OrchestratorJsonSchema>>;
   readonly required?: readonly string[];
-  readonly additionalProperties?: boolean | PaperclipJsonSchema;
-  readonly items?: PaperclipJsonSchema;
-  readonly enum?: readonly PaperclipJsonValue[];
-  readonly const?: PaperclipJsonValue;
-  readonly oneOf?: readonly PaperclipJsonSchema[];
-  readonly anyOf?: readonly PaperclipJsonSchema[];
+  readonly additionalProperties?: boolean | OrchestratorJsonSchema;
+  readonly items?: OrchestratorJsonSchema;
+  readonly enum?: readonly OrchestratorJsonValue[];
+  readonly const?: OrchestratorJsonValue;
+  readonly oneOf?: readonly OrchestratorJsonSchema[];
+  readonly anyOf?: readonly OrchestratorJsonSchema[];
   readonly minimum?: number;
   readonly maximum?: number;
   readonly minLength?: number;
@@ -86,24 +86,24 @@ export interface PaperclipJsonSchema {
   readonly uniqueItems?: boolean;
   readonly pattern?: string;
   readonly format?: string;
-  readonly default?: PaperclipJsonValue;
+  readonly default?: OrchestratorJsonValue;
 }
 
 /**
  * A transport-neutral declaration. Catalog membership never grants discovery
  * or invocation authority; a run-scoped authorization layer must do that.
  */
-export interface PaperclipSemanticActionDescriptor {
+export interface OrchestratorSemanticActionDescriptor {
   readonly schema: "paperclip.semantic-action.v1";
-  readonly operationId: PaperclipSemanticActionId;
+  readonly operationId: OrchestratorSemanticActionId;
   readonly version: 1;
   readonly title: string;
   readonly description: string;
-  readonly placement: PaperclipSemanticActionPlacement;
-  readonly effect: PaperclipSemanticActionEffect;
+  readonly placement: OrchestratorSemanticActionPlacement;
+  readonly effect: OrchestratorSemanticActionEffect;
   readonly requiredClaims: readonly string[];
-  readonly allowedModes: readonly PaperclipSemanticActionMode[];
+  readonly allowedModes: readonly OrchestratorSemanticActionMode[];
   readonly allowedRoles?: readonly string[];
-  readonly inputSchema: PaperclipJsonSchema;
-  readonly outputSchema: PaperclipJsonSchema;
+  readonly inputSchema: OrchestratorJsonSchema;
+  readonly outputSchema: OrchestratorJsonSchema;
 }

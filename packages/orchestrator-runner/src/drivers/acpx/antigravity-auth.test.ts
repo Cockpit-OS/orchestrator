@@ -25,7 +25,7 @@ afterEach(async () => {
 });
 
 async function fixture(mode = "success") {
-  const home = await realpath(await mkdtemp(join(tmpdir(), "paperclip-antigravity-login-test-"))); roots.push(home);
+  const home = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-antigravity-login-test-"))); roots.push(home);
   const peer = join(home, "peer.cjs");
   await writeFile(peer, `
 const fs = require('node:fs');
@@ -87,7 +87,7 @@ function googleIdentity(emailVerified = true) {
 
 describe("Antigravity setup-only Google authentication", () => {
   it.each(["network", "unverified"])("preserves an OAuth rotation when userinfo %s verification fails", async failure => {
-    const home = await realpath(await mkdtemp(join(tmpdir(), "paperclip-antigravity-rotation-test-"))); roots.push(home);
+    const home = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-antigravity-rotation-test-"))); roots.push(home);
     const { mkdir } = await import("node:fs/promises");
     await mkdir(join(home, "antigravity-acp"), { mode: 0o700 });
     const token = join(home, "antigravity-acp", "acp_token.json");

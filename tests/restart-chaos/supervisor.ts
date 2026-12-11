@@ -24,8 +24,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { prepareControllerDatabase } from "../runner-e2e/controller-database.js";
 import { CONTROLLER_READY_BY_MS, replaceController, type ControllerOutageReceipt } from "../runner-e2e/controller-outage.js";
 import {
-  assertIsolatedServerEnvironment, buildPaperclipServerEnvironment, buildRunnerE2EProcessEnvironment,
-  resolvePaperclipRunnerBinaryForHarness,
+  assertIsolatedServerEnvironment, buildOrchestratorServerEnvironment, buildRunnerE2EProcessEnvironment,
+  resolveOrchestratorRunnerBinaryForHarness,
 } from "../runner-e2e/harness-env.js";
 import { reserveRunnerE2EServerPort } from "../runner-e2e/ports.js";
 import { createRunnerE2ETemporaryRoot, prepareRunnerE2EServerConfig } from "../runner-e2e/server-config.js";
@@ -186,7 +186,7 @@ export class ChaosSupervisor {
   private async prepareServerEnvironment(root: string): Promise<void> {
     const { temporaryRoot, home, configPath } = this.paths;
     const extraEnvironment = this.extraEnvironment;
-    const runnerBinary = resolvePaperclipRunnerBinaryForHarness(
+    const runnerBinary = resolveOrchestratorRunnerBinaryForHarness(
       [{ profile: { generation: "native" } } as unknown as MatrixExecution], root);
     // One provider PATH per checkout: the older build keeps its own pinned Codex.
     const providerRoot = root === this.repositoryRoot ? temporaryRoot : path.join(temporaryRoot, "upgrade-from");
@@ -213,7 +213,7 @@ export class ChaosSupervisor {
       PAPERCLIP_IN_WORKTREE: "false",
       ...extraEnvironment,
     };
-    const environment = buildPaperclipServerEnvironment(source, overrides);
+    const environment = buildOrchestratorServerEnvironment(source, overrides);
     assertIsolatedServerEnvironment(environment, { temporaryRoot, paperclipHome: home, configPath });
     this.environment = Object.fromEntries(Object.entries(environment).filter((entry): entry is [string, string] => entry[1] !== undefined));
     await prepareSourceServerDependencies(root, this.environment, false);

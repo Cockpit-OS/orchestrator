@@ -27,7 +27,7 @@ if (!support.supported) console.warn(`Monitor publication database unavailable: 
   beforeAll(async () => {
     if (external) db = createDb(external);
     else {
-      temporary = await startEmbeddedPostgresTestDatabase("paperclip-monitor-publications-");
+      temporary = await startEmbeddedPostgresTestDatabase("orchestrator-monitor-publications-");
       db = createDb(temporary.connectionString);
     }
     await db.insert(authUsers).values({ id: "requester", name: "Requester", email: "requester@example.test", createdAt: new Date(), updatedAt: new Date() });

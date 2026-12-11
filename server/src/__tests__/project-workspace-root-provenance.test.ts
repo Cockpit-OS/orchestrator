@@ -19,9 +19,9 @@ const support = await getEmbeddedPostgresTestSupport();
   let root: string;
   beforeAll(async () => {
     vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
-    database = await startEmbeddedPostgresTestDatabase("paperclip-configured-provenance-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-configured-provenance-");
     db = createDb(database.connectionString);
-    root = await mkdtemp(path.join(tmpdir(), "paperclip-configured-provenance-"));
+    root = await mkdtemp(path.join(tmpdir(), "orchestrator-configured-provenance-"));
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => {
     vi.unstubAllEnvs();

@@ -49,7 +49,7 @@ suite("held interrupted preparations on the shared ownership path", () => {
   let companyId = "", agentId = "", environmentId = "";
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-interrupted-preparation-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-interrupted-preparation-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID(); agentId = randomUUID(); environmentId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "IPH",

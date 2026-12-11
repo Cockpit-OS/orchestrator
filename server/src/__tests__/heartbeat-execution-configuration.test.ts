@@ -131,7 +131,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
   beforeAll(async () => {
     temporary = await startRecoveryPostgres("heartbeat-execution-config-");
     db = createDb(temporary.connectionString);
-    home = await mkdtemp(path.join(tmpdir(), "paperclip-execution-skills-"));
+    home = await mkdtemp(path.join(tmpdir(), "orchestrator-execution-skills-"));
     process.env.PAPERCLIP_HOME = home;
     heartbeat = heartbeatService(db);
     // Exercise real preparation for a managed-capable adapter without calling a provider.
@@ -231,7 +231,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
 
   it.each(["agent", "stored task override"] as const)("uses operator preconfigured mode despite %s configuration", async source => {
     const f = await seed(true);
-    const nativeHome = await mkdtemp(path.join(tmpdir(), "paperclip-preconfigured-preparation-"));
+    const nativeHome = await mkdtemp(path.join(tmpdir(), "orchestrator-preconfigured-preparation-"));
     const workspace = path.join(nativeHome, "workspace");
     await mkdir(workspace);
     process.env.PAPERCLIP_HOME = nativeHome;

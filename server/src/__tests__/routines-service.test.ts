@@ -74,7 +74,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
 
   beforeAll(async () => {
     process.env.PAPERCLIP_API_URL = "http://localhost:3100";
-    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-routines-service-");
+    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-routines-service-");
     db = createDb(externalUrl ?? tempDb!.connectionString);
   }, 20_000);
 

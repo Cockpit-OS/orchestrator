@@ -13,7 +13,7 @@ afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) awai
 describe("managed GitHub launchers", () => {
 
   it("uses a private interpreter without selecting Node from PATH", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-interpreter-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-interpreter-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const managed = path.join(root, "managed"), real = path.join(root, "real");
     await mkdir(managed); await mkdir(real);
@@ -37,7 +37,7 @@ describe("managed GitHub launchers", () => {
     },
   );
   it.each([false, true])("rejects a PATH shim that re-enters the same helper before it can recurse (broker file: %s)", async brokerFile => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-recursion-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-recursion-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const managed = path.join(root, "managed"), shim = path.join(root, "shim"), calls = path.join(root, "calls");
     await mkdir(managed); await mkdir(shim);
@@ -60,7 +60,7 @@ process.exit(result.status ?? 98);
   });
 
   it("snapshots a staged tree and reports unstaged files without capturing GitHub credentials", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-snapshot-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-snapshot-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const bin = path.join(root, "managed"), repo = path.join(root, "repo");
     await mkdir(bin); await mkdir(repo);
@@ -89,7 +89,7 @@ process.exit(result.status ?? 98);
   });
 
   it.each(["missing", "absent", "unavailable", "rejected"])("commits local work without an identity when GitHub access is %s", async (access) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-default-author-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-default-author-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const bin = path.join(root, "managed");
     await mkdir(bin);
@@ -120,7 +120,7 @@ process.exit(result.status ?? 98);
     await expect(exec("git", ["-C", root, "config", "--local", "--get", "user.email"])).rejects.toThrow();
   });
   it.each(["repository", "command"])("uses explicit %s identity for local commits without managed credentials", async (identitySource) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-local-identity-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-local-identity-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const bin = path.join(root, "managed");
     await mkdir(bin);
@@ -143,7 +143,7 @@ process.exit(result.status ?? 98);
   });
 
   it.each(["broker-offline", "config-unwritable", "capability-rejected"])("keeps real local Git usable when %s", async (failure) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-failure-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-failure-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const bin = path.join(root, "managed");
     await mkdir(bin);
@@ -171,7 +171,7 @@ process.exit(result.status ?? 98);
   }, 15_000); // broker-offline retries the transport twice per command before it falls back
 
   it("explains unavailable access while allowing local work without credentials", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-diagnostic-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-diagnostic-"));
     cleanups.push(() => rm(root, {recursive:true,force:true}));
     const bin = path.join(root,"managed"), realBin = path.join(root,"real");
     await mkdir(bin); await mkdir(realBin);
@@ -190,7 +190,7 @@ process.exit(result.status ?? 98);
     expect(result.stderr).not.toMatch(/host-token|must-not-be-used|run-capability/);
   });
   it("sends repository creation and forks to the connection's tools when a connection is in use", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-repository-tools-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-repository-tools-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const bin = path.join(root, "managed"), realBin = path.join(root, "real");
     await mkdir(bin); await mkdir(realBin);
@@ -226,7 +226,7 @@ process.exit(result.status ?? 98);
     expect(JSON.parse((await gh("repo", "create", "demo")).stdout)).toEqual({ args: ["repo", "create", "demo"], token: null });
   });
   it.each(["before-write", "partial-write"])("keeps Git and managed credentials available after a %s failure", async (failure) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-default-write-failure-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-default-write-failure-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const bin = path.join(root, "managed"), realBin = path.join(root, "real");
     await mkdir(bin); await mkdir(realBin);
@@ -270,7 +270,7 @@ fs.writeFileSync = (file, ...args) => {
       res.writeHead(200, {"content-type":"application/json"}); res.write('{"status":'); setTimeout(() => res.socket?.destroy(), 20);
     }],
   ])("retries when the %s and still uses managed credentials", async (_label, fail) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-retry-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-retry-"));
     cleanups.push(() => rm(root, {recursive:true,force:true}));
     const bin = path.join(root,"managed"), realBin = path.join(root,"real");
     await mkdir(bin); await mkdir(realBin);
@@ -293,7 +293,7 @@ fs.writeFileSync = (file, ...args) => {
     expect(result.stderr).not.toMatch(/host-token|run-capability/);
   });
   it("captures each command's identity and clears host credentials when the next person has none", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-launcher-test-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-launcher-test-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const bin = path.join(root, "managed"), realBin = path.join(root, "real"), repo = path.join(root, "repo");
     for (const dir of [bin, realBin, repo, path.join(bin, "gh-config")]) await mkdir(dir, { recursive: true });
@@ -366,7 +366,7 @@ process.stdout.write(JSON.stringify({identity, token:process.env.GH_TOKEN ?? nul
     expect(env.GIT_AUTHOR_NAME).toBe("");
   });
   it("keeps local Git commands off the broker and still asks for the rest", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-github-local-skip-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-github-local-skip-"));
     cleanups.push(() => rm(root, { recursive: true, force: true }));
     const bin = path.join(root, "managed");
     await mkdir(bin);
@@ -414,7 +414,7 @@ process.stdout.write(JSON.stringify({identity, token:process.env.GH_TOKEN ?? nul
 });
 
 it("captures the current task broker file once per invocation and never falls back to inherited authority", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-task-github-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-task-github-"));
   cleanups.push(() => rm(root, { recursive: true, force: true }));
   const bin = path.join(root, "managed"), real = path.join(root, "real");
   await mkdir(bin); await mkdir(real);

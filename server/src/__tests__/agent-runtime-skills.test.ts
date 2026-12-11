@@ -22,8 +22,8 @@ describeDatabase("skill runtime invalidation", () => {
   let skillId: string;
   let key: string;
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-runtime-skills-"); db = createDb(database.connectionString);
-    home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-skills-home-"));
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-runtime-skills-"); db = createDb(database.connectionString);
+    home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-skills-home-"));
   }, 90_000);
   afterAll(async () => { await database?.cleanup(); await fs.rm(home, { recursive: true, force: true }); });
   afterEach(() => vi.unstubAllEnvs());

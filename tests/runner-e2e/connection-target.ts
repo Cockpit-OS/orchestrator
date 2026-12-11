@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import type { APIRequestContext } from "@playwright/test";
 import { reserveRunnerE2EServerPort } from "./ports.js";
-import { resolvePaperclipRunnerBinaryForHarness } from "./harness-env.js";
+import { resolveOrchestratorRunnerBinaryForHarness } from "./harness-env.js";
 import { runnerE2ETypeScriptProcessArgs } from "./web-server-command.js";
 import { ConnectionBlock, ConnectionFailure, targetOrigin, type ConnectionConfig } from "./connection-config.js";
 import type { MatrixExecution } from "./types.js";
@@ -91,7 +91,7 @@ export async function startConnectionTarget(config: ConnectionConfig, executions
     Object.assign(env, {
       PAPERCLIP_HOME: home, PAPERCLIP_INSTANCE_ID: instance, PAPERCLIP_CONFIG: path.join(home, "instances", instance, "config.json"),
       PAPERCLIP_RUNNER_E2E_TEMP_ROOT: root, PAPERCLIP_RUNNER_E2E_PORT: String(port), PAPERCLIP_RUNNER_E2E_SERVER_LOG: path.join(root, "server.log"),
-      PAPERCLIP_RUNNER_BINARY: resolvePaperclipRunnerBinaryForHarness(executions, repositoryRoot),
+      PAPERCLIP_RUNNER_BINARY: resolveOrchestratorRunnerBinaryForHarness(executions, repositoryRoot),
       PAPERCLIP_VITE_CACHE_DIR: path.join(root, "vite-cache"), PAPERCLIP_ANNOUNCEMENTS_ENABLED: "false",
       PAPERCLIP_AGENT_JWT_SECRET: randomBytes(48).toString("hex"), PAPERCLIP_DECISION_SIGNING_SECRET: randomBytes(48).toString("hex"),
       PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: randomBytes(48).toString("hex"), BETTER_AUTH_SECRET: randomBytes(48).toString("hex"),

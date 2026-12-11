@@ -68,7 +68,7 @@ const support = await getEmbeddedPostgresTestSupport();
   };
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-managed-plugin-environment-rows-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-managed-plugin-environment-rows-");
     db = createDb(database.connectionString);
   }, 90_000);
   afterAll(async () => { await database?.cleanup(); });

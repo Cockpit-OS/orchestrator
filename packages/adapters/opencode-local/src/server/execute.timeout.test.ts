@@ -33,7 +33,7 @@ const failed: RunProcessResult = {
 describe("OpenCode timeout reporting", () => {
   let dir: string;
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-timeout-"));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-timeout-"));
     vi.stubEnv("XDG_CONFIG_HOME", dir);
     mocks.process.mockReset().mockResolvedValue(failed);
     mocks.restore.mockReset().mockResolvedValue(undefined);

@@ -30,9 +30,9 @@ describe("codex ACP lane model CLI floor", () => {
   let cwd: string;
 
   beforeEach(async () => {
-    cwd = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-acp-version-"));
-    vi.stubEnv("CODEX_HOME", await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-acp-home-")));
-    vi.stubEnv("PAPERCLIP_HOME", await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-acp-instance-")));
+    cwd = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-acp-version-"));
+    vi.stubEnv("CODEX_HOME", await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-acp-home-")));
+    vi.stubEnv("PAPERCLIP_HOME", await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-acp-instance-")));
     vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
   });
 

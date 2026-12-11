@@ -14,7 +14,7 @@ import { resolveExternalTestDatabaseUrl } from "../../../lib/dedicated-test-data
 import { subscribeDatabaseWork } from "@cockpit-orchestrator/db/work-signals";
 import { DELIVERY_QUEUES } from "../../delivery-work-notifications.js";
 import { chatCredentialMutationLease } from "../../chat-credential-mutation-lease.js";
-import { createPaperclipCloudConnector, paperclipCloudConnectorConfigFromEnv } from "../../paperclip-cloud-connector.js";
+import { createOrchestratorCloudConnector, orchestratorCloudConnectorConfigFromEnv } from "../../orchestrator-cloud-connector.js";
 import { chatChannelService } from "../../chat-channels.js";
 import { ChatRuntime } from "../../chat-runtime.js";
 import { heartbeatService } from "../../heartbeat.js";
@@ -133,7 +133,7 @@ it.skipIf(!appUrl || !cloudUrl || !cloudDist)("signed Slack enrollment and actua
     const request = { rawBody, timestamp, signature: `v0=${createHmac("sha256", signingSecret).update(`v0:${timestamp}:`).update(rawBody).digest("hex")}` };
     const current = await broker.slackEvents.current(instanceId, publicId);
     await expect(broker.slackEvents.receive(current, request)).rejects.toThrow("SLACK_DURABLE_WAKE_UNAVAILABLE");
-    const connector = createPaperclipCloudConnector({ config: paperclipCloudConnectorConfigFromEnv()! });
+    const connector = createOrchestratorCloudConnector({ config: orchestratorCloudConnectorConfigFromEnv()! });
     expect(await connector.leaseEvents({ subject: actorId, companyId, eventWakeVersion: 1 })).toBeNull();
     expect(await broker.slackEvents.receive(current, request)).toEqual({ status: 200, duplicate: false });
     await vi.waitFor(() => expect(wake).toHaveBeenCalledOnce());

@@ -17,7 +17,7 @@ describe("concurrent git worktree creation", () => {
 
   /** A clone of an origin repository: each new branch from origin/main records its upstream in .git/config. */
   async function clonedRepository() {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-worktree-race-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-race-"));
     roots.push(root);
     const origin = path.join(root, "origin");
     await fs.mkdir(origin);

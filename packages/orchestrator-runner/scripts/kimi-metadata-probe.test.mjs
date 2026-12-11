@@ -13,7 +13,7 @@ const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sha = bytes => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 
 test("Kimi metadata CLI is self-contained and rejects incomplete assets without inheriting credentials or making requests", { timeout: 20_000 }, async t => {
-  const root = await realpath(await mkdtemp(join(tmpdir(), "paperclip-kimi-metadata-cli-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-kimi-metadata-cli-")));
   t.after(() => rm(root, { recursive: true, force: true }));
   const bundles = await bundleVerifiedProviderEntrypoints({ write: false });
   const bundle = bundles.find(value => value.entrypoint.name === "kimi-metadata-probe");

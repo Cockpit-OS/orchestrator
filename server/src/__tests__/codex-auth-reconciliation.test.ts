@@ -41,7 +41,7 @@ describe("reconcileCodexLocalManagedHomesOnStartup", () => {
   }
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-startup-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-startup-"));
     paperclipHome = path.join(root, "paperclip-home");
     sharedCodexHome = path.join(root, "shared-codex-home");
     await fs.mkdir(sharedCodexHome, { recursive: true });

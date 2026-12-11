@@ -43,7 +43,7 @@ describeDatabase("connection assignment synchronization", () => {
   let connectionId: string;
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else database = await startEmbeddedPostgresTestDatabase("paperclip-runtime-assignments-");
+    else database = await startEmbeddedPostgresTestDatabase("orchestrator-runtime-assignments-");
     db = createDb(externalUrl ?? database.connectionString, { maxConnections: 4 });
   }, 90_000);
   afterAll(async () => {
@@ -298,7 +298,7 @@ describeDatabase("connection assignment synchronization", () => {
   }, 15000);
 
   it.each(["connection settings", "profile binding"] as const)("orders AI adoption with concurrent %s using foreign-key-compatible locks", async change => {
-    const home = await realpath(await mkdtemp(join(tmpdir(), "paperclip-adoption-fixture-")));
+    const home = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-adoption-fixture-")));
     vi.stubEnv("PAPERCLIP_HOME", home);
     vi.stubEnv("PAPERCLIP_INSTANCE_ID", "adoption-fixture");
     const [lower, higher] = [agentId, peerId].sort();

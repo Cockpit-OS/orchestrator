@@ -206,11 +206,11 @@ describe.skipIf(!landlock)("Landlock agent sandbox on this host", () => {
     roots.push(root);
     const repository = path.join(root, "checkout");
     await mkdir(path.join(repository, "tests", "runner-e2e", "chat-scenarios"), { recursive: true });
-    await mkdir(path.join(repository, "packages", "paperclip-runner"), { recursive: true });
+    await mkdir(path.join(repository, "packages", "orchestrator-runner"), { recursive: true });
     await mkdir(path.join(root, "scratch"));
     await writeFile(path.join(repository, "tests", "runner-e2e", "agent-filesystem-sandbox.ts"), "grader");
     await writeFile(path.join(repository, "tests", "runner-e2e", "chat-scenarios", "access.yaml"), "expected_outcome: secret");
-    await writeFile(path.join(repository, "packages", "paperclip-runner", "package.json"), "{}");
+    await writeFile(path.join(repository, "packages", "orchestrator-runner", "package.json"), "{}");
     const attempt = path.join(root, "attempt");
     await mkdir(path.join(attempt, "artifacts-private"), { recursive: true });
     await mkdir(path.join(attempt, "workspace"));

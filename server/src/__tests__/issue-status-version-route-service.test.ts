@@ -16,7 +16,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-status-version-route-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-status-version-route-");
     db = createDb(temporary.connectionString, { maxConnections: 4 });
   });
   afterAll(async () => { await temporary?.cleanup(); });

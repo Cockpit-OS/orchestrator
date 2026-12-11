@@ -7,10 +7,10 @@ import type {
 import type { NativeSessionCapabilities, NativeTurnControlCapabilities, NativeUserMessage } from "./types.js";
 import {
   PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2,
-  parsePaperclipQuestionResponse,
-  type PaperclipQuestionResponse,
-  type PaperclipQuestionSet,
-  type PaperclipRuntimeRequestOrigin,
+  parseOrchestratorQuestionResponse,
+  type OrchestratorQuestionResponse,
+  type OrchestratorQuestionSet,
+  type OrchestratorRuntimeRequestOrigin,
 } from "./question-set.js";
 
 export * from "./question-set.js";
@@ -118,9 +118,9 @@ export interface HarnessRuntimeRequest {
   prompt: string;
   details: Record<string, unknown>;
   /** Provider-neutral presentation model for structured input requests. */
-  input?: PaperclipQuestionSet;
+  input?: OrchestratorQuestionSet;
   /** Diagnostic origin only; provider response shapes never enter PRP. */
-  origin?: PaperclipRuntimeRequestOrigin;
+  origin?: OrchestratorRuntimeRequestOrigin;
 }
 
 export type HarnessRuntimeRequestResolution =
@@ -135,7 +135,7 @@ export type HarnessRuntimeRequestResolution =
     }
   | {
       action: "submit";
-      response: PaperclipQuestionResponse;
+      response: OrchestratorQuestionResponse;
     };
 
 export type HarnessRuntimeRequestAction =
@@ -203,7 +203,7 @@ function parseAnswers(
 export function parseHarnessRuntimeRequestResolution(
   requestKind: HarnessRuntimeRequestKind,
   value: unknown,
-  questionSet?: PaperclipQuestionSet,
+  questionSet?: OrchestratorQuestionSet,
 ): HarnessRuntimeRequestResolution {
   const candidate = plainRecord(value) ?? {};
   const rawAction = candidate.action;
@@ -251,7 +251,7 @@ export function parseHarnessRuntimeRequestResolution(
     try {
       return {
         action,
-        response: parsePaperclipQuestionResponse(
+        response: parseOrchestratorQuestionResponse(
           questionSet,
           candidate.response,
         ),
@@ -338,7 +338,7 @@ export type HarnessRuntimeRequestOutcome = {
   adapter?: string;
   requestType?: "input" | "permission";
   /** Canonical submitted answers retained for durable replay and audit UI. */
-  response?: PaperclipQuestionResponse;
+  response?: OrchestratorQuestionResponse;
 };
 
 export function harnessRuntimeRequestOutcome(
@@ -349,7 +349,7 @@ export function harnessRuntimeRequestOutcome(
   outcome: {
     action?: HarnessRuntimeRequestAction | null;
     reason?: string | null;
-    response?: PaperclipQuestionResponse | null;
+    response?: OrchestratorQuestionResponse | null;
   } = {},
 ): HarnessRuntimeRequestOutcome {
   return {

@@ -43,7 +43,7 @@ describeEmbeddedPostgres("git restore point retention", () => {
   } as unknown as StorageService;
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-git-restore-point-ledger-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-git-restore-point-ledger-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 

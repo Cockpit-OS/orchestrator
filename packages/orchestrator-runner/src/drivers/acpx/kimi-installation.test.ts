@@ -113,7 +113,7 @@ describe("Kimi installed runtime admission", () => {
   });
 
   it("gives the normal setup command and never falls back to ambient kimi when assets are missing", async () => {
-    const root = await realpath(await mkdtemp(join(tmpdir(), "paperclip-kimi-installation-test-"))); roots.push(root);
+    const root = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-kimi-installation-test-"))); roots.push(root);
     await writeFile(join(root, "package.json"), '{"name":"@cockpit-orchestrator/orchestrator-runner"}');
     environment("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", root);
     environment("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(root, "package.json"));

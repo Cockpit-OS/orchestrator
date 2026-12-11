@@ -31,7 +31,7 @@ let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | u
 let db: ReturnType<typeof createDb>;
 beforeAll(async () => {
   const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_GROK_ROUTINE_TEST_DATABASE_URL");
-  if (!externalUrl) temporary = await startEmbeddedPostgresTestDatabase("paperclip-grok-routine-");
+  if (!externalUrl) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-grok-routine-");
   db = createDb(externalUrl ?? temporary!.connectionString);
   vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
   vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));

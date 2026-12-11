@@ -38,10 +38,10 @@ describePostgres("saved harness account preflight", () => {
   const verify = () => agentHarnessVerificationService(db, {} as PluginWorkerManager).verify(agent);
 
   beforeAll(async () => {
-    home = await realpath(await mkdtemp(path.join(os.tmpdir(), "paperclip-harness-preflight-")));
+    home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-harness-preflight-")));
     vi.stubEnv("PAPERCLIP_HOME", home);
     vi.stubEnv("PAPERCLIP_INSTANCE_ID", "harness-preflight-fixture");
-    database = await startEmbeddedPostgresTestDatabase("paperclip-harness-preflight-db-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-harness-preflight-db-");
     db = createDb(database.connectionString);
   }, 90_000);
 

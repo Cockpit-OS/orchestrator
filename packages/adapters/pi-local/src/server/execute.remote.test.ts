@@ -116,7 +116,7 @@ describe("pi remote execution", () => {
   });
 
   it("prepares the workspace, syncs Pi skills, and restores workspace changes for remote SSH execution", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-remote-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-remote-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const alternateWorkspaceDir = path.join(rootDir, "workspace-other");
@@ -230,7 +230,7 @@ describe("pi remote execution", () => {
   });
 
   it("ships the managed Pi agent config and repoints PI_CODING_AGENT_DIR when PAPERCLIP_PI_PROVIDERS is set", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-remote-providers-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-remote-providers-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const managedRemoteWorkspace = "/remote/workspace/.paperclip-runtime/runs/run-providers/workspace";
@@ -305,7 +305,7 @@ describe("pi remote execution", () => {
   });
 
   it("resumes saved Pi sessions for remote SSH execution only when the identity matches", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-remote-resume-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-remote-resume-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     const managedRemoteWorkspace = "/remote/workspace/.paperclip-runtime/runs/run-ssh-resume/workspace";
@@ -383,7 +383,7 @@ describe("pi remote execution", () => {
   });
 
   it("starts a fresh remote Pi session when the saved session header cwd points at a different workspace", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-remote-stale-session-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-remote-stale-session-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     await mkdir(workspaceDir, { recursive: true });
@@ -464,7 +464,7 @@ describe("pi remote execution", () => {
   });
 
   it("starts a fresh remote Pi session when the saved session header is empty or unreadable", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-remote-empty-header-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-remote-empty-header-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     await mkdir(workspaceDir, { recursive: true });
@@ -529,7 +529,7 @@ describe("pi remote execution", () => {
   });
 
   it("starts a fresh remote Pi session when the remote head command fails", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-remote-head-failure-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-remote-head-failure-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     await mkdir(workspaceDir, { recursive: true });
@@ -603,7 +603,7 @@ describe("pi remote execution", () => {
   });
 
   it("delivers the owned assignment and ordered wake comments through Pi's prompt", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-context-ownership-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-context-ownership-"));
     cleanupDirs.push(rootDir);
     await mkdir(rootDir, { recursive: true });
     const fixture = createPromptContextFixture();
@@ -640,7 +640,7 @@ describe("pi remote execution", () => {
   });
 
   it("keeps the default Orchestrator policy in the system carrier without duplicating it in user input", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-default-policy-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-default-policy-"));
     cleanupDirs.push(rootDir);
 
     await execute({
@@ -667,7 +667,7 @@ describe("pi remote execution", () => {
   });
 
   it("preserves custom prompt templates in both configured carriers", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-custom-policy-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-custom-policy-"));
     cleanupDirs.push(rootDir);
 
     await execute({
@@ -699,7 +699,7 @@ describe("pi remote execution", () => {
   });
 
   it("keeps resumed default identity and connection guidance in the system carrier", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-resumed-policy-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-resumed-policy-"));
     cleanupDirs.push(rootDir);
     const sessionPath = path.join(rootDir, "session.jsonl");
     await writeFile(sessionPath, `${JSON.stringify({ type: "session", cwd: rootDir })}\n`, "utf8");
@@ -735,7 +735,7 @@ describe("pi remote execution", () => {
   });
 
   it("keeps default identity in system input when custom prompt uses loaded instructions", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-instructions-policy-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-instructions-policy-"));
     cleanupDirs.push(rootDir);
     const sessionPath = path.join(rootDir, "session.jsonl");
     const instructionsPath = path.join(rootDir, "AGENTS.md");
@@ -781,7 +781,7 @@ describe("pi remote execution", () => {
   });
 
   it("compacts streamed chunks while parsing the untouched raw stdout result", async () => {
-    const rootDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-pi-remote-log-boundary-"));
+    const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-remote-log-boundary-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
     await mkdir(workspaceDir, { recursive: true });

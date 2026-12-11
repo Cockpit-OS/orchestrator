@@ -28,7 +28,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
   let db: ReturnType<typeof createDb>, database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   const { seed, grant, switchTo } = githubCredentialsFixture(() => db);
   beforeAll(async () => {
-    if (!external) database = await startEmbeddedPostgresTestDatabase("paperclip-project-git-authorization-");
+    if (!external) database = await startEmbeddedPostgresTestDatabase("orchestrator-project-git-authorization-");
     db = createDb(external ?? database!.connectionString);
     await db.insert(authUsers).values(["A", "B"].map(id => ({
       id, name: id, email: `${id}@example.invalid`, createdAt: new Date(), updatedAt: new Date(),

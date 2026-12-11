@@ -28,7 +28,7 @@ describePostgres("sandbox-provider plugin selection", () => {
   const largeDriver = { ...driver("other-provider"), configSchema: { type: "object", description: randomBytes(64 * 1024).toString("hex") } };
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-provider-selection-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-provider-selection-");
     db = createDb(temporary.connectionString);
   }, 60_000);
   beforeEach(async () => {

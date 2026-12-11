@@ -18,7 +18,7 @@ import { remoteTerminationReceipt } from "../services/remote-execution-terminati
 
 describe("P6-18 / MIG-01..04 native finalization migration", () => {
   it("repairs only later duplicates and preserves legacy event bytes and cursors", async () => {
-    const temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-migration-");
+    const temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-migration-");
     const migration = await readFile(
       new URL("../../../packages/db/src/migrations/0227_modern_pandemic.sql", import.meta.url),
       "utf8",
@@ -137,7 +137,7 @@ describe("P6-18 / MIG-01..04 native finalization migration", () => {
   }, 60_000);
 
   it("clears recovery state left on committed, unleased finalizations", async () => {
-    const temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-recovery-backfill-");
+    const temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-recovery-backfill-");
     const migration = await readFile(
       new URL("../../../packages/db/src/migrations/0376_clear_committed_native_recovery_state.sql", import.meta.url),
       "utf8",
@@ -176,7 +176,7 @@ describe("P6-18 / MIG-01..04 native finalization migration", () => {
     }
   }, 60_000);
   it("clears process identity only on old settled native runs whose sandbox confirmed termination", async () => {
-    const temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-process-backfill-");
+    const temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-process-backfill-");
     const migration = await readFile(
       new URL("../../../packages/db/src/migrations/0377_clear_settled_native_run_process_identity.sql", import.meta.url),
       "utf8",

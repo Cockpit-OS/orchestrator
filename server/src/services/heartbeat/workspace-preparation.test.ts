@@ -61,12 +61,12 @@ describe.skipIf(!support.supported && !externalDatabaseUrl)("heartbeat workspace
     PAPERCLIP_STORAGE_PROVIDER: "s3", PAPERCLIP_SECRETS_MASTER_KEY: "remote-workspace-preparation-fixture" });
 
   beforeAll(async () => {
-    home = await mkdtemp(join(tmpdir(), "paperclip-workspace-preparation-"));
+    home = await mkdtemp(join(tmpdir(), "orchestrator-workspace-preparation-"));
     vi.stubEnv("PAPERCLIP_HOME", home);
     const external = externalDatabaseUrl;
     if (external) await applyPendingMigrations(external);
     database = external ? { connectionString: external, cleanup: async () => {} }
-      : await startEmbeddedPostgresTestDatabase("paperclip-workspace-preparation");
+      : await startEmbeddedPostgresTestDatabase("orchestrator-workspace-preparation");
     db = createDb(database.connectionString);
     await db.execute(sql`set client_min_messages = warning`);
     if (external) await db.execute(sql`truncate table environments restart identity cascade`);

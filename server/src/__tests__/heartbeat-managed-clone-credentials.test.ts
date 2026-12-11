@@ -19,7 +19,7 @@ let originalHome: string | undefined;
 
 beforeAll(async () => {
   originalHome = process.env.PAPERCLIP_HOME;
-  tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-managed-clone-"));
+  tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-managed-clone-"));
   process.env.PAPERCLIP_HOME = tempHome;
 });
 
@@ -30,7 +30,7 @@ afterAll(async () => {
 });
 
 async function createLocalSourceRepo() {
-  const sourceRepo = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-clone-source-"));
+  const sourceRepo = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-clone-source-"));
   await execFile("git", ["init"], { cwd: sourceRepo });
   await execFile("git", ["config", "user.email", "paperclip@example.com"], { cwd: sourceRepo });
   await execFile("git", ["config", "user.name", "Paperclip Test"], { cwd: sourceRepo });
@@ -47,7 +47,7 @@ describe("ensureManagedProjectWorkspace clone credentials", () => {
     [null, "fatal: Authentication failed for 'https://example.test/team/repo.git/'\nfatal: bad config line 1 in file /tmp/config"],
     [null, "fatal: corrupt loose object"],
   ] as const)("preserves only proven outbound clone classification through the actionable wrapper: %s", async (reason, stderr) => {
-    const bin = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-fake-clone-"));
+    const bin = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-fake-clone-"));
     await fs.writeFile(path.join(bin, "git"), `#!/bin/sh
 printf '%s\\n' "$FIXTURE_CLONE_STDERR" >&2
 exit 128
@@ -89,7 +89,7 @@ exit 128
   });
 
   it("does not transfer clone classification to a later local checkout failure", async () => {
-    const bin = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-fake-checkout-"));
+    const bin = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-fake-checkout-"));
     const previousPath = process.env.PATH;
     await fs.writeFile(path.join(bin, "git"), `#!/bin/sh
 if [ "$1" = clone ]; then
@@ -118,7 +118,7 @@ exit 128
     ["the ref still resolves", "exit 0"],
     ["the ref probe fails for another reason", "exit 128"],
   ])("keeps the original checkout failure when %s", async (_label, revParseExit) => {
-    const bin = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-fake-resolvable-ref-"));
+    const bin = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-fake-resolvable-ref-"));
     const previousPath = process.env.PATH;
     await fs.writeFile(path.join(bin, "git"), `#!/bin/sh
 if [ "$1" = clone ]; then
@@ -176,7 +176,7 @@ exit 1
 
   it("clones a remote sibling with a missing configured cwd and rechecks destination access on reuse", async () => {
     const source = await createLocalSourceRepo();
-    const task = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-remote-sibling-"));
+    const task = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-remote-sibling-"));
     try {
       const remote = "https://example.test/remote.git";
       const resolveGitAuth = vi.fn(async () => ({
@@ -216,7 +216,7 @@ exit 1
 
   it.each(["file_url", "absolute_path"] as const)("authorizes the actual %s fallback when the configured cwd is missing", async (transport) => {
     const source = await createLocalSourceRepo();
-    const task = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-local-sibling-"));
+    const task = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-local-sibling-"));
     try {
       let sourceReadable = false;
       const recheck = vi.fn(async () => {});

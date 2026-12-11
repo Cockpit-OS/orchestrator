@@ -930,7 +930,7 @@ describe("adapter device-login routes", () => {
     // binding the agent's CODEX_HOME only when the identities differ, which
     // is the one case where the login cannot take effect through the shared
     // company home.
-    const instanceRoot = await mkdtemp(path.join(os.tmpdir(), "paperclip-login-binding-"));
+    const instanceRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-login-binding-"));
     try {
       vi.stubEnv("PAPERCLIP_HOME", instanceRoot);
       vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
@@ -980,7 +980,7 @@ describe("adapter device-login routes", () => {
     // Same-account logins take effect through the company-home refresh; the
     // claim still rides along with `companyIdentityDiffers: false`, and the
     // client deliberately binds nothing.
-    const instanceRoot = await mkdtemp(path.join(os.tmpdir(), "paperclip-login-binding-same-"));
+    const instanceRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-login-binding-same-"));
     try {
       vi.stubEnv("PAPERCLIP_HOME", instanceRoot);
       vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
@@ -1266,7 +1266,7 @@ describe("adapter device-login routes", () => {
     // This login created the account home, so a secret-creation failure must
     // fail the login and remove the directory it just created, so the
     // operation stays atomic.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
@@ -1298,7 +1298,7 @@ describe("adapter device-login routes", () => {
     // secret but kept the directory, or an earlier login already wrote it).
     // A secret-creation failure must still fail the login, but it must never
     // remove a directory this login did not create.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
@@ -1332,7 +1332,7 @@ describe("adapter device-login routes", () => {
     // so the loser must confirm the winning secret's value, report a
     // successful login, and must never remove the account home the winner
     // just wrote.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
@@ -1373,7 +1373,7 @@ describe("adapter device-login routes", () => {
     // secret could belong to unrelated stale state, not the winner of a
     // genuine same-account race. The login must not report success without
     // checking the winning secret's value.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
@@ -1413,7 +1413,7 @@ describe("adapter device-login routes", () => {
   });
 
   it("keeps a newly promoted account home claimed by an instance secret when company secret creation fails", async () => {
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted", accountId: "acct-instance-owner", accountHomeDir, accountHomeCreated: true,
@@ -1439,7 +1439,7 @@ describe("adapter device-login routes", () => {
     // the company secret before this call's own, unrelated secret-creation
     // attempt fails. The directory now belongs to that other login's secret,
     // so the cleanup scan must find it by value and keep the directory.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
@@ -1480,7 +1480,7 @@ describe("adapter device-login routes", () => {
     // no relation to the generated `CODEX_HOME_<handle>` name. A cleanup that
     // checks only the generated name would miss this secret and delete a
     // directory it still needs; the scan must catch it by value instead.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
@@ -1524,7 +1524,7 @@ describe("adapter device-login routes", () => {
     // hand-named secret bound to this account home through AWS Secrets
     // Manager is just as real a claimant as a `local_encrypted` one. The
     // scan must resolve it too, not skip it for its provider.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
@@ -1565,7 +1565,7 @@ describe("adapter device-login routes", () => {
     // No secret, under any name, resolves to this directory, so the cleanup
     // must still remove it — the broader scan must not make cleanup any less
     // eager than the old name-only check when nothing claims the directory.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
@@ -1603,7 +1603,7 @@ describe("adapter device-login routes", () => {
     // have matched. The cleanup must keep the directory rather than treat an
     // unresolved secret as a non-match, even when every secret that DID
     // resolve named a different directory.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
@@ -1646,7 +1646,7 @@ describe("adapter device-login routes", () => {
     // secret can appear after that first list call, while the scan is still
     // resolving an earlier secret. The scan must re-list and check that new
     // secret too, instead of trusting its first, now-stale list.
-    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-codex-account-home-test-"));
+    const accountHomeDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-account-home-test-"));
     accountHomeTestDirs.push(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",

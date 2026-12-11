@@ -10,10 +10,10 @@ import { FixtureRegistry } from "./fixture-registry.js";
 import { classifyFailure, shouldRetryFailure } from "./failure-classifier.js";
 import {
   assertIsolatedServerEnvironment,
-  buildPaperclipServerEnvironment,
+  buildOrchestratorServerEnvironment,
   buildRunnerE2EProcessEnvironment,
-  resolvePaperclipRemoteRunnerBinaryForHarness,
-  resolvePaperclipRunnerBinaryForHarness,
+  resolveOrchestratorRemoteRunnerBinaryForHarness,
+  resolveOrchestratorRunnerBinaryForHarness,
   runnerE2EServerControlPaths,
 } from "./harness-env.js";
 import { runnerExecutionById, runnerMatrix } from "./catalog.js";
@@ -131,7 +131,7 @@ describe("runner E2E local binary resolution", () => {
 
   it("uses the debug runner binary built by the E2E workflow", () => {
     expect(
-      resolvePaperclipRunnerBinaryForHarness(
+      resolveOrchestratorRunnerBinaryForHarness(
         [localNativeExecution],
         "/repository",
         undefined,
@@ -147,7 +147,7 @@ describe("runner E2E local binary resolution", () => {
 
   it("preserves an explicit runner binary override", () => {
     expect(
-      resolvePaperclipRunnerBinaryForHarness(
+      resolveOrchestratorRunnerBinaryForHarness(
         [localNativeExecution],
         "/repository",
         "/custom/orchestrator-runnerd",
@@ -157,7 +157,7 @@ describe("runner E2E local binary resolution", () => {
   });
 
   it("uses and stages the same build-once binary for remote native cells", () => {
-    const runnerBinary = resolvePaperclipRunnerBinaryForHarness(
+    const runnerBinary = resolveOrchestratorRunnerBinaryForHarness(
       [remoteNativeExecution],
       "/repository",
       undefined,
@@ -170,7 +170,7 @@ describe("runner E2E local binary resolution", () => {
       ),
     );
     expect(
-      resolvePaperclipRemoteRunnerBinaryForHarness(
+      resolveOrchestratorRemoteRunnerBinaryForHarness(
         [remoteNativeExecution],
         runnerBinary,
         undefined,
@@ -179,7 +179,7 @@ describe("runner E2E local binary resolution", () => {
       ),
     ).toBe(runnerBinary);
     expect(
-      resolvePaperclipRemoteRunnerBinaryForHarness(
+      resolveOrchestratorRemoteRunnerBinaryForHarness(
         [localNativeExecution],
         runnerBinary,
         undefined,
@@ -188,7 +188,7 @@ describe("runner E2E local binary resolution", () => {
       ),
     ).toBeUndefined();
     expect(
-      resolvePaperclipRemoteRunnerBinaryForHarness(
+      resolveOrchestratorRemoteRunnerBinaryForHarness(
         [remoteNativeExecution],
         runnerBinary,
         undefined,
@@ -196,17 +196,17 @@ describe("runner E2E local binary resolution", () => {
       ),
     ).toBeUndefined();
     expect(
-      resolvePaperclipRemoteRunnerBinaryForHarness(
+      resolveOrchestratorRemoteRunnerBinaryForHarness(
         [remoteNativeExecution],
         runnerBinary,
         "/cross-compiled/orchestrator-runnerd",
         "darwin",
       ),
     ).toBe("/cross-compiled/orchestrator-runnerd");
-    expect(resolvePaperclipRemoteRunnerBinaryForHarness(
+    expect(resolveOrchestratorRemoteRunnerBinaryForHarness(
       [remoteNativeExecution], runnerBinary, undefined, "linux", "arm64",
     )).toBeUndefined();
-    expect(resolvePaperclipRemoteRunnerBinaryForHarness(
+    expect(resolveOrchestratorRemoteRunnerBinaryForHarness(
       [remoteNativeExecution], runnerBinary, "/cross-compiled/linux-x64-runnerd", "linux", "arm64",
     )).toBe("/cross-compiled/linux-x64-runnerd");
   });
@@ -251,7 +251,7 @@ describe("runner E2E provider environment", () => {
     for (const execution of runnerMatrix) {
       const source = { PAPERCLIP_ANNOUNCEMENTS_ENABLED: "true" };
       const env = buildRunnerE2EProcessEnvironment(source, [execution]);
-      expect(buildPaperclipServerEnvironment(env).PAPERCLIP_ANNOUNCEMENTS_ENABLED).toBe("false");
+      expect(buildOrchestratorServerEnvironment(env).PAPERCLIP_ANNOUNCEMENTS_ENABLED).toBe("false");
       expect(source.PAPERCLIP_ANNOUNCEMENTS_ENABLED).toBe("true");
     }
   });
@@ -919,7 +919,7 @@ describe("runner E2E server isolation", () => {
   });
 
   it("strips database and paid-provider credentials from the Paperclip process", () => {
-    const env = buildPaperclipServerEnvironment(
+    const env = buildOrchestratorServerEnvironment(
       {
         PATH: "/bin",
         DATABASE_URL: "postgres://existing",

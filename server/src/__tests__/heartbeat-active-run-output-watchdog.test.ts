@@ -54,7 +54,7 @@ describeEmbeddedPostgres("active-run output watchdog", () => {
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-active-run-output-watchdog-");
+    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-active-run-output-watchdog-");
     db = createDb(external ?? tempDb!.connectionString);
     if (external) await db.execute(sql`truncate companies cascade`);
   }, 30_000);

@@ -32,7 +32,7 @@ export function slackRegistrationProjection(row: Registration): SlackRegistratio
 
 import { createSlackSetupClient } from "./provider-client.js";
 export type SlackSetupOptions = {
-  managed?: { enabled: boolean; broker: import("../../../paperclip-cloud-connector.js").PaperclipCloudConnector };
+  managed?: { enabled: boolean; broker: import("../../../orchestrator-cloud-connector.js").OrchestratorCloudConnector };
   publicOrigin: () => string | null;
   webhookOrigin: () => string | null;
   fetch?: typeof fetch;

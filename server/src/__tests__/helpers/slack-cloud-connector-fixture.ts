@@ -1,10 +1,10 @@
 import { createCipheriv, createHash, createHmac, diffieHellman, generateKeyPairSync, hkdfSync, randomBytes, verify } from "node:crypto";
 import { expect, vi } from "vitest";
-import { createPaperclipCloudConnector, type PaperclipCloudConnectorConfig } from "../../services/paperclip-cloud-connector.js";
+import { createOrchestratorCloudConnector, type OrchestratorCloudConnectorConfig } from "../../services/orchestrator-cloud-connector.js";
 
 export function createSlackCloudConnectorFixture(instanceId: string, companyId: string, subject: string) {
   const signing = generateKeyPairSync("ed25519"), sealing = generateKeyPairSync("x25519");
-  const config: PaperclipCloudConnectorConfig = { baseUrl: "http://127.0.0.1:1", instanceId, environment: "test",
+  const config: OrchestratorCloudConnectorConfig = { baseUrl: "http://127.0.0.1:1", instanceId, environment: "test",
     signPrivateKey: signing.privateKey.export({ format: "jwk" }).d!, sealPrivateKey: sealing.privateKey.export({ format: "jwk" }).d! };
   const calls: { operation: string; enrollment?: Record<string, unknown> }[] = [];
   const acknowledged: string[] = [];
@@ -91,7 +91,7 @@ export function createSlackCloudConnectorFixture(instanceId: string, companyId: 
       payload: { slackEvent: { bindingId: identity.bindingId, sealed: seal(packet, "slack.events.v1") } } });
     return { id, packet, body };
   }
-  return { config, request, requestErrors, calls, acknowledged, events, install, enqueue, connector: createPaperclipCloudConnector({ config, request }),
+  return { config, request, requestErrors, calls, acknowledged, events, install, enqueue, connector: createOrchestratorCloudConnector({ config, request }),
     setUnavailable(value: boolean) { unavailable = value; },
     beforeReceipt(work: (() => Promise<void>) | undefined) { beforeEnrollmentReceipt = work; } };
 }

@@ -30,13 +30,13 @@ describe("agent cryptographic identity", () => {
   let companyId: string;
 
   beforeAll(async () => {
-    directory = await mkdtemp(join(tmpdir(), "paperclip-identity-"));
+    directory = await mkdtemp(join(tmpdir(), "orchestrator-identity-"));
     vi.stubEnv("PAPERCLIP_HOME", directory);
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "");
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY_FILE", join(directory, "master.key"));
     database = externalIdentityDatabase ? { connectionString: externalIdentityDatabase,
       cleanup: () => closeRegisteredClients(externalIdentityDatabase) }
-      : await startEmbeddedPostgresTestDatabase("paperclip-identity-");
+      : await startEmbeddedPostgresTestDatabase("orchestrator-identity-");
     db = createDb(database.connectionString);
     companyId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Identity test", issuePrefix: "KEY", defaultResponsibleUserId: "identity-test-owner" });

@@ -155,7 +155,7 @@ describe.skipIf(!sentryPackage)("run failure context with the real Sentry SDK", 
   it("captures an early OpenCode timeout without inventing a deadline or exporting provider output", async () => {
     const Sentry = sentryPackage!;
     const events: Array<Record<string, unknown>> = [];
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-sentry-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-sentry-"));
     const restore = vi.fn(async () => {});
     const stop = vi.fn(async () => {});
     const processResult = {

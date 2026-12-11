@@ -16,9 +16,9 @@ export function createRepositoryTrustFixture(acquisition: { managedAuth: Mock; m
   let root: string;
   async function setup() {
     vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
-    database = await startEmbeddedPostgresTestDatabase("paperclip-repository-trust-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-repository-trust-");
     db = createDb(database.connectionString);
-    root = await mkdtemp(path.join(tmpdir(), "paperclip-repository-trust-"));
+    root = await mkdtemp(path.join(tmpdir(), "orchestrator-repository-trust-"));
     return { db, root };
   }
   async function cleanup() {

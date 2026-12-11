@@ -190,7 +190,7 @@ it.each([
 }, 30_000);
 
 it("separates shared seeds when file contents, Git head, origin or repository layout differ", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-seed-identity-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-seed-identity-"));
   roots.push(root);
   await fs.writeFile(path.join(root, "file.txt"), "first bytes");
   const first = await captureDirectorySnapshot(root);
@@ -210,7 +210,7 @@ it("separates shared seeds when file contents, Git head, origin or repository la
 });
 
 it.each([false, true])("awaits restored-index work before inbound preparation completes (failure=%s)", async failure => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-index-barrier-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-index-barrier-"));
   roots.push(root);
   vi.stubEnv("PAPERCLIP_HOME", path.join(root, "home"));
   const host = path.join(root, "host"), remote = path.join(root, "remote");

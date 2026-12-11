@@ -14,18 +14,18 @@ export type {
   AcpxCandidateAdmission,
   DotHarnessDriver,
   DotAssignment,
-  PaperclipJsonValue,
-  PaperclipQuestionResponse,
-  PaperclipSemanticActionBinding,
-  PaperclipSemanticActionId,
-  PaperclipSemanticAuthorizationRecord,
-  PaperclipSemanticRunContext,
-  PaperclipSemanticToolCall,
-  PaperclipSemanticToolDefinition,
-  PaperclipSemanticToolResult,
-  PaperclipRunnerAuthorizedToolSet,
-  PaperclipQuestionSet,
-  PaperclipRuntimeInputRequest,
+  OrchestratorJsonValue,
+  OrchestratorQuestionResponse,
+  OrchestratorSemanticActionBinding,
+  OrchestratorSemanticActionId,
+  OrchestratorSemanticAuthorizationRecord,
+  OrchestratorSemanticRunContext,
+  OrchestratorSemanticToolCall,
+  OrchestratorSemanticToolDefinition,
+  OrchestratorSemanticToolResult,
+  OrchestratorRunnerAuthorizedToolSet,
+  OrchestratorQuestionSet,
+  OrchestratorRuntimeInputRequest,
   CompleteControlPlaneRunInput,
   ControlPlanePort,
   HarnessRuntimeRequestKind,
@@ -79,8 +79,8 @@ export type {
 } from "@cockpit-orchestrator/orchestrator-runner";
 export type DurablePrpControlPlane =
   import("@cockpit-orchestrator/orchestrator-runner").DurablePrpControlPlane;
-export type PaperclipSemanticDispatcher =
-  import("@cockpit-orchestrator/orchestrator-runner").PaperclipSemanticDispatcher;
+export type OrchestratorSemanticDispatcher =
+  import("@cockpit-orchestrator/orchestrator-runner").OrchestratorSemanticDispatcher;
 
 const sourceUrl = new URL(
   "../../../../packages/orchestrator-runner/src/index.ts",
@@ -116,7 +116,7 @@ export const NativeSessionProtocolIntegrityError =
   runner.NativeSessionProtocolIntegrityError;
 export const NativeEnvironmentProbeCleanupError = runner.NativeEnvironmentProbeCleanupError;
 export const SemanticToolOutcomeUnknownError = runner.SemanticToolOutcomeUnknownError;
-export const PaperclipSemanticDispatcher = runner.PaperclipSemanticDispatcher;
+export const OrchestratorSemanticDispatcher = runner.OrchestratorSemanticDispatcher;
 export const CAPABILITY_SEMANTIC_TOOL_CATALOG =
   runner.CAPABILITY_SEMANTIC_TOOL_CATALOG;
 export const CAPABILITY_CANONICAL_OPERATIONS = runner.CAPABILITY_CANONICAL_OPERATIONS;
@@ -137,8 +137,8 @@ export const canonicalNativeRuntimeContextDigest =
   runner.canonicalNativeRuntimeContextDigest;
 export const createNativeSessionBackend = runner.createNativeSessionBackend;
 export const describeRunnerdNativeSessionBackend = runner.describeRunnerdNativeSessionBackend;
-export const createPaperclipRunnerAuthorizedToolSet =
-  runner.createPaperclipRunnerAuthorizedToolSet;
+export const createOrchestratorRunnerAuthorizedToolSet =
+  runner.createOrchestratorRunnerAuthorizedToolSet;
 export const createRunnerdCodexTransport: (
   options?: import("@cockpit-orchestrator/orchestrator-runner").RunnerdCodexTransportOptions,
 ) => import("@cockpit-orchestrator/orchestrator-runner").RunnerdCodexTransport =
@@ -167,9 +167,9 @@ export const buildNativeModelEnvelope = runner.buildNativeModelEnvelope;
 export const isProviderMode = runner.isProviderMode;
 export const codexUsageBaselineForNextRun = runner.codexUsageBaselineForNextRun;
 export const parseNativeRuntimeContext = runner.parseNativeRuntimeContext;
-export const parsePaperclipQuestionSet = runner.parsePaperclipQuestionSet;
-export const parsePaperclipQuestionResponse =
-  runner.parsePaperclipQuestionResponse;
+export const parseOrchestratorQuestionSet = runner.parseOrchestratorQuestionSet;
+export const parseOrchestratorQuestionResponse =
+  runner.parseOrchestratorQuestionResponse;
 export const resolveQualifiedAcpxProfile = runner.resolveQualifiedAcpxProfile;
 export const runnerProviderLaunchRequirements = runner.runnerProviderLaunchRequirements;
 export const createRunnerProviderLaunch = runner.createRunnerProviderLaunch;
@@ -214,7 +214,7 @@ export const bundledRemoteProviderPackManifestPath = runner.bundledRemoteProvide
 export const bundledRemoteRunnerBinary = runner.bundledRemoteRunnerBinary;
 
 export const externalOperationDigest = runner.externalOperationDigest;
-export const digestPaperclipSemanticContent = runner.digestPaperclipSemanticContent;
+export const digestOrchestratorSemanticContent = runner.digestOrchestratorSemanticContent;
 export const CONFIGURED_ENVIRONMENT_KEYS = runner.CONFIGURED_ENVIRONMENT_KEYS;
 export const GENERATED_RUNTIME_ENVIRONMENT_KEYS = runner.GENERATED_RUNTIME_ENVIRONMENT_KEYS;
 export const configuredEnvironmentProjection = runner.configuredEnvironmentProjection;

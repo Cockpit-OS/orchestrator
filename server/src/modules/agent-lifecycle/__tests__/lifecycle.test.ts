@@ -41,7 +41,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
   const workers: ReturnType<typeof configureAgentLifecycle>[] = [];
   beforeAll(async () => {
     if (external) { await applyPendingMigrations(external); db = createDb(external, { maxConnections: 6 }); }
-    else { database = await startEmbeddedPostgresTestDatabase("paperclip-agent-lifecycle-"); db = createDb(database.connectionString); }
+    else { database = await startEmbeddedPostgresTestDatabase("orchestrator-agent-lifecycle-"); db = createDb(database.connectionString); }
   }, 90_000);
   afterAll(async () => {
     for (const worker of workers) await worker.stop();

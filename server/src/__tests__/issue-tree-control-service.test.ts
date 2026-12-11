@@ -44,7 +44,7 @@ describeEmbeddedPostgres("issueTreeControlService", () => {
       db = createDb(externalUrl, { maxConnections: 6 });
       return;
     }
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-issue-tree-control-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-issue-tree-control-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 

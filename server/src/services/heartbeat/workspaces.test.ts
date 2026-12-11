@@ -20,7 +20,7 @@ const runGit = promisify(execFile);
 let testRoot: string;
 
 beforeEach(async () => {
-  testRoot = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-workspace-module-"));
+  testRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-workspace-module-"));
   vi.stubEnv("PAPERCLIP_HOME", testRoot);
   vi.stubEnv("PAPERCLIP_INSTANCE_ID", "workspace-test");
   vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC", "false");

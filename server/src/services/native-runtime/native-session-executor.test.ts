@@ -320,7 +320,7 @@ vi.mock("../../vendor/orchestrator-runner/index.js", async (importOriginal) => {
     retainedRunnerdMaintenanceIsIdle: state.maintenanceIdle,
     drainRetainedRunnerdMaintenanceOperations: state.drainMaintenance,
     completeRetainedNativeSessionCleanup: state.retireCleanup,
-    parsePaperclipQuestionSet: (value: unknown) => value,
+    parseOrchestratorQuestionSet: (value: unknown) => value,
   };
 });
 
@@ -700,7 +700,7 @@ describe("remote controller restart adoption", () => {
   });
   it.each(["execution", "stop_cleanup", "invalid_cleanup"] as const)("wires remote adoption when only controller state survived on the host (%s)", async purpose => {
     const stateBase = await mkdtemp(
-      join(tmpdir(), "paperclip-remote-reattach-"),
+      join(tmpdir(), "orchestrator-remote-reattach-"),
     );
     const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
     process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
@@ -1044,7 +1044,7 @@ describe("remote controller restart adoption", () => {
     ["launches from", settledSuspension],
     ["stays fail-closed for", { ...settledSuspension, lifecycle: "turn_active" }],
   ] as const)("%s an exited runner when a scheduled retry builds its backend", async (outcome, runnerState) => {
-    const stateBase = await mkdtemp(join(tmpdir(), "paperclip-remote-settled-exit-"));
+    const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-remote-settled-exit-"));
     const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
     process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
     const current = {
@@ -2259,7 +2259,7 @@ describe("native provider usage normalization", () => {
 describe("remote provider pack manifest", () => {
   it.each(["arm64", "x64"].flatMap(architecture => [false, true].map(explicit => ({ architecture, explicit }))))(
     "keeps explicit Mac SSH assets at their existing pack integrity gate ($architecture, explicit=$explicit)", async ({ architecture, explicit }) => {
-      const root = await mkdtemp(join(tmpdir(), "paperclip-explicit-mac-pack-"));
+      const root = await mkdtemp(join(tmpdir(), "orchestrator-explicit-mac-pack-"));
       const daemonPath = join(root, "orchestrator-runnerd");
       const daemon = Buffer.alloc(64);
       daemon.writeUInt32LE(0xfeedfacf);
@@ -2302,7 +2302,7 @@ describe("remote provider pack manifest", () => {
     const claude = provider.startsWith("claude-");
     const opencode = provider.startsWith("opencode");
     const diagnostics = provider.startsWith("opencode-diagnostics");
-    const root = await mkdtemp(join(tmpdir(), "paperclip-bundled-image-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-bundled-image-"));
     const digest = "sha256:" + "a".repeat(64);
     const artifacts = Object.fromEntries(Object.entries({
       grokLauncher: "dist/providers/grok/launcher.cjs", nodeCommand: "node_modules/node/bin/node",
@@ -2691,7 +2691,7 @@ describe("remote provider pack manifest", () => {
   });
 
   it("accepts a fully digested pack and rejects artifact tampering", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-provider-pack-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-provider-pack-"));
     await mkdir(join(root, "dist", "cli"), { recursive: true });
     await mkdir(join(root, "node_modules", "node", "bin"), { recursive: true });
     await mkdir(join(root, "node_modules", ".bin"), { recursive: true });
@@ -2838,7 +2838,7 @@ describe("remote provider pack manifest", () => {
     Object.assign(payload, { providers: { cursor } });
     await writeManifest();
     expect(readRemoteProviderPackManifest(root).payload.providers?.cursor?.version).toBe(QUALIFIED_ACPX_PROFILES.cursor.agentServerVersion);
-    const releaseMetadata = await mkdtemp(join(tmpdir(), "paperclip-image-identity-"));
+    const releaseMetadata = await mkdtemp(join(tmpdir(), "orchestrator-image-identity-"));
     const manifestPath = join(releaseMetadata, "provider-pack.json");
     await cp(join(root, "provider-pack.json"), manifestPath);
     expect(readBundledRemoteProviderPackManifest(manifestPath).digest).toBe(readRemoteProviderPackManifest(root).digest);
@@ -3038,7 +3038,7 @@ describe("provider pack read diagnostics", () => {
   });
 
   it("classifies a JSON null manifest as incompatible instead of a TypeError", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-null-pack-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-null-pack-"));
     try {
       await writeFile(join(root, "provider-pack.json"), "null");
       expect(() => readRemoteProviderPackManifest(root)).toThrow(
@@ -3048,7 +3048,7 @@ describe("provider pack read diagnostics", () => {
   });
 
   it.each(["missing", "invalid_json", "invalid_path_type"])("reports %s without putting the path in the terminal message", async (reason) => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-private-pack-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-private-pack-"));
     try {
       const manifestPath = join(root, "provider-pack.json");
       if (reason === "invalid_json") await writeFile(manifestPath, "{ private-invalid-json");
@@ -3396,7 +3396,7 @@ describe("verified native harness backups", () => {
   });
 
   it("accepts a complete digest-matched backup and rejects corruption", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-harness-backup-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-harness-backup-"));
     try {
       const current = join(root, "failover-backups", "current");
       await mkdir(join(current, "runner"), { recursive: true });
@@ -3474,7 +3474,7 @@ describe("verified native harness backups", () => {
 
   it("rejects a backup whose provider identity or harness contract changed", async () => {
     const root = await mkdtemp(
-      join(tmpdir(), "paperclip-harness-backup-identity-"),
+      join(tmpdir(), "orchestrator-harness-backup-identity-"),
     );
     try {
       const current = join(root, "failover-backups", "current");
@@ -3503,7 +3503,7 @@ describe("verified native harness backups", () => {
   });
 
   it("verifies the lease stamp and all backup directory digests before replacement", async () => {
-    const stateBase = await mkdtemp(join(tmpdir(), "paperclip-harness-stamp-"));
+    const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-harness-stamp-"));
     const previousStateDirectory = process.env.PAPERCLIP_RUNNER_STATE_DIR;
     process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
     try {
@@ -3572,7 +3572,7 @@ describe("verified native harness backups", () => {
 
   it("rejects a digest-valid legacy stamp for remote lease authorization", async () => {
     const stateBase = await mkdtemp(
-      join(tmpdir(), "paperclip-legacy-harness-stamp-"),
+      join(tmpdir(), "orchestrator-legacy-harness-stamp-"),
     );
     const previousStateDirectory = process.env.PAPERCLIP_RUNNER_STATE_DIR;
     process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
@@ -4267,7 +4267,7 @@ describe("remote provider checkpoint snapshots", () => {
   });
 
   it("rejects unsafe fallback archives without replacing durable state", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-checkpoint-unsafe-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-checkpoint-unsafe-"));
     const archiveSource = join(root, "archive-source");
     const targetPath = join(root, "durable-target");
     try {
@@ -4314,7 +4314,7 @@ describe("remote provider checkpoint snapshots", () => {
 
 describe("remote provider checkpoint restores", () => {
   it.each(["auth.json", "config.toml"].flatMap(name => ["hard", "symbolic"].map(kind => ({ name, kind }))))("atomically stages an SSH launch file without following a retained $kind link ($name)", async ({ name, kind }) => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-ssh-stage-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-ssh-stage-"));
     try {
       const sourcePath = join(root, "selected"), outside = join(root, "outside");
       const targetPath = join(root, `target with 'quotes'`, name);
@@ -4339,7 +4339,7 @@ describe("remote provider checkpoint restores", () => {
   });
 
   it("preserves the prior SSH launch file and clears temporary data after a failed transfer", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-ssh-stage-failure-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-ssh-stage-failure-"));
     try {
       const sourcePath = join(root, "selected"), targetPath = join(root, "target", "auth.json");
       await mkdir(dirname(targetPath));
@@ -4357,7 +4357,7 @@ describe("remote provider checkpoint restores", () => {
   });
 
   it.each([false, true])("rejects an SSH file destination that resolves to a directory (linked: %s)", async linked => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-ssh-stage-directory-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-ssh-stage-directory-"));
     try {
       const sourcePath = join(root, "selected"), outside = join(root, "outside");
       const targetPath = linked ? join(root, "directory-link") : outside;
@@ -4378,7 +4378,7 @@ describe("remote provider checkpoint restores", () => {
   });
 
   it("stages and verifies read-only context with non-contiguous archive entries", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-readonly-restore-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-readonly-restore-"));
     const sourcePath = join(root, "source");
     const targetPath = join(root, "target with 'quotes'");
     try {
@@ -4442,7 +4442,7 @@ describe("remote provider checkpoint restores", () => {
   });
 
   it("rejects context staging through a symlink", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-context-symlink-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-context-symlink-"));
     const sourcePath = join(root, "source");
     const preservedPath = join(root, "preserved");
     const targetPath = join(root, "target");
@@ -4471,7 +4471,7 @@ describe("remote provider checkpoint restores", () => {
 
   it("does not upload excluded Codex scratch trees or credentials", async () => {
     const sourcePath = await mkdtemp(
-      join(tmpdir(), "paperclip-codex-restore-source-"),
+      join(tmpdir(), "orchestrator-codex-restore-source-"),
     );
     try {
       await mkdir(join(sourcePath, "sessions"), { recursive: true });
@@ -4530,7 +4530,7 @@ describe("remote provider checkpoint restores", () => {
 
 describe("remote preinstalled executable discovery", () => {
   it("stages a relative-path CLI shim without changing its installation or losing arguments", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-codex-shim-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-codex-shim-"));
     try {
       const installation = join(root, "image install's bin");
       const target = join(root, "workspace", "bin", "codex");
@@ -5124,7 +5124,7 @@ describe("retained native cleanup activation", () => {
     "active_provider_process",
   ])("preserves exact original evidence for %s", async (mode) => {
     const directory = await mkdtemp(
-      join(tmpdir(), "paperclip-maintenance-activation-"),
+      join(tmpdir(), "orchestrator-maintenance-activation-"),
     );
     let providerHomeDatabase: DatabaseSync | undefined;
     let releaseMaintenance!: () => void;
@@ -6708,7 +6708,7 @@ describe("explicit failed native retry physical evidence", () => {
     "unselected_result",
   ])("observes %s without mutating the retained root", async (kind) => {
     const stateBase = await mkdtemp(
-      join(tmpdir(), "paperclip-failed-retry-state-"),
+      join(tmpdir(), "orchestrator-failed-retry-state-"),
     );
     const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
     process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
@@ -12161,7 +12161,7 @@ describe("native warm session supervision", () => {
   });
 
   it.each(["checkpoint first", "turn first"])("serializes restart checkpoint and turn admission: %s", async (order) => {
-    const stateBase = await mkdtemp(join(tmpdir(), "paperclip-close-race-"));
+    const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-close-race-"));
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     process.env.PAPERCLIP_HOME = stateBase;
     let finishClose!: () => void;
@@ -12241,7 +12241,7 @@ describe("native warm session supervision", () => {
   });
 
   it.each(["idle expiry first", "turn first"])("serializes idle expiry and turn admission: %s", async (order) => {
-    const stateBase = await mkdtemp(join(tmpdir(), "paperclip-idle-race-"));
+    const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-idle-race-"));
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     process.env.PAPERCLIP_HOME = stateBase;
     let finishClose!: () => void;
@@ -12383,7 +12383,7 @@ describe("native warm session supervision", () => {
 
   it("preserves the active turn when a warm checkpoint resumes the same run", async () => {
     const stateBase = await mkdtemp(
-      join(tmpdir(), "paperclip-warm-same-run-recovery-"),
+      join(tmpdir(), "orchestrator-warm-same-run-recovery-"),
     );
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     process.env.PAPERCLIP_HOME = stateBase;
@@ -12482,7 +12482,7 @@ describe("native warm session supervision", () => {
     { name: "late usage not yet charged", accounted: { inputTokens: 100, outputTokens: 10 }, latest: { inputTokens: 130, outputTokens: 12 } },
     { name: "no accounted total", accounted: undefined, latest: { inputTokens: 100, outputTokens: 10 } },
   ])("starts a new run's usage from the prior run's total when a warm checkpoint resumes: $name", async ({ accounted, latest }) => {
-    const stateBase = await mkdtemp(join(tmpdir(), "paperclip-warm-next-run-usage-"));
+    const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-warm-next-run-usage-"));
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     process.env.PAPERCLIP_HOME = stateBase;
     const firstRun = {
@@ -17005,7 +17005,7 @@ describe("runnerd provider runtime wiring", () => {
     ["keeps a different live copy beside the archive", "live", "archived", 1, null],
     ["fails when no state exists", null, null, 1, null],
   ] as const)("remote authority archive script %s", async (_name, live, archived, exitCode, printed) => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-authority-archive-script-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-authority-archive-script-"));
     try {
       const source = join(root, "runner", "runner-state.json");
       const archiveDirectory = join(root, "authority-epochs", "epoch-aaaaaaaaaaaaaaaaaaaaaaaa");

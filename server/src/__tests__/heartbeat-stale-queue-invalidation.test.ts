@@ -154,7 +154,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
 
   beforeAll(async () => {
     if (external) await applyPendingMigrations(external);
-    else tempDb = await startEmbeddedPostgresTestDatabase("paperclip-heartbeat-stale-queue-");
+    else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-heartbeat-stale-queue-");
     db = createDb(external ?? tempDb!.connectionString);
     heartbeat = heartbeatService(db, {
       runtimeEnv: { ...process.env, PAPERCLIP_IN_WORKTREE: "false" },

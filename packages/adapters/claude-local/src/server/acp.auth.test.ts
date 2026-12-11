@@ -423,7 +423,7 @@ describe("Claude ACP hello probe on local and SSH targets", () => {
   let savedEnv: Record<string, string | undefined> = {};
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(path.join(os.tmpdir(), "paperclip-acp-localprobe-"));
+    tempDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-acp-localprobe-"));
     claudePath = path.join(tempDir, "claude");
     await writeFile(claudePath, "#!/bin/sh\nexit 0\n");
     await chmod(claudePath, 0o755);

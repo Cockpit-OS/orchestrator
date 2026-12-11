@@ -66,7 +66,7 @@ describeEmbeddedPostgres("plugin orchestration APIs", () => {
   const tempRoots: string[] = [];
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-plugin-orchestration-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-plugin-orchestration-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 
@@ -153,7 +153,7 @@ describeEmbeddedPostgres("plugin orchestration APIs", () => {
   }
 
   async function makeLocalRoot() {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-plugin-host-folder-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-plugin-host-folder-"));
     tempRoots.push(root);
     return root;
   }

@@ -29,7 +29,7 @@ async function expectListenerClosed(port: number) {
 }
 
 it("retires an ephemeral runtime and preserves useful files for the same owner's next use", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-runtime-lifecycle-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-lifecycle-"));
   const previousHome = process.env.PAPERCLIP_HOME;
   const previousInstance = process.env.PAPERCLIP_INSTANCE_ID;
   process.env.PAPERCLIP_HOME = path.join(root, "home");

@@ -376,7 +376,7 @@ describeEmbeddedPostgres("plugin database namespaces", () => {
   let packageRoots: string[] = [];
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-plugin-db-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-plugin-db-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 
@@ -401,7 +401,7 @@ describeEmbeddedPostgres("plugin database namespaces", () => {
   });
 
   async function createPluginPackage(manifest: OrchestratorPluginManifestV1, migrationSql: string) {
-    const packageRoot = await mkdtemp(path.join(os.tmpdir(), "paperclip-plugin-package-"));
+    const packageRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-plugin-package-"));
     packageRoots.push(packageRoot);
     const migrationsDir = path.join(packageRoot, manifest.database!.migrationsDir);
     await mkdir(migrationsDir, { recursive: true });

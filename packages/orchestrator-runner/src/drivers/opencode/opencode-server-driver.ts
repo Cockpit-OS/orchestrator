@@ -54,9 +54,9 @@ import type {
   HarnessRuntimeRequest,
   HarnessRuntimeRequestHandoff,
   HarnessRuntimeRequestResolution,
-  PaperclipQuestion,
-  PaperclipQuestionResponse,
-  PaperclipQuestionSet,
+  OrchestratorQuestion,
+  OrchestratorQuestionResponse,
+  OrchestratorQuestionSet,
 } from "../../contracts/harness-driver.js";
 import {
   PAPERCLIP_QUESTION_SET_SCHEMA,
@@ -64,7 +64,7 @@ import {
   harnessRuntimeInputExpiredOutcome,
   harnessRuntimeRequestOutcome,
   parseHarnessRuntimeRequestResolution,
-  parsePaperclipQuestionSet,
+  parseOrchestratorQuestionSet,
 } from "../../contracts/harness-driver.js";
 import type {
   NativeSessionCapabilities,
@@ -535,7 +535,7 @@ class OpenCodeHarnessSession implements HarnessSession {
     {
       request: HarnessRuntimeRequest;
       nativeQuestions: Record<string, unknown>[];
-      submittedResponse?: PaperclipQuestionResponse;
+      submittedResponse?: OrchestratorQuestionResponse;
       submittedAction?: "accept" | "accept_for_session" | "decline" | "cancel";
       settling?: boolean;
     }
@@ -1302,7 +1302,7 @@ class OpenCodeHarnessSession implements HarnessSession {
       }
     }
     if (!this.#dynamicToolHandler)
-      throw new Error("Unsupported Paperclip operation");
+      throw new Error("Unsupported Orchestrator operation");
     try {
       const result = await this.#dynamicToolHandler({
         tool,
@@ -1404,7 +1404,7 @@ class OpenCodeHarnessSession implements HarnessSession {
       return;
     }
     if (this.#pendingRuntimeRequests.has(requestId)) return;
-    let input: PaperclipQuestionSet;
+    let input: OrchestratorQuestionSet;
     try {
       input = normalizeOpenCodeQuestionSet(nativeQuestions, properties);
     } catch {
@@ -2837,9 +2837,9 @@ async function startRuntime(input: {
 export function normalizeOpenCodeQuestionSet(
   nativeQuestions: Record<string, unknown>[],
   metadata: Record<string, unknown> = {},
-): PaperclipQuestionSet {
+): OrchestratorQuestionSet {
   const questions = nativeQuestions.map(
-    (question, index): PaperclipQuestion => {
+    (question, index): OrchestratorQuestion => {
       const options = (Array.isArray(question.options) ? question.options : [])
         .map(record)
         .slice(0, 128)
@@ -2886,7 +2886,7 @@ export function normalizeOpenCodeQuestionSet(
       };
     },
   );
-  return parsePaperclipQuestionSet({
+  return parseOrchestratorQuestionSet({
     schema: PAPERCLIP_QUESTION_SET_SCHEMA,
     title: text(metadata.title, "OpenCode needs your input").slice(0, 1_000),
     ...(text(metadata.description)
@@ -2902,7 +2902,7 @@ function openCodeAnswers(
     request: HarnessRuntimeRequest;
     nativeQuestions: Record<string, unknown>[];
   },
-  response: PaperclipQuestionResponse,
+  response: OrchestratorQuestionResponse,
 ): string[][] {
   return pending.nativeQuestions.map((nativeQuestion, index) => {
     const questionId = openCodeQuestionId(nativeQuestion, index);

@@ -273,7 +273,7 @@ describe("secrets CLI helpers", () => {
 
     beforeEach(() => {
       delete process.env.PAPERCLIP_SECRETS_MASTER_KEY;
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-secrets-check-"));
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-secrets-check-"));
       keyFilePath = path.join(tempDir, "master.key");
       fs.writeFileSync(keyFilePath, randomBytes(32).toString("base64"), "utf8");
       process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE = keyFilePath;

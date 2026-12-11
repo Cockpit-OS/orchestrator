@@ -29,7 +29,7 @@ describe.skipIf(!support.supported)("Retry workspace continuity after exhausted 
   let db: Db;
   let root: string;
   beforeAll(async () => {
-    root = await mkdtemp(join(tmpdir(), "paperclip-retry-workspace-"));
+    root = await mkdtemp(join(tmpdir(), "orchestrator-retry-workspace-"));
     if (externalUrl) {
       await applyPendingMigrations(externalUrl);
       database = { connectionString: externalUrl, cleanup: async () => {} } as typeof database;

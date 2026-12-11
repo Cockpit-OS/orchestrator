@@ -768,7 +768,7 @@ describe("Capability live runnerd and Codex session", () => {
   });
 
   it("turns an assistant local-file link into a verified dynamic-chat file card record", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-live-file-reference-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-live-file-reference-"));
     await writeFile(join(root, "guide.md"), "# Dynamic guide\n\nVerified by the runner.\n");
     const state = providerState();
     const service = new CapabilityLiveSessionService({ transportFactory: fakeTransportFactory(state) });
@@ -787,7 +787,7 @@ describe("Capability live runnerd and Codex session", () => {
   });
 
   it("records runner-verified file changes for a dynamic chat turn", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-live-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-live-workspace-"));
     await writeFile(join(root, "existing.txt"), "before\n");
     const state = providerState();
     state.onTurnStart = async () => {
@@ -801,8 +801,8 @@ describe("Capability live runnerd and Codex session", () => {
     // Test the file-change evidence, not whether a loaded CI worker scans the
     // fixture within the production admission deadline. Keep both snapshots
     // real; make only the already-captured baseline immediately available.
-    const baseline = await workspaceDiff.capturePaperclipWorkspace(root);
-    const capture = vi.spyOn(workspaceDiff, "capturePaperclipWorkspace")
+    const baseline = await workspaceDiff.captureOrchestratorWorkspace(root);
+    const capture = vi.spyOn(workspaceDiff, "captureOrchestratorWorkspace")
       .mockResolvedValueOnce(baseline);
     try {
       const result = await session.sendMessage("edit the workspace");

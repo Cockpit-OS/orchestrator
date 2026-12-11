@@ -34,7 +34,7 @@ const rootPackage = JSON.parse(await readFile(new URL("../package.json", import.
 const profileData = JSON.parse(await readFile(new URL("../packages/orchestrator-runner/acpx-profiles.json", import.meta.url), "utf8"));
 const nativeTargets = ["linux-x64", "darwin-arm64", "darwin-x64"];
 function esbuildFixture(t) {
-  const directory = realpathSync(mkdtempSync(join(tmpdir(), "paperclip-bundled-esbuild-")));
+  const directory = realpathSync(mkdtempSync(join(tmpdir(), "orchestrator-bundled-esbuild-")));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const graph = join(directory, "node_modules");
   const writePackage = (location, metadata) => {
@@ -60,7 +60,7 @@ const codexOptional = Object.fromEntries(codexTargets.map(target => [`@openai/co
 const claudeTargets = [...codexTargets, "linux-x64-musl", "linux-arm64-musl"];
 const claudeOptional = Object.fromEntries(claudeTargets.map(target => [`@anthropic-ai/claude-agent-sdk-${target}`, "0.3.286"]));
 function claudeFixture(t) {
-  const directory = realpathSync(mkdtempSync(join(tmpdir(), "paperclip-bundled-claude-")));
+  const directory = realpathSync(mkdtempSync(join(tmpdir(), "orchestrator-bundled-claude-")));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const graph = join(directory, "node_modules");
   const writePackage = (location, metadata) => {
@@ -85,7 +85,7 @@ function claudeFixture(t) {
   return { directory, graph, bridge, runtime, producer, profiles, publish, writePackage };
 }
 function codexFixture(t) {
-  const directory = realpathSync(mkdtempSync(join(tmpdir(), "paperclip-bundled-codex-")));
+  const directory = realpathSync(mkdtempSync(join(tmpdir(), "orchestrator-bundled-codex-")));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const graph = join(directory, "node_modules");
   const writePackage = (location, metadata) => {
@@ -490,7 +490,7 @@ test("bundled package staging installs only dependencies included in the tarball
 });
 
 test("bundled package staging selects only the installed dependency version's patch", (t) => {
-  const destinationDir = mkdtempSync(join(tmpdir(), "paperclip-bundled-patch-selection-"));
+  const destinationDir = mkdtempSync(join(tmpdir(), "orchestrator-bundled-patch-selection-"));
   const installedPackageDir = join(destinationDir, "node_modules", "acpx");
   mkdirSync(installedPackageDir, { recursive: true });
   writeFileSync(
@@ -515,7 +515,7 @@ test("bundled package staging selects only the installed dependency version's pa
 });
 
 test("bundled package patch selection handles scoped package names", (t) => {
-  const destinationDir = mkdtempSync(join(tmpdir(), "paperclip-scoped-patch-selection-"));
+  const destinationDir = mkdtempSync(join(tmpdir(), "orchestrator-scoped-patch-selection-"));
   const installedPackageDir = join(destinationDir, "node_modules", "@example", "runtime");
   mkdirSync(installedPackageDir, { recursive: true });
   writeFileSync(
@@ -540,7 +540,7 @@ test("bundled package patch selection handles scoped package names", (t) => {
 });
 
 test("bundled package patch selection reports missing installed metadata", (t) => {
-  const destinationDir = mkdtempSync(join(tmpdir(), "paperclip-missing-patch-metadata-"));
+  const destinationDir = mkdtempSync(join(tmpdir(), "orchestrator-missing-patch-metadata-"));
   t.after(() => rmSync(destinationDir, { recursive: true, force: true }));
 
   assert.throws(
@@ -553,7 +553,7 @@ test("bundled package patch selection reports missing installed metadata", (t) =
 });
 
 test("bundled package patch selection rejects an unpatched installed version", (t) => {
-  const destinationDir = mkdtempSync(join(tmpdir(), "paperclip-unmatched-patch-version-"));
+  const destinationDir = mkdtempSync(join(tmpdir(), "orchestrator-unmatched-patch-version-"));
   const installedPackageDir = join(destinationDir, "node_modules", "acpx");
   mkdirSync(installedPackageDir, { recursive: true });
   writeFileSync(
@@ -573,7 +573,7 @@ test("bundled package patch selection rejects an unpatched installed version", (
 });
 
 test("server package staging applies every bundled runtime patch and preserves the vendored runner", (t) => {
-  const fixtureDir = realpathSync(mkdtempSync(join(tmpdir(), "paperclip-bundled-stage-")));
+  const fixtureDir = realpathSync(mkdtempSync(join(tmpdir(), "orchestrator-bundled-stage-")));
   const sourceDir = join(fixtureDir, "source");
   const destinationDir = join(fixtureDir, "destination");
   const binDir = join(fixtureDir, "bin");

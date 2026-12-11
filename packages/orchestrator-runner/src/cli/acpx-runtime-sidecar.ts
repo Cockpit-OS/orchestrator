@@ -29,7 +29,7 @@ import type {
 } from "acpx/runtime";
 
 import { acpxProfileClientCapabilities, bindAcpxExtensionTurn, validateAcpxRichEvent, createAcpxProfileExtensionAdapter, type AcpxExtensionInput } from "../drivers/acpx/profile-extensions.js";
-import type { PaperclipQuestionSet } from "../contracts/question-set.js";
+import type { OrchestratorQuestionSet } from "../contracts/question-set.js";
 import { acpxToolDetailFromRuntimeEvent, acpxToolInputPath, boundedAcpMeta, canonicalProviderEventsFromAcpxRuntimeEvent, claudePlanProposalEvent, type AcpRuntimeEventShape, createAcpxToolEventNormalizer, createGrokMessageNormalizer } from "../provider-events.js";
 import { acpxOpaqueToolItemId, createClaudeSubagentLineageTracker } from "../claude-subagent-lineage.js";
 import { claudeHookCanonicalEvent } from "../governance-events.js";
@@ -153,7 +153,7 @@ interface PendingTool {
 interface PendingInput {
   turnId: string;
   responseDelivery: Promise<void>;
-  questionSet: PaperclipQuestionSet;
+  questionSet: OrchestratorQuestionSet;
   prepareResolution(resolution: HarnessRuntimeRequestResolution): () => void;
   cancel(): void;
   cleanup(): void;

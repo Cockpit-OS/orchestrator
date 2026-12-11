@@ -33,7 +33,7 @@ describeEmbeddedPostgres("harness-proposed plan synchronization", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-plan-proposal-sync-");
+    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-plan-proposal-sync-");
     db = createDb(external ?? tempDb!.connectionString, { maxConnections: 6 });
   }, 20_000);
 

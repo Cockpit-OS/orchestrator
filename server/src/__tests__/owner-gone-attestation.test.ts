@@ -22,7 +22,7 @@ describe("board confirmation that an unrecorded owner stopped", () => {
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-owner-gone-attestation-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-owner-gone-attestation-");
     db = createDb(temporary.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => temporary?.cleanup());

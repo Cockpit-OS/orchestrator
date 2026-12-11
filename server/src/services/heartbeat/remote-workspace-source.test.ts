@@ -19,7 +19,7 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
   beforeAll(async () => {
     database = await startEmbeddedPostgresTestDatabase("remote-project-reference-");
     db = createDb(database.connectionString);
-    home = await realpath(await mkdtemp(path.join(os.tmpdir(), "paperclip-task-anchor-")));
+    home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-task-anchor-")));
     vi.stubEnv("PAPERCLIP_HOME", home);
     vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC", "true");
     vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "true");

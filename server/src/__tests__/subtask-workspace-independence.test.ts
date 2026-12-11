@@ -61,7 +61,7 @@ describeEmbeddedPostgres("subtasks never share an ancestor's execution workspace
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-subtask-workspace-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-subtask-workspace-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 

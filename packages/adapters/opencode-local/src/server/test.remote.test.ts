@@ -85,7 +85,7 @@ describe("opencode remote environment diagnostics", () => {
   let configHome: string;
 
   beforeEach(async () => {
-    configHome = await mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-test-config-"));
+    configHome = await mkdtemp(path.join(os.tmpdir(), "orchestrator-opencode-test-config-"));
     vi.stubEnv("XDG_CONFIG_HOME", configHome);
   });
 

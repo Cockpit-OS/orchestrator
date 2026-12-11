@@ -30,7 +30,7 @@ suite("environment_login_probe_lease on the shared ownership path", () => {
   let environmentId = "";
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-login-probe-lease-ownership-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-login-probe-lease-ownership-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID();
     environmentId = randomUUID();

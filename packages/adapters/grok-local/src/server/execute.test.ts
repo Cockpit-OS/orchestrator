@@ -78,7 +78,7 @@ import { resolveManagedGrokHomeDir } from "./grok-home.js";
 const tempRoots: string[] = [];
 
 async function makeTempRoot() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-grok-local-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-grok-local-"));
   tempRoots.push(root);
   return root;
 }

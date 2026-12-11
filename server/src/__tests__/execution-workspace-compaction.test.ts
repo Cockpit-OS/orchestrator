@@ -57,7 +57,7 @@ async function writeFile(filePath: string, contents: string) {
 }
 
 async function createRepo() {
-  const repoRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-compaction-")));
+  const repoRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-compaction-")));
   await git(repoRoot, ["init"]);
   await git(repoRoot, ["config", "user.name", "Paperclip Test"]);
   await git(repoRoot, ["config", "user.email", "test@paperclip.local"]);
@@ -99,7 +99,7 @@ describeEmbeddedPostgres("terminal workspace compaction", () => {
   const tempDirs = new Set<string>();
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-workspace-compaction-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-workspace-compaction-");
     db = createDb(tempDb.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
 

@@ -16,7 +16,7 @@ const support = await getEmbeddedPostgresTestSupport();
 
 describe.skipIf(!support.supported)("shared PostgreSQL fixtures", () => {
   beforeAll(async () => {
-    server = await startEmbeddedPostgresTestDatabase("paperclip-admin-regression-");
+    server = await startEmbeddedPostgresTestDatabase("orchestrator-admin-regression-");
     process.env.PAPERCLIP_TEST_POSTGRES_ADMIN_URL = server.connectionString;
   }, 90_000);
 

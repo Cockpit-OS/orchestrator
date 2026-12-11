@@ -11,7 +11,7 @@ import { connectionGrants, companySecrets, toolConnections } from "@cockpit-orch
 import type { ToolCredentialSecretRef } from "@cockpit-orchestrator/shared";
 import { conflict, HttpError, unprocessable } from "../../../errors.js";
 import { secretService } from "../../secrets.js";
-import { isPaperclipCloudConnectorStrategy, PaperclipCloudConnectorError, type PaperclipCloudConnector } from "../../paperclip-cloud-connector.js";
+import { isOrchestratorCloudConnectorStrategy, OrchestratorCloudConnectorError, type OrchestratorCloudConnector } from "../../orchestrator-cloud-connector.js";
 
 import { actorForSecret, type OAuthCredentialStore } from "./credential-store.js";
 import { withoutOAuthRefreshLease, type OAuthRefreshLeases } from "./refresh-leases.js";
@@ -28,7 +28,7 @@ type GrantRefreshDependencies = {
   now: () => Date;
   store: Pick<OAuthCredentialStore, "getOAuthGrantRow" | "resolveOAuthGrantSecret" | "createOrRotateOAuthSecret" | "oauthClientForConnection" | "syncCredentialBindings">;
   leases: Pick<OAuthRefreshLeases, "acquireOAuthGrantRefreshLease" | "clearOAuthGrantRefreshLease">;
-  currentCloudConnector: () => PaperclipCloudConnector | null;
+  currentCloudConnector: () => OrchestratorCloudConnector | null;
   getConnectionRow(idOrUid: string, companyId?: string): Promise<typeof toolConnections.$inferSelect>;
   exchangeOAuthToken: ReturnType<typeof createOAuthClientProtocol>["exchangeOAuthToken"];
 };
@@ -59,7 +59,7 @@ export function createOAuthGrantRefresh(db: Db, { now, store, leases, currentClo
     if (
       connection.authKind === "oauth" &&
       connection.credentialSource === "paperclip_vault" &&
-      isPaperclipCloudConnectorStrategy(oauth.strategy)
+      isOrchestratorCloudConnectorStrategy(oauth.strategy)
     ) {
       const grantOauth = oauthGrantConfig(initialGrant);
       const expiresAt =
@@ -148,11 +148,11 @@ export function createOAuthGrantRefresh(db: Db, { now, store, leases, currentClo
                 credentials.scopes = googleWorkspaceEffectiveScopes(requested, credentials.scopes);
               }
               if (profile.id === "workspace.all" && !isGoogleWorkspaceScopeGrant(credentials.scopes)) {
-                throw new PaperclipCloudConnectorError("Google did not return verifiable permissions", "REAUTHORIZATION_REQUIRED");
+                throw new OrchestratorCloudConnectorError("Google did not return verifiable permissions", "REAUTHORIZATION_REQUIRED");
               }
             } catch (error) {
               if (
-                error instanceof PaperclipCloudConnectorError &&
+                error instanceof OrchestratorCloudConnectorError &&
                 error.code === "REAUTHORIZATION_REQUIRED"
               ) {
                 await db

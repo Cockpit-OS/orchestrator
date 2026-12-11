@@ -74,7 +74,7 @@ describeEmbeddedPostgres("companyService", () => {
 
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else tempDb = await startEmbeddedPostgresTestDatabase("paperclip-company-service-");
+    else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-company-service-");
     db = createDb(externalUrl ?? tempDb!.connectionString);
   }, 20_000);
 

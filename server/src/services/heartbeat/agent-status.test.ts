@@ -23,7 +23,7 @@ describePostgres("heartbeat agent status", () => {
   const old = () => new Date(Date.now() - 60 * 60_000);
 
   beforeAll(async () => {
-    if (!external) database = await startEmbeddedPostgresTestDatabase("paperclip-agent-status-");
+    if (!external) database = await startEmbeddedPostgresTestDatabase("orchestrator-agent-status-");
     db = createDb(external ?? database!.connectionString, { maxConnections: 6 });
     if (external) {
       db.$client.options.onnotice = () => {};

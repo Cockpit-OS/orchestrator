@@ -272,7 +272,7 @@ describe.skipIf(!support.supported)("MCP event committed work", () => {
       },
     } });
     await index.ready; await startMcpIngressHandoffExpiry(f.observed,coordinator).ready; await settle(); await quiet();
-    const directory = await mkdtemp(path.join(tmpdir(),"paperclip-mcp-ticket-test-"));
+    const directory = await mkdtemp(path.join(tmpdir(),"orchestrator-mcp-ticket-test-"));
     const unregister = registerIdleMcpOwners(db,{ config: f.oauth.config, personal: service, dot: null });
     try {
       const storage = createStorageService(createLocalDiskStorageProvider(directory));

@@ -175,7 +175,7 @@ describe("ensureLocalPluginBuilt", () => {
   });
 
   it("skips auto-build for local plugin paths outside the repo", async () => {
-    const tempRoot = await mkdtemp(path.join(os.tmpdir(), "paperclip-plugin-outside-"));
+    const tempRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-plugin-outside-"));
     const packageRoot = path.join(tempRoot, "plugin-outside");
     cleanupPaths.add(path.dirname(packageRoot));
     await mkdir(packageRoot, { recursive: true });
@@ -289,7 +289,7 @@ describeEmbeddedPostgres("plugin install auto-build route", () => {
   const cleanupPaths = new Set<string>();
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-plugin-autobuild-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-plugin-autobuild-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 

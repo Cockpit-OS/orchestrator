@@ -387,7 +387,7 @@ describeEmbeddedPostgres("generic remote MCP connections", () => {
       await applyPendingMigrations(externalTestDatabaseUrl);
       return;
     }
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-generic-mcp-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-generic-mcp-");
     db = createDb(tempDb.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
 

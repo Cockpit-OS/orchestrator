@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 function createRunnerCheckout(): { root: string; source: string; binary: string } {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-dev-runner-binary-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-dev-runner-binary-"));
   tempRoots.add(root);
 
   const runnerRoot = path.join(root, "packages", "orchestrator-runner", "runner");

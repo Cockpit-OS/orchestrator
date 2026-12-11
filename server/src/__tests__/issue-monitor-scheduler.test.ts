@@ -63,7 +63,7 @@ describeEmbeddedPostgres("issue monitor scheduler", () => {
   const seededAgentIds = new Set<string>();
 
   beforeAll(async () => {
-    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-issue-monitor-");
+    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-issue-monitor-");
     db = createDb(external ?? tempDb!.connectionString);
   }, 20_000);
 

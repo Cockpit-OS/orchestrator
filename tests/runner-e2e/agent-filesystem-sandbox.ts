@@ -219,7 +219,7 @@ export function probeAgentFilesystemSandbox(
     "-c", script, "sh",
     path.join(harness, "agent-filesystem-sandbox.ts"),
     harness,
-    path.join(repositoryRoot, "packages", "paperclip-runner", "package.json"),
+    path.join(repositoryRoot, "packages", "orchestrator-runner", "package.json"),
     playwrightCache,
     ...config.hidden,
   ], env);

@@ -34,7 +34,7 @@ describe("CLI adapter accounting on timeout", () => {
   const directories: string[] = [];
   afterEach(async () => { vi.clearAllMocks(); for (const dir of directories.splice(0)) await rm(dir, { recursive: true, force: true }); });
   it.each(cases.filter(f => ["codex", "cursor", "opencode"].includes(f.name)))("$name preserves malformed optional counters through the checkpoint wrapper", async fixture => {
-    const dir = await mkdtemp(join(tmpdir(), "paperclip-invalid-counter-")); directories.push(dir);
+    const dir = await mkdtemp(join(tmpdir(), "orchestrator-invalid-counter-")); directories.push(dir);
     const command = join(dir, "runtime"); await writeFile(command, "#!/bin/sh\nprintf 'openai  test\\n'\n", { mode: 0o755 });
     const execute = await fixture.execute();
     for (const cached of ["private malformed counter", false, {}, 0, undefined]) for (const newline of [false, true]) {
@@ -65,7 +65,7 @@ describe("CLI adapter accounting on timeout", () => {
     }
   });
   it.each(cases.filter(fixture => fixture.name !== "kimi"))("$name flushes its attempt and surfaces checkpoint persistence failures", async (fixture) => {
-    const dir = await mkdtemp(join(tmpdir(), "paperclip-accounting-adapter-")); directories.push(dir);
+    const dir = await mkdtemp(join(tmpdir(), "orchestrator-accounting-adapter-")); directories.push(dir);
     const command = join(dir, "runtime"); await writeFile(command, "#!/bin/sh\nprintf 'openai  test\\n'\n", { mode: 0o755 });
     const stdout = JSON.stringify(fixture.event);
     processResult.mockImplementation(async (_run, _target, _command, _args, options) => {
@@ -190,7 +190,7 @@ describe("CLI adapter accounting on timeout", () => {
     await expect(execute(context)).rejects.toThrow("Receipt persistence failed");
   });
   it.each(cases.filter(f => ["pi", "opencode"].includes(f.name)))("$name preserves full-stream accounting after stdout truncation", async (fixture) => {
-    const dir = await mkdtemp(join(tmpdir(), "paperclip-accounting-tail-")); directories.push(dir);
+    const dir = await mkdtemp(join(tmpdir(), "orchestrator-accounting-tail-")); directories.push(dir);
     const command = join(dir, "runtime"); await writeFile(command, "#!/bin/sh\nprintf 'anthropic  test\\n'\n", { mode: 0o755 });
     const execute = await fixture.execute();
     for (const checkpoint of [true, false]) for (const timedOut of [false, true]) for (const missingPrice of [false, true]) {
@@ -225,7 +225,7 @@ describe("CLI adapter accounting on timeout", () => {
   });
 
   it.each(cases)("$name retains observed accounting when the process times out", async (fixture) => {
-    const dir = await mkdtemp(join(tmpdir(), "paperclip-accounting-adapter-")); directories.push(dir);
+    const dir = await mkdtemp(join(tmpdir(), "orchestrator-accounting-adapter-")); directories.push(dir);
     const command = join(dir, "runtime"); await writeFile(command, "#!/bin/sh\nprintf 'openai  test\\n'\n", { mode: 0o755 });
     processResult.mockResolvedValue({ exitCode: null, signal: "SIGTERM", timedOut: true, stdout: JSON.stringify(fixture.event), stderr: "", pid: 123, startedAt: new Date().toISOString() });
     const execute = await fixture.execute();

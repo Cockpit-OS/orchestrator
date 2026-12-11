@@ -55,7 +55,7 @@ describe("native warm workspace Git history", () => {
       const cacheRefused = change === "remote_commit_cache_refused" || change === "host_bytes_cache_refused" || invalidRunSeed;
       const snapshotWorker = vi.spyOn(restoreMerge, "captureDirectorySnapshotOffThread");
       const packClone = vi.spyOn(gitWorkspaceSync, "withShallowGitWorkspaceClone");
-      const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-warm-history-"));
+      const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-warm-history-"));
       roots.push(root);
       process.env.PAPERCLIP_HOME = path.join(root, "home");
       process.env.PAPERCLIP_INSTANCE_ID = "test";

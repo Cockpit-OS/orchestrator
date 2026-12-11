@@ -96,7 +96,7 @@ describe.skipIf(!postgres.supported)("heartbeat scheduling database boundary", (
   let db: Db;
   beforeAll(async () => {
     if (external) await applyPendingMigrations(external);
-    else database = await startEmbeddedPostgresTestDatabase("paperclip-heartbeat-scheduling-module");
+    else database = await startEmbeddedPostgresTestDatabase("orchestrator-heartbeat-scheduling-module");
 
 
     db = createDb(external ?? database!.connectionString, { idleTimeoutSeconds: 0, maxLifetimeSeconds: 0, connectTimeoutSeconds: 0 });

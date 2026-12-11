@@ -29,7 +29,7 @@ describePg("decision retention", () => {
   let stopWorker: (() => Promise<void>) | undefined;
 
   beforeAll(async () => {
-    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-decision-retention-");
+    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-decision-retention-");
     db = createDb(externalUrl ?? tempDb!.connectionString, { maxConnections: 6, idleTimeoutSeconds: 0, maxLifetimeSeconds: 0 });
   }, 30_000);
 

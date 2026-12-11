@@ -47,7 +47,7 @@ describe("heartbeat run scratch cleanup", () => {
   });
 
   it("preserves paperclip-named directories without the ownership marker", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-run-unmarked-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-run-unmarked-"));
     cleanupDirs.add(dir);
     const scratch: HeartbeatRunScratch = {
       dir,
@@ -128,7 +128,7 @@ describe("heartbeat run scratch cleanup", () => {
 
 describe("orphaned run scratch sweep", () => {
   async function makeRoot() {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-sweep-test-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-sweep-test-"));
     cleanupDirs.add(root);
     return root;
   }
@@ -213,7 +213,7 @@ describe("orphaned run scratch sweep", () => {
 
   it("does not follow symlinks and bounds removals per sweep", async () => {
     const root = await makeRoot();
-    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-sweep-outside-"));
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-sweep-outside-"));
     cleanupDirs.add(outside);
     await fs.writeFile(
       path.join(outside, HEARTBEAT_RUN_SCRATCH_MARKER),

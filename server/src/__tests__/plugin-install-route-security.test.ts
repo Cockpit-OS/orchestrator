@@ -152,7 +152,7 @@ describeEmbeddedPostgres("plugin install route security floor", () => {
   const originalManagedConfig = process.env["PAPERCLIP_MANAGED_CONFIG"];
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-plugin-install-guard-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-plugin-install-guard-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 

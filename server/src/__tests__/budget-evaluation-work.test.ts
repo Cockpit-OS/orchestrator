@@ -17,7 +17,7 @@ postgres("independent accounting and deferred budget decisions", () => {
   let temp: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    temp = await startEmbeddedPostgresTestDatabase("paperclip-budget-work-");
+    temp = await startEmbeddedPostgresTestDatabase("orchestrator-budget-work-");
     db = createDb(temp.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => {

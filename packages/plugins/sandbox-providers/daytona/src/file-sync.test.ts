@@ -66,7 +66,7 @@ describe("daytona file-sync inbound scratch cleanup", () => {
   });
 
   it("removes the reserved scratch tar when a directory extraction fails", async () => {
-    const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-daytona-scratch-"));
+    const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-daytona-scratch-"));
     cleanupDirs.push(rootDir);
     const sourceDir = path.join(rootDir, "referenced-project");
     await fs.mkdir(sourceDir, { recursive: true });
@@ -120,7 +120,7 @@ describe("daytona file-sync inbound scratch cleanup", () => {
   });
 
   it("does not sweep scratch on the happy path (extract removes it)", async () => {
-    const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-daytona-scratch-"));
+    const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-daytona-scratch-"));
     cleanupDirs.push(rootDir);
     const sourceDir = path.join(rootDir, "referenced-project");
     await fs.mkdir(sourceDir, { recursive: true });
@@ -159,7 +159,7 @@ describe("daytona file-sync inbound scratch cleanup", () => {
   });
 
   it("writes an inbound file mapping to a sandbox path outside the workspace root", async () => {
-    const hostDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-daytona-outside-root-"));
+    const hostDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-daytona-outside-root-"));
     cleanupDirs.push(hostDir);
     const sourcePath = path.join(hostDir, "source.txt");
     await fs.writeFile(sourcePath, "payload");
@@ -360,7 +360,7 @@ it.skipIf(!gnuTar)("extracts interleaved read-only skill directories with GNU ta
 }, 30_000);
 
 it.skipIf(!gnuTar)("uploads gzip directory archives and preserves content, executable modes, and symlinks", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-daytona-gzip-dir-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-daytona-gzip-dir-"));
   const source = path.join(root, "source");
   const remoteDir = path.join(root, "remote");
   const target = path.join(remoteDir, "target");
@@ -404,7 +404,7 @@ it.skipIf(!gnuTar)("uploads gzip directory archives and preserves content, execu
 }, 30_000);
 
 it.skipIf(!gnuTar)("uploads and extracts a gzip empty directory archive", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-daytona-gzip-empty-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-daytona-gzip-empty-"));
   const source = path.join(root, "source");
   const remoteDir = path.join(root, "remote");
   const target = path.join(remoteDir, "target");
@@ -1167,7 +1167,7 @@ describe("daytona file-sync inbound gzip transport fallback (sandbox without zst
   // every remote turn uploaded the whole uncompressed workspace seed (about
   // 220 MB for the paperclip repository, about 13 s per turn).
   it("compresses with gzip on the host and decompresses in-sandbox to a byte-identical file", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-daytona-gzip-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-daytona-gzip-"));
     try {
       const remoteDir = path.join(root, "remote");
       await fs.mkdir(remoteDir);
@@ -1201,7 +1201,7 @@ describe("daytona file-sync inbound gzip transport fallback (sandbox without zst
   });
 
   it("never promotes a truncated gzip upload: gzip's CRC check fails the sync and the scratch is swept", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-daytona-gzip-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-daytona-gzip-"));
     try {
       const remoteDir = path.join(root, "remote");
       await fs.mkdir(remoteDir);
@@ -1228,7 +1228,7 @@ describe("daytona file-sync inbound gzip transport fallback (sandbox without zst
   });
 
   it("prefers zstd when the sandbox has both, and uploads raw when it has neither", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-daytona-gzip-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-daytona-gzip-"));
     try {
       const sourcePath = path.join(root, "big.tar");
       await writeCompressibleFile(sourcePath, ZSTD_MIN_SOURCE_BYTES_FOR_TEST + 1024);
@@ -1254,7 +1254,7 @@ describe("daytona file-sync inbound gzip transport fallback (sandbox without zst
 
 describe("precompressed file transport", () => {
   it.each(["gzip", "zstd"])("uploads %s bytes without trying to recompress them", async codec => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-compressed-transfer-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-compressed-transfer-"));
     try {
       const raw = crypto.randomBytes(ZSTD_MIN_SOURCE_BYTES_FOR_TEST + 1024);
       const bytes = codec === "gzip" ? zlib.gzipSync(raw) : zlib.zstdCompressSync(raw);

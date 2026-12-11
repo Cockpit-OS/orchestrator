@@ -35,7 +35,7 @@ describe("pi models", () => {
   });
 
   it("does not embed the model catalogue when the configured model is unavailable", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "paperclip-pi-models-"));
+    const directory = await mkdtemp(join(tmpdir(), "orchestrator-pi-models-"));
     const command = join(directory, "pi");
     const modelIds = Array.from({ length: 13 }, (_, index) => `provider/model-${index}`);
     await writeFile(

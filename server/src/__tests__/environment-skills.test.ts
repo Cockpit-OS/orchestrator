@@ -25,8 +25,8 @@ describeDatabase("environment managed skills", () => {
   let manifest: OrchestratorPluginManifestV1;
   let environment: { driver: string; config: Record<string, unknown> };
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-environment-skills-"); db = createDb(database.connectionString);
-    home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-environment-skills-"));
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-environment-skills-"); db = createDb(database.connectionString);
+    home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-environment-skills-"));
   }, 90_000);
   afterAll(async () => { await database?.cleanup(); if (home) {
     const release = async (directory: string): Promise<void> => {

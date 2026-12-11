@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as runner from "../../vendor/orchestrator-runner/index.js";
 
-import type { PaperclipSemanticToolDefinition } from "../../vendor/orchestrator-runner/index.js";
+import type { OrchestratorSemanticToolDefinition } from "../../vendor/orchestrator-runner/index.js";
 import {
   buildNativeRunnerArguments,
   buildNativeRunnerPreparePayload,
@@ -17,7 +17,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(
 
 describe("installed runner selection", () => {
   it("uses the runner's platform-aware packaged selection", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-runner-selection-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-runner-selection-"));
     const binary = join(root, "orchestrator-runnerd");
     try {
       await writeFile(binary, "test executable", { mode: 0o700 });
@@ -31,7 +31,7 @@ describe("installed runner selection", () => {
   });
 
   it("keeps an explicit usable override and rejects a relative override", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-runner-selection-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-runner-selection-"));
     const binary = join(root, "configured-runnerd");
     try {
       await writeFile(binary, "test executable", { mode: 0o700 });
@@ -62,7 +62,7 @@ describe("selected remote daemon target", () => {
     ["Linux", "aarch64", "linux", "arm64"], ["Linux", "x86_64", "linux", "x64"],
     ["Darwin", "arm64", "darwin", "arm64"], ["Darwin", "x86_64", "darwin", "x64"],
   ] as const)("uses the packaged %s/%s daemon independent of the controller", async (os, arch, platform, architecture) => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-ssh-daemon-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-ssh-daemon-"));
     const binary = join(root, "orchestrator-runnerd");
     try {
       await writeFile(binary, header(`${platform}-${architecture}`));
@@ -75,7 +75,7 @@ describe("selected remote daemon target", () => {
   });
   it.each(["arm64", "x64"].flatMap(controllerArch => ["arm64", "x64"].map(targetArch => ({ controllerArch, targetArch }))))(
     "selects the actual Linux $targetArch sandbox bytes on a Mac $controllerArch controller", async ({ controllerArch, targetArch }) => {
-      const root = await mkdtemp(join(tmpdir(), "paperclip-sandbox-daemon-"));
+      const root = await mkdtemp(join(tmpdir(), "orchestrator-sandbox-daemon-"));
       const binary = join(root, "orchestrator-runnerd");
       try {
         vi.stubGlobal("process", { ...process, platform: "darwin", arch: controllerArch });
@@ -93,7 +93,7 @@ describe("selected remote daemon target", () => {
   );
   it.each(["linux", "darwin"].flatMap(platform => ["arm64", "x64"].map(architecture => ({ platform, architecture }))))(
     "prefers the supervisor's fresh $platform/$architecture override for the same-host target", async ({ platform, architecture }) => {
-      const root = await mkdtemp(join(tmpdir(), "paperclip-same-host-daemon-"));
+      const root = await mkdtemp(join(tmpdir(), "orchestrator-same-host-daemon-"));
       try {
         vi.stubGlobal("process", { ...process, platform, arch: architecture });
         const fresh = join(root, "fresh-runnerd"), stale = join(root, "stale-packaged-runnerd");
@@ -108,7 +108,7 @@ describe("selected remote daemon target", () => {
     },
   );
   it.each(["missing", "relative", "malformed", "wrong-architecture"])("retains same-host override policy and target validation (%s)", async scenario => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-same-host-daemon-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-same-host-daemon-"));
     try {
       vi.stubGlobal("process", { ...process, platform: "linux", arch: "x64" });
       const override = join(root, "configured-runnerd"), fallback = join(root, "packaged-runnerd");
@@ -122,7 +122,7 @@ describe("selected remote daemon target", () => {
     } finally { await rm(root, { recursive: true, force: true }); }
   });
   it("ignores a relative controller override when the actual target differs", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-cross-host-daemon-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-cross-host-daemon-"));
     try {
       vi.stubGlobal("process", { ...process, platform: "darwin", arch: "arm64" });
       vi.stubEnv("PAPERCLIP_RUNNER_BINARY", "relative-controller-runnerd");
@@ -134,7 +134,7 @@ describe("selected remote daemon target", () => {
     } finally { await rm(root, { recursive: true, force: true }); }
   });
   it.each(["matching", "wrong-architecture", "malformed", "missing"])("verifies an explicit controller-owned remote artifact (%s)", async scenario => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-ssh-daemon-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-ssh-daemon-"));
     const binary = join(root, "configured-runnerd");
     try {
       vi.stubGlobal("process", { ...process, platform: "linux", arch: "arm64" });
@@ -182,7 +182,7 @@ describe("buildNativeRunnerArguments", () => {
   });
 });
 
-const tool: PaperclipSemanticToolDefinition = {
+const tool: OrchestratorSemanticToolDefinition = {
   name: "get_task_context",
   description: "Read the active task context.",
   inputSchema: { type: "object" },

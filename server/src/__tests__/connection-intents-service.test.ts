@@ -101,7 +101,7 @@ describeEmbeddedPostgres("connectionIntentService", () => {
   let runId!: string;
 
   beforeAll(async () => {
-    const tempDb = await startEmbeddedPostgresTestDatabase("paperclip-connection-intents-");
+    const tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-connection-intents-");
     cleanup = tempDb.cleanup;
     connectionString = tempDb.connectionString;
     db = createDb(connectionString);

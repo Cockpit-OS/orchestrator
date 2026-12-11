@@ -48,8 +48,8 @@ describe("Codex security configuration", () => {
       import { delimiter, dirname, isAbsolute, join } from "node:path";
       import { resolveCodexCommand, resolvePinnedCodexCommand } from ${JSON.stringify(new URL("./codex-command.ts", import.meta.url).href)};
       import { codexExecutableReadOnlyRoots, createIsolatedCodexAppServerArgs } from ${JSON.stringify(new URL("./codex-security-config.ts", import.meta.url).href)};
-      const root = realpathSync(mkdtempSync(join(tmpdir(), "paperclip-pinned-codex-test-")));
-      const pathOnlyRoot = realpathSync(mkdtempSync(join(tmpdir(), "paperclip-path-codex-test-")));
+      const root = realpathSync(mkdtempSync(join(tmpdir(), "orchestrator-pinned-codex-test-")));
+      const pathOnlyRoot = realpathSync(mkdtempSync(join(tmpdir(), "orchestrator-path-codex-test-")));
       const pathDirectory = join(pathOnlyRoot, "bin");
       const pathCommand = join(pathDirectory, "codex");
       const commandEnvironment = { PATH: pathDirectory };
@@ -400,7 +400,7 @@ describe("Codex security configuration", () => {
   });
 
   it("N-12: the pinned Codex binary keeps built-in image generation enabled under the isolated launch", () => {
-    const codexHome = mkdtempSync(join(tmpdir(), "paperclip-n12-codex-home-"));
+    const codexHome = mkdtempSync(join(tmpdir(), "orchestrator-n12-codex-home-"));
     try {
       const args = createIsolatedCodexAppServerArgs({ PATH: process.env.PATH, HOME: codexHome, CODEX_HOME: codexHome });
       const output = execFileSync(resolvePinnedCodexCommand(), [...args.slice(0, -1), "features", "list"], {

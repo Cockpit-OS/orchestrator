@@ -11,7 +11,7 @@ const providerRoot = path.join(repoRoot, "packages/plugins/sandbox-providers/day
 const pluginId = "fixture-daytona-provider";
 
 it.each(["release", "cancel", "stop", "destroy", "resume", "stalled-close"] as const)("preserves worker ownership after %s of a bound duplex channel", async mode => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-daytona-worker-close-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-daytona-worker-close-"));
   const journal = path.join(root, "provider.jsonl"), savedFile = path.join(root, "saved.txt");
   const workerFile = path.join(root, "worker.mjs");
   const manager = createPluginWorkerManager();

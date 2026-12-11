@@ -56,7 +56,7 @@ describeEmbedded("PAP-9522 QA: routine secrets end-to-end", () => {
   beforeAll(async () => {
     mkdirSync(secretsTmpDir, { recursive: true });
     process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE = path.join(secretsTmpDir, "master.key");
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-qa-routine-secrets-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-qa-routine-secrets-");
     db = createDb(tempDb.connectionString);
   }, 30_000);
 

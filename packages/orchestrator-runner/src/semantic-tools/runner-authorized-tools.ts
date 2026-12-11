@@ -1,32 +1,32 @@
 import { createHash } from "node:crypto";
 
-import type { PaperclipJsonSchema } from "../catalog/semantic-action-types.js";
-import type { PaperclipSemanticToolDefinition } from "./types.js";
+import type { OrchestratorJsonSchema } from "../catalog/semantic-action-types.js";
+import type { OrchestratorSemanticToolDefinition } from "./types.js";
 
 export const PAPERCLIP_RUNNER_AUTHORIZED_TOOLS_SCHEMA =
   "paperclip.runner.authorized-tools.v1" as const;
 
-export interface PaperclipRunnerAuthorizedTool {
+export interface OrchestratorRunnerAuthorizedTool {
   readonly operationId: string;
   readonly version: 1;
   readonly description: string;
-  readonly inputSchema: PaperclipJsonSchema;
-  readonly responseSchema: PaperclipJsonSchema;
+  readonly inputSchema: OrchestratorJsonSchema;
+  readonly responseSchema: OrchestratorJsonSchema;
 }
 
-export interface PaperclipRunnerAuthorizedToolSet {
+export interface OrchestratorRunnerAuthorizedToolSet {
   readonly schema: typeof PAPERCLIP_RUNNER_AUTHORIZED_TOOLS_SCHEMA;
   readonly schemaVersion: 1;
   readonly catalogDigest: string;
-  readonly operations: readonly PaperclipRunnerAuthorizedTool[];
+  readonly operations: readonly OrchestratorRunnerAuthorizedTool[];
 }
 
-export function createPaperclipRunnerAuthorizedToolSet(
-  definitions: readonly PaperclipSemanticToolDefinition[],
-): PaperclipRunnerAuthorizedToolSet {
+export function createOrchestratorRunnerAuthorizedToolSet(
+  definitions: readonly OrchestratorSemanticToolDefinition[],
+): OrchestratorRunnerAuthorizedToolSet {
   const names = new Set<string>();
   const operations = definitions
-    .map((definition): PaperclipRunnerAuthorizedTool => {
+    .map((definition): OrchestratorRunnerAuthorizedTool => {
       if (definition.annotations.version !== 1 || names.has(definition.name)) {
         throw new Error("paperclip_runner_authorized_tools_invalid");
       }
@@ -64,7 +64,7 @@ function deepFreeze<T>(value: T): T {
 }
 
 function digestOperations(
-  operations: readonly PaperclipRunnerAuthorizedTool[],
+  operations: readonly OrchestratorRunnerAuthorizedTool[],
 ): string {
   return `sha256:${createHash("sha256")
     .update(canonicalJson(operations))
@@ -88,3 +88,5 @@ function canonicalJson(value: unknown): string {
     .map((key) => `${JSON.stringify(key)}:${canonicalJson(object[key])}`)
     .join(",")}}`;
 }
+
+export { createOrchestratorRunnerAuthorizedToolSet as createPaperclipRunnerAuthorizedToolSet };

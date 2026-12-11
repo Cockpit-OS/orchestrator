@@ -20,9 +20,9 @@ import { errorHandler } from "../middleware/index.js";
 let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
 let db: ReturnType<typeof createDb>, home: string;
 beforeAll(async () => {
-  home = await realpath(await mkdtemp(join(tmpdir(), "paperclip-observability-")));
+  home = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-observability-")));
   vi.stubEnv("PAPERCLIP_HOME", home); vi.stubEnv("PAPERCLIP_INSTANCE_ID", "observability-test");
-  database = await startEmbeddedPostgresTestDatabase("paperclip-observability-db-");
+  database = await startEmbeddedPostgresTestDatabase("orchestrator-observability-db-");
   db = createDb(database.connectionString);
 }, 90000);
 afterAll(async () => { await database?.cleanup(); vi.unstubAllEnvs(); if (home) await rm(home, { recursive: true, force: true }); });

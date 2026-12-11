@@ -61,7 +61,7 @@ describe.skipIf(!support.supported)("heartbeat runtime execution boundary", () =
   let db: Db;
   let home: string;
   beforeAll(async () => {
-    home = await mkdtemp(join(tmpdir(), "paperclip-runtime-execution-"));
+    home = await mkdtemp(join(tmpdir(), "orchestrator-runtime-execution-"));
     vi.stubEnv("PAPERCLIP_HOME", home);
     database = await startRecoveryPostgres("paperclip-runtime-execution");
     db = createDb(database.connectionString);

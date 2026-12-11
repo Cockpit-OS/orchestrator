@@ -28,7 +28,7 @@ import { prepareRunnerE2EServerConfig } from "./server-config.js";
 import { installedReleaseEnvironment, installedReleaseLaunch } from "./installed-release.js";
 import {
   assertIsolatedServerEnvironment,
-  buildPaperclipServerEnvironment,
+  buildOrchestratorServerEnvironment,
   runnerE2EServerControlPaths,
 } from "./harness-env.js";
 
@@ -68,7 +68,7 @@ const workspaceStorage = remoteWorkspaceStorageServerEnvironment({
   env: process.env, instanceId: required("PAPERCLIP_INSTANCE_ID"),
 });
 const servingArtifacts = new WeakMap<ChildProcess, ServingArtifact>();
-const serverEnvironment = buildPaperclipServerEnvironment(installedRelease
+const serverEnvironment = buildOrchestratorServerEnvironment(installedRelease
   ? installedReleaseEnvironment(process.env, repositoryRoot, path.join(temporaryRoot, "provider-bin"))
   : process.env, {
   NODE_ENV: "test",

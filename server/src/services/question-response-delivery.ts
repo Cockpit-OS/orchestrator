@@ -14,9 +14,9 @@ import {
 } from "@cockpit-orchestrator/db";
 import type {
   AskUserQuestionsInteraction,
-  PaperclipQuestionSetPayload,
+  OrchestratorQuestionSetPayload,
 } from "@cockpit-orchestrator/shared";
-import type { PaperclipQuestionResponse } from "../vendor/orchestrator-runner/index.js";
+import type { OrchestratorQuestionResponse } from "../vendor/orchestrator-runner/index.js";
 import { isUniqueViolation } from "../db-errors.js";
 import { getTelemetryClient } from "../telemetry.js";
 import { logger } from "../middleware/logger.js";
@@ -83,8 +83,8 @@ export interface QuestionResponseDeliveryEnvelope {
   schema: "paperclip.question_response_delivery.v1";
   interactionId: string;
   sourceRunId: string | null;
-  questionSet: PaperclipQuestionSetPayload;
-  response: PaperclipQuestionResponse;
+  questionSet: OrchestratorQuestionSetPayload;
+  response: OrchestratorQuestionResponse;
 }
 
 export interface QuestionResponseDeliveryOutcome {
@@ -122,7 +122,7 @@ function compactLine(value: unknown): string | null {
 
 function canonicalQuestionSet(
   interaction: Pick<AskUserQuestionsInteraction, "title" | "payload">,
-): PaperclipQuestionSetPayload {
+): OrchestratorQuestionSetPayload {
   if (interaction.payload.questionSet)
     return structuredClone(interaction.payload.questionSet);
   return {
@@ -181,7 +181,7 @@ export function buildQuestionResponseDeliveryEnvelope(
   const questionById = new Map(
     questionSet.questions.map((question) => [question.id, question]),
   );
-  const response: PaperclipQuestionResponse = {
+  const response: OrchestratorQuestionResponse = {
     schema: "paperclip.question_response.v1",
     answers: Object.fromEntries(
       interaction.result.answers.map((answer) => {

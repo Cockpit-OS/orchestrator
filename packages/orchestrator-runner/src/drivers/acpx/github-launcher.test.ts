@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 it.skipIf(process.platform === "win32").each(["isolated", "prepared", "preconfigured"])("authenticates Claude shell commands through its session broker (%s home)", async homeMode => {
-  const root = await realpath(await mkdtemp(join(tmpdir(), "paperclip-acpx-github-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-acpx-github-")));
   cleanups.push(() => rm(root, { recursive: true, force: true }));
   const workspace = join(root, "workspace");
   const runtimeDirectory = join(root, "runtime");

@@ -75,7 +75,7 @@ describe("native same-conversation chat attachment reuse", () => {
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("native-chat-reuse-");
     db = createDb(external ?? temporary!.connectionString, { maxConnections: 6 });
     const storageRoot = await mkdtemp(
-      path.join(tmpdir(), "paperclip-chat-reuse-"),
+      path.join(tmpdir(), "orchestrator-chat-reuse-"),
     );
     await mkdir(storageRoot, { recursive: true });
     storage = createStorageService(createLocalDiskStorageProvider(storageRoot));

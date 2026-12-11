@@ -27,7 +27,7 @@ const AUTOMATIC_PAPERCLIP_WORKFLOW_ACTIONS = new Set([
 ]);
 
 /** Exact SDK rules for the run's runner-owned Paperclip MCP connection. */
-export function claudePaperclipPermissionRules(
+export function claudeOrchestratorPermissionRules(
   tools: readonly Readonly<Record<string, unknown>>[],
   mode: NativeAcpxPermissionMode,
 ): string[] {

@@ -70,7 +70,7 @@ describeEmbeddedPostgres("subtree pause and release of an in-flight child run", 
   beforeAll(async () => {
     if (externalTestDatabaseUrl) db = createDb(externalTestDatabaseUrl);
     else {
-      tempDb = await startEmbeddedPostgresTestDatabase("paperclip-tree-pause-resume-");
+      tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-tree-pause-resume-");
       db = createDb(tempDb.connectionString);
     }
     const [{ heartbeatService }, blocker, { issueTreeControlRoutes }, { errorHandler }] = await Promise.all([

@@ -1,7 +1,7 @@
 import { isAcpxCanonicalInputMethod } from "../acpx/profile-extensions.js";
 import { resolveCompletionContinuation } from "../completion-continuation.js";
 import { isSemanticToolOutcomeUnknownError } from "../../contracts/native-session-backend.js";
-import type { HarnessRuntimeRequest, PaperclipQuestionSet } from "../../contracts/harness-driver.js";
+import type { HarnessRuntimeRequest, OrchestratorQuestionSet } from "../../contracts/harness-driver.js";
 import {
   CODEX_BLOCK_TOOL_NAME,
 } from "../../contracts/codex.js";
@@ -271,7 +271,7 @@ async function handleServerRequestBody(
       );
       return safeRequestResponse(request.method);
     }
-    let input: PaperclipQuestionSet | null = null;
+    let input: OrchestratorQuestionSet | null = null;
     const responseContext = createCodexQuestionResponseContext();
     try {
       input = normalizeCodexQuestionSet(

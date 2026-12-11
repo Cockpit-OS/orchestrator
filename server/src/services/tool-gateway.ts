@@ -181,12 +181,12 @@ import { recordToolRuntimeAuditWriteFailure } from "./tool-runtime-metrics.js";
 import { unresolvedRecoveryToolInvocation } from "./recovery-effect-receipts.js";
 import { isRetiredComposioConnection, RETIRED_COMPOSIO_MESSAGE } from "@cockpit-orchestrator/shared";
 import {
-  createPaperclipCloudConnector,
-  isPaperclipCloudConnectorStrategy,
-  paperclipCloudConnectorConfigFromEnv,
-  PaperclipCloudConnectorError,
-  type PaperclipCloudConnector,
-} from "./paperclip-cloud-connector.js";
+  createOrchestratorCloudConnector,
+  isOrchestratorCloudConnectorStrategy,
+  orchestratorCloudConnectorConfigFromEnv,
+  OrchestratorCloudConnectorError,
+  type OrchestratorCloudConnector,
+} from "./orchestrator-cloud-connector.js";
 import {
   createVercelConnectClient,
   vercelGrantReference,
@@ -1168,9 +1168,9 @@ export function createToolGatewayService(
     /** Test seam for deterministic remote MCP protocol fixtures. */
     remoteHttpRequest?: (url: string, init: RequestInit) => Promise<Response>;
     /** Test seam for refreshing personal Gmail grants. */
-    paperclipCloudConnector?: PaperclipCloudConnector | null;
+    paperclipCloudConnector?: OrchestratorCloudConnector | null;
     /** @deprecated Use paperclipCloudConnector. */
-    paperclipIdGmailConnector?: PaperclipCloudConnector | null;
+    paperclipIdGmailConnector?: OrchestratorCloudConnector | null;
     /** Refreshes customer-owned/DCR OAuth grants before remote MCP execution. */
     oauthGrantRefresher?: (input: {
       companyId: string;
@@ -1351,12 +1351,12 @@ export function createToolGatewayService(
     options.paperclipCloudConnector !== undefined ||
     options.paperclipIdGmailConnector !== undefined;
   let cachedCloudConnector = configuredCloudConnector ?? null;
-  const currentCloudConnector = (): PaperclipCloudConnector | null => {
+  const currentCloudConnector = (): OrchestratorCloudConnector | null => {
     if (cachedCloudConnector || connectorWasProvided)
       return cachedCloudConnector;
-    const config = paperclipCloudConnectorConfigFromEnv();
+    const config = orchestratorCloudConnectorConfigFromEnv();
     cachedCloudConnector = config
-      ? createPaperclipCloudConnector({ config, now: options.now })
+      ? createOrchestratorCloudConnector({ config, now: options.now })
       : null;
     return cachedCloudConnector;
   };
@@ -3932,14 +3932,14 @@ export function createToolGatewayService(
     }
   }
 
-  async function maybeRefreshPaperclipCloudGrant(
+  async function maybeRefreshOrchestratorCloudGrant(
     session: ToolGatewaySession,
     connection: typeof toolConnections.$inferSelect,
     grant: typeof connectionGrants.$inferSelect,
     forceRefresh = false,
   ): Promise<typeof connectionGrants.$inferSelect> {
     const oauth = asRecord(asRecord(connection.config)?.oauth);
-    if (!oauth || !isPaperclipCloudConnectorStrategy(oauth.strategy))
+    if (!oauth || !isOrchestratorCloudConnectorStrategy(oauth.strategy))
       return grant;
     const configuredProfile = oauth.connectorProfile;
     const connectorProfile:
@@ -4129,7 +4129,7 @@ export function createToolGatewayService(
       } catch (error) {
         if (error instanceof ToolGatewayHttpError) throw error;
         if (
-          error instanceof PaperclipCloudConnectorError &&
+          error instanceof OrchestratorCloudConnectorError &&
           error.code === "REAUTHORIZATION_REQUIRED"
         ) {
           await db
@@ -4347,12 +4347,12 @@ export function createToolGatewayService(
     }
     const oauth = asRecord(asRecord(connection.config)?.oauth);
     if (
-      isPaperclipCloudConnectorStrategy(oauth?.strategy) &&
+      isOrchestratorCloudConnectorStrategy(oauth?.strategy) &&
       !options.oauthGrantRefresher
     ) {
       // Compatibility fallback for isolated service consumers. The production
       // app supplies tool-access's lease/CAS refresher below.
-      grant = await maybeRefreshPaperclipCloudGrant(
+      grant = await maybeRefreshOrchestratorCloudGrant(
         session,
         connection,
         grant,
@@ -6414,7 +6414,7 @@ export function createToolGatewayService(
         response.status === 401 &&
         connection.authKind === "oauth" &&
         connection.credentialSource === "paperclip_vault" &&
-        isPaperclipCloudConnectorStrategy(oauth?.strategy)
+        isOrchestratorCloudConnectorStrategy(oauth?.strategy)
       ) {
         credentialHeaders = {
           ...projectedConnectionHeaders(connection),
@@ -6436,7 +6436,7 @@ export function createToolGatewayService(
         response.status === 401 &&
         connection.authKind === "oauth" &&
         connection.credentialSource === "paperclip_vault" &&
-        !isPaperclipCloudConnectorStrategy(oauth?.strategy) &&
+        !isOrchestratorCloudConnectorStrategy(oauth?.strategy) &&
         options.oauthGrantRefresher
       ) {
         credentialHeaders = {

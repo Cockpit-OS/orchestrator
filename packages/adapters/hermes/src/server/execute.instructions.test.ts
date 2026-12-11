@@ -23,7 +23,7 @@ describe("Hermes managed instruction delivery (real capture process)", () => {
   let capturePath: string;
 
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-hermes-instructions-"));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-hermes-instructions-"));
     command = path.join(dir, "hermes.cjs");
     instructionsFilePath = path.join(dir, "instructions.md");
     capturePath = path.join(dir, "invocations.jsonl");

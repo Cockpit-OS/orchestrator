@@ -35,11 +35,11 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     if (externalDatabaseUrl) await applyPendingMigrations(externalDatabaseUrl);
     temporary = externalDatabaseUrl ? { connectionString: externalDatabaseUrl,
       cleanup: () => closeRegisteredClients(externalDatabaseUrl) }
-      : await startEmbeddedPostgresTestDatabase("paperclip-task-repositories-");
+      : await startEmbeddedPostgresTestDatabase("orchestrator-task-repositories-");
     db = createDb(temporary.connectionString);
     await db.execute(sql`set client_min_messages = warning`);
     if (externalDatabaseUrl) await db.execute(sql`truncate table companies restart identity cascade`);
-    cwd = await mkdtemp(path.join(tmpdir(), "paperclip-task-repositories-files-"));
+    cwd = await mkdtemp(path.join(tmpdir(), "orchestrator-task-repositories-files-"));
     [companyId] = (await db.insert(companies).values({ name: "Task repositories", issuePrefix: "TREPO" }).returning()).map(row => row.id);
     [agentId] = (await db.insert(agents).values({ companyId, name: "Repository worker", adapterType: "process", status: "idle" }).returning()).map(row => row.id);
     [workspaceId] = (await db.insert(executionWorkspaces).values({ companyId, projectId: null, name: "Task files", cwd, mode: "shared_workspace", strategyType: "task_directory" }).returning()).map(row => row.id);
@@ -86,7 +86,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     } finally { prepare.mockRestore(); }
   });
   it("publishes a requested repository from an absent path through real admission locking and cloning", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "paperclip-fresh-repository-"));
+    const root = await mkdtemp(path.join(tmpdir(), "orchestrator-fresh-repository-"));
     const previousPath = process.env.PATH;
     const exec = promisify(execFileCallback);
     try {
@@ -174,7 +174,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     }
   });
   it("lets a missing requested ref be corrected before any checkout is published", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "paperclip-missing-ref-repository-"));
+    const root = await mkdtemp(path.join(tmpdir(), "orchestrator-missing-ref-repository-"));
     const previousPath = process.env.PATH;
     const exec = promisify(execFileCallback);
     try {
@@ -247,7 +247,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     }
   });
   it("keeps a missing-ref receipt immutable when files exist at its checkout path", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "paperclip-missing-ref-occupied-"));
+    const root = await mkdtemp(path.join(tmpdir(), "orchestrator-missing-ref-occupied-"));
     try {
       const service = executionWorkspaceRepositoryService(db);
       const [workspace] = await db.insert(executionWorkspaces).values({ companyId, name: "Occupied checkout root", cwd: root,
@@ -271,7 +271,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     } finally { await rm(root, { recursive: true, force: true }); }
   });
   it.skipIf(process.platform === "win32").each(["parent", "ignore_file"])("rejects a symlinked runtime staging %s before cloning", async (unsafeEntry) => {
-    const root = await mkdtemp(path.join(tmpdir(), "paperclip-unsafe-repository-staging-"));
+    const root = await mkdtemp(path.join(tmpdir(), "orchestrator-unsafe-repository-staging-"));
     try {
       const taskRoot = path.join(root, "task"), outside = path.join(root, "outside");
       await mkdir(taskRoot); await mkdir(outside);

@@ -554,7 +554,7 @@ async function getNativeRunnerRequired(): Promise<boolean> {
   return requirement.nativeRunnerRequired;
 }
 
-async function buildPaperclipRunner() {
+async function buildOrchestratorRunner() {
   console.log("[paperclip] building paperclip runner...");
   const typescriptResult = await runPnpm(
     ["--filter", "@cockpit-orchestrator/orchestrator-runner", "build:typescript"],
@@ -660,7 +660,7 @@ async function stopChildForRestart() {
 }
 
 async function startServerChild() {
-  await buildPaperclipRunner();
+  await buildOrchestratorRunner();
   await buildPluginSdk();
 
   const serverScript = mode === "watch" ? "dev:watch" : "dev";

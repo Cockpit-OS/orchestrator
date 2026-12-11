@@ -6,53 +6,53 @@ import {
   paperclipSemanticAction,
 } from "../catalog/semantic-action-catalog.js";
 import type {
-  PaperclipJsonValue,
-  PaperclipSemanticActionDescriptor,
-  PaperclipSemanticActionId,
+  OrchestratorJsonValue,
+  OrchestratorSemanticActionDescriptor,
+  OrchestratorSemanticActionId,
 } from "../catalog/semantic-action-types.js";
-import { decidePaperclipSemanticAuthorization } from "./authorization.js";
+import { decideOrchestratorSemanticAuthorization } from "./authorization.js";
 import {
-  discoverPaperclipSemanticTools,
-  projectPaperclipSemanticTools,
+  discoverOrchestratorSemanticTools,
+  projectOrchestratorSemanticTools,
 } from "./orchestrator-discovery.js";
 import {
-  createPaperclipSemanticInputReceipt,
-  createPaperclipSemanticResultReceipt,
+  createOrchestratorSemanticInputReceipt,
+  createOrchestratorSemanticResultReceipt,
   denialRetryable,
-  digestPaperclipSemanticContent,
-  isPaperclipSemanticStableId,
-  normalizePaperclipSemanticReferences,
+  digestOrchestratorSemanticContent,
+  isOrchestratorSemanticStableId,
+  normalizeOrchestratorSemanticReferences,
   paperclipSemanticAuthorizationBoundary,
   paperclipSemanticOutcome,
 } from "./receipts.js";
 import {
-  inspectPaperclipSemanticValue,
-  isPaperclipSemanticValueWithinBounds,
-  redactPaperclipSemanticValue,
+  inspectOrchestratorSemanticValue,
+  isOrchestratorSemanticValueWithinBounds,
+  redactOrchestratorSemanticValue,
 } from "./redaction.js";
 import type {
-  PaperclipSemanticActionBinding,
-  PaperclipSemanticAuthorizationDecision,
-  PaperclipSemanticAuthorizationRecord,
-  PaperclipSemanticBindingResult,
-  PaperclipSemanticContextProvider,
-  PaperclipSemanticDenialCode,
-  PaperclipSemanticDiscoveryResult,
-  PaperclipSemanticIdempotencyClaim,
-  PaperclipSemanticIdempotencyStore,
-  PaperclipSemanticRunContext,
-  PaperclipSemanticStoredOutcome,
-  PaperclipSemanticToolCall,
-  PaperclipSemanticToolDefinition,
-  PaperclipSemanticToolDenial,
-  PaperclipSemanticToolResult,
-  PaperclipSemanticToolSuccess,
+  OrchestratorSemanticActionBinding,
+  OrchestratorSemanticAuthorizationDecision,
+  OrchestratorSemanticAuthorizationRecord,
+  OrchestratorSemanticBindingResult,
+  OrchestratorSemanticContextProvider,
+  OrchestratorSemanticDenialCode,
+  OrchestratorSemanticDiscoveryResult,
+  OrchestratorSemanticIdempotencyClaim,
+  OrchestratorSemanticIdempotencyStore,
+  OrchestratorSemanticRunContext,
+  OrchestratorSemanticStoredOutcome,
+  OrchestratorSemanticToolCall,
+  OrchestratorSemanticToolDefinition,
+  OrchestratorSemanticToolDenial,
+  OrchestratorSemanticToolResult,
+  OrchestratorSemanticToolSuccess,
 } from "./types.js";
 
-export interface PaperclipSemanticDispatcherOptions {
-  readonly contextProvider: PaperclipSemanticContextProvider;
-  readonly bindings: readonly PaperclipSemanticActionBinding[];
-  readonly idempotencyStore?: PaperclipSemanticIdempotencyStore;
+export interface OrchestratorSemanticDispatcherOptions {
+  readonly contextProvider: OrchestratorSemanticContextProvider;
+  readonly bindings: readonly OrchestratorSemanticActionBinding[];
+  readonly idempotencyStore?: OrchestratorSemanticIdempotencyStore;
   readonly maxAuthorizationRecords?: number;
 }
 
@@ -62,27 +62,27 @@ interface ClaimedMutation {
   readonly idempotencyKey: string;
 }
 
-export class PaperclipSemanticDispatcher {
-  readonly #contextProvider: PaperclipSemanticContextProvider;
+export class OrchestratorSemanticDispatcher {
+  readonly #contextProvider: OrchestratorSemanticContextProvider;
   readonly #bindings = new Map<
-    PaperclipSemanticActionId,
-    PaperclipSemanticActionBinding
+    OrchestratorSemanticActionId,
+    OrchestratorSemanticActionBinding
   >();
-  readonly #boundOperationIds: ReadonlySet<PaperclipSemanticActionId>;
+  readonly #boundOperationIds: ReadonlySet<OrchestratorSemanticActionId>;
   readonly #inputValidators = new Map<
-    PaperclipSemanticActionId,
+    OrchestratorSemanticActionId,
     ValidateFunction
   >();
   readonly #outputValidators = new Map<
-    PaperclipSemanticActionId,
+    OrchestratorSemanticActionId,
     ValidateFunction
   >();
-  readonly #idempotencyStore: PaperclipSemanticIdempotencyStore | undefined;
+  readonly #idempotencyStore: OrchestratorSemanticIdempotencyStore | undefined;
   readonly #maxAuthorizationRecords: number;
-  readonly #authorizationRecords: PaperclipSemanticAuthorizationRecord[] = [];
+  readonly #authorizationRecords: OrchestratorSemanticAuthorizationRecord[] = [];
   #recordSequence = 0;
 
-  constructor(options: PaperclipSemanticDispatcherOptions) {
+  constructor(options: OrchestratorSemanticDispatcherOptions) {
     this.#contextProvider = options.contextProvider;
     this.#idempotencyStore = options.idempotencyStore;
     this.#maxAuthorizationRecords = Math.max(
@@ -123,10 +123,10 @@ export class PaperclipSemanticDispatcher {
 
   async listAlwaysAvailableTools(
     runId: string,
-  ): Promise<readonly PaperclipSemanticToolDefinition[]> {
+  ): Promise<readonly OrchestratorSemanticToolDefinition[]> {
     const context = await this.#contextProvider(runId);
     this.#recordExposureDecisions(runId, context, "always");
-    return projectPaperclipSemanticTools({
+    return projectOrchestratorSemanticTools({
       runId,
       context,
       boundOperationIds: this.#boundOperationIds,
@@ -139,23 +139,23 @@ export class PaperclipSemanticDispatcher {
     readonly query: string;
     readonly namespace?: string;
     readonly limit?: number;
-  }): Promise<PaperclipSemanticDiscoveryResult> {
+  }): Promise<OrchestratorSemanticDiscoveryResult> {
     const context = await this.#contextProvider(input.runId);
     this.#recordExposureDecisions(input.runId, context, "optional");
-    return discoverPaperclipSemanticTools({
+    return discoverOrchestratorSemanticTools({
       ...input,
       context,
       boundOperationIds: this.#boundOperationIds,
     });
   }
 
-  authorizationRecords(): readonly PaperclipSemanticAuthorizationRecord[] {
+  authorizationRecords(): readonly OrchestratorSemanticAuthorizationRecord[] {
     return deepFreeze(structuredClone(this.#authorizationRecords));
   }
 
   async dispatch(
-    call: PaperclipSemanticToolCall,
-  ): Promise<PaperclipSemanticToolResult> {
+    call: OrchestratorSemanticToolCall,
+  ): Promise<OrchestratorSemanticToolResult> {
     if (!validCallIdentity(call)) {
       return this.#identityDenial(call);
     }
@@ -165,13 +165,13 @@ export class PaperclipSemanticDispatcher {
       return this.#denial(call, "operation_absent", null, null);
     }
 
-    let context: PaperclipSemanticRunContext;
+    let context: OrchestratorSemanticRunContext;
     try {
       context = await this.#contextProvider(call.runId);
     } catch {
       return this.#denial(call, "binding_failed", descriptor, null);
     }
-    let decision = decidePaperclipSemanticAuthorization(
+    let decision = decideOrchestratorSemanticAuthorization(
       descriptor,
       context,
       "invocation",
@@ -189,7 +189,7 @@ export class PaperclipSemanticDispatcher {
     }
 
     // The harness owns credential policy; admission only enforces bounds.
-    if (!isPaperclipSemanticValueWithinBounds(call.input)) {
+    if (!isOrchestratorSemanticValueWithinBounds(call.input)) {
       decision = deniedDecision(
         decision,
         "input_invalid",
@@ -222,14 +222,14 @@ export class PaperclipSemanticDispatcher {
       return this.#denial(call, "input_invalid", descriptor, context, decision);
     }
 
-    const inputReceipt = createPaperclipSemanticInputReceipt({
+    const inputReceipt = createOrchestratorSemanticInputReceipt({
       operationId: descriptor.operationId,
       callId: call.callId,
       correlation: call.correlation,
       idempotencyKey: idempotencyKey ?? null,
       content: call.input,
     });
-    const inputDigest = digestPaperclipSemanticContent(call.input);
+    const inputDigest = digestOrchestratorSemanticContent(call.input);
     let claim: ClaimedMutation | undefined;
     if (descriptor.effect !== "read") {
       if (this.#idempotencyStore === undefined) {
@@ -246,13 +246,13 @@ export class PaperclipSemanticDispatcher {
           decision,
         );
       }
-      const scope = digestPaperclipSemanticContent([
+      const scope = digestOrchestratorSemanticContent([
         context.companyId,
         call.runId,
         descriptor.operationId,
         idempotencyKey,
       ]);
-      let claimed: PaperclipSemanticIdempotencyClaim;
+      let claimed: OrchestratorSemanticIdempotencyClaim;
       try {
         claimed = await this.#idempotencyStore.claim({
           scope,
@@ -321,7 +321,7 @@ export class PaperclipSemanticDispatcher {
 
     // Re-read authority after any durable claim and immediately before the
     // application binding. A stale projection can never authorize execution.
-    let currentContext: PaperclipSemanticRunContext;
+    let currentContext: OrchestratorSemanticRunContext;
     try {
       currentContext = await this.#contextProvider(call.runId);
     } catch {
@@ -335,7 +335,7 @@ export class PaperclipSemanticDispatcher {
       }
       return this.#denial(call, "binding_failed", descriptor, context);
     }
-    decision = decidePaperclipSemanticAuthorization(
+    decision = decideOrchestratorSemanticAuthorization(
       descriptor,
       currentContext,
       "invocation",
@@ -365,7 +365,7 @@ export class PaperclipSemanticDispatcher {
       );
     }
 
-    let executed: PaperclipSemanticBindingResult;
+    let executed: OrchestratorSemanticBindingResult;
     try {
       executed = await binding.execute({
         runId: call.runId,
@@ -374,7 +374,7 @@ export class PaperclipSemanticDispatcher {
         taskId: currentContext.activeTask.id,
         callId: call.callId,
         operationId: descriptor.operationId,
-        input: call.input as Readonly<Record<string, PaperclipJsonValue>>,
+        input: call.input as Readonly<Record<string, OrchestratorJsonValue>>,
       });
     } catch {
       // A mutation may have crossed the application boundary. Keep its claim
@@ -407,8 +407,8 @@ export class PaperclipSemanticDispatcher {
         decision,
       );
     }
-    const outputSafety = inspectPaperclipSemanticValue(executed.value);
-    const safeValue = redactPaperclipSemanticValue(executed.value);
+    const outputSafety = inspectOrchestratorSemanticValue(executed.value);
+    const safeValue = redactOrchestratorSemanticValue(executed.value);
     const outputValidator = this.#outputValidators.get(descriptor.operationId);
     if (
       !outputSafety.withinBounds ||
@@ -434,10 +434,10 @@ export class PaperclipSemanticDispatcher {
     }
 
     const code = executed.code ?? "ok";
-    const references = normalizePaperclipSemanticReferences(
+    const references = normalizeOrchestratorSemanticReferences(
       executed.references,
     );
-    const resultReceipt = createPaperclipSemanticResultReceipt({
+    const resultReceipt = createOrchestratorSemanticResultReceipt({
       operationId: descriptor.operationId,
       callId: call.callId,
       correlation: call.correlation,
@@ -459,7 +459,7 @@ export class PaperclipSemanticDispatcher {
     const operationReceiptId = String(resultReceipt.operationReceiptId);
 
     if (claim !== undefined) {
-      const stored: PaperclipSemanticStoredOutcome = {
+      const stored: OrchestratorSemanticStoredOutcome = {
         operationId: descriptor.operationId,
         inputDigest,
         operationReceiptId,
@@ -517,13 +517,13 @@ export class PaperclipSemanticDispatcher {
         : {}),
       inputReceipt,
       resultReceipt,
-    } satisfies PaperclipSemanticToolSuccess);
+    } satisfies OrchestratorSemanticToolSuccess);
   }
 
   #recordExposureDecisions(
     runId: string,
-    context: PaperclipSemanticRunContext,
-    placement: PaperclipSemanticActionDescriptor["placement"],
+    context: OrchestratorSemanticRunContext,
+    placement: OrchestratorSemanticActionDescriptor["placement"],
   ): void {
     for (const descriptor of PAPERCLIP_SEMANTIC_ACTION_CATALOG) {
       if (
@@ -532,7 +532,7 @@ export class PaperclipSemanticDispatcher {
       ) {
         continue;
       }
-      const decision = decidePaperclipSemanticAuthorization(
+      const decision = decideOrchestratorSemanticAuthorization(
         descriptor,
         context,
         "exposure",
@@ -543,14 +543,14 @@ export class PaperclipSemanticDispatcher {
   }
 
   #duplicate(
-    call: PaperclipSemanticToolCall,
-    descriptor: PaperclipSemanticActionDescriptor,
-    context: PaperclipSemanticRunContext,
-    decision: PaperclipSemanticAuthorizationDecision,
-    inputReceipt: PaperclipSemanticToolSuccess["inputReceipt"],
+    call: OrchestratorSemanticToolCall,
+    descriptor: OrchestratorSemanticActionDescriptor,
+    context: OrchestratorSemanticRunContext,
+    decision: OrchestratorSemanticAuthorizationDecision,
+    inputReceipt: OrchestratorSemanticToolSuccess["inputReceipt"],
     inputDigest: string,
-    stored: PaperclipSemanticStoredOutcome,
-  ): PaperclipSemanticToolResult {
+    stored: OrchestratorSemanticStoredOutcome,
+  ): OrchestratorSemanticToolResult {
     if (!isStoredOutcome(stored)) {
       const denied = deniedDecision(
         decision,
@@ -566,12 +566,12 @@ export class PaperclipSemanticDispatcher {
       );
     }
     const outputValidator = this.#outputValidators.get(descriptor.operationId);
-    const outputSafety = inspectPaperclipSemanticValue(stored.value);
-    const safeValue = redactPaperclipSemanticValue(stored.value);
+    const outputSafety = inspectOrchestratorSemanticValue(stored.value);
+    const safeValue = redactOrchestratorSemanticValue(stored.value);
     if (
       stored.operationId !== descriptor.operationId ||
       stored.inputDigest !== inputDigest ||
-      !isPaperclipSemanticStableId(stored.operationReceiptId) ||
+      !isOrchestratorSemanticStableId(stored.operationReceiptId) ||
       !validCode(stored.code) ||
       !validOptionalRevision(stored.stateRevision) ||
       !validOptionalStableId(stored.auditReceiptId) ||
@@ -592,8 +592,8 @@ export class PaperclipSemanticDispatcher {
         denied,
       );
     }
-    const references = normalizePaperclipSemanticReferences(stored.references);
-    const resultReceipt = createPaperclipSemanticResultReceipt({
+    const references = normalizeOrchestratorSemanticReferences(stored.references);
+    const resultReceipt = createOrchestratorSemanticResultReceipt({
       operationId: descriptor.operationId,
       callId: call.callId,
       correlation: call.correlation,
@@ -635,7 +635,7 @@ export class PaperclipSemanticDispatcher {
         : {}),
       inputReceipt,
       resultReceipt,
-    } satisfies PaperclipSemanticToolSuccess);
+    } satisfies OrchestratorSemanticToolSuccess);
   }
 
   async #releaseClaim(token: string): Promise<boolean> {
@@ -648,8 +648,8 @@ export class PaperclipSemanticDispatcher {
   }
 
   #identityDenial(
-    call: PaperclipSemanticToolCall,
-  ): PaperclipSemanticToolDenial {
+    call: OrchestratorSemanticToolCall,
+  ): OrchestratorSemanticToolDenial {
     return deepFreeze({
       ok: false,
       operationId: safeIdentity(call.operationId),
@@ -665,15 +665,15 @@ export class PaperclipSemanticDispatcher {
   }
 
   #denial(
-    call: PaperclipSemanticToolCall,
-    code: PaperclipSemanticDenialCode,
-    descriptor: PaperclipSemanticActionDescriptor | null,
-    context: PaperclipSemanticRunContext | null,
-    decision?: PaperclipSemanticAuthorizationDecision,
+    call: OrchestratorSemanticToolCall,
+    code: OrchestratorSemanticDenialCode,
+    descriptor: OrchestratorSemanticActionDescriptor | null,
+    context: OrchestratorSemanticRunContext | null,
+    decision?: OrchestratorSemanticAuthorizationDecision,
     redacted = false,
-  ): PaperclipSemanticToolDenial {
+  ): OrchestratorSemanticToolDenial {
     const idempotencyKey = stringProperty(call.input, "idempotencyKey") ?? null;
-    const inputReceipt = createPaperclipSemanticInputReceipt({
+    const inputReceipt = createOrchestratorSemanticInputReceipt({
       operationId: call.operationId,
       callId: call.callId,
       correlation: call.correlation,
@@ -681,7 +681,7 @@ export class PaperclipSemanticDispatcher {
       content: call.input,
       redacted,
     });
-    const resultReceipt = createPaperclipSemanticResultReceipt({
+    const resultReceipt = createOrchestratorSemanticResultReceipt({
       operationId: call.operationId,
       callId: call.callId,
       correlation: call.correlation,
@@ -697,7 +697,7 @@ export class PaperclipSemanticDispatcher {
       const finalDecision =
         decision ??
         deniedDecision(
-          decidePaperclipSemanticAuthorization(
+          decideOrchestratorSemanticAuthorization(
             descriptor,
             context,
             "invocation",
@@ -711,7 +711,7 @@ export class PaperclipSemanticDispatcher {
         context,
         finalDecision,
         call.callId,
-        digestPaperclipSemanticContent(call.input),
+        digestOrchestratorSemanticContent(call.input),
         String(resultReceipt.operationReceiptId),
       );
     }
@@ -730,8 +730,8 @@ export class PaperclipSemanticDispatcher {
   }
 
   #record(
-    context: PaperclipSemanticRunContext,
-    decision: PaperclipSemanticAuthorizationDecision,
+    context: OrchestratorSemanticRunContext,
+    decision: OrchestratorSemanticAuthorizationDecision,
     callId: string | null,
     inputDigest: string | null,
     operationReceiptId: string | null,
@@ -761,7 +761,7 @@ export class PaperclipSemanticDispatcher {
   }
 }
 
-function validCallIdentity(call: PaperclipSemanticToolCall): boolean {
+function validCallIdentity(call: OrchestratorSemanticToolCall): boolean {
   return (
     call.correlation.runId === call.runId &&
     [
@@ -774,19 +774,19 @@ function validCallIdentity(call: PaperclipSemanticToolCall): boolean {
       ...(call.correlation.requestId === undefined
         ? []
         : [call.correlation.requestId]),
-    ].every(isPaperclipSemanticStableId)
+    ].every(isOrchestratorSemanticStableId)
   );
 }
 
 function isBindingResult(
   value: unknown,
-): value is PaperclipSemanticBindingResult {
+): value is OrchestratorSemanticBindingResult {
   return typeof value === "object" && value !== null && "value" in value;
 }
 
 function isStoredOutcome(
   value: unknown,
-): value is PaperclipSemanticStoredOutcome {
+): value is OrchestratorSemanticStoredOutcome {
   return (
     typeof value === "object" &&
     value !== null &&
@@ -800,23 +800,23 @@ function isStoredOutcome(
 }
 
 function deniedDecision(
-  decision: PaperclipSemanticAuthorizationDecision,
-  code: PaperclipSemanticDenialCode,
+  decision: OrchestratorSemanticAuthorizationDecision,
+  code: OrchestratorSemanticDenialCode,
   reason: string,
-): PaperclipSemanticAuthorizationDecision {
+): OrchestratorSemanticAuthorizationDecision {
   return { ...decision, allowed: false, code, reason };
 }
 
 function denialCode(
-  decision: PaperclipSemanticAuthorizationDecision,
-): PaperclipSemanticDenialCode {
+  decision: OrchestratorSemanticAuthorizationDecision,
+): OrchestratorSemanticDenialCode {
   if (decision.code === "allowed") {
     throw new Error("allowed authorization decision cannot create a denial");
   }
   return decision.code;
 }
 
-function denialMessage(code: PaperclipSemanticDenialCode): string {
+function denialMessage(code: OrchestratorSemanticDenialCode): string {
   switch (code) {
     case "operation_absent":
       return "The requested semantic action is not available.";
@@ -865,12 +865,12 @@ function validOptionalRevision(value: unknown): value is number | undefined {
 function validOptionalStableId(value: unknown): value is string | undefined {
   return (
     value === undefined ||
-    (typeof value === "string" && isPaperclipSemanticStableId(value))
+    (typeof value === "string" && isOrchestratorSemanticStableId(value))
   );
 }
 
 function safeIdentity(value: string): string {
-  return isPaperclipSemanticStableId(value) ? value : "invalid";
+  return isOrchestratorSemanticStableId(value) ? value : "invalid";
 }
 
 function deepFreeze<T>(value: T): T {

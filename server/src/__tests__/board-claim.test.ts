@@ -32,7 +32,7 @@ describeEmbeddedPostgres("board claim", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-board-claim-");
+    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-board-claim-");
     db = createDb(external ?? tempDb!.connectionString);
   }, 20_000);
 

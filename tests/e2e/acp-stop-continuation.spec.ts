@@ -17,7 +17,7 @@ for (const { unfinishedWrite, stopResponse, sendSavedQueue = false } of [
 ]) {
   test(`embedded ACP Stop: ${unfinishedWrite ? "Interrupt continues without replaying the write" : sendSavedQueue ? "Send resumes saved input after Stop" : stopResponse ? "composer Stop preserves queued input and accepts a new direction" : "Interrupt delivers queued input in the same session"}`, async ({ page, request }) => {
     test.setTimeout(120_000);
-    const root = await mkdtemp(path.join(os.tmpdir(), "paperclip-stop-browser-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-stop-browser-"));
     const company = await json(await request.post("/api/companies", { data: { name: `ACP Stop ${Date.now()}` } }));
     const originalSettings = await json(await request.get("/api/instance/settings/experimental"));
     try {

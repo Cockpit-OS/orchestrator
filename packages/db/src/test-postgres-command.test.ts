@@ -18,7 +18,7 @@ finally {
 const execute = promisify(execFile);
 
 it.skipIf(!supported).each(["SIGTERM", "SIGINT"] as const)("drains the test command's descendants before PostgreSQL on %s", async (signal) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-command-cancel-"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-command-cancel-"));
   const ready = path.join(directory, "ready"), done = path.join(directory, "done");
   const env: NodeJS.ProcessEnv = {
     ...process.env, TEST_COMMAND_TREE_READY: ready, TEST_COMMAND_TREE_DONE: done,

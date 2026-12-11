@@ -53,7 +53,7 @@ describe("plugin manager idle receipts", () => {
   });
 
   it("drains a supported worker and persists its next useful operation under the same manifest", async () => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-plugin-idle-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-plugin-idle-"));
     const stateFile = path.join(directory, "writes.json");
     const writes: unknown[] = [];
     const manager = createPluginWorkerManager();

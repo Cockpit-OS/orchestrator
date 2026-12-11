@@ -66,7 +66,7 @@ describe("native runner file handoff", () => {
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("native-runner-file-handoff-");
     db = createDb(external ?? temporary!.connectionString, { maxConnections: 6 });
     temporaryRoot = await mkdtemp(
-      path.join(tmpdir(), "paperclip-native-file-handoff-"),
+      path.join(tmpdir(), "orchestrator-native-file-handoff-"),
     );
     workspaceRoot = path.join(temporaryRoot, "workspace");
     storageRoot = path.join(temporaryRoot, "storage");

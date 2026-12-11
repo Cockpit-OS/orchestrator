@@ -10,7 +10,7 @@ const execFile = promisify(execFileCallback);
 const directories: string[] = [];
 afterEach(async () => { vi.unstubAllEnvs(); await Promise.all(directories.splice(0).map(dir => rm(dir, { recursive: true, force: true }))); });
 async function fixture() {
-  const root = await mkdtemp(path.join(tmpdir(), "paperclip-repository-publication-"));
+  const root = await mkdtemp(path.join(tmpdir(), "orchestrator-repository-publication-"));
   directories.push(root);
   const source = path.join(root, "source");
   await mkdir(source);

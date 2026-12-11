@@ -60,9 +60,9 @@ describe("durable Dot Runner integration", () => {
     const runnerRoot = fileURLToPath(new URL("../../../packages/orchestrator-runner/", import.meta.url));
     execFileSync("cargo", ["build", "--release", "--locked", "--manifest-path", join(runnerRoot, "runner/Cargo.toml"), "-p", "orchestrator-runner-core", "--bin", "orchestrator-runnerd"], { cwd: runnerRoot, stdio: "inherit", timeout: 300000 });
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else temporary = await startEmbeddedPostgresTestDatabase("paperclip-dot-runner-");
+    else temporary = await startEmbeddedPostgresTestDatabase("orchestrator-dot-runner-");
     db = createDb(externalUrl ?? temporary.connectionString);
-    root = await mkdtemp(join(tmpdir(), "paperclip-dot-state-"));
+    root = await mkdtemp(join(tmpdir(), "orchestrator-dot-state-"));
     vi.stubEnv("PAPERCLIP_IN_WORKTREE", "false");
     vi.stubEnv("PAPERCLIP_RUNNER_BINARY", join(runnerRoot, "runner/target/release", process.platform === "win32" ? "orchestrator-runnerd.exe" : "orchestrator-runnerd"));
     vi.stubEnv("PAPERCLIP_RUNNER_STATE_DIR", join(root, "runner-state"));

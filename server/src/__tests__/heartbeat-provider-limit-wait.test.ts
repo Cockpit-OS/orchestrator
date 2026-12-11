@@ -30,7 +30,7 @@ describePostgres("heartbeat provider usage limit wait", () => {
   beforeAll(async () => {
     temporary = await startRecoveryPostgres("heartbeat-provider-limit-");
     db = createDb(temporary.connectionString);
-    home = await mkdtemp(path.join(tmpdir(), "paperclip-provider-limit-"));
+    home = await mkdtemp(path.join(tmpdir(), "orchestrator-provider-limit-"));
     process.env.PAPERCLIP_HOME = home;
     heartbeat = heartbeatService(db);
     registerServerAdapter({

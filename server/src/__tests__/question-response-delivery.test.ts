@@ -67,7 +67,7 @@ describeEmbeddedPostgres("question response delivery", () => {
 
   beforeAll(async () => {
     if (!externalDatabaseUrl) {
-      tempDb = await startEmbeddedPostgresTestDatabase("paperclip-question-delivery-");
+      tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-question-delivery-");
     }
     db = createDb(externalDatabaseUrl ?? tempDb!.connectionString);
   }, 20_000);

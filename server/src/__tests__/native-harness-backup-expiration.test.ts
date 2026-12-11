@@ -98,7 +98,7 @@ describeEmbeddedPostgres("native harness backup expiration", () => {
     backupAgeDays?: number;
     cleanupActive?: boolean;
   } = {}) {
-    if (!stateBase) stateBase = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-durable-sessions-"));
+    if (!stateBase) stateBase = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-durable-sessions-"));
     const companyId = input.companyId ?? randomUUID();
     if (!input.companyId) await db.insert(companies).values({ id: companyId, name: "Backups", issuePrefix: `B${companyId.slice(0, 6)}` });
     const [agent] = input.agentId ? [{ id: input.agentId }]
@@ -533,7 +533,7 @@ describeEmbeddedPostgres("native harness backup expiration", () => {
     scope: string,
     input: { stampedDaysAgo?: number; name?: string } = {},
   ) {
-    if (!stateBase) stateBase = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-durable-sessions-"));
+    if (!stateBase) stateBase = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-durable-sessions-"));
     const stampedAt = now.getTime() - (input.stampedDaysAgo ?? 10) * DAY_MS;
     const entry = path.join(
       stateBase,
@@ -556,7 +556,7 @@ describeEmbeddedPostgres("native harness backup expiration", () => {
   }
 
   async function emptyStateBase() {
-    if (!stateBase) stateBase = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-durable-sessions-"));
+    if (!stateBase) stateBase = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-durable-sessions-"));
     return createHash("sha256").update(randomUUID()).digest("hex");
   }
 
@@ -1284,7 +1284,7 @@ describeEmbeddedPostgres("native harness backup expiration", () => {
 
   it("skips symlinked evidence without following it", async () => {
     const session = await seedSession({ issueStatus: "in_progress" });
-    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-evidence-outside-"));
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-evidence-outside-"));
     try {
       await fs.writeFile(path.join(outside, "keep.txt"), "keep");
       const stampedAt = now.getTime() - 10 * DAY_MS;
@@ -1313,7 +1313,7 @@ describeEmbeddedPostgres("native harness backup expiration", () => {
 
   it("skips symlinked evidence folders without following them", async () => {
     const session = await seedSession({ issueStatus: "in_progress" });
-    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-evidence-outside-"));
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-evidence-outside-"));
     try {
       const stampedAt = now.getTime() - 10 * DAY_MS;
       const inside = path.join(outside, `${stampedAt}-${randomUUID()}`);

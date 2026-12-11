@@ -13,7 +13,7 @@ describe("actionable cost data quality", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-cost-quality-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-cost-quality-");
     db = createDb(database.connectionString);
   }, 90_000);
   afterAll(async () => { await database?.cleanup(); });

@@ -10,7 +10,7 @@ describe.skipIf(!support.supported)("persisted run completion comment selection"
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-run-comment-selection-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-run-comment-selection-");
     db = createDb(database.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => { await db?.$client.end(); await database?.cleanup(); });

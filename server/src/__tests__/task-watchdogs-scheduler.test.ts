@@ -46,7 +46,7 @@ describeEmbeddedPostgres("task watchdog scheduler", () => {
 
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else tempDb = await startEmbeddedPostgresTestDatabase("paperclip-task-watchdogs-scheduler-");
+    else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-task-watchdogs-scheduler-");
     db = createDb(externalUrl ?? tempDb!.connectionString);
   }, 20_000);
 

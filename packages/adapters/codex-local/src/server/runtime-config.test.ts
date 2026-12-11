@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 
 async function makeCodexHome(configToml?: string): Promise<string> {
-  const home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-home-"));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-home-"));
   cleanupPaths.add(home);
   if (configToml !== undefined) {
     await fs.writeFile(path.join(home, "config.toml"), configToml, "utf8");

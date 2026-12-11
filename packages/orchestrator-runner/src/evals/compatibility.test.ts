@@ -7,12 +7,12 @@ import {
   PAPERCLIP_RUNNERD_BUILD_METADATA_SCHEMA,
 } from "./build-metadata.js";
 import {
-  PaperclipRunnerEvalCompatibilityError,
-  assertPaperclipRunnerEvalCompatibility,
-  type PaperclipRunnerEvalCompatibilityRequirement,
+  OrchestratorRunnerEvalCompatibilityError,
+  assertOrchestratorRunnerEvalCompatibility,
+  type OrchestratorRunnerEvalCompatibilityRequirement,
 } from "./compatibility.js";
 
-function compatible(): PaperclipRunnerEvalCompatibilityRequirement {
+function compatible(): OrchestratorRunnerEvalCompatibilityRequirement {
   return {
     consumer: "paperclip-evals",
     packageVersion: PAPERCLIP_RUNNER_BUILD_METADATA.package.version,
@@ -64,7 +64,7 @@ describe("Paperclip Evals integration compatibility", () => {
   });
 
   it("negotiates package, binary, PRP, catalog, and driver V1", () => {
-    expect(assertPaperclipRunnerEvalCompatibility(compatible())).toMatchObject({
+    expect(assertOrchestratorRunnerEvalCompatibility(compatible())).toMatchObject({
       schema: "paperclip-runner/evals-integration/v1",
       consumer: "paperclip-evals",
       negotiatedPrpVersion: 1,
@@ -88,11 +88,11 @@ describe("Paperclip Evals integration compatibility", () => {
     requirement.driver.descriptor.capabilities.dynamicTools = false;
 
     try {
-      assertPaperclipRunnerEvalCompatibility(requirement);
+      assertOrchestratorRunnerEvalCompatibility(requirement);
       throw new Error("expected compatibility failure");
     } catch (error) {
-      expect(error).toBeInstanceOf(PaperclipRunnerEvalCompatibilityError);
-      expect((error as PaperclipRunnerEvalCompatibilityError).issues.map((item) => item.code))
+      expect(error).toBeInstanceOf(OrchestratorRunnerEvalCompatibilityError);
+      expect((error as OrchestratorRunnerEvalCompatibilityError).issues.map((item) => item.code))
         .toEqual([
           "package_version_mismatch",
           "binary_package_version_mismatch",
@@ -112,7 +112,7 @@ describe("Paperclip Evals integration compatibility", () => {
     const requirement = compatible();
     requirement.driver.descriptor.protocolVersion = "prp.v2";
 
-    expect(() => assertPaperclipRunnerEvalCompatibility(requirement)).toThrow(
+    expect(() => assertOrchestratorRunnerEvalCompatibility(requirement)).toThrow(
       expect.objectContaining({
         issues: [expect.objectContaining({ code: "driver_protocol_version_mismatch" })],
       }),

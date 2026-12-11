@@ -55,7 +55,7 @@ describePg("decisionService", () => {
   let stopWorker: (() => Promise<void>) | undefined;
 
   beforeAll(async () => {
-    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-decisions-");
+    if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-decisions-");
     db = createDb(externalUrl ?? tempDb!.connectionString, { maxConnections: 6, idleTimeoutSeconds: 0, maxLifetimeSeconds: 0 });
   }, 20_000);
 
@@ -458,7 +458,7 @@ describePg("decisionService", () => {
   it("fails closed when the configured signing secret is removed after proposal", async () => {
     const created = await createCommentDecision();
     const originalHome = process.env.PAPERCLIP_HOME;
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paperclip-decision-rotate-"));
+    const tempHome = mkdtempSync(path.join(tmpdir(), "orchestrator-decision-rotate-"));
     process.env.PAPERCLIP_HOME = tempHome;
     delete process.env.PAPERCLIP_DECISION_SIGNING_SECRET;
     process.env.PAPERCLIP_AGENT_JWT_SECRET = "agent-jwt-secret-must-not-sign-decisions";
@@ -475,7 +475,7 @@ describePg("decisionService", () => {
 
   it("signs and verifies with an auto-generated key when no secret is configured", async () => {
     const originalHome = process.env.PAPERCLIP_HOME;
-    const tempHome = mkdtempSync(path.join(tmpdir(), "paperclip-decision-generated-"));
+    const tempHome = mkdtempSync(path.join(tmpdir(), "orchestrator-decision-generated-"));
     process.env.PAPERCLIP_HOME = tempHome;
     delete process.env.PAPERCLIP_DECISION_SIGNING_SECRET;
     try {

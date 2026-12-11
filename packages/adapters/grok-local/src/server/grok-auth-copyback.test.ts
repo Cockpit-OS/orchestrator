@@ -43,7 +43,7 @@ describe("copyBackGrokAuth", () => {
   }
 
   async function makeHostDir(): Promise<string> {
-    const dir = await mkdtemp(path.join(os.tmpdir(), "paperclip-grok-copyback-"));
+    const dir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-grok-copyback-"));
     cleanupDirs.push(dir);
     return dir;
   }

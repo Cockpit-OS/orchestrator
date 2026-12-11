@@ -43,9 +43,9 @@ describeDatabase("agent runtime synchronization hooks", () => {
   let home: string;
   beforeAll(async () => {
     if (externalUrl) await applyPendingMigrations(externalUrl);
-    else database = await startEmbeddedPostgresTestDatabase("paperclip-agent-runtime-");
+    else database = await startEmbeddedPostgresTestDatabase("orchestrator-agent-runtime-");
     db = createDb(externalUrl ?? database.connectionString, { maxConnections: 4 });
-    home = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-agent-runtime-home-"));
+    home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-agent-runtime-home-"));
   }, 90_000);
   afterAll(async () => {
     try { if (db) await closeFileStorageDb(db, 1); }

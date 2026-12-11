@@ -360,7 +360,7 @@ describe("claude_local environment diagnostics", () => {
   });
 
   it("uses the managed Claude config seed for sandbox hello probes", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-envtest-managed-config-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-envtest-managed-config-"));
     const sourceConfigDir = path.join(root, "host-claude");
     const remoteHome = path.join(root, "remote-home");
     const remoteWorkspace = path.join(root, "remote-workspace");
@@ -440,7 +440,7 @@ console.log(JSON.stringify({ type: "result", result: "hello", usage: { input_tok
   });
 
   it("warns and omits --effort for sandbox probes when the installed Claude CLI does not advertise it", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-envtest-sandbox-effort-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-envtest-sandbox-effort-"));
     const workspace = path.join(root, "workspace");
     const remoteWorkspace = path.join(root, "remote-workspace");
     const commandPath = path.join(root, "claude");

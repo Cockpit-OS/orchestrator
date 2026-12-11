@@ -33,7 +33,7 @@ describeEmbeddedPostgres("git restore point expiration", () => {
   beforeAll(async () => {
     database = await startEmbeddedPostgresTestDatabase("git-restore-point-expiration-");
     db = createDb(database.connectionString);
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-restore-point-expiration-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-restore-point-expiration-"));
     process.env.PAPERCLIP_HOME = path.join(root, "home");
     process.env.PAPERCLIP_INSTANCE_ID = "default";
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "31".repeat(32));

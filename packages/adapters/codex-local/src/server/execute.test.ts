@@ -120,7 +120,7 @@ describe("codex execute — outbound auth copy-back restore contribution", () =>
 
   async function runTeardown(input: { sandboxAuth: string; hostAuth: string; onProviderStopped?: () => Promise<void>; withIdentity?: boolean; env?: Record<string, string> }) {
     const rootDir = await mkdtemp(
-      path.join(os.tmpdir(), "paperclip-codex-copyback-e2e-"),
+      path.join(os.tmpdir(), "orchestrator-codex-copyback-e2e-"),
     );
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");

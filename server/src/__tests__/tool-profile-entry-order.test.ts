@@ -24,7 +24,7 @@ describeDatabase("tool profile entry order", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-profile-entry-order-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-profile-entry-order-");
     db = createDb(database.connectionString, { maxConnections: 1 });
   }, 20_000);
 

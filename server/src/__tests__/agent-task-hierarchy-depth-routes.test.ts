@@ -24,7 +24,7 @@ describePostgres("agent task hierarchy depth through the issue routes", () => {
   const legacyConversationChildId = randomUUID();
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-agent-task-depth-routes-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-agent-task-depth-routes-");
     db = createDb(database.connectionString);
     await db.insert(companies).values({
       id: companyId, name: "Paperclip", issuePrefix: "DEP", defaultResponsibleUserId: "board-user",

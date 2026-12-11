@@ -20,7 +20,7 @@ const event: PrpEvent = {
 };
 const binding = { companyId, agentId, runnerInstanceId, normalizedSessionId };
 beforeAll(async () => {
-  database = await startEmbeddedPostgresTestDatabase("paperclip-credential-updates-");
+  database = await startEmbeddedPostgresTestDatabase("orchestrator-credential-updates-");
   db = createDb(database.connectionString);
   await db.insert(companies).values({ id: companyId, name: "Credential delivery", issuePrefix: "CRED" });
   await db.insert(agents).values({ id: agentId, companyId, name: "Observer", adapterType: "codex_local" });

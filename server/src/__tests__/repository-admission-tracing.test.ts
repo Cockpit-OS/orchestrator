@@ -35,7 +35,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let lifecycle: string[];
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-repository-admission-tracing-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-repository-admission-tracing-");
     db = createDb(database.connectionString);
     directory = await fs.mkdtemp(path.join(os.tmpdir(), "repository-admission-tracing-"));
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);

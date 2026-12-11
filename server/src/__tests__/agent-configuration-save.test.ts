@@ -33,10 +33,10 @@ describePostgres("agent configuration save latency", () => {
   const readAgent = async () => (await db.select().from(agents).where(eq(agents.id, agent.id)))[0];
 
   beforeAll(async () => {
-    home = await realpath(await mkdtemp(path.join(os.tmpdir(), "paperclip-config-save-")));
+    home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-config-save-")));
     vi.stubEnv("PAPERCLIP_HOME", home);
     vi.stubEnv("PAPERCLIP_INSTANCE_ID", "configuration-save-fixture");
-    database = await startEmbeddedPostgresTestDatabase("paperclip-config-save-db-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-config-save-db-");
     db = createDb(database.connectionString);
   }, 90_000);
 

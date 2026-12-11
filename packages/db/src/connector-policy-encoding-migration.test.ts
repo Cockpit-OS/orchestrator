@@ -24,7 +24,7 @@ describePostgres("connector policy migration database encodings", () => {
   let asciiUrl: string;
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-connector-encoding-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-connector-encoding-");
     utf8 = postgres(database.connectionString, { max: 1, onnotice: () => {} });
     await utf8.unsafe("CREATE DATABASE legacy_ascii TEMPLATE template0 ENCODING 'SQL_ASCII' LC_COLLATE 'C' LC_CTYPE 'C'");
     const url = new URL(database.connectionString);

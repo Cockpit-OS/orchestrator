@@ -443,9 +443,9 @@ export async function execute(
   const userEnvForPrompt = config.env as Record<string, unknown> | undefined;
   const promptConfig: Record<string, unknown> = { ...config };
   if (!cfgString(promptConfig.paperclipApiUrl) && userEnvForPrompt && typeof userEnvForPrompt === "object") {
-    const configuredPaperclipApiUrl = cfgEnvString(userEnvForPrompt.PAPERCLIP_API_URL);
-    if (configuredPaperclipApiUrl) {
-      promptConfig.paperclipApiUrl = configuredPaperclipApiUrl;
+    const configuredOrchestratorApiUrl = cfgEnvString(userEnvForPrompt.PAPERCLIP_API_URL);
+    if (configuredOrchestratorApiUrl) {
+      promptConfig.paperclipApiUrl = configuredOrchestratorApiUrl;
     }
   }
 

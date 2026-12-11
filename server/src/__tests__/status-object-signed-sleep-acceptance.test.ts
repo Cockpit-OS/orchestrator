@@ -78,7 +78,7 @@ describe.skipIf(!enabled)('status and external-object actual signed cold-owner h
     const proxyEvidence = () => server ? { queries: [...server.proxy.queries], frames: server.proxy.frames, transport: server.proxy.transport,
       pending: server.proxy.pending, starting: server.proxy.starting, errors: server.proxy.errors.map(error => error.stack ?? String(error)) } : undefined;
     try {
-      secretsDirectory = await mkdtemp(path.join(tmpdir(), 'paperclip-owner-runtime-secrets-'));
+      secretsDirectory = await mkdtemp(path.join(tmpdir(), 'orchestrator-owner-runtime-secrets-'));
       await chmod(secretsDirectory, 0o700);
       const secretsPath = path.join(secretsDirectory, 'runtime-secrets.json');
       const runtimeSecrets: MaintenanceRuntimeSecrets = {

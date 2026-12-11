@@ -53,7 +53,7 @@ describeEmbeddedPostgres("reopen archived isolated execution workspace", () => {
   const tempDirs: string[] = [];
 
   beforeAll(async () => {
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-reopen-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-reopen-");
     db = createDb(tempDb.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
 
@@ -75,7 +75,7 @@ describeEmbeddedPostgres("reopen archived isolated execution workspace", () => {
   });
 
   async function makeExistingDir(): Promise<string> {
-    const dir = await mkdtemp(join(tmpdir(), "paperclip-reopen-cwd-"));
+    const dir = await mkdtemp(join(tmpdir(), "orchestrator-reopen-cwd-"));
     tempDirs.push(dir);
     return dir;
   }
@@ -451,7 +451,7 @@ describeEmbeddedPostgres("reopen archived isolated execution workspace", () => {
 
   it("resolves the managed base checkout for a git_worktree row when the project workspace cwd is null", async () => {
     const previousHome = process.env.PAPERCLIP_HOME;
-    const tempHome = await mkdtemp(join(tmpdir(), "paperclip-reopen-home-"));
+    const tempHome = await mkdtemp(join(tmpdir(), "orchestrator-reopen-home-"));
     tempDirs.push(tempHome);
     process.env.PAPERCLIP_HOME = tempHome;
     try {

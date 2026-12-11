@@ -59,7 +59,7 @@ type TestGraph = {
 };
 
 async function makeWorkspace() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-file-resources-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-file-resources-"));
   const projectRoot = path.join(root, "project");
   const targetProjectRoot = path.join(root, "target-project");
   const executionRoot = path.join(root, "execution");
@@ -215,7 +215,7 @@ describeEmbeddedPostgres("workspace file resources", () => {
     vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
     if (externalDatabase) db = createDb(externalDatabase);
     else {
-      tempDb = await startEmbeddedPostgresTestDatabase("paperclip-file-resources-");
+      tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-file-resources-");
       db = createDb(tempDb.connectionString);
     }
   }, 60_000);
@@ -2019,7 +2019,7 @@ describeEmbeddedPostgres("file resource route guards", () => {
   beforeAll(async () => {
     if (externalDatabase) db = createDb(externalDatabase);
     else {
-      tempDb = await startEmbeddedPostgresTestDatabase("paperclip-file-resource-guards-");
+      tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-file-resource-guards-");
       db = createDb(tempDb.connectionString);
     }
   }, 60_000);

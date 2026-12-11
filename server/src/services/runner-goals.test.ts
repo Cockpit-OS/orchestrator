@@ -34,7 +34,7 @@ describeEmbeddedPostgres("runner goal service", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("paperclip-runner-goals-");
+    if (!external) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-runner-goals-");
     db = createDb(external ?? tempDb!.connectionString);
   }, 20_000);
 

@@ -21,7 +21,7 @@ const testDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
 const support = testDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 
 it.skipIf(!support.supported)("resolves saved task links and rejects foreign company, agent, and task identities", async () => {
-  const tempDb = testDatabaseUrl ? null : await startEmbeddedPostgresTestDatabase("paperclip-sentry-links-");
+  const tempDb = testDatabaseUrl ? null : await startEmbeddedPostgresTestDatabase("orchestrator-sentry-links-");
   const databaseUrl = testDatabaseUrl ?? tempDb!.connectionString;
   const db = createDb(databaseUrl);
   const companyIds: string[] = [];

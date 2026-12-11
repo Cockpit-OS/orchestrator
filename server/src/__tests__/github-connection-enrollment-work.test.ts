@@ -14,8 +14,8 @@ import { registerGitHubConnectionEventWork } from "../services/github-connection
 import { createDeliveryWorkCoordinator } from "../services/delivery-work-coordinator.js";
 import { idleWorkSnapshot } from "../services/task-admission.js";
 import { wakeConnectionEvents } from "../services/connection-event-wake.js";
-import { completePaperclipCloudConnectorEnrollment, loadPaperclipCloudConnectorIdentity, startPaperclipCloudConnectorEnrollment } from "../services/paperclip-cloud-connector-enrollment.js";
-import { paperclipCloudConnectorIdentityPath } from "../services/paperclip-cloud-connector-enrollment.js";
+import { completeOrchestratorCloudConnectorEnrollment, loadOrchestratorCloudConnectorIdentity, startOrchestratorCloudConnectorEnrollment } from "../services/orchestrator-cloud-connector-enrollment.js";
+import { orchestratorCloudConnectorIdentityPath } from "../services/orchestrator-cloud-connector-enrollment.js";
 
 const support = await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("GitHub enrollment on a live event worker (real PostgreSQL and signed loopback Cloud)", () => {
@@ -134,10 +134,10 @@ const support = await getEmbeddedPostgresTestSupport();
       }
       await quiet("unenrolled startup"); expect(requests).toBe(0);
       async function enroll() {
-        await startPaperclipCloudConnectorEnrollment({ origin: "https://self-hosted.example.test", env, companyId });
-        const pending = loadPaperclipCloudConnectorIdentity()!;
-        await completePaperclipCloudConnectorEnrollment({ enrollmentId: pending.pending!.enrollmentId, state: pending.pending!.returnState, approvalCode: "approved", env });
-        return loadPaperclipCloudConnectorIdentity()!.instanceId;
+        await startOrchestratorCloudConnectorEnrollment({ origin: "https://self-hosted.example.test", env, companyId });
+        const pending = loadOrchestratorCloudConnectorIdentity()!;
+        await completeOrchestratorCloudConnectorEnrollment({ enrollmentId: pending.pending!.enrollmentId, state: pending.pending!.returnState, approvalCode: "approved", env });
+        return loadOrchestratorCloudConnectorIdentity()!.instanceId;
       }
       const firstIdentity = await enroll();
       expect(wakeConnectionEvents(db)).toBe(true);
@@ -149,7 +149,7 @@ const support = await getEmbeddedPostgresTestSupport();
       // Join that existing minimum-spacing pass once; the broker now has no debt.
       await drainFollowup(2);
       await quiet("first event plus its one empty follow-up");
-      await rm(paperclipCloudConnectorIdentityPath());
+      await rm(orchestratorCloudConnectorIdentityPath());
       const oldLeases = leases; expect(wakeConnectionEvents(db)).toBe(true); await vi.advanceTimersByTimeAsync(6_000);
       await quiet("removed identity"); expect(leases).toBe(oldLeases);
       eventId = randomUUID(); const secondIdentity = await enroll(); expect(secondIdentity).not.toBe(firstIdentity);

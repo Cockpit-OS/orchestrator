@@ -154,7 +154,7 @@ describe("native workspace sync durable metadata", () => {
   });
 
   it.each(["corrupt", "symlink", "foreign"] as const)("persists compact v2 manifests and rejects %s recovery storage", async (tamper) => {
-    const paperclipHome = await mkdtemp(path.join(os.tmpdir(), "paperclip-native-manifest-"));
+    const paperclipHome = await mkdtemp(path.join(os.tmpdir(), "orchestrator-native-manifest-"));
     cleanupDirs.push(paperclipHome);
     process.env.PAPERCLIP_HOME = paperclipHome;
     process.env.PAPERCLIP_INSTANCE_ID = "manifest-test";
@@ -207,7 +207,7 @@ describe("native workspace sync durable metadata", () => {
 
   it.each([false, true])("writes one immutable descriptor when the same state is replayed (multiple repositories: %s)", async (multipleRepositories) => {
     const paperclipHome = await mkdtemp(
-      path.join(os.tmpdir(), "paperclip-native-workspace-sync-"),
+      path.join(os.tmpdir(), "orchestrator-native-workspace-sync-"),
     );
     cleanupDirs.push(paperclipHome);
     process.env.PAPERCLIP_HOME = paperclipHome;
@@ -275,7 +275,7 @@ describe("native workspace sync durable metadata", () => {
 
   it("repairs finalized remote and lease stamps after an interrupted commit", async () => {
     const paperclipHome = await mkdtemp(
-      path.join(os.tmpdir(), "paperclip-native-workspace-sync-repair-"),
+      path.join(os.tmpdir(), "orchestrator-native-workspace-sync-repair-"),
     );
     cleanupDirs.push(paperclipHome);
     process.env.PAPERCLIP_HOME = paperclipHome;

@@ -31,10 +31,10 @@ let home: string;
 const backgroundFeature = defineDecisionFeature("test.background", { background: true });
 const outcome: DecisionProviderOutcome = { answers: { billing: { type: "boolean", probability: 0.9 } }, receipt: decisionReceipt("openai", { usage: { inputTokens: 100, outputTokens: 0 } }) };
 beforeAll(async () => {
-  home = await realpath(await mkdtemp(path.join(os.tmpdir(), "paperclip-decisions-")));
+  home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-decisions-")));
   vi.stubEnv("PAPERCLIP_HOME", home);
   vi.stubEnv("PAPERCLIP_INSTANCE_ID", "decisions-fixture");
-  database = await startEmbeddedPostgresTestDatabase("paperclip-decisions-db-");
+  database = await startEmbeddedPostgresTestDatabase("orchestrator-decisions-db-");
   db = createDb(database.connectionString);
 }, 90000);
 afterAll(async () => { await database?.cleanup(); vi.unstubAllEnvs(); if (home) await rm(home, { recursive: true, force: true }); });

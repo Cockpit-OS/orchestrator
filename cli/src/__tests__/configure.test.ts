@@ -71,7 +71,7 @@ function writeBaseConfig(configPath: string) {
 
 describe("configure command", () => {
   it("sets a failing exit code for unknown sections", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-configure-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-configure-"));
     const configPath = path.join(root, "config.json");
     writeBaseConfig(configPath);
 
@@ -85,7 +85,7 @@ describe("configure command", () => {
   });
 
   it("sets a failing exit code when no config exists", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-configure-missing-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-configure-missing-"));
     const configPath = path.join(root, "missing.json");
 
     try {
@@ -98,7 +98,7 @@ describe("configure command", () => {
   });
 
   it("backs up invalid config bytes and refuses non-interactive replacement", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-configure-invalid-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-configure-invalid-"));
     const configPath = path.join(root, "config.json");
     const invalidBytes = Buffer.from('{"server": invalid}\n', "utf8");
     const stdinDescriptor = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");

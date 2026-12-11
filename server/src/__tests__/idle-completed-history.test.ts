@@ -1979,9 +1979,9 @@ const DELETE_METHOD = "DELETE" as never;
       const [assignment] = await db.select().from(tables.museRunnerAssignments).where(eq(tables.museRunnerAssignments.runId, f.runId));
       expect(await blocked("muse_runner_assignments")).toBe(true);
       await broker.act(subject, { version: 1, command: "accept", assignmentId: assignment.id, requestId: randomUUID() });
-      const { digestPaperclipSemanticContent } = await import("../vendor/orchestrator-runner/index.js");
+      const { digestOrchestratorSemanticContent } = await import("../vendor/orchestrator-runner/index.js");
       const nativeRequestId = "history_question", response = { schema: "paperclip.question_response.v1", answers: [] };
-      const inputDigest = digestPaperclipSemanticContent({ requestId: nativeRequestId, turnId, response });
+      const inputDigest = digestOrchestratorSemanticContent({ requestId: nativeRequestId, turnId, response });
       await port.inputAvailable({ sourceEventId: randomUUID(), payload: { binding: ref, requestId: nativeRequestId, turnId, inputDigest, response } });
       expect(await blocked("muse_input_deliveries")).toBe(true);
       await broker.act(subject, { version: 1, command: "consume_input", assignmentId: assignment.id, requestId: randomUUID(),

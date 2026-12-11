@@ -28,7 +28,7 @@ export async function startRunnerApiTestServer(options: {
   humanSessions?: boolean;
   databaseUrl?: string;
 } = {}) {
-  const root = await mkdtemp(join(tmpdir(), "paperclip-api-eval-"));
+  const root = await mkdtemp(join(tmpdir(), "orchestrator-api-eval-"));
   const temporary = options.databaseUrl
     ? { connectionString: options.databaseUrl, cleanup: () => closeRegisteredClients(options.databaseUrl!, { scope: "database" }) }
     : await startRecoveryPostgres("paperclip-api-eval-db-");

@@ -75,7 +75,7 @@ function database() {
 }
 
 async function fixture() {
-  const root = await realpath(await mkdtemp(join(tmpdir(), "paperclip-google-local-login-service-"))); roots.push(root);
+  const root = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-google-local-login-service-"))); roots.push(root);
   mocks.root.mockReturnValue(root);
   let release: () => void;
   const retirement = new Promise<void>(resolve => { release = resolve; });

@@ -27,7 +27,7 @@ describe("default feedback skill delivery", () => {
   });
 
   it("mounts both skills and their shared helper for Codex, Claude and the Codex sandbox home", async () => {
-    const root = await mkdtemp(join(tmpdir(), "paperclip-commentary-skills-"));
+    const root = await mkdtemp(join(tmpdir(), "orchestrator-commentary-skills-"));
     cleanup.push(root);
     vi.stubEnv("PAPERCLIP_HOME", root);
     const entries = await readOrchestratorRuntimeSkillEntries({}, import.meta.dirname, [fileURLToPath(new URL("../../../skills", import.meta.url))]);

@@ -118,7 +118,7 @@ describe("P6-25 pre-result native session recovery", () => {
   };
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-resume-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-resume-");
     db = createDb(temporary.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Native resume", issuePrefix: "NRR" });
     await db.insert(agents).values({
@@ -850,7 +850,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
 
     beforeAll(async () => {
       temporary = await startEmbeddedPostgresTestDatabase(
-        "paperclip-native-reaper-e2e-",
+        "orchestrator-native-reaper-e2e-",
       );
       db = createDb(temporary.connectionString);
       await instanceSettingsService(db).updateExperimental({
@@ -1529,7 +1529,7 @@ describe("goal-less native task-session publication", () => {
     const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
     if (external) db = createDb(external);
     else {
-      database = await startEmbeddedPostgresTestDatabase("paperclip-native-pointer-");
+      database = await startEmbeddedPostgresTestDatabase("orchestrator-native-pointer-");
       db = createDb(database.connectionString);
     }
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);

@@ -25,7 +25,7 @@ async function executeFailure(
   mode = "oneshot",
   createRuntime?: AcpxEngineExecutorOptions["createRuntime"],
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-acp-quota-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-acp-quota-"));
   roots.push(root);
   const logs: string[] = [];
   const execute = createCodexAcpExecutor({ now: () => now.getTime(), createRuntime });

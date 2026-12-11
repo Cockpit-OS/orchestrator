@@ -167,7 +167,7 @@ test("namespaced page keys conflict with PAPERCLIP_PAGE_AWS_PROFILE", () => {
 
 test("namespaced page keys are scoped to the helper's aws calls", () => {
   const siteDir = createSite();
-  const binDir = mkdtempSync(join(tmpdir(), "paperclip-page-bin-"));
+  const binDir = mkdtempSync(join(tmpdir(), "orchestrator-page-bin-"));
   tempDirs.add(binDir);
   const envDump = join(binDir, "aws-env.txt");
 
@@ -224,7 +224,7 @@ exit 0
 
 test("credential values never pass through an external env command's argv", () => {
   const siteDir = createSite();
-  const binDir = mkdtempSync(join(tmpdir(), "paperclip-page-bin-"));
+  const binDir = mkdtempSync(join(tmpdir(), "orchestrator-page-bin-"));
   tempDirs.add(binDir);
   const envArgvDump = join(binDir, "env-argv.txt");
 
@@ -280,7 +280,7 @@ exec /usr/bin/env "$@"
 
 test("PAPERCLIP_PAGE_AWS_PROFILE strips ambient static credentials", () => {
   const siteDir = createSite();
-  const binDir = mkdtempSync(join(tmpdir(), "paperclip-page-bin-"));
+  const binDir = mkdtempSync(join(tmpdir(), "orchestrator-page-bin-"));
   tempDirs.add(binDir);
   const envDump = join(binDir, "aws-env.txt");
 
@@ -342,7 +342,7 @@ exit 0
 
 test("live publish writes state before URL verification", () => {
   const siteDir = createSite();
-  const binDir = mkdtempSync(join(tmpdir(), "paperclip-page-bin-"));
+  const binDir = mkdtempSync(join(tmpdir(), "orchestrator-page-bin-"));
   tempDirs.add(binDir);
 
   writeExecutable(

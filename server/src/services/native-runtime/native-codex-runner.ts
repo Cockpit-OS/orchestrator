@@ -13,10 +13,10 @@ import { agentSessionGoalActions, agentTaskSessions } from "@cockpit-orchestrato
 import { resolveOrchestratorInstanceRoot } from "../../home-paths.js";
 import { failRunnerGoalAction } from "../runner-goals.js";
 import {
-  createPaperclipRunnerAuthorizedToolSet,
+  createOrchestratorRunnerAuthorizedToolSet,
   defaultCapabilityRunnerdBinary,
   runnerBinaryTarget,
-  type PaperclipSemanticToolDefinition,
+  type OrchestratorSemanticToolDefinition,
 } from "../../vendor/orchestrator-runner/index.js";
 import { runnerPrpCoordinator } from "./runner-prp-coordinator.js";
 
@@ -139,7 +139,7 @@ interface NativeRunnerPrepareInput {
   readonly model: string | null;
   readonly resumeProviderSessionId: string | null;
   readonly completionContract: { revision: string; criterionIds: string[] };
-  readonly semanticTools: readonly PaperclipSemanticToolDefinition[];
+  readonly semanticTools: readonly OrchestratorSemanticToolDefinition[];
   readonly providerLaunch?: NativeRunnerProviderLaunch;
 }
 
@@ -163,7 +163,7 @@ export function buildNativeRunnerPreparePayload(
       approvalPolicy: "never",
     },
     completionContract: input.completionContract,
-    authorizedTools: createPaperclipRunnerAuthorizedToolSet(input.semanticTools),
+    authorizedTools: createOrchestratorRunnerAuthorizedToolSet(input.semanticTools),
   };
 }
 

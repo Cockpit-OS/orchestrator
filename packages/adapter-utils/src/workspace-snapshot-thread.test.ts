@@ -13,7 +13,7 @@ const roots: string[] = [];
 const snapshots: DirectorySnapshot[] = [];
 
 async function fixture() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-snapshot-thread-test-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-snapshot-thread-test-"));
   roots.push(root);
   return root;
 }

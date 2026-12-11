@@ -10,7 +10,7 @@ import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@cockpit-orchestrator/db";
 import { agents, connectionGrantMembers, connectionGrantDelegations, connectionGrants, authUsers, companyMemberships, toolAccessAuditEvents, toolConnections } from "@cockpit-orchestrator/db";
 import { badRequest, conflict, forbidden, notFound, unprocessable } from "../../../errors.js";
-import { isPaperclipCloudConnectorStrategy } from "../../paperclip-cloud-connector.js";
+import { isOrchestratorCloudConnectorStrategy } from "../../orchestrator-cloud-connector.js";
 import { vercelTokenRequest, type VercelConnectClient } from "../../vercel-connect.js";
 
 import type { createConnectionCredentialValidation } from "./credential-validation.js";
@@ -528,7 +528,7 @@ replaceConnectionGrantMembers: async (
           }
         }
       } else if (
-        isPaperclipCloudConnectorStrategy(oauthConfig(connection).strategy)
+        isOrchestratorCloudConnectorStrategy(oauthConfig(connection).strategy)
       ) {
         // Google revocation is client-wide for a user. The managed Workspace
         // profiles intentionally share one Paperclip-owned client, so revoking

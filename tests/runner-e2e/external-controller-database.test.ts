@@ -5,12 +5,12 @@ import { createDb } from "../../packages/db/src/index.js";
 import { createExternalControllerDatabase } from "./external-controller-database.js";
 import { assertEmbeddedDatabaseIsolation } from "./instance-isolation.js";
 import { createRunnerE2ETemporaryRoot } from "./server-config.js";
-import { buildPaperclipServerEnvironment, buildRunnerE2EProcessEnvironment } from "./harness-env.js";
+import { buildOrchestratorServerEnvironment, buildRunnerE2EProcessEnvironment } from "./harness-env.js";
 
 it("keeps the database administrator out of both child environments", () => {
   const source = { PAPERCLIP_RUNNER_E2E_POSTGRES_ADMIN_URL: "postgres://test-secret@localhost/postgres" };
   expect(buildRunnerE2EProcessEnvironment(source, []).PAPERCLIP_RUNNER_E2E_POSTGRES_ADMIN_URL).toBeUndefined();
-  expect(buildPaperclipServerEnvironment(source).PAPERCLIP_RUNNER_E2E_POSTGRES_ADMIN_URL).toBeUndefined();
+  expect(buildOrchestratorServerEnvironment(source).PAPERCLIP_RUNNER_E2E_POSTGRES_ADMIN_URL).toBeUndefined();
 });
 
 it("rejects a nonlocal administrator before creating a fixture", async () => {

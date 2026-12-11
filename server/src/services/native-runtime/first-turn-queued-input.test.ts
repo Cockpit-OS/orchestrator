@@ -20,7 +20,7 @@ describe.skipIf(!support.supported)("first-turn queued input", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-first-turn-queued-input-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-first-turn-queued-input-");
     db = createDb(database.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => { await db?.$client.end(); await database?.cleanup(); });

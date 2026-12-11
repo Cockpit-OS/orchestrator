@@ -14,7 +14,7 @@ describePostgres("heartbeat recovery of a stranded agent", () => {
   let db: Db;
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-heartbeat-agent-status-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-heartbeat-agent-status-");
     db = createDb(database.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => { await database?.cleanup(); });

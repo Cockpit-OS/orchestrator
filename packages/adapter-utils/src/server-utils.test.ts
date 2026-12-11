@@ -336,7 +336,7 @@ describe("sanitizeSshRemoteEnv", () => {
 describe("materializeOrchestratorSkillCopy", () => {
   it("refuses to materialize into an ancestor of the source", async () => {
     const root = await fs.mkdtemp(
-      path.join(os.tmpdir(), "paperclip-skill-copy-"),
+      path.join(os.tmpdir(), "orchestrator-skill-copy-"),
     );
     try {
       const source = path.join(root, "parent", "skill");
@@ -356,7 +356,7 @@ describe("materializeOrchestratorSkillCopy", () => {
 
   it("does not delete and recopy an unchanged materialized skill target", async () => {
     const root = await fs.mkdtemp(
-      path.join(os.tmpdir(), "paperclip-skill-copy-"),
+      path.join(os.tmpdir(), "orchestrator-skill-copy-"),
     );
     try {
       const source = path.join(root, "source");
@@ -384,7 +384,7 @@ describe("materializeOrchestratorSkillCopy", () => {
 
   it("does not lock an already-current materialized skill", async () => {
     const root = await fs.mkdtemp(
-      path.join(os.tmpdir(), "paperclip-skill-copy-"),
+      path.join(os.tmpdir(), "orchestrator-skill-copy-"),
     );
     try {
       const source = path.join(root, "source");
@@ -415,7 +415,7 @@ describe("materializeOrchestratorSkillCopy", () => {
 
   it("breaks stale materialization locks left by dead processes", async () => {
     const root = await fs.mkdtemp(
-      path.join(os.tmpdir(), "paperclip-skill-copy-"),
+      path.join(os.tmpdir(), "orchestrator-skill-copy-"),
     );
     try {
       const source = path.join(root, "source");
@@ -659,7 +659,7 @@ describe("adapter skill snapshots", () => {
 describe("runChildProcess", () => {
   it("does not crash when the child closes stdin before a delayed write", async () => {
     const tempDir = await fs.mkdtemp(
-      path.join(os.tmpdir(), "paperclip-stdin-epipe-"),
+      path.join(os.tmpdir(), "orchestrator-stdin-epipe-"),
     );
     const harnessPath = path.join(tempDir, "stdin-epipe-harness.ts");
     const stdinClosedMarkerPath = path.join(tempDir, "stdin-closed");
@@ -4007,7 +4007,7 @@ describe("buildOrchestratorEnv", () => {
 
 describe("runtime skill assignment boundaries", () => {
   it("preserves an explicitly empty assignment instead of discovering bundled connector skills", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-skills-empty-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-skills-empty-"));
     try {
       await fs.mkdir(path.join(root, "agentmail"));
       await fs.writeFile(path.join(root, "agentmail", "SKILL.md"), "---\nname: agentmail\ndescription: Email connector\n---\n");

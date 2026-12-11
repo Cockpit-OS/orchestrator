@@ -25,7 +25,7 @@ describe("native interaction bridge with closed interactions", () => {
   const runId = randomUUID();
 
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-native-closed-interaction-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-closed-interaction-");
     db = createDb(temporary.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Closed interaction", issuePrefix: "NCI" });
     await db.insert(agents).values({

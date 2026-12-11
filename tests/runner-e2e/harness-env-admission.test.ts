@@ -27,11 +27,11 @@ it("retains exact, explicit admission when a future profile is pending", async (
 });
 
 it("strips ambient candidate startup records and never authorizes pending Kimi through the old model allowlist", async () => {
-  const { buildRunnerE2EProcessEnvironment, buildPaperclipServerEnvironment } = await import("./harness-env.js");
+  const { buildRunnerE2EProcessEnvironment, buildOrchestratorServerEnvironment } = await import("./harness-env.js");
   const kimi = runnerMatrix.find(row => row.suite.id === "kimi-qualification")!;
   const ambient = { PAPERCLIP_ACPX_CANDIDATE_ADMISSION: "forged", PAPERCLIP_RUNNER_ACPX_QUALIFICATION: "forged" };
   const env = buildRunnerE2EProcessEnvironment(ambient, [kimi]);
   expect(env.PAPERCLIP_ACPX_CANDIDATE_ADMISSION).toBeUndefined();
   expect(env.PAPERCLIP_RUNNER_ACPX_QUALIFICATION).toBeUndefined();
-  expect(buildPaperclipServerEnvironment(ambient).PAPERCLIP_ACPX_CANDIDATE_ADMISSION).toBeUndefined();
+  expect(buildOrchestratorServerEnvironment(ambient).PAPERCLIP_ACPX_CANDIDATE_ADMISSION).toBeUndefined();
 });

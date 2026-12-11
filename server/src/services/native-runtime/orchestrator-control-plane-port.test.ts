@@ -104,7 +104,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
   const governanceRunnerId = "00000000-0000-4000-8000-000000000021";
 
   beforeAll(async () => {
-    outputStorageRoot = await mkdtemp(join(tmpdir(), "paperclip-native-port-output-"));
+    outputStorageRoot = await mkdtemp(join(tmpdir(), "orchestrator-native-port-output-"));
     if (external) db = createDb(external);
     else {
       temporary = await startRecoveryPostgres("paperclip-native-port-");

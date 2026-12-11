@@ -38,7 +38,7 @@ describePostgres("saved intents while another run's accounting is pending", () =
   beforeAll(async () => {
     temporary = await startRecoveryPostgres("heartbeat-held-comment-");
     db = createDb(temporary.connectionString);
-    home = await mkdtemp(path.join(tmpdir(), "paperclip-held-comment-"));
+    home = await mkdtemp(path.join(tmpdir(), "orchestrator-held-comment-"));
     process.env.PAPERCLIP_HOME = home;
     heartbeat = heartbeatService(db);
     registerServerAdapter({

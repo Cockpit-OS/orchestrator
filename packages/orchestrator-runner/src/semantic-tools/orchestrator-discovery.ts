@@ -1,16 +1,16 @@
 import { PAPERCLIP_SEMANTIC_ACTION_CATALOG } from "../catalog/semantic-action-catalog.js";
 import type {
-  PaperclipSemanticActionDescriptor,
-  PaperclipSemanticActionId,
+  OrchestratorSemanticActionDescriptor,
+  OrchestratorSemanticActionId,
 } from "../catalog/semantic-action-types.js";
-import { decidePaperclipSemanticAuthorization } from "./authorization.js";
+import { decideOrchestratorSemanticAuthorization } from "./authorization.js";
 import type {
-  PaperclipSemanticDiscoveryResult,
-  PaperclipSemanticRunContext,
-  PaperclipSemanticToolDefinition,
+  OrchestratorSemanticDiscoveryResult,
+  OrchestratorSemanticRunContext,
+  OrchestratorSemanticToolDefinition,
 } from "./types.js";
 
-const NAMESPACE: Readonly<Record<PaperclipSemanticActionId, string>> =
+const NAMESPACE: Readonly<Record<OrchestratorSemanticActionId, string>> =
   Object.freeze({
     set_task_title: "active_task",
     send_chat_message: "active_task",
@@ -53,28 +53,28 @@ const NAMESPACE: Readonly<Record<PaperclipSemanticActionId, string>> =
   });
 
 export function paperclipSemanticActionNamespace(
-  operationId: PaperclipSemanticActionId,
+  operationId: OrchestratorSemanticActionId,
 ): string {
   return NAMESPACE[operationId];
 }
 
-export function projectPaperclipSemanticTools(input: {
+export function projectOrchestratorSemanticTools(input: {
   readonly runId: string;
-  readonly context: PaperclipSemanticRunContext;
-  readonly boundOperationIds: ReadonlySet<PaperclipSemanticActionId>;
-  readonly placement?: PaperclipSemanticActionDescriptor["placement"];
-}): readonly PaperclipSemanticToolDefinition[] {
+  readonly context: OrchestratorSemanticRunContext;
+  readonly boundOperationIds: ReadonlySet<OrchestratorSemanticActionId>;
+  readonly placement?: OrchestratorSemanticActionDescriptor["placement"];
+}): readonly OrchestratorSemanticToolDefinition[] {
   return deepFreeze(authorizedBoundDescriptors(input).map(toToolDefinition));
 }
 
-export function discoverPaperclipSemanticTools(input: {
+export function discoverOrchestratorSemanticTools(input: {
   readonly runId: string;
-  readonly context: PaperclipSemanticRunContext;
-  readonly boundOperationIds: ReadonlySet<PaperclipSemanticActionId>;
+  readonly context: OrchestratorSemanticRunContext;
+  readonly boundOperationIds: ReadonlySet<OrchestratorSemanticActionId>;
   readonly query: string;
   readonly namespace?: string;
   readonly limit?: number;
-}): PaperclipSemanticDiscoveryResult {
+}): OrchestratorSemanticDiscoveryResult {
   const normalized = input.query.trim().toLowerCase();
   if (normalized.length === 0 || normalized.length > 500) {
     throw new Error("semantic_discovery_query_invalid");
@@ -118,24 +118,24 @@ export function discoverPaperclipSemanticTools(input: {
   });
 }
 
-export function toPaperclipSemanticToolDefinition(
-  descriptor: PaperclipSemanticActionDescriptor,
-): PaperclipSemanticToolDefinition {
+export function toOrchestratorSemanticToolDefinition(
+  descriptor: OrchestratorSemanticActionDescriptor,
+): OrchestratorSemanticToolDefinition {
   return deepFreeze(toToolDefinition(descriptor));
 }
 
 function authorizedBoundDescriptors(input: {
   readonly runId: string;
-  readonly context: PaperclipSemanticRunContext;
-  readonly boundOperationIds: ReadonlySet<PaperclipSemanticActionId>;
-  readonly placement?: PaperclipSemanticActionDescriptor["placement"];
-}): PaperclipSemanticActionDescriptor[] {
+  readonly context: OrchestratorSemanticRunContext;
+  readonly boundOperationIds: ReadonlySet<OrchestratorSemanticActionId>;
+  readonly placement?: OrchestratorSemanticActionDescriptor["placement"];
+}): OrchestratorSemanticActionDescriptor[] {
   return PAPERCLIP_SEMANTIC_ACTION_CATALOG.filter(
     (descriptor) =>
       input.boundOperationIds.has(descriptor.operationId) &&
       (input.placement === undefined ||
         descriptor.placement === input.placement) &&
-      decidePaperclipSemanticAuthorization(
+      decideOrchestratorSemanticAuthorization(
         descriptor,
         input.context,
         "exposure",
@@ -145,7 +145,7 @@ function authorizedBoundDescriptors(input: {
 }
 
 function scoreDescriptor(
-  descriptor: PaperclipSemanticActionDescriptor,
+  descriptor: OrchestratorSemanticActionDescriptor,
   query: string,
   tokens: readonly string[],
 ): number {
@@ -163,8 +163,8 @@ function scoreDescriptor(
 }
 
 function toToolDefinition(
-  descriptor: PaperclipSemanticActionDescriptor,
-): PaperclipSemanticToolDefinition {
+  descriptor: OrchestratorSemanticActionDescriptor,
+): OrchestratorSemanticToolDefinition {
   return {
     name: descriptor.operationId,
     description: descriptor.description,

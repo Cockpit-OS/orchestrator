@@ -20,7 +20,7 @@ afterEach(() => {
 
 describe("home path resolution", () => {
   it("resolves config and runtime data directly under the instance root", () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-home-paths-"));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-home-paths-"));
     process.env.PAPERCLIP_HOME = home;
     delete process.env.PAPERCLIP_INSTANCE_ID;
 

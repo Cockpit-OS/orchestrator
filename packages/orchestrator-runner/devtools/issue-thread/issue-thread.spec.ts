@@ -526,7 +526,7 @@ function cleanRoomView(identifier: string, withTurn: boolean) {
     turnId: "turn-0",
     category: "session",
     outcome: "no_real_paperclip_request",
-    reason: "Real Paperclip API requests: 0. Child PAPERCLIP_* environment keys: none.",
+    reason: "Real Orchestrator API requests: 0. Child PAPERCLIP_* environment keys: none.",
     stateRevision: 3,
     threadAnchorId: null,
   };
@@ -712,7 +712,7 @@ test.describe("Capability clean-room chat", () => {
     await page.getByTestId("evidence-toggle").click();
     await expect(page.locator(".pit-panel")).toBeVisible();
     await page.getByRole("button", { name: /Control plane/ }).click();
-    await expect(page.getByText("Real Paperclip API requests: 0")).toBeVisible();
+    await expect(page.getByText("Real Orchestrator API requests: 0")).toBeVisible();
   });
 
   test("documents written to company state are readable in DevTools", async ({ page }) => {

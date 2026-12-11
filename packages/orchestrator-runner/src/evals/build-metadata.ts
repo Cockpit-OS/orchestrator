@@ -58,4 +58,4 @@ export const PAPERCLIP_RUNNER_BUILD_METADATA = Object.freeze({
   }),
 });
 
-export type PaperclipRunnerBuildMetadata = typeof PAPERCLIP_RUNNER_BUILD_METADATA;
+export type OrchestratorRunnerBuildMetadata = typeof PAPERCLIP_RUNNER_BUILD_METADATA;

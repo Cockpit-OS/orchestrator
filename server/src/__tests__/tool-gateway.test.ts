@@ -556,7 +556,7 @@ describeEmbeddedPostgres("tool gateway acceptance", () => {
 
   beforeAll(async () => {
     if (externalTestDatabase) { db = createDb(externalTestDatabase); return; }
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-tool-gateway-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-tool-gateway-");
     db = createDb(tempDb.connectionString);
   }, 90_000);
 

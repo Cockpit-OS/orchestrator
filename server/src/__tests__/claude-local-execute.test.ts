@@ -362,7 +362,7 @@ function createLocalSandboxRunner() {
 
 describe("claude execute", () => {
   it("passes real assignment markdown and ordered current events once through the CLI", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-context-owner-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-context-owner-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root);
     const markdown = buildOrchestratorTaskMarkdown({
       issue: { id: "issue-1", identifier: "PAP-901", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase" },
@@ -424,7 +424,7 @@ describe("claude execute", () => {
     ["  ", "claude-opus-5-5"],
     ["claude-sonnet-4-5", "claude-sonnet-4-5"],
   ])("passes the resolved model to the CLI for %j", async (model, expected) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-default-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-default-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root);
     try {
       const result = await execute({
@@ -447,7 +447,7 @@ describe("claude execute", () => {
   });
 
   it("uses a strict per-agent MCP config only when managed servers are present", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-mcp-config-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-mcp-config-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root);
     try {
       const run = async (runId: string, agentId: string, servers: AdapterRuntimeMcpServer[]) => {
@@ -507,7 +507,7 @@ describe("claude execute", () => {
    * re-injecting them wastes tokens and may be rejected by the CLI.
    */
   it("passes --append-system-prompt-file on a fresh session when instructionsFile is set", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-fresh-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-fresh-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root);
     const instructionsFile = path.join(root, "instructions.md");
     await fs.writeFile(instructionsFile, "# Agent instructions", "utf-8");
@@ -541,7 +541,7 @@ describe("claude execute", () => {
   });
 
   it("omits --append-system-prompt-file on a resumed session even when instructionsFile is set", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-resume-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-resume-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root);
     const instructionsFile = path.join(root, "instructions.md");
     await fs.writeFile(instructionsFile, "# Agent instructions", "utf-8");
@@ -579,7 +579,7 @@ describe("claude execute", () => {
    * was actually passed — i.e. on fresh sessions, not resumed ones.
    */
   it("commandNotes reports injection on a fresh session with instructionsFile", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-notes-fresh-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-notes-fresh-"));
     const { workspace, commandPath, restore } = await setupExecuteEnv(root);
     const instructionsFile = path.join(root, "instructions.md");
     await fs.writeFile(instructionsFile, "# Agent instructions", "utf-8");
@@ -610,7 +610,7 @@ describe("claude execute", () => {
   });
 
   it("commandNotes is empty on a resumed session even when instructionsFile is set", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-notes-resume-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-notes-resume-"));
     const { workspace, commandPath, restore } = await setupExecuteEnv(root);
     const instructionsFile = path.join(root, "instructions.md");
     await fs.writeFile(instructionsFile, "# Agent instructions", "utf-8");
@@ -641,7 +641,7 @@ describe("claude execute", () => {
   });
 
   it("rebuilds the combined instructions file when an unknown resumed session falls back to fresh", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-resume-fallback-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-resume-fallback-"));
     const { workspace, commandPath, capturePath, statePath, restore } = await setupExecuteEnv(root, {
       commandWriter: writeRetryThenSucceedClaudeCommand,
     });
@@ -713,7 +713,7 @@ describe("claude execute", () => {
   });
 
   it("normalizes max-turn exhaustion into scheduler stop metadata", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-max-turns-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-max-turns-"));
     const resultEvent = {
       type: "result",
       subtype: "error_max_turns",
@@ -754,7 +754,7 @@ describe("claude execute", () => {
   });
 
   it("does not normalize unstructured max-turn text into scheduler stop metadata", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-max-turn-text-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-max-turn-text-"));
     const resultEvent = {
       type: "result",
       subtype: "error",
@@ -793,7 +793,7 @@ describe("claude execute", () => {
   });
 
   it("does not normalize fallback stdout/stderr max-turn text into scheduler stop metadata", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-max-turn-fallback-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-max-turn-fallback-"));
     const { workspace, commandPath, restore } = await setupExecuteEnv(root, {
       commandWriter: (commandPath) =>
         writeTextFailingClaudeCommand(commandPath, {
@@ -829,7 +829,7 @@ describe("claude execute", () => {
   });
 
   it("logs HOME, CLAUDE_CONFIG_DIR, and the resolved executable path in invocation metadata", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-meta-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-meta-"));
     const workspace = path.join(root, "workspace");
     const binDir = path.join(root, "bin");
     const commandPath = path.join(binDir, "claude");
@@ -904,7 +904,7 @@ describe("claude execute", () => {
   });
 
   it("injects bridge env into sandbox-managed remote runs", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-sandbox-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-sandbox-"));
     const localWorkspace = path.join(root, "workspace");
     const remoteWorkspace = path.join(root, "sandbox-$HOME");
     const binDir = path.join(root, "bin");
@@ -993,7 +993,7 @@ describe("claude execute", () => {
   }, 10_000);
 
   it("omits --effort for sandbox-managed runs when the installed Claude CLI does not advertise it", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-sandbox-effort-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-sandbox-effort-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root, {
       commandWriter: writeHelpWithoutEffortClaudeCommand,
     });
@@ -1051,7 +1051,7 @@ describe("claude execute", () => {
   }, 10_000);
 
   it.each(["compatible", "network-error"])("prepares the selected Claude command before probing effort and logs the %s outcome", async state => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-prepared-effort-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-prepared-effort-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root, {
       commandWriter: writeHelpWithoutEffortClaudeCommand,
     });
@@ -1104,7 +1104,7 @@ describe("claude execute", () => {
   }, 10_000);
 
   it("passes through --effort and reuses the sandbox capability probe across sandbox leases when the installed Claude CLI advertises it", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-sandbox-effort-supported-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-sandbox-effort-supported-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root, {
       commandWriter: writeHelpWithEffortClaudeCommand,
     });
@@ -1234,7 +1234,7 @@ describe("claude execute", () => {
   });
 
   it.each(["unchanged", "added", "removed"])("resumes a stable Claude prompt bundle with %s MCP tools", async (change) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-bundle-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-bundle-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "claude");
     const capturePath1 = path.join(root, "capture-1.json");
@@ -1428,7 +1428,7 @@ describe("claude execute", () => {
   });
 
   it("resumes across per-run instruction copies and refreshes their location", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-working-copy-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-working-copy-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "claude");
     const capturePath = path.join(root, "capture.json");
@@ -1503,7 +1503,7 @@ describe("claude execute", () => {
   });
 
   it("starts a fresh Claude session when the stable prompt bundle changes", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-reset-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-reset-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "claude");
     const capturePath1 = path.join(root, "capture-before.json");
@@ -1610,7 +1610,7 @@ describe("claude execute", () => {
   }, 15_000);
 
   it("classifies Claude 'out of extra usage' failures as provider quota errors", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-transient-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-transient-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "claude");
     await fs.mkdir(workspace, { recursive: true });
@@ -1677,7 +1677,7 @@ describe("claude execute", () => {
   });
 
   it("treats subtype=success results as successful even when the process exits nonzero", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-success-subtype-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-success-subtype-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "claude");
     await fs.mkdir(workspace, { recursive: true });
@@ -1735,7 +1735,7 @@ describe("claude execute", () => {
   });
 
   it("classifies rate-limit / overloaded failures without reset metadata as transient", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-rate-limit-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-rate-limit-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "claude");
     await fs.mkdir(workspace, { recursive: true });
@@ -1794,7 +1794,7 @@ describe("claude execute", () => {
   });
 
   it("does not reclassify deterministic Claude failures (auth, max turns) as transient", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-execute-max-turns-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-execute-max-turns-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "claude");
     await fs.mkdir(workspace, { recursive: true });
@@ -1848,7 +1848,7 @@ describe("claude execute", () => {
   });
 
   it("auto-rotates session on previous_message_id 400 (synthetic-msg poisoning) and succeeds on retry", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-poisoned-msgid-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-poisoned-msgid-"));
     const { workspace, commandPath, capturePath, statePath, restore } = await setupExecuteEnv(root, {
       commandWriter: writePoisonedMessageIdClaudeCommand,
     });
@@ -1896,7 +1896,7 @@ describe("claude execute", () => {
    * /v1/messages returns 400 again, permanently stranding the issue.
    */
   it("drops sessionId and forces clearSession when a fresh run reports a poisoned previous_message_id", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-poisoned-fresh-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-poisoned-fresh-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root, {
       commandWriter: writeAlwaysPoisonedMessageIdClaudeCommand,
     });
@@ -1940,7 +1940,7 @@ describe("claude execute", () => {
    * was persisted and every subsequent continuation hit the same 400 again.
    */
   it("forces clearSession when the recovery retry also reports a poisoned previous_message_id", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-claude-exec-poisoned-retry-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-claude-exec-poisoned-retry-"));
     const { workspace, commandPath, capturePath, restore } = await setupExecuteEnv(root, {
       commandWriter: writeAlwaysPoisonedMessageIdClaudeCommand,
     });

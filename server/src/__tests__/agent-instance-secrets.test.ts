@@ -25,7 +25,7 @@ const support = await getEmbeddedPostgresTestSupport();
   const runtime = JSON.stringify({ url: "https://runtime.example.test", token: "e".repeat(64) });
   beforeAll(async () => {
     vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
-    database = await startEmbeddedPostgresTestDatabase("paperclip-instance-secrets-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-instance-secrets-");
     db = createDb(database.connectionString);
     companyId = randomUUID(); pluginId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Secret fixture", issuePrefix: "SCR" });

@@ -31,7 +31,7 @@ describe.skipIf(!support.supported)("resuming after a budget hard stop", () => {
 
   beforeAll(async () => {
     await import("./agent-lifecycle.js");
-    tempDb = await startEmbeddedPostgresTestDatabase("paperclip-budget-resume-continuation-");
+    tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-budget-resume-continuation-");
     db = createDb(tempDb.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => {

@@ -162,7 +162,7 @@ describe("issue subresource commands", () => {
   });
 
   it("wraps interactions, tree holds, labels, feedback votes, and attachments", async () => {
-    const tmp = await mkdtemp(join(tmpdir(), "paperclip-cli-test-"));
+    const tmp = await mkdtemp(join(tmpdir(), "orchestrator-cli-test-"));
     const filePath = join(tmp, "attachment.txt");
     await writeFile(filePath, "hello", "utf8");
     const fetchMock = vi
@@ -246,7 +246,7 @@ describe("issue subresource commands", () => {
     // client), so it must forward X-Paperclip-Run-Id itself — otherwise an
     // agent-authenticated upload is rejected with "401 Agent run id required".
     const RUN_ID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
-    const tmp = await mkdtemp(join(tmpdir(), "paperclip-cli-test-"));
+    const tmp = await mkdtemp(join(tmpdir(), "orchestrator-cli-test-"));
     const filePath = join(tmp, "deliverable.html");
     await writeFile(filePath, "<html><body>hi</body></html>", "utf8");
     const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(jsonResponse()));

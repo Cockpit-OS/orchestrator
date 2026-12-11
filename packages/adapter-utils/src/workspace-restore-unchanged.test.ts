@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 async function fixture(diskBacked: boolean) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-unchanged-restore-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-unchanged-restore-"));
   roots.push(root);
   vi.stubEnv("PAPERCLIP_HOME", path.join(root, "home"));
   const target = path.join(root, "target"), source = path.join(root, "source");

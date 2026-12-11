@@ -295,7 +295,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
 
   beforeAll(async () => {
     const started = await startEmbeddedPostgresTestDatabase(
-      "paperclip-heartbeat-comment-wake-",
+      "orchestrator-heartbeat-comment-wake-",
     );
     db = createDb(started.connectionString);
     tempDb = started;

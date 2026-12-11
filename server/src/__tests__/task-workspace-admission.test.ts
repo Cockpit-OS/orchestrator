@@ -19,7 +19,7 @@ describe("task workspace admission authority", () => {
     expect(canApplyTaskWorkspaceSelectionAtAdmission(admission)).toBe(false);
   });
   it("keeps a persisted task-owned source projectless when current organizational defaults have a project", async () => {
-    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-source-authority-"));
+    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-source-authority-"));
     try {
       const restored = await ensurePersistedExecutionWorkspaceAvailable({
         base: { baseCwd: cwd, source: "project_primary", projectId: "org-project", workspaceId: "org-source", repoUrl: "https://github.com/organization/source", repoRef: "organization-main" },
@@ -34,7 +34,7 @@ describe("task workspace admission authority", () => {
   it.each([
     { projectId: "configured-project" }, { projectWorkspaceId: "configured-source" }, { repoUrl: "https://github.com/configured/source" },
   ])("retains configured-source classification despite task_session metadata: %j", async configured => {
-    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-configured-source-"));
+    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-configured-source-"));
     try {
       const restored = await ensurePersistedExecutionWorkspaceAvailable({
         base: { baseCwd: cwd, source: "task_session", projectId: null, workspaceId: null, repoUrl: null, repoRef: null },

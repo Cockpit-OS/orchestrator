@@ -130,7 +130,7 @@ describe("Orchestrator HTTP server runner transport", () => {
       res.statusCode = req.headers.authorization === "Bearer synthetic-run-token" ? 200 : 401;
       res.end("local-controller");
     }, { apiUrl: "https://advertised.example.test" });
-    const directory = await mkdtemp(join(tmpdir(), "paperclip-bound-prp-"));
+    const directory = await mkdtemp(join(tmpdir(), "orchestrator-bound-prp-"));
     const runId = "00000000-0000-4000-8000-000000000780";
     const authority = new DurablePrpControlPlane({ stateDirectory: directory,
       identity: { runnerInstanceId: "bound-runner", environmentLeaseId: "bound-lease", normalizedSessionId: "bound-session", runId, turnId: "bound-turn", itemId: "bound-item" },

@@ -34,7 +34,7 @@ afterEach(async () => {
 });
 async function fixture() {
   const root = await realpath(
-    await mkdtemp(join(tmpdir(), "paperclip-closed-launch-")),
+    await mkdtemp(join(tmpdir(), "orchestrator-closed-launch-")),
   );
   homes.push(root);
   const accountHome = join(root, "account"),

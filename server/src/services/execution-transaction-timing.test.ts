@@ -19,7 +19,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let companyId: string, workspaceId: string;
   let exporter: InMemorySpanExporter, provider: TracerProvider, manager: AsyncLocalStorageContextManager;
   beforeAll(async () => {
-    temporary = await startEmbeddedPostgresTestDatabase("paperclip-execution-timing-");
+    temporary = await startEmbeddedPostgresTestDatabase("orchestrator-execution-timing-");
     db = createDb(temporary.connectionString);
     const [company] = await db.insert(companies).values({ name: "Timing fixture", issuePrefix: "TIME" }).returning();
     companyId = company.id;

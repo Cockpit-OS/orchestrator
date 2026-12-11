@@ -21,7 +21,7 @@ describeDatabase("goal parent company validation", () => {
   let sequence = 0;
 
   beforeAll(async () => {
-    database = await startEmbeddedPostgresTestDatabase("paperclip-goal-parent-company-");
+    database = await startEmbeddedPostgresTestDatabase("orchestrator-goal-parent-company-");
     db = createDb(database.connectionString, { maxConnections: 6 });
   }, 20_000);
   afterEach(async () => {

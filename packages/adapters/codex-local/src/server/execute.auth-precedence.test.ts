@@ -79,7 +79,7 @@ describe("codex sandbox auth precedence warning", () => {
   });
 
   it("logs and emits a run event when sandbox login is shadowed by host auth", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-codex-auth-precedence-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-auth-precedence-"));
     cleanupDirs.push(root);
     const workspaceDir = path.join(root, "workspace");
     const hostCodexHome = path.join(root, "host-codex-home");

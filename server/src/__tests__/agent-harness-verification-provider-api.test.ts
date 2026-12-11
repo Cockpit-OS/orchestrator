@@ -34,14 +34,14 @@ describe.skipIf(!support.supported)("Cursor Cloud API controller activation", ()
   });
 
   beforeAll(async () => {
-    home = await mkdtemp(join(tmpdir(), "paperclip-provider-api-lifecycle-"));
+    home = await mkdtemp(join(tmpdir(), "orchestrator-provider-api-lifecycle-"));
     vi.stubEnv("PAPERCLIP_HOME", home);
     vi.stubEnv("PAPERCLIP_MANAGED_CONFIG", undefined);
     vi.stubEnv("PAPERCLIP_SETTING_DEFAULTS", undefined);
     vi.stubEnv("PAPERCLIP_PUBLIC_URL", "https://callback.example.test");
     if (externalDatabaseUrl) await applyPendingMigrations(externalDatabaseUrl);
     database = externalDatabaseUrl ? { connectionString: externalDatabaseUrl, cleanup: async () => {} }
-      : await startEmbeddedPostgresTestDatabase("paperclip-provider-api-lifecycle-");
+      : await startEmbeddedPostgresTestDatabase("orchestrator-provider-api-lifecycle-");
     db = createDb(database.connectionString);
     await db.execute(sql`set client_min_messages = warning`);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);

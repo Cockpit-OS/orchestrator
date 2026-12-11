@@ -12,15 +12,15 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 
 import {
-  createPaperclipCloudConnector,
-  invalidatePaperclipCloudConnectorCapabilities,
+  createOrchestratorCloudConnector,
+  invalidateOrchestratorCloudConnectorCapabilities,
   GMAIL_CONNECTOR_SCOPES,
   GOOGLE_WORKSPACE_CONNECTOR_PROFILES,
-  paperclipCloudConnectorCapabilitiesFromEnv,
-  paperclipCloudConnectorConfigFromEnv,
-  PaperclipCloudConnectorError,
-  type PaperclipCloudConnectorConfig,
-} from "./paperclip-cloud-connector.js";
+  orchestratorCloudConnectorCapabilitiesFromEnv,
+  orchestratorCloudConnectorConfigFromEnv,
+  OrchestratorCloudConnectorError,
+  type OrchestratorCloudConnectorConfig,
+} from "./orchestrator-cloud-connector.js";
 
 const instanceId = "inst_test";
 const companyId = "company_test";
@@ -52,7 +52,7 @@ function config() {
       environment: "staging",
       signPrivateKey: rawPrivateKey(signing.privateKey),
       sealPrivateKey: rawPrivateKey(sealing.privateKey),
-    } satisfies PaperclipCloudConnectorConfig,
+    } satisfies OrchestratorCloudConnectorConfig,
     sealPublicKey: sealing.publicKey,
   };
 }
@@ -65,7 +65,7 @@ describe("Paperclip Cloud connector", () => {
       accessTokenExpiresAt: null, refreshTokenExpiresAt: null, scopes, subject, companyId, instanceId,
       environment: keys.config.environment, provider: "google", profile: "workspace.all" };
     let sealed = seal(credentials, keys.sealPublicKey, "initial", keys.config, "workspace.all");
-    const connector = createPaperclipCloudConnector({ config: keys.config,
+    const connector = createOrchestratorCloudConnector({ config: keys.config,
       request: vi.fn(async () => Response.json({ sealed })) as typeof fetch });
     await expect(connector.claim({ subject, companyId, profile: "workspace.all", claimId: "test-claim", redemptionId: "test-state" })).resolves.toEqual(credentials);
     sealed = seal(credentials, keys.sealPublicKey, "access", keys.config, "workspace.all");
@@ -78,7 +78,7 @@ describe("Paperclip Cloud connector", () => {
       await expect(connector.refresh({ subject, companyId, profile: "workspace.all", refreshToken: "test-refresh" })).rejects.toMatchObject({ code: "REAUTHORIZATION_REQUIRED" });
     }
     sealed = seal({ ...credentials, scopes: undefined }, keys.sealPublicKey, "access", keys.config, "workspace.all");
-    await expect(connector.refresh({ subject, companyId, profile: "workspace.all", refreshToken: "test-refresh" })).rejects.toBeInstanceOf(PaperclipCloudConnectorError);
+    await expect(connector.refresh({ subject, companyId, profile: "workspace.all", refreshToken: "test-refresh" })).rejects.toBeInstanceOf(OrchestratorCloudConnectorError);
   });
   it("accepts a managed test identity and rejects other environments at its broker", () => {
     const identity = config().config;
@@ -89,17 +89,17 @@ describe("Paperclip Cloud connector", () => {
       PAPERCLIP_CLOUD_CONNECTOR_BASE_URL: "https://test.paperclip.app",
       PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT: "test",
     };
-    expect(paperclipCloudConnectorConfigFromEnv(env)).toMatchObject({ environment: "test", baseUrl: env.PAPERCLIP_CLOUD_CONNECTOR_BASE_URL });
+    expect(orchestratorCloudConnectorConfigFromEnv(env)).toMatchObject({ environment: "test", baseUrl: env.PAPERCLIP_CLOUD_CONNECTOR_BASE_URL });
     for (const environment of ["development", "staging", "production"]) {
-      expect(() => paperclipCloudConnectorConfigFromEnv({ ...env, PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT: environment })).toThrow(/broker and environment do not match/);
+      expect(() => orchestratorCloudConnectorConfigFromEnv({ ...env, PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT: environment })).toThrow(/broker and environment do not match/);
     }
     for (const baseUrl of ["https://my.paperclip.app", "https://my-staging.paperclip.app"]) {
-      expect(() => paperclipCloudConnectorConfigFromEnv({ ...env, PAPERCLIP_CLOUD_CONNECTOR_BASE_URL: baseUrl })).toThrow(/broker and environment do not match/);
+      expect(() => orchestratorCloudConnectorConfigFromEnv({ ...env, PAPERCLIP_CLOUD_CONNECTOR_BASE_URL: baseUrl })).toThrow(/broker and environment do not match/);
     }
   });
 
   async function rejection(response: Response) {
-    const connector = createPaperclipCloudConnector({
+    const connector = createOrchestratorCloudConnector({
       config: config().config,
       request: vi.fn(async () => response) as typeof fetch,
     });
@@ -124,7 +124,7 @@ describe("Paperclip Cloud connector", () => {
       error: "RETURN_ORIGIN_NOT_ENROLLED",
       message: "DO_NOT_REPORT private-state access-secret https://private.example.test",
     }, { status: 400 }));
-    expect(error).toBeInstanceOf(PaperclipCloudConnectorError);
+    expect(error).toBeInstanceOf(OrchestratorCloudConnectorError);
     expect(error).toMatchObject({
       code: "CONNECTOR_REQUEST_FAILED", status: 400,
       message: "Paperclip Cloud connector rejected the request (operation=session, status=400, reason=RETURN_ORIGIN_NOT_ENROLLED)",
@@ -146,7 +146,7 @@ describe("Paperclip Cloud connector", () => {
   });
 
   it("asks for reconnection when the provider rejects a refresh grant", async () => {
-    const connector = createPaperclipCloudConnector({
+    const connector = createOrchestratorCloudConnector({
       config: config().config,
       request: vi.fn(async () => Response.json(refreshReauthorizationContract.body, {
         status: refreshReauthorizationContract.status,
@@ -155,7 +155,7 @@ describe("Paperclip Cloud connector", () => {
     const error = await connector.refresh({
       subject, companyId, profile: "gmail.read", refreshToken: "refresh-secret",
     }).catch((caught: unknown) => caught);
-    expect(error).toBeInstanceOf(PaperclipCloudConnectorError);
+    expect(error).toBeInstanceOf(OrchestratorCloudConnectorError);
     expect(error).toMatchObject({
       code: "REAUTHORIZATION_REQUIRED", status: 409,
       message: "Paperclip Cloud connector rejected the request (operation=refresh, status=409, reason=PROVIDER_REAUTHORIZATION_REQUIRED)",
@@ -218,22 +218,22 @@ describe("Paperclip Cloud connector", () => {
       .mockResolvedValueOnce(Response.json({ status: "pending", active: false }))
       .mockImplementationOnce(() => new Promise<Response>((resolve) => { completeOldRequest = resolve; }))
       .mockResolvedValue(Response.json({ status: "active", active: true, profiles: ["gmail.read"] }));
-    invalidatePaperclipCloudConnectorCapabilities();
+    invalidateOrchestratorCloudConnectorCapabilities();
     try {
-      await expect(paperclipCloudConnectorCapabilitiesFromEnv(env)).resolves.toEqual([]);
-      await expect(paperclipCloudConnectorCapabilitiesFromEnv(env)).resolves.toEqual([]);
+      await expect(orchestratorCloudConnectorCapabilitiesFromEnv(env)).resolves.toEqual([]);
+      await expect(orchestratorCloudConnectorCapabilitiesFromEnv(env)).resolves.toEqual([]);
       expect(request).toHaveBeenCalledTimes(1);
-      invalidatePaperclipCloudConnectorCapabilities();
-      const oldRequest = paperclipCloudConnectorCapabilitiesFromEnv(env);
-      invalidatePaperclipCloudConnectorCapabilities();
-      await expect(paperclipCloudConnectorCapabilitiesFromEnv(env)).resolves.toEqual(["gmail.read"]);
+      invalidateOrchestratorCloudConnectorCapabilities();
+      const oldRequest = orchestratorCloudConnectorCapabilitiesFromEnv(env);
+      invalidateOrchestratorCloudConnectorCapabilities();
+      await expect(orchestratorCloudConnectorCapabilitiesFromEnv(env)).resolves.toEqual(["gmail.read"]);
       completeOldRequest(Response.json({ status: "pending", active: false }));
       await expect(oldRequest).resolves.toEqual([]);
-      await expect(paperclipCloudConnectorCapabilitiesFromEnv(env)).resolves.toEqual(["gmail.read"]);
+      await expect(orchestratorCloudConnectorCapabilitiesFromEnv(env)).resolves.toEqual(["gmail.read"]);
       expect(request).toHaveBeenCalledTimes(3);
     } finally {
       request.mockRestore();
-      invalidatePaperclipCloudConnectorCapabilities();
+      invalidateOrchestratorCloudConnectorCapabilities();
     }
   });
 
@@ -248,7 +248,7 @@ describe("Paperclip Cloud connector", () => {
       expect(claims.scp).toEqual(scopes);
       return Response.json({ confirmationUrl: "https://my.example.test/connections/confirm?session=chat", expiresAt: "2099-01-01T00:00:00Z" });
     });
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
     await connector.startAuthorization({ subject, companyId, profile,
       returnUri: "https://paperclip.example.test/api/tools/oauth/cloud-connector/callback", returnState: "chat-state" });
     expect(request).toHaveBeenCalledOnce();
@@ -263,7 +263,7 @@ describe("Paperclip Cloud connector", () => {
       expect(claims).toMatchObject({ prf: "workspace.all", scp: scopes });
       return Response.json({ confirmationUrl: "https://my.example.test/connections/confirm?session=workspace", expiresAt: "2099-01-01T00:00:00Z" });
     });
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
     await connector.startAuthorization({ subject, companyId, profile: "workspace.all", scopes,
       returnUri: "https://paperclip.example.test/api/tools/oauth/cloud-connector/callback", returnState: "workspace-state" });
     expect(request).toHaveBeenCalledOnce();
@@ -301,7 +301,7 @@ describe("Paperclip Cloud connector", () => {
         expiresAt: "2026-08-21T20:00:00.000Z",
       }, { status: 201 });
     });
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
 
     await expect(connector.startAuthorization({
       subject,
@@ -319,7 +319,7 @@ describe("Paperclip Cloud connector", () => {
 
   it("prefers a validated HTTPS provider URL over the legacy confirmation URL", async () => {
     const keys = config();
-    const connector = createPaperclipCloudConnector({
+    const connector = createOrchestratorCloudConnector({
       config: keys.config,
       request: vi.fn(async () => Response.json({
         confirmationUrl: "https://my.example.test/connections/confirm?session=broker-state",
@@ -345,7 +345,7 @@ describe("Paperclip Cloud connector", () => {
     ["https://app.asana.com/other", false],
   ])("validates Asana's exact v2 authorization endpoint %s", async (authorizationUrl, accepted) => {
     const keys = config();
-    const connector = createPaperclipCloudConnector({ config: keys.config,
+    const connector = createOrchestratorCloudConnector({ config: keys.config,
       request: vi.fn(async (_url, init) => {
         const body = JSON.parse(String(init?.body));
         const claims = JSON.parse(Buffer.from(body.request.split(".")[1], "base64url").toString("utf8"));
@@ -362,7 +362,7 @@ describe("Paperclip Cloud connector", () => {
 
   it("accepts the fixed Google authorization endpoint for Google profiles", async () => {
     const keys = config();
-    const connector = createPaperclipCloudConnector({
+    const connector = createOrchestratorCloudConnector({
       config: keys.config,
       request: vi.fn(async () => Response.json({
         confirmationUrl: "https://my.example.test/connections/confirm?session=broker-state",
@@ -392,7 +392,7 @@ describe("Paperclip Cloud connector", () => {
     ["not a URL", "not-a-url"],
   ])("rejects a malformed direct provider URL: %s", async (_label, authorizationUrl) => {
     const keys = config();
-    const connector = createPaperclipCloudConnector({
+    const connector = createOrchestratorCloudConnector({
       config: keys.config,
       request: vi.fn(async () => Response.json({
         confirmationUrl: "https://my.example.test/connections/confirm?session=broker-state",
@@ -427,7 +427,7 @@ describe("Paperclip Cloud connector", () => {
       expect(claims.sh).toBe(createHash("sha256").update(body.binding).digest("base64url"));
       return Response.json({ active: true, installationId: "42" });
     });
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
 
     await expect(connector.setWebhookBinding({
       subject,
@@ -453,7 +453,7 @@ describe("Paperclip Cloud connector", () => {
 
   it("keeps legacy session responses compatible and rejects malformed handoff descriptors", async () => {
     const keys = config();
-    const legacy = createPaperclipCloudConnector({
+    const legacy = createOrchestratorCloudConnector({
       config: keys.config,
       request: vi.fn(async () => Response.json({
         confirmationUrl: "https://my.example.test/connections/confirm?session=broker-state",
@@ -467,7 +467,7 @@ describe("Paperclip Cloud connector", () => {
       returnState: "state-legacy",
     })).resolves.not.toHaveProperty("handoff");
 
-    const malformed = createPaperclipCloudConnector({
+    const malformed = createOrchestratorCloudConnector({
       config: keys.config,
       request: vi.fn(async () => Response.json({
         confirmationUrl: "https://my.example.test/connections/confirm?session=broker-state",
@@ -489,7 +489,7 @@ describe("Paperclip Cloud connector", () => {
       scopes: [...SLACK_MANAGER_SCOPES], subject, companyId, instanceId, environment: "staging", provider: "slack", profile: "slack.manager",
       slackManager: { appId: "AMANAGER", workspaceId: "TWORKSPACE", workspaceName: "Paperclip", userId: "UOWNER" } };
     const sealed = seal(credentials, keys.sealPublicKey, "initial", keys.config, "slack.manager");
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: vi.fn(async () => Response.json({ claimId: "claim", scopes: [...SLACK_MANAGER_SCOPES], sealed })) as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: vi.fn(async () => Response.json({ claimId: "claim", scopes: [...SLACK_MANAGER_SCOPES], sealed })) as typeof fetch });
     await expect(connector.claim({ subject, companyId, profile: "slack.manager", claimId: "claim", redemptionId: "manager-state" })).resolves.toEqual(credentials);
     await expect(connector.claim({ subject: "another-user", companyId, profile: "slack.manager", claimId: "claim", redemptionId: "manager-state" })).rejects.toThrow();
   });
@@ -516,7 +516,7 @@ describe("Paperclip Cloud connector", () => {
       scopes: [...GMAIL_CONNECTOR_SCOPES],
       sealed,
     }));
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
 
     await expect(connector.claim({
       subject,
@@ -553,7 +553,7 @@ describe("Paperclip Cloud connector", () => {
       expect(claims.rid).toBe("local-oauth-state-drive");
       return Response.json({ claimId: "clm_drive", scopes: credentials.scopes, sealed });
     });
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
 
     await expect(connector.claim({
       subject,
@@ -588,7 +588,7 @@ describe("Paperclip Cloud connector", () => {
         slackEvents: { version: 1 },
       });
     });
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
     await expect(connector.getCapabilities()).resolves.toEqual(["gmail.read", "drive.write"]);
     await expect(connector.slackEventsAvailable()).resolves.toBe(true);
   });
@@ -602,7 +602,7 @@ describe("Paperclip Cloud connector", () => {
       new Response("detail must not escape", { status: 403 }),
     ];
     for (const response of responses) {
-      const connector = createPaperclipCloudConnector({
+      const connector = createOrchestratorCloudConnector({
         config: keys.config,
         request: vi.fn(async () => response) as typeof fetch,
       });
@@ -629,14 +629,14 @@ describe("Paperclip Cloud connector", () => {
       expect(claims).not.toHaveProperty("scp");
       return Response.json({ active: true, status: "active" });
     });
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
 
     await expect(connector.getInstanceStatus()).resolves.toBe("active");
   });
 
   it("treats an unknown Cloud enrollment as removed without exposing Cloud detail", async () => {
     const keys = config();
-    const connector = createPaperclipCloudConnector({
+    const connector = createOrchestratorCloudConnector({
       config: keys.config,
       request: vi.fn(async () => new Response("unknown instance detail", { status: 401 })) as typeof fetch,
     });
@@ -649,21 +649,21 @@ describe("Paperclip Cloud connector", () => {
     const request = vi.fn(async () => new Response(JSON.stringify({
       error: "provider rejected access-secret refresh-secret",
     }), { status: 502 }));
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
 
     const error = await connector.refresh({ subject, companyId, refreshToken: "refresh-secret" }).catch((caught) => caught);
-    expect(error).toBeInstanceOf(PaperclipCloudConnectorError);
+    expect(error).toBeInstanceOf(OrchestratorCloudConnectorError);
     expect(String(error)).not.toContain("access-secret");
     expect(String(error)).not.toContain("refresh-secret");
     expect(request).toHaveBeenCalledOnce();
   });
 
   it("requires an all-or-nothing environment configuration and loopback for HTTP", () => {
-    expect(paperclipCloudConnectorConfigFromEnv({})).toBeNull();
-    expect(() => paperclipCloudConnectorConfigFromEnv({
+    expect(orchestratorCloudConnectorConfigFromEnv({})).toBeNull();
+    expect(() => orchestratorCloudConnectorConfigFromEnv({
       PAPERCLIP_CLOUD_CONNECTOR_INSTANCE_ID: instanceId,
     })).toThrowError(/incomplete/);
-    expect(() => paperclipCloudConnectorConfigFromEnv({
+    expect(() => orchestratorCloudConnectorConfigFromEnv({
       PAPERCLIP_CLOUD_CONNECTOR_INSTANCE_ID: instanceId,
       PAPERCLIP_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY: "key",
       PAPERCLIP_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY: "key",
@@ -672,7 +672,7 @@ describe("Paperclip Cloud connector", () => {
     })).toThrowError(/HTTPS/);
     const legacyError = (() => {
       try {
-        paperclipCloudConnectorConfigFromEnv({
+        orchestratorCloudConnectorConfigFromEnv({
           PAPERCLIP_ID_CONNECTOR_INSTANCE_ID: instanceId,
           PAPERCLIP_ID_CONNECTOR_SIGN_PRIVATE_KEY: "key",
           PAPERCLIP_ID_CONNECTOR_SEAL_PRIVATE_KEY: "key",
@@ -689,7 +689,7 @@ describe("Paperclip Cloud connector", () => {
   });
 
   it("keeps gallery capability discovery available during incomplete enrollment", async () => {
-    await expect(paperclipCloudConnectorCapabilitiesFromEnv({
+    await expect(orchestratorCloudConnectorCapabilitiesFromEnv({
       PAPERCLIP_CLOUD_CONNECTOR_BASE_URL: "https://my-staging.paperclip.app",
       PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT: "staging",
     })).resolves.toEqual([]);
@@ -700,7 +700,7 @@ function seal(
   payload: unknown,
   recipientPublicKey: KeyObject,
   purpose: "initial" | "access" | "events",
-  configValue: PaperclipCloudConnectorConfig,
+  configValue: OrchestratorCloudConnectorConfig,
   profile: keyof typeof GOOGLE_WORKSPACE_CONNECTOR_PROFILES | "slack.manager" | "slack.events.v1" | "github.bot" | "github.code",
 ) {
   const provider = profile.startsWith("github.") ? "github" : profile.startsWith("slack.") ? "slack" : "google";
@@ -745,7 +745,7 @@ function seal(
 
 describe("dedicated App gateway delivery", () => {
   it.each([1, 2])("requires the stack-owned setup protocol version (%s)", async version => {
-    const connector = createPaperclipCloudConnector({ config: config().config, request: vi.fn(async () => Response.json({active:true,githubApps:{version}})) as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: config().config, request: vi.fn(async () => Response.json({active:true,githubApps:{version}})) as typeof fetch });
     expect(await connector.githubAppsAvailable()).toBe(version === 2);
   });
   it("decrypts opaque webhook bytes sealed before Cloud storage", async () => {
@@ -754,7 +754,7 @@ describe("dedicated App gateway delivery", () => {
     const packet = { v:1,instanceId,environment:"staging",registrationId:"route-a",rawBody,headers:{"x-github-event":"issue_comment","x-github-delivery":"delivery-a","x-hub-signature-256":"signature"} };
     const inner = seal(packet,keys.sealPublicKey,"events",keys.config,"github.bot");
     const outer = seal({v:1,instanceId,environment:"staging",leaseId:"lease-a",events:[{id:"transport-a",provider:"github",event:"gateway_delivery",payload:{githubApp:{registrationId:"route-a",sealed:inner}},bindingIds:["github-app:route-a"]}]},keys.sealPublicKey,"events",keys.config,"github.code");
-    const connector = createPaperclipCloudConnector({config:keys.config,request:vi.fn(async()=>Response.json({leaseId:"lease-a",sealed:outer})) as typeof fetch});
+    const connector = createOrchestratorCloudConnector({config:keys.config,request:vi.fn(async()=>Response.json({leaseId:"lease-a",sealed:outer})) as typeof fetch});
     expect((await connector.leaseEvents({subject,companyId}))?.events[0].payload.githubApp).toEqual(packet);
     expect(JSON.stringify(inner)).not.toContain("private comment");
   });
@@ -762,7 +762,7 @@ describe("dedicated App gateway delivery", () => {
     const keys = config();
     const inner = seal({v:1,instanceId,environment:"staging",registrationId:"route-b"},keys.sealPublicKey,"events",keys.config,"github.bot");
     const outer = seal({v:1,instanceId,environment:"staging",leaseId:"lease-a",events:[{id:"transport-a",provider:"github",event:"gateway_delivery",payload:{githubApp:{registrationId:"route-a",sealed:inner}},bindingIds:["github-app:route-a"]}]},keys.sealPublicKey,"events",keys.config,"github.code");
-    const connector=createPaperclipCloudConnector({config:keys.config,request:vi.fn(async()=>Response.json({leaseId:"lease-a",sealed:outer})) as typeof fetch});
+    const connector=createOrchestratorCloudConnector({config:keys.config,request:vi.fn(async()=>Response.json({leaseId:"lease-a",sealed:outer})) as typeof fetch});
     await expect(connector.leaseEvents({subject,companyId})).resolves.toMatchObject({
       leaseId: "lease-a", events: [], failedEventIds: ["transport-a"],
     });
@@ -772,9 +772,9 @@ describe("dedicated App gateway delivery", () => {
     const keys = config();
     const outer = seal({ v: 1, instanceId, environment: "staging", leaseId: "lease-a", events: [] },
       failure === "ciphertext" ? config().sealPublicKey : keys.sealPublicKey, "events", keys.config, "github.code");
-    const connector = createPaperclipCloudConnector({ config: keys.config,
+    const connector = createOrchestratorCloudConnector({ config: keys.config,
       request: vi.fn(async () => Response.json({ leaseId: failure === "lease" ? "other-lease" : "lease-a", sealed: outer })) as typeof fetch });
-    await expect(connector.leaseEvents({ subject, companyId })).rejects.toBeInstanceOf(PaperclipCloudConnectorError);
+    await expect(connector.leaseEvents({ subject, companyId })).rejects.toBeInstanceOf(OrchestratorCloudConnectorError);
   });
 
   it("isolates a stale-key event while decrypting healthy siblings and legacy events", async () => {
@@ -788,7 +788,7 @@ describe("dedicated App gateway delivery", () => {
       event("healthy", seal(packet, keys.sealPublicKey, "events", keys.config, "github.bot")),
       { id: "legacy", provider: "github", event: "installation", payload: {}, bindingIds: [] },
     ] }, keys.sealPublicKey, "events", keys.config, "github.code");
-    const connector = createPaperclipCloudConnector({ config: keys.config,
+    const connector = createOrchestratorCloudConnector({ config: keys.config,
       request: vi.fn(async () => Response.json({ leaseId: "lease-a", sealed: outer })) as typeof fetch });
     const result = await connector.leaseEvents({ subject, companyId });
     expect(result?.failedEventIds).toEqual(["stale"]);
@@ -812,7 +812,7 @@ describe("sealed Slack event connector transport", () => {
       { id: "receipt-slack", provider: "slack", event: "event_callback", createdAt, installationId: bindingId,
         bindingIds: [bindingId], payload: { slackEvent: { bindingId, sealed: inner } } },
     ] }, keys.sealPublicKey, "events", keys.config, "github.code");
-    const connector = createPaperclipCloudConnector({ config: keys.config,
+    const connector = createOrchestratorCloudConnector({ config: keys.config,
       request: vi.fn(async () => Response.json({ leaseId: "lease-slack", sealed: outer })) as typeof fetch });
     const result = await connector.leaseEvents({ subject, companyId });
     expect(result?.failedEventIds).toBeUndefined();
@@ -839,7 +839,7 @@ describe("sealed Slack event connector transport", () => {
       const outer = seal({ v: 1, instanceId, environment: "staging", leaseId: "lease-slack", events: [
         event("bad", bad), event("healthy", seal(packet, keys.sealPublicKey, "events", keys.config, "slack.events.v1")),
       ] }, keys.sealPublicKey, "events", keys.config, "github.code");
-      const connector = createPaperclipCloudConnector({ config: keys.config,
+      const connector = createOrchestratorCloudConnector({ config: keys.config,
         request: vi.fn(async () => Response.json({ leaseId: "lease-slack", sealed: outer })) as typeof fetch });
       await expect(connector.leaseEvents({ subject, companyId })).resolves.toMatchObject({
         leaseId: "lease-slack", failedEventIds: ["bad"], events: [{ id: "healthy", payload: { slackEvent: packet } }],
@@ -851,7 +851,7 @@ describe("sealed Slack event connector transport", () => {
     const enrollment = { active, endpointId: "endpoint", runtimeGeneration: 7 };
     const enrolled = { version: 1, bindingId: "enrolled" }, retired = { version: 1, runtimeGeneration: 7 };
     const request = vi.fn(async () => Response.json({ enrollment: enrolled, retirement: retired }));
-    const connector = createPaperclipCloudConnector({ config: keys.config, request: request as typeof fetch });
+    const connector = createOrchestratorCloudConnector({ config: keys.config, request: request as typeof fetch });
     await expect(connector.slackEventEnrollment({ subject, companyId, enrollment })).resolves.toEqual(active ? enrolled : retired);
     expect(request).toHaveBeenCalledOnce();
     const [url, init] = request.mock.calls[0] as unknown as [string | URL, RequestInit];

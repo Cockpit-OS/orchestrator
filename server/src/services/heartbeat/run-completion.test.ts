@@ -155,7 +155,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
     const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
     if (external) db = createDb(external);
     else {
-      database = await startEmbeddedPostgresTestDatabase("paperclip-heartbeat-completion");
+      database = await startEmbeddedPostgresTestDatabase("orchestrator-heartbeat-completion");
       db = createDb(database.connectionString);
     }
     await db.execute(sql`set client_min_messages = warning`);
