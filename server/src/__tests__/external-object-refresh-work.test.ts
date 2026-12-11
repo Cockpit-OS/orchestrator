@@ -20,7 +20,7 @@ import { idleWorkSnapshot } from "../services/task-admission.js";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 
-const url = resolveExternalTestDatabaseUrl("PAPERCLIP_EXTERNAL_OBJECT_REFRESH_TEST_DATABASE_URL");
+const url = resolveExternalTestDatabaseUrl("ORCHESTRATOR_EXTERNAL_OBJECT_REFRESH_TEST_DATABASE_URL");
 const support = url ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const terminal: ExternalObjectResolveResult = { ok: true, snapshot: {
   statusKey: "done", statusCategory: "succeeded", statusTone: "success", isTerminal: true,
@@ -231,8 +231,8 @@ const active: ExternalObjectResolveResult = { ok: true, snapshot: {
   it("activates a newly ready plugin and fences a result after company permission is withdrawn", async () => {
     clock(); const registry = pluginRegistryService(db);
     const manifest: OrchestratorPluginManifestV1 = {
-      id: `paperclip.refresh-${randomUUID()}`, apiVersion: 1, version: "1.0.0", displayName: "Refresh fixture",
-      description: "Simulated external object provider", author: "Paperclip", categories: ["connector"],
+      id: `orchestrator.refresh-${randomUUID()}`, apiVersion: 1, version: "1.0.0", displayName: "Refresh fixture",
+      description: "Simulated external object provider", author: "Orchestrator", categories: ["connector"],
       capabilities: ["external.objects.detect", "external.objects.read"], entrypoints: { worker: "worker.js" },
       objectReferences: [{ providerKey: "tracker", displayName: "Tracker", objectTypes: ["ticket"], urlPatterns: ["https://example.com/:id"] }],
     };
@@ -270,8 +270,8 @@ const active: ExternalObjectResolveResult = { ok: true, snapshot: {
     "revalidates the selected plugin after %s changes even while the built-in fallback remains available", async change => {
       clock(); const registry = pluginRegistryService(db);
       const manifest: OrchestratorPluginManifestV1 = {
-        id: `paperclip.selected-${randomUUID()}`, apiVersion: 1, version: "1.0.0", displayName: "Selected provider",
-        description: "Selected resolver fixture", author: "Paperclip", categories: ["connector"],
+        id: `orchestrator.selected-${randomUUID()}`, apiVersion: 1, version: "1.0.0", displayName: "Selected provider",
+        description: "Selected resolver fixture", author: "Orchestrator", categories: ["connector"],
         capabilities: ["external.objects.detect", "external.objects.read"], entrypoints: { worker: "worker.js" },
         objectReferences: [{ providerKey: "github", displayName: "GitHub", objectTypes: ["pull_request"], urlPatterns: ["https://github.com/:owner/:repo/pull/:id"] }],
       };

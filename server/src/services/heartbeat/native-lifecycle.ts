@@ -1,4 +1,4 @@
-import { PAPERCLIP_RUNNER_IDLE_TIMEOUT_DEFAULT_MS, resolveOrchestratorRunnerIdleTimeoutMs } from "@cockpit-orchestrator/adapter-utils";
+import { ORCHESTRATOR_RUNNER_IDLE_TIMEOUT_DEFAULT_MS, resolveOrchestratorRunnerIdleTimeoutMs } from "@cockpit-orchestrator/adapter-utils";
 import type { NativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 import { supportsManagedNativeWarmSession } from "../native-runtime/native-warm-capability.js";
 
@@ -37,7 +37,7 @@ export function resolveHeartbeatNativeLifecyclePolicy(input: {
       ? "warm" : "per_turn";
   const agentPolicy: NativeLifecyclePolicy = agentMode === "warm"
     ? { mode: "warm", idleTimeoutMs: input.agentMode === "warm"
-      ? resolveOrchestratorRunnerIdleTimeoutMs(input.agentIdleTimeoutMs) : PAPERCLIP_RUNNER_IDLE_TIMEOUT_DEFAULT_MS }
+      ? resolveOrchestratorRunnerIdleTimeoutMs(input.agentIdleTimeoutMs) : ORCHESTRATOR_RUNNER_IDLE_TIMEOUT_DEFAULT_MS }
     : { mode: "per_turn", idleTimeoutMs: null };
   const supportsManagedWarm = input.adapterType === "paperclip_runner" && (input.taskOwned ||
     supportsManagedNativeWarmSession({ backend: input.backend, acpxAgent: input.acpxAgent }, input.managedAiAttribution));

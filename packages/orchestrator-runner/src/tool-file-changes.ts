@@ -3,7 +3,7 @@ import path from "node:path";
 
 /**
  * One file touched by a single edit tool call, carried on the canonical
- * `paperclip.tool.execution.v1` payload so the edit row can show its own diff.
+ * `orchestrator.tool.execution.v1` payload so the edit row can show its own diff.
  * Paths are workspace-relative; the patch is bounded per file and per call.
  */
 export interface ToolFileChange {

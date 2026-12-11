@@ -52,7 +52,7 @@ async function createApp(actor: Record<string, unknown>) {
 function catalogTeam(overrides: Record<string, unknown> = {}) {
   return {
     id: "cockpit-orchestrator:bundled:software-development:product-engineering",
-    key: "paperclipai/bundled/software-development/product-engineering",
+    key: "cockpit-orchestrator/bundled/software-development/product-engineering",
     kind: "bundled",
     category: "software-development",
     slug: "product-engineering",
@@ -117,7 +117,7 @@ describe("teams catalog routes", () => {
     mockTeamsCatalogService.listInstalledCatalogTeams.mockResolvedValue([
       {
         catalogId: "cockpit-orchestrator:bundled:software-development:product-engineering",
-        catalogKey: "paperclipai/bundled/software-development/product-engineering",
+        catalogKey: "cockpit-orchestrator/bundled/software-development/product-engineering",
         present: true,
         currentContentHash: "sha256:catalog-team",
         installedOriginHashes: ["sha256:old"],
@@ -128,7 +128,7 @@ describe("teams catalog routes", () => {
     mockTeamsCatalogService.installCatalogTeam.mockResolvedValue({
       team: catalogTeam(),
       portabilityImport: {
-        company: { id: companyId, name: "Paperclip", action: "unchanged" },
+        company: { id: companyId, name: "Orchestrator", action: "unchanged" },
         agents: [],
         projects: [],
         envInputs: [],
@@ -231,7 +231,7 @@ describe("teams catalog routes", () => {
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     expect(mockTeamsCatalogService.previewCatalogTeamImport).toHaveBeenCalledWith(
       companyId,
-      "paperclipai/bundled/software-development/product-engineering",
+      "cockpit-orchestrator/bundled/software-development/product-engineering",
       expect.objectContaining({
         targetManagerSlug: "engineering-lead",
         sourcePolicy: { allowExternalSources: true },

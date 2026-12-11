@@ -98,9 +98,9 @@ async function authenticatedRunner(
     durableRecoveryInternals.canonicalJson(challengeFields),
   );
   expect(serverProof).toBe(
-    mac("paperclip-runner-server-proof-v1", [canonical]).toString("hex"),
+    mac("orchestrator-runner-server-proof-v1", [canonical]).toString("hex"),
   );
-  const clientProof = mac("paperclip-runner-client-proof-v1", [
+  const clientProof = mac("orchestrator-runner-client-proof-v1", [
     canonical,
     Buffer.from(String(serverProof)),
   ]).toString("hex");
@@ -156,7 +156,7 @@ async function authenticatedRunner(
     send(value: Record<string, unknown>) {
       const cipher = createCipheriv(
         "aes-256-gcm",
-        mac("paperclip-runner-client-to-core-key-v1", [binding]),
+        mac("orchestrator-runner-client-to-core-key-v1", [binding]),
         nonce("P3C1", counter),
       );
       cipher.setAAD(aad("client_to_core", counter));
@@ -250,7 +250,7 @@ describe("Codex protocol integrity propagation", () => {
             threadId: "thread-1",
             turnId: binding === "matching" ? "turn-1" : "foreign-turn",
             callId: "early-finish",
-            tool: "paperclip_finish",
+            tool: "orchestrator_finish",
             arguments: result,
           },
         });
@@ -374,7 +374,7 @@ describe("Codex protocol integrity propagation", () => {
               threadId: "thread-1",
               turnId: "turn-1",
               callId: "early-rejected-finish",
-              tool: "paperclip_finish",
+              tool: "orchestrator_finish",
               arguments: result,
             },
           })
@@ -451,7 +451,7 @@ describe("Codex protocol integrity propagation", () => {
         ],
       };
       const input: NativeExecutionInputV1 = {
-        schema: "paperclip.native-execution-input.v1",
+        schema: "orchestrator.native-execution-input.v1",
         binding: {
           companyId: `composed-company-${scenario}`,
           issueId: `composed-issue-${scenario}`,
@@ -482,7 +482,7 @@ describe("Codex protocol integrity propagation", () => {
         completionContract: {
           id: "composed-contract",
           sha256: "composed-contract-sha",
-          schemaVersion: "paperclip.completion-contract.v1",
+          schemaVersion: "orchestrator.completion-contract.v1",
           contract,
         },
         interactionResponses: [],
@@ -561,7 +561,7 @@ describe("Codex protocol integrity propagation", () => {
         taskEnvelope: createCodexTaskEnvelope({
           objective: contract.objective,
         }),
-        environment: { PAPERCLIP_WORKSPACE_CWD: directory },
+        environment: { ORCHESTRATOR_WORKSPACE_CWD: directory },
         approvalPolicy: "never",
         transportFactory: () => bundle.transport,
       });
@@ -693,7 +693,7 @@ describe("Codex protocol integrity propagation", () => {
                 schemaVersion: 1,
                 phase: "input",
                 callId: "early-composed-finish",
-                operationId: "paperclip_finish",
+                operationId: "orchestrator_finish",
                 correlation: {
                   runId: identity.runId,
                   normalizedSessionId: identity.normalizedSessionId,
@@ -736,7 +736,7 @@ describe("Codex protocol integrity propagation", () => {
                   schemaVersion: 1,
                   phase: "input",
                   callId: "corrupt-while-admission-pending",
-                  operationId: "paperclip_finish",
+                  operationId: "orchestrator_finish",
                   correlation: {
                     runId: identity.runId,
                     normalizedSessionId: identity.normalizedSessionId,

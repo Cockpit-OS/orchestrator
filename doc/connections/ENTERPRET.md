@@ -96,7 +96,7 @@ incremental. Treat the generic path as the baseline, not as a lesser fallback.
 ```mermaid
 sequenceDiagram
     participant O as Operator
-    participant P as Paperclip instance
+    participant P as Orchestrator instance
     participant R as wisdom-api.enterpret.com
     participant A as oauth.enterpret.com
     O->>P: Connect Enterpret, method mcp-oauth
@@ -107,7 +107,7 @@ sequenceDiagram
     P->>A: GET /.well-known/oauth-authorization-server
     A-->>P: authorize, token, register, PKCE S256, auth method none
     P->>A: POST /register, RFC 7591 dynamic client registration
-    A-->>P: client_id for this Paperclip instance
+    A-->>P: client_id for this Orchestrator instance
     P->>O: Redirect to /authorize with PKCE challenge
     O->>A: Sign in and consent
     A-->>P: Redirect to /api/tools/oauth/callback with code
@@ -131,7 +131,7 @@ sequenceDiagram
   redirect URI was accepted by DCR and round-tripped through a real consent on
   2026-09-25. Whether Enterpret would also accept a loopback HTTP redirect
   remains **unprobed** — the live run used HTTPS.
-- Paperclip ID / Orchestrator Connect involvement: **none.** Enterpret is an
+- Orchestrator ID / Orchestrator Connect involvement: **none.** Enterpret is an
   RFC 7591 DCR provider, so registration is instance-local and Cloud and
   self-hosted use the same path. The only per-instance difference is the
   hostname inside the redirect URI.
@@ -149,7 +149,7 @@ Orchestrator requests `mcp:read` for the official read-only endpoint. The live
 2026-09-25 observation is preserved:
 
 ```text
-Paperclip authorization request  mcp:read
+Orchestrator authorization request  mcp:read
 Enterpret token response         no scope field
 Enterpret token introspection    openid email profile mcp:read mcp:write
 ```
@@ -447,7 +447,7 @@ shapes.
 ### Earlier OAuth QA (2026-09-25)
 
 - Environment: an **isolated, issue-owned Orchestrator runtime** on the maintainer
-  host — its own `PAPERCLIP_HOME`, its own embedded Postgres, its own ports,
+  host — its own `ORCHESTRATOR_HOME`, its own embedded Postgres, its own ports,
   reachable tailnet-only over HTTPS. It shared nothing with any other instance:
   no database, no credentials, no ports, no worktree. Torn down after the run.
 - Deployment shape: **self-hosted, same machine.** Self-hosted VPS and Cloud

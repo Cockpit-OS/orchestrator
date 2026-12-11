@@ -345,7 +345,7 @@ export async function prepareAcpxRuntimeSandbox(input: {
   binding: AcpxRecoveryBinding;
   agent: QualifiedAcpxAgent;
   environment?: NodeJS.ProcessEnv;
-  /** Public operations on the runner-owned Paperclip MCP bridge only. */
+  /** Public operations on the runner-owned Orchestrator MCP bridge only. */
   tools?: readonly Readonly<Record<string, unknown>>[];
   providerPolicy?: AcpxProviderRuntimePolicy;
 }): Promise<AcpxRuntimeSandbox> {
@@ -383,8 +383,8 @@ export async function prepareAcpxRuntimeSandbox(input: {
     const launchEnvironment = {
       ...createSanitizedAcpxSpawnInput(input.environment, input.agent).env,
       ...homes,
-      PAPERCLIP_ACPX_PROFILE: input.agent,
-      PAPERCLIP_RUNNER_HOME_MODE: "preconfigured",
+      ORCHESTRATOR_ACPX_PROFILE: input.agent,
+      ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured",
       ...(input.agent === "claude" ? { ACPX_CLAUDE_INCLUDE_USER_SETTINGS: "1" } : {}),
     };
     return {
@@ -398,7 +398,7 @@ export async function prepareAcpxRuntimeSandbox(input: {
         : homes.CODEX_HOME ?? join(homes.HOME, ".codex"),
       protectedPaths: Object.freeze([physicalRuntimeDirectory, ...policy.protectedPaths]),
       launchEnvironment: Object.freeze(launchEnvironment),
-      persistedEnvironment: Object.freeze({ ...homes, PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" }),
+      persistedEnvironment: Object.freeze({ ...homes, ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" }),
     };
   }
   const preparedHome = preparedHarnessHome(input.environment, input.agent);
@@ -440,14 +440,14 @@ export async function prepareAcpxRuntimeSandbox(input: {
         model: input.binding.requestedModel,
         availableModels: [input.binding.requestedModel],
         ...(input.binding.claudeEffort ? { effortLevel: input.binding.claudeEffort } : {}),
-        ...((input.binding.permissionMode === "approve-reads" || input.binding.permissionMode === "approve-paperclip")
+        ...((input.binding.permissionMode === "approve-reads" || input.binding.permissionMode === "approve-orchestrator")
           ? { permissions: { allow: claudeOrchestratorPermissionRules(input.tools ?? [], input.binding.permissionMode) } }
           : {}),
       })}\n`,
     );
   } : input.agent === "antigravity" ? async () => {
     const profile = await ensurePrivateDirectory(join(agentHomeDirectory, "antigravity-acp"), agentHomeDirectory);
-    const method = input.environment?.PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET ? "oauth-personal" : "gemini-api-key";
+    const method = input.environment?.ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET ? "oauth-personal" : "gemini-api-key";
     await writePrivateFile(join(profile, "settings.json"), `${JSON.stringify({ auth: { type: method } })}\n`);
   } : undefined;
   if (input.agent === "grok") {
@@ -502,18 +502,18 @@ export async function prepareAcpxRuntimeSandbox(input: {
         // durable runtime state. Keep this identical to the proven native
         // Codex isolation policy: broader shell-environment filtering can
         // also affect provider startup and belongs at the launch boundary.
-        ...(input.environment?.PAPERCLIP_OBSERVABILITY_CODEX_CONFIG ? [codexObservabilityToml(JSON.parse(input.environment.PAPERCLIP_OBSERVABILITY_CODEX_CONFIG))] : []),
+        ...(input.environment?.ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG ? [codexObservabilityToml(JSON.parse(input.environment.ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG))] : []),
         "[features]",
         "shell_snapshot = false",
-        ...(input.environment?.PAPERCLIP_AGENT_KEY_ID || taskEnvironmentKeys.length > 0 ? [
+        ...(input.environment?.ORCHESTRATOR_AGENT_KEY_ID || taskEnvironmentKeys.length > 0 ? [
           "[shell_environment_policy]", 'inherit = "all"', "ignore_default_excludes = true",
           `include_only = ${JSON.stringify([...new Set([
             "PATH", "HOME", "LANG", "LANGUAGE", "TZ", "TMPDIR", "TEMP", "TMP", "CODEX_HOME",
-            "PAPERCLIP_AGENT_KEY_ID", "PAPERCLIP_AGENT_PUBLIC_KEY", "PAPERCLIP_AGENT_PRIVATE_KEY",
+            "ORCHESTRATOR_AGENT_KEY_ID", "ORCHESTRATOR_AGENT_PUBLIC_KEY", "ORCHESTRATOR_AGENT_PRIVATE_KEY",
             ...taskEnvironmentKeys,
             // Unselected provider/config secrets keep Codex's default shell exclusions;
-            // only Paperclip's scoped API token is required by Bash/curl skills.
-            ...Object.keys(input.environment ?? {}).filter(key => !(AGENT_OBSERVABILITY_ENV_KEYS as readonly string[]).includes(key) && (key === "PAPERCLIP_API_KEY" || !/key|secret|token/i.test(key))),
+            // only Orchestrator's scoped API token is required by Bash/curl skills.
+            ...Object.keys(input.environment ?? {}).filter(key => !(AGENT_OBSERVABILITY_ENV_KEYS as readonly string[]).includes(key) && (key === "ORCHESTRATOR_API_KEY" || !/key|secret|token/i.test(key))),
           ])])}`,
         ] : []),
         "",
@@ -536,7 +536,7 @@ export async function prepareAcpxRuntimeSandbox(input: {
     XDG_CONFIG_HOME: configDirectory,
     XDG_DATA_HOME: dataDirectory,
     XDG_CACHE_HOME: cacheDirectory,
-    PAPERCLIP_ACPX_PROFILE: input.agent,
+    ORCHESTRATOR_ACPX_PROFILE: input.agent,
     PAPERCLIP_ACPX_ISOLATED_CONTEXT: "1",
     ...(input.agent === "kimi" ? { KIMI_CODE_HOME: agentHomeDirectory, PAPERCLIP_KIMI_INSTRUCTIONS: kimiInstructionBinding(policy.systemInstructions).payload } : {}),
     ...(input.agent === "antigravity" ? { GEMINI_HOME: agentHomeDirectory, AGY_ACP_FORCE_FILE_STORAGE: "1" } : {}),
@@ -559,7 +559,7 @@ export async function prepareAcpxRuntimeSandbox(input: {
           AGENT_CLI_CREDENTIAL_STORE: "memory",
           NO_OPEN_BROWSER: "1",
           NODE_DISABLE_COMPILE_CACHE: "1",
-          PAPERCLIP_CURSOR_INSTRUCTIONS: cursorInstructionBinding(policy.systemInstructions).payload,
+          ORCHESTRATOR_CURSOR_INSTRUCTIONS: cursorInstructionBinding(policy.systemInstructions).payload,
         }
       : {}),
     ...(input.agent === "copilot"
@@ -771,12 +771,12 @@ function isPersistableEnvironmentName(name: string): boolean {
       name,
     ) ||
     /^(?:HOME|XDG_CONFIG_HOME|XDG_DATA_HOME|XDG_CACHE_HOME)$/.test(name) ||
-    /^(?:PAPERCLIP_ACPX_PROFILE|PAPERCLIP_ACPX_ISOLATED_CONTEXT)$/.test(name) ||
+    /^(?:ORCHESTRATOR_ACPX_PROFILE|PAPERCLIP_ACPX_ISOLATED_CONTEXT)$/.test(name) ||
     /^(?:PI_CODING_AGENT_DIR|PI_SKIP_VERSION_CHECK|PI_TELEMETRY)$/.test(name) ||
     /^(?:CURSOR_CONFIG_DIR|CURSOR_DATA_DIR|AGENT_CLI_CREDENTIAL_STORE|NO_OPEN_BROWSER|NODE_DISABLE_COMPILE_CACHE)$/.test(name) ||
     /^(?:COPILOT_HOME|COPILOT_CACHE_HOME|COPILOT_AUTO_UPDATE|COPILOT_ALLOW_ALL|COPILOT_DISABLE_TERMINAL_TITLE|NO_COLOR)$/.test(name) ||
     /^(?:GEMINI_HOME|AGY_ACP_FORCE_FILE_STORAGE)$/.test(name) ||
-    /^(?:CLAUDE_CONFIG_DIR|CODEX_HOME|NO_BROWSER|DEFAULT_AUTH_REQUEST|PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME)$/.test(
+    /^(?:CLAUDE_CONFIG_DIR|CODEX_HOME|NO_BROWSER|DEFAULT_AUTH_REQUEST|ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME)$/.test(
       name,
     )
   );

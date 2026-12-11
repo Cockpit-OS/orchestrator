@@ -29,7 +29,7 @@ export interface CapabilityDevtoolsProviderTrace {
 }
 
 export interface CapabilityDevtoolsSnapshot {
-  schema: "paperclip.capability.devtools.v1";
+  schema: "orchestrator.capability.devtools.v1";
   currentRevision: number;
   revisions: CapabilityDevtoolsRevision[];
   protocol: CapabilityDevtoolsProtocolRecord[];
@@ -40,7 +40,7 @@ export interface CapabilityDevtoolsSnapshot {
 }
 
 const SECRET =
-  /(bearer\s+[a-z0-9._-]+|(?:^|[^a-z0-9])(?:sk|pcp)_[a-z0-9._-]{8,}|api[_-]?key\s*[:=]|PAPERCLIP_API_KEY|OPENAI_API_KEY)/i;
+  /(bearer\s+[a-z0-9._-]+|(?:^|[^a-z0-9])(?:sk|pcp)_[a-z0-9._-]{8,}|api[_-]?key\s*[:=]|ORCHESTRATOR_API_KEY|OPENAI_API_KEY)/i;
 const SECRET_KEY =
   /(^|[_-])(authorization|api[_-]?key|token|secret|password)($|[_-])|^(apiKey|accessToken|refreshToken)$/i;
 
@@ -160,7 +160,7 @@ export function projectCapabilityDevtools(
           ...retained,
         ];
   return {
-    schema: "paperclip.capability.devtools.v1",
+    schema: "orchestrator.capability.devtools.v1",
     currentRevision: parseState(snapshot.mockState).revision,
     revisions: history.map((entry) => ({
       revision: entry.revision,

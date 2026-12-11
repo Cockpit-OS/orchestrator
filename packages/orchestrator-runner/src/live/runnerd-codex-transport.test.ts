@@ -1298,7 +1298,7 @@ it.each([false, true])("uses the same API result envelope and fences handler pub
 
 it.each([false, true])("refuses a terminal call decided before earlier results were seen (seen: %s)", async seen => {
   // Restart chaos t03: Codex called write_document, the controller was held,
-  // and Codex re-sampled the model until it called paperclip_block. After the
+  // and Codex re-sampled the model until it called orchestrator_block. After the
   // reattach the Runner delivered the backlog in order: write_document ran and
   // returned, then the stale block arrived before Codex had seen that result.
   const stateDirectory = await mkdtemp(join(tmpdir(), "runnerd-stale-terminal-"));
@@ -1327,15 +1327,15 @@ it.each([false, true])("refuses a terminal call decided before earlier results w
     };
     const write = { executionId: "exec-write", transport: "dynamic", name: "write_document" };
     commit("tool.execution.started", { ...write, status: "running" });
-    // Paperclip's result, recorded as the controller records it for the Runner.
+    // Orchestrator's result, recorded as the controller records it for the Runner.
     core.queueCommand("semantic_tool.result", { callId: "exec-write", operationId: "write_document",
       inputDigest: "sha256:write", result: { created: true }, isError: false }, "command_tool_stale_terminal_write", true);
     if (seen) commit("tool.execution.completed", { ...write, status: "completed" });
     // The terminal call's own event bounds the history (in production its
     // semantic_tool.input event; any later event works the same way).
-    const sourceEventId = commit("tool.execution.started", { executionId: "exec-block", transport: "dynamic", name: "paperclip_block", status: "running" });
-    const blockInput = { summary: "Paperclip has not returned the save" };
-    const outcome = await callbacks.onSemanticToolInput!({ callId: "block-call", operationId: "paperclip_block",
+    const sourceEventId = commit("tool.execution.started", { executionId: "exec-block", transport: "dynamic", name: "orchestrator_block", status: "running" });
+    const blockInput = { summary: "Orchestrator has not returned the save" };
+    const outcome = await callbacks.onSemanticToolInput!({ callId: "block-call", operationId: "orchestrator_block",
       input: blockInput, sourceEventId, sourceEventType: "semantic_tool.input", correlation: identity });
     if (seen) {
       expect(handler).toHaveBeenCalledTimes(1);
@@ -1354,7 +1354,7 @@ it.each([false, true])("refuses a terminal call decided before earlier results w
 
 it("refuses a terminal call that arrives before a held call's result (restart chaos t05)", async () => {
   // Restart chaos t05: Codex called write_document during a K4 hold, then
-  // re-sampled until it called paperclip_block. After the reattach the
+  // re-sampled until it called orchestrator_block. After the reattach the
   // controller recovered the held write while the Runner delivered the block,
   // and the block arrived a few milliseconds before the write's result.
   const stateDirectory = await mkdtemp(join(tmpdir(), "runnerd-held-terminal-"));
@@ -1382,12 +1382,12 @@ it("refuses a terminal call that arrives before a held call's result (restart ch
       return `held-terminal-${seq}`;
     };
     commit("tool.execution.started", { executionId: "exec-held-write", transport: "dynamic", name: "write_document", status: "running" });
-    const sourceEventId = commit("tool.execution.started", { executionId: "exec-held-block", transport: "dynamic", name: "paperclip_block", status: "running" });
+    const sourceEventId = commit("tool.execution.started", { executionId: "exec-held-block", transport: "dynamic", name: "orchestrator_block", status: "running" });
     // The recovered write returns just after the block reaches the transport.
     setTimeout(() => core.queueCommand("semantic_tool.result", { callId: "exec-held-write", operationId: "write_document",
       inputDigest: "sha256:write", result: { created: false }, isError: false }, "command_tool_held_terminal_write", true), 100);
-    const outcome = await callbacks.onSemanticToolInput!({ callId: "held-block-call", operationId: "paperclip_block",
-      input: { summary: "Paperclip has not confirmed the save" }, sourceEventId, sourceEventType: "semantic_tool.input", correlation: identity });
+    const outcome = await callbacks.onSemanticToolInput!({ callId: "held-block-call", operationId: "orchestrator_block",
+      input: { summary: "Orchestrator has not confirmed the save" }, sourceEventId, sourceEventType: "semantic_tool.input", correlation: identity });
     expect(handler).not.toHaveBeenCalled();
     expect(outcome).toMatchObject({ isError: true, result: { error: { code: "terminal_call_before_results", retryable: true } } });
     expect(JSON.stringify(outcome.result)).toContain("Those calls have now returned");
@@ -2424,15 +2424,15 @@ it("includes ACPX terminal tools in the authenticated bridge catalog", () => {
   expect(authorizedToolSetForProvider("acpx", tools)).toMatchObject({
     operations: [
       { operationId: "get_task_context" },
-      { operationId: "paperclip_block" },
-      { operationId: "paperclip_finish" },
+      { operationId: "orchestrator_block" },
+      { operationId: "orchestrator_finish" },
     ],
   });
   expect(authorizedToolSetForProvider("codex", tools)).toMatchObject({
     operations: [
       { operationId: "get_task_context" },
-      { operationId: "paperclip_block" },
-      { operationId: "paperclip_finish" },
+      { operationId: "orchestrator_block" },
+      { operationId: "orchestrator_finish" },
     ],
   });
 });
@@ -2443,10 +2443,10 @@ it.each(["codex", "opencode", "claude_managed", "aws_agentcore", "acpx"] as cons
   );
   const finish = catalog.operations.find(
     (operation: { operationId: string }) =>
-      operation.operationId === "paperclip_finish",
+      operation.operationId === "orchestrator_finish",
   );
   const block = catalog.operations.find(
-    (operation: { operationId: string }) => operation.operationId === "paperclip_block",
+    (operation: { operationId: string }) => operation.operationId === "orchestrator_block",
   );
   expect(finish.description).toBe(PRP_COMPLETION_TOOL_DESCRIPTION);
   expect(block.description).toBe(PRP_BLOCK_TOOL_DESCRIPTION);
@@ -2461,7 +2461,7 @@ it.each(["codex", "opencode", "claude_managed", "aws_agentcore", "acpx"] as cons
   ).toContain("not in the top-level user-facing summary");
 });
 
-it("defaults runnerd ACPX permissions to authorized Paperclip actions", () => {
+it("defaults runnerd ACPX permissions to authorized Orchestrator actions", () => {
   expect(resolveRunnerdAcpxPermissionMode(undefined)).toBe("approve-all");
   expect(resolveRunnerdAcpxPermissionMode("deny-all")).toBe("deny-all");
 });
@@ -2572,7 +2572,7 @@ it.each([false, true])("binds a vendored source server to its pnpm dependency ro
   const server = join(workspace, "server");
   await mkdir(join(workspace, "node_modules", ".pnpm"), { recursive: true });
   await mkdir(join(server, "node_modules", ...(selfRooted ? [".pnpm"] : [])), { recursive: true });
-  await writeFile(join(workspace, "package.json"), JSON.stringify({ name: "paperclip", private: true }));
+  await writeFile(join(workspace, "package.json"), JSON.stringify({ name: "orchestrator", private: true }));
   await writeFile(join(workspace, "pnpm-workspace.yaml"), "packages:\n  - server\n");
   await writeFile(join(server, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/server" }));
   try {
@@ -2611,8 +2611,8 @@ it.each((["cursor", "copilot", "pi", "kimi", "antigravity"] as const).flatMap(ag
         join(runnerRoot, "dist/cli/acpx-runtime-sidecar.cjs"), runnerRoot, agent,
       );
       expect(authority).toEqual({ root: runnerRoot, manifest: join(runnerRoot, "package.json") });
-      vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", authority.root);
-      vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", authority.manifest);
+      vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", authority.root);
+      vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", authority.manifest);
       expect(resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", agent))
         .toBe(join(runnerRoot, `provider-assets/${agent}`));
     } finally {
@@ -2659,7 +2659,7 @@ it("keeps a scoped npm-installed package inside its portable dependency root", a
     deploymentRoot,
     "node_modules",
     "@cockpit-orchestrator",
-    "paperclip-runner",
+    "orchestrator-runner",
   );
   await mkdir(join(deployedPackageRoot, "dist", "cli"), { recursive: true });
   try {
@@ -2699,7 +2699,7 @@ it("requires a provider-pack authority for remote ACPX artifact hashes", () => {
 });
 
 it("adds Codex-style turn updates only when collaboration instructions are enabled", () => {
-  const base = "Base Paperclip instructions.";
+  const base = "Base Orchestrator instructions.";
   const enabled = withCodexCollaborationRuntimeInstructions(base, true);
   expect(enabled).toContain(base);
   expect(enabled).toContain("Before the first tool call in a turn");
@@ -2734,13 +2734,13 @@ it("preserves OpenCode runtime bindings when a durable runner is respawned", () 
       environment: {
         PATH: "/bin",
         OPENROUTER_API_KEY: "test-provider-key",
-        ...configuredEnvironmentProjection({ PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" }),
+        ...configuredEnvironmentProjection({ ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" }),
         OTEL_EXPORTER_OTLP_ENDPOINT: "https://must-not-reach-opencode.invalid",
         OTEL_EXPORTER_OTLP_HEADERS: "Authorization=private",
         HOME: "/host/home",
         CODEX_HOME: "/host/codex-home",
         DATABASE_URL: "must-not-reach-runnerd",
-        PAPERCLIP_API_KEY: "must-not-reach-runnerd",
+        ORCHESTRATOR_API_KEY: "must-not-reach-runnerd",
         NODE_OPTIONS: "--require=/untrusted/bootstrap.cjs",
       },
       opencodeCommand: "/provider-pack/opencode",
@@ -2759,23 +2759,23 @@ it("preserves OpenCode runtime bindings when a durable runner is respawned", () 
     hasRuntimeContext: true,
   });
   expect(environment).toMatchObject({
-    PAPERCLIP_OPENCODE_PERMISSION_MODE: "deny",
-    PAPERCLIP_OPENCODE_RUNTIME_DIR: "/isolated/session/opencode",
-    PAPERCLIP_RUNNER_INSTANCE_ID: "runner-1",
-    PAPERCLIP_RUN_ID: "run-1",
-    PAPERCLIP_NORMALIZED_SESSION_ID: "session-1",
-    PAPERCLIP_NATIVE_RUNTIME_CONTEXT_PATH: "/isolated/runtime-context.json",
+    ORCHESTRATOR_OPENCODE_PERMISSION_MODE: "deny",
+    ORCHESTRATOR_OPENCODE_RUNTIME_DIR: "/isolated/session/opencode",
+    ORCHESTRATOR_RUNNER_INSTANCE_ID: "runner-1",
+    ORCHESTRATOR_RUN_ID: "run-1",
+    ORCHESTRATOR_NORMALIZED_SESSION_ID: "session-1",
+    ORCHESTRATOR_NATIVE_RUNTIME_CONTEXT_PATH: "/isolated/runtime-context.json",
     OPENROUTER_API_KEY: "test-provider-key",
-    PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1",
+    ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1",
   });
   expect(environment.OTEL_EXPORTER_OTLP_ENDPOINT).toBeUndefined();
   expect(environment.OTEL_EXPORTER_OTLP_HEADERS).toBeUndefined();
   expect(environment.HOME).toBeUndefined();
   expect(environment.CODEX_HOME).toBeUndefined();
   expect(environment.DATABASE_URL).toBeUndefined();
-  expect(environment.PAPERCLIP_API_KEY).toBeUndefined();
+  expect(environment.ORCHESTRATOR_API_KEY).toBeUndefined();
   expect(environment.NODE_OPTIONS).toBeUndefined();
-  expect(environment.PAPERCLIP_OPENCODE_COMMAND).toBeUndefined();
+  expect(environment.ORCHESTRATOR_OPENCODE_COMMAND).toBeUndefined();
 
   const defaultPermissionEnvironment =
     createCapabilityRunnerdProviderEnvironment({
@@ -2797,7 +2797,7 @@ it("preserves OpenCode runtime bindings when a durable runner is respawned", () 
       runtimeContextPath: "/isolated/runtime-context.json",
       hasRuntimeContext: false,
     });
-  expect(defaultPermissionEnvironment.PAPERCLIP_OPENCODE_PERMISSION_MODE).toBe(
+  expect(defaultPermissionEnvironment.ORCHESTRATOR_OPENCODE_PERMISSION_MODE).toBe(
     "allow",
   );
 });
@@ -2811,7 +2811,7 @@ it("passes the configured Codex API key only through the provider process enviro
         PATH: "/bin",
         OPENAI_API_KEY: "configured-provider-key",
         CODEX_API_KEY: "configured-automation-key",
-        PAPERCLIP_API_KEY: "must-not-reach-provider",
+        ORCHESTRATOR_API_KEY: "must-not-reach-provider",
       },
     },
     identity: {
@@ -2833,7 +2833,7 @@ it("passes the configured Codex API key only through the provider process enviro
     OPENAI_API_KEY: "configured-provider-key",
     CODEX_API_KEY: "configured-automation-key",
   });
-  expect(environment.PAPERCLIP_API_KEY).toBeUndefined();
+  expect(environment.ORCHESTRATOR_API_KEY).toBeUndefined();
 });
 
 it("passes only the Anthropic credential to Claude Managed runnerd", () => {
@@ -2844,10 +2844,10 @@ it("passes only the Anthropic credential to Claude Managed runnerd", () => {
       environment: {
         PATH: "/bin",
         ANTHROPIC_API_KEY: "anthropic-canary",
-        PAPERCLIP_NATIVE_MCP_NAME: "paperclip",
-        PAPERCLIP_NATIVE_MCP_URL: "https://paperclip.example/mcp",
-        PAPERCLIP_NATIVE_MCP_TOKEN: "must-not-reach-provider",
-        PAPERCLIP_API_KEY: "must-not-reach-provider",
+        ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator",
+        ORCHESTRATOR_NATIVE_MCP_URL: "https://orchestrator.example/mcp",
+        ORCHESTRATOR_NATIVE_MCP_TOKEN: "must-not-reach-provider",
+        ORCHESTRATOR_API_KEY: "must-not-reach-provider",
         DATABASE_URL: "must-not-reach-provider",
       },
     },
@@ -2866,18 +2866,18 @@ it("passes only the Anthropic credential to Claude Managed runnerd", () => {
   expect(environment).toMatchObject({
     PATH: "/bin",
     ANTHROPIC_API_KEY: "anthropic-canary",
-    PAPERCLIP_RUNNER_INSTANCE_ID: "runner-1",
-    PAPERCLIP_RUN_ID: "run-1",
-    PAPERCLIP_NORMALIZED_SESSION_ID: "session-1",
+    ORCHESTRATOR_RUNNER_INSTANCE_ID: "runner-1",
+    ORCHESTRATOR_RUN_ID: "run-1",
+    ORCHESTRATOR_NORMALIZED_SESSION_ID: "session-1",
   });
-  expect(environment.PAPERCLIP_NATIVE_MCP_NAME).toBeUndefined();
-  expect(environment.PAPERCLIP_NATIVE_MCP_URL).toBeUndefined();
-  expect(environment.PAPERCLIP_NATIVE_MCP_TOKEN).toBeUndefined();
-  expect(environment.PAPERCLIP_API_KEY).toBeUndefined();
+  expect(environment.ORCHESTRATOR_NATIVE_MCP_NAME).toBeUndefined();
+  expect(environment.ORCHESTRATOR_NATIVE_MCP_URL).toBeUndefined();
+  expect(environment.ORCHESTRATOR_NATIVE_MCP_TOKEN).toBeUndefined();
+  expect(environment.ORCHESTRATOR_API_KEY).toBeUndefined();
   expect(environment.DATABASE_URL).toBeUndefined();
 });
 
-it("uses file-backed AWS workload identity without forwarding access keys or Paperclip tokens", () => {
+it("uses file-backed AWS workload identity without forwarding access keys or Orchestrator tokens", () => {
   const environment = createCapabilityRunnerdProviderEnvironment({
     provider: "aws_agentcore",
     options: {
@@ -2895,8 +2895,8 @@ it("uses file-backed AWS workload identity without forwarding access keys or Pap
         AWS_ACCESS_KEY_ID: "must-not-reach-provider",
         AWS_SECRET_ACCESS_KEY: "must-not-reach-provider",
         AWS_SESSION_TOKEN: "must-not-reach-provider",
-        PAPERCLIP_NATIVE_MCP_URL: "https://paperclip.example/mcp",
-        PAPERCLIP_NATIVE_MCP_TOKEN: "must-not-reach-provider",
+        ORCHESTRATOR_NATIVE_MCP_URL: "https://orchestrator.example/mcp",
+        ORCHESTRATOR_NATIVE_MCP_TOKEN: "must-not-reach-provider",
       },
     },
     identity: {
@@ -2924,8 +2924,8 @@ it("uses file-backed AWS workload identity without forwarding access keys or Pap
   expect(environment.AWS_PROFILE).toBeUndefined();
   expect(environment.AWS_CONFIG_FILE).toBeUndefined();
   expect(environment.AWS_SHARED_CREDENTIALS_FILE).toBeUndefined();
-  expect(environment.PAPERCLIP_NATIVE_MCP_URL).toBeUndefined();
-  expect(environment.PAPERCLIP_NATIVE_MCP_TOKEN).toBeUndefined();
+  expect(environment.ORCHESTRATOR_NATIVE_MCP_URL).toBeUndefined();
+  expect(environment.ORCHESTRATOR_NATIVE_MCP_TOKEN).toBeUndefined();
 });
 
 it.each([
@@ -2939,7 +2939,7 @@ it.each([
     denied: [
       "CURSOR_API_KEY", "CURSOR_AUTH_TOKEN", "GH_TOKEN", "GITHUB_TOKEN",
       "CLAUDE_CODE_OAUTH_TOKEN", "CODEX_API_KEY",
-      "PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET",
+      "ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET",
     ],
   },
   {
@@ -2949,7 +2949,7 @@ it.each([
       "OPENROUTER_API_KEY",
       "OPENAI_API_KEY",
       "CODEX_API_KEY",
-      "PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET",
+      "ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET",
     ],
   },
   {
@@ -2959,7 +2959,7 @@ it.each([
       "OPENROUTER_API_KEY",
       "ANTHROPIC_API_KEY",
       "CLAUDE_CODE_OAUTH_TOKEN",
-      "PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET",
+      "ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET",
     ],
   },
 ])(
@@ -2973,7 +2973,7 @@ it.each([
       CLAUDE_CODE_OAUTH_TOKEN: "claude-oauth-canary",
       OPENAI_API_KEY: "openai-canary",
       CODEX_API_KEY: "codex-canary",
-      PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "managed-codex-canary",
+      ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "managed-codex-canary",
     };
     const environment = createCapabilityRunnerdProviderEnvironment({
       provider: "acpx",
@@ -2985,11 +2985,11 @@ it.each([
           PATH: "/bin",
           ...credentialEnvironment,
           [ACPX_CREDENTIAL_BINDING_ENV]: "untrusted-caller-marker",
-          PAPERCLIP_ACPX_BUILTIN_ROOT: "/attacker/builtin",
-          PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: "/attacker/package-root",
-          PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST:
+          ORCHESTRATOR_ACPX_BUILTIN_ROOT: "/attacker/builtin",
+          ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT: "/attacker/package-root",
+          ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST:
             "/attacker/package-root/package.json",
-          PAPERCLIP_API_KEY: "must-not-reach-provider",
+          ORCHESTRATOR_API_KEY: "must-not-reach-provider",
           DATABASE_URL: "must-not-reach-provider",
         },
       },
@@ -3010,13 +3010,13 @@ it.each([
 
     expect(environment).toMatchObject({
       PATH: "/bin",
-      PAPERCLIP_RUNNER_INSTANCE_ID: "runner-1",
-      PAPERCLIP_RUN_ID: "run-1",
-      PAPERCLIP_NORMALIZED_SESSION_ID: "session-1",
-      PAPERCLIP_NATIVE_RUNTIME_CONTEXT_PATH: "/isolated/runtime-context.json",
-      PAPERCLIP_ACPX_BUILTIN_ROOT: "/verified/provider-pack/dist/providers",
-      PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: "/verified/provider-pack",
-      PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST:
+      ORCHESTRATOR_RUNNER_INSTANCE_ID: "runner-1",
+      ORCHESTRATOR_RUN_ID: "run-1",
+      ORCHESTRATOR_NORMALIZED_SESSION_ID: "session-1",
+      ORCHESTRATOR_NATIVE_RUNTIME_CONTEXT_PATH: "/isolated/runtime-context.json",
+      ORCHESTRATOR_ACPX_BUILTIN_ROOT: "/verified/provider-pack/dist/providers",
+      ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT: "/verified/provider-pack",
+      ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST:
         "/verified/provider-pack/package.json",
     });
     for (const key of allowed)
@@ -3024,12 +3024,12 @@ it.each([
     for (const key of denied) expect(environment[key]).toBeUndefined();
     if (["cursor", "copilot", "pi"].includes(agent)) {
       expect(JSON.parse(environment[ACPX_CREDENTIAL_BINDING_ENV]!)).toEqual({
-        schema: "paperclip.acpx_credential_binding.v1", agent, sessionId: "session-1", names: allowed,
+        schema: "orchestrator.acpx_credential_binding.v1", agent, sessionId: "session-1", names: allowed,
       });
       const sidecar = createAcpxSidecarHostEnvironment(environment, agent, "session-1");
       for (const key of allowed) expect(sidecar[key]).toBe(credentialEnvironment[key]);
     } else expect(environment[ACPX_CREDENTIAL_BINDING_ENV]).toBeUndefined();
-    expect(environment.PAPERCLIP_API_KEY).toBeUndefined();
+    expect(environment.ORCHESTRATOR_API_KEY).toBeUndefined();
     expect(environment.DATABASE_URL).toBeUndefined();
   },
 );
@@ -3100,7 +3100,7 @@ it("allows trusted package-manager runtime roots without exposing HOME paths", (
 
 it("trusts a preconfigured workspace through launch flags without editing the user config", () => {
   const args = createRunnerdCodexAppServerArgs({
-    environment: { HOME: "/home/executor", PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" },
+    environment: { HOME: "/home/executor", ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" },
     codexHome: "/home/executor/.codex", workingDirectory: "/work/task",
   });
   expect(args.join("\n")).toContain('projects={"/work/task"={trust_level="trusted"}}');
@@ -3116,14 +3116,14 @@ it("denies the isolated Codex home without denying a remote execution workspace"
       PATH: "/usr/local/bin:/usr/bin:/bin",
     },
     codexHome:
-      "/workspaces/task/.paperclip-runtime/paperclip-runner/sessions/session/filesystem/codex-home",
+      "/workspaces/task/.orchestrator-runtime/orchestrator-runner/sessions/session/filesystem/codex-home",
     readOnlyRoots: ["/usr/local"],
   });
   const serialized = args.join("\n");
   expect(args).not.toContain("project_doc_max_bytes=0");
 
   expect(serialized).toContain(
-    '"/workspaces/task/.paperclip-runtime/paperclip-runner/sessions/session/filesystem/codex-home"="none"',
+    '"/workspaces/task/.orchestrator-runtime/orchestrator-runner/sessions/session/filesystem/codex-home"="none"',
   );
   expect(serialized).not.toContain('"/workspaces/task"="none"');
   expect(serialized).not.toContain('"/workspaces/task/.codex"="none"');
@@ -3469,9 +3469,9 @@ it("owns blocked Codex home preparation through driver abort without later regis
   const cancelled = new Error("fixture Codex bootstrap cancelled");
   const driver = new CodexAppServerDriver({
     taskEnvelope: {
-      schema: "paperclip.skillless_task.v1", objective: "Credential-free bootstrap ownership fixture.",
+      schema: "orchestrator.skillless_task.v1", objective: "Credential-free bootstrap ownership fixture.",
       completionContract: { revision: "blocked-preparation-v1", criteria: [] },
-      constraints: [], expectedResultSchema: "paperclip.run_result.v1",
+      constraints: [], expectedResultSchema: "orchestrator.run_result.v1",
     },
     conversationMode: "direct", environment: {}, transportFactory: () => transport,
   });
@@ -3517,7 +3517,7 @@ it("rejects remote Codex without a guest executable before resolving controller 
   });
   const { transport } = createCapabilityRunnerdCodexTransport({
     provider: "codex", runnerBinary, stateDirectory: root, sourceCodexHome: "",
-    runnerFilesystemRoot: "/workspaces/task/.paperclip-runtime/session",
+    runnerFilesystemRoot: "/workspaces/task/.orchestrator-runtime/session",
   });
   try {
     await expect(transport.request("thread/start", { cwd: "/workspaces/task", model: "gpt-6.1-sol", dynamicTools: [] }))
@@ -3581,7 +3581,7 @@ it("rejects remote OpenCode before spawn when provider-pack paths are absent", a
   const { transport } = createCapabilityRunnerdCodexTransport({
     provider: "opencode",
     stateDirectory: root,
-    runnerFilesystemRoot: "/workspaces/task/.paperclip-runtime/session",
+    runnerFilesystemRoot: "/workspaces/task/.orchestrator-runtime/session",
   });
   try {
     await expect(
@@ -3650,7 +3650,7 @@ it("rehydrates durable cumulative usage for a cold thread read", () => {
 it("binds a durable semantic result to the active provider turn", () => {
   expect(
     rehydrateRunnerdResultNotification(
-      { schema: "paperclip.run_result.v1", reportedWorkDisposition: "done" },
+      { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done" },
       "opened-thread-1",
       "provider-turn-1",
       "finish-1",
@@ -3660,7 +3660,7 @@ it("binds a durable semantic result to the active provider turn", () => {
     turnId: "provider-turn-1",
     itemId: "finish-1",
     result: {
-      schema: "paperclip.run_result.v1",
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "done",
     },
   });
@@ -3864,7 +3864,7 @@ it("rehydrates normalized plans into the Codex notification contract", () => {
 
 it("rehydrates canonical workspace changes without reconstructing the diff", () => {
   const workspaceChange = {
-    schema: "paperclip.workspace.diff.v1",
+    schema: "orchestrator.workspace.diff.v1",
     changeSetId: "turn-1:workspace",
     revision: 1,
     source: "harness_reported",
@@ -4107,14 +4107,14 @@ it.each(["stuck", "late-release", "late-release-error", "stuck-release", "cooper
     let registrationSignal: AbortSignal | undefined;
     const cleanup = vi.fn(async () => { await rm(runtimeDirectory, { recursive: true, force: true }); });
     const launch = vi.fn((spec: durableControlPlane.RunnerProcessLaunchSpec) => {
-      expect(spec.environment.PAPERCLIP_RUNNER_EXTERNAL_SANDBOX).toBeUndefined();
+      expect(spec.environment.ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX).toBeUndefined();
       throw new Error("owned launcher failed before execution");
     });
     let settled = false;
     vi.useFakeTimers();
     const result = probeNativeRunnerEnvironment({
       runtimeDirectory, provider: "codex", model: "gpt-test", timeoutMs: 1_000,
-      environment: { PATH: "", OPENAI_API_KEY: "inert-test-key", PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "true" },
+      environment: { PATH: "", OPENAI_API_KEY: "inert-test-key", ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "true" },
       transportOptions: {
         ...(mode === "launch-failure-sandbox" ? { externallySandboxed: true } : mode === "launch-failure-unsandboxed" ? { externallySandboxed: false } : {}),
         runnerBinary: resolve(import.meta.dirname, "../../package.json"),
@@ -4148,7 +4148,7 @@ it.each(["stuck", "late-release", "late-release-error", "stuck-release", "cooper
       expect(args[args.indexOf("project_doc_max_bytes=0") - 1]).toBe("-c");
       expect(args.indexOf("project_doc_max_bytes=0")).toBeLessThan(args.indexOf("app-server"));
       expect(args).not.toContain("--dangerously-bypass-approvals-and-sandbox");
-      expect(args).toContain('permissions.paperclip-runner-workspace-read-only.network.enabled=false');
+      expect(args).toContain('permissions.orchestrator-runner-workspace-read-only.network.enabled=false');
       expect(failure).toBeInstanceOf(Error);
       expect((failure as Error).message).toContain(launchFailure ? "owned launcher failed before execution" : "Native provider hello probe timed out.");
       if (mode === "stuck" || mode === "stuck-release" || mode === "late-release-error") {
@@ -4410,9 +4410,9 @@ it.each(["admission-only", "admission-only-mismatched-model", "complete", "api-k
       expect(cleanupConfirmed).toBe(true);
       await expect(stat(runtimeDirectory)).rejects.toThrow();
       const requests = (await readFile(calls, "utf8")).trim().split("\n").map(line => JSON.parse(line));
-      expect(requests.find(value => value.method === "thread/start").params).toMatchObject({ ...(remote ? { cwd: remoteWorkspace } : {}), permissions: "paperclip-runner-workspace-read-only", dynamicTools: [] });
+      expect(requests.find(value => value.method === "thread/start").params).toMatchObject({ ...(remote ? { cwd: remoteWorkspace } : {}), permissions: "orchestrator-runner-workspace-read-only", dynamicTools: [] });
       if (mode === "admission-only") expect(requests.some(value => value.method === "turn/start")).toBe(false);
-      else expect(requests.find(value => value.method === "turn/start").params).toMatchObject({ effort: "low", permissions: "paperclip-runner-workspace-read-only" });
+      else expect(requests.find(value => value.method === "turn/start").params).toMatchObject({ effort: "low", permissions: "orchestrator-runner-workspace-read-only" });
     } else {
       await expect(probe).rejects.toThrow(mode === "missing-runtime" ? /ENOENT|unavailable|cleanup/i : mode === "admission-only-mismatched-model" || mode === "mismatched-model" || mode === "remote-mismatched-model" || mode === "model-refresh-error" || mode === "model-cleanup-error" || mode === "missing-model" ? /observed model|mismatched provider model/i : /timed out|cleanup|suspension/i);
       if (mode === "late-remote-release-error") {
@@ -4695,14 +4695,14 @@ it.each([false, true])("binds goal turns through the full Codex harness (autonom
   });
   const driver = new CodexAppServerDriver({
     taskEnvelope: {
-      schema: "paperclip.skillless_task.v1",
+      schema: "orchestrator.skillless_task.v1",
       objective: "Finish the durable goal harness test.",
       completionContract: {
         revision: "goal-harness-v1",
         criteria: [{ id: "goal", requirement: "The goal turn starts." }],
       },
       constraints: [],
-      expectedResultSchema: "paperclip.run_result.v1",
+      expectedResultSchema: "orchestrator.run_result.v1",
     },
     approvalPolicy: "never",
     includeCollaborationModeInstructions: false,
@@ -5128,7 +5128,7 @@ it.each([
           activeProviderTurnId: null,
           completedTurnAuthoritative: false,
           startupAttempt: {
-            schema: "paperclip.provider_startup.v1",
+            schema: "orchestrator.provider_startup.v1",
             phase: "initialization_failed",
             failedStage: "admission",
             requestedThreadId: (opened.thread as Record<string, unknown>).id,
@@ -5335,7 +5335,7 @@ it("binds an immediately failed durable turn before exposing its terminal", asyn
     environment: {
       PATH: process.env.PATH,
       HOME: join(tmpdir(), "runnerd-fast-terminal-host-home"),
-      PAPERCLIP_WORKSPACE_CWD: stateDirectory,
+      ORCHESTRATOR_WORKSPACE_CWD: stateDirectory,
     },
     approvalPolicy: "never",
     transportFactory: () => bundle.transport,
@@ -5433,7 +5433,7 @@ it("bridges a runnerd-native question into the server request handler and resolv
       resolution: {
         action: "submit",
         response: {
-          schema: "paperclip.question_response.v1",
+          schema: "orchestrator.question_response.v1",
           answers: {
             environment: { selectedOptionIds: ["option-1"] },
             regions: { selectedOptionIds: ["option-1"] },
@@ -5567,13 +5567,13 @@ it("captures exact provider frames and correlates Rust and TypeScript interpreta
   const bundle = createCapabilityRunnerdCodexTransport({
     // Qualification builds a debug daemon for this exact source. Its selected
     // binary must win over any separately staged product/runtime artifact.
-    runnerBinary: process.env.PAPERCLIP_STOCK_PREFLIGHT_RUNNERD ?? defaultCapabilityRunnerdBinary(),
+    runnerBinary: process.env.ORCHESTRATOR_STOCK_PREFLIGHT_RUNNERD ?? defaultCapabilityRunnerdBinary(),
     codexCommand: fakeCodex,
     codexArgs: fakeCodexArgs(traceDirectory, "--structured-activity"),
     stateDirectory: join(traceDirectory, "state"),
     environment: {
-      PAPERCLIP_PROVIDER_TRACE_PATH: tracePath,
-      PAPERCLIP_PROVIDER_TRACE_MAX_BYTES: String(64 * 1024 * 1024),
+      ORCHESTRATOR_PROVIDER_TRACE_PATH: tracePath,
+      ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES: String(64 * 1024 * 1024),
     },
   });
   const driver = new CodexAppServerDriver({
@@ -5583,7 +5583,7 @@ it("captures exact provider frames and correlates Rust and TypeScript interpreta
     environment: {
       PATH: process.env.PATH,
       HOME: hostHome,
-      PAPERCLIP_WORKSPACE_CWD: traceDirectory,
+      ORCHESTRATOR_WORKSPACE_CWD: traceDirectory,
     },
     approvalPolicy: "never",
     transportFactory: () => bundle.transport,
@@ -6052,14 +6052,14 @@ it("rejects the notification stream promptly when runnerd exits after accepting 
 
 it.each(["claude", "codex"] as const)("keeps the explicitly assigned gateway in the %s runner environment", (agent) => {
   const gateway = {
-    PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned",
-    PAPERCLIP_NATIVE_MCP_URL: "http://127.0.0.1:3100/mcp/gateway",
-    PAPERCLIP_NATIVE_MCP_TOKEN: "fixture-scoped-gateway-token-1234567890",
+    ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned",
+    ORCHESTRATOR_NATIVE_MCP_URL: "http://127.0.0.1:3100/mcp/gateway",
+    ORCHESTRATOR_NATIVE_MCP_TOKEN: "fixture-scoped-gateway-token-1234567890",
   };
   const environment = createCapabilityRunnerdProviderEnvironment({
     provider: "acpx",
     options: { provider: "acpx", acpxAgent: agent, environment: {
-      PATH: "/bin", ...gateway, PAPERCLIP_API_KEY: "must-not-cross", DATABASE_URL: "must-not-cross",
+      PATH: "/bin", ...gateway, ORCHESTRATOR_API_KEY: "must-not-cross", DATABASE_URL: "must-not-cross",
     } },
     identity: { runnerInstanceId: "runner-1", environmentLeaseId: "lease-1", runId: "run-1",
       normalizedSessionId: "session-1", turnId: "turn-1", itemId: "item-1" },
@@ -6067,7 +6067,7 @@ it.each(["claude", "codex"] as const)("keeps the explicitly assigned gateway in 
     acpxSidecarPath: "/verified/provider-pack/dist/cli/acpx-runtime-sidecar.cjs",
   });
   expect(environment).toMatchObject(gateway);
-  expect(environment.PAPERCLIP_API_KEY).toBeUndefined();
+  expect(environment.ORCHESTRATOR_API_KEY).toBeUndefined();
   expect(environment.DATABASE_URL).toBeUndefined();
 });
 
@@ -6239,7 +6239,7 @@ it.each([
     providerNodeCommand: providerNode,
     providerNodeCommandSha256: digest(providerNode),
     environment: { PATH: process.env.PATH, OPENROUTER_API_KEY: "fixture-key",
-      ...(supportsReasoning ? configuredEnvironmentProjection({ PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" }) : {}),
+      ...(supportsReasoning ? configuredEnvironmentProjection({ ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" }) : {}),
     },
   });
   const task = createCodexTaskEnvelope({
@@ -6254,7 +6254,7 @@ it.each([
     model,
     transportFactory: () => bundle.transport,
     workingDirectoryAuthority: "remote_runner",
-    environment: { PAPERCLIP_WORKSPACE_CWD: root },
+    environment: { ORCHESTRATOR_WORKSPACE_CWD: root },
     completionFeedback: async () => {
       completionCalls += 1;
       if (completionCalls === 1) throw new Error("Keep the task's required document link in the final response.");
@@ -6265,7 +6265,7 @@ it.each([
   let adopted: ReturnType<typeof createCapabilityRunnerdCodexTransport> | undefined;
   let survivingPid: number | null = null;
   const prepared = JSON.stringify({
-    schema: "paperclip.native-model-envelope.v3",
+    schema: "orchestrator.native-model-envelope.v3",
     task: { prompt: "Keep this completion-feedback request unchanged." },
     completionContract: { revision: "prepared-v1", criteria: task.completionContract.criteria },
   });
@@ -6301,7 +6301,7 @@ it.each([
       expect(sessionRoots).toHaveLength(1);
       const requests = (await readFile(join(runtime, sessionRoots[0]!.name, "data/fake-prompt-requests.ndjson"), "utf8")).trim().split("\n").map((line) => JSON.parse(line));
       expect(requests.map((request) => request.parts)).toEqual([[{ type: "text", text: prepared }]]);
-      expect(requests[0].variant).toBe(supportsReasoning ? "paperclip-no-reasoning" : undefined);
+      expect(requests[0].variant).toBe(supportsReasoning ? "orchestrator-no-reasoning" : undefined);
       const outcomes = JSON.parse(await readFile(join(runtime, sessionRoots[0]!.name, "data/fake-completion-feedback.json"), "utf8"));
       expect(outcomes).toHaveLength(2);
       expect(outcomes[0].result).toMatchObject({ isError: true, content: [{ text: expect.stringContaining("required document link") }] });
@@ -6342,7 +6342,7 @@ it.each([
           taskEnvelope: task, conversationMode: "prepared", model,
           transportFactory: () => adopted!.transport,
           workingDirectoryAuthority: "remote_runner",
-          environment: { PAPERCLIP_WORKSPACE_CWD: root },
+          environment: { ORCHESTRATOR_WORKSPACE_CWD: root },
           completionFeedback: async () => feedback,
         });
         const recovery = await recoveryDriver.recoverSession(snapshot);
@@ -6358,7 +6358,7 @@ it.each([
       for await (const event of session.events()) if (event.eventType === "turn.completed") break;
       const allRequests = (await readFile(join(runtime, sessionRoots[0]!.name, "data/fake-prompt-requests.ndjson"), "utf8")).trim().split("\n").map((line) => JSON.parse(line));
       expect(allRequests.map(request => request.variant)).toEqual(supportsReasoning
-        ? ["paperclip-no-reasoning", "paperclip-default"] : [undefined, undefined]);
+        ? ["orchestrator-no-reasoning", "orchestrator-default"] : [undefined, undefined]);
     },
     closeSession: async () => { await session?.close({ reason: "test complete" }); },
     closeTransport: async () => {
@@ -6445,7 +6445,7 @@ it("retains the authenticated command failure without implicitly logging its str
 });
 
 it.each(["RPC failed: Private provider explanation.", "failed to start ACPX provider: ACPX sidecar command session.open was rejected (retryable=false, classification=session_ensure_failed)"])("keeps a provider explanation private and retains command diagnosis: %s", async message => {
-  const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "anthropic", phase: "startup",
+  const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "anthropic", phase: "startup",
     category: "unknown", message: "Private provider explanation.", retryability: "unknown" };
   const result = { result: { code: "command_execution_failed", message, providerFailure } };
   let failure: unknown;
@@ -6464,7 +6464,7 @@ it.each(["RPC failed: Private provider explanation.", "failed to start ACPX prov
 });
 
 it("reports a generic failure when an ACPX rejection does not match Runner's closed text", async () => {
-  const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "anthropic", phase: "startup",
+  const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "anthropic", phase: "startup",
     category: "unknown", message: "Private provider explanation.", retryability: "unknown" };
   const message = "failed to start ACPX provider: ACPX sidecar command session.open was rejected (retryable=false, classification=session_ensure_failed) Private provider explanation.";
   let failure: unknown;

@@ -8,8 +8,8 @@ import type {
   OrchestratorQuestionSet,
 } from "../../contracts/harness-driver.js";
 import {
-  PAPERCLIP_QUESTION_SET_SCHEMA,
-  PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2,
+  ORCHESTRATOR_QUESTION_SET_SCHEMA,
+  ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2,
   parseOrchestratorQuestionSet,
 } from "../../contracts/harness-driver.js";
 import { redactCodexDiagnostic } from "./app-server-transport.js";
@@ -349,7 +349,7 @@ export function normalizeCodexQuestionSet(
       };
     });
     return retainNativeOptionValues(parseOrchestratorQuestionSet({
-      schema: PAPERCLIP_QUESTION_SET_SCHEMA,
+      schema: ORCHESTRATOR_QUESTION_SET_SCHEMA,
       title: exactRedactedQuestionText(
         text(params.title, "Codex needs your input"),
         "form title",
@@ -436,7 +436,7 @@ export function normalizeCodexQuestionSet(
   });
   if (questions.length === 0) return null;
   return retainNativeOptionValues(parseOrchestratorQuestionSet({
-    schema: PAPERCLIP_QUESTION_SET_SCHEMA,
+    schema: ORCHESTRATOR_QUESTION_SET_SCHEMA,
     title: "A tool needs your input",
     ...(text(params.message).length > 0
       ? {
@@ -453,16 +453,16 @@ export function normalizeCodexQuestionSet(
 
 export function runtimeRequestProtocolPayload(request: HarnessRuntimeRequest): Record<string, unknown> {
   if (request.method === "session/request_permission") {
-    return { ...request, schema: PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2, type: "permission", choices: request.details.choices };
+    return { ...request, schema: ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2, type: "permission", choices: request.details.choices };
   }
   if (request.requestKind === "permission_approval" && request.method === "mcpServer/elicitation/request") {
-    return { schema: PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2, requestKind: "permission_approval", requestId: request.requestId,
+    return { schema: ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2, requestKind: "permission_approval", requestId: request.requestId,
       type: "permission", status: request.status, prompt: request.prompt, choices: request.details.choices,
       details: request.details, origin: request.origin, turnId: request.turnId, itemId: request.itemId };
   }
   if (request.input !== undefined) {
     return {
-      schema: PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2,
+      schema: ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2,
       requestKind: "runtime",
       requestId: request.requestId,
       type: "input",

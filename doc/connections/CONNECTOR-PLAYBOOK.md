@@ -79,8 +79,8 @@ for compatibility, personal defaults, resolver isolation, and legacy adoption.
 
 ## Provider app attribution
 
-When a provider supports application attribution, credit Paperclip for requests
-that Paperclip manages. Research the provider's current attribution contract
+When a provider supports application attribution, credit Orchestrator for requests
+that Orchestrator manages. Research the provider's current attribution contract
 alongside authentication. A harness may identify itself by default; setting an
 API key or model alone does not replace that identity.
 
@@ -89,8 +89,8 @@ For OpenRouter, use the shared policy in
 
 ```http
 HTTP-Referer: https://paperclip.ing
-X-OpenRouter-Title: Paperclip
-X-Title: Paperclip
+X-OpenRouter-Title: Orchestrator
+X-Title: Orchestrator
 X-OpenRouter-Categories: cloud-agent,programming-app
 ```
 
@@ -107,7 +107,7 @@ that points to `https://openrouter.ai` or its documented
 [regional endpoints](https://openrouter.ai/docs/guides/features/in-region-routing),
 `https://eu.openrouter.ai` and `https://us.openrouter.ai`. Do not infer OpenRouter from a model name,
 URL substring, or a provider label whose endpoint was changed. A private gateway
-must implement forwarding or attribution itself; Paperclip cannot establish the
+must implement forwarding or attribution itself; Orchestrator cannot establish the
 identity of an upstream request it does not control.
 
 Managed AI connections project attribution into Codex provider `http_headers`,
@@ -258,7 +258,7 @@ question contracts in `packages/shared/src/types/issue.ts` and
 
 | Request family | Required coverage |
 | --- | --- |
-| `ask_user_questions` and runtime/composer input questions | Free text, single-select, multi-select, multiple questions, custom answers, and editable starting text. Include legacy payloads and canonical `paperclip.question_set.v1` forms. |
+| `ask_user_questions` and runtime/composer input questions | Free text, single-select, multi-select, multiple questions, custom answers, and editable starting text. Include legacy payloads and canonical `orchestrator.question_set.v1` forms. |
 | `request_confirmation` | The decision, supporting context, and accept/reject outcome. |
 | `request_checkbox_confirmation` | The options, selection constraints, and exact submitted selection. |
 | `request_item_verdicts` | Each item, its evidence/context, and individual decisions. |
@@ -611,7 +611,7 @@ fixture. `env` belongs primarily to approved local stdio templates.
 | Automatic OAuth | `auth: "oauth"`, `ownershipModes: ["dcr"]` | Browser sign-in | DCR/CIMD client binding plus token secret refs. |
 | Automatic OAuth with own-app escape hatch | `ownershipModes: ["customer", "dcr"]` | Recommended browser sign-in; own client under **Advanced** | Same as automatic, or supplied client ID plus encrypted client secret. |
 | Customer OAuth only | `ownershipModes: ["customer"]` | Required client ID and optional/required client secret, then browser sign-in | Client ID in redacted config; client secret and provider tokens as secret refs. |
-| Orchestrator-managed OAuth | `oauthStrategy: "paperclip_cloud_connector"`, `connectorProfile`, `platform_shared` | Browser sign-in through Paperclip Cloud | Provider tokens still land in the instance vault on a user grant. Cloud handles the fixed provider callback but does not persist plaintext credentials; Paperclip ID remains identity-only. |
+| Orchestrator-managed OAuth | `oauthStrategy: "orchestrator_cloud_connector"`, `connectorProfile`, `platform_shared` | Browser sign-in through Orchestrator Cloud | Provider tokens still land in the instance vault on a user grant. Cloud handles the fixed provider callback but does not persist plaintext credentials; Orchestrator ID remains identity-only. |
 | API key/PAT | `auth: "api_key"`, `credentialFields`, `keyPlacement` | Write-only credential field | Encrypted secret version plus placement-only refs. |
 | Generated URL | `auth: "none"`, no fixed URL/default template | Paste provider-generated MCP URL | Public URL shape in config; full secret-bearing URL in the vault. |
 | No auth | `auth: "none"`, fixed `serverUrl` or validated `serverUrlTemplate` | Zero fields or only required tenant/resource fields | No provider credential. |
@@ -709,7 +709,7 @@ The durable pieces are:
   HTTP header name and prefix.
 
 On the default local provider, values are encrypted with the instance master
-key under `~/.paperclip/instances/<instance>/secrets/master.key`. A usable
+key under `~/.orchestrator/instances/<instance>/secrets/master.key`. A usable
 backup requires both the database and this key. Hosted provider-vault behavior
 is configured under Company Settings; the connection contract remains refs,
 not raw values.
@@ -1145,11 +1145,11 @@ pnpm connections:ingest-app-definitions
 ```
 
 The default ingestion corpus is the Vercel research checkout at
-`../../paperclip-content/research/connections/vercel/templates`. Override it
+`../../orchestrator-content/research/connections/vercel/templates`. Override it
 when necessary:
 
 ```sh
-PAPERCLIP_CONTENT_TEMPLATES=/absolute/path/to/templates \
+ORCHESTRATOR_CONTENT_TEMPLATES=/absolute/path/to/templates \
   pnpm connections:ingest-app-definitions
 ```
 
@@ -1193,7 +1193,7 @@ Minimal customer OAuth example:
   "defaults": {
     "serverUrl": "https://mcp.example.com/mcp"
   },
-  "guidanceMd": "Register Paperclip's callback URI in the provider console.",
+  "guidanceMd": "Register Orchestrator's callback URI in the provider console.",
   "consoleLinks": {
     "register": "https://example.com/developers/apps",
     "docs": "https://docs.example.com/mcp/oauth"
@@ -1398,7 +1398,7 @@ Targeted type checks:
 ```sh
 pnpm --filter @cockpit-orchestrator/shared typecheck
 pnpm --filter @cockpit-orchestrator/server typecheck
-pnpm --filter @paperclipai/ui typecheck
+pnpm --filter @cockpit-orchestrator/ui typecheck
 ```
 
 If UI code changed, also run:
@@ -1413,7 +1413,7 @@ Use a worktree-local instance; never point two worktrees at the same embedded
 database.
 
 ```sh
-paperclipai worktree init
+cockpit-orchestrator worktree init
 pnpm dev
 ```
 
@@ -1443,7 +1443,7 @@ provider registration. Loopback HTTP is acceptable only when provider and
 Orchestrator redirect policies permit it. Browser-started setup on an authenticated
 private instance automatically uses the same-origin HTTPS address that served
 the setup page, including a Tailscale Serve address; the request must pass the
-hostname and board-mutation guards. An explicit `PAPERCLIP_PUBLIC_URL` remains
+hostname and board-mutation guards. An explicit `ORCHESTRATOR_PUBLIC_URL` remains
 available for non-browser starts and unusual proxy topologies. Internal service
 hostnames are not valid browser callback origins.
 
@@ -1632,7 +1632,7 @@ Suggested PR verification block:
 | `transport` | `mcp_remote`, `local_stdio`, or specialized `rest_api`. |
 | `auth` | `oauth`, `api_key`, or `none`. |
 | `ownershipModes` | Allowed OAuth client ownership modes; also present for non-OAuth customer configuration. |
-| `oauthStrategy` | Managed broker strategy. New definitions use `paperclip_cloud_connector`; `paperclip_id_connector` is recognized only to require migration when an old grant expires. The protocols and provider clients are not interchangeable. Only valid for OAuth. |
+| `oauthStrategy` | Managed broker strategy. New definitions use `orchestrator_cloud_connector`; `orchestrator_id_connector` is recognized only to require migration when an old grant expires. The protocols and provider clients are not interchangeable. Only valid for OAuth. |
 | `connectorProfile` | Managed connector capability/scope profile, required with `oauthStrategy`. |
 | `capabilityProfile` | User-facing read/write/mode grouping used for method selection. |
 | `grantKinds` | Restricts identity to `organization` and/or `user`; omit for flexible methods. |
@@ -1686,7 +1686,7 @@ Suggested PR verification block:
 | Direct source link shows generic connection chooser | UI route state | `AppsConnect`, `ConnectionSetupFlow`, source slug lookup, availability. |
 | Finish setup opens Edit config and cannot continue | Draft identity/resume | `resumeConnectionId`, stored `sourceTemplateKey`, `connectionMethodKey`, exact draft status. |
 | OAuth never redirects | Method capability/client resolution | ownership modes, metadata discovery, callback origin, manual-client requirement. |
-| Provider rejects redirect URI | Deployment/provider rule | actual browser origin, `PAPERCLIP_PUBLIC_URL`, `redirectConstraints`, provider app registration. |
+| Provider rejects redirect URI | Deployment/provider rule | actual browser origin, `ORCHESTRATOR_PUBLIC_URL`, `redirectConstraints`, provider app registration. |
 | OAuth succeeds then connection needs reconnect | Grant/secret sync or refresh | organization versus user grant, token refs, default grant sync, expiry/refresh lease, `invalid_grant`. |
 | Tools list but calls return 401 | Token audience/scope/placement | RFC 8707 resource, `scopesHint`, header prefix/name, provider endpoint path. |
 | Health works but Test call fails | Gateway projection/policy | selected grant, managed headers/arguments, effective profile/policy, catalog entry risk/status. |
@@ -1786,7 +1786,7 @@ Choose one method auth mode:
 
 - OAuth: delegated user or workspace authorization. The OAuth client may come
   from DCR/CIMD, a customer-created client, a deployment-preconfigured client,
-  or a reviewed Paperclip Cloud connector profile. Do not assume Orchestrator owns a
+  or a reviewed Orchestrator Cloud connector profile. Do not assume Orchestrator owns a
   shared client registration.
 - API key: operator-supplied token or key. Use only when the provider supports
   a suitably restricted key and the value is stored as a `company_secrets`
@@ -2096,7 +2096,7 @@ supports public clients (`token_endpoint_auth_method: "none"` plus PKCE S256)
 need **no pre-provisioned OAuth app at all**. At first connect the broker
 registers a client on the fly and stores it on the connection:
 
-- Registration request: `client_name` `Paperclip <sanitized instance host>`,
+- Registration request: `client_name` `Orchestrator <sanitized instance host>`,
   `redirect_uris` = the instance's own callback, `grant_types`
   `["authorization_code", "refresh_token"]`, `response_types` `["code"]`,
   `token_endpoint_auth_method` `"none"`.
@@ -2112,7 +2112,7 @@ registers a client on the fly and stores it on the connection:
   re-registering orphans prior grants on providers that bind grants to the
   client.
 - Env-registered clients always win: when
-  `PAPERCLIP_TOOL_OAUTH_<PROVIDER>_CLIENT_ID/_SECRET` are configured, the
+  `ORCHESTRATOR_TOOL_OAUTH_<PROVIDER>_CLIENT_ID/_SECRET` are configured, the
   broker uses them (`customer` ownership) and skips registration. List both
   `customer` and `dcr` in the method's `ownershipModes` when the vendor
   supports both.
@@ -2120,7 +2120,7 @@ registers a client on the fly and stores it on the connection:
 DCR is **one of four** registration tiers, and `ownershipModes` gates only the *curated* path. The broker resolves a
 client in this order: a deployment-preconfigured client, then a Client ID
 Metadata Document when the authorization server advertises one (requires a public
-HTTPS `PAPERCLIP_PUBLIC_URL`), then DCR, then client credentials the operator
+HTTPS `ORCHESTRATOR_PUBLIC_URL`), then DCR, then client credentials the operator
 preregistered and pasted in. A URL-only connection with no `AppDefinition` may
 use the CIMD and DCR tiers too, but only after validated protected-resource and
 authorization-server discovery produced a metadata document. Registered client
@@ -2134,7 +2134,7 @@ dynamically register on that vendor's behalf: omit `dcr` for a vendor that must
 not be auto-registered, and the broker will not fall through to the generic
 registration path for it.
 
-**DCR needs neither Paperclip ID nor Orchestrator Connect.** DCR is always
+**DCR needs neither Orchestrator ID nor Orchestrator Connect.** DCR is always
 instance-local: the hosted connector service does not register DCR clients
 or hold their credentials.
 Each instance registers its own public client with the vendor and uses its own
@@ -2165,7 +2165,7 @@ axes; a private HTTPS host can be fine even when plain HTTP is not.
 Every connection doc — playbook appendix, proposal, or user-facing doc —
 must include all of the following (they are part of the template below):
 
-1. **Service involvement statement.** Say explicitly whether Paperclip ID or
+1. **Service involvement statement.** Say explicitly whether Orchestrator ID or
    Orchestrator Connect participates in the flow. For RFC 7591 DCR providers the
    answer is always: neither — DCR is instance-local and cloud vs self-hosted
    use the same path.
@@ -2217,9 +2217,9 @@ Copy this section into a connector proposal or implementation issue.
   - Token:
   - Registration (if DCR):
   - Discovery (.well-known), if any:
-  - Paperclip callback: `/api/tools/oauth/callback` (or n/a)
+  - Orchestrator callback: `/api/tools/oauth/callback` (or n/a)
 - Redirect constraints (probed): none / https-or-loopback-http / requires-public-redirect
-- Paperclip ID / Paperclip Connect involvement: <"none — DCR is instance-local; cloud and self-hosted use the same path" for RFC 7591 providers; otherwise name the role>
+- Orchestrator ID / Orchestrator Connect involvement: <"none — DCR is instance-local; cloud and self-hosted use the same path" for RFC 7591 providers; otherwise name the role>
 
 ## Administrator Setup (mandatory)
 
@@ -2356,7 +2356,7 @@ connection with scoped business-data reads and narrow issue writes.
         "tokenEndpoint": "https://api.linear.app/oauth/token",
         "scopesHint": ["read", "write"]
       },
-      "guidanceMd": "Register a Linear OAuth app and add Paperclip's redirect URI before connecting.",
+      "guidanceMd": "Register a Linear OAuth app and add Orchestrator's redirect URI before connecting.",
       "riskTier": "S2",
       "requiredResourceFilters": ["workspace", "team", "project"]
     }
@@ -2454,7 +2454,7 @@ a new implementation.
   precedence and be used verbatim (see "MCP-Direct Connections" above).
 - Ownership modes: `dcr` (default, zero setup) and `customer`
   (env-registered classic integration via
-  `PAPERCLIP_TOOL_OAUTH_NOTION_CLIENT_ID/_SECRET`, which always wins when set).
+  `ORCHESTRATOR_TOOL_OAUTH_NOTION_CLIENT_ID/_SECRET`, which always wins when set).
 - Token behavior: access tokens last ~8 h (`expires_in` authoritative).
   Refresh tokens **rotate on every refresh** — the old token is invalidated
   (at most 2 valid per grant) and replaying a stale one can revoke the whole
@@ -2472,10 +2472,10 @@ a new implementation.
 ### Connection Flow (mandatory)
 
 The UI examples use `ACME` as a sample company prefix. Replace it and any
-`paperclip.example.com` origin with your own company prefix and instance origin.
+`orchestrator.example.com` origin with your own company prefix and instance origin.
 These are example addresses, not a shared test deployment.
 
-Paperclip ID / Orchestrator Connect involvement: **none — DCR is instance-local**.
+Orchestrator ID / Orchestrator Connect involvement: **none — DCR is instance-local**.
 The instance registers the client, exchanges and refreshes tokens, and stores
 credential references in its own vault. **Cloud-hosted and self-hosted use the
 same path**. The only per-instance difference is the hostname in the redirect
@@ -2501,8 +2501,8 @@ Redirect constraints (probed): `https-or-loopback-http`.
 sequenceDiagram
     autonumber
     actor U as User's browser
-    participant UI as Paperclip UI<br/>/ACME/apps/connect?source=notion
-    participant S as Paperclip instance server<br/>(cloud or self-hosted — same path)
+    participant UI as Orchestrator UI<br/>/ACME/apps/connect?source=notion
+    participant S as Orchestrator instance server<br/>(cloud or self-hosted — same path)
     participant M as mcp.notion.com<br/>(MCP server + OAuth AS)
     participant N as Notion web<br/>(app.notion.com, notion.com)
 
@@ -2553,8 +2553,8 @@ Redirect-URI probes against `/register`:
 
 | Probed `redirect_uris` value | Result |
 | --- | --- |
-| `http://paperclip-dev:3100/api/tools/oauth/callback` | 400 `invalid_redirect_uri` — "Redirect URI must use HTTPS unless it is a loopback HTTP URI" |
-| `https://paperclip-dev:3100/api/tools/oauth/callback` | Accepted — private host is fine over HTTPS |
+| `http://orchestrator-dev:3100/api/tools/oauth/callback` | 400 `invalid_redirect_uri` — "Redirect URI must use HTTPS unless it is a loopback HTTP URI" |
+| `https://orchestrator-dev:3100/api/tools/oauth/callback` | Accepted — private host is fine over HTTPS |
 | `http://localhost:3100/api/tools/oauth/callback` | Accepted |
 | `http://127.0.0.1:3100/api/tools/oauth/callback` | Accepted |
 
@@ -2567,10 +2567,10 @@ plain-HTTP non-loopback origins.
 - What the admin must register: **nothing**. Notion's authorization server
   supports RFC 7591 DCR, so the instance registers its own public client on
   first connect. No Notion integration, no client credentials, no callback
-  registration, no Paperclip ID or Orchestrator Connect involvement.
+  registration, no Orchestrator ID or Orchestrator Connect involvement.
 - Optional escape hatch: to use a pre-registered classic Notion integration
-  instead, set `PAPERCLIP_TOOL_OAUTH_NOTION_CLIENT_ID` and
-  `PAPERCLIP_TOOL_OAUTH_NOTION_CLIENT_SECRET`; the env client always takes
+  instead, set `ORCHESTRATOR_TOOL_OAUTH_NOTION_CLIENT_ID` and
+  `ORCHESTRATOR_TOOL_OAUTH_NOTION_CLIENT_SECRET`; the env client always takes
   precedence (`customer` ownership).
 - Instance prerequisites: the instance base URL must be HTTPS on any host or
   loopback HTTP (Notion's redirect-URI rule). A plain-HTTP non-loopback origin
@@ -2699,7 +2699,7 @@ the TLS guidance error above — the operator never reaches Notion.
 Collect end-to-end evidence using the production validation matrix above:
 
 - Zero-setup OAuth connect succeeds on
-  `https://paperclip.example.com/ACME/apps/connect?source=notion`
+  `https://orchestrator.example.com/ACME/apps/connect?source=notion`
   with no pre-provisioned OAuth env vars (proves DCR).
 - Catalog discovery lists the expected `notion-*` tools and applies the
   connection's declared changed-tool behavior.
@@ -2915,6 +2915,6 @@ Arcade discovery paginates its [admin account list](https://github.com/ArcadeAI/
 
 Executor reads its [MCP integration inventory](https://github.com/UsefulSoftwareCo/executor/blob/main/packages/hosts/mcp/src/tool-server.ts) or uses fixed, read-only `connections.list` and `integrations.list` calls in code mode. Its pure `connections.createHandoff` URL builder can supply the upstream console destination. No arbitrary generated code or provider REST endpoint is used. Unknown integrations remain separate, without guessed branding. Last-health `healthy` is connected, `expired` needs sign-in, and unverified or degraded health never earns a green check. Missing inventory support is visible as discovery unavailable. Managers can set a trusted HTTPS console URL for gateways that do not expose a destination, preserving workspace and self-hosted paths.
 
-Apps groups native and imported accounts under canonical app cards, preserving all upstream account identities. Native onboarding wins over aggregator connect offers. Imported account menus only open their upstream provider; deletion and per-app authorization stay upstream. Parent gateway menus own refresh and optional discovery setup. Paperclip policies continue to govern invocation through the gateway.
+Apps groups native and imported accounts under canonical app cards, preserving all upstream account identities. Native onboarding wins over aggregator connect offers. Imported account menus only open their upstream provider; deletion and per-app authorization stay upstream. Parent gateway menus own refresh and optional discovery setup. Orchestrator policies continue to govern invocation through the gateway.
 
 Acceptance fixtures: `server/src/__tests__/aggregator-app-discovery.test.ts`, `server/src/__tests__/aggregator-app-sync.test.ts`, `ui/src/pages/apps/Browse.test.tsx`, and the production-page/full-stack test drive at `tests/aggregator-accounts/test-drive.ts`. The expected stories and evidence are recorded in `doc/plans/2026-10-05-managed-aggregator-account-user-stories.md`. Fixture runs do not replace live provider proof when working credentials are available.

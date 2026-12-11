@@ -87,9 +87,9 @@ describe("Orchestrator HTTP server runner transport", () => {
   });
 
   it("refuses native endpoints before listen and after close despite advertised fallback URLs", async () => {
-    vi.stubEnv("PAPERCLIP_API_URL", "https://advertised.example.test");
-    vi.stubEnv("PAPERCLIP_LISTEN_HOST", "controller.example.test");
-    vi.stubEnv("PAPERCLIP_LISTEN_PORT", "3210");
+    vi.stubEnv("ORCHESTRATOR_API_URL", "https://advertised.example.test");
+    vi.stubEnv("ORCHESTRATOR_LISTEN_HOST", "controller.example.test");
+    vi.stubEnv("ORCHESTRATOR_LISTEN_PORT", "3210");
     const server = createOrchestratorHttpServer((_req, res) => res.end("ready"), {
       apiUrl: "https://advertised.example.test",
     });
@@ -106,7 +106,7 @@ describe("Orchestrator HTTP server runner transport", () => {
     }
     expect(() => resolveLocalRuntimeApiUrl()).toThrow();
     await expect(registerRunnerPrpAuthority(binding)).rejects.toThrow();
-    expect(process.env.PAPERCLIP_API_URL).toBe("https://advertised.example.test");
+    expect(process.env.ORCHESTRATOR_API_URL).toBe("https://advertised.example.test");
   });
 
   it("uses the actual numeric bind for bearer REST and PRP without a second hostname lookup", async () => {
@@ -123,9 +123,9 @@ describe("Orchestrator HTTP server runner transport", () => {
       if (lookups > 1) return lookedUp(Object.assign(new Error("Unexpected second DNS authority"), { code: "ENOTFOUND" }));
       lookedUp(null, [{ address: "127.0.0.1", family: 4 }]);
     }) as typeof dns.lookup);
-    vi.stubEnv("PAPERCLIP_API_URL", "https://advertised.example.test");
-    vi.stubEnv("PAPERCLIP_LISTEN_HOST", hostname);
-    vi.stubEnv("PAPERCLIP_LISTEN_PORT", "1");
+    vi.stubEnv("ORCHESTRATOR_API_URL", "https://advertised.example.test");
+    vi.stubEnv("ORCHESTRATOR_LISTEN_HOST", hostname);
+    vi.stubEnv("ORCHESTRATOR_LISTEN_PORT", "1");
     const server = createOrchestratorHttpServer((req, res) => {
       res.statusCode = req.headers.authorization === "Bearer synthetic-run-token" ? 200 : 401;
       res.end("local-controller");
@@ -158,7 +158,7 @@ describe("Orchestrator HTTP server runner transport", () => {
       });
       expect(upgraded).toBe(101);
       expect(lookups).toBe(1);
-      expect(process.env.PAPERCLIP_API_URL).toBe("https://advertised.example.test");
+      expect(process.env.ORCHESTRATOR_API_URL).toBe("https://advertised.example.test");
     } finally {
       await registration?.release();
       await authority.stop();

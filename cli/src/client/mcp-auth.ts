@@ -136,7 +136,7 @@ export async function mcpRpc(resource: string, token: string, method: string, pa
       ...(method === "tools/call" && typeof params.name === "string" ? { "Mcp-Name": params.name } : {}) },
     body: JSON.stringify({ jsonrpc: "2.0", id: randomUUID(), method, params: { ...params, _meta: {
       "io.modelcontextprotocol/protocolVersion": version, "io.modelcontextprotocol/clientCapabilities": {},
-      "io.modelcontextprotocol/clientInfo": { name: "Paperclip CLI", version: "1" },
+      "io.modelcontextprotocol/clientInfo": { name: "Orchestrator CLI", version: "1" },
     } } }),
   });
   if (!response.ok) throw new Error(`Orchestrator MCP returned HTTP ${response.status}. Check the connection before retrying; a write may already have completed.`);
@@ -168,7 +168,7 @@ export async function loginMcpDevice(raw: string, companyId?: string, notify: (m
       throw new Error(result.data.error === "access_denied" ? "Connection declined. No access was granted." : "Device authorization expired or failed. Start login again.");
     }
     const credential = tokens(result.data, { resource, issuer, clientId, companyId: companyId ?? "" });
-    const identity = await mcpRpc(resource, credential.accessToken, "tools/call", { name: "paperclip_connection", arguments: {} });
+    const identity = await mcpRpc(resource, credential.accessToken, "tools/call", { name: "orchestrator_connection", arguments: {} });
     const connected = identity.structuredContent as Json | undefined;
     if (identity.isError || typeof connected?.companyId !== "string" || (companyId && connected.companyId !== companyId)) throw new Error("The approved organization did not match. Reconnect before doing work.");
     credential.companyId = connected.companyId;

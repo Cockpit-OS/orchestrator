@@ -156,7 +156,7 @@ async function terminateProcessGroup(pid: number) {
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   return processGroupIsAlive(pid)
-    ? `Paperclip/Playwright process group ${pid} survived SIGKILL`
+    ? `Orchestrator/Playwright process group ${pid} survived SIGKILL`
     : null;
 }
 
@@ -422,7 +422,7 @@ function syntheticResult(
 ): RunnerE2EResult {
   const finishedAtMs = Date.now();
   return {
-    schema: "paperclip.runner-e2e.result/v2",
+    schema: "orchestrator.runner-e2e.result/v2",
     executionId: execution.id,
     suiteId: execution.suite.id,
     suiteDefinitionHash: execution.suiteDefinitionHash,
@@ -464,9 +464,9 @@ async function runAttempt(input: {
   operations?: EvalOperations;
 }): Promise<RunnerE2EResult[]> {
   const { executions, attempt, campaignId, options } = input;
-  const accountingCampaignId = input.operations?.manifest.limits.campaignId ?? process.env.PAPERCLIP_E2E_ACCOUNTING_CAMPAIGN_ID ?? campaignId;
+  const accountingCampaignId = input.operations?.manifest.limits.campaignId ?? process.env.ORCHESTRATOR_E2E_ACCOUNTING_CAMPAIGN_ID ?? campaignId;
   const accountingAttemptId = randomBytes(16).toString("hex");
-  const traceConfig = evalBraintrustConfig({ ...process.env, PAPERCLIP_E2E_OTLP_RELAY_URL: undefined });
+  const traceConfig = evalBraintrustConfig({ ...process.env, ORCHESTRATOR_E2E_OTLP_RELAY_URL: undefined });
   const execution = executions[0];
   if (!execution) throw new Error("A runner E2E cell must contain a task case");
   if (
@@ -509,7 +509,7 @@ async function runAttempt(input: {
   let gateway: Awaited<ReturnType<EvalOperations["start"]>> | undefined;
   const rawCleanupResults: Array<{ cleanup: string; synthetic: boolean; status: string }> = [];
   try {
-    const orchestratorHome = path.join(temporaryRoot, "paperclip-home");
+    const orchestratorHome = path.join(temporaryRoot, "orchestrator-home");
     const workspace = path.join(temporaryRoot, "workspace");
     const instanceId = `runner-e2e-${randomBytes(8).toString("hex")}`;
     const configPath = path.join(
@@ -519,9 +519,9 @@ async function runAttempt(input: {
       "config.json",
     );
     const port = await reserveRunnerE2EServerPort();
-    if (process.env.PAPERCLIP_RUNNER_E2E_POSTGRES_ADMIN_URL) {
+    if (process.env.ORCHESTRATOR_RUNNER_E2E_POSTGRES_ADMIN_URL) {
       externalDatabase = await createExternalControllerDatabase({
-        adminUrl: process.env.PAPERCLIP_RUNNER_E2E_POSTGRES_ADMIN_URL, temporaryRoot, configPath, serverPort: port,
+        adminUrl: process.env.ORCHESTRATOR_RUNNER_E2E_POSTGRES_ADMIN_URL, temporaryRoot, configPath, serverPort: port,
       });
     }
     await Promise.all([
@@ -542,12 +542,12 @@ async function runAttempt(input: {
     const betterAuthSecret = secret(48);
     gateway = await input.operations?.start(execution, accountingAttemptId, attempt);
     const credentialSources = {
-      PAPERCLIP_E2E_GATEWAY_TOKEN: gateway?.token,
-      PAPERCLIP_E2E_OTLP_RELAY_TOKEN: gateway?.observability?.token,
+      ORCHESTRATOR_E2E_GATEWAY_TOKEN: gateway?.token,
+      ORCHESTRATOR_E2E_OTLP_RELAY_TOKEN: gateway?.observability?.token,
       ...Object.fromEntries([...CREDENTIAL_NAMES, ...EVAL_OBSERVABILITY_SECRET_NAMES].map((name) => [name, process.env[name]])),
-      PAPERCLIP_AGENT_JWT_SECRET: agentJwtSecret,
-      PAPERCLIP_DECISION_SIGNING_SECRET: decisionSigningSecret,
-      PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: toolActionSigningSecret,
+      ORCHESTRATOR_AGENT_JWT_SECRET: agentJwtSecret,
+      ORCHESTRATOR_DECISION_SIGNING_SECRET: decisionSigningSecret,
+      ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET: toolActionSigningSecret,
       BETTER_AUTH_SECRET: betterAuthSecret,
     };
     const credentials = normalizedSecrets(Object.values(credentialSources));
@@ -568,29 +568,29 @@ async function runAttempt(input: {
     const childEnv: NodeJS.ProcessEnv = {
       ...buildRunnerE2EProcessEnvironment(process.env, executions),
       PATH: providerPath,
-      PAPERCLIP_RUNNER_E2E_EXECUTION_IDS: JSON.stringify(
+      ORCHESTRATOR_RUNNER_E2E_EXECUTION_IDS: JSON.stringify(
         executions.map((candidate) => candidate.id),
       ),
-      PAPERCLIP_RUNNER_E2E_ATTEMPT: String(attempt),
-      PAPERCLIP_E2E_ACCOUNTING_CAMPAIGN_ID: accountingCampaignId,
-      PAPERCLIP_E2E_ACCOUNTING_ATTEMPT_ID: accountingAttemptId,
-      PAPERCLIP_RUNNER_E2E_INSTALLED_STARTUP_ONLY: options.installedStartupOnly ? "1" : undefined,
-      PAPERCLIP_RUNNER_E2E_PUBLIC_MCP: executions.some(candidate => candidate.task.flow === "public_mcp") ? "1" : "0",
-      PAPERCLIP_RUNNER_E2E_PORT: String(port),
-      PAPERCLIP_RUNNER_E2E_TEMP_ROOT: temporaryRoot,
-      PAPERCLIP_RUNNER_E2E_PRIVATE_DIR: privateDir,
+      ORCHESTRATOR_RUNNER_E2E_ATTEMPT: String(attempt),
+      ORCHESTRATOR_E2E_ACCOUNTING_CAMPAIGN_ID: accountingCampaignId,
+      ORCHESTRATOR_E2E_ACCOUNTING_ATTEMPT_ID: accountingAttemptId,
+      ORCHESTRATOR_RUNNER_E2E_INSTALLED_STARTUP_ONLY: options.installedStartupOnly ? "1" : undefined,
+      ORCHESTRATOR_RUNNER_E2E_PUBLIC_MCP: executions.some(candidate => candidate.task.flow === "public_mcp") ? "1" : "0",
+      ORCHESTRATOR_RUNNER_E2E_PORT: String(port),
+      ORCHESTRATOR_RUNNER_E2E_TEMP_ROOT: temporaryRoot,
+      ORCHESTRATOR_RUNNER_E2E_PRIVATE_DIR: privateDir,
       [AGENT_FILESYSTEM_SANDBOX_ENV]: agentFilesystemSandbox ? JSON.stringify(agentFilesystemSandbox) : undefined,
       PWTEST_CACHE_DIR: playwrightCacheDirectory(temporaryRoot),
-      PAPERCLIP_RUNNER_E2E_WORKSPACE: workspace,
-      PAPERCLIP_RUNNER_E2E_SERVER_LOG: path.join(privateDir, "server.log"),
-      PAPERCLIP_RUNNER_BINARY: runnerBinary,
-      PAPERCLIP_RUNNER_REMOTE_BINARY_PATH:
+      ORCHESTRATOR_RUNNER_E2E_WORKSPACE: workspace,
+      ORCHESTRATOR_RUNNER_E2E_SERVER_LOG: path.join(privateDir, "server.log"),
+      ORCHESTRATOR_RUNNER_BINARY: runnerBinary,
+      ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH:
         installedCli ? undefined : resolveOrchestratorRemoteRunnerBinaryForHarness(executions, runnerBinary),
       // Vite's optimized dependency cache embeds revision query strings. A
       // private per-attempt cache prevents an earlier cell or local rebuild
       // from producing `504 Outdated Optimize Dep` during browser bootstrap.
-      PAPERCLIP_VITE_CACHE_DIR: path.join(temporaryRoot, "vite-cache"),
-      PAPERCLIP_RUNNER_E2E_TEST_TIMEOUT_MS: String(
+      ORCHESTRATOR_VITE_CACHE_DIR: path.join(temporaryRoot, "vite-cache"),
+      ORCHESTRATOR_RUNNER_E2E_TEST_TIMEOUT_MS: String(
         Math.max(
           ...executions.map(
             (candidate) =>
@@ -598,12 +598,12 @@ async function runAttempt(input: {
           ),
         ),
       ),
-      PAPERCLIP_HOME: orchestratorHome,
-      PAPERCLIP_INSTANCE_ID: instanceId,
-      PAPERCLIP_CONFIG: configPath,
-      PAPERCLIP_AGENT_JWT_SECRET: agentJwtSecret,
-      PAPERCLIP_DECISION_SIGNING_SECRET: decisionSigningSecret,
-      PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: toolActionSigningSecret,
+      ORCHESTRATOR_HOME: orchestratorHome,
+      ORCHESTRATOR_INSTANCE_ID: instanceId,
+      ORCHESTRATOR_CONFIG: configPath,
+      ORCHESTRATOR_AGENT_JWT_SECRET: agentJwtSecret,
+      ORCHESTRATOR_DECISION_SIGNING_SECRET: decisionSigningSecret,
+      ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET: toolActionSigningSecret,
       BETTER_AUTH_SECRET: betterAuthSecret,
     };
     if (gateway) {
@@ -715,7 +715,7 @@ async function runAttempt(input: {
       try {
         const expectedEphemeralCredentials = new Set<string>();
         for (const [label, directory] of [
-          ["Paperclip home", orchestratorHome],
+          ["Orchestrator home", orchestratorHome],
           ["workspace", workspace],
         ] as const) {
           while (true) {
@@ -724,15 +724,15 @@ async function runAttempt(input: {
             const leak = await findSecretLeakInDirectory(directory, credentials, {
               includeShapes: false,
               sources: credentialSources,
-              ...(label === "Paperclip home" ? { privateCodexRuntimeIdentityRoot: orchestratorHome } : {}),
+              ...(label === "Orchestrator home" ? { privateCodexRuntimeIdentityRoot: orchestratorHome } : {}),
               ignoreFile: (file) => expectedEphemeralCredentials.has(file),
               allowDisappearedFile: (file) =>
-                label === "Paperclip home" &&
+                label === "Orchestrator home" &&
                 isEphemeralPostgresScanFile(orchestratorHome, file),
             });
             if (!leak) break;
             const isManagedCodexRuntimeAuth =
-              label === "Paperclip home" &&
+              label === "Orchestrator home" &&
               isEphemeralCodexRuntimeAuthFile(orchestratorHome, leak.file);
             if (isManagedCodexRuntimeAuth) {
               const metadata = await lstat(leak.file);
@@ -916,7 +916,7 @@ async function runAttempt(input: {
       await chmod(temporaryRoot, 0o700);
       cleanupError = new Error(`Preserving private recovery state after unconfirmed cleanup: ${temporaryRoot}`);
     } else if (shouldKeepFailedDiagnostics({
-      enabled: process.env.PAPERCLIP_RUNNER_E2E_KEEP_FAILED_PRIVATE === "1",
+      enabled: process.env.ORCHESTRATOR_RUNNER_E2E_KEEP_FAILED_PRIVATE === "1",
       expectedResults: executions.length,
       results: publishedResults,
     })) {
@@ -925,7 +925,7 @@ async function runAttempt(input: {
       await chmod(temporaryRoot, 0o700);
       console.warn(`Retained private failed-case diagnostics: ${temporaryRoot}`);
     } else if (
-      temporaryRoot.startsWith(`${temporaryParent}${path.sep}paperclip-runner-e2e-`)
+      temporaryRoot.startsWith(`${temporaryParent}${path.sep}orchestrator-runner-e2e-`)
     ) {
       for (let cleanupAttempt = 1; cleanupAttempt <= 3; cleanupAttempt += 1) {
         try {
@@ -1088,7 +1088,7 @@ async function main() {
   if (options.installedStartupOnly) {
     assertInstalledStartupOnly(process.env, executions, options);
     assertRunnerE2EPrerequisites(executions);
-    const campaignId = cleanId(process.env.PAPERCLIP_E2E_CAMPAIGN_ID ?? `installed-startup-${Date.now()}`);
+    const campaignId = cleanId(process.env.ORCHESTRATOR_E2E_CAMPAIGN_ID ?? `installed-startup-${Date.now()}`);
     await runAttempt({ executions, attempt: 1, campaignId, options });
     console.log(`PASS installed launch chain (no provider qualification) -> ${path.join(resultsRoot, campaignId, "installed-startup-only")}`);
     return;
@@ -1109,7 +1109,7 @@ async function main() {
     return;
   }
 
-  if (process.env.PAPERCLIP_E2E_OPERATIONS_MANIFEST && executions.some(execution => execution.task.flow === "provider_connection")) throw new Error("Provider connection campaign has no budgeted routing qualification");
+  if (process.env.ORCHESTRATOR_E2E_OPERATIONS_MANIFEST && executions.some(execution => execution.task.flow === "provider_connection")) throw new Error("Provider connection campaign has no budgeted routing qualification");
   if (executions.some(execution => execution.task.flow === "antigravity_agent_journey")) {
     if (options.connectionConfig || options.githubReviewConfig || options.provisionGitHubRepository) throw new Error("Use --antigravity-journey-config for the Antigravity journey.");
     const { runAntigravityJourneyCampaign } = await import("./antigravity-journey-launch.js");
@@ -1138,7 +1138,7 @@ async function main() {
   assertNativeCompletionSelection(executions);
   assertNativeInstructionSelection(executions);
   const campaignId = cleanId(
-    process.env.PAPERCLIP_E2E_CAMPAIGN_ID ??
+    process.env.ORCHESTRATOR_E2E_CAMPAIGN_ID ??
       `local-${new Date().toISOString().replace(/[:.]/g, "-")}`,
   );
   await loadLocalEnvironment(process.env);
@@ -1155,7 +1155,7 @@ async function main() {
   }
 
   assertRemoteNativeEvidencePrerequisites(executions, process.env);
-  const missingCredentials = process.env.PAPERCLIP_E2E_OPERATIONS_MANIFEST ? [] : [
+  const missingCredentials = process.env.ORCHESTRATOR_E2E_OPERATIONS_MANIFEST ? [] : [
     ...new Set(
       executions.flatMap((execution) => execution.requiredCredentials),
     ),
@@ -1167,10 +1167,10 @@ async function main() {
   }
   if (
     executions.some((execution) => execution.environment.id === "daytona") &&
-    !isImmutableDaytonaImage(process.env.PAPERCLIP_E2E_DAYTONA_IMAGE)
+    !isImmutableDaytonaImage(process.env.ORCHESTRATOR_E2E_DAYTONA_IMAGE)
   ) {
     throw new Error(
-      "PAPERCLIP_E2E_DAYTONA_IMAGE must be an immutable image@sha256 digest for Daytona cells",
+      "ORCHESTRATOR_E2E_DAYTONA_IMAGE must be an immutable image@sha256 digest for Daytona cells",
     );
   }
 
@@ -1199,8 +1199,8 @@ async function main() {
     `Running ${executions.length} isolated execution(s) with max parallelism ${requestedParallelism}`,
   );
   const attempts: RunnerE2EResult[] = [];
-  const operations = process.env.PAPERCLIP_E2E_OPERATIONS_MANIFEST
-    ? await openEvalOperations(process.env.PAPERCLIP_E2E_OPERATIONS_MANIFEST, executions, options.maxAutomaticRetries, process.env) : undefined;
+  const operations = process.env.ORCHESTRATOR_E2E_OPERATIONS_MANIFEST
+    ? await openEvalOperations(process.env.ORCHESTRATOR_E2E_OPERATIONS_MANIFEST, executions, options.maxAutomaticRetries, process.env) : undefined;
   let finalResults: RunnerE2EResult[] = [];
   let campaignFailed = false;
   try {

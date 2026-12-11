@@ -21,7 +21,7 @@ describe("workspace source verification diagnostics", () => {
   let db: ReturnType<typeof createDb>;
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let externalLock: ReturnType<typeof createDb> | undefined;
-  const external = resolveExternalTestDatabaseUrl("PAPERCLIP_WORKSPACE_RECOVERY_TEST_DATABASE_URL");
+  const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_WORKSPACE_RECOVERY_TEST_DATABASE_URL");
   beforeAll(async () => {
     if (external) {
       externalLock = await lockWorkspaceRecoveryTestDatabase(external);
@@ -44,7 +44,7 @@ describe("workspace source verification diagnostics", () => {
     const [lease] = await db.insert(environmentLeases).values({ companyId, issueId, heartbeatRunId: runId,
       environmentId: environment.id, provider: "daytona", providerLeaseId: randomUUID(), leasePolicy: "retain_on_failure",
       status: "released", cleanupStatus: "success", metadata: { remoteCwd: "/workspace", token: "secret-must-not-appear" } }).returning();
-    const reference = { schema: "paperclip.native-workspace-sync/v3", state: "prepared", leaseId: lease.id,
+    const reference = { schema: "orchestrator.native-workspace-sync/v3", state: "prepared", leaseId: lease.id,
       providerLeaseId: lease.providerLeaseId, workspaceId: issueId, remoteCwd: "/workspace", resourceDisposition: "keep_running",
       descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null };
     await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeWorkspaceSync: reference } }).where(eq(heartbeatRuns.id, runId));
@@ -53,7 +53,7 @@ describe("workspace source verification diagnostics", () => {
     await db.insert(issueRecoveryActions).values({ id: actionId, companyId, sourceIssueId: issueId,
       kind: "active_run_watchdog", ownerType: "board", cause: "native_workspace_sync_out_retry_exhausted", fingerprint: runId,
       nextAction: "Inspect the retained source", evidence: { runId, systemRecovery,
-        workspaceRecovery: { schema: "paperclip.workspace-recovery.v1", runId, status: "blocked",
+        workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1", runId, status: "blocked",
           stage: "verifying_stop", attempt: 1, attemptLimit: 6, requestIds: [] } } });
     return { db, companyId, issueId, runId, actionId, agentId, environment, lease, reference };
   }
@@ -133,7 +133,7 @@ describe("workspace source verification diagnostics", () => {
     const f = await seed();
     const contractId = randomUUID(), resultId = randomUUID();
     await db.insert(completionContracts).values({ id: contractId, companyId: f.companyId, issueId: f.issueId,
-      revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "standard",
+      revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: {}, canonicalSha256: "contract", createdByActorType: "system", createdByActorId: "test" });
     await db.update(heartbeatRuns).set({ completionContractId: contractId }).where(eq(heartbeatRuns.id, f.runId));
@@ -184,7 +184,7 @@ describe("workspace source verification diagnostics", () => {
     const f = await seed();
     const before = await snapshot(f);
     const response = await request(app()).get(path(f)).expect(200);
-    expect(response.body.sourceInspection).toEqual({ schema: "paperclip.workspace-source-inspection.v1",
+    expect(response.body.sourceInspection).toEqual({ schema: "orchestrator.workspace-source-inspection.v1",
       actionId: f.actionId, runId: f.runId, scope: "recorded_source_identity", status: "verified",
       observedAt: expect.any(String) });
     expect(await snapshot(f)).toEqual(before);

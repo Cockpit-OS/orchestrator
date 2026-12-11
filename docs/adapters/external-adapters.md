@@ -9,7 +9,7 @@ Orchestrator supports external adapter plugins that can be installed from npm pa
 
 | | Built-in | External |
 |---|---|---|
-| Source location | Inside `paperclip-fork/packages/adapters/` | Separate npm package or local directory |
+| Source location | Inside `orchestrator-fork/packages/adapters/` | Separate npm package or local directory |
 | Registration | Hardcoded in three registries | Loaded at startup via plugin system |
 | UI parser | Static import at build time | Dynamically loaded from API (see [UI Parser](/adapters/adapter-ui-parser)) |
 | Distribution | Ships with Orchestrator | Published to npm or linked via `file:` |
@@ -20,14 +20,14 @@ Orchestrator supports external adapter plugins that can be installed from npm pa
 Hermes is built in with two stable adapter type keys:
 
 - `hermes_local` starts the local Hermes CLI from
-  `@paperclipai/hermes-paperclip-adapter`.
+  `@cockpit-orchestrator/hermes-orchestrator-adapter`.
 - `hermes_gateway` calls an already-running Hermes API server through
-  `@paperclipai/hermes-paperclip-adapter/gateway`.
+  `@cockpit-orchestrator/hermes-orchestrator-adapter/gateway`.
 
 The legacy `@cockpit-orchestrator/adapter-hermes-gateway` package is a deprecated
 compatibility shim for one release. It preserves the old gateway exports while
 forwarding to the unified Hermes package. New external override packages should
-depend on or link `@paperclipai/hermes-paperclip-adapter` and declare the type
+depend on or link `@cockpit-orchestrator/hermes-orchestrator-adapter` and declare the type
 they override (`hermes_local` or `hermes_gateway`); the type keys did not
 change.
 
@@ -53,11 +53,11 @@ my-adapter/
 
 ```json
 {
-  "name": "my-paperclip-adapter",
+  "name": "my-orchestrator-adapter",
   "version": "1.0.0",
   "type": "module",
   "license": "MIT",
-  "paperclip": {
+  "orchestrator": {
     "adapterUiParser": "1.0.0"
   },
   "exports": {
@@ -86,7 +86,7 @@ Key fields:
 |-------|---------|
 | `exports["."]` | Entry point — must export `createServerAdapter` |
 | `exports["./ui-parser"]` | Self-contained UI parser module (optional but recommended) |
-| `paperclip.adapterUiParser` | Contract version for the UI parser (`"1.0.0"`) |
+| `orchestrator.adapterUiParser` | Contract version for the UI parser (`"1.0.0"`) |
 | `files` | Limits what gets published — only `dist/` |
 
 ### tsconfig.json
@@ -176,7 +176,7 @@ export async function execute(
   const command = String(config.command ?? "my-agent");
   const timeoutSec = Number(config.timeoutSec ?? 300);
 
-  // 2. Build environment with Paperclip vars injected
+  // 2. Build environment with Orchestrator vars injected
   const env = buildOrchestratorEnv(agent);
 
   // 3. Render prompt template
@@ -217,7 +217,7 @@ export async function execute(
 | Helper | Purpose |
 |--------|---------|
 | `runChildProcess(command, opts)` | Spawn a child process with timeout, grace period, and streaming callbacks |
-| `buildOrchestratorEnv(agent)` | Inject `PAPERCLIP_*` environment variables |
+| `buildOrchestratorEnv(agent)` | Inject `ORCHESTRATOR_*` environment variables |
 | `renderTemplate(template, data)` | `{{variable}}` substitution in prompt templates |
 | `asString(v)`, `asNumber(v)`, `asBoolean(v)` | Safe config value extraction |
 
@@ -276,14 +276,14 @@ Check levels:
 ### From npm
 
 ```sh
-# Via the Paperclip UI
-# Settings → Adapters → Install from npm → "my-paperclip-adapter"
+# Via the Orchestrator UI
+# Settings → Adapters → Install from npm → "my-orchestrator-adapter"
 
 # Or via API
 curl -X POST http://localhost:3102/api/adapters \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"packageName": "my-paperclip-adapter"}'
+  -d '{"packageName": "my-orchestrator-adapter"}'
 ```
 
 ### From local directory
@@ -299,12 +299,12 @@ Local adapters are symlinked into Orchestrator's adapter directory. Changes to t
 
 ### Via adapter-plugins.json
 
-For development, you can also edit `~/.paperclip/adapter-plugins.json` directly:
+For development, you can also edit `~/.orchestrator/adapter-plugins.json` directly:
 
 ```json
 [
   {
-    "packageName": "my-paperclip-adapter",
+    "packageName": "my-orchestrator-adapter",
     "localPath": "/home/user/my-adapter",
     "type": "my_adapter",
     "installedAt": "2026-03-30T12:00:00.000Z"

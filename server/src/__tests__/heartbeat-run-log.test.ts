@@ -18,27 +18,27 @@ describe("compactRunLogChunk", () => {
     const compacted = compactRunLogChunk(chunk, 16_384);
 
     expect(compacted.length).toBeLessThan(chunk.length);
-    expect(compacted).toContain("[paperclip truncated run log chunk:");
+    expect(compacted).toContain("[orchestrator truncated run log chunk:");
     expect(compacted.endsWith("tail")).toBe(true);
   });
 
-  it("redacts Paperclip credential shapes before persisting run-log chunks", () => {
+  it("redacts Orchestrator credential shapes before persisting run-log chunks", () => {
     const chunk = [
       "Authorization: Bearer live-bearer-token-value",
-      `export PAPERCLIP_API_KEY='paperclip-shell-secret'`,
+      `export ORCHESTRATOR_API_KEY='orchestrator-shell-secret'`,
       `auth {"refresh_token":"refresh-token-fixture-secret"}`,
-      `payload {"PAPERCLIP_API_KEY":"paperclip-json-secret"}`,
-      "--paperclip-api-key=paperclip-flag-secret",
+      `payload {"ORCHESTRATOR_API_KEY":"orchestrator-json-secret"}`,
+      "--orchestrator-api-key=orchestrator-flag-secret",
     ].join("\n");
 
     const compacted = compactRunLogChunk(chunk);
 
     expect(compacted).toContain("***REDACTED***");
     expect(compacted).not.toContain("live-bearer-token-value");
-    expect(compacted).not.toContain("paperclip-shell-secret");
+    expect(compacted).not.toContain("orchestrator-shell-secret");
     expect(compacted).not.toContain("refresh-token-fixture-secret");
-    expect(compacted).not.toContain("paperclip-json-secret");
-    expect(compacted).not.toContain("paperclip-flag-secret");
+    expect(compacted).not.toContain("orchestrator-json-secret");
+    expect(compacted).not.toContain("orchestrator-flag-secret");
   });
 });
 

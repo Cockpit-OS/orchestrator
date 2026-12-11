@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { admitAcpxSessionContext } from "./session-context-admission.js";
 
-const SCHEMA = "paperclip.cursor.instructions.v1";
+const SCHEMA = "orchestrator.cursor.instructions.v1";
 const MAX_BYTES = 32 * 1024;
 
 export function cursorInstructionBinding(content: string): { payload: string; digest: string; byteLength: number } {
@@ -55,7 +55,7 @@ export function createCursorInstructionAdmission(content: string) {
           pending.delete(message.id);
           if (message.error !== undefined) return; // Preserve the provider's typed session error.
           const result = record(message.result);
-          const ack = record(record(result._meta).paperclipCursorInstructions);
+          const ack = record(record(result._meta).orchestratorCursorInstructions);
           if (ack.schema !== SCHEMA || ack.digest !== expected.digest || ack.byteLength !== expected.byteLength) {
             throw failure("provider acknowledgement is missing or does not match the composed instructions");
           }

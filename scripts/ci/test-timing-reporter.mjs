@@ -2,7 +2,7 @@ import path from "node:path";
 
 // One bounded metadata record per server file. No test names, output, or secrets.
 // The refresh job reads these as data from successful protected-master runs.
-export const timingPrefix = "PAPERCLIP_TEST_TIMING ";
+export const timingPrefix = "ORCHESTRATOR_TEST_TIMING ";
 
 export function fileTiming(module, root = process.cwd()) {
   if (module.project.name !== "@cockpit-orchestrator/server" || module.state() !== "passed") return null;

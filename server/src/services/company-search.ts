@@ -589,7 +589,7 @@ export function companySearchService(db: Db) {
 
       const fetchLimit = companySearchBranchFetchLimit(limit, offset);
       const tokenPatternArray = sqlTextArray(taskSearch.patterns);
-      const containsPattern = hasSearchText && tokens.length > 0 ? taskSearch.containsPattern : "__paperclip_no_match__";
+      const containsPattern = hasSearchText && tokens.length > 0 ? taskSearch.containsPattern : "__orchestrator_no_match__";
       const tokenCount = tokens.length;
 
       const issueFilters = issueFilterConditions(companyId, query);
@@ -968,7 +968,7 @@ export function companySearchService(db: Db) {
         const workProductConditions = [
           eq(issueWorkProducts.companyId, companyId),
           eq(issueWorkProducts.type, "artifact"),
-          eq(issueWorkProducts.provider, "paperclip"),
+          eq(issueWorkProducts.provider, "orchestrator"),
           sql<boolean>`(
             ${issueWorkProducts.title} ILIKE ${containsPattern} ESCAPE '\\'
             OR coalesce(${issueWorkProducts.summary}, '') ILIKE ${containsPattern} ESCAPE '\\'

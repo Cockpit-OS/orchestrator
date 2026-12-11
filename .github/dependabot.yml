@@ -106,4 +106,4 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       # This first-party workflow follows CODEOWNERS-protected master.
-      - dependency-name: "paperclipai/paperclip/.github/workflows/pr-trusted.yml"
+      - dependency-name: "Cockpit-OS/orchestrator/.github/workflows/pr-trusted.yml"

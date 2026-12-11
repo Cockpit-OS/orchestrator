@@ -110,7 +110,7 @@ describe("native Cursor Cloud environment checks", () => {
     config: { provider: "cursor_cloud", model: "caller-model", repoUrl: "https://github.com/acme/repo", env: { CURSOR_API_KEY: "bound-cloud-key" } } };
 
   it("checks account access without a prompt and makes unavailable model attestation explicit", async () => {
-    vi.stubEnv("PAPERCLIP_PUBLIC_URL", "https://callback.example.test");
+    vi.stubEnv("ORCHESTRATOR_PUBLIC_URL", "https://callback.example.test");
     const fetch = vi.fn(async (url: unknown) => String(url).startsWith("https://callback.example.test/") ? new Response(null, { status: 401 }) : new Response(JSON.stringify({ items: [{ id: "caller-model", displayName: "Caller model" }] }), { headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetch);
     const result = await requireServerAdapter("paperclip_runner").testEnvironment!(context);
@@ -122,7 +122,7 @@ describe("native Cursor Cloud environment checks", () => {
   });
 
   it.each([undefined, "http://localhost:3100", "https://callback.example.test/path"])("rejects missing or invalid public callback origin %s before provider reads", async origin => {
-    vi.stubEnv("PAPERCLIP_PUBLIC_URL", origin);
+    vi.stubEnv("ORCHESTRATOR_PUBLIC_URL", origin);
     const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
     const result = await requireServerAdapter("paperclip_runner").testEnvironment!(context);
     expect(result.status).toBe("fail");
@@ -131,7 +131,7 @@ describe("native Cursor Cloud environment checks", () => {
   });
 
   it("reports an unreachable callback before checking provider credentials", async () => {
-    vi.stubEnv("PAPERCLIP_PUBLIC_URL", "https://callback.example.test");
+    vi.stubEnv("ORCHESTRATOR_PUBLIC_URL", "https://callback.example.test");
     const fetch = vi.fn(async () => { throw new Error("network unavailable"); }); vi.stubGlobal("fetch", fetch);
     const result = await requireServerAdapter("paperclip_runner").testEnvironment!(context);
     expect(result.checks[0]?.code).toBe("cursor_cloud_public_relay_unavailable");
@@ -286,7 +286,7 @@ describe("native ACPX environment checks", () => {
   });
 
   it("identifies an incomplete installation and gives the operator a repair", async () => {
-    probeInstallation.mockRejectedValue(Object.assign(new Error("The Claude ACP runtime package is missing. Reinstall or rebuild Paperclip."), { code: "ACPX_RUNTIME_PACKAGE_MISSING" }));
+    probeInstallation.mockRejectedValue(Object.assign(new Error("The Claude ACP runtime package is missing. Reinstall or rebuild Orchestrator."), { code: "ACPX_RUNTIME_PACKAGE_MISSING" }));
     const result = await requireServerAdapter("paperclip_runner").testEnvironment!(context);
     expect(result.status).toBe("fail");
     expect(result.checks[0]).toMatchObject({ code: "acpx_runtime_package_missing", message: expect.stringContaining("Reinstall or rebuild") });
@@ -379,7 +379,7 @@ describe("native ACPX environment checks", () => {
 });
 
 function authorizeKimi(model: string) {
-  vi.stubEnv("PAPERCLIP_ACPX_CANDIDATE_ADMISSION", JSON.stringify({ schema: "paperclip.acpx-candidate-admission.v1",
+  vi.stubEnv("ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION", JSON.stringify({ schema: "orchestrator.acpx-candidate-admission.v1",
     companyId: "company-test", agent: "kimi", model, profileDigest: QUALIFIED_ACPX_PROFILES.kimi.commandDigest,
     platform: "linux", architecture: "x64", nativeClosureDigest: `sha256:${KIMI_DISTRIBUTION_CLOSURE_SHA256["linux-x64"]}`,
     expiresAt: Date.now() + 60_000 }));

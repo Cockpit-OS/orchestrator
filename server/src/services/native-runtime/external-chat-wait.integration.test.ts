@@ -103,7 +103,7 @@ import { createStorageService } from "../../storage/service.js";
 import { subscribeAllCompanyLiveEvents } from "../live-events.js";
 
 describe("native external-chat response wait", () => {
-  const externalTestDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
+  const externalTestDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
   let temporary: Awaited<
     ReturnType<typeof startEmbeddedPostgresTestDatabase>
   > | null = null;
@@ -189,7 +189,7 @@ describe("native external-chat response wait", () => {
       companyId,
       issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v3",
       risk: "low",
       completionAuthority: "agent_claim_policy",
@@ -260,10 +260,10 @@ describe("native external-chat response wait", () => {
       endpointId,
       type: provider === "github" ? "repository" : "direct_message",
       providerResourceId:
-        provider === "github" ? "paperclip/test-repository" : "telegram-user",
+        provider === "github" ? "orchestrator/test-repository" : "telegram-user",
       label:
         provider === "github"
-          ? "Paperclip test repository"
+          ? "Orchestrator test repository"
           : "Telegram direct message",
       availability: "available",
       enabled: true,
@@ -293,7 +293,7 @@ describe("native external-chat response wait", () => {
       companyId,
       endpointId,
       principalId,
-      paperclipUserId: userId,
+      orchestratorUserId: userId,
       status: "linked",
     });
     await db.insert(authUsers).values({ id: userId, name: "Review owner", email: `${userId}@example.test`,
@@ -341,7 +341,7 @@ describe("native external-chat response wait", () => {
       .set({
         contextSnapshot: {
           source: `chat:${provider}`,
-          paperclipHarnessCheckedOut: true,
+          orchestratorHarnessCheckedOut: true,
           issueId,
           wakeCommentId: commentId,
           wakeCommentIds: [commentId],
@@ -373,7 +373,7 @@ describe("native external-chat response wait", () => {
       sourceInstanceId: runnerInstanceId,
     });
     const result: PrpStructuredRunResult = {
-      schema: "paperclip.run_result.v1",
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "yielded",
       summary:
         "The requested photo is prepared. I will wait for your next message.",
@@ -537,7 +537,7 @@ describe("native external-chat response wait", () => {
                 allowOther: true,
                 options: [
                   {
-                    id: "__paperclip_text__",
+                    id: "__orchestrator_text__",
                     label: "Type an answer",
                     freeText: true,
                   },
@@ -773,9 +773,9 @@ describe("native external-chat response wait", () => {
       })
       .where(eq(chatDeliveries.id, fixture.deliveryId));
     const interactionSvc = issueThreadInteractionService(db);
-    const previousPublicUrl = process.env.PAPERCLIP_PUBLIC_URL;
-    process.env.PAPERCLIP_PUBLIC_URL = withLink
-      ? "https://board.paperclip.example"
+    const previousPublicUrl = process.env.ORCHESTRATOR_PUBLIC_URL;
+    process.env.ORCHESTRATOR_PUBLIC_URL = withLink
+      ? "https://board.orchestrator.example"
       : "http://127.0.0.1:3103";
     let interaction: Awaited<ReturnType<typeof interactionSvc.create>>;
     try {
@@ -810,8 +810,8 @@ describe("native external-chat response wait", () => {
       );
     } finally {
       if (previousPublicUrl === undefined)
-        delete process.env.PAPERCLIP_PUBLIC_URL;
-      else process.env.PAPERCLIP_PUBLIC_URL = previousPublicUrl;
+        delete process.env.ORCHESTRATOR_PUBLIC_URL;
+      else process.env.ORCHESTRATOR_PUBLIC_URL = previousPublicUrl;
     }
     const publicationKey = `interaction:${interaction.id}:${fixture.endpointId}`;
     const [publication] = await db
@@ -945,7 +945,7 @@ describe("native external-chat response wait", () => {
     const fixture = await seedBoardAnsweredTurn(true, "slack", true);
     const [publication] = await db.select().from(chatPublications).where(eq(chatPublications.id, fixture.publicationId));
     expect(publication!.payload.card?.actions).toEqual([
-      { type: "link", label: "Open in Paperclip", url: expect.stringContaining(fixture.issueId) },
+      { type: "link", label: "Open in Orchestrator", url: expect.stringContaining(fixture.issueId) },
     ]);
     expect(publication!.payload.card?.selection).toBeUndefined();
     await expect(db.select().from(chatActions).where(eq(chatActions.companyId, fixture.companyId))).resolves.toEqual([]);
@@ -1166,7 +1166,7 @@ describe("native external-chat response wait", () => {
         }),
       ).toBe(false);
       expect(
-        fixture.context.paperclipExternalChatQuestionResponse,
+        fixture.context.orchestratorExternalChatQuestionResponse,
       ).toBeUndefined();
       await expect(
         db
@@ -1263,7 +1263,7 @@ describe("native external-chat response wait", () => {
     await attestAnswer(f);
     expect(await authorizeChatConversationForBoundRun(db, f, f.context, "read")).toMatchObject({ conversationId: f.conversationId });
     await db.update(companyMemberships).set({ status: "removed" }).where(eq(companyMemberships.principalId, f.userId));
-    await expect(authorizeChatConversationForBoundRun(db, f, f.context, "read")).rejects.toThrow(answerRoute === "board" ? "paperclip_runner_chat_attachment_binding_denied" : "paperclip_runner_chat_attachment_principal_denied");
+    await expect(authorizeChatConversationForBoundRun(db, f, f.context, "read")).rejects.toThrow(answerRoute === "board" ? "orchestrator_runner_chat_attachment_binding_denied" : "orchestrator_runner_chat_attachment_principal_denied");
     await db.update(companyMemberships).set({ status: "active" }).where(eq(companyMemberships.principalId, f.userId));
     if (receipt) await db.update(chatVoiceToolCalls).set({ response: { ...receipt.response, resultSha256: "different-answer" } }).where(eq(chatVoiceToolCalls.id, receipt.id));
     else await db.update(issueComments).set({authorUserId: randomUUID()}).where(eq(issueComments.id, f.commentId));
@@ -1290,9 +1290,9 @@ describe("native external-chat response wait", () => {
       }
       expect(await attestReviewedExternalChatRun({ db, ...fixture, contextSnapshot: fixture.context })).toBe(condition === "valid");
       if (condition === "valid") {
-        expect(fixture.context.paperclipExternalChatQuestionResponse).toMatchObject({ interactionId: fixture.interactionId });
+        expect(fixture.context.orchestratorExternalChatQuestionResponse).toMatchObject({ interactionId: fixture.interactionId });
       } else {
-        expect(fixture.context.paperclipExternalChatQuestionResponse).toBeUndefined();
+        expect(fixture.context.orchestratorExternalChatQuestionResponse).toBeUndefined();
       }
     },
   );
@@ -1333,7 +1333,7 @@ describe("native external-chat response wait", () => {
     const [delivery] = await db.select().from(issueQuestionResponseDeliveries).where(eq(issueQuestionResponseDeliveries.id, fixture.responseDeliveryId));
     const [wake] = await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.id, fixture.wakeId));
     expect(await attestReviewedExternalChatRun({ db, ...binding, contextSnapshot: context })).toBe(true);
-    context.paperclipExternalChatExecutionBound = true;
+    context.orchestratorExternalChatExecutionBound = true;
     context.paperclipWake = await buildOrchestratorWakePayload({ db, companyId: fixture.companyId,
       agentId: fixture.agentId, runId: child.id, contextSnapshot: context });
     await db.update(heartbeatRuns).set({ contextSnapshot: context }).where(eq(heartbeatRuns.id, child.id));
@@ -1368,7 +1368,7 @@ describe("native external-chat response wait", () => {
         await db.update(heartbeatRuns).set({ retryOfRunId: foreign!.id, contextSnapshot: context }).where(eq(heartbeatRuns.id, child.id));
       }
       expect(await attestReviewedExternalChatRun({ db, ...binding, contextSnapshot: context })).toBe(false);
-      expect(context.paperclipExternalChatQuestionResponse).toBeUndefined();
+      expect(context.orchestratorExternalChatQuestionResponse).toBeUndefined();
     },
   );
 
@@ -1403,15 +1403,15 @@ describe("native external-chat response wait", () => {
         contextSnapshot: fixture.context,
       }),
     ).toBe(true);
-    expect(fixture.context.paperclipExternalChatQuestionResponse).toMatchObject(
+    expect(fixture.context.orchestratorExternalChatQuestionResponse).toMatchObject(
       {
-        schema: "paperclip.external_chat_question_response.v1",
+        schema: "orchestrator.external_chat_question_response.v1",
         interactionId: fixture.interactionId,
         sourceRunId: fixture.sourceRunId,
         responseDeliveryId: fixture.responseDeliveryId,
       },
     );
-    fixture.context.paperclipExternalChatExecutionBound = true;
+    fixture.context.orchestratorExternalChatExecutionBound = true;
     fixture.context.paperclipWake = await buildOrchestratorWakePayload({
       db,
       companyId: fixture.companyId,
@@ -1654,8 +1654,8 @@ describe("native external-chat response wait", () => {
         contextSnapshot: fixture.context,
       }),
     ).resolves.toBe(true);
-    expect(fixture.context.paperclipExternalChatQuestionResponse).toMatchObject({
-      schema: "paperclip.external_chat_question_response.v1",
+    expect(fixture.context.orchestratorExternalChatQuestionResponse).toMatchObject({
+      schema: "orchestrator.external_chat_question_response.v1",
       interactionId: fixture.interactionId,
       responseDeliveryId: fixture.responseDeliveryId,
       sourceRunId: fixture.sourceRunId,
@@ -1768,7 +1768,7 @@ describe("native external-chat response wait", () => {
         }),
       ).resolves.toBe(false);
       expect(fixture.context).not.toHaveProperty(
-        "paperclipExternalChatQuestionResponse",
+        "orchestratorExternalChatQuestionResponse",
       );
     },
   );
@@ -1799,7 +1799,7 @@ describe("native external-chat response wait", () => {
               provider,
               mode:
                 provider === "github"
-                  ? "paperclip_task_only"
+                  ? "orchestrator_task_only"
                   : "provider_attachment",
               preparationState: "prepared",
               providerDeliveryConfirmed: false,
@@ -1839,7 +1839,7 @@ describe("native external-chat response wait", () => {
               .where(eq(chatEndpoints.id, fixture.endpointId));
           }
           await expect(invoke()).rejects.toThrow(
-            "paperclip_runner_chat_attachment_destination_denied",
+            "orchestrator_runner_chat_attachment_destination_denied",
           );
           expect(
             await db
@@ -1865,7 +1865,7 @@ describe("native external-chat response wait", () => {
             .where(eq(issueAttachments.issueId, fixture.issueId));
           const context = structuredClone(fixture.context);
           (
-            context.paperclipExternalChatQuestionResponse as Record<
+            context.orchestratorExternalChatQuestionResponse as Record<
               string,
               unknown
             >
@@ -1875,7 +1875,7 @@ describe("native external-chat response wait", () => {
             .set({ contextSnapshot: context })
             .where(eq(heartbeatRuns.id, fixture.runId));
           await expect(invoke()).rejects.toThrow(
-            "paperclip_runner_chat_attachment_binding_denied",
+            "orchestrator_runner_chat_attachment_binding_denied",
           );
           await expect(
             db
@@ -1913,7 +1913,7 @@ describe("native external-chat response wait", () => {
           if (mutation === "forged_marker") {
             const context = structuredClone(fixture.context);
             const marker =
-              context.paperclipExternalChatQuestionResponse as Record<
+              context.orchestratorExternalChatQuestionResponse as Record<
                 string,
                 unknown
               >;
@@ -1940,8 +1940,8 @@ describe("native external-chat response wait", () => {
           }
           await expect(invoke()).rejects.toThrow(
             mutation === "membership_revoked"
-              ? "paperclip_runner_chat_attachment_principal_denied"
-              : "paperclip_runner_chat_attachment_binding_denied",
+              ? "orchestrator_runner_chat_attachment_principal_denied"
+              : "orchestrator_runner_chat_attachment_binding_denied",
           );
           expect(
             await db
@@ -2023,7 +2023,7 @@ describe("native external-chat response wait", () => {
         );
       // Neither a caller timestamp nor an untrusted marker field is the source.
       fixture.context.answeredAtMs = 1;
-      fixture.context.paperclipExternalChatQuestionResponse = {
+      fixture.context.orchestratorExternalChatQuestionResponse = {
         answeredAtMs: 2,
       };
       const onQuestionResponseAttested = vi.fn();
@@ -2041,7 +2041,7 @@ describe("native external-chat response wait", () => {
       expect(fixture.context.sourceCommentId).toBe(fixture.commentId);
       expect(fixture.context.wakeCommentIds).toEqual([fixture.commentId]);
       expect(
-        fixture.context.paperclipExternalChatQuestionResponse,
+        fixture.context.orchestratorExternalChatQuestionResponse,
       ).not.toHaveProperty("answeredAtMs");
       const [comment] = await db
         .select()
@@ -2180,7 +2180,7 @@ describe("native external-chat response wait", () => {
         }),
       ).rejects.toThrow(
         kind === "membership_revoked"
-          ? "paperclip_runner_chat_attachment_principal_denied"
+          ? "orchestrator_runner_chat_attachment_principal_denied"
           : "reviewed_chat_execution_binding_not_authorized",
       );
     },
@@ -2300,7 +2300,7 @@ describe("native external-chat response wait", () => {
       const parent = parents[0]!;
       if (kind === "missing_parent_marker") {
         const context = { ...parent.context };
-        delete context.paperclipExternalChatQuestionResponse;
+        delete context.orchestratorExternalChatQuestionResponse;
         await db
           .update(heartbeatRuns)
           .set({ contextSnapshot: context })
@@ -2416,7 +2416,7 @@ describe("native external-chat response wait", () => {
         }),
       ).toBe(false);
       expect(
-        fixture.context.paperclipExternalChatQuestionResponse,
+        fixture.context.orchestratorExternalChatQuestionResponse,
       ).toBeUndefined();
     },
   );
@@ -2530,7 +2530,7 @@ describe("native external-chat response wait", () => {
             companyId: fixture.companyId,
             endpointId: fixture.endpointId,
             principalId,
-            paperclipUserId: "second-user",
+            orchestratorUserId: "second-user",
             status: "linked",
           });
         await db
@@ -2642,7 +2642,7 @@ describe("native external-chat response wait", () => {
         }),
       ).toBe(false);
       expect(
-        fixture.context.paperclipExternalChatQuestionResponse,
+        fixture.context.orchestratorExternalChatQuestionResponse,
       ).toBeUndefined();
       expect(
         await db
@@ -2866,7 +2866,7 @@ describe("native external-chat response wait", () => {
       await Promise.allSettled([holder, reader]);
     }
     expect(await reader).toBe(
-      "paperclip_runner_chat_attachment_binding_denied",
+      "orchestrator_runner_chat_attachment_binding_denied",
     );
   });
 
@@ -3638,7 +3638,7 @@ describe("native external-chat response wait", () => {
         fixture.issueId,
         "Prepared exactly these files for this chat response.",
         { agentId: fixture.agentId, runId: fixture.runId },
-        { authorizationReason: "paperclip_runner_protocol" },
+        { authorizationReason: "orchestrator_runner_protocol" },
       );
       const selected = [];
       for (const [originalFilename, contentType] of [
@@ -4410,7 +4410,7 @@ describe("native external-chat response wait", () => {
         fixture.issueId,
         "Prepared the original file",
         { agentId: fixture.agentId, runId: fixture.runId },
-        { authorizationReason: "paperclip_runner_protocol" },
+        { authorizationReason: "orchestrator_runner_protocol" },
       );
       const attachment = await issueService(db).createAttachment({
         issueId: fixture.issueId,
@@ -4669,10 +4669,10 @@ describe("native external-chat response wait", () => {
       .where(eq(heartbeatRuns.id, fixture.runId));
     const context = {
       ...run!.contextSnapshot,
-      paperclipRuntimeServices: [
+      orchestratorRuntimeServices: [
         { name: "preview", url: "http://127.0.0.1:9000" },
       ],
-      paperclipRuntimePrimaryUrl: "http://127.0.0.1:9000",
+      orchestratorRuntimePrimaryUrl: "http://127.0.0.1:9000",
     };
     await db
       .update(heartbeatRuns)
@@ -5178,10 +5178,10 @@ describe("native external-chat response wait", () => {
     }
     const [review] = await db.insert(chatGitHubReviews).values({
       companyId: fixture.companyId, endpointId: fixture.endpointId, issueId: fixture.issueId,
-      runId: fixture.runId, repositoryId: "1", repository: "paperclip/test-repository", pullNumber: 1,
+      runId: fixture.runId, repositoryId: "1", repository: "orchestrator/test-repository", pullNumber: 1,
       headSha: "a".repeat(40), deliveryId: fixture.deliveryId, configurationRevision: 1,
       policySnapshot: defaultGitHubReviewPolicy(), event: {
-        event: "opened", deliveryId: fixture.deliveryId, repositoryId: "1", repository: "paperclip/test-repository",
+        event: "opened", deliveryId: fixture.deliveryId, repositoryId: "1", repository: "orchestrator/test-repository",
         pullNumber: 1, title: "Review the pull request", body: "", baseSha: "b".repeat(40), headSha: "a".repeat(40),
         baseBranch: "master", author: { id: "1", login: "author", isBot: false }, sender: { id: "1", login: "author" },
         draft: false, labels: [],
@@ -5199,7 +5199,7 @@ describe("native external-chat response wait", () => {
       companyId: fixture.companyId, endpointId: fixture.endpointId, kind: "github_review_publication",
       providerActionId: `github_publication:${fixture.issueId}:assessment:${createHash("sha256").update(JSON.stringify(published!.id)).digest("hex")}`,
       status: "processed", payload: { operation: "assessment", reviewId: published!.id },
-      result: { reviewId: published!.id, checkUrl: "https://github.com/paperclip/test-repository/runs/123" },
+      result: { reviewId: published!.id, checkUrl: "https://github.com/orchestrator/test-repository/runs/123" },
     });
     if (oldRequest) {
       const [older] = await db.insert(chatGitHubReviews).values({
@@ -5213,7 +5213,7 @@ describe("native external-chat response wait", () => {
     let inheritedOriginalRunId: string | null = null;
     if (resumed) {
       await db.update(chatEndpointResources).set({ metadata: { providerRepositoryId: "1" } }).where(eq(chatEndpointResources.id, fixture.resourceId));
-      await db.update(chatConversations).set({ externalThreadId: "github:paperclip/test-repository:1" }).where(eq(chatConversations.id, fixture.conversationId));
+      await db.update(chatConversations).set({ externalThreadId: "github:orchestrator/test-repository:1" }).where(eq(chatConversations.id, fixture.conversationId));
       // A tree resume inherits its requester through the accepted identity
       // ledger, while its immediate wake correctly has no chat envelope.
       const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, fixture.runId));
@@ -5233,7 +5233,7 @@ describe("native external-chat response wait", () => {
       await db.update(heartbeatRuns).set({ activeIdentityContextId: continuation!.id,
         responsibleUserId: fixture.userId, contextSnapshot: {
           source: "issue.tree_resume", wakeReason: "issue_tree_resumed",
-          issueId: fixture.issueId, paperclipHarnessCheckedOut: true,
+          issueId: fixture.issueId, orchestratorHarnessCheckedOut: true,
           paperclipWake: { checkedOutByHarness: true, issue: { id: fixture.issueId }, commentIds: [] },
         },
       }).where(eq(heartbeatRuns.id, fixture.runId));
@@ -5257,9 +5257,9 @@ describe("native external-chat response wait", () => {
       await db.update(heartbeatRuns).set({ responsibleUserId: "different-requester" }).where(eq(heartbeatRuns.id, fixture.runId));
       await expect(resolveExternalChatResponseWaitAuthorization({ db, binding: fixture })).resolves.not.toBe("authorized");
       await db.update(heartbeatRuns).set({ responsibleUserId: fixture.userId }).where(eq(heartbeatRuns.id, fixture.runId));
-      await db.update(chatConversations).set({ externalThreadId: "github:paperclip/other-repository:1" }).where(eq(chatConversations.id, fixture.conversationId));
+      await db.update(chatConversations).set({ externalThreadId: "github:orchestrator/other-repository:1" }).where(eq(chatConversations.id, fixture.conversationId));
       await expect(resolveExternalChatResponseWaitAuthorization({ db, binding: fixture })).resolves.not.toBe("authorized");
-      await db.update(chatConversations).set({ externalThreadId: "github:paperclip/test-repository:1" }).where(eq(chatConversations.id, fixture.conversationId));
+      await db.update(chatConversations).set({ externalThreadId: "github:orchestrator/test-repository:1" }).where(eq(chatConversations.id, fixture.conversationId));
       await db.update(chatEndpointResources).set({ metadata: { providerRepositoryId: "2" } }).where(eq(chatEndpointResources.id, fixture.resourceId));
       await expect(resolveExternalChatResponseWaitAuthorization({ db, binding: fixture })).resolves.not.toBe("authorized");
       await db.update(chatEndpointResources).set({ metadata: { providerRepositoryId: "1" } }).where(eq(chatEndpointResources.id, fixture.resourceId));
@@ -5341,7 +5341,7 @@ describe("native external-chat response wait", () => {
     const fixture = await seedWaitTurn("github", [], {}, true, contractOverride);
     await db.update(chatEndpointResources).set({ metadata: { providerRepositoryId: "1" } })
       .where(eq(chatEndpointResources.id, fixture.resourceId));
-    await db.update(chatConversations).set({ externalThreadId: "github:paperclip/test-repository:1" })
+    await db.update(chatConversations).set({ externalThreadId: "github:orchestrator/test-repository:1" })
       .where(eq(chatConversations.id, fixture.conversationId));
     const [identity] = await db.insert(runIdentityContexts).values({ companyId: fixture.companyId,
       runId: fixture.runId, revision: 1, messageId: fixture.commentId, responsibleUserId: fixture.userId,
@@ -5350,9 +5350,9 @@ describe("native external-chat response wait", () => {
       .where(eq(heartbeatRuns.id, fixture.runId));
     const [review] = await db.insert(chatGitHubReviews).values({ companyId: fixture.companyId,
       endpointId: fixture.endpointId, issueId: fixture.issueId, runId: fixture.runId,
-      repositoryId: "1", repository: "paperclip/test-repository", pullNumber: 1, headSha: "a".repeat(40),
+      repositoryId: "1", repository: "orchestrator/test-repository", pullNumber: 1, headSha: "a".repeat(40),
       deliveryId: fixture.deliveryId, configurationRevision: 1, policySnapshot: defaultGitHubReviewPolicy(),
-      event: { event: "opened", deliveryId: fixture.deliveryId, repositoryId: "1", repository: "paperclip/test-repository",
+      event: { event: "opened", deliveryId: fixture.deliveryId, repositoryId: "1", repository: "orchestrator/test-repository",
         pullNumber: 1, title: "Review", body: "", baseSha: "b".repeat(40), headSha: "a".repeat(40),
         baseBranch: "master", author: { id: "1", login: "author", isBot: false }, sender: { id: "1", login: "author" }, draft: false, labels: [] },
       state: "completed", assessment: { complete: true, score: 3, reviewedCommit: "a".repeat(40),
@@ -5423,7 +5423,7 @@ describe("native external-chat response wait", () => {
       await db.update(runIdentityContexts).set({ messageId: null, parentContextId: origin!.id,
         cause: "issue_tree_resumed" }).where(eq(runIdentityContexts.id, run!.activeIdentityContextId!));
       await db.update(heartbeatRuns).set({ contextSnapshot: { source: "issue.tree_resume", wakeReason: "issue_tree_resumed",
-        issueId: fixture.issueId, paperclipHarnessCheckedOut: true,
+        issueId: fixture.issueId, orchestratorHarnessCheckedOut: true,
         paperclipWake: { checkedOutByHarness: true, issue: { id: fixture.issueId }, commentIds: [] } },
       }).where(eq(heartbeatRuns.id, fixture.runId));
     }
@@ -5461,7 +5461,7 @@ describe("native external-chat response wait", () => {
       kind: "github_review_publication", status: "processed", providerActionId: `github_publication:${fixture.issueId}:comment:${randomUUID()}`,
       payload: { operation: "comment", session: { companyId: fixture.companyId, issueId: fixture.issueId,
         runId: fixture.runId, agentId: fixture.agentId }, body: "Quantity is ignored by the current total calculation." },
-      result: { id: "123", url: "https://github.com/paperclip/test-repository/pull/1#issuecomment-123" },
+      result: { id: "123", url: "https://github.com/orchestrator/test-repository/pull/1#issuecomment-123" },
     }).returning();
     return reply!;
   }
@@ -5526,7 +5526,7 @@ describe("native external-chat response wait", () => {
       if (gate === "partial_assessment") {
         const [partial] = await db.insert(chatGitHubReviews).values({ ...fixture.review, id: randomUUID(),
           runId: fixture.runId, deliveryId: randomUUID(), createdAt: new Date(Date.now() - 86_400_000), publicationReceipts: {
-            partial: { id: "123", url: "https://github.com/paperclip/test-repository/pull/1#issuecomment-123", digest: "partial" },
+            partial: { id: "123", url: "https://github.com/orchestrator/test-repository/pull/1#issuecomment-123", digest: "partial" },
           } }).returning();
         await db.update(chatActions).set({ status: "failed", payload: { ...reply.payload,
           operation: "assessment", reviewId: partial!.id }, result: { code: "publication_failed" } })
@@ -5551,7 +5551,7 @@ describe("native external-chat response wait", () => {
     const payload = "unused-saved-review-rendering".repeat(32768);
     await db.update(heartbeatRuns).set({ runnerProfileJson: { retained: payload }, stdoutExcerpt: payload, stderrExcerpt: payload,
       contextSnapshot: { ...run.contextSnapshot, executionContinuation: { savedInput: payload },
-        paperclipTaskMarkdown: payload, paperclipWake: { ...(run.contextSnapshot!.paperclipWake as object), retainedPayload: payload } },
+        orchestratorTaskMarkdown: payload, paperclipWake: { ...(run.contextSnapshot!.paperclipWake as object), retainedPayload: payload } },
     }).where(eq(heartbeatRuns.id, fixture.runId));
     if (reply) await db.update(chatActions).set({ result: { ...reply.result, savedProviderOutput: payload } }).where(eq(chatActions.id, reply.id));
     const observed = createDb(temporary?.connectionString ?? externalTestDatabaseUrl!);

@@ -7,9 +7,9 @@ import { getSecretProvider } from "../secrets/provider-registry.js";
 import type { StoredSecretVersionMaterial } from "../secrets/types.js";
 import { credentialAccessConnectionNameSql } from "./credential-access-visibility.js";
 
-const REGISTRY_KEY = "paperclipSecretRedactions";
+const REGISTRY_KEY = "orchestratorSecretRedactions";
 // Project only the registry: run contexts can contain megabytes of prompt data.
-const registrySnapshot = sql`jsonb_build_object('paperclipSecretRedactions', ${heartbeatRuns.contextSnapshot} -> 'paperclipSecretRedactions')`;
+const registrySnapshot = sql`jsonb_build_object('orchestratorSecretRedactions', ${heartbeatRuns.contextSnapshot} -> 'orchestratorSecretRedactions')`;
 
 type RegistryEntry = {
   fingerprintSha256: string;

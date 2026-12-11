@@ -20,7 +20,7 @@ import { assertSkillPackageFileSize, boundedHashStream, extractSkillPackageArchi
 
 /** External storage is the default; false is an explicit rolling-upgrade escape hatch. */
 export function skillPackageStorageEnabled() {
-  return process.env.PAPERCLIP_SKILL_PACKAGE_STORAGE_ENABLED !== "false";
+  return process.env.ORCHESTRATOR_SKILL_PACKAGE_STORAGE_ENABLED !== "false";
 }
 
 const descriptorColumns = { id: snapshots.id, companyId: snapshots.companyId, contentHash: snapshots.contentHash,

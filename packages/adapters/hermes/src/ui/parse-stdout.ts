@@ -161,7 +161,7 @@ let toolCallCounter = 0;
 
 /**
  * Generate a synthetic toolUseId for pairing tool_call with tool_result.
- * Paperclip uses this to match them in normalizeTranscript.
+ * Orchestrator uses this to match them in normalizeTranscript.
  */
 function syntheticToolUseId(): string {
   return `hermes-tool-${++toolCallCounter}`;
@@ -198,7 +198,7 @@ export function parseHermesStdoutLine(
   if (!trimmed) return [];
 
   // ── System/adapter messages ────────────────────────────────────────────
-  if (trimmed.startsWith("[hermes]") || trimmed.startsWith("[paperclip]")) {
+  if (trimmed.startsWith("[hermes]") || trimmed.startsWith("[orchestrator]")) {
     return [{ kind: "system", ts, text: trimmed }];
   }
 

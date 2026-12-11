@@ -199,17 +199,17 @@ function parseBinaryResponse(res: Stream, callback: (error: Error | null, body?:
 
 describe("MAX_ATTACHMENT_BYTES", () => {
   it("reads the deployment-level attachment cap from the environment", async () => {
-    const previous = process.env.PAPERCLIP_ATTACHMENT_MAX_BYTES;
-    process.env.PAPERCLIP_ATTACHMENT_MAX_BYTES = "5";
+    const previous = process.env.ORCHESTRATOR_ATTACHMENT_MAX_BYTES;
+    process.env.ORCHESTRATOR_ATTACHMENT_MAX_BYTES = "5";
     vi.resetModules();
     try {
       const { MAX_ATTACHMENT_BYTES } = await import("../attachment-types.js");
       expect(MAX_ATTACHMENT_BYTES).toBe(5);
     } finally {
       if (previous === undefined) {
-        delete process.env.PAPERCLIP_ATTACHMENT_MAX_BYTES;
+        delete process.env.ORCHESTRATOR_ATTACHMENT_MAX_BYTES;
       } else {
-        process.env.PAPERCLIP_ATTACHMENT_MAX_BYTES = previous;
+        process.env.ORCHESTRATOR_ATTACHMENT_MAX_BYTES = previous;
       }
       vi.resetModules();
     }
@@ -725,7 +725,7 @@ describe("issue attachment routes", () => {
     expect(storage.getObject).not.toHaveBeenCalled();
   });
 
-  it("canonicalizes paperclip artifact metadata before creating a work product", async () => {
+  it("canonicalizes orchestrator artifact metadata before creating a work product", async () => {
     const storage = createStorageService();
     const issue = {
       id: "11111111-1111-4111-8111-111111111111",
@@ -745,7 +745,7 @@ describe("issue attachment routes", () => {
       issueId: issue.id,
       companyId: issue.companyId,
       type: "artifact",
-      provider: "paperclip",
+      provider: "orchestrator",
       title: "Clip",
       metadata: null,
     });
@@ -755,7 +755,7 @@ describe("issue attachment routes", () => {
       .post(`/api/issues/${issue.id}/work-products`)
       .send({
         type: "artifact",
-        provider: "paperclip",
+        provider: "orchestrator",
         title: "Clip",
         metadata: {
           attachmentId: "22222222-2222-4222-8222-222222222222",
@@ -774,7 +774,7 @@ describe("issue attachment routes", () => {
       issue.companyId,
       expect.objectContaining({
         type: "artifact",
-        provider: "paperclip",
+        provider: "orchestrator",
         metadata: {
           attachmentId: "22222222-2222-4222-8222-222222222222",
           contentType: "video/mp4",
@@ -788,7 +788,7 @@ describe("issue attachment routes", () => {
     );
   });
 
-  it("rejects paperclip artifact metadata that references another issue's attachment", async () => {
+  it("rejects orchestrator artifact metadata that references another issue's attachment", async () => {
     const storage = createStorageService();
     const issue = {
       id: "11111111-1111-4111-8111-111111111111",
@@ -808,7 +808,7 @@ describe("issue attachment routes", () => {
       .post(`/api/issues/${issue.id}/work-products`)
       .send({
         type: "artifact",
-        provider: "paperclip",
+        provider: "orchestrator",
         title: "Clip",
         metadata: {
           attachmentId: "22222222-2222-4222-8222-222222222222",
@@ -820,7 +820,7 @@ describe("issue attachment routes", () => {
     expect(mockWorkProductService.createForIssue).not.toHaveBeenCalled();
   });
 
-  it("canonicalizes paperclip artifact metadata on work product updates", async () => {
+  it("canonicalizes orchestrator artifact metadata on work product updates", async () => {
     const storage = createStorageService();
     const issue = {
       id: "11111111-1111-4111-8111-111111111111",
@@ -833,7 +833,7 @@ describe("issue attachment routes", () => {
       issueId: issue.id,
       companyId: issue.companyId,
       type: "artifact",
-      provider: "paperclip",
+      provider: "orchestrator",
       title: "Clip",
       metadata: null,
     });
@@ -849,7 +849,7 @@ describe("issue attachment routes", () => {
       issueId: issue.id,
       companyId: issue.companyId,
       type: "artifact",
-      provider: "paperclip",
+      provider: "orchestrator",
       title: "Clip",
       metadata: null,
     });

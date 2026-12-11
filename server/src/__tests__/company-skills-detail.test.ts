@@ -108,7 +108,7 @@ describeEmbeddedPostgres("companySkillService.detail", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -171,7 +171,7 @@ describeEmbeddedPostgres("companySkillService.detail", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -200,7 +200,7 @@ describeEmbeddedPostgres("companySkillService.detail", () => {
         description: null,
         markdown: `# Large Reference Skill\n\n${"x".repeat(32_000)}`,
         sourceType: "catalog",
-        sourceLocator: "paperclip://catalog/large-reference-skill",
+        sourceLocator: "orchestrator://catalog/large-reference-skill",
         trustLevel: "markdown_only",
         compatibility: "compatible",
         fileInventory: [{ path: "SKILL.md", kind: "skill" }],

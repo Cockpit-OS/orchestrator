@@ -63,7 +63,7 @@ async function fixture(t, { expectedFiles = files, expectedVendorFiles = files, 
   await writeFile(join(scripts, "patch-antigravity-runtime.mjs"), `
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-export const ANTIGRAVITY_PATCH_VERSION='1.4.3-paperclip.1';
+export const ANTIGRAVITY_PATCH_VERSION='1.4.3-orchestrator.1';
 export async function patchAntigravityRuntime({source,destination}) {
  await writeFile(${JSON.stringify(join(root, "patch.called"))},'called');
  await mkdir(destination,{mode:0o700});
@@ -71,7 +71,7 @@ export async function patchAntigravityRuntime({source,destination}) {
   const content=await readFile(join(source,name));
   await writeFile(join(destination,name),name==='agy_acp_server.par'?Buffer.concat([content,Buffer.from(${JSON.stringify(patchSuffix)})]):content,{mode:0o500});
  }
- ${changeParentDuringPatch ? `await chmod(${JSON.stringify(join(root, "home/.paperclip/runtimes/antigravity/darwin-arm64"))},0o777);` : ""}
+ ${changeParentDuringPatch ? `await chmod(${JSON.stringify(join(root, "home/.orchestrator/runtimes/antigravity/darwin-arm64"))},0o777);` : ""}
  return {version:ANTIGRAVITY_PATCH_VERSION,admissionSourceSha256:${JSON.stringify(admissionSourceSha256)}};
 }
 `);
@@ -81,10 +81,10 @@ export async function patchAntigravityRuntime({source,destination}) {
   // The code is copied into an isolated package so its normal fixed manifest
   // read uses a tiny trusted fixture. Production has no manifest-path override.
   await writeFile(join(root, "antigravity-distributions.json"), JSON.stringify({
-    schema: "paperclip.antigravity_distribution.v1", version: "1.4.3",
+    schema: "orchestrator.antigravity_distribution.v1", version: "1.4.3",
     platforms: { "darwin-arm64": {
       url: "https://dl.google.com/agy-extensions/releases/macos/fixture.zip",
-      archiveSha256: hash(archive), closureSha256, vendorEntries, vendorClosureSha256: hash(JSON.stringify(vendorEntries)), patchVersion: "1.4.3-paperclip.1", admissionSourceSha256, provisioning: "verified-closure",
+      archiveSha256: hash(archive), closureSha256, vendorEntries, vendorClosureSha256: hash(JSON.stringify(vendorEntries)), patchVersion: "1.4.3-orchestrator.1", admissionSourceSha256, provisioning: "verified-closure",
       executable: "agy_acp_server.par", args: [], entries,
     } },
   }));
@@ -93,7 +93,7 @@ export async function patchAntigravityRuntime({source,destination}) {
   const api = await import(pathToFileURL(join(scripts, "materialize-antigravity-distribution.mjs")));
   const provisioner = await import(pathToFileURL(join(scripts, "provision-antigravity.mjs")));
   const home = join(root, "home");
-  const destination = join(home, ".paperclip/runtimes/antigravity/darwin-arm64", closureSha256);
+  const destination = join(home, ".orchestrator/runtimes/antigravity/darwin-arm64", closureSha256);
   const options = { platform: "darwin", architecture: "arm64", archivePath, destination };
   const provision = () => provisioner.provisionAntigravityRuntime({ ...options, home, moduleUrl: "file:///consumer/node_modules/@cockpit-orchestrator/orchestrator-runner/dist/cli/provision-antigravity.cjs" });
   return { root, destination, options, api, provision, distribution: await api.antigravityDistribution("darwin", "arm64") };

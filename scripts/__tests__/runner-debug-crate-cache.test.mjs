@@ -40,10 +40,10 @@ test("every debug binary must be complete before the restored units are marked f
 test("the process-table library is cached with the crate, and any other workspace member needs review", t => {
   const root = mkdtempSync(path.join(os.tmpdir(), "runner-debug-cache-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const table = { id: "table", name: "paperclip-process-table", targets: [{ name: "paperclip_process_table", kind: ["lib"] }] };
+  const table = { id: "table", name: "orchestrator-process-table", targets: [{ name: "orchestrator_process_table", kind: ["lib"] }] };
   const withTable = { workspace_members: ["core", "table"], packages: [...metadata.packages, table] };
   const contract = debugContract(root, withTable);
-  assert.ok(contract.cachedPaths.some(entry => entry.endsWith("/deps/libpaperclip_process_table-*")));
+  assert.ok(contract.cachedPaths.some(entry => entry.endsWith("/deps/liborchestrator_process_table-*")));
   assert.ok(contract.required.some(item => item.label === "the process-table lib rlib"));
   for (const item of contract.required) {
     const filename = path.join(root, item.glob.replaceAll("*", "0123456789abcdef"));
@@ -55,7 +55,7 @@ test("the process-table library is cached with the crate, and any other workspac
   assert.match(markCurrent({ root, ...contract }).reason, /process-table lib rlib/);
   const tableWithBin = { ...table, targets: [...table.targets, { name: "probe", kind: ["bin"] }] };
   assert.throws(() => debugContract(root, { ...withTable, packages: [...metadata.packages, tableWithBin] }), /Review/);
-  const other = { id: "other", name: "paperclip-other", targets: [{ name: "other", kind: ["lib"] }] };
+  const other = { id: "other", name: "orchestrator-other", targets: [{ name: "other", kind: ["lib"] }] };
   assert.throws(() => debugContract(root, { workspace_members: ["core", "other"], packages: [...metadata.packages, other] }), /Review/);
 });
 
@@ -100,7 +100,7 @@ test("PRs only restore exact debug keys and only verified master pushes publish 
   for (const name of ["Compute the Runner debug crate cache key", "Check for this push's Runner debug crate",
     "Clean debug test variants before publishing workspace binaries", "Save the Runner debug crate"]) {
     const body = step(release, name);
-    assert.match(body, /matrix.lane == 'rust' && github.repository == 'cockpit-orchestrator\/paperclip' && github.event_name == 'push' && github.ref == 'refs\/heads\/master' && inputs.ref == github.sha/);
+    assert.match(body, /matrix.lane == 'rust' && github.repository == 'cockpit-orchestrator\/orchestrator' && github.event_name == 'push' && github.ref == 'refs\/heads\/master' && inputs.ref == github.sha/);
   }
   assert.match(step(release, "Save the Runner debug crate"), /runner_debug_crate.outputs.cache-hit != 'true'/);
   assert.match(step(release, "Warm debug dependencies for the shared Runner cache"), /build:rust/);

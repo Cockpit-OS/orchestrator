@@ -71,7 +71,7 @@ export const reassignTaskAction = {
   "live": {
     "order": 46,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "reassign_task",
       "version": 1,
       "title": "Reassign task",
@@ -238,7 +238,7 @@ export const reassignTaskAction = {
           "schema": {
             "type": "string",
             "enum": [
-              "paperclip.capability.tool-result.v1"
+              "orchestrator.capability.tool-result.v1"
             ]
           },
           "ok": {

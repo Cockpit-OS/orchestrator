@@ -749,7 +749,7 @@ fn codex_error_notice(params: &Value) -> Value {
     }
     let turn_id = string(params.get("turnId"));
     let mut notice = json!({
-        "schema": "paperclip.provider.notice.v1",
+        "schema": "orchestrator.provider.notice.v1",
         // Retries within one turn update one chip; the final error is its own row.
         "noticeId": stable_id(
             &format!("codex-error-{}-{}", if will_retry { "retry" } else { "final" }, turn_id),
@@ -1008,7 +1008,7 @@ pub fn normalize_codex_notification_in(
     };
 
     match method {
-        "paperclip/providerPerformance" => {
+        "orchestrator/providerPerformance" => {
             let spans = provider_performance_spans(params);
             if !spans.is_empty() {
                 push(
@@ -1024,7 +1024,7 @@ pub fn normalize_codex_notification_in(
             "context.compacted",
             EventPriority::P1,
             json!({
-                "schema": "paperclip.context.compacted.v1",
+                "schema": "orchestrator.context.compacted.v1",
                 // One thread compacts many times; its turn names each compaction.
                 "compactionId": stable_id(
                     &format!("{}:{}", string(params.get("threadId")), string(params.get("turnId"))),
@@ -1119,7 +1119,7 @@ pub fn normalize_codex_notification_in(
                 "plan.updated",
                 EventPriority::P1,
                 json!({
-                    "schema": "paperclip.plan.updated.v1",
+                    "schema": "orchestrator.plan.updated.v1",
                     "planId": plan_id,
                     "revision": params.get("revision").and_then(Value::as_u64).filter(|value| *value > 0).unwrap_or(1),
                     "explanation": params.get("explanation").and_then(Value::as_str).map(|value| bounded_text(value, MAX_TEXT_CHARS)),
@@ -1130,7 +1130,7 @@ pub fn normalize_codex_notification_in(
                 }),
             );
         }
-        "paperclip/resumeUsageSnapshot" => push(
+        "orchestrator/resumeUsageSnapshot" => push(
             &mut events,
             "harness.diagnostic",
             EventPriority::P0,
@@ -1239,7 +1239,7 @@ pub fn normalize_codex_notification_in(
                 "provider.notice.recorded",
                 EventPriority::P0,
                 json!({
-                    "schema": "paperclip.provider.notice.v1",
+                    "schema": "orchestrator.provider.notice.v1",
                     "noticeId": notice_id,
                     "severity": "warning",
                     "category": "mcp_server_startup_failed",
@@ -1256,7 +1256,7 @@ pub fn normalize_codex_notification_in(
             "provider.notice.recorded",
             EventPriority::P0,
             json!({
-                "schema": "paperclip.provider.notice.v1",
+                "schema": "orchestrator.provider.notice.v1",
                 "noticeId": stable_id(&format!("codex-{method}"), "codex-notice"),
                 "severity": if method == "error" { "error" } else { "warning" },
                 "category": method.replace('/', "_"),
@@ -1368,7 +1368,7 @@ pub fn normalize_codex_notification_in(
                         EventPriority::P2
                     },
                     json!({
-                        "schema": "paperclip.plan.proposed.v1",
+                        "schema": "orchestrator.plan.proposed.v1",
                         "proposalId": item_id,
                         "status": if proposal_completed { "completed" } else { "streaming" },
                         "markdown": markdown,
@@ -1380,7 +1380,7 @@ pub fn normalize_codex_notification_in(
                 let file_changes =
                     crate::tool_file_changes::codex_file_changes(provider_item.get("changes"), cwd);
                 let mut payload = json!({
-                    "schema": "paperclip.tool.execution.v1",
+                    "schema": "orchestrator.tool.execution.v1",
                     "executionId": item_id,
                     "transport": "builtin",
                     "operation": "edit",
@@ -1425,7 +1425,7 @@ pub fn normalize_codex_notification_in(
                 "commandExecution" | "mcpToolCall" | "dynamicToolCall" | "builtinToolCall"
             ) {
                 let mut payload = json!({
-                    "schema": "paperclip.tool.execution.v1",
+                    "schema": "orchestrator.tool.execution.v1",
                     "executionId": item_id,
                     "transport": match item_type { "mcpToolCall" => "mcp", "dynamicToolCall" => "dynamic", "builtinToolCall" => "builtin", _ => "process" },
                     "operation": if item_type == "commandExecution" { codex_command_operation(provider_item) } else { "unknown" },
@@ -1692,7 +1692,7 @@ fn acpx_context_compacted(compaction_id: &str) -> NormalizedProviderEvent {
         event_type: "context.compacted".to_owned(),
         priority: EventPriority::P1,
         payload: json!({
-            "schema": "paperclip.context.compacted.v1",
+            "schema": "orchestrator.context.compacted.v1",
             "compactionId": compaction_id,
             "reason": "provider",
             "preTokens": Value::Null,
@@ -1735,7 +1735,7 @@ fn normalize_acpx_plan(payload: &Value, plan_id: &str) -> Vec<NormalizedProvider
         event_type: "plan.updated".to_owned(),
         priority: EventPriority::P1,
         payload: json!({
-            "schema": "paperclip.plan.updated.v1",
+            "schema": "orchestrator.plan.updated.v1",
             "planId": plan_id,
             "revision": payload
                 .get("revision")
@@ -1753,7 +1753,7 @@ fn normalize_acpx_plan(payload: &Value, plan_id: &str) -> Vec<NormalizedProvider
 
 fn acpx_message_item_id(message_id: &str, turn_id: &str, channel: &str) -> String {
     let mut digest = Sha256::new();
-    digest.update(b"paperclip.acpx.message-item.v1\0");
+    digest.update(b"orchestrator.acpx.message-item.v1\0");
     digest.update(channel.as_bytes());
     digest.update(b"\0");
     digest.update(turn_id.as_bytes());
@@ -1769,7 +1769,7 @@ fn acpx_opaque_item_id(value: &str, fallback: &str, kind: &str) -> String {
         return value.to_owned();
     }
     let mut digest = Sha256::new();
-    digest.update(b"paperclip.acpx.opaque-item.v1\0");
+    digest.update(b"orchestrator.acpx.opaque-item.v1\0");
     digest.update(kind.as_bytes());
     digest.update(b"\0");
     digest.update(value.as_bytes());
@@ -1893,7 +1893,7 @@ fn normalize_acpx_status(
             event_type: "review.mode.changed".to_owned(),
             priority: EventPriority::P1,
             payload: json!({
-                "schema": "paperclip.review.mode_changed.v1",
+                "schema": "orchestrator.review.mode_changed.v1",
                 "reviewId": stable_id(turn_id, item_id),
                 "state": if status.to_ascii_lowercase().contains("review")
                     || status.to_ascii_lowercase().contains("plan")
@@ -1986,7 +1986,7 @@ fn normalize_acpx_tool_call(
         None => String::new(),
     };
     let mut normalized = json!({
-        "schema": "paperclip.tool.execution.v1",
+        "schema": "orchestrator.tool.execution.v1",
         "executionId": item_id,
         "transport": if mcp.is_some() { "mcp" } else { "builtin" },
         "operation": operation,
@@ -2077,7 +2077,7 @@ fn acpx_notice(
             EventPriority::P1
         },
         payload: json!({
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "noticeId": item_id,
             "severity": match severity {
                 "error" => "error",
@@ -2341,7 +2341,7 @@ fn safe_acpx_location(value: Option<&Value>, allow_create_target: bool) -> Value
     // proof that the sidecar resolved an existing workspace entry as POSIX filename data,
     // or that an edit's not-yet-created target has an in-workspace parent.
     if value.get("pathBoundary").and_then(Value::as_str)
-        != Some("paperclip.workspace_relative_display.v2")
+        != Some("orchestrator.workspace_relative_display.v2")
     {
         return Value::Null;
     }
@@ -2361,8 +2361,8 @@ fn safe_acpx_location(value: Option<&Value>, allow_create_target: bool) -> Value
         || has_rfc_uri_scheme_prefix(raw_path);
     if requires_entry_attestation {
         let attestation = value.get("pathAttestation").and_then(Value::as_str);
-        if attestation != Some("paperclip.workspace_entry.v1")
-            && !(allow_create_target && attestation == Some("paperclip.workspace_create_target.v1"))
+        if attestation != Some("orchestrator.workspace_entry.v1")
+            && !(allow_create_target && attestation == Some("orchestrator.workspace_create_target.v1"))
         {
             return Value::Null;
         }
@@ -2507,7 +2507,7 @@ mod tests {
             );
         }
         let events =
-            normalize_codex_notification("paperclip/providerPerformance", &json!({"spans":spans}));
+            normalize_codex_notification("orchestrator/providerPerformance", &json!({"spans":spans}));
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].event_type, "harness.diagnostic");
         assert_eq!(events[0].priority, EventPriority::P1);
@@ -2519,7 +2519,7 @@ mod tests {
         );
         assert!(!events[0].payload.to_string().contains("private"));
         assert!(normalize_codex_notification(
-            "paperclip/providerPerformance",
+            "orchestrator/providerPerformance",
             &json!({"spans":[
                 {"name":"provider.model.stream","startedAtMs":10,"endedAtMs":1},
                 {"name":"provider.model.stream","startedAtMs":0,"endedAtMs":86400001}
@@ -2644,7 +2644,7 @@ mod tests {
         assert_eq!(
             events[0].payload,
             json!({
-                "schema": "paperclip.provider.notice.v1",
+                "schema": "orchestrator.provider.notice.v1",
                 "noticeId": "mcp-startup:github",
                 "severity": "warning",
                 "category": "mcp_server_startup_failed",
@@ -2775,13 +2775,13 @@ mod tests {
             let events = normalize_codex_notification(
                 method,
                 &json!({"item": {
-                    "id": "finish-1", "type": "dynamicToolCall", "tool": "paperclip_finish",
+                    "id": "finish-1", "type": "dynamicToolCall", "tool": "orchestrator_finish",
                     "status": if method == "item/started" { "inProgress" } else { "completed" },
                     "arguments": {"secret": "not-for-the-log"}
                 }}),
             );
             assert_eq!(events.len(), 1);
-            assert_eq!(events[0].payload["name"], "paperclip_finish");
+            assert_eq!(events[0].payload["name"], "orchestrator_finish");
             assert_eq!(events[0].payload["transport"], "dynamic");
             assert_eq!(events[0].payload["executionId"], "finish-1");
             assert!(events[0].event_type.starts_with("tool.execution."));
@@ -2814,10 +2814,10 @@ mod tests {
         }
         for (item_type, name) in [
             ("tool_call", Some("write_document")),
-            ("tool_call", Some("mcp.paperclip_finish")),
+            ("tool_call", Some("mcp.orchestrator_finish")),
             ("tool_call", None),
-            ("agentMessage", Some("paperclip_finish")),
-            ("tool_result", Some("paperclip_block")),
+            ("agentMessage", Some("orchestrator_finish")),
+            ("tool_result", Some("orchestrator_block")),
         ] {
             let events = normalize_codex_notification(
                 "item/completed",
@@ -2870,7 +2870,7 @@ mod tests {
                 safe_acpx_location(
                     Some(&json!({
                         "path": location,
-                        "pathBoundary": "paperclip.workspace_relative_display.v2"
+                        "pathBoundary": "orchestrator.workspace_relative_display.v2"
                     })),
                     false,
                 ),
@@ -2895,8 +2895,8 @@ mod tests {
                 safe_acpx_location(
                     Some(&json!({
                         "path": location,
-                        "pathBoundary": "paperclip.workspace_relative_display.v2",
-                        "pathAttestation": "paperclip.workspace_entry.v1"
+                        "pathBoundary": "orchestrator.workspace_relative_display.v2",
+                        "pathAttestation": "orchestrator.workspace_entry.v1"
                     })),
                     false,
                 ),
@@ -2954,7 +2954,7 @@ mod tests {
             let events = normalize_acpx_tool_call(
                 &json!({
                     "type": "tool_call", "tag": "tool_call_update", "status": "pending",
-                    "title": "mcp__paperclip__hire_agent", "inputUpdated": input_updated,
+                    "title": "mcp__orchestrator__hire_agent", "inputUpdated": input_updated,
                     "rawInput": {"private": "secret-input"},
                 }),
                 "provider-tool-id",
@@ -3277,14 +3277,14 @@ mod tests {
         let blocked = normalize_acpx_runtime_event(
             AcpxRuntimeEventKind::ToolCall,
             &json!({"type": "tool_call", "toolCallId": "toolu_3", "status": "failed", "title": "rm -rf build",
-                "toolDetail": {"toolName": "mcp__paperclip__delete", "blockedReason": "Denied by rule"}}),
+                "toolDetail": {"toolName": "mcp__orchestrator__delete", "blockedReason": "Denied by rule"}}),
             Some("unknown"),
             "fallback",
             "turn-1",
             0,
         );
         assert_eq!(blocked[0].payload["name"], "delete");
-        assert_eq!(blocked[0].payload["namespace"], "paperclip");
+        assert_eq!(blocked[0].payload["namespace"], "orchestrator");
         assert_eq!(blocked[0].payload["transport"], "mcp");
         assert_eq!(blocked[0].payload["blockedReason"], "Denied by rule");
 

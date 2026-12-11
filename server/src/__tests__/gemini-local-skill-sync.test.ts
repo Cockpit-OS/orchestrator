@@ -12,7 +12,7 @@ async function makeTempDir(prefix: string): Promise<string> {
 }
 
 describe("gemini local skill sync", () => {
-  const orchestratorKey = "paperclipai/paperclip/paperclip";
+  const orchestratorKey = "cockpit-os/orchestrator/orchestrator";
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -42,6 +42,6 @@ describe("gemini local skill sync", () => {
 
     const after = await syncGeminiSkills(ctx, [orchestratorKey]);
     expect(after.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("installed");
-    expect((await fs.lstat(path.join(home, ".gemini", "skills", "paperclip"))).isSymbolicLink()).toBe(true);
+    expect((await fs.lstat(path.join(home, ".gemini", "skills", "orchestrator"))).isSymbolicLink()).toBe(true);
   });
 });

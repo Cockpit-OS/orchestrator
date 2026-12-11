@@ -318,7 +318,7 @@ export function deriveBundleState(agent: AgentLike): BundleState {
 
 /** Configuration mutations cannot introduce authority on disposable disk. */
 export function assertEphemeralAgentInstructions(agent: AgentLike) {
-  if (process.env.PAPERCLIP_EPHEMERAL_SERVER === "true" && agentInstructionsBundleMode(agent) === "external") {
+  if (process.env.ORCHESTRATOR_EPHEMERAL_SERVER === "true" && agentInstructionsBundleMode(agent) === "external") {
     throw unprocessable("Volume-free servers require managed agent instructions");
   }
 }
@@ -660,7 +660,7 @@ export function agentInstructionsService(db?: Db) {
   ): Promise<{ bundle: AgentInstructionsBundle; adapterConfig: Record<string, unknown> }> {
     const state = await recoverManagedBundleState(agent, deriveBundleState(agent));
     const nextMode = input.mode ?? state.mode ?? "managed";
-    if (process.env.PAPERCLIP_EPHEMERAL_SERVER === "true" && nextMode === "external") {
+    if (process.env.ORCHESTRATOR_EPHEMERAL_SERVER === "true" && nextMode === "external") {
       throw unprocessable("Volume-free servers require managed agent instructions");
     }
     const nextEntryFile = input.entryFile ? normalizeRelativeFilePath(input.entryFile) : state.entryFile;

@@ -13,7 +13,7 @@ import {
 } from "./helpers/embedded-postgres.js";
 import { createStoredZipArchive } from "./helpers/zip.js";
 import { removeTestHome } from "../../../tests/helpers/remove-test-home.js";
-import { PAPERCLIP_RUNTIME_INFO_FILENAME, readRuntimeInfo } from "../runtime-info.js";
+import { ORCHESTRATOR_RUNTIME_INFO_FILENAME, readRuntimeInfo } from "../runtime-info.js";
 
 const execFileAsync = promisify(execFile);
 type ServerProcess = ReturnType<typeof spawn>;
@@ -90,7 +90,7 @@ function writeTestConfig(configPath: string, tempRoot: string, port: number, con
         baseDir: path.join(tempRoot, "storage"),
       },
       s3: {
-        bucket: "paperclip",
+        bucket: "orchestrator",
         region: "us-east-1",
         prefix: "",
         forcePathStyle: false,
@@ -111,7 +111,7 @@ function writeTestConfig(configPath: string, tempRoot: string, port: number, con
 
 interface TestOrchestratorEnv {
   configPath: string;
-  paperclipHome: string;
+  orchestratorHome: string;
   instanceId: string;
   shellHome?: string;
 }
@@ -119,16 +119,16 @@ interface TestOrchestratorEnv {
 function createBaseOrchestratorEnv(options: TestOrchestratorEnv) {
   const env = { ...process.env };
   for (const key of Object.keys(env)) {
-    if (key.startsWith("PAPERCLIP_")) {
+    if (key.startsWith("ORCHESTRATOR_")) {
       delete env[key];
     }
   }
 
-  env.PAPERCLIP_CONFIG = options.configPath;
-  env.PAPERCLIP_HOME = options.paperclipHome;
-  env.PAPERCLIP_INSTANCE_ID = options.instanceId;
-  env.PAPERCLIP_CONTEXT = path.join(options.paperclipHome, "context.json");
-  env.PAPERCLIP_AUTH_STORE = path.join(options.paperclipHome, "auth.json");
+  env.ORCHESTRATOR_CONFIG = options.configPath;
+  env.ORCHESTRATOR_HOME = options.orchestratorHome;
+  env.ORCHESTRATOR_INSTANCE_ID = options.instanceId;
+  env.ORCHESTRATOR_CONTEXT = path.join(options.orchestratorHome, "context.json");
+  env.ORCHESTRATOR_AUTH_STORE = path.join(options.orchestratorHome, "auth.json");
   if (options.shellHome) {
     env.HOME = options.shellHome;
   }
@@ -157,11 +157,11 @@ function createServerEnv(
   env.HOST = "127.0.0.1";
   env.PORT = String(port);
   env.SERVE_UI = "false";
-  env.PAPERCLIP_DB_BACKUP_ENABLED = "false";
-  env.PAPERCLIP_DECISION_SIGNING_SECRET = "company-import-export-decision-signing-secret";
+  env.ORCHESTRATOR_DB_BACKUP_ENABLED = "false";
+  env.ORCHESTRATOR_DECISION_SIGNING_SECRET = "company-import-export-decision-signing-secret";
   env.HEARTBEAT_SCHEDULER_ENABLED = "false";
-  env.PAPERCLIP_MIGRATION_AUTO_APPLY = "true";
-  env.PAPERCLIP_UI_DEV_MIDDLEWARE = "false";
+  env.ORCHESTRATOR_MIGRATION_AUTO_APPLY = "true";
+  env.ORCHESTRATOR_UI_DEV_MIDDLEWARE = "false";
 
   return env;
 }
@@ -172,10 +172,10 @@ function createCliEnv(options: TestOrchestratorEnv) {
   delete env.PORT;
   delete env.HOST;
   delete env.SERVE_UI;
-  delete env.PAPERCLIP_DB_BACKUP_ENABLED;
+  delete env.ORCHESTRATOR_DB_BACKUP_ENABLED;
   delete env.HEARTBEAT_SCHEDULER_ENABLED;
-  delete env.PAPERCLIP_MIGRATION_AUTO_APPLY;
-  delete env.PAPERCLIP_UI_DEV_MIDDLEWARE;
+  delete env.ORCHESTRATOR_MIGRATION_AUTO_APPLY;
+  delete env.ORCHESTRATOR_UI_DEV_MIDDLEWARE;
   return env;
 }
 
@@ -252,7 +252,7 @@ async function runCliJson<T>(
 // `cockpit-orchestrator run` loads the CLI and the whole server graph from source
 // through tsx. The test runner gives every run a fresh TMPDIR, so tsx's
 // transform cache is always cold: startup then costs about twice a warm start
-// (11.5 s against 5.2 s from "Starting Paperclip server..." to the first server
+// (11.5 s against 5.2 s from "Starting Orchestrator server..." to the first server
 // log on an idle 16-core machine). On contended 4-vCPU CI runners the hooks of
 // passing runs took 15-25 s, and the old 30 s budget failed in the tail. This budget
 // matches the 90 s test-body timeout; a child that exits early still fails at
@@ -297,9 +297,9 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
   let configPath = "";
   let exportDir = "";
   let apiBase = "";
-  let paperclipHome = "";
+  let orchestratorHome = "";
   let cliShellHome = "";
-  let paperclipInstanceId = "";
+  let orchestratorInstanceId = "";
   let serverProcess: ServerProcess | null = null;
   let requestedPortReservation: Awaited<ReturnType<typeof reserveRequestedPort>> | null = null;
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
@@ -308,10 +308,10 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
     tempRoot = mkdtempSync(path.join(os.tmpdir(), "orchestrator-company-cli-e2e-"));
     configPath = path.join(tempRoot, "config", "config.json");
     exportDir = path.join(tempRoot, "exported-company");
-    paperclipHome = path.join(tempRoot, "paperclip-home");
+    orchestratorHome = path.join(tempRoot, "orchestrator-home");
     cliShellHome = path.join(tempRoot, "shell-home");
-    paperclipInstanceId = "company-cli-e2e";
-    mkdirSync(paperclipHome, { recursive: true });
+    orchestratorInstanceId = "company-cli-e2e";
+    mkdirSync(orchestratorHome, { recursive: true });
     mkdirSync(cliShellHome, { recursive: true });
 
     tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-company-cli-db-");
@@ -330,8 +330,8 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
       {
         cwd: repoRoot,
         env: createServerEnv(configPath, port, tempDb.connectionString, {
-          paperclipHome,
-          instanceId: paperclipInstanceId,
+          orchestratorHome,
+          instanceId: orchestratorInstanceId,
           shellHome: cliShellHome,
         }),
         stdio: ["ignore", "pipe", "pipe"],
@@ -346,8 +346,8 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
     });
 
     apiBase = await waitForServer(
-      paperclipInstanceId,
-      path.join(paperclipHome, "instances", paperclipInstanceId, PAPERCLIP_RUNTIME_INFO_FILENAME),
+      orchestratorInstanceId,
+      path.join(orchestratorHome, "instances", orchestratorInstanceId, ORCHESTRATOR_RUNTIME_INFO_FILENAME),
       child,
       output,
     );
@@ -375,15 +375,15 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
       ["context", "set", "--profile", "isolation-check", "--api-base", "https://example.test"],
       {
         configPath,
-        paperclipHome,
-        instanceId: paperclipInstanceId,
+        orchestratorHome,
+        instanceId: orchestratorInstanceId,
         shellHome: cliShellHome,
         includeConfigArg: false,
       },
     );
 
-    const expectedContextPath = path.join(paperclipHome, "context.json");
-    const leakedContextPath = path.join(cliShellHome, ".paperclip", "context.json");
+    const expectedContextPath = path.join(orchestratorHome, "context.json");
+    const leakedContextPath = path.join(cliShellHome, ".orchestrator", "context.json");
     expect(cliContext.contextPath).toBe(expectedContextPath);
     expect(cliContext.profileName).toBe("isolation-check");
     expect(cliContext.profile.apiBase).toBe("https://example.test");
@@ -471,8 +471,8 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
       {
         apiBase,
         configPath,
-        paperclipHome,
-        instanceId: paperclipInstanceId,
+        orchestratorHome,
+        instanceId: orchestratorInstanceId,
         shellHome: cliShellHome,
       },
     );
@@ -480,7 +480,7 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
     expect(exportResult.ok).toBe(true);
     expect(exportResult.filesWritten).toBeGreaterThan(0);
     expect(readFileSync(path.join(exportDir, "COMPANY.md"), "utf8")).toContain(sourceCompany.name);
-    expect(readFileSync(path.join(exportDir, ".paperclip.yaml"), "utf8")).toContain('schema: "paperclip/v1"');
+    expect(readFileSync(path.join(exportDir, ".orchestrator.yaml"), "utf8")).toContain('schema: "paperclip/v1"');
 
     const importedNew = await runCliJson<{
       company: { id: string; name: string; action: string };
@@ -501,8 +501,8 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
       {
         apiBase,
         configPath,
-        paperclipHome,
-        instanceId: paperclipInstanceId,
+        orchestratorHome,
+        instanceId: orchestratorInstanceId,
         shellHome: cliShellHome,
       },
     );
@@ -555,8 +555,8 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
       {
         apiBase,
         configPath,
-        paperclipHome,
-        instanceId: paperclipInstanceId,
+        orchestratorHome,
+        instanceId: orchestratorInstanceId,
         shellHome: cliShellHome,
       },
     );
@@ -588,8 +588,8 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
       {
         apiBase,
         configPath,
-        paperclipHome,
-        instanceId: paperclipInstanceId,
+        orchestratorHome,
+        instanceId: orchestratorInstanceId,
         shellHome: cliShellHome,
       },
     );
@@ -621,7 +621,7 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
     const zipPath = path.join(tempRoot, "exported-company.zip");
     const portableFiles: Record<string, string> = {};
     collectTextFiles(exportDir, exportDir, portableFiles);
-    writeFileSync(zipPath, createStoredZipArchive(portableFiles, "paperclip-demo"));
+    writeFileSync(zipPath, createStoredZipArchive(portableFiles, "orchestrator-demo"));
 
     const importedFromZip = await runCliJson<{
       company: { id: string; name: string; action: string };
@@ -642,8 +642,8 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
       {
         apiBase,
         configPath,
-        paperclipHome,
-        instanceId: paperclipInstanceId,
+        orchestratorHome,
+        instanceId: orchestratorInstanceId,
         shellHome: cliShellHome,
       },
     );

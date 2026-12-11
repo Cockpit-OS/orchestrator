@@ -16,7 +16,7 @@ afterEach(() => vi.restoreAllMocks());
 
 const now = 1_800_000_000_000;
 const expected = { companyId: "company-candidate", agent: "antigravity", model: "gemini-3.8-flash-low" };
-const candidate = (): AcpxCandidateAdmission => ({ schema: "paperclip.acpx-candidate-admission.v1", ...expected, agent: "antigravity",
+const candidate = (): AcpxCandidateAdmission => ({ schema: "orchestrator.acpx-candidate-admission.v1", ...expected, agent: "antigravity",
   profileDigest: resolveQualifiedAcpxProfile("antigravity", expected.model).commandDigest,
   nativeClosureDigest: `sha256:${ANTIGRAVITY_DISTRIBUTION_PINS["darwin-arm64"].closureSha256}`,
   platform: "darwin", architecture: "arm64", expiresAt: now + 60_000 });
@@ -66,7 +66,7 @@ describe("operator candidate execution admission", () => {
 
 describe("candidate installation remains cryptographically verified", () => {
   const profile = resolveQualifiedAcpxProfile("antigravity", "gemini-3.8-flash-low");
-  const admission = () => bindAcpxCandidateAdmission({ schema: "paperclip.acpx-candidate-admission.v1", companyId: "company-candidate", agent: "antigravity", model: profile.qualificationModel,
+  const admission = () => bindAcpxCandidateAdmission({ schema: "orchestrator.acpx-candidate-admission.v1", companyId: "company-candidate", agent: "antigravity", model: profile.qualificationModel,
     profileDigest: profile.commandDigest, nativeClosureDigest: `sha256:${ANTIGRAVITY_DISTRIBUTION_PINS["darwin-arm64"].closureSha256}`,
     platform: "darwin", architecture: "arm64", expiresAt: Date.now() + 60_000 }, { runId: "run-candidate", normalizedSessionId: "session-candidate" });
 
@@ -102,7 +102,7 @@ describe("candidate installation remains cryptographically verified", () => {
 describe("trusted Kimi candidate admission", () => {
   const kimiExpected = { companyId: "company-kimi", agent: "kimi", model: "kimi-for-coding" };
   const kimiCandidate = (target: "darwin-arm64" | "linux-x64"): AcpxCandidateAdmission => ({
-    schema: "paperclip.acpx-candidate-admission.v1", ...kimiExpected, agent: "kimi",
+    schema: "orchestrator.acpx-candidate-admission.v1", ...kimiExpected, agent: "kimi",
     profileDigest: resolveQualifiedAcpxProfile("kimi", kimiExpected.model).commandDigest,
     nativeClosureDigest: `sha256:${KIMI_DISTRIBUTION_CLOSURE_SHA256[target]}`,
     platform: target === "darwin-arm64" ? "darwin" : "linux",

@@ -1,6 +1,6 @@
 export const KIMI_INSTRUCTION_RUNTIME_SOURCE = [
   "function createKimiInstructionRuntime(raw, { createHash, byteLength }) {",
-  "  const schema = \"paperclip.kimi.instructions.v1\";",
+  "  const schema = \"orchestrator.kimi.instructions.v1\";",
   "  const fail = () => { throw new Error(\"Kimi instruction binding is missing or invalid\"); };",
   "  if (typeof raw !== \"string\" || byteLength(raw) > 200_000) fail();",
   "  let value;",

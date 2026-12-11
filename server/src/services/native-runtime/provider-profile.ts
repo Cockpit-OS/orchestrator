@@ -3,8 +3,8 @@ import { agentHarnessType, normalizeClaudeRunnerOptions } from "@cockpit-orchest
 import { resolveClaudeEffort, resolveGrokEffort, resolveQualifiedAcpxProfile } from "../../vendor/orchestrator-runner/index.js";
 import {
   isOrchestratorRunnerProvider,
-  PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES,
-  PAPERCLIP_RUNNER_ACPX_PROFILES,
+  ORCHESTRATOR_RUNNER_PERMISSION_CAPABILITIES,
+  ORCHESTRATOR_RUNNER_ACPX_PROFILES,
   resolveOrchestratorRunnerPermissionMode,
   resolveOrchestratorRunnerCursorMode,
   resolveOrchestratorRunnerPiThinkingLevel,
@@ -141,7 +141,7 @@ export type OrchestratorRunnerNativeProviderInput =
       model: string;
       acpxAgent: AdmittedOrchestratorRunnerAcpxAgent;
       homeMode?: "isolated" | "preconfigured";
-      acpxPermissionMode: "approve-all" | "approve-paperclip" | "approve-reads" | "deny-all";
+      acpxPermissionMode: "approve-all" | "approve-orchestrator" | "approve-reads" | "deny-all";
       acpxSessionMode?: "agent" | "plan" | "ask";
       piThinkingLevel?: "off" | "low" | "high" | "max";
       claudeEffort?: "low" | "medium" | "high" | "xhigh" | "max";
@@ -174,33 +174,33 @@ function optionalString(value: unknown): string | null {
 export function resolveOrchestratorRunnerCursorCloudConfig(config: Record<string, unknown>): NativeCursorCloudConfig {
   const unsupportedEnvironment = Object.keys(asRecord(config.env)).filter(key => key !== "CURSOR_API_KEY");
   if (unsupportedEnvironment.length) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_cursor_cloud_config_invalid",
-      `Cursor Cloud with Paperclip Runner only supports CURSOR_API_KEY in agent environment settings. Configure hosted secrets in your Cursor Cloud environment instead of ${unsupportedEnvironment.join(", ")}.`);
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_cursor_cloud_config_invalid",
+      `Cursor Cloud with Orchestrator Runner only supports CURSOR_API_KEY in agent environment settings. Configure hosted secrets in your Cursor Cloud environment instead of ${unsupportedEnvironment.join(", ")}.`);
   }
   for (const [current, legacy] of [["cloudEnvType", "runtimeEnvType"], ["cloudEnvName", "runtimeEnvName"], ["repoRef", "repoStartingRef"], ["prUrl", "repoPullRequestUrl"]]) {
     if (config[current] !== undefined && config[legacy] !== undefined && config[current] !== config[legacy]) {
-      throw new OrchestratorRunnerProviderProfileError("paperclip_runner_cursor_cloud_config_invalid", `Choose one matching value for ${current} and ${legacy}.`);
+      throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_cursor_cloud_config_invalid", `Choose one matching value for ${current} and ${legacy}.`);
     }
   }
   const unsupported = ["codexPermissionMode", "opencodePermissionMode", "acpxPermissionMode", "acpxSessionMode", "command", "extraArgs", "promptTemplate", "bootstrapPromptTemplate", "modelReasoningEffort", "reasoningEffort", "effort", "modelParams", "executionPlacement", "providerApiPlacement", "controllerPlacement", "apiOnly", "cwd", "workspaceRuntime", "workspaceStrategy"]
     .filter(key => config[key] !== undefined && config[key] !== "" && !(Array.isArray(config[key]) && config[key].length === 0));
   if (config.lifecycleMode !== undefined && config.lifecycleMode !== "per_turn") unsupported.push("lifecycleMode");
   if (config.homeMode === "preconfigured") unsupported.push("homeMode");
-  if (unsupported.length) throw new OrchestratorRunnerProviderProfileError("paperclip_runner_cursor_cloud_config_invalid", `Cursor Cloud cannot honor these settings: ${unsupported.join(", ")}.`);
+  if (unsupported.length) throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_cursor_cloud_config_invalid", `Cursor Cloud cannot honor these settings: ${unsupported.join(", ")}.`);
   const repoUrl = optionalString(config.repoUrl);
   const startingRef = optionalString(config.repoRef ?? config.repoStartingRef);
   const prUrl = optionalString(config.prUrl ?? config.repoPullRequestUrl);
   const envName = optionalString(config.cloudEnvName ?? config.runtimeEnvName);
   try {
     return parseNativeCursorCloudConfig({
-      schema: "paperclip.cursor-cloud.config.v1",
+      schema: "orchestrator.cursor-cloud.config.v1",
       repos: repoUrl ? [{ url: repoUrl, ...(startingRef ? { startingRef } : {}), ...(prUrl ? { prUrl } : {}) }] : [],
       env: { type: config.cloudEnvType ?? config.runtimeEnvType ?? "cloud", ...(envName ? { name: envName } : {}) },
       ...Object.fromEntries(["workOnCurrentBranch", "autoCreatePR", "skipReviewerRequest"].filter(key => config[key] !== undefined).map(key => [key, config[key]])),
       ...(config.cursorCloudTimeoutMs !== undefined ? { timeoutMs: config.cursorCloudTimeoutMs } : {}),
     });
   } catch {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_cursor_cloud_config_invalid", "Cursor Cloud requires an HTTPS repository or named Cursor cloud environment, cloud-hosted execution, and supported settings. Its timeout must be between 1 second and 1 hour.");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_cursor_cloud_config_invalid", "Cursor Cloud requires an HTTPS repository or named Cursor cloud environment, cloud-hosted execution, and supported settings. Its timeout must be between 1 second and 1 hour.");
   }
 }
 
@@ -210,7 +210,7 @@ export function validateOrchestratorRunnerDotConfig(config: Record<string, unkno
   if ((requireBinding && !bindingId) || (bindingId && !/^[0-9a-f-]{36}$/i.test(bindingId))
       || config.allowUnmeteredProvider !== true || (config.lifecycleMode && config.lifecycleMode !== "per_turn")
       || optionalString(config.model)) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_dot_config_invalid", "Dot requires per-turn lifecycle and explicit externally billed, unmetered-provider acknowledgement. Pair a binding before assigning work.");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_dot_config_invalid", "Dot requires per-turn lifecycle and explicit externally billed, unmetered-provider acknowledgement. Pair a binding before assigning work.");
   }
   return bindingId;
 }
@@ -221,7 +221,7 @@ export function validateOrchestratorRunnerMuseConfig(config: Record<string, unkn
   if ((requireBinding && !bindingId) || (bindingId && !/^[0-9a-f-]{36}$/i.test(bindingId))
       || config.allowUnmeteredProvider !== true || (config.lifecycleMode && config.lifecycleMode !== "per_turn")
       || optionalString(config.model) || config.dotWorkspaceAccess === true || config.dotAttachmentAccess === true) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_muse_config_invalid", "Muse requires a paired personal-agent binding, per-turn lifecycle and unavailable-usage acknowledgement.");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_muse_config_invalid", "Muse requires a paired personal-agent binding, per-turn lifecycle and unavailable-usage acknowledgement.");
   }
   return bindingId;
 }
@@ -232,7 +232,7 @@ export function validateOrchestratorRunnerGrokConfig(config: Record<string, unkn
       || config.allowUnmeteredProvider !== true || (config.lifecycleMode && config.lifecycleMode !== "per_turn")
       || optionalString(config.model) || config.dotWorkspaceAccess === true || config.dotAttachmentAccess === true
       || optionalString(config.cwd) || optionalString(config.command)) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_grok_config_invalid", "Grok Bot requires a bound per-turn work session and an explicit acknowledgement of unreported provider spending. Paperclip workspace, shell and third-party app tools are unavailable.");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_grok_config_invalid", "Grok Bot requires a bound per-turn work session and an explicit acknowledgement of unreported provider spending. Orchestrator workspace, shell and third-party app tools are unavailable.");
   }
   return bindingId;
 }
@@ -304,7 +304,7 @@ function assertPermissionMode(
   provider: OrchestratorRunnerProvider,
   config: Record<string, unknown>,
 ): void {
-  const capability = PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES[provider];
+  const capability = ORCHESTRATOR_RUNNER_PERMISSION_CAPABILITIES[provider];
   if (!capability.configurable) return;
   const configured = config[capability.configKey];
   if (
@@ -313,8 +313,8 @@ function assertPermissionMode(
   ) {
     if (provider === "codex") {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_codex_permission_mode_unqualified",
-        "Paperclip Runner currently supports Codex only with codexPermissionMode set to never. Update the agent configuration before starting a new native run.",
+        "orchestrator_runner_codex_permission_mode_unqualified",
+        "Orchestrator Runner currently supports Codex only with codexPermissionMode set to never. Update the agent configuration before starting a new native run.",
       );
     }
     throw new OrchestratorRunnerProviderProfileError(
@@ -357,7 +357,7 @@ export function assertManagedProfileRecoveryBinding(input: {
     || snapshot.betaVersion !== stored.betaVersion
   ) {
     throw new OrchestratorRunnerProviderProfileError(
-      "paperclip_runner_claude_managed_recovery_identity_mismatch",
+      "orchestrator_runner_claude_managed_recovery_identity_mismatch",
       "The persisted Claude Managed identity no longer matches its qualified profile.",
     );
   }
@@ -365,7 +365,7 @@ export function assertManagedProfileRecoveryBinding(input: {
   const boundSecretId = asRecord(rawBinding).secretId;
   if (boundSecretId !== stored.apiKeySecretId) {
     throw new OrchestratorRunnerProviderProfileError(
-      "paperclip_runner_claude_managed_recovery_secret_mismatch",
+      "orchestrator_runner_claude_managed_recovery_secret_mismatch",
       "The persisted Claude Managed run is not bound to its profile's current API-key secret.",
     );
   }
@@ -420,7 +420,7 @@ export function assertAgentCoreProfileRecoveryBinding(input: {
     || fields.some((field) => snapshot[field] !== configuration[field])
   ) {
     throw new OrchestratorRunnerProviderProfileError(
-      "paperclip_runner_aws_agentcore_recovery_identity_mismatch",
+      "orchestrator_runner_aws_agentcore_recovery_identity_mismatch",
       "The persisted AWS AgentCore identity no longer matches its qualified profile.",
     );
   }
@@ -454,14 +454,14 @@ export function resolveOrchestratorRunnerProviderProfile(
   const candidate = config.provider ?? "codex";
   if (!isOrchestratorRunnerProvider(candidate)) {
     throw new OrchestratorRunnerProviderProfileError(
-      "paperclip_runner_provider_unsupported",
-      "Paperclip Runner provider must be Codex, OpenCode, Claude Managed, AWS AgentCore, or ACPX.",
+      "orchestrator_runner_provider_unsupported",
+      "Orchestrator Runner provider must be Codex, OpenCode, Claude Managed, AWS AgentCore, or ACPX.",
     );
   }
 
   if (candidate === "cursor_cloud") {
     const model = optionalString(config.model);
-    if (!model) throw new OrchestratorRunnerProviderProfileError("paperclip_runner_cursor_cloud_model_required", "Cursor Cloud requires an explicit model. Select a model before testing or assigning work.");
+    if (!model) throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_cursor_cloud_model_required", "Cursor Cloud requires an explicit model. Select a model before testing or assigning work.");
     resolveOrchestratorRunnerCursorCloudConfig(config);
     return { provider: "cursor_cloud", backend: "cursor_cloud_api", model };
   }
@@ -480,28 +480,28 @@ export function resolveOrchestratorRunnerProviderProfile(
   if (candidate === "acpx" && agentHarnessType("paperclip_runner", config) === "claude_local") {
     const unsupported = claudeRunnerUnsupportedSettings(config);
     if (unsupported.length) throw new OrchestratorRunnerProviderProfileError("agent_runner_config_incompatible",
-      `Paperclip Runner cannot honor these settings: ${unsupported.join(", ")}. Remove them before retrying.`);
+      `Orchestrator Runner cannot honor these settings: ${unsupported.join(", ")}. Remove them before retrying.`);
   }
   assertPermissionMode(candidate, config);
   try {
     resolveOrchestratorRunnerCursorMode(candidate, config.acpxAgent, config.acpxSessionMode);
   } catch (error) {
     throw new OrchestratorRunnerProviderProfileError(
-      "paperclip_runner_mode_invalid",
+      "orchestrator_runner_mode_invalid",
       error instanceof Error ? error.message : "Invalid Cursor session mode",
     );
   }
   try { if (candidate === "acpx" && agentHarnessType("paperclip_runner", config) === "claude_local") resolveClaudeEffort("claude", config.modelReasoningEffort ?? config.reasoningEffort ?? config.effort); } catch (error) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_claude_effort_invalid", error instanceof Error ? error.message : "Invalid Claude effort");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_claude_effort_invalid", error instanceof Error ? error.message : "Invalid Claude effort");
   }
   try { if (candidate === "acpx" && config.acpxAgent === "grok") resolveGrokEffort("grok", config.modelReasoningEffort ?? config.reasoningEffort ?? config.effort); } catch (error) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_grok_effort_invalid", error instanceof Error ? error.message : "Invalid Grok effort");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_grok_effort_invalid", error instanceof Error ? error.message : "Invalid Grok effort");
   }
   try { if (candidate === "acpx" && config.acpxAgent === "grok") resolveGrokDisableWebSearch("grok", config.disableWebSearch); } catch (error) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_grok_search_invalid", error instanceof Error ? error.message : "Invalid Grok search policy");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_grok_search_invalid", error instanceof Error ? error.message : "Invalid Grok search policy");
   }
   try { resolveOrchestratorRunnerPiThinkingLevel(candidate, config.acpxAgent, config.piThinkingLevel); } catch (error) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_pi_thinking_invalid", error instanceof Error ? error.message : "Invalid Pi thinking level");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_pi_thinking_invalid", error instanceof Error ? error.message : "Invalid Pi thinking level");
   }
   const model = optionalString(config.model);
   if (candidate === "codex") {
@@ -515,8 +515,8 @@ export function resolveOrchestratorRunnerProviderProfile(
   if (candidate === "opencode") {
     if (!model || !model.includes("/") || model.endsWith("/")) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_opencode_model_invalid",
-        "Paperclip Runner OpenCode requires model in provider/model form.",
+        "orchestrator_runner_opencode_model_invalid",
+        "Orchestrator Runner OpenCode requires model in provider/model form.",
       );
     }
     return {
@@ -530,19 +530,19 @@ export function resolveOrchestratorRunnerProviderProfile(
     const managedProfileId = optionalString(config.managedProfileId);
     if (!managedProfileId) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_claude_managed_profile_required",
-        "Paperclip Runner Claude Managed requires a company managed-agent profile.",
+        "orchestrator_runner_claude_managed_profile_required",
+        "Orchestrator Runner Claude Managed requires a company managed-agent profile.",
       );
     }
     if (config.managedAgentsRetentionAcknowledged !== true) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_claude_managed_retention_required",
-        "Paperclip Runner Claude Managed requires acknowledgement of stateful beta retention.",
+        "orchestrator_runner_claude_managed_retention_required",
+        "Orchestrator Runner Claude Managed requires acknowledgement of stateful beta retention.",
       );
     }
     if (model !== null && model !== CLAUDE_MANAGED_QUALIFIED_MODEL) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_claude_managed_model_unqualified",
+        "orchestrator_runner_claude_managed_model_unqualified",
         `The Claude Managed profile requires exact model ${CLAUDE_MANAGED_QUALIFIED_MODEL}.`,
       );
     }
@@ -553,8 +553,8 @@ export function resolveOrchestratorRunnerProviderProfile(
       model,
       maxSessionListCostUsd: positiveNumberOrNull(
         config.maxSessionListCostUsd,
-        "paperclip_runner_claude_managed_spend_cap_invalid",
-        "Paperclip Runner Claude Managed requires a positive session spend ceiling when overridden.",
+        "orchestrator_runner_claude_managed_spend_cap_invalid",
+        "Orchestrator Runner Claude Managed requires a positive session spend ceiling when overridden.",
       ),
     };
   }
@@ -563,19 +563,19 @@ export function resolveOrchestratorRunnerProviderProfile(
     const agentCoreProfileId = optionalString(config.agentCoreProfileId);
     if (!agentCoreProfileId) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_aws_agentcore_profile_required",
-        "Paperclip Runner AWS AgentCore requires a company remote-agent profile.",
+        "orchestrator_runner_aws_agentcore_profile_required",
+        "Orchestrator Runner AWS AgentCore requires a company remote-agent profile.",
       );
     }
     if (config.agentCoreRetentionAcknowledged !== true) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_aws_agentcore_retention_required",
-        "Paperclip Runner AWS AgentCore requires acknowledgement of 90-day Memory retention.",
+        "orchestrator_runner_aws_agentcore_retention_required",
+        "Orchestrator Runner AWS AgentCore requires acknowledgement of 90-day Memory retention.",
       );
     }
     if (model !== null && model !== AGENTCORE_QUALIFIED_MODEL) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_aws_agentcore_model_unqualified",
+        "orchestrator_runner_aws_agentcore_model_unqualified",
         `The AWS AgentCore profile requires exact model ${AGENTCORE_QUALIFIED_MODEL}.`,
       );
     }
@@ -586,26 +586,26 @@ export function resolveOrchestratorRunnerProviderProfile(
       model,
       maxEstimatedSessionCostUsd: positiveNumberOrNull(
         config.maxEstimatedSessionCostUsd,
-        "paperclip_runner_aws_agentcore_spend_cap_invalid",
-        "Paperclip Runner AWS AgentCore requires a positive estimated session spend ceiling when overridden.",
+        "orchestrator_runner_aws_agentcore_spend_cap_invalid",
+        "Orchestrator Runner AWS AgentCore requires a positive estimated session spend ceiling when overridden.",
       ),
     };
   }
 
   const acpxAgent = config.acpxAgent ?? "claude";
   if (acpxAgent === "copilot" && (!model || ["auto", "default"].includes(model.toLowerCase()))) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_acpx_model_required", "GitHub Copilot requires an explicit model ID; there is no default model.");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_acpx_model_required", "GitHub Copilot requires an explicit model ID; there is no default model.");
   }
-  const pendingAcpxProfile = PAPERCLIP_RUNNER_ACPX_PROFILES.find(profile => profile.value === acpxAgent && !profile.qualified);
+  const pendingAcpxProfile = ORCHESTRATOR_RUNNER_ACPX_PROFILES.find(profile => profile.value === acpxAgent && !profile.qualified);
   if (pendingAcpxProfile) {
-    if (!model) throw new OrchestratorRunnerProviderProfileError("paperclip_runner_acpx_model_required", `${pendingAcpxProfile.label} requires an explicit model ID; there is no default model.`);
+    if (!model) throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_acpx_model_required", `${pendingAcpxProfile.label} requires an explicit model ID; there is no default model.`);
     if (pendingAcpxProfile.value === "antigravity") {
       try {
         if (resolveAntigravityCandidateAdmission({ companyId: context.companyId, model }, process.env)) {
           return { provider: "acpx", backend: "acpx_runtime", model, acpxAgent: "antigravity" };
         }
       } catch {
-        throw new OrchestratorRunnerProviderProfileError("paperclip_runner_acpx_qualification_invalid", "Antigravity candidate admission requires the authorized company, exact model and runtime identity.");
+        throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_acpx_qualification_invalid", "Antigravity candidate admission requires the authorized company, exact model and runtime identity.");
       }
     }
     if (pendingAcpxProfile.value === "kimi") {
@@ -614,7 +614,7 @@ export function resolveOrchestratorRunnerProviderProfile(
           return { provider: "acpx", backend: "acpx_runtime", model, acpxAgent: "kimi" };
         }
       } catch {
-        throw new OrchestratorRunnerProviderProfileError("paperclip_runner_acpx_qualification_invalid", "Kimi candidate admission requires the authorized company, exact model, target and runtime identity.");
+        throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_acpx_qualification_invalid", "Kimi candidate admission requires the authorized company, exact model, target and runtime identity.");
       }
     }
     // Qualification authority belongs to the isolated server operator. Never
@@ -623,20 +623,20 @@ export function resolveOrchestratorRunnerProviderProfile(
     try {
       qualification = resolveAcpxQualification({ kind: "acpx", agent: pendingAcpxProfile.value, model }, process.env);
     } catch {
-      throw new OrchestratorRunnerProviderProfileError("paperclip_runner_acpx_qualification_invalid", "ACPX qualification requires an exact host-authorized candidate and model.");
+      throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_acpx_qualification_invalid", "ACPX qualification requires an exact host-authorized candidate and model.");
     }
     if (qualification) {
       return { provider: "acpx", backend: "acpx_runtime", model, acpxAgent: qualification };
     }
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_acpx_agent_unavailable", `${pendingAcpxProfile.label} is awaiting native Runner acceptance. Its profile is not enabled for production runs.`);
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_acpx_agent_unavailable", `${pendingAcpxProfile.label} is awaiting native Runner acceptance. Its profile is not enabled for production runs.`);
   }
   if ((acpxAgent === "cursor" || acpxAgent === "pi" || acpxAgent === "kimi") && !model) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_acpx_model_required", "This ACPX agent requires an explicit model ID; there is no default model.");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_acpx_model_required", "This ACPX agent requires an explicit model ID; there is no default model.");
   }
   if (acpxAgent !== "claude" && acpxAgent !== "codex" && acpxAgent !== "grok" && acpxAgent !== "cursor" && acpxAgent !== "copilot" && acpxAgent !== "pi" && acpxAgent !== "kimi") {
     throw new OrchestratorRunnerProviderProfileError(
-      "paperclip_runner_acpx_agent_unavailable",
-      "Paperclip Runner ACPX requires a qualified agent profile.",
+      "orchestrator_runner_acpx_agent_unavailable",
+      "Orchestrator Runner ACPX requires a qualified agent profile.",
     );
   }
   const selectedModel = acpxAgent === "grok" && model === "grok-build"
@@ -646,8 +646,8 @@ export function resolveOrchestratorRunnerProviderProfile(
     resolveQualifiedAcpxProfile(acpxAgent, selectedModel);
   } catch (error) {
     throw new OrchestratorRunnerProviderProfileError(
-      "paperclip_runner_acpx_model_unqualified",
-      error instanceof Error ? error.message : "Paperclip Runner ACPX requires an admitted model.",
+      "orchestrator_runner_acpx_model_unqualified",
+      error instanceof Error ? error.message : "Orchestrator Runner ACPX requires an admitted model.",
     );
   }
   return {
@@ -691,37 +691,37 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
   const config = asRecord(input.adapterConfig);
   const profile = resolveOrchestratorRunnerProviderProfile(config, { companyId: input.companyId });
   if (config.homeMode !== undefined && config.homeMode !== "isolated" && config.homeMode !== "preconfigured") {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_home_mode_invalid", "homeMode must be isolated or preconfigured");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_home_mode_invalid", "homeMode must be isolated or preconfigured");
   }
   const preconfigured = config.homeMode === "preconfigured";
   if (preconfigured && profile.provider !== "codex" && !(profile.provider === "acpx" && ["claude", "codex"].includes(profile.acpxAgent))) {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_home_mode_unsupported", "Preconfigured home supports native Codex and ACPX Claude only");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_home_mode_unsupported", "Preconfigured home supports native Codex and ACPX Claude only");
   }
   if (preconfigured && profile.provider === "acpx" && config.acpxPermissionMode !== undefined && config.acpxPermissionMode !== "approve-all") {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_home_permission_mode_unsupported", "Preconfigured home currently requires ACPX approve-all; local permission rules still apply");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_home_permission_mode_unsupported", "Preconfigured home currently requires ACPX approve-all; local permission rules still apply");
   }
   if (preconfigured && profile.provider === "acpx" && profile.acpxAgent === "codex") {
-    throw new OrchestratorRunnerProviderProfileError("paperclip_runner_home_state_boundary_unsupported", "preconfigured ACPX Codex cannot protect Runner state; use native Codex or isolated mode");
+    throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_home_state_boundary_unsupported", "preconfigured ACPX Codex cannot protect Runner state; use native Codex or isolated mode");
   }
   if (profile.backend !== input.backend) {
     throw new OrchestratorRunnerProviderProfileError(
-      "paperclip_runner_provider_changed",
-      "Paperclip Runner provider changed after this run selected its native backend.",
+      "orchestrator_runner_provider_changed",
+      "Orchestrator Runner provider changed after this run selected its native backend.",
     );
   }
   if (profile.provider === "cursor_cloud") {
     return { provider: "cursor_cloud", model: profile.model, cursorCloud: resolveOrchestratorRunnerCursorCloudConfig(config) };
   }
   if (profile.provider === "muse") {
-    if (!input.museBinding || input.museBinding.bindingId !== profile.museBindingId) throw new OrchestratorRunnerProviderProfileError("paperclip_runner_muse_binding_unavailable", "Muse binding must be resolved by the server after normal admission.");
+    if (!input.museBinding || input.museBinding.bindingId !== profile.museBindingId) throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_muse_binding_unavailable", "Muse binding must be resolved by the server after normal admission.");
     return { provider: "muse", model: null, museBinding: input.museBinding };
   }
   if (profile.provider === "grok_bot") {
-    if (!input.dotBinding || input.dotBinding.bindingId !== profile.externalBindingId) throw new OrchestratorRunnerProviderProfileError("paperclip_runner_grok_binding_unavailable", "The Grok binding must be resolved by the server after normal admission.");
+    if (!input.dotBinding || input.dotBinding.bindingId !== profile.externalBindingId) throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_grok_binding_unavailable", "The Grok binding must be resolved by the server after normal admission.");
     return { provider: "grok_bot", model: null, dotBinding: input.dotBinding };
   }
   if (profile.provider === "openai_dot") {
-    if (!input.dotBinding || input.dotBinding.bindingId !== profile.dotBindingId) throw new OrchestratorRunnerProviderProfileError("paperclip_runner_dot_binding_unavailable", "Dot binding must be resolved by the server after normal admission.");
+    if (!input.dotBinding || input.dotBinding.bindingId !== profile.dotBindingId) throw new OrchestratorRunnerProviderProfileError("orchestrator_runner_dot_binding_unavailable", "Dot binding must be resolved by the server after normal admission.");
     return { provider: "openai_dot", model: null, dotBinding: input.dotBinding };
   }
   if (profile.provider === "opencode") {
@@ -749,7 +749,7 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
       acpxPermissionMode: resolveOrchestratorRunnerPermissionMode(
         "acpx",
         config.acpxPermissionMode,
-      ) as "approve-all" | "approve-paperclip" | "approve-reads" | "deny-all",
+      ) as "approve-all" | "approve-orchestrator" | "approve-reads" | "deny-all",
     };
   }
   if (profile.provider === "claude_managed") {
@@ -762,13 +762,13 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
       )
     ) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_claude_managed_profile_mismatch",
+        "orchestrator_runner_claude_managed_profile_mismatch",
         "The qualified Claude Managed profile does not match the adapter selection.",
       );
     }
     if (stored.betaVersion !== CLAUDE_MANAGED_BETA_VERSION) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_claude_managed_beta_unqualified",
+        "orchestrator_runner_claude_managed_beta_unqualified",
         "The Claude Managed profile beta version is not qualified.",
       );
     }
@@ -777,19 +777,19 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
       ?? stored.defaultMaxListCostCents / 100;
     if (!model) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_claude_managed_model_invalid",
+        "orchestrator_runner_claude_managed_model_invalid",
         "The Claude Managed profile requires a model.",
       );
     }
     if (model !== CLAUDE_MANAGED_QUALIFIED_MODEL) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_claude_managed_model_unqualified",
+        "orchestrator_runner_claude_managed_model_unqualified",
         `The Claude Managed profile requires exact model ${CLAUDE_MANAGED_QUALIFIED_MODEL}.`,
       );
     }
     if (!Number.isFinite(maxSessionListCostUsd) || maxSessionListCostUsd <= 0) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_claude_managed_spend_cap_invalid",
+        "orchestrator_runner_claude_managed_spend_cap_invalid",
         "The Claude Managed profile requires a positive session spend ceiling.",
       );
     }
@@ -816,7 +816,7 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
       )
     ) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_aws_agentcore_profile_mismatch",
+        "orchestrator_runner_aws_agentcore_profile_mismatch",
         "The qualified AWS AgentCore profile does not match the adapter selection.",
       );
     }
@@ -825,7 +825,7 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
       const value = optionalString(remote[key]);
       if (!value) {
         throw new OrchestratorRunnerProviderProfileError(
-          "paperclip_runner_aws_agentcore_profile_invalid",
+          "orchestrator_runner_aws_agentcore_profile_invalid",
           `The qualified AWS AgentCore profile is missing ${key}.`,
         );
       }
@@ -833,26 +833,26 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
     };
     if (remote.eventExpiryDays !== 90) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_aws_agentcore_retention_unqualified",
+        "orchestrator_runner_aws_agentcore_retention_unqualified",
         "The qualified AWS AgentCore profile must retain Memory events for exactly 90 days.",
       );
     }
     const maxEstimatedSessionCostUsd = profile.maxEstimatedSessionCostUsd
       ?? positiveNumberOrNull(
         remote.defaultMaxEstimatedSessionCostUsd,
-        "paperclip_runner_aws_agentcore_spend_cap_invalid",
+        "orchestrator_runner_aws_agentcore_spend_cap_invalid",
         "The AWS AgentCore profile requires a positive estimated session spend ceiling.",
       );
     if (maxEstimatedSessionCostUsd === null) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_aws_agentcore_spend_cap_invalid",
+        "orchestrator_runner_aws_agentcore_spend_cap_invalid",
         "The AWS AgentCore profile requires a positive estimated session spend ceiling.",
       );
     }
     const model = profile.model ?? required("defaultModel");
     if (model !== AGENTCORE_QUALIFIED_MODEL) {
       throw new OrchestratorRunnerProviderProfileError(
-        "paperclip_runner_aws_agentcore_model_unqualified",
+        "orchestrator_runner_aws_agentcore_model_unqualified",
         `The AWS AgentCore profile requires exact model ${AGENTCORE_QUALIFIED_MODEL}.`,
       );
     }
@@ -883,21 +883,21 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
           config.maxIterations,
           8,
           8,
-          "paperclip_runner_aws_agentcore_max_iterations_invalid",
+          "orchestrator_runner_aws_agentcore_max_iterations_invalid",
           "AWS AgentCore maxIterations",
         ),
         maxOutputTokens: boundedPositiveInteger(
           config.maxOutputTokens,
           4_096,
           4_096,
-          "paperclip_runner_aws_agentcore_max_output_tokens_invalid",
+          "orchestrator_runner_aws_agentcore_max_output_tokens_invalid",
           "AWS AgentCore maxOutputTokens",
         ),
         timeoutSeconds: boundedPositiveInteger(
           config.timeoutSeconds,
           300,
           300,
-          "paperclip_runner_aws_agentcore_timeout_invalid",
+          "orchestrator_runner_aws_agentcore_timeout_invalid",
           "AWS AgentCore timeoutSeconds",
         ),
       },
@@ -911,8 +911,8 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
       && !codexLocalReasoningEffortsForModel(profile.model).includes(effort as "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "ultra"))
   )) {
     throw new OrchestratorRunnerProviderProfileError(
-      "paperclip_runner_codex_effort_invalid",
-      "Paperclip Runner Codex reasoning effort is not supported for this model.",
+      "orchestrator_runner_codex_effort_invalid",
+      "Orchestrator Runner Codex reasoning effort is not supported for this model.",
     );
   }
   return {

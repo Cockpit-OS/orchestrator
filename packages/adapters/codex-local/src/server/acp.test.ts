@@ -83,8 +83,8 @@ type FakeRuntimeTurn = {
 
 const tempRoots: string[] = [];
 const originalNodeVersion = process.version;
-const originalOrchestratorHome = process.env.PAPERCLIP_HOME;
-const originalOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+const originalOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+const originalOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
 const originalCodexHome = process.env.CODEX_HOME;
 const originalOpenAiApiKey = process.env.OPENAI_API_KEY;
 
@@ -112,11 +112,11 @@ function subscriptionAuthJson(accountId: string, lastRefresh: string, marker: st
 }
 
 // Enumerate the host staged-home temp dirs `stageCodexHomeForSync` created for a
-// given runId (`paperclip-codex-home-sync-<runId>-<random>` under os.tmpdir()).
+// given runId (`orchestrator-codex-home-sync-<runId>-<random>` under os.tmpdir()).
 // A unique per-test runId scopes the match to this run's staging dirs only, so
 // the assertion is not disturbed by other tests/processes sharing the tmp dir.
 async function listCodexHomeSyncDirs(runId: string): Promise<string[]> {
-  const prefix = `paperclip-codex-home-sync-${runId}-`;
+  const prefix = `orchestrator-codex-home-sync-${runId}-`;
   const entries = await fs.readdir(os.tmpdir());
   return entries.filter((name) => name.startsWith(prefix)).map((name) => path.join(os.tmpdir(), name));
 }
@@ -131,10 +131,10 @@ function setNodeVersion(version: string): void {
 
 afterEach(async () => {
   setNodeVersion(originalNodeVersion);
-  if (originalOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-  else process.env.PAPERCLIP_HOME = originalOrchestratorHome;
-  if (originalOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-  else process.env.PAPERCLIP_INSTANCE_ID = originalOrchestratorInstanceId;
+  if (originalOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+  else process.env.ORCHESTRATOR_HOME = originalOrchestratorHome;
+  if (originalOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+  else process.env.ORCHESTRATOR_INSTANCE_ID = originalOrchestratorInstanceId;
   if (originalCodexHome === undefined) delete process.env.CODEX_HOME;
   else process.env.CODEX_HOME = originalCodexHome;
   if (originalOpenAiApiKey === undefined) delete process.env.OPENAI_API_KEY;
@@ -233,8 +233,8 @@ class FakeRuntime {
 async function makeTempRoot(prefix: string) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
   tempRoots.push(root);
-  process.env.PAPERCLIP_HOME = path.join(root, "paperclip-home");
-  process.env.PAPERCLIP_INSTANCE_ID = "test";
+  process.env.ORCHESTRATOR_HOME = path.join(root, "orchestrator-home");
+  process.env.ORCHESTRATOR_INSTANCE_ID = "test";
   return root;
 }
 
@@ -276,7 +276,7 @@ function buildContext(root: string, overrides: Partial<AdapterExecutionContext> 
     },
     context: {
       issueId: "issue-1",
-      paperclipTaskMarkdown: "Task context",
+      orchestratorTaskMarkdown: "Task context",
       paperclipWorkspace: {
         cwd: root,
         source: "project_workspace",
@@ -467,19 +467,19 @@ describe("codex_local ACP lane", () => {
 
   it("enables workspace networking for ACP without changing other env settings", () => {
     expect(buildCodexAcpConfig({ env: { CUSTOM: "kept" } })).toMatchObject({
-      env: { CUSTOM: "kept", PAPERCLIP_CODEX_ACP_NETWORK_ACCESS: "true" },
+      env: { CUSTOM: "kept", ORCHESTRATOR_CODEX_ACP_NETWORK_ACCESS: "true" },
     });
   });
 
   it.each([
-    { env: { PAPERCLIP_CODEX_ACP_NETWORK_ACCESS: "false" } },
+    { env: { ORCHESTRATOR_CODEX_ACP_NETWORK_ACCESS: "false" } },
     { extraArgs: ["-c", "sandbox_workspace_write.network_access=false"] },
     { extraArgs: ["--config=sandbox_workspace_write.network_access=false"] },
     { args: ["-csandbox_workspace_write.network_access=false"] },
     { extraArgs: ["-c", "sandbox_workspace_write.network_access=true", "-c", "sandbox_workspace_write.network_access=false"] },
   ])("preserves explicit ACP network denial %j", (config) => {
     expect(buildCodexAcpConfig(config)).toMatchObject({
-      env: { PAPERCLIP_CODEX_ACP_NETWORK_ACCESS: "false" },
+      env: { ORCHESTRATOR_CODEX_ACP_NETWORK_ACCESS: "false" },
     });
   });
 
@@ -579,7 +579,7 @@ describe("codex_local ACP lane", () => {
     const sharedCodexHome = path.join(root, "shared-codex-home");
     const managedAgentHome = path.join(
       root,
-      "paperclip-home",
+      "orchestrator-home",
       "instances",
       "test",
       "companies",
@@ -628,7 +628,7 @@ describe("codex_local ACP lane", () => {
     const sharedCodexHome = path.join(root, "shared-codex-home");
     const managedAgentHome = path.join(
       root,
-      "paperclip-home",
+      "orchestrator-home",
       "instances",
       "test",
       "companies",
@@ -660,7 +660,7 @@ describe("codex_local ACP lane", () => {
       expect.objectContaining({
         code: "codex_acp_credentials_missing",
         level: "warn",
-        message: expect.stringContaining("Paperclip server"),
+        message: expect.stringContaining("Orchestrator server"),
         hint: expect.stringContaining("separate Codex/chat session"),
       }),
     );
@@ -671,7 +671,7 @@ describe("codex_local ACP lane", () => {
     const sharedCodexHome = path.join(root, "shared-codex-home");
     const managedAgentHome = path.join(
       root,
-      "paperclip-home",
+      "orchestrator-home",
       "instances",
       "test",
       "companies",
@@ -750,7 +750,7 @@ describe("codex_local ACP lane", () => {
         modelReasoningEffort: "high",
         fastMode: true,
         promptTemplate: "Do the assigned work.",
-        paperclipRuntimeSkills: [skill],
+        orchestratorRuntimeSkills: [skill],
         paperclipSkillSync: { desiredSkills: [skill.key] },
       },
       onMeta: async (payload: AdapterInvocationMeta) => {
@@ -816,7 +816,7 @@ describe("codex_local ACP lane", () => {
     // The adapter receives server-rendered fields. Keep the server builder's
     // own tests in the server package; adapter packages compile independently.
     const assignmentMarkdown = [
-      "Paperclip task context:",
+      "Orchestrator task context:",
       `- Issue: ${JSON.stringify(issue.identifier)}`,
       `- Title: ${JSON.stringify(issue.title)}`,
       "", "Issue description:", "```text", issue.description, "```",
@@ -828,8 +828,8 @@ describe("codex_local ACP lane", () => {
     const result = await execute(buildContext(root, {
       context: {
         issueId: issue.id,
-        paperclipTaskMarkdown: historicalMarkdown,
-        paperclipTaskMarkdownAssignment: assignmentMarkdown,
+        orchestratorTaskMarkdown: historicalMarkdown,
+        orchestratorTaskMarkdownAssignment: assignmentMarkdown,
         paperclipWake: {
           reason: "issue_commented",
           issue: { ...issue, status: "in_progress" },
@@ -841,7 +841,7 @@ describe("codex_local ACP lane", () => {
           commentWindow: { requestedCount: 2, includedCount: 2, missingCount: 0 },
           fallbackFetchNeeded: false,
         },
-        paperclipTurnContext: {
+        orchestratorTurnContext: {
           version: 1,
           assignment: { owner: "task_markdown" },
           events: {
@@ -893,7 +893,7 @@ describe("codex_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipTaskMarkdown: "Task context",
+          orchestratorTaskMarkdown: "Task context",
           paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
@@ -973,7 +973,7 @@ describe("codex_local ACP lane", () => {
     // the host managed home; it is NOT the host CODEX_HOME.
     expect(remappedCodexHome).not.toBe(sourceHome);
     expect(remappedCodexHome).not.toBe(sharedHostHome);
-    expect(remappedCodexHome).toContain(".paperclip-runtime");
+    expect(remappedCodexHome).toContain(".orchestrator-runtime");
     // Seeded: the credential materialized into the in-sandbox home (the local
     // runner uses the host FS, so the in-sandbox path is a real host path).
     await expect(fs.readFile(path.join(remappedCodexHome, "auth.json"), "utf8")).resolves.toContain(
@@ -1353,8 +1353,8 @@ describe("codex_local ACP lane", () => {
     expect(result.exitCode).toBe(0);
     expect(mockCreateWorkspaceRestoreTeardown).toHaveBeenCalledWith(
       expect.objectContaining({
-        startMessage: "[paperclip] Restoring workspace changes and Codex auth from the sandbox.\n",
-        failurePrefix: "[paperclip] Codex ACP teardown restore/copy-back failed",
+        startMessage: "[orchestrator] Restoring workspace changes and Codex auth from the sandbox.\n",
+        failurePrefix: "[orchestrator] Codex ACP teardown restore/copy-back failed",
       }),
     );
   });
@@ -1434,7 +1434,7 @@ describe("resolveCodexAcpBillingIdentity", () => {
   it.each([["openrouter", "api_key", "openrouter"], ["custom", "api_key", "unknown"], ["local", "none", "unknown"]])("classifies managed %s/%s independently of host authentication", (kind, auth, biller) => {
     expect(resolveCodexAcpBillingIdentity({ config: {
       managedAiRouting: { kind, auth },
-      env: { OPENAI_API_KEY: "", PAPERCLIP_AI_PROVIDER_KEY: auth === "none" ? "" : "fixture" },
+      env: { OPENAI_API_KEY: "", ORCHESTRATOR_AI_PROVIDER_KEY: auth === "none" ? "" : "fixture" },
     } })).toEqual({ provider: "openai", biller, billingType: "api" });
   });
   const originalOpenAiKey = process.env.OPENAI_API_KEY;

@@ -64,7 +64,7 @@
       "normalizedSessionId": "session_replay_interrupted", "eventType": "run.result.proposed", "schemaVersion": 1,
       "priority": 0, "emittedAt": "2026-08-07T12:20:00.070Z",
       "payload": {
-        "schema": "paperclip.run_result.v1", "reportedWorkDisposition": "yielded", "summary": "The turn was interrupted.",
+        "schema": "orchestrator.run_result.v1", "reportedWorkDisposition": "yielded", "summary": "The turn was interrupted.",
         "completionClaim": { "contractRevision": "replay-contract-v1", "objectiveSatisfied": false, "criteria": [], "remainingWork": [{ "description": "Resume the interrupted turn", "blocksCompletion": true }] },
         "evidence": [], "verification": [], "attentionRequests": [], "artifacts": [],
         "continuation": { "kind": "same_agent", "summary": "Resume in the same normalized session", "idempotencyKey": "resume_replay_interrupted" }
@@ -82,7 +82,7 @@
     { "schema": "paperclip.runtime_request.v1", "requestKind": "runtime", "requestId": "request_interrupted_permission", "type": "permission", "status": "pending", "prompt": "Allow the fake command?" }
   ],
   "result": {
-    "schema": "paperclip.run_result.v1", "reportedWorkDisposition": "yielded", "summary": "The turn was interrupted.",
+    "schema": "orchestrator.run_result.v1", "reportedWorkDisposition": "yielded", "summary": "The turn was interrupted.",
     "completionClaim": { "contractRevision": "replay-contract-v1", "objectiveSatisfied": false, "criteria": [], "remainingWork": [{ "description": "Resume the interrupted turn", "blocksCompletion": true }] },
     "evidence": [], "verification": [], "attentionRequests": [], "artifacts": [],
     "continuation": { "kind": "same_agent", "summary": "Resume in the same normalized session", "idempotencyKey": "resume_replay_interrupted" }

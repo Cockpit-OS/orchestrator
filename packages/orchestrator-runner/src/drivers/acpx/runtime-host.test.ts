@@ -13,8 +13,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   NATIVE_RUNTIME_ASSET_SCHEMA,
-  PAPERCLIP_EXECUTION_PROMPT,
-  PAPERCLIP_EXECUTION_PROMPT_REVISION,
+  ORCHESTRATOR_EXECUTION_PROMPT,
+  ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
   canonicalNativeRuntimeContextDigest,
   nativeRuntimePromptDigest,
   type NativeRuntimeContextSnapshot,
@@ -241,7 +241,7 @@ describe("ACPX runtime host", () => {
     const digest = "0".repeat(64);
     const bundle = {schema:NATIVE_RUNTIME_ASSET_SCHEMA,digest,manifestDigest:digest,
       rootPath:join(fixture.root,"missing-assigned-skill"),fileCount:1,totalBytes:1};
-    const snapshot = {prompt:{revision:PAPERCLIP_EXECUTION_PROMPT_REVISION,text:PAPERCLIP_EXECUTION_PROMPT,digest:nativeRuntimePromptDigest()},
+    const snapshot = {prompt:{revision:ORCHESTRATOR_EXECUTION_PROMPT_REVISION,text:ORCHESTRATOR_EXECUTION_PROMPT,digest:nativeRuntimePromptDigest()},
       instructions:{entryPath:"AGENTS.md",bundle},skills:[{key:"assigned",runtimeName:"assigned",versionId:"v1",bundle}],
       mcp:{assignmentSetId:"none",digest,bindingId:null}};
     const context = {...snapshot,aggregateDigest:canonicalNativeRuntimeContextDigest(snapshot)};
@@ -273,7 +273,7 @@ describe("ACPX runtime host", () => {
     const fixture = await hostFixture();
     const openRuntime = vi.fn(), prepareSandbox = vi.fn();
     await expect(AcpxRuntimeHost.open({ ...fixture.options, agent: "codex", model: "gpt-5.6-sol", permissionMode: "approve-all",
-      environment: { HOME: fixture.root, PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" },
+      environment: { HOME: fixture.root, ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" },
     }, fixture.dependencies({ openRuntime, prepareSandbox }))).rejects.toThrow("cannot protect Runner state");
     expect(prepareSandbox).not.toHaveBeenCalled();
     expect(openRuntime).not.toHaveBeenCalled();
@@ -283,16 +283,16 @@ describe("ACPX runtime host", () => {
     const fixture = await hostFixture();
     const openRuntime = vi.fn();
     await expect(AcpxRuntimeHost.open({ ...fixture.options, agent, model: "explicit-test-model", permissionMode: "approve-all",
-      providerPolicy: { readOnly: true }, environment: { HOME: fixture.root, PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" },
+      providerPolicy: { readOnly: true }, environment: { HOME: fixture.root, ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" },
     }, fixture.dependencies({ openRuntime }))).rejects.toThrow("preconfigured ACPX read-only execution is not supported");
     expect(openRuntime).not.toHaveBeenCalled();
   });
 
-  it.each(["approve-reads", "approve-paperclip", "deny-all"] as const)("rejects unqualified preconfigured permission mode %s before admission", async permissionMode => {
+  it.each(["approve-reads", "approve-orchestrator", "deny-all"] as const)("rejects unqualified preconfigured permission mode %s before admission", async permissionMode => {
     const fixture = await hostFixture();
     const openRuntime = vi.fn();
     await expect(AcpxRuntimeHost.open({ ...fixture.options, agent: "claude", model: "claude-sonnet-5", permissionMode,
-      environment: { HOME: fixture.root, PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" },
+      environment: { HOME: fixture.root, ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" },
     }, fixture.dependencies({ openRuntime }))).rejects.toThrow("requires ACPX approve-all");
     expect(openRuntime).not.toHaveBeenCalled();
   });
@@ -302,20 +302,20 @@ describe("ACPX runtime host", () => {
     const home = join(fixture.root, "user-home");
     await mkdir(home);
     const config = join(home, "user-mcp.json");
-    const contents = '{"mcpServers":{"paperclip":{"url":"http://127.0.0.1:3211/user"}}}';
+    const contents = '{"mcpServers":{"orchestrator":{"url":"http://127.0.0.1:3211/user"}}}';
     await writeFile(config, contents);
     const model = agent === "claude" ? "claude-sonnet-5" : "gpt-6.1-sol";
     const names: string[] = [];
     for (let attempt = 0; attempt < 2; attempt++) {
       const host = await AcpxRuntimeHost.open({ ...fixture.options, agent, model, permissionMode: "approve-all",
-        environment: { HOME: home, PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" },
+        environment: { HOME: home, ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" },
         semanticTools: { tools: [], handler: async () => ({}) },
       }, fixture.dependencies({ openRuntime: async options => {
         names.push(options.mcpServers[0]!.name);
         return runtimePort({ getStatus: async () => ({ models: { currentModelId: model } }) });
       } }));
       try {
-        expect(names.at(-1)).toMatch(/^paperclip_runner_[a-f0-9]{16}$/);
+        expect(names.at(-1)).toMatch(/^orchestrator_runner_[a-f0-9]{16}$/);
         expect(await readFile(config, "utf8")).toBe(contents);
       } finally { await host.close({ reason: "private namespace verified" }); }
     }
@@ -356,7 +356,7 @@ describe("ACPX runtime host", () => {
     await writeFile(auth, '{"user_owned":true}');
     const stageCredential = vi.fn();
     const options = { ...fixture.options, agent: "claude" as const, model: "claude-sonnet-5", permissionMode: "approve-all" as const,
-      environment: { HOME: home, CLAUDE_CONFIG_DIR: claudeHome, PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" } };
+      environment: { HOME: home, CLAUDE_CONFIG_DIR: claudeHome, ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" } };
     const opened: AcpxRuntimeHost[] = [];
     try {
       for (const normalizedSessionId of ["session-one", "session-two"]) {
@@ -373,9 +373,9 @@ describe("ACPX runtime host", () => {
   });
 
   it.each([
-    { PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned" },
-    { PAPERCLIP_NATIVE_MCP_NAME: "paperclip", PAPERCLIP_NATIVE_MCP_URL: "http://127.0.0.1:3211/mcp", PAPERCLIP_NATIVE_MCP_TOKEN: "x".repeat(40) },
-    { PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned", PAPERCLIP_NATIVE_MCP_URL: "http://external.example/mcp", PAPERCLIP_NATIVE_MCP_TOKEN: "x".repeat(40) },
+    { ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned" },
+    { ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator", ORCHESTRATOR_NATIVE_MCP_URL: "http://127.0.0.1:3211/mcp", ORCHESTRATOR_NATIVE_MCP_TOKEN: "x".repeat(40) },
+    { ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned", ORCHESTRATOR_NATIVE_MCP_URL: "http://external.example/mcp", ORCHESTRATOR_NATIVE_MCP_TOKEN: "x".repeat(40) },
   ])("rejects invalid assigned connection bindings before runtime launch", async (environment) => {
     const fixture = await hostFixture();
     const openRuntime = vi.fn();
@@ -449,7 +449,7 @@ describe("ACPX runtime host", () => {
   it.each(["deny-all", "approve-all"] as const)("admits the compact assigned MCP catalog through PRP with %s policy", async permissionMode => {
     const fixture = await hostFixture();
     const runtimeContext = { skills: [], mcp: { bindingId: "assigned-run" } } as unknown as NativeRuntimeContextSnapshot;
-    const catalog = ["paperclip_search_assigned_tools", "paperclip_call_assigned_tool"].map(name => ({ name, inputSchema: { type: "object" } }));
+    const catalog = ["orchestrator_search_assigned_tools", "orchestrator_call_assigned_tool"].map(name => ({ name, inputSchema: { type: "object" } }));
     const readOnly = permissionMode === "deny-all";
     const handler = vi.fn(async () => ({ value: "assigned result" }));
     let bridge: { url: string; bearerToken: string } | undefined;
@@ -458,8 +458,8 @@ describe("ACPX runtime host", () => {
       semanticTools: { tools: catalog, handler } };
     const openRuntime = vi.fn(async (launch: AcpxRuntimePortOpenOptions) => {
       expect(launch.permissionMode).toBe(permissionMode);
-      expect(launch.launchEnvironment.PAPERCLIP_RUNNER_HOME_MODE).toBeUndefined();
-      expect(launch.mcpServers.map(server => server.name)).toEqual(["paperclip"]);
+      expect(launch.launchEnvironment.ORCHESTRATOR_RUNNER_HOME_MODE).toBeUndefined();
+      expect(launch.mcpServers.map(server => server.name)).toEqual(["orchestrator"]);
       if (!("url" in launch.mcpServers[0])) throw new Error("missing tool bridge");
       bridge = launch.mcpServers[0];
       return runtimePort({ getStatus: async () => ({ models: { currentModelId: "claude-sonnet-5" } }) });
@@ -493,9 +493,9 @@ describe("ACPX runtime host", () => {
       agent: "claude", model: "claude-sonnet-5",
       permissionMode: "approve-reads",
       environment: {
-        PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned",
-        PAPERCLIP_NATIVE_MCP_URL: "http://127.0.0.1:3211/mcp/gateway",
-        PAPERCLIP_NATIVE_MCP_TOKEN: "fixture-gateway-token-".repeat(3),
+        ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned",
+        ORCHESTRATOR_NATIVE_MCP_URL: "http://127.0.0.1:3211/mcp/gateway",
+        ORCHESTRATOR_NATIVE_MCP_TOKEN: "fixture-gateway-token-".repeat(3),
       },
       semanticTools: { tools: [], handler: async () => ({}) },
     }, fixture.dependencies({ openRuntime: async (options) => {
@@ -503,8 +503,8 @@ describe("ACPX runtime host", () => {
       return runtimePort({ getStatus: async () => ({ models: { currentModelId: "claude-sonnet-5" } }) });
     } }));
     try {
-      expect(servers.map(server => server.name)).toEqual(["paperclip", "paperclip-assigned"]);
-      expect(servers[1]).toEqual({ name: "paperclip-assigned", url: "http://127.0.0.1:3211/mcp/gateway",
+      expect(servers.map(server => server.name)).toEqual(["orchestrator", "orchestrator-assigned"]);
+      expect(servers[1]).toEqual({ name: "orchestrator-assigned", url: "http://127.0.0.1:3211/mcp/gateway",
         bearerToken: "fixture-gateway-token-".repeat(3), runnerOwned: true });
     } finally { await host.close({ reason: "gateway test complete" }); }
   });
@@ -519,7 +519,7 @@ describe("ACPX runtime host", () => {
     let servers: AcpxRuntimePortOpenOptions["mcpServers"] = [];
     const host = await AcpxRuntimeHost.open({ ...fixture.options, agent: "claude", model: "claude-sonnet-5",
       permissionMode: "approve-reads", providerPolicy: { readOnly },
-      environment: { PAPERCLIP_NATIVE_MCP_STDIO: JSON.stringify([binding]), PAPERCLIP_NATIVE_MCP_PROXY: "/verified/runnerd" },
+      environment: { ORCHESTRATOR_NATIVE_MCP_STDIO: JSON.stringify([binding]), ORCHESTRATOR_NATIVE_MCP_PROXY: "/verified/runnerd" },
     }, fixture.dependencies({ openRuntime: async options => {
       servers = options.mcpServers;
       return runtimePort({ getStatus: async () => ({ models: { currentModelId: "claude-sonnet-5" } }) });
@@ -532,8 +532,8 @@ describe("ACPX runtime host", () => {
   });
 
   it.each([
-    ["approve-reads", ["mcp__paperclip__get_task_context"]],
-    ["approve-paperclip", ["mcp__paperclip__create_task", "mcp__paperclip__get_task_context", "mcp__paperclip__reassign_task", "mcp__paperclip__write_document"]],
+    ["approve-reads", ["mcp__orchestrator__get_task_context"]],
+    ["approve-orchestrator", ["mcp__orchestrator__create_task", "mcp__orchestrator__get_task_context", "mcp__orchestrator__reassign_task", "mcp__orchestrator__write_document"]],
     ["deny-all", undefined],
   ] as const)("binds exact assigned Claude tools to %s before provider launch", async (permissionMode, allow) => {
     const fixture = await hostFixture();
@@ -545,7 +545,7 @@ describe("ACPX runtime host", () => {
         ));
         expect(settings.permissions).toEqual(allow ? { allow } : undefined);
         expect(options.mcpServers).toMatchObject([
-          { name: "paperclip", runnerOwned: true },
+          { name: "orchestrator", runnerOwned: true },
         ]);
         return runtimePort({
           getStatus: async () => ({ models: { currentModelId: "claude-sonnet-5" } }),
@@ -587,8 +587,8 @@ describe("ACPX runtime host", () => {
     };
     const snapshot = {
       prompt: {
-        revision: PAPERCLIP_EXECUTION_PROMPT_REVISION,
-        text: PAPERCLIP_EXECUTION_PROMPT,
+        revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
+        text: ORCHESTRATOR_EXECUTION_PROMPT,
         digest: nativeRuntimePromptDigest(),
       },
       instructions: { entryPath: "AGENTS.md", bundle },
@@ -639,7 +639,7 @@ describe("ACPX runtime host", () => {
           dependencies,
         );
         let message = JSON.stringify({
-          schema: "paperclip.native-model-envelope.v2",
+          schema: "orchestrator.native-model-envelope.v2",
           task: { description: "Use /assigned", prompt: "A new direct user request" },
           interactionResponses: index ? [{ response: { status: "accepted" } }] : [],
         });
@@ -669,7 +669,7 @@ describe("ACPX runtime host", () => {
           dependencies,
         );
         const message = JSON.stringify({
-          schema: "paperclip.native-model-envelope.v3",
+          schema: "orchestrator.native-model-envelope.v3",
           requestedSkills: ["assigned"],
           task: {
             identifier: "PAP-1",
@@ -691,7 +691,7 @@ describe("ACPX runtime host", () => {
         { ...options, runtimeContext: context }, dependencies,
       );
       const ordinaryMessage = JSON.stringify({
-        schema: "paperclip.native-model-envelope.v2",
+        schema: "orchestrator.native-model-envelope.v2",
         task: { description: "An ordinary task", prompt: "Mention /assigned in a note" },
       });
       ordinary.startTurn({ text: ordinaryMessage, requestId: "ordinary-task" });
@@ -703,7 +703,7 @@ describe("ACPX runtime host", () => {
         { ...options, runtimeContext: context }, dependencies,
       );
       const ordinaryPreparedMessage = JSON.stringify({
-        schema: "paperclip.native-model-envelope.v3",
+        schema: "orchestrator.native-model-envelope.v3",
         requestedSkills: [],
         task: {
           identifier: "PAP-2",
@@ -886,7 +886,7 @@ describe("ACPX runtime host", () => {
           agent: "codex",
           model: "gpt-5.6-sol",
           permissionMode: "deny-all",
-          environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+          environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
           signal: controller.signal,
         },
         fixture.dependencies({ openRuntime }),
@@ -901,7 +901,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: credentialHome,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     );
@@ -915,7 +915,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "deny-all",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       },
       fixture.dependencies({ openRuntime: async () => retryRuntime }),
     );
@@ -1000,7 +1000,7 @@ describe("ACPX runtime host", () => {
           model: "gpt-5.6-sol",
           permissionMode: "approve-reads",
           environment: {
-            PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}",
+            ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}",
           },
           assertWorkspaceHeld,
         },
@@ -1019,7 +1019,7 @@ describe("ACPX runtime host", () => {
     let bridge: Extract<AcpxRuntimePortOpenOptions["mcpServers"][number], { url: string }> | undefined;
     const environment = agent === "claude" ? { ANTHROPIC_API_KEY: "fixture-not-a-real-credential" }
       : agent === "copilot" ? { COPILOT_GITHUB_TOKEN: "fixture-not-a-real-credential" }
-        : { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" };
+        : { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" };
     const host = await AcpxRuntimeHost.open({
       ...fixture.options, agent, model, permissionMode: "deny-all", environment,
       semanticTools: { tools: [{ name: "set_task_title", inputSchema: { type: "object", properties: {} } }], handler: async () => ({}) },
@@ -1034,7 +1034,7 @@ describe("ACPX runtime host", () => {
       });
       const listed = await response.json() as { result: { tools: Array<{ name: string; _meta?: Record<string, unknown> }> } };
       expect(listed.result.tools.filter(tool => tool._meta?.["anthropic/alwaysLoad"] === true).map(({ name }) => name))
-        .toEqual(agent === "claude" ? ["set_task_title", "paperclip_finish", "paperclip_block"] : []);
+        .toEqual(agent === "claude" ? ["set_task_title", "orchestrator_finish", "orchestrator_block"] : []);
     } finally { await host.close({ reason: "tool preload verified" }); }
   });
 
@@ -1056,8 +1056,8 @@ describe("ACPX runtime host", () => {
       const receipt = readNativeSemanticReceipt({ contents: body.result.content });
       expect(receipt).not.toBeNull();
       expect(events).toHaveLength(1);
-      expect(events[0]!.payload).toMatchObject({ category: "paperclip_semantic_tool_receipt_v2", provenance: { sessionId: "backend-1", turnId: "turn-1" },
-        details: expect.arrayContaining([{ name: "schema", value: "paperclip.semantic_tool_receipt.v2" }, { name: "normalizedInputSha256", value: "null" }, { name: "callIdentitySha256", value: receipt!.callIdentitySha256 }, { name: "resultSha256", value: receipt!.resultSha256 }]) });
+      expect(events[0]!.payload).toMatchObject({ category: "orchestrator_semantic_tool_receipt_v2", provenance: { sessionId: "backend-1", turnId: "turn-1" },
+        details: expect.arrayContaining([{ name: "schema", value: "orchestrator.semantic_tool_receipt.v2" }, { name: "normalizedInputSha256", value: "null" }, { name: "callIdentitySha256", value: receipt!.callIdentitySha256 }, { name: "resultSha256", value: receipt!.resultSha256 }]) });
     } finally { await host.close({ reason: "receipt forwarding verified" }); }
     await expect(fetch(bridge!.url)).rejects.toThrow();
   });
@@ -1074,7 +1074,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "deny-all",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
         semanticTools: {
           tools: [
             {
@@ -1100,7 +1100,7 @@ describe("ACPX runtime host", () => {
     );
 
     expect(bridge).toMatchObject({
-      name: "paperclip",
+      name: "orchestrator",
       runnerOwned: true,
     });
     expect(new URL(bridge!.url).hostname).toBe("127.0.0.1");
@@ -1399,11 +1399,11 @@ describe("ACPX runtime host", () => {
     let home = "";
     await expect(AcpxRuntimeHost.open({
       ...fixture.options, agent: "grok", model: "grok-4.7", permissionMode: "approve-reads",
-      environment: { PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET: JSON.stringify({ "https://accounts.x.ai::11111111-1111-4111-8111-111111111111": { key: "test-expired", refresh_token: "test-refresh" } }) },
+      environment: { ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET: JSON.stringify({ "https://accounts.x.ai::11111111-1111-4111-8111-111111111111": { key: "test-expired", refresh_token: "test-refresh" } }) },
     }, fixture.dependencies({ openRuntime: async (options) => {
       home = options.launchEnvironment.GROK_HOME!;
       expect(options.permissionMode).toBe("approve-reads");
-      expect(options.launchEnvironment).not.toHaveProperty("PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET");
+      expect(options.launchEnvironment).not.toHaveProperty("ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET");
       expect(await readFile(join(home, "auth.json"), "utf8")).toContain("test-expired");
       throw new Error(failure);
     } }))).rejects.toThrow(failure);
@@ -1424,7 +1424,7 @@ describe("ACPX runtime host", () => {
           model: "gpt-5.6-sol",
           permissionMode: "approve-all",
           environment: {
-            PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET:
+            ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET:
               '{"tokens":{"access_token":"canary"}}',
           },
         },
@@ -1468,7 +1468,7 @@ describe("ACPX runtime host", () => {
           model: "gpt-5.6-sol",
           permissionMode: "approve-all",
           environment: {
-            PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET:
+            ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET:
               '{"owner":"failed-admission"}',
           },
         },
@@ -1490,7 +1490,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: credentialHome,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     ).rejects.toThrow("already has an active lease");
@@ -1507,7 +1507,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: credentialHome,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     );
@@ -1534,7 +1534,7 @@ describe("ACPX runtime host", () => {
           agent: "codex",
           model: "gpt-5.6-sol",
           permissionMode: "approve-all",
-          environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+          environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
         },
         dependencies,
       ),
@@ -1575,7 +1575,7 @@ describe("ACPX runtime host", () => {
           agent: "codex",
           model: "gpt-5.6-sol",
           permissionMode: "approve-all",
-          environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+          environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
         },
         dependencies,
       ),
@@ -1613,7 +1613,7 @@ describe("ACPX runtime host", () => {
         model: "gpt-5.6-sol",
         permissionMode: "approve-all",
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}",
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}",
         },
       },
       fixture.dependencies({ openRuntime: async () => runtime }),
@@ -1628,7 +1628,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: join(host.runtimeRoot(), "codex-home"),
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     ).rejects.toThrow("already has an active lease");
@@ -1642,7 +1642,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: join(host.runtimeRoot(), "codex-home"),
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     );
@@ -1664,7 +1664,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "approve-all",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       },
       fixture.dependencies({ openRuntime: async () => runtime }),
     );
@@ -1680,7 +1680,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: credentialHome,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     ).rejects.toThrow("already has an active lease");
@@ -1697,7 +1697,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: credentialHome,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     );
@@ -1720,7 +1720,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "approve-all",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       },
       fixture.dependencies({ openRuntime: async () => runtime }),
     );
@@ -1755,7 +1755,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "approve-all",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       },
       fixture.dependencies({ openRuntime: async () => runtime }),
     );
@@ -1787,7 +1787,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "approve-reads",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       },
       fixture.dependencies({ openRuntime: async () => runtime }),
     );
@@ -1835,7 +1835,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "approve-reads",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       },
       fixture.dependencies({ openRuntime: async () => runtime }),
     );
@@ -1865,7 +1865,7 @@ describe("ACPX runtime host", () => {
     let observed: Record<string, unknown> | undefined;
     const host = await AcpxRuntimeHost.open({
       ...fixture.options, agent: "codex", model: "gpt-5.6-sol", permissionMode: "approve-reads",
-      environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" }, clientCapabilities,
+      environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" }, clientCapabilities,
     }, fixture.dependencies({ openRuntime: async (options) => { observed = options.clientCapabilities; return runtime; } }));
     expect(observed).toEqual(clientCapabilities);
     expect(observed).not.toBe(clientCapabilities);
@@ -1890,7 +1890,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "approve-reads",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       },
       fixture.dependencies({ openRuntime: async () => runtime }),
     );
@@ -1918,7 +1918,7 @@ describe("ACPX runtime host", () => {
           agent: "codex",
           model: "gpt-5.6-sol",
           permissionMode: "approve-reads",
-          environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+          environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
         },
         fixture.dependencies({ openRuntime: async () => runtime }),
       );
@@ -1957,7 +1957,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "approve-reads",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       },
       fixture.dependencies({ openRuntime: async () => runtime }),
     );
@@ -1974,7 +1974,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: credentialHome,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     ).rejects.toThrow("already has an active lease");
@@ -2013,7 +2013,7 @@ describe("ACPX runtime host", () => {
         agent: "codex",
         model: "gpt-5.6-sol",
         permissionMode: "approve-reads",
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       },
       dependencies,
     );
@@ -2204,7 +2204,7 @@ describe("ACPX runtime host", () => {
           model: "gpt-5.6-sol",
           permissionMode: "deny-all",
           environment: {
-            PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}",
+            ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}",
           },
           signal: controller.signal,
           semanticTools: {
@@ -2228,7 +2228,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: credentialHome,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     ).rejects.toThrow("already has an active lease");
@@ -2243,7 +2243,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: credentialHome,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     ).rejects.toThrow("already has an active lease");
@@ -2260,7 +2260,7 @@ describe("ACPX runtime host", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: credentialHome,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     );

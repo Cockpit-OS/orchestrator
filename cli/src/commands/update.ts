@@ -81,7 +81,7 @@ export function detectInstallMode(executablePath = process.argv[1] ?? "", paths 
   if (manifest && isManagedExecutable(resolved, manifest, paths)) return "managed";
   const normalized = resolved.split(path.sep).join("/");
   if (normalized.includes("/.npm/_npx/") || normalized.includes("/node_modules/.cache/npx/")) return "npx";
-  if (normalized.includes("/node_modules/paperclipai/")) return "global-npm";
+  if (normalized.includes("/node_modules/cockpit-orchestrator/")) return "global-npm";
   let cursor = path.dirname(resolved);
   while (cursor !== path.dirname(cursor)) {
     if (fs.existsSync(path.join(cursor, ".git"))) return "source";
@@ -224,7 +224,7 @@ export async function updateCommand(options: UpdateOptions, overrides: Partial<D
     if (comparison < 0 && options.yes !== true) { const confirmed = await (overrides.confirm ?? defaultConfirm)(`Downgrade cockpit-orchestrator from ${currentVersion} to ${targetVersion}?`); if (!confirmed) throw new Error("Downgrade cancelled. Re-run with --yes to confirm explicitly."); }
     const args = ["install", "-g", `cockpit-orchestrator@${targetVersion}`, `--registry=${PUBLIC_NPM_REGISTRY}`, `--@cockpit-orchestrator:registry=${PUBLIC_NPM_REGISTRY}`]; console.log(`Running: npm ${args.join(" ")}`);
     if (!options.dryRun) {
-      const npmConfigDir = fs.mkdtempSync(path.join(os.tmpdir(), "paperclip-npm-"));
+      const npmConfigDir = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-npm-"));
       const npmUserConfigPath = path.join(npmConfigDir, "npmrc");
       try {
         fs.writeFileSync(npmUserConfigPath, `registry=${PUBLIC_NPM_REGISTRY}\n@cockpit-orchestrator:registry=${PUBLIC_NPM_REGISTRY}\n`, { mode: 0o600 });

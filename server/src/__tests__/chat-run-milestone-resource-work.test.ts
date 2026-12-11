@@ -12,7 +12,7 @@ import { chatCredentialMutationLease } from "../services/chat-credential-mutatio
 import { createChatResourceReconciliation } from "../services/chat-channels/resource-reconciliation.js";
 import { idleWorkSnapshot } from "../services/task-admission.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_MILESTONE_RESOURCE_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_MILESTONE_RESOURCE_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("chat milestones after resource recovery", () => {
   let db: ReturnType<typeof createDb>;

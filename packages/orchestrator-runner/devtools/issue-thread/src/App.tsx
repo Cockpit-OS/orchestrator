@@ -28,15 +28,15 @@ import { parseCapabilityRoute, capabilityRouteHref, type CapabilityRoute } from 
 import { SurfaceNav, type CapabilityChatHistoryItem } from "./SurfaceNav";
 import { EvalAssertions, TurnGroup, type EvalAssertion } from "./ThreadItems";
 
-const PANEL_OPEN_KEY = "paperclip-runner.capability.panel.open";
+const PANEL_OPEN_KEY = "orchestrator-runner.capability.panel.open";
 /**
  * The clean room keeps its own panel preference. Evidence is collapsed by
  * default there on purpose (revision 5: "the default view reads as plain
  * chat"), and inheriting an explorer session's opened drawer would quietly
  * break that on the very first visit.
  */
-const CHAT_PANEL_OPEN_KEY = "paperclip-runner.capability.chat.panel.open";
-const PANEL_WIDTH_KEY = "paperclip-runner.capability.panel.width";
+const CHAT_PANEL_OPEN_KEY = "orchestrator-runner.capability.chat.panel.open";
+const PANEL_WIDTH_KEY = "orchestrator-runner.capability.panel.width";
 const PANEL_MIN = 320;
 const PANEL_MAX = 960;
 /** Play-all cadence for the replay strip (§6); slow enough to read a turn. */
@@ -50,8 +50,8 @@ const PENDING_ANNOUNCEMENT = "A request is waiting for your answer.";
 const ANSWERED_ANNOUNCEMENT = "Your answer was recorded.";
 const SETTLED_ANNOUNCEMENT = "The pending request is resolved.";
 const SCENARIOS = ["hb-baseline", "dp-documents", "ix-interactions", "ar-artifacts", "wc-workspace-changes", "fr-file-reference", "pe-structured-plan", "te-command-execution", "mp-mcp-progress", "rs-web-research", "da-subagent-delegation", "mr-model-routing", "cc-context-compaction", "ag-generated-artifact", "rv-review-mode", "hk-hook-lifecycle", "mc-memory-citations", "sr-safety-review", "ti-terminal-input", "wt-intentional-wait", "pn-provider-notices", "ax-acpx-lifecycle", "ax-acpx-permissions", "ax-acpx-tools", "ax-acpx-events", "ax-acpx-failures"];
-const CHAT_HISTORY_KEY = "paperclip-runner.capability.chat.history.v1";
-const CHAT_HARNESS_KEY = "paperclip-runner.capability.chat.harness.v1";
+const CHAT_HISTORY_KEY = "orchestrator-runner.capability.chat.history.v1";
+const CHAT_HARNESS_KEY = "orchestrator-runner.capability.chat.harness.v1";
 const MODEL_PRESETS = {
   codex: ["gpt-5.4-mini", "gpt-5.4"],
   opencode: ["openrouter/deepseek/deepseek-v4-flash-0731"],
@@ -125,7 +125,7 @@ interface EmbeddedEvalReport {
 }
 
 declare global {
-  interface Window { __PAPERCLIP_EVAL_REPORT__?: EmbeddedEvalReport }
+  interface Window { __ORCHESTRATOR_EVAL_REPORT__?: EmbeddedEvalReport }
 }
 
 interface StoredChatSession {
@@ -260,8 +260,8 @@ function currentTurnActivity(snapshot: CapabilityIssueThreadSnapshot): string {
   );
   if (activity?.kind === "tool_activity") {
     return activity.status === "running"
-      ? `Paperclip tool · ${activity.operationId}`
-      : `Paperclip tool completed · ${activity.operationId}`;
+      ? `Orchestrator tool · ${activity.operationId}`
+      : `Orchestrator tool completed · ${activity.operationId}`;
   }
   if (activity?.kind === "progress_activity") return activity.summary;
   if (activity?.kind === "agent_message") return `Receiving ${harness} response`;
@@ -296,19 +296,19 @@ function useLayout(): "side" | "overlay" | "segment" {
 }
 
 export function App() {
-  const embeddedEval = window.__PAPERCLIP_EVAL_REPORT__ ?? null;
+  const embeddedEval = window.__ORCHESTRATOR_EVAL_REPORT__ ?? null;
   const route = useRoute();
   const chat = route.surface === "chat";
   const layout = useLayout();
 
   useEffect(() => {
     if (embeddedEval !== null) {
-      document.title = `${embeddedEval.passed ? "✓" : "✕"} ${embeddedEval.caseId} · paperclip-runner eval`;
+      document.title = `${embeddedEval.passed ? "✓" : "✕"} ${embeddedEval.caseId} · orchestrator-runner eval`;
       return;
     }
     document.title = chat
-      ? "🫧 Mock Paperclip · Issue thread"
-      : "🧯 Mock Paperclip · Issue thread";
+      ? "🫧 Mock Orchestrator · Issue thread"
+      : "🧯 Mock Orchestrator · Issue thread";
   }, [chat, embeddedEval]);
 
   const [snapshot, setSnapshot] = useState<CapabilityIssueThreadSnapshot | null>(null);
@@ -1369,13 +1369,13 @@ export function App() {
                     <p>
                       This is a blank thread on a brand-new mock tenant:{" "}
                       <strong>{snapshot.issue.identifier}</strong> in{" "}
-                      <strong>Mock Paperclip (clean room)</strong>. Nothing has been said, called, or
+                      <strong>Mock Orchestrator (clean room)</strong>. Nothing has been said, called, or
                       recorded yet.
                     </p>
                     <p className="pit-muted">
                       Your first message starts a real {snapshot.identity.agentLabel.replace(/^Real /, "")} turn through real runnerd. The agent may
                       call the semantic tools this session exposes, and every record it creates lands
-                      in the mock control plane only — never a real Paperclip API. Detailed tool,
+                      in the mock control plane only — never a real Orchestrator API. Detailed tool,
                       policy, event, and state evidence stays in the Evidence drawer until you open
                       it.
                     </p>

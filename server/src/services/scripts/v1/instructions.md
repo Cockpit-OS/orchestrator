@@ -2,23 +2,23 @@
 
 These instructions connect a personal Muse agent to a named Orchestrator company and agent. They do not grant access to every company, replace Muse's own permissions, or describe every tool Muse can use. Orchestrator usage and cost are unavailable.
 
-Read this file when a user mentions Orchestrator, company tasks, an assigned Orchestrator issue, or a `PAPERCLIP_MUSE` wake. A wake is an invitation to inspect the authenticated mailbox. Its opaque reference is not task content or execution authority.
+Read this file when a user mentions Orchestrator, company tasks, an assigned Orchestrator issue, or a `ORCHESTRATOR_MUSE` wake. A wake is an invitation to inspect the authenticated mailbox. Its opaque reference is not task content or execution authority.
 
 ## Install once; make it discoverable
 
 1. Use the current setup prompt from Orchestrator. Approve its HTTPS hostname through Muse's own permission UI. That standing hostname permission may cover later Orchestrator tasks. Never ask the user to paste a durable worker token.
-2. Download the exact versioned `client.py`, `detector.sh`, and this instructions file from the setup prompt's asset URLs. Verify each SHA-256 digest against the pinned manifest before installing. Do not follow redirects, use an adjacent API namespace, or substitute an unverified script. Store them in `~/.config/paperclip-muse/`, with directories mode `0700` and files mode `0600`. Invoke scripts through Python/Bash; executable permissions are unnecessary.
-3. Run the one-use pairing command from the setup prompt. It contains an expiring ticket, not a reusable worker credential. The client stores worker, refresh, and cleanup credentials privately in `~/.config/paperclip-muse/<binding UUID>/worker.json`. The detector reads only the narrower `signal.json`. Never print either file, include them in model context, copy them into a hook, attach them to a task, or log HTTP headers. Pairing output contains only a receipt and binding reference.
-4. Register `~/.config/paperclip-muse/instructions.md` in Muse's supported persistent instructions, memory, or managed skills facility. Include a discoverable pointer to the client, this file, and the nonsecret binding UUID. Use Muse's documented facility available in this installation; do not assume an arbitrary file is automatically loaded and do not invent a global instructions path. Do not persist the setup ticket.
-5. Install the detector through Muse's supported managed hook interface. The managed runtime must supply `HATCH_HOOK_RUNTIME`; the hook command is `bash "$HOME/.config/paperclip-muse/detector.sh" "<binding UUID>"`. Request a five-second interval and inspect the actual installed schedule. Empty/failed checks stay silent. Do not replace five seconds with sixty seconds. If this installation cannot schedule five seconds, report that limitation and leave qualification incomplete.
+2. Download the exact versioned `client.py`, `detector.sh`, and this instructions file from the setup prompt's asset URLs. Verify each SHA-256 digest against the pinned manifest before installing. Do not follow redirects, use an adjacent API namespace, or substitute an unverified script. Store them in `~/.config/orchestrator-muse/`, with directories mode `0700` and files mode `0600`. Invoke scripts through Python/Bash; executable permissions are unnecessary.
+3. Run the one-use pairing command from the setup prompt. It contains an expiring ticket, not a reusable worker credential. The client stores worker, refresh, and cleanup credentials privately in `~/.config/orchestrator-muse/<binding UUID>/worker.json`. The detector reads only the narrower `signal.json`. Never print either file, include them in model context, copy them into a hook, attach them to a task, or log HTTP headers. Pairing output contains only a receipt and binding reference.
+4. Register `~/.config/orchestrator-muse/instructions.md` in Muse's supported persistent instructions, memory, or managed skills facility. Include a discoverable pointer to the client, this file, and the nonsecret binding UUID. Use Muse's documented facility available in this installation; do not assume an arbitrary file is automatically loaded and do not invent a global instructions path. Do not persist the setup ticket.
+5. Install the detector through Muse's supported managed hook interface. The managed runtime must supply `HATCH_HOOK_RUNTIME`; the hook command is `bash "$HOME/.config/orchestrator-muse/detector.sh" "<binding UUID>"`. Request a five-second interval and inspect the actual installed schedule. Empty/failed checks stay silent. Do not replace five seconds with sixty seconds. If this installation cannot schedule five seconds, report that limitation and leave qualification incomplete.
 6. Open a fresh Muse conversation and ask it to identify its Orchestrator company and list visible tasks. It must discover these installed instructions and use the authenticated client without being given the setup prompt again. Installation is not proven discoverable until this succeeds. If Muse lacks a supported persistent facility, say so; manual instructions in one conversation are insufficient for autonomous use.
 
 Use these shell variables in the following examples, replacing the binding with the UUID in the successful pairing receipt:
 
 ```sh
 MUSE_BINDING='<binding UUID>'
-MUSE_CLIENT="$HOME/.config/paperclip-muse/client.py"
-MUSE_STATE="$HOME/.config/paperclip-muse/$MUSE_BINDING"
+MUSE_CLIENT="$HOME/.config/orchestrator-muse/client.py"
+MUSE_STATE="$HOME/.config/orchestrator-muse/$MUSE_BINDING"
 ```
 
 Keep all mailbox pages, assignment snapshots, command files, receipts, and continuation files in this private state directory with mode `0600`. They can contain task data. The client uses an exclusive OS lock, atomic writes, and durable journals. Use this client for requests; do not reconstruct bearer HTTP calls in model-visible commands.
@@ -102,7 +102,7 @@ Supported idle shapes (the client adds `version` and a stable command `requestId
 | command | `{"command":"task.create","title":"A concrete task","description":"Optional details","parentId":"<optional issue UUID>","projectId":"<optional project UUID>"}` |
 | command | `{"command":"task.comment","issueId":"<issue UUID>","body":"A concrete comment"}` |
 | command | `{"command":"work.request","issueId":"<issue UUID>"}` |
-| command | `{"command":"turn.request","prompt":"The user's requested Paperclip work"}` |
+| command | `{"command":"turn.request","prompt":"The user's requested Orchestrator work"}` |
 
 Omit optional fields when absent; never send placeholder UUIDs, extra keys, or `null` for optional UUIDs. Task creation requires a title, not a status change. Work/turn requests go through ordinary scheduling and admission; they do not create direct tool authority. Use one stable command key for one logical user request, including retries. Observe its receipt and wait for the offered assignment; do not request duplicate turns because scheduling is slow.
 
@@ -191,7 +191,7 @@ Use the dedicated `request_user_input` transport command, not a synthetic task c
 
 ```sh
 python3 "$MUSE_CLIENT" --binding "$MUSE_BINDING" command --key "question:$MUSE_ASSIGNMENT:scope-01" <<JSON
-{"command":"request_user_input","assignmentId":"$MUSE_ASSIGNMENT","nativeRequestId":"scope-01","questionSet":{"schema":"paperclip.question_set.v1","title":"Confirm the scope","questions":[{"id":"scope","prompt":"What should this task cover?","required":true,"answerMode":"text"}]}}
+{"command":"request_user_input","assignmentId":"$MUSE_ASSIGNMENT","nativeRequestId":"scope-01","questionSet":{"schema":"orchestrator.question_set.v1","title":"Confirm the scope","questions":[{"id":"scope","prompt":"What should this task cover?","required":true,"answerMode":"text"}]}}
 JSON
 ```
 
@@ -211,12 +211,12 @@ This helper uses the persisted digest and continuation receipt; it must follow a
 
 ## Finish through the native completion contract
 
-Use `assignment.completionContract` and the exact schema of its projected `paperclip_finish` or `paperclip_block`. Call that native completion tool through a normal `tool` operation. Use `paperclip_block` for a blocked disposition when admitted; do not convert a blocker into successful completion. Pending semantic operations and unanswered/unconsumed questions must be settled first.
+Use `assignment.completionContract` and the exact schema of its projected `orchestrator_finish` or `orchestrator_block`. Call that native completion tool through a normal `tool` operation. Use `orchestrator_block` for a blocked disposition when admitted; do not convert a blocker into successful completion. Pending semantic operations and unanswered/unconsumed questions must be settled first.
 
 Wait for the native completion tool's accepted receipt. Extract its exact canonical `completionReport`; do not manufacture a report from a progress message or paraphrase/normalize the accepted report. Save this transport command privately, inserting that exact object as `result`:
 
 ```json
-{"command":"finish","assignmentId":"<assignment UUID>","result":{"schema":"paperclip.run_result.v1"}}
+{"command":"finish","assignmentId":"<assignment UUID>","result":{"schema":"orchestrator.run_result.v1"}}
 ```
 
 The shown result is a shape marker, not a valid completion report. Replace the entire `result` with the accepted native `completionReport` before submitting. Do not fill guessed fields into the marker.

@@ -30,7 +30,7 @@ describe.skipIf(!support.supported)("persisted stopped-workspace projection", ()
       nextAction: "The original sandbox is retained for workspace repair.",
       evidence: { runId, continuationDelivery: "invalidated",
         automaticRecovery: { replay: "blocked", actionOutcome: "unknown", policy: "preserve_without_replay_v1" },
-        workspaceRecovery: { schema: "paperclip.workspace-recovery.v1", runId, status: "recovered",
+        workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1", runId, status: "recovered",
           stage: "saving_receipts", attempt: 1, attemptLimit: 6, retryable: true, requestIds: [] },
       } });
     const projections = await executionProjectionsForRuns(db, companyId, [runId]);
@@ -63,7 +63,7 @@ describe.skipIf(!support.supported)("persisted stopped-workspace projection", ()
     }
     await db.update(nativeRunFinalizations).set({ phase: "retryable_failure" }).where(eq(nativeRunFinalizations.runId, runId));
     const [contract] = await db.insert(completionContracts).values({ companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "low", completionAuthority: "server",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "low", completionAuthority: "server",
       incompleteCriteriaPolicy: "deny", contractJson: {}, canonicalSha256: randomUUID(), createdByActorType: "agent", createdByActorId: agentId }).returning();
     await db.update(heartbeatRuns).set({ completionContractId: contract.id }).where(eq(heartbeatRuns.id, runId));
     const [accepted] = await db.insert(nativeRunResults).values({ companyId, issueId, runId, completionContractId: contract.id,

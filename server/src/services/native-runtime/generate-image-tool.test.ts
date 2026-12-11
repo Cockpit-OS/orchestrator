@@ -24,9 +24,9 @@ describe("generate_image for OpenAI API-key Codex agents (N-12)", () => {
 
   beforeAll(async () => {
     home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-image-tool-home-")));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "image-tool-fixture");
-    temporary = await startRecoveryPostgres("paperclip-image-tool-");
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "image-tool-fixture");
+    temporary = await startRecoveryPostgres("orchestrator-image-tool-");
     db = createDb(temporary.connectionString);
     await db.insert(authUsers).values({ id: "alice", name: "Alice", email: "alice@example.test", createdAt: new Date(), updatedAt: new Date() });
   }, 90_000);

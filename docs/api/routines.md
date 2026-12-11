@@ -202,8 +202,8 @@ request using its own secret; an agent or board API key is not a substitute.
 | Mode | Headers and signature |
 |------|-----------------------|
 | `bearer` | `Authorization: Bearer <webhookSecret>` |
-| `hmac_sha256` | `X-Paperclip-Timestamp` (Unix seconds or milliseconds) and `X-Paperclip-Signature: sha256=<hex>`; HMAC-SHA256 over the timestamp string, a dot, and the exact body bytes |
-| `github_hmac` | `X-Hub-Signature-256: sha256=<hex>`; HMAC-SHA256 over the exact body bytes, without a timestamp. `X-Paperclip-Signature` is also accepted. Configure GitHub to send JSON. |
+| `hmac_sha256` | `X-Orchestrator-Timestamp` (Unix seconds or milliseconds) and `X-Orchestrator-Signature: sha256=<hex>`; HMAC-SHA256 over the timestamp string, a dot, and the exact body bytes |
+| `github_hmac` | `X-Hub-Signature-256: sha256=<hex>`; HMAC-SHA256 over the exact body bytes, without a timestamp. `X-Orchestrator-Signature` is also accepted. Configure GitHub to send JSON. |
 | `none` | No signature. Anyone with the generated URL can fire the trigger; keep it private. |
 
 For a bearer trigger:
@@ -228,8 +228,8 @@ const response = await fetch(process.env.WEBHOOK_URL, {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    "X-Paperclip-Timestamp": timestamp,
-    "X-Paperclip-Signature": `sha256=${signature}`,
+    "X-Orchestrator-Timestamp": timestamp,
+    "X-Orchestrator-Signature": `sha256=${signature}`,
   },
   body,
 });
@@ -257,7 +257,7 @@ required variables return `422`; non-JSON media types return `415` and invalid
 JSON objects return `400`. Rotating a secret immediately invalidates the old one.
 
 Cloud installations use their canonical public origin for generated URLs.
-Self-hosted installations should set `PAPERCLIP_PUBLIC_URL` to their HTTPS
+Self-hosted installations should set `ORCHESTRATOR_PUBLIC_URL` to their HTTPS
 origin. The reverse proxy must forward this POST endpoint and its authorization,
 signature, timestamp, and idempotency headers without requiring a browser login.
 For local HTTPS testing, proxy an isolated test instance through Tailscale Serve;
@@ -269,7 +269,7 @@ execution controls still apply, including the isolated-worktree execution gate.
 The receiving routine and its run are recorded as the new task's direct origin.
 Orchestrator can also retain the run that invoked the routine. Authenticated agent
 calls to the routine run API record a validated caller run. For an ordinary
-public webhook, optionally send `X-Paperclip-Source-Run-Token` containing a
+public webhook, optionally send `X-Orchestrator-Source-Run-Token` containing a
 current, standard Orchestrator run JWT from the same instance and company. The
 trigger still authenticates with its own secret. Invalid, expired, foreign, or
 stopped caller credentials return `401` before dispatch.
@@ -283,7 +283,7 @@ run retention; unresolved ancestry is unknown, never assumed independent.
 
 ### Routine-wide execution receipts
 
-Send `X-Paperclip-Idempotency-Scope: routine` with a stable `Idempotency-Key` to
+Send `X-Orchestrator-Idempotency-Scope: routine` with a stable `Idempotency-Key` to
 deduplicate execution receipts across webhook triggers on one routine. The
 default is `trigger`. Keep the key and scope stable on retries. Routine scope
 uses a deterministic receipt identity, so deleting the original trigger does

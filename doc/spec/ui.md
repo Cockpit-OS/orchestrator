@@ -193,7 +193,7 @@ The breadcrumb bar sits above the main content and properties panel. It serves a
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Projects › Paperclip › Issues › CLIP-42  [⭐] [···]     [🔔] [⬜] │
+│ Projects › Orchestrator › Issues › CLIP-42  [⭐] [···]     [🔔] [⬜] │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -438,7 +438,7 @@ Triggered by the sidebar pencil icon, keyboard shortcut `C`, or the `+` buttons 
 - `···` more button reveals: Goal, Start date, Target date, Billing code, Parent issue.
 
 **Footer:**
-- Attachment button (paperclip icon).
+- Attachment button (orchestrator icon).
 - "Create more" toggle — when on, creating an issue clears the form and stays open for rapid entry.
 - "Create issue" primary button.
 
@@ -476,7 +476,7 @@ Similar to the issue list but for projects.
 ┌─────────────────────────────────────────────────────────┐
 │ Projects                                [+ New project] │
 ├─────────────────────────────────────────────────────────┤
-│ [icon] Paperclip Auth     Backlog     CTO     Feb 20   │
+│ [icon] Orchestrator Auth     Backlog     CTO     Feb 20   │
 │ [icon] Marketing Site     In Progress CMO     Mar 01   │
 │ [icon] API v2             Planned     CTO     Mar 15   │
 └─────────────────────────────────────────────────────────┘

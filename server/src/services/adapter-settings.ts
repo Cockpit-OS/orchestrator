@@ -123,7 +123,7 @@ export async function initializeAdapterSettings(db: AdapterSettingsDb, options: 
 }
 
 export async function readLegacyAdapterSettings(env: Record<string, string | undefined> = process.env): Promise<{ disabledTypes: string[] } | null> {
-  const filePath = path.join(resolveOrchestratorHomeDir(env.PAPERCLIP_HOME), "adapter-settings.json");
+  const filePath = path.join(resolveOrchestratorHomeDir(env.ORCHESTRATOR_HOME), "adapter-settings.json");
   try {
     const file = await open(filePath, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     try {

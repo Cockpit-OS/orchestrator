@@ -31,7 +31,7 @@ const PROCESS_OUTPUT_QUEUE_CAPACITY: usize = 256;
 /// processes a supervised process started before it reports them as alive.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 const LINEAGE_KILL_PROOF_WINDOW: Duration = Duration::from_secs(5);
-const VERIFIED_RUNTIME_EXECUTABLE_ENV: &str = "PAPERCLIP_VERIFIED_RUNTIME_EXECUTABLE";
+const VERIFIED_RUNTIME_EXECUTABLE_ENV: &str = "ORCHESTRATOR_VERIFIED_RUNTIME_EXECUTABLE";
 const VERIFIED_COMMONJS_ARTIFACT_LOADER: &str = r#"const fs=require("node:fs");const Module=require("node:module");const filename=process.argv[1];const source=fs.readFileSync(filename,"utf8").replace(/^#![^\r\n]*(?:\r?\n|$)/,"");const artifact=new Module(filename);artifact.filename=filename;artifact.paths=[];artifact._compile(source,filename);"#;
 
 pub(crate) fn is_node_interpreter(path: &Path) -> bool {
@@ -218,7 +218,7 @@ impl NamedExecutableSnapshot {
             ));
         }
         let basename = std::ffi::OsString::from(format!(
-            ".paperclip-verified-executable-{}",
+            ".orchestrator-verified-executable-{}",
             Uuid::new_v4().simple()
         ));
         let path = parent_path.join(&basename);
@@ -322,10 +322,10 @@ fn sealed_snapshot(
     use rustix::fs::{MemfdFlags, Mode, SealFlags};
 
     let flags = MemfdFlags::CLOEXEC | MemfdFlags::ALLOW_SEALING | MemfdFlags::EXEC;
-    let fd = match rustix::fs::memfd_create("paperclip-verified-launch", flags) {
+    let fd = match rustix::fs::memfd_create("orchestrator-verified-launch", flags) {
         Ok(fd) => fd,
         Err(rustix::io::Errno::INVAL) => rustix::fs::memfd_create(
-            "paperclip-verified-launch",
+            "orchestrator-verified-launch",
             MemfdFlags::CLOEXEC | MemfdFlags::ALLOW_SEALING,
         )
         .map_err(|error| snapshot_error(display_path, error))?,
@@ -356,7 +356,7 @@ fn unlinked_snapshot(
     expected_sha256: &str,
 ) -> Result<File, LocalRunnerError> {
     let temporary_path = std::env::temp_dir().join(format!(
-        ".paperclip-verified-launch-{}",
+        ".orchestrator-verified-launch-{}",
         Uuid::new_v4().simple()
     ));
     let mut writable = OpenOptions::new()
@@ -679,7 +679,7 @@ fn materialize_executable(
 ) -> Result<TemporaryExecutable, LocalRunnerError> {
     let directory = verified_executable_parent(artifact)?;
     let path = directory.join(format!(
-        ".paperclip-verified-executable-{}",
+        ".orchestrator-verified-executable-{}",
         Uuid::new_v4().simple()
     ));
     materialize_executable_at(artifact, path, None)
@@ -691,7 +691,7 @@ fn materialize_bound_executable(
 ) -> Result<TemporaryExecutable, LocalRunnerError> {
     let parent = verified_executable_parent(artifact)?;
     let directory = parent.join(format!(
-        ".paperclip-verified-executable-{}",
+        ".orchestrator-verified-executable-{}",
         Uuid::new_v4().simple()
     ));
     fs::create_dir(&directory).map_err(|error| snapshot_error(&artifact.display_path, error))?;
@@ -1044,8 +1044,8 @@ impl SupervisedProcess {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         for key in [
-            "PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT",
-            "PAPERCLIP_RUNTIME_NOTIFICATION_HELPER",
+            "ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT",
+            "ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER",
             "PATH",
             "PATHEXT",
             "SystemRoot",
@@ -1490,7 +1490,7 @@ mod tests {
         orchestrator_process_table::ProcessEntry,
     ) {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-escaped-tool-{name}-{}-{}",
+            "orchestrator-escaped-tool-{name}-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -1732,7 +1732,7 @@ mod tests {
         impl Fixture {
             fn new() -> Self {
                 let directory = std::env::temp_dir().join(format!(
-                    "paperclip-darwin-snapshot-{}",
+                    "orchestrator-darwin-snapshot-{}",
                     Uuid::new_v4().simple()
                 ));
                 fs::create_dir(&directory).unwrap();
@@ -1762,7 +1762,7 @@ mod tests {
                         entry
                             .file_name()
                             .to_string_lossy()
-                            .starts_with(".paperclip-verified-executable-")
+                            .starts_with(".orchestrator-verified-executable-")
                     })
                     .count()
             }
@@ -1991,7 +1991,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-commonjs-launch-{}-{nonce}",
+            "orchestrator-commonjs-launch-{}-{nonce}",
             std::process::id()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -2021,7 +2021,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-executable-argument-launch-{}-{nonce}",
+            "orchestrator-executable-argument-launch-{}-{nonce}",
             std::process::id()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -2040,7 +2040,7 @@ mod tests {
             .file_name()
             .unwrap()
             .to_string_lossy()
-            .starts_with(".paperclip-verified-executable-"));
+            .starts_with(".orchestrator-verified-executable-"));
         assert_eq!(
             fs::symlink_metadata(&private_directory)
                 .unwrap()

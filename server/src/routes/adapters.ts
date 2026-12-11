@@ -63,7 +63,7 @@ let warnedMalformedAntigravityAdmission = false;
 
 /**
  * Floor: when the hosting operator hides the Adapters settings surface
- * (`instance.adapters` in PAPERCLIP_HIDDEN_SETTINGS), adapter management
+ * (`instance.adapters` in ORCHESTRATOR_HIDDEN_SETTINGS), adapter management
  * writes are rejected alongside it. Reads stay open — adapter metadata is
  * consumed by agent-creation UIs outside the hidden page.
  */
@@ -80,7 +80,7 @@ function assertAdapterManagementVisible() {
 // ---------------------------------------------------------------------------
 
 interface AdapterInstallRequest {
-  /** npm package name (e.g., "droid-paperclip-adapter") or local path */
+  /** npm package name (e.g., "droid-orchestrator-adapter") or local path */
   packageName: string;
   /** True if packageName is a local filesystem path */
   isLocalPath?: boolean;
@@ -351,7 +351,7 @@ export function adapterRoutes(options: {
     }
 
     // Strip version suffix if the UI sends "pkg@1.2.3" instead of separating it
-    // e.g. "@henkey/hermes-paperclip-adapter@0.3.0" → packageName + version
+    // e.g. "@henkey/hermes-orchestrator-adapter@0.3.0" → packageName + version
     let canonicalName = packageName;
     let explicitVersion = version;
     const versionSuffix = packageName.match(/@(\d+\.\d+\.\d+.*)$/);

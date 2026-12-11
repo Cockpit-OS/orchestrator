@@ -99,7 +99,7 @@ interface CompanyImportOptions extends BaseClientOptions {
   agents?: string;
   collision?: CompanyCollisionMode;
   ref?: string;
-  paperclipUrl?: string;
+  orchestratorUrl?: string;
   yes?: boolean;
   dryRun?: boolean;
 }
@@ -217,15 +217,15 @@ function normalizePortablePath(filePath: string): string {
 function shouldIncludePortableFile(filePath: string): boolean {
   const baseName = path.basename(filePath);
   const isMarkdown = baseName.endsWith(".md");
-  const isOrchestratorYaml = baseName === ".paperclip.yaml" || baseName === ".paperclip.yml";
+  const isOrchestratorYaml = baseName === ".orchestrator.yaml" || baseName === ".orchestrator.yml";
   const contentType = binaryContentTypeByExtension[path.extname(baseName).toLowerCase()];
   return isMarkdown || isOrchestratorYaml || Boolean(contentType) || isBlobStorePath(filePath);
 }
 
 function findPortableExtensionPath(files: Record<string, CompanyPortabilityFileEntry>): string | null {
-  if (files[".paperclip.yaml"] !== undefined) return ".paperclip.yaml";
-  if (files[".paperclip.yml"] !== undefined) return ".paperclip.yml";
-  return Object.keys(files).find((entry) => entry.endsWith("/.paperclip.yaml") || entry.endsWith("/.paperclip.yml")) ?? null;
+  if (files[".orchestrator.yaml"] !== undefined) return ".orchestrator.yaml";
+  if (files[".orchestrator.yml"] !== undefined) return ".orchestrator.yml";
+  return Object.keys(files).find((entry) => entry.endsWith("/.orchestrator.yaml") || entry.endsWith("/.orchestrator.yml")) ?? null;
 }
 
 function collectFilesUnderDirectory(
@@ -1623,7 +1623,7 @@ export function registerCompanyCommands(program: Command): void {
               out: path.resolve(opts.out!),
               rootPath: exported.rootPath,
               filesWritten: Object.keys(exported.files).length,
-              paperclipExtensionPath: exported.paperclipExtensionPath,
+              orchestratorExtensionPath: exported.orchestratorExtensionPath,
               warningCount: exported.warnings.length,
             },
             { json: ctx.json },
@@ -1651,13 +1651,13 @@ export function registerCompanyCommands(program: Command): void {
       .option("--agents <list>", "Comma-separated agent slugs to import, or all", "all")
       .option("--collision <mode>", "Collision strategy: rename | skip | replace", "rename")
       .option("--ref <value>", "Git ref to use for GitHub imports (branch, tag, or commit)")
-      .option("--paperclip-url <url>", "Alias for --api-base on this command")
+      .option("--orchestrator-url <url>", "Alias for --api-base on this command")
       .option("--yes", "Accept default selection and skip the pre-import confirmation prompt", false)
       .option("--dry-run", "Run preview only without applying", false)
       .action(async (fromPathOrUrl: string, opts: CompanyImportOptions) => {
         try {
-          if (!opts.apiBase?.trim() && opts.paperclipUrl?.trim()) {
-            opts.apiBase = opts.paperclipUrl.trim();
+          if (!opts.apiBase?.trim() && opts.orchestratorUrl?.trim()) {
+            opts.apiBase = opts.orchestratorUrl.trim();
           }
           const ctx = resolveCommandContext(opts);
           const interactiveView = isInteractiveTerminal() && !ctx.json;
@@ -2040,7 +2040,7 @@ async function resolveCurrentCompanyId(ctx: { companyId?: string; api: { get<T>(
   } catch (error) {
     if (error instanceof ApiRequestError && (error.status === 401 || error.status === 403)) {
       throw new Error(
-        "Current company is not available. Pass --company-id, set PAPERCLIP_COMPANY_ID, set a context profile companyId, or authenticate with an agent API key.",
+        "Current company is not available. Pass --company-id, set ORCHESTRATOR_COMPANY_ID, set a context profile companyId, or authenticate with an agent API key.",
       );
     }
     throw error;
@@ -2049,7 +2049,7 @@ async function resolveCurrentCompanyId(ctx: { companyId?: string; api: { get<T>(
   const fromAgent = agent?.companyId?.trim();
   if (fromAgent) return fromAgent;
   throw new Error(
-    "Current company is not available. Pass --company-id, set PAPERCLIP_COMPANY_ID, set a context profile companyId, or authenticate with an agent API key.",
+    "Current company is not available. Pass --company-id, set ORCHESTRATOR_COMPANY_ID, set a context profile companyId, or authenticate with an agent API key.",
   );
 }
 

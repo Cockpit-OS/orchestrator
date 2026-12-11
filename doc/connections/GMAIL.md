@@ -4,14 +4,14 @@ Orchestrator connects to Google's hosted Gmail MCP server at
 `https://gmailmcp.googleapis.com/mcp/v1`. Gmail authorization is separate from
 Google sign-in:
 
-- Google sign-in identifies a Paperclip ID user and requests only
+- Google sign-in identifies a Orchestrator ID user and requests only
   `openid email profile`.
 - Gmail authorization lets that user's agents search and read mail and create
   drafts. It requests only `gmail.readonly` and `gmail.compose`.
 
 Do not add Gmail scopes to the Google sign-in client. The existing Orchestrator
-Cloud application at `my.paperclip.app` hosts the public Gmail OAuth callback;
-Paperclip ID remains identity-only. The originating Orchestrator instance remains
+Cloud application at `my.orchestrator.app` hosts the public Gmail OAuth callback;
+Orchestrator ID remains identity-only. The originating Orchestrator instance remains
 the durable owner of the encrypted access and refresh tokens.
 
 > Google Workspace MCP is a Developer Preview. Enroll the required Workspace
@@ -24,13 +24,13 @@ Use a separate Google Cloud project and OAuth web client for each environment:
 
 | Environment | Suggested project id | OAuth client name | Authorized redirect URI |
 | --- | --- | --- | --- |
-| Development | `paperclip-gmail-dev` | `Paperclip Gmail Connection Dev` | Local Paperclip Cloud origin + `/v1/connector/oauth/google/callback` |
-| Staging | `paperclip-gmail-staging` | `Paperclip Gmail Connection Staging` | `https://my-staging.paperclip.app/v1/connector/oauth/google/callback` |
-| Production | `paperclip-gmail-prod` | `Paperclip Gmail Connection Production` | `https://my.paperclip.app/v1/connector/oauth/google/callback` |
+| Development | `orchestrator-gmail-dev` | `Orchestrator Gmail Connection Dev` | Local Orchestrator Cloud origin + `/v1/connector/oauth/google/callback` |
+| Staging | `orchestrator-gmail-staging` | `Orchestrator Gmail Connection Staging` | `https://my-staging.orchestrator.app/v1/connector/oauth/google/callback` |
+| Production | `orchestrator-gmail-prod` | `Orchestrator Gmail Connection Production` | `https://my.orchestrator.app/v1/connector/oauth/google/callback` |
 
-Replace the development port if the local Paperclip Cloud application uses another
+Replace the development port if the local Orchestrator Cloud application uses another
 port. Do not register Tailscale, customer, or other self-hosted Orchestrator
-instance URLs with Google. The browser always returns to Paperclip Cloud first;
+instance URLs with Google. The browser always returns to Orchestrator Cloud first;
 Cloud then sends an opaque, one-time claim identifier to the exact
 originating instance URL that was enrolled before the flow began.
 
@@ -47,7 +47,7 @@ until Google verification and Orchestrator Security review are complete.
 ### 1. Create the project
 
 1. Open [Google Cloud project creation](https://console.cloud.google.com/projectcreate).
-2. Select the Paperclip Cloud organization and billing account.
+2. Select the Orchestrator Cloud organization and billing account.
 3. Create the environment-specific project from the table above.
 4. Limit Owner and Editor access to the smallest operator group.
 5. Add a monitored engineering or security contact.
@@ -77,18 +77,18 @@ release.
 
 Open **Google Auth Platform → Branding**. Set:
 
-- App name: `Paperclip`
+- App name: `Orchestrator`
 - User support email: a monitored support address
 - Logo: the approved Orchestrator logo
 - Homepage: the public Orchestrator product page
 - Privacy policy: the public policy that describes Gmail data handling
 - Terms of service: the public Orchestrator terms
-- Authorized domain: `paperclip.app`
+- Authorized domain: `orchestrator.app`
 - Developer contact: a monitored security or engineering group
 
 The homepage, privacy policy, and terms must be live on the verified domain
 before production verification. The privacy policy must explain that the
-originating Orchestrator instance stores Gmail credentials and that Paperclip Cloud
+originating Orchestrator instance stores Gmail credentials and that Orchestrator Cloud
 performs bounded OAuth exchange, refresh, and provider-supported revocation
 without durable plaintext token storage.
 
@@ -138,23 +138,23 @@ Never paste either credential into an issue, document, chat, screenshot,
 committed `.env`, build log, or browser-visible configuration. Step 7 lists the
 deployment variables that receive them.
 
-### 7. Configure the Paperclip Cloud broker deployment
+### 7. Configure the Orchestrator Cloud broker deployment
 
-Set these on the existing Paperclip Cloud application that owns the redirect URI above. This is
+Set these on the existing Orchestrator Cloud application that owns the redirect URI above. This is
 the broker half of the configuration; the originating Orchestrator instance is
 configured separately under [Configure each originating Orchestrator
-instance](#configure-each-originating-paperclip-instance).
+instance](#configure-each-originating-orchestrator-instance).
 
 | Variable | Development | Staging | Production |
 | --- | --- | --- | --- |
 | `CLOUD_HARNESS_CONNECTOR_GOOGLE_GMAIL_CLIENT_ID` | Dev client id | Staging client id | Production client id |
 | `CLOUD_HARNESS_CONNECTOR_GOOGLE_GMAIL_CLIENT_SECRET_REF` | Dev secret-manager ref | Staging secret-manager ref | Production secret-manager ref |
-| Fixed callback | Local Cloud origin + `/v1/connector/oauth/google/callback` | `https://my-staging.paperclip.app/v1/connector/oauth/google/callback` | `https://my.paperclip.app/v1/connector/oauth/google/callback` |
+| Fixed callback | Local Cloud origin + `/v1/connector/oauth/google/callback` | `https://my-staging.orchestrator.app/v1/connector/oauth/google/callback` | `https://my.orchestrator.app/v1/connector/oauth/google/callback` |
 | `CLOUD_HARNESS_CONNECTOR_GOOGLE_ENABLED_PROFILES` | `gmail.read` during the first test | Add reviewed staging profiles | Add only approved production profiles |
 | `CLOUD_HARNESS_CONNECTOR_ENVIRONMENT` | `development` | `staging` | `production` |
 
 The client id and secret reference must both be present before a profile can be
-used. The callback is derived from Paperclip Cloud's configured customer origin
+used. The callback is derived from Orchestrator Cloud's configured customer origin
 and the provider's fixed in-code path; it is not accepted from a request or an
 environment override. `CLOUD_HARNESS_CONNECTOR_GOOGLE_ENABLED_PROFILES` is the
 profile kill switch. An omitted profile is advertised as disabled and every
@@ -165,9 +165,9 @@ connector request declares its own environment, and the broker accepts the
 request only when that value matches both this deployment's environment and the
 environment recorded on the enrolled instance. That three-way match is what
 makes a leaked staging instance key inert against production, so it must equal
-the instance's `PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT`.
+the instance's `ORCHESTRATOR_CLOUD_CONNECTOR_ENVIRONMENT`.
 
-Paperclip Cloud derives a safe development, staging, or production fallback
+Orchestrator Cloud derives a safe development, staging, or production fallback
 from its own customer origin, but the explicit value makes environment
 isolation reviewable and avoids a custom hostname being treated as development.
 The value is never derived from `NODE_ENV`.
@@ -177,7 +177,7 @@ The value is never derived from `NODE_ENV`.
 The Gmail authorization request must use:
 
 - the Gmail connector client, not the Google sign-in client;
-- `/v1/connector/oauth/google/callback` on Paperclip Cloud;
+- `/v1/connector/oauth/google/callback` on Orchestrator Cloud;
 - `response_type=code`;
 - the two exact Gmail scopes above;
 - `access_type=offline`;
@@ -201,8 +201,8 @@ The expected flow is:
 ```mermaid
 sequenceDiagram
     actor U as User browser
-    participant P as Originating Paperclip instance
-    participant C as Paperclip Cloud connector
+    participant P as Originating Orchestrator instance
+    participant C as Orchestrator Cloud connector
     participant G as Google OAuth
     participant V as Instance encrypted vault
 
@@ -224,13 +224,13 @@ Before an instance can create a session:
 
 1. The instance generates an Ed25519 signing key and a separate X25519 seal
    key. Both private keys stay local; Ed25519 authenticates requests and
-   X25519 lets Paperclip Cloud encrypt token responses that only the instance can
+   X25519 lets Orchestrator Cloud encrypt token responses that only the instance can
    open.
-2. An instance administrator signs in to Paperclip Cloud through its existing
-   Paperclip ID OIDC login and enrolls the instance. Enrollment is
+2. An instance administrator signs in to Orchestrator Cloud through its existing
+   Orchestrator ID OIDC login and enrolls the instance. Enrollment is
    instance-global: ordinary company membership cannot start it, and the
    initiating administrator must complete the return callback.
-3. Paperclip Cloud binds the account, opaque instance id, both public keys,
+3. Orchestrator Cloud binds the account, opaque instance id, both public keys,
    deployment environment, and exact allowed browser return origins.
 4. On authenticated private instances, the setup request supplies its verified
    same-origin HTTPS address and enrollment binds it automatically. This makes a
@@ -240,7 +240,7 @@ Before an instance can create a session:
 5. Create, claim, refresh, and supported revoke requests are signed, audience-bound,
    timestamped, and protected by a one-time `jti` replay cache.
 
-Paperclip Cloud may retain instance-encrypted initial-token ciphertext for at most
+Orchestrator Cloud may retain instance-encrypted initial-token ciphertext for at most
 five minutes. It binds the first claim to a stable local redemption id and only
 returns the same ciphertext to that redemption id during the retry window. It
 deletes the ciphertext on expiry and excludes it from long-term backups. Refresh
@@ -260,28 +260,28 @@ Generate the two long-lived instance keys once. PEM-encoded PKCS#8 keys work
 directly with Orchestrator:
 
 ```sh
-openssl genpkey -algorithm ED25519 -out paperclip-cloud-signing.pem
-openssl genpkey -algorithm X25519 -out paperclip-cloud-sealing.pem
-openssl pkey -in paperclip-cloud-signing.pem -pubout -out paperclip-cloud-signing.pub.pem
-openssl pkey -in paperclip-cloud-sealing.pem -pubout -out paperclip-cloud-sealing.pub.pem
+openssl genpkey -algorithm ED25519 -out orchestrator-cloud-signing.pem
+openssl genpkey -algorithm X25519 -out orchestrator-cloud-sealing.pem
+openssl pkey -in orchestrator-cloud-signing.pem -pubout -out orchestrator-cloud-signing.pub.pem
+openssl pkey -in orchestrator-cloud-sealing.pem -pubout -out orchestrator-cloud-sealing.pub.pem
 ```
 
 Keep both private files in the instance secret manager. Enroll only the public
-files with Paperclip Cloud, together with the instance id, the matching environment,
+files with Orchestrator Cloud, together with the instance id, the matching environment,
 and every exact browser return origin. Then configure the originating Orchestrator
 deployment:
 
 | Variable | Development | Staging | Production |
 | --- | --- | --- | --- |
-| `PAPERCLIP_CLOUD_CONNECTOR_BASE_URL` | Local Paperclip Cloud URL | `https://my-staging.paperclip.app` | `https://my.paperclip.app` |
-| `PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT` | `development` | `staging` | `production` |
-| `PAPERCLIP_CLOUD_CONNECTOR_INSTANCE_ID` | Enrolled development instance id | Enrolled staging instance id | Enrolled production instance id |
-| `PAPERCLIP_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY` | Development Ed25519 private key | Staging Ed25519 private key | Production Ed25519 private key |
-| `PAPERCLIP_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY` | Development X25519 private key | Staging X25519 private key | Production X25519 private key |
+| `ORCHESTRATOR_CLOUD_CONNECTOR_BASE_URL` | Local Orchestrator Cloud URL | `https://my-staging.orchestrator.app` | `https://my.orchestrator.app` |
+| `ORCHESTRATOR_CLOUD_CONNECTOR_ENVIRONMENT` | `development` | `staging` | `production` |
+| `ORCHESTRATOR_CLOUD_CONNECTOR_INSTANCE_ID` | Enrolled development instance id | Enrolled staging instance id | Enrolled production instance id |
+| `ORCHESTRATOR_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY` | Development Ed25519 private key | Staging Ed25519 private key | Production Ed25519 private key |
+| `ORCHESTRATOR_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY` | Development X25519 private key | Staging X25519 private key | Production X25519 private key |
 
 Use separate keypairs and instance enrollments across environments. The
 connector is unavailable unless all four identity/key variables are present.
-HTTP is accepted only for a loopback Paperclip Cloud URL; staging and production
+HTTP is accepted only for a loopback Orchestrator Cloud URL; staging and production
 must use HTTPS.
 
 Cloud-hosted stacks receive these values automatically through the existing
@@ -290,10 +290,10 @@ the Apps enrollment action instead of running the OpenSSL commands manually;
 it generates the keys and writes them to the ignored instance secret directory
 with owner-only permissions.
 
-`PAPERCLIP_ID_CONNECTOR_*` values are not aliases for this protocol. Orchestrator
+`ORCHESTRATOR_ID_CONNECTOR_*` values are not aliases for this protocol. Orchestrator
 ID used different endpoints, signing metadata, envelope purposes, and Google
 client credentials. An instance with only those legacy values fails with
-`CONNECTOR_MIGRATION_REQUIRED`. Enroll it with Paperclip Cloud and reconnect
+`CONNECTOR_MIGRATION_REQUIRED`. Enroll it with Orchestrator Cloud and reconnect
 each legacy Google grant. Cloud-hosted fleets must deliver the new enrollment
 keys before they deploy a binary that enables the Cloud connector.
 
@@ -336,7 +336,7 @@ The existing error code, status, authorization, and retry behavior are unchanged
 
 1. Enable the connector only in development.
 2. Confirm the broker's `CLOUD_HARNESS_CONNECTOR_ENVIRONMENT` and the instance's
-   `PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT` both read `development`. A mismatch
+   `ORCHESTRATOR_CLOUD_CONNECTOR_ENVIRONMENT` both read `development`. A mismatch
    fails every signed request with an environment error before Google is ever
    contacted, which looks nothing like a Google misconfiguration.
 3. Use an isolated Gmail test mailbox.
@@ -381,8 +381,8 @@ seven-day testing-token expiry.
 | Test user cannot consent | The account is listed under the environment project's Audience test users and is enrolled in Workspace Developer Preview. |
 | Refresh fails after seven days | The external app is still in Testing. Reauthorize the test user; do not treat this as token-rotation failure. |
 | One required capability is missing | Inspect the returned granted scope set. Keep the grant inactive if either exact required scope is absent. |
-| Local or Tailscale return is rejected | Enroll the exact origin on Paperclip Cloud. Only loopback HTTP is allowed; Tailscale must use HTTPS. |
-| Every signed request fails on environment | `CLOUD_HARNESS_CONNECTOR_ENVIRONMENT`, the enrollment record, and `PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT` must agree. |
+| Local or Tailscale return is rejected | Enroll the exact origin on Orchestrator Cloud. Only loopback HTTP is allowed; Tailscale must use HTTPS. |
+| Every signed request fails on environment | `CLOUD_HARNESS_CONNECTOR_ENVIRONMENT`, the enrollment record, and `ORCHESTRATOR_CLOUD_CONNECTOR_ENVIRONMENT` must agree. |
 | The managed method is unavailable | Confirm the exact profile is in `CLOUD_HARNESS_CONNECTOR_GOOGLE_ENABLED_PROFILES` and its client id and secret reference are configured. |
 | Login starts asking for Gmail | Stop the rollout. The login and Gmail clients or route namespaces have been mixed. |
 | Connector is unavailable | Keep the grant in `needs_reauthorization` or an actionable unavailable state. Never use a login token or another environment's client. |

@@ -27,14 +27,14 @@ describePostgres("refused assignment wake during a temporary admission hold", ()
   let heartbeat: ReturnType<typeof heartbeatService>;
   const adapterType = "codex_local";
   const dispatched: string[] = [];
-  const oldHome = process.env.PAPERCLIP_HOME;
+  const oldHome = process.env.ORCHESTRATOR_HOME;
   let home: string;
 
   beforeAll(async () => {
     temporary = await startRecoveryPostgres("heartbeat-refused-assignment-");
     db = createDb(temporary.connectionString);
     home = await mkdtemp(path.join(tmpdir(), "orchestrator-refused-assignment-"));
-    process.env.PAPERCLIP_HOME = home;
+    process.env.ORCHESTRATOR_HOME = home;
     heartbeat = heartbeatService(db);
     registerServerAdapter({
       type: adapterType, supportsLocalAgentJwt: false,
@@ -52,7 +52,7 @@ describePostgres("refused assignment wake during a temporary admission hold", ()
     unregisterServerAdapter(adapterType);
     await db?.$client.end({ timeout: 0 });
     await temporary?.cleanup();
-    if (oldHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = oldHome;
+    if (oldHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = oldHome;
     if (home) await rm(home, { recursive: true, force: true });
   });
 

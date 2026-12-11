@@ -92,17 +92,17 @@ describe("iMessage Photon channel control plane", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
   let db: ReturnType<typeof createDb>;
   let secrets: string;
-  const oldKey = process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE;
+  const oldKey = process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE;
   const services: ChatChannelService[] = [];
   const coordinators: ReturnType<typeof createDeliveryWorkCoordinator>[] = [];
   const companyIds: string[] = [];
   beforeAll(async () => {
-    const external = resolveExternalTestDatabaseUrl("PAPERCLIP_PHOTON_TEST_DATABASE_URL");
+    const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_PHOTON_TEST_DATABASE_URL");
     if (!external) database = await startEmbeddedPostgresTestDatabase("orchestrator-photon-");
     if (external) await applyPendingMigrations(external);
     db = createDb(external ?? database!.connectionString);
     secrets = await mkdtemp(path.join(tmpdir(), "photon-secrets-"));
-    process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE = path.join(
+    process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE = path.join(
       secrets,
       "master.key",
     );
@@ -122,8 +122,8 @@ describe("iMessage Photon channel control plane", () => {
     await database?.cleanup();
     if (secrets) await rm(secrets, { recursive: true, force: true });
     if (oldKey === undefined)
-      delete process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE;
-    else process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE = oldKey;
+      delete process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE;
+    else process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE = oldKey;
   });
   async function setup(shared = false) {
     const companyId = randomUUID(),
@@ -263,7 +263,7 @@ describe("iMessage Photon channel control plane", () => {
     const makeService = () => {
       const service = chatChannelService(db, {
         runtime,
-        publicBaseUrl: "https://paperclip.example",
+        publicBaseUrl: "https://orchestrator.example",
         heartbeat: { wakeup },
         storage,
         scheduleDeferredWork: () => {},
@@ -1190,7 +1190,7 @@ describe("iMessage Photon channel control plane", () => {
         issueId: conversation.issueId,
         wakeCommentId: sourceCommentId,
         wakeCommentIds: [sourceCommentId],
-        paperclipExternalChatExecutionBound: true,
+        orchestratorExternalChatExecutionBound: true,
         paperclipWake: {
           externalChatProvider: "imessage-photon",
           externalChatExecutionBound: true,
@@ -1323,7 +1323,7 @@ describe("iMessage Photon channel control plane", () => {
       .where(
         and(
           eq(chatIdentityLinks.endpointId, t.endpoint.id),
-          eq(chatIdentityLinks.paperclipUserId, second),
+          eq(chatIdentityLinks.orchestratorUserId, second),
         ),
       );
     expect(

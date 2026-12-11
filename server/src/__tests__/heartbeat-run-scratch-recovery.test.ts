@@ -64,7 +64,7 @@ describeEmbeddedPostgres("heartbeat recovery sweeps orphaned run scratch", () =>
     const runId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -91,7 +91,7 @@ describeEmbeddedPostgres("heartbeat recovery sweeps orphaned run scratch", () =>
   }
 
   async function leaveScratch(run: { companyId: string; agentId: string; runId: string }, runIdInMarker = run.runId) {
-    const dir = await fs.mkdtemp(path.join(scratchRoot, `paperclip-run-x-${run.runId.slice(0, 12)}-`));
+    const dir = await fs.mkdtemp(path.join(scratchRoot, `orchestrator-run-x-${run.runId.slice(0, 12)}-`));
     await fs.writeFile(
       path.join(dir, HEARTBEAT_RUN_SCRATCH_MARKER),
       JSON.stringify({

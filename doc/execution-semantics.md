@@ -95,8 +95,8 @@ stop. The request refuses the reassignment only when no Stop was recorded.
 
 Orchestrator issue statuses are not just UI labels. They imply different expectations about ownership and execution.
 
-A running native owner reports its own task status through `paperclip_finish` or
-`paperclip_block`. Both ordinary task updates and recovery-action resolution reject
+A running native owner reports its own task status through `orchestrator_finish` or
+`orchestrator_block`. Both ordinary task updates and recovery-action resolution reject
 direct self-status changes before they can release that run's task-tool access.
 Recovery resolution can still record an outcome without changing the status.
 Board recovery, legacy agents, and the existing conversation and handoff paths
@@ -350,7 +350,7 @@ When a board user marks an active native task `done` or `cancelled` through
 the task update API, Orchestrator must confirm the run's cancellation before
 clearing its task execution lock. This also applies to providers without
 session goals. An unconfirmed stop leaves the task open. Native agents still
-report their own completion through `paperclip_finish` or `paperclip_block`,
+report their own completion through `orchestrator_finish` or `orchestrator_block`,
 so normal result and workspace finalization retain their existing ordering.
 The cancellation records the board user's identity. Its acknowledged operator
 Stop receipt keeps recovery from promoting old queued input or creating a retry
@@ -743,7 +743,7 @@ The direct-parent report comment intentionally does not open lateral comment acc
 
 An accepted plan confirmation authorizes execution of one specific accepted plan revision. Acceptance does not choose the issue topology. A `planning` source transitions atomically to `standard`; a source that is already `standard` stays `standard`. The continuation starts a fresh default-execution session on that same issue and carries the accepted document id, revision id/number, and approved Markdown.
 
-The default is to implement on the source issue. The run-scoped `paperclip-converting-plans-to-tasks` guidance decides whether a minimum child graph is justified by an ownership, parallelism, dependency, review, or lifecycle boundary. A child must not be created merely because a plan was accepted, and the source must not be blocked merely because children exist.
+The default is to implement on the source issue. The run-scoped `orchestrator-converting-plans-to-tasks` guidance decides whether a minimum child graph is justified by an ownership, parallelism, dependency, review, or lifecycle boundary. A child must not be created merely because a plan was accepted, and the source must not be blocked merely because children exist.
 
 `create_task` and `set_dependencies` are ordinary authorized `standard`-run capabilities. `create_task` creates a standard child under the active issue, with durable idempotency scoped by source issue and caller key; blocker-free children start `todo`, children with unresolved blockers start `blocked`, and only assigned dependency-ready children wake. `set_dependencies` changes the active source issue's first-class blockers and is used only when the source genuinely waits for delegated results.
 
@@ -893,7 +893,7 @@ monitor calls, with no submitted values. Correct the arguments before retrying;
 validation does not dispatch an HTTP request or relax route permissions.
 
 This validation feedback applies to every authorized native tool, including
-`paperclip_search_assigned_tools`, `paperclip_call_assigned_tool`, and direct app
+`orchestrator_search_assigned_tools`, `orchestrator_call_assigned_tool`, and direct app
 tools. Invalid arguments return repair guidance and at most three locations in
 the authorized input schema, within 512 bytes. Feedback excludes submitted values
 and unknown input keys. A rejected call creates no execution receipt; corrected
@@ -1025,7 +1025,7 @@ A workspace-coherent adapter path means:
 
 - the selected `executionWorkspaceId`, `projectWorkspaceId`, `projectId`, source issue, and company all refer to the same company-scoped work context
 - any `projectWorkspaceId` is accompanied by the owning `projectId`, and that project relationship is unambiguous
-- the adapter will receive the same effective workspace/cwd that Orchestrator resolved for the run, including the same workspace ids and `PAPERCLIP_WORKSPACE_*` environment values
+- the adapter will receive the same effective workspace/cwd that Orchestrator resolved for the run, including the same workspace ids and `ORCHESTRATOR_WORKSPACE_*` environment values
 - the effective cwd exists or is provider-reachable, according to the workspace provider
 - when the adapter or workspace strategy relies on git state, the cwd is git-valid for the selected workspace: it resolves to the expected repository root, required base refs or branch metadata can be resolved, and runtime-created worktrees are still registered or explicitly recoverable
 
@@ -1048,7 +1048,7 @@ place or suppress their replacement checks. After saving and inspecting the
 retained work, an explicitly admitted fresh recovery creates a workspace with the
 correct fingerprint. Ordinary reuse of the old workspace does not migrate it.
 
-Adapter-backed liveness also requires control-plane reachability from the agent's actual mutation surface, not just from the host adapter process. If the agent is expected to use Bash, shell tools, runtime helpers, or in-sandbox command execution to update issues, create comments, upload artifacts, or submit review decisions, the `PAPERCLIP_API_URL` and `PAPERCLIP_API_KEY` visible to that surface must route to Orchestrator successfully.
+Adapter-backed liveness also requires control-plane reachability from the agent's actual mutation surface, not just from the host adapter process. If the agent is expected to use Bash, shell tools, runtime helpers, or in-sandbox command execution to update issues, create comments, upload artifacts, or submit review decisions, the `ORCHESTRATOR_API_URL` and `ORCHESTRATOR_API_KEY` visible to that surface must route to Orchestrator successfully.
 
 For sandbox-backed local adapters, Orchestrator may satisfy that contract with a run-scoped in-sandbox bridge. The host adapter keeps the real run JWT on the host side, injects only the bridge URL/token into the sandbox tool environment, and forwards allowed Orchestrator API requests with the run id attached. The bridge credentials are execution plumbing, not user-facing context: they must not be written into prompts, visible comments, issue documents, restored workspace files, or durable logs. Agents and skills must use the env vars available in Bash/curl rather than assuming that the host's localhost API URL is reachable from browser or web-extraction tools inside the sandbox.
 
@@ -1322,7 +1322,7 @@ quiesced, committed final save, and the folder carries an Orchestrator preparati
 restore receipt. Its files are then already part of the saved lineage being
 restored. Any other occupant (no receipt, a later unsaved use, or a sandbox that
 never saved that root) is still refused with `reason=occupied_root`. The replaced
-root's `.paperclip-runtime` state, such as a retained runner session, is never in
+root's `.orchestrator-runtime` state, such as a retained runner session, is never in
 a snapshot and belongs to the sandbox, so it moves into the restored root. Only the
 old preparation or restore receipt and export staging are dropped. A retained
 native continuation then reads its runner state at the same path.
@@ -1458,7 +1458,7 @@ The original accepted result stays unchanged. A coordinator that is still
 committing, an active owner, or an unverified stop keeps its existing hold.
 
 If Retry retains a later selected workspace, preparation attaches the verified
-canonical snapshot from its admitted predecessor under `.paperclip-recovered/`.
+canonical snapshot from its admitted predecessor under `.orchestrator-recovered/`.
 It preserves that workspace's own files and older recovery attachments. The
 provider receives the verified relative paths in its continuation context.
 Missing or invalid canonical recovery evidence blocks the import; it does not
@@ -1724,7 +1724,7 @@ To wait for a check:
 
 1. Set a future `monitor.nextCheckAt` and short `monitor.notes` describing the check, with optional service context and bounds.
 2. Confirm the receipt's persisted task ID, monitor state, next-check time, and bounds.
-3. Call `paperclip_finish` with `reportedWorkDisposition: "yielded"` and `continuation: { kind: "monitor", summary, idempotencyKey }`. Report outstanding work honestly; the scheduled check may still block completion.
+3. Call `orchestrator_finish` with `reportedWorkDisposition: "yielded"` and `continuation: { kind: "monitor", summary, idempotencyKey }`. Report outstanding work honestly; the scheduled check may still block completion.
 4. End the run. Orchestrator keeps the task active, releases execution ownership, and the one-shot scheduler later wakes it with `issue_monitor_due`. This does not enqueue an immediate continuation. On resume, `get_task_context.activeTask.monitor` includes the consumed monitor’s notes and attempt count.
 
 Only a valid persisted monitor on the current task authorizes that finish; scheduling another owned task does not. Authority is checked again under the final disposition lock. A timer that becomes due during an active native execution remains scheduled until execution releases it. Dispatch checks the current schedule, claim, status, and assignee so an older dispatch cannot clear a replacement monitor.
@@ -1889,7 +1889,7 @@ Rows saved before those columns existed have no recorded host. For one release
 only, a single-host server keeps the previous local proof for them, and each use
 writes a `legacy_host_unknown_dead_pid_proof` activity-log entry, so the release that
 removes this fallback can confirm that no rows still depend on it. An ephemeral
-server (`PAPERCLIP_EPHEMERAL_SERVER=true`) never uses the fallback. Its native
+server (`ORCHESTRATOR_EPHEMERAL_SERVER=true`) never uses the fallback. Its native
 controller rows with no recorded host wait as `controller_host_unrecorded`, with
 a board recovery action to confirm that the previous server stopped. Its run
 processes with no recorded host are left to the run's Stop control. The next
@@ -1936,7 +1936,7 @@ A record with a recorded process group stays unprovable across hosts, because
 agent processes may outlive their server. The lease is enabled on volume-backed
 Railway services too: a process can crash and restart inside the same deployment,
 and some saved ownership records do not contain a deployment identity.
-`PAPERCLIP_CONTROLLER_INSTANCE_LEASE=off` explicitly disables it.
+`ORCHESTRATOR_CONTROLLER_INSTANCE_LEASE=off` explicitly disables it.
 
 Native execution and restart claims register held preparation with this lease before
 a runner PID or checkpoint exists. Passive identity reads do not register work.
@@ -2249,7 +2249,7 @@ Auto-recovery preserves the existing owner. It does not choose a replacement age
 
 ### Completion tools and final answers
 
-A completion tool such as `paperclip_finish` reports task disposition; it does not
+A completion tool such as `orchestrator_finish` reports task disposition; it does not
 end the provider turn. Orchestrator continues persisting and displaying provider
 events until an authoritative turn terminal arrives. The completion report starts
 no interruption timer. Existing execution timeouts, cancellation, governed waits,
@@ -2930,7 +2930,7 @@ session's own protocol failure ends a pending turn start, the run reports
 
 The continuation tells the agent to finish in that turn, not to end it while
 waiting for a background command or a notification, and to report one
-`paperclip_finish` or `paperclip_block`. It also says that processes started in
+`orchestrator_finish` or `orchestrator_block`. It also says that processes started in
 earlier turns may no longer run after the restart: the agent checks the
 workspace for their outputs and re-runs a command when its expected output is
 missing, instead of blocking on the lost process. The continuation only borrows the
@@ -3301,7 +3301,7 @@ Real gates still apply: company and task ownership, active provider ownership, b
 
 A source that already stopped and was released remains fenced until its export settles; restart reconciliation scans these released sources too. Both provider reuse and destruction check the physical allocation for a shutdown fence or file-repair pin, including historical lease rows.
 
-An operator Stop waits for provider termination. Remote sandbox providers may return a stopped/deleted receipt after their control-plane operation completes. Paperclip binds that receipt to the company, run, and exact lease; successful file cleanup, a terminal run row, or an in-sandbox shutdown event is not sufficient. Legacy conversational runs and native runs with an audited run-only Stop receive their shared cancellation acknowledgement after all remote leases have confirmed termination. A native interrupt acknowledgement alone does not establish containment. Workspace preservation remains a separate obligation and its recovery hold survives this acknowledgement. Stop alone never creates a continuation. A user message queued during remote cleanup is reconsidered when the provider confirms termination; it still passes normal admission and adopts pending comment IDs in order. Once stopped, the next explicit wake uses the same queue. A compatible saved ACP session can resume, and an unavailable or incompatible session can start fresh with the full task context. Run credentials and scratch paths remain scoped to the new run. A subtree pause requires Resume; a message does not bypass it.
+An operator Stop waits for provider termination. Remote sandbox providers may return a stopped/deleted receipt after their control-plane operation completes. Orchestrator binds that receipt to the company, run, and exact lease; successful file cleanup, a terminal run row, or an in-sandbox shutdown event is not sufficient. Legacy conversational runs and native runs with an audited run-only Stop receive their shared cancellation acknowledgement after all remote leases have confirmed termination. A native interrupt acknowledgement alone does not establish containment. Workspace preservation remains a separate obligation and its recovery hold survives this acknowledgement. Stop alone never creates a continuation. A user message queued during remote cleanup is reconsidered when the provider confirms termination; it still passes normal admission and adopts pending comment IDs in order. Once stopped, the next explicit wake uses the same queue. A compatible saved ACP session can resume, and an unavailable or incompatible session can start fresh with the full task context. Run credentials and scratch paths remain scoped to the new run. A subtree pause requires Resume; a message does not bypass it.
 
 Native workspace finalization can complete after an operator Stop has cancelled
 its run. The accepted provider result and saved-file receipts remain available,
@@ -3668,7 +3668,7 @@ that run. Immediately before the first `turn.start`, the runner seals the
 turn's input: in one transaction under the task, queue, and run locks it takes
 the responsible user's plain queued comments for the task, in their queued
 order, adds them to that turn's prompt, and records a
-`firstTurnQueuedInput` receipt (`paperclip.first-turn-queued-input.v1`) in the
+`firstTurnQueuedInput` receipt (`orchestrator.first-turn-queued-input.v1`) in the
 run context. Interaction answers, interrupt intents, independent
 continuations, conversations, and other users' messages keep their own
 delivery. Taken messages leave the visible queue.
@@ -4025,7 +4025,7 @@ Runner command and receipt size limits remain unchanged.
 Sparse remote workspace checkpoints capture at most eight regular files at once.
 Each file retains the content hash and mutation checks. A failed capture settles
 its active readers before closing the manifest and publishes no success receipt.
-A capture never records provider transfer scratch (`.paperclip-upload-*` at the
+A capture never records provider transfer scratch (`.orchestrator-upload-*` at the
 workspace root). A control-plane kill during a transfer can leave that scratch
 behind, and providers never export it. The checkpoint export requests an exact
 copy (`preserveSourceEntries`), so file modes and names such as `._*` arrive as
@@ -4486,7 +4486,7 @@ Calls retain the original gateway binding and its
 argument validation, approvals, revocation, and audit rules; prompt arguments
 cannot choose a gateway or credential. Assigned gateway launch credentials stay
 on the controller. The MCP bridge preserves exact declared operation names,
-including names that start with `paperclip_`; only a catalog-bound transport
+including names that start with `orchestrator_`; only a catalog-bound transport
 prefix may resolve to that declared name. Shortened or unknown names do not
 gain authority. OpenCode sessions with the former direct catalog rotate their
 provider checkpoint before reuse; other providers retain their existing tool

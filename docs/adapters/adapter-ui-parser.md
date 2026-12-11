@@ -41,13 +41,13 @@ With a parser, the UI renders:
                                                        │ plugin-loader reads at startup
                                                        ▼
 ┌──────────────────┐   GET /api/:type/ui-parser.js   ┌──────────────────┐
-│  Paperclip Server  │◄────────────────────────────────│  uiParserCache    │
+│  Orchestrator Server  │◄────────────────────────────────│  uiParserCache    │
 │  (in-memory)      │                                 └──────────────────┘
 └────────┬─────────┘
          │ serves JS to browser
          ▼
 ┌──────────────────┐   fetch() + eval   ┌──────────────────┐
-│  Paperclip UI     │─────────────────────→│  parseStdoutLine │
+│  Orchestrator UI     │─────────────────────→│  parseStdoutLine │
 │  (dynamic loader) │   registers parser  │  (per-adapter)   │
 └──────────────────┘                     └──────────────────┘
 ```
@@ -59,11 +59,11 @@ With a parser, the UI renders:
 
 ## Contract: package.json
 
-### 1. `paperclip.adapterUiParser` — contract version
+### 1. `orchestrator.adapterUiParser` — contract version
 
 ```json
 {
-  "paperclip": {
+  "orchestrator": {
     "adapterUiParser": "1.0.0"
   }
 }

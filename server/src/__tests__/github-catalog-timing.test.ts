@@ -16,7 +16,7 @@ import type { OrchestratorCloudConnector } from "../services/orchestrator-cloud-
 import { toolAccessService } from "../services/tool-access.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 
-const databaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_GITHUB_CATALOG_TEST_DATABASE_URL");
+const databaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_GITHUB_CATALOG_TEST_DATABASE_URL");
 const support = databaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("GitHub repository catalog execution timing", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
@@ -30,7 +30,7 @@ const support = databaseUrl ? { supported: true } : await getEmbeddedPostgresTes
     db = createDb(databaseUrl ?? temporary.connectionString, { maxConnections: 3 });
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   beforeEach(() => {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "01234567890123456789012345678901");
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "01234567890123456789012345678901");
     vi.stubEnv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://collector.test");
     exporter = new InMemorySpanExporter();
     provider = new TracerProvider({ spanProcessors: [new SimpleSpanProcessor({ exporter })] });
@@ -59,7 +59,7 @@ const support = databaseUrl ? { supported: true } : await getEmbeddedPostgresTes
     const [connection] = await db.insert(toolConnections).values({
       companyId: company.id, applicationId: application.id, name: "Private GitHub connection", uid: randomUUID(),
       transport: "mcp_remote", authKind: "oauth", credentialPolicy: "per_user", enabled: true, status: "active",
-      config: { sourceTemplateKey: "github", oauth: { strategy: "paperclip_cloud_connector", connectorProfile: "github.code" } },
+      config: { sourceTemplateKey: "github", oauth: { strategy: "orchestrator_cloud_connector", connectorProfile: "github.code" } },
     }).returning();
     const token = `private-fixture-token-${randomUUID()}`;
     const { secret } = await writeConnectionCredential(db, {
@@ -75,7 +75,7 @@ const support = databaseUrl ? { supported: true } : await getEmbeddedPostgresTes
       await Promise.resolve(); span.end();
     }));
     const connector = { setWebhookBinding: webhook } as unknown as OrchestratorCloudConnector;
-    const service = toolAccessService(db, { paperclipCloudConnector: connector });
+    const service = toolAccessService(db, { orchestratorCloudConnector: connector });
     expect(await service.githubReadHeaders(company.id, connection.id, userId)).toEqual({ Authorization: `Bearer ${token}` });
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async url =>
       trace.getTracer("catalog-fixture").startActiveSpan("fixture.github_http", async span => {

@@ -24,7 +24,7 @@ import { logger } from "../../middleware/logger.js";
  * so preparation resumes that exact sandbox instead of acquiring another one.
  */
 export const NATIVE_INHERITED_RUNNER_RETIREMENT_KEY = "nativeInheritedRunnerRetirement";
-const RETIREMENT_SCHEMA = "paperclip.native-inherited-runner-retirement.v1";
+const RETIREMENT_SCHEMA = "orchestrator.native-inherited-runner-retirement.v1";
 
 const TERMINAL_RUN_STATUSES = ["succeeded", "failed", "cancelled", "timed_out", "interrupted"];
 

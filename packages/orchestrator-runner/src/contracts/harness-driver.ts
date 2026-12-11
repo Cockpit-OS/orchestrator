@@ -6,7 +6,7 @@ import type {
 } from "../protocol/replay-contract.js";
 import type { NativeSessionCapabilities, NativeTurnControlCapabilities, NativeUserMessage } from "./types.js";
 import {
-  PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2,
+  ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2,
   parseOrchestratorQuestionResponse,
   type OrchestratorQuestionResponse,
   type OrchestratorQuestionSet,
@@ -28,7 +28,7 @@ export type HarnessDriverConfigValidation =
   | { ok: false; config: null; issues: HarnessDriverConfigIssue[] };
 
 export interface HarnessTranscriptSnapshot {
-  schema: "paperclip-runner/harness-transcript/v1";
+  schema: "orchestrator-runner/harness-transcript/v1";
   complete: boolean;
   eventCount: number;
   events: PrpEvent[];
@@ -387,7 +387,7 @@ export function harnessRuntimeInputExpiredOutcome(
     requestKind: "runtime",
     replayAllowed: false,
     request: {
-      schema: PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2,
+      schema: ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2,
       requestKind: "runtime",
       requestId: request.requestId,
       type: "input",
@@ -456,7 +456,7 @@ export interface AcpxSessionIdentity {
   requestedModel: string;
   effectiveModel: string;
   /** Missing on legacy snapshots; those used the historical approve-reads behavior. */
-  permissionMode?: "approve-all" | "approve-paperclip" | "approve-reads" | "deny-all";
+  permissionMode?: "approve-all" | "approve-orchestrator" | "approve-reads" | "deny-all";
   /** Effective provider mode identifier, bound to the session identity. */
   mode?: string;
   piThinkingLevel?: "off" | "low" | "high" | "max";
@@ -578,7 +578,7 @@ export interface HarnessSession {
      * submitting `message`. Only for a resumed session with prior context.
      */
     compact?: true;
-    /** Last context occupancy Paperclip recorded before a compaction turn. */
+    /** Last context occupancy Orchestrator recorded before a compaction turn. */
     contextTokensBefore?: number;
   }): Promise<{
     turnId: string;

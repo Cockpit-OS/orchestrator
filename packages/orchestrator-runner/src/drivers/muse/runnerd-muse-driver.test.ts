@@ -9,7 +9,7 @@ import { createNativeSessionBackend } from "../../backends/native-backend-factor
 import * as controlPlane from "../../control-plane/durable-prp-control-plane.js";
 import { externalOperationDigest, type ExternalProviderOperation } from "../../contracts/external-provider.js";
 import { buildNativeModelEnvelope, parseNativeExecutionInput, type NativeExecutionInputV8 } from "../../contracts/native-execution.js";
-import { NATIVE_RUNTIME_ASSET_SCHEMA, PAPERCLIP_EXECUTION_PROMPT, PAPERCLIP_EXECUTION_PROMPT_REVISION,
+import { NATIVE_RUNTIME_ASSET_SCHEMA, ORCHESTRATOR_EXECUTION_PROMPT, ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
   nativeRuntimePromptDigest, canonicalNativeRuntimeContextDigest } from "../../contracts/runtime-context.js";
 
 import { HarnessDriverBackend } from "../../backends/harness-driver-backend.js";
@@ -22,12 +22,12 @@ function execution(root: string): NativeExecutionInputV8 {
   const companyId = randomUUID(), agentId = randomUUID();
   const digest = "0".repeat(64);
   const context = {
-    prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+    prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
     instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: root, fileCount: 1, totalBytes: 4 } },
     skills: [], mcp: { assignmentSetId: "none", digest, bindingId: null },
   };
   return parseNativeExecutionInput({
-    schema: "paperclip.native-execution-input.v8",
+    schema: "orchestrator.native-execution-input.v8",
     binding: { companyId, agentId, runId: randomUUID(), issueId: randomUUID(), executionWorkspaceId: randomUUID() },
     task: { identifier: "DOT-1", title: "Synthetic bridge recovery", description: null, prompt: "Read the synthetic counter.", workMode: "standard" },
     provider: { kind: "muse", model: null, bridgeRevision: "muse-v1", binding: { companyId, agentId, bindingId: randomUUID(), bindingGeneration: 1,
@@ -35,7 +35,7 @@ function execution(root: string): NativeExecutionInputV8 {
     workspace: { access: "none", cwd: null, repoUrl: null, repoRef: null, branchName: null },
     session: { normalizedSessionId: randomUUID(), driverKind: "muse_external", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     executionMode: "default", planningContext: null,
-    completionContract: { id: randomUUID(), sha256: "sha256:" + digest, schemaVersion: "paperclip.completion-contract.v1",
+    completionContract: { id: randomUUID(), sha256: "sha256:" + digest, schemaVersion: "orchestrator.completion-contract.v1",
       contract: { revision: "1", objective: "Read the counter", criteria: [{ id: "objective", requirement: "Read the counter" }] } },
     runtimeContext: { ...context, aggregateDigest: canonicalNativeRuntimeContextDigest(context) }, interactionResponses: [], credentialBindings: [],
   }) as NativeExecutionInputV8;
@@ -45,7 +45,7 @@ it("v8 closes Muse authority, workspace, credentials and bridge revision", () =>
   const input = execution("/synthetic/pinned-instructions");
   expect(buildNativeModelEnvelope(input).workspace).toBeNull();
   for (const changed of [
-    { ...input, schema: "paperclip.native-execution-input.v7" },
+    { ...input, schema: "orchestrator.native-execution-input.v7" },
     { ...input, homeMode: "preconfigured" },
     { ...input, provider: { ...input.provider, bridgeRevision: "dot-mcp-v1" } },
     { ...input, session: { ...input.session, driverKind: "openai_dot_mcp" } },
@@ -103,7 +103,7 @@ it("uses the native request, exact question command ID and durable answer receip
     await session.startTurn({ message: { role: "user", text: "Read the selected environment." } });
     await send!(operation("accept", {}));
     const requestId = "original-native-question";
-    const questionSet = { schema: "paperclip.question_set.v1", questions: [{ id: "environment", prompt: "Which environment?", required: true,
+    const questionSet = { schema: "orchestrator.question_set.v1", questions: [{ id: "environment", prompt: "Which environment?", required: true,
       answerMode: "single_select", options: [{ id: "test", label: "Test" }, { id: "prod", label: "Production" }] }] };
     await send!(operation("request_user_input", { requestId, questionSet }));
     await vi.waitFor(() => expect(session.pendingRuntimeRequests!()).toMatchObject([{ requestId, turnId: options.identity.turnId, input: questionSet }]), { timeout: 10000 });
@@ -120,9 +120,9 @@ it("uses the native request, exact question command ID and durable answer receip
     expect(session.pendingRuntimeRequests!()).toMatchObject([{ requestId }]);
     expect(session.handoffRuntimeRequest!(handoff).result).toBe("handed_off");
     await expect(session.resolveRuntimeRequest!({ commandId: "invalid_question_answer", requestId, turnId: options.identity.turnId,
-      resolution: { action: "submit", response: { schema: "paperclip.question_response.v1", answers: { environment: { selectedOptionIds: ["missing-option"] } } } } })).rejects.toThrow();
+      resolution: { action: "submit", response: { schema: "orchestrator.question_response.v1", answers: { environment: { selectedOptionIds: ["missing-option"] } } } } })).rejects.toThrow();
     expect(session.handoffRuntimeRequest!(handoff).result).toBe("handed_off");
-    const response = { schema: "paperclip.question_response.v1" as const, answers: { environment: { selectedOptionIds: ["test"] } } };
+    const response = { schema: "orchestrator.question_response.v1" as const, answers: { environment: { selectedOptionIds: ["test"] } } };
     const commandId = "question_" + randomUUID();
     await session.resolveRuntimeRequest!({ commandId, requestId, turnId: options.identity.turnId, resolution: { action: "submit", response } });
     expect(commandSpy).toHaveBeenCalledWith("request.resolve", { requestId, response }, commandId, true);
@@ -177,9 +177,9 @@ it("bounds default Muse question answer command IDs at the native queue boundary
     normalizedSessionId: input.session.normalizedSessionId!, turnId: options.identity.turnId, assignmentRevision: 1,
     action, input: args, digest: externalOperationDigest(action, args),
   });
-  const questionSet = { schema: "paperclip.question_set.v1", questions: [{ id: "environment", prompt: "Which environment?", required: true,
+  const questionSet = { schema: "orchestrator.question_set.v1", questions: [{ id: "environment", prompt: "Which environment?", required: true,
     answerMode: "single_select", options: [{ id: "test", label: "Test" }] }] };
-  const response = { schema: "paperclip.question_response.v1" as const, answers: { environment: { selectedOptionIds: ["test"] } } };
+  const response = { schema: "orchestrator.question_response.v1" as const, answers: { environment: { selectedOptionIds: ["test"] } } };
   const commandSpy = vi.spyOn(controlPlane.DurablePrpControlPlane.prototype, "queueCommand");
   let driver = new RunnerdMuseDriver(options);
   let session = await driver.openSession({ runId: input.binding.runId, normalizedSessionId: input.session.normalizedSessionId!, workingDirectory: root });
@@ -272,7 +272,7 @@ it("rejects bridge-unsupported questions at native admission without a stored re
     await session.startTurn({ message: { role: "user", text: "Ask a supported synthetic question." } });
     const accept = operation({});
     await send!({ ...accept, action: "accept", digest: externalOperationDigest("accept", {}) });
-    const valid = { schema: "paperclip.question_set.v1", questions: [{ id: ".question", prompt: "Amount?", required: true,
+    const valid = { schema: "orchestrator.question_set.v1", questions: [{ id: ".question", prompt: "Amount?", required: true,
       answerMode: "text", textValidation: { inputType: "integer", minimum: 1, maximum: 10 } }] };
     const unsupported = [
       { requestId: ".question", questionSet: valid },
@@ -364,7 +364,7 @@ it("keeps the exact Muse question and assignment alive past the native live wind
     await send!(operation("accept", {}));
     stage = "durable-question-handoff";
     const requestId = "delayed-native-question";
-    const questionSet = { schema: "paperclip.question_set.v1", questions: [{ id: "environment", prompt: "Which environment?", required: true,
+    const questionSet = { schema: "orchestrator.question_set.v1", questions: [{ id: "environment", prompt: "Which environment?", required: true,
       answerMode: "single_select", options: [{ id: "test", label: "Test" }] }] };
     await send!(operation("request_user_input", { requestId, questionSet }));
     await vi.waitFor(() => expect(handoffSpy).toHaveBeenCalledOnce(), { timeout: 10000 });
@@ -374,7 +374,7 @@ it("keeps the exact Muse question and assignment alive past the native live wind
     expect(events.filter(event => event.eventType === "runtime_request.created")).toHaveLength(1);
     expect(events.some(event => ["runtime_request.expired", "turn.cancelled", "run.terminal"].includes(event.eventType))).toBe(false);
     expect(completed).toBe(false);
-    const response = { schema: "paperclip.question_response.v1" as const, answers: { environment: { selectedOptionIds: ["test"] } } };
+    const response = { schema: "orchestrator.question_response.v1" as const, answers: { environment: { selectedOptionIds: ["test"] } } };
     stage = "delayed-answer-resolution";
     await nativeSession!.resolveRuntimeRequest!({ commandId: "question_delayed-interaction", requestId, turnId: identity.turnId, resolution: { action: "submit", response } });
     await vi.waitFor(() => expect(events.some(event => event.eventType === "runtime_request.resolved")).toBe(true), { timeout: 10000 });
@@ -386,11 +386,11 @@ it("keeps the exact Muse question and assignment alive past the native live wind
     stage = "answer-ingestion";
     await send!(consume);
     await vi.waitFor(() => expect(settlements.get(consume.requestId)).toMatchObject({ status: "consumed", requestId, inputDigest }), { timeout: 10000 });
-    const result = { schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Ingested the delayed answer",
+    const result = { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Ingested the delayed answer",
       completionClaim: { contractRevision: "1", objectiveSatisfied: true, criteria: [{ criterionId: "objective", status: "satisfied", evidenceRefs: [] }], remainingWork: [] },
       evidence: [], verification: [], attentionRequests: [], artifacts: [] };
     stage = "canonical-completion";
-    const completion = operation("tool", { name: "paperclip_finish", arguments: result });
+    const completion = operation("tool", { name: "orchestrator_finish", arguments: result });
     await send!(completion);
     await vi.waitFor(() => expect(settlements.get(completion.requestId)).toMatchObject({ status: "completed", isError: false }), { timeout: 10000 });
     await send!(operation("finish", { result }));

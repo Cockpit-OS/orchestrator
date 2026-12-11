@@ -25,12 +25,12 @@ async function fixture() {
     await writeFile(join(dir, "package.json"), content); await writeFile(join(dir, entry), "// compiled");
     return { root: dir, packageSha256: hash(content), entry, entrySha256: hash("// compiled") };
   }
-  const plugin = await pkg("@cockpit-orchestrator/plugin-daytona", "0.1.1", { "@cockpit-orchestrator/plugin-sdk": sdkVersion, "@daytonaio/sdk": "0.203.0" }, { paperclipPlugin: { manifest: "./dist/manifest.js", worker: "./dist/worker.js" } });
+  const plugin = await pkg("@cockpit-orchestrator/plugin-daytona", "0.1.1", { "@cockpit-orchestrator/plugin-sdk": sdkVersion, "@daytonaio/sdk": "0.203.0" }, { orchestratorPlugin: { manifest: "./dist/manifest.js", worker: "./dist/worker.js" } });
   await writeFile(join(plugin.root, "dist/manifest.js"), "// manifest"); await writeFile(join(plugin.root, "dist/worker.js"), "// worker");
-  const authority: InstalledDaytonaPluginAuthority = { schema: "paperclip.e2e.installed-daytona-plugin/v1", graphRoot: root, plugin: { ...plugin, manifestSha256: hash("// manifest"), workerSha256: hash("// worker") }, sdk: await pkg("@cockpit-orchestrator/plugin-sdk", sdkVersion, { "@cockpit-orchestrator/shared": "0.3.1" }), shared: await pkg("@cockpit-orchestrator/shared", "0.3.1"), daytona: await pkg("@daytonaio/sdk", "0.203.0") };
+  const authority: InstalledDaytonaPluginAuthority = { schema: "orchestrator.e2e.installed-daytona-plugin/v1", graphRoot: root, plugin: { ...plugin, manifestSha256: hash("// manifest"), workerSha256: hash("// worker") }, sdk: await pkg("@cockpit-orchestrator/plugin-sdk", sdkVersion, { "@cockpit-orchestrator/shared": "0.3.1" }), shared: await pkg("@cockpit-orchestrator/shared", "0.3.1"), daytona: await pkg("@daytonaio/sdk", "0.203.0") };
   const authorityPath = join(root, "authority.json");
-  const env: NodeJS.ProcessEnv = { PAPERCLIP_RUNNER_E2E_INSTALLED_CLI: "/reviewed/cli", PAPERCLIP_RUNNER_E2E_INSTALLED_CLI_SHA256: "reviewed-separately", PAPERCLIP_RUNNER_E2E_INSTALLED_SERVER_ROOT: "/reviewed/server", PAPERCLIP_RUNNER_E2E_INSTALLED_SERVER_SHA256: "reviewed-separately", PAPERCLIP_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN: plugin.root, PAPERCLIP_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY: authorityPath };
-  async function seal() { const bytes = JSON.stringify(authority); await writeFile(authorityPath, bytes); env.PAPERCLIP_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY_SHA256 = hash(bytes); }
+  const env: NodeJS.ProcessEnv = { ORCHESTRATOR_RUNNER_E2E_INSTALLED_CLI: "/reviewed/cli", ORCHESTRATOR_RUNNER_E2E_INSTALLED_CLI_SHA256: "reviewed-separately", ORCHESTRATOR_RUNNER_E2E_INSTALLED_SERVER_ROOT: "/reviewed/server", ORCHESTRATOR_RUNNER_E2E_INSTALLED_SERVER_SHA256: "reviewed-separately", ORCHESTRATOR_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN: plugin.root, ORCHESTRATOR_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY: authorityPath };
+  async function seal() { const bytes = JSON.stringify(authority); await writeFile(authorityPath, bytes); env.ORCHESTRATOR_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY_SHA256 = hash(bytes); }
   await seal(); return { root, authority, env, seal };
 }
 it("admits pinned published plugin and resolved SDK graph without claiming a full graph audit", async () => {
@@ -42,7 +42,7 @@ it("admits all ten Copilot Daytona cells only with the pinned normal plugin grap
   expect(selected).toHaveLength(10);
   for (const selectedCell of selected) {
     expect(await verifyInstalledDaytonaPlugin(f.env, [selectedCell])).toMatchObject({ packageRoot: f.authority.plugin.root, sourceFallback: false, fullGraphVerified: false, completeGraphAuthorityRequired: true });
-    await expect(verifyInstalledDaytonaPlugin({ ...f.env, PAPERCLIP_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY_SHA256: "0".repeat(64) }, [selectedCell])).rejects.toThrow("reviewed pins");
+    await expect(verifyInstalledDaytonaPlugin({ ...f.env, ORCHESTRATOR_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY_SHA256: "0".repeat(64) }, [selectedCell])).rejects.toThrow("reviewed pins");
   }
 });
 it("fails closed for absent/partial installed Daytona pins but preserves ordinary source and local lanes", async () => {
@@ -57,14 +57,14 @@ it("fails closed for absent/partial installed Daytona pins but preserves ordinar
 });
 it("rejects stale authority, worker, manifest and dependency entry bytes", async () => {
   const f = await fixture();
-  await expect(verifyInstalledDaytonaPlugin({ ...f.env, PAPERCLIP_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY_SHA256: "0".repeat(64) }, [cell])).rejects.toThrow("reviewed pins");
+  await expect(verifyInstalledDaytonaPlugin({ ...f.env, ORCHESTRATOR_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY_SHA256: "0".repeat(64) }, [cell])).rejects.toThrow("reviewed pins");
   for (const [path, original] of [[join(f.authority.plugin.root,"dist/worker.js"),"// worker"], [join(f.authority.plugin.root,"dist/manifest.js"),"// manifest"], [join(f.authority.sdk.root,"dist/index.js"),"// compiled"]]) {
     await writeFile(path!, "// wrong"); await expect(verifyInstalledDaytonaPlugin(f.env,[cell])).rejects.toThrow("reviewed pins"); await writeFile(path!,original!);
   }
 });
 it("rejects source exports and workspace dependency versions even with refreshed pins", async () => {
   const f = await fixture(); const p = join(f.authority.plugin.root,"package.json");
-  const original = { name:"@cockpit-orchestrator/plugin-daytona",version:"0.1.1",exports:{".":{import:"./dist/index.js"}},paperclipPlugin:{manifest:"./dist/manifest.js",worker:"./dist/worker.js"},dependencies:{"@cockpit-orchestrator/plugin-sdk":sdkVersion,"@daytonaio/sdk":"0.203.0"} };
+  const original = { name:"@cockpit-orchestrator/plugin-daytona",version:"0.1.1",exports:{".":{import:"./dist/index.js"}},orchestratorPlugin:{manifest:"./dist/manifest.js",worker:"./dist/worker.js"},dependencies:{"@cockpit-orchestrator/plugin-sdk":sdkVersion,"@daytonaio/sdk":"0.203.0"} };
   for (const manifest of [{ ...original, exports:{".":{import:"./src/index.ts"}} }, { ...original, dependencies:{ ...original.dependencies,"@cockpit-orchestrator/plugin-sdk":"workspace:*" } }]) {
     const bytes=JSON.stringify(manifest);await writeFile(p,bytes);f.authority.plugin.packageSha256=hash(bytes);await f.seal();await expect(verifyInstalledDaytonaPlugin(f.env,[cell])).rejects.toThrow(/compiled package exports|dependency identity/);
   }
@@ -79,7 +79,7 @@ it("rejects linked or escaped roots and a shadowed foreign resolved dependency",
   await expect(verifyInstalledDaytonaPlugin(f.env,[cell])).rejects.toThrow("canonical and unlinked");
 });
 it.skipIf(process.platform === "win32")("rejects a FIFO authority without waiting for a writer", async () => {
-  const f=await fixture();const p=f.env.PAPERCLIP_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY!;await rm(p);execFileSync("/usr/bin/mkfifo",[p],{timeout:5000,env:{}});await expect(verifyInstalledDaytonaPlugin(f.env,[cell])).rejects.toThrow("bounded unlinked regular file");
+  const f=await fixture();const p=f.env.ORCHESTRATOR_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN_AUTHORITY!;await rm(p);execFileSync("/usr/bin/mkfifo",[p],{timeout:5000,env:{}});await expect(verifyInstalledDaytonaPlugin(f.env,[cell])).rejects.toThrow("bounded unlinked regular file");
 });
 it("uses the verified public package in the existing API and rejects changed bytes before any mutation", async () => {
   // This positive fixture models the sanitized installed launcher, not pnpm's parent environment.

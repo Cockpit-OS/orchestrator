@@ -135,7 +135,7 @@ const explicitOpenApiOperationCoverageExclusions = new Set([
   // Markdown rendering of the separately documented assistant setup page.
   "GET /api/mcp/setup.md",
   "GET /.well-known/oauth-protected-resource",
-  "GET /.well-known/oauth-protected-resource/mcp/paperclip",
+  "GET /.well-known/oauth-protected-resource/mcp/orchestrator",
   "GET /.well-known/oauth-protected-resource/mcp/runner",
   "GET /.well-known/oauth-authorization-server",
   "POST /mcp/oauth/register",
@@ -354,8 +354,8 @@ describe("openapi routes", () => {
     const spec = buildOpenApiSpec();
     const operation = spec.paths["/api/routine-triggers/public/{publicId}/fire"].post;
     expect(operation.parameters).toEqual(expect.arrayContaining([
-      expect.objectContaining({ in: "header", name: "X-Paperclip-Source-Run-Token", required: false }),
-      expect.objectContaining({ in: "header", name: "X-Paperclip-Idempotency-Scope", required: false }),
+      expect.objectContaining({ in: "header", name: "X-Orchestrator-Source-Run-Token", required: false }),
+      expect.objectContaining({ in: "header", name: "X-Orchestrator-Idempotency-Scope", required: false }),
     ]));
     for (const status of ["202", "400", "401", "404", "409", "415", "422"]) expect(operation.responses).toHaveProperty(status);
     expect(operation.requestBody.content).toHaveProperty("application/json");
@@ -365,7 +365,7 @@ describe("openapi routes", () => {
     const spec = buildOpenApiSpec() as any;
     const operation = spec.paths[`/api/companies/{companyId}/attention/${projection}`].get;
     expect(operation.security).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }]);
-    expect(operation["x-paperclip-authorization"]).toEqual({ actor: "board" });
+    expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "board" });
     expect(operation.parameters.filter((parameter: { in: string }) => parameter.in === "query")).toEqual([]);
     const response = operation.responses["200"].content["application/json"].schema;
     expect(response.properties.totalCount).toMatchObject({ type: "integer", minimum: 0 });
@@ -380,7 +380,7 @@ describe("openapi routes", () => {
     const spec = buildOpenApiSpec() as any;
     const operation = spec.paths["/api/issues/{id}/pending-questions"].get;
     expect(operation.security).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }]);
-    expect(operation["x-paperclip-authorization"]).toEqual({ actor: "board" });
+    expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "board" });
     expect(operation.parameters.filter((parameter: { in: string }) => parameter.in === "query")).toEqual([]);
     const response = operation.responses["200"].content["application/json"].schema;
     expect(response).toMatchObject({ type: "array", items: { type: "object", properties: {
@@ -400,7 +400,7 @@ describe("openapi routes", () => {
     ]) {
       const operation = spec.paths[path].get;
       expect(operation.security).toEqual(boardSecurity);
-      expect(operation["x-paperclip-authorization"]).toEqual({ actor: "board" });
+      expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "board" });
       const query = Object.fromEntries(operation.parameters
         .filter((parameter: { in: string }) => parameter.in === "query")
         .map((parameter: { name: string; schema: unknown }) => [parameter.name, parameter.schema]));
@@ -512,8 +512,8 @@ describe("openapi routes", () => {
     );
     const operation = path.post;
     expect(operation.security).toEqual([{ AgentBearerAuth: [] }]);
-    expect(operation["x-paperclip-authorization"]).toEqual({ actor: "agent", heartbeatBound: true });
-    expect(operation.description).toContain("X-Paperclip-Run-Id");
+    expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "agent", heartbeatBound: true });
+    expect(operation.description).toContain("X-Orchestrator-Run-Id");
     const body = operation.requestBody.content["application/json"].schema;
     expect(body.additionalProperties).toBe(false);
     expect(Object.keys(body.properties).sort()).toEqual(["body", "idempotencyKey", "kind"]);
@@ -564,7 +564,7 @@ describe("openapi routes", () => {
     const dismiss = spec.paths["/api/announcements/{id}/dismiss"].post;
     for (const operation of [current, image, animation, dismiss]) {
       expect(operation.security).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }]);
-      expect(operation["x-paperclip-authorization"]).toEqual({ actor: "board" });
+      expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "board" });
       const success = operation.responses["200"] ?? operation.responses["204"];
       expect(success.headers["Cache-Control"].schema.enum).toEqual(["private, no-store"]);
     }
@@ -635,7 +635,7 @@ describe("openapi routes", () => {
     });
     expect(res.body.paths["/api/health"].get.security).toEqual([]);
     expect(res.body.paths["/api/mcp/project-tools"].post.security).toEqual([{ AgentRunAuth: [] }]);
-    expect(res.body.paths["/api/mcp/project-tools"].post["x-paperclip-authorization"]).toEqual({ actor: "agent", heartbeatBound: true, taskBound: true });
+    expect(res.body.paths["/api/mcp/project-tools"].post["x-orchestrator-authorization"]).toEqual({ actor: "agent", heartbeatBound: true, taskBound: true });
     expect(res.body.paths["/mcp/gateways/{gatewayPublicId}"].post.security).toEqual([]);
     expect(res.body.paths["/api/mcp/gateways/{gatewayPublicId}"]).toBeUndefined();
     expect(res.body.paths["/api/companies"].get.parameters).toContainEqual({
@@ -833,7 +833,7 @@ describe("openapi routes", () => {
         operation.security,
         `${method.toUpperCase()} ${routePath} retains its actor boundary`,
       ).toEqual(humanOnly.has(routePath) ? boardSecurity : [...boardSecurity, { AgentBearerAuth: [] }]);
-      expect(operation["x-paperclip-authorization"]).toEqual({
+      expect(operation["x-orchestrator-authorization"]).toEqual({
         actor: humanOnly.has(routePath) ? "board" : "board_or_agent",
       });
       expect(operation.tags).toContain("chat-channels");
@@ -1084,7 +1084,7 @@ describe("openapi routes", () => {
     const {spec} = loadSpecRoutes();
     const start = spec.paths["/api/companies/{companyId}/voice-sessions"].post;
     expect(start.security).toEqual([{BoardSessionAuth: []}]);
-    expect(start["x-paperclip-authorization"]).toEqual({actor: "board", sessionBound: true});
+    expect(start["x-orchestrator-authorization"]).toEqual({actor: "board", sessionBound: true});
     expect(start.requestBody.content["application/json"].schema.required).toEqual(expect.arrayContaining(["endpointId", "idempotencyKey"]));
     expect(start.responses["201"]).toBeDefined();
     expect(JSON.stringify(start.responses)).not.toContain("signingSecret");
@@ -1098,7 +1098,7 @@ describe("openapi routes", () => {
     const { spec } = loadSpecRoutes();
     const base = "/api/companies/{companyId}/prompt-injection-prevention";
     for (const [method, suffix] of [["get", ""], ["put", ""], ["get", "/models"], ["post", "/test"]]) {
-      expect(spec.paths[base + suffix][method]["x-paperclip-authorization"]).toEqual({ actor: "board" });
+      expect(spec.paths[base + suffix][method]["x-orchestrator-authorization"]).toEqual({ actor: "board" });
       expect(spec.paths[base + suffix][method].security).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }]);
     }
     expect(spec.paths[base].put.requestBody.content["application/json"].schema).toMatchObject({
@@ -1144,7 +1144,7 @@ describe("openapi routes", () => {
     const { spec } = loadSpecRoutes();
     const path = spec.paths["/api/agents/{id}/project-access"];
     for (const operation of [path.get, path.post]) {
-      expect(operation["x-paperclip-authorization"]).toEqual({ actor: "board" });
+      expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "board" });
       expect(operation.security).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }]);
       expect(operation.responses["200"].content["application/json"].schema.required).toEqual(["projectIds", "canManage"]);
     }
@@ -1159,7 +1159,7 @@ describe("openapi routes", () => {
     const { spec } = loadSpecRoutes();
     const path = spec.paths["/api/companies/{companyId}/primary-agent/me"];
     for (const operation of [path.get, path.put]) {
-      expect(operation["x-paperclip-authorization"]).toEqual({ actor: "board" });
+      expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "board" });
       expect(operation.security).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }]);
       expect(operation.responses["200"].content["application/json"].schema.required).toEqual([
         "companyId", "userId", "primaryAgentId", "initialized",
@@ -1186,7 +1186,7 @@ describe("openapi routes", () => {
     ];
     for (const [method, routePath] of operations) {
       const operation = spec.paths[routePath][method];
-      expect(operation["x-paperclip-authorization"]).toEqual({ actor: "board" });
+      expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "board" });
       expect(operation.security).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }]);
       expect(operation.responses["403"]).toBeDefined();
     }
@@ -1205,7 +1205,7 @@ describe("openapi routes", () => {
     const { spec } = loadSpecRoutes();
     const invitations = spec.paths["/api/companies/{companyId}/dot-invitations"];
     for (const operation of [invitations.get, invitations.post]) {
-      expect(operation["x-paperclip-authorization"]).toEqual({ actor: "board" });
+      expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "board" });
       expect(operation.responses["200"]).toBeDefined();
     }
     expect(invitations.post.requestBody.content["application/json"].schema.additionalProperties).toBe(false);
@@ -1219,7 +1219,7 @@ describe("openapi routes", () => {
     const discovery = spec.paths["/api/companies/{companyId}/project-repositories"].get;
     const replacement = spec.paths["/api/projects/{id}/repositories"].put;
     for (const operation of [discovery, replacement]) {
-      expect(operation["x-paperclip-authorization"]).toEqual({ actor: "board" });
+      expect(operation["x-orchestrator-authorization"]).toEqual({ actor: "board" });
       expect(operation.security).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }]);
     }
     expect(replacement.requestBody.content["application/json"].schema.required).toContain("repositoryIds");
@@ -1230,7 +1230,7 @@ describe("openapi routes", () => {
     const { spec } = loadSpecRoutes();
     for (const [suffix, method] of [["draft", "put"], ["setup", "post"], ["identity/start", "post"], ["identity/confirm", "post"]]) {
       const operation = spec.paths[`/api/chat-endpoints/{endpointId}/github/${suffix}`][method];
-      expect(operation["x-paperclip-authorization"]).toEqual({ actor: suffix === "identity/confirm" ? "board" : "board_or_agent" });
+      expect(operation["x-orchestrator-authorization"]).toEqual({ actor: suffix === "identity/confirm" ? "board" : "board_or_agent" });
       expect(operation.security).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }, ...(suffix === "identity/confirm" ? [] : [{ AgentBearerAuth: [] }])]);
     }
     const registration = spec.paths["/api/chat-endpoints/{endpointId}/github/registration"].post;
@@ -1251,7 +1251,7 @@ describe("openapi routes", () => {
     const setup = spec.paths[root + "setup"].post.responses["200"].content["application/json"].schema;
     expect(setup.properties.restartableRegistrationId.format).toBe("uuid");
     const restart = spec.paths[root + "registration/restart"].post;
-    expect(restart["x-paperclip-authorization"]).toEqual({ actor: "board_or_agent" });
+    expect(restart["x-orchestrator-authorization"]).toEqual({ actor: "board_or_agent" });
     const restartInput = restart.requestBody.content["application/json"].schema;
     expect(restartInput.required).toEqual(expect.arrayContaining(["registrationId", "appNotCreated"]));
     expect(restartInput.properties.appNotCreated.enum ?? [restartInput.properties.appNotCreated.const]).toEqual([true]);
@@ -1266,7 +1266,7 @@ describe("openapi routes", () => {
     const page = spec.paths[root + "repositories"].get;
     expect(page.parameters.map((param: { name: string }) => param.name)).toEqual(expect.arrayContaining(["endpointId", "offset", "limit", "search"]));
     expect(page.responses["200"].content["application/json"].schema.properties).toHaveProperty("totalCount");
-    expect(spec.paths[root + "repositories/access"].put["x-paperclip-authorization"]).toEqual({ actor: "board_or_agent" });
+    expect(spec.paths[root + "repositories/access"].put["x-orchestrator-authorization"]).toEqual({ actor: "board_or_agent" });
     const review = spec.paths[root + "reviews/{reviewId}"].get;
     expect(review.parameters.map((param: { name: string }) => param.name)).toEqual(["endpointId", "reviewId"]);
     expect(review.responses["404"]).toBeDefined();
@@ -1284,7 +1284,7 @@ describe("openapi routes", () => {
       { BoardApiKeyAuth: [] },
     ]);
     expect(
-      spec.paths["/api/plugins/install"].post["x-paperclip-authorization"],
+      spec.paths["/api/plugins/install"].post["x-orchestrator-authorization"],
     ).toEqual({
       actor: "board",
       instanceAdmin: true,
@@ -1295,7 +1295,7 @@ describe("openapi routes", () => {
     ).toEqual([{ BoardSessionAuth: [] }, { BoardApiKeyAuth: [] }]);
     expect(
       spec.paths["/api/execution-workspaces/{id}/reconcile-branch"].post[
-        "x-paperclip-authorization"
+        "x-orchestrator-authorization"
       ],
     ).toEqual({
       actor: "board",

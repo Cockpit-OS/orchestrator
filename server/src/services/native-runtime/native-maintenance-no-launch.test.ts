@@ -304,7 +304,7 @@ function fixture(): RetainedMaintenanceNoLaunchInput {
     ],
     receipts: [retained, reconciled].map((raw) => {
       const receipt = {
-        schema: "paperclip.native_cleanup_event.v1",
+        schema: "orchestrator.native_cleanup_event.v1",
         requestId,
         rawSourceInstanceId: identity.runnerInstanceId,
         rawSourceEventId: raw.sourceEventId,

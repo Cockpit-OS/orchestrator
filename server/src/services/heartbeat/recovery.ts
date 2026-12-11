@@ -2234,7 +2234,7 @@ export function createHeartbeatRecovery(db: Db, dependencies: HeartbeatRecoveryD
         : await dispatchNativeSessionResumptions({
             db,
             runnerInstanceId:
-              runtimeEnv.PAPERCLIP_INSTANCE_ID?.trim() || "paperclip-heartbeat",
+              runtimeEnv.ORCHESTRATOR_INSTANCE_ID?.trim() || "orchestrator-heartbeat",
             now,
             runIds: [...claimableNativeRunIds],
             deferIneligible: !scope.runId,

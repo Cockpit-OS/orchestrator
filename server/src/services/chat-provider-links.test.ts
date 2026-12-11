@@ -24,7 +24,7 @@ describe("chat provider conversation links", () => {
     expect(
       chatProviderConversationUrl({
         provider: "github",
-        threadId: "github:paperclipai/paperclip:issue:42",
+        threadId: "github:Cockpit-OS/orchestrator:issue:42",
         providerMessageId: "99",
       }),
     ).toBe(
@@ -33,14 +33,14 @@ describe("chat provider conversation links", () => {
     expect(
       chatProviderConversationUrl({
         provider: "github",
-        threadId: "github:paperclipai/paperclip:43",
+        threadId: "github:Cockpit-OS/orchestrator:43",
         providerMessageId: "100",
       }),
     ).toBe("https://github.com/paperclipai/paperclip/pull/43#issuecomment-100");
     expect(
       chatProviderConversationUrl({
         provider: "github",
-        threadId: "github:paperclipai/paperclip:43:rc:101",
+        threadId: "github:Cockpit-OS/orchestrator:43:rc:101",
         providerMessageId: "102",
       }),
     ).toBe("https://github.com/paperclipai/paperclip/pull/43#discussion_r101");
@@ -122,9 +122,9 @@ describe("chat provider conversation links", () => {
         provider: "telegram",
         threadId: "telegram:-100123456:77",
         providerMessageId: "88",
-        raw: { message_id: 88, chat: { username: "paperclip_e2e" } },
+        raw: { message_id: 88, chat: { username: "orchestrator_e2e" } },
       }),
-    ).toBe("https://t.me/paperclip_e2e/77/88");
+    ).toBe("https://t.me/orchestrator_e2e/77/88");
     expect(
       chatProviderConversationUrl({
         provider: "telegram",

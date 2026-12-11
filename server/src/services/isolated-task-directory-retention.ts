@@ -28,8 +28,8 @@ import {
 } from "./isolated-task-directory-snapshot.js";
 
 export { TASK_DIRECTORY_RETENTION_KEY } from "./isolated-task-directory-snapshot.js";
-export const TASK_DIRECTORY_RETENTION_SCHEMA = "paperclip.task-directory-retention.v1";
-export const TASK_DIRECTORY_RESTORE_POINT_SCHEMA = "paperclip.task-directory-restore-point.v1";
+export const TASK_DIRECTORY_RETENTION_SCHEMA = "orchestrator.task-directory-retention.v1";
+export const TASK_DIRECTORY_RESTORE_POINT_SCHEMA = "orchestrator.task-directory-restore-point.v1";
 export const TASK_DIRECTORY_RETENTION_REASON = "isolated task directory retention";
 export const TASK_DIRECTORY_RESTORE_POINT_EXPIRED_WARNING = "The saved files of this task directory expired, so it was reopened as an empty directory. Files from before it was cleaned up are no longer available.";
 export const TASK_DIRECTORY_RETRY_MS = 60 * 60 * 1000;

@@ -138,7 +138,7 @@ export function sanitizeHttpFailure(error: unknown): {
         code: "secret_missing",
       };
     }
-    return { status: "error", message: error.message, code: "paperclip_error" };
+    return { status: "error", message: error.message, code: "orchestrator_error" };
   }
   if (error instanceof Error) {
     return {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v2/event.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v2/event.schema.json",
   "title": "PRP v2 native event",
   "type": "object",
   "required": [
@@ -49,7 +49,7 @@
     "debug": { "type": "object", "additionalProperties": true }
   },
   "allOf": [
-    { "if": { "properties": { "eventType": { "const": "auth.credentials.updated" } } }, "then": { "properties": { "sourceKind": { "const": "runner" }, "priority": { "const": 0 }, "payload": { "$ref": "https://paperclip.dev/schemas/prp/v1/auth-credentials.schema.json" } } } },
+    { "if": { "properties": { "eventType": { "const": "auth.credentials.updated" } } }, "then": { "properties": { "sourceKind": { "const": "runner" }, "priority": { "const": 0 }, "payload": { "$ref": "https://orchestrator.dev/schemas/prp/v1/auth-credentials.schema.json" } } } },
     {
       "if": { "properties": { "eventType": { "enum": ["session.goal.snapshot", "session.goal.updated"] } } },
       "then": {
@@ -60,7 +60,7 @@
             "properties": {
               "goal": {
                 "oneOf": [
-                  { "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/snapshot" },
+                  { "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/snapshot" },
                   { "type": "null" }
                 ]
               }
@@ -78,8 +78,8 @@
             "type": "object",
             "required": ["sessionGoals"],
             "properties": {
-              "sessionGoals": { "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability" },
-              "turnControls": { "$ref": "https://paperclip.dev/schemas/prp/v1/provider-descriptor.schema.json#/$defs/turnControls" }
+              "sessionGoals": { "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability" },
+              "turnControls": { "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-descriptor.schema.json#/$defs/turnControls" }
             },
             "additionalProperties": true
           }

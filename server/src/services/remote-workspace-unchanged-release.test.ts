@@ -31,7 +31,7 @@ describe.skipIf(!support.supported)("remote workspace writer that ended without 
     database = await startEmbeddedPostgresTestDatabase("workspace-unchanged-release-");
     db = createDb(database.connectionString);
     root = await realpath(await mkdtemp(path.join(os.tmpdir(), "workspace-unchanged-release-")));
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "63".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "63".repeat(32));
     vi.stubEnv("DATABASE_URL", database.connectionString);
   }, 60_000);
   afterAll(async () => {
@@ -215,7 +215,7 @@ describe.skipIf(!support.supported)("remote workspace writer that ended without 
     const { [UNCHANGED_BASELINE_KEY]: _dropped, ...previousRelease } = current.metadata ?? {};
     const next = baseline === undefined ? previousRelease
       : baseline === "drop_snapshot" ? { ...previousRelease, [UNCHANGED_BASELINE_KEY]: { ...recorded, snapshotId: undefined } }
-      : { ...previousRelease, [UNCHANGED_BASELINE_KEY]: { ...recorded, schema: "paperclip.remote-workspace-unchanged-baseline.v0" } };
+      : { ...previousRelease, [UNCHANGED_BASELINE_KEY]: { ...recorded, schema: "orchestrator.remote-workspace-unchanged-baseline.v0" } };
     await db.update(executionWorkspaces).set({ metadata: next }).where(eq(executionWorkspaces.id, current.id));
     await f.end();
     await expectFullSave(f);

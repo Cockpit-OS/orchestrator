@@ -99,7 +99,7 @@ import { badRequest, forbidden, notFound, unauthorized, unprocessable } from "..
 
 /**
  * Floor: when the hosting operator hides the Plugins settings surface
- * (`instance.plugins` in PAPERCLIP_HIDDEN_SETTINGS), plugin lifecycle and
+ * (`instance.plugins` in ORCHESTRATOR_HIDDEN_SETTINGS), plugin lifecycle and
  * configuration writes are rejected alongside it. Reads stay open — installed
  * plugins keep running and `/plugins/ui-contributions` still powers their UI.
  */
@@ -138,7 +138,7 @@ type PluginUiContribution = {
 
 /** Request body for POST /api/plugins/install */
 interface PluginInstallRequest {
-  /** npm package name (e.g., @paperclip/plugin-linear) or local path */
+  /** npm package name (e.g., @orchestrator/plugin-linear) or local path */
   packageName: string;
   /** Target version for npm packages (optional, defaults to latest) */
   version?: string;
@@ -205,7 +205,7 @@ let bundledPluginsCache: Promise<DiscoveredBundledPlugin[]> | null = null;
 function titleCasePluginName(packageName: string): string {
   const localName = packageName.split("/").pop() ?? packageName;
   return localName
-    .replace(/^paperclip-plugin-/, "")
+    .replace(/^orchestrator-plugin-/, "")
     .replace(/^plugin-/, "")
     .split("-")
     .filter(Boolean)
@@ -250,7 +250,7 @@ async function findPackageJsonFiles(root: string, maxDepth = 4): Promise<string[
 }
 
 function manifestSourcePath(packageRoot: string, pkgJson: Record<string, unknown>): string | null {
-  const orchestratorPlugin = pkgJson.paperclipPlugin;
+  const orchestratorPlugin = pkgJson.orchestratorPlugin;
   if (
     !orchestratorPlugin
     || typeof orchestratorPlugin !== "object"
@@ -314,7 +314,7 @@ async function discoverBundledPlugins(): Promise<DiscoveredBundledPlugin[]> {
   for (const packageJsonPath of await findPackageJsonFiles(pluginRoot)) {
     const packageRoot = path.dirname(packageJsonPath);
     const pkgJson = await readJsonFile(packageJsonPath);
-    const orchestratorPlugin = pkgJson?.paperclipPlugin;
+    const orchestratorPlugin = pkgJson?.orchestratorPlugin;
     if (
       !pkgJson
       || !orchestratorPlugin
@@ -572,7 +572,7 @@ export function pluginRoutes(
       "content-type",
       "user-agent",
       "x-orchestrator-run-id",
-      "x-paperclip-run-id",
+      "x-orchestrator-run-id",
       "x-request-id",
     ]);
     const headers: Record<string, string> = {};
@@ -939,7 +939,7 @@ export function pluginRoutes(
    * [
    *   {
    *     "pluginId": "plg_123",
-   *     "pluginKey": "paperclip.claude-usage",
+   *     "pluginKey": "orchestrator.claude-usage",
    *     "displayName": "Claude Usage",
    *     "version": "1.0.0",
    *     "uiEntryFile": "index.js",
@@ -1174,7 +1174,7 @@ export function pluginRoutes(
    * 4. Transitions to `ready` state if no new capability approval is needed
    *
    * Cloud-managed instances (identified by the harness-injected
-   * `PAPERCLIP_MANAGED_CONFIG` environment variable) enforce a positive
+   * `ORCHESTRATOR_MANAGED_CONFIG` environment variable) enforce a positive
    * allowlist: only local paths that canonicalize to a directory inside the
    * bundled plugin catalog root may be installed. npm/registry installs and
    * arbitrary local paths are rejected with `403`. Local paths are

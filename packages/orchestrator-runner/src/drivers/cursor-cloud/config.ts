@@ -1,6 +1,6 @@
 export { parseNativeCursorCloudConfig, type NativeCursorCloudConfig } from "../../contracts/cursor-cloud.js";
 
-export const CURSOR_CLOUD_MCP_SERVER_NAME = "paperclip" as const;
+export const CURSOR_CLOUD_MCP_SERVER_NAME = "orchestrator" as const;
 
 export interface CursorCloudBinding {
   companyId: string;

@@ -35,7 +35,7 @@ describe("public MCP dispatch during database shutdown", () => {
   it("does not report a call that outlived the database pool", async () => {
     const parentLocals: Record<string, unknown> = {};
     const dispatch = createMcpApiDispatch(endedPoolApi(), parentLocals);
-    parentLocals.paperclipDatabaseClosing = true;
+    parentLocals.orchestratorDatabaseClosing = true;
 
     await expect(dispatch(principal, "GET", "/tasks", undefined)).rejects.toMatchObject({ status: 503 });
     expect(captureExceptionMock).not.toHaveBeenCalled();

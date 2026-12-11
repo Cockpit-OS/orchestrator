@@ -24,7 +24,7 @@ export const createTaskAction = {
     "prpEvidence": "semantic-operation item event plus company-entity state diff and audit record",
     "prpBindingStatus": "bound",
     "legacyAliases": [
-      "mcp:paperclipCreateIssue"
+      "mcp:orchestratorCreateIssue"
     ]
   },
   "documentation": {
@@ -77,7 +77,7 @@ export const createTaskAction = {
   "live": {
     "order": 22,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "create_task",
       "version": 1,
       "title": "Create task",
@@ -317,7 +317,7 @@ export const createTaskAction = {
           "schema": {
             "type": "string",
             "enum": [
-              "paperclip.capability.tool-result.v1"
+              "orchestrator.capability.tool-result.v1"
             ]
           },
           "ok": {

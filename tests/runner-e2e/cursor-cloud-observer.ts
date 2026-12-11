@@ -17,7 +17,7 @@ export function readCursorCloudRemoteIdentity(events: readonly unknown[], ownerR
       || event.schema !== "paperclip.prp.event.v1" || event.schemaVersion !== 1 || event.runId !== ownerRunId
       || event.eventType !== "provider.notice.recorded" || typeof payload.summary !== "string" || payload.summary.length > 4096) continue;
     let identity: Row; try { identity = record(JSON.parse(payload.summary)); } catch { continue; }
-    if (identity.schema !== "paperclip.cursor-cloud.remote-identity.v1") continue;
+    if (identity.schema !== "orchestrator.cursor-cloud.remote-identity.v1") continue;
     if (identity.provider !== "cursor_cloud" || identity.ownerRunId !== ownerRunId
       || typeof identity.agentId !== "string" || !new RegExp(`^bc-${uuid}$`, "u").test(identity.agentId)
       || !(identity.runId === null || typeof identity.runId === "string" && new RegExp(`^run-${uuid}$`, "u").test(identity.runId))

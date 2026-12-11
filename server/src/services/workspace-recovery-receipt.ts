@@ -8,7 +8,7 @@ import { readSnapshot } from "./workspace-recovery-snapshot.js";
 import { exhaustedSystemRecoveryAction, readSystemRecovery } from "./system-recovery-state.js";
 
 export const workspaceRecoverySchema = z.object({
-  schema: z.literal("paperclip.workspace-recovery.v1"),
+  schema: z.literal("orchestrator.workspace-recovery.v1"),
   runId: z.string().guid(),
   status: z.enum(["queued", "recovering", "blocked", "recovered"]),
   stage: z.enum(["verifying_stop", "restoring_files", "saving_receipts"]),
@@ -30,11 +30,11 @@ export function completedWorkspaceRecoveryCondition(runId: string | AnyColumn | 
   const operationIds = sql`case when jsonb_typeof(${issueRecoveryActions.evidence}#>'{systemRecovery,preservationOperationIds}') = 'array'
     then ${issueRecoveryActions.evidence}#>'{systemRecovery,preservationOperationIds}' else '[]'::jsonb end`;
   return and(
-    sql`${issueRecoveryActions.evidence}#>>'{systemRecovery,schema}' = 'paperclip.system-recovery.v1'`,
+    sql`${issueRecoveryActions.evidence}#>>'{systemRecovery,schema}' = 'orchestrator.system-recovery.v1'`,
     sql`${issueRecoveryActions.evidence}#>>'{systemRecovery,policyVersion}' = '1'`,
     sql`${issueRecoveryActions.evidence}#>>'{systemRecovery,sourceRunId}' = ${runId}::text`,
     sql`${issueRecoveryActions.evidence}#>>'{systemRecovery,state}' = 'complete'`,
-    sql`${issueRecoveryActions.evidence}#>>'{workspaceRecovery,schema}' = 'paperclip.workspace-recovery.v1'`,
+    sql`${issueRecoveryActions.evidence}#>>'{workspaceRecovery,schema}' = 'orchestrator.workspace-recovery.v1'`,
     sql`${issueRecoveryActions.evidence}#>>'{workspaceRecovery,runId}' = ${runId}::text`,
     sql`${issueRecoveryActions.evidence}#>>'{workspaceRecovery,status}' = 'recovered'`,
     sql`jsonb_array_length(${operationIds}) > 0`,

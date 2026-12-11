@@ -45,13 +45,13 @@ export function createBundledPluginPackageResolver(installs: readonly ResolvedBu
     const metadataPath = path.join(root, "package.json");
     if (fs.statSync(metadataPath).size > 128 * 1024) throw new Error("Bundled plugin package metadata exceeds verification limits");
     const pkg = JSON.parse(fs.readFileSync(metadataPath, "utf8"));
-    if (typeof pkg.name !== "string" || typeof pkg.version !== "string" || !pkg.paperclipPlugin) {
+    if (typeof pkg.name !== "string" || typeof pkg.version !== "string" || !pkg.orchestratorPlugin) {
       throw new Error("Bundled plugin package identity or entrypoints are missing");
     }
     if (install.distribution && pkg.version !== install.distribution.version) throw new Error("Bundled plugin package version does not match the catalog");
-    const manifest = containedEntrypoint(root, pkg.paperclipPlugin.manifest, false);
-    const worker = containedEntrypoint(root, pkg.paperclipPlugin.worker, false);
-    const ui = pkg.paperclipPlugin.ui === undefined ? undefined : containedEntrypoint(root, pkg.paperclipPlugin.ui, true);
+    const manifest = containedEntrypoint(root, pkg.orchestratorPlugin.manifest, false);
+    const worker = containedEntrypoint(root, pkg.orchestratorPlugin.worker, false);
+    const ui = pkg.orchestratorPlugin.ui === undefined ? undefined : containedEntrypoint(root, pkg.orchestratorPlugin.ui, true);
     if (install.distribution && (worker !== install.distribution.entrypoints.worker || ui !== install.distribution.entrypoints.ui)) {
       throw new Error("Bundled plugin entrypoints do not match the verified package");
     }

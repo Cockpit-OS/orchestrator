@@ -12,7 +12,7 @@ import { hasRequiredWorkspaceRecovery } from "../workspace-restore-recovery-stat
 import { nativeSha256 } from "./canonical.js";
 import { NATIVE_ADOPTED_RUNNER_AUTHENTICATION_TIMEOUT, NATIVE_OWNERSHIP_UNVERIFIED_ERROR_CODE } from "./native-runner-ownership.js";
 
-const SCHEMA = "paperclip.observed-workspace-preservation.v1";
+const SCHEMA = "orchestrator.observed-workspace-preservation.v1";
 const FIELD = "observedWorkspacePreservation";
 type Run = typeof heartbeatRuns.$inferSelect;
 type Coordinator = typeof nativeRunFinalizations.$inferSelect;

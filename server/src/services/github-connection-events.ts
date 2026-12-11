@@ -245,7 +245,7 @@ export function githubConnectionEventService(
     }
     return configuredConnector.connector;
   }
-  const forcePolling = (options.env ?? process.env).PAPERCLIP_GITHUB_EVENT_POLLING === "1";
+  const forcePolling = (options.env ?? process.env).ORCHESTRATOR_GITHUB_EVENT_POLLING === "1";
   let emptyPolls = 0;
   let nextSetupPollAt = 0;
   let inFlight: Promise<GitHubConnectionEventPollResult> | null = null;

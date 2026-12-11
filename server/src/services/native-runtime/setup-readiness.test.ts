@@ -12,7 +12,7 @@ vi.mock("node:fs/promises", async original => {
   const filesystem = await original<typeof import("node:fs/promises")>();
   return { ...filesystem, mkdtemp: async (...args: Parameters<typeof filesystem.mkdtemp>) => {
     const directory = await filesystem.mkdtemp(...args);
-    if (typeof args[0] === "string" && args[0].endsWith("paperclip-native-setup-") && typeof directory === "string") nativeProbeRuntimeDirectories.push(directory);
+    if (typeof args[0] === "string" && args[0].endsWith("orchestrator-native-setup-") && typeof directory === "string") nativeProbeRuntimeDirectories.push(directory);
     return directory;
   } };
 });
@@ -25,7 +25,7 @@ vi.mock("../../vendor/orchestrator-runner/index.js", async original => ({ ...awa
 vi.mock("./native-session-executor.js", async original => ({ ...await original<typeof import("./native-session-executor.js")>(), createRemoteNativeArtifactPreparation: nativeArtifacts, createRemoteRunnerProcessLauncher: remoteLauncher }));
 import { testNativeRunnerAuthentication } from "./setup-readiness.js";
 const context = {
-  companyId: "company", adapterType: "paperclip_runner", config: { externallySandboxed: false, env: { PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "false" } },
+  companyId: "company", adapterType: "paperclip_runner", config: { externallySandboxed: false, env: { ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "false" } },
   executionTarget: { kind: "remote" as const, transport: "sandbox" as const, providerKey: "test", remoteCwd: "/workspace", runner: { execute: vi.fn() } },
 };
 describe("Codex selected native account verification", () => {
@@ -37,14 +37,14 @@ describe("Codex selected native account verification", () => {
     nativeArtifacts.mockReset().mockReturnValue({ prepare: vi.fn().mockResolvedValue(undefined) });
     remoteLauncher.mockReset().mockReturnValue(vi.fn());
     registerPrp.mockReset().mockImplementation(async () => ({ release: vi.fn() }));
-    vi.stubEnv("PAPERCLIP_RUNNER_PUBLIC_URL", "wss://paperclip.example.test");
-    vi.stubEnv("PAPERCLIP_RUNNER_CA_BUNDLE_PATH", "");
-    vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_CODEX_PATH", "");
-    vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_CODEX_NPM_SPEC", "");
+    vi.stubEnv("ORCHESTRATOR_RUNNER_PUBLIC_URL", "wss://orchestrator.example.test");
+    vi.stubEnv("ORCHESTRATOR_RUNNER_CA_BUNDLE_PATH", "");
+    vi.stubEnv("ORCHESTRATOR_RUNNER_REMOTE_CODEX_PATH", "");
+    vi.stubEnv("ORCHESTRATOR_RUNNER_REMOTE_CODEX_NPM_SPEC", "");
     selectedRunner.mockReset().mockReturnValue("/fixture/bin/orchestrator-runnerd");
     selectedRemoteRunner.mockReset().mockResolvedValue("/fixture/bin/orchestrator-runnerd");
-    vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH", "");
-    vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_BINARY_PATH", "");
+    vi.stubEnv("ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH", "");
+    vi.stubEnv("ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH", "");
   });
   afterEach(async () => {
     vi.unstubAllGlobals();
@@ -55,7 +55,7 @@ describe("Codex selected native account verification", () => {
     vi.stubEnv(key, "ambient-account");
     vi.stubEnv("ANTHROPIC_API_KEY", "ambient-anthropic");
     nativeProbe.mockImplementation(async input => { await input.onCleanupConfirmed(); return receipt(provider, model); });
-    const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config: { externallySandboxed: true, env: { [key]: "bound-account", PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "true" }, modelReasoningEffort: "low" } }, provider, model);
+    const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config: { externallySandboxed: true, env: { [key]: "bound-account", ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "true" }, modelReasoningEffort: "low" } }, provider, model);
     expect(result.status).toBe("pass");
     const input = nativeProbe.mock.calls[0][0];
     expect(input).toMatchObject({ provider, model, timeoutMs: 45_000, environment: { [key]: "bound-account" } });
@@ -239,7 +239,7 @@ describe("Codex selected native account verification", () => {
       await writeFile(join(home, "config.toml"), 'cli_auth_credentials_store = "file"\n[mcp_servers.host_only]\ncommand = "untrusted-host-tool"\n', { mode: 0o600 });
       await writeFile(join(home, "unassigned-private-file"), "must-not-copy");
       nativeProbe.mockImplementation(async input => {
-        expect(input.environment._PAPERCLIP_NATIVE_SETUP_CODEX_AUTH_JSON_SECRET).toBeUndefined();
+        expect(input.environment._ORCHESTRATOR_NATIVE_SETUP_CODEX_AUTH_JSON_SECRET).toBeUndefined();
         const codexHome = join(input.runtimeDirectory, "codex-home");
         await prepareIsolatedCodexHome({ context: null, codexHome, sourceCodexHome: input.transportOptions.sourceCodexHome,
           apiKey: input.environment.CODEX_API_KEY ?? input.environment.OPENAI_API_KEY });
@@ -265,7 +265,7 @@ describe("Codex selected native account verification", () => {
         return receipt("codex", "gpt-6.1-sol");
       });
       const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "paperclip_runner", config: {} };
-      const result = await testNativeRunnerAuthentication({ ...testContext, config: { env: { CODEX_HOME: "/untrusted-configured-home", _PAPERCLIP_NATIVE_SETUP_CODEX_AUTH_JSON_SECRET: "spoofed-auth" } }, managedAiCredentialHome: home }, "codex", "gpt-6.1-sol");
+      const result = await testNativeRunnerAuthentication({ ...testContext, config: { env: { CODEX_HOME: "/untrusted-configured-home", _ORCHESTRATOR_NATIVE_SETUP_CODEX_AUTH_JSON_SECRET: "spoofed-auth" } }, managedAiCredentialHome: home }, "codex", "gpt-6.1-sol");
       expect(result.status).toBe("pass");
       expect(seeded).toBe(true);
       expect(await readFile(stored, "utf8")).toBe(auth);
@@ -300,7 +300,7 @@ describe("Codex selected native account verification", () => {
       await writeFile(join(home, "account-store.json"), auth, { mode: 0o600 });
       await symlink(join(home, "account-store.json"), join(home, "auth.json"));
       nativeProbe.mockImplementation(async input => {
-        expect(input.environment._PAPERCLIP_NATIVE_SETUP_CODEX_AUTH_JSON_SECRET).toBeUndefined();
+        expect(input.environment._ORCHESTRATOR_NATIVE_SETUP_CODEX_AUTH_JSON_SECRET).toBeUndefined();
         throw new Error("authentication failed: " + auth + " fixture-access fixture-refresh");
       });
       const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "paperclip_runner", config: {} };
@@ -337,14 +337,14 @@ describe("Codex selected native account verification", () => {
     registerPrp.mockResolvedValue({ release: async () => { released = true; } });
     nativeProbe.mockImplementation(async input => {
       const registration = await input.transportOptions.controlPlaneRegistration({ marker: "native-authority" });
-      expect(registration.connection).toMatchObject({ mode: "connect", connectUrl: expect.stringMatching(/^wss:\/\/paperclip\.example\.test\/api\/runner\/v1\/connect\//) });
+      expect(registration.connection).toMatchObject({ mode: "connect", connectUrl: expect.stringMatching(/^wss:\/\/orchestrator\.example\.test\/api\/runner\/v1\/connect\//) });
       await registration.release();
       await input.onCleanupConfirmed();
       return receipt("codex", "gpt-6.1-sol");
     });
-    expect((await testNativeRunnerAuthentication({ ...sshContext, config: { externallySandboxed: true, env: { OPENAI_API_KEY: "company-account", PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "true" }, modelReasoningEffort: "low" } }, "codex", "gpt-6.1-sol")).status).toBe("pass");
+    expect((await testNativeRunnerAuthentication({ ...sshContext, config: { externallySandboxed: true, env: { OPENAI_API_KEY: "company-account", ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "true" }, modelReasoningEffort: "low" } }, "codex", "gpt-6.1-sol")).status).toBe("pass");
     const input = nativeProbe.mock.calls[0][0];
-    expect(input).toMatchObject({ reasoningEffort: "low", environment: { OPENAI_API_KEY: "company-account" }, workingDirectory: expect.stringMatching(/^\/qa-workspace\/.paperclip-runtime\/paperclip-native-setup-.*\/filesystem\/workspace$/) });
+    expect(input).toMatchObject({ reasoningEffort: "low", environment: { OPENAI_API_KEY: "company-account" }, workingDirectory: expect.stringMatching(/^\/qa-workspace\/.orchestrator-runtime\/orchestrator-native-setup-.*\/filesystem\/workspace$/) });
     expect(input.transportOptions).toMatchObject({ runnerBinary: selectedBinary, codexCommand: expect.stringMatching(/\/bin\/codex$/), runnerFilesystemRoot: expect.stringMatching(/\/filesystem$/), externallySandboxed: false });
     expect(nativeArtifacts).toHaveBeenCalledWith(expect.objectContaining({ controllerRunnerBinary: selectedBinary, model: "gpt-6.1-sol", targetPlatformArtifactVerified: true }));
     expect(selectedRemoteRunner).toHaveBeenCalledExactlyOnceWith({ runner: { execute: sshExecute }, remoteCwd: "/qa-workspace", configuredPath: null });
@@ -353,7 +353,7 @@ describe("Codex selected native account verification", () => {
     expect(registerPrp).toHaveBeenCalledWith({ companyId: "company", runId: input.transportOptions.prpIdentity.runId, authority: { marker: "native-authority" } });
     expect(remoteLauncher).toHaveBeenCalledWith(expect.objectContaining({ runnerInstanceId: input.transportOptions.prpIdentity.runnerInstanceId }));
     expect(released).toBe(true);
-    expect(sshExecute.mock.calls.at(-1)![0]).toMatchObject({ command: "rm", args: ["-rf", "--", expect.stringContaining("paperclip-native-setup-")] });
+    expect(sshExecute.mock.calls.at(-1)![0]).toMatchObject({ command: "rm", args: ["-rf", "--", expect.stringContaining("orchestrator-native-setup-")] });
     expect(sshExecute.mock.calls.some(([value]) => JSON.stringify(value).includes("company-account"))).toBe(false);
     expect(execute).not.toHaveBeenCalled();
   });
@@ -366,14 +366,14 @@ describe("Codex selected native account verification", () => {
     expect((await stat(nativeProbe.mock.calls[0][0].runtimeDirectory)).isDirectory()).toBe(true);
   });
   it("fails SSH transport eligibility before staging or opening the native provider", async () => {
-    vi.stubEnv("PAPERCLIP_RUNNER_PUBLIC_URL", "");
+    vi.stubEnv("ORCHESTRATOR_RUNNER_PUBLIC_URL", "");
     expect((await testNativeRunnerAuthentication(sshContext, "codex", null)).status).toBe("fail");
     expect(sshExecute).not.toHaveBeenCalled(); expect(nativeArtifacts).not.toHaveBeenCalled(); expect(nativeProbe).not.toHaveBeenCalled();
   });
   it("reports an unavailable SSH target daemon before probing credentials or switching runtimes", async () => {
-    selectedRemoteRunner.mockRejectedValue(new Error("runner_remote_artifact_unavailable: install the matching linux-arm64 Paperclip release"));
+    selectedRemoteRunner.mockRejectedValue(new Error("runner_remote_artifact_unavailable: install the matching linux-arm64 Orchestrator release"));
     const result = await testNativeRunnerAuthentication(sshContext, "codex", null);
-    expect(result.status).toBe("fail"); expect(result.checks[0].message).toContain("matching linux-arm64 Paperclip release");
+    expect(result.status).toBe("fail"); expect(result.checks[0].message).toContain("matching linux-arm64 Orchestrator release");
     expect(nativeArtifacts).not.toHaveBeenCalled(); expect(nativeProbe).not.toHaveBeenCalled();
     expect(selectedRunner).not.toHaveBeenCalled(); expect(execute).not.toHaveBeenCalled();
   });
@@ -396,8 +396,8 @@ describe("Codex selected native account verification", () => {
       await writeFile(join(home, "account-store.json"), auth("qa-account", "old", 120_000), { mode: 0o600 });
       await symlink(join(home, "account-store.json"), join(home, "auth.json"));
       const refreshed = auth(mode === "another-account" ? "different-account" : "qa-account", "new", 60_000);
-      sshExecute.mockImplementation(async input => ({ exitCode: input.args?.[2] === "paperclip-native-refresh" && mode === "read-failure" ? 1 : 0, timedOut: false,
-        stdout: input.args?.[2] === "paperclip-native-refresh" ? Buffer.from(refreshed).toString("base64") : "", stderr: "" }));
+      sshExecute.mockImplementation(async input => ({ exitCode: input.args?.[2] === "orchestrator-native-refresh" && mode === "read-failure" ? 1 : 0, timedOut: false,
+        stdout: input.args?.[2] === "orchestrator-native-refresh" ? Buffer.from(refreshed).toString("base64") : "", stderr: "" }));
       nativeProbe.mockImplementation(async input => {
         const registration = await input.transportOptions.controlPlaneRegistration({});
         await registration.release();
@@ -412,7 +412,7 @@ describe("Codex selected native account verification", () => {
       expect(JSON.parse(await readFile(join(home, "auth.json"), "utf8")).tokens.access_token).toBe(mode === "same-account" || mode === "uncertain-close" ? "access-new" : "access-old");
       expect(sshExecute.mock.calls.some(([input]) => input.command === "rm")).toBe(mode === "same-account" || mode === "another-account");
       expect(JSON.stringify(result)).not.toContain("access-new");
-      const read = sshExecute.mock.calls.find(([input]) => input.args?.[2] === "paperclip-native-refresh")![0];
+      const read = sshExecute.mock.calls.find(([input]) => input.args?.[2] === "orchestrator-native-refresh")![0];
       expect(read.command).toBe("sh"); expect(read.args[1]).toContain("head -c 65537"); expect(read.args[1]).toContain("test ! -L");
       expect(nativeProbe.mock.calls[0][0].transportOptions.sourceCodexHome).toBe(join(nativeProbe.mock.calls[0][0].runtimeDirectory, "codex-credential-source"));
       if (mode === "read-failure") expect(result.checks[0].message).toContain("refresh handoff unavailable");
@@ -490,7 +490,7 @@ describe("Codex selected native account verification", () => {
     vi.stubGlobal("process", { ...process, platform: "darwin", arch: controllerArch });
     const selectedBinary = `/controller/artifacts/linux-${targetArch}/orchestrator-runnerd`;
     selectedRemoteRunner.mockResolvedValue(selectedBinary);
-    if (explicit) vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_BINARY_PATH", selectedBinary);
+    if (explicit) vi.stubEnv("ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH", selectedBinary);
     nativeProbe.mockImplementation(async input => {
       const registration = await input.transportOptions.controlPlaneRegistration({});
       expect(registration.connection.mode).toBe("connect");

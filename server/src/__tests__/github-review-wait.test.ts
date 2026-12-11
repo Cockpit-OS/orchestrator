@@ -12,8 +12,8 @@ describe("inherited GitHub review wait projection", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: Db;
   beforeAll(async () => {
-    if (process.env.PAPERCLIP_TEST_DATABASE_URL) {
-      db = createDb(process.env.PAPERCLIP_TEST_DATABASE_URL);
+    if (process.env.ORCHESTRATOR_TEST_DATABASE_URL) {
+      db = createDb(process.env.ORCHESTRATOR_TEST_DATABASE_URL);
     } else {
       temporary = await startEmbeddedPostgresTestDatabase("github-review-wait-");
       db = createDb(temporary.connectionString);

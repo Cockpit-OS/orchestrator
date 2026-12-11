@@ -22,7 +22,7 @@ import { idleWorkSnapshot } from "../services/task-admission.js";
 import { readIdleSleepSafety, type IdleSleepDrainStatus } from "../services/idle-sleep-safety.js";
 import { reserveRunBudget } from "../services/budget-reservations.js";
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_SATISFIED_CONNECTION_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_SATISFIED_CONNECTION_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describePostgres = support.supported ? describe : describe.skip;
 
@@ -108,7 +108,7 @@ describePostgres("already available connection requests", () => {
     const publications = await db.select().from(chatPublications).where(eq(chatPublications.endpointId, endpointId));
     expect(publications).toHaveLength(2);
     const terminal = publications.find(row => row.id !== original.id);
-    expect(terminal?.payload.card?.body).toBe("Expired in Paperclip");
+    expect(terminal?.payload.card?.body).toBe("Expired in Orchestrator");
     expect(terminal?.payload.card?.actions).toBeUndefined();
   });
 

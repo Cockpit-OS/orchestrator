@@ -13,7 +13,7 @@ const bytes = (x: string) => createHash("sha256").update(x).digest("hex");
 const hash = (x: unknown) => `sha256:${bytes(canonicalJson(x))}`;
 const demand = (x: unknown): void => { if (!x) throw new Error("Kimi context checkpoint: exact bound result delivery unavailable"); };
 export interface KimiContextAuthority {
-  schema: "paperclip.e2e.kimi-context-authority.v2";
+  schema: "orchestrator.e2e.kimi-context-authority.v2";
   companyId: string; issueId: string; agentId: string; environmentId: string; runId: string;
   sessionId: string; sourceInstanceId: string; turnId: string;
   observerLeaseId: string; executionWorkspaceId: string; controllerTurnId: string; controllerItemId: string; requestId: string; toolCallId: string;
@@ -70,7 +70,7 @@ export function projectKimiContextCheckpoint(checkpoint: DurablePrpCheckpoint, p
   const request = rec(rec(controllerEvent(created!).payload).request), resolution = rec(controllerEvent(resolved!).payload);
   demand(request.schema === "paperclip.runtime_request.v2" && request.requestKind === "permission_approval" && request.type === "permission" && request.status === "pending"
     && request.requestId === p.requestId && request.turnId === identity!.turnId && request.itemId === identity!.itemId
-    && request.prompt === "mcp__paperclip__get_task_context" && hasAcpxNativeOrigin(request.origin, "kimi", "session/request_permission")
+    && request.prompt === "mcp__orchestrator__get_task_context" && hasAcpxNativeOrigin(request.origin, "kimi", "session/request_permission")
     && request.details?.toolCallId === p.toolCallId && resolution.requestId === p.requestId && resolution.requestKind === "permission_approval"
     && resolution.action === "accept" && resolution.turnId === identity!.turnId && resolution.itemId === identity!.itemId && created!.sourceSeq < resolved!.sourceSeq);
   const resolutionCommand = resolutions[0]!, resolvedDelivery = completed(resolutionCommand, "delivered");
@@ -101,7 +101,7 @@ export function projectKimiContextCheckpoint(checkpoint: DurablePrpCheckpoint, p
   const value = rec(body.result);
   demand(value.company?.id === p.companyId && value.actor?.id === p.agentId && value.activeTask?.id === p.issueId
     && typeof value.activeTask.description === "string" && `sha256:${bytes(value.activeTask.description)}` === p.actionSha256);
-  return { schema: "paperclip.e2e.kimi-context-authority.v2", companyId: p.companyId, issueId: p.issueId, agentId: p.agentId, environmentId: p.environmentId, runId: p.runId,
+  return { schema: "orchestrator.e2e.kimi-context-authority.v2", companyId: p.companyId, issueId: p.issueId, agentId: p.agentId, environmentId: p.environmentId, runId: p.runId,
     sessionId: p.sessionId, sourceInstanceId: p.sourceInstanceId, turnId: p.turnId, observerLeaseId: p.observerLeaseId, executionWorkspaceId, controllerTurnId: identity!.turnId, controllerItemId: identity!.itemId, requestId: p.requestId, toolCallId: p.toolCallId,
     requestCreatedSourceSeq: created!.sourceSeq, requestResolvedSourceSeq: resolved!.sourceSeq, requestCreatedSha256: hash(created), requestResolvedSha256: hash(resolved), turnStartSha256: hash(turnStart), resolutionCommandSha256: hash(resolutionCommand), actionSha256: p.actionSha256, callId: tool.callId,
     inputSourceSeq: event.sourceSeq, inputSourceEventId: event.sourceEventId, inputSha256: hash({}), inputEventSha256: hash(saved), resultSha256: hash(value), correlationSha256: hash(correlation),
@@ -109,10 +109,10 @@ export function projectKimiContextCheckpoint(checkpoint: DurablePrpCheckpoint, p
     checkpointIdentitySha256: hash(identity), authenticatedConnectionCount: evidence.authenticatedConnectionCount, highestRecordedSourceSeq: evidence.highestRecordedSourceSeq };
 }
 export async function assertKimiContextObserverConfig(env: NodeJS.ProcessEnv) {
-  const temporary = env.PAPERCLIP_RUNNER_E2E_TEMP_ROOT, config = env.PAPERCLIP_CONFIG, home = env.PAPERCLIP_HOME, instance = env.PAPERCLIP_INSTANCE_ID;
+  const temporary = env.ORCHESTRATOR_RUNNER_E2E_TEMP_ROOT, config = env.ORCHESTRATOR_CONFIG, home = env.ORCHESTRATOR_HOME, instance = env.ORCHESTRATOR_INSTANCE_ID;
   demand(temporary && config && home && instance && path.isAbsolute(temporary) && path.isAbsolute(config) && path.isAbsolute(home) && /^[A-Za-z0-9_-]+$/.test(instance));
   const [root, actualConfig, actualHome] = await Promise.all([realpath(temporary!), realpath(config!), realpath(home!)]);
-  demand(actualHome === path.join(root, "paperclip-home") && actualConfig === path.join(actualHome, "instances", instance!, "config.json"));
+  demand(actualHome === path.join(root, "orchestrator-home") && actualConfig === path.join(actualHome, "instances", instance!, "config.json"));
   const { assertEmbeddedDatabaseIsolation } = await import("./instance-isolation.js");
   await assertEmbeddedDatabaseIsolation(actualConfig, root);
   return actualConfig;
@@ -124,7 +124,7 @@ export async function createKimiContextCheckpointObserver(p: KimiContextPublicat
   ]);
   const { sql } = createRequire(new URL("../../packages/db/package.json", import.meta.url))("drizzle-orm");
   const config = orchestratorConfigSchema.parse(JSON.parse(await readFile(configPath, "utf8")));
-  const url = config.database.mode === "postgres" ? config.database.connectionString : `postgres://paperclip:paperclip@127.0.0.1:${config.database.embeddedPostgresPort}/paperclip`;
+  const url = config.database.mode === "postgres" ? config.database.connectionString : `postgres://orchestrator:orchestrator@127.0.0.1:${config.database.embeddedPostgresPort}/orchestrator`;
   demand(url); const db = createDb(url!, { maxConnections: 1, connectTimeoutSeconds: 5 }); let closed = false;
   return {
     read: async () => {

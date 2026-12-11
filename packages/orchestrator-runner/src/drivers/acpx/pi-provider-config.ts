@@ -81,7 +81,7 @@ export function piProviderConfiguration(environment?: NodeJS.ProcessEnv): {
   const credential = (value: unknown) => {
     if (typeof value !== "string" || value.trimStart().startsWith("!")) throw invalid();
     if (/^[A-Z][A-Z0-9_]{0,127}$/.test(value)) {
-      if (/^(?:PAPERCLIP_|NODE_|NPM_|npm_)/.test(value)
+      if (/^(?:ORCHESTRATOR_|NODE_|NPM_|npm_)/.test(value)
         || RESERVED_PI_CREDENTIAL_NAMES.has(value)) throw invalid();
       names.add(value);
     }

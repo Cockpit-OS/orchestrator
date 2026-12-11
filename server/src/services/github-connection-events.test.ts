@@ -19,7 +19,7 @@ function fixture(push = false, forcePolling = false) {
     : { innerJoin: () => ({ where: () => result(bindings) }) } }));
   const leaseEvents = vi.fn<OrchestratorCloudConnector["leaseEvents"]>().mockResolvedValue(null);
   const connector = { leaseEvents, eventWakeVersion: () => push ? 1 : null } as unknown as OrchestratorCloudConnector;
-  const service = githubConnectionEventService({ select } as unknown as Db, { connector, env: forcePolling ? { PAPERCLIP_GITHUB_EVENT_POLLING: "1" } : {}, now: () => new Date(time) });
+  const service = githubConnectionEventService({ select } as unknown as Db, { connector, env: forcePolling ? { ORCHESTRATOR_GITHUB_EVENT_POLLING: "1" } : {}, now: () => new Date(time) });
   return { service, leaseEvents, select, bots, bindings, advance: (ms: number) => { time += ms; } };
 }
 

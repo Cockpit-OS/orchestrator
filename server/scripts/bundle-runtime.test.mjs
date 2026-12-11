@@ -134,7 +134,7 @@ describe("bundleRuntime", () => {
     const summary = await bundleRuntime({ entry: path.join(root, "server", "dist", "index.js"), outdir: path.join(root, "server", "dist-runtime") });
     const env = { ...process.env };
     delete env.NODE_OPTIONS;
-    delete env.PAPERCLIP_DB_RESPONSE_CAPTURE_WINDOW;
+    delete env.ORCHESTRATOR_DB_RESPONSE_CAPTURE_WINDOW;
     const options = { cwd: path.join(root, "server"), env, timeout: 30_000 };
     const plain = JSON.parse((await execFileAsync(process.execPath, [summary.outfile], options)).stdout);
     const mapped = JSON.parse((await execFileAsync(process.execPath, ["--enable-source-maps", summary.outfile], options)).stdout);
@@ -172,13 +172,13 @@ describe("bundleRuntime", () => {
     const summary = await bundleRuntime({ entry: path.join(root, "server", "dist", "index.js"), outdir: path.join(root, "server", "dist-runtime") });
     const env = { ...process.env };
     delete env.NODE_OPTIONS;
-    delete env.PAPERCLIP_DB_RESPONSE_CAPTURE_WINDOW;
+    delete env.ORCHESTRATOR_DB_RESPONSE_CAPTURE_WINDOW;
     const { stdout } = await execFileAsync(process.execPath, [summary.outfile], { cwd: path.join(root, "server"), env, timeout: 30_000 });
     const events = JSON.parse(stdout);
-    const entries = events.filter(event => event.event === "paperclip.db_response_capture.entry.v2");
+    const entries = events.filter(event => event.event === "orchestrator.db_response_capture.entry.v2");
     expect(entries.map(entry => entry.owner).sort()).toEqual(["fixture.first", "fixture.second"]);
     for (const entry of entries) expect(entry).toMatchObject({ calls: 1, rows: 1, callers: [] });
-    expect(events.at(-1)).toMatchObject({ event: "paperclip.db_response_capture.summary.v2", completedQueries: 2 });
+    expect(events.at(-1)).toMatchObject({ event: "orchestrator.db_response_capture.summary.v2", completedQueries: 2 });
     expect(stdout).not.toContain("private-parameter");
     expect(stdout).not.toContain("private-result");
     expect(stdout).not.toContain(root);

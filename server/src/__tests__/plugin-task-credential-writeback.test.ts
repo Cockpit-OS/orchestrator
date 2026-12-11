@@ -22,7 +22,7 @@ suite("durable plugin task credential handoff", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>, db: ReturnType<typeof createDb>, home: string;
   beforeAll(async () => {
     home = await realpath(await mkdtemp(join(tmpdir(), "plugin-task-secret-")));
-    vi.stubEnv("PAPERCLIP_HOME", home); vi.stubEnv("PAPERCLIP_INSTANCE_ID", "plugin-task-fixture");
+    vi.stubEnv("ORCHESTRATOR_HOME", home); vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "plugin-task-fixture");
     database = await startEmbeddedPostgresTestDatabase("plugin-task-credential-"); db = createDb(database.connectionString);
   }, 90_000);
   afterAll(async () => { await database?.cleanup(); vi.unstubAllEnvs(); if (home) await rm(home, { recursive: true, force: true }); });

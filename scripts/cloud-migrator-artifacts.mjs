@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { assertMetadata, tarManifest, versionFor } from "./preview-artifacts.mjs";
 
 export const artifactBase = "https://d1p6rlowie26tp.cloudfront.net/cloud-migrators/v1";
-export const artifactBucket = "paperclipai-runner-e2e-history-078455283791-us-east-1";
+export const artifactBucket = "cockpit-orchestrator-runner-e2e-history-078455283791-us-east-1";
 const prefix = "cloud-migrators/v1/";
 const names = ["db", "shared"];
 const maximumBytes = 32 * 1024 * 1024;
@@ -73,7 +73,7 @@ export function buildBundle(directory, sha, { exec = execFileSync } = {}) {
   const scratch = mkdtempSync(path.join(os.tmpdir(), "cloud-migrator-lock-"));
   try {
     for (const name of names) copyFileSync(path.join(directory, `${name}.tgz`), path.join(scratch, `${name}.tgz`));
-    const root = { name: "paperclip-migrator-install-root", version: "0.0.0", private: true,
+    const root = { name: "orchestrator-migrator-install-root", version: "0.0.0", private: true,
       dependencies: { "@cockpit-orchestrator/db": "file:db.tgz", "@cockpit-orchestrator/shared": "file:shared.tgz" } };
     writeFileSync(path.join(scratch, "package.json"), JSON.stringify(root));
     exec("npm", ["install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund", "--registry=https://registry.npmjs.org"], { cwd: scratch, stdio: "inherit", timeout: 180_000 });
@@ -122,7 +122,7 @@ export function verifyInstall(directory, sha, { exec = execFileSync } = {}) {
       // smoke install; exact versions, integrity, root and transitive pins stay.
       lock.packages[`node_modules/@cockpit-orchestrator/${name}`].resolved = `file:${name}.tgz`;
     }
-    writeFileSync(path.join(scratch, "package.json"), JSON.stringify({ name: "paperclip-migrator-install-root", version: "0.0.0", private: true,
+    writeFileSync(path.join(scratch, "package.json"), JSON.stringify({ name: "orchestrator-migrator-install-root", version: "0.0.0", private: true,
       dependencies: { "@cockpit-orchestrator/db": manifest.packageVersion } }));
     writeFileSync(path.join(scratch, "package-lock.json"), JSON.stringify(lock));
     exec("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund", "--update-notifier=false", "--cache", path.join(scratch, "empty-cache"),

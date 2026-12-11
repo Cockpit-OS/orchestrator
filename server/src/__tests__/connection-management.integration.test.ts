@@ -47,9 +47,9 @@ describe("connection management with production default agents", () => {
   let provider: ((url: string, init?: RequestInit) => Promise<Response>) | null = null;
   let providerFetch: ReturnType<typeof vi.spyOn>;
   beforeAll(async () => {
-    vi.stubEnv("PAPERCLIP_AGENT_JWT_SECRET", randomUUID());
-    vi.stubEnv("PAPERCLIP_RESPONSIBLE_USER_AUTHZ_MODE", "shadow");
-    vi.stubEnv("PAPERCLIP_AUTH_RATE_LIMIT_ENABLED", "false");
+    vi.stubEnv("ORCHESTRATOR_AGENT_JWT_SECRET", randomUUID());
+    vi.stubEnv("ORCHESTRATOR_RESPONSIBLE_USER_AUTHZ_MODE", "shadow");
+    vi.stubEnv("ORCHESTRATOR_AUTH_RATE_LIMIT_ENABLED", "false");
     const realFetch = globalThis.fetch;
     providerFetch = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
       const url = String(input);
@@ -57,9 +57,9 @@ describe("connection management with production default agents", () => {
       if (provider) return provider(url, init);
       throw new Error("Unexpected external request in provider fixture");
     });
-    server = await startRunnerApiTestServer({ authPublicBaseUrl: "https://paperclip.fixture.invalid", humanSessions: true, databaseUrl: process.env.PAPERCLIP_CONNECTION_MANAGEMENT_TEST_DATABASE_URL });
+    server = await startRunnerApiTestServer({ authPublicBaseUrl: "https://orchestrator.fixture.invalid", humanSessions: true, databaseUrl: process.env.ORCHESTRATOR_CONNECTION_MANAGEMENT_TEST_DATABASE_URL });
     lifecycle = configureAgentLifecycle(server.db, { requiredPluginIds: async () => [], runPlugin: async () => "complete", runHost: async () => "complete" });
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY_FILE", join(server.root, "master.key"));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY_FILE", join(server.root, "master.key"));
     await instanceSettingsService(server.db).updateExperimental({ enableChatConnectors: true, enableGitHubReviewBots: true, enableGoogleWorkspaceConnector: true });
   }, 90_000);
   afterAll(async () => { await lifecycle?.stop(); await server?.close(); providerFetch?.mockRestore(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -643,7 +643,7 @@ describe("connection management with production default agents", () => {
         const session = await f.request("POST", "/tool-gateway/sessions", {}, f.jwt);
         expect(session, JSON.stringify(session)).toMatchObject({ status: 201 });
         const gatewayRequest = async (path: string, parameters?: unknown) => {
-          const response = await fetch(server.apiUrl + "/api" + path, { method: parameters === undefined ? "GET" : "POST", headers: { "x-paperclip-tool-gateway-token": session.body.token, "Content-Type": "application/json" }, ...(parameters === undefined ? {} : { body: JSON.stringify(parameters) }) });
+          const response = await fetch(server.apiUrl + "/api" + path, { method: parameters === undefined ? "GET" : "POST", headers: { "x-orchestrator-tool-gateway-token": session.body.token, "Content-Type": "application/json" }, ...(parameters === undefined ? {} : { body: JSON.stringify(parameters) }) });
           return { status: response.status, body: await response.json() };
         };
         const listed = await gatewayRequest("/tool-gateway/tools");
@@ -930,7 +930,7 @@ describe("connection management with production default agents", () => {
   it("saves the addressed user's Google service choices before handing off browser consent", async () => {
     const f = await fixture();
     const created = await f.request("POST", `/companies/${f.companyId}/tools/connections`, { name: "Selected Google services", transport: "mcp_remote", authKind: "oauth", credentialPolicy: "per_user", status: "draft",
-      config: { url: "https://1.1.1.1/mcp", sourceTemplateKey: "google-workspace", connectionMethodKey: "paperclip-workspace" } });
+      config: { url: "https://1.1.1.1/mcp", sourceTemplateKey: "google-workspace", connectionMethodKey: "orchestrator-workspace" } });
     expect(created, JSON.stringify(created)).toMatchObject({ status: 201 });
     const handoff = await f.request("POST", `/tools/oauth/${created.body.id}/start`, { asCurrentUser: true });
     expect(handoff, JSON.stringify(handoff)).toMatchObject({ status: 200, body: { expiresAt: null, requiredUserAction: { userId: f.userId } } });
@@ -1119,7 +1119,7 @@ describe("connection management with production default agents", () => {
       } finally { resolverFault.mockRestore(); }
       // Identity is a provider fixture; production HTTP admission and policy remain real.
       const [principal] = await server.db.insert(chatExternalPrincipals).values({ companyId: f.companyId, provider: "slack", providerAccountId: "TFIXTURE", externalId: "UHUMAN", isBot: false }).returning();
-      await server.db.insert(chatIdentityLinks).values({ companyId: f.companyId, endpointId: created.body.id, principalId: principal.id, paperclipUserId: f.userId, status: "linked", confirmedAt: new Date() });
+      await server.db.insert(chatIdentityLinks).values({ companyId: f.companyId, endpointId: created.body.id, principalId: principal.id, orchestratorUserId: f.userId, status: "linked", confirmedAt: new Date() });
       await server.db.update(chatEndpoints).set({ status: "active", allowDirectMessages: true }).where(eq(chatEndpoints.id, created.body.id));
       const [deny] = await server.db.insert(toolPolicies).values({ companyId: f.companyId, name: "Test messages off", policyType: "block", selectors: { connectionId: created.body.connectionId }, priority: 1 }).returning();
       const testPath = `/chat-endpoints/${created.body.id}/slack/test-message`;
@@ -1181,7 +1181,7 @@ describe("connection management with production default agents", () => {
         await server.db.update(toolConnections).set({ status: "active", enabled: true, healthStatus: "healthy" }).where(eq(toolConnections.id, created.body.connectionId));
         if (recipient === "linked") {
           const [principal] = await server.db.insert(chatExternalPrincipals).values({ companyId: f.companyId, provider: "slack", providerAccountId: workspaceId, externalId: "UHUMAN", isBot: false }).returning();
-          await server.db.insert(chatIdentityLinks).values({ companyId: f.companyId, endpointId: created.body.id, principalId: principal.id, paperclipUserId: f.userId, status: "linked", confirmedAt: new Date() });
+          await server.db.insert(chatIdentityLinks).values({ companyId: f.companyId, endpointId: created.body.id, principalId: principal.id, orchestratorUserId: f.userId, status: "linked", confirmedAt: new Date() });
         }
         await server.db.insert(toolPolicies).values({ companyId: f.companyId, name: "Slack fixture access", policyType: "allow", selectors: { connectionId: created.body.connectionId }, priority: 2 });
         const rate = mode.endsWith("rate");
@@ -1223,7 +1223,7 @@ describe("connection management with production default agents", () => {
       if (path === "/user/installations") return Response.json({ installations: [{ id: 2468, app_id: appId }] });
       if (path === "/app") return Response.json({ id: appId, slug: `fixture-${f.agentId.slice(0, 8)}`, name: "Fixture App", owner: { login: "fixture" }, permissions,
         events: ["pull_request", "github_app_authorization", "installation", "installation_repositories", "issue_comment", "pull_request_review_comment"] });
-      if (path === "/app/hook/config") return Response.json(init?.body ? JSON.parse(String(init.body)) : { url: "https://paperclip.fixture.invalid", content_type: "json", insecure_ssl: "0" });
+      if (path === "/app/hook/config") return Response.json(init?.body ? JSON.parse(String(init.body)) : { url: "https://orchestrator.fixture.invalid", content_type: "json", insecure_ssl: "0" });
       if (path === "/app/installations") return Response.json([{ id: 2468, account: { id: 1357, login: "fixture", type: "Organization" }, permissions, suspended_at: null }]);
       if (path === "/app/installations/2468") return Response.json({ permissions, suspended_at: null });
       if (path === "/app/installations/2468/access_tokens") return Response.json({ token: "fixture-installation-token" }, { status: 201 });
@@ -1502,8 +1502,8 @@ describe("connection management with production default agents", () => {
 
   it("encrypts native local-login checks and replays without exposing device codes in receipts or assets", async () => {
     const f = await fixture();
-    const priorHome = process.env.PAPERCLIP_HOME;
-    vi.stubEnv("PAPERCLIP_HOME", join(server.root, "local-login-receipt"));
+    const priorHome = process.env.ORCHESTRATOR_HOME;
+    vi.stubEnv("ORCHESTRATOR_HOME", join(server.root, "local-login-receipt"));
     const authorizationUrl = "https://fixture.invalid/device?private_handoff=disposable-login";
     const code = "DISPOSABLE-DEVICE-CODE";
     const browser = vi.spyOn(localBrowserLogin, "startLocalBrowserLogin").mockReturnValue({ authorizationUrl, code, abort: vi.fn() });
@@ -1531,8 +1531,8 @@ describe("connection management with production default agents", () => {
     } finally {
       if (sessionId) await f.request("DELETE", `/companies/${f.companyId}/ai-connections/local/attempts/${sessionId}`, undefined, f.jwt);
       browser.mockRestore();
-      if (priorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = priorHome;
+      if (priorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = priorHome;
     }
   });
 
@@ -1882,15 +1882,15 @@ describe("connection management with production default agents", () => {
     expect((await server.db.select().from(issueThreadInteractions).where(eq(issueThreadInteractions.id, intent.id)))[0].status).toBe("pending");
     expect(await server.db.select().from(connectionIntentDeliveries).where(eq(connectionIntentDeliveries.interactionId, intent.id))).toEqual([]);
     const [principal] = await server.db.insert(chatExternalPrincipals).values({ companyId: f.companyId, provider: "github", providerAccountId: "identity-fixture", externalId: "1357" }).returning();
-    const [link] = await server.db.insert(chatIdentityLinks).values({ companyId: f.companyId, endpointId: created.body.id, principalId: principal.id, paperclipUserId: f.userId, status: "pending" }).returning();
+    const [link] = await server.db.insert(chatIdentityLinks).values({ companyId: f.companyId, endpointId: created.body.id, principalId: principal.id, orchestratorUserId: f.userId, status: "pending" }).returning();
     for (const status of ["pending", "revoked", "expired"] as const) {
       await server.db.update(chatIdentityLinks).set({ status }).where(eq(chatIdentityLinks.id, link.id));
       expect(await findSatisfiedToolConnection(server.db, task, intent), status).toBeNull();
     }
     await server.db.update(chatIdentityLinks).set({ status: "linked", confirmedAt: new Date() }).where(eq(chatIdentityLinks.id, link.id));
-    await server.db.update(chatIdentityLinks).set({ paperclipUserId: randomUUID() }).where(eq(chatIdentityLinks.id, link.id));
+    await server.db.update(chatIdentityLinks).set({ orchestratorUserId: randomUUID() }).where(eq(chatIdentityLinks.id, link.id));
     expect(await findSatisfiedToolConnection(server.db, task, intent)).toBeNull();
-    await server.db.update(chatIdentityLinks).set({ paperclipUserId: f.userId }).where(eq(chatIdentityLinks.id, link.id));
+    await server.db.update(chatIdentityLinks).set({ orchestratorUserId: f.userId }).where(eq(chatIdentityLinks.id, link.id));
     await server.db.update(chatExternalPrincipals).set({ providerAccountId: "different-installation" }).where(eq(chatExternalPrincipals.id, principal.id));
     expect(await findSatisfiedToolConnection(server.db, task, intent)).toBeNull();
     await server.db.update(chatExternalPrincipals).set({ providerAccountId: "identity-fixture" }).where(eq(chatExternalPrincipals.id, principal.id));

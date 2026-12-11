@@ -18,8 +18,8 @@ import { aiConnectionService } from "../services/ai-connections.js";
 
 vi.mock("../services/subscription-refresh.js", () => ({ refreshSubscriptionConnection: vi.fn().mockResolvedValue(undefined) }));
 
-const externalUrl = process.env.PAPERCLIP_AGENT_RUNTIME_ASSIGNMENTS_TEST_DATABASE_URL;
-const expectedDatabase = process.env.PAPERCLIP_AGENT_RUNTIME_ASSIGNMENTS_EXPECTED_DATABASE;
+const externalUrl = process.env.ORCHESTRATOR_AGENT_RUNTIME_ASSIGNMENTS_TEST_DATABASE_URL;
+const expectedDatabase = process.env.ORCHESTRATOR_AGENT_RUNTIME_ASSIGNMENTS_EXPECTED_DATABASE;
 if (externalUrl || expectedDatabase) {
   if (!externalUrl || !expectedDatabase || !/^sleep2_[a-z0-9_]+_test$/.test(expectedDatabase)) {
     throw new Error("Explicit external fixture URL and expected database are required");
@@ -179,7 +179,7 @@ describeDatabase("connection assignment synchronization", () => {
     const inbox = pluginLifecycleInbox(db, pluginId);
     for (const event of await events()) await inbox.acknowledge(companyId, String(event.id));
     for (const enabled of [true, false]) {
-      vi.stubEnv("PAPERCLIP_MANAGED_CONFIG", JSON.stringify({ v: 1, mode: "cloud", catalogVersion: "2026.720.0", features: { enablePublicMcp: enabled, enableChatConnectors: enabled }, plugins: { autoInstall: [] } }));
+      vi.stubEnv("ORCHESTRATOR_MANAGED_CONFIG", JSON.stringify({ v: 1, mode: "cloud", catalogVersion: "2026.720.0", features: { enablePublicMcp: enabled, enableChatConnectors: enabled }, plugins: { autoInstall: [] } }));
       const before = (await events()).length;
       const snapshots: Array<{ publicMcp: boolean; chatConnectors: boolean }> = [];
       const call = vi.fn(async (_plugin, _method, event) => {
@@ -299,8 +299,8 @@ describeDatabase("connection assignment synchronization", () => {
 
   it.each(["connection settings", "profile binding"] as const)("orders AI adoption with concurrent %s using foreign-key-compatible locks", async change => {
     const home = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-adoption-fixture-")));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "adoption-fixture");
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "adoption-fixture");
     const [lower, higher] = [agentId, peerId].sort();
     const userId = `adoption-${randomUUID()}`;
     const issueId = randomUUID();

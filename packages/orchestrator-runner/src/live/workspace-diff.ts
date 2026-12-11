@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
-export const PAPERCLIP_WORKSPACE_DIFF_SCHEMA = "paperclip.workspace.diff.v1" as const;
+export const ORCHESTRATOR_WORKSPACE_DIFF_SCHEMA = "orchestrator.workspace.diff.v1" as const;
 
 export type OrchestratorWorkspaceChangeSource = "harness_reported" | "runner_verified";
 export type OrchestratorWorkspaceFileOperation =
@@ -23,7 +23,7 @@ export interface OrchestratorWorkspaceFileChange {
 }
 
 export interface OrchestratorWorkspaceDiff {
-  schema: typeof PAPERCLIP_WORKSPACE_DIFF_SCHEMA;
+  schema: typeof ORCHESTRATOR_WORKSPACE_DIFF_SCHEMA;
   changeSetId: string;
   revision: number;
   source: OrchestratorWorkspaceChangeSource;
@@ -43,8 +43,8 @@ export type OrchestratorWorkspaceSnapshot = Map<string, WorkspaceFileSnapshot>;
 
 const IGNORED_DIRECTORY_NAMES = new Set([
   ".git",
-  ".paperclip-runner-prp",
-  ".paperclip-runner",
+  ".orchestrator-runner-prp",
+  ".orchestrator-runner",
   ".next",
   ".turbo",
   "build",
@@ -212,7 +212,7 @@ export function diffOrchestratorWorkspace(
 
   const hasUnknownStats = files.some((file) => file.additions === null || file.deletions === null);
   return {
-    schema: PAPERCLIP_WORKSPACE_DIFF_SCHEMA,
+    schema: ORCHESTRATOR_WORKSPACE_DIFF_SCHEMA,
     changeSetId,
     revision: 1,
     source: "runner_verified",

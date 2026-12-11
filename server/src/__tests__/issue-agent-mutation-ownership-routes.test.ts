@@ -1185,7 +1185,7 @@ describe("agent issue mutation checkout ownership", () => {
 
   it("rejects the checked-out owner without a run id on attachment upload (401)", async () => {
     // Regression: an agent-authenticated client (e.g. the CLI's attachment:upload)
-    // that fails to send X-Paperclip-Run-Id must be rejected — mutating your own
+    // that fails to send X-Orchestrator-Run-Id must be rejected — mutating your own
     // in-progress checkout requires proving run ownership.
     const app = await createApp({
       type: "agent",
@@ -1239,7 +1239,7 @@ describe("agent issue mutation checkout ownership", () => {
       provider: "github",
       title: "PR 42",
       url: "https://github.com/paperclipai/paperclip/pull/42",
-      metadata: { repo: "paperclipai/paperclip", number: 42 },
+      metadata: { repo: "Cockpit-OS/orchestrator", number: 42 },
     }).expect(201);
 
     expect(mockWorkProductService.latestRunDiffSummary).toHaveBeenCalledWith(ownerRunId);
@@ -1270,7 +1270,7 @@ describe("agent issue mutation checkout ownership", () => {
       provider: "github",
       title: "Commit 9c12ae7",
       url: "https://github.com/paperclipai/paperclip/commit/9c12ae7b41e5",
-      metadata: { repo: "paperclipai/paperclip", sha: "9c12ae7b41e5" },
+      metadata: { repo: "Cockpit-OS/orchestrator", sha: "9c12ae7b41e5" },
     }).expect(201);
 
     expect(mockWorkProductService.resolveCommitDiffSummary).toHaveBeenCalledWith(
@@ -3130,7 +3130,7 @@ describe("agent issue mutation checkout ownership", () => {
 
       expect(res.status, JSON.stringify(res.body)).toBe(409);
       expect(res.body.details).toMatchObject({ code: "native_run_status_reported_by_finish", requestedStatus: status });
-      expect(res.body.error).toContain("paperclip_finish");
+      expect(res.body.error).toContain("orchestrator_finish");
       expect(mockIssueService.update).not.toHaveBeenCalled();
       expect(mockHeartbeatService.cancelRun).not.toHaveBeenCalled();
     });

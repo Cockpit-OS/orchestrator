@@ -13,7 +13,7 @@ import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } fro
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 import { captureInterruptionQuery, seedInterruptionFixture } from "./helpers/task-interruption-fixture.js";
 
-const externalDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_TASK_INTERRUPTION_TEST_DATABASE_URL");
+const externalDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_TASK_INTERRUPTION_TEST_DATABASE_URL");
 const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const captureTaskInterruptionFailure = vi.hoisted(() => vi.fn());
 vi.mock("../sentry.js", () => ({ captureTaskInterruptionFailure }));
@@ -195,7 +195,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   });
 
   it("redacts workspace preparation errors on task detail and list reads", async () => {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "a".repeat(64));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "a".repeat(64));
     try {
       const f = await seedInterruptionFixture(db, { selected: 1, history: 1, unrelated: 0, payloadBytes: 0 });
       const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.companyId, f.companyId));
@@ -210,7 +210,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
         expect(presentation?.workspaceFailure?.message).toContain("REDACTED");
         expect(JSON.stringify(presentation)).not.toContain(secret);
       }
-      vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "b".repeat(64));
+      vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "b".repeat(64));
       expect(await taskInterruptionPresentation(db, f.input[0]!)).not.toHaveProperty("workspaceFailure");
       expect((await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, run!.id)))[0]?.error).toBe(error);
     } finally { vi.unstubAllEnvs(); }
@@ -222,7 +222,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
     await db.insert(agents).values({ id: agentId, companyId, name: "Stopped agent", adapterType: "paperclip_runner" });
     const [issue] = await db.insert(issues).values({ companyId, title: "Keep this task in progress",
       status: "in_progress", assigneeAgentId: agentId }).returning();
-    const nativeCancellation = { schema: "paperclip.native-cancellation.v1", companyId, runId, issueId: issue.id,
+    const nativeCancellation = { schema: "orchestrator.native-cancellation.v1", companyId, runId, issueId: issue.id,
       scope: "run", reasonCode: "cancellation_run_only", dispatchState: "acknowledged", dispatched: true,
       intentAuditId: variant === "numeric_audit" ? 123 : randomUUID(), acknowledgementAuditId: randomUUID() };
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, nativeIssueId: issue.id,
@@ -243,12 +243,12 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   });
 
   it("redacts registered run secrets from both task detail and list provider explanations", async () => {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "a".repeat(64));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "a".repeat(64));
     try {
       const f = await seedInterruptionFixture(db, { selected: 1, history: 1, unrelated: 0, payloadBytes: 0 });
       const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.companyId, f.companyId));
       const secret = `private-runtime-value-${randomUUID()}`;
-      const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "anthropic", phase: "startup",
+      const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "anthropic", phase: "startup",
         category: "unknown", message: `Provider rejected runtime value ${secret}.`, retryability: "unknown" };
       await db.update(heartbeatRuns).set({ resultJson: { providerFailure } }).where(eq(heartbeatRuns.id, run!.id));
       await createRunSecretRedactionRegistry(db).register(f.companyId, run!.id, secret);
@@ -263,13 +263,13 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   });
 
   it("redacts a scheduled retry's predecessor provider explanation with the predecessor's registry", async () => {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "a".repeat(64));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "a".repeat(64));
     try {
       const f = await seedInterruptionFixture(db, { selected: 1, history: 1, unrelated: 0, payloadBytes: 0 });
       const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.companyId, f.companyId));
       const predecessorId = randomUUID();
       const secret = `private-predecessor-value-${randomUUID()}`;
-      const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "daytona", phase: "startup",
+      const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "daytona", phase: "startup",
         category: "overloaded", message: `Sandbox refused lease for ${secret}.`, httpStatus: 502, retryability: "transient" };
       await db.insert(heartbeatRuns).values({ id: predecessorId, companyId: f.companyId, agentId: run!.agentId,
         status: "failed", errorCode: "environment_provider_unavailable", resultJson: { providerFailure },
@@ -290,16 +290,16 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   });
 
   it.each(["decryption failure", "expanded message"])("keeps task reads available after provider display %s", async scenario => {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "a".repeat(64));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "a".repeat(64));
     try {
       const f = await seedInterruptionFixture(db, { selected: 1, history: 1, unrelated: 0, payloadBytes: 0 });
       const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.companyId, f.companyId));
       const secret = "pw-short";
-      const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "anthropic", phase: "startup",
+      const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "anthropic", phase: "startup",
         category: "unknown", message: secret + "🚀".repeat(4000 - secret.length), retryability: "unknown" };
       await db.update(heartbeatRuns).set({ resultJson: { providerFailure } }).where(eq(heartbeatRuns.id, run!.id));
       await createRunSecretRedactionRegistry(db).register(f.companyId, run!.id, secret);
-      if (scenario === "decryption failure") vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "b".repeat(64));
+      if (scenario === "decryption failure") vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "b".repeat(64));
       const presentation = await taskInterruptionPresentation(db, f.input[0]!);
       expect(presentation).toMatchObject({ state: "failed", canRetry: true });
       if (scenario === "decryption failure") expect(presentation).not.toHaveProperty("providerFailure");
@@ -548,7 +548,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
       const companyId = randomUUID(), agentId = randomUUID(), parentRunId = randomUUID();
       await db.insert(companies).values({ id: companyId, name: "Waiting task", issuePrefix: `W${companyId.slice(0, 7)}` });
       await db.insert(agents).values({ id: agentId, companyId, name: "Waiting agent", adapterType: "process" });
-      const [issue] = await db.insert(issues).values({ companyId, title: "Paperclip onboarding",
+      const [issue] = await db.insert(issues).values({ companyId, title: "Orchestrator onboarding",
         status: "in_progress", assigneeAgentId: agentId }).returning();
       const now = Date.now();
       await db.insert(heartbeatRuns).values({ id: parentRunId, companyId, agentId, issueId: issue!.id, scopeKind: "issue",

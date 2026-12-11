@@ -13,9 +13,9 @@ pnpm dev --bind tailnet
 
 Recommended behavior:
 
-- `PAPERCLIP_DEPLOYMENT_MODE=authenticated`
-- `PAPERCLIP_DEPLOYMENT_EXPOSURE=private`
-- `PAPERCLIP_BIND=tailnet`
+- `ORCHESTRATOR_DEPLOYMENT_MODE=authenticated`
+- `ORCHESTRATOR_DEPLOYMENT_EXPOSURE=private`
+- `ORCHESTRATOR_BIND=tailnet`
 
 If you want the old broad private-network behavior instead, use:
 
@@ -31,7 +31,7 @@ pnpm dev --tailscale-auth
 
 ## 2. Find your reachable Tailscale address
 
-From the machine running Paperclip:
+From the machine running Orchestrator:
 
 ```sh
 tailscale ip -4
@@ -39,9 +39,9 @@ tailscale ip -4
 
 You can also use your Tailscale MagicDNS hostname (for example `my-macbook.tailnet.ts.net`).
 
-## 3. Open Paperclip from another device
+## 3. Open Orchestrator from another device
 
-Use the Tailscale IP or MagicDNS host with the Paperclip port:
+Use the Tailscale IP or MagicDNS host with the Orchestrator port:
 
 ```txt
 http://<tailscale-host-or-ip>:3100
@@ -55,10 +55,10 @@ http://my-macbook.tailnet.ts.net:3100
 
 ## 4. Allow custom private hostnames when needed
 
-If you access Paperclip with a custom private hostname, add it to the allowlist:
+If you access Orchestrator with a custom private hostname, add it to the allowlist:
 
 ```sh
-npx paperclipai allowed-hostname my-macbook.tailnet.ts.net
+npx cockpit-orchestrator allowed-hostname my-macbook.tailnet.ts.net
 ```
 
 ## 5. Verify the server is reachable
@@ -77,6 +77,6 @@ Expected result:
 
 ## Troubleshooting
 
-- Login or redirect errors on a private hostname: add it with `paperclipai allowed-hostname`.
+- Login or redirect errors on a private hostname: add it with `cockpit-orchestrator allowed-hostname`.
 - App only works on `localhost`: make sure you started with `--bind lan` or `--bind tailnet` instead of plain `pnpm dev`.
 - Can connect locally but not remotely: verify both devices are on the same Tailscale network and port `3100` is reachable.

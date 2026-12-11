@@ -53,12 +53,12 @@ vi.mock("../services/live-events.js", () => ({
 
 function manifest(apiRoutes: NonNullable<OrchestratorPluginManifestV1["apiRoutes"]>): OrchestratorPluginManifestV1 {
   return {
-    id: "paperclip.scoped-api-test",
+    id: "orchestrator.scoped-api-test",
     apiVersion: 1,
     version: "1.0.0",
     displayName: "Scoped API Test",
     description: "Test plugin for scoped API routes",
-    author: "Paperclip",
+    author: "Orchestrator",
     categories: ["automation"],
     capabilities: ["api.routes.register", "http.outbound"],
     entrypoints: { worker: "dist/worker.js" },

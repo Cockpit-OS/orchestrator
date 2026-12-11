@@ -5,7 +5,7 @@ import {
   type PrpEvent,
   type PrpTerminalState,
 } from "../protocol/replay-contract.js";
-import { PAPERCLIP_RUNNER_NATIVE_EXECUTION_SCHEMA } from "./build-metadata.js";
+import { ORCHESTRATOR_RUNNER_NATIVE_EXECUTION_SCHEMA } from "./build-metadata.js";
 
 const SHA256_PATTERN = /^sha256:[a-f0-9]{64}$/;
 const TOOL_OUTCOMES = new Set([
@@ -35,7 +35,7 @@ export interface NativeExecutionContentRef {
 }
 
 export interface OrchestratorNativeExecutionV1 {
-  schema: typeof PAPERCLIP_RUNNER_NATIVE_EXECUTION_SCHEMA;
+  schema: typeof ORCHESTRATOR_RUNNER_NATIVE_EXECUTION_SCHEMA;
   provenance: "seeded" | "replay" | "live";
   identity: {
     runId: string;
@@ -110,7 +110,7 @@ export interface OrchestratorNativeExecutionV1 {
 }
 
 export class OrchestratorNativeExecutionError extends Error {
-  readonly code = "paperclip_native_execution_invalid" as const;
+  readonly code = "orchestrator_native_execution_invalid" as const;
 
   constructor(
     message: string,
@@ -204,10 +204,10 @@ export function parseOrchestratorNativeExecution(
   value: unknown,
 ): OrchestratorNativeExecutionV1 {
   const bundle = record(value, "bundle");
-  if (bundle.schema !== PAPERCLIP_RUNNER_NATIVE_EXECUTION_SCHEMA) {
+  if (bundle.schema !== ORCHESTRATOR_RUNNER_NATIVE_EXECUTION_SCHEMA) {
     fail(
       "bundle.schema",
-      `unsupported schema ${String(bundle.schema)}; expected ${PAPERCLIP_RUNNER_NATIVE_EXECUTION_SCHEMA}`,
+      `unsupported schema ${String(bundle.schema)}; expected ${ORCHESTRATOR_RUNNER_NATIVE_EXECUTION_SCHEMA}`,
     );
   }
   if (bundle.provenance !== "seeded" && bundle.provenance !== "replay" && bundle.provenance !== "live") {
@@ -493,7 +493,7 @@ export function parseOrchestratorNativeExecution(
 
   return {
     ...structuredClone(bundle),
-    schema: PAPERCLIP_RUNNER_NATIVE_EXECUTION_SCHEMA,
+    schema: ORCHESTRATOR_RUNNER_NATIVE_EXECUTION_SCHEMA,
     provenance: bundle.provenance,
     identity: parsedIdentity,
     input: parsedInput,

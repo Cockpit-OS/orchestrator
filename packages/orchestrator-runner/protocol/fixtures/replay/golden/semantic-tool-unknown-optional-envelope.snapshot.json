@@ -50,7 +50,7 @@
   "items": [],
   "requests": [],
   "proposedResult": {
-    "schema": "paperclip.run_result.v1",
+    "schema": "orchestrator.run_result.v1",
     "reportedWorkDisposition": "done",
     "summary": "Unknown optional receipt fields were ignored by the v1 projection.",
     "completionClaim": {

@@ -36,7 +36,7 @@ import {
   startEmbeddedPostgresTestDatabase,
 } from "./helpers/embedded-postgres.js";
 
-const externalDatabase = process.env.PAPERCLIP_TEST_DATABASE_URL?.trim();
+const externalDatabase = process.env.ORCHESTRATOR_TEST_DATABASE_URL?.trim();
 const embeddedPostgresSupport = externalDatabase ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 const execFileAsync = promisify(execFile);
@@ -212,7 +212,7 @@ describeEmbeddedPostgres("workspace file resources", () => {
   let db: Db;
 
   beforeAll(async () => {
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     if (externalDatabase) db = createDb(externalDatabase);
     else {
       tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-file-resources-");

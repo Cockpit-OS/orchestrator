@@ -10,7 +10,7 @@ const historicalSha256 = "e4d2375d722602cd744403292d99f6e6c9b7e8014d9cdfa6f9811a
 
 afterEach(() => vi.unstubAllEnvs());
 describe("closed stock harness instruction variants", () => {
-  it.each([reduced, "You are an agent in a Paperclip company.\n"])("admits exact reduced manual %#", content => {
+  it.each([reduced, "You are an agent in a Orchestrator company.\n"])("admits exact reduced manual %#", content => {
     expect(classifyStockInstructionManual(content)).toEqual({ variant: "reduced", content,
       sha256: createHash("sha256").update(content).digest("hex") });
   });
@@ -39,8 +39,8 @@ describe("closed stock harness instruction variants", () => {
     const source = readFileSync(new URL("../../server/src/onboarding-assets/default/AGENTS.md", import.meta.url), "utf8");
     const expected = classifyStockInstructionManual(source);
     for (const label of ["historical", "reduced", "unknown"]) {
-      vi.stubEnv("PAPERCLIP_STOCK_HARNESS_VARIANT", label);
-      vi.stubEnv("PAPERCLIP_RUNNER_E2E_SOURCE_REF", `refs/heads/${label}`);
+      vi.stubEnv("ORCHESTRATOR_STOCK_HARNESS_VARIANT", label);
+      vi.stubEnv("ORCHESTRATOR_RUNNER_E2E_SOURCE_REF", `refs/heads/${label}`);
       vi.stubEnv("GITHUB_HEAD_REF", label);
       expect(readStockInstructionVariant()).toEqual(expected);
     }

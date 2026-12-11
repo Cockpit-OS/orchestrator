@@ -34,11 +34,11 @@ records all ten local and all ten remote gates, including cleanup. The final
 public installed-package smoke is recorded separately there. The historical
 results below retain their own identities and limits.
 
-The public installation path is `paperclipai runtime setup cursor`. It explicitly
+The public installation path is `cockpit-orchestrator runtime setup cursor`. It explicitly
 downloads the pinned CLI `2026.09.26-dd393fe`, applies the source-owned patch, and
 verifies the complete runtime closure. npm installation does not download Cursor.
 Run setup as the OS user that runs Orchestrator. Local assets live in that account's
-`~/.paperclip/runtimes/cursor/<platform>-<arch>/<closure-sha256>`, independently of
+`~/.orchestrator/runtimes/cursor/<platform>-<arch>/<closure-sha256>`, independently of
 npm directory ownership and isolated provider HOME/XDG settings. Existing image
 assets remain authoritative; an invalid packaged runtime cannot fall back to the
 user cache. Release assembly and runtime loading reject stale Cursor profile or
@@ -79,7 +79,7 @@ cover both permission/tool arrival orders and an unresolved real ACPX callback;
 fresh local and Daytona qualification is still required.
 
 Historical source candidate (2026-09-30): **Cursor profile v9 is unqualified**.
-Its declaration binds `paperclip-cursor-usage-v4`, all three newly verified native
+Its declaration binds `orchestrator-cursor-usage-v4`, all three newly verified native
 closures and the shared ACPX patch that persists bounded diagnostic observations.
 Every native counter receipt remains partial with unverified semantics; it cannot
 satisfy token or dollar accounting. The exact model remains unpriced until a
@@ -157,8 +157,8 @@ the readiness report linked above; native AskQuestion remains uncertified.
 
 ## Wire and isolation findings
 
-The observation-only usage candidate adds `_meta.paperclipCursorUsage` to a
-prompt response. Its `paperclip.cursor.native-usage.v1` envelope contains a fresh
+The observation-only usage candidate adds `_meta.orchestratorCursorUsage` to a
+prompt response. Its `orchestrator.cursor.native-usage.v1` envelope contains a fresh
 opaque prompt ID and separate native invocation/run observations. It allows at
 most 64 observations, 64 invocation identities and 16 KiB of JSON. Only observed,
 safe nonnegative numeric input/output/cache-read/cache-write/reasoning counters
@@ -181,7 +181,7 @@ cancelled-work accounting. A thrown JSON-RPC error returns no prompt envelope,
 so these observations are not retained on that error path. This is a new source candidate, not a change to
 the frozen v7 runtime or a regrading of historical evidence.
 
-The `paperclip-cursor-usage-v4` candidate retains the vendor version and archive
+The `orchestrator-cursor-usage-v4` candidate retains the vendor version and archive
 pins. Private full-tree materialization verifies 446 files per macOS target and
 454 files on Linux; only the ACP implementation chunk differs from each vendor
 tree. Its patched closures are:
@@ -215,7 +215,7 @@ Question and plan requests lack a session ID. The shared hook binds them to the 
 
 Fixed launch arguments are `--disable-project-configs --disable-auto-update acp`, using the verified bundled Node and absolute verified `index.js`. Private HOME/XDG roots are required together with CURSOR_CONFIG_DIR, CURSOR_DATA_DIR, disabled compilation caching, `AGENT_CLI_CREDENTIAL_STORE=memory`, and `NO_OPEN_BROWSER=1`. Only explicitly bound CURSOR_API_KEY or CURSOR_AUTH_TOKEN may enter. The controller creates a provider/session-scoped credential-name binding from the explicit task environment, ignoring inherited or caller-supplied markers. Rust forwards it through the closed sidecar environment boundary. Before host admission, the sidecar rejects missing, stale, wrong-provider or unbound credentials and removes the marker before provider launch. Tests cover this full boundary and preserve legacy credential behavior. Do not use `--force`, `--trust`, or `--approve-mcps` to paper over governance.
 
-`--disable-project-configs` only suppresses `.cursor/cli.json`. It does not suppress project MCP, Cursor/Claude hooks, or installed plugins. `assertCursorWorkspacePolicy` refuses ambient project execution config from the workspace through its nearest Git root, including symlinks and unreadable configuration. Ordinary Claude settings with neither hooks nor plugins remain admissible. Enterprise system hooks are checked too. The host repeats admission checks before native launch. The vendor admission check alone cannot prevent a concurrent file mutation. The current `paperclip-cursor-usage-v4` distribution patch removes local hook loading, asynchronous team hook synchronization, ambient MCP loader initialization, and ambient-client merging from the ACP source. The retained admission check remains defense in depth. This closes those discovery paths independently of filesystem polling; authenticated validation on the patched final runtime remains required.
+`--disable-project-configs` only suppresses `.cursor/cli.json`. It does not suppress project MCP, Cursor/Claude hooks, or installed plugins. `assertCursorWorkspacePolicy` refuses ambient project execution config from the workspace through its nearest Git root, including symlinks and unreadable configuration. Ordinary Claude settings with neither hooks nor plugins remain admissible. Enterprise system hooks are checked too. The host repeats admission checks before native launch. The vendor admission check alone cannot prevent a concurrent file mutation. The current `orchestrator-cursor-usage-v4` distribution patch removes local hook loading, asynchronous team hook synchronization, ambient MCP loader initialization, and ambient-client merging from the ACP source. The retained admission check remains defense in depth. This closes those discovery paths independently of filesystem polling; authenticated validation on the patched final runtime remains required.
 
 Artifact paths are never automatically read or uploaded. References require a present regular file under the physical workspace, reject traversal and symbolic links, and retain `registered:false`. Private/outside paths are omitted and produce a visible warning. This is metadata validation, not durable file ownership or a replacement for artifact registration checks.
 
@@ -293,7 +293,7 @@ The first subsequent server-restart attempt **failed**; the later authorized ret
 
 The explicitly authorized serialized restart retry passed on source `d35b83074a018537f5475568d7410e3b1d676789`, using the final pack and matching release daemon, from 20:42:13.120 to 20:43:10.985 UTC. All six matchers passed, no invariant failed, and cleanup passed; a separate process inspection confirmed no remaining task-owned processes. The real pending semantic question survived the server restart, was answered Cobalt through the browser, and produced one successful continuation and Done. Both screenshots were inspected. This establishes semantic interaction persistence and wake-assignee recovery, not restoration of a blocked native `cursor/ask_question` request. The dashboard attributes two Luna rows at 20:42:26 UTC (23.8K tokens) and 20:42:57 UTC (41.7K), both Included with zero incremental cash; the displayed current-account total is 458.1K across eleven requests. Native metered dollars remain unknown. Original launcher and PostgreSQL failures remain retained.
 
-A separate native AskQuestion sidecar probe on final pack source `25fb1b5b317e52a8ad50208d7681a1ee34bd939c` sent one prompt at 20:39:47.990 UTC, with no Paperclip semantic tools. It requested single and multiple selection through Cursor's native question tool. The provider instead replied “The native AskQuestion tool is unavailable in this session,” emitted zero native input requests, and ended normally. The qualification oracle correctly failed; session close passed. The dashboard attributes a 20:39:48 UTC row with 17.4K tokens as Included, with zero incremental cash and unknown native metered dollars. This is observed default-mode tool unavailability, not proof of absence in every Cursor mode. The pinned source implements `session/set_mode` for agent/plan/ask and native question/plan handlers; the runner currently has no explicit mode-selection command. Retained native initialization exposes modes and model settings but no native tool inventory or question/plan availability bit. The bundled `ask_question_all_modes:true` default does not prove the server-selected tool catalog. No native Plan prompt was attempted, and no native interaction pass is claimed.
+A separate native AskQuestion sidecar probe on final pack source `25fb1b5b317e52a8ad50208d7681a1ee34bd939c` sent one prompt at 20:39:47.990 UTC, with no Orchestrator semantic tools. It requested single and multiple selection through Cursor's native question tool. The provider instead replied “The native AskQuestion tool is unavailable in this session,” emitted zero native input requests, and ended normally. The qualification oracle correctly failed; session close passed. The dashboard attributes a 20:39:48 UTC row with 17.4K tokens as Included, with zero incremental cash and unknown native metered dollars. This is observed default-mode tool unavailability, not proof of absence in every Cursor mode. The pinned source implements `session/set_mode` for agent/plan/ask and native question/plan handlers; the runner currently has no explicit mode-selection command. Retained native initialization exposes modes and model settings but no native tool inventory or question/plan availability bit. The bundled `ask_question_all_modes:true` default does not prove the server-selected tool catalog. No native Plan prompt was attempted, and no native interaction pass is claimed.
 
 The restrictive native denial probe used the final verified pack and exact Luna model, with one prompt submitted at 20:52:07.462 UTC. Cursor emitted numeric request ID `0` for the shell write. Its offered IDs were `allow-once`, `allow-always`, and `reject-once`; the client selected the unchanged `reject-once` and acknowledged the pipe write at 20:52:10.919 UTC. The provider ended at 20:52:11.980 UTC. The forbidden marker was absent in all 98 independent samples, including before launch, at the terminal, five seconds later, and after process-group and lease cleanup at 20:52:16.996 UTC. This establishes the native harness denial behavior, not sidecar normalization, Rust durability, or Product approval UI.
 
@@ -326,7 +326,7 @@ True steering, native queueing, fork/resume, native usage receipts and interacti
 
 ## Initial isolation patch, profile v3 (2026-09-29)
 
-The initial profile v3 materialized `paperclip-cursor-isolation-v1` on top of the
+The initial profile v3 materialized `orchestrator-cursor-isolation-v1` on top of the
 unchanged vendor `2026.09.26-dd393fe` archives. The materializer first verifies
 the archive and **vendor** execution closure, requires exact single-occurrence
 source anchors in an input-digest-pinned ACP chunk, applies the owned patch,
@@ -346,7 +346,7 @@ isolation, not an operating-system sandbox: explicitly allowed native shell
 commands still have their granted filesystem/network powers.
 
 Typed `ActionRequiredError` instances now produce a failed JSON-RPC response
-with data schema `paperclip.cursor.provider-error.v1`, kind `action_required`,
+with data schema `orchestrator.cursor.provider-error.v1`, kind `action_required`,
 and the closed action enum `login`, `upgrade`, `payment`, `config`, or `unknown`.
 Login and native `ConnectError` with the Unauthenticated code use ACP error
 `-32000`; other action requirements use `-32603`. Provider-private error detail
@@ -412,10 +412,10 @@ internal-team-gated interactive CLI feature and is not used by this integration.
 Those facts invalidate any assumption that prior transport success alone proved
 canonical governance or custom entry instructions reached Cursor.
 
-The owned `paperclip-cursor-instructions-v2` patch preserves the v3 isolation and
+The owned `orchestrator-cursor-instructions-v2` patch preserves the v3 isolation and
 typed-error changes and adds the composed instructions through Cursor's native
 `LocalResourceProvider.additionalRules` path. The sandbox supplies an ephemeral,
-controller-owned `PAPERCLIP_CURSOR_INSTRUCTIONS` payload. Ambient environment
+controller-owned `ORCHESTRATOR_CURSOR_INSTRUCTIONS` payload. Ambient environment
 cannot select or replace it, and it is not persisted in ACPX's launch environment
 record. The payload binds exact UTF-8 content (maximum 32 KiB, no NUL) to SHA-256;
 it includes the already-composed governance, custom entry content and registered
@@ -423,12 +423,12 @@ agent-home context, without discovering another workspace instruction file.
 Explicit empty content has an empty rules list and the SHA-256 of empty bytes.
 
 Native session creation and load both use this process-owned snapshot and return
-`_meta.paperclipCursorInstructions` with schema, exact digest, and byte length.
+`_meta.orchestratorCursorInstructions` with schema, exact digest, and byte length.
 The additional rule uses the native global-rule representation and retains
 native ordering: additional rules precede the ordinarily discovered project
 rules in `RequestContext.rules`. It is not prepended to the user's message and
 does not replace Cursor's built-in system prompt. The synthetic rule identifier
-is `paperclip://runtime/instructions`; no generated instruction file is exposed
+is `orchestrator://runtime/instructions`; no generated instruction file is exposed
 to workspace discovery.
 
 A synchronous ACPX `protocolGuardFactory` checks each connection independently.

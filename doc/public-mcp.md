@@ -2,10 +2,10 @@
 
 The first-release implementation connects an external assistant **as a person**
 to one explicitly selected company. It exposes first-party task operations and
-keeps normal Paperclip authorization, scheduling, attribution, budgets and
+keeps normal Orchestrator authorization, scheduling, attribution, budgets and
 approvals. The existing named agent gateways and native runner checks remain
 separate. The accepted roadmap is in
-[the implementation plan](plans/2026-09-30-paperclip-public-mcp-and-plugins.md).
+[the implementation plan](plans/2026-09-30-orchestrator-public-mcp-and-plugins.md).
 
 ## Enable an instance
 
@@ -17,10 +17,10 @@ effect immediately without restarting the server.
 Use the instance's configured authentication public URL, or explicitly set:
 
 ```sh
-PAPERCLIP_PUBLIC_URL=https://YOUR-PAPERCLIP-HOST
+ORCHESTRATOR_PUBLIC_URL=https://YOUR-ORCHESTRATOR-HOST
 ```
 
-The retired `PAPERCLIP_PUBLIC_MCP_ENABLED` variable has no effect. The persisted
+The retired `ORCHESTRATOR_PUBLIC_MCP_ENABLED` variable has no effect. The persisted
 `enablePublicMcp` setting controls discovery, sign-in, tools and event delivery.
 Turning it off blocks new calls and deliveries; already delegated work continues.
 Connection management and revocation remain available. Turning it back on allows
@@ -32,7 +32,7 @@ default. Use authenticated deployment with real user accounts and company
 memberships; local implicit board authority and agent/board API keys cannot
 approve user OAuth connections. Configure `TRUST_PROXY` correctly at your edge.
 
-The endpoint is `POST /mcp/paperclip`, using stateless Streamable HTTP with JSON
+The endpoint is `POST /mcp/orchestrator`, using stateless Streamable HTTP with JSON
 responses. GET/SSE sessions are unnecessary. Each invocation verifies its bearer
 token again; normal API endpoints do not accept these OAuth tokens. Public
 installation requires a reachable HTTPS deployment. Private self-hosted
@@ -65,11 +65,11 @@ provide the same version-aware instructions for assistants without browser acces
 connectors and headless clients. Browser clients may require adding a connector
 in their settings; reading an invitation cannot install one. A running client may
 need a restart or a fresh conversation to load its tools. Verify the organization
-with `paperclip_connection` before doing work. Keep existing client configuration,
+with `orchestrator_connection` before doing work. Keep existing client configuration,
 and use a distinct server name when another Orchestrator instance is already present.
 
-For OpenCode, merge the displayed `mcp.paperclip` entry into your project’s
-`opencode.json`, run `opencode mcp auth paperclip` there, approve the organization,
+For OpenCode, merge the displayed `mcp.orchestrator` entry into your project’s
+`opencode.json`, run `opencode mcp auth orchestrator` there, approve the organization,
 then start `opencode web`. Restart an already-running OpenCode after authentication.
 An assistant invoking authorization through a shell tool must keep the command
 alive in a persistent terminal or background process and share its approval URL
@@ -105,14 +105,14 @@ After the instance is enabled and reachable, an existing team member can connect
 without a store listing. For Codex CLI:
 
 ```sh
-codex mcp add paperclip --url https://YOUR-PAPERCLIP-HOST/mcp/paperclip
-codex mcp login paperclip --scopes paperclip:read,paperclip:write,paperclip:configure,offline_access
+codex mcp add orchestrator --url https://YOUR-ORCHESTRATOR-HOST/mcp/orchestrator
+codex mcp login orchestrator --scopes orchestrator:read,orchestrator:write,orchestrator:configure,offline_access
 ```
 
 For Claude Code:
 
 ```sh
-claude mcp add --transport http paperclip https://YOUR-PAPERCLIP-HOST/mcp/paperclip
+claude mcp add --transport http orchestrator https://YOUR-ORCHESTRATOR-HOST/mcp/orchestrator
 ```
 
 Open Claude Code's `/mcp` menu and authenticate the Orchestrator server. Both flows
@@ -136,8 +136,8 @@ installation requires the separate deployment and submission work below.
 With a CLI build that includes this feature:
 
 ```sh
-paperclipai mcp login --device --url https://YOUR-PAPERCLIP-HOST/mcp/paperclip
-paperclipai mcp proxy --url https://YOUR-PAPERCLIP-HOST/mcp/paperclip
+cockpit-orchestrator mcp login --device --url https://YOUR-ORCHESTRATOR-HOST/mcp/orchestrator
+cockpit-orchestrator mcp proxy --url https://YOUR-ORCHESTRATOR-HOST/mcp/orchestrator
 ```
 
 Add `--company <organization UUID>` to login to restrict the consent choice.
@@ -146,8 +146,8 @@ the code, and approve or decline. The private device code and issued tokens stay
 inside the CLI. Configure the second command as a local stdio MCP server in a host
 without native device support. Do not copy tokens into chat or MCP configuration.
 
-The CLI stores credentials separately under `$PAPERCLIP_HOME/mcp` (default
-`~/.paperclip/mcp`), with a private directory and files, atomic replacement and a
+The CLI stores credentials separately under `$ORCHESTRATOR_HOME/mcp` (default
+`~/.orchestrator/mcp`), with a private directory and files, atomic replacement and a
 cross-process refresh mutex. It forwards only to the exact bound resource and
 rejects redirects. A failed write is never retried automatically because it may
 already have completed. Revoke access from Connections when finished.
@@ -166,7 +166,7 @@ does not advertise device or CIMD support until separately implemented.
 
 ## Identity and consent
 
-- Protected-resource discovery: `/.well-known/oauth-protected-resource/mcp/paperclip`.
+- Protected-resource discovery: `/.well-known/oauth-protected-resource/mcp/orchestrator`.
 - Authorization-server discovery: `/.well-known/oauth-authorization-server`.
 - Public-client registration: `/mcp/oauth/register`.
 - Authorization, token and revocation endpoints: `/mcp/oauth/authorize`,
@@ -212,8 +212,8 @@ revoked or their agent/operator loses access. Migration `0319_heavy_captain_midl
 removes the old expiry from valid, unused Dot refresh tokens on unrevoked grants.
 Expired credentials remain expired.
 Replaying a consumed refresh token still revokes its entire grant. Tokens and codes
-are hashed at rest. `paperclip:read` is required; `paperclip:write` adds only task
-work and attachment mutations on direct connections. The `paperclip:configure`
+are hashed at rest. `orchestrator:read` is required; `orchestrator:write` adds only task
+work and attachment mutations on direct connections. The `orchestrator:configure`
 scope covers allowed configuration operations. One **Write all of your Orchestrator
 data** consent checkbox approves both requested mutation scopes. Scope expansion
 requires a new consent flow; the directory broker retains its original operations.
@@ -239,16 +239,16 @@ OAuth credential bodies and redirect locations are redacted from HTTP logs.
 
 | Tool | Effect |
 | --- | --- |
-| `paperclip_connection` | Person, company, scopes, connection management link |
-| `paperclip_list_agents` | Safe agent summary and availability |
-| `paperclip_list_projects` | Safe project summary |
-| `paperclip_search_tasks` | Bounded task search with offset pagination |
-| `paperclip_read_task` | Current task plus recent comments/history |
-| `paperclip_create_task` | Assigned task, submitted to existing scheduling |
-| `paperclip_add_comment` | Human feedback; may wake or queue work |
-| `paperclip_list_deliverables` | Documents, attachments and work-product references |
-| `paperclip_read_document` | Durable document body and current revision |
-| `paperclip_pending_approvals` | Pending approvals and existing decision links |
+| `orchestrator_connection` | Person, company, scopes, connection management link |
+| `orchestrator_list_agents` | Safe agent summary and availability |
+| `orchestrator_list_projects` | Safe project summary |
+| `orchestrator_search_tasks` | Bounded task search with offset pagination |
+| `orchestrator_read_task` | Current task plus recent comments/history |
+| `orchestrator_create_task` | Assigned task, submitted to existing scheduling |
+| `orchestrator_add_comment` | Human feedback; may wake or queue work |
+| `orchestrator_list_deliverables` | Documents, attachments and work-product references |
+| `orchestrator_read_document` | Durable document body and current revision |
+| `orchestrator_pending_approvals` | Pending approvals and existing decision links |
 
 Every company-scoped call requires its explicit authorized company ID. The
 server emits bounded projections without upstream credentials. Direct connections
@@ -331,7 +331,7 @@ The request ID binds a UUID and the SHA-256 digest of this ordered, UTF-8 JSON
 field tuple:
 
 ```text
-["paperclip-dot-original-principal-v1", "mcp-dot:principal", expectedInstanceId,
+["orchestrator-dot-original-principal-v1", "mcp-dot:principal", expectedInstanceId,
  canonicalVerifiedResource, upstreamClientId, selectingUserId,
  requestedCompanyId ?? null, accessToken]
 ```
@@ -372,9 +372,9 @@ directory broker keeps its original ten-tool connection.
 
 | Event | Required filters | Payload |
 | --- | --- | --- |
-| `paperclip.task.status_changed` | `companyId`, `taskId`; optional `statuses` | Task ID, status, company ID and task link |
-| `paperclip.task.comment_created` | `companyId`, `taskId` | Task/company IDs, comment ID and task link |
-| `paperclip.task.document_updated` | `companyId`, `taskId` | Task/company IDs, document key, revision and task link |
+| `orchestrator.task.status_changed` | `companyId`, `taskId`; optional `statuses` | Task ID, status, company ID and task link |
+| `orchestrator.task.comment_created` | `companyId`, `taskId` | Task/company IDs, comment ID and task link |
+| `orchestrator.task.document_updated` | `companyId`, `taskId` | Task/company IDs, document key, revision and task link |
 
 In an Events-capable ChatGPT Work Cloud chat or dot, ask, for example:
 “Watch this task. When it finishes, read its report and tell me the result.”
@@ -401,7 +401,7 @@ must read current authorized state before responding or taking an action.
 Subscriptions last at most 24 hours (default), with a 30-second minimum. Hosted
 subscriptions last at most five minutes and never outlive the broker access
 proof: refresh the OAuth token before refreshing a subscription when necessary.
-The tenant verifies that proof through the fixed `PAPERCLIP_CLOUD_API_ORIGIN`
+The tenant verifies that proof through the fixed `ORCHESTRATOR_CLOUD_API_ORIGIN`
 broker before each delivery, checking current Cloud membership as well as local
 company membership, grant revocation and task access. A compatible Cloud broker
 must be deployed first for hosted Events. Direct connections to a Cloud tenant
@@ -462,10 +462,10 @@ The default scripts use port 6006; launch these in separate terminals with
 explicit overrides:
 
 ```sh
-# From the Paperclip repository's ui/ directory:
+# From the Orchestrator repository's ui/ directory:
 pnpm exec storybook dev --port 6106 --config-dir storybook/.storybook --no-open
 
-# From the paperclip-cloud repository's web/ directory:
+# From the orchestrator-cloud repository's web/ directory:
 npm run storybook -- --port 6107
 ```
 
@@ -502,36 +502,36 @@ The existing experimental setting gates both surfaces; sharing a setup link stil
 conveys no authority. Consent has one **Write all of your Orchestrator data** checkbox,
 checked by default for eligible roles. It approves the requested work and
 configuration scopes together; unchecking it grants read-only access. Clients must
-request `paperclip:configure` to configure agents, projects and skills. Existing
+request `orchestrator:configure` to configure agents, projects and skills. Existing
 write connections do not acquire this scope, including after refresh; reconnect
 with the expanded scopes to approve it.
 Normal Orchestrator permissions are required in addition to the connection scope.
 
-- Work (`paperclip:write`): update, finish or block tasks; write Markdown documents;
+- Work (`orchestrator:write`): update, finish or block tasks; write Markdown documents;
   register or update deliverables; upload attachments. Assignment and status changes
   can schedule agents. Pending execution reviews must be decided in Orchestrator.
-- Configuration (`paperclip:configure`): edit existing agents, model/budget and
+- Configuration (`orchestrator:configure`): edit existing agents, model/budget and
   existing connection bindings; edit instructions; create/update projects and choose
   accessible repositories; create/update organization skills and their files.
   Credentials, execution commands, policies and agent creation are excluded.
-- Reads (`paperclip:read`): task/document history, agent instructions, skill files,
+- Reads (`orchestrator:read`): task/document history, agent instructions, skill files,
   accessible repository choices and attachment downloads. Native domain read
   permissions still apply. Revision IDs from reads are required for content edits.
 
-`paperclip_search_api` describes the same allowlisted named operations and their
-schemas. `paperclip_call_api` takes an operation identifier and validated arguments.
+`orchestrator_search_api` describes the same allowlisted named operations and their
+schemas. `orchestrator_call_api` takes an operation identifier and validated arguments.
 It cannot accept an arbitrary URL, REST path, credential or actor override. Both
 interfaces share scope checks and mutation receipts. Reuse the same request UUID
 and arguments after a timeout. An unknown result means execution is uncertain;
 inspect current state or retry that identity instead of starting another action.
 
 To attach a video, compute its byte size and SHA-256, then call
-`paperclip_get_upload_url` with its task, filename, content type and request UUID.
+`orchestrator_get_upload_url` with its task, filename, content type and request UUID.
 PUT the exact bytes using the returned Content-Type. Success returns the saved
 attachment immediately; **there is no completion call**. Recover a lost response
 by repeating the upload or requesting its URL with the same identity. Conflicting
-bytes are rejected. `paperclip_list_deliverables` includes attachments, documents
-and work products; `paperclip_get_download_url` downloads one authorized attachment.
+bytes are rejected. `orchestrator_list_deliverables` includes attachments, documents
+and work products; `orchestrator_get_download_url` downloads one authorized attachment.
 Replacing a binary deliverable uses a new attachment and updates its reference.
 
 File URLs are ten-minute, transfer-specific credentials: keep them out of chat and

@@ -101,7 +101,7 @@ describe("chat feature saved-state oracle", () => {
   it("rejects an invented completion URL even when the earlier handoff link was correct", () => {
     const input = outcome(true);
     input.comments[2]!.body = "Done! Read the result here.";
-    input.renderedLinks.push({ commentId: "completion", href: "http://paperclip.local/EVA/issues/EVA-2" });
+    input.renderedLinks.push({ commentId: "completion", href: "http://orchestrator.local/EVA/issues/EVA-2" });
     expect(failures(input)).toContain("completion-result-access");
   });
 });

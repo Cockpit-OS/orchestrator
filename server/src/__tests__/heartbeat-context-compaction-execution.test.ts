@@ -14,7 +14,7 @@ import { getRecoveryPostgresSupport } from "./helpers/recovery-postgres-fixture.
 
 // Only this owner opts into its dedicated database. Importing the fixture core
 // avoids the default support facade's embedded-platform probe in that mode.
-const dedicatedDatabaseUrl = process.env.PAPERCLIP_CONTEXT_COMPACTION_EXECUTION_TEST_DATABASE_URL;
+const dedicatedDatabaseUrl = process.env.ORCHESTRATOR_CONTEXT_COMPACTION_EXECUTION_TEST_DATABASE_URL;
 const databaseOptions = dedicatedDatabaseUrl === undefined ? {} : { dedicatedDatabaseUrl };
 const support = await getRecoveryPostgresSupport(databaseOptions);
 
@@ -68,7 +68,7 @@ describe.skipIf(!support.supported)("heartbeat context compaction execution", ()
         });
         yield event(1, "turn.started", {});
         yield turn.compact
-          ? event(2, "context.compacted", { schema: "paperclip.context.compacted.v1", compactionId: randomUUID(),
+          ? event(2, "context.compacted", { schema: "orchestrator.context.compacted.v1", compactionId: randomUUID(),
               reason: "provider", preTokens: null, postTokens: null, sameSession: true })
           : event(2, "item.completed", { kind: "agentMessage", channel: "final", text: "Ready for your next message." });
         activeTurnId = null;

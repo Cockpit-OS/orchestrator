@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.cursor-linux-image-proof/v1",
+  "schema": "orchestrator.cursor-linux-image-proof/v1",
   "recordedAt": "2026-09-28T21:06:05.761523+00:00",
   "imageId": "sha256:5fa7951d1d6dd99305555fe00a5baf2bf5b834d16f021053737301975b93986f",
   "execution": "local Docker linux/x64; network disabled",

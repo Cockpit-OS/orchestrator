@@ -45,11 +45,11 @@ Orchestrator supports three deployment configurations, from zero-friction local 
 Set the mode during onboarding:
 
 ```sh
-pnpm paperclipai onboard
+pnpm cockpit-orchestrator onboard
 ```
 
 Or update it later:
 
 ```sh
-pnpm paperclipai configure --section server
+pnpm cockpit-orchestrator configure --section server
 ```

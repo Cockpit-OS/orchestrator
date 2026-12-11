@@ -797,7 +797,7 @@ export function createHeartbeatRunCompletion(db: Db, dependencies: HeartbeatRunC
         );
         await onLog(
           "stderr",
-          `[paperclip] Failed to complete skill test run: ${err instanceof Error ? err.message : String(err)}\n`,
+          `[orchestrator] Failed to complete skill test run: ${err instanceof Error ? err.message : String(err)}\n`,
         );
       }
       const livenessRun = finalizedRun;
@@ -946,7 +946,7 @@ export function createHeartbeatRunCompletion(db: Db, dependencies: HeartbeatRunC
       } catch (err) {
         await onLog(
           "stderr",
-          `[paperclip] Failed to resolve run presentation: ${err instanceof Error ? err.message : String(err)}\n`,
+          `[orchestrator] Failed to resolve run presentation: ${err instanceof Error ? err.message : String(err)}\n`,
         );
       }
       if (outcome === "failed" && isMaxTurnExhaustionRun(livenessRun)) {

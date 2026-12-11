@@ -18,7 +18,7 @@ vi.mock("../native-runtime/index.js", async (importOriginal) => ({
 
 describe.skipIf(!runControlPostgresSupport.supported)("native Stop while the provider session is still starting", () => {
   let db: Db;
-  const { fixture } = setupRunControlDatabase("paperclip-heartbeat-native-stop-pending", value => { db = value; });
+  const { fixture } = setupRunControlDatabase("orchestrator-heartbeat-native-stop-pending", value => { db = value; });
 
   async function startingNativeRun() {
     const { company, agent } = await fixture();

@@ -31,11 +31,11 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native Studio status public
     await db.insert(companySkillTestRuns).values({ id: testId, companyId, skillId, skillVersionId: versionId, agentId, issueId, inputSnapshot: "Execute the skill" });
     await db.insert(documents).values({ id: documentId, companyId, latestBody: "Verified the selected immutable bytes." });
     await db.insert(issueDocuments).values({ companyId, issueId, documentId, key: "output" });
-    await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1, schemaVersion: "paperclip.completion-contract.v1",
+    await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1, schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "studio-test", risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "1", criteria: [] }, canonicalSha256: randomUUID(), createdByActorType: "system", createdByActorId: "test" });
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, status: "running", runtimeMode: "native", nativeIssueId: issueId,
-      completionContractId: contractId, contextSnapshot: { issueId, paperclipAgentJwtScope: { kind: "skill_test", issueId } } });
+      completionContractId: contractId, contextSnapshot: { issueId, orchestratorAgentJwtScope: { kind: "skill_test", issueId } } });
     await db.insert(nativeRunResults).values({ id: resultId, companyId, issueId, runId, completionContractId: contractId,
       serverFingerprint: randomUUID(), schemaStatus: "accepted", resultJson: {}, canonicalSha256: randomUUID() });
     const [task] = await db.select().from(issues).where(eq(issues.id, issueId));

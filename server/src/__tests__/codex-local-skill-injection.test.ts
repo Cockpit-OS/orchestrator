@@ -13,7 +13,7 @@ async function createOrchestratorRepoSkill(root: string, skillName: string) {
   await fs.mkdir(path.join(root, "packages", "adapter-utils"), { recursive: true });
   await fs.mkdir(path.join(root, "skills", skillName), { recursive: true });
   await fs.writeFile(path.join(root, "pnpm-workspace.yaml"), "packages:\n  - packages/*\n", "utf8");
-  await fs.writeFile(path.join(root, "package.json"), '{"name":"paperclip"}\n', "utf8");
+  await fs.writeFile(path.join(root, "package.json"), '{"name":"orchestrator"}\n', "utf8");
   await fs.writeFile(
     path.join(root, "skills", skillName, "SKILL.md"),
     `---\nname: ${skillName}\n---\n`,
@@ -31,8 +31,8 @@ async function createCustomSkill(root: string, skillName: string) {
 }
 
 describe("codex local adapter skill injection", () => {
-  const orchestratorKey = "paperclipai/paperclip/paperclip";
-  const createAgentKey = "paperclipai/paperclip/paperclip-create-agent";
+  const orchestratorKey = "cockpit-os/orchestrator/orchestrator";
+  const createAgentKey = "cockpit-os/orchestrator/orchestrator-create-agent";
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -48,10 +48,10 @@ describe("codex local adapter skill injection", () => {
     cleanupDirs.add(oldRepo);
     cleanupDirs.add(skillsHome);
 
-    await createOrchestratorRepoSkill(currentRepo, "paperclip");
-    await createOrchestratorRepoSkill(currentRepo, "paperclip-create-agent");
-    await createOrchestratorRepoSkill(oldRepo, "paperclip");
-    await fs.symlink(path.join(oldRepo, "skills", "paperclip"), path.join(skillsHome, "paperclip"));
+    await createOrchestratorRepoSkill(currentRepo, "orchestrator");
+    await createOrchestratorRepoSkill(currentRepo, "orchestrator-create-agent");
+    await createOrchestratorRepoSkill(oldRepo, "orchestrator");
+    await fs.symlink(path.join(oldRepo, "skills", "orchestrator"), path.join(skillsHome, "orchestrator"));
 
     const logs: Array<{ stream: "stdout" | "stderr"; chunk: string }> = [];
     await ensureCodexSkillsInjected(
@@ -63,39 +63,39 @@ describe("codex local adapter skill injection", () => {
         skillsEntries: [
           {
             key: orchestratorKey,
-            runtimeName: "paperclip",
-            source: path.join(currentRepo, "skills", "paperclip"),
+            runtimeName: "orchestrator",
+            source: path.join(currentRepo, "skills", "orchestrator"),
           },
           {
             key: createAgentKey,
-            runtimeName: "paperclip-create-agent",
-            source: path.join(currentRepo, "skills", "paperclip-create-agent"),
+            runtimeName: "orchestrator-create-agent",
+            source: path.join(currentRepo, "skills", "orchestrator-create-agent"),
           },
         ],
       },
     );
 
-    expect(await fs.realpath(path.join(skillsHome, "paperclip"))).toBe(
-      await fs.realpath(path.join(currentRepo, "skills", "paperclip")),
+    expect(await fs.realpath(path.join(skillsHome, "orchestrator"))).toBe(
+      await fs.realpath(path.join(currentRepo, "skills", "orchestrator")),
     );
-    expect(await fs.realpath(path.join(skillsHome, "paperclip-create-agent"))).toBe(
-      await fs.realpath(path.join(currentRepo, "skills", "paperclip-create-agent")),
+    expect(await fs.realpath(path.join(skillsHome, "orchestrator-create-agent"))).toBe(
+      await fs.realpath(path.join(currentRepo, "skills", "orchestrator-create-agent")),
     );
     expect(logs).toContainEqual(
       expect.objectContaining({
         stream: "stdout",
-        chunk: expect.stringContaining('Repaired Codex skill "paperclip"'),
+        chunk: expect.stringContaining('Repaired Codex skill "orchestrator"'),
       }),
     );
     expect(logs).toContainEqual(
       expect.objectContaining({
         stream: "stdout",
-        chunk: expect.stringContaining('Injected Codex skill "paperclip-create-agent"'),
+        chunk: expect.stringContaining('Injected Codex skill "orchestrator-create-agent"'),
       }),
     );
   });
 
-  it("preserves a custom Codex skill symlink outside Paperclip repo checkouts", async () => {
+  it("preserves a custom Codex skill symlink outside Orchestrator repo checkouts", async () => {
     const currentRepo = await makeTempDir("orchestrator-codex-current-");
     const customRoot = await makeTempDir("orchestrator-codex-custom-");
     const skillsHome = await makeTempDir("orchestrator-codex-home-");
@@ -103,21 +103,21 @@ describe("codex local adapter skill injection", () => {
     cleanupDirs.add(customRoot);
     cleanupDirs.add(skillsHome);
 
-    await createOrchestratorRepoSkill(currentRepo, "paperclip");
-    await createCustomSkill(customRoot, "paperclip");
-    await fs.symlink(path.join(customRoot, "custom", "paperclip"), path.join(skillsHome, "paperclip"));
+    await createOrchestratorRepoSkill(currentRepo, "orchestrator");
+    await createCustomSkill(customRoot, "orchestrator");
+    await fs.symlink(path.join(customRoot, "custom", "orchestrator"), path.join(skillsHome, "orchestrator"));
 
     await ensureCodexSkillsInjected(async () => {}, {
       skillsHome,
       skillsEntries: [{
         key: orchestratorKey,
-        runtimeName: "paperclip",
-        source: path.join(currentRepo, "skills", "paperclip"),
+        runtimeName: "orchestrator",
+        source: path.join(currentRepo, "skills", "orchestrator"),
       }],
     });
 
-    expect(await fs.realpath(path.join(skillsHome, "paperclip"))).toBe(
-      await fs.realpath(path.join(customRoot, "custom", "paperclip")),
+    expect(await fs.realpath(path.join(skillsHome, "orchestrator"))).toBe(
+      await fs.realpath(path.join(customRoot, "custom", "orchestrator")),
     );
   });
 
@@ -129,7 +129,7 @@ describe("codex local adapter skill injection", () => {
     cleanupDirs.add(oldRepo);
     cleanupDirs.add(skillsHome);
 
-    await createOrchestratorRepoSkill(currentRepo, "paperclip");
+    await createOrchestratorRepoSkill(currentRepo, "orchestrator");
     await createOrchestratorRepoSkill(oldRepo, "agent-browser");
     const staleTarget = path.join(oldRepo, "skills", "agent-browser");
     await fs.symlink(staleTarget, path.join(skillsHome, "agent-browser"));
@@ -144,8 +144,8 @@ describe("codex local adapter skill injection", () => {
         skillsHome,
         skillsEntries: [{
           key: orchestratorKey,
-          runtimeName: "paperclip",
-          source: path.join(currentRepo, "skills", "paperclip"),
+          runtimeName: "orchestrator",
+          source: path.join(currentRepo, "skills", "orchestrator"),
         }],
       },
     );
@@ -161,13 +161,13 @@ describe("codex local adapter skill injection", () => {
     );
   });
 
-  it("preserves other live Paperclip skill symlinks in the shared workspace skill directory", async () => {
+  it("preserves other live Orchestrator skill symlinks in the shared workspace skill directory", async () => {
     const currentRepo = await makeTempDir("orchestrator-codex-current-");
     const skillsHome = await makeTempDir("orchestrator-codex-home-");
     cleanupDirs.add(currentRepo);
     cleanupDirs.add(skillsHome);
 
-    await createOrchestratorRepoSkill(currentRepo, "paperclip");
+    await createOrchestratorRepoSkill(currentRepo, "orchestrator");
     await createOrchestratorRepoSkill(currentRepo, "agent-browser");
     await fs.symlink(
       path.join(currentRepo, "skills", "agent-browser"),
@@ -178,12 +178,12 @@ describe("codex local adapter skill injection", () => {
       skillsHome,
       skillsEntries: [{
         key: orchestratorKey,
-        runtimeName: "paperclip",
-        source: path.join(currentRepo, "skills", "paperclip"),
+        runtimeName: "orchestrator",
+        source: path.join(currentRepo, "skills", "orchestrator"),
       }],
     });
 
-    expect((await fs.lstat(path.join(skillsHome, "paperclip"))).isSymbolicLink()).toBe(true);
+    expect((await fs.lstat(path.join(skillsHome, "orchestrator"))).isSymbolicLink()).toBe(true);
     expect((await fs.lstat(path.join(skillsHome, "agent-browser"))).isSymbolicLink()).toBe(true);
     expect(await fs.realpath(path.join(skillsHome, "agent-browser"))).toBe(
       await fs.realpath(path.join(currentRepo, "skills", "agent-browser")),

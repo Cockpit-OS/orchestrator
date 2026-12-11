@@ -73,7 +73,7 @@ export async function dispatchGitHubBotCloudEvent(
   if (!handler) throw new Error("GitHub bot Cloud ingress is not ready");
   await handler(
     endpoint,
-    new Request("https://paperclip.invalid/github-cloud-ingress", {
+    new Request("https://orchestrator.invalid/github-cloud-ingress", {
       method: "POST",
       headers: {
         "content-type": "application/json",

@@ -207,7 +207,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
   ): typeof companies.$inferInsert {
     return {
       id: rowId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
       defaultResponsibleUserId: "responsible-user",
@@ -434,7 +434,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
       approvalStatus: "approved",
     });
     expect(
-      (deferred?.payload as Record<string, unknown>)._paperclipWakeContext,
+      (deferred?.payload as Record<string, unknown>)._orchestratorWakeContext,
     ).toMatchObject({
       issueId,
       taskId: issueId,
@@ -542,7 +542,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
       }),
     });
     expect(
-      (deferred?.payload as Record<string, unknown>)._paperclipWakeContext,
+      (deferred?.payload as Record<string, unknown>)._orchestratorWakeContext,
     ).toMatchObject({
       issueId,
       taskId: issueId,
@@ -658,7 +658,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
 
       const deferredContext = (
         deferredWake?.payload as Record<string, unknown> | null
-      )?._paperclipWakeContext as Record<string, unknown> | undefined;
+      )?._orchestratorWakeContext as Record<string, unknown> | undefined;
       expect(deferredContext?.wakeCommentIds).toEqual([
         comment2.id,
         comment3.id,
@@ -699,7 +699,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
         .then((rows) => rows[0]);
       const promotedTaskMarkdown = String(
         (promotedRun.contextSnapshot as Record<string, unknown> | null)
-          ?.paperclipTaskMarkdown ?? "",
+          ?.orchestratorTaskMarkdown ?? "",
       );
       expect(promotedTaskMarkdown).toContain(
         "Pending wake comments (oldest to newest):",
@@ -709,7 +709,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
       );
       expect(promotedTaskMarkdown).not.toContain("First comment");
 
-      expect(secondPayload.paperclip).toBeUndefined();
+      expect(secondPayload.orchestrator).toBeUndefined();
       const secondWake = await readGatewayWakePayload(secondPayload);
       expect(secondWake).toMatchObject({
         commentIds: [comment2.id, comment3.id],
@@ -1083,7 +1083,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
       });
 
       const secondPayload = gateway.getAgentPayloads()[1] ?? {};
-      expect(secondPayload.paperclip).toBeUndefined();
+      expect(secondPayload.orchestrator).toBeUndefined();
       const secondWake = await readGatewayWakePayload(secondPayload);
       expect(secondWake).toMatchObject({
         reason: "issue_commented",
@@ -1308,7 +1308,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
       else expect(issueAfterPromotion?.completedAt).not.toBeNull();
 
       const secondPayload = gateway.getAgentPayloads()[1] ?? {};
-      expect(secondPayload.paperclip).toBeUndefined();
+      expect(secondPayload.orchestrator).toBeUndefined();
       const secondWake = await readGatewayWakePayload(secondPayload);
       expect(secondWake).toMatchObject({
         reason: wakeReason,
@@ -1630,7 +1630,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
           companyId,
           endpointId,
           principalId,
-          paperclipUserId: userId,
+          orchestratorUserId: userId,
           status: "linked",
         });
         await grantFixtureWorkspaceAccess(companyId, ["responsible-user", userId]);
@@ -1672,11 +1672,11 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
             issueId,
             taskId: issueId,
             source: "chat:slack",
-            paperclipTaskCommunicationGuidance: "FORGED caller preference",
+            orchestratorTaskCommunicationGuidance: "FORGED caller preference",
             commentId: sourceComment.id,
             wakeCommentId: sourceComment.id,
             wakeCommentIds: [sourceComment.id],
-            paperclipHarnessCheckedOut: true,
+            orchestratorHarnessCheckedOut: true,
             paperclipWake: {
               externalChatProvider: "slack",
               checkedOutByHarness: true,
@@ -1885,7 +1885,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
             }),
           });
           expect(deniedRun?.contextSnapshot).not.toHaveProperty(
-            "paperclipExternalChatQuestionResponse",
+            "orchestratorExternalChatQuestionResponse",
           );
           expect(gateway.getAgentPayloads()).toHaveLength(0);
           return;
@@ -1905,10 +1905,10 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
             externalChatContinuation: true,
             wakeCommentId: sourceComment.id,
             wakeCommentIds: [sourceComment.id],
-            paperclipExternalChatExecutionBound: true,
-            paperclipTaskCommunicationGuidance: `## Communication in Slack\nFrozen connection preference.\n\n${FAST_RESPONSE_AGENT_GUIDANCE}`,
-            paperclipExternalChatQuestionResponse: expect.objectContaining({
-              schema: "paperclip.external_chat_question_response.v1",
+            orchestratorExternalChatExecutionBound: true,
+            orchestratorTaskCommunicationGuidance: `## Communication in Slack\nFrozen connection preference.\n\n${FAST_RESPONSE_AGENT_GUIDANCE}`,
+            orchestratorExternalChatQuestionResponse: expect.objectContaining({
+              schema: "orchestrator.external_chat_question_response.v1",
               interactionId: answered.id,
               sourceRunId,
               sourceCommentId: sourceComment.id,
@@ -1927,7 +1927,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
           "Preserve the original request's exact-output constraints literally.",
         );
         expect(String(gateway.getAgentPayloads()[0]?.message ?? "")).toContain(
-          "Do not narrate Paperclip workflow, checkout, status, or completion bookkeeping.",
+          "Do not narrate Orchestrator workflow, checkout, status, or completion bookkeeping.",
         );
         const continuationWake = await readGatewayWakePayload(
           gateway.getAgentPayloads()[0] ?? {},
@@ -2135,7 +2135,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
       });
 
       const secondPayload = gateway.getAgentPayloads()[1] ?? {};
-      expect(secondPayload.paperclip).toBeUndefined();
+      expect(secondPayload.orchestrator).toBeUndefined();
       const secondWake = await readGatewayWakePayload(secondPayload);
       expect(secondWake).toMatchObject({
         reason: "issue_commented",
@@ -2614,7 +2614,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
       expect(firstRun).not.toBeNull();
       await waitFor(() => gateway.getAgentPayloads().length === 1);
       const firstPayload = gateway.getAgentPayloads()[0] ?? {};
-      expect(firstPayload.paperclip).toBeUndefined();
+      expect(firstPayload.orchestrator).toBeUndefined();
       expect(String(firstPayload.message ?? "")).toContain(
         "## Orchestrator Wake Payload",
       );
@@ -3109,7 +3109,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
     const runId = randomUUID();
     const issuePrefix = `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
     // Pin scheduling suppression off with the runtimeEnv test seam. Do not rely
-    // on the ambient PAPERCLIP_IN_WORKTREE value: startNextQueuedRunForAgent
+    // on the ambient ORCHESTRATOR_IN_WORKTREE value: startNextQueuedRunForAgent
     // no-ops under suppression and would leave the promoted wake at "queued".
     const heartbeat = heartbeatService(db, { runtimeEnv: {} });
 
@@ -3241,14 +3241,14 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
     await db.insert(companies).values([
       {
         id: companyId,
-        name: "Paperclip",
+        name: "Orchestrator",
         issuePrefix,
         requireBoardApprovalForNewAgents: false,
         defaultResponsibleUserId: "responsible-user",
       },
       {
         id: otherCompanyId,
-        name: "Other Paperclip",
+        name: "Other Orchestrator",
         issuePrefix: otherIssuePrefix,
         requireBoardApprovalForNewAgents: false,
       },
@@ -3340,7 +3340,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
     const runId = randomUUID();
     const issuePrefix = `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
     // Pin scheduling suppression off with the runtimeEnv test seam. Do not rely
-    // on the ambient PAPERCLIP_IN_WORKTREE value: startNextQueuedRunForAgent
+    // on the ambient ORCHESTRATOR_IN_WORKTREE value: startNextQueuedRunForAgent
     // no-ops under suppression and would leave the promoted wake at "queued".
     const heartbeat = heartbeatService(db, { runtimeEnv: {} });
 
@@ -3430,7 +3430,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
       payload: {
         issueId,
         commentId: holdComment.id,
-        _paperclipWakeContext: {
+        _orchestratorWakeContext: {
           wakeReason: "issue_commented",
           source: "issue.comment",
           wakeCommentIds: [holdComment.id],
@@ -3488,7 +3488,7 @@ describeEmbeddedPostgres("heartbeat comment wake batching", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
       // No defaultResponsibleUserId: the company default must not resolve this wake.

@@ -10,7 +10,7 @@
     },
     {
       "path": "rules/pull-request-review.mdc",
-      "description": "Existing Paperclip review guidance for PR descriptions, UI evidence, and growth of large source files."
+      "description": "Existing Orchestrator review guidance for PR descriptions, UI evidence, and growth of large source files."
     },
     {
       "path": "rules/product-harness-responsibility.mdc",

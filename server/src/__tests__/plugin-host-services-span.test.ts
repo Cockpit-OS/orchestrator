@@ -341,14 +341,14 @@ describe("nested worker timing receipts",()=>{
   recordWorkerProviderSpan({ name: "plugin.worker", startTimeMs: now - 100, endTimeMs: now, children: [
     { name: "lease.verify", startTimeMs: now - 90, endTimeMs: now - 10, children: [
       { name: "lease.sentinel", startTimeMs: now - 80, endTimeMs: now - 20,
-        attributes: { "paperclip.sandbox.startup.state": "archived", token: "private-token" } },
+        attributes: { "orchestrator.sandbox.startup.state": "archived", token: "private-token" } },
     ] },
   ] }, { traceparent: VALID_TRACEPARENT });
   expect(mockRecordSpan.mock.calls[1][0]).toMatchObject({ name: "sandbox.daytona.lease.verify", parent: rootParent });
   expect(mockRecordSpan.mock.calls[2][0]).toMatchObject({ name: "sandbox.daytona.lease.sentinel", parent: verifyParent,
-    startTimeMs: now - 80, endTimeMs: now - 20, attributes: { "paperclip.sandbox.startup.state": "archived" } });
+    startTimeMs: now - 80, endTimeMs: now - 20, attributes: { "orchestrator.sandbox.startup.state": "archived" } });
   expect(JSON.stringify(mockRecordSpan.mock.calls)).not.toContain("private-token");
-  expect(clampProviderSpanAttributes({ "paperclip.sandbox.startup.state": "private-state" })).toEqual({});
+  expect(clampProviderSpanAttributes({ "orchestrator.sandbox.startup.state": "private-state" })).toEqual({});
  });
 
  it("admits a workspace failure span with only a closed failure reason", () => {

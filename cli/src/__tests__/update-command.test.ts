@@ -22,15 +22,15 @@ function createPayload(payloadPath: string, version: string): string {
 beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-update-"));
   previousHome = process.env.HOME;
-  previousOrchestratorHome = process.env.PAPERCLIP_HOME;
+  previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
   process.env.HOME = path.join(root, "home");
-  process.env.PAPERCLIP_HOME = path.join(root, "paperclip");
+  process.env.ORCHESTRATOR_HOME = path.join(root, "orchestrator");
 });
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   if (previousHome === undefined) delete process.env.HOME; else process.env.HOME = previousHome;
-  if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+  if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
   fs.rmSync(root, { recursive: true, force: true });
   process.exitCode = undefined;
 });
@@ -121,7 +121,7 @@ describe("update command", () => {
     createPayload(newPayload, "0.3.1");
     fs.writeFileSync(path.join(newPayload, "node_modules", "cockpit-orchestrator", "package.json"), JSON.stringify({ version: "0.3.1" }));
     flipCurrentAtomic(oldPayload, paths);
-    writeInstallManifestAtomic({ schemaVersion: 1, source: "git", version: "0.3.1", channel: "pinned", repo: "paperclipai/paperclip", ref: "master", sha: oldSha, payloadPath: oldPayload, installedAt: "2026-07-22T00:00:00.000Z", previous: [] }, paths);
+    writeInstallManifestAtomic({ schemaVersion: 1, source: "git", version: "0.3.1", channel: "pinned", repo: "Cockpit-OS/orchestrator", ref: "master", sha: oldSha, payloadPath: oldPayload, installedAt: "2026-07-22T00:00:00.000Z", previous: [] }, paths);
     writeManagedShim(paths);
     // Simulate a launcher generated before child-runtime PATH pinning existed.
     fs.writeFileSync(paths.shimPath, fs.readFileSync(paths.shimPath, "utf8").replace(/^export PATH=.*\n/m, ""));
@@ -142,7 +142,7 @@ describe("update command", () => {
     const paths = resolveInstallStorePaths(); initializeInstallStore(paths);
     const sha = "3".repeat(40); const payload = payloadPathFor(paths, "git", sha.slice(0, 12)); const executable = createPayload(payload, "0.3.1");
     flipCurrentAtomic(payload, paths);
-    writeInstallManifestAtomic({ schemaVersion: 1, source: "git", version: "0.3.1", channel: "pinned", repo: "paperclipai/paperclip", ref: sha.slice(0, 12), sha, payloadPath: payload, installedAt: "2026-07-22T00:00:00.000Z", previous: [] }, paths);
+    writeInstallManifestAtomic({ schemaVersion: 1, source: "git", version: "0.3.1", channel: "pinned", repo: "Cockpit-OS/orchestrator", ref: sha.slice(0, 12), sha, payloadPath: payload, installedAt: "2026-07-22T00:00:00.000Z", previous: [] }, paths);
     const runCommand = vi.fn(async () => ({ stdout: "", stderr: "" }));
     await updateCommand({}, { paths, executablePath: executable, runCommand });
     expect(runCommand).not.toHaveBeenCalled();

@@ -15,7 +15,7 @@ export function completedJournalStimulusCalls(events: unknown[], runId: string):
     const payload = object(event.payload);
     return event.schema === "paperclip.prp.event.v1" && event.runId === runId && event.sourceKind === "runner" &&
       typeof event.sourceInstanceId === "string" && typeof event.normalizedSessionId === "string" &&
-      Number.isSafeInteger(event.sourceSeq) && Number(event.sourceSeq) > 0 && payload.schema === "paperclip.tool.execution.v1" &&
+      Number.isSafeInteger(event.sourceSeq) && Number(event.sourceSeq) > 0 && payload.schema === "orchestrator.tool.execution.v1" &&
       payload.transport === "process" && payload.operation === "execute" && typeof payload.executionId === "string" &&
       typeof payload.name === "string";
   });

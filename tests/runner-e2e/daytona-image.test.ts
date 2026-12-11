@@ -117,7 +117,7 @@ describe("runner E2E Daytona image contract", () => {
     expect(JSON.parse(runnerPackage).dependencies).not.toHaveProperty("@cockpit-orchestrator/grok-acp");
     expect(packBuilder).toContain('path: "dist/providers/grok/launcher.cjs"');
     expect(dockerfile).toContain("scripts/provision-grok.mjs");
-    expect(dockerfile).toContain("/opt/paperclip/providers/grok/1.0.13/grok");
+    expect(dockerfile).toContain("/opt/orchestrator/providers/grok/1.0.13/grok");
     expect(DAYTONA_IMAGE_INPUT_PATHS).toContain("packages/orchestrator-runner/scripts/provision-grok.mjs");
     expect(DAYTONA_IMAGE_INPUT_PATHS).not.toContain("packages/grok-acp/package.json");
   });
@@ -130,13 +130,13 @@ describe("runner E2E Daytona image contract", () => {
     ]);
     // A fixed default goes stale with every lockfile change and then fails as a
     // misleading checksum mismatch; a missing argument must fail by name.
-    expect(dockerfile).toMatch(/^ARG PAPERCLIP_RUNNER_LOCK_SHA256$/m);
+    expect(dockerfile).toMatch(/^ARG ORCHESTRATOR_RUNNER_LOCK_SHA256$/m);
     const normalizedDockerfile = dockerfile.replace(/\\\r?\n\s*/g, " ");
     const shapeCheck = normalizedDockerfile.indexOf(`grep -Eqx '[0-9a-f]{64}'`);
     expect(shapeCheck).toBeGreaterThan(-1);
     expect(shapeCheck).toBeLessThan(normalizedDockerfile.indexOf("sha256sum -c /tmp/provider-lock.sha256"));
     expect(normalizedDockerfile.slice(shapeCheck)).toMatch(
-      /^grep -Eqx '\[0-9a-f\]\{64\}';\s+then\s+echo 'PAPERCLIP_RUNNER_LOCK_SHA256 build arg must be the SHA-256 of pnpm-lock\.yaml[^']*' >&2;\s+exit 1;\s+fi/,
+      /^grep -Eqx '\[0-9a-f\]\{64\}';\s+then\s+echo 'ORCHESTRATOR_RUNNER_LOCK_SHA256 build arg must be the SHA-256 of pnpm-lock\.yaml[^']*' >&2;\s+exit 1;\s+fi/,
     );
     for (const readme of [e2eReadme, imageReadme]) {
       const recipes = [...readme.matchAll(/```(?:bash|sh)\n([\s\S]*?)```/g)]
@@ -146,7 +146,7 @@ describe("runner E2E Daytona image contract", () => {
       for (const recipe of recipes) {
         // The computed digest itself must be the value passed to the build.
         const passed = recipe.match(
-          /--build-arg "?PAPERCLIP_RUNNER_LOCK_SHA256="?(\$\{lock_sha\}|\$\(shasum -a 256 pnpm-lock\.yaml \| cut -d ' ' -f 1\))"/,
+          /--build-arg "?ORCHESTRATOR_RUNNER_LOCK_SHA256="?(\$\{lock_sha\}|\$\(shasum -a 256 pnpm-lock\.yaml \| cut -d ' ' -f 1\))"/,
         );
         expect(passed, recipe).not.toBeNull();
         if (passed![1] === "${lock_sha}") {
@@ -186,10 +186,10 @@ describe("runner E2E Daytona image contract", () => {
       "COPY packages ./packages",
     );
     expect(dockerfile).toContain(
-      "/opt/paperclip-runner/provider-pack/provider-pack.json",
+      "/opt/orchestrator-runner/provider-pack/provider-pack.json",
     );
     expect(dockerfile).toContain(
-      "${PAPERCLIP_RUNNER_PROVIDER_PACK_ROOT}/node_modules/.bin",
+      "${ORCHESTRATOR_RUNNER_PROVIDER_PACK_ROOT}/node_modules/.bin",
     );
     for (const command of ["acpx", "claude-agent-acp", "codex-acp"]) {
       expect(dockerfile).toContain(command);
@@ -250,7 +250,7 @@ describe("runner E2E Daytona image contract", () => {
       "e2e-content-${{ needs.catalog.outputs.daytona_image_content_id }}",
     );
     expect(workflow).toContain(
-      '--build-arg "PAPERCLIP_RUNNER_CONTENT_ID=${IMAGE_CONTENT_ID}"',
+      '--build-arg "ORCHESTRATOR_RUNNER_CONTENT_ID=${IMAGE_CONTENT_ID}"',
     );
     expect(daytonaImageJob).toContain(
       "TARGET_LOCK_SHA256: ${{ needs.target_lock.outputs.lock_sha256 }}",
@@ -259,13 +259,13 @@ describe("runner E2E Daytona image contract", () => {
       '[[ "$TARGET_LOCK_SHA256" =~ ^[0-9a-f]{64}$ ]]',
     );
     expect(daytonaImageJob).toContain(
-      '--build-arg "PAPERCLIP_RUNNER_LOCK_SHA256=${TARGET_LOCK_SHA256}"',
+      '--build-arg "ORCHESTRATOR_RUNNER_LOCK_SHA256=${TARGET_LOCK_SHA256}"',
     );
     expect(
       daytonaImageJob!.indexOf('[[ "$TARGET_LOCK_SHA256" =~ ^[0-9a-f]{64}$ ]]'),
     ).toBeLessThan(
       daytonaImageJob!.indexOf(
-        '--build-arg "PAPERCLIP_RUNNER_LOCK_SHA256=${TARGET_LOCK_SHA256}"',
+        '--build-arg "ORCHESTRATOR_RUNNER_LOCK_SHA256=${TARGET_LOCK_SHA256}"',
       ),
     );
     expect(workflow).toContain(
@@ -302,15 +302,15 @@ describe("runner E2E Daytona image contract", () => {
     expect(workflow).toContain('.architecture == "amd64"');
     expect(workflow).toContain('.os == "linux"');
     expect(workflow).toContain('.config.User == "daytona"');
-    expect(workflow).toContain("PAPERCLIP_RUNNER_PROVIDER_PACK_ROOT=");
+    expect(workflow).toContain("ORCHESTRATOR_RUNNER_PROVIDER_PACK_ROOT=");
     expect(workflow).toContain(
       "node packages/orchestrator-runner/scripts/build-provider-pack.mjs packages/orchestrator-runner/provider-pack",
     );
     expect(workflow).toContain(
-      "PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH: ${{ github.workspace }}/packages/orchestrator-runner/provider-pack",
+      "ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH: ${{ github.workspace }}/packages/orchestrator-runner/provider-pack",
     );
     expect(workflow).toContain(
-      "PAPERCLIP_RUNNER_SOURCE_REVISION: ${{ needs.daytona_image.outputs.source_revision }}",
+      "ORCHESTRATOR_RUNNER_SOURCE_REVISION: ${{ needs.daytona_image.outputs.source_revision }}",
     );
     expect(workflow.indexOf("cosign verify")).toBeLessThan(
       workflow.indexOf("docker logout ghcr.io"),
@@ -325,11 +325,11 @@ describe("runner E2E Daytona image contract", () => {
       "COPY packages ./packages",
     );
     const providerRevisionArg = dockerfile.indexOf(
-      "ARG PAPERCLIP_RUNNER_SOURCE_REVISION",
+      "ARG ORCHESTRATOR_RUNNER_SOURCE_REVISION",
     );
     const cliInstall = dockerfile.indexOf("npm install -g");
     const finalMetadataArgs = dockerfile.lastIndexOf(
-      "ARG PAPERCLIP_RUNNER_CONTENT_ID",
+      "ARG ORCHESTRATOR_RUNNER_CONTENT_ID",
     );
     expect(providerInstall).toBeGreaterThan(0);
     expect(runnerSourceCopy).toBeGreaterThan(0);

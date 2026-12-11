@@ -36,7 +36,7 @@ suite("environment lease owner stamps (login/probe lease, teardown claim)", () =
     db = createDb(temporary.connectionString);
     companyId = randomUUID();
     environmentId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "ELS",
+    await db.insert(companies).values({ id: companyId, name: "Orchestrator", issuePrefix: "ELS",
       requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: randomUUID(), companyId, name: "Coder", role: "engineer", status: "idle",
       adapterType: "codex_local", adapterConfig: {}, runtimeConfig: {}, permissions: {} });

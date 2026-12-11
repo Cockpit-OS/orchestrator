@@ -1,7 +1,7 @@
 import type {
   EventDimensionsMap,
-  PaperclipEventName as OrchestratorEventName,
-} from "./generated/paperclip-telemetry.js";
+  OrchestratorEventName as OrchestratorEventName,
+} from "./generated/orchestrator-telemetry.js";
 
 export interface TelemetryState {
   installId: string;

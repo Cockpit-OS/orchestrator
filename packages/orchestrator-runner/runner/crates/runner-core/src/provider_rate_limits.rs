@@ -3,7 +3,7 @@
 //! `provider.rate_limits`). The control plane keeps the latest snapshot per
 //! agent; transcripts treat the notice as run-log only. Mirrors
 //! `src/drivers/provider-rate-limits.ts` and `@cockpit-orchestrator/shared`
-//! `provider-rate-limits.ts` (schema `paperclip.provider.rate_limits.v1`).
+//! `provider-rate-limits.ts` (schema `orchestrator.provider.rate_limits.v1`).
 
 use serde_json::{json, Map, Value};
 
@@ -11,7 +11,7 @@ use crate::durable::EventPriority;
 use crate::provider_events::NormalizedProviderEvent;
 
 pub const PROVIDER_RATE_LIMITS_CATEGORY: &str = "provider.rate_limits";
-pub const PROVIDER_RATE_LIMITS_SCHEMA: &str = "paperclip.provider.rate_limits.v1";
+pub const PROVIDER_RATE_LIMITS_SCHEMA: &str = "orchestrator.provider.rate_limits.v1";
 const MAX_WINDOWS: usize = 8;
 const MAX_DETAIL_CHARS: usize = 4_000;
 
@@ -343,7 +343,7 @@ pub fn rate_limit_notice(snapshot: &Value, notice_id: &str) -> NormalizedProvide
         serialized = bounded_snapshot.to_string();
     }
     let mut payload = Map::new();
-    payload.insert("schema".into(), json!("paperclip.provider.notice.v1"));
+    payload.insert("schema".into(), json!("orchestrator.provider.notice.v1"));
     payload.insert("noticeId".into(), json!(notice_id));
     payload.insert(
         "severity".into(),

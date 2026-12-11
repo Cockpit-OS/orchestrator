@@ -14,8 +14,8 @@ import type { StorageService } from "../storage/types.js";
 import { notifyRemoteWorkspaceSnapshots, REMOTE_WORKSPACE_SNAPSHOT_GRACE_MS } from "./remote-workspace-snapshot-retention.js";
 import { WORKSPACE_ARCHIVE_IO_BUFFER_BYTES } from "./remote-workspace-archive-io.js";
 
-const SCHEMA = "paperclip.workspace-snapshot.v1";
-const KEY_SCHEMA = "paperclip.workspace-snapshot-key.v1";
+const SCHEMA = "orchestrator.workspace-snapshot.v1";
+const KEY_SCHEMA = "orchestrator.workspace-snapshot-key.v1";
 const MAGIC = Buffer.from("PCWSE1\n");
 const FORMAT = "paperclip.remote-workspace-archive.v1";
 const DOWNLOAD_IDLE_TIMEOUT_MS = 5 * 60_000;

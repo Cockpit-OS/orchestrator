@@ -57,12 +57,12 @@ describe("runtime API discovery", () => {
   it("prefers the explicit public base URL for the primary runtime URL", () => {
     expect(
       choosePrimaryRuntimeApiUrl({
-        authPublicBaseUrl: "https://paperclip.example.com/base/path",
+        authPublicBaseUrl: "https://orchestrator.example.com/base/path",
         allowedHostnames: ["198.51.100.10"],
         bindHost: "0.0.0.0",
         port: 3102,
       }),
-    ).toBe("https://paperclip.example.com");
+    ).toBe("https://orchestrator.example.com");
   });
 
   it("prefers the loopback bind host over allowed hostnames for the primary runtime URL", () => {
@@ -126,7 +126,7 @@ describe("runtime API discovery", () => {
     expect(
       buildRuntimeApiCandidateUrls({
         preferredApiUrl: "https://agent-entry.example.test/base/path",
-        authPublicBaseUrl: "https://paperclip.example.test/app",
+        authPublicBaseUrl: "https://orchestrator.example.test/app",
         allowedHostnames: ["198.51.100.10"],
         bindHost: "0.0.0.0",
         port: 3102,
@@ -134,7 +134,7 @@ describe("runtime API discovery", () => {
       }),
     ).toEqual([
       "https://agent-entry.example.test",
-      "https://paperclip.example.test",
+      "https://orchestrator.example.test",
       "https://198.51.100.10:3102",
     ]);
   });

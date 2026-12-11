@@ -31,7 +31,7 @@ import {
 
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_CHAT_PUBLICATIONS_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_CHAT_PUBLICATIONS_TEST_DATABASE_URL");
 const embeddedPostgresSupport = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported
   ? describe
@@ -44,10 +44,10 @@ describeEmbeddedPostgres(
     let tempDb: Awaited<
       ReturnType<typeof startEmbeddedPostgresTestDatabase>
     > | null = null;
-    const previousPublicUrl = process.env.PAPERCLIP_PUBLIC_URL;
+    const previousPublicUrl = process.env.ORCHESTRATOR_PUBLIC_URL;
 
     beforeAll(async () => {
-      process.env.PAPERCLIP_PUBLIC_URL = "https://paperclip.example";
+      process.env.ORCHESTRATOR_PUBLIC_URL = "https://orchestrator.example";
       if (externalUrl) await applyPendingMigrations(externalUrl);
       else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-terminal-chat-interaction-");
       db = createDb(externalUrl ?? tempDb!.connectionString);
@@ -55,8 +55,8 @@ describeEmbeddedPostgres(
 
     afterAll(async () => {
       if (previousPublicUrl === undefined)
-        delete process.env.PAPERCLIP_PUBLIC_URL;
-      else process.env.PAPERCLIP_PUBLIC_URL = previousPublicUrl;
+        delete process.env.ORCHESTRATOR_PUBLIC_URL;
+      else process.env.ORCHESTRATOR_PUBLIC_URL = previousPublicUrl;
       await db?.$client.end({ timeout: 1 });
       await tempDb?.cleanup();
     });
@@ -295,7 +295,7 @@ describeEmbeddedPostgres(
       const service = issueThreadInteractionService(db);
       const interaction = await service.create({ id: fixture.issueId, companyId: fixture.companyId }, {
         kind: "ask_user_questions", title: "Identify the failed change",
-        payload: { version: 1, questionSet: { schema: "paperclip.question_set.v1", description: "The answer determines the next test.", questions: [question] } },
+        payload: { version: 1, questionSet: { schema: "orchestrator.question_set.v1", description: "The answer determines the next test.", questions: [question] } },
       } as Parameters<typeof service.create>[1], { agentId: fixture.agentId });
       const [publication] = await publicationsForInteraction(fixture.companyId, interaction.id);
       expect(publication.payload.card?.body).toContain(question.prompt);
@@ -329,7 +329,7 @@ describeEmbeddedPostgres(
       const options = Array.from({ length: count }, (_, index) => ({ id: `choice-${index}`, label: `Choice ${index}` }));
       const interaction = await service.create({ id: fixture.issueId, companyId: fixture.companyId }, {
         kind: "ask_user_questions",
-        payload: { version: 1, questionSet: { schema: "paperclip.question_set.v1", questions: [{
+        payload: { version: 1, questionSet: { schema: "orchestrator.question_set.v1", questions: [{
           id: "choice", prompt: "Choose a fixture", answerMode: "single_select", required: true,
           options, customAnswer: { enabled: true },
         }] } },
@@ -553,7 +553,7 @@ describeEmbeddedPostgres(
       expect(expired[0].status).toBe("expired");
       const publications = await publicationsForInteraction(fixture.companyId, interaction.id);
       expect(publications).toHaveLength(2);
-      expect(publications.find(row => row.id !== original.id)?.payload.card?.body).toBe("Expired in Paperclip");
+      expect(publications.find(row => row.id !== original.id)?.payload.card?.body).toBe("Expired in Orchestrator");
     });
 
     it.each(["decline", "reassign"] as const)("delivers, deduplicates and settles an addressed connection request on %s without a second wake owner", async outcome => {
@@ -575,7 +575,7 @@ describeEmbeddedPostgres(
       else await db.transaction(async tx => issueThreadInteractionService(tx as unknown as typeof db).expireConnectionIntentsForOwnershipChange(issue));
       const settled = await publicationsForInteraction(fixture.companyId, interaction.id);
       expect(settled).toHaveLength(2);
-      expect(settled.find(row => row.id !== original.id)?.payload.card?.body).toBe(outcome === "decline" ? "Declined: Notion. No access was granted." : "Expired in Paperclip");
+      expect(settled.find(row => row.id !== original.id)?.payload.card?.body).toBe(outcome === "decline" ? "Declined: Notion. No access was granted." : "Expired in Orchestrator");
       expect((await db.select().from(chatActions).where(eq(chatActions.companyId, fixture.companyId))).filter(action => action.kind === "interaction_wakeup")).toEqual([]);
     });
 
@@ -781,7 +781,7 @@ describeEmbeddedPostgres(
           "do-not-publish-this",
         );
         expect(JSON.stringify(settlement.payload)).not.toContain(
-          "Answered in Paperclip",
+          "Answered in Orchestrator",
         );
       }
     });
@@ -917,7 +917,7 @@ describeEmbeddedPostgres(
       expect(skippedSettlements).toHaveLength(2);
       expect(
         skippedSettlements.every(
-          (row) => row.payload.card?.body === "Skipped in Paperclip.",
+          (row) => row.payload.card?.body === "Skipped in Orchestrator.",
         ),
       ).toBe(true);
       expect(

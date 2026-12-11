@@ -259,8 +259,8 @@ describe("buildOrchestratorTaskMarkdown", () => {
     expect(markdown).toContain(
       '"contentPath":"/api/attachments/attachment-text/content"',
     );
-    expect(markdown).toContain("PAPERCLIP_API_URL");
-    expect(markdown).toContain("PAPERCLIP_API_KEY");
+    expect(markdown).toContain("ORCHESTRATOR_API_URL");
+    expect(markdown).toContain("ORCHESTRATOR_API_KEY");
     expect(markdown).toContain("never invoke `npx`");
     expect(markdown).toContain(
       "Do not infer file contents from filenames or metadata",
@@ -281,7 +281,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
         externalChatProvider,
       });
       expect(markdown).toContain("External chat file delivery:");
-      expect(markdown).toContain("paperclip-upload-artifact.sh --chat-comment");
+      expect(markdown).toContain("orchestrator-upload-artifact.sh --chat-comment");
       expect(markdown).toContain("installed skill location, not the task workspace");
       expect(markdown).toContain("Do not search for a separate provider tool connection");
       expect(markdown).toContain("do not claim provider delivery merely because binding succeeded");
@@ -315,9 +315,9 @@ describe("buildOrchestratorTaskMarkdown", () => {
       expect(markdown).toContain("honor their action policies");
       if (nativeRunner) {
         expect(markdown).toContain('interactionKind: "questions"');
-        expect(markdown).not.toContain("POST /api/issues/$PAPERCLIP_TASK_ID/interactions");
+        expect(markdown).not.toContain("POST /api/issues/$ORCHESTRATOR_TASK_ID/interactions");
       } else {
-        expect(markdown).toContain("POST /api/issues/$PAPERCLIP_TASK_ID/interactions");
+        expect(markdown).toContain("POST /api/issues/$ORCHESTRATOR_TASK_ID/interactions");
         expect(markdown).toContain('resolverPolicy: "human_only"');
         expect(markdown).toContain("PATCH this task to in_review");
       }
@@ -335,9 +335,9 @@ describe("buildOrchestratorTaskMarkdown", () => {
       expect(markdown).toContain("Access → Invite people");
       expect(markdown).toContain("expires after 15 minutes");
       expect(markdown).toContain("wait for an admin to approve before confirming");
-      expect(markdown).toContain("their own current Paperclip permissions");
+      expect(markdown).toContain("their own current Orchestrator permissions");
       expect(markdown).toContain("does not send an invitation or grant access");
-      expect(markdown).toContain("does not authorize that person in Paperclip");
+      expect(markdown).toContain("does not authorize that person in Orchestrator");
     }
   });
 
@@ -423,8 +423,8 @@ describe("buildOrchestratorTaskMarkdown", () => {
       expect(markdown).toContain("Keep useful wait, blocker, permission, and failure updates");
       expect(markdown).toContain("do not suppress transport-managed progress");
       expect(markdown).toContain('"id":"native-attachment"');
-      expect(markdown).not.toContain("paperclip-upload-artifact.sh");
-      expect(markdown).not.toContain("PAPERCLIP_API_KEY");
+      expect(markdown).not.toContain("orchestrator-upload-artifact.sh");
+      expect(markdown).not.toContain("ORCHESTRATOR_API_KEY");
       expect(markdown).not.toContain("/api/attachments/");
     },
   );
@@ -467,7 +467,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
       "do not ask for another chat connection",
     );
     expect(markdown).toContain(
-      "attach the file directly to this Paperclip task or paste the needed text",
+      "attach the file directly to this Orchestrator task or paste the needed text",
     );
     expect(markdown).toContain(
       "Never borrow browser cookies or forward credentials to an attachment URL",

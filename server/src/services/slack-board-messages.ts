@@ -138,7 +138,7 @@ export async function mirrorSlackBoardComment(
         payload: projectSafeChatPublication({
           classification: "external",
           source: "explicit_board_send",
-          text: `**${author} (via Paperclip)**\n\n${comment.body}`,
+          text: `**${author} (via Orchestrator)**\n\n${comment.body}`,
         }),
         state: "pending",
       })
@@ -197,7 +197,7 @@ export async function mirrorSlackBoardComment(
         endpointId: endpoint.id,
         conversationId: conversation.id,
         commentId: comment.id,
-        source: "paperclip_comment",
+        source: "orchestrator_comment",
       },
     });
   }

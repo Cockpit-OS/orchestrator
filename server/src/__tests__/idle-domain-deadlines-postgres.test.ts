@@ -32,7 +32,7 @@ import { claimDueTimerHeartbeatForAgent } from "../services/heartbeat/queue.js";
 import { createHeartbeatTimerPolicy } from "../services/heartbeat/timer-policy.js";
 import { pluginJobStore } from "../services/plugin-job-store.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_IDLE_DEADLINE_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_IDLE_DEADLINE_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("durable domain deadline snapshot with PostgreSQL", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
@@ -43,10 +43,10 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     else temporary = await startEmbeddedPostgresTestDatabase("idle-domain-deadlines-");
     db = createDb(external ?? temporary!.connectionString, { maxConnections: 4, idleTimeoutSeconds: 0, maxLifetimeSeconds: 0 });
     directory = await fs.mkdtemp(path.join(os.tmpdir(), "idle-deadline-producers-"));
-    vi.stubEnv("PAPERCLIP_CONFIG", path.join(directory, "config.json"));
+    vi.stubEnv("ORCHESTRATOR_CONFIG", path.join(directory, "config.json"));
     vi.stubEnv("PROVIDER_TRACE_BASE_PATH", path.join(directory, "traces"));
-    vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "local_disk");
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "d".repeat(64));
+    vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "local_disk");
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "d".repeat(64));
   }, 60_000);
   afterAll(async () => { vi.useRealTimers(); vi.unstubAllEnvs(); await db?.$client.end({ timeout: 1 }); await temporary?.cleanup();
     if (directory) await fs.rm(directory, { recursive: true, force: true }); });
@@ -333,10 +333,10 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const [app] = await db.insert(toolApplications).values({ companyId, applicationKey: randomUUID(), name: "GitHub", type: "mcp_http", status: "active" }).returning();
     const [connection] = await db.insert(toolConnections).values({ companyId, applicationId: app.id, uid: randomUUID(), name: "GitHub", status: "active", enabled: true,
       transport: "mcp_remote", authKind: "oauth", credentialPolicy: "per_user", credentialSource: "paperclip_vault", transportConfig: {},
-      config: { sourceTemplateKey: "github", oauth: { strategy: "paperclip_cloud_connector", connectorProfile: "github.code" } } }).returning();
+      config: { sourceTemplateKey: "github", oauth: { strategy: "orchestrator_cloud_connector", connectorProfile: "github.code" } } }).returning();
     const [grant] = await db.insert(connectionGrants).values({ companyId, connectionId: connection.id, kind: "user", subjectUserId: owner, status: "active",
       credentialSecretRefs: [{ configPath: "oauth.access_token", secretId: randomUUID(), versionSelector: "latest" }],
-      providerTenant: { oauth: { strategy: "paperclip_cloud_connector", accessTokenExpiresAt: new Date(now + 8 * 3_600_000).toISOString(), refreshedAt: new Date(now).toISOString() },
+      providerTenant: { oauth: { strategy: "orchestrator_cloud_connector", accessTokenExpiresAt: new Date(now + 8 * 3_600_000).toISOString(), refreshedAt: new Date(now).toISOString() },
         github: { userId: "42", login: "fixture", installationCount: 1, repositoryCount: 1, repositorySelection: "all", installationIds: ["101"],
           installationOwnerLogins: ["fixture"], accessRevision: randomUUID(), lastAccessRefreshAt: new Date(now).toISOString(), webhookHealth: "healthy" } } }).returning();
     const read = () => db.transaction(async tx => {

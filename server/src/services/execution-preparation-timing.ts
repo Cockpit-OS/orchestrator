@@ -230,8 +230,8 @@ function measureTraced<T>(runId: string, name: string, work: () => T | Promise<T
   try {
     const parent = independent ? undefined : activeParent ?? getRunExecutionTraceContext(runId);
     const trigger = parent ? undefined : trace.getActiveSpan()?.spanContext();
-    const traced = trace.getTracer(name.startsWith("heartbeat.prepare.") ? "paperclip.heartbeat-preparation"
-      : name.startsWith("native.controller.") ? "paperclip.native-controller" : "paperclip.execution").startActiveSpan(name, {
+    const traced = trace.getTracer(name.startsWith("heartbeat.prepare.") ? "orchestrator.heartbeat-preparation"
+      : name.startsWith("native.controller.") ? "orchestrator.native-controller" : "orchestrator.execution").startActiveSpan(name, {
       attributes: { [EXECUTION_PREPARATION_SPAN_ATTRS.runId]: createHash("sha256").update(runId).digest("hex").slice(0, 12),
         ...Object.fromEntries((["fileCount", "bytes"] as const).flatMap(key =>
           typeof counts[key] === "number" && Number.isSafeInteger(counts[key]) && counts[key]! >= 0
@@ -296,7 +296,7 @@ export function beginRunPhase(phase: ExecutionPhase): (failed?: boolean) => void
   if (count >= 16) return () => {};
   owned.details.set(phase, count + 1);
   try {
-    const span = trace.getTracer("paperclip.execution").startSpan(phase, {
+    const span = trace.getTracer("orchestrator.execution").startSpan(phase, {
       attributes: { [EXECUTION_PREPARATION_SPAN_ATTRS.runId]: createHash("sha256").update(owned.runId).digest("hex").slice(0, 12) },
     }, owned.parent);
     let ended = false;

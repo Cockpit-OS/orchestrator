@@ -82,7 +82,7 @@ describe("selected remote daemon target", () => {
         await writeFile(binary, header(`linux-${targetArch}`));
         const controllerBinary = join(root, "controller-runnerd");
         await writeFile(controllerBinary, header(`darwin-${controllerArch}`), { mode: 0o700 });
-        vi.stubEnv("PAPERCLIP_RUNNER_BINARY", controllerBinary);
+        vi.stubEnv("ORCHESTRATOR_RUNNER_BINARY", controllerBinary);
         const select = vi.spyOn(runner, "defaultCapabilityRunnerdBinary").mockReturnValue(binary);
         const target = remote(`Linux\n${targetArch === "arm64" ? "aarch64" : "x86_64"}\n`);
         expect(await resolveRemoteOrchestratorRunnerBinary({ runner: target, remoteCwd: "/sandbox-workspace" })).toBe(binary);
@@ -99,7 +99,7 @@ describe("selected remote daemon target", () => {
         const fresh = join(root, "fresh-runnerd"), stale = join(root, "stale-packaged-runnerd");
         await writeFile(fresh, Buffer.concat([header(`${platform}-${architecture}`), Buffer.from("fresh")]), { mode: 0o700 });
         await writeFile(stale, Buffer.concat([header(`${platform}-${architecture}`), Buffer.from("stale")]), { mode: 0o700 });
-        vi.stubEnv("PAPERCLIP_RUNNER_BINARY", fresh);
+        vi.stubEnv("ORCHESTRATOR_RUNNER_BINARY", fresh);
         const select = vi.spyOn(runner, "defaultCapabilityRunnerdBinary").mockReturnValue(stale);
         const target = remote(`${platform === "linux" ? "Linux" : "Darwin"}\n${architecture === "arm64" ? "arm64" : "x86_64"}\n`);
         expect(await resolveRemoteOrchestratorRunnerBinary({ runner: target, remoteCwd: "/workspace" })).toBe(fresh);
@@ -114,18 +114,18 @@ describe("selected remote daemon target", () => {
       const override = join(root, "configured-runnerd"), fallback = join(root, "packaged-runnerd");
       if (scenario !== "missing") await writeFile(override, scenario === "malformed" ? Buffer.alloc(64) : header("linux-arm64"), { mode: 0o700 });
       await writeFile(fallback, header("linux-x64"), { mode: 0o700 });
-      vi.stubEnv("PAPERCLIP_RUNNER_BINARY", scenario === "relative" ? "relative-runnerd" : override);
+      vi.stubEnv("ORCHESTRATOR_RUNNER_BINARY", scenario === "relative" ? "relative-runnerd" : override);
       vi.spyOn(runner, "defaultCapabilityRunnerdBinary").mockReturnValue(fallback);
       const request = resolveRemoteOrchestratorRunnerBinary({ runner: remote("Linux\nx86_64\n"), remoteCwd: "/workspace" });
       if (scenario === "missing") expect(await request).toBe(fallback);
-      else await expect(request).rejects.toThrow(scenario === "relative" ? "PAPERCLIP_RUNNER_BINARY must be an absolute path" : "runner_remote_artifact_platform_mismatch");
+      else await expect(request).rejects.toThrow(scenario === "relative" ? "ORCHESTRATOR_RUNNER_BINARY must be an absolute path" : "runner_remote_artifact_platform_mismatch");
     } finally { await rm(root, { recursive: true, force: true }); }
   });
   it("ignores a relative controller override when the actual target differs", async () => {
     const root = await mkdtemp(join(tmpdir(), "orchestrator-cross-host-daemon-"));
     try {
       vi.stubGlobal("process", { ...process, platform: "darwin", arch: "arm64" });
-      vi.stubEnv("PAPERCLIP_RUNNER_BINARY", "relative-controller-runnerd");
+      vi.stubEnv("ORCHESTRATOR_RUNNER_BINARY", "relative-controller-runnerd");
       const binary = join(root, "linux-runnerd");
       await writeFile(binary, header("linux-arm64"));
       const select = vi.spyOn(runner, "defaultCapabilityRunnerdBinary").mockReturnValue(binary);
@@ -138,7 +138,7 @@ describe("selected remote daemon target", () => {
     const binary = join(root, "configured-runnerd");
     try {
       vi.stubGlobal("process", { ...process, platform: "linux", arch: "arm64" });
-      vi.stubEnv("PAPERCLIP_RUNNER_BINARY", "invalid-relative-controller-override");
+      vi.stubEnv("ORCHESTRATOR_RUNNER_BINARY", "invalid-relative-controller-override");
       if (scenario !== "missing") await writeFile(binary, scenario === "malformed" ? Buffer.alloc(64) : header(scenario === "matching" ? "linux-arm64" : "linux-x64"));
       const select = vi.spyOn(runner, "defaultCapabilityRunnerdBinary");
       const request = resolveRemoteOrchestratorRunnerBinary({ runner: remote("Linux\naarch64\n"), remoteCwd: "/workspace", configuredPath: binary });
@@ -188,7 +188,7 @@ const tool: OrchestratorSemanticToolDefinition = {
   inputSchema: { type: "object" },
   outputSchema: { type: "object" },
   annotations: {
-    semanticContract: "paperclip.semantic-action.v1",
+    semanticContract: "orchestrator.semantic-action.v1",
     version: 1,
     placement: "always",
     effect: "read",
@@ -228,10 +228,10 @@ describe("buildNativeRunnerPreparePayload", () => {
 });
 
 it("validates only local Runner configuration without requiring or probing an artifact", () => {
-  expect(() => assertOrchestratorRunnerBinaryConfiguration("relative-runnerd")).toThrow("PAPERCLIP_RUNNER_BINARY must be an absolute path");
-  vi.stubEnv("PAPERCLIP_RUNNER_BINARY", "relative-controller-runnerd");
-  expect(() => assertOrchestratorRunnerBinaryConfiguration()).toThrow("PAPERCLIP_RUNNER_BINARY must be an absolute path");
-  expect(() => resolveOrchestratorRunnerBinary()).toThrow("PAPERCLIP_RUNNER_BINARY must be an absolute path");
+  expect(() => assertOrchestratorRunnerBinaryConfiguration("relative-runnerd")).toThrow("ORCHESTRATOR_RUNNER_BINARY must be an absolute path");
+  vi.stubEnv("ORCHESTRATOR_RUNNER_BINARY", "relative-controller-runnerd");
+  expect(() => assertOrchestratorRunnerBinaryConfiguration()).toThrow("ORCHESTRATOR_RUNNER_BINARY must be an absolute path");
+  expect(() => resolveOrchestratorRunnerBinary()).toThrow("ORCHESTRATOR_RUNNER_BINARY must be an absolute path");
   expect(() => assertOrchestratorRunnerBinaryConfiguration("")).not.toThrow();
   expect(() => assertOrchestratorRunnerBinaryConfiguration(join(tmpdir(), "not-present-configuration-only-runnerd"))).not.toThrow();
 });

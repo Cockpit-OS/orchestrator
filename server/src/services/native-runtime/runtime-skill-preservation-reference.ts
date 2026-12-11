@@ -4,7 +4,7 @@ import { nativeSha256 } from "./canonical.js";
 import { parseNativeExecutionInput, type NativeRuntimeContextSnapshot } from "../../vendor/orchestrator-runner/index.js";
 
 export const RUNTIME_SKILL_PRESERVATION_KEY = "nativeRuntimeSkillPreservation";
-export const RUNTIME_SKILL_PRESERVATION_SCHEMA = "paperclip.runtime-skill-preservation.v1";
+export const RUNTIME_SKILL_PRESERVATION_SCHEMA = "orchestrator.runtime-skill-preservation.v1";
 export type PreservedRuntimeSkill = {
   key: string; runtimeName: string; bundle: NativeRuntimeContextSnapshot["skills"][number]["bundle"];
   manifestText: string; packageSnapshotId: string; packageContentHash: string;

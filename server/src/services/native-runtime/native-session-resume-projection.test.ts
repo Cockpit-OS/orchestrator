@@ -7,7 +7,7 @@ import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external
 import { findNativeSessionResumeRun } from "./native-session-resume.js";
 import { resolveNativeControllerRecovery } from "./native-controller-recovery.js";
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_TEST_DATABASE_URL");
 const supported = Boolean(externalUrl) || (await getEmbeddedPostgresTestSupport()).supported;
 
 (supported ? describe : describe.skip)("native session resume SQL projection", () => {

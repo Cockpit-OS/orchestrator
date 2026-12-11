@@ -17,7 +17,7 @@ describe("native workspace export warm reuse fence", () => {
   let db: ReturnType<typeof createDb>;
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   beforeAll(async () => {
-    const external = resolveExternalTestDatabaseUrl("PAPERCLIP_WORKSPACE_RECOVERY_TEST_DATABASE_URL");
+    const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_WORKSPACE_RECOVERY_TEST_DATABASE_URL");
     if (external) { await applyPendingMigrations(external); temporary = { connectionString: external, cleanup: async () => {} }; }
     else temporary = await startEmbeddedPostgresTestDatabase("native-warm-reuse-");
     db = createDb(temporary.connectionString);
@@ -35,7 +35,7 @@ describe("native workspace export warm reuse fence", () => {
     if (plugin) await db.insert(plugins).values({ id: pluginId, pluginKey: `native-fence.${pluginId}`,
       packageName: "native-fence-provider", version: "1.0.0", apiVersion: 1, categories: ["automation"], status: "ready",
       manifestJson: { id: `native-fence.${pluginId}`, apiVersion: 1, version: "1.0.0", displayName: "Native fence provider",
-        description: "Controlled lifecycle boundary", author: "Paperclip", categories: ["automation"],
+        description: "Controlled lifecycle boundary", author: "Orchestrator", categories: ["automation"],
         capabilities: ["environment.drivers.register"], entrypoints: { worker: "dist/worker.js" },
         environmentDrivers: [{ driverKey: provider, kind: "sandbox_provider", displayName: "Native fence", supportsReusableLeases: true,
           configSchema: { type: "object", properties: { image: { type: "string" }, reuseLease: { type: "boolean" } } } }] } });
@@ -65,7 +65,7 @@ describe("native workspace export warm reuse fence", () => {
       heartbeatRunId: runId, persistedExecutionWorkspace: null };
     const acquired = await runtime.acquireRunLease(input);
     await runtime.releaseRunLeases(runId, "released", undefined, "keep_running");
-    const reference = { schema: "paperclip.native-workspace-sync/v3", state: "prepared", leaseId: acquired.lease.id,
+    const reference = { schema: "orchestrator.native-workspace-sync/v3", state: "prepared", leaseId: acquired.lease.id,
       providerLeaseId: acquired.lease.providerLeaseId, workspaceId: issueId, remoteCwd: "/work", resourceDisposition: "keep_running",
       descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null };
     await db.update(heartbeatRuns).set({ status: "failed", runnerProfileJson: { nativeWorkspaceSync: reference } }).where(eq(heartbeatRuns.id, runId));
@@ -144,9 +144,9 @@ describe("native workspace export warm reuse fence", () => {
 
   it.each(["native", "legacy"])("fences a historical modern %s writer in one allocation read", async runtimeMode => {
     const f = await seed(true), workspaceId = randomUUID();
-    const reference = { schema: "paperclip.remote-workspace-run.v1", workspaceId, leaseId: f.lease.id,
+    const reference = { schema: "orchestrator.remote-workspace-run.v1", workspaceId, leaseId: f.lease.id,
       providerLeaseId: f.lease.providerLeaseId!, remoteCwd: "/work", epoch: 1, state: "prepared", snapshotId: null };
-    const authority = { schema: "paperclip.remote-workspace.v1", epoch: 1, snapshotId: null, source: { kind: "empty" },
+    const authority = { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId: null, source: { kind: "empty" },
       writerRunId: f.runId, dirty: true, location: { environmentId: f.input.environment.id,
         leaseId: f.lease.id, providerLeaseId: f.lease.providerLeaseId!, remoteCwd: "/work" } };
     await db.insert(executionWorkspaces).values({ id: workspaceId, companyId: f.input.companyId,
@@ -227,7 +227,7 @@ describe("native workspace export warm reuse fence", () => {
     const f = await seed(true);
     const binding = { runId: f.runId, companyId: f.input.companyId, agentId: f.input.agentId, issueId: f.input.issueId };
     const profile = { nativeWorkspaceSync: f.reference, nativeExecutionInput: {
-      schema: kind === "muse" ? "paperclip.native-execution-input.v8" : "paperclip.native-execution-input.v6",
+      schema: kind === "muse" ? "orchestrator.native-execution-input.v8" : "orchestrator.native-execution-input.v6",
       binding, workspace: { access: "none", cwd: null }, provider: { kind, bridgeRevision: "muse-v1" } } };
     await db.update(heartbeatRuns).set({ driverKind: kind === "muse" ? "muse_external" : "grok_bot_mcp",
       runnerProfileJson: profile }).where(eq(heartbeatRuns.id, f.runId));
@@ -262,11 +262,11 @@ describe("native workspace export warm reuse fence", () => {
       await db.insert(issueRecoveryActions).values({ id: actionId, companyId: f.input.companyId, sourceIssueId: f.input.issueId,
         kind: "active_run_watchdog", ownerType: "system", cause: "native_workspace_sync_out_retry_exhausted", fingerprint: f.runId,
         nextAction: "Preserve the source", evidence: { runId: f.runId, systemRecovery: failure, workspaceRecovery: {
-          schema: "paperclip.workspace-recovery.v1", runId: f.runId, status: "blocked", stage: "verifying_stop",
+          schema: "orchestrator.workspace-recovery.v1", runId: f.runId, status: "blocked", stage: "verifying_stop",
           attempt: 1, requestIds: [requestId] } } });
       await db.insert(agentWakeupRequests).values({ id: requestId, companyId: f.input.companyId, agentId: f.input.agentId,
         source: "on_demand", reason: "task_retry", status: "deferred_issue_execution", requestedByActorType: "user", requestedByActorId: "board",
-        payload: { issueId: f.input.issueId, taskRetry: { schema: "paperclip.task-retry.v1", generationId: requestId,
+        payload: { issueId: f.input.issueId, taskRetry: { schema: "orchestrator.task-retry.v1", generationId: requestId,
           sourceRunId: f.runId, actorId: "board", actorSource: "local_implicit", strategy: "evaluate" } } });
       await recoverRetainedWorkspace({ db, companyId: f.input.companyId, issueId: f.input.issueId,
         runId: f.runId, actionId, environmentRuntime: f.runtime });

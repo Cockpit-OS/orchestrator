@@ -15,18 +15,18 @@ import { createMaintenanceS3Boundary } from './helpers/maintenance/s3-boundary.j
 import { provisionManagedSleepCompany, managedTenantActor } from './helpers/maintenance/managed-profile.js';
 import { startDefaultCadenceBridge } from './helpers/maintenance/default-cadence-bridge.js';
 
-const enabled = process.env.PAPERCLIP_SKILL_DEFAULT_CADENCE_ACCEPTANCE === '1';
-const stage = process.env.PAPERCLIP_SKILL_DEFAULT_CADENCE_STAGE ?? 'two-cycle';
+const enabled = process.env.ORCHESTRATOR_SKILL_DEFAULT_CADENCE_ACCEPTANCE === '1';
+const stage = process.env.ORCHESTRATOR_SKILL_DEFAULT_CADENCE_STAGE ?? 'two-cycle';
 if (enabled && !['bootstrap', 'two-cycle'].includes(stage)) throw new Error('Default cadence stage must be bootstrap or two-cycle');
 if (enabled) installDefaultCadenceNetwork();
-const databaseUrl = resolveExternalTestDatabaseUrl('PAPERCLIP_SKILL_DEFAULT_CADENCE_TEST_DATABASE_URL');
-const cloudDatabaseUrl = resolveExternalTestDatabaseUrl('PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_TEST_DATABASE_URL');
-const cloudCheckout = process.env.PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_CHECKOUT;
-const cloudSha = process.env.PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_SHA;
-const cloudNode = process.env.PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_NODE;
-const evidence = process.env.PAPERCLIP_SKILL_DEFAULT_CADENCE_EVIDENCE;
+const databaseUrl = resolveExternalTestDatabaseUrl('ORCHESTRATOR_SKILL_DEFAULT_CADENCE_TEST_DATABASE_URL');
+const cloudDatabaseUrl = resolveExternalTestDatabaseUrl('ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_TEST_DATABASE_URL');
+const cloudCheckout = process.env.ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_CHECKOUT;
+const cloudSha = process.env.ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_SHA;
+const cloudNode = process.env.ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_NODE;
+const evidence = process.env.ORCHESTRATOR_SKILL_DEFAULT_CADENCE_EVIDENCE;
 if (enabled && (!databaseUrl || !cloudDatabaseUrl || !cloudCheckout || !cloudNode || !evidence || !/^[a-f0-9]{40}$/.test(cloudSha ?? '')
-  || process.env.PAPERCLIP_MAINTENANCE_KEEP_ARTIFACTS !== '1')) throw new Error('Default cadence witness requires two explicit owned DBs, pinned Cloud checkout/Node22, and retained evidence');
+  || process.env.ORCHESTRATOR_MAINTENANCE_KEEP_ARTIFACTS !== '1')) throw new Error('Default cadence witness requires two explicit owned DBs, pinned Cloud checkout/Node22, and retained evidence');
 
 
 
@@ -176,7 +176,7 @@ describe.skipIf(!enabled)('default skill cadence actual signed host handoff', ()
     } finally {
       try { await bridge?.close(); } finally { await server?.stop(); }
       expect(defaultCadenceNetwork().offhostAttempts).toEqual([]);
-      const events = (await readFile(process.env.PAPERCLIP_SKILL_DEFAULT_CADENCE_GUARD_LOG!, 'utf8')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+      const events = (await readFile(process.env.ORCHESTRATOR_SKILL_DEFAULT_CADENCE_GUARD_LOG!, 'utf8')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
       expect(events.filter(event => event.event === 'blocked')).toEqual([]);
       for (const pid of [process.pid, process.ppid, ...childPids]) {
         expect(events).toContainEqual(expect.objectContaining({ event: 'preloaded', pid, sourceHash: defaultCadenceNetwork().sourceHash }));

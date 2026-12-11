@@ -121,7 +121,7 @@ describe("resolveChunkedImportZip", () => {
     // ~64 MB of repetitive text DEFLATEs to a tiny file: far under the raw
     // 48 MB threshold, but the inline body would carry the inflated entries,
     // so the estimated request size sends the zip down the chunked path.
-    const zipBytes = buildDeflateZip("dense-package/NOTES.md", "paperclip agent docs\n".repeat(3_200_000));
+    const zipBytes = buildDeflateZip("dense-package/NOTES.md", "orchestrator agent docs\n".repeat(3_200_000));
     await writeFile(zipPath, zipBytes);
 
     const resolved = await resolveChunkedImportZip(zipPath);
@@ -324,12 +324,12 @@ describe("uploadCompanyImportTransfer", () => {
         alreadyCompleted: true,
         totalParts: 2,
         missingParts: [],
-        company: { id: "company-2", name: "Paperclip", issuePrefix: "PAPA" },
+        company: { id: "company-2", name: "Orchestrator", issuePrefix: "PAPA" },
       }),
     });
 
     await expect(uploadCompanyImportTransfer(api, zipBytes)).rejects.toThrow(
-      /landed in the company "Paperclip" \(PAPA\)/,
+      /landed in the company "Orchestrator" \(PAPA\)/,
     );
     expect(putRaw).not.toHaveBeenCalled();
   });
@@ -341,9 +341,9 @@ describe("company import command over the chunked transfer path", () => {
 
   beforeEach(() => {
     process.env = { ...ORIGINAL_ENV };
-    delete process.env.PAPERCLIP_API_URL;
-    delete process.env.PAPERCLIP_API_KEY;
-    delete process.env.PAPERCLIP_COMPANY_ID;
+    delete process.env.ORCHESTRATOR_API_URL;
+    delete process.env.ORCHESTRATOR_API_KEY;
+    delete process.env.ORCHESTRATOR_COMPANY_ID;
     fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     logSpy = vi.spyOn(console, "log").mockImplementation(() => undefined);
@@ -425,14 +425,14 @@ describe("company import command over the chunked transfer path", () => {
       "--yes",
       "--json",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "board-token",
     ]);
 
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,
-      "http://paperclip.test/api/companies/import/transfers",
+      "http://orchestrator.test/api/companies/import/transfers",
       expect.objectContaining({ method: "POST" }),
     );
     const declared = JSON.parse(String(fetchMock.mock.calls[0]![1].body));
@@ -441,7 +441,7 @@ describe("company import command over the chunked transfer path", () => {
 
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
-      "http://paperclip.test/api/companies/import/transfers/transfer-1/parts/0",
+      "http://orchestrator.test/api/companies/import/transfers/transfer-1/parts/0",
       expect.objectContaining({
         method: "PUT",
         headers: expect.objectContaining({ "content-type": "application/octet-stream" }),
@@ -449,12 +449,12 @@ describe("company import command over the chunked transfer path", () => {
     );
     expect(fetchMock).toHaveBeenNthCalledWith(
       3,
-      "http://paperclip.test/api/companies/import/transfers/transfer-1/parts/1",
+      "http://orchestrator.test/api/companies/import/transfers/transfer-1/parts/1",
       expect.objectContaining({ method: "PUT" }),
     );
     expect(fetchMock).toHaveBeenNthCalledWith(
       4,
-      "http://paperclip.test/api/companies/import/transfers/transfer-1/preview",
+      "http://orchestrator.test/api/companies/import/transfers/transfer-1/preview",
       expect.objectContaining({ method: "POST" }),
     );
     // Preview and apply carry the meta fields, never an inline source.
@@ -463,7 +463,7 @@ describe("company import command over the chunked transfer path", () => {
     expect(previewBody).not.toHaveProperty("source");
     expect(fetchMock).toHaveBeenNthCalledWith(
       5,
-      "http://paperclip.test/api/companies/import/transfers/transfer-1/apply",
+      "http://orchestrator.test/api/companies/import/transfers/transfer-1/apply",
       expect.objectContaining({ method: "POST" }),
     );
     const applyBody = JSON.parse(String(fetchMock.mock.calls[4]![1].body));
@@ -490,14 +490,14 @@ describe("company import command over the chunked transfer path", () => {
       "--dry-run",
       "--json",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "board-token",
     ]);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://paperclip.test/api/companies/import/preview",
+      "http://orchestrator.test/api/companies/import/preview",
       expect.objectContaining({ method: "POST" }),
     );
     const body = JSON.parse(String(fetchMock.mock.calls[0]![1].body));

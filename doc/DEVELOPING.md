@@ -72,7 +72,7 @@ failure. Compatible continuations carry a versioned case projection tied to the
 actual prior native input and exact agent/task/session. Stable facts fingerprints
 include document revisions and accessible references, while phase/version and
 incoming instructions are refreshed separately. Do not use a prepared
-`contextSnapshot.paperclipCase` as proof that a compact provider turn received
+`contextSnapshot.orchestratorCase` as proof that a compact provider turn received
 those facts. Legacy adapters continue to receive their bounded case snapshot.
 
 Start work through `handoff_case` or
@@ -105,7 +105,7 @@ durable admission, and legacy process integration tests. Run the explicit-only
 case-handoffs Product E2E workflow for provider/browser qualification; fixture
 and service tests do not establish that a live model followed the workflow.
 See [implementation and acceptance](plans/2026-10-19-persistent-case-handoffs.md)
-and the [agent case reference](../skills/paperclip/references/cases.md).
+and the [agent case reference](../skills/orchestrator/references/cases.md).
 
 Task detail, heartbeat context, and closed-workspace admission guards read stored
 workspace metadata. They do not inspect Git or refresh live runtime health.
@@ -155,15 +155,15 @@ are not on this list. They hold attested provider pins, so change them by hand
 
 ## Trusted PR Workflow
 
-The PR caller uses `paperclipai/paperclip/.github/workflows/pr-trusted.yml@master`.
-The AWS runner group `paperclip-public-pr` must allow
-`paperclipai/paperclip/.github/workflows/pr-trusted.yml@refs/heads/master`.
+The PR caller uses `Cockpit-OS/orchestrator/.github/workflows/pr-trusted.yml@master`.
+The AWS runner group `orchestrator-public-pr` must allow
+`Cockpit-OS/orchestrator/.github/workflows/pr-trusted.yml@refs/heads/master`.
 New workflow versions merged into master then receive runner access without a
 separate SHA allowlist update. Dependabot leaves this first-party reference on
 master.
 
 Runner selection calls `ci-routing.yml@master`. Allowlisted maintainers use the
-reserved `paperclip-ci-routing-x64` AWS fleet for this bounded metadata job;
+reserved `orchestrator-ci-routing-x64` AWS fleet for this bounded metadata job;
 other callers use GitHub-hosted capacity. The gate never checks out or executes
 PR code. The author, event sender and rerun actor must each be both
 in `AWS_CI_TRUSTED_USER_IDS` and a current owner of `.github/**` in CODEOWNERS.
@@ -310,7 +310,7 @@ merge SHA and parent diff, its plan hash and the expected shard/project ownershi
 invalid manifests fail selected jobs and the required aggregate; they cannot
 turn reduced matrices green. Failed-job retries download the original artifact
 ID saved with the plan, even when GitHub increments the run attempt. Turbo hashes the selected file assignment through
-`PAPERCLIP_CI_SELECTION_HASH`, so a passing subset cannot satisfy a full run or a
+`ORCHESTRATOR_CI_SELECTION_HASH`, so a passing subset cannot satisfy a full run or a
 different selection.
 
 Graph discovery runs at most two isolated Node processes concurrently. Each
@@ -377,8 +377,8 @@ explicit. When changing shard layout, update `.github/ci-task-matrix.json` and
 the full fallback matrices in `pr-trusted.yml`; the contract tests require them
 to agree. Add new cache-affecting environment settings to `globalEnv`.
 
-The `paperclip-ci-routing` runner group must allow
-`paperclipai/paperclip/.github/workflows/ci-routing.yml@refs/heads/master`.
+The `orchestrator-ci-routing` runner group must allow
+`Cockpit-OS/orchestrator/.github/workflows/ci-routing.yml@refs/heads/master`.
 Keep `AWS_CI_ROUTING_USER_IDS_SOURCE` equal to the exact JSON value of
 `AWS_CI_TRUSTED_USER_IDS` and `AWS_CI_ROUTING_USER_IDS` as its delimiter-wrapped
 numeric IDs (for example, `|34892728|139239|`). Missing or mismatched admission
@@ -399,8 +399,8 @@ supported reruns still use them.
 
 General server shards run at most three test files at a time in separate Vitest
 forks. Each file retains its own home, config and process state, and its test
-cases run serially. An explicit `PAPERCLIP_*_TEST_DATABASE_URL`, including
-`PAPERCLIP_TEST_DATABASE_URL`, keeps those shards serial because the database
+cases run serially. An explicit `ORCHESTRATOR_*_TEST_DATABASE_URL`, including
+`ORCHESTRATOR_TEST_DATABASE_URL`, keeps those shards serial because the database
 is shared. Native Runner suites use four isolated file workers. Their long
 lease, preparation, disk-loss and checkpoint tests have separate files so real
 observation windows can overlap. Issue recovery suites split by producer and
@@ -467,20 +467,20 @@ This starts:
 `pnpm dev` and `pnpm dev:once` are now idempotent for the current repo and instance: if the matching Orchestrator dev runner is already alive, Orchestrator reports the existing process instead of starting a duplicate.
 
 To run against a separate local state root, pass `--data-dir`. The dev runner
-translates it to an isolated `PAPERCLIP_HOME` before migration checks or server
+translates it to an isolated `ORCHESTRATOR_HOME` before migration checks or server
 startup, so embedded PostgreSQL and other default instance state live under that
 directory:
 
 ```sh
-pnpm dev --data-dir ./tmp/paperclip-dev
+pnpm dev --data-dir ./tmp/orchestrator-dev
 ```
 
 Pass the same option to the service-management commands so they use the
 isolated runtime-service registry:
 
 ```sh
-pnpm dev:list --data-dir ./tmp/paperclip-dev
-pnpm dev:stop --data-dir ./tmp/paperclip-dev
+pnpm dev:list --data-dir ./tmp/orchestrator-dev
+pnpm dev:stop --data-dir ./tmp/orchestrator-dev
 ```
 
 Issue execution may also use project execution workspace policies and workspace runtime services for per-project worktrees, preview servers, and managed dev commands. Configure those through the project workspace/runtime surfaces rather than starting long-running unmanaged processes when a task needs a reusable service.
@@ -493,7 +493,7 @@ the Tailwind `font-sans` token to those bundled files before system fallbacks.
 Linux screenshot or Storybook capture jobs should not install host Inter packages
 or inject external font CSS to make Orchestrator text render correctly.
 
-Font assets live in Vite's public directory so `pnpm --filter @paperclipai/ui build`
+Font assets live in Vite's public directory so `pnpm --filter @cockpit-orchestrator/ui build`
 emits them under `ui/dist/fonts/`. The server package copies the same output into
 `server/ui-dist/fonts/` through `scripts/prepare-server-ui-dist.sh`.
 
@@ -582,10 +582,10 @@ To reproduce a deploy blip in a dev or QA build, set the outage simulator in the
 browser console and remove it to end the outage:
 
 ```js
-localStorage.paperclipSimulateOutage = "503:tenant_app_unavailable"    // until removed
-localStorage.paperclipSimulateOutage = "503:tenant_app_unavailable@20" // for 20 seconds
-localStorage.paperclipSimulateOutage = "network"                       // dropped connection
-localStorage.removeItem("paperclipSimulateOutage")
+localStorage.orchestratorSimulateOutage = "503:tenant_app_unavailable"    // until removed
+localStorage.orchestratorSimulateOutage = "503:tenant_app_unavailable@20" // for 20 seconds
+localStorage.orchestratorSimulateOutage = "network"                       // dropped connection
+localStorage.removeItem("orchestratorSimulateOutage")
 ```
 
 Reads render through `useQueryView(query)` or `<QueryView>`
@@ -613,12 +613,12 @@ prop that is already outage-aware), end the line with `// query-error-ok:
 <reason>`. Reads that must fail fast use `retry: retryTransientOnly(0)`
 instead of `retry: false`.
 
-Primary-instance rebuilds that restart `paperclip.service` can request one-shot live-run adoption instead of using the normal graceful shutdown drain. Before restarting the service, write the marker from the newly staged app with the current service PID:
+Primary-instance rebuilds that restart `orchestrator.service` can request one-shot live-run adoption instead of using the normal graceful shutdown drain. Before restarting the service, write the marker from the newly staged app with the current service PID:
 
 ```sh
-old_main_pid="$(systemctl show paperclip.service -p MainPID --value)"
+old_main_pid="$(systemctl show orchestrator.service -p MainPID --value)"
 pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/request-hot-restart.ts --server-pid "$old_main_pid"
-systemctl restart paperclip.service
+systemctl restart orchestrator.service
 ```
 
 The staged command records the target server's boot identity and operating
@@ -633,7 +633,7 @@ at least one identity source. Supported-platform process probes fail explicitly
 instead of silently treating a live PID as either the original owner or a
 recycled process when identity cannot be established.
 
-Use `--drain-required` only when the deploy intentionally requires the old terminate-and-retry behavior. Without that flag, the old server verifies that the marker targets its own PID, stops new scheduler work, waits for any queue-claim callback already in flight, snapshots currently running heartbeat run IDs and child PIDs, and skips the shutdown drain so eligible detached local-agent processes can keep running. ACP-backed local runs use server-owned stdio and cannot survive their parent server, so the old server instead persists their complete snapshot, changes the marker to `drainRequired` with `drainReason: "active_acp_run"`, and drains only those runs to bounded conversation retries. These retries resume the prior session when compatible, otherwise carry the full task conversation into a fresh session. They do not automatically replay tool calls or require receipts for every prior action. Detached CLI runs remain eligible for adoption during the same mixed restart. If an ACP process terminates but its terminal run update does not persist, startup classifies it as lost with reason `selective_drain_not_finalized` rather than treating the drain as successful. On startup the new server writes `$PAPERCLIP_HOME/instances/${PAPERCLIP_INSTANCE_ID:-default}/hot-restart-report.json` with `previousServerPid`, `newServerPid`, `previousServerVersion`, `newServerVersion`, `drainReason`, `adoptedRunIds`, `finalizedWhileDownRunIds`, `lostRunIds`, and per-run classifications before the normal orphan reaper runs.
+Use `--drain-required` only when the deploy intentionally requires the old terminate-and-retry behavior. Without that flag, the old server verifies that the marker targets its own PID, stops new scheduler work, waits for any queue-claim callback already in flight, snapshots currently running heartbeat run IDs and child PIDs, and skips the shutdown drain so eligible detached local-agent processes can keep running. ACP-backed local runs use server-owned stdio and cannot survive their parent server, so the old server instead persists their complete snapshot, changes the marker to `drainRequired` with `drainReason: "active_acp_run"`, and drains only those runs to bounded conversation retries. These retries resume the prior session when compatible, otherwise carry the full task conversation into a fresh session. They do not automatically replay tool calls or require receipts for every prior action. Detached CLI runs remain eligible for adoption during the same mixed restart. If an ACP process terminates but its terminal run update does not persist, startup classifies it as lost with reason `selective_drain_not_finalized` rather than treating the drain as successful. On startup the new server writes `$ORCHESTRATOR_HOME/instances/${ORCHESTRATOR_INSTANCE_ID:-default}/hot-restart-report.json` with `previousServerPid`, `newServerPid`, `previousServerVersion`, `newServerVersion`, `drainReason`, `adoptedRunIds`, `finalizedWhileDownRunIds`, `lostRunIds`, and per-run classifications before the normal orphan reaper runs.
 
 When Orchestrator manages embedded PostgreSQL, it suppresses that dependency's eager
 `SIGINT`/`SIGTERM` cleanup hooks. Orchestrator owns signal ordering so the heartbeat
@@ -658,10 +658,10 @@ made adoptable retroactively. Cross that version boundary once with the normal
 drain-and-retry path:
 
 ```sh
-old_main_pid="$(systemctl show paperclip.service -p MainPID --value)"
+old_main_pid="$(systemctl show orchestrator.service -p MainPID --value)"
 pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/request-hot-restart.ts \
   --server-pid "$old_main_pid" --drain-required
-systemctl restart paperclip.service
+systemctl restart orchestrator.service
 ```
 
 After the fixed server starts, wait for the replacement `codex_local` heartbeat
@@ -669,9 +669,9 @@ to spawn, then confirm its run record has an identity (use an authenticated API
 request in authenticated mode):
 
 ```sh
-PAPERCLIP_API_BASE="${PAPERCLIP_API_URL:-http://127.0.0.1:3100}"
-PAPERCLIP_API_BASE="${PAPERCLIP_API_BASE%/api}"
-curl -fsS "$PAPERCLIP_API_BASE/api/heartbeat-runs/$RUN_ID" \
+ORCHESTRATOR_API_BASE="${ORCHESTRATOR_API_URL:-http://127.0.0.1:3100}"
+ORCHESTRATOR_API_BASE="${ORCHESTRATOR_API_BASE%/api}"
+curl -fsS "$ORCHESTRATOR_API_BASE/api/heartbeat-runs/$RUN_ID" \
   | jq -e '.status == "running" and (.processPid != null or .processGroupId != null)'
 ```
 
@@ -682,7 +682,7 @@ explicit outcome for the run that was live before restart:
 ```sh
 jq -e --arg run "$RUN_ID" \
   '(.lostRunIds | length) == 0 and ((.adoptedRunIds + .finalizedWhileDownRunIds) | index($run) != null)' \
-  "$PAPERCLIP_HOME/hot-restart-report.json"
+  "$ORCHESTRATOR_HOME/hot-restart-report.json"
 ```
 
 An alive child appears in `adoptedRunIds`; a child that completed during the
@@ -708,7 +708,7 @@ account, and use the setup screen to claim the first instance admin from the
 browser. The CLI fallback remains:
 
 ```sh
-pnpm paperclipai auth bootstrap-ceo
+pnpm cockpit-orchestrator auth bootstrap-ceo
 ```
 
 For Tailscale-only reachability on a detected tailnet address:
@@ -727,7 +727,7 @@ pnpm dev --authenticated-private
 Allow additional private hostnames (for example custom Tailscale hostnames):
 
 ```sh
-npx paperclipai allowed-hostname dotta-macbook-pro
+npx cockpit-orchestrator allowed-hostname dotta-macbook-pro
 ```
 
 ## Agent status recovery
@@ -755,7 +755,7 @@ parks verification nor consumes the generic failed-test budget. A completed chec
 that confirms a missing directory or command still waits for configuration repair.
 
 The retry persistence tests can use a dedicated local PostgreSQL database ending
-in `_test` through `PAPERCLIP_LIFECYCLE_VERIFICATION_RETRY_TEST_DATABASE_URL` when
+in `_test` through `ORCHESTRATOR_LIFECYCLE_VERIFICATION_RETRY_TEST_DATABASE_URL` when
 embedded PostgreSQL is unavailable. The test validates that URL before use.
 
 Heartbeat completion locks the agent row before it reads remaining running work
@@ -819,8 +819,8 @@ are unchanged:
 - A worktree without `runner/target` starts from a clone of a shared cargo seed
   that holds only third-party crates, so cargo compiles only the Runner crate.
 
-The cache lives in `~/.cache/paperclip/agent-build` (`PAPERCLIP_AGENT_CACHE_DIR`
-moves it, `PAPERCLIP_AGENT_CACHE=0` or `--no-cache` turns it off). Entries are
+The cache lives in `~/.cache/orchestrator/agent-build` (`ORCHESTRATOR_AGENT_CACHE_DIR`
+moves it, `ORCHESTRATOR_AGENT_CACHE=0` or `--no-cache` turns it off). Entries are
 keyed by content and toolchain, never by path or mtime, are written once with an
 atomic rename, and are restored as APFS clones, so concurrent worktrees can share
 them. The seed never holds the Runner crate: cargo records its out-of-package
@@ -900,7 +900,7 @@ first in six sequential, exact-cover child processes, each with its own home,
 config and embedded PostgreSQL. The remaining server invocation excludes that
 chat file once and retains the native Runner suites. This bounds shared fixture
 and process lifetime without increasing concurrency or changing case assertions
-or timeouts. An explicit `PAPERCLIP_TEST_DATABASE_URL` retains the original
+or timeouts. An explicit `ORCHESTRATOR_TEST_DATABASE_URL` retains the original
 single, serial database path. Explicit `--group` invocations and CI shard routing
 are unchanged.
 
@@ -921,7 +921,7 @@ These browser suites are intended for targeted local verification and CI, not th
 
 The default E2E configuration builds the UI into `server/ui-dist` before starting
 its throwaway instance and serves that build with
-`PAPERCLIP_UI_DEV_MIDDLEWARE=false`. This exercises the
+`ORCHESTRATOR_UI_DEV_MIDDLEWARE=false`. This exercises the
 shipped assets, including service-worker takeover and reload, without traversing
 the development server's unbundled module graph on each navigation. Browser
 assertion deadlines and retries remain unchanged. Use `pnpm dev` separately when
@@ -954,9 +954,9 @@ force a re-run of the whole workflow. `scripts/ci/vitest-retry.mjs` owns the gat
 The default is one retry when `GITHUB_ACTIONS=true` and `GITHUB_WORKFLOW=PR`.
 Reusable workflows inherit the caller's name, so `pr-trusted.yml` gets the retry
 through `pr.yml`. Release, release verify, cloud readiness, master and local runs
-keep zero retries. `PAPERCLIP_VITEST_RETRY` overrides the default in any context.
+keep zero retries. `ORCHESTRATOR_VITEST_RETRY` overrides the default in any context.
 For example, set the `CI_VITEST_RETRY` repository variable to `0` to turn the retry
-off, or set `PAPERCLIP_VITEST_RETRY=1` locally to reproduce the CI behavior.
+off, or set `ORCHESTRATOR_VITEST_RETRY=1` locally to reproduce the CI behavior.
 
 `scripts/run-vitest-stable.mjs` passes `--retry` to every `vitest run`. This
 covers the general, workspace, chat, native Runner and serialized lanes and the
@@ -985,12 +985,12 @@ and CLI fixtures all use the common implementation. Tests of embedded startup it
 start dedicated clusters.
 
 To reuse a disposable server that you already manage, set
-`PAPERCLIP_TEST_POSTGRES_ADMIN_URL` to its administrative PostgreSQL URL. The role
+`ORCHESTRATOR_TEST_POSTGRES_ADMIN_URL` to its administrative PostgreSQL URL. The role
 must be able to create databases. Each fixture creates a random database and
 closes only its clients before dropping it. It never stops the external server.
 `DATABASE_URL` does not select this test path. The optional
-`PAPERCLIP_TEST_POSTGRES_TEMPLATE` can name an existing migrated database with
-the form `paperclip_test_template_<hex>`; `0` disables template reuse.
+`ORCHESTRATOR_TEST_POSTGRES_TEMPLATE` can name an existing migrated database with
+the form `orchestrator_test_template_<hex>`; `0` disables template reuse.
 
 On a supported platform, PostgreSQL startup failures fail test collection.
 Resource exhaustion, unavailable configured servers, and broken native binaries
@@ -1019,7 +1019,7 @@ budget for its final directory cleanup after hundreds of table truncations.
 Suites that call `startEmbeddedPostgresTestDatabase` (from `@cockpit-orchestrator/db`)
 without an administrative URL get their own embedded Postgres cluster. The first such suite on a host builds
 one fully migrated cluster and publishes its data directory under
-`$TMPDIR/paperclip-embedded-postgres-templates-<uid>/<key>`. Every later suite
+`$TMPDIR/orchestrator-embedded-postgres-templates-<uid>/<key>`. Every later suite
 copies that template and starts Postgres on the copy instead of running
 `initdb` and all migrations again, and the `getEmbeddedPostgresTestSupport`
 probe reuses it instead of starting a throwaway cluster. The key hashes the
@@ -1036,7 +1036,7 @@ template is checked the same way before it is copied. A root that fails those
 checks (for example one pre-created by another user in a shared `/tmp`) is left
 alone and every suite in that process uses a fresh cluster.
 
-Set `PAPERCLIP_TEST_POSTGRES_TEMPLATE=0` to bypass the cache and give every
+Set `ORCHESTRATOR_TEST_POSTGRES_TEMPLATE=0` to bypass the cache and give every
 suite a fresh `initdb`, for example when debugging cluster startup itself. A
 failure on the template path (root checks, build, copy, start, or publish)
 falls back to the fresh path automatically, so the cache can make a suite
@@ -1062,7 +1062,7 @@ process per layer. Each layer reads the earlier layers as declarations:
 | `test-tree-0` to `test-tree-2` | `src/__tests__`, in shards |
 
 The generated configs and declarations go in
-`server/node_modules/.cache/paperclip-typecheck`. You do not maintain a layer list.
+`server/node_modules/.cache/orchestrator-typecheck`. You do not maintain a layer list.
 `server/tsconfig.json` remains the single program for editors and `pnpm build`.
 The server typecheck builds only the Runner's TypeScript output. Use
 `pnpm --filter @cockpit-orchestrator/orchestrator-runner build` when a local check needs the
@@ -1087,7 +1087,7 @@ It checks one package at a time and uses one thread for the server layers and th
 UI. Do not add `GOMEMLIMIT` to this path. It saves at most 300 MiB here, and it
 slows `tsc` by up to 20 times when the live heap goes above the limit.
 `pnpm build` still checks the whole server program and needs more than 8 GiB. The
-Docker image sets `PAPERCLIP_TSC_EMIT_ONLY=1` for that build, which emits
+Docker image sets `ORCHESTRATOR_TSC_EMIT_ONLY=1` for that build, which emits
 JavaScript without checks or declarations.
 
 Test projects outside `pnpm -r` import server source through relative paths. Each
@@ -1101,7 +1101,7 @@ node scripts/typecheck-test-projects.mjs
 Name a project to check only that project. `pnpm test:e2e:runner:typecheck` and
 `pnpm test:lifecycle-baseline:typecheck` do this for their projects. If the memory
 available to the task is limited, add `--low-memory`, or set
-`PAPERCLIP_TYPECHECK_LOW_MEMORY=1` for the pnpm commands.
+`ORCHESTRATOR_TYPECHECK_LOW_MEMORY=1` for the pnpm commands.
 
 The command fails if a project loads server source, because that is what makes
 these programs large. It does not limit memory. CI runs it with
@@ -1201,7 +1201,7 @@ hashes and the provider entrypoint bundler copies into `dist`; and the root
 `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` and
 `tsconfig.base.json`). `--finish`, its last step, recomputes the digest and
 writes the stamp
-`packages/orchestrator-runner/node_modules/.cache/paperclip-runner-build-inputs.json`
+`packages/orchestrator-runner/node_modules/.cache/orchestrator-runner-build-inputs.json`
 only if the inputs are still the ones the build began with, together with the
 path and size of every file under `dist`. An edit that lands while the build
 runs leaves no stamp, so the next consumer rebuilds.
@@ -1215,7 +1215,7 @@ still builds the Runner itself. Inside `pnpm build` the Runner has just been
 built by the same command, and the step skips a 12-16s rebuild. The step
 prints one `paperclip.runner-vendor.timing.v1` line saying which it did.
 
-Set `PAPERCLIP_RUNNER_VENDOR_REBUILD=1` to rebuild regardless of the stamp. A
+Set `ORCHESTRATOR_RUNNER_VENDOR_REBUILD=1` to rebuild regardless of the stamp. A
 stamp is only written after a Runner build that passed every step, and both
 the Runner's first build step and the prepare step remove any existing stamp
 before a rebuild starts, so a build that stops partway never leaves a stamp
@@ -1265,7 +1265,7 @@ the export mode, and trace IDs. Exported traces identify this local diagnostic
 in their service version; they are not evidence of staging performance.
 
 If creating another embedded cluster is impractical, `--postgres-port=55448
---postgres-user=paperclip` uses an existing **local** server. It creates and migrates
+--postgres-user=orchestrator` uses an existing **local** server. It creates and migrates
 a uniquely named disposable database and drops that database afterward; it does
 not reuse an application database.
 
@@ -1411,8 +1411,8 @@ The controller's operating system does not determine the remote daemon target.
 
 Native Claude remote execution also selects the Linux x64 or ARM64 daemon and
 pack identity for its actual selected host. For SSH, install that exact release's
-pack at `$HOME/.local/share/paperclip-runner/provider-pack` or
-`/opt/paperclip-runner/provider-pack`; the runtime discovers and verifies it.
+pack at `$HOME/.local/share/orchestrator-runner/provider-pack` or
+`/opt/orchestrator-runner/provider-pack`; the runtime discovers and verifies it.
 The package's identities and the native producer archives share one source.
 No development pack override is needed for this installed-host path. Other
 provider qualification boundaries and the current Linux x64 image path remain.
@@ -1429,12 +1429,12 @@ An explicit override remains authoritative and fails closed if invalid.
 For a first-time local install, you can bootstrap and run in one command:
 
 ```sh
-pnpm paperclipai run
+pnpm cockpit-orchestrator run
 ```
 
 > **Note: private npm registry `.npmrc` + first-run onboarding**
 >
-> The first-run experience often starts with `npx paperclipai onboard --yes` (before you have a repo checkout). If your global `~/.npmrc` sets `registry` to a private registry (for example GitHub Packages), `npx` may try to resolve `paperclipai` from that private registry and fail with `E404`.
+> The first-run experience often starts with `npx cockpit-orchestrator onboard --yes` (before you have a repo checkout). If your global `~/.npmrc` sets `registry` to a private registry (for example GitHub Packages), `npx` may try to resolve `cockpit-orchestrator` from that private registry and fail with `E404`.
 >
 > Diagnostic:
 >
@@ -1445,13 +1445,13 @@ pnpm paperclipai run
 > Workaround (cross-platform; force the public npm registry for this command):
 >
 > ```sh
-> npx --registry https://registry.npmjs.org paperclipai onboard --yes
+> npx --registry https://registry.npmjs.org cockpit-orchestrator onboard --yes
 > ```
 
-`paperclipai run` does:
+`cockpit-orchestrator run` does:
 
 1. auto-onboard if config is missing
-2. `paperclipai doctor` with repair enabled
+2. `cockpit-orchestrator doctor` with repair enabled
 3. starts the server when checks pass
 
 ### One-command isolated manual test drive
@@ -1598,13 +1598,13 @@ health display; it does not trust forwarded headers or alter Slack signature ver
 Build and run Orchestrator in Docker:
 
 ```sh
-docker build -t paperclip-local .
-docker run --name paperclip \
+docker build -t orchestrator-local .
+docker run --name orchestrator \
   -p 3100:3100 \
   -e HOST=0.0.0.0 \
-  -e PAPERCLIP_HOME=/paperclip \
-  -v "$(pwd)/data/docker-paperclip:/paperclip" \
-  paperclip-local
+  -e ORCHESTRATOR_HOME=/orchestrator \
+  -v "$(pwd)/data/docker-orchestrator:/orchestrator" \
+  orchestrator-local
 ```
 
 Or use Compose:
@@ -1624,7 +1624,7 @@ For a separate review-oriented container that keeps `codex`/`claude` login state
 Every local install keeps runtime state directly under the selected instance root:
 
 ```text
-~/.paperclip/instances/default/                  # instance root
+~/.orchestrator/instances/default/                  # instance root
   config.json                                    # runtime config
   .env                                           # instance env file
   db/                                            # embedded PostgreSQL data
@@ -1641,7 +1641,7 @@ Every local install keeps runtime state directly under the selected instance roo
                                                    # per-agent codex_local home
 ```
 
-`PAPERCLIP_HOME` and `PAPERCLIP_INSTANCE_ID` override the home root and instance id respectively. `paperclipai onboard` echoes the resolved values in its banner (`Local home: <home> | instance: <id> | config: <path>`) so you can confirm where state will land before continuing.
+`ORCHESTRATOR_HOME` and `ORCHESTRATOR_INSTANCE_ID` override the home root and instance id respectively. `cockpit-orchestrator onboard` echoes the resolved values in its banner (`Local home: <home> | instance: <id> | config: <path>`) so you can confirm where state will land before continuing.
 
 Config updates preserve unrecognized top-level and nested keys so provider or
 plugin extensions survive `configure` and worktree port repair. Likely
@@ -1656,19 +1656,19 @@ runs stop without replacing the original.
 For local development, leave `DATABASE_URL` unset.
 The server will automatically use embedded PostgreSQL and persist data at:
 
-- `~/.paperclip/instances/default/db`
+- `~/.orchestrator/instances/default/db`
 
 Override home or instance:
 
 ```sh
-PAPERCLIP_HOME=/custom/path PAPERCLIP_INSTANCE_ID=dev pnpm paperclipai run
+ORCHESTRATOR_HOME=/custom/path ORCHESTRATOR_INSTANCE_ID=dev pnpm cockpit-orchestrator run
 ```
 
 No Docker or external database is required for this mode.
 
 ## Issue Privacy Rollout
 
-`PAPERCLIP_ISSUE_PRIVACY_MODE` controls the canonical opt-in issue/project privacy predicate:
+`ORCHESTRATOR_ISSUE_PRIVACY_MODE` controls the canonical opt-in issue/project privacy predicate:
 
 - `enforce` (default): return private issues only to implicit principals, issue grantees, or private-project access members; hide private projects from non-members
 - `shadow`: log structured would-deny decisions but preserve existing reads; use only for rollout diagnosis
@@ -1705,31 +1705,31 @@ maintenance-run visibility.
 
 For local development, the default storage provider is `local_disk`, which persists uploaded images/attachments at:
 
-- `~/.paperclip/instances/default/data/storage`
+- `~/.orchestrator/instances/default/data/storage`
 
 Configure storage provider/settings:
 
 ```sh
-pnpm paperclipai configure --section storage
+pnpm cockpit-orchestrator configure --section storage
 ```
 
 ### Managed cloud prerequisites
 
-A nonblank Cloud tenant token or the presence of `PAPERCLIP_MANAGED_CONFIG`
+A nonblank Cloud tenant token or the presence of `ORCHESTRATOR_MANAGED_CONFIG`
 selects the managed-cloud profile. A supplied blank or invalid managed feature
 document refuses startup. Without either signal, the instance remains self-hosted.
 The managed profile also requires:
 
-- `PAPERCLIP_STORAGE_PROVIDER=s3` or `storage.provider: "s3"` in the canonical
+- `ORCHESTRATOR_STORAGE_PROVIDER=s3` or `storage.provider: "s3"` in the canonical
   database snapshot. An invalid explicit environment value refuses startup even
   if the snapshot selects S3.
-- An explicit nonblank `PAPERCLIP_STORAGE_S3_BUCKET` or `storage.s3.bucket`.
-  The self-hosted `paperclip` bucket default does not qualify. The region defaults
+- An explicit nonblank `ORCHESTRATOR_STORAGE_S3_BUCKET` or `storage.s3.bucket`.
+  The self-hosted `orchestrator` bucket default does not qualify. The region defaults
   to `us-east-1`; an explicit blank region refuses startup. An optional endpoint
   must be an HTTP(S) URL without embedded credentials.
 - An external PostgreSQL URL from the environment `DATABASE_URL`.
   The managed profile never falls back to embedded PostgreSQL.
-- A stable `PAPERCLIP_SECRETS_MASTER_KEY` supplied by the deployment secret store.
+- A stable `ORCHESTRATOR_SECRETS_MASTER_KEY` supplied by the deployment secret store.
   Use the same value across replacements. The existing provider accepts 32-byte
   base64, 64-character hex, or a raw 32-byte UTF-8 string. A key file alone does
   not qualify because a replacement web server may not have that file.
@@ -1739,7 +1739,7 @@ opening the database or creating local state. Effective storage validation follo
 canonical snapshot resolution, before signing keys, first-party Telemetry or app
 construction. Raw canonical rows and legacy S3 imports cannot obtain a missing
 bucket from schema defaults. Already-stored nonblank bucket values remain
-canonical, including the deliberate name `paperclip`; prior normalization cannot
+canonical, including the deliberate name `orchestrator`; prior normalization cannot
 reliably establish their original provenance.
 It does not contact S3 or verify credentials, bucket access, database connectivity,
 or that a key matches existing encrypted data. Operators must qualify ordinary
@@ -1754,7 +1754,7 @@ separate changes.
 
 ### Managed environments
 
-The `environments` list in `PAPERCLIP_MANAGED_CONFIG` declares instance-level
+The `environments` list in `ORCHESTRATOR_MANAGED_CONFIG` declares instance-level
 environments that boot provisions and tenants cannot edit. It holds at most one
 sandbox entry (no `driver`, or `driver: "sandbox"`) and any number of
 `driver: "plugin"` entries. A plugin entry names a plugin by its manifest id
@@ -1826,9 +1826,9 @@ unsupported rollback targets.
 
 This mode requires an external PostgreSQL `DATABASE_URL`, configured S3 storage,
 and the same encryption master key on every replacement server. The managed
-profile requires `PAPERCLIP_SECRETS_MASTER_KEY` as described above. Self-hosted
+profile requires `ORCHESTRATOR_SECRETS_MASTER_KEY` as described above. Self-hosted
 instances may instead preserve their existing configured
-`PAPERCLIP_SECRETS_MASTER_KEY_FILE` across replacements. An embedded database,
+`ORCHESTRATOR_SECRETS_MASTER_KEY_FILE` across replacements. An embedded database,
 local-disk object storage, or a newly generated replacement key cannot provide
 this durability contract. New workspaces continue through the legacy path when
 these prerequisites are absent. Validate S3 put/read/delete and database access
@@ -1982,7 +1982,7 @@ leave the pending set. Original folders remain on the retained volume.
 
 Supported sources include empty task folders, repository URLs, and managed
 mutable repositories. Authorized mentioned projects attach all their configured
-Git repositories as writable copies under `.paperclip-repositories/` in the task
+Git repositories as writable copies under `.orchestrator-repositories/` in the task
 workspace. These copies use the existing remote save/restore lifecycle and do not
 write to the source project's folder. Later turns retain their saved paths, refs,
 pins and edits, and recheck each retained project's access and trust policy.
@@ -2042,7 +2042,7 @@ rely on a local workspace path as the only access path.
 Use the helper bundled with the Orchestrator skill from the repo root:
 
 ```sh
-skills/paperclip/scripts/paperclip-upload-artifact.sh dist/demo.mp4 \
+skills/orchestrator/scripts/orchestrator-upload-artifact.sh dist/demo.mp4 \
   --title "Demo video render" \
   --summary "MP4 render for board review"
 ```
@@ -2050,7 +2050,7 @@ skills/paperclip/scripts/paperclip-upload-artifact.sh dist/demo.mp4 \
 For WebM output:
 
 ```sh
-skills/paperclip/scripts/paperclip-upload-artifact.sh out/walkthrough.webm \
+skills/orchestrator/scripts/orchestrator-upload-artifact.sh out/walkthrough.webm \
   --title "Walkthrough video" \
   --summary "WebM walkthrough render"
 ```
@@ -2067,13 +2067,13 @@ that file, not as the main completion path for deliverables.
 
 When a local agent run has no resolved project/session workspace, Orchestrator falls back to an agent home workspace under the instance root:
 
-- `~/.paperclip/instances/default/workspaces/<agent-id>`
+- `~/.orchestrator/instances/default/workspaces/<agent-id>`
 
-This path honors `PAPERCLIP_HOME` and `PAPERCLIP_INSTANCE_ID` in non-default setups.
+This path honors `ORCHESTRATOR_HOME` and `ORCHESTRATOR_INSTANCE_ID` in non-default setups.
 
 For `codex_local`, Orchestrator assigns new and updated agents an isolated Codex home under the instance root and blocks shared host/company Codex homes:
 
-- `~/.paperclip/instances/default/companies/<company-id>/agents/<agent-id>/codex-home`
+- `~/.orchestrator/instances/default/companies/<company-id>/agents/<agent-id>/codex-home`
 
 Orchestrator also persists an empty `OPENAI_API_KEY` override for those agents so a host-level `OPENAI_API_KEY` cannot leak into Codex runs through process inheritance. If an operator explicitly configures `adapterConfig.env.CODEX_HOME`, it must not point at the shared company `codex-home`, `$CODEX_HOME`, or `~/.codex`.
 
@@ -2081,7 +2081,7 @@ If the `codex` CLI is not installed or not on `PATH`, `codex_local` agent runs f
 
 Local adapters require their corresponding CLI/session setup on the machine running Orchestrator. Self-hosted instances can install external adapters through the adapter/plugin flow without hardcoded imports in `server/` or `ui/`.
 
-Cloud-managed instances use only adapter implementations supplied by the release image. A tenant server token or the presence of `PAPERCLIP_MANAGED_CONFIG` enforces this boundary. Startup and UI parser requests do not read external adapter registrations or packages. Install, reinstall, reload, remove, and override operations return `403` with `adapter_install_platform_managed`, including for instance admins. Legacy `adapter-plugins.json` files stay untouched and do not change the built-in registry.
+Cloud-managed instances use only adapter implementations supplied by the release image. A tenant server token or the presence of `ORCHESTRATOR_MANAGED_CONFIG` enforces this boundary. Startup and UI parser requests do not read external adapter registrations or packages. Install, reinstall, reload, remove, and override operations return `403` with `adapter_install_platform_managed`, including for instance admins. Legacy `adapter-plugins.json` files stay untouched and do not change the built-in registry.
 
 ### Filesystem access boundary (2026-10-20)
 
@@ -2100,7 +2100,7 @@ publication receipts, binding checks, and lifecycle locks remain authoritative.
 
 ## Project Repository Checkouts
 
-Tasks use every distinct repository attached to their project, including repository-only sources with no local folder. Orchestrator creates a managed checkout when no local folder is configured. The selected repository remains at the task workspace root. Other project repositories have editable Git checkouts under `.paperclip-repositories/<name>-<key>`. Workspace hints expose each checkout path to the agent. A repository without a configured local folder is checked out as a Git worktree of one shared managed clone per project and repository URL, on its own `paperclip/<id>/<branch>` branch tracking `origin/<branch>`, so its objects are stored once; see [Recoverable disk cleanup](recoverable-disk-cleanup.md#nested-project-repository-worktrees). Existing standalone checkouts keep working.
+Tasks use every distinct repository attached to their project, including repository-only sources with no local folder. Orchestrator creates a managed checkout when no local folder is configured. The selected repository remains at the task workspace root. Other project repositories have editable Git checkouts under `.orchestrator-repositories/<name>-<key>`. Workspace hints expose each checkout path to the agent. A repository without a configured local folder is checked out as a Git worktree of one shared managed clone per project and repository URL, on its own `orchestrator/<id>/<branch>` branch tracking `origin/<branch>`, so its objects are stored once; see [Recoverable disk cleanup](recoverable-disk-cleanup.md#nested-project-repository-worktrees). Existing standalone checkouts keep working.
 
 When an additional repository has a configured local checkout, Orchestrator seeds the task copy from its current commit and uncommitted files. Git-ignored files stay out of that copy. Subsequent task edits stay in the task copy. They do not overwrite the configured source folder. Existing task copies retain their work across runs.
 
@@ -2115,11 +2115,11 @@ not start another run. A chat reply cannot clear the file recovery hold.
 
 Staging preserves relative symlink targets in secondary repositories, including skill links such as `.claude/skills/demo -> ../../skills/demo`. It does not rewrite them to host temporary paths or copy their target contents in place of the link. Daytona still rejects outbound archives with absolute or escaping link targets before extraction.
 
-If a repository is detached or its source configuration changes, its previous task copy is retained under `.paperclip-runtime/detached-repositories/` and excluded from future sandbox transfers. Referenced projects continue to use the separate read-only multi-project workspace behavior.
+If a repository is detached or its source configuration changes, its previous task copy is retained under `.orchestrator-runtime/detached-repositories/` and excluded from future sandbox transfers. Referenced projects continue to use the separate read-only multi-project workspace behavior.
 
 ## Config Freshness
 
-Agent, project, environment, secret, skill, and workspace config edits are sampled at the next run boundary. A heartbeat that is already running finishes with the config it started with. Native runners project explicitly configured task environment variables into provider processes and tool commands, including custom `PAPERCLIP_*` names such as `PAPERCLIP_PAGE_BUCKET`. Adding, changing, or removing a projected variable replaces a retained provider process at the next run boundary. Unchanged variables permit process reuse. The projection contains names only; secret values stay in the child environment. Ambient host secrets are not projected. Native projections allow up to 128 variable names, 64 KiB per entry, and 256 KiB of values in total. These native launch limits do not apply to legacy adapter configuration. Runtime authority, provider login credentials, and process-loader settings use their existing restricted paths.
+Agent, project, environment, secret, skill, and workspace config edits are sampled at the next run boundary. A heartbeat that is already running finishes with the config it started with. Native runners project explicitly configured task environment variables into provider processes and tool commands, including custom `ORCHESTRATOR_*` names such as `ORCHESTRATOR_PAGE_BUCKET`. Adding, changing, or removing a projected variable replaces a retained provider process at the next run boundary. Unchanged variables permit process reuse. The projection contains names only; secret values stay in the child environment. Ambient host secrets are not projected. Native projections allow up to 128 variable names, 64 KiB per entry, and 256 KiB of values in total. These native launch limits do not apply to legacy adapter configuration. Runtime authority, provider login credentials, and process-loader settings use their existing restricted paths.
 
 Native OpenCode applies that projection when starting `opencode serve`, so its
 shell tools receive both plain bindings and resolved company secrets from
@@ -2170,7 +2170,7 @@ The shared scan subprocess sets `GIT_OPTIONAL_LOCKS=0`, including when a caller 
 Workspace snapshots list ignored paths with `git ls-files --others --ignored --exclude-standard --directory -z` so ignored directory contents do not require a full status walk. Changed, untracked, deleted, and ignored filename lists stream into private SQLite manifests. There is no total filename-list byte limit. The parser and each sink chunk are limited to 64 KiB, and each SQLite connection uses a 1 MiB page cache with disk-backed temporary storage. Records must be complete NUL-delimited UTF-8 paths. Invalid, oversized, or incomplete records fail the scan. Explicit file selection excludes files created after the scan. Buffered browser/guard and referenced-source scan bounds stay unchanged. Snapshot failures retain their typed cause instead of becoming a non-Git-folder result. During pre-provider setup, scan timeouts and queue saturation use the existing two automatic failure retries with a 30-second delay. Cancellation, output limits, and other Git errors stop with specific recovery guidance. See `doc/execution-semantics.md` for the ownership and retry-budget contract.
 
 
-Snapshot scans default to a 30-minute execution deadline, including disk backpressure, rather than the short interactive scan deadline. Set `PAPERCLIP_WORKSPACE_GIT_SNAPSHOT_TIMEOUT_MS` to allow slower storage or larger trees (1 second to 24 hours). Disk capacity, filesystem path limits, Git's own resource use, and this execution budget remain practical limits. Each manifest is admitted with a page allowance equal to one quarter of the available bytes above the host reserve at creation. SQLite enforces that allowance before page allocation, so one snapshot cannot consume all available storage. This is a disk-capacity admission policy, not a fixed filename-list byte or record limit. Nested repository and baseline manifests receive separate allowances from the remaining capacity. Manifest writers also check available disk space before creation and at most every 1 MiB of input thereafter. They stop below a 256 MiB free-space reserve. `PAPERCLIP_WORKSPACE_MANIFEST_MIN_FREE_BYTES` can raise or lower the reserve, with a 64 MiB minimum. Concurrent writers can consume space between checks; filesystem quota and write errors still fail the operation. The scheduler keeps the active slot until the child, pipes, and pending sink write finish. Snapshot failures cancel sibling producers and settle all started producers before removing temporary storage.
+Snapshot scans default to a 30-minute execution deadline, including disk backpressure, rather than the short interactive scan deadline. Set `ORCHESTRATOR_WORKSPACE_GIT_SNAPSHOT_TIMEOUT_MS` to allow slower storage or larger trees (1 second to 24 hours). Disk capacity, filesystem path limits, Git's own resource use, and this execution budget remain practical limits. Each manifest is admitted with a page allowance equal to one quarter of the available bytes above the host reserve at creation. SQLite enforces that allowance before page allocation, so one snapshot cannot consume all available storage. This is a disk-capacity admission policy, not a fixed filename-list byte or record limit. Nested repository and baseline manifests receive separate allowances from the remaining capacity. Manifest writers also check available disk space before creation and at most every 1 MiB of input thereafter. They stop below a 256 MiB free-space reserve. `ORCHESTRATOR_WORKSPACE_MANIFEST_MIN_FREE_BYTES` can raise or lower the reserve, with a 64 MiB minimum. Concurrent writers can consume space between checks; filesystem quota and write errors still fail the operation. The scheduler keeps the active slot until the child, pipes, and pending sink write finish. Snapshot failures cancel sibling producers and settle all started producers before removing temporary storage.
 
 Workspace baselines, nested-repository subsets, and merge lookups also use disk-backed manifests. Local archive input uses NUL list files. Deletion replay uploads a NUL manifest and runs bounded argument batches with ancestor symlink checks. Git ignored paths are literal indexed exclusions for staging, baseline capture, and the host merge. Restore transport uses the fixed/configured archive exclusions; it can transfer a remotely created ignored file, but the host merge excludes it. The v2 native recovery descriptor contains manifest references, not file arrays. Recovery checks controller-owned paths and content digests before reading records. Existing v1 descriptors remain readable. Transient manifests are removed on preparation failure and restore completion; native manifests remain until the durable recovery lifecycle is cleaned up.
 
@@ -2200,11 +2200,11 @@ Sandbox Git sync treats only the selected repository root as a clone source. A s
 
 Environment overrides:
 
-- `PAPERCLIP_WORKSPACE_GIT_SCAN_CONCURRENCY` (default `2`, range `1`–`16`)
-- `PAPERCLIP_WORKSPACE_GIT_SCAN_QUEUE_CAPACITY` (default `32`, range `0`–`1024`)
-- `PAPERCLIP_WORKSPACE_GIT_SCAN_TIMEOUT_MS` (default `8000`, range `100`–`120000`, buffered scans)
-- `PAPERCLIP_WORKSPACE_GIT_SNAPSHOT_TIMEOUT_MS` (default `1800000`, range `1000`–`86400000`, streaming snapshots)
-- `PAPERCLIP_WORKSPACE_GIT_SCAN_CACHE_TTL_MS` (default `10000`, range `0`–`60000`)
+- `ORCHESTRATOR_WORKSPACE_GIT_SCAN_CONCURRENCY` (default `2`, range `1`–`16`)
+- `ORCHESTRATOR_WORKSPACE_GIT_SCAN_QUEUE_CAPACITY` (default `32`, range `0`–`1024`)
+- `ORCHESTRATOR_WORKSPACE_GIT_SCAN_TIMEOUT_MS` (default `8000`, range `100`–`120000`, buffered scans)
+- `ORCHESTRATOR_WORKSPACE_GIT_SNAPSHOT_TIMEOUT_MS` (default `1800000`, range `1000`–`86400000`, streaming snapshots)
+- `ORCHESTRATOR_WORKSPACE_GIT_SCAN_CACHE_TTL_MS` (default `10000`, range `0`–`60000`)
 
 Structured `workspace_git_scan` logs expose the operation name, a non-reversible workspace-path hash, queue and execution durations, active/queued counts, cache and single-flight use, and terminal outcome. Saturation and timeout warnings are rate-limited so an overload does not create a second logging storm.
 
@@ -2215,15 +2215,15 @@ When developing from multiple git worktrees, do not point two Orchestrator serve
 Instead, create a repo-local Orchestrator config plus an isolated instance for the worktree:
 
 ```sh
-paperclipai worktree init
+cockpit-orchestrator worktree init
 # or create the git worktree and initialize it in one step:
-npx paperclipai worktree:make paperclip-pr-432
+npx cockpit-orchestrator worktree:make orchestrator-pr-432
 ```
 
 This command:
 
-- writes repo-local files at `.paperclip/config.json` and `.paperclip/.env`
-- creates an isolated instance under `~/.paperclip-worktrees/instances/<worktree-id>/`
+- writes repo-local files at `.orchestrator/config.json` and `.orchestrator/.env`
+- creates an isolated instance under `~/.orchestrator-worktrees/instances/<worktree-id>/`
 - when run inside a linked git worktree, mirrors the effective git hooks into that worktree's private git dir
 - picks a free app port and embedded PostgreSQL port
 - disables automatic database backups for the isolated instance
@@ -2236,7 +2236,7 @@ Seed modes:
 - `--no-seed` defers database copying until the worktree is first used
 - `--empty` creates an empty isolated instance, with fresh signing secrets and no deferred copy; use this for synthetic test drives
 
-`--empty` persists a `.paperclip/seed-empty` marker before writing the instance config.
+`--empty` persists a `.orchestrator/seed-empty` marker before writing the instance config.
 The CLI and managed runtime provisioner honor it even when a registered source
 instance is present. An explicit successful `worktree reseed`, or a replacement
 `worktree init --force` without `--empty`, clears the choice.
@@ -2248,24 +2248,24 @@ Seeded worktree instances quarantine copied live execution by default for both `
 
 The same quarantine stops copied project/execution-workspace runtime desired states and clears copied runtime process claims. Without this reset, booting the cloned Orchestrator database could restart a source workspace's dev service from the isolated instance, creating duplicate runners, port reassignment, and stale public URLs.
 
-After `worktree init`, both the server and the CLI auto-load the repo-local `.paperclip/.env` when run inside that worktree, so normal commands like `pnpm dev`, `paperclipai doctor`, and `paperclipai db:backup` stay scoped to the worktree instance.
+After `worktree init`, both the server and the CLI auto-load the repo-local `.orchestrator/.env` when run inside that worktree, so normal commands like `pnpm dev`, `cockpit-orchestrator doctor`, and `cockpit-orchestrator db:backup` stay scoped to the worktree instance.
 
-`pnpm dev` now fails fast in a linked git worktree when `.paperclip/.env` is missing, instead of silently booting against the default instance/port. If that happens, run `paperclipai worktree init` in the worktree first.
+`pnpm dev` now fails fast in a linked git worktree when `.orchestrator/.env` is missing, instead of silently booting against the default instance/port. If that happens, run `cockpit-orchestrator worktree init` in the worktree first.
 
 ### Lean worktrees and deferred seeding
 
 Seeding a worktree database is the heaviest part of `worktree init`. That work can be deferred so a worktree is cheap to create and only pays the seed cost the first time it is actually used — the CLI/dev-time analog of the server's lazy runtime provisioning (see the board-operator guide's "Lazy runtime provisioning" section).
 
-Seeding state is tracked in `.paperclip/seed-manifest.json`. The versioned manifest records only non-secret evidence: source instance id/config path, target instance id, seed mode, snapshot time, migration revision, attempt timestamps, current phase, terminal state, and a bounded phase diagnostic history. It never stores database credentials or auth credential material. The legacy `seed-pending` and `seed-complete` files remain read-only compatibility signals for worktrees created before the manifest shipped.
+Seeding state is tracked in `.orchestrator/seed-manifest.json`. The versioned manifest records only non-secret evidence: source instance id/config path, target instance id, seed mode, snapshot time, migration revision, attempt timestamps, current phase, terminal state, and a bounded phase diagnostic history. It never stores database credentials or auth credential material. The legacy `seed-pending` and `seed-complete` files remain read-only compatibility signals for worktrees created before the manifest shipped.
 
 The default `worktree init` still seeds eagerly. A lean worktree (created without an eager seed) has a `pending` manifest until something seeds it on demand:
 
-- `pnpm paperclipai worktree ensure-seeded` performs the deferred seed **exactly once**. It is lock-guarded and idempotent: only a complete `verified` manifest short-circuits it, so it is safe to call repeatedly and from concurrent processes. Managed workspaces derive the source from the control-plane-provided base project workspace when it carries its own `.paperclip/config.json`, and otherwise from the control plane's own registered instance config; either way the workspace's manifest never selects it. Manual worktrees must pass `--from-config`.
-- `paperclipai run` calls `ensureWorktreeSeeded` automatically before doctor/boot. Managed runs transparently seed a lean worktree from their registered base workspace; an unmanaged lean worktree must first run `worktree ensure-seeded --from-config <source-config>`.
+- `pnpm cockpit-orchestrator worktree ensure-seeded` performs the deferred seed **exactly once**. It is lock-guarded and idempotent: only a complete `verified` manifest short-circuits it, so it is safe to call repeatedly and from concurrent processes. Managed workspaces derive the source from the control-plane-provided base project workspace when it carries its own `.orchestrator/config.json`, and otherwise from the control plane's own registered instance config; either way the workspace's manifest never selects it. Manual worktrees must pass `--from-config`.
+- `cockpit-orchestrator run` calls `ensureWorktreeSeeded` automatically before doctor/boot. Managed runs transparently seed a lean worktree from their registered base workspace; an unmanaged lean worktree must first run `worktree ensure-seeded --from-config <source-config>`.
 - Managed Orchestrator git worktrees default to the repository's `scripts/provision-worktree.sh` when the strategy omits `provisionCommand`. When a registered source config exists, setup creates the isolated config and pending manifest. Runtime startup also runs `scripts/provision-worktree-runtime.sh` automatically when no explicit runtime provision command is configured and the manifest is not verified. Explicitly configured provision commands still take precedence.
-- An environment-configured server may have no local seed config. If neither the base checkout nor the default control-plane instance has one, a fresh worktree prepares its dependencies without creating a development instance. This also applies when `PAPERCLIP_CONFIG` names the default `$PAPERCLIP_HOME/instances/$PAPERCLIP_INSTANCE_ID/config.json` path, as the Docker image does. Setup creates no config, environment file, or seed manifest and does not claim runtime or seed readiness. A later request for a seeded development runtime still needs a canonical registered source config. Once that source exists, provisioning the checkout again creates the development instance normally.
-- A missing custom `PAPERCLIP_CONFIG`, rejected symlink, or non-regular source file still fails setup. An existing worktree with a config, environment file, or seed state also fails if its source disappears; setup never downgrades that instance to a plain checkout. Repair the source before retrying.
-- The built-in deferred seed is recorded as its own terminal `workspace_seed` operation. A zero exit code is not enough for success: the operation succeeds only when `.paperclip/seed-manifest.json` contains complete verified evidence; failed, missing, or malformed manifests produce a failed operation with the seed phase in metadata.
+- An environment-configured server may have no local seed config. If neither the base checkout nor the default control-plane instance has one, a fresh worktree prepares its dependencies without creating a development instance. This also applies when `ORCHESTRATOR_CONFIG` names the default `$ORCHESTRATOR_HOME/instances/$ORCHESTRATOR_INSTANCE_ID/config.json` path, as the Docker image does. Setup creates no config, environment file, or seed manifest and does not claim runtime or seed readiness. A later request for a seeded development runtime still needs a canonical registered source config. Once that source exists, provisioning the checkout again creates the development instance normally.
+- A missing custom `ORCHESTRATOR_CONFIG`, rejected symlink, or non-regular source file still fails setup. An existing worktree with a config, environment file, or seed state also fails if its source disappears; setup never downgrades that instance to a plain checkout. Repair the source before retrying.
+- The built-in deferred seed is recorded as its own terminal `workspace_seed` operation. A zero exit code is not enough for success: the operation succeeds only when `.orchestrator/seed-manifest.json` contains complete verified evidence; failed, missing, or malformed manifests produce a failed operation with the seed phase in metadata.
 - Worktrees created before lazy seeding shipped may have neither marker. Orchestrator adopts them only after their configured database proves a compatible migration journal and the core Orchestrator schema; otherwise managed startup creates a pending manifest and performs the normal verified seed. Manual markerless worktrees must provide `--from-config` so the source remains explicit.
 
 Both `minimal` and `full` modes use the same terminal data-validation contract. Source validation accepts a migration journal that is a prefix of the checkout's journal and records the source revision in seed diagnostics; it rejects a source that is ahead of the checkout because that would require a downgrade. After restore, Orchestrator applies pending migrations and requires the target journal to be current. Both validations also read an auth user with an instance administrator role, active company membership, and representative cloned company/issue pair. Authenticated instances additionally require that administrator to have a non-empty credential account. `local_trusted` instances accept the implicit local Board user without an account row because that mode intentionally has no human login flow. Restore, migrations, execution quarantine, routine pausing, workspace rebinding, and post-restore validation all run under the seed lock. An interruption leaves the exact active phase in terminal `failed` state; it cannot produce readiness evidence.
@@ -2277,7 +2277,7 @@ The seed manifest never grants source-path authority. Its source path and instan
 **Unverified-seed guard.** `pnpm dev` (the dev-runner) refuses to boot a worktree whose manifest is pending, running, failed, malformed, or missing required verification evidence and points you at the fix:
 
 ```
-[paperclip] this worktree database is seed-pending. Run `pnpm paperclipai worktree ensure-seeded` before `pnpm dev`.
+[orchestrator] this worktree database is seed-pending. Run `pnpm cockpit-orchestrator worktree ensure-seeded` before `pnpm dev`.
 ```
 
 This guard (`isWorktreeSeedPending` in `server/src/dev-runner-worktree.ts`) prevents `pnpm dev` from starting the app against an empty or partially restored database — run `worktree ensure-seeded` once and re-run `pnpm dev`.
@@ -2286,23 +2286,23 @@ Provisioned git worktrees also pause seeded routines that still have enabled sch
 
 That repo-local env also sets:
 
-- `PAPERCLIP_IN_WORKTREE=true`
-- `PAPERCLIP_DB_BACKUP_ENABLED=false`
-- `PAPERCLIP_WORKTREE_NAME=<worktree-name>`
-- `PAPERCLIP_WORKTREE_COLOR=<hex-color>`
+- `ORCHESTRATOR_IN_WORKTREE=true`
+- `ORCHESTRATOR_DB_BACKUP_ENABLED=false`
+- `ORCHESTRATOR_WORKTREE_NAME=<worktree-name>`
+- `ORCHESTRATOR_WORKTREE_COLOR=<hex-color>`
 
 The server/UI use those values for worktree-specific branding such as the top banner and dynamically colored favicon.
-Authenticated worktree servers also use the `PAPERCLIP_INSTANCE_ID` value to scope Better Auth cookie names.
+Authenticated worktree servers also use the `ORCHESTRATOR_INSTANCE_ID` value to scope Better Auth cookie names.
 Browser cookies are shared by host rather than port, so this prevents logging into one `127.0.0.1:<port>` worktree from replacing another worktree server's session cookie.
 
-When Paperclip closes a server-managed git worktree, it also reclaims the isolated instance referenced by that worktree's repo-local `.paperclip/.env`. New server-managed worktrees use a collision-resistant instance id derived from the resolved absolute worktree path, and Paperclip persists the resulting instance root as execution-workspace ownership metadata. Cleanup requires the env pointer to match that persisted root, stops a running embedded PostgreSQL process, and then removes the instance directory. The deletion guard only accepts canonical instance paths below `PAPERCLIP_WORKTREES_DIR/instances/`; legacy or mismatched ownership, pointers to the default/live Paperclip home, and all other locations are logged and left untouched.
+When Orchestrator closes a server-managed git worktree, it also reclaims the isolated instance referenced by that worktree's repo-local `.orchestrator/.env`. New server-managed worktrees use a collision-resistant instance id derived from the resolved absolute worktree path, and Orchestrator persists the resulting instance root as execution-workspace ownership metadata. Cleanup requires the env pointer to match that persisted root, stops a running embedded PostgreSQL process, and then removes the instance directory. The deletion guard only accepts canonical instance paths below `ORCHESTRATOR_WORKTREES_DIR/instances/`; legacy or mismatched ownership, pointers to the default/live Orchestrator home, and all other locations are logged and left untouched.
 
 Print shell exports explicitly when needed:
 
 ```sh
-paperclipai worktree env
+cockpit-orchestrator worktree env
 # or:
-eval "$(paperclipai worktree env)"
+eval "$(cockpit-orchestrator worktree env)"
 ```
 
 ### Workspace login handoff and readiness
@@ -2313,14 +2313,14 @@ Opening a managed workspace board no longer depends on knowing which cloned pass
 - **Exchange** — `GET /api/auth/{workspace-handoff}/exchange?ticket=…` on the workspace itself, registered as a Better Auth plugin so session creation and cookie signing use Better Auth's own path. It verifies the signature, expiry, origin, instance, workspace, company, the cloned user's email, and an active membership **in that company**, records the nonce so a replay loses, and answers with an HTTP redirect — which is what keeps the ticket out of browser history. Request logs redact the `ticket` parameter.
 - **Fallback** — direct email/password sign-in still works and the UI labels it accurately as *snapshot-local credentials*. A rejected ticket redirects to `/auth?workspaceHandoffError=<reason>` rather than failing opaquely.
 
-Key material is derived, never shared. The control plane keeps a root secret (`PAPERCLIP_WORKSPACE_HANDOFF_SECRET`, or a domain-separated derivation from the instance's existing signing secret when that is unset) and injects only per-workspace values into the guest process:
+Key material is derived, never shared. The control plane keeps a root secret (`ORCHESTRATOR_WORKSPACE_HANDOFF_SECRET`, or a domain-separated derivation from the instance's existing signing secret when that is unset) and injects only per-workspace values into the guest process:
 
 | Variable | Purpose |
 | --- | --- |
-| `PAPERCLIP_WORKSPACE_HANDOFF_KEY` | Per-workspace ticket verification key. A guest cannot mint a ticket for a sibling workspace. |
-| `PAPERCLIP_WORKSPACE_READINESS_TOKEN` | Bearer token the control plane presents to read this workspace's protected readiness. |
-| `PAPERCLIP_EXECUTION_WORKSPACE_ID` | Execution workspace the guest was provisioned for, used for identity checks. |
-| `PAPERCLIP_EXECUTION_WORKSPACE_COMPANY_ID` | Company whose board the guest represents. Scopes both the membership check and the readiness probes, so "some company in the clone is fine" cannot pass for the one being opened. |
+| `ORCHESTRATOR_WORKSPACE_HANDOFF_KEY` | Per-workspace ticket verification key. A guest cannot mint a ticket for a sibling workspace. |
+| `ORCHESTRATOR_WORKSPACE_READINESS_TOKEN` | Bearer token the control plane presents to read this workspace's protected readiness. |
+| `ORCHESTRATOR_EXECUTION_WORKSPACE_ID` | Execution workspace the guest was provisioned for, used for identity checks. |
+| `ORCHESTRATOR_EXECUTION_WORKSPACE_COMPANY_ID` | Company whose board the guest represents. Scopes both the membership check and the readiness probes, so "some company in the clone is fine" cannot pass for the one being opened. |
 
 Protected `/api/health` on a cloned workspace additionally carries a `workspace` block — `state`, `databaseReady`, `cloneDataReady`, `authHandoffReady`, `seedState`, `seedPhase`, `instanceId`, `executionWorkspaceId`, `failurePhase`. Public health stays redacted. Managed runtime start will not publish `running / healthy` unless that block agrees and names this exact instance and workspace, and runtime-service work products are refreshed from the live runtime row so a port change cannot leave a stale user-facing URL.
 
@@ -2328,15 +2328,15 @@ The workspace UI surfaces `Provisioning database`, `Validating clone`, `Ready`, 
 
 ### Worktree CLI Reference
 
-**`npx paperclipai worktree init [options]`** — Create repo-local config/env and an isolated instance for the current worktree.
+**`npx cockpit-orchestrator worktree init [options]`** — Create repo-local config/env and an isolated instance for the current worktree.
 
 | Option | Description |
 |---|---|
 | `--name <name>` | Display name used to derive the instance id |
 | `--instance <id>` | Explicit isolated instance id |
-| `--home <path>` | Home root for worktree instances (default: `~/.paperclip-worktrees`) |
+| `--home <path>` | Home root for worktree instances (default: `~/.orchestrator-worktrees`) |
 | `--from-config <path>` | Source config.json to seed from |
-| `--from-data-dir <path>` | Source PAPERCLIP_HOME used when deriving the source config |
+| `--from-data-dir <path>` | Source ORCHESTRATOR_HOME used when deriving the source config |
 | `--from-instance <id>` | Source instance id (default: `default`) |
 | `--server-port <port>` | Preferred server port |
 | `--db-port <port>` | Preferred embedded Postgres port |
@@ -2348,34 +2348,34 @@ The workspace UI surfaces `Provisioning database`, `Validating clone`, `Ready`, 
 Examples:
 
 ```sh
-paperclipai worktree init --no-seed
-paperclipai worktree init --seed-mode full
-paperclipai worktree init --from-instance default
-paperclipai worktree init --from-data-dir ~/.paperclip
-paperclipai worktree init --force
+cockpit-orchestrator worktree init --no-seed
+cockpit-orchestrator worktree init --seed-mode full
+cockpit-orchestrator worktree init --from-instance default
+cockpit-orchestrator worktree init --from-data-dir ~/.orchestrator
+cockpit-orchestrator worktree init --force
 ```
 
 Repair an already-created repo-managed worktree and reseed its isolated instance from the main default install. Point `--from-config` at the instance config:
 
 ```sh
-cd /path/to/paperclip/.paperclip/worktrees/PAP-884-ai-commits-component
-npx paperclipai worktree init --force --seed-mode minimal \
+cd /path/to/orchestrator/.orchestrator/worktrees/PAP-884-ai-commits-component
+npx cockpit-orchestrator worktree init --force --seed-mode minimal \
   --name PAP-884-ai-commits-component \
-  --from-config ~/.paperclip/instances/default/config.json
+  --from-config ~/.orchestrator/instances/default/config.json
 ```
 
-That rewrites the worktree-local `.paperclip/config.json` + `.paperclip/.env`, recreates the isolated instance under `~/.paperclip-worktrees/instances/<worktree-id>/`, and preserves the git worktree contents themselves.
+That rewrites the worktree-local `.orchestrator/config.json` + `.orchestrator/.env`, recreates the isolated instance under `~/.orchestrator-worktrees/instances/<worktree-id>/`, and preserves the git worktree contents themselves.
 
 For an already-created worktree where you want the CLI to decide whether to rebuild missing worktree metadata or just reseed the isolated DB, use `worktree repair`.
 
-**`npx paperclipai worktree repair [options]`** — Repair the current linked worktree by default, or create/repair a named linked worktree under `.paperclip/worktrees/` when `--branch` is provided. The command never targets the primary checkout unless you explicitly pass `--branch`.
+**`npx cockpit-orchestrator worktree repair [options]`** — Repair the current linked worktree by default, or create/repair a named linked worktree under `.orchestrator/worktrees/` when `--branch` is provided. The command never targets the primary checkout unless you explicitly pass `--branch`.
 
 | Option | Description |
 |---|---|
-| `--branch <name>` | Existing branch/worktree selector to repair, or a branch name to create under `.paperclip/worktrees` |
-| `--home <path>` | Home root for worktree instances (default: `~/.paperclip-worktrees`) |
+| `--branch <name>` | Existing branch/worktree selector to repair, or a branch name to create under `.orchestrator/worktrees` |
+| `--home <path>` | Home root for worktree instances (default: `~/.orchestrator-worktrees`) |
 | `--from-config <path>` | Source config.json to seed from |
-| `--from-data-dir <path>` | Source `PAPERCLIP_HOME` used when deriving the source config |
+| `--from-data-dir <path>` | Source `ORCHESTRATOR_HOME` used when deriving the source config |
 | `--from-instance <id>` | Source instance id when deriving the source config (default: `default`) |
 | `--seed-mode <mode>` | Seed profile: `minimal` or `full` (default: `minimal`) |
 | `--no-seed` | Repair metadata only when bootstrapping a missing worktree config |
@@ -2384,26 +2384,26 @@ For an already-created worktree where you want the CLI to decide whether to rebu
 Examples:
 
 ```sh
-# From inside a linked worktree, rebuild missing .paperclip metadata and reseed it from the default instance.
-cd /path/to/paperclip/.paperclip/worktrees/PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat
-pnpm paperclipai worktree repair
+# From inside a linked worktree, rebuild missing .orchestrator metadata and reseed it from the default instance.
+cd /path/to/orchestrator/.orchestrator/worktrees/PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat
+pnpm cockpit-orchestrator worktree repair
 
-# From the primary checkout, create or repair a linked worktree for a branch under .paperclip/worktrees/.
+# From the primary checkout, create or repair a linked worktree for a branch under .orchestrator/worktrees/.
 # This command repairs the local checkout, so run the checked-out CLI through the direct-exec form.
-cd /path/to/paperclip
+cd /path/to/orchestrator
 node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts worktree repair --branch PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat
 ```
 
 For an already-created worktree where you want to keep the existing repo-local config/env and only overwrite the isolated database, use `worktree reseed` instead. Stop the target worktree's Orchestrator server first so the command can replace the DB safely.
 
-**`npx paperclipai worktree reseed [options]`** — Re-seed an existing worktree-local instance from another Orchestrator instance or worktree while preserving the target worktree's current config, ports, and instance identity.
+**`npx cockpit-orchestrator worktree reseed [options]`** — Re-seed an existing worktree-local instance from another Orchestrator instance or worktree while preserving the target worktree's current config, ports, and instance identity.
 
 | Option | Description |
 |---|---|
 | `--from <worktree>` | Source worktree path, directory name, branch name, or `current` |
 | `--to <worktree>` | Target worktree path, directory name, branch name, or `current` (defaults to `current`) |
 | `--from-config <path>` | Source config.json to seed from |
-| `--from-data-dir <path>` | Source `PAPERCLIP_HOME` used when deriving the source config |
+| `--from-data-dir <path>` | Source `ORCHESTRATOR_HOME` used when deriving the source config |
 | `--from-instance <id>` | Source instance id when deriving the source config |
 | `--seed-mode <mode>` | Seed profile: `minimal` or `full` (default: `full`) |
 | `--yes` | Skip the destructive confirmation prompt |
@@ -2414,31 +2414,31 @@ Examples:
 
 ```sh
 # From the main repo, reseed a worktree from the current default/master instance.
-cd /path/to/paperclip
-npx paperclipai worktree reseed \
+cd /path/to/orchestrator
+npx cockpit-orchestrator worktree reseed \
   --from current \
   --to PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat \
   --seed-mode full \
   --yes
 
 # From inside a worktree, reseed it from the default instance config.
-cd /path/to/paperclip/.paperclip/worktrees/PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat
-npx paperclipai worktree reseed \
+cd /path/to/orchestrator/.orchestrator/worktrees/PAP-1132-assistant-ui-pap-1131-make-issues-comments-be-like-a-chat
+npx cockpit-orchestrator worktree reseed \
   --from-instance default \
   --seed-mode full
 ```
 
 Managed workspace repair uses this same verified full-reseed contract through `POST /api/execution-workspaces/:id/runtime-commands/repair`. The exclusive, audited operation stops managed services, writes a recoverable pre-repair database backup under the isolated instance's backup directory, performs the full seed/migration/quarantine/rebinding sequence, and restarts only after terminal manifest and service-health validation. It preserves the worktree filesystem. On failure, services remain stopped while the database backup, seed manifest, bounded phase diagnostics, and operation log are retained for inspection; repair never retries itself in a loop.
 
-**`npx paperclipai worktree:make <name> [options]`** — Create `~/NAME` as a git worktree, then initialize an isolated Orchestrator instance inside it. This combines `git worktree add` with `worktree init` in a single step.
+**`npx cockpit-orchestrator worktree:make <name> [options]`** — Create `~/NAME` as a git worktree, then initialize an isolated Orchestrator instance inside it. This combines `git worktree add` with `worktree init` in a single step.
 
 | Option | Description |
 |---|---|
 | `--start-point <ref>` | Remote ref to base the new branch on (e.g. `origin/main`) |
 | `--instance <id>` | Explicit isolated instance id |
-| `--home <path>` | Home root for worktree instances (default: `~/.paperclip-worktrees`) |
+| `--home <path>` | Home root for worktree instances (default: `~/.orchestrator-worktrees`) |
 | `--from-config <path>` | Source config.json to seed from |
-| `--from-data-dir <path>` | Source PAPERCLIP_HOME used when deriving the source config |
+| `--from-data-dir <path>` | Source ORCHESTRATOR_HOME used when deriving the source config |
 | `--from-instance <id>` | Source instance id (default: `default`) |
 | `--server-port <port>` | Preferred server port |
 | `--db-port <port>` | Preferred embedded Postgres port |
@@ -2450,12 +2450,12 @@ Managed workspace repair uses this same verified full-reseed contract through `P
 Examples:
 
 ```sh
-npx paperclipai worktree:make paperclip-pr-432
-npx paperclipai worktree:make my-feature --start-point origin/main
-npx paperclipai worktree:make experiment --no-seed
+npx cockpit-orchestrator worktree:make orchestrator-pr-432
+npx cockpit-orchestrator worktree:make my-feature --start-point origin/main
+npx cockpit-orchestrator worktree:make experiment --no-seed
 ```
 
-**`npx paperclipai worktree env [options]`** — Print shell exports for the current worktree-local Orchestrator instance.
+**`npx cockpit-orchestrator worktree env [options]`** — Print shell exports for the current worktree-local Orchestrator instance.
 
 | Option | Description |
 |---|---|
@@ -2465,12 +2465,12 @@ npx paperclipai worktree:make experiment --no-seed
 Examples:
 
 ```sh
-pnpm paperclipai worktree env
-pnpm paperclipai worktree env --json
-eval "$(npx paperclipai worktree env)"
+pnpm cockpit-orchestrator worktree env
+pnpm cockpit-orchestrator worktree env --json
+eval "$(npx cockpit-orchestrator worktree env)"
 ```
 
-For project execution worktrees, Orchestrator can also run a project-defined provision command after it creates or reuses an isolated git worktree. Configure this on the project's execution workspace policy (`workspaceStrategy.provisionCommand`). The command runs inside the derived worktree and receives `PAPERCLIP_WORKSPACE_*`, `PAPERCLIP_PROJECT_ID`, `PAPERCLIP_AGENT_ID`, and `PAPERCLIP_ISSUE_*` environment variables so each repo can bootstrap itself however it wants.
+For project execution worktrees, Orchestrator can also run a project-defined provision command after it creates or reuses an isolated git worktree. Configure this on the project's execution workspace policy (`workspaceStrategy.provisionCommand`). The command runs inside the derived worktree and receives `ORCHESTRATOR_WORKSPACE_*`, `ORCHESTRATOR_PROJECT_ID`, `ORCHESTRATOR_AGENT_ID`, and `ORCHESTRATOR_ISSUE_*` environment variables so each repo can bootstrap itself however it wants.
 
 An issue's partial `workspaceStrategy` inherits omitted fields from the enabled project's strategy when both use the same type. For example, an issue can override `baseRef` without losing the project's provision, runtime provision, or teardown commands. An explicit value, including `null` or an empty string, replaces the project value. Clearing a command restores the runtime's usual default behavior; use `provisionCommand: "true"` for an explicit no-op. A different strategy type or a disabled project policy does not supply these defaults. An issue's `existingBranch` pin also excludes the project's `branchTemplate`.
 
@@ -2497,11 +2497,11 @@ Lease recovery is bounded and explicit. Another issue may reclaim the lane once 
 
 For Tailscale HTTPS exposure, readiness includes stable listener-ownership checks for every requested loopback port (the app and, when configured, its Vite HMR companion). Each listener must belong to the spawned managed process group; an unrelated listener that races onto either reserved port fails the start closed before the broker is asked to expose it.
 
-Managed `paperclip-dev` worktree services enable `PAPERCLIP_UI_DEV_MIDDLEWARE=true` by default, so newly started worktrees hot-reload UI source changes. Managed HTTPS services use this default only when they publish the Orchestrator Vite HMR companion listener, which is the default exposure configuration. A service or adapter can explicitly set the variable to `false` when it intentionally needs to exercise the built UI bundle.
+Managed `orchestrator-dev` worktree services enable `ORCHESTRATOR_UI_DEV_MIDDLEWARE=true` by default, so newly started worktrees hot-reload UI source changes. Managed HTTPS services use this default only when they publish the Orchestrator Vite HMR companion listener, which is the default exposure configuration. A service or adapter can explicitly set the variable to `false` when it intentionally needs to exercise the built UI bundle.
 
 In Vite middleware mode, Orchestrator gives HMR a dedicated HTTP server bound to the managed runtime's loopback host. The browser still derives the HMR hostname from the public HTTPS page, and exposed runtimes use secure WebSockets, so listener containment does not break remote hot reload.
 
-When a workspace service runs Orchestrator for browser OAuth QA, configure its `expose.urlTemplate` with the canonical URL the browser can reach. Orchestrator preserves explicit `PAPERCLIP_PUBLIC_URL` or `BETTER_AUTH_URL` settings; otherwise it uses a valid exposed HTTPS origin (or loopback HTTP) as the managed runtime fallback for Better Auth and `/api/tools/oauth/callback`. Internal service names such as `http://paperclip-dev:<port>` are rejected unless that hostname is genuinely the browser route. Use a unique origin per isolated worktree. See [Execution Workspaces And Runtime Services](../docs/guides/board-operator/execution-workspaces-and-runtime-services.md#browser-reachable-origins-for-oauth-qa) for configuration and verification.
+When a workspace service runs Orchestrator for browser OAuth QA, configure its `expose.urlTemplate` with the canonical URL the browser can reach. Orchestrator preserves explicit `ORCHESTRATOR_PUBLIC_URL` or `BETTER_AUTH_URL` settings; otherwise it uses a valid exposed HTTPS origin (or loopback HTTP) as the managed runtime fallback for Better Auth and `/api/tools/oauth/callback`. Internal service names such as `http://orchestrator-dev:<port>` are rejected unless that hostname is genuinely the browser route. Use a unique origin per isolated worktree. See [Execution Workspaces And Runtime Services](../docs/guides/board-operator/execution-workspaces-and-runtime-services.md#browser-reachable-origins-for-oauth-qa) for configuration and verification.
 
 ## Heartbeat Service Extractions
 
@@ -2656,7 +2656,7 @@ Measure these two admission queries with
 The synthetic PostgreSQL fixture compares the admission result and reports exact
 text-format DataRow frame bytes, SQL samples, and execution plans. It excludes
 TLS and protocol metadata. To use an isolated external database, set
-`PAPERCLIP_CONTINUATION_BENCHMARK_DATABASE_URL` to a disposable database ending
+`ORCHESTRATOR_CONTINUATION_BENCHMARK_DATABASE_URL` to a disposable database ending
 in `_test`. The harness applies migrations there and adds synthetic fixtures.
 
 Continuation history reads select completed tool receipts and the typed
@@ -2667,7 +2667,7 @@ available to detail, recovery, and execution paths.
 Use `pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-continuation-history.ts --baseline-ref=<pre-fix-commit>`
 to compare generated SQL, complete continuation envelopes, and DataRow bytes.
 The benchmark includes a large required-receipt control. Its external database
-option is `PAPERCLIP_CONTINUATION_HISTORY_BENCHMARK_DATABASE_URL`, with the same
+option is `ORCHESTRATOR_CONTINUATION_HISTORY_BENCHMARK_DATABASE_URL`, with the same
 disposable `_test` database restriction.
 
 Retry scheduling is in `server/src/services/heartbeat/retries.ts`. It owns bounded
@@ -2773,11 +2773,11 @@ during provider execution. Keep policy changes separate from this extraction.
 ## Wake Context Delivery
 
 Built-in adapters deliver wake context through the run prompt, including structured
-execution-continuation data. They do not export `PAPERCLIP_WAKE_PAYLOAD_JSON`. A
+execution-continuation data. They do not export `ORCHESTRATOR_WAKE_PAYLOAD_JSON`. A
 large JSON environment entry can prevent the agent process from starting with
 `E2BIG`, even when the same context fits in the prompt transport. Configured values
 for this retired variable are ignored. Scalar runtime variables such as
-`PAPERCLIP_TASK_ID` and `PAPERCLIP_WAKE_REASON` remain available.
+`ORCHESTRATOR_TASK_ID` and `ORCHESTRATOR_WAKE_REASON` remain available.
 
 Custom instructions that read the retired variable must use the wake payload in
 the prompt instead. This transport change adds no history limits or truncation;
@@ -2792,7 +2792,7 @@ CLI paths that use stdin avoid that separate limit for the wake prompt.
 ## Adding a native Runner harness
 
 Google Antigravity's pending integration uses the official ACP server 1.4.3 with
-a pinned native admission patch. `paperclipai runtime setup antigravity` installs
+a pinned native admission patch. `cockpit-orchestrator runtime setup antigravity` installs
 its verified assets on macOS ARM64 as the OS user running Orchestrator. Setup does
 not enable global execution: qualification remains pending and admission is
 closed by default. An isolated company can use a finite trusted server-startup
@@ -2867,7 +2867,7 @@ verification warning instead of requiring a pre-approval computer.
 
 Pi also requires an explicit `provider/model` before testing or hiring; inactive
 setup drafts may precede model selection. Install its pinned runtime on the
-execution host with `paperclipai runtime setup pi` before testing the connection.
+execution host with `cockpit-orchestrator runtime setup pi` before testing the connection.
 The native default uses `approve-all` permissions, `per_turn` lifecycle, and
 `low` thinking. Exact native thinking levels are `off`, `low`, `high`, and `max`.
 Legacy `minimal`, `medium`, and `xhigh` thinking, custom commands/arguments, and
@@ -2936,7 +2936,7 @@ GitHub access. Discovery remains fresh for each run, and tool calls still use th
 current gateway permissions. Local, custom-backend and other provider paths keep
 their existing preparation order.
 OpenCode defaults to `allow`, with explicit `ask` and `deny` options; ACPX
-defaults to `approve-all`, with explicit `approve-paperclip`, `approve-reads`,
+defaults to `approve-all`, with explicit `approve-orchestrator`, `approve-reads`,
 and `deny-all` options. Codex conversion keeps a non-empty model and
 otherwise stores the shared `gpt-6.1-sol` default (half the `gpt-5.6-sol` token
 price on the reviewed OpenAI rate card in `server/src/services/codex-pricing.ts`).
@@ -2954,8 +2954,8 @@ connections, including provider-native tools. Company permissions, approval
 gates, and workspace isolation still apply. Explicit restrictive modes remain
 restrictive; omitted settings use full auto.
 
-Assigned app tools can use `paperclip_search_assigned_tools` and
-`paperclip_call_assigned_tool` instead of direct tool definitions. Search with
+Assigned app tools can use `orchestrator_search_assigned_tools` and
+`orchestrator_call_assigned_tool` instead of direct tool definitions. Search with
 `{"query":"github"}` and call an exact returned tool name. Omitted, empty or
 whitespace-only `schemaTool` values perform normal discovery, including when
 `schemaOffset` is zero. To read a large schema, set `schemaTool` to the exact
@@ -2982,7 +2982,7 @@ hold. A generic retry cannot resolve this incident. The runner's
 flag so resumed agents can reuse delegated work and inspect completed results.
 
 For native Codex runs, Orchestrator passes the resolved execution workspace as
-`PAPERCLIP_WORKSPACE_CWD` and uses it as the provider containment boundary. A
+`ORCHESTRATOR_WORKSPACE_CWD` and uses it as the provider containment boundary. A
 workspace below the host `HOME` is valid, including the default projectless
 agent workspace. The host `HOME` itself, a directory that contains it, a
 filesystem root, a `CODEX_HOME` overlap, or a canonical path outside the
@@ -2993,8 +2993,8 @@ for the selected model. Preparation selects the closest compatible older model
 of the same class, then the stable Runner default. The task shows a warning with
 the requested model, effective model, and CLI version. Agent and task settings
 stay unchanged. Update the image CLI to restore the requested model on later
-runs. Explicit `PAPERCLIP_RUNNER_REMOTE_CODEX_PATH` and
-`PAPERCLIP_RUNNER_REMOTE_CODEX_NPM_SPEC` settings take precedence. See
+runs. Explicit `ORCHESTRATOR_RUNNER_REMOTE_CODEX_PATH` and
+`ORCHESTRATOR_RUNNER_REMOTE_CODEX_NPM_SPEC` settings take precedence. See
 [execution semantics](execution-semantics.md#remote-codex-model-compatibility).
 
 ### Sandbox ACP input delivery
@@ -3040,7 +3040,7 @@ debugging instructions and legacy operator hints while retaining check messages
 and details; self-hosted onboarding retains that guidance after deployment
 metadata is known.
 
-For fast sandbox startup, bake `paperclip-runnerd` and the latest stable agent
+For fast sandbox startup, bake `orchestrator-runnerd` and the latest stable agent
 CLIs into the sandbox image. Image builds should keep one current version of each
 CLI shared by native and local adapters rather than baking multiple versions.
 The private compatibility preparation above is a fallback for existing stale
@@ -3049,7 +3049,7 @@ Pin the resolved releases at image build time for reproducibility and refresh
 the runner's qualification versions and binary digests together with those pins.
 The ACP bridges remain separately qualified protocol dependencies.
 
-Native discovery checks `/opt/paperclip-runner/bin`, then `$HOME/.local/bin`,
+Native discovery checks `/opt/orchestrator-runner/bin`, then `$HOME/.local/bin`,
 then PATH. Any preferred-directory entry must launch the same shared CLI that
 normal adapters use. Discovery picks the first executable; it does not compare
 versions across directories. With these artifacts preinstalled, startup links
@@ -3335,7 +3335,7 @@ pnpm exec vitest run server/src/services/native-runtime/native-runner-restart-re
 pnpm --filter @cockpit-orchestrator/orchestrator-runner exec vitest run src/live/runnerd-codex-transport-adoption.test.ts -t 'adopts a live runner'
 ```
 
-The suite uses isolated PostgreSQL state, isolated `PAPERCLIP_HOME` roots, real
+The suite uses isolated PostgreSQL state, isolated `ORCHESTRATOR_HOME` roots, real
 `runnerd` processes, and a deterministic fake Codex app server. It covers hot
 and hard restarts with live and dead runners, the result-finalization race,
 incomplete bootstrap, repeated crashes with steering, and fail-closed process
@@ -3358,8 +3358,8 @@ The opt-in `native-session-epoch.live.test.ts` runs the same path with an existi
 Codex login and a built native Runner. It uses warm mode, makes three model calls,
 checks exact file contents and provider-thread reuse, and removes its temporary
 credential copy and workspace. Run it with
-`PAPERCLIP_LIVE_SESSION_EPOCH=true pnpm exec vitest run server/src/services/native-runtime/native-session-epoch.live.test.ts`.
-`PAPERCLIP_LIVE_EVIDENCE_PATH` can select a JSON evidence file outside the fixture.
+`ORCHESTRATOR_LIVE_SESSION_EPOCH=true pnpm exec vitest run server/src/services/native-runtime/native-session-epoch.live.test.ts`.
+`ORCHESTRATOR_LIVE_EVIDENCE_PATH` can select a JSON evidence file outside the fixture.
 Control-port tests also cover terminal snapshots before accepted results and
 result-replay contention with the status writer's coordinator-first lock order.
 Remote adoption tests must invoke actual external-state preparation. Inspecting
@@ -3377,7 +3377,7 @@ Include multiple skill versions read back from Postgres JSONB: version-map key
 order must not change the generated preference or session fingerprint. Exercise
 the real environment-selection and configuration services with a retained shared
 workspace, and keep actual model or skill-version changes incompatible.
-Run it against an isolated database with `PAPERCLIP_TEST_DATABASE_URL` when the
+Run it against an isolated database with `ORCHESTRATOR_TEST_DATABASE_URL` when the
 host cannot start embedded Postgres:
 
 ```sh
@@ -3397,8 +3397,8 @@ bounded eligibility/verification commands and the one-time writer maintenance
 boundary. `managed-skill-content.test.ts` covers the focused domain behavior;
 `ephemeral-skills-process.test.ts` requires independent disposable Postgres and
 S3 fixtures and starts separate Node processes. The optional
-`PAPERCLIP_TEST_POSTGRES_ADMIN_URL` creates a random test database per suite.
-On hosts with unavailable Tailscale, set `PAPERCLIP_TAILNET_BIND_HOST=127.0.0.1`
+`ORCHESTRATOR_TEST_POSTGRES_ADMIN_URL` creates a random test database per suite.
+On hosts with unavailable Tailscale, set `ORCHESTRATOR_TAILNET_BIND_HOST=127.0.0.1`
 for local fixtures to avoid repeated CLI discovery. Do not use fixture timings
 collected during builds as hosted performance evidence.
 
@@ -3482,7 +3482,7 @@ paths at request time. Root `skills/` remains reserved for Orchestrator runtime
 skills and is not part of the catalog.
 
 Skill-capable legacy local adapters always select the bundled
-`paperclipai/paperclip/paperclip` operational skill when it is present in the
+`cockpit-os/orchestrator/orchestrator` operational skill when it is present in the
 runtime inventory. This applies to existing agents without a stored skill
 preference and to explicit empty optional-skill selections. The operational
 skill supplies the control-plane workflow that those adapters need for
@@ -3553,8 +3553,8 @@ The server starts scanning one minute after startup, then hourly, in batches of
 50 inspected directories with one-second continuations. Current versions,
 explicit agent pins, active runs, and unresolved recovery pins stay. A company
 with an active or unsettled run whose pins are unknown is skipped. Optional
-`PAPERCLIP_SKILL_VERSION_RETENTION_KEEP` retains additional newest versions
-(default `0`). Idle versions expire after `PAPERCLIP_SKILL_VERSION_RETENTION_GRACE_MINUTES`
+`ORCHESTRATOR_SKILL_VERSION_RETENTION_KEEP` retains additional newest versions
+(default `0`). Idle versions expire after `ORCHESTRATOR_SKILL_VERSION_RETENTION_GRACE_MINUTES`
 (default `60`). Separate `__version_access__` records track use; existing caches
 without records receive a full observation period before expiration.
 
@@ -3581,9 +3581,9 @@ The sweep also handles orphan version directories after explicit skill deletion,
 preserving captured run pins until they settle. Only recognized staging/trash
 names are eligible; unknown directories and symlinked paths are retained.
 
-Set `PAPERCLIP_SKILL_VERSION_RETENTION_DRY_RUN=true` before rollout to inspect
+Set `ORCHESTRATOR_SKILL_VERSION_RETENTION_DRY_RUN=true` before rollout to inspect
 candidate bytes and skip reasons without deleting or changing access records.
-Set `PAPERCLIP_SKILL_VERSION_RETENTION_ENABLED=false` to disable sweeps while
+Set `ORCHESTRATOR_SKILL_VERSION_RETENTION_ENABLED=false` to disable sweeps while
 leaving restoration available. Internal `skillVersionRetentionService` methods
 support company-scoped diagnosis and bounded instance-wide continuations.
 Server logs report candidates, allocated bytes reclaimed, and skip reasons.
@@ -3657,7 +3657,7 @@ Expected:
 - `/api/health` returns `{"status":"ok"}`
 - `/api/companies` returns a JSON array
 
-On `*.staging.paperclip.app`, the account menu shows the running server's
+On `*.staging.orchestrator.app`, the account menu shows the running server's
 short commit SHA below the user's email. Hover over it for the full SHA,
 or follow the link to inspect the commit on GitHub.
 Opening the menu refreshes `/api/health` so the label reflects recent deploys.
@@ -3668,7 +3668,7 @@ The label is hidden on other hosts and when commit metadata is unavailable.
 To wipe local dev data and start fresh:
 
 ```sh
-rm -rf ~/.paperclip/instances/default/db
+rm -rf ~/.orchestrator/instances/default/db
 pnpm dev
 ```
 
@@ -3685,71 +3685,71 @@ schemas. Defaults:
 - enabled
 - every 60 minutes
 - retain 30 days
-- backup dir: `~/.paperclip/instances/default/data/backups`
+- backup dir: `~/.orchestrator/instances/default/data/backups`
 
 Automatic backups are disabled for isolated worktree instances created with
-`paperclipai worktree init` or `paperclipai worktree:make`. Existing worktree
+`cockpit-orchestrator worktree init` or `cockpit-orchestrator worktree:make`. Existing worktree
 configs are migrated to the disabled setting when their server next starts. The
 main/default instance keeps the normal enabled-by-default behavior.
 
 Configure these in:
 
 ```sh
-pnpm paperclipai configure --section database
+pnpm cockpit-orchestrator configure --section database
 ```
 
 Run a one-off backup manually:
 
 ```sh
-pnpm paperclipai db:backup
+pnpm cockpit-orchestrator db:backup
 # or:
 pnpm db:backup
 ```
 
 Environment overrides:
 
-- `PAPERCLIP_DB_BACKUP_ENABLED=true|false`
-- `PAPERCLIP_DB_BACKUP_INTERVAL_MINUTES=<minutes>`
-- `PAPERCLIP_DB_BACKUP_IDLE_CHECKPOINT_ENABLED=1` enables verified final backups
+- `ORCHESTRATOR_DB_BACKUP_ENABLED=true|false`
+- `ORCHESTRATOR_DB_BACKUP_INTERVAL_MINUTES=<minutes>`
+- `ORCHESTRATOR_DB_BACKUP_IDLE_CHECKPOINT_ENABLED=1` enables verified final backups
   for owned idle sleep, with restart catch-up. Off by default; see
   [idle sleep safety](idle-sleep-safety.md) for the hosting and storage contract.
-- `PAPERCLIP_DB_BACKUP_RETENTION_DAYS=<days>`
-- `PAPERCLIP_DB_BACKUP_DIR=/absolute/or/~/path`
-- `PAPERCLIP_DB_BACKUP_MAX_AGE_HOURS=<hours>` controls the `/api/health`
+- `ORCHESTRATOR_DB_BACKUP_RETENTION_DAYS=<days>`
+- `ORCHESTRATOR_DB_BACKUP_DIR=/absolute/or/~/path`
+- `ORCHESTRATOR_DB_BACKUP_MAX_AGE_HOURS=<hours>` controls the `/api/health`
   stale-backup warning threshold
-- `PAPERCLIP_DB_BACKUP_ALERT_FILE=/path/to/failure-marker` lets external cron
+- `ORCHESTRATOR_DB_BACKUP_ALERT_FILE=/path/to/failure-marker` lets external cron
   wrappers surface the last failed backup in `/api/health`
-- `PAPERCLIP_WORKSPACE_REAPER_COOLDOWN_DAYS=<days>` sets how long the
+- `ORCHESTRATOR_WORKSPACE_REAPER_COOLDOWN_DAYS=<days>` sets how long the
   terminal-workspace reaper waits after an issue tree becomes terminal before it
   archives the execution workspace and deletes the worktree. A person can reopen
   the work inside this window. The default is `1`. A value of `0` disables the
   cooldown and restores immediate reaping. A negative or non-numeric value falls
   back to the default.
-- `PAPERCLIP_WORKSPACE_COMPACTION_DELAY_HOURS=<hours>` sets how long the reaper
+- `ORCHESTRATOR_WORKSPACE_COMPACTION_DELAY_HOURS=<hours>` sets how long the reaper
   waits after an issue tree becomes terminal before it removes regenerable files
   from the workspace (see "Terminal workspace compaction" below). The default is
   `1`. A value of `0` compacts on the next sweep. A negative, empty, or
   non-numeric value falls back to the default.
-- `PAPERCLIP_WORKSPACE_COMPACTION_ENABLED=false` turns compaction off. Any other
+- `ORCHESTRATOR_WORKSPACE_COMPACTION_ENABLED=false` turns compaction off. Any other
   value keeps it on.
-- `PAPERCLIP_SKILL_PACKAGE_STORAGE_ENABLED=false` disables external writes and automatic
+- `ORCHESTRATOR_SKILL_PACKAGE_STORAGE_ENABLED=false` disables external writes and automatic
   package maintenance for a coordinated rolling upgrade. Default: enabled. Legacy
   conversion runs automatically in bounded batches, outside turn preparation.
   Existing external packages remain readable with the override. See
   [package storage and acquisition](skill-package-storage.md).
-- `PAPERCLIP_SKILL_VERSION_RETENTION_KEEP=<count>` sets how many of the newest
+- `ORCHESTRATOR_SKILL_VERSION_RETENTION_KEEP=<count>` sets how many of the newest
   materialized versions of each skill stay on disk (see "Skill Version Snapshot
   Retention" above). The default is `0`. A negative, empty, or non-numeric value
   falls back to the default.
-- `PAPERCLIP_SKILL_VERSION_RETENTION_GRACE_MINUTES=<minutes>` sets how long a
+- `ORCHESTRATOR_SKILL_VERSION_RETENTION_GRACE_MINUTES=<minutes>` sets how long a
   materialized skill version stays after its last use. The default is `60`. A
   negative, empty, or non-numeric value falls back to the default.
-- `PAPERCLIP_NATIVE_HARNESS_BACKUP_EXPIRATION_DAYS=<days>` sets how long an issue
+- `ORCHESTRATOR_NATIVE_HARNESS_BACKUP_EXPIRATION_DAYS=<days>` sets how long an issue
   stays closed before the failover backups of its native sessions expire (see
   `doc/recoverable-disk-cleanup.md`). The default is `7` and the minimum is `1`. A
   negative, empty, or non-numeric value falls back to the default.
-  `PAPERCLIP_NATIVE_HARNESS_BACKUP_EXPIRATION_ENABLED=false` turns expiry off, and
-  `PAPERCLIP_NATIVE_HARNESS_BACKUP_EXPIRATION_DRY_RUN=true` only reports candidates.
+  `ORCHESTRATOR_NATIVE_HARNESS_BACKUP_EXPIRATION_ENABLED=false` turns expiry off, and
+  `ORCHESTRATOR_NATIVE_HARNESS_BACKUP_EXPIRATION_DRY_RUN=true` only reports candidates.
   A resumed session restores its failover backup from durable storage before the
   provider starts. Each read has a five-minute idle limit instead of a short total
   limit: a large or slow backup keeps restoring while bytes flow. A read that makes
@@ -3757,44 +3757,44 @@ Environment overrides:
   and publishes no partial backup. The whole restore, including local decrypt,
   digest and extraction, has a 30-minute outer limit
   (`native_harness_storage_restore_deadline_exceeded`). Stop ends the restore.
-- `PAPERCLIP_NATIVE_RUNNER_EVIDENCE_RETENTION_DAYS=<days>` sets how long native
+- `ORCHESTRATOR_NATIVE_RUNNER_EVIDENCE_RETENTION_DAYS=<days>` sets how long native
   session continuity-break archives and quarantined session state are kept (see
   `doc/recoverable-disk-cleanup.md`). The default is `7` and the minimum is `1`. A
   negative, empty, or non-numeric value falls back to the default. The backup
   expiration enabled and dry-run switches apply to it as well.
-- `PAPERCLIP_NATIVE_WORKSPACE_SYNC_RETENTION_DAYS=<days>` sets how long a settled
+- `ORCHESTRATOR_NATIVE_WORKSPACE_SYNC_RETENTION_DAYS=<days>` sets how long a settled
   run's native workspace sync folder (descriptor, manifest and seed archives under
   `<instance>/native-workspace-sync/<run>`) is kept (see
   `doc/recoverable-disk-cleanup.md`). The default is `7` and the minimum is `1`. A
   negative, empty, or non-numeric value falls back to the default.
-  `PAPERCLIP_NATIVE_WORKSPACE_SYNC_RETENTION_ENABLED=false` turns retention off, and
-  `PAPERCLIP_NATIVE_WORKSPACE_SYNC_RETENTION_DRY_RUN=true` only reports candidates.
-- `PAPERCLIP_GIT_RESTORE_POINTS_ENABLED=true` lets git cache expiration remove closed
+  `ORCHESTRATOR_NATIVE_WORKSPACE_SYNC_RETENTION_ENABLED=false` turns retention off, and
+  `ORCHESTRATOR_NATIVE_WORKSPACE_SYNC_RETENTION_DRY_RUN=true` only reports candidates.
+- `ORCHESTRATOR_GIT_RESTORE_POINTS_ENABLED=true` lets git cache expiration remove closed
   worktrees with unpushed or uncommitted work after saving an encrypted restore point
   (see `doc/recoverable-disk-cleanup.md`). It is off by default.
-  `PAPERCLIP_GIT_RESTORE_POINT_TERMINAL_DELAY_DAYS=<days>` sets how long the issues that
+  `ORCHESTRATOR_GIT_RESTORE_POINT_TERMINAL_DELAY_DAYS=<days>` sets how long the issues that
   use the workspace (the source issue and descendants bound to it) must be closed first. The default is `3`. A negative, empty, or non-numeric value falls
   back to the default.
-  `PAPERCLIP_GIT_RESTORE_POINT_IDLE_DAYS=<days>` sets how long an open issue tree's
+  `ORCHESTRATOR_GIT_RESTORE_POINT_IDLE_DAYS=<days>` sets how long an open issue tree's
   worktree must go untouched before it is removed the same way; runs restore it
   automatically. The default is `7`, and `0` turns this off.
-- `PAPERCLIP_TASK_DIRECTORY_RETENTION_ENABLED=true` lets the terminal workspace reaper
+- `ORCHESTRATOR_TASK_DIRECTORY_RETENTION_ENABLED=true` lets the terminal workspace reaper
   save and remove plain task directories under `<instance>/isolated-workspaces/` once
-  their issue tree has been closed for `PAPERCLIP_GIT_RESTORE_POINT_TERMINAL_DELAY_DAYS`,
+  their issue tree has been closed for `ORCHESTRATOR_GIT_RESTORE_POINT_TERMINAL_DELAY_DAYS`,
   and remove orphaned ones (see `doc/recoverable-disk-cleanup.md`). It is off by default
-  and runs as a dry run until `PAPERCLIP_TASK_DIRECTORY_RETENTION_DRY_RUN=false`. Removal
-  needs `PAPERCLIP_GIT_RESTORE_POINTS_ENABLED=true`, because the files are saved in an
+  and runs as a dry run until `ORCHESTRATOR_TASK_DIRECTORY_RETENTION_DRY_RUN=false`. Removal
+  needs `ORCHESTRATOR_GIT_RESTORE_POINTS_ENABLED=true`, because the files are saved in an
   encrypted restore point first and restored on reopen.
-  `PAPERCLIP_TASK_DIRECTORY_ORPHAN_GRACE_DAYS=<days>` sets how long an orphaned
+  `ORCHESTRATOR_TASK_DIRECTORY_ORPHAN_GRACE_DAYS=<days>` sets how long an orphaned
   directory's issue tree must be closed and its contents unchanged. The default is `7`
   and the minimum is `1`. A negative, empty, or non-numeric value falls back to the
   default.
-- `PAPERCLIP_GIT_RESTORE_POINT_RETENTION_DAYS=<days>` sets how long a git workspace
+- `ORCHESTRATOR_GIT_RESTORE_POINT_RETENTION_DAYS=<days>` sets how long a git workspace
   restore point is kept after its issue tree closes (see
   `doc/recoverable-disk-cleanup.md`). The default is `90` and the minimum is `1`. A
   negative, empty, or non-numeric value falls back to the default.
 
-Without `PAPERCLIP_DB_BACKUP_ALERT_FILE`, health checks look for
+Without `ORCHESTRATOR_DB_BACKUP_ALERT_FILE`, health checks look for
 `db-backup-to-s3.failure` in the backup directory, beside the backup directory,
 and in the default sibling `health/` directory.
 
@@ -3806,15 +3806,15 @@ those providers are enabled.
 
 Agent env vars now support secret references. By default, secret values are stored with local encryption and only secret refs are persisted in agent config.
 
-- Default local key path: `~/.paperclip/instances/default/secrets/master.key`
-- Override key material directly: `PAPERCLIP_SECRETS_MASTER_KEY`
-- Override key file path: `PAPERCLIP_SECRETS_MASTER_KEY_FILE`
+- Default local key path: `~/.orchestrator/instances/default/secrets/master.key`
+- Override key material directly: `ORCHESTRATOR_SECRETS_MASTER_KEY`
+- Override key file path: `ORCHESTRATOR_SECRETS_MASTER_KEY_FILE`
 - Back up the key file and database together; either one alone is not enough to restore local encrypted secrets.
 
 Strict mode (recommended outside local trusted machines):
 
 ```sh
-PAPERCLIP_SECRETS_STRICT_MODE=true
+ORCHESTRATOR_SECRETS_STRICT_MODE=true
 ```
 
 When strict mode is enabled, sensitive env keys (for example `*_API_KEY`, `*_TOKEN`, `*_SECRET`) must use secret references instead of inline plain values.
@@ -3822,9 +3822,9 @@ Authenticated deployments default strict mode on unless explicitly overridden.
 
 CLI configuration support:
 
-- `pnpm paperclipai onboard` writes a default `secrets` config section (`local_encrypted`, strict mode off, key file path set) and creates a local key file when needed.
-- `pnpm paperclipai configure --section secrets` lets you update provider/strict mode/key path and creates the local key file when needed.
-- `pnpm paperclipai doctor` validates secrets adapter configuration, can create a missing local key file with `--repair`, and reports missing AWS Secrets Manager bootstrap env when that provider is selected.
+- `pnpm cockpit-orchestrator onboard` writes a default `secrets` config section (`local_encrypted`, strict mode off, key file path set) and creates a local key file when needed.
+- `pnpm cockpit-orchestrator configure --section secrets` lets you update provider/strict mode/key path and creates the local key file when needed.
+- `pnpm cockpit-orchestrator doctor` validates secrets adapter configuration, can create a missing local key file with `--repair`, and reports missing AWS Secrets Manager bootstrap env when that provider is selected.
 - Provider health is available at `GET /api/companies/:companyId/secret-providers/health` and reports local key permission warnings plus backup guidance.
 
 Per-company provider vaults are configured in the board UI under
@@ -3842,11 +3842,11 @@ pnpm secrets:migrate-inline-env --apply # apply migration
 
 ## Internal Connection Token Brokers
 
-Paperclip Cloud connector identities support `development`, `test`, `staging`,
+Orchestrator Cloud connector identities support `development`, `test`, `staging`,
 and `production`. To enroll a self-hosted instance against the test broker, set
-`PAPERCLIP_CLOUD_CONNECTOR_BASE_URL=https://test.paperclip.app`; its environment
+`ORCHESTRATOR_CLOUD_CONNECTOR_BASE_URL=https://test.orchestrator.app`; its environment
 is inferred as `test`. Managed instances also receive
-`PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT=test`. Standard Cloud broker hosts reject
+`ORCHESTRATOR_CLOUD_CONNECTOR_ENVIRONMENT=test`. Standard Cloud broker hosts reject
 identities for another environment, and enrollment keys remain local to the
 selected broker.
 
@@ -3855,11 +3855,11 @@ are public-only by default even in local/private deployments. To intentionally
 use an internal broker, configure an exact hostname allowlist:
 
 ```sh
-PAPERCLIP_TOKEN_BROKER_ALLOWED_HOSTS=broker.internal.example,10.0.0.42
+ORCHESTRATOR_TOKEN_BROKER_ALLOWED_HOSTS=broker.internal.example,10.0.0.42
 ```
 
 Entries are comma- or whitespace-separated exact hostnames (no wildcards). The
-host configured by `PAPERCLIP_PAGES_API_URL` is included automatically. Every
+host configured by `ORCHESTRATOR_PAGES_API_URL` is included automatically. Every
 broker hostname is resolved once and the request is pinned to the approved
 address; IPv4 and IPv6 link-local destinations remain denied even when their
 host is allowlisted.
@@ -3874,7 +3874,7 @@ Server owners can opt a trusted private service in with a comma-separated list
 of exact origins:
 
 ```sh
-PAPERCLIP_HTTP_ADAPTER_PRIVATE_ENDPOINT_ALLOWLIST=http://hooks.internal.example:8080,https://10.0.0.42
+ORCHESTRATOR_HTTP_ADAPTER_PRIVATE_ENDPOINT_ALLOWLIST=http://hooks.internal.example:8080,https://10.0.0.42
 ```
 
 Each entry must contain only a scheme, hostname, and optional port. Paths,
@@ -3887,7 +3887,7 @@ Link-local destinations remain denied even when explicitly listed.
 Company deletion is intended as a dev/debug capability and can be disabled at runtime:
 
 ```sh
-PAPERCLIP_ENABLE_COMPANY_DELETION=false
+ORCHESTRATOR_ENABLE_COMPANY_DELETION=false
 ```
 
 Default behavior:
@@ -3902,22 +3902,22 @@ Orchestrator CLI now includes client-side control-plane commands in addition to 
 Quick examples:
 
 ```sh
-npx paperclipai issue list --company-id <company-id>
-npx paperclipai issue create --company-id <company-id> --title "Investigate checkout conflict"
-npx paperclipai issue update <issue-id> --status in_progress --comment "Started triage"
+npx cockpit-orchestrator issue list --company-id <company-id>
+npx cockpit-orchestrator issue create --company-id <company-id> --title "Investigate checkout conflict"
+npx cockpit-orchestrator issue update <issue-id> --status in_progress --comment "Started triage"
 ```
 
 Set defaults once with context profiles:
 
 ```sh
-npx paperclipai context set --api-base http://localhost:3100 --company-id <company-id>
+npx cockpit-orchestrator context set --api-base http://localhost:3100 --company-id <company-id>
 ```
 
 Then run commands without repeating flags:
 
 ```sh
-pnpm paperclipai issue list
-pnpm paperclipai dashboard get
+pnpm cockpit-orchestrator issue list
+pnpm cockpit-orchestrator dashboard get
 ```
 
 See full command reference in `doc/CLI.md`.
@@ -3932,7 +3932,7 @@ The board UI generates agent onboarding prompts from the add-agent modal (`+` in
 - `GET /api/invites/:token/onboarding` returns onboarding manifest details (registration endpoint, claim endpoint template, skill install hints).
 - `GET /api/invites/:token/onboarding.txt` returns a plain-text onboarding doc intended for both human operators and agents (llm.txt-style handoff), including optional inviter message and suggested network host candidates.
 - `GET /api/skills/index` lists available skill documents.
-- `GET /api/skills/paperclip` returns the Orchestrator heartbeat skill markdown.
+- `GET /api/skills/orchestrator` returns the Orchestrator heartbeat skill markdown.
 
 Hermes gateway agents use this same generic agent invite flow with
 `adapterType=hermes_gateway` and `agentDefaultsPayload.apiBaseUrl` /
@@ -3959,12 +3959,12 @@ What it validates:
 Required permissions:
 
 - This script performs board-governed actions (create invite, approve join, wakeup another agent).
-- In authenticated mode, run with board auth via `PAPERCLIP_AUTH_HEADER` or `PAPERCLIP_COOKIE`.
+- In authenticated mode, run with board auth via `ORCHESTRATOR_AUTH_HEADER` or `ORCHESTRATOR_COOKIE`.
 
 Optional auth flags (for authenticated mode):
 
-- `PAPERCLIP_AUTH_HEADER` (for example `Bearer ...`)
-- `PAPERCLIP_COOKIE` (session cookie header value)
+- `ORCHESTRATOR_AUTH_HEADER` (for example `Bearer ...`)
+- `ORCHESTRATOR_COOKIE` (session cookie header value)
 
 ## PostHog MCP Live Smoke Test
 
@@ -3974,21 +3974,21 @@ uses a live vendor OAuth flow and creates a short-lived connection plus one
 fresh-run proof issue.
 
 ```sh
-INTEGRATIONS_POSTHOG_PAPERCLIP_E2E_EMAIL=operator@example.test \
-INTEGRATIONS_POSTHOG_PAPERCLIP_DEV_LOGIN_PASSWORD='<environment-delivered>' \
+INTEGRATIONS_POSTHOG_ORCHESTRATOR_E2E_EMAIL=operator@example.test \
+INTEGRATIONS_POSTHOG_ORCHESTRATOR_DEV_LOGIN_PASSWORD='<environment-delivered>' \
 INTEGRATIONS_POSTHOG_POSTHOG_PROJECT_ID=483530 \
-pnpm smoke:posthog-live https://paperclip.example.test
+pnpm smoke:posthog-live https://orchestrator.example.test
 ```
 
 The command fails before browser launch unless all three integration bindings
 are present, and never prints their values. An Orchestrator heartbeat derives the
-target origin from its injected `PAPERCLIP_API_URL`; the positional URL (or
+target origin from its injected `ORCHESTRATOR_API_URL`; the positional URL (or
 `--base-url <url>`) selects the running instance for a manual invocation. It
 creates no trace, video, or HAR, begins
 screenshots only after OAuth returns to Orchestrator, enables read actions only,
 installs the connection on `CodexCoderPro` only, runs `project-get` with `{}`
 from the board Test panel and a fresh agent run, then removes the connection.
-Sanitized JSON and PNG evidence defaults to `PAPERCLIP_RUN_SCRATCH_DIR` when the
+Sanitized JSON and PNG evidence defaults to `ORCHESTRATOR_RUN_SCRATCH_DIR` when the
 command runs in a heartbeat; set `POSTHOG_EVIDENCE_DIR` for a different output
 directory.
 
@@ -4019,14 +4019,14 @@ Model behavior for this smoke script:
 
 State behavior for this smoke script:
 
-- defaults to isolated config dir `~/.openclaw-paperclip-smoke`
+- defaults to isolated config dir `~/.openclaw-orchestrator-smoke`
 - resets smoke agent state each run by default (`OPENCLAW_RESET_STATE=1`) to avoid stale provider/auth drift
 
 Networking behavior for this smoke script:
 
 - auto-detects and prints an Orchestrator host URL reachable from inside OpenClaw Docker
-- default container-side host alias is `host.docker.internal` (override with `PAPERCLIP_HOST_FROM_CONTAINER` / `PAPERCLIP_HOST_PORT`)
-- if Orchestrator rejects container hostnames in authenticated/private mode, allow `host.docker.internal` via `npx paperclipai allowed-hostname host.docker.internal` and restart Orchestrator
+- default container-side host alias is `host.docker.internal` (override with `ORCHESTRATOR_HOST_FROM_CONTAINER` / `ORCHESTRATOR_HOST_PORT`)
+- if Orchestrator rejects container hostnames in authenticated/private mode, allow `host.docker.internal` via `npx cockpit-orchestrator allowed-hostname host.docker.internal` and restart Orchestrator
 
 ### GitHub identity for shared agents
 
@@ -4035,7 +4035,7 @@ See [execution GitHub identity](execution-github-identity.md) for the operation-
 ### Agent persona Storybook
 
 See [agent-personas.md](agent-personas.md) for the dynamic avatar endpoint, cache,
-and character stories. Set `PAPERCLIP_STORYBOOK_API_URL` to your isolated
+and character stories. Set `ORCHESTRATOR_STORYBOOK_API_URL` to your isolated
 Orchestrator API URL when running dev Storybook. Published Storybook builds automatically
 package avatar PNGs using the API renderer; static hosting needs no API proxy.
 
@@ -4105,7 +4105,7 @@ before interpreting timings.
 
 The company heartbeat-run and live-run lists load secret registries in one
 company-scoped query per response. Registry reads project only
-`paperclipSecretRedactions` from the run context. They do not load the full
+`orchestratorSecretRedactions` from the run context. They do not load the full
 prompt/context JSON. Decrypted values live only for that request and each run
 uses its own registry.
 
@@ -4207,8 +4207,8 @@ URL or old workspace timestamp alone does not prove that a row is disposable.
 The terminal-workspace worker can expire Orchestrator-owned isolated Git worktrees
 24 hours after every task in their tree is done or cancelled, independently of
 PR merge or delivery status. Enable it with
-`PAPERCLIP_GIT_CACHE_EXPIRATION_ENABLED=true`. It defaults to dry run; set
-`PAPERCLIP_GIT_CACHE_EXPIRATION_DRY_RUN=false` after inspecting the structured
+`ORCHESTRATOR_GIT_CACHE_EXPIRATION_ENABLED=true`. It defaults to dry run; set
+`ORCHESTRATOR_GIT_CACHE_EXPIRATION_DRY_RUN=false` after inspecting the structured
 `execution_workspace.git_cache_expiration` logs. Logs report candidate and
 reclaimed bytes, base removal, and skip reasons. The existing bounded lifecycle
 sweep supplies scheduling and shutdown cancellation.
@@ -4227,7 +4227,7 @@ unresolved recovery, dirty/untracked files, unknown ignored files, unproven
 ownership, and unsupported or unique Git state prevent deletion. Ignored files
 can be discarded only when they are repository-ignored regenerable output,
 ignored `.claude/settings.local.json` saved as an encrypted snapshot of at most
-64 KiB, or a managed project checkout under `.paperclip-repositories/<repo>-<hash>`
+64 KiB, or a managed project checkout under `.orchestrator-repositories/<repo>-<hash>`
 whose exact commit, branch, and source identity are saved in the restoration recipe.
 Tracked settings, oversized settings, symbolic links, and unknown files remain protected. A checkout qualifies only when its name maps back to one of
 the project's repositories and it passes the same checks as the worktree
@@ -4237,7 +4237,7 @@ unreachable objects, and every commit reachable from its refs or reflogs is
 reachable from a current upstream branch or tag, read fresh from the project
 repository's URL with the company's Git identity. A checkout that is a worktree of the project's shared clone is
 checked against its own `HEAD`, `HEAD` reflog, index and branches under its
-`paperclip/<id>/` prefix instead of the clone's storage and other tasks' refs.
+`orchestrator/<id>/` prefix instead of the clone's storage and other tasks' refs.
 Task repositories
 (`task-repo-*`) always prevent deletion. Inspection runs Git with
 `core.fsmonitor` disabled, so a repository's local config cannot make it run a
@@ -4248,7 +4248,7 @@ expiration.
 Deletion first renames the worktree to recorded trash; restart and reopening
 finish that cleanup under the same source/lifecycle locks.
 
-`PAPERCLIP_GIT_BASE_EXPIRATION_ENABLED=true` additionally permits removal of an
+`ORCHESTRATOR_GIT_BASE_EXPIRATION_ENABLED=true` additionally permits removal of an
 owned isolated remote-source base after all consumers expire and all remaining
 refs and files are verified reproducible. Shared project clones remain intact.
 Normal authorized reopening recreates a missing source and checks out the saved
@@ -4287,9 +4287,9 @@ backups, non-Git workspaces, and immutable skill snapshots are unaffected.
 Workspaces created with a private per-issue clone under
 `isolated-repository-sources/` can be moved onto the project's shared managed
 clone, after which the private clone is deleted. Enable it with
-`PAPERCLIP_ISOLATED_SOURCE_REHOME_ENABLED=true`; it runs only when
-`PAPERCLIP_GIT_CACHE_EXPIRATION_ENABLED=true` and defaults off. Set
-`PAPERCLIP_ISOLATED_SOURCE_REHOME_DRY_RUN=true` to log candidates without changing
+`ORCHESTRATOR_ISOLATED_SOURCE_REHOME_ENABLED=true`; it runs only when
+`ORCHESTRATOR_GIT_CACHE_EXPIRATION_ENABLED=true` and defaults off. Set
+`ORCHESTRATOR_ISOLATED_SOURCE_REHOME_DRY_RUN=true` to log candidates without changing
 anything. Each attempt logs `execution_workspace.isolated_source_rehome` with its
 outcome, skip reason and reclaimed bytes. See
 [recoverable disk cleanup](recoverable-disk-cleanup.md#isolated-repository-sources)
@@ -4298,12 +4298,12 @@ for the conditions and the verification it performs.
 ### Nested clone migration
 
 Tasks prepared before nested project repositories became worktrees of a shared
-clone still hold a full standalone clone in each `.paperclip-repositories/`
-checkout. Enable `PAPERCLIP_NESTED_CLONE_MIGRATION_ENABLED=true` (default off) to
+clone still hold a full standalone clone in each `.orchestrator-repositories/`
+checkout. Enable `ORCHESTRATOR_NESTED_CLONE_MIGRATION_ENABLED=true` (default off) to
 let the terminal workspace reaper convert those checkouts in open tasks into
 worktrees of the project's shared clone, keeping their exact state and local
 history, and delete the standalone clones. Set
-`PAPERCLIP_NESTED_CLONE_MIGRATION_DRY_RUN=true` to log candidates without changing
+`ORCHESTRATOR_NESTED_CLONE_MIGRATION_DRY_RUN=true` to log candidates without changing
 anything. Each attempt logs `execution_workspace.nested_clone_migration` with its
 outcome, skip reason and reclaimed bytes. See
 [recoverable disk cleanup](recoverable-disk-cleanup.md#converting-existing-standalone-nested-clones)
@@ -4319,7 +4319,7 @@ finished task does not hold gigabytes while it waits for the reaper (or forever,
 when it has no merged pull request or has leftover files).
 
 The reaper compacts a workspace once per terminal cycle, after
-`PAPERCLIP_WORKSPACE_COMPACTION_DELAY_HOURS`. Server startup waits for the
+`ORCHESTRATOR_WORKSPACE_COMPACTION_DELAY_HOURS`. Server startup waits for the
 reaper's first sweep, so that sweep never compacts; later sweeps do. A workspace
 qualifies when all of these hold:
 
@@ -4337,14 +4337,14 @@ excludes file, or `.git/info/exclude` does not count), and that hold no tracked
 file. A directory with such a name
 that does not qualify (for example a tracked `build/`) is searched in turn, so
 ignored dependencies inside it still go. It never enters `.git` or
-`.paperclip`, and it never follows a symlink. It checks each directory's ignore
+`.orchestrator`, and it never follows a symlink. It checks each directory's ignore
 status on its own, so dependencies below an ignored parent (for example
 `vendor/tool/node_modules`) are found. Its Git reads have a deadline and stop
 when the sweep stops. Tracked files, uncommitted changes,
 untracked files, other ignored files (such as `.env` or local data), the branch,
 and its commits all stay. The workspace row stays active.
 
-The removal is a rename into `.paperclip-compaction-trash` beside the worktree,
+The removal is a rename into `.orchestrator-compaction-trash` beside the worktree,
 made while the reaper holds the workspace lifecycle lock. The reaper checks the
 conditions above before the rename and again after it, in the same transaction.
 If the task reopened or a run started in between, the directories move back.
@@ -4511,12 +4511,12 @@ still run in the service.
 Run the synthetic PostgreSQL comparison with a pinned pre-change revision:
 
 ```sh
-PAPERCLIP_LOG_LEVEL=error SIDEBAR_REQUIRE_BYTE_REDUCTION=1 pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-sidebar-badges.ts --baseline-ref=bf3ef12f3a78d0b15a32ad57f7e16520fbf6cd5e
+ORCHESTRATOR_LOG_LEVEL=error SIDEBAR_REQUIRE_BYTE_REDUCTION=1 pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-sidebar-badges.ts --baseline-ref=bf3ef12f3a78d0b15a32ad57f7e16520fbf6cd5e
 ```
 
 The harness starts disposable embedded PostgreSQL by default. To use an existing
 isolated test database with current migrations, set
-`PAPERCLIP_SIDEBAR_TEST_DATABASE_URL` to a dedicated database whose name ends in
+`ORCHESTRATOR_SIDEBAR_TEST_DATABASE_URL` to a dedicated database whose name ends in
 `_test`. The harness removes only its own synthetic company fixtures. Do not use
 a development or hosted company database.
 
@@ -4589,16 +4589,16 @@ until a successful sweep. Shutdown aborts provider reads and waits for the curre
 sweep. Notifications are process-local: independent SQL writers and separate live
 server replicas are not a supported notification path. Restart restores saved work.
 
-These deadlines are not yet covered by the Paperclip Cloud scheduled-wake contract.
+These deadlines are not yet covered by the Orchestrator Cloud scheduled-wake contract.
 The sleep-safety report retains the instance while an active company has pending
 imports or eligible automatic refreshes. Removing the five-second discovery poll
 establishes worker quiet; it does not establish host or database suspension.
 
 The targeted suites also accept external PostgreSQL when embedded PostgreSQL is
 unavailable. Use a separate, disposable database whose name ends in `_test` for each variable:
-`PAPERCLIP_SKILL_SYNC_TEST_DATABASE_URL`,
-`PAPERCLIP_PROJECT_SKILLS_TEST_DATABASE_URL`, and
-`PAPERCLIP_SKILL_SOURCES_TEST_DATABASE_URL`. The suites apply migrations and create
+`ORCHESTRATOR_SKILL_SYNC_TEST_DATABASE_URL`,
+`ORCHESTRATOR_PROJECT_SKILLS_TEST_DATABASE_URL`, and
+`ORCHESTRATOR_SKILL_SOURCES_TEST_DATABASE_URL`. The suites apply migrations and create
 test data; the synchronization suite truncates company data between tests.
 
 #### Controlled default-cadence sleep acceptance
@@ -4627,8 +4627,8 @@ for package in packages/shared packages/plugins/sdk packages/orchestrator-eval-k
   (cd "$package" && "$NODE24" node_modules/typescript/bin/tsc -p tsconfig.json)
 done
 (cd packages/orchestrator-runner && "$NODE24" node_modules/typescript/bin/tsc -p tsconfig.surfaces.json)
-export SKILL_SLEEP_RESULTS="$(mktemp -d "${TMPDIR:-/tmp}/paperclip-skill-sleep.XXXXXX")"
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_GUARD_LOG="$SKILL_SLEEP_RESULTS/controls-guard.jsonl"
+export SKILL_SLEEP_RESULTS="$(mktemp -d "${TMPDIR:-/tmp}/orchestrator-skill-sleep.XXXXXX")"
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_GUARD_LOG="$SKILL_SLEEP_RESULTS/controls-guard.jsonl"
 "$NODE24" scripts/test-skill-default-cadence.mjs --controls
 ```
 
@@ -4651,19 +4651,19 @@ its normal upstream merge; the runtime was not repeated on that service merge.
 An arbitrary service revision is not an interchangeable prerequisite.
 
 ```sh
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_CHECKOUT=/absolute/path/to/matching-service
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_NODE=/absolute/path/to/node-v22.23.4/bin/node
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_SHA=389878364b42dd129835d263f91882c5774d5123
-test "$(git -C "$PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_CHECKOUT" rev-parse HEAD)" = "$PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_SHA"
-(cd "$PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_CHECKOUT" && "$PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_NODE" node_modules/typescript/bin/tsc -p tsconfig.build.json)
-export PAPERCLIP_TEST_POSTGRES_ADMIN_URL=postgres://paperclip@127.0.0.1:55448/postgres
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_TEST_DATABASE_URL=postgres://paperclip@127.0.0.1:55448/skill_sleep_bootstrap_app_test
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_TEST_DATABASE_URL=postgres://paperclip@127.0.0.1:55448/skill_sleep_bootstrap_cloud_test
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_EVIDENCE="$SKILL_SLEEP_RESULTS/bootstrap"
-mkdir -p "$PAPERCLIP_SKILL_DEFAULT_CADENCE_EVIDENCE"
-unset PAPERCLIP_MAINTENANCE_PG0_CONTROLS
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_STAGE=bootstrap
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_GUARD_LOG="$SKILL_SLEEP_RESULTS/bootstrap-guard.jsonl"
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_CHECKOUT=/absolute/path/to/matching-service
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_NODE=/absolute/path/to/node-v22.23.4/bin/node
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_SHA=389878364b42dd129835d263f91882c5774d5123
+test "$(git -C "$ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_CHECKOUT" rev-parse HEAD)" = "$ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_SHA"
+(cd "$ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_CHECKOUT" && "$ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_NODE" node_modules/typescript/bin/tsc -p tsconfig.build.json)
+export ORCHESTRATOR_TEST_POSTGRES_ADMIN_URL=postgres://orchestrator@127.0.0.1:55448/postgres
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_TEST_DATABASE_URL=postgres://orchestrator@127.0.0.1:55448/skill_sleep_bootstrap_app_test
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_TEST_DATABASE_URL=postgres://orchestrator@127.0.0.1:55448/skill_sleep_bootstrap_cloud_test
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_EVIDENCE="$SKILL_SLEEP_RESULTS/bootstrap"
+mkdir -p "$ORCHESTRATOR_SKILL_DEFAULT_CADENCE_EVIDENCE"
+unset ORCHESTRATOR_MAINTENANCE_PG0_CONTROLS
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_STAGE=bootstrap
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_GUARD_LOG="$SKILL_SLEEP_RESULTS/bootstrap-guard.jsonl"
 "$NODE24" scripts/test-skill-default-cadence.mjs
 ```
 
@@ -4672,12 +4672,12 @@ exact durable ACK before child stop. It does not check a due wake. For the compl
 run, first create a different empty pair, then run:
 
 ```sh
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_TEST_DATABASE_URL=postgres://paperclip@127.0.0.1:55448/skill_sleep_cycles_app_test
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_CLOUD_TEST_DATABASE_URL=postgres://paperclip@127.0.0.1:55448/skill_sleep_cycles_cloud_test
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_EVIDENCE="$SKILL_SLEEP_RESULTS/two-cycle"
-mkdir -p "$PAPERCLIP_SKILL_DEFAULT_CADENCE_EVIDENCE"
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_STAGE=two-cycle
-export PAPERCLIP_SKILL_DEFAULT_CADENCE_GUARD_LOG="$SKILL_SLEEP_RESULTS/two-cycle-guard.jsonl"
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_TEST_DATABASE_URL=postgres://orchestrator@127.0.0.1:55448/skill_sleep_cycles_app_test
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_CLOUD_TEST_DATABASE_URL=postgres://orchestrator@127.0.0.1:55448/skill_sleep_cycles_cloud_test
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_EVIDENCE="$SKILL_SLEEP_RESULTS/two-cycle"
+mkdir -p "$ORCHESTRATOR_SKILL_DEFAULT_CADENCE_EVIDENCE"
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_STAGE=two-cycle
+export ORCHESTRATOR_SKILL_DEFAULT_CADENCE_GUARD_LOG="$SKILL_SLEEP_RESULTS/two-cycle-guard.jsonl"
 "$NODE24" scripts/test-skill-default-cadence.mjs
 ```
 
@@ -4736,15 +4736,15 @@ Independent SQL writers and separate live server replicas do not wake this proce
 startup reconstructs their durable records, but continuous multi-writer discovery
 would require an ingress or notification contract before removing its backstop.
 The host sleep-safety checks remain conservative for MCP/Dot state. These retry
-deadlines are not yet exported to Paperclip Cloud's scheduled-wake contract.
+deadlines are not yet exported to Orchestrator Cloud's scheduled-wake contract.
 
 `events-work.test.ts` exercises real PostgreSQL commits, rollback, startup/drain,
 retry restoration, producer reactivation, large batches, and SQL/network quiet.
 When embedded PostgreSQL is unavailable, use separate disposable databases ending
-in `_test` for `PAPERCLIP_MCP_SLEEP_TEST_DATABASE_URL`,
-`PAPERCLIP_PUBLIC_MCP_TEST_DATABASE_URL`, and
-`PAPERCLIP_DOT_RUNNER_TEST_DATABASE_URL`. The interaction-service regression suite
-also accepts `PAPERCLIP_INTERACTIONS_TEST_DATABASE_URL`. The suites migrate and write to those
+in `_test` for `ORCHESTRATOR_MCP_SLEEP_TEST_DATABASE_URL`,
+`ORCHESTRATOR_PUBLIC_MCP_TEST_DATABASE_URL`, and
+`ORCHESTRATOR_DOT_RUNNER_TEST_DATABASE_URL`. The interaction-service regression suite
+also accepts `ORCHESTRATOR_INTERACTIONS_TEST_DATABASE_URL`. The suites migrate and write to those
 URLs; the sleep suite truncates company data between tests.
 
 ## S3-backed run evidence
@@ -4759,7 +4759,7 @@ the independent disposable-server requirements are satisfied.
 
 ## Volume-free execution admission
 
-With `PAPERCLIP_EPHEMERAL_SERVER=true`, workspace preparation requires Orchestrator
+With `ORCHESTRATOR_EPHEMERAL_SERVER=true`, workspace preparation requires Orchestrator
 Runner and remote workspace storage. A fresh run still has its initial `legacy`
 label at this phase; that label is not the selected execution mode. The runtime
 selector checks the resolved native warm lifecycle before admission and rejects
@@ -4786,7 +4786,7 @@ secret handling, initialization order and migration interfaces.
 
 ### Dedicated native recovery test database
 
-The native idle continuation fixture reads `PAPERCLIP_RECOVERY_TEST_DATABASE_URL`
+The native idle continuation fixture reads `ORCHESTRATOR_RECOVERY_TEST_DATABASE_URL`
 and passes it through `nativeRestartFixture({ dedicatedDatabaseUrl })`. The URL
 must name a dedicated PostgreSQL database ending in `_test`, without database-name
 or connection-option overrides. This explicit option applies pending migrations
@@ -4823,7 +4823,7 @@ Read surfaces use `useQueryView` and `QueryErrorState`. Transient refetch failur
 
 Run `node scripts/check-query-error-rendering.mjs`. The guard now enforces across `ui/src`, including multiline expressions, and CI runs it as a policy check. Its small allowlist covers standalone preview/performance fixtures, transcript protocol result flags, and the existing account-resolution and Copilot discovery retry owners. These are not ordinary read-error renders. Additions require a specific reason; do not allowlist a page to hide an outage regression.
 
-The browser saves a small read cache in `paperclip:query-cache:v1:*` local storage records. It contains session display identity, health and shell preferences, company and sidebar data, agent/project lists, plugin UI contribution metadata, the first inbox page (including up to 100 rows per legacy Inbox query), and up to 20 recently opened tasks. Records belong to one user and company, expire 24 hours after each read, and are discarded when the build changes. Normal in-memory query garbage collection does not erase saved recent tasks or extend their expiry. Builds without a source commit stamp skip read-cache hydration and persistence, but still revoke and clear saved reads on sign-out. Plugin contributions use the existing instance-wide query inside the user's root record. Session tokens, bootstrap payloads, documents, comments, browser viewer capabilities, pairing data, other queries and mutations are excluded. Task content in this allowlist remains on the browser until expiry or sign-out; use the normal sign-out action to clear it across tabs. Account changes also detach pending shared GETs so a new user cannot join the previous user’s private reads. Editors that need fields excluded from the display cache, including bulk agent settings, fetch complete current data before opening.
+The browser saves a small read cache in `orchestrator:query-cache:v1:*` local storage records. It contains session display identity, health and shell preferences, company and sidebar data, agent/project lists, plugin UI contribution metadata, the first inbox page (including up to 100 rows per legacy Inbox query), and up to 20 recently opened tasks. Records belong to one user and company, expire 24 hours after each read, and are discarded when the build changes. Normal in-memory query garbage collection does not erase saved recent tasks or extend their expiry. Builds without a source commit stamp skip read-cache hydration and persistence, but still revoke and clear saved reads on sign-out. Plugin contributions use the existing instance-wide query inside the user's root record. Session tokens, bootstrap payloads, documents, comments, browser viewer capabilities, pairing data, other queries and mutations are excluded. Task content in this allowlist remains on the browser until expiry or sign-out; use the normal sign-out action to clear it across tabs. Account changes also detach pending shared GETs so a new user cannot join the previous user’s private reads. Editors that need fields excluded from the display cache, including bulk agent settings, fetch complete current data before opening.
 
 Restored identity permits cached display only. Restored inline task drafts compare their saved base with a fresh field read before each replay; conflicting edits stay in the editor for review. Account-bound writes wait for a fresh server session and are cancelled if its user changes. A definitive session denial removes saved account reads. Service-worker updates reload hidden tabs only after connectivity is online and mutations, durable sends and autosaves have settled. Durable queues synchronously report each unresolved operation, including the intervals between online rate-limit retries. Sign-out revocation also works on plain-HTTP installs without `crypto.randomUUID`.
 

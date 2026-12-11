@@ -34,14 +34,14 @@ export async function createNativeWarmIngressFixture(base: NativeExecutionInputV
     await db.insert(tables.nativeRunFinalizations).values({ runId, companyId, issueId, phase: "observed" });
     await prepareNativeHeartbeatRun({ db, run, issue, environmentLeaseId: leaseId });
     const [contract] = await db.select().from(tables.completionContracts).where(eq(tables.completionContracts.issueId, issueId));
-    const execution: NativeExecutionInputV3 = { ...base, schema: "paperclip.native-execution-input.v3", executionMode: "default", planningContext: null,
+    const execution: NativeExecutionInputV3 = { ...base, schema: "orchestrator.native-execution-input.v3", executionMode: "default", planningContext: null,
       runtimeContext: nativeRuntimeContextFixture(), binding: { companyId, agentId, issueId, runId, executionWorkspaceId: workspaceId },
-      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
         contract: buildNativeCompletionContract(issue, { revision: contract.revision }) },
       workspace: { cwd, repoUrl: null, repoRef: null, branchName: null },
       session: { ...base.session, normalizedSessionId: `logical-${issueId}`, lifecyclePolicy: { mode: "warm", idleTimeoutMs: 60_000 } } };
     await db.update(tables.executionWorkspaces).set({ metadata: { remoteWorkspace: {
-      schema: "paperclip.remote-workspace.v1", epoch: ++epoch, snapshotId: null, source: { kind: "empty" }, writerRunId: runId, dirty: true,
+      schema: "orchestrator.remote-workspace.v1", epoch: ++epoch, snapshotId: null, source: { kind: "empty" }, writerRunId: runId, dirty: true,
       location: { environmentId, leaseId, providerLeaseId, remoteCwd: cwd },
     } } }).where(eq(tables.executionWorkspaces.id, workspaceId));
     const target = { kind: "remote" as const, transport: "sandbox" as const, providerKey: "daytona", environmentId, leaseId, remoteCwd: cwd,

@@ -23,14 +23,14 @@ import {
 } from "./agent-filesystem-sandbox.js";
 import { runnerMatrix } from "./catalog.js";
 
-const repositoryRoot = "/work/paperclip";
-const temporaryRoot = "/var/tmp/paperclip-runner-e2e-abc";
+const repositoryRoot = "/work/orchestrator";
+const temporaryRoot = "/var/tmp/orchestrator-runner-e2e-abc";
 const cell = (id: string) => {
   const execution = runnerMatrix.find((candidate) => candidate.id === id);
   if (!execution) throw new Error(`missing ${id}`);
   return execution;
 };
-const gitStores = ["/work/paperclip/.git"];
+const gitStores = ["/work/orchestrator/.git"];
 const opencodeLocal = cell("task-workspaces.runner-opencode.local.task-directory-repository-resume");
 const base = {
   platform: "linux" as const,
@@ -49,9 +49,9 @@ describe("agent filesystem sandbox selection", () => {
   it("hides the harness, the trusted copy and captured evidence from local native agents", () => {
     expect(agentFilesystemSandboxConfig(base)).toEqual({
       hidden: [
-        "/work/paperclip/tests",
-        "/work/paperclip/.git",
-        "/work/paperclip/.manual-private-trusted",
+        "/work/orchestrator/tests",
+        "/work/orchestrator/.git",
+        "/work/orchestrator/.manual-private-trusted",
         `${temporaryRoot}/artifacts-private`,
         `${temporaryRoot}/control`,
         `${temporaryRoot}/selected-private-inputs`,
@@ -73,7 +73,7 @@ describe("agent filesystem sandbox selection", () => {
   });
 
   it("fails closed in CI when harness material sits where it cannot be hidden", () => {
-    const underShared = { ...base, temporaryRoot: "/tmp/paperclip-runner-e2e-abc", privateDir: "/tmp/paperclip-runner-e2e-abc/artifacts-private" };
+    const underShared = { ...base, temporaryRoot: "/tmp/orchestrator-runner-e2e-abc", privateDir: "/tmp/orchestrator-runner-e2e-abc/artifacts-private" };
     expect(() => agentFilesystemSandboxConfig(underShared)).toThrow(/agent_filesystem_sandbox_incomplete: .*artifacts-private/);
     expect(() => agentFilesystemSandboxConfig({ ...base, repositoryRoot: "/tmp/checkout" })).toThrow(/\/tmp\/checkout\/tests/);
   });
@@ -88,11 +88,11 @@ describe("agent filesystem sandbox selection", () => {
     const config = agentFilesystemSandboxConfig({
       ...base,
       env: { RUNNER_TEMP: "/tmp" },
-      temporaryRoot: "/tmp/paperclip-runner-e2e-abc",
-      privateDir: "/tmp/paperclip-runner-e2e-abc/artifacts-private",
+      temporaryRoot: "/tmp/orchestrator-runner-e2e-abc",
+      privateDir: "/tmp/orchestrator-runner-e2e-abc/artifacts-private",
       evidenceRoot: "/work",
     });
-    expect(config).toEqual({ hidden: ["/work/paperclip/tests", "/work/paperclip/.git", "/work/paperclip/.manual-private-trusted"], required: false });
+    expect(config).toEqual({ hidden: ["/work/orchestrator/tests", "/work/orchestrator/.git", "/work/orchestrator/.manual-private-trusted"], required: false });
   });
 
   it.each([
@@ -115,14 +115,14 @@ describe("agent filesystem sandbox selection", () => {
 
 describe("runnerd launch rewriting", () => {
   it("wraps only the absolute runnerd executable and execs it with the original argv", () => {
-    const runnerd = "/work/paperclip/packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd";
+    const runnerd = "/work/orchestrator/packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd";
     expect(isRunnerdLaunch(runnerd)).toBe(true);
     expect(isRunnerdLaunch("orchestrator-runnerd")).toBe(true);
     expect(isRunnerdLaunch("/usr/bin/git")).toBe(false);
-    const invocation = sandboxedInvocation({ hidden: ["/work/paperclip/tests"], required: true }, "/usr/bin/python3", runnerd, ["--run-id", "r"], {});
+    const invocation = sandboxedInvocation({ hidden: ["/work/orchestrator/tests"], required: true }, "/usr/bin/python3", runnerd, ["--run-id", "r"], {});
     expect(invocation).toEqual({
       command: "/usr/bin/python3",
-      args: ["-I", "-S", agentFilesystemSandboxHelper, "--required", "--unset", "LC_CTYPE", "--hide", "/work/paperclip/tests", "--", runnerd, "--run-id", "r"],
+      args: ["-I", "-S", agentFilesystemSandboxHelper, "--required", "--unset", "LC_CTYPE", "--hide", "/work/orchestrator/tests", "--", runnerd, "--run-id", "r"],
     });
     expect(sandboxedInvocation({ hidden: [], required: false }, "p", runnerd, [], { LC_CTYPE: "C" }).args).toContain("LC_CTYPE=C");
   });
@@ -130,11 +130,11 @@ describe("runnerd launch rewriting", () => {
   it("rewrites runnerd launches through the wrapped spawn and passes other launches through", () => {
     const calls: unknown[][] = [];
     const fake = ((...args: unknown[]) => { calls.push(args); return { pid: 7 }; }) as unknown as typeof import("node:child_process").spawn;
-    const spawn = wrapRunnerdSpawn(fake, { hidden: ["/work/paperclip/tests"], required: true }, "/usr/bin/python3");
-    const runnerd = "/work/paperclip/packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd";
+    const spawn = wrapRunnerdSpawn(fake, { hidden: ["/work/orchestrator/tests"], required: true }, "/usr/bin/python3");
+    const runnerd = "/work/orchestrator/packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd";
     spawn(runnerd, ["--run-id", "r"], { cwd: "/work", env: { LC_CTYPE: "C.UTF-8" }, detached: true });
     spawn("/usr/bin/git", ["status"], { cwd: "/work" });
-    expect(calls[0]).toEqual(["/usr/bin/python3", expect.arrayContaining(["--hide", "/work/paperclip/tests", "--", runnerd, "--run-id", "r"]),
+    expect(calls[0]).toEqual(["/usr/bin/python3", expect.arrayContaining(["--hide", "/work/orchestrator/tests", "--", runnerd, "--run-id", "r"]),
       { cwd: "/work", env: { LC_CTYPE: "C.UTF-8" }, detached: true }]);
     expect(calls[1]).toEqual(["/usr/bin/git", ["status"], { cwd: "/work" }]);
   });
@@ -142,7 +142,7 @@ describe("runnerd launch rewriting", () => {
   it("rewrites runnerd for every direct launch API and refuses a shell launch", () => {
     const calls: unknown[][] = [];
     const fake = (...args: unknown[]) => { calls.push(args); return { pid: 9 }; };
-    const config = { hidden: ["/work/paperclip/tests"], required: true };
+    const config = { hidden: ["/work/orchestrator/tests"], required: true };
     const callback = () => undefined;
     wrapRunnerdLaunch(fake, config, "/usr/bin/python3", "execFile")("orchestrator-runnerd", ["--x"], { cwd: "/w" }, callback);
     wrapRunnerdLaunch(fake, config, "/usr/bin/python3", "spawnSync")("/r/orchestrator-runnerd", { cwd: "/w" });

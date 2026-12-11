@@ -33,7 +33,7 @@ import type { EvalFaultClass } from "./eval-bundle.js";
  * scorecard, and no secret ever enters an observation (call ids and safe
  * identifiers only).
  */
-export const EVAL_SCORECARD_SCHEMA = "paperclip.runner.eval-scorecard.v1" as const;
+export const EVAL_SCORECARD_SCHEMA = "orchestrator.runner.eval-scorecard.v1" as const;
 
 export type EvalDimensionKey =
   | "hard_invariants"

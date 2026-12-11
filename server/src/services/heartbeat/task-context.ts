@@ -15,7 +15,7 @@ import { getTaskPlanContext } from "../task-plan-context.js";
 import { caseExecutionMarkdown, getCaseExecutionContext } from "../case-context.js";
 import type { TrustPresetResolution } from "../trust-preset-resolver.js";
 import { liveVoiceExecutionGuidance } from "../voice/voice-execution-guidance.js";
-import { buildOrchestratorWakePayload, ConfigurationIncompleteFailure, readHeartbeatWakeComments, PAPERCLIP_WAKE_PAYLOAD_KEY, type createHeartbeatRunPreparation } from "./run-preparation.js";
+import { buildOrchestratorWakePayload, ConfigurationIncompleteFailure, readHeartbeatWakeComments, ORCHESTRATOR_WAKE_PAYLOAD_KEY, type createHeartbeatRunPreparation } from "./run-preparation.js";
 import { buildOrchestratorTaskMarkdown } from "./task-markdown.js";
 import { deriveCommentId, extractWakeCommentIds } from "../../modules/run-dispatch/index.js";
 import { workspacePreferenceService } from "../workspace-preferences.js";
@@ -55,17 +55,17 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
   const { issueRef, issueContext, context, taskSession } = input.task;
   const { trustPreset, experimentalInstanceSettings } = input.policy;
   const { issuesSvc, getPinnedSkillTestContext } = input.services;
-  const admittedScope = parseObject(context.paperclipAgentJwtScope);
+  const admittedScope = parseObject(context.orchestratorAgentJwtScope);
   if (!input.policy.recovering || (admittedScope.kind !== "standard" && admittedScope.kind !== "skill_test")) {
     const savedIssue = parseObject(context.paperclipIssue);
     const skillTest = input.policy.recovering
-      ? savedIssue.workMode === "skill_test" || Boolean(context.paperclipSkillTest)
+      ? savedIssue.workMode === "skill_test" || Boolean(context.orchestratorSkillTest)
       : issueRef?.workMode === "skill_test";
-    context.paperclipAgentJwtScope = skillTest && issueRef
+    context.orchestratorAgentJwtScope = skillTest && issueRef
       ? { kind: "skill_test", issueId: issueRef.id }
       : { kind: "standard" };
   }
-  const isSkillTest = parseObject(context.paperclipAgentJwtScope).kind === "skill_test";
+  const isSkillTest = parseObject(context.orchestratorAgentJwtScope).kind === "skill_test";
   const wakeCommentId = deriveCommentId(context, null);
   const commentIds = [...new Set([...extractWakeCommentIds(context), ...(wakeCommentId ? [wakeCommentId] : [])])];
   const [summary, ancestors, pinnedSkillTestRead, wakeComments] = await Promise.allSettled([
@@ -108,7 +108,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
       ? sanitizeQuarantinedCommentForHigherTrust(wakeCommentContext)
       : wakeCommentContext;
   if (continuationSummary) {
-    context.paperclipContinuationSummary = {
+    context.orchestratorContinuationSummary = {
       key: safeContinuationSummary!.key,
       title: safeContinuationSummary!.title,
       body: safeContinuationSummary!.body,
@@ -116,7 +116,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
       updatedAt: safeContinuationSummary!.updatedAt.toISOString(),
     };
   } else {
-    delete context.paperclipContinuationSummary;
+    delete context.orchestratorContinuationSummary;
   }
   if (isSkillTest && !pinnedSkillTestContext) {
     throw new ConfigurationIncompleteFailure("The skill test's saved version is unavailable.", {
@@ -124,13 +124,13 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
     });
   }
   if (pinnedSkillTestContext) {
-    context.paperclipSkillTest = {
+    context.orchestratorSkillTest = {
       ...pinnedSkillTestContext,
       directive:
         "Use this pinned file inventory as the exact skill revision under test, regardless of synced runtime skills.",
     };
   } else {
-    delete context.paperclipSkillTest;
+    delete context.orchestratorSkillTest;
   }
   const executionContinuation =
     issueRef && !isConversation(issueContext) && issueContext?.assigneeAgentId === agent.id
@@ -175,9 +175,9 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
       true,
   });
   if (orchestratorWakePayload) {
-    context[PAPERCLIP_WAKE_PAYLOAD_KEY] = orchestratorWakePayload;
+    context[ORCHESTRATOR_WAKE_PAYLOAD_KEY] = orchestratorWakePayload;
   } else {
-    delete context[PAPERCLIP_WAKE_PAYLOAD_KEY];
+    delete context[ORCHESTRATOR_WAKE_PAYLOAD_KEY];
   }
   const safeWakeComments = (orchestratorWakePayload?.comments ?? []).flatMap(
     (comment) =>
@@ -226,7 +226,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
   const liveVoiceGuidance = issueContext?.chatAssignedAgentId === agent.id && issueContext.chatProvider === "speko"
     ? await liveVoiceExecutionGuidance(db, { companyId: agent.companyId, issueId: issueContext.id, agentId: agent.id })
     : null;
-  context.paperclipTaskCommunicationGuidance =
+  context.orchestratorTaskCommunicationGuidance =
     issueContext?.chatAssignedAgentId === agent.id
       ? issueContext.chatCommunicationGuidance
       : null;
@@ -235,10 +235,10 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
   const coordinatorWorkspace = agent.adapterType === "paperclip_runner" && isConversation(issueContext)
     && issueContext?.conversationUserId
     ? input.policy.recovering
-      ? context.paperclipCoordinatorWorkspaceEnabled === true
+      ? context.orchestratorCoordinatorWorkspaceEnabled === true
       : (await workspacePreferenceService(db).get(issueContext.conversationUserId)).coordinatorWorkspaceEnabled
     : false;
-  context.paperclipCoordinatorWorkspaceEnabled = Boolean(coordinatorWorkspace);
+  context.orchestratorCoordinatorWorkspaceEnabled = Boolean(coordinatorWorkspace);
   const taskMarkdownInput = {
     coordinatorWorkspace: Boolean(coordinatorWorkspace),
     conferenceRoomEnabled: experimentalInstanceSettings.enableConferenceRoomChat === true,
@@ -309,12 +309,12 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
   // Unlike the frozen initial communication preferences, live-call context
   // must also reach resumed turns. Rebuild it from server records each wake.
   const liveVoiceTaskPrefix = liveVoiceGuidance ? `${liveVoiceGuidance}\n\n` : "";
-  context.paperclipCasesEnabled = experimentalInstanceSettings.enableCases === true;
+  context.orchestratorCasesEnabled = experimentalInstanceSettings.enableCases === true;
   const workflowCase = issueRef && experimentalInstanceSettings.enableCases
     ? await getCaseExecutionContext(db, { companyId: agent.companyId, issueId: issueRef.id, agentId: agent.id, runId: run.id, exposeLowTrustRaw })
     : null;
-  if (workflowCase) context.paperclipCase = workflowCase;
-  else delete context.paperclipCase;
+  if (workflowCase) context.orchestratorCase = workflowCase;
+  else delete context.orchestratorCase;
   const assignmentPrefix = liveVoiceTaskPrefix + caseExecutionMarkdown(workflowCase);
   let taskMarkdown = assignmentPrefix + buildOrchestratorTaskMarkdown({ ...taskMarkdownInput, taskPlan }) + chatCompletionInstruction(context);
   let taskMarkdownAssignment = assignmentPrefix + buildOrchestratorTaskMarkdown({
@@ -345,66 +345,66 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
     delete context.paperclipIssue;
   }
   if (wakeCommentContext) {
-    context.paperclipWakeComment = safeWakeCommentContext;
+    context.orchestratorWakeComment = safeWakeCommentContext;
   } else {
-    delete context.paperclipWakeComment;
+    delete context.orchestratorWakeComment;
   }
   if (taskMarkdown) {
-    context.paperclipTaskMarkdown = taskMarkdown;
+    context.orchestratorTaskMarkdown = taskMarkdown;
   } else {
-    delete context.paperclipTaskMarkdown;
+    delete context.orchestratorTaskMarkdown;
   }
   if (taskMarkdownAssignment) {
-    context.paperclipTaskMarkdownAssignment = taskMarkdownAssignment;
+    context.orchestratorTaskMarkdownAssignment = taskMarkdownAssignment;
   } else {
-    delete context.paperclipTaskMarkdownAssignment;
+    delete context.orchestratorTaskMarkdownAssignment;
   }
   if (taskMarkdownCompact && taskMarkdownCompact !== taskMarkdown) {
-    context.paperclipTaskMarkdownCompact = taskMarkdownCompact;
+    context.orchestratorTaskMarkdownCompact = taskMarkdownCompact;
   } else {
-    delete context.paperclipTaskMarkdownCompact;
+    delete context.orchestratorTaskMarkdownCompact;
   }
   if (taskMarkdownAssignmentCompact && taskMarkdownAssignmentCompact !== taskMarkdownAssignment) {
-    context.paperclipTaskMarkdownAssignmentCompact = taskMarkdownAssignmentCompact;
+    context.orchestratorTaskMarkdownAssignmentCompact = taskMarkdownAssignmentCompact;
   } else {
-    delete context.paperclipTaskMarkdownAssignmentCompact;
+    delete context.orchestratorTaskMarkdownAssignmentCompact;
   }
-  context.paperclipTaskCommunicationGuidance = [context.paperclipTaskCommunicationGuidance, FAST_RESPONSE_AGENT_GUIDANCE].filter(Boolean).join("\n\n");
+  context.orchestratorTaskCommunicationGuidance = [context.orchestratorTaskCommunicationGuidance, FAST_RESPONSE_AGENT_GUIDANCE].filter(Boolean).join("\n\n");
   if (issueRef) {
     const redactedWakeContext = await createRunSecretRedactionRegistry(
       db,
     ).redactForIssue(agent.companyId, issueRef.id, {
       paperclipIssue: context.paperclipIssue,
-      paperclipCase: context.paperclipCase,
-      paperclipWakeComment: context.paperclipWakeComment,
-      paperclipTaskCommunicationGuidance: context.paperclipTaskCommunicationGuidance,
-      paperclipTaskMarkdown: context.paperclipTaskMarkdown,
-      paperclipTaskMarkdownCompact: context.paperclipTaskMarkdownCompact,
-      paperclipTaskMarkdownAssignment: context.paperclipTaskMarkdownAssignment,
-      paperclipTaskMarkdownAssignmentCompact: context.paperclipTaskMarkdownAssignmentCompact,
+      orchestratorCase: context.orchestratorCase,
+      orchestratorWakeComment: context.orchestratorWakeComment,
+      orchestratorTaskCommunicationGuidance: context.orchestratorTaskCommunicationGuidance,
+      orchestratorTaskMarkdown: context.orchestratorTaskMarkdown,
+      orchestratorTaskMarkdownCompact: context.orchestratorTaskMarkdownCompact,
+      orchestratorTaskMarkdownAssignment: context.orchestratorTaskMarkdownAssignment,
+      orchestratorTaskMarkdownAssignmentCompact: context.orchestratorTaskMarkdownAssignmentCompact,
     });
     context.paperclipIssue = redactedWakeContext.paperclipIssue;
-    if (redactedWakeContext.paperclipCase) context.paperclipCase = redactedWakeContext.paperclipCase;
-    context.paperclipTaskCommunicationGuidance = redactedWakeContext.paperclipTaskCommunicationGuidance;
-    if (redactedWakeContext.paperclipWakeComment) {
-      context.paperclipWakeComment =
-        redactedWakeContext.paperclipWakeComment;
+    if (redactedWakeContext.orchestratorCase) context.orchestratorCase = redactedWakeContext.orchestratorCase;
+    context.orchestratorTaskCommunicationGuidance = redactedWakeContext.orchestratorTaskCommunicationGuidance;
+    if (redactedWakeContext.orchestratorWakeComment) {
+      context.orchestratorWakeComment =
+        redactedWakeContext.orchestratorWakeComment;
     }
-    if (redactedWakeContext.paperclipTaskMarkdown) {
-      context.paperclipTaskMarkdown =
-        redactedWakeContext.paperclipTaskMarkdown;
+    if (redactedWakeContext.orchestratorTaskMarkdown) {
+      context.orchestratorTaskMarkdown =
+        redactedWakeContext.orchestratorTaskMarkdown;
     }
-    if (redactedWakeContext.paperclipTaskMarkdownCompact) {
-      context.paperclipTaskMarkdownCompact =
-        redactedWakeContext.paperclipTaskMarkdownCompact;
+    if (redactedWakeContext.orchestratorTaskMarkdownCompact) {
+      context.orchestratorTaskMarkdownCompact =
+        redactedWakeContext.orchestratorTaskMarkdownCompact;
     }
-    if (redactedWakeContext.paperclipTaskMarkdownAssignment) {
-      context.paperclipTaskMarkdownAssignment =
-        redactedWakeContext.paperclipTaskMarkdownAssignment;
+    if (redactedWakeContext.orchestratorTaskMarkdownAssignment) {
+      context.orchestratorTaskMarkdownAssignment =
+        redactedWakeContext.orchestratorTaskMarkdownAssignment;
     }
-    if (redactedWakeContext.paperclipTaskMarkdownAssignmentCompact) {
-      context.paperclipTaskMarkdownAssignmentCompact =
-        redactedWakeContext.paperclipTaskMarkdownAssignmentCompact;
+    if (redactedWakeContext.orchestratorTaskMarkdownAssignmentCompact) {
+      context.orchestratorTaskMarkdownAssignmentCompact =
+        redactedWakeContext.orchestratorTaskMarkdownAssignmentCompact;
     }
   }
   if (issueRef) {
@@ -415,7 +415,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
             .digest("hex")
         : null;
     const redactedIssue = parseObject(context.paperclipIssue);
-    context.paperclipTurnContext = {
+    context.orchestratorTurnContext = {
       version: 1,
       assignment: {
         owner: "task_markdown",
@@ -433,9 +433,9 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
       },
     } satisfies OrchestratorTurnContext;
   } else {
-    delete context.paperclipTurnContext;
+    delete context.orchestratorTurnContext;
   }
   const pinnedSkillTest = pinnedSkillTestContext
     ? { key: pinnedSkillTestContext.skillKey, versionId: pinnedSkillTestContext.skillVersionId } : null;
-  return { continuationSummary, executionContinuation, paperclipWakePayload: orchestratorWakePayload, safeWakeComments, safeWakeCommentContext, pinnedSkillTest };
+  return { continuationSummary, executionContinuation, orchestratorWakePayload: orchestratorWakePayload, safeWakeComments, safeWakeCommentContext, pinnedSkillTest };
 }

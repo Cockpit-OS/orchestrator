@@ -53,7 +53,7 @@ const sandboxTarget: AdapterExecutionTarget = {
   kind: "remote",
   transport: "sandbox",
   providerKey: "daytona",
-  remoteCwd: "/home/daytona/paperclip-workspace",
+  remoteCwd: "/home/daytona/orchestrator-workspace",
   runner: {
     execute: async () => ({
       exitCode: 0,
@@ -68,7 +68,7 @@ const sandboxTarget: AdapterExecutionTarget = {
 };
 
 const initLine =
-  '{"type":"system","subtype":"init","cwd":"/home/daytona/paperclip-workspace","session_id":"abc","tools":["Bash","Read"]}';
+  '{"type":"system","subtype":"init","cwd":"/home/daytona/orchestrator-workspace","session_id":"abc","tools":["Bash","Read"]}';
 
 const loginRequiredStdout = [
   initLine,
@@ -397,7 +397,7 @@ describe("Claude ACP hello probe on local and SSH targets", () => {
   const sshTarget: AdapterExecutionTarget = {
     kind: "remote",
     transport: "ssh",
-    remoteCwd: "/home/user/paperclip-workspace",
+    remoteCwd: "/home/user/orchestrator-workspace",
     spec: { host: "example.com", port: 22, username: "user" },
   } as unknown as AdapterExecutionTarget;
 

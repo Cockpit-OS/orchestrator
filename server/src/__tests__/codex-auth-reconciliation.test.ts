@@ -23,13 +23,13 @@ function makeDb(rows: AgentRow[]): Db {
 
 describe("reconcileCodexLocalManagedHomesOnStartup", () => {
   let root: string;
-  let paperclipHome: string;
+  let orchestratorHome: string;
   let sharedCodexHome: string;
   const savedEnv: Record<string, string | undefined> = {};
 
   function managedAgentHome(companyId: string, agentId: string): string {
     return path.join(
-      paperclipHome,
+      orchestratorHome,
       "instances",
       "default",
       "companies",
@@ -42,16 +42,16 @@ describe("reconcileCodexLocalManagedHomesOnStartup", () => {
 
   beforeEach(async () => {
     root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-startup-"));
-    paperclipHome = path.join(root, "paperclip-home");
+    orchestratorHome = path.join(root, "orchestrator-home");
     sharedCodexHome = path.join(root, "shared-codex-home");
     await fs.mkdir(sharedCodexHome, { recursive: true });
     await fs.writeFile(path.join(sharedCodexHome, "auth.json"), '{"OPENAI_API_KEY":"sk-shared"}', "utf8");
 
-    for (const key of ["PAPERCLIP_HOME", "PAPERCLIP_INSTANCE_ID", "CODEX_HOME"]) {
+    for (const key of ["ORCHESTRATOR_HOME", "ORCHESTRATOR_INSTANCE_ID", "CODEX_HOME"]) {
       savedEnv[key] = process.env[key];
     }
-    process.env.PAPERCLIP_HOME = paperclipHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "default";
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "default";
     process.env.CODEX_HOME = sharedCodexHome;
   });
 

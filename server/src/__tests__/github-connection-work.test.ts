@@ -24,7 +24,7 @@ import { GITHUB_CONNECTOR_PROFILES } from "@cockpit-orchestrator/shared";
 import { notifyToolConnectionHealth } from "../services/tool-connection-health-notifications.js";
 import { idleWorkSnapshot } from "../services/task-admission.js";
 
-const databaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_GITHUB_WORK_TEST_DATABASE_URL");
+const databaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_GITHUB_WORK_TEST_DATABASE_URL");
 const embeddedSupport = databaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeDatabase = embeddedSupport.supported ? describe : describe.skip;
 
@@ -332,14 +332,14 @@ describeDatabase("GitHub coordinator with PostgreSQL and controlled Cloud HTTP (
 
   it("preserves webhook removal debt across an actual signed, held Cloud token rotation and lease cleanup", async () => {
     const f = await fixture(["101"]);
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "01234567890123456789012345678901");
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "01234567890123456789012345678901");
     const refs = [];
     for (const path of ["oauth.access_token", "oauth.refresh_token"]) {
       const saved = await writeConnectionCredential(db, { companyId: f.company.id, connectionName: "GitHub", configPath: path, label: path, value: path, ownerUserId: "owner" });
       refs.push({ configPath: path, secretId: saved.secret.id, versionSelector: "latest" as const });
     }
     const [connection] = await db.update(toolConnections).set({ credentialSource: "paperclip_vault", config: { ...f.connection.config,
-      oauth: { strategy: "paperclip_cloud_connector", connectorProfile: "github.code" } } }).where(eq(toolConnections.id, f.connection.id)).returning();
+      oauth: { strategy: "orchestrator_cloud_connector", connectorProfile: "github.code" } } }).where(eq(toolConnections.id, f.connection.id)).returning();
     const [grant] = await db.update(connectionGrants).set({ credentialSecretRefs: refs }).where(eq(connectionGrants.id, f.grant.id)).returning();
     const getConnection = async () => (await db.select().from(toolConnections).where(eq(toolConnections.id, connection!.id)))[0]!;
     const store = createOAuthCredentialStore(db, secretService(db));
@@ -545,7 +545,7 @@ describeDatabase("GitHub coordinator with PostgreSQL and controlled Cloud HTTP (
 
   it("renews an installation created without metadata using the saved connection expiry", async () => {
     const f = await fixture();
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "01234567890123456789012345678901");
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "01234567890123456789012345678901");
     try {
       const refs = [];
       for (const path of ["oauth.access_token", "oauth.refresh_token"]) {

@@ -14,7 +14,7 @@ const newer = new Date("2026-01-03T00:00:00Z");
 const readable = sql<boolean>`true`;
 
 describeEmbeddedPostgres("Mine unread badge", () => {
-  const ctx = useEmbeddedPostgres("paperclip-mine-unread-");
+  const ctx = useEmbeddedPostgres("orchestrator-mine-unread-");
 
   it("ranks all visible Mine tasks before unread with canonical activity and exact ID ties", async () => {
     const { companyId, userId } = await seedCompanyWithBoardAccess(ctx.db, "Mine top100");

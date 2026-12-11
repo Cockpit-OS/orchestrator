@@ -68,7 +68,7 @@ describe("workspace runtime control serialization", () => {
   });
 });
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_WORKSPACE_OPERATIONS_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_WORKSPACE_OPERATIONS_TEST_DATABASE_URL");
 const embeddedPostgresSupport = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
@@ -333,7 +333,7 @@ describeEmbeddedPostgres("workspace operation reconciliation", () => {
   });
 
   describe("when the operation log file cannot be written", () => {
-    // The log file is created, then every append hits a full disk (PAPERCLIP-BACKEND-4H).
+    // The log file is created, then every append hits a full disk (ORCHESTRATOR-BACKEND-4H).
     function failLogAppends() {
       const enospc = Object.assign(new Error("ENOSPC: no space left on device, write"), {
         code: "ENOSPC",

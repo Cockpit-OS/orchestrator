@@ -47,7 +47,7 @@ describe("codex managed home", () => {
   it("treats a concurrently-created expected auth symlink as success", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-home-"));
     const sharedCodexHome = path.join(root, "shared-codex-home");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const managedCodexHome = path.join(
       orchestratorHome,
       "instances",
@@ -75,8 +75,8 @@ describe("codex managed home", () => {
         prepareManagedCodexHome(
           {
             CODEX_HOME: sharedCodexHome,
-            PAPERCLIP_HOME: orchestratorHome,
-            PAPERCLIP_INSTANCE_ID: "default",
+            ORCHESTRATOR_HOME: orchestratorHome,
+            ORCHESTRATOR_INSTANCE_ID: "default",
           },
           async () => {},
           "company-1",
@@ -93,7 +93,7 @@ describe("codex managed home", () => {
   it("still throws on EEXIST when a raced-in auth symlink points elsewhere", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-home-"));
     const sharedCodexHome = path.join(root, "shared-codex-home");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const managedCodexHome = path.join(
       orchestratorHome,
       "instances",
@@ -123,8 +123,8 @@ describe("codex managed home", () => {
         prepareManagedCodexHome(
           {
             CODEX_HOME: sharedCodexHome,
-            PAPERCLIP_HOME: orchestratorHome,
-            PAPERCLIP_INSTANCE_ID: "default",
+            ORCHESTRATOR_HOME: orchestratorHome,
+            ORCHESTRATOR_INSTANCE_ID: "default",
           },
           async () => {},
           "company-1",
@@ -148,7 +148,7 @@ describe("codex managed home", () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-home-"));
     try {
       const sharedCodexHome = path.join(root, "shared-codex-home");
-      const orchestratorHome = path.join(root, "paperclip-home");
+      const orchestratorHome = path.join(root, "orchestrator-home");
       const managedCodexHome = path.join(
         orchestratorHome,
         "instances",
@@ -171,8 +171,8 @@ describe("codex managed home", () => {
       await prepareManagedCodexHome(
         {
           CODEX_HOME: sharedCodexHome,
-          PAPERCLIP_HOME: orchestratorHome,
-          PAPERCLIP_INSTANCE_ID: "default",
+          ORCHESTRATOR_HOME: orchestratorHome,
+          ORCHESTRATOR_INSTANCE_ID: "default",
         },
         async () => {},
         "company-1",
@@ -232,11 +232,11 @@ describe("codex managed home", () => {
 
 describe("isManagedCodexHomePath", () => {
   const env = {
-    PAPERCLIP_HOME: "/srv/paperclip",
-    PAPERCLIP_INSTANCE_ID: "default",
+    ORCHESTRATOR_HOME: "/srv/orchestrator",
+    ORCHESTRATOR_INSTANCE_ID: "default",
   } satisfies NodeJS.ProcessEnv;
   const companyRoot = path.resolve(
-    "/srv/paperclip/instances/default/companies/company-1",
+    "/srv/orchestrator/instances/default/companies/company-1",
   );
 
   it("treats the per-agent managed home as managed", () => {
@@ -261,7 +261,7 @@ describe("isManagedCodexHomePath", () => {
       isManagedCodexHomePath(
         env,
         "company-1",
-        path.resolve("/srv/paperclip/instances/default/companies/company-2/codex-home"),
+        path.resolve("/srv/orchestrator/instances/default/companies/company-2/codex-home"),
       ),
     ).toBe(false);
   });
@@ -604,12 +604,12 @@ describe("seedManagedCodexHome", () => {
     try {
       const sharedCodexHome = path.join(root, "shared-codex-home");
       const entryHome = path.join(
-        root, "paperclip-home", "instances", "default", "companies", "company-1", "codex-auth-cache", "acct-bound",
+        root, "orchestrator-home", "instances", "default", "companies", "company-1", "codex-auth-cache", "acct-bound",
       );
       const env = {
         CODEX_HOME: sharedCodexHome,
-        PAPERCLIP_HOME: path.join(root, "paperclip-home"),
-        PAPERCLIP_INSTANCE_ID: "default",
+        ORCHESTRATOR_HOME: path.join(root, "orchestrator-home"),
+        ORCHESTRATOR_INSTANCE_ID: "default",
       };
       const stored = subscriptionAuth("acct-same", "stored", "2026-07-09T01:00:00Z");
       await fs.mkdir(sharedCodexHome, { recursive: true });
@@ -640,12 +640,12 @@ describe("seedManagedCodexHome", () => {
     try {
       const sharedCodexHome = path.join(root, "shared-codex-home");
       const entryHome = path.join(
-        root, "paperclip-home", "instances", "default", "companies", "company-1", "codex-auth-cache", "acct-bound",
+        root, "orchestrator-home", "instances", "default", "companies", "company-1", "codex-auth-cache", "acct-bound",
       );
       const env = {
         CODEX_HOME: sharedCodexHome,
-        PAPERCLIP_HOME: path.join(root, "paperclip-home"),
-        PAPERCLIP_INSTANCE_ID: "default",
+        ORCHESTRATOR_HOME: path.join(root, "orchestrator-home"),
+        ORCHESTRATOR_INSTANCE_ID: "default",
       };
       const stored = subscriptionAuth("acct-bound-id", "stored", "2026-07-09T01:00:00Z");
       await fs.mkdir(sharedCodexHome, { recursive: true });
@@ -695,7 +695,7 @@ describe("reconcileManagedCodexHome", () => {
   async function makeFixture() {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-reconcile-"));
     const sharedCodexHome = path.join(root, "shared-codex-home");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const agentHome = path.join(
       orchestratorHome,
       "instances",
@@ -712,8 +712,8 @@ describe("reconcileManagedCodexHome", () => {
     await fs.writeFile(sharedAuth, '{"OPENAI_API_KEY":"shared"}', "utf8");
     const env = {
       CODEX_HOME: sharedCodexHome,
-      PAPERCLIP_HOME: orchestratorHome,
-      PAPERCLIP_INSTANCE_ID: "default",
+      ORCHESTRATOR_HOME: orchestratorHome,
+      ORCHESTRATOR_INSTANCE_ID: "default",
     } satisfies NodeJS.ProcessEnv;
     return { root, sharedCodexHome, sharedAuth, agentHome, agentAuth, env };
   }
@@ -877,7 +877,7 @@ describe("evaluateCodexCredentialReadiness", () => {
   async function makeFixture() {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-readiness-"));
     const sharedCodexHome = path.join(root, "shared-codex-home");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const companyRoot = path.join(
       orchestratorHome,
       "instances",
@@ -889,8 +889,8 @@ describe("evaluateCodexCredentialReadiness", () => {
     const managedAgentHome = path.join(companyRoot, "agents", "agent-1", "codex-home");
     const env: NodeJS.ProcessEnv = {
       CODEX_HOME: sharedCodexHome,
-      PAPERCLIP_HOME: orchestratorHome,
-      PAPERCLIP_INSTANCE_ID: "default",
+      ORCHESTRATOR_HOME: orchestratorHome,
+      ORCHESTRATOR_INSTANCE_ID: "default",
     };
     await fs.mkdir(sharedCodexHome, { recursive: true });
     return { root, sharedCodexHome, managedCompanyHome, managedAgentHome, env };
@@ -1004,16 +1004,16 @@ describe("evaluateCodexCredentialReadiness", () => {
       const zeroHome = path.join(root, "agent-zero");
       await writeManagedCodexMcpConfig({
         codexHome: alphaHome,
-        apiBaseUrl: "https://paperclip.example",
+        apiBaseUrl: "https://orchestrator.example",
         gateways: [{
           name: "alpha",
-          endpointPath: "https://paperclip.example/api/tool-gateway/gateways/alpha/mcp",
+          endpointPath: "https://orchestrator.example/api/tool-gateway/gateways/alpha/mcp",
           bearerToken: "alpha-token",
         }],
       });
       await writeManagedCodexMcpConfig({
         codexHome: zeroHome,
-        apiBaseUrl: "https://paperclip.example",
+        apiBaseUrl: "https://orchestrator.example",
         gateways: [{
           name: "stale",
           endpointPath: "/api/tool-gateway/gateways/stale/mcp",
@@ -1022,7 +1022,7 @@ describe("evaluateCodexCredentialReadiness", () => {
       });
       await writeManagedCodexMcpConfig({
         codexHome: zeroHome,
-        apiBaseUrl: "https://paperclip.example",
+        apiBaseUrl: "https://orchestrator.example",
         gateways: [],
       });
 
@@ -1047,7 +1047,7 @@ describe("evaluateCodexCredentialReadiness", () => {
 
       await writeManagedCodexMcpConfig({
         codexHome: root,
-        apiBaseUrl: "https://paperclip.example",
+        apiBaseUrl: "https://orchestrator.example",
         gateways: [],
       });
 
@@ -1068,8 +1068,8 @@ describe("stageCodexHomeForSync", () => {
     let staged: string | undefined;
     try {
       const home = path.join(root, "home"); await fs.mkdir(home);
-      const own = "paperclip-observability-run-1.config.toml";
-      const other = "paperclip-observability-run-2.config.toml";
+      const own = "orchestrator-observability-run-1.config.toml";
+      const other = "orchestrator-observability-run-2.config.toml";
       await fs.writeFile(path.join(home, own), '[otel]\nexporter = "none"\n', { mode: 0o600 });
       await fs.writeFile(path.join(home, other), "another-active-run", { mode: 0o600 });
       staged = await stageCodexHomeForSync(home, { runId: "run-1", additionalFiles: [own] });
@@ -1101,7 +1101,7 @@ describe("stageCodexHomeForSync", () => {
     await fs.mkdir(home, { recursive: true });
     // auth.json is a symlink into the shared source (single-use rotating tokens).
     await fs.symlink(authSource, path.join(home, "auth.json"));
-    await fs.writeFile(path.join(home, "config.toml"), "model_provider = \"paperclip\"\n", "utf8");
+    await fs.writeFile(path.join(home, "config.toml"), "model_provider = \"orchestrator\"\n", "utf8");
     await fs.writeFile(path.join(home, "config.json"), "{}\n", "utf8");
     await fs.writeFile(path.join(home, "instructions.md"), "hi\n", "utf8");
     // skills/ is a directory of symlinks.
@@ -1131,7 +1131,7 @@ describe("stageCodexHomeForSync", () => {
     const home = path.join(root, "instances", "default", "companies", companyId, "codex-home");
     const captured = path.join(root, "captured-profile.json");
     try {
-      vi.stubEnv("PAPERCLIP_HOME", root); vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
+      vi.stubEnv("ORCHESTRATOR_HOME", root); vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "default");
       vi.stubEnv("CODEX_HOME", path.join(root, "source-home"));
       await fs.mkdir(home, { recursive: true });
       for (const name of ["selected", "ignored", "legacy"]) {
@@ -1231,7 +1231,7 @@ process.stdin.on("end", () => {
       expect(failed.exitCode).not.toBe(0);
       expect(await fs.readFile(path.join(remoteHome, "sessions", "conversation.jsonl"), "utf8")).toBe("saved-sessions");
       expect(await fs.readFile(path.join(remoteHome, "config.toml"), "utf8")).toContain("https://second.example.test/v1/logs");
-      expect((await fs.readdir(remoteHome)).some(name => name.startsWith(".paperclip-home-refresh."))).toBe(false);
+      expect((await fs.readdir(remoteHome)).some(name => name.startsWith(".orchestrator-home-refresh."))).toBe(false);
     } finally {
       await Promise.all([...stagedHomes, root].map(dir => fs.rm(dir, { recursive: true, force: true })));
     }
@@ -1288,7 +1288,7 @@ process.stdin.on("end", () => {
       // and is persisted 0600 on disk.
       await fs.writeFile(
         path.join(home, "config.toml"),
-        "[mcp_servers.paperclip]\nheaders = { Authorization = \"Bearer secret-token\" }\n",
+        "[mcp_servers.orchestrator]\nheaders = { Authorization = \"Bearer secret-token\" }\n",
         { mode: 0o600 },
       );
       staged = await stageCodexHomeForSync(home, { runId: "run-toml-mode" });

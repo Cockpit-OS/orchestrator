@@ -41,7 +41,7 @@ describe("native workspace recovery with a queued answer wake", () => {
     workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-native-queued-wake-recovery-"));
     priorLogRoot = process.env.WORKSPACE_OPERATION_LOG_BASE_PATH;
     process.env.WORKSPACE_OPERATION_LOG_BASE_PATH = path.join(workspaceRoot, "operation-logs");
-    const external = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_WORKSPACE_FINALIZER_TEST_DATABASE_URL");
+    const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_NATIVE_WORKSPACE_FINALIZER_TEST_DATABASE_URL");
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-queued-wake-recovery-");
     db = createDb(external ?? temporary!.connectionString, { maxConnections: 6 });
     await db.insert(companies).values({ id: companyId, name: "Queued wake recovery", issuePrefix: "QWR" });
@@ -65,7 +65,7 @@ describe("native workspace recovery with a queued answer wake", () => {
     await db.insert(issues).values({ id: issueId, companyId, title: "Saved copyback with an answer wake",
       status: "in_progress", workMode: "standard", assigneeAgentId: agentId });
     await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "native-queued-wake-recovery-test-v1",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "native-queued-wake-recovery-test-v1",
       risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { objective: "Saved copyback" }, canonicalSha256: `contract-${contractId}`,
       createdByActorType: "system", createdByActorId: "test" });
@@ -96,7 +96,7 @@ describe("native workspace recovery with a queued answer wake", () => {
 
   function proveStopped(seed: Awaited<ReturnType<typeof seedAbandonedCopyback>>) {
     return vi.spyOn(platformProof, "requestWorkspaceWorkerStopProof").mockResolvedValue({ status: "verified", proof: {
-      v: 1, iss: "paperclip-cloud", aud: "paperclip-workspace-worker-stop/v1", sub: "stack", runId: seed.runId,
+      v: 1, iss: "orchestrator-cloud", aud: "orchestrator-workspace-worker-stop/v1", sub: "stack", runId: seed.runId,
       ownerToken: seed.owner.token, worker: seed.owner.worker, stopped: true, iat: 1, exp: 61 } });
   }
 
@@ -155,7 +155,7 @@ describe("native workspace recovery with a queued answer wake", () => {
     await db.insert(executionWorkspaces).values({ id: workspaceId, companyId, projectId, mode: "local", strategyType: "local_directory", name: "Retained workspace", cwd });
     await db.update(issues).set({ executionWorkspaceId: workspaceId }).where(eq(issues.id, seed.issueId));
     await db.update(nativeRunResults).set({ resultJson: {
-      result: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary: "Wait for the answer.",
+      result: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary: "Wait for the answer.",
         completionClaim: { contractRevision: "test", objectiveSatisfied: false, criteria: [],
           remainingWork: [{ description: "Continue after the answer.", blocksCompletion: true }] },
         continuation: { kind: "response_wake", summary: "Wait for the answer.", idempotencyKey: "saved-wait" },

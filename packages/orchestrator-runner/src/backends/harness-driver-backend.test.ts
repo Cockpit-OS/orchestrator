@@ -13,7 +13,7 @@ import { NativeSessionProtocolIntegrityError, type NativeSession } from "../cont
 import { HarnessDriverBackend } from "./harness-driver-backend.js";
 
 const result: PrpStructuredRunResult = {
-  schema: "paperclip.run_result.v1",
+  schema: "orchestrator.run_result.v1",
   reportedWorkDisposition: "done",
   summary: "Backend adapter completed.",
   completionClaim: {
@@ -903,7 +903,7 @@ describe("HarnessDriverBackend", () => {
               turnId: "turn-1",
               itemId: "input-1",
               input: {
-                schema: "paperclip.question_set.v1",
+                schema: "orchestrator.question_set.v1",
                 questions: [
                   {
                     id: "color",
@@ -1002,7 +1002,7 @@ describe("HarnessDriverBackend", () => {
 
   it("expires pending input without converting provider loss into a successful wait", async () => {
     const questionSet = {
-      schema: "paperclip.question_set.v1" as const,
+      schema: "orchestrator.question_set.v1" as const,
       questions: [{ id: "target", prompt: "Which target?", required: true, answerMode: "text" as const }],
     };
     class LostProviderSession extends FakeHarnessSession {
@@ -1062,7 +1062,7 @@ describe("HarnessDriverBackend", () => {
           type: "input",
           status: "pending",
           prompt: "Which target?",
-          input: { schema: "paperclip.question_set.v1", questions: [{ id: "target", prompt: "Which target?", required: true, answerMode: "text" }] },
+          input: { schema: "orchestrator.question_set.v1", questions: [{ id: "target", prompt: "Which target?", required: true, answerMode: "text" }] },
         } });
         yield prpEvent(2, "runtime_request.resolved", { requestId: "input-1", action: "submit" });
         throw new Error("provider transport lost after resolution");
@@ -1177,7 +1177,7 @@ describe("HarnessDriverBackend", () => {
           type: "input",
           status: "pending",
           prompt: "Which target?",
-          input: { schema: "paperclip.question_set.v1", questions: [{ id: "target", prompt: "Which target?", required: true, answerMode: "text" }] },
+          input: { schema: "orchestrator.question_set.v1", questions: [{ id: "target", prompt: "Which target?", required: true, answerMode: "text" }] },
         } });
         throw new Error("provider stopped after cancellation");
       }

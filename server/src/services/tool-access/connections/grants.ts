@@ -155,7 +155,7 @@ replaceConnectionGrantMembers: async (
         // Serialize replacements before taking the current audience snapshot.
         // Otherwise a second replacement could read the old rows, wait behind
         // an in-flight replacement, and then miss locking a newly-added member.
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${"paperclip.connection_grant_audience:" + grant.id}, 0))`);
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${"orchestrator.connection_grant_audience:" + grant.id}, 0))`);
         const existingAudience = await tx
           .select()
           .from(connectionGrantMembers)
@@ -531,7 +531,7 @@ replaceConnectionGrantMembers: async (
         isOrchestratorCloudConnectorStrategy(oauthConfig(connection).strategy)
       ) {
         // Google revocation is client-wide for a user. The managed Workspace
-        // profiles intentionally share one Paperclip-owned client, so revoking
+        // profiles intentionally share one Orchestrator-owned client, so revoking
         // one token here could invalidate unrelated Gmail, Drive, and Calendar
         // grants. A per-profile removal is therefore local-only. A future
         // provider-level disconnect must warn that it removes every profile.

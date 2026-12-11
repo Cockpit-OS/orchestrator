@@ -32,8 +32,8 @@ describe("codex ACP lane model CLI floor", () => {
   beforeEach(async () => {
     cwd = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-acp-version-"));
     vi.stubEnv("CODEX_HOME", await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-acp-home-")));
-    vi.stubEnv("PAPERCLIP_HOME", await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-acp-instance-")));
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
+    vi.stubEnv("ORCHESTRATOR_HOME", await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-acp-instance-")));
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "default");
   });
 
   afterEach(async () => {
@@ -112,7 +112,7 @@ describe("codex ACP lane model CLI floor", () => {
           OPENAI_API_KEY: "sk-test",
           PATH: "/opt/codex-0.160.0/bin:/usr/local/bin:/usr/bin",
           CODEX_HOME: "/remote/codex-home",
-          PAPERCLIP_CODEX_ACP_NETWORK_ACCESS: false,
+          ORCHESTRATOR_CODEX_ACP_NETWORK_ACCESS: false,
         },
       },
       executionTarget: sandboxTarget(),

@@ -74,9 +74,9 @@ function createThrottle(intervalMs: number, now: Clock): () => boolean {
 
 function progressTick(allow: () => boolean, toolCallId?: unknown): string | null {
   if (!allow()) return null;
-  // `paperclip_` prefix marks this as adapter metadata, not a Pi event.
+  // `orchestrator_` prefix marks this as adapter metadata, not a Pi event.
   return JSON.stringify({
-    type: "paperclip_progress",
+    type: "orchestrator_progress",
     sourceEventType: "tool_execution_update",
     ...(typeof toolCallId === "string" ? { toolCallId } : {}),
   });

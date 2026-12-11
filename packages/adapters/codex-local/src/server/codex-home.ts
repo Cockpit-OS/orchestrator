@@ -11,8 +11,8 @@ import { isCodexAuthCachePath, readSubscriptionAccountId } from "./codex-auth-ca
 const TRUTHY_ENV_RE = /^(1|true|yes|on)$/i;
 const COPIED_SHARED_FILES = ["config.json", "config.toml", "instructions.md"] as const;
 const SYMLINKED_SHARED_FILES = ["auth.json"] as const;
-const MANAGED_MCP_BLOCK_START = "# BEGIN PAPERCLIP MANAGED MCP";
-const MANAGED_MCP_BLOCK_END = "# END PAPERCLIP MANAGED MCP";
+const MANAGED_MCP_BLOCK_START = "# BEGIN ORCHESTRATOR MANAGED MCP";
+const MANAGED_MCP_BLOCK_END = "# END ORCHESTRATOR MANAGED MCP";
 
 /**
  * The allowlist of managed `CODEX_HOME` entries that the codex-local adapter
@@ -50,7 +50,7 @@ asset_tar=$2
 runtime_root=$3
 mkdir -p "$home"
 chmod 700 "$home"
-incoming=$(mktemp -d "$home/.paperclip-home-refresh.XXXXXX")
+incoming=$(mktemp -d "$home/.orchestrator-home-refresh.XXXXXX")
 trap 'rm -rf -- "$incoming"' EXIT
 trap 'exit 1' HUP INT TERM
 ${prepare}
@@ -163,7 +163,7 @@ export function resolveSharedCodexHomeDir(
 }
 
 function isWorktreeMode(env: NodeJS.ProcessEnv): boolean {
-  return TRUTHY_ENV_RE.test(env.PAPERCLIP_IN_WORKTREE ?? "");
+  return TRUTHY_ENV_RE.test(env.ORCHESTRATOR_IN_WORKTREE ?? "");
 }
 
 export function resolveManagedCodexHomeDir(
@@ -171,8 +171,8 @@ export function resolveManagedCodexHomeDir(
   companyId?: string,
 ): string {
   const instanceRoot = resolveOrchestratorInstanceRootForAdapter({
-    homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
-    instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
+    homeDir: nonEmpty(env.ORCHESTRATOR_HOME) ?? undefined,
+    instanceId: nonEmpty(env.ORCHESTRATOR_INSTANCE_ID) ?? undefined,
     env,
   });
   return companyId
@@ -181,7 +181,7 @@ export function resolveManagedCodexHomeDir(
 }
 
 /**
- * True when `homePath` lives under the Paperclip-managed company tree
+ * True when `homePath` lives under the Orchestrator-managed company tree
  * (`<instanceRoot>/companies/<companyId>/...`). This covers both the shared
  * company `codex-home` and the per-agent `agents/<agentId>/codex-home` set by
  * the server-side isolation guard. A path outside that tree is a genuine
@@ -194,8 +194,8 @@ export function isManagedCodexHomePath(
 ): boolean {
   if (!companyId) return false;
   const instanceRoot = resolveOrchestratorInstanceRootForAdapter({
-    homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
-    instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
+    homeDir: nonEmpty(env.ORCHESTRATOR_HOME) ?? undefined,
+    instanceId: nonEmpty(env.ORCHESTRATOR_INSTANCE_ID) ?? undefined,
     env,
   });
   const companyRoot = path.resolve(instanceRoot, "companies", companyId);
@@ -271,10 +271,10 @@ export async function ensureSymlink(target: string, source: string): Promise<voi
     // single-use, so a stale copy fails with refresh_token_reused on the next
     // run (#5028). Replace the regular file with a symlink so the CLI follows
     // the live source. Safe to delete: target is always under the
-    // Paperclip-managed company home, never the user's real ~/.codex.
+    // Orchestrator-managed company home, never the user's real ~/.codex.
     // Directories are left alone — `fs.unlink` would throw EISDIR on Unix
     // (and behave inconsistently on Windows). A directory at this path is not
-    // a Paperclip-written stale copy and warrants operator inspection rather
+    // a Orchestrator-written stale copy and warrants operator inspection rather
     // than silent removal.
     if (existing.isDirectory()) return;
     await fs.unlink(target);
@@ -334,21 +334,21 @@ function buildManagedMcpBlock(input: {
   const usedNames = new Set<string>();
   const lines = [
     MANAGED_MCP_BLOCK_START,
-    "# Written by Paperclip for governed MCP gateway access. Do not edit this block by hand.",
+    "# Written by Orchestrator for governed MCP gateway access. Do not edit this block by hand.",
   ];
   input.gateways.forEach((gateway, index) => {
     const baseName = sanitizeMcpServerName(gateway.name, `gateway-${index + 1}`);
     const directOverlap = input.existingNames.has(gateway.name) || input.existingNames.has(baseName);
-    let managedName = directOverlap ? `paperclip-${baseName}` : baseName;
+    let managedName = directOverlap ? `orchestrator-${baseName}` : baseName;
     let suffix = 2;
     while (usedNames.has(managedName) || input.existingNames.has(managedName)) {
-      managedName = `paperclip-${baseName}-${suffix}`;
+      managedName = `orchestrator-${baseName}-${suffix}`;
       suffix += 1;
     }
     usedNames.add(managedName);
     if (directOverlap) {
       warnings.push(
-        `Found unmanaged Codex MCP server "${gateway.name}" overlapping a Paperclip-governed gateway; leaving the direct entry in place and adding managed gateway "${managedName}". Paperclip cannot enforce policies for that direct entry.`,
+        `Found unmanaged Codex MCP server "${gateway.name}" overlapping a Orchestrator-governed gateway; leaving the direct entry in place and adding managed gateway "${managedName}". Orchestrator cannot enforce policies for that direct entry.`,
       );
     }
     const url = new URL(gateway.endpointPath, input.apiBaseUrl).toString();
@@ -498,7 +498,7 @@ async function stageContainedSubtree(
  * leaving `0644` documents and `0755` scripts group/other-readable in the staged
  * asset; here skill files retain only their executable flag, with owner-only access.
  *
- * `sourceDir`'s *direct* children are the Paperclip-injected skill symlinks that
+ * `sourceDir`'s *direct* children are the Orchestrator-injected skill symlinks that
  * intentionally point into a shared skill store *outside* `CODEX_HOME/skills/`,
  * so each child is allowed to resolve anywhere — and when it resolves to a
  * directory it becomes the containment root for its own subtree. Everything
@@ -621,11 +621,11 @@ export async function stageCodexHomeForSync(
 ): Promise<string> {
   const runIdPart = nonEmpty(options.runId ?? undefined);
   const stagedHome = await fs.mkdtemp(
-    path.join(os.tmpdir(), `paperclip-codex-home-sync-${runIdPart ? `${runIdPart}-` : ""}`),
+    path.join(os.tmpdir(), `orchestrator-codex-home-sync-${runIdPart ? `${runIdPart}-` : ""}`),
   );
   try {
     for (const filename of options.additionalFiles ?? []) {
-      if (!/^paperclip-observability-[A-Za-z0-9_-]+\.config\.toml$/.test(filename)) throw new Error("Invalid managed observability profile");
+      if (!/^orchestrator-observability-[A-Za-z0-9_-]+\.config\.toml$/.test(filename)) throw new Error("Invalid managed observability profile");
       const source = path.join(effectiveCodexHome, filename);
       const stat = await fs.lstat(source);
       if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || (typeof process.getuid === "function" && stat.uid !== process.getuid()) || (stat.mode & 0o077) !== 0) throw new Error("Managed observability profile must be an owned private regular file");
@@ -644,7 +644,7 @@ export async function stageCodexHomeForSync(
 }
 
 /**
- * Seeds auth/config into an explicit Paperclip-managed `targetHome`. Symlinks
+ * Seeds auth/config into an explicit Orchestrator-managed `targetHome`. Symlinks
  * `auth.json` from the shared source home (so ChatGPT-subscription credentials
  * stay live and single-use refresh tokens are not copied), copies the static
  * shared config files, and — when an API key is supplied — writes an API-key
@@ -758,14 +758,14 @@ export async function seedManagedCodexHome(
           // the same-identity symlink heal this call could not decide.
           await onLog(
             "stdout",
-            `[paperclip] Keeping the existing subscription auth.json in Codex home "${targetHome}" (shared source read failed: ${sourceReadErrorCode}); the next seed with a readable source reconciles it.\n`,
+            `[orchestrator] Keeping the existing subscription auth.json in Codex home "${targetHome}" (shared source read failed: ${sourceReadErrorCode}); the next seed with a readable source reconciles it.\n`,
           );
         }
       }
       if (keepPromotedAuth) {
         await onLog(
           "stdout",
-          `[paperclip] Keeping the promoted subscription auth.json in Codex home "${targetHome}".\n`,
+          `[orchestrator] Keeping the promoted subscription auth.json in Codex home "${targetHome}".\n`,
         );
       } else {
         await fs.rm(authPath, { force: true });
@@ -792,7 +792,7 @@ export async function seedManagedCodexHome(
 
     await onLog(
       "stdout",
-      `[paperclip] Using ${isWorktreeMode(env) ? "worktree-isolated" : "Paperclip-managed"} Codex home "${targetHome}" (seeded from "${sourceHome}").\n`,
+      `[orchestrator] Using ${isWorktreeMode(env) ? "worktree-isolated" : "Orchestrator-managed"} Codex home "${targetHome}" (seeded from "${sourceHome}").\n`,
     );
   }
 
@@ -804,13 +804,13 @@ export async function seedManagedCodexHome(
       // configured OPENAI_API_KEY; the binding wins for this home.
       await onLog(
         "stdout",
-        `[paperclip] Refusing to write an API-key auth.json into credential-store entry "${targetHome}"; the bound account's stored login stays authoritative.\n`,
+        `[orchestrator] Refusing to write an API-key auth.json into credential-store entry "${targetHome}"; the bound account's stored login stays authoritative.\n`,
       );
     } else {
       await writeApiKeyAuthJson(targetHome, apiKey);
       await onLog(
         "stdout",
-        `[paperclip] Wrote API-key auth.json into Codex home "${targetHome}" from configured OPENAI_API_KEY.\n`,
+        `[orchestrator] Wrote API-key auth.json into Codex home "${targetHome}" from configured OPENAI_API_KEY.\n`,
       );
     }
   }

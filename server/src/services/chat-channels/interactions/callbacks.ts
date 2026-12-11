@@ -1074,7 +1074,7 @@ export function createChatInteractionCallbacks(db: Db, options: InteractionCallb
         );
 
         // A provider modal open can take seconds and can outlive Slack's
-        // trigger. The final Paperclip authorization snapshot above commits
+        // trigger. The final Orchestrator authorization snapshot above commits
         // before transport starts so provider latency never holds endpoint,
         // destination, identity-link, or membership row locks.
         const modal = correction

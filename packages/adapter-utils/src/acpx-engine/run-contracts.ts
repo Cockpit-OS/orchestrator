@@ -425,7 +425,7 @@ export interface McpServerIdentity {
   readonly connectionId: string;
 }
 
-/** The Paperclip Claude settings the fingerprint reads. */
+/** The Orchestrator Claude settings the fingerprint reads. */
 export interface OrchestratorClaudeSettingsIdentity {
   readonly allow: readonly string[];
   readonly additionalDirectories: readonly string[];
@@ -453,7 +453,7 @@ export interface SessionFingerprintIdentity {
   readonly additionalSourcesIdentity: Record<string, unknown>;
   readonly skillsIdentity: Record<string, unknown>;
   readonly skillPromptInstructions: string;
-  readonly paperclipClaudeSettings: OrchestratorClaudeSettingsIdentity | null;
+  readonly orchestratorClaudeSettings: OrchestratorClaudeSettingsIdentity | null;
   readonly mcpServers: readonly McpServerIdentity[];
   readonly secretManifestHash: string;
   readonly adapterEnvHash: string;
@@ -461,7 +461,7 @@ export interface SessionFingerprintIdentity {
 
 /**
  * The company, agent, and task parts of the session key. The key form is
- * `paperclip:companyId:agentId:taskKey:fingerprint`. These parts stay out of
+ * `orchestrator:companyId:agentId:taskKey:fingerprint`. These parts stay out of
  * the fingerprint hash.
  */
 export interface SessionKeyIdentity {

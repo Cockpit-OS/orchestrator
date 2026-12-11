@@ -253,11 +253,11 @@ and handoff history. No case mutation or handoff recovery controls appear there.
 ## 6.2 Data Stores
 
 - Primary: PostgreSQL
-- Local default: embedded PostgreSQL at `~/.paperclip/instances/default/db`
+- Local default: embedded PostgreSQL at `~/.orchestrator/instances/default/db`
 - Optional local prod-like: Docker Postgres
 - Optional hosted: Supabase/Postgres-compatible
 - File/object storage:
-  - local default: `~/.paperclip/instances/default/data/storage` (`local_disk`)
+  - local default: `~/.orchestrator/instances/default/data/storage` (`local_disk`)
   - cloud: S3-compatible object storage (`s3`)
 
 ## 6.3 Background Processing
@@ -664,7 +664,7 @@ Operational policy:
   - Script-capable content such as HTML is always served as an attachment with `X-Content-Type-Options: nosniff` and a sandboxed, deny-by-default CSP; it is never rendered inline on the Orchestrator origin.
   - The board can fetch bounded HTML source for a rich preview in an opaque-origin iframe (`sandbox="allow-scripts"`, without `allow-same-origin`). A trusted CSP precedes artifact markup and blocks remote subresources, API connections, forms, and embeds. Rendered/raw icons sit beside Download. Workspace HTML previews return UTF-8 inside JSON under the existing text limits. See `doc/html-artifact-previews.md`.
   - Video attachments are inline-safe and support single `Range: bytes=start-end` requests with `206`, `Content-Range`, and `Accept-Ranges: bytes` for browser playback/seeking.
-- Attachment-backed artifact work products use `type: "artifact"`, `provider: "paperclip"`, and metadata with `attachmentId`, `contentType`, `byteSize`, `contentPath`, `openPath`, `downloadPath`, and optional `originalFilename`.
+- Attachment-backed artifact work products use `type: "artifact"`, `provider: "orchestrator"`, and metadata with `attachmentId`, `contentType`, `byteSize`, `contentPath`, `openPath`, `downloadPath`, and optional `originalFilename`.
 - Workspace-only file references use work product `metadata.resourceRef` with `kind: "workspace_file"`, `issueId`, `workspaceKind` (`execution_workspace` or `project_workspace`), `workspaceId`, `relativePath`, optional `line`/`column`, and `displayPath`. These references point at files in a workspace; they do not replace attachment-backed artifacts for deliverables that must be inspectable without workspace access.
 
 ## 7.15 `documents` + `document_revisions` + `issue_documents`
@@ -1282,7 +1282,7 @@ Orchestrator EE owns the detailed editor, presets, protected-skill management, p
 - Legacy `skills:create` and `skills:suggest-changes` positive grants remain accepted in APIs and portability packages. Historically either positive grant authorized the broad company-skill mutation surface, so in an explicit restricted policy either grant remains a compatibility allow fallback for all eight canonical skill actions only when no explicit rule matched. They never override an explicit deny or a platform invariant. With no explicit policy they are redundant because the default already allows the action.
 - Legacy `skills:suggest-changes` consent state is not a platform invariant for company skills and does not add a second mutation gate under the open-default policy. Companies that require approval or consent before skill changes must express that restriction through explicit skill-policy rules; authentication, company boundaries, source containment, validation, auditability, and runtime safety remain non-configurable invariants.
 - Import preview MUST report whether a package contains an explicit skill policy or legacy grants and how each will map. Import apply MUST preserve explicit policies, normalize supported legacy grants, and reject unknown policy versions rather than silently weakening them.
-- Export MUST include explicit skill policy configuration and retained legacy grants in `.paperclip.yaml`, never secret values or environment-specific paths. An unconfigured company exports no synthetic restriction.
+- Export MUST include explicit skill policy configuration and retained legacy grants in `.orchestrator.yaml`, never secret values or environment-specific paths. An unconfigured company exports no synthetic restriction.
 - If Orchestrator EE is unavailable or removed, core continues to enforce stored policies and expose the policy API. Normal skill work remains available under the open default; explicit denials use core remediation text rather than a broken EE-only link.
 
 ### Required regression tests
@@ -1341,7 +1341,7 @@ All endpoints are under `/api` and return JSON.
 - `PATCH /companies/:companyId/branding`
 - `POST /companies/:companyId/archive`
 
-On a Paperclip Cloud-managed instance, `POST /companies` returns `403` with
+On a Orchestrator Cloud-managed instance, `POST /companies` returns `403` with
 code `cloud_managed`; the trusted-header provisioning path and company import
 routes remain the only company-creation paths there.
 
@@ -1389,9 +1389,9 @@ adoption, and Copilot's account-specific model checks retain their live validati
 A configuration save confirms persistence; it does not certify runtime readiness.
 
 The Harness / Runtime configuration page offers **Upgrade runner** for existing
-legacy Claude, Codex, and Grok Build agents when the target environment selects Paperclip
+legacy Claude, Codex, and Grok Build agents when the target environment selects Orchestrator
 Runner by default. The action uses the normal authorized agent PATCH with
-`runner: "paperclip"`, includes pending configuration edits, and retains the
+`runner: "orchestrator"`, includes pending configuration edits, and retains the
 model and compatible settings. A rejected conversion leaves saved configuration
 unchanged and identifies unsupported fields. Successful conversion records a
 configuration revision, clears incompatible session state, and preserves agent
@@ -2070,7 +2070,7 @@ agents continue independent work without repeating the deferred request.
 
 - Node 24.11+
 - `DATABASE_URL` optional
-- if unset, auto-use embedded PostgreSQL under `~/.paperclip/instances/default/db`
+- if unset, auto-use embedded PostgreSQL under `~/.orchestrator/instances/default/db`
 
 ## 15.2 Migrations
 
@@ -2203,7 +2203,7 @@ V1 supports company import/export using a portable package contract:
 
 - markdown-first package rooted at `COMPANY.md`
 - implicit folder discovery by convention
-- `.paperclip.yaml` sidecar for Orchestrator-specific fidelity
+- `.orchestrator.yaml` sidecar for Orchestrator-specific fidelity
 - canonical base package is vendor-neutral and aligned with `docs/companies/companies-spec.md`
 - common conventions:
   - `agents/<slug>/AGENTS.md`
@@ -2215,13 +2215,13 @@ V1 supports company import/export using a portable package contract:
 
 Export/import behavior in V1:
 
-- export emits a clean vendor-neutral markdown package plus `.paperclip.yaml`
+- export emits a clean vendor-neutral markdown package plus `.orchestrator.yaml`
 - projects and starter tasks are opt-in export content rather than default package content
-- recurring `TASK.md` entries use `recurring: true` in the base package and Orchestrator routine fidelity in `.paperclip.yaml`
+- recurring `TASK.md` entries use `recurring: true` in the base package and Orchestrator routine fidelity in `.orchestrator.yaml`
 - Orchestrator imports recurring task packages as routines instead of downgrading them to one-time issues
-- export strips environment-specific paths (`cwd`, local instruction file paths, inline prompt duplication) while preserving portable project repo/workspace metadata such as `repoUrl`, refs, and workspace-policy references keyed in `.paperclip.yaml`
+- export strips environment-specific paths (`cwd`, local instruction file paths, inline prompt duplication) while preserving portable project repo/workspace metadata such as `repoUrl`, refs, and workspace-policy references keyed in `.orchestrator.yaml`
 - export never includes secret values; env inputs are reported as portable declarations instead
-- export preserves explicit company skill policy and retained legacy skill grants in `.paperclip.yaml`; absence of policy remains the open default
+- export preserves explicit company skill policy and retained legacy skill grants in `.orchestrator.yaml`; absence of policy remains the open default
 - import supports target modes:
   - create a new company
   - import into an existing company
@@ -2509,7 +2509,7 @@ unavailable. Preserve current ownership and newer-work fences. See
   do not establish complete runtime dependencies, and never expand package boundaries automatically.
 - New UI imports use `packageMode: repository` to preserve supported repository files
   in one company-scoped immutable snapshot. Selected entrypoints become library skills;
-  other skills remain supporting files. The root `paperclip.skills.json` may declare
+  other skills remain supporting files. The root `orchestrator.skills.json` may declare
   version 1, validated `skills` paths and `requirements` text. Invalid manifests fall
   back to discovery. The dialog shows every skill and containing folder, selects all
   discovered skills, and collapses package files. There is no import-mode chooser;
@@ -2523,7 +2523,7 @@ unavailable. Preserve current ownership and newer-work fences. See
   from each instruction file's original directory.
 - Each repository-backed version references its snapshot and original entrypoint path.
   Runtime materialization adds a discovery wrapper and preserves the original tree under
-  `.paperclip-repository/`, including binaries, modes and credits. Original instructions
+  `.orchestrator-repository/`, including binaries, modes and credits. Original instructions
   are unchanged. `agents/openai.yaml` discovery policy is retained beside the wrapper.
   Existing adapters carry self-contained copies, so multiple entrypoints may duplicate
   runtime bytes. Shared-file changes version all selected skills; pinned runs remain
@@ -2625,7 +2625,7 @@ existing domain authorization and scheduling; OAuth does not grant agent
 identity, native run ownership, approval decisions or third-party credentials.
 See [Public MCP](public-mcp.md) for the implemented instance-side boundary,
 configuration, plugin packages and outstanding hosted release gates. The
-[delivery plan](plans/2026-09-30-paperclip-public-mcp-and-plugins.md) separates
+[delivery plan](plans/2026-09-30-orchestrator-public-mcp-and-plugins.md) separates
 external agent participation and granted third-party tools into later releases.
 
 The experimental OpenAI Dot Runner provider uses a separate `/mcp/runner`
@@ -2762,7 +2762,7 @@ save alone does not prove that an older upload has stopped.
 
 V1 supports plain task folders, Git sources, and managed mutable repositories.
 An authorized mentioned project's configured Git repositories become writable
-copies inside the task workspace, under `.paperclip-repositories/`. The copies
+copies inside the task workspace, under `.orchestrator-repositories/`. The copies
 retain their saved files, paths, refs and pins on subsequent turns. Preparation
 rechecks the access and trust policy of each retained source project. This does
 not grant permission to change a shared source folder or push to a repository.
@@ -2781,7 +2781,7 @@ must fail admission rather than fall back to a controller checkout.
 A reference to an authorized project with no configured workspace source does
 not attach a folder. It adds a resolution warning and preserves the task's
 workspace. A configured cross-project local folder must be imported before remote
-acquisition. `PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE` gates configured
+acquisition. `ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE` gates configured
 sources; a source-less project reference needs no folder and stays metadata-only
 when that switch is off.
 

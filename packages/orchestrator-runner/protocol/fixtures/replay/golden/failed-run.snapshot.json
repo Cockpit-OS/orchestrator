@@ -39,7 +39,7 @@
   ],
   "requests": [],
   "proposedResult": {
-    "schema": "paperclip.run_result.v1",
+    "schema": "orchestrator.run_result.v1",
     "reportedWorkDisposition": "yielded",
     "summary": "The scripted command failed and needs a retry.",
     "completionClaim": {

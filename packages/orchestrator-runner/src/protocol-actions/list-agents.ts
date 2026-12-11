@@ -26,7 +26,7 @@ export const listAgentsAction = {
     "prpEvidence": "read projection surfaced via a tool-result item event; no control-plane state diff",
     "prpBindingStatus": "audit_pending",
     "legacyAliases": [
-      "mcp:paperclipListAgents"
+      "mcp:orchestratorListAgents"
     ]
   },
   "documentation": {
@@ -48,7 +48,7 @@ export const listAgentsAction = {
   "live": {
     "order": 13,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "list_agents",
       "version": 1,
       "title": "List company agents",
@@ -94,7 +94,7 @@ export const listAgentsAction = {
           "schema": {
             "type": "string",
             "enum": [
-              "paperclip.capability.tool-result.v1"
+              "orchestrator.capability.tool-result.v1"
             ]
           },
           "ok": {

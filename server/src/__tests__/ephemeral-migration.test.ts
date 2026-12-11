@@ -31,24 +31,24 @@ import { companySkills, companySkillRepositorySnapshots } from "@cockpit-orchest
 
 // Explicit real-dependency qualification. Never contacts off-host storage in
 // the default test path; use a disposable S3-compatible service and PostgreSQL.
-describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("existing-volume enrollment with PostgreSQL and S3", () => {
+describe.skipIf(!process.env.ORCHESTRATOR_TEST_S3_ENDPOINT)("existing-volume enrollment with PostgreSQL and S3", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>, s3: S3Client;
   let home: string, companyId: string, bucket: string;
   beforeAll(async () => {
     database = await startEmbeddedPostgresTestDatabase("ephemeral-migration-"); db = createDb(database.connectionString);
-    s3 = new S3Client({ endpoint: process.env.PAPERCLIP_TEST_S3_ENDPOINT, region: "us-east-1", forcePathStyle: true });
+    s3 = new S3Client({ endpoint: process.env.ORCHESTRATOR_TEST_S3_ENDPOINT, region: "us-east-1", forcePathStyle: true });
   }, 90_000);
   beforeEach(async () => {
     companyId = randomUUID(); bucket = `enrollment-${randomUUID()}`;
     home = await fs.mkdtemp(path.join(os.tmpdir(), "ephemeral-migration-"));
     await s3.send(new CreateBucketCommand({ Bucket: bucket }));
-    vi.stubEnv("PAPERCLIP_HOME", home); vi.stubEnv("PAPERCLIP_DURABLE_AGENT_FILES", "true");
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "true");
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "false"); vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "s3");
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_BUCKET", bucket); vi.stubEnv("PAPERCLIP_STORAGE_S3_REGION", "us-east-1");
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_ENDPOINT", process.env.PAPERCLIP_TEST_S3_ENDPOINT!);
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_FORCE_PATH_STYLE", "true");
+    vi.stubEnv("ORCHESTRATOR_HOME", home); vi.stubEnv("ORCHESTRATOR_DURABLE_AGENT_FILES", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "false"); vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "s3");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_BUCKET", bucket); vi.stubEnv("ORCHESTRATOR_STORAGE_S3_REGION", "us-east-1");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_ENDPOINT", process.env.ORCHESTRATOR_TEST_S3_ENDPOINT!);
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_FORCE_PATH_STYLE", "true");
     await db.insert(companies).values({ id: companyId, name: "Enrollment fixture", issuePrefix: "MIG" });
   });
   afterEach(async () => {
@@ -92,8 +92,8 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("existing-volume enroll
     await materializeInstructionBytes(rows[0]!.root, "empty.txt", Buffer.alloc(0));
     expect(await migrate()).toMatchObject({ eligibility: { eligible: true }, counts: { agentFiles: 26, verifiedAgentObjects: 28 } });
     await fs.rm(home, { recursive: true, force: true });
-    home = await fs.mkdtemp(path.join(os.tmpdir(), "ephemeral-successor-")); vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "true"); vi.stubEnv("PAPERCLIP_DURABLE_AGENT_FILES", "false");
+    home = await fs.mkdtemp(path.join(os.tmpdir(), "ephemeral-successor-")); vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true"); vi.stubEnv("ORCHESTRATOR_DURABLE_AGENT_FILES", "false");
     // The service's normal board actor uses instance-operator authority.
     const actor = { type: "board" as const, source: "local_implicit" as const, userId: "local-board" };
     const store = agentFileStore(db);
@@ -108,7 +108,7 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("existing-volume enroll
     await expect(verifyAgentFileObjects(db, getStorageService(), AbortSignal.timeout(30_000))).rejects.toThrow(/agent_file_object_(size|digest)_mismatch/);
   }, 120_000);
   it("preserves original skill objects and identity when destination readback fails", async () => {
-    vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "local_disk");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "local_disk");
     const skills = await companySkillService(db).list(companyId);
     const local = getStorageService(), store = skillPackageStore(db, local);
     const before = await Promise.all(skills.map(async skill => {
@@ -116,7 +116,7 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("existing-volume enroll
       return { skillId: skill.id, version: version!, files: await store.versionFiles(version!) };
     }));
     expect(before.length).toBeGreaterThan(0);
-    vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "s3");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "s3");
     const remote = getStorageService();
     await expect(migrateLocalSkillPackageObjects(db, { source: local, destination: { ...remote,
       getObject: async () => { throw new Error("Synthetic destination readback failed"); } }, writersStopped: true,
@@ -127,13 +127,13 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("existing-volume enroll
     }
   }, 120_000);
   it("verifies bundled skill migration after removal of the old server home", async () => {
-    vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "local_disk");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "local_disk");
     const skills = await companySkillService(db).list(companyId), local = skillPackageStore(db);
     const before = await Promise.all(skills.map(async skill => {
       const version = await local.version(companyId, skill.id, skill.currentVersionId!);
       return { skillId: skill.id, version: version!, files: await local.versionFiles(version!) };
     }));
-    vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "s3");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "s3");
     const result = await migrate();
     expect(result.eligibility.eligible).toBe(true);
     expect(result.counts.skillObjects).toBe(before.length);
@@ -148,8 +148,8 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("existing-volume enroll
       .every(row => ["remote_storage", "database_release_snapshot"].includes(row.status))).toBe(true);
   }, 120_000);
   it("migrates overlapping task folders through maintenance and restores both from S3 after volume loss", async () => {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "73".repeat(32));
-    const parent = path.join(home, "project"), child = path.join(parent, ".paperclip/worktrees/task");
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "73".repeat(32));
+    const parent = path.join(home, "project"), child = path.join(parent, ".orchestrator/worktrees/task");
     await fs.mkdir(child, { recursive: true });
     const fixtures = [{ cwd: parent, file: "project.txt", bytes: "project work" }, { cwd: child, file: "task.txt", bytes: "nested task work" }];
     const ids: string[] = [], queued = [];
@@ -170,7 +170,7 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("existing-volume enroll
     }
     expect(await migrate()).toMatchObject({ eligibility: { eligible: true }, counts: { workspaces: 2 } });
     await fs.rm(home, { recursive: true }); home = await fs.mkdtemp(path.join(os.tmpdir(), "workspace-successor-"));
-    vi.stubEnv("PAPERCLIP_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
     for (const { run, wake } of queued) {
       expect((await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, run.id)))[0]).toEqual(run);
       expect((await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.id, wake.id)))[0]).toEqual(wake);
@@ -195,7 +195,7 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("existing-volume enroll
     await fs.writeFile(path.join(logRoot, logRef), history);
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId: row.id, status: "interrupted",
       runtimeMode: "native", logStore: "local_file", logRef });
-    vi.stubEnv("PAPERCLIP_DECISION_SIGNING_SECRET", "");
+    vi.stubEnv("ORCHESTRATOR_DECISION_SIGNING_SECRET", "");
     const [queued] = await db.insert(heartbeatRuns).values({ companyId, agentId: row.id, status: "queued",
       contextSnapshot: { input: "Resume this turn after maintenance" } }).returning();
     const original = resolveDecisionSigningSecret();
@@ -207,9 +207,9 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("existing-volume enroll
     const id = randomUUID(), token = randomBytes(32).toString("base64url");
     const stamp = JSON.parse(await fs.readFile(new URL("../../dist/build-info.json", import.meta.url), "utf8"));
     const child = spawn(process.execPath, [entry], { env: { ...process.env, DATABASE_URL: database.connectionString,
-      PAPERCLIP_DATABASE_LISTEN_URL: database.connectionString, PAPERCLIP_SECRETS_MASTER_KEY: randomBytes(32).toString("hex"),
-      PAPERCLIP_SHARED_UI_ASSETS: "true", PAPERCLIP_EPHEMERAL_MIGRATION: "true", PAPERCLIP_EPHEMERAL_MIGRATION_ID: id,
-      PAPERCLIP_EPHEMERAL_MIGRATION_TOKEN: token, PORT: String(address.port) }, stdio: ["ignore", "pipe", "pipe"] });
+      ORCHESTRATOR_DATABASE_LISTEN_URL: database.connectionString, ORCHESTRATOR_SECRETS_MASTER_KEY: randomBytes(32).toString("hex"),
+      ORCHESTRATOR_SHARED_UI_ASSETS: "true", ORCHESTRATOR_EPHEMERAL_MIGRATION: "true", ORCHESTRATOR_EPHEMERAL_MIGRATION_ID: id,
+      ORCHESTRATOR_EPHEMERAL_MIGRATION_TOKEN: token, PORT: String(address.port) }, stdio: ["ignore", "pipe", "pipe"] });
     let diagnostic = "";
     child.stderr.on("data", chunk => { diagnostic = (diagnostic + String(chunk)).slice(-8_192); });
     child.stdout.resume();

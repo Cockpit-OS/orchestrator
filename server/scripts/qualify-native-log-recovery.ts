@@ -30,8 +30,8 @@ import { OrchestratorControlPlanePort } from "../src/services/native-runtime/orc
 import { formatNativeRunLogEvent } from "../src/services/native-runtime/native-run-log-export.js";
 import { createNativeRunLogTestTables } from "../src/__tests__/helpers/native-run-log-database.js";
 
-const endpoint = process.env.PAPERCLIP_LOG_TEST_S3_ENDPOINT;
-const databaseUrl = process.env.PAPERCLIP_RUN_EVIDENCE_MIGRATION_DATABASE_URL;
+const endpoint = process.env.ORCHESTRATOR_LOG_TEST_S3_ENDPOINT;
+const databaseUrl = process.env.ORCHESTRATOR_RUN_EVIDENCE_MIGRATION_DATABASE_URL;
 if (
   !endpoint ||
   !databaseUrl ||
@@ -232,7 +232,7 @@ if (childMode) {
       ],
       {
         cwd: process.cwd(),
-        env: { ...process.env, PAPERCLIP_HOME: home },
+        env: { ...process.env, ORCHESTRATOR_HOME: home },
         stdio: ["ignore", "ignore", "pipe", "ipc"],
       },
     );
@@ -325,7 +325,7 @@ if (childMode) {
         "60000",
       ],
       {
-        env: { ...process.env, PAPERCLIP_RUNNER_BOOTSTRAP_TICKET: a.ready.ticket },
+        env: { ...process.env, ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET: a.ready.ticket },
         stdio: ["ignore", "ignore", "pipe"],
       },
     );

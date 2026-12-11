@@ -42,7 +42,7 @@ if (
   throw new Error(`Refusing unsafe provider-pack output path: ${outputRoot}`);
 }
 
-const temporaryParent = realpathSync(mkdtempSync(join(tmpdir(), "paperclip-provider-pack-")));
+const temporaryParent = realpathSync(mkdtempSync(join(tmpdir(), "orchestrator-provider-pack-")));
 const temporaryRoot = join(temporaryParent, "pack");
 
 function canonicalJson(value) {
@@ -215,7 +215,7 @@ try {
   writePortableExecutableShim(temporaryRoot, "opencode", "opencode-ai/bin/opencode.exe");
   writePortableCopilotShims(temporaryRoot);
   writePortableNodeShim("acpx", "acpx/dist/cli.js");
-  writePortableNodeShim("paperclip-runner-copilot-metadata-probe", "../dist/cli/copilot-metadata-probe.js");
+  writePortableNodeShim("orchestrator-runner-copilot-metadata-probe", "../dist/cli/copilot-metadata-probe.js");
   writePortableNodeShim(
     "claude-agent-acp",
     "@agentclientprotocol/claude-agent-acp/dist/index.js",
@@ -235,7 +235,7 @@ try {
       ".pnpm",
       "node_modules",
       "@cockpit-orchestrator",
-      "paperclip-runner",
+      "orchestrator-runner",
     ),
     { recursive: true, force: true },
   );
@@ -375,7 +375,7 @@ try {
     },
   };
   const manifest = {
-    schema: "paperclip-runner/remote-provider-pack/v1",
+    schema: "orchestrator-runner/remote-provider-pack/v1",
     digest: `sha256:${createHash("sha256")
       .update(canonicalJson(payload))
       .digest("hex")}`,

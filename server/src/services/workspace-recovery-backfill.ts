@@ -54,7 +54,7 @@ export async function adoptHistoricalWorkspaceRecoveries(db: Db) {
       eq(environmentLeases.companyId, run.companyId), eq(environmentLeases.heartbeatRunId, run.id),
       eq(environmentLeases.issueId, issue.id), eq(environmentLeases.leasePolicy, "retain_on_failure"),
     )).orderBy(asc(environmentLeases.id)).for("update");
-    const historicalWorkspaceSource = { schema: "paperclip.historical-workspace-source.v1", runId: run.id,
+    const historicalWorkspaceSource = { schema: "orchestrator.historical-workspace-source.v1", runId: run.id,
       leaseIds: retained.map(lease => lease.id) };
     const action = existing ?? (await tx.insert(issueRecoveryActions).values({
       companyId: run.companyId, sourceIssueId: issue.id, kind: "active_run_watchdog", ownerType: "system",
@@ -65,7 +65,7 @@ export async function adoptHistoricalWorkspaceRecoveries(db: Db) {
       // the current task's active approval/user-action owner.
       status: active || ["done", "cancelled"].includes(issue.status) ? "resolved" : "active",
       outcome: active ? "blocked" : null,
-      nextAction: "Paperclip owns preservation of this historical source.",
+      nextAction: "Orchestrator owns preservation of this historical source.",
       evidence: { runId: run.id, workspaceRestoreRecovery: current.resultJson?.workspaceRestoreRecovery,
         workspaceRestoreFailure: current.resultJson?.workspaceRestoreFailure, historicalWorkspaceSource,
         automaticRecovery: { replay: "blocked" } },

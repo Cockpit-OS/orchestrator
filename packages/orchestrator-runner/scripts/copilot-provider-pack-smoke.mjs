@@ -12,8 +12,8 @@ import { stopCopilotSmokeChild, withCopilotSmokeResources } from "./copilot-smok
 const pack = await realpath(resolve(process.argv[2] ?? "provider-pack"));
 const manifest = JSON.parse(await readFile(join(pack, "provider-pack.json"), "utf8"));
 // Bind the audited pack explicitly, just as the verified sidecar launcher does.
-process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT = pack;
-process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST = join(pack, "package.json");
+process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT = pack;
+process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST = join(pack, "package.json");
 const released = manifest.payload.providers?.copilot;
 const pending = manifest.payload.candidateProviders?.copilot;
 assert.notEqual(Boolean(released), Boolean(pending), "One Copilot asset registration is required");
@@ -80,7 +80,7 @@ await withCopilotSmokeResources(installation, async ({ lease, root, fixture, fix
       });
       child.stderr.on("data", chunk => { stderr = (stderr + chunk.toString("utf8")).slice(-16_384); });
     });
-    child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: 1, clientInfo: { name: "paperclip-pack-offline-smoke", version: "1" }, clientCapabilities: COPILOT_ACP_CLIENT_CAPABILITIES } })}\n`);
+    child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: 1, clientInfo: { name: "orchestrator-pack-offline-smoke", version: "1" }, clientCapabilities: COPILOT_ACP_CLIENT_CAPABILITIES } })}\n`);
     const result = await initialized;
     assert.equal(result.protocolVersion, 1);
     assert.equal(result.agentInfo?.version, "1.0.88");
@@ -95,7 +95,7 @@ await withCopilotSmokeResources(installation, async ({ lease, root, fixture, fix
       key === "command" && typeof value === "string" && value.endsWith("/distribution/copilot") ? "/fixture/verified/copilot" : value));
     const executable = await readFile(join(pack, candidate.path, "copilot"));
     process.stdout.write(`${JSON.stringify({
-      schema: "paperclip.copilot-provider-pack-smoke/v1", sourceRevision: manifest.payload.runnerSourceRevision,
+      schema: "orchestrator.copilot-provider-pack-smoke/v1", sourceRevision: manifest.payload.runnerSourceRevision,
       providerPackDigest: manifest.digest, platform: process.platform, architecture: process.arch,
       translatedIntel, initializeTimeoutMs,
       candidate, executableSha256: `sha256:${createHash("sha256").update(executable).digest("hex")}`,

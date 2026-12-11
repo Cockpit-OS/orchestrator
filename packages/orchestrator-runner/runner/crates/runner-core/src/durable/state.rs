@@ -467,7 +467,7 @@ impl DurableState {
             ));
         }
         let mut hasher = Sha256::new();
-        hasher.update(b"paperclip.executor-event.v1\0");
+        hasher.update(b"orchestrator.executor-event.v1\0");
         hasher.update(self.runner_instance_id.as_bytes());
         hasher.update(b"\0");
         hasher.update(executor_event_id.as_bytes());
@@ -1732,7 +1732,7 @@ impl std::fmt::Debug for IdentityOutputBuffer {
 
 impl IdentityOutputBuffer {
     fn redact(&mut self, stream: &str, payload: &Value, item_id: &str) -> Value {
-        let Ok(key) = std::env::var("PAPERCLIP_AGENT_PRIVATE_KEY") else {
+        let Ok(key) = std::env::var("ORCHESTRATOR_AGENT_PRIVATE_KEY") else {
             return payload.clone();
         };
         if key.is_empty() {
@@ -1966,7 +1966,7 @@ fn preserve_bounded_display_content(
         "runtime_request.created" | "runtime_request.expired" | "runtime_request.cancelled"
     ) {
         if let Some(input) = original.pointer("/request/input") {
-            if input.get("schema").and_then(Value::as_str) == Some("paperclip.question_set.v1") {
+            if input.get("schema").and_then(Value::as_str) == Some("orchestrator.question_set.v1") {
                 validate_question_set(input)
                     .map_err(|error| DurableRunnerError::invalid(error.to_string()))?;
                 let mut preserved = sanitize_bounded_display_value(input);
@@ -2057,7 +2057,7 @@ pub(crate) fn validate_semantic_tool_input(
             "semantic tool input exceeds the 480 KiB encrypted transport limit",
         ));
     }
-    if matches!(operation_id, "paperclip_finish" | "paperclip_block")
+    if matches!(operation_id, "orchestrator_finish" | "orchestrator_block")
         && input
             .get("summary")
             .and_then(Value::as_str)
@@ -2171,7 +2171,7 @@ pub(crate) fn redact_text(input: &str) -> String {
 }
 
 pub(crate) fn redact_agent_identity_text(input: &str) -> String {
-    let Ok(key) = std::env::var("PAPERCLIP_AGENT_PRIVATE_KEY") else {
+    let Ok(key) = std::env::var("ORCHESTRATOR_AGENT_PRIVATE_KEY") else {
         return input.to_owned();
     };
     if key.is_empty() {
@@ -2717,7 +2717,7 @@ mod tests {
         let markdown = format!("# Plan\n{}", "- step\n".repeat(2_000).trim_end());
         assert!(markdown.len() > 4096);
         let payload = json!({
-            "schema": "paperclip.plan.proposed.v1",
+            "schema": "orchestrator.plan.proposed.v1",
             "proposalId": "plan-1",
             "status": "completed",
             "markdown": markdown,
@@ -2955,7 +2955,7 @@ mod tests {
 
     fn temporary_directory(label: &str) -> PathBuf {
         std::env::temp_dir().join(format!(
-            "paperclip-runner-durable-{label}-{}",
+            "orchestrator-runner-durable-{label}-{}",
             std::process::id()
         ))
     }
@@ -3451,13 +3451,13 @@ mod tests {
         );
         let input = json!({"summary": summary});
         let once_sanitized_input =
-            validate_semantic_tool_input("paperclip_finish", &input).unwrap();
+            validate_semantic_tool_input("orchestrator_finish", &input).unwrap();
         let payload = json!({
             "semantic_tool": {
                 "schema": "paperclip.prp.semantic_tool.v1",
                 "schemaVersion": 1,
                 "phase": "input",
-                "operationId": "paperclip_finish",
+                "operationId": "orchestrator_finish",
                 "callId": "call-1",
                 "correlation": {
                     "runId": "run_1",
@@ -3542,13 +3542,13 @@ mod tests {
         small_frame.max_frame_bytes = 8_000;
         let mut state = DurableState::new(&small_frame);
         let long_input = json!({"summary": "C".repeat(12_000)});
-        let safe_input = validate_semantic_tool_input("paperclip_finish", &long_input).unwrap();
+        let safe_input = validate_semantic_tool_input("orchestrator_finish", &long_input).unwrap();
         let exact_payload = json!({
             "semantic_tool": {
                 "schema": "paperclip.prp.semantic_tool.v1",
                 "schemaVersion": 1,
                 "phase": "input",
-                "operationId": "paperclip_finish",
+                "operationId": "orchestrator_finish",
                 "content": {
                     "digest": semantic_value_digest(&safe_input),
                 },
@@ -3566,7 +3566,7 @@ mod tests {
             .to_string()
             .contains("transport frame limit"));
         assert!(validate_semantic_tool_input(
-            "paperclip_finish",
+            "orchestrator_finish",
             &json!({"summary": "C".repeat(MAX_COMPLETION_SUMMARY_CHARS + 1)}),
         )
         .unwrap_err()
@@ -3581,7 +3581,7 @@ mod tests {
             "semantic_tool": {
                 "schema": "paperclip.prp.semantic_tool.tampered",
                 "phase": "input",
-                "operationId": "paperclip_finish",
+                "operationId": "orchestrator_finish",
                 "content": {"digest": original_digest.clone()},
                 "input": once_sanitized,
             },
@@ -3656,7 +3656,7 @@ mod tests {
         let text = "  Editable draft 漢字\n".repeat(1_000);
         state.enqueue_event(&config, "runtime_request.created", EventPriority::P0, json!({
             "request": {"schema":"paperclip.runtime_request.v2", "requestKind":"runtime", "requestId":"edit-1",
-                "type":"input", "status":"pending", "input":{"schema":"paperclip.question_set.v1", "questions":[{
+                "type":"input", "status":"pending", "input":{"schema":"orchestrator.question_set.v1", "questions":[{
                     "id":"draft", "prompt":"Edit", "answerMode":"text", "required":true, "initialText":text
                 }]}}
         })).unwrap();
@@ -3689,7 +3689,7 @@ mod tests {
                         "status": "pending",
                         "prompt": "Choose one.",
                         "input": {
-                            "schema": "paperclip.question_set.v1",
+                            "schema": "orchestrator.question_set.v1",
                             "title": "token=question-set-secret",
                             "questions": [{
                                 "id": "stable-question-id",
@@ -3755,7 +3755,7 @@ mod tests {
         let mut state = DurableState::new(&config);
         let text = "Review 漢字\n".repeat(2_000);
         let input = json!({
-            "schema":"paperclip.question_set.v1",
+            "schema":"orchestrator.question_set.v1",
             "description":text,
             "questions":[{"id":"revision-123","prompt":"Approve?","required":true,"answerMode":"single_select","options":[{"id":"accept","label":"Accept"},{"id":"reject","label":"Reject"}]}]
         });
@@ -3777,7 +3777,7 @@ mod tests {
             .ends_with("…[truncated]"));
 
         state.enqueue_event(&config, "tool.execution.completed", EventPriority::P1, json!({
-            "schema":"paperclip.tool.execution.v1","executionId":"tool-1","transport":"builtin","operation":"read","status":"completed",
+            "schema":"orchestrator.tool.execution.v1","executionId":"tool-1","transport":"builtin","operation":"read","status":"completed",
             "output":text,"outputBytes":text.len(),"outputTruncated":false,"outputDigest":null
         })).unwrap();
         let stored = state.outbox[1]
@@ -3837,7 +3837,7 @@ mod tests {
                         "status": "pending",
                         "prompt": "Choose one.",
                         "input": {
-                            "schema": "paperclip.question_set.v1",
+                            "schema": "orchestrator.question_set.v1",
                             "questions": [{
                                 "id": "token=question-secret",
                                 "prompt": "Choose one.",
@@ -4091,7 +4091,7 @@ mod tests {
             "token arbitrary",
             "one-token rule",
             "executor.customTools.integrations.list",
-            "paperclip.question_set.v1",
+            "orchestrator.question_set.v1",
             "aaaaaaaa.bbbbbbbb.cccccccc",
             "plan.security.credentials.md",
         ] {
@@ -4510,15 +4510,15 @@ mod tests {
         let body = format!("{prefix}{}", "A".repeat(64 - prefix.len()));
         let key = format!("-----BEGIN PRIVATE KEY-----\n{body}\n-----END PRIVATE KEY-----\n");
         // Give only this subprocess the key; do not race other tests' environment.
-        if std::env::var_os("PAPERCLIP_IDENTITY_TRUNCATION_TEST").is_none() {
+        if std::env::var_os("ORCHESTRATOR_IDENTITY_TRUNCATION_TEST").is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args([
                     "--exact",
                     "durable::state::tests::identity_redaction_precedes_multibyte_truncation",
                     "--nocapture",
                 ])
-                .env("PAPERCLIP_IDENTITY_TRUNCATION_TEST", "1")
-                .env("PAPERCLIP_AGENT_PRIVATE_KEY", &key)
+                .env("ORCHESTRATOR_IDENTITY_TRUNCATION_TEST", "1")
+                .env("ORCHESTRATOR_AGENT_PRIVATE_KEY", &key)
                 .output()
                 .unwrap();
             assert!(

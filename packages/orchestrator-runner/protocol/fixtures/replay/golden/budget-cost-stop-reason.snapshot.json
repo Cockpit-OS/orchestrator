@@ -33,7 +33,7 @@
   "items": [],
   "requests": [],
   "proposedResult": {
-    "schema": "paperclip.run_result.v1",
+    "schema": "orchestrator.run_result.v1",
     "reportedWorkDisposition": "blocked",
     "summary": "The actor budget reached its hard limit.",
     "completionClaim": {
@@ -62,7 +62,7 @@
       "reasonCode": "budget_hard_stop",
       "owner": {
         "kind": "system",
-        "name": "Paperclip budget policy"
+        "name": "Orchestrator budget policy"
       },
       "unblockAction": "Raise the actor budget or wait for the monthly reset.",
       "scope": "task_wide"

@@ -12,7 +12,7 @@ import { markExecutionReconciliation, validateExecutionReconciliation } from "./
 import { remoteTerminationReceipt } from "./remote-execution-termination.js";
 import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 
-const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
+const external = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("retained workspace repair admission", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
@@ -84,7 +84,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const f = await seed();
     const [action] = await db.select().from(issueRecoveryActions).where(eq(issueRecoveryActions.id, f.actionId));
     await db.update(issueRecoveryActions).set({ evidence: { ...action.evidence, workspaceRecovery: {
-      schema: "paperclip.workspace-recovery.v1", runId: f.sourceRunId, status: "recovering",
+      schema: "orchestrator.workspace-recovery.v1", runId: f.sourceRunId, status: "recovering",
       stage: "restoring_files", attempt: 1, requestIds: [],
     } } }).where(eq(issueRecoveryActions.id, f.actionId));
     expect(await getExecutionBlocker(db, f.companyId, f.issueId)).toMatchObject({

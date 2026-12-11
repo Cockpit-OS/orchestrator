@@ -10,20 +10,20 @@ import { createHash } from "node:crypto";
 import type { PrpStructuredRunResult, PrpTerminalState } from "../protocol/replay-contract.js";
 import { explicitTaskSkillNames, parseNativeRuntimeContext, type NativeRuntimeContextSnapshot } from "./runtime-context.js";
 
-export const NATIVE_EXECUTION_INPUT_SCHEMA_V1 = "paperclip.native-execution-input.v1" as const;
-export const NATIVE_EXECUTION_INPUT_SCHEMA_V2 = "paperclip.native-execution-input.v2" as const;
-export const NATIVE_EXECUTION_INPUT_SCHEMA_V3 = "paperclip.native-execution-input.v3" as const;
-export const NATIVE_EXECUTION_INPUT_SCHEMA_V10 = "paperclip.native-execution-input.v10" as const;
-export const NATIVE_EXECUTION_INPUT_SCHEMA_V9 = "paperclip.native-execution-input.v9" as const;
-export const NATIVE_EXECUTION_INPUT_SCHEMA_V8 = "paperclip.native-execution-input.v8" as const;
-export const NATIVE_EXECUTION_INPUT_SCHEMA_V6 = "paperclip.native-execution-input.v6" as const;
-export const NATIVE_EXECUTION_INPUT_SCHEMA_V4 = "paperclip.native-execution-input.v4" as const;
-export const NATIVE_EXECUTION_INPUT_SCHEMA = "paperclip.native-execution-input.v5" as const;
-export const NATIVE_EXECUTION_INPUT_SCHEMA_V7 = "paperclip.native-execution-input.v7" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA_V1 = "orchestrator.native-execution-input.v1" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA_V2 = "orchestrator.native-execution-input.v2" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA_V3 = "orchestrator.native-execution-input.v3" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA_V10 = "orchestrator.native-execution-input.v10" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA_V9 = "orchestrator.native-execution-input.v9" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA_V8 = "orchestrator.native-execution-input.v8" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA_V6 = "orchestrator.native-execution-input.v6" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA_V4 = "orchestrator.native-execution-input.v4" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA = "orchestrator.native-execution-input.v5" as const;
+export const NATIVE_EXECUTION_INPUT_SCHEMA_V7 = "orchestrator.native-execution-input.v7" as const;
 export type NativeHomeMode = "isolated" | "preconfigured";
-export const NATIVE_MODEL_ENVELOPE_SCHEMA_V1 = "paperclip.native-model-envelope.v1" as const;
-export const NATIVE_MODEL_ENVELOPE_SCHEMA_V2 = "paperclip.native-model-envelope.v2" as const;
-export const NATIVE_MODEL_ENVELOPE_SCHEMA = "paperclip.native-model-envelope.v3" as const;
+export const NATIVE_MODEL_ENVELOPE_SCHEMA_V1 = "orchestrator.native-model-envelope.v1" as const;
+export const NATIVE_MODEL_ENVELOPE_SCHEMA_V2 = "orchestrator.native-model-envelope.v2" as const;
+export const NATIVE_MODEL_ENVELOPE_SCHEMA = "orchestrator.native-model-envelope.v3" as const;
 export const NATIVE_SESSION_IDLE_TIMEOUT_MAX_MS = 86_400_000;
 
 export type NativeExecutionMode = "default" | "plan";
@@ -101,7 +101,7 @@ function isNativeAcpxAgent(value: unknown): value is NativeAcpxAgent {
 }
 export type NativeCodexApprovalPolicy = "never" | "on-request" | "untrusted";
 export type NativeOpenCodePermissionMode = "allow" | "ask" | "deny";
-export type NativeAcpxPermissionMode = "approve-all" | "approve-paperclip" | "approve-reads" | "deny-all";
+export type NativeAcpxPermissionMode = "approve-all" | "approve-orchestrator" | "approve-reads" | "deny-all";
 export type NativeCursorMode = "agent" | "plan" | "ask";
 
 /** Decodable history; current immutable admission comes from the shared manifest. */
@@ -293,7 +293,7 @@ export type NativeExecutionInput = NativeExecutionInputV1 | NativeExecutionInput
 export interface NativeModelEnvelopeV1 {
   schema: typeof NATIVE_MODEL_ENVELOPE_SCHEMA_V1;
   task: NativeExecutionInputV1["task"];
-  /** Remote providers have no Paperclip workspace mounted in their service. */
+  /** Remote providers have no Orchestrator workspace mounted in their service. */
   workspace: Pick<NativeExecutionInputV1["workspace"], "cwd"> | null;
   completionContract: StrictCompletionContractInput;
   interactionResponses: NativeInteractionResponseEnvelope[];
@@ -372,7 +372,7 @@ function nullableText(value: unknown, path: string): string | null {
 }
 
 /**
- * Strictly validates the closed Paperclip-to-runner launch contract. This is
+ * Strictly validates the closed Orchestrator-to-runner launch contract. This is
  * intentionally not an extensible metadata bag: new fields require a contract
  * revision and an explicit security review.
  */
@@ -729,8 +729,8 @@ export function parseNativeExecutionInput(value: unknown): NativeExecutionInput 
       throw new NativeExecutionInputError("input.provider.agent must name a registered ACPX profile");
     }
     if (isV4) {
-      if (provider.permissionMode !== "approve-all" && provider.permissionMode !== "approve-paperclip" && provider.permissionMode !== "approve-reads" && provider.permissionMode !== "deny-all") {
-        throw new NativeExecutionInputError("input.provider.permissionMode must be approve-all, approve-paperclip, approve-reads, or deny-all");
+      if (provider.permissionMode !== "approve-all" && provider.permissionMode !== "approve-orchestrator" && provider.permissionMode !== "approve-reads" && provider.permissionMode !== "deny-all") {
+        throw new NativeExecutionInputError("input.provider.permissionMode must be approve-all, approve-orchestrator, approve-reads, or deny-all");
       }
     } else if (provider.permissionPolicy !== "interactive") {
       throw new NativeExecutionInputError("input.provider.permissionPolicy must be interactive");
@@ -983,7 +983,7 @@ function parseCompletionSources(value: unknown): NativeCompletionSources {
 }
 
 export interface NativeContinuationEnvelope {
-  schema: "paperclip.native-continuation.v1";
+  schema: "orchestrator.native-continuation.v1";
   events: string;
   completion: { revision: string; criterionIds: string[]; instruction: string };
 }
@@ -993,12 +993,12 @@ export function buildNativeModelEnvelope(input: NativeExecutionInput): NativeMod
 export function buildNativeModelEnvelope(input: NativeExecutionInput, options?: { resumedSession: boolean }): NativeModelEnvelopeV1 | NativeModelEnvelopeV2 | NativeModelEnvelopeV3 | NativeContinuationEnvelope {
   if (options?.resumedSession && "continuationPrompt" in input && input.continuationPrompt) {
     return {
-      schema: "paperclip.native-continuation.v1",
+      schema: "orchestrator.native-continuation.v1",
       events: input.continuationPrompt,
       completion: {
         revision: input.completionContract.contract.revision,
         criterionIds: input.completionContract.contract.criteria.map((criterion) => criterion.id),
-        instruction: "Before ending this turn, obtain one accepted paperclip_finish or paperclip_block result. Earlier reports belong to earlier turns; a final message alone does not complete this turn.",
+        instruction: "Before ending this turn, obtain one accepted orchestrator_finish or orchestrator_block result. Earlier reports belong to earlier turns; a final message alone does not complete this turn.",
       },
     };
   }

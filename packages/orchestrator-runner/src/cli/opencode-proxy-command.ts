@@ -15,13 +15,13 @@ import {
 import { basename, dirname, isAbsolute } from "node:path";
 
 export const TRUSTED_OPENCODE_EXECUTABLE_ARG =
-  "--paperclip-trusted-opencode-executable";
+  "--orchestrator-trusted-opencode-executable";
 
 export function withoutAmbientOpenCodeCommand(
   environment: NodeJS.ProcessEnv,
 ): NodeJS.ProcessEnv {
   const sanitized = { ...environment };
-  delete sanitized.PAPERCLIP_OPENCODE_COMMAND;
+  delete sanitized.ORCHESTRATOR_OPENCODE_COMMAND;
   return sanitized;
 }
 
@@ -77,7 +77,7 @@ export function trustedOpenCodeLaunchBinding(
     }
     if (!snapshotIsValid) {
       throw new Error(
-        `OpenCode ${QUALIFIED_OPENCODE_VERSION} runner-owned executable binding is unavailable; refusing ambient PATH or PAPERCLIP_OPENCODE_COMMAND fallback`,
+        `OpenCode ${QUALIFIED_OPENCODE_VERSION} runner-owned executable binding is unavailable; refusing ambient PATH or ORCHESTRATOR_OPENCODE_COMMAND fallback`,
       );
     }
     return metadata!;
@@ -86,7 +86,7 @@ export function trustedOpenCodeLaunchBinding(
     process.platform === "darwin" &&
     isAbsolute(command) &&
     basename(command) === "launch" &&
-    /^\.paperclip-verified-executable-[0-9a-f]{32}$/.test(
+    /^\.orchestrator-verified-executable-[0-9a-f]{32}$/.test(
       basename(dirname(command)),
     )
   ) {
@@ -96,7 +96,7 @@ export function trustedOpenCodeLaunchBinding(
       sourceFd = openSync(command, "r");
     } catch {
       throw new Error(
-        `OpenCode ${QUALIFIED_OPENCODE_VERSION} runner-owned executable binding is unavailable; refusing ambient PATH or PAPERCLIP_OPENCODE_COMMAND fallback`,
+        `OpenCode ${QUALIFIED_OPENCODE_VERSION} runner-owned executable binding is unavailable; refusing ambient PATH or ORCHESTRATOR_OPENCODE_COMMAND fallback`,
       );
     }
     const sourceMetadata = fstatSync(sourceFd);
@@ -106,7 +106,7 @@ export function trustedOpenCodeLaunchBinding(
     ) {
       closeSync(sourceFd);
       throw new Error(
-        `OpenCode ${QUALIFIED_OPENCODE_VERSION} runner-owned executable binding is unavailable; refusing ambient PATH or PAPERCLIP_OPENCODE_COMMAND fallback`,
+        `OpenCode ${QUALIFIED_OPENCODE_VERSION} runner-owned executable binding is unavailable; refusing ambient PATH or ORCHESTRATOR_OPENCODE_COMMAND fallback`,
       );
     }
     try {
@@ -202,6 +202,6 @@ export function trustedOpenCodeLaunchBinding(
     };
   }
   throw new Error(
-    `OpenCode ${QUALIFIED_OPENCODE_VERSION} runner-owned executable binding is unavailable; refusing ambient PATH or PAPERCLIP_OPENCODE_COMMAND fallback`,
+    `OpenCode ${QUALIFIED_OPENCODE_VERSION} runner-owned executable binding is unavailable; refusing ambient PATH or ORCHESTRATOR_OPENCODE_COMMAND fallback`,
   );
 }

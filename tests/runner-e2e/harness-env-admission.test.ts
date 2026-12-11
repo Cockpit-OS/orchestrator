@@ -9,8 +9,8 @@ afterEach(() => { vi.doUnmock(profilesModule); vi.resetModules(); });
 it("uses normal production admission for the current qualified Copilot profile", async () => {
   expect(QUALIFIED_ACPX_PROFILES.copilot.qualificationStatus).toBeUndefined();
   const { buildRunnerE2EProcessEnvironment } = await import("./harness-env.js");
-  expect(buildRunnerE2EProcessEnvironment({ PAPERCLIP_RUNNER_ACPX_QUALIFICATION: "ambient" }, [copilot])
-    .PAPERCLIP_RUNNER_ACPX_QUALIFICATION).toBeUndefined();
+  expect(buildRunnerE2EProcessEnvironment({ ORCHESTRATOR_RUNNER_ACPX_QUALIFICATION: "ambient" }, [copilot])
+    .ORCHESTRATOR_RUNNER_ACPX_QUALIFICATION).toBeUndefined();
 });
 
 it("retains exact, explicit admission when a future profile is pending", async () => {
@@ -19,8 +19,8 @@ it("retains exact, explicit admission when a future profile is pending", async (
     copilot: { ...actual.QUALIFIED_ACPX_PROFILES.copilot, qualificationStatus: "pending" } } }));
   vi.resetModules();
   const { buildRunnerE2EProcessEnvironment } = await import("./harness-env.js");
-  const env = buildRunnerE2EProcessEnvironment({ PAPERCLIP_RUNNER_ACPX_QUALIFICATION: "ambient" }, [copilot]);
-  expect(JSON.parse(env.PAPERCLIP_RUNNER_ACPX_QUALIFICATION!)).toEqual([{ agent: "copilot", model: copilot.profile.model }]);
+  const env = buildRunnerE2EProcessEnvironment({ ORCHESTRATOR_RUNNER_ACPX_QUALIFICATION: "ambient" }, [copilot]);
+  expect(JSON.parse(env.ORCHESTRATOR_RUNNER_ACPX_QUALIFICATION!)).toEqual([{ agent: "copilot", model: copilot.profile.model }]);
   expect(() => buildRunnerE2EProcessEnvironment({}, [{ ...copilot, suite: { ...copilot.suite, manualOnly: false } }])).toThrow("explicit");
   expect(() => buildRunnerE2EProcessEnvironment({}, [{ ...copilot, suite: { ...copilot.suite, id: "unrelated-suite" } }])).toThrow("explicit");
   expect(() => buildRunnerE2EProcessEnvironment({}, [copilot, { ...copilot, profile: { ...copilot.profile, model: "conflicting-model" } }])).toThrow("Conflicting");
@@ -29,9 +29,9 @@ it("retains exact, explicit admission when a future profile is pending", async (
 it("strips ambient candidate startup records and never authorizes pending Kimi through the old model allowlist", async () => {
   const { buildRunnerE2EProcessEnvironment, buildOrchestratorServerEnvironment } = await import("./harness-env.js");
   const kimi = runnerMatrix.find(row => row.suite.id === "kimi-qualification")!;
-  const ambient = { PAPERCLIP_ACPX_CANDIDATE_ADMISSION: "forged", PAPERCLIP_RUNNER_ACPX_QUALIFICATION: "forged" };
+  const ambient = { ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION: "forged", ORCHESTRATOR_RUNNER_ACPX_QUALIFICATION: "forged" };
   const env = buildRunnerE2EProcessEnvironment(ambient, [kimi]);
-  expect(env.PAPERCLIP_ACPX_CANDIDATE_ADMISSION).toBeUndefined();
-  expect(env.PAPERCLIP_RUNNER_ACPX_QUALIFICATION).toBeUndefined();
-  expect(buildOrchestratorServerEnvironment(ambient).PAPERCLIP_ACPX_CANDIDATE_ADMISSION).toBeUndefined();
+  expect(env.ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION).toBeUndefined();
+  expect(env.ORCHESTRATOR_RUNNER_ACPX_QUALIFICATION).toBeUndefined();
+  expect(buildOrchestratorServerEnvironment(ambient).ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION).toBeUndefined();
 });

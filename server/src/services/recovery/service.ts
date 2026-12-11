@@ -213,7 +213,7 @@ export const ACTIVE_RUN_OUTPUT_CRITICAL_THRESHOLD_MS = 15 * 60 * 1000;
 export const ACTIVE_RUN_OUTPUT_CONTINUE_REARM_MS = 30 * 60 * 1000;
 const STRANDED_ISSUE_RECOVERY_ORIGIN_KIND =
   RECOVERY_ORIGIN_KINDS.strandedIssueRecovery;
-const DEFERRED_WAKE_CONTEXT_KEY = "_paperclipWakeContext";
+const DEFERRED_WAKE_CONTEXT_KEY = "_orchestratorWakeContext";
 const EXECUTION_REVIEW_PARTICIPANT_RECOVERY_REASON =
   "execution_review_participant_recovery";
 const STRANDED_BOARD_ESCALATION_POLICY = "board_escalation_no_takeover_v1";
@@ -1320,7 +1320,7 @@ export function recoveryService(
     const terminal = parseObject(envelope.terminal);
     const continuation = parseObject(result.continuation);
     if (
-      result.schema !== "paperclip.run_result.v1" ||
+      result.schema !== "orchestrator.run_result.v1" ||
       result.reportedWorkDisposition !== "yielded" ||
       continuation.kind !== "response_wake" ||
       !readNonEmptyString(continuation.idempotencyKey) ||
@@ -1428,9 +1428,9 @@ export function recoveryService(
       if (
         error instanceof Error &&
         [
-          "paperclip_runner_chat_attachment_binding_denied",
-          "paperclip_runner_chat_attachment_destination_denied",
-          "paperclip_runner_chat_attachment_principal_denied",
+          "orchestrator_runner_chat_attachment_binding_denied",
+          "orchestrator_runner_chat_attachment_destination_denied",
+          "orchestrator_runner_chat_attachment_principal_denied",
         ].includes(error.message)
       )
         return false;
@@ -1563,7 +1563,7 @@ export function recoveryService(
     const terminal = parseObject(envelope.terminal);
     const blocker = parseObject(result.blocker);
     if (
-      result.schema !== "paperclip.run_result.v1" ||
+      result.schema !== "orchestrator.run_result.v1" ||
       result.reportedWorkDisposition !== "blocked" ||
       terminal.runTerminalState !== "succeeded" ||
       terminal.reportedWorkDisposition !== "blocked" ||

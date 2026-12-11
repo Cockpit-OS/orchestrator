@@ -119,7 +119,7 @@ async function buildSkillEntry(
     origin: "user_installed",
     originLabel: "Hermes skill",
     locationLabel: `~/.hermes/skills/${categoryPath}`,
-    readOnly: true, // Hermes manages its own skills — Paperclip can't toggle them
+    readOnly: true, // Hermes manages its own skills — Orchestrator can't toggle them
     sourcePath: skillMdPath,
     targetPath: null,
     detail: description,
@@ -134,7 +134,7 @@ async function buildHermesSkillSnapshot(config: Record<string, unknown>): Promis
   const home = resolveHermesHome(config);
   const hermesSkillsHome = path.join(home, "skills");
 
-  // 1. Scan Paperclip-managed skills (bundled with the adapter)
+  // 1. Scan Orchestrator-managed skills (bundled with the adapter)
   const orchestratorEntries = await readOrchestratorRuntimeSkillEntries(config, __moduleDir);
   const desiredSkills = resolveLegacyOrchestratorDesiredSkillNames(config, orchestratorEntries);
   const desiredSet = new Set(desiredSkills);
@@ -148,7 +148,7 @@ async function buildHermesSkillSnapshot(config: Record<string, unknown>): Promis
   const entries: AdapterSkillEntry[] = [];
   const warnings: string[] = [];
 
-  // Paperclip-managed skills
+  // Orchestrator-managed skills
   for (const entry of orchestratorEntries) {
     const desired = desiredSet.has(entry.key);
     entries.push({
@@ -179,7 +179,7 @@ async function buildHermesSkillSnapshot(config: Record<string, unknown>): Promis
   for (const desiredSkill of desiredSkills) {
     if (availableByKey.has(desiredSkill) || hermesKeys.has(desiredSkill)) continue;
     warnings.push(
-      `Desired skill "${desiredSkill}" is not available in Paperclip or Hermes skills.`,
+      `Desired skill "${desiredSkill}" is not available in Orchestrator or Hermes skills.`,
     );
     entries.push({
       key: desiredSkill,
@@ -193,7 +193,7 @@ async function buildHermesSkillSnapshot(config: Record<string, unknown>): Promis
       sourcePath: null,
       targetPath: null,
       detail:
-        "Cannot find this skill in Paperclip or ~/.hermes/skills/.",
+        "Cannot find this skill in Orchestrator or ~/.hermes/skills/.",
     });
   }
 

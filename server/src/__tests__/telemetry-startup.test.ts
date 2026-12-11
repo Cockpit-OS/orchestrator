@@ -22,10 +22,10 @@ describe("server telemetry startup", () => {
   beforeEach(() => {
     vi.resetModules();
     stateFactory.mockClear();
-    for (const key of ["CI", "CONTINUOUS_INTEGRATION", "BUILD_NUMBER", "GITHUB_ACTIONS", "GITLAB_CI", "PAPERCLIP_TELEMETRY_DISABLED", "DO_NOT_TRACK"]) {
+    for (const key of ["CI", "CONTINUOUS_INTEGRATION", "BUILD_NUMBER", "GITHUB_ACTIONS", "GITLAB_CI", "ORCHESTRATOR_TELEMETRY_DISABLED", "DO_NOT_TRACK"]) {
       vi.stubEnv(key, "");
     }
-    vi.stubEnv("PAPERCLIP_TELEMETRY_ENDPOINT", "http://localhost:9999/ingest");
+    vi.stubEnv("ORCHESTRATOR_TELEMETRY_ENDPOINT", "http://localhost:9999/ingest");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true }));
   });
 
@@ -99,7 +99,7 @@ describe("server telemetry startup", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it.each(["PAPERCLIP_TELEMETRY_DISABLED", "DO_NOT_TRACK", "CI", "GITHUB_ACTIONS"])(
+  it.each(["ORCHESTRATOR_TELEMETRY_DISABLED", "DO_NOT_TRACK", "CI", "GITHUB_ACTIONS"])(
     "respects %s before creating the client or state",
     async (key) => {
       vi.stubEnv(key, "1");

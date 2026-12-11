@@ -101,7 +101,7 @@ describe("preserved native response wait", () => {
       .where(eq(chatConversations.id, f.conversationId));
     const contractId = randomUUID(), sourceInstanceId = randomUUID(), identityId = randomUUID();
     await db.insert(completionContracts).values({ id: contractId, companyId: f.companyId, issueId: f.issueId,
-      revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "preserved-wait-test",
+      revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "preserved-wait-test",
       risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: CONTROL_PLANE_CONFORMANCE_RESULT.completionClaim.contractRevision,
         objective: "Review the requested change", criteria: [{ id: "objective", requirement: "Review the change" }] },
@@ -254,7 +254,7 @@ describe("preserved native response wait", () => {
     }
     if (scenario === "saved_chat_retry") {
       retryRequestId = randomUUID();
-      const payload = { issueId: f.issueId, taskRetry: { schema: "paperclip.task-retry.v1", generationId: retryRequestId,
+      const payload = { issueId: f.issueId, taskRetry: { schema: "orchestrator.task-retry.v1", generationId: retryRequestId,
         sourceRunId: f.runId, actorId: f.userId, actorSource: "local_implicit", strategy: "evaluate" } };
       expect(readTaskRetryIntent(payload)?.sourceRunId).toBe(f.runId);
       await db.insert(agentWakeupRequests).values({ id: retryRequestId, companyId: f.companyId, agentId: f.agentId,
@@ -280,7 +280,7 @@ describe("preserved native response wait", () => {
     if (scenario === "stop") {
       const [current] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.runId));
       await db.update(heartbeatRuns).set({ resultJson: { ...current.resultJson,
-        nativeCancellation: { schema: "paperclip.native-cancellation.v1", companyId: f.companyId,
+        nativeCancellation: { schema: "orchestrator.native-cancellation.v1", companyId: f.companyId,
           issueId: f.issueId, runId: f.runId, scope: "run", dispatchState: "requested" } } }).where(eq(heartbeatRuns.id, f.runId));
     }
     if (scenario === "cancelled_run") await db.update(heartbeatRuns).set({ status: "cancelled" }).where(eq(heartbeatRuns.id, f.runId));
@@ -459,7 +459,7 @@ describe("preserved native response wait", () => {
       expect(await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.companyId, f.companyId))).toHaveLength(0);
     }, 60_000);
 
-  it.each(["paperclip.native-workspace-sync/v1", "paperclip.native-workspace-sync/v2"])(
+  it.each(["orchestrator.native-workspace-sync/v1", "orchestrator.native-workspace-sync/v2"])(
     "recognizes the existing finalized export receipt schema %s", async schema => {
       const f = await recovered("export_retry_defer");
       const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.runId));
@@ -583,7 +583,7 @@ describe("preserved native response wait", () => {
       agentId: f.agentId, runtimeMode: "native", status: "running", nativePhase: "observed" });
     const [workspace] = await db.insert(executionWorkspaces).values({ companyId: f.companyId, sourceIssueId: f.issueId,
       mode: "task", strategyType: "isolated", name: "Retained generations", metadata: { remoteWorkspace: {
-        schema: "paperclip.remote-workspace.v1", epoch: 2, snapshotId: currentSnapshotId,
+        schema: "orchestrator.remote-workspace.v1", epoch: 2, snapshotId: currentSnapshotId,
         source: { kind: "empty" }, location, writerRunId: newerId, dirty: true } } }).returning();
     expect(readRemoteWorkspaceAuthority(workspace.metadata)?.writerRunId).toBe(newerId);
     const [oldSave, newSave] = await db.insert(workspaceOperations).values([
@@ -603,7 +603,7 @@ describe("preserved native response wait", () => {
       storage: "remote_workspace", snapshotId, generation: 2, epoch: 1, sha256: "a".repeat(64) } })
       .where(eq(workspaceOperations.id, operationId));
     await db.update(heartbeatRuns).set({ runnerProfileJson: { remoteWorkspace: {
-      schema: "paperclip.remote-workspace-run.v1", workspaceId: workspace.id, ...location,
+      schema: "orchestrator.remote-workspace-run.v1", workspaceId: workspace.id, ...location,
       epoch: 1, state: "saved", snapshotId } } }).where(eq(heartbeatRuns.id, f.runId));
     await db.update(issues).set({ status: "in_progress", executionRunId: newerId }).where(eq(issues.id, f.issueId));
     const [beforeIssue] = await db.select().from(issues).where(eq(issues.id, f.issueId));

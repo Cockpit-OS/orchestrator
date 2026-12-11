@@ -5,7 +5,7 @@
 Orchestrator Evals consumes two explicit App artifacts:
 
 1. a packed/released `@cockpit-orchestrator/orchestrator-runner` package; and
-2. an explicit `paperclip-runnerd` executable path plus its
+2. an explicit `orchestrator-runnerd` executable path plus its
    `sha256:<lowercase hex>` digest.
 
 The consumer must not import App source paths, search a workspace for a binary,
@@ -33,15 +33,15 @@ provider process starts:
 | PRP | Package, runnerd, and consumer version ranges have a common version. |
 | Semantic catalog | Contract version and canonical content digest both match. |
 | Harness driver | Contract and negotiated PRP versions match and every required capability is explicitly true. |
-| Native output | Consumer and runnerd both select `paperclip-runner/native-execution/v1`. |
+| Native output | Consumer and runnerd both select `orchestrator-runner/native-execution/v1`. |
 
-Failures use `paperclip_runner_eval_incompatible` and include all detected
+Failures use `orchestrator_runner_eval_incompatible` and include all detected
 component issues with expected and received values. A catalog, driver, or PRP
 mismatch cannot degrade into an attempted run.
 
 ## Native attempt bundle
 
-`paperclip-runner/native-execution/v1` is the App-owned raw attempt. Its checked
+`orchestrator-runner/native-execution/v1` is the App-owned raw attempt. Its checked
 schema is `protocol/schemas/native-execution.schema.json`; the no-spend seeded
 fixture is `protocol/fixtures/evals/native-execution-seeded.json`.
 
@@ -106,14 +106,14 @@ Run it with:
 pnpm --filter @cockpit-orchestrator/orchestrator-runner check:clean-consumers
 ```
 
-Set `PAPERCLIP_CLEAN_CONSUMER_OUTPUT_DIR` to retain the qualifying inputs and
+Set `ORCHESTRATOR_CLEAN_CONSUMER_OUTPUT_DIR` to retain the qualifying inputs and
 machine-readable proof outside the temporary consumer. The output contains the
 package tarball, platform-named release runnerd, `SHA256SUMS`, and
-`paperclip-runner-consumer-conformance.json`. That record is produced by the clean
+`orchestrator-runner-consumer-conformance.json`. That record is produced by the clean
 consumer after it imports only the packed package, resolves the explicit binary
 and digest, and completes deterministic conformance without provider calls.
 
 ```sh
-PAPERCLIP_CLEAN_CONSUMER_OUTPUT_DIR=/absolute/release/directory \
+ORCHESTRATOR_CLEAN_CONSUMER_OUTPUT_DIR=/absolute/release/directory \
   pnpm --filter @cockpit-orchestrator/orchestrator-runner check:clean-consumers
 ```

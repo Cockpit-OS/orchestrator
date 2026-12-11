@@ -24,13 +24,13 @@ A cross-check of all named pipeline tests in server, CLI, UI, shared, DB-schema,
 
 Local database tests and production mutations were deliberately not started. The host still has 31 allocated SysV shared-memory IDs against `kern.sysv.shmmni = 32`. A prior isolated initdb failed with `could not create shared memory segment: No space left on device`. One remaining slot is not clear test headroom. No global IPC resource or other owner's process was changed.
 
-Passed: `pnpm --config.manage-package-manager-versions=false --filter @paperclipai/server typecheck` (exit 0), including required Runner vendor and shared/plugin build dependencies. Passed: TypeScript AST/syntax validation, all 19 cases retained, all other 18 declarations AST-equivalent, and reversal of the two scalar edits plus the two added assertion lines exactly reconstructs the original test bytes. Passed: `git diff --check` and exact two-file scope review. Production source remains unchanged. The server typecheck excludes test files; the AST/syntax check separately covers this test edit.
+Passed: `pnpm --config.manage-package-manager-versions=false --filter @cockpit-orchestrator/server typecheck` (exit 0), including required Runner vendor and shared/plugin build dependencies. Passed: TypeScript AST/syntax validation, all 19 cases retained, all other 18 declarations AST-equivalent, and reversal of the two scalar edits plus the two added assertion lines exactly reconstructs the original test bytes. Passed: `git diff --check` and exact two-file scope review. Production source remains unchanged. The server typecheck excludes test files; the AST/syntax check separately covers this test edit.
 
 Local owner, sibling, full tests, mutation proofs, and causal timing remain unverified. The authorized stacked PR delegates owner/sibling runtime validation to hosted CI. Repo-wide local tests and build were not run because the request permits non-DB verification and requires avoiding local database tests.
 
 ## Exact parent CI baseline
 
-[PR CI run 38411804432](https://github.com/paperclipai/paperclip/actions/runs/38411804432) tested the exact parent SHA. Its [serialized shard 4/9](https://github.com/paperclipai/paperclip/actions/runs/38411804432/job/115345896667) passed the owner with 19 tests:
+[PR CI run 38411804432](https://github.com/Cockpit-OS/orchestrator/actions/runs/38411804432) tested the exact parent SHA. Its [serialized shard 4/9](https://github.com/Cockpit-OS/orchestrator/actions/runs/38411804432/job/115345896667) passed the owner with 19 tests:
 
 - Bulk-review case: 1,134 ms.
 - Owner tests and hooks: 4,239 ms.
@@ -39,7 +39,7 @@ Local owner, sibling, full tests, mutation proofs, and causal timing remain unve
 - Shard test window from its start banner to final suite duration line: 309.323 s.
 - Full job interval from GitHub check timestamps: 375 s.
 
-The [general server shard 12/12](https://github.com/paperclipai/paperclip/actions/runs/38411804432/job/115345897543) passed `pipelines-service.test.ts`, 32 tests, 4,272 ms for tests and hooks. Its grouped execution makes an isolated owner-duration comparison unavailable from that completion line alone.
+The [general server shard 12/12](https://github.com/Cockpit-OS/orchestrator/actions/runs/38411804432/job/115345897543) passed `pipelines-service.test.ts`, 32 tests, 4,272 ms for tests and hooks. Its grouped execution makes an isolated owner-duration comparison unavailable from that completion line alone.
 
 The old serialized manifest weight is 20,408 ms, sampled on September 12. The general manifest sibling weight is 13,114 ms, averaged on October 10. These weights are historical balancing inputs, not a local baseline or a causal estimate of this change.
 

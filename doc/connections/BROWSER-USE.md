@@ -9,7 +9,7 @@ agent, local browser tools, or the board UI.
 
 Choose **Browser Use Cloud** (`browser-use-cloud`) in Apps, select agent access, enter a project API key from
 [Browser Use settings](https://cloud.browser-use.com/settings), and review
-Permissions. No OAuth registration, callback, Paperclip ID, or external connection
+Permissions. No OAuth registration, callback, Orchestrator ID, or external connection
 broker is required. Cloud and self-hosted instances use the same server-side path.
 The instance needs outbound HTTPS to `api.browser-use.com`; browsers need access
 to `live.browser-use.com`. An operator-supplied CSP must permit that viewer origin
@@ -57,7 +57,7 @@ revoked access means no skill. The run-scoped bundle exposes its short descripti
 for discovery and contains the detailed `SKILL.md` for using this connection.
 Adapters that cannot isolate skill files receive the same authorized instructions
 in their run context. Nothing is added to an agent's saved skill preferences.
-Retired `paperclipai/paperclip/browser-use` selections are stripped from runtime
+Retired `cockpit-os/orchestrator/browser-use` selections are stripped from runtime
 overlays; unrelated browser skills keep their own names and behavior.
 The idempotent migration updates pre-release app/connection and financial keys
 to `browser-use-cloud` without replacing credentials, grants, or browser records.

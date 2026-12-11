@@ -25,7 +25,7 @@ async function resolveManager(opts: CommonOptions): Promise<ServiceManager | nul
 }
 
 function healthUrl(instanceId: string): string {
-  process.env.PAPERCLIP_INSTANCE_ID = instanceId;
+  process.env.ORCHESTRATOR_INSTANCE_ID = instanceId;
   const config = readConfig(resolveConfigPath());
   return buildLocalHealthUrl(config?.server.host, config?.server.port ?? 3100);
 }
@@ -130,7 +130,7 @@ async function writeHotRestartIntent(status: ServiceStatus, instanceId: string, 
     previousServerPid: status.pid,
     previousServerVersion: health.serverVersion,
     drainRequired,
-    requestedByRunId: process.env.PAPERCLIP_RUN_ID?.trim() || null,
+    requestedByRunId: process.env.ORCHESTRATOR_RUN_ID?.trim() || null,
   }, null, 2)}\n`, "utf8");
   return { requestedAt };
 }

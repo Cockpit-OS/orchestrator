@@ -27,7 +27,7 @@ describePostgres("agent task hierarchy depth through the issue routes", () => {
     database = await startEmbeddedPostgresTestDatabase("orchestrator-agent-task-depth-routes-");
     db = createDb(database.connectionString);
     await db.insert(companies).values({
-      id: companyId, name: "Paperclip", issuePrefix: "DEP", defaultResponsibleUserId: "board-user",
+      id: companyId, name: "Orchestrator", issuePrefix: "DEP", defaultResponsibleUserId: "board-user",
       requireBoardApprovalForNewAgents: false,
     });
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", adapterType: "codex_local", status: "active" });

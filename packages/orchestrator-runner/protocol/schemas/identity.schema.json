@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/identity.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/identity.schema.json",
   "title": "PRP identity graph",
   "type": "object",
   "required": [

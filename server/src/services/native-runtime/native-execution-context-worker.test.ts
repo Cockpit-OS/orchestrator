@@ -11,7 +11,7 @@ import { NativeExecutionContext } from "./native-execution-context.js";
 const execution = { binding: { companyId: "company", agentId: "agent", runId: "run" } } as NativeExecutionInput;
 const manifest: OrchestratorPluginManifestV1 = {
   id: "test.execution-context", apiVersion: 1, version: "1.0.0", displayName: "Execution context fixture",
-  description: "Execution context fixture", author: "Paperclip", categories: ["automation"], capabilities: [],
+  description: "Execution context fixture", author: "Orchestrator", categories: ["automation"], capabilities: [],
   entrypoints: { worker: "worker.cjs" },
 };
 const params = {
@@ -35,14 +35,14 @@ readline.createInterface({input:process.stdin,crlfDelay:Infinity}).on("line", li
   if (message.method === "initialize") send(message.id, {ok:true,supportedMethods:["environmentTask","environmentAcquireLease","configChanged","health"]});
   else if (message.method === "environmentTask" || message.method === "environmentDestroyLease" || message.method === "environmentAcquireLease") {
     held.push(message.id);
-    invocations.push(message.paperclipInvocation?.id);
-    if (message.params.config.hostWrite) process.stdout.write(JSON.stringify({jsonrpc:"2.0",id:"host-"+message.id,method:"companies.get",params:{companyId:"company"},paperclipInvocationId:message.paperclipInvocation.id})+"\\n");
+    invocations.push(message.orchestratorInvocation?.id);
+    if (message.params.config.hostWrite) process.stdout.write(JSON.stringify({jsonrpc:"2.0",id:"host-"+message.id,method:"companies.get",params:{companyId:"company"},orchestratorInvocationId:message.orchestratorInvocation.id})+"\\n");
     if (message.params.config.replyEarly) { held.splice(held.indexOf(message.id),1); send(message.id,{kind:"description",taskId:"task"}); }
   }
   else if (message.method === "health") send(message.id, {status:"ok",details:{pending:held.length}});
   else if (message.method === "configChanged") {
     if (message.params.config.exit) process.exit(1);
-    if (message.params.config.hostAfter) process.stdout.write(JSON.stringify({jsonrpc:"2.0",id:"late-host",method:"companies.get",params:{companyId:"company"},paperclipInvocationId:invocations.at(-1)})+"\\n");
+    if (message.params.config.hostAfter) process.stdout.write(JSON.stringify({jsonrpc:"2.0",id:"late-host",method:"companies.get",params:{companyId:"company"},orchestratorInvocationId:invocations.at(-1)})+"\\n");
     if (message.params.config.release) for (const id of held.splice(0)) { send(id, {providerLeaseId:"late-task",kind:"description",taskId:"task"}); if (message.params.config.duplicate) send(id, {providerLeaseId:"late-task",kind:"description",taskId:"task"}); }
     send(message.id, {});
   } else if (message.method === "shutdown") {send(message.id, {});setImmediate(()=>process.exit(0));}

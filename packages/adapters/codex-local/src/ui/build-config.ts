@@ -7,7 +7,7 @@ import {
   resolveOrchestratorRunnerPermissionMode,
   resolveOrchestratorRunnerCursorMode,
   resolveOrchestratorRunnerPiThinkingLevel,
-  PAPERCLIP_RUNNER_ACPX_PROFILES,
+  ORCHESTRATOR_RUNNER_ACPX_PROFILES,
   type CreateConfigValues,
 } from "@cockpit-orchestrator/adapter-utils";
 import { DEFAULT_CODEX_LOCAL_BYPASS_APPROVALS_AND_SANDBOX } from "../index.js";
@@ -123,7 +123,7 @@ export function buildOrchestratorRunnerConfig(v: CreateConfigValues, context?: {
       ...Object.fromEntries(cloudKeys.filter(key => schemaValues[key] !== undefined).map(key => [key, schemaValues[key]])),
     };
   }
-  const selectedAcpxProfile = PAPERCLIP_RUNNER_ACPX_PROFILES.find(profile => profile.value === schemaValues.acpxAgent);
+  const selectedAcpxProfile = ORCHESTRATOR_RUNNER_ACPX_PROFILES.find(profile => profile.value === schemaValues.acpxAgent);
   const candidate = context?.candidateHarnesses?.find(candidate => candidate.agent === schemaValues.acpxAgent);
   const selectedModel = typeof v.model === "string" && v.model ? v.model : schemaValues.model;
   if (provider === "acpx" && selectedAcpxProfile && !selectedAcpxProfile.qualified
@@ -195,11 +195,11 @@ export function buildOrchestratorRunnerConfig(v: CreateConfigValues, context?: {
     300,
     "AWS AgentCore timeoutSeconds",
   );
-  const lifecycleCandidate = v.paperclipRunnerLifecycleMode ?? schemaValues.lifecycleMode;
+  const lifecycleCandidate = v.orchestratorRunnerLifecycleMode ?? schemaValues.lifecycleMode;
   // No choice stores no lifecycleMode; the server applies the product default.
   const lifecycleMode = lifecycleCandidate === "warm" || lifecycleCandidate === "per_turn" ? lifecycleCandidate : undefined;
   const configuredIdleTimeoutMs =
-    v.paperclipRunnerIdleTimeoutMs ?? schemaValues.idleTimeoutMs;
+    v.orchestratorRunnerIdleTimeoutMs ?? schemaValues.idleTimeoutMs;
   const idleTimeoutMs = resolveOrchestratorRunnerIdleTimeoutMs(
     configuredIdleTimeoutMs,
   );
@@ -211,7 +211,7 @@ export function buildOrchestratorRunnerConfig(v: CreateConfigValues, context?: {
     && configuredCodexPermissionMode !== "never"
   ) {
     throw new Error(
-      "Paperclip Runner currently supports Codex only with codexPermissionMode set to never. Select Full auto (never ask) before saving.",
+      "Orchestrator Runner currently supports Codex only with codexPermissionMode set to never. Select Full auto (never ask) before saving.",
     );
   }
   for (const normalizedKey of [

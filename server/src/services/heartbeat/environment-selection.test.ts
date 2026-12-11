@@ -29,8 +29,8 @@ describe.skipIf(!support.supported)("heartbeat environment selection boundary", 
   let home: string;
   beforeAll(async () => {
     home = await mkdtemp(join(tmpdir(), "heartbeat-environment-selection-"));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "environment-selection");
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "environment-selection");
     await mkdir(resolveOrchestratorInstanceRoot(), { recursive: true });
     database = await startEmbeddedPostgresTestDatabase("heartbeat-environment-selection-");
     db = createDb(database.connectionString);
@@ -75,7 +75,7 @@ describe.skipIf(!support.supported)("heartbeat environment selection boundary", 
         issue: { id: issue.id, identifier: "ENV-1", title: issue.title, description: null, workMode: "standard" },
         taskPrompt: "Continue the same task", normalizedSessionId: randomUUID(), provider: "codex",
         workspace: { id: workspaceId, cwd: home, repoUrl: null, repoRef: null, branchName: null },
-        completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "paperclip.run-result.v1", contract: { revision: "1", objective: "Select the environment", criteria: [{ id: "objective", requirement: "Preserve the workspace" }] } },
+        completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "orchestrator.run-result.v1", contract: { revision: "1", objective: "Select the environment", criteria: [{ id: "objective", requirement: "Preserve the workspace" }] } },
         runtimeContext: nativeRuntimeContextFixture(),
       }) };
     };

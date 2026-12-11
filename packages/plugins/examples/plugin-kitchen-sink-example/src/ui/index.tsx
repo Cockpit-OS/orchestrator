@@ -1110,7 +1110,7 @@ function KitchenSinkTopRow({ context }: { context: PluginPageProps["context"] })
         </Section>
         <Section title="Onboarding Animation">
           <div style={mutedTextStyle}>
-            This example bundles the animation from upstream Paperclip onboarding.
+            This example bundles the animation from upstream Orchestrator onboarding.
           </div>
           <AsciiArtAnimation />
         </Section>

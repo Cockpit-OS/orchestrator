@@ -27,7 +27,7 @@ function argumentDiagnostics(value: unknown): string {
   const type = (entry: unknown) => entry === null ? "null" : Array.isArray(entry) ? "array" : typeof entry;
   const fields = record(value);
   return JSON.stringify({
-    schema: "paperclip.opencode.tool-diagnostics.v1", method: "tools/call",
+    schema: "orchestrator.opencode.tool-diagnostics.v1", method: "tools/call",
     argumentType: type(value),
     fields: Object.fromEntries([
       "name", "arguments", "schema", "reportedWorkDisposition", "summary",
@@ -47,7 +47,7 @@ export function createOpenCodeCompanyObservability(input: {
   fetch?: typeof globalThis.fetch; onDiagnostic?: (message: string) => void;
 }) {
   const env = input.environment;
-  if (env?.PAPERCLIP_OBSERVABILITY_OPENCODE !== "1") return undefined;
+  if (env?.ORCHESTRATOR_OBSERVABILITY_OPENCODE !== "1") return undefined;
   const diagnostic = (reason: string) => input.onDiagnostic?.(`Company observability export unavailable (${reason}).`);
   let endpoint: string, headers: Record<string, string>, resource: Attributes;
   try {
@@ -56,12 +56,12 @@ export function createOpenCodeCompanyObservability(input: {
     endpoint = url.href;
     headers = pairs(env.OTEL_EXPORTER_OTLP_TRACES_HEADERS);
     const supplied = pairs(env.OTEL_RESOURCE_ATTRIBUTES);
-    resource = { "service.name": "paperclip-opencode", ...Object.fromEntries(
-      ["paperclip.company.id", "paperclip.agent.id", "paperclip.observability.revision"]
+    resource = { "service.name": "orchestrator-opencode", ...Object.fromEntries(
+      ["orchestrator.company.id", "orchestrator.agent.id", "orchestrator.observability.revision"]
         .filter(key => supplied[key]).map(key => [key, supplied[key]])) };
   } catch { diagnostic("configuration_invalid"); return undefined; }
-  const managedTools = new Set(["paperclip_finish", "paperclip_block", ...(input.managedToolNames ?? [])]
-    .flatMap(name => [name, `paperclip_${name}`]));
+  const managedTools = new Set(["orchestrator_finish", "orchestrator_block", ...(input.managedToolNames ?? [])]
+    .flatMap(name => [name, `orchestrator_${name}`]));
   const capture = (key: string) => env[key] === "1";
   const clean = (value: unknown, limit = maxTextBytes): string => {
     if (typeof value !== "string") return "";
@@ -83,18 +83,18 @@ export function createOpenCodeCompanyObservability(input: {
     if (!turn) return;
     turn.root.end = Math.max(turn.root.start, time);
     turn.root.failed = failed;
-    turn.root.attributes["paperclip.observability.truncated"] = turn.truncated;
+    turn.root.attributes["orchestrator.observability.truncated"] = turn.truncated;
     const spans = [turn.root, ...turn.tools.values(), ...turn.usage.values()].map(span => ({
       traceId: turn.traceId, spanId: span.id, ...(span !== turn.root ? { parentSpanId: turn.root.id } : {}),
       name: span.name, kind: 0, startTimeUnixNano: String(BigInt(Math.trunc(span.start)) * 1_000_000n),
       endTimeUnixNano: String(BigInt(Math.trunc(Math.max(span.start, span.end))) * 1_000_000n),
       status: { code: span.failed ? 2 : 1 }, attributes: attributes({ ...resource, ...span.attributes,
-        "paperclip.run.id": turn.runId, "paperclip.turn.id": turn.turnId }),
+        "orchestrator.run.id": turn.runId, "orchestrator.turn.id": turn.turnId }),
     }));
     // One bounded request per terminal turn, no idle worker, retries or durable secret-bearing queue.
     if (pending.size >= 4) { diagnostic("export_busy"); return; }
     const body = JSON.stringify({ resourceSpans: [{ resource: { attributes: attributes(resource) },
-      scopeSpans: [{ scope: { name: "paperclip.opencode", version: "1" }, spans }] }] });
+      scopeSpans: [{ scope: { name: "orchestrator.opencode", version: "1" }, spans }] }] });
     if (Buffer.byteLength(body) > 1_048_576) { diagnostic("export_too_large"); return; }
     const job = (async () => {
       try {
@@ -133,7 +133,7 @@ export function createOpenCodeCompanyObservability(input: {
       if (event.eventType === "turn.submitted" && event.turnId) {
         if (current) finish(true, time);
         current = { runId: event.runId, turnId: event.turnId, traceId: randomBytes(16).toString("hex"),
-          root: makeSpan("paperclip.opencode.turn", time, { "gen_ai.operation.name": "invoke_agent", "gen_ai.request.model": input.model }),
+          root: makeSpan("orchestrator.opencode.turn", time, { "gen_ai.operation.name": "invoke_agent", "gen_ai.request.model": input.model }),
           tools: new Map(), usage: new Map(), truncated: false };
         if (capture("OTEL_LOG_USER_PROMPTS")) current.root.attributes["braintrust.input"] = clean(record(event.payload).text);
       }
@@ -153,7 +153,7 @@ export function createOpenCodeCompanyObservability(input: {
           const name = clean(dynamic ? item.name : payload.name, 128);
           span = makeSpan(`${!dynamic && managedTools.has(String(payload.name)) ? "opencode tool" : "tool"} ${name || "execution"}`, time, {
             "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": name,
-            "paperclip.tool.source": dynamic ? "dispatch" : "provider" });
+            "orchestrator.tool.source": dynamic ? "dispatch" : "provider" });
           turn.tools.set(key, span);
         }
         if (span) {
@@ -175,7 +175,7 @@ export function createOpenCodeCompanyObservability(input: {
           const values: Attributes = { "gen_ai.operation.name": "chat", "gen_ai.request.model": input.model };
           for (const [name, value] of Object.entries({ "gen_ai.usage.input_tokens": usage.input, "gen_ai.usage.output_tokens": usage.output,
             "gen_ai.usage.cache_read.input_tokens": cache.read, "gen_ai.usage.cache_creation.input_tokens": cache.write,
-            "paperclip.cost.usd": usage.costUsd })) if (finite(value)) values[name] = value;
+            "orchestrator.cost.usd": usage.costUsd })) if (finite(value)) values[name] = value;
           const previous = turn.usage.get(key);
           turn.usage.set(key, { ...makeSpan("opencode.model.usage", previous?.start ?? time, values), id: previous?.id ?? id(), end: time });
         } else turn.truncated = true;

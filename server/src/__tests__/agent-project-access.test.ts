@@ -18,7 +18,7 @@ describe("additive project access", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
+    const external = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
     if (external) db = createDb(external);
     else { database = await startEmbeddedPostgresTestDatabase("agent-project-access-"); db = createDb(database.connectionString); }
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);

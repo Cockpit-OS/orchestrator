@@ -33,7 +33,7 @@ if (!embeddedPostgresSupport.supported) {
 describe("extract-search query validation", () => {
   it("accepts supported extraction filters and rejects unsafe or ambiguous input", () => {
     const parsed = companySearchExtractQuerySchema.parse({
-      contains: "github.com/paperclipai/paperclip/pull",
+      contains: "github.com/Cockpit-OS/orchestrator/pull",
       kind: "url",
       scope: "comments",
       status: "in_progress,in_review",
@@ -83,7 +83,7 @@ describeEmbeddedPostgres("companySearchExtractService", () => {
     await tempDb?.cleanup();
   });
 
-  async function createCompany(name = "Paperclip") {
+  async function createCompany(name = "Orchestrator") {
     const companyId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
@@ -137,7 +137,7 @@ describeEmbeddedPostgres("companySearchExtractService", () => {
     });
 
     const result = await svc.extract(companyId, companySearchExtractQuerySchema.parse({
-      contains: "github.com/paperclipai/paperclip/pull",
+      contains: "github.com/Cockpit-OS/orchestrator/pull",
       kind: "url",
     }));
 
@@ -177,7 +177,7 @@ describeEmbeddedPostgres("companySearchExtractService", () => {
     });
 
     const result = await svc.extract(companyId, companySearchExtractQuerySchema.parse({
-      contains: "github.com/paperclipai/paperclip/pull",
+      contains: "github.com/Cockpit-OS/orchestrator/pull",
       kind: "url",
       scope: "all",
     }));
@@ -230,7 +230,7 @@ describeEmbeddedPostgres("companySearchExtractService", () => {
     await createIssue(companyId, { description: urls.join(" ") });
 
     const result = await svc.extract(companyId, companySearchExtractQuerySchema.parse({
-      contains: "github.com/paperclipai/paperclip/pull",
+      contains: "github.com/Cockpit-OS/orchestrator/pull",
       kind: "url",
     }));
 
@@ -249,7 +249,7 @@ describeEmbeddedPostgres("companySearchExtractService", () => {
     await createIssue(companyId, { description: urls.join(" ") });
 
     const result = await svc.extract(companyId, companySearchExtractQuerySchema.parse({
-      contains: "github.com/paperclipai/paperclip/pull",
+      contains: "github.com/Cockpit-OS/orchestrator/pull",
       kind: "url",
       matchesPerIssue: COMPANY_SEARCH_EXTRACT_MAX_MATCHES_PER_ISSUE,
     }));

@@ -170,7 +170,7 @@ export function providerTurnWorkEventCondition(eventType: SQL, sourceEventId: SQ
  */
 export function stoppedBeforeProviderTurnCondition() {
   return sql`(stopped.status = 'cancelled' and stopped.runtime_mode = 'native'
-    and stopped.result_json->'nativeCancellation'->>'schema' = 'paperclip.native-cancellation.v1'
+    and stopped.result_json->'nativeCancellation'->>'schema' = 'orchestrator.native-cancellation.v1'
     and stopped.result_json->'nativeCancellation'->>'runId' = stopped.id::text
     and stopped.result_json->'nativeCancellation'->>'scope' = 'run'
     and stopped.result_json->'nativeCancellation'->>'dispatchState' = 'acknowledged'
@@ -294,7 +294,7 @@ export async function getExecutionBlocker(db: Db, companyId: string, issueId: st
     sql`${agentWakeupRequests.payload}->>'issueId' = ${issueId}`,
   ));
   const savedIds = [...new Set(queue.flatMap(entry => {
-    const context = entry.payload?._paperclipWakeContext as Record<string, unknown> | undefined;
+    const context = entry.payload?._orchestratorWakeContext as Record<string, unknown> | undefined;
     return [...queuedCommentIdsFromWakePayload(entry.payload), entry.payload?.commentId, context?.wakeCommentId]
       .filter((id): id is string => z.string().guid().safeParse(id).success);
   }))];

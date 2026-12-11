@@ -13,7 +13,7 @@ If you're using Claude Code, the `.agents/skills/create-agent-adapter` skill can
 
 | | Built-in | External Plugin |
 |---|---|---|
-| Source | Inside `paperclip-fork` | Separate npm package |
+| Source | Inside `orchestrator-fork` | Separate npm package |
 | Distribution | Ships with Orchestrator | Independent npm publish |
 | UI parser | Static import | Dynamic load from API |
 | Registration | Edit 3 registries | Auto-loaded at startup |
@@ -87,7 +87,7 @@ Key responsibilities:
 | Helper | Source | Purpose |
 |--------|--------|---------|
 | `runChildProcess(cmd, opts)` | `@cockpit-orchestrator/adapter-utils/server-utils` | Spawn with timeout, grace, streaming |
-| `buildOrchestratorEnv(agent)` | `@cockpit-orchestrator/adapter-utils/server-utils` | Inject `PAPERCLIP_*` env vars |
+| `buildOrchestratorEnv(agent)` | `@cockpit-orchestrator/adapter-utils/server-utils` | Inject `ORCHESTRATOR_*` env vars |
 | `renderTemplate(tpl, data)` | `@cockpit-orchestrator/adapter-utils/server-utils` | `{{variable}}` substitution |
 | `asString(v)` | `@cockpit-orchestrator/adapter-utils` | Safe config value extraction |
 | `asNumber(v)` | `@cockpit-orchestrator/adapter-utils` | Safe number extraction |
@@ -165,7 +165,7 @@ For external adapters, use a self-contained `ui-parser.ts` instead. See the [UI 
 
 ## Step 5: CLI Module
 
-`format-event.ts` — pretty-prints stdout for `paperclipai run --watch` using `picocolors`.
+`format-event.ts` — pretty-prints stdout for `cockpit-orchestrator run --watch` using `picocolors`.
 
 ```ts
 export function formatStdoutEvent(line: string, debug: boolean): void {

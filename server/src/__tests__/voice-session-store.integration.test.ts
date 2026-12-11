@@ -43,8 +43,8 @@ import { createToolGatewayService } from "../services/tool-gateway.js";
 import { initializeRunIdentity } from "../services/run-identity.js";
 import { syncSpekoVoiceTools, spekoToolsForSession, executeSpekoVoiceTool } from "../services/voice/speko-agent-tools.js";
 import type { InternalSetupState } from "../services/chat-channels/runtime-types.js";
-const historyExternal = resolveExternalTestDatabaseUrl("PAPERCLIP_HISTORY_TEST_DATABASE_URL");
-const external = historyExternal ?? resolveExternalTestDatabaseUrl("PAPERCLIP_VOICE_TEST_DATABASE_URL");
+const historyExternal = resolveExternalTestDatabaseUrl("ORCHESTRATOR_HISTORY_TEST_DATABASE_URL");
+const external = historyExternal ?? resolveExternalTestDatabaseUrl("ORCHESTRATOR_VOICE_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("durable Speko voice sessions", () => {
   let db: ReturnType<typeof createDb>;
@@ -612,7 +612,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
   it("rejects Backlog voice work before claiming that it was accepted", async () => {
     const f = await fixture();
     await db.update(issues).set({status: "backlog"}).where(eq(issues.id, f.issueId));
-    await expect(f.store.runTool(f.toolInput("submit_request", {text: "Inspect disk space"}))).rejects.toMatchObject({status: 409, message: "Move this task to Todo in Paperclip before requesting voice work."});
+    await expect(f.store.runTool(f.toolInput("submit_request", {text: "Inspect disk space"}))).rejects.toMatchObject({status: 409, message: "Move this task to Todo in Orchestrator before requesting voice work."});
     expect(await db.select().from(chatDeliveries).where(eq(chatDeliveries.endpointId, f.endpointId))).toHaveLength(0);
     expect(await db.select().from(chatVoiceToolCalls).where(eq(chatVoiceToolCalls.sessionId, f.sessionId))).toHaveLength(0);
   });
@@ -1584,7 +1584,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const event = {type: "call.pre_call", session_id: providerSessionId, call_id: providerSessionId, organization_id: `org_${f.companyId}`, direction: "inbound", phone_number_id: line.providerNumberId, dialed_number: line.phoneNumber, from: "+12015551234"};
     const signed = sign(event);
     const response = await f.service.inbound.lifecycle(endpoint.publicId, signed.body, signed.headers);
-    const capability = (response as {toolSecrets: {paperclip_session_token: string}}).toolSecrets.paperclip_session_token;
+    const capability = (response as {toolSecrets: {orchestrator_session_token: string}}).toolSecrets.orchestrator_session_token;
     const [call] = await db.select().from(chatVoiceInboundCalls).where(eq(chatVoiceInboundCalls.providerSessionId, providerSessionId));
     const tool = async (name: "submit_request" | "get_updates", args: unknown, toolId = randomUUID()) => {
       const signed = sign({session_id: providerSessionId, tool_call_id: toolId, idempotency_key: `${providerSessionId}:${toolId}`, tool: name, args});
@@ -1652,10 +1652,10 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     expect(f.response.systemPrompt).not.toContain(f.call.approvalCode);
     // The provider must not inherit browser notification-only waiting or a
     // protected question tool that this public session cannot use.
-    expect(f.response.systemPrompt).toContain("Paperclip pushes approved task answers");
+    expect(f.response.systemPrompt).toContain("Orchestrator pushes approved task answers");
     expect(f.response.systemPrompt).toContain("Do not repeatedly poll while pending.");
     expect(f.response.systemPrompt).toContain("Do not call answer_question");
-    expect(f.response.systemPrompt).toContain("Do not make the caller wait for a Paperclip turn");
+    expect(f.response.systemPrompt).toContain("Do not make the caller wait for a Orchestrator turn");
     expect(f.response.systemPrompt).toContain("Submit follow-ups even while earlier work is running");
     expect(f.response.systemPrompt).toContain("inspect its actual environment");
     expect(f.response.systemPrompt).toContain("How much disk space do you have on your computer?");
@@ -2117,7 +2117,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     expect(f.transport.configureWebhook.mock.calls.at(-1)?.[3]).toBe("hook_test");
     expect(f.transport.configureWebhook.mock.calls.at(-1)?.[2]).toBe("whsec_rotated");
     // Even the same provider ID is no longer ours if its URL was changed outside
-    // Paperclip. A historical ID alone cannot authorize overwriting it.
+    // Orchestrator. A historical ID alone cannot authorize overwriting it.
     tools[0]!.source.url = "https://another-app.example.test/tools";
     f.transport.configureTool.mockClear();
     await expect(configureSpekoSessionTools(db, {...input, callbackUrl: "https://third-tunnel.example.test/tools"})).rejects.toMatchObject({status: 409});
@@ -2202,16 +2202,16 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const binding = { companyId: f.companyId, agentId: f.agentId };
     const assigned = async () => (await resolveConnectorAssignments(db, binding)).filter(item => item.key === "speko");
     const assignments = await assigned();
-    expect(assignments).toMatchObject([{ skillKey: "paperclipai/paperclip/speko", resources: [{ id: f.endpointId, connectionId: f.connectionId }], tools: [] }]);
+    expect(assignments).toMatchObject([{ skillKey: "cockpit-os/orchestrator/speko", resources: [{ id: f.endpointId, connectionId: f.connectionId }], tools: [] }]);
     const config = await applyConnectorSkills({}, [], assignments);
-    const skill = config.paperclipRuntimeSkills[0];
+    const skill = config.orchestratorRuntimeSkills[0];
     const markdown = await readFile(join(skill.source, "SKILL.md"), "utf8");
     expect(markdown).toContain("one focused clarification");
-    expect(markdown).toContain("durable Paperclip continuation");
+    expect(markdown).toContain("durable Orchestrator continuation");
     expect(markdown).toContain("never blindly redial");
     expect(markdown).not.toContain("+12015551234");
     for (const adapter of ["paperclip_runner", "claude_local", "codex_local"]) {
-      expect((await prepareConnectorSkillDelivery({ ...config, engine: "cli" }, adapter)).config.paperclipRuntimeSkills).toEqual([skill]);
+      expect((await prepareConnectorSkillDelivery({ ...config, engine: "cli" }, adapter)).config.orchestratorRuntimeSkills).toEqual([skill]);
     }
     expect((await prepareConnectorSkillDelivery(config, "cursor_local")).instructions).toContain("name: speko");
     expect((await prepareConnectorSkillDelivery(config, "paperclip_runner")).instructions).toContain("name: speko");
@@ -2234,8 +2234,8 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     expect(await assigned()).toHaveLength(1);
     await db.delete(toolProfileBindings).where(eq(toolProfileBindings.targetId, f.agentId));
     expect(await assigned()).toEqual([]);
-    const removed = await applyConnectorSkills(config, config.paperclipRuntimeSkills, []);
-    expect(removed.paperclipRuntimeSkills).toEqual([]);
+    const removed = await applyConnectorSkills(config, config.orchestratorRuntimeSkills, []);
+    expect(removed.orchestratorRuntimeSkills).toEqual([]);
   });
 
   it.each([false, true])("makes call_my_phone discoverable through the governed gateway and reuses a durable attempt (continued: %s)", async continued => {
@@ -2247,7 +2247,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
       f.gatewaySession = await f.gateway.createSession({ companyId: f.companyId, agentId: f.agentId, runId: run.id });
     }
     const tools = await f.gateway.listToolsForSession(f.gatewaySession.token);
-    const tool = tools.find(tool => tool.providerType === "paperclip_speko_voice");
+    const tool = tools.find(tool => tool.providerType === "orchestrator_speko_voice");
     expect(tool).toMatchObject({ upstreamToolName: "call_my_phone", connectionId: f.connectionId });
     const call = { sessionToken: f.gatewaySession.token, tool: tool!.name, parameters: {}, idempotencyKey: randomUUID() };
     const result = await f.gateway.executeTool(call);
@@ -2265,7 +2265,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const f = await phoneToolFixture();
     await db.delete(toolProfileBindings).where(eq(toolProfileBindings.targetId, f.agentId));
     await f.service.saveCallbackPreference(f.companyId, f.endpointId, f.request.caller, { phoneNumber: "+12015551234", enabled: true });
-    expect((await f.gateway.listToolsForSession(f.gatewaySession.token)).some(t => t.providerType === "paperclip_speko_voice")).toBe(false);
+    expect((await f.gateway.listToolsForSession(f.gatewaySession.token)).some(t => t.providerType === "orchestrator_speko_voice")).toBe(false);
   });
   it("requires the current task requester, company, active endpoint, opt-in and agent assignment", async () => {
     const f = await phoneToolFixture();
@@ -2311,13 +2311,13 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
 
   it("delivers the phone tool to the assigned agent's actual runtime MCP server", async () => {
     const f = await phoneToolFixture();
-    const previousUrl = process.env.PAPERCLIP_API_URL;
-    process.env.PAPERCLIP_API_URL = "http://127.0.0.1:3100";
+    const previousUrl = process.env.ORCHESTRATOR_API_URL;
+    process.env.ORCHESTRATOR_API_URL = "http://127.0.0.1:3100";
     try {
       const servers = await buildOrchestratorRuntimeMcpServers({ db, agent: { id: f.agentId, companyId: f.companyId, name: "Phone tool agent" }, runId: f.runId });
       expect(servers).toHaveLength(1);
       expect(servers[0]).toMatchObject({ url: expect.stringContaining("/mcp/gateways/") });
-    } finally { if (previousUrl === undefined) delete process.env.PAPERCLIP_API_URL; else process.env.PAPERCLIP_API_URL = previousUrl; }
+    } finally { if (previousUrl === undefined) delete process.env.ORCHESTRATOR_API_URL; else process.env.ORCHESTRATOR_API_URL = previousUrl; }
   });
 
 });

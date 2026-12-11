@@ -24,8 +24,8 @@ describe("service install command", () => {
       supported: true,
       manager: {
         platform: "systemd",
-        serviceName: "paperclipai.service",
-        definitionPath: "/service/paperclipai.service",
+        serviceName: "cockpit-orchestrator.service",
+        definitionPath: "/service/cockpit-orchestrator.service",
         install,
       } as unknown as ServiceManager,
     });
@@ -43,8 +43,8 @@ describe("service install command", () => {
       installed: true,
       changed: true,
       platform: "systemd",
-      serviceName: "paperclipai.service",
-      definitionPath: "/service/paperclipai.service",
+      serviceName: "cockpit-orchestrator.service",
+      definitionPath: "/service/cockpit-orchestrator.service",
       lingerEnabled: false,
     }, null, 2));
   });

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v3/event.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v3/event.schema.json",
   "title": "PRP v3 native event",
   "type": "object",
   "required": [
@@ -235,7 +235,7 @@
               "goal": {
                 "oneOf": [
                   {
-                    "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/snapshot"
+                    "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/snapshot"
                   },
                   {
                     "type": "null"
@@ -267,10 +267,10 @@
             ],
             "properties": {
               "sessionGoals": {
-                "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
+                "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
               },
               "turnControls": {
-                "$ref": "https://paperclip.dev/schemas/prp/v1/provider-descriptor.schema.json#/$defs/turnControls"
+                "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-descriptor.schema.json#/$defs/turnControls"
               }
             },
             "additionalProperties": true
@@ -660,7 +660,7 @@
                 "pattern": "^sha256:[0-9a-f]{64}$"
               },
               "response": {
-                "$ref": "https://paperclip.dev/schemas/prp/v1/question-response.schema.json"
+                "$ref": "https://orchestrator.dev/schemas/prp/v1/question-response.schema.json"
               }
             },
             "required": [
@@ -693,7 +693,7 @@
             "const": 0
           },
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/auth-credentials.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/auth-credentials.schema.json"
           }
         }
       }

@@ -767,7 +767,7 @@ export class CodexAppServerDriver implements HarnessDriver {
       | "activeTurnId"
     >;
   }): CodexAppServerTransport {
-    const workingDirectory = context?.workingDirectory ?? this.#options.environment?.PAPERCLIP_WORKSPACE_CWD;
+    const workingDirectory = context?.workingDirectory ?? this.#options.environment?.ORCHESTRATOR_WORKSPACE_CWD;
     if (this.#options.observability?.otelConfig && !this.#options.transportFactory && !usesPreconfiguredHome(this.#options.environment)) {
       const home = this.#options.environment?.CODEX_HOME;
       if (home) writeManagedCodexObservability(home, this.#options.observability.otelConfig);
@@ -848,8 +848,8 @@ export class CodexAppServerDriver implements HarnessDriver {
   ): Promise<Record<string, unknown>> {
     const initialized = await transport.request("initialize", {
       clientInfo: {
-        name: "paperclip-runner",
-        title: "Paperclip Runner",
+        name: "orchestrator-runner",
+        title: "Orchestrator Runner",
         version: DRIVER_VERSION,
       },
       capabilities: { experimentalApi: true, requestAttestation: false },
@@ -953,8 +953,8 @@ export class CodexAppServerDriver implements HarnessDriver {
         protocolVersion: CODEX_CODEX_PROTOCOL_VERSION,
         codexVersion: boundedText(initialize.userAgent),
         clientInfo: {
-          name: "paperclip-runner",
-          title: "Paperclip Runner",
+          name: "orchestrator-runner",
+          title: "Orchestrator Runner",
           version: DRIVER_VERSION,
         },
         model: boundedText(response.model),
@@ -971,7 +971,7 @@ export class CodexAppServerDriver implements HarnessDriver {
           minimalRuntimeAccess: "read",
           workspaceAccess: requestedMode === "plan" ? "read" : "write",
           networkAccess: codexNetworkAccess(this.#options.environment),
-          githubAuthenticationMode: this.#options.environment?.PAPERCLIP_GITHUB_AUTH_MODE ?? "managed",
+          githubAuthenticationMode: this.#options.environment?.ORCHESTRATOR_GITHUB_AUTH_MODE ?? "managed",
         },
         approvalPolicy: boundedCodexValue(
           response.approvalPolicy ??

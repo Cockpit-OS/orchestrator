@@ -152,7 +152,7 @@ adapter env is kept, and no script is installed.
 For manual local CLI usage outside heartbeat runs (for example running as `claudecoder` directly), use:
 
 ```sh
-npx paperclipai agent local-cli claudecoder --company-id <company-id>
+npx cockpit-orchestrator agent local-cli claudecoder --company-id <company-id>
 ```
 
 This installs Orchestrator skills in `~/.claude/skills`, creates an agent API key, and prints shell exports to run as that agent.

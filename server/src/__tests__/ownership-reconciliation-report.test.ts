@@ -34,7 +34,7 @@ import {
 } from "../services/recovery/ownership-invariant-report.js";
 import { OWNABLE_KINDS } from "../services/recovery/ownership-registry.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_HISTORY_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_HISTORY_TEST_DATABASE_URL");
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 const kindReport = (report: OwnershipReport, kind: string) => report.kinds.find(entry => entry.kind === kind)!;
@@ -55,7 +55,7 @@ describe("report-only ownership reconciliation", () => {
     // Spool kinds read the instance root; never let a test read a real instance.
     home = await mkdtemp(join(tmpdir(), "ownership-report-home-"));
     orphanSpool = join(home, "orphan-spool");
-    vi.stubEnv("PAPERCLIP_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
     vi.stubEnv("SANDBOX_ORPHAN_CLEANUP_SPOOL_DIR", orphanSpool);
     if (!external) database = await startEmbeddedPostgresTestDatabase("ownership-reconciliation-");
     db = createDb(external ?? database!.connectionString, { maxConnections: 4, idleTimeoutSeconds: 0, maxLifetimeSeconds: 0 });
@@ -226,12 +226,12 @@ describe("report-only ownership reconciliation", () => {
     const report = await runOwnershipReconciliationPass(db, { state: createOwnershipReportState(), record: false });
     expect(kindReport(report, "native_executor_claim")).toMatchObject({ inProgress: 2,
       verdicts: { gone: 2, unprovable: 0 }, reasons: { pid_dead: 2 } });
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true");
     try {
       const ephemeral = await runOwnershipReconciliationPass(db, { state: createOwnershipReportState(), record: false });
       expect(kindReport(ephemeral, "native_executor_claim")).toMatchObject({ inProgress: 2,
         verdicts: { gone: 1, unprovable: 1 }, reasons: { pid_dead: 1, process_space_unrecorded: 1 } });
-    } finally { vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", ""); }
+    } finally { vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", ""); }
   });
 
   it("settles a claimed wake whose run finished without settling it, and only that one", async () => {

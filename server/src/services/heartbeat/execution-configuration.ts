@@ -40,7 +40,7 @@ import { buildExecutionWorkspaceConfigSnapshot, stripWorkspaceRuntimeFromExecuti
 import type { HeartbeatWorkspacePreparationInput } from "./workspace-preparation.js";
 
 const ACCEPTED_PLAN_CONVERSION_SKILL_KEY =
-  "paperclipai/paperclip/paperclip-converting-plans-to-tasks";
+  "cockpit-os/orchestrator/orchestrator-converting-plans-to-tasks";
 
 type ManagedAiRuntime = Awaited<ReturnType<typeof prepareManagedAiRuntime>>;
 type EnvironmentSelection = Awaited<ReturnType<typeof selectHeartbeatEnvironment>>;
@@ -250,11 +250,11 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
     await db.update(heartbeatRuns).set({ contextSnapshot: sql`coalesce(${heartbeatRuns.contextSnapshot}, '{}'::jsonb) || ${JSON.stringify({ aiConnection: context.aiConnection, ...(context.aiRouterTaskKey ? { aiRouterTaskKey: context.aiRouterTaskKey } : {}), ...(context.aiRouterSelection ? { aiRouterSelection: context.aiRouterSelection } : {}) })}::jsonb` }).where(eq(heartbeatRuns.id, run.id));
   }
   if (secretManifest.length > 0) {
-    context.paperclipSecrets = {
+    context.orchestratorSecrets = {
       manifest: secretManifest,
     };
   } else {
-    delete context.paperclipSecrets;
+    delete context.orchestratorSecrets;
   }
   const storedVersions = parseObject(run.contextSnapshot?.skillVersions);
   const hasStoredVersions = Object.prototype.hasOwnProperty.call(run.contextSnapshot ?? {}, "skillVersions");
@@ -382,7 +382,7 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
   const connectorAssignments = preparedAssignments.value;
   const connectorSkillConfig = await time("configuration_connector_skills", () => applyConnectorSkills(skillDeliveryConfig, runtimeSkillEntries, connectorAssignments));
   // Both CLI adapters and native context materialization use the same resolved set.
-  runtimeSkillEntries.splice(0, runtimeSkillEntries.length, ...connectorSkillConfig.paperclipRuntimeSkills);
+  runtimeSkillEntries.splice(0, runtimeSkillEntries.length, ...connectorSkillConfig.orchestratorRuntimeSkills);
   const connectorDelivery = await time("configuration_connector_delivery", () => prepareConnectorSkillDelivery(connectorSkillConfig, agent.adapterType));
   // Always replace this runtime-only field; caller wake data cannot supply skills.
   context.paperclipWake = { ...parseObject(context.paperclipWake), connectorSkillInstructions: connectorDelivery.instructions };
@@ -412,7 +412,7 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
       });
   }
   onIdentityRedactorPrepared(identityRedactor);
-  if (agentIdentity) secretKeys.add("PAPERCLIP_AGENT_PRIVATE_KEY");
+  if (agentIdentity) secretKeys.add("ORCHESTRATOR_AGENT_PRIVATE_KEY");
   return {
     prepared: true as const,
     mergedConfig, configSnapshot, runScopedMentionedSkillKeys, githubSelection, useHostGitHub,

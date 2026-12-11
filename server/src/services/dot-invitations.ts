@@ -41,7 +41,7 @@ export function dotInvitationService(db: Db, provider: "openai_dot" | "grok_bot"
     async create(companyId: string, operatorId: string, details?: { name?: string; botName?: string; role?: typeof agents.$inferSelect.role; reportsTo?: string | null }) {
       if (!await dotRunnerBroker(db).enabled(provider)) throw unprocessable(`Enable ${providerName} and Assistant connections (MCP) in experimental settings.`);
       const database = db;
-      const lockKey = `paperclip:${source}:${companyId}:${operatorId}`;
+      const lockKey = `orchestrator:${source}:${companyId}:${operatorId}`;
       return withDedicatedDbConnection(db, lockDb => lockDb.transaction(async lock => {
         await lock.execute(sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`);
         // SQL locking also serializes retries on different control-plane replicas.

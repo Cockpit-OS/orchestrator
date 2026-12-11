@@ -17,7 +17,7 @@ const healthOptions = {
   deploymentExposure: "public" as const,
   authReady: true,
   companyDeletionEnabled: false,
-  runtimeEnv: { PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN: "test-token" },
+  runtimeEnv: { ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN: "test-token" },
 };
 afterEach(() => vi.useRealTimers());
 
@@ -48,8 +48,8 @@ describe("unclaimed Cloud background work", () => {
     for (const path of ["/", "/assets/app.js"]) {
       const page = await request(app).get(path)
         .set("authorization", "Bearer test-bearer")
-        .set("x-paperclip-cloud-tenant-token", "test-tenant")
-        .set("cookie", "paperclip.session_token=test-session");
+        .set("x-orchestrator-cloud-tenant-token", "test-tenant")
+        .set("cookie", "orchestrator.session_token=test-session");
       expect(page.status).toBe(200);
     }
     expect((await request(app).post("/mcp/gateways/gw_test")).status).toBe(503);

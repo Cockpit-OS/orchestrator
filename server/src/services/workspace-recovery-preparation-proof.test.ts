@@ -35,7 +35,7 @@ describe("automatic retained workspace recovery", () => {
       await db.update(heartbeatRuns).set({ sessionIdBefore: randomUUID() }).where(eq(heartbeatRuns.id, f.runId));
       await recoverRetainedWorkspace(f.input);
       const source = await run(f.runId), heartbeat = heartbeatService(db);
-      const stoppedWorkerAudit = { v: 1, iss: "paperclip-cloud", aud: "paperclip-workspace-worker-stop/v1",
+      const stoppedWorkerAudit = { v: 1, iss: "orchestrator-cloud", aud: "orchestrator-workspace-worker-stop/v1",
         sub: "test-stack", stopped: true, iat: 100, exp: 160, runId: f.runId, ownerToken: randomUUID(),
         worker: { provider: "railway", projectId: randomUUID(), environmentId: randomUUID(), serviceId: randomUUID(), deploymentId: randomUUID() } };
       source.runnerProfileJson = { ...source.runnerProfileJson, nativeWorkspaceOwnerStopProof:
@@ -187,7 +187,7 @@ describe("automatic retained workspace recovery", () => {
       contextSnapshot: { issueId, previousRunId: sourceRunId, taskRetryRequestId: requestId } }).returning();
     await db.insert(agentWakeupRequests).values({ id: requestId, companyId, agentId, source: "on_demand", triggerDetail: "manual", reason: "task_retry",
       status: "coalesced", runId: successor.id, requestedByActorType: "user", requestedByActorId: "local-board",
-      idempotencyKey: `task-retry:${randomUUID()}`, payload: { issueId, taskRetry: { schema: "paperclip.task-retry.v1",
+      idempotencyKey: `task-retry:${randomUUID()}`, payload: { issueId, taskRetry: { schema: "orchestrator.task-retry.v1",
         generationId: requestId, sourceRunId, actorId: "local-board", actorSource: "session", strategy: "evaluate" } } });
     const reuse = mode === "plain" || mode === "unsupported_warning";
     expect(await readFreshWorkspaceReadiness(db, successor)).toMatchObject(reuse

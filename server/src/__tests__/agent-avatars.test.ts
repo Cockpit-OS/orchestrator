@@ -8,7 +8,7 @@ import path from "node:path";
 import express from "express";
 import type { Server } from "node:http";
 import sharp from "sharp";
-import { AGENT_PALETTE_IDS, appearanceForPalette, PAPERCLIP_DARK_AVATAR_BACKGROUND } from "@cockpit-orchestrator/shared";
+import { AGENT_PALETTE_IDS, appearanceForPalette, ORCHESTRATOR_DARK_AVATAR_BACKGROUND } from "@cockpit-orchestrator/shared";
 import { createLocalDiskStorageProvider } from "../storage/local-disk-provider.js";
 import { createAgentAvatarService, avatarCacheKey, type AgentAvatarRequest } from "../services/agent-avatars.js";
 import { createAgentAvatarPool } from "../services/agent-avatar-pool.js";
@@ -84,7 +84,7 @@ describe("on-demand agent avatars", () => {
     const send = vi.spyOn(S3Client.prototype, "send").mockImplementation(async (command: any) => {
       const key = command.input.Key as string;
       expect(command.input.Bucket).toBe("avatar-test");
-      expect(key).toMatch(/^paperclip\/generated-agent-avatars\/cap-v1\//);
+      expect(key).toMatch(/^orchestrator\/generated-agent-avatars\/cap-v1\//);
       if (command instanceof PutObjectCommand) { objects.set(key, Buffer.from(command.input.Body as Uint8Array)); return {}; }
       if (command instanceof DeleteObjectCommand) { objects.delete(key); return {}; }
       const bytes = objects.get(key);
@@ -94,7 +94,7 @@ describe("on-demand agent avatars", () => {
       throw new Error("Unexpected S3 command");
     });
     try {
-      const provider = createS3StorageProvider({ bucket: "avatar-test", region: "us-east-1", prefix: "paperclip" });
+      const provider = createS3StorageProvider({ bucket: "avatar-test", region: "us-east-1", prefix: "orchestrator" });
       const render = vi.fn(async () => Buffer.from("s3-avatar"));
       const first = await createAgentAvatarService(provider, render).get(request);
       const second = await createAgentAvatarService(provider, render).get(request);
@@ -125,18 +125,18 @@ describe("on-demand agent avatars", () => {
     expect(data[(256 * info.width + 256) * info.channels + 3]).toBe(255);
   }, 20_000);
   it("serves Slack exports on the configured dark background in a separate cache", async () => {
-    const channel = Number.parseInt(PAPERCLIP_DARK_AVATAR_BACKGROUND.slice(1, 3), 16);
+    const channel = Number.parseInt(ORCHESTRATOR_DARK_AVATAR_BACKGROUND.slice(1, 3), 16);
     const service = createAgentAvatarService(await storage()); cleanups.push(() => service.close());
     const url = await serve(service);
     const clear = await fetch(url + "?size=512&scale=1");
-    const dark = await fetch(url + "?size=512&scale=1&background=paperclip-dark");
+    const dark = await fetch(url + "?size=512&scale=1&background=orchestrator-dark");
     expect(dark.status).toBe(200);
     expect(dark.headers.get("etag")).not.toBe(clear.headers.get("etag"));
     const clearPixels = await sharp(Buffer.from(await clear.arrayBuffer())).ensureAlpha().raw().toBuffer();
     const darkPixels = await sharp(Buffer.from(await dark.arrayBuffer())).ensureAlpha().raw().toBuffer();
     expect(Array.from(clearPixels.subarray(0, 4))).toEqual([0, 0, 0, 0]);
     expect(Array.from(darkPixels.subarray(0, 4))).toEqual([channel, channel, channel, 255]);
-    expect(avatarCacheKey({ ...request, background: "paperclip-dark" })).not.toBe(avatarCacheKey(request));
+    expect(avatarCacheKey({ ...request, background: "orchestrator-dark" })).not.toBe(avatarCacheKey(request));
     const invalid = await fetch(url + "?background=white");
     expect(invalid.status).toBe(400); await invalid.text();
   }, 20_000);

@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.e2e.kimi-context-real-producer-calibration.v1",
+  "schema": "orchestrator.e2e.kimi-context-real-producer-calibration.v1",
   "identity": {
     "runnerInstanceId": "runner-test-1",
     "environmentLeaseId": "environment-test-1",
@@ -224,7 +224,7 @@
     }
   ],
   "projected": {
-    "schema": "paperclip.e2e.kimi-context-authority.v1",
+    "schema": "orchestrator.e2e.kimi-context-authority.v1",
     "companyId": "synthetic-company",
     "issueId": "synthetic-task",
     "agentId": "synthetic-agent",

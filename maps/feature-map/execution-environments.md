@@ -34,7 +34,7 @@ or instance administrator.
 
 Choose the environment in agent/project/workspace configuration, then inspect the resulting task/run and workspace.
 
-## Driving it with Playwright and the Paperclip CLI
+## Driving it with Playwright and the Orchestrator CLI
 
 Preconditions: follow the [baseline](./README.md#before-driving-a-journey). Use an owned disposable target and a supported provider plugin. Record provider, target identity, account, and spending constraints before a live remote run.
 
@@ -52,7 +52,7 @@ the live lease and cleanup is confirmed. Inspect `platformQualificationRecorded`
 and its diagnostic in the probe result: connection success alone does not mean
 the image has native runtime qualification.
 
-Paperclip-managed Cloud images use the current platform-selected image without
+Orchestrator-managed Cloud images use the current platform-selected image without
 a saved qualification prerequisite when the active Cloud configuration provisions
 the sandbox provider. Custom environments and active captured custom images
 retain qualification requirements.

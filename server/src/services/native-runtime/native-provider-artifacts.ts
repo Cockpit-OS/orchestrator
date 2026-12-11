@@ -118,9 +118,9 @@ async function artifactOwnerFence(
     run.issueId !== owner.issueId ||
     run.driver !== "opencode_server" ||
     !run.sessionId ||
-    state?.schema !== "paperclip.native-provider-pack-admission-state.v1" ||
+    state?.schema !== "orchestrator.native-provider-pack-admission-state.v1" ||
     state.state !== "verified" ||
-    receipt?.schema !== "paperclip.native-provider-pack-admission.v1" ||
+    receipt?.schema !== "orchestrator.native-provider-pack-admission.v1" ||
     receipt.stage !== "session_admitted" ||
     receipt.authority !== "core_verified_selection" ||
     receipt.companyId !== owner.companyId ||

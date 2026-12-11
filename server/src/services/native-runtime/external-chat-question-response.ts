@@ -32,7 +32,7 @@ import { EXTERNAL_CHAT_ANSWER_ADMISSION_KEYS, resolveQuestionResponseRetryAdmiss
 import { INTERACTION_CONTINUATION_INFRA_RETRY_REASON } from "../../modules/run-dispatch/index.js";
 
 export const EXTERNAL_CHAT_QUESTION_RESPONSE_KEY =
-  "paperclipExternalChatQuestionResponse";
+  "orchestratorExternalChatQuestionResponse";
 type Binding = {
   companyId: string;
   issueId: string;
@@ -41,7 +41,7 @@ type Binding = {
 };
 type LockMode = "blocking" | "nonblocking" | "read";
 type Marker = {
-  schema: "paperclip.external_chat_question_response.v1";
+  schema: "orchestrator.external_chat_question_response.v1";
   interactionId: string;
   responseDeliveryId: string;
   sourceRunId: string;
@@ -383,9 +383,9 @@ async function resolveQuestionResponseChain(
       )) ||
     sourceWake.externalChatProvider !== provider ||
     !(
-      (sourceContext.paperclipHarnessCheckedOut === true &&
+      (sourceContext.orchestratorHarnessCheckedOut === true &&
         sourceWake.checkedOutByHarness === true) ||
-      (sourceContext.paperclipExternalChatExecutionBound === true &&
+      (sourceContext.orchestratorExternalChatExecutionBound === true &&
         sourceWake.externalChatExecutionBound === true)
     ) ||
     sourceIds.length !== 1 ||
@@ -488,7 +488,7 @@ async function resolveQuestionResponseChain(
         return null;
       }
       const marker: Marker = {
-        schema: "paperclip.external_chat_question_response.v1", interactionId: interaction.id,
+        schema: "orchestrator.external_chat_question_response.v1", interactionId: interaction.id,
         responseDeliveryId: delivery.id, sourceRunId: source.id, sourceCommentId: context.sourceCommentId,
         endpointId: endpoint.id, conversationId: conversation.id,
         bindingSha256: nativeSha256({ binding: {companyId: binding.companyId, issueId: binding.issueId, runId: binding.runId, agentId: binding.agentId}, responseDeliveryId: delivery.id, payloadSha256: delivery.payloadSha256,
@@ -503,7 +503,7 @@ async function resolveQuestionResponseChain(
       if (!mint && nativeSha256(record(context[EXTERNAL_CHAT_QUESTION_RESPONSE_KEY])) !== nativeSha256(marker)) return null;
       return { marker, provider, answeredAtMs: interaction.resolvedAt.getTime(),
         interactionIds: [...(parent?.interactionIds ?? []), interaction.id],
-        authorizationContext: { ...context, source: "chat:speko", paperclipHarnessCheckedOut: false, paperclipExternalChatExecutionBound: true } };
+        authorizationContext: { ...context, source: "chat:speko", orchestratorHarnessCheckedOut: false, orchestratorExternalChatExecutionBound: true } };
     }
     if (proofs.length !== 1) return null;
     const proof = proofs[0]!;
@@ -530,7 +530,7 @@ async function resolveQuestionResponseChain(
       || receipt.response.resultSha256 !== nativeSha256(interaction.result)
       || (parent && (parent.marker.endpointId !== endpoint.id || parent.marker.conversationId !== conversation.id))) return null;
     const marker: Marker = {
-      schema: "paperclip.external_chat_question_response.v1", interactionId: interaction.id,
+      schema: "orchestrator.external_chat_question_response.v1", interactionId: interaction.id,
       responseDeliveryId: delivery.id, sourceRunId: source.id, sourceCommentId: context.sourceCommentId,
       endpointId: endpoint.id, conversationId: conversation.id,
       bindingSha256: nativeSha256({ binding: { companyId: binding.companyId, issueId: binding.issueId, runId: binding.runId, agentId: binding.agentId }, responseDeliveryId: delivery.id, payloadSha256: delivery.payloadSha256,
@@ -546,7 +546,7 @@ async function resolveQuestionResponseChain(
     if (!mint && nativeSha256(record(context[EXTERNAL_CHAT_QUESTION_RESPONSE_KEY])) !== nativeSha256(marker)) return null;
     return { marker, provider, answeredAtMs: interaction.resolvedAt.getTime(),
       interactionIds: [...(parent?.interactionIds ?? []), interaction.id],
-      authorizationContext: { ...context, source: "chat:speko", paperclipHarnessCheckedOut: false, paperclipExternalChatExecutionBound: true } };
+      authorizationContext: { ...context, source: "chat:speko", orchestratorHarnessCheckedOut: false, orchestratorExternalChatExecutionBound: true } };
   }
 
   const actionQuery = tx
@@ -745,7 +745,7 @@ async function resolveQuestionResponseChain(
       );
       if (!lock?.acquired)
         throw Object.assign(
-          new Error("paperclip_external_chat_wait_authorization_contended"),
+          new Error("orchestrator_external_chat_wait_authorization_contended"),
           { code: "55P03" },
         );
     }
@@ -860,11 +860,11 @@ async function resolveQuestionResponseChain(
     publication.issueId !== binding.issueId ||
     record(publication.payload).interactionId !== interaction.id ||
     identity.status !== "linked" ||
-    identity.paperclipUserId !== interaction.resolvedByUserId
+    identity.orchestratorUserId !== interaction.resolvedByUserId
   )
     return null;
   const marker: Marker = {
-    schema: "paperclip.external_chat_question_response.v1",
+    schema: "orchestrator.external_chat_question_response.v1",
     interactionId: interaction.id,
     responseDeliveryId: delivery.id,
     sourceRunId: source.id,
@@ -912,7 +912,7 @@ async function resolveQuestionResponseChain(
           }
         : {
             boardResponse: {
-              schema: `paperclip.${provider}_board_question_response.v1`,
+              schema: `orchestrator.${provider}_board_question_response.v1`,
               principalId: inbound.principalId,
               ...(provider === "github" ? {
                 runtimeGeneration: boardGeneration,
@@ -949,8 +949,8 @@ async function resolveQuestionResponseChain(
     authorizationContext: {
       ...context,
       source: `chat:${provider}`,
-      paperclipHarnessCheckedOut: false,
-      paperclipExternalChatExecutionBound: true,
+      orchestratorHarnessCheckedOut: false,
+      orchestratorExternalChatExecutionBound: true,
     },
   };
 }

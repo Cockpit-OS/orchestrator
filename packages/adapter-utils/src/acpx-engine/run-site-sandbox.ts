@@ -133,8 +133,8 @@ export interface SandboxRunSiteOptions {
   readonly publishStagedProjectHints: (stagedProjectDirs: Record<string, string>) => void;
   readonly onReuseLog: () => Promise<void>;
 
-  /** Start the host-side paperclip callback bridge. */
-  readonly startPaperclipBridge: (
+  /** Start the host-side orchestrator callback bridge. */
+  readonly startOrchestratorBridge: (
     runtimeRootDir: string | null,
   ) => Promise<AdapterExecutionTargetOrchestratorBridgeHandle | null>;
   /** Start the host-side process-session bridge with a deferred launch env. */
@@ -143,14 +143,14 @@ export interface SandboxRunSiteOptions {
     launchEnv: () => Promise<Record<string, string>>;
   }) => Promise<AdapterExecutionTargetProcessSessionBridgeHandle | null>;
   /** Wrap each concurrent bridge start in the run's startup step timer. */
-  readonly measureBridgeStep: <T>(step: "bridge.paperclip" | "bridge.process-session", run: () => Promise<T>) => Promise<T>;
+  readonly measureBridgeStep: <T>(step: "bridge.orchestrator" | "bridge.process-session", run: () => Promise<T>) => Promise<T>;
   /**
    * Finalize the run's branded launch environment from the bridge contribution.
    * The engine owns `finalizeLaunchEnvironment`, so it stays the sole consumer of
    * a contribution; the site calls this capability at the sequencing point.
    */
   readonly finalizeLaunchEnv: (contributions: readonly LaunchEnvironmentContribution[]) => Record<string, string>;
-  readonly onPaperclipBridgeLog: () => Promise<void>;
+  readonly onOrchestratorBridgeLog: () => Promise<void>;
 
   /** Stop both bridges and run the managed-home copy-back on teardown. */
   readonly stopBridges: (input: {
@@ -177,7 +177,7 @@ export interface SandboxRunSite {
   /** The staged workspace the run installed or reused, or null before `placeWorkspace`. */
   readonly staged: StagedWorkspace | null;
   /**
-   * The paperclip callback bridge the run started, or null before
+   * The orchestrator callback bridge the run started, or null before
    * `startTransport` or on the host lane. `startTransport` sets it before it
    * rethrows a partial-bring-up failure, so an abandon path can stop the bridge
    * that started when its sibling threw.
@@ -332,29 +332,29 @@ export function createSandboxRunSite(options: SandboxRunSiteOptions): SandboxRun
     async startTransport(): Promise<SandboxRunSiteTransport> {
       // Bring up both host-side bridges concurrently. Their remote subtrees are
       // disjoint, so their env-independent setup overlaps. The one real
-      // dependency — the paperclip bridge's returned env must reach the
+      // dependency — the orchestrator bridge's returned env must reach the
       // process-session launch — is sequenced by `launchEnv`, a memoized thunk the
       // process-session bridge awaits right before its launch.
       const stagedRootDir = staged?.stagedRuntime.runtimeRootDir ?? null;
-      const orchestratorStart = options.measureBridgeStep("bridge.paperclip", () =>
-        options.startPaperclipBridge(stagedRootDir),
+      const orchestratorStart = options.measureBridgeStep("bridge.orchestrator", () =>
+        options.startOrchestratorBridge(stagedRootDir),
       );
-      // The single sequencing point (paperclip env → process-session launch),
+      // The single sequencing point (orchestrator env → process-session launch),
       // memoized so the merge runs exactly once whether the process-session bridge
       // consumes it at launch or `startTransport` finalizes it below.
       let launchEnvPromise: Promise<Record<string, string>> | null = null;
       let launchEnv: Record<string, string> = {};
       const finalizeLaunchEnv = (): Promise<Record<string, string>> =>
         (launchEnvPromise ??= (async () => {
-          const paperclip = await orchestratorStart;
-          // The paperclip bridge token is run-scoped: it lives for this run only and
+          const orchestrator = await orchestratorStart;
+          // The orchestrator bridge token is run-scoped: it lives for this run only and
           // never enters a reuse payload (Amendment B). The site hands it to the
           // engine's `finalizeLaunchEnv`, the sole consumer of a contribution, and
           // retains nothing.
           const contributions: LaunchEnvironmentContribution[] = [];
-          if (paperclip) {
-            contributions.push({ scope: "run", env: paperclip.env } as unknown as RunScopedContribution);
-            await options.onPaperclipBridgeLog();
+          if (orchestrator) {
+            contributions.push({ scope: "run", env: orchestrator.env } as unknown as RunScopedContribution);
+            await options.onOrchestratorBridgeLog();
           }
           launchEnv = options.finalizeLaunchEnv(contributions);
           return launchEnv;
@@ -363,12 +363,12 @@ export function createSandboxRunSite(options: SandboxRunSiteOptions): SandboxRun
         options.startProcessSessionBridge({ runtimeRootDir: stagedRootDir, launchEnv: finalizeLaunchEnv }),
       );
       // Settle BOTH starts, so a partial failure can stop whichever bridge started.
-      const [paperclip, processSession] = await Promise.allSettled([orchestratorStart, processSessionStart]);
-      controlBridge = paperclip.status === "fulfilled" ? paperclip.value : null;
+      const [orchestrator, processSession] = await Promise.allSettled([orchestratorStart, processSessionStart]);
+      controlBridge = orchestrator.status === "fulfilled" ? orchestrator.value : null;
       agentBridge = processSession.status === "fulfilled" ? processSession.value : null;
       const failure =
-        paperclip.status === "rejected"
-          ? paperclip.reason
+        orchestrator.status === "rejected"
+          ? orchestrator.reason
           : processSession.status === "rejected"
             ? processSession.reason
             : null;

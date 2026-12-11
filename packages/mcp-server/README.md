@@ -9,13 +9,13 @@ not talk to the database directly and it does not reimplement business logic.
 
 The server reads its configuration from environment variables:
 
-- `PAPERCLIP_API_URL` - Orchestrator base URL, for example `http://localhost:3100`
-- `PAPERCLIP_API_KEY` - bearer token used for `/api` requests
-- `PAPERCLIP_COMPANY_ID` - optional default company for company-scoped tools
-- `PAPERCLIP_AGENT_ID` - optional default agent for checkout helpers
-- `PAPERCLIP_RUN_ID` - optional run id forwarded on mutating requests
+- `ORCHESTRATOR_API_URL` - Orchestrator base URL, for example `http://localhost:3100`
+- `ORCHESTRATOR_API_KEY` - bearer token used for `/api` requests
+- `ORCHESTRATOR_COMPANY_ID` - optional default company for company-scoped tools
+- `ORCHESTRATOR_AGENT_ID` - optional default agent for checkout helpers
+- `ORCHESTRATOR_RUN_ID` - optional run id forwarded on mutating requests
 
-Inside an active heartbeat, Orchestrator also injects `PAPERCLIP_RUNTIME_TOOLS_*` variables. They enable the run-scoped `connections_search` and `connection_request` tools and expire with the run.
+Inside an active heartbeat, Orchestrator also injects `ORCHESTRATOR_RUNTIME_TOOLS_*` variables. They enable the run-scoped `connections_search` and `connection_request` tools and expire with the run.
 
 ## Usage
 
@@ -39,52 +39,52 @@ Run-scoped connection tools:
 
 Read tools:
 
-- `paperclipMe`
-- `paperclipInboxLite`
-- `paperclipListAgents`
-- `paperclipGetAgent`
-- `paperclipListIssues`
-- `paperclipGetIssue`
-- `paperclipGetHeartbeatContext`
-- `paperclipListComments`
-- `paperclipGetComment`
-- `paperclipListIssueApprovals`
-- `paperclipListDocuments`
-- `paperclipGetDocument`
-- `paperclipListDocumentRevisions`
-- `paperclipListProjects`
-- `paperclipGetProject`
-- `paperclipGetIssueWorkspaceRuntime`
-- `paperclipWaitForIssueWorkspaceService`
-- `paperclipListGoals`
-- `paperclipGetGoal`
-- `paperclipListApprovals`
-- `paperclipGetApproval`
-- `paperclipGetApprovalIssues`
-- `paperclipListApprovalComments`
+- `orchestratorMe`
+- `orchestratorInboxLite`
+- `orchestratorListAgents`
+- `orchestratorGetAgent`
+- `orchestratorListIssues`
+- `orchestratorGetIssue`
+- `orchestratorGetHeartbeatContext`
+- `orchestratorListComments`
+- `orchestratorGetComment`
+- `orchestratorListIssueApprovals`
+- `orchestratorListDocuments`
+- `orchestratorGetDocument`
+- `orchestratorListDocumentRevisions`
+- `orchestratorListProjects`
+- `orchestratorGetProject`
+- `orchestratorGetIssueWorkspaceRuntime`
+- `orchestratorWaitForIssueWorkspaceService`
+- `orchestratorListGoals`
+- `orchestratorGetGoal`
+- `orchestratorListApprovals`
+- `orchestratorGetApproval`
+- `orchestratorGetApprovalIssues`
+- `orchestratorListApprovalComments`
 
 Write tools:
 
-- `paperclipCreateIssue`
-- `paperclipUpdateIssue`
-- `paperclipCheckoutIssue`
-- `paperclipReleaseIssue`
-- `paperclipAddComment`
-- `paperclipSuggestTasks`
-- `paperclipAskUserQuestions`
-- `paperclipRequestConfirmation`
-- `paperclipUpsertIssueDocument`
-- `paperclipRestoreIssueDocumentRevision`
-- `paperclipControlIssueWorkspaceServices`
-- `paperclipCreateApproval`
-- `paperclipLinkIssueApproval`
-- `paperclipUnlinkIssueApproval`
-- `paperclipApprovalDecision`
-- `paperclipAddApprovalComment`
+- `orchestratorCreateIssue`
+- `orchestratorUpdateIssue`
+- `orchestratorCheckoutIssue`
+- `orchestratorReleaseIssue`
+- `orchestratorAddComment`
+- `orchestratorSuggestTasks`
+- `orchestratorAskUserQuestions`
+- `orchestratorRequestConfirmation`
+- `orchestratorUpsertIssueDocument`
+- `orchestratorRestoreIssueDocumentRevision`
+- `orchestratorControlIssueWorkspaceServices`
+- `orchestratorCreateApproval`
+- `orchestratorLinkIssueApproval`
+- `orchestratorUnlinkIssueApproval`
+- `orchestratorApprovalDecision`
+- `orchestratorAddApprovalComment`
 
 Escape hatch:
 
-- `paperclipApiRequest`
+- `orchestratorApiRequest`
 
-`paperclipApiRequest` is limited to paths under `/api` and JSON bodies. It is
+`orchestratorApiRequest` is limited to paths under `/api` and JSON bodies. It is
 meant for endpoints that do not yet have a dedicated MCP tool.

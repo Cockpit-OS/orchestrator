@@ -11,7 +11,7 @@ import path from "node:path";
  * re-checks after each fault.
  */
 export function guardedRunnerOutputs(repositoryRoot: string): string[] {
-  const runner = process.env.PAPERCLIP_RUNNER_BINARY
+  const runner = process.env.ORCHESTRATOR_RUNNER_BINARY
     ?? path.join(repositoryRoot, "packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd");
   return ["packages/orchestrator-runner/dist", path.relative(repositoryRoot, runner)];
 }

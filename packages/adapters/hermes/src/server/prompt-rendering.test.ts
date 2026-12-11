@@ -28,7 +28,7 @@ function baseContext(overrides: Record<string, unknown> = {}) {
         comments: [],
         fallbackFetchNeeded: false,
       },
-      paperclipTaskMarkdown: [
+      orchestratorTaskMarkdown: [
         "Orchestrator task context:",
         '- Issue: "PAP-3404"',
         '- Title: "Plan the Hermes prompt update"',
@@ -63,7 +63,7 @@ test("renders standard assignment wake with task authority and no backlog discov
       comments: [],
       fallbackFetchNeeded: false,
     },
-    paperclipTaskMarkdown: [
+    orchestratorTaskMarkdown: [
       "Orchestrator task context:",
       '- Issue: "PAP-11750"',
       '- Title: "Add Hermes prompt rendering regression tests"',
@@ -104,11 +104,11 @@ test("keeps current wake comments in the wake owner and preserves assignment mar
       comments: [{ id: "comment-1", body: commentBody }],
       fallbackFetchNeeded: false,
     },
-    paperclipTaskMarkdown: [
+    orchestratorTaskMarkdown: [
       "Orchestrator task context:",
       '- Issue: "PAP-11751"',
     ].join("\n"),
-    paperclipTurnContext: {
+    orchestratorTurnContext: {
       version: 1,
       assignment: { owner: "task_markdown" },
       events: { owner: "wake_prompt", comments: [{ id: "comment-1", revision: "rev-1" }] },
@@ -121,7 +121,7 @@ test("keeps current wake comments in the wake owner and preserves assignment mar
 
 test("renders scoped planning wake authority before the Hermes default workflow", () => {
   const prompt = buildPrompt(baseContext(), {
-    paperclipApiUrl: "http://127.0.0.1:3101/api",
+    orchestratorApiUrl: "http://127.0.0.1:3101/api",
   });
 
   expect(prompt).toContain("## Orchestrator Wake Payload");
@@ -219,7 +219,7 @@ test("renders accepted-plan continuation without authorizing implementation on t
 
 test("keeps authoritative parent and ancestor context from task markdown", () => {
   const prompt = buildPrompt(baseContext({
-    paperclipTaskMarkdown: [
+    orchestratorTaskMarkdown: [
       "Orchestrator task context:",
       '- Issue: "PAP-3404"',
       "",
@@ -236,37 +236,37 @@ test("keeps authoritative parent and ancestor context from task markdown", () =>
 
 test("keeps current runtime identity in the user turn without repeating static API examples", () => {
   const prompt = buildPrompt(baseContext(), {
-    paperclipApiUrl: "http://paperclip.local/api",
+    orchestratorApiUrl: "http://orchestrator.local/api",
   });
 
   expect(prompt).toContain("- Agent ID: agent-1");
   expect(prompt).toContain("- Company ID: company-1");
   expect(prompt).toContain("- Run ID: run-1");
-  expect(prompt).toContain("- API base: http://paperclip.local/api");
+  expect(prompt).toContain("- API base: http://orchestrator.local/api");
   expect(prompt).not.toContain("Safe multiline update pattern:");
 });
 
 test("preserves custom prompt templates while exposing runtime and wake variables", () => {
   const prompt = buildPrompt(baseContext(), {
-    paperclipApiUrl: "http://paperclip.local/api",
+    orchestratorApiUrl: "http://orchestrator.local/api",
     promptTemplate: [
       "CUSTOM TEMPLATE",
       "agent={{agent.name}}",
-      "api={{paperclipApiUrl}}",
-      "keyEnv={{paperclipApiKeyEnv}}",
-      "runEnv={{paperclipRunIdEnv}}",
-      "wakePrompt={{paperclipWakePrompt}}",
-      "task={{paperclipTaskMarkdown}}",
-      "wakeJson={{paperclipWakeJson}}",
+      "api={{orchestratorApiUrl}}",
+      "keyEnv={{orchestratorApiKeyEnv}}",
+      "runEnv={{orchestratorRunIdEnv}}",
+      "wakePrompt={{orchestratorWakePrompt}}",
+      "task={{orchestratorTaskMarkdown}}",
+      "wakeJson={{orchestratorWakeJson}}",
       "wake={{wakePayloadJson}}",
     ].join("\n"),
   });
 
   expect(prompt).toContain("CUSTOM TEMPLATE");
   expect(prompt).toContain("agent=Hermes Engineer");
-  expect(prompt).toContain("api=http://paperclip.local/api");
-  expect(prompt).toContain("keyEnv=PAPERCLIP_API_KEY");
-  expect(prompt).toContain("runEnv=PAPERCLIP_RUN_ID");
+  expect(prompt).toContain("api=http://orchestrator.local/api");
+  expect(prompt).toContain("keyEnv=ORCHESTRATOR_API_KEY");
+  expect(prompt).toContain("runEnv=ORCHESTRATOR_RUN_ID");
   expect(prompt).toContain("wakePrompt=## Orchestrator Wake Payload");
   expect(prompt).toContain("task=Orchestrator task context:");
   expect(prompt).toContain("wakeJson={\"reason\":\"issue_assigned\"");
@@ -280,8 +280,8 @@ test("keeps historical task markdown available to custom templates while automat
   const historical = "Historical task with current comment.";
   const assignment = "Assignment task without current comment.";
   const prompt = buildPrompt(baseContext({
-    paperclipTaskMarkdown: historical,
-    paperclipTaskMarkdownAssignment: assignment,
+    orchestratorTaskMarkdown: historical,
+    orchestratorTaskMarkdownAssignment: assignment,
     paperclipWake: {
       reason: "issue_commented",
       issue: { id: "issue-1", identifier: "PAP-1", title: "Task", status: "in_progress" },
@@ -289,18 +289,18 @@ test("keeps historical task markdown available to custom templates while automat
       commentWindow: { requestedCount: 1, includedCount: 1, missingCount: 0 },
       fallbackFetchNeeded: false,
     },
-  }), { promptTemplate: "custom={{paperclipTaskMarkdown}}" });
+  }), { promptTemplate: "custom={{orchestratorTaskMarkdown}}" });
   expect(prompt).toContain(`custom=${historical}`);
   expect(prompt).toContain(assignment);
   expect(prompt).toContain("Current comment.");
 });
 
 test("keeps legacy task markdown when ownership fields are absent", () => {
-  const legacyTask = "Legacy task context from an older Paperclip caller.";
+  const legacyTask = "Legacy task context from an older Orchestrator caller.";
   const prompt = buildPrompt(baseContext({
-    paperclipTaskMarkdown: legacyTask,
-    paperclipTaskMarkdownAssignment: undefined,
-    paperclipTaskMarkdownCompact: undefined,
+    orchestratorTaskMarkdown: legacyTask,
+    orchestratorTaskMarkdownAssignment: undefined,
+    orchestratorTaskMarkdownCompact: undefined,
   }), {});
 
   expect(prompt).toContain(legacyTask);
@@ -311,8 +311,8 @@ test.each([false, true])("conversation prompts preserve the handoff policy (resu
   const directive = "Chat directive: clarify goals and hand the plan off to project tasks.";
   const ctx = baseContext({
     conversationMode: true,
-    paperclipTaskMarkdown: directive,
-    paperclipTaskMarkdownCompact: directive,
+    orchestratorTaskMarkdown: directive,
+    orchestratorTaskMarkdownCompact: directive,
   });
   ctx.context.paperclipWake.interactionKind = "request_confirmation";
   ctx.context.paperclipWake.interactionStatus = "accepted";

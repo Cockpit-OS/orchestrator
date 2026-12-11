@@ -56,7 +56,7 @@ const support = await getEmbeddedPostgresTestSupport();
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "automation", reason: "issue_commented", status: "deferred_issue_execution",
       requestedByActorType: "user", requestedByActorId: "board", payload: { issueId: f.issueId,
-        commentId: commentIds[1], _paperclipWakeContext: { issueId: f.issueId, wakeReason: "issue_commented",
+        commentId: commentIds[1], _orchestratorWakeContext: { issueId: f.issueId, wakeReason: "issue_commented",
           wakeCommentId: commentIds[1], wakeCommentIds: commentIds } } });
     return { commentIds, queueId, busy };
   }

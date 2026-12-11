@@ -19,11 +19,11 @@
       "sourceKind": "runner", "runId": "run_budget_stop", "normalizedSessionId": "session_budget_stop", "turnId": "turn_budget_stop",
       "eventType": "run.result.proposed", "schemaVersion": 1, "priority": 0, "emittedAt": "2026-08-11T10:40:00.000Z",
       "payload": {
-        "schema": "paperclip.run_result.v1", "reportedWorkDisposition": "blocked", "summary": "The actor budget reached its hard limit.",
+        "schema": "orchestrator.run_result.v1", "reportedWorkDisposition": "blocked", "summary": "The actor budget reached its hard limit.",
         "completionClaim": { "contractRevision": "semantic-receipts-v1", "objectiveSatisfied": false, "criteria": [], "remainingWork": [{ "description": "The budget owner must raise the limit or wait for reset.", "blocksCompletion": true }] },
         "evidence": [{ "decisionId": "budget_decision_stop" }],
         "verification": [{ "commandOrCheck": "budget aggregate receipt", "status": "passed" }],
-        "blocker": { "reasonCode": "budget_hard_stop", "owner": { "kind": "system", "name": "Paperclip budget policy" }, "unblockAction": "Raise the actor budget or wait for the monthly reset.", "scope": "task_wide" },
+        "blocker": { "reasonCode": "budget_hard_stop", "owner": { "kind": "system", "name": "Orchestrator budget policy" }, "unblockAction": "Raise the actor budget or wait for the monthly reset.", "scope": "task_wide" },
         "attentionRequests": [], "artifacts": []
       }
     },
@@ -45,11 +45,11 @@
   ],
   "requests": [],
   "result": {
-    "schema": "paperclip.run_result.v1", "reportedWorkDisposition": "blocked", "summary": "The actor budget reached its hard limit.",
+    "schema": "orchestrator.run_result.v1", "reportedWorkDisposition": "blocked", "summary": "The actor budget reached its hard limit.",
     "completionClaim": { "contractRevision": "semantic-receipts-v1", "objectiveSatisfied": false, "criteria": [], "remainingWork": [{ "description": "The budget owner must raise the limit or wait for reset.", "blocksCompletion": true }] },
     "evidence": [{ "decisionId": "budget_decision_stop" }],
     "verification": [{ "commandOrCheck": "budget aggregate receipt", "status": "passed" }],
-    "blocker": { "reasonCode": "budget_hard_stop", "owner": { "kind": "system", "name": "Paperclip budget policy" }, "unblockAction": "Raise the actor budget or wait for the monthly reset.", "scope": "task_wide" },
+    "blocker": { "reasonCode": "budget_hard_stop", "owner": { "kind": "system", "name": "Orchestrator budget policy" }, "unblockAction": "Raise the actor budget or wait for the monthly reset.", "scope": "task_wide" },
     "attentionRequests": [], "artifacts": []
   }
 }

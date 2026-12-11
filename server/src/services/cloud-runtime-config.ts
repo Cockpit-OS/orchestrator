@@ -57,9 +57,9 @@ export function cloudRuntimeConfigService(db: CloudRuntimeConfigDb) {
 }
 
 export function legacyCloudRuntimeConfigPath(env: CloudInstanceEnv = process.env): string {
-  return env.PAPERCLIP_CONFIG
-    ? path.resolve(env.PAPERCLIP_CONFIG)
-    : resolveOrchestratorConfigPathForInstance({ homeDir: env.PAPERCLIP_HOME, instanceId: env.PAPERCLIP_INSTANCE_ID });
+  return env.ORCHESTRATOR_CONFIG
+    ? path.resolve(env.ORCHESTRATOR_CONFIG)
+    : resolveOrchestratorConfigPathForInstance({ homeDir: env.ORCHESTRATOR_HOME, instanceId: env.ORCHESTRATOR_INSTANCE_ID });
 }
 
 export async function readLegacyCloudRuntimeConfig(env: CloudInstanceEnv = process.env): Promise<CloudRuntimeConfig | null> {

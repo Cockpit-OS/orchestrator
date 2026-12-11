@@ -69,7 +69,7 @@ describe("AgentMail provider errors at the HTTP boundary", () => {
 
   it.each([
     [401, 422, "AgentMail rejected the API key"],
-    [403, 422, "AgentMail did not allow Paperclip to create the email address"],
+    [403, 422, "AgentMail did not allow Orchestrator to create the email address"],
     [400, 422, "Try a different address"],
     [409, 422, "Try a different address"],
     [422, 422, "Try a different address"],
@@ -110,7 +110,7 @@ describe("AgentMail provider errors at the HTTP boundary", () => {
     expect(response.body.details.operation).toBe("inspect_key");
   });
 
-  it("preserves Paperclip authorization errors", async () => {
+  it("preserves Orchestrator authorization errors", async () => {
     const response = await request(app(async () => { throw forbidden("Missing permission: tools:manage_connections"); }))
       .post(setupPath).send(setupInput).expect(403);
     expect(response.body.error).toBe("Missing permission: tools:manage_connections");

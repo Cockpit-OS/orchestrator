@@ -32,7 +32,7 @@ async function fixture(phase: "idle" | "terminal" = "terminal") {
   const runtimeDirectory = join(root, "cursor-cloud");
   const store = new CursorCloudCheckpointStore(runtimeDirectory, "session");
   await store.acquire();
-  const checkpoint: CursorCloudCheckpoint = { schema: "paperclip.cursor-cloud.checkpoint.v1", driverSessionId: "session", normalizedSessionId: "session",
+  const checkpoint: CursorCloudCheckpoint = { schema: "orchestrator.cursor-cloud.checkpoint.v1", driverSessionId: "session", normalizedSessionId: "session",
     bindingDigest: cursorCloudDigest(semanticCanonicalJson(binding)), configDigest: "a".repeat(64), modelDigest: "b".repeat(64), instructionsDigest: "c".repeat(64),
     instructionsRevisionPending: false, relayTurnToken: null, ownerRunId: "owner", agentId: phase === "terminal" ? "bc-provider" : null,
     runId: phase === "terminal" ? "run-provider" : null, turnId: phase === "terminal" ? "turn-provider" : null,
@@ -270,7 +270,7 @@ describe("Cursor Cloud replacement checkpoint archive", () => {
     const checkpoint = { ...f.checkpoint };
     if (["creating", "running", "stopping"].includes(mode)) checkpoint.phase = mode as CursorCloudCheckpoint["phase"];
     if (mode === "pending-create") checkpoint.pendingOperation = "create_run";
-    if (mode === "terminal-debt") checkpoint.pendingTerminalDelivery = { schema: "paperclip.cursor-cloud.terminal-delivery.v1", threadId: "session", turnId: "turn-provider", providerRunId: "run-provider", receiptId: "11111111-1111-4111-8111-111111111111", status: "ERROR", interrupted: false, result: null };
+    if (mode === "terminal-debt") checkpoint.pendingTerminalDelivery = { schema: "orchestrator.cursor-cloud.terminal-delivery.v1", threadId: "session", turnId: "turn-provider", providerRunId: "run-provider", receiptId: "11111111-1111-4111-8111-111111111111", status: "ERROR", interrupted: false, result: null };
     if (mode === "nonpristine-idle") Object.assign(checkpoint, { phase: "idle", agentId: null, runId: null, turnId: null, terminalStatus: null });
     if (mode === "deadline") checkpoint.deadlineAt = Date.now() + 60_000;
     if (mode === "foreign-owner") checkpoint.ownerRunId = "other-owner";

@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.pi-product-file-proof.v1",
+  "schema": "orchestrator.pi-product-file-proof.v1",
   "attemptId": "pi-product-file-02",
   "sourceRevision": "7710736ca3924c655c5b0efd172cfd3c0173766a",
   "repositoryRevision": "9cd42f6df9356cb673cd12accd94dc3e171dc13d",
@@ -99,7 +99,7 @@
   },
   "semanticCorrection": {
     "failedFinishCalls": 1,
-    "retainedValidationError": "Paperclip tool request was rejected: Completion cites a workspace-only file that the user cannot download. Before finishing, use register_deliverable for requested file outputs and cite deliverable:<attachmentId> from the receipt, with /api/attachments/<attachmentId>/content as the download link. For repository changes, cite an accessible PR or registered work product instead. No human completion approval was created.",
+    "retainedValidationError": "Orchestrator tool request was rejected: Completion cites a workspace-only file that the user cannot download. Before finishing, use register_deliverable for requested file outputs and cite deliverable:<attachmentId> from the receipt, with /api/attachments/<attachmentId>/content as the download link. For repository changes, cite an accessible PR or registered work product instead. No human completion approval was created.",
     "registeredDeliverableCalls": 1,
     "registrationDisposition": "applied",
     "filePreparationState": "prepared",

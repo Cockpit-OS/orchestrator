@@ -202,7 +202,7 @@ describe("Codex ACPX runtime adapter", () => {
     const options = { ...openOptions(command), profile: resolveQualifiedAcpxProfile("claude", "claude-sonnet-5-5"),
       cwd, stateDirectory: join(root, "state"), permissionMode: "approve-all" as const,
       launchEnvironment: { HOME: home, CLAUDE_CONFIG_DIR: config, PATH: "/usr/bin:/bin", TMPDIR: root,
-        PAPERCLIP_RUNNER_HOME_MODE: "preconfigured", ANTHROPIC_API_KEY: "local-fixture-only",
+        ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured", ANTHROPIC_API_KEY: "local-fixture-only",
         ANTHROPIC_BASE_URL: `http://127.0.0.1:${address.port}`, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" },
     };
     let port: Awaited<ReturnType<typeof openCodexAcpxRuntime>> | undefined;
@@ -229,7 +229,7 @@ describe("Codex ACPX runtime adapter", () => {
     }
   }, 30_000);
 
-  it("captures Claude's ExitPlanMode plan for Paperclip approval and declines the native prompt", async () => {
+  it("captures Claude's ExitPlanMode plan for Orchestrator approval and declines the native prompt", async () => {
     const pending = pendingExtensionTurn("plan-turn");
     const runtime = fakeRuntime();
     vi.mocked(runtime.startTurn).mockReturnValue(pending.turn);
@@ -282,7 +282,7 @@ describe("Codex ACPX runtime adapter", () => {
   it("rejects preconfigured Codex before creating a provider runtime", async () => {
     const createRuntime = vi.fn();
     const options = openOptions(fakeCommand());
-    options.launchEnvironment = { HOME: "/users/executor", PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" };
+    options.launchEnvironment = { HOME: "/users/executor", ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" };
     await expect(openCodexAcpxRuntime(options, { createRuntime })).rejects.toThrow("cannot protect Runner state");
     expect(createRuntime).not.toHaveBeenCalled();
   });
@@ -300,7 +300,7 @@ describe("Codex ACPX runtime adapter", () => {
     let created!: AcpRuntimeOptions;
     const options = openOptions(command);
     options.profile = { ...options.profile, agent: "copilot" };
-    options.permissionMode = "approve-paperclip";
+    options.permissionMode = "approve-orchestrator";
     const port = await openCodexAcpxRuntime(options, {
       createRegistry: () => registry(), createStore: () => store(),
       awaitProviderOwnership: providerOwnershipEstablished,
@@ -350,7 +350,7 @@ describe("Codex ACPX runtime adapter", () => {
     let created!: AcpRuntimeOptions;
     const options = openOptions(command);
     options.profile = { ...options.profile, agent: "copilot" };
-    options.permissionMode = "approve-paperclip";
+    options.permissionMode = "approve-orchestrator";
     const port = await openCodexAcpxRuntime(options, {
       createRegistry: () => registry(), createStore: () => store(),
       awaitProviderOwnership: providerOwnershipEstablished,
@@ -399,7 +399,7 @@ describe("Codex ACPX runtime adapter", () => {
     const providerExit = new Promise<void>(resolve => { exit = resolve; });
     const options = openOptions(command);
     options.profile = { ...options.profile, agent: "copilot" };
-    options.permissionMode = "approve-paperclip";
+    options.permissionMode = "approve-orchestrator";
     const port = await openCodexAcpxRuntime(options, {
       createRegistry: () => registry(), createStore: () => store(),
       awaitProviderOwnership: providerOwnershipEstablished, awaitProviderExit: () => providerExit,
@@ -447,16 +447,16 @@ describe("Codex ACPX runtime adapter", () => {
     const options = openOptions(fakeCommand());
     options.profile = { ...options.profile, agent };
     options.permissionMode = "approve-all";
-    options.launchEnvironment = { HOME: "/users/executor", PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" };
+    options.launchEnvironment = { HOME: "/users/executor", ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" };
     options.mcpServers = [
-      { name: "paperclip_runner_fixture", url: "http://127.0.0.1:3211/mcp", bearerToken: "runner-fixture", runnerOwned: true },
-      { name: "paperclip", url: "http://127.0.0.1:3212/mcp", bearerToken: "external-fixture", runnerOwned: false },
+      { name: "orchestrator_runner_fixture", url: "http://127.0.0.1:3211/mcp", bearerToken: "runner-fixture", runnerOwned: true },
+      { name: "orchestrator", url: "http://127.0.0.1:3212/mcp", bearerToken: "external-fixture", runnerOwned: false },
     ];
     const port = await openCodexAcpxRuntime(options, {
       createRegistry: () => registry(), createStore: () => store(), createRuntime: value => { created = value; return runtime; },
     });
     const sessionOptions = vi.mocked(runtime.ensureSession).mock.calls[0]?.[0].sessionOptions;
-    if (agent === "claude") expect(sessionOptions?.allowedTools).toEqual(["mcp__paperclip_runner_fixture__*"]);
+    if (agent === "claude") expect(sessionOptions?.allowedTools).toEqual(["mcp__orchestrator_runner_fixture__*"]);
     else expect(sessionOptions?.allowedTools).toBeUndefined();
     expect(created.nonInteractivePermissions).toBe("deny");
     expect(created.permissionPolicy).toMatchObject({ defaultAction: "deny", autoApprove: undefined, escalate: undefined });
@@ -552,8 +552,8 @@ describe("Codex ACPX runtime adapter", () => {
       const guard = created.protocolGuardFactory!();
       const binding = cursorInstructionBinding(options.systemInstructions);
       guard("outbound", { id: 0, method: "session/load", params: { sessionId: "backend-1" } });
-      guard("inbound", { id: 0, result: mode === "missing" ? {} : { modes: { currentModeId: "agent" }, configOptions: [{ id: "mode", currentValue: "agent" }], _meta: { paperclipCursorInstructions: {
-        schema: "paperclip.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength,
+      guard("inbound", { id: 0, result: mode === "missing" ? {} : { modes: { currentModeId: "agent" }, configOptions: [{ id: "mode", currentValue: "agent" }], _meta: { orchestratorCursorInstructions: {
+        schema: "orchestrator.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength,
       } } } });
       if (mode === "unsupported") throw new Error("Exact model unsupported");
     });
@@ -579,8 +579,8 @@ describe("Codex ACPX runtime adapter", () => {
     vi.mocked(runtime.setConfigOption!).mockImplementation(async input => {
       const guard = created.protocolGuardFactory!();
       guard("outbound", { id: 0, method: "session/load", params: { sessionId: "backend-1" } });
-      guard("inbound", { id: 0, result: { modes: { currentModeId: "agent" }, configOptions: configs("agent"), _meta: { paperclipCursorInstructions: {
-        schema: "paperclip.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength,
+      guard("inbound", { id: 0, result: { modes: { currentModeId: "agent" }, configOptions: configs("agent"), _meta: { orchestratorCursorInstructions: {
+        schema: "orchestrator.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength,
       } } } });
       guard("outbound", { id: 1, method: "session/set_config_option", params: { sessionId: "backend-1", configId: input.key, value: input.value } });
       guard("inbound", { id: 1, result: { configOptions: configs(input.key === "mode" ? selected : "agent") } });
@@ -611,7 +611,7 @@ describe("Codex ACPX runtime adapter", () => {
         const guard = value.protocolGuardFactory!();
         const binding = cursorInstructionBinding(options.systemInstructions);
         guard("outbound", { id: 0, method: "session/new", params: {} });
-        guard("inbound", { id: 0, result: { sessionId: "backend-1", modes: { currentModeId: "agent" }, configOptions: [{ id: "mode", currentValue: "agent" }], _meta: { paperclipCursorInstructions: { schema: "paperclip.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength } } } });
+        guard("inbound", { id: 0, result: { sessionId: "backend-1", modes: { currentModeId: "agent" }, configOptions: [{ id: "mode", currentValue: "agent" }], _meta: { orchestratorCursorInstructions: { schema: "orchestrator.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength } } } });
         return runtime;
       },
     });
@@ -707,7 +707,7 @@ describe("Codex ACPX runtime adapter", () => {
     expect(port.steeringCapability!()).toBeNull();
     await port.close({ reason: "test finished" });
   });
-  it.each(["approve-reads", "approve-paperclip"] as const)("%s stops unassigned operations when approval has no handler", async (permissionMode) => {
+  it.each(["approve-reads", "approve-orchestrator"] as const)("%s stops unassigned operations when approval has no handler", async (permissionMode) => {
     const runtime = fakeRuntime();
     let runtimeOptions: AcpRuntimeOptions | undefined;
     let signal: AbortSignal | undefined;
@@ -802,7 +802,7 @@ describe("Codex ACPX runtime adapter", () => {
     const port = await openCodexAcpxRuntime(openOptions(command), {
       createRegistry: ({ overrides }) => {
         expect(overrides).toEqual({
-          codex: ["paperclip-verified-acpx-command"],
+          codex: ["orchestrator-verified-acpx-command"],
         });
         return registry();
       },
@@ -823,7 +823,7 @@ describe("Codex ACPX runtime adapter", () => {
       cwd: "/workspace",
       sessionOptions: {
         model: "gpt-5.6-sol",
-        systemPrompt: { append: "Use Paperclip tools." },
+        systemPrompt: { append: "Use Orchestrator tools." },
       },
     });
     expect(
@@ -855,7 +855,7 @@ describe("Codex ACPX runtime adapter", () => {
       await openCodexAcpxRuntime(options, {
         createRegistry: ({ overrides }) => {
           expect(overrides).toEqual({
-            [agent]: [agent === "claude" ? "/paperclip-verified/claude-agent-acp" : "paperclip-verified-acpx-command"],
+            [agent]: [agent === "claude" ? "/orchestrator-verified/claude-agent-acp" : "orchestrator-verified-acpx-command"],
           });
           return registry();
         },
@@ -869,7 +869,7 @@ describe("Codex ACPX runtime adapter", () => {
       expect(runtimeOptions?.spawnEnvironment?.()).toEqual({
         PATH: "/verified/bin",
         PAPERCLIP_ACPX_ISOLATED_CONTEXT: "1",
-        PAPERCLIP_ACPX_TASK_TOOL_BRIDGE_URL: "",
+        ORCHESTRATOR_ACPX_TASK_TOOL_BRIDGE_URL: "",
       });
       expect(runtime.ensureSession).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -885,9 +885,9 @@ describe("Codex ACPX runtime adapter", () => {
     async (binding) => {
       const options = openOptions(fakeCommand());
       options.profile = resolveQualifiedAcpxProfile("claude", "claude-sonnet-5");
-      options.launchEnvironment = { PAPERCLIP_ACPX_TASK_TOOL_BRIDGE_URL: "http://untrusted.invalid/mcp" };
+      options.launchEnvironment = { ORCHESTRATOR_ACPX_TASK_TOOL_BRIDGE_URL: "http://untrusted.invalid/mcp" };
       options.mcpServers = binding === "absent" ? [] : [{
-        name: "paperclip", url: "http://127.0.0.1:3210/mcp",
+        name: "orchestrator", url: "http://127.0.0.1:3210/mcp",
         bearerToken: "bridge-secret", runnerOwned: binding === "runner-owned",
       }];
       let runtimeOptions: AcpRuntimeOptions | undefined;
@@ -901,7 +901,7 @@ describe("Codex ACPX runtime adapter", () => {
       });
       expect(runtimeOptions?.spawnEnvironment?.()).toEqual({
         PAPERCLIP_ACPX_ISOLATED_CONTEXT: "1",
-        PAPERCLIP_ACPX_TASK_TOOL_BRIDGE_URL: binding === "runner-owned" ? "http://127.0.0.1:3210/mcp" : "",
+        ORCHESTRATOR_ACPX_TASK_TOOL_BRIDGE_URL: binding === "runner-owned" ? "http://127.0.0.1:3210/mcp" : "",
       });
     },
   );
@@ -2334,7 +2334,7 @@ describe("Codex ACPX runtime adapter", () => {
         permissionMode: "deny-all",
         mcpServers: [
           {
-            name: "paperclip",
+            name: "orchestrator",
             url: "http://127.0.0.1:3210/mcp",
             bearerToken: "bridge-secret",
             runnerOwned: true,
@@ -2354,7 +2354,7 @@ describe("Codex ACPX runtime adapter", () => {
     expect(runtimeOptions?.mcpServers).toEqual([
       {
         type: "http",
-        name: "paperclip",
+        name: "orchestrator",
         url: "http://127.0.0.1:3210/mcp",
         headers: [{ name: "Authorization", value: "Bearer bridge-secret" }],
       },
@@ -2404,7 +2404,7 @@ describe("Codex ACPX runtime adapter", () => {
     ["codex", "gpt-5.6-sol", "deny-all", { outcome: "reject_once" }],
     ["claude", "claude-sonnet-5", "approve-all", { outcome: "allow_once" }],
     ["claude", "claude-sonnet-5", "approve-reads", { outcome: "reject_once" }],
-    ["claude", "claude-sonnet-5", "approve-paperclip", { outcome: "reject_once" }],
+    ["claude", "claude-sonnet-5", "approve-orchestrator", { outcome: "reject_once" }],
     ["claude", "claude-sonnet-5", "deny-all", { outcome: "reject_once" }],
   ] as const)(
     "applies the %s/%s ACPX profile's %s mode without an implicit prompt bridge",
@@ -3647,7 +3647,7 @@ function openOptions(
     // supplies both live credential-quorum listener descriptors.
     credentialFenceFds: [42, 43] as const,
     activateCredentialFenceOwner: async () => undefined,
-    systemInstructions: "Use Paperclip tools.",
+    systemInstructions: "Use Orchestrator tools.",
     mcpServers: [],
     retainFailedAdmissionCleanup: vi.fn(),
   };

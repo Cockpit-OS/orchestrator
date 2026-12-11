@@ -19,7 +19,7 @@ import { releaseUnstartedNativeExecutionClaim } from "./native-execution-lease.j
 import { preserveWorkspaceRestoreRecoveryMetadataSql } from "../legacy-workspace-restore-recovery.js";
 import { claimNativeSessionResumptions } from "./native-finalization-reconciler.js";
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("failed native workspace retention", () => {
   let db: ReturnType<typeof createDb>;
@@ -52,7 +52,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       metadata: { driver: "sandbox", pluginId: randomUUID(), sandboxProviderPlugin: true, remoteCwd: "/work" },
     }).returning();
     const [bound] = await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeWorkspaceSync: {
-      schema: "paperclip.native-workspace-sync/v3", state: "prepared", descriptorSha256: "a".repeat(64),
+      schema: "orchestrator.native-workspace-sync/v3", state: "prepared", descriptorSha256: "a".repeat(64),
       baselineSha256: "b".repeat(64), finalHostSha256: null, workspaceId: runId,
       leaseId: lease.id, providerLeaseId: lease.providerLeaseId, remoteCwd: "/work", resourceDisposition: "destroy",
     } } }).where(eq(heartbeatRuns.id, runId)).returning();
@@ -149,7 +149,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     }
     const acknowledgement = (f: Awaited<ReturnType<typeof seed>>) => ({
       cancelledByActorType: "user", cancelledByUserId: "operator", nativeCancellation: {
-        schema: "paperclip.native-cancellation.v1", runId: f.runId, companyId: f.companyId, issueId: f.issueId,
+        schema: "orchestrator.native-cancellation.v1", runId: f.runId, companyId: f.companyId, issueId: f.issueId,
         scope: "run", reasonCode: "cancellation_run_only", dispatchState: "acknowledged", dispatched: true,
         intentAuditId: randomUUID(), acknowledgementAuditId: randomUUID(),
       },
@@ -528,7 +528,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     if (kind === "warm") await db.update(environmentLeases).set({ leasePolicy: "reuse_by_environment" }).where(eq(environmentLeases.id, f.lease.id));
     await db.update(heartbeatRuns).set({ status: "cancelled", nativePhase: "observed", finishedAt: new Date(),
       resultJson: { cancelledByActorType: "user", cancelledByUserId: "operator", nativeCancellation: {
-        schema: "paperclip.native-cancellation.v1", runId: f.runId,
+        schema: "orchestrator.native-cancellation.v1", runId: f.runId,
         companyId: kind === "foreign" ? randomUUID() : f.companyId, issueId: f.issueId,
         scope: "run", reasonCode: "cancellation_run_only", dispatchState: kind === "pending" ? "pending" : "acknowledged",
         dispatched: true, intentAuditId: randomUUID(), acknowledgementAuditId: randomUUID(),
@@ -551,7 +551,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     const busy = await seed(), free = await seed();
     for (const f of [busy, free]) await db.update(heartbeatRuns).set({ status: "cancelled", finishedAt: new Date(),
       resultJson: { cancelledByActorType: "user", cancelledByUserId: "operator", nativeCancellation: {
-        schema: "paperclip.native-cancellation.v1", runId: f.runId, companyId: f.companyId, issueId: f.issueId,
+        schema: "orchestrator.native-cancellation.v1", runId: f.runId, companyId: f.companyId, issueId: f.issueId,
         scope: "run", reasonCode: "cancellation_run_only", dispatchState: "acknowledged", dispatched: true,
         intentAuditId: randomUUID(), acknowledgementAuditId: randomUUID(),
       } },
@@ -574,7 +574,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     const f = await seed();
     await db.update(heartbeatRuns).set({ status: "cancelled", finishedAt: new Date(),
       resultJson: { cancelledByActorType: "user", cancelledByUserId: "operator", nativeCancellation: {
-        schema: "paperclip.native-cancellation.v1", runId: f.runId, companyId: f.companyId, issueId: f.issueId,
+        schema: "orchestrator.native-cancellation.v1", runId: f.runId, companyId: f.companyId, issueId: f.issueId,
         scope: "run", reasonCode: "cancellation_run_only", dispatchState: "acknowledged", dispatched: true,
         intentAuditId: randomUUID(), acknowledgementAuditId: randomUUID(),
       } },
@@ -624,7 +624,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
 
   async function bindExternalInput(f: Awaited<ReturnType<typeof seed>>, provider: "grok_bot" | "openai_dot" | "muse", change?: (input: { schema: string; binding: { runId: string; companyId: string; agentId: string; issueId: string }; provider: { kind: string; bridgeRevision?: string }; workspace: { access: string; cwd: string | null } }) => void) {
     const run = await readRun(f.runId);
-    const input = { schema: provider === "muse" ? "paperclip.native-execution-input.v8" : "paperclip.native-execution-input.v6",
+    const input = { schema: provider === "muse" ? "orchestrator.native-execution-input.v8" : "orchestrator.native-execution-input.v6",
       binding: { runId: f.runId, companyId: f.companyId, agentId: f.agentId, issueId: f.issueId },
       provider: { kind: provider, ...(provider === "muse" ? { bridgeRevision: "muse-v1" } : {}) }, workspace: { access: "none", cwd: null, repoUrl: null, repoRef: null, branchName: null } };
     change?.(input);
@@ -666,7 +666,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       if (mismatch === "company") input.binding.companyId = randomUUID();
       if (mismatch === "agent") input.binding.agentId = randomUUID();
       if (mismatch === "issue") input.binding.issueId = randomUUID();
-      if (mismatch === "schema") input.schema = "paperclip.native-execution-input.v6";
+      if (mismatch === "schema") input.schema = "orchestrator.native-execution-input.v6";
       if (mismatch === "provider") input.provider.kind = "grok_bot";
       if (mismatch === "bridge") input.provider.bridgeRevision = "unknown";
       if (mismatch === "missing_bridge") delete input.provider.bridgeRevision;

@@ -16,13 +16,13 @@ import { companySkillVersions, heartbeatRuns, type Db } from "@cockpit-orchestra
 import type { OrchestratorSkillEntry } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { isToolConnectionAttentionHealth } from "@cockpit-orchestrator/shared";
 import {
-  PAPERCLIP_OPERATIONAL_SKILL_KEY,
+  ORCHESTRATOR_OPERATIONAL_SKILL_KEY,
   resolveOrchestratorDesiredSkillNames,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
   NATIVE_RUNTIME_ASSET_SCHEMA,
-  PAPERCLIP_EXECUTION_PROMPT,
-  PAPERCLIP_EXECUTION_PROMPT_REVISION,
+  ORCHESTRATOR_EXECUTION_PROMPT,
+  ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
   canonicalNativeRuntimeContextDigest,
   nativeRuntimePromptDigest,
   parseNativeRuntimeContext,
@@ -101,7 +101,7 @@ export async function materializeAsset(files: AssetFile[]): Promise<NativeRuntim
     const totalBytes = manifestFiles.reduce((sum, file) => sum + file.size, 0);
     if (!manifestFiles.length || manifestFiles.length > MAX_ASSET_FILES || totalBytes > MAX_ASSET_BYTES) throw new Error("runtime context bundle is empty or exceeds its bound");
     const assetDigest = sha256(JSON.stringify(manifestFiles));
-    const manifestText = `${JSON.stringify({ schema: "paperclip.runtime-asset-manifest.v1", digest: assetDigest, fileCount: manifestFiles.length, totalBytes, files: manifestFiles })}\n`;
+    const manifestText = `${JSON.stringify({ schema: "orchestrator.runtime-asset-manifest.v1", digest: assetDigest, fileCount: manifestFiles.length, totalBytes, files: manifestFiles })}\n`;
     const manifestDigest = sha256(manifestText);
     return { sorted, manifestFiles, totalBytes, assetDigest, manifestText, manifestDigest };
   });
@@ -247,7 +247,7 @@ export async function rehydratePinnedSkillAssets(
 
 export async function materializeSelectedSkills(runtimeConfig: Record<string, unknown>, entries: OrchestratorSkillEntry[], omitLegacy: boolean) {
   const desiredKeys = resolveOrchestratorDesiredSkillNames(runtimeConfig, entries).filter(
-    (key) => !omitLegacy || key !== PAPERCLIP_OPERATIONAL_SKILL_KEY,
+    (key) => !omitLegacy || key !== ORCHESTRATOR_OPERATIONAL_SKILL_KEY,
   );
   const byKey = new Map(entries.map((entry) => [entry.key, entry]));
   return Promise.all(desiredKeys.sort().map(async (key) => {
@@ -327,12 +327,12 @@ export async function buildNativeRuntimeContext(input: { db: Db; agent: RuntimeA
     measureRunPhase("runtime_context.mcp", () => preconfigured ? { assignmentSetId: `sha256:${emptyMcpDigest}`, digest: emptyMcpDigest, bindingId: null } : resolveNativeRuntimeMcpSnapshot({ db: input.db, agent: input.agent, runId: input.runId })),
   ]);
   const snapshot = {
-    prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+    prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
     instructions: { ...instructions, ...(input.instructionWorkingCopy ? { workingCopy: input.instructionWorkingCopy } : {}) },
     skills,
     mcp,
-    ...(input.runtimeConfig.paperclipConnectionInstructions ? {
-      connectionInstructions: input.runtimeConfig.paperclipConnectionInstructions as { text: string; digest: string },
+    ...(input.runtimeConfig.orchestratorConnectionInstructions ? {
+      connectionInstructions: input.runtimeConfig.orchestratorConnectionInstructions as { text: string; digest: string },
     } : {}),
   };
   return parseNativeRuntimeContext({ ...snapshot, aggregateDigest: canonicalNativeRuntimeContextDigest(snapshot) });

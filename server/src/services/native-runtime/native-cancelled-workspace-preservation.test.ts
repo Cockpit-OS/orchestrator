@@ -32,9 +32,9 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
       status: "terminated", lifecycleState: "terminating" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Keep cancelled files", status: "in_progress", assigneeAgentId: agentId });
     await db.insert(environments).values({ id: environmentId, name: `Preservation ${runId}`, driver: "sandbox" });
-    const reference = { schema: "paperclip.remote-workspace-run.v1", workspaceId, leaseId, providerLeaseId,
+    const reference = { schema: "orchestrator.remote-workspace-run.v1", workspaceId, leaseId, providerLeaseId,
       remoteCwd: "/work", epoch: 2, state: "prepared", snapshotId };
-    const nativeCancellation = { schema: "paperclip.native-cancellation.v1", companyId, issueId, runId,
+    const nativeCancellation = { schema: "orchestrator.native-cancellation.v1", companyId, issueId, runId,
       scope: "run", reasonCode: "cancellation_run_only", dispatchState: "acknowledged", dispatched: true,
       intentAuditId: randomUUID(), acknowledgementAuditId: randomUUID(), acknowledgedAt: new Date().toISOString(),
       effects: ["release_run_resources"] };
@@ -50,7 +50,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
       failureCode: "native_continuation_requires_reconciliation", recoveryState: "blocked" });
     await db.insert(executionWorkspaces).values({ id: workspaceId, companyId, sourceIssueId: issueId,
       name: "Retained remote files", mode: "isolated", strategyType: "scratch", metadata: { remoteWorkspace: {
-        schema: "paperclip.remote-workspace.v1", epoch: 2, snapshotId, source: { kind: "empty" },
+        schema: "orchestrator.remote-workspace.v1", epoch: 2, snapshotId, source: { kind: "empty" },
         location: { environmentId, leaseId, providerLeaseId, remoteCwd: "/work" }, writerRunId: runId, dirty: true,
       } } });
     await db.insert(environmentLeases).values({ id: leaseId, companyId, environmentId, heartbeatRunId: runId,
@@ -141,7 +141,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
     const nativeCancellation = { ...f.nativeCancellation, dispatched: false };
     const resultJson = { ...f.run.resultJson, nativeCancellation, cancelledByActorType: "user", cancelledByUserId: "operator" };
     const runnerProfileJson = kind === "native-sync" ? { nativeWorkspaceSync: {
-      schema: "paperclip.native-workspace-sync/v3", state: "prepared", workspaceId: f.workspaceId,
+      schema: "orchestrator.native-workspace-sync/v3", state: "prepared", workspaceId: f.workspaceId,
       leaseId: f.leaseId, providerLeaseId: f.reference.providerLeaseId, remoteCwd: f.reference.remoteCwd,
       baselineSha256: "a".repeat(64), descriptorSha256: "b".repeat(64), finalHostSha256: null,
       resourceDisposition: "destroy",
@@ -296,7 +296,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
     const termination = { schema: "paperclip.remote-termination.v1", companyId: f.companyId, runId: f.runId,
       leaseId: f.leaseId, provider: "daytona", providerLeaseId: f.reference.providerLeaseId, state: "stopped",
       confirmedAt: confirmedAt.toISOString() };
-    const receipt = { schema: "paperclip.sandbox-stop-and-retain-receipt.v1", companyId: f.companyId, runId: f.runId,
+    const receipt = { schema: "orchestrator.sandbox-stop-and-retain-receipt.v1", companyId: f.companyId, runId: f.runId,
       leaseId: f.leaseId, provider: "daytona", providerLeaseId: f.reference.providerLeaseId, requestId: randomUUID(),
       method: "environmentStopLease", pluginId: lease.metadata?.pluginId, confirmedAt: confirmedAt.toISOString() };
     await db.update(environmentLeases).set({ status: "released", leasePolicy: "reuse_by_environment",
@@ -436,7 +436,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
     }
     if (invalid === "native-sync") {
       await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeResourceDisposition: "keep_running", nativeWorkspaceSync: {
-        schema: "paperclip.native-workspace-sync/v3", state: "prepared", workspaceId: f.workspaceId,
+        schema: "orchestrator.native-workspace-sync/v3", state: "prepared", workspaceId: f.workspaceId,
         leaseId: f.leaseId, providerLeaseId: f.reference.providerLeaseId, remoteCwd: f.reference.remoteCwd,
         baselineSha256: "a".repeat(64), descriptorSha256: "b".repeat(64), finalHostSha256: null,
         resourceDisposition: "keep_running" } } }).where(eq(heartbeatRuns.id, f.runId));
@@ -464,7 +464,7 @@ import { readRemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
     const f = await seed();
     const [workspace] = await db.select().from(executionWorkspaces).where(eq(executionWorkspaces.id, f.workspaceId));
     await db.update(executionWorkspaces).set({ metadata: { ...workspace.metadata, remoteWorkspaceUnchangedBaseline: {
-      schema: "paperclip.remote-workspace-unchanged-baseline.v1", epoch: 2, runId: f.runId, snapshotId: f.reference.snapshotId,
+      schema: "orchestrator.remote-workspace-unchanged-baseline.v1", epoch: 2, runId: f.runId, snapshotId: f.reference.snapshotId,
     } } }).where(eq(executionWorkspaces.id, f.workspaceId));
     const worker = createDeliveryWorkCoordinator({ owner: db, canRun: () => true, onError: error => { throw error; } });
     try {

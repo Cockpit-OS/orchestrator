@@ -22,7 +22,7 @@ describe("skills catalog manifest", () => {
       frontmatter: [
         "name: GitHub PR Workflow",
         "description: Prepare pull requests and verification notes.",
-        "key: paperclipai/bundled/software-development/github-pr-workflow",
+        "key: cockpit-orchestrator/bundled/software-development/github-pr-workflow",
         "recommendedForRoles:",
         "  - engineer",
         "tags:",
@@ -43,7 +43,7 @@ describe("skills catalog manifest", () => {
     expect(result.manifest.skills).toHaveLength(1);
     expect(result.manifest.skills[0]).toMatchObject({
       id: "cockpit-orchestrator:bundled:software-development:github-pr-workflow",
-      key: "paperclipai/bundled/software-development/github-pr-workflow",
+      key: "cockpit-orchestrator/bundled/software-development/github-pr-workflow",
       kind: "bundled",
       category: "software-development",
       slug: "github-pr-workflow",
@@ -114,7 +114,7 @@ describe("skills catalog manifest", () => {
     expect(result.errors).toEqual([]);
     expect(result.manifest.skills[0]).toMatchObject({
       id: "cockpit-orchestrator:optional:research:remote-research",
-      key: "paperclipai/optional/research/remote-research",
+      key: "cockpit-orchestrator/optional/research/remote-research",
       path: "catalog/optional/research/remote-research",
       trustLevel: "scripts_executables",
       recommendedForRoles: ["researcher"],
@@ -161,7 +161,7 @@ describe("skills catalog manifest", () => {
         generatedAt: "2026-05-26T00:00:00.000Z",
         skills: [{
           id: "cockpit-orchestrator:optional:research:remote-research",
-          key: "paperclipai/optional/research/remote-research",
+          key: "cockpit-orchestrator/optional/research/remote-research",
           kind: "optional",
           category: "research",
           slug: "remote-research",
@@ -248,7 +248,7 @@ describe("skills catalog manifest", () => {
         generatedAt: "2026-05-26T00:00:00.000Z",
         skills: [{
           id: "cockpit-orchestrator:optional:research:remote-research",
-          key: "paperclipai/optional/research/remote-research",
+          key: "cockpit-orchestrator/optional/research/remote-research",
           kind: "optional",
           category: "research",
           slug: "remote-research",
@@ -307,7 +307,7 @@ describe("skills catalog manifest", () => {
     await writeSkill(packageDir, "bundled", "Bad_Category", "duplicate", {
       frontmatter: [
         "name: Duplicate",
-        "key: paperclipai/bundled/software-development/other",
+        "key: cockpit-orchestrator/bundled/software-development/other",
         "recommendedForRoles: engineer",
       ],
     });
@@ -334,7 +334,7 @@ describe("skills catalog manifest", () => {
         expect.stringContaining("catalog/bundled/software-development/missing-skill is missing SKILL.md or catalog-ref.json"),
         expect.stringContaining("has invalid category"),
         expect.stringContaining("frontmatter must include description"),
-        expect.stringContaining("key must be paperclipai/bundled/Bad_Category/duplicate"),
+        expect.stringContaining("key must be cockpit-orchestrator/bundled/Bad_Category/duplicate"),
         expect.stringContaining("field recommendedForRoles must be an array of strings"),
         expect.stringContaining("Duplicate catalog slug \"duplicate\""),
       ]),

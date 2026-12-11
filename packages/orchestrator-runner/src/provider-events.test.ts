@@ -141,23 +141,23 @@ describe("provider-neutral events", () => {
   it("maps a failed Codex MCP server start to a user-facing notice", () => {
     const [event] = canonicalProviderEventsFromCodex("mcpServer/startupStatus/updated", {
       threadId: null,
-      name: "paperclip",
+      name: "orchestrator",
       status: "failed",
-      error: "MCP client for `paperclip` failed to start: program not found: paperclip-mcp",
+      error: "MCP client for `orchestrator` failed to start: program not found: orchestrator-mcp",
       failureReason: null,
     });
     expect(event).toMatchObject({
       eventType: "provider.notice.recorded",
-      itemId: "mcp-startup:paperclip",
+      itemId: "mcp-startup:orchestrator",
       payload: {
         severity: "warning",
         category: "mcp_server_startup_failed",
         scope: "session",
         userActionable: true,
-        summary: "paperclip MCP server failed to start: program not found: paperclip-mcp",
+        summary: "orchestrator MCP server failed to start: program not found: orchestrator-mcp",
         details: [
-          { name: "server", value: "paperclip" },
-          { name: "reason", value: "program not found: paperclip-mcp" },
+          { name: "server", value: "orchestrator" },
+          { name: "reason", value: "program not found: orchestrator-mcp" },
         ],
       },
     });
@@ -176,7 +176,7 @@ describe("provider-neutral events", () => {
     expect(validatePrpEvent(envelope(reauth)).ok).toBe(true);
 
     for (const status of ["starting", "ready", "cancelled"]) {
-      expect(canonicalProviderEventsFromCodex("mcpServer/startupStatus/updated", { name: "paperclip", status })).toEqual([]);
+      expect(canonicalProviderEventsFromCodex("mcpServer/startupStatus/updated", { name: "orchestrator", status })).toEqual([]);
     }
   });
 
@@ -447,7 +447,7 @@ describe("provider-neutral events", () => {
         eventType: "plan.proposed",
         itemId: "proposed-plan-1",
         payload: {
-          schema: "paperclip.plan.proposed.v1",
+          schema: "orchestrator.plan.proposed.v1",
           proposalId: "proposed-plan-1",
           status: "streaming",
           markdown: "",
@@ -468,7 +468,7 @@ describe("provider-neutral events", () => {
         eventType: "plan.proposed",
         itemId: "proposed-plan-1",
         payload: {
-          schema: "paperclip.plan.proposed.v1",
+          schema: "orchestrator.plan.proposed.v1",
           proposalId: "proposed-plan-1",
           status: "completed",
           markdown: "# Proposed implementation\n\nShip it.",
@@ -488,7 +488,7 @@ describe("provider-neutral events", () => {
         eventType: "plan.proposed",
         itemId: "msg-1",
         payload: {
-          schema: "paperclip.plan.proposed.v1",
+          schema: "orchestrator.plan.proposed.v1",
           proposalId: "msg-1",
           status: "completed",
           markdown: "# Fix\n1. Ship",
@@ -555,7 +555,7 @@ describe("provider-neutral events", () => {
       eventType: "plan.proposed",
       itemId: "toolu_01",
       payload: {
-        schema: "paperclip.plan.proposed.v1",
+        schema: "orchestrator.plan.proposed.v1",
         proposalId: "toolu_01",
         status: "completed",
         markdown: "# Plan\n\n1. Fix it",
@@ -737,17 +737,17 @@ describe("provider-neutral events", () => {
     const event = canonicalProviderEventsFromOpenCodePart({
       id: "prt_02c35c313001X42cqyvQrpXOFv",
       type: "tool",
-      tool: "paperclip_report_progress",
+      tool: "orchestrator_report_progress",
       callID: "call_6cd0302e681d44c2aba3c164",
       state: { status: "pending", input: {}, raw: "" },
     })[0]!;
     expect(event).toMatchObject({
       eventType: "tool.execution.started",
       payload: {
-        schema: "paperclip.tool.execution.v1",
+        schema: "orchestrator.tool.execution.v1",
         transport: "builtin",
         status: "running",
-        name: "paperclip_report_progress",
+        name: "orchestrator_report_progress",
       },
     });
     expect(validatePrpEvent(envelope(event))).toEqual({
@@ -810,7 +810,7 @@ describe("provider-neutral events", () => {
     } as never);
     expect(failed).toMatchObject({
       title: "node --test",
-      paperclipToolDetail: { toolName: "Bash", subject: "node --test", description: "Run the unit tests", exitCode: 2, durationMs: 1_840 },
+      orchestratorToolDetail: { toolName: "Bash", subject: "node --test", description: "Run the unit tests", exitCode: 2, durationMs: 1_840 },
     });
     const [mapped] = canonicalProviderEventsFromAcpxRuntimeEvent(failed as never, "fallback", "turn-1");
     expect(mapped.payload).toMatchObject({ name: "Bash", operation: "execute", subject: "node --test", exitCode: 2, durationMs: 1_840 });
@@ -885,10 +885,10 @@ describe("provider-neutral events", () => {
       type: "tool_call",
       tag: "tool_call",
       toolCallId: "tool-1",
-      title: "mcp__paperclip__search_tasks",
+      title: "mcp__orchestrator__search_tasks",
       kind: "other",
       status: "pending",
-      text: "mcp__paperclip__search_tasks (pending)",
+      text: "mcp__orchestrator__search_tasks (pending)",
       locations: [{ path: "doc/plan.md", line: 4 }],
     } as never);
     const progressed = normalize({
@@ -910,13 +910,13 @@ describe("provider-neutral events", () => {
     } as never);
 
     expect(progressed).toMatchObject({
-      title: "mcp__paperclip__search_tasks",
+      title: "mcp__orchestrator__search_tasks",
       kind: "other",
       text: "Searching the task index",
       locations: [{ path: "doc/plan.md", line: 4 }],
     });
     expect(completed).toMatchObject({
-      title: "mcp__paperclip__search_tasks",
+      title: "mcp__orchestrator__search_tasks",
       kind: "other",
       locations: [{ path: "doc/plan.md", line: 4 }],
     });
@@ -928,7 +928,7 @@ describe("provider-neutral events", () => {
       eventType: "tool.execution.completed",
       payload: {
         transport: "mcp",
-        namespace: "paperclip",
+        namespace: "orchestrator",
         name: "search_tasks",
         operation: "search",
         target: "doc/plan.md",
@@ -1052,7 +1052,7 @@ describe("provider-neutral events", () => {
         type: "tool_call",
         tag: "tool_call",
         toolCallId: "mcp-1",
-        title: "mcp.paperclip.get_task_context",
+        title: "mcp.orchestrator.get_task_context",
         kind: "other",
         status: "pending",
         text: "Starting",
@@ -1086,7 +1086,7 @@ describe("provider-neutral events", () => {
 
     expect(dotted.payload).toMatchObject({
       transport: "mcp",
-      namespace: "paperclip",
+      namespace: "orchestrator",
       name: "get_task_context",
       operation: "read",
     });
@@ -1105,7 +1105,7 @@ describe("provider-neutral events", () => {
         type: "tool_call",
         tag: "tool_call_update",
         toolCallId: "acpx-input-1",
-        title: "paperclip.search_tasks",
+        title: "orchestrator.search_tasks",
         kind: "other",
         status: "pending",
         rawInput: { query: "private value" },
@@ -1117,7 +1117,7 @@ describe("provider-neutral events", () => {
         type: "tool_call",
         tag: "tool_call_update",
         toolCallId: "acpx-input-1",
-        title: "paperclip.search_tasks",
+        title: "orchestrator.search_tasks",
         kind: "other",
         status: "pending",
       },
@@ -1139,11 +1139,11 @@ describe("provider-neutral events", () => {
     const event = canonicalProviderEventsFromOpenCodePart({
       id: "finish-1",
       type: "tool",
-      tool: "paperclip_paperclip_finish",
+      tool: "orchestrator_orchestrator_finish",
       state: { status: "running", input: {} },
     })[0]!;
     expect(event.payload).toMatchObject({
-      name: "paperclip_finish",
+      name: "orchestrator_finish",
       transport: "builtin",
     });
     expect(validatePrpEvent(envelope(event))).toEqual({

@@ -54,7 +54,7 @@ const support = await getEmbeddedPostgresTestSupport();
     const readRun = async () => (await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId)))[0];
     const exposure = () => computeObservedSpend(db, policy);
     const receipt = (sequence: number, costUsd?: number, extra: Partial<UsageReceiptEnvelope["receipt"]> = {}): UsageReceiptEnvelope => ({
-      schema: "paperclip/accounting-receipt/v1", id: randomUUID(), companyId, runId, sourceId, sequence,
+      schema: "orchestrator/accounting-receipt/v1", id: randomUUID(), companyId, runId, sourceId, sequence,
       receivedAt: new Date().toISOString(), adapterType: "process", receipt: {
         complete: false, usageBasis: "per_run", provider: "test", biller: "test", model: "budget-fixture",
         billingType: "metered_api", costStatus: "unpriced", ...(costUsd === undefined ? {} : { costUsd }), ...extra,

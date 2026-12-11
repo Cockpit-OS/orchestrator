@@ -12,7 +12,7 @@ import { environmentService } from "../services/environments.js";
 import { deliverExecutionStatuses } from "../services/execution-status-delivery.js";
 import { hasRequiredWorkspaceRecovery } from "../services/workspace-restore-recovery-state.js";
 
-const externalTestDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL?.trim();
+const externalTestDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL?.trim();
 const support = externalTestDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("legacy remote workspace recovery", () => {
   let db: ReturnType<typeof createDb>;
@@ -59,7 +59,7 @@ const support = externalTestDatabaseUrl ? { supported: true } : await getEmbedde
     let returned: Awaited<ReturnType<typeof terminalizeLegacyExecution>>;
     try { returned = await terminalizeLegacyExecution({ db, run: saved!, status: "failed", patch }); }
     finally { capture.flush(); }
-    const groups = events.filter(event => event.event === "paperclip.test_db_response_capture.entry.v1");
+    const groups = events.filter(event => event.event === "orchestrator.test_db_response_capture.entry.v1");
     const reads = groups.filter(group => group.table === "heartbeat_runs" && group.operation === "select");
     expect(reads.reduce((sum, group) => sum + Number(group.calls), 0)).toBe(1);
     expect(reads.reduce((sum, group) => sum + Number(group.responseValueBytes), 0)).toBeLessThan(4096);
@@ -94,7 +94,7 @@ const support = externalTestDatabaseUrl ? { supported: true } : await getEmbedde
       ...(recordRestoreFailureOnly ? { patch: { resultJson: failed.resultJson } } : {}),
     }); }
     finally { capture.flush(); }
-    const writes = events.filter(event => event.event === "paperclip.test_db_response_capture.entry.v1"
+    const writes = events.filter(event => event.event === "orchestrator.test_db_response_capture.entry.v1"
       && event.table === "heartbeat_runs" && event.operation === "update");
     expect(writes.reduce((sum, group) => sum + Number(group.rows), 0)).toBe(1);
     expect(returned).toMatchObject({ id: f.runId, status: "failed", finishedAt: failed.finishedAt,

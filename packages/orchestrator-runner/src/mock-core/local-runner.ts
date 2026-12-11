@@ -128,7 +128,7 @@ function runnerEnvironment(): NodeJS.ProcessEnv {
 function metadata(scenario: LocalRunnerScenario): LocalRunnerRunMetadata {
   const suffix = scenario.replaceAll("-", "_");
   return {
-    schema: "paperclip.runner.local-runner.metadata.v1",
+    schema: "orchestrator.runner.local-runner.metadata.v1",
     scenario,
     fixtureName: `Local runner ${scenario}`,
     identity: {
@@ -446,7 +446,7 @@ class LocalRunnerController implements LocalRunnerRunHandle {
     const harnessExitEvent = this.#events.find((event) => event.eventType === "harness.exited");
     const trace: LocalRunnerRunTrace = {
       ...this.metadata,
-      schema: "paperclip.runner.local-runner.trace.v1",
+      schema: "orchestrator.runner.local-runner.trace.v1",
       commands: structuredClone(this.#commands),
       commandReceipts: structuredClone(this.#receipts),
       events: structuredClone(this.#events),

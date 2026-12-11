@@ -259,7 +259,7 @@ describe("Codex security configuration", () => {
   });
 
   it("uses the execution account's HOME without credential deny roots in preconfigured mode", () => {
-    const source = { HOME: "/users/executor", CODEX_HOME: "/users/executor/.codex", PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" };
+    const source = { HOME: "/users/executor", CODEX_HOME: "/users/executor/.codex", ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" };
     const args = createIsolatedCodexAppServerArgs(source).join("\n");
     expect(args).not.toContain('"/users/executor"="none"');
     expect(args).not.toContain('"/users/executor/.codex"="none"');
@@ -276,7 +276,7 @@ describe("Codex security configuration", () => {
     expect(args).toContain('"/runtime/immutable-context"="read"');
     expect(args).not.toContain('"/runtime"="write"');
     expect(args).toContain('"/host/home"="none"');
-    expect(createIsolatedCodexAppServerArgs({ PAPERCLIP_INSTRUCTION_ROOT: "/host/home" }).join("\n"))
+    expect(createIsolatedCodexAppServerArgs({ ORCHESTRATOR_INSTRUCTION_ROOT: "/host/home" }).join("\n"))
       .not.toContain('"/host/home"="write"');
   });
 
@@ -304,11 +304,11 @@ describe("Codex security configuration", () => {
   });
 
   it("preserves target DNS symlink resources without opening all of /run", () => {
-    const source = { PAPERCLIP_RUNNER_NETWORK_ACCESS: "enabled", PAPERCLIP_RUNNER_NETWORK_ROOTS: '["/run/systemd/resolve/stub-resolv.conf","/etc/ssl/certs"]' };
+    const source = { ORCHESTRATOR_RUNNER_NETWORK_ACCESS: "enabled", ORCHESTRATOR_RUNNER_NETWORK_ROOTS: '["/run/systemd/resolve/stub-resolv.conf","/etc/ssl/certs"]' };
     const args = createIsolatedCodexAppServerArgs(source).join("\n");
     expect(args).toContain('"/run/systemd/resolve/stub-resolv.conf"="read"');
     expect(args).not.toContain('"/run"="read"');
-    expect(codexNetworkReadOnlyRoots({ ...source, PAPERCLIP_RUNNER_NETWORK_ACCESS: "disabled" })).toEqual([]);
+    expect(codexNetworkReadOnlyRoots({ ...source, ORCHESTRATOR_RUNNER_NETWORK_ACCESS: "disabled" })).toEqual([]);
   });
 
   it("requires the controller's network decision even when GitHub credentials exist", () => {
@@ -321,7 +321,7 @@ describe("Codex security configuration", () => {
 
   it("honors an explicit network restriction independently of GitHub", () => {
     for (const GH_TOKEN of [undefined, "managed-token"]) {
-      const args = createIsolatedCodexAppServerArgs({ GH_TOKEN, PAPERCLIP_RUNNER_NETWORK_ACCESS: "disabled" }).join("\n");
+      const args = createIsolatedCodexAppServerArgs({ GH_TOKEN, ORCHESTRATOR_RUNNER_NETWORK_ACCESS: "disabled" }).join("\n");
       expect(args).toContain("network.enabled=false");
       expect(args).not.toContain("network.enabled=true");
     }
@@ -329,17 +329,17 @@ describe("Codex security configuration", () => {
 
   it("restores host Git resources without exposing the provider home", () => {
     const args = createIsolatedCodexAppServerArgs({
-      HOME: "/provider", CODEX_HOME: "/provider", PATH: "/usr/bin:/bin", PAPERCLIP_GITHUB_AUTH_MODE: "host",
-      OPENAI_API_KEY: "must-not-cross", DATABASE_URL: "must-not-cross", PAPERCLIP_API_KEY: "must-not-cross",
-      PAPERCLIP_GITHUB_HOST_HOME: "/legacy", GH_CONFIG_DIR: "/legacy/.config/gh",
-      SSH_AUTH_SOCK: "/agent/socket", PAPERCLIP_GIT_METADATA_ROOTS: '["/repo/.git","/repo/.git"]',
+      HOME: "/provider", CODEX_HOME: "/provider", PATH: "/usr/bin:/bin", ORCHESTRATOR_GITHUB_AUTH_MODE: "host",
+      OPENAI_API_KEY: "must-not-cross", DATABASE_URL: "must-not-cross", ORCHESTRATOR_API_KEY: "must-not-cross",
+      ORCHESTRATOR_GITHUB_HOST_HOME: "/legacy", GH_CONFIG_DIR: "/legacy/.config/gh",
+      SSH_AUTH_SOCK: "/agent/socket", ORCHESTRATOR_GIT_METADATA_ROOTS: '["/repo/.git","/repo/.git"]',
     }).join("\n");
     const allowlist = JSON.parse(args.split("\n").find((arg) => arg.startsWith("shell_environment_policy.include_only="))!.split("=", 2)[1]!);
-    expect(allowlist).toEqual(["GH_CONFIG_DIR", "HOME", "PAPERCLIP_GITHUB_AUTH_MODE", "PAPERCLIP_GITHUB_HOST_HOME", "PAPERCLIP_GIT_METADATA_ROOTS", "PATH", "SSH_AUTH_SOCK"]);
+    expect(allowlist).toEqual(["GH_CONFIG_DIR", "HOME", "ORCHESTRATOR_GITHUB_AUTH_MODE", "ORCHESTRATOR_GITHUB_HOST_HOME", "ORCHESTRATOR_GIT_METADATA_ROOTS", "PATH", "SSH_AUTH_SOCK"]);
     expect(args).not.toContain("must-not-cross");
     expect(args).not.toContain("OPENAI_API_KEY");
     expect(args).not.toContain("DATABASE_URL");
-    expect(args).not.toContain("PAPERCLIP_API_KEY");
+    expect(args).not.toContain("ORCHESTRATOR_API_KEY");
     expect(args).toContain('HOME="/legacy"');
     expect(args).toContain('"/legacy/.gitconfig"="read"');
     expect(args).toContain('"/legacy/.ssh"="read"');
@@ -381,7 +381,7 @@ describe("Codex security configuration", () => {
     }
     // The tool saves results under CODEX_HOME/generated_images; the agent must
     // be able to read (and so copy) them into the workspace, nothing else there.
-    for (const profile of ["paperclip-runner-workspace-only", "paperclip-runner-workspace-read-only"]) {
+    for (const profile of ["orchestrator-runner-workspace-only", "orchestrator-runner-workspace-read-only"]) {
       const rules = args.find((arg) => arg.startsWith(`permissions.${profile}.filesystem=`))!;
       expect(rules).toContain('"/host/codex"="none"');
       expect(rules).toContain('"/host/codex/generated_images"="read"');
@@ -392,9 +392,9 @@ describe("Codex security configuration", () => {
   });
 
   it("N-12: grants generated images in preconfigured mode only when CODEX_HOME is outside HOME", () => {
-    const inside = createIsolatedCodexAppServerArgs({ HOME: "/users/executor", CODEX_HOME: "/users/executor/.codex", PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" }).join("\n");
+    const inside = createIsolatedCodexAppServerArgs({ HOME: "/users/executor", CODEX_HOME: "/users/executor/.codex", ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" }).join("\n");
     expect(inside).not.toContain("generated_images");
-    const outside = createIsolatedCodexAppServerArgs({ HOME: "/users/executor", CODEX_HOME: "/var/lib/codex-home", PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" }).join("\n");
+    const outside = createIsolatedCodexAppServerArgs({ HOME: "/users/executor", CODEX_HOME: "/var/lib/codex-home", ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" }).join("\n");
     expect(outside.match(/"\/var\/lib\/codex-home\/generated_images"="read"/g)).toHaveLength(2);
     expect(outside).not.toContain('"/var/lib/codex-home"=');
   });
@@ -419,7 +419,7 @@ describe("Codex security configuration", () => {
         HOME: "/host/home",
         CODEX_HOME: "/host/codex",
         PATH: "/safe/bin",
-        PAPERCLIP_RUNNER_NETWORK_ACCESS: "enabled",
+        ORCHESTRATOR_RUNNER_NETWORK_ACCESS: "enabled",
         LANG: "C.UTF-8",
         OPENAI_API_KEY: "must-not-cross",
       },
@@ -438,7 +438,7 @@ describe("Codex security configuration", () => {
     expect(serialized).toContain('":workspace_roots"={"."="write"}');
     expect(serialized).toContain('":workspace_roots"={"."="read"}');
     expect(serialized).toContain("network.enabled=true");
-    expect(serialized).toContain('shell_environment_policy.include_only=["LANG","PAPERCLIP_RUNNER_NETWORK_ACCESS","PATH"]');
+    expect(serialized).toContain('shell_environment_policy.include_only=["LANG","ORCHESTRATOR_RUNNER_NETWORK_ACCESS","PATH"]');
     expect(serialized).toContain('PATH="/safe/bin"');
     expect(serialized).toContain('LANG="C.UTF-8"');
     expect(serialized).not.toContain("OPENAI_API_KEY");
@@ -448,10 +448,10 @@ describe("Codex security configuration", () => {
   it("inherits only projected GitHub credentials without serializing their values", () => {
     const args = createIsolatedCodexAppServerArgs({
       PATH: "/safe/bin",
-      PAPERCLIP_RUNNER_NETWORK_ACCESS: "enabled",
+      ORCHESTRATOR_RUNNER_NETWORK_ACCESS: "enabled",
       GH_TOKEN: "must-remain-in-process-environment",
       GITHUB_TOKEN: "must-remain-in-process-environment",
-      PAPERCLIP_GIT_TOKEN: "must-remain-in-process-environment",
+      ORCHESTRATOR_GIT_TOKEN: "must-remain-in-process-environment",
       GIT_TERMINAL_PROMPT: "0",
       GIT_CONFIG_COUNT: "1",
       GIT_CONFIG_KEY_0: "credential.https://github.com.helper",
@@ -478,10 +478,10 @@ describe("Codex security configuration", () => {
     const serialized = createIsolatedCodexAppServerArgs({
       HOME: "/isolated/provider", CODEX_HOME: "/isolated/provider",
       PATH: "/runtime/run-B:/safe/bin",
-      PAPERCLIP_GITHUB_LAUNCHER_DIR: "/runtime/run-B",
-      PAPERCLIP_GITHUB_BROKER_TOKEN: "private-run-capability",
-      PAPERCLIP_GITHUB_BRIDGE_TOKEN: "private-bridge-capability",
-      PAPERCLIP_API_KEY: "forbidden-agent-token",
+      ORCHESTRATOR_GITHUB_LAUNCHER_DIR: "/runtime/run-B",
+      ORCHESTRATOR_GITHUB_BROKER_TOKEN: "private-run-capability",
+      ORCHESTRATOR_GITHUB_BRIDGE_TOKEN: "private-bridge-capability",
+      ORCHESTRATOR_API_KEY: "forbidden-agent-token",
       GH_CONFIG_DIR: "/runtime/run-B/gh-config",
     }).join("\n");
     expect(serialized).toContain('"/isolated/provider"="none"');
@@ -490,8 +490,8 @@ describe("Codex security configuration", () => {
     expect(serialized).toContain('HOME="/runtime/run-B"');
     expect(serialized).toContain('ZDOTDIR="/runtime/run-B"');
     expect(serialized).toContain('BASH_ENV="/runtime/run-B/.bashrc"');
-    expect(serialized).toContain('"PAPERCLIP_GITHUB_BRIDGE_TOKEN"');
-    expect(serialized).not.toContain("PAPERCLIP_API_KEY");
+    expect(serialized).toContain('"ORCHESTRATOR_GITHUB_BRIDGE_TOKEN"');
+    expect(serialized).not.toContain("ORCHESTRATOR_API_KEY");
     expect(serialized).not.toContain("private-run-capability");
     expect(serialized).not.toContain("private-bridge-capability");
     expect(serialized).not.toContain("forbidden-agent-token");
@@ -500,7 +500,7 @@ describe("Codex security configuration", () => {
   it("uses a read-only permission profile for plan mode", () => {
     expect(createSecuredCodexThreadParams("/workspace", "plan")).toMatchObject({
       cwd: "/workspace",
-      permissions: "paperclip-runner-workspace-read-only",
+      permissions: "orchestrator-runner-workspace-read-only",
       runtimeWorkspaceRoots: ["/workspace"],
       config: {
         "skills.include_instructions": false,
@@ -510,20 +510,20 @@ describe("Codex security configuration", () => {
   });
 
   it("uses the outer sandbox for default-mode commands only when the controller authorizes it", () => {
-    const source = { PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "1", PAPERCLIP_RUNNER_NETWORK_ACCESS: "enabled" };
+    const source = { ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "1", ORCHESTRATOR_RUNNER_NETWORK_ACCESS: "enabled" };
     const externalArgs = createIsolatedCodexAppServerArgs(source);
     const serializedExternalArgs = externalArgs.join("\n");
     expect(externalArgs).toContain(
       "--dangerously-bypass-approvals-and-sandbox",
     );
     expect(serializedExternalArgs).toContain(
-      'default_permissions="paperclip-runner-external-sandbox"',
+      'default_permissions="orchestrator-runner-external-sandbox"',
     );
     expect(serializedExternalArgs).toContain(
-      'permissions.paperclip-runner-external-sandbox.filesystem={":root"="write"}',
+      'permissions.orchestrator-runner-external-sandbox.filesystem={":root"="write"}',
     );
     expect(serializedExternalArgs).toContain(
-      "permissions.paperclip-runner-external-sandbox.network.enabled=true",
+      "permissions.orchestrator-runner-external-sandbox.network.enabled=true",
     );
     expect(
       createSecuredCodexThreadParams(
@@ -534,7 +534,7 @@ describe("Codex security configuration", () => {
         source,
       ),
     ).toMatchObject({
-      permissions: "paperclip-runner-external-sandbox",
+      permissions: "orchestrator-runner-external-sandbox",
     });
     expect(
       createSecuredCodexThreadParams(
@@ -545,7 +545,7 @@ describe("Codex security configuration", () => {
         source,
       ),
     ).toMatchObject({
-      permissions: "paperclip-runner-workspace-read-only",
+      permissions: "orchestrator-runner-workspace-read-only",
     });
     expect(createIsolatedCodexAppServerArgs({})).not.toContain(
       "--dangerously-bypass-approvals-and-sandbox",

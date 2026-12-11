@@ -30,7 +30,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
   return { ...actual, lstat, default: { ...actual, lstat } };
 });
 
-const externalDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
+const externalDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
 if (externalDatabaseUrl && !/^remote_workspace_[a-z_]*test$/.test(new URL(externalDatabaseUrl).pathname.slice(1))) {
   throw new Error("Workspace storage tests require a disposable remote_workspace_*test database");
 }
@@ -46,7 +46,7 @@ suite("remote workspace snapshot storage", () => {
   }, 90_000);
   afterAll(async () => { if (externalDatabaseUrl) await closeRegisteredClients(externalDatabaseUrl); else await database?.cleanup(); });
   beforeEach(async () => {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "41".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "41".repeat(32));
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "pc-workspace-store-test-")));
     storage = createStorageService(createLocalDiskStorageProvider(path.join(root, "objects")));
   });

@@ -47,7 +47,7 @@ export async function slackAuthorizationRevision(
       .select(revisionColumns({
         id: chatIdentityLinks.id,
         status: chatIdentityLinks.status,
-        user: chatIdentityLinks.paperclipUserId,
+        user: chatIdentityLinks.orchestratorUserId,
         updatedAt: chatIdentityLinks.updatedAt,
       }))
       .from(chatIdentityLinks)
@@ -55,7 +55,7 @@ export async function slackAuthorizationRevision(
         and(
           eq(chatIdentityLinks.companyId, companyId),
           eq(chatIdentityLinks.endpointId, endpointId),
-          eq(chatIdentityLinks.paperclipUserId, userId),
+          eq(chatIdentityLinks.orchestratorUserId, userId),
         ),
       )
       .orderBy(chatIdentityLinks.id),

@@ -33,7 +33,7 @@ const MANIFEST: OrchestratorPluginManifestV1 = {
   version: "1.0.0",
   displayName: "Demo plugin",
   description: "Regression fixture",
-  author: "Paperclip",
+  author: "Orchestrator",
   categories: ["automation"],
   capabilities: [],
   entrypoints: { worker: "dist/worker.js" },

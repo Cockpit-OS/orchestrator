@@ -6,7 +6,7 @@ import { evalFailureDiagnosticFromError, evalProviderFailureDiagnostic, observeE
 const notification = (providerFailure: unknown): CodexRpcNotification => ({ method: "turn/completed", params: {
   turn: { status: "failed", error: { providerFailure } },
 } });
-const failure = { schema: "paperclip.provider-failure.v1", provider: "claude", phase: "turn", category: "authentication",
+const failure = { schema: "orchestrator.provider-failure.v1", provider: "claude", phase: "turn", category: "authentication",
   httpStatus: 401, retryability: "requires_action", message: "Bearer PRIVATE-SECRET", requestId: "private-id", providerCode: "private-code" };
 
 describe("eval-only terminal failure diagnostics", () => {

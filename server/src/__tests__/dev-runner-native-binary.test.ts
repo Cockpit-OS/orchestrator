@@ -33,7 +33,7 @@ function createRunnerCheckout(): { root: string; source: string; binary: string 
   const binary = path.join(
     root,
     "packages",
-    "paperclip-runner",
+    "orchestrator-runner",
     "dist",
     "bin",
     process.platform === "win32" ? "orchestrator-runnerd.exe" : "orchestrator-runnerd",
@@ -61,7 +61,7 @@ function nativeHeader(platform: string, architecture: string): Buffer {
   return bytes;
 }
 
-describe("paperclip runner native dev prerequisite", () => {
+describe("orchestrator runner native dev prerequisite", () => {
   it.each(["x64", "arm64"].flatMap(architecture => [[undefined, false], ["2.38", false], ["2.39", true], ["3.0", true]].map(([glibcVersionRuntime, native]) => ({ architecture, glibcVersionRuntime, native }))))("uses the measured libc prerequisite on Linux $architecture/$glibcVersionRuntime when no native run or flag requires it", ({ architecture, glibcVersionRuntime, native }) => {
     Object.defineProperty(process, "platform", { ...initialPlatform, value: "linux" });
     Object.defineProperty(process, "arch", { ...initialArchitecture, value: architecture });
@@ -207,7 +207,7 @@ describe("paperclip runner native dev prerequisite", () => {
       orchestratorRunnerBinaryNeedsBuild({
         repoRoot: "/checkout/without/a/staged/binary",
         nativeRunnerRequired: true,
-        configuredBinary: "/opt/paperclip/orchestrator-runnerd",
+        configuredBinary: "/opt/orchestrator/orchestrator-runnerd",
       }),
     ).toBe(false);
   });

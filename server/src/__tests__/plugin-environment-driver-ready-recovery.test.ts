@@ -20,7 +20,7 @@ vi.mock("../services/plugin-registry.js", () => ({
 }));
 
 const PLUGIN_ID = "plugin-daytona";
-const PLUGIN_KEY = "paperclip.daytona-sandbox-provider";
+const PLUGIN_KEY = "orchestrator.daytona-sandbox-provider";
 
 const manifest: OrchestratorPluginManifestV1 = {
   id: PLUGIN_KEY,
@@ -28,7 +28,7 @@ const manifest: OrchestratorPluginManifestV1 = {
   version: "1.0.0",
   displayName: "Daytona Sandbox Provider",
   description: "Provides Daytona-backed sandboxes.",
-  author: "Paperclip",
+  author: "Orchestrator",
   categories: ["automation"],
   capabilities: ["environment.drivers.register"],
   entrypoints: { worker: "dist/worker.js" },
@@ -154,7 +154,7 @@ describe("listReadyPluginEnvironmentDrivers worker recovery", () => {
       db: {} as never,
       workerManager: worker.workerManager,
       recoverMissingWorker: {
-        pluginKeys: ["paperclip.kubernetes-sandbox-provider"],
+        pluginKeys: ["orchestrator.kubernetes-sandbox-provider"],
         startWorker,
       },
     });
@@ -419,7 +419,7 @@ describe("listReadyPluginEnvironmentDrivers worker recovery", () => {
         JSON.stringify({
           name: "@cockpit-orchestrator/daytona-sandbox-provider",
           version: "1.0.0",
-          paperclipPlugin: { manifest: "manifest.mjs" },
+          orchestratorPlugin: { manifest: "manifest.mjs" },
         }),
       );
       fs.writeFileSync(
@@ -499,7 +499,7 @@ describe("listReadyPluginEnvironmentDrivers worker recovery", () => {
         createPlugin("ready"),
         createPlugin("ready", {
           id: "plugin-modal",
-          pluginKey: "paperclip.modal-sandbox-provider",
+          pluginKey: "orchestrator.modal-sandbox-provider",
         }),
       ];
       mockRegistry.list.mockResolvedValue(plugins);
@@ -510,7 +510,7 @@ describe("listReadyPluginEnvironmentDrivers worker recovery", () => {
         db: {} as never,
         workerManager: worker.workerManager,
         recoverMissingWorker: {
-          pluginKeys: [PLUGIN_KEY, "paperclip.modal-sandbox-provider"],
+          pluginKeys: [PLUGIN_KEY, "orchestrator.modal-sandbox-provider"],
           startWorker,
           timeoutMs: 25,
         },

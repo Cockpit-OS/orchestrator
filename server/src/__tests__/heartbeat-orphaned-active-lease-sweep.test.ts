@@ -85,7 +85,7 @@ describeEmbeddedPostgres("heartbeat sweepOrphanedActiveLeases", () => {
     const environmentId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -170,7 +170,7 @@ describeEmbeddedPostgres("heartbeat sweepOrphanedActiveLeases", () => {
     const leaseId = await insertActiveLease({ companyId, environmentId, heartbeatRunId: runId, status, updatedAt: oldEnough() });
     const lease = (await leaseRow(leaseId))!;
     const reference = {
-      schema: "paperclip.native-workspace-sync/v3", state: "prepared",
+      schema: "orchestrator.native-workspace-sync/v3", state: "prepared",
       descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
       workspaceId: randomUUID(), leaseId, providerLeaseId: lease.providerLeaseId,
       remoteCwd: "/workspace", resourceDisposition: "destroy",
@@ -249,7 +249,7 @@ describeEmbeddedPostgres("heartbeat sweepOrphanedActiveLeases", () => {
         runnerProfileJson: {
           nativeWorkspaceSync: mode === "finalized" ? { ...reference, state: "finalized", finalHostSha256: "c".repeat(64) } : reference,
           ...(mode === "no_workspace" ? { nativeExecutionInput: {
-            schema: "paperclip.native-execution-input.v6", binding: { runId, companyId, agentId, issueId: null },
+            schema: "orchestrator.native-execution-input.v6", binding: { runId, companyId, agentId, issueId: null },
             provider: { kind: "openai_dot" }, workspace: { access: "none", cwd: null },
           } } : {}),
         },

@@ -86,11 +86,11 @@ test('copied controller runs without source dependencies, retains native evidenc
   assert.match((await stdin).stdout, /stdin imports are side-effect free/);
   const cases = 'real child requests|disjoint concurrent|controller owns native|cancellation during root export|campaign collection retains and audits private archives|native post-child otlp-native.jsonl rejects fifo|credential redaction replaces|missing provider artifacts|hosted workers reject reruns|hosted context requires a manifest|failed final OTLP receipt';
   const behavioral = await exec(process.execPath, ['--test', '--test-reporter=tap', '--test-name-pattern', cases, join(source, 'controller.test.mjs')], {
-    cwd: root, env: { ...environment, PAPERCLIP_CONTROLLER_TEST_RUNTIME: join(directory, 'controlled-evals') }, timeout: 80_000, maxBuffer: 1_048_576,
+    cwd: root, env: { ...environment, ORCHESTRATOR_CONTROLLER_TEST_RUNTIME: join(directory, 'controlled-evals') }, timeout: 80_000, maxBuffer: 1_048_576,
   });
   assert.match(behavioral.stdout, /# pass 12\b/);
   const hosted = await exec(process.execPath, ['--test', '--test-reporter=tap', join(source, 'hosted.test.mjs')], {
-    cwd: root, env: { ...environment, PAPERCLIP_CONTROLLER_TEST_RUNTIME: join(directory, 'controlled-evals') }, timeout: 30000, maxBuffer: 1_048_576,
+    cwd: root, env: { ...environment, ORCHESTRATOR_CONTROLLER_TEST_RUNTIME: join(directory, 'controlled-evals') }, timeout: 30000, maxBuffer: 1_048_576,
   });
   assert.match(hosted.stdout, /# pass 8\b/);
 
@@ -130,7 +130,7 @@ test('only the root runtime receipt is excluded from the verified file inventory
     await writeFile(join(root, name), bytes);
     files[name] = { sizeBytes: bytes.length, sha256: digest(bytes) }; payloadBytes += bytes.length;
   }
-  const receipt = encodeRuntimeReceipt({ schema: 'paperclip.runner-eval.controller-runtime/v1', sourceRevision, nodeMajor: 24, payloadBytes, files });
+  const receipt = encodeRuntimeReceipt({ schema: 'orchestrator.runner-eval.controller-runtime/v1', sourceRevision, nodeMajor: 24, payloadBytes, files });
   await writeFile(join(root, 'runtime.json'), receipt);
   const input = { directory: root, sourceRevision, receiptSha256: digest(receipt) };
   assert.equal((await verifyControllerRuntime(input)).files, 5);

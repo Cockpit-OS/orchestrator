@@ -17,7 +17,7 @@ export function oauthEnvName(
   provider: string,
   suffix: "CLIENT_ID" | "CLIENT_SECRET",
 ) {
-  return `PAPERCLIP_TOOL_OAUTH_${provider.replace(/[^a-z0-9]+/gi, "_").toUpperCase()}_${suffix}`;
+  return `ORCHESTRATOR_TOOL_OAUTH_${provider.replace(/[^a-z0-9]+/gi, "_").toUpperCase()}_${suffix}`;
 }
 
 export function oauthClientConfig(provider: string) {
@@ -28,11 +28,11 @@ export function oauthClientConfig(provider: string) {
     clientSecretEnv,
     clientId:
       process.env[clientIdEnv] ??
-      process.env.PAPERCLIP_TOOL_OAUTH_CLIENT_ID ??
+      process.env.ORCHESTRATOR_TOOL_OAUTH_CLIENT_ID ??
       null,
     clientSecret:
       process.env[clientSecretEnv] ??
-      process.env.PAPERCLIP_TOOL_OAUTH_CLIENT_SECRET ??
+      process.env.ORCHESTRATOR_TOOL_OAUTH_CLIENT_SECRET ??
       null,
   };
 }
@@ -45,7 +45,7 @@ export function configuredOAuthClientForConnection(
     return {
       clientIdEnv: "SMOKE_LAB_FIXED_CLIENT_ID",
       clientSecretEnv: "SMOKE_LAB_FIXED_CLIENT_SECRET",
-      clientId: "paperclip-smoke-lab",
+      clientId: "orchestrator-smoke-lab",
       clientSecret: null,
     };
   }

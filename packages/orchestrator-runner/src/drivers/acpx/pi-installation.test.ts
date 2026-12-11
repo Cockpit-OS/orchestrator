@@ -32,8 +32,8 @@ async function withPiTestPlatform<T>(arch: "x64" | "arm64", run: () => Promise<T
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "pi-installation-test-")); roots.push(root);
   await writeFile(join(root, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/orchestrator-runner" }));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", root);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(root, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", root);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(root, "package.json"));
   const assets = join(root, "provider-assets/pi", `${process.platform}-${process.arch}`);
   await mkdir(join(assets, "runtime"), { recursive: true });
   return { root, assets };
@@ -74,9 +74,9 @@ describe("Pi installation factory", () => {
     expect(Object.hasOwn(PI_DISTRIBUTION_CLOSURE_SHA256, "linux-arm64")).toBe(false);
     await expect(verifyPiInstallation(candidate())).rejects.toThrow(/^Pi distribution target is unsupported$/);
   }));
-  it.runIf(process.env.PAPERCLIP_TEST_PI_DISTRIBUTION_ROOT)("launches the actual closed Pi snapshot with bound subprocess paths", async () => {
+  it.runIf(process.env.ORCHESTRATOR_TEST_PI_DISTRIBUTION_ROOT)("launches the actual closed Pi snapshot with bound subprocess paths", async () => {
     const { root, assets } = await fixture();
-    await cp(process.env.PAPERCLIP_TEST_PI_DISTRIBUTION_ROOT!, assets, { recursive: true });
+    await cp(process.env.ORCHESTRATOR_TEST_PI_DISTRIBUTION_ROOT!, assets, { recursive: true });
     const workspace = join(root, "workspace"); const agentHome = join(root, "agent");
     await mkdir(workspace); await mkdir(agentHome);
     const installation = await verifyPiInstallation(candidate());

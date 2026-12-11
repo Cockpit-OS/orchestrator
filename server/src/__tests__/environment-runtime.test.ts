@@ -71,7 +71,7 @@ import { createNativeHarnessBackupStamp } from "../services/native-runtime/nativ
 
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 
-const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_ENVIRONMENT_RUNTIME_TEST_DATABASE_URL");
+const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_ENVIRONMENT_RUNTIME_TEST_DATABASE_URL");
 const embeddedPostgresSupport = externalTestDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 const sshFixtureSupport = await getSshEnvLabSupport();
@@ -272,7 +272,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     status?: string;
     installOrder?: number;
   } = {}) {
-    const pluginKey = input.pluginKey ?? "paperclip.fake-plugin-sandbox-provider";
+    const pluginKey = input.pluginKey ?? "orchestrator.fake-plugin-sandbox-provider";
     return db.insert(plugins).values({
       id: pluginId,
       pluginKey,
@@ -286,7 +286,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
         version: "1.0.0",
         displayName: input.displayName ?? "Fake Plugin Sandbox Provider",
         description: input.description ?? "Test fake plugin provider",
-        author: input.author ?? "Paperclip",
+        author: input.author ?? "Orchestrator",
         categories: ["automation"],
         capabilities: ["environment.drivers.register"],
         entrypoints: { worker: "dist/worker.js" },
@@ -344,8 +344,8 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
   }
 
   it.each(["missing", "stale", "invalidated", "qualified", "provider-failure", "unowned-marker"])("uses the current managed Cloud snapshot with %s qualification", async qualification => {
-    vi.stubEnv("PAPERCLIP_MANAGED_CONFIG", JSON.stringify({ ...managedCloudConfig,
-      environments: qualification === "unowned-marker" ? [] : [{ name: "Paperclip Sandbox", provider: "daytona", config: {} }] }));
+    vi.stubEnv("ORCHESTRATOR_MANAGED_CONFIG", JSON.stringify({ ...managedCloudConfig,
+      environments: qualification === "unowned-marker" ? [] : [{ name: "Orchestrator Sandbox", provider: "daytona", config: {} }] }));
     const pluginId = randomUUID();
     const { companyId, environment: baseEnvironment, runId } = await seedEnvironment();
     const config = { provider: "daytona", snapshot: "replacement-snapshot", timeoutMs: 1234 };
@@ -355,7 +355,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     const runtimeFingerprint = createHash("sha256").update(stableStringify(parsed.config)).digest("hex");
     await db.update(environments).set({ driver: "sandbox", config, metadata: {
       managedByPaperclip: true,
-      ...(qualification === "missing" ? {} : { paperclipSandboxPlatformProbes: { [companyId]: {
+      ...(qualification === "missing" ? {} : { orchestratorSandboxPlatformProbes: { [companyId]: {
         v: 2, companyId, snapshot: "previous-snapshot", template: null,
         baseConfigFingerprint: qualification === "qualified" ? fingerprint : "previous-config",
         runtimeConfigFingerprint: qualification === "qualified" ? runtimeFingerprint : "previous-config",
@@ -448,7 +448,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     const environment: Environment = { ...baseEnvironment, driver: "sandbox", config };
     const parsed = await resolveEnvironmentDriverConfigForRuntime(db, companyId, environment);
     const snapshotId = "a6b9e7d0-f886-471a-b461-640dd03e8d0f";
-    environment.metadata = { paperclipSandboxPlatformProbes: { [companyId]: {
+    environment.metadata = { orchestratorSandboxPlatformProbes: { [companyId]: {
       v: 2, companyId, snapshot: config.snapshot, template: null,
       baseConfigFingerprint: createHash("sha256").update(stableStringify(config)).digest("hex"),
       runtimeConfigFingerprint: createHash("sha256").update(stableStringify(parsed.config)).digest("hex"),
@@ -486,7 +486,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
       runtimeConfigFingerprint: state === "changed-runtime" ? "0".repeat(64) : createHash("sha256").update(stableStringify(parsed.config)).digest("hex"),
       snapshotIdentity: { provider: "daytona", requestedRef: config.snapshot, id: snapshotId, name: config.snapshot, organizationId: "provider-account", createdAt: "2000-01-01T00:00:00.000Z" },
     };
-    await db.update(environments).set({ metadata: { paperclipSandboxPlatformProbes: { [companyId]: proof } },
+    await db.update(environments).set({ metadata: { orchestratorSandboxPlatformProbes: { [companyId]: proof } },
       ...(state === "changed-base" ? { config: { ...config, snapshot: "replacement-snapshot" } } : {}) }).where(eq(environments.id, environment.id));
     const worker = createFreshPluginLeaseWorker(pluginId);
     vi.mocked(worker.call).mockImplementation(async (_id, method, params: any) => {
@@ -548,7 +548,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
         ...(invalidation === "config-and-metadata-change" ? { metadata: { userNote: "retained" } } : {}) });
     }
     const environment = (await svc.getById(baseEnvironment.id))!;
-    expect((environment.metadata?.paperclipSandboxPlatformProbes as Record<string, any>)[companyId]).toMatchObject({ v: 2, invalidated: true });
+    expect((environment.metadata?.orchestratorSandboxPlatformProbes as Record<string, any>)[companyId]).toMatchObject({ v: 2, invalidated: true });
     const acquire = vi.fn();
     const runtime = environmentRuntimeService(db, { pluginWorkerManager: { call: acquire } as never });
     await expect(runtime.acquireRunLease({ companyId, environment, issueId: null, heartbeatRunId: runId,
@@ -1319,15 +1319,15 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     const seeded = await seedReusablePluginSandboxLease();
     await environmentService(db).releaseLease(seeded.reusableLease.id, "expired");
     const attemptId = randomUUID();
-    const providerLeaseId = `paperclip-create-${attemptId}`;
+    const providerLeaseId = `orchestrator-create-${attemptId}`;
     const cleanup = {
       providerLeaseId, attemptId, companyId: mode === "foreign scope" ? randomUUID() : seeded.companyId,
       environmentId: mode === "foreign environment" ? randomUUID() : seeded.environment.id,
       runId: mode === "foreign run" ? randomUUID() : seeded.runId,
-      accountFingerprint: mode === "malformed" ? "invalid" : "a".repeat(64), labels: { "paperclip-provider": "fake-plugin" },
+      accountFingerprint: mode === "malformed" ? "invalid" : "a".repeat(64), labels: { "orchestrator-provider": "fake-plugin" },
     };
     const acquisitionDiagnostic = { phase: "shell", elapsedMs: 300_000, budgetMs: 300_000 };
-    const data = { schema: "paperclip/environment-creation-cleanup/v1", cleanup,
+    const data = { schema: "orchestrator/environment-creation-cleanup/v1", cleanup,
       ...(mode === "old worker" ? {} : { acquisitionDiagnostic: mode === "invalid diagnostic"
         ? { ...acquisitionDiagnostic, phase: "private-command" } : acquisitionDiagnostic }),
     };
@@ -1372,13 +1372,13 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
       const seeded = await seedReusablePluginSandboxLease();
       await environmentService(db).releaseLease(seeded.reusableLease.id, "expired");
       const cleanup = {
-        providerLeaseId: `paperclip-create-${randomUUID()}`, attemptId: randomUUID(),
+        providerLeaseId: `orchestrator-create-${randomUUID()}`, attemptId: randomUUID(),
         companyId: seeded.companyId, environmentId: seeded.environment.id, runId: seeded.runId,
-        accountFingerprint: "a".repeat(64), labels: { "paperclip-provider": "fake-plugin" },
+        accountFingerprint: "a".repeat(64), labels: { "orchestrator-provider": "fake-plugin" },
       };
       const observed = { ...cleanup, observedProviderLeaseId: "verified-provider-id" };
       const failure = Object.assign(new Error("Creation uncertain"), {
-        data: { schema: "paperclip/environment-creation-cleanup/v1", cleanup },
+        data: { schema: "orchestrator/environment-creation-cleanup/v1", cleanup },
       });
       let injected = false;
       let deleted = false;
@@ -1395,7 +1395,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
           if (!injected && fault === "foreign observation") {
             injected = true;
             throw Object.assign(new Error("Foreign observation"), {
-              data: { schema: "paperclip/environment-creation-cleanup/v1", cleanup: { ...observed, companyId: "another-company" } },
+              data: { schema: "orchestrator/environment-creation-cleanup/v1", cleanup: { ...observed, companyId: "another-company" } },
             });
           }
           if (!injected && fault === "journal write failed") {
@@ -1403,7 +1403,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
             vi.spyOn(db, "transaction").mockRejectedValueOnce(new Error("Database unavailable"));
           }
           throw Object.assign(new Error("Persist observed sandbox identity before cleanup"), {
-            data: { schema: "paperclip/environment-creation-cleanup/v1", cleanup: observed },
+            data: { schema: "orchestrator/environment-creation-cleanup/v1", cleanup: observed },
           });
         }
         const rows = await db.select().from(environmentLeases).where(eq(environmentLeases.providerLeaseId, cleanup.providerLeaseId));
@@ -1489,7 +1489,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
       },
     });
     const workspaceSyncStamp = {
-      schema: "paperclip.native-workspace-stamp/v1",
+      schema: "orchestrator.native-workspace-stamp/v1",
       workspaceId: seeded.executionWorkspaceId,
       providerLeaseId: "sandbox-exact-resume",
       remoteCwd: "/workspace",
@@ -1745,7 +1745,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
         host: "ssh.example.test",
         port: 22,
         username: "ssh-user",
-        remoteWorkspacePath: "/srv/paperclip/workspace",
+        remoteWorkspacePath: "/srv/orchestrator/workspace",
         privateKey: null,
         knownHosts: null,
         strictHostKeyChecking: true,
@@ -2159,7 +2159,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
       config: { provider: "fake-plugin-ready", image: "fake:test", reuseLease: false },
     });
     await insertSandboxProviderPlugin(pluginId, {
-      pluginKey: "paperclip.fake-plugin-ready-sandbox-provider",
+      pluginKey: "orchestrator.fake-plugin-ready-sandbox-provider",
       packageName: "@cockpit-orchestrator/plugin-fake-ready-sandbox",
       displayName: "Fake Plugin Ready Sandbox Provider",
       description: "Test fake plugin provider readiness",
@@ -2242,7 +2242,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
       config: { provider: "fake-plugin-reload", image: "fake:test", reuseLease: false },
     });
     await insertSandboxProviderPlugin(pluginId, {
-      pluginKey: "paperclip.fake-plugin-reload-sandbox-provider",
+      pluginKey: "orchestrator.fake-plugin-reload-sandbox-provider",
       packageName: "@cockpit-orchestrator/plugin-fake-reload-sandbox",
       displayName: "Fake Plugin Reload Sandbox Provider",
       description: "Test fake plugin provider reload readiness",
@@ -2344,7 +2344,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     // The plugin reinstall completes, so a ready plugin row now resolves the
     // provider and the probe reports ready.
     await insertSandboxProviderPlugin(pluginId, {
-      pluginKey: "paperclip.fake-plugin-missing-sandbox-provider",
+      pluginKey: "orchestrator.fake-plugin-missing-sandbox-provider",
       packageName: "@cockpit-orchestrator/plugin-fake-missing-sandbox",
       displayName: "Fake Plugin Missing Sandbox Provider",
       description: "Test fake plugin provider missing readiness",
@@ -2455,7 +2455,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
   // orphan teardown must resolve that recorded ref even when the environment
   // binding is gone, so these tests register a provider with a real secret-ref
   // field, unlike the plain `fake-plugin` tests above.
-  const SECRET_REF_PLUGIN_KEY = "paperclip.secret-plugin-sandbox-provider";
+  const SECRET_REF_PLUGIN_KEY = "orchestrator.secret-plugin-sandbox-provider";
   const SECRET_REF_PROVIDER = "secret-plugin";
 
   async function registerSecretRefPluginProvider(): Promise<string> {
@@ -2473,7 +2473,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
         version: "1.0.0",
         displayName: "Secret Plugin Sandbox Provider",
         description: "Test plugin provider with a secret-ref config field",
-        author: "Paperclip",
+        author: "Orchestrator",
         categories: ["automation"],
         capabilities: ["environment.drivers.register"],
         entrypoints: { worker: "dist/worker.js" },
@@ -4035,7 +4035,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
 
   it("forwards an explicit export directory to the selected generic plugin", async () => {
     const seeded = await seedReusablePluginSandboxLease();
-    const requestedCwd = `/workspace/.paperclip-workspaces/${seeded.executionWorkspaceId}`;
+    const requestedCwd = `/workspace/.orchestrator-workspaces/${seeded.executionWorkspaceId}`;
     const metadata = { ...seeded.reusableLease.metadata, remoteCwd: requestedCwd };
     const call = vi.fn(async () => ({ providerLeaseId: seeded.reusableLease.providerLeaseId!, metadata }));
     const workerManager = { isRunning: () => true, call } as unknown as PluginWorkerManager;
@@ -4062,7 +4062,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     }
     await db.update(environmentLeases).set({ status: "pending_cleanup", cleanupStatus: "failed", metadata: {
       ...lease.metadata,
-      nativeWorkspaceExportResume: { schema: outcome === "v2_missing_pin" ? "paperclip.workspace-export-resume.v2" : "paperclip.workspace-export-resume.v1", requestId, companyId: seeded.companyId,
+      nativeWorkspaceExportResume: { schema: outcome === "v2_missing_pin" ? "orchestrator.workspace-export-resume.v2" : "orchestrator.workspace-export-resume.v1", requestId, companyId: seeded.companyId,
         ...(["legacy_intent", "v2_missing_pin"].includes(outcome) ? {} : { pluginId: outcome === "foreign_plugin_pin" ? randomUUID() : seeded.pluginId }),
         runId: outcome === "foreign_marker" ? randomUUID() : lease.heartbeatRunId, leaseId: lease.id,
         provider: lease.provider, providerLeaseId: lease.providerLeaseId, resultId: randomUUID() },
@@ -4106,7 +4106,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     await db.update(heartbeatRuns).set({ status: outcome === "committed_release" ? "succeeded" : "failed" }).where(eq(heartbeatRuns.id, seeded.runId));
     await db.update(environmentLeases).set({ status: outcome === "committed_release" ? "active" : "pending_cleanup", leasePolicy: "ephemeral", cleanupStatus: "failed", metadata: {
       ...lease.metadata, reuseLease: false,
-      nativeWorkspaceExportResume: { schema: "paperclip.workspace-export-resume.v2", purpose: "terminal_export", requestId,
+      nativeWorkspaceExportResume: { schema: "orchestrator.workspace-export-resume.v2", purpose: "terminal_export", requestId,
         companyId: seeded.companyId, pluginId: seeded.pluginId, runId: seeded.runId, resultId: randomUUID(),
         leaseId: lease.id, provider: lease.provider, providerLeaseId: lease.providerLeaseId },
       pendingCleanupAttemptId: requestId, pendingCleanupInFlight: outcome === "inflight",
@@ -4188,8 +4188,8 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
   it("permits native-runner replacement only after verifying the stamped backup", async () => {
     const seeded = await seedReusablePluginSandboxLease("paperclip_runner");
     const backupBase = await mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-replacement-"));
-    const previousStateDirectory = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = backupBase;
+    const previousStateDirectory = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = backupBase;
     try {
       const normalizedSessionId = "native-replacement-session";
       const runnerInstanceId = "native-replacement-runner";
@@ -4296,9 +4296,9 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
       });
     } finally {
       if (previousStateDirectory === undefined) {
-        delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
+        delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
       } else {
-        process.env.PAPERCLIP_RUNNER_STATE_DIR = previousStateDirectory;
+        process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previousStateDirectory;
       }
       await rm(backupBase, { recursive: true, force: true });
     }
@@ -4700,14 +4700,14 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
       const operationId = randomUUID();
       await db.insert(workspaceOperations).values({ id: operationId, companyId, executionWorkspaceId,
         phase: "remote_workspace_migration", status: "succeeded", metadata: {
-          schema: "paperclip.remote-workspace-migration.v1", snapshotId: randomUUID(), nativeSessionContinuity: {
-            schema: "paperclip.native-workspace-migration.v1", remoteCwd: "/workspace", sessions: [{
+          schema: "orchestrator.remote-workspace-migration.v1", snapshotId: randomUUID(), nativeSessionContinuity: {
+            schema: "orchestrator.native-workspace-migration.v1", remoteCwd: "/workspace", sessions: [{
               sourceRunId: runId, agentId, issueId: randomUUID(), sessionId: randomUUID(), logicalCwd: "/old/controller/workspace",
             }],
           },
         } });
       await db.update(executionWorkspaces).set({ metadata: { nativeWorkspaceMigration: {
-        schema: "paperclip.native-workspace-migration.v1", operationId,
+        schema: "orchestrator.native-workspace-migration.v1", operationId,
       } } }).where(eq(executionWorkspaces.id, executionWorkspaceId));
     }
     const nextRunId = randomUUID();
@@ -5787,7 +5787,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
           version: "1.0.0",
           displayName: "Reusable Sandbox Provider",
           description: "Owner plugin that denies reusable leases",
-          author: "Paperclip",
+          author: "Orchestrator",
           categories: ["automation"],
           capabilities: ["environment.drivers.register"],
           entrypoints: { worker: "dist/worker.js" },
@@ -5912,7 +5912,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
           version: "1.0.0",
           displayName: "Reusable Sandbox Provider",
           description: "Owner plugin that no longer declares the provider key",
-          author: "Paperclip",
+          author: "Orchestrator",
           categories: ["automation"],
           capabilities: ["environment.drivers.register"],
           entrypoints: { worker: "dist/worker.js" },
@@ -5972,7 +5972,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
           version: "1.0.0",
           displayName: "Reusable Sandbox Provider",
           description: "Owner plugin that omits the capability declaration",
-          author: "Paperclip",
+          author: "Orchestrator",
           categories: ["automation"],
           capabilities: ["environment.drivers.register"],
           entrypoints: { worker: "dist/worker.js" },
@@ -6077,7 +6077,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
 
     await insertSandboxProviderPlugin(pluginId, {
       pluginKey: "acme.environments",
-      packageName: "@acme/paperclip-environments",
+      packageName: "@acme/orchestrator-environments",
       displayName: "Acme Environments",
       description: "Test plugin environment driver",
       author: "Acme",
@@ -6180,7 +6180,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
 
     await insertSandboxProviderPlugin(pluginId, {
       pluginKey: "acme.environments",
-      packageName: "@acme/paperclip-environments",
+      packageName: "@acme/orchestrator-environments",
       displayName: "Acme Environments",
       description: "Test plugin environment driver",
       author: "Acme",
@@ -6274,7 +6274,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     });
     await insertSandboxProviderPlugin(pluginId, {
       pluginKey: "acme.environments",
-      packageName: "@acme/paperclip-environments",
+      packageName: "@acme/orchestrator-environments",
       displayName: "Acme Environments",
       description: "Test plugin environment driver",
       author: "Acme",
@@ -6414,7 +6414,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
 
     await insertSandboxProviderPlugin(pluginId, {
       pluginKey: "acme.environments",
-      packageName: "@acme/paperclip-environments",
+      packageName: "@acme/orchestrator-environments",
       displayName: "Acme Environments",
       description: "Test plugin environment driver",
       author: "Acme",

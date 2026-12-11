@@ -63,12 +63,12 @@ export function publicChatView(artifact, evalCase) {
   // Only the dedicated mock eval boundary can publish recorded conversation.
   // Early infrastructure failures still receive a viewer with an honest notice.
   const isolated =
-    network?.realPaperclipRequests === 0 &&
-    Array.isArray(network?.childPaperclipEnvironmentKeys) &&
-    network.childPaperclipEnvironmentKeys.length === 0;
+    network?.realOrchestratorRequests === 0 &&
+    Array.isArray(network?.childOrchestratorEnvironmentKeys) &&
+    network.childOrchestratorEnvironmentKeys.length === 0;
   const source =
     isolated &&
-    artifact.issueThread?.schema === "paperclip.capability.issue-thread-view.v1"
+    artifact.issueThread?.schema === "orchestrator.capability.issue-thread-view.v1"
       ? artifact.issueThread
       : null;
   const evidence = Object.fromEntries(
@@ -171,14 +171,14 @@ export function publicChatView(artifact, evalCase) {
     });
   }
   return {
-    schema: "paperclip.capability.issue-thread-view.v1",
+    schema: "orchestrator.capability.issue-thread-view.v1",
     sessionId: "public-report",
     mode: "replay",
     identity: {
       agentLabel: "Recorded agent",
       runnerLabel: "Recorded runner",
       runnerAttached: false,
-      controlPlaneLabel: "Mock Paperclip",
+      controlPlaneLabel: "Mock Orchestrator",
       controlPlaneTooltip: PUBLIC_CHAT_NOTICE,
       replaySource: "live",
     },

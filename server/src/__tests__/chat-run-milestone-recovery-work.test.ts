@@ -11,7 +11,7 @@ import { chatRunMilestoneWork } from "../services/chat-run-milestone-work.js";
 import { recoveryService } from "../services/recovery/service.js";
 import { idleWorkSnapshot } from "../services/task-admission.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_MILESTONE_RECOVERY_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_MILESTONE_RECOVERY_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("chat milestones after run recovery", () => {
   let db: ReturnType<typeof createDb>;

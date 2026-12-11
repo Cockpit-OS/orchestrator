@@ -24,8 +24,8 @@ describeEmbeddedPostgres("online native historical log preservation", () => {
   afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
   async function fixture() {
     const f = await environment.seedRun(randomUUID());
-    const { companyId, agentId, paperclipHome } = environment.current;
-    const ref = `${companyId}/${agentId}/${f.runId}.ndjson`, base = join(paperclipHome, `archive-test-${f.runId}`);
+    const { companyId, agentId, orchestratorHome } = environment.current;
+    const ref = `${companyId}/${agentId}/${f.runId}.ndjson`, base = join(orchestratorHome, `archive-test-${f.runId}`);
     const file = join(base, ref), bytes = Buffer.from('{"seq":1,"chunk":"surviving 再開 output"}\n{"partial":');
     await mkdir(dirname(file), { recursive: true }); await writeFile(file, bytes);
     await f.db.update(heartbeatRuns).set({ status: "failed", finishedAt: new Date(), logStore: "local_file", logRef: ref,
@@ -43,13 +43,13 @@ describeEmbeddedPostgres("online native historical log preservation", () => {
   async function withSource(action: (f: Awaited<ReturnType<typeof fixture>>) => Promise<void>) {
     const f = await fixture();
     await withMaintenanceProvider(f.s3.server, async endpoint => {
-      for (const [key, value] of Object.entries({ PAPERCLIP_STORAGE_PROVIDER: "s3", PAPERCLIP_STORAGE_S3_ENDPOINT: endpoint,
-        PAPERCLIP_STORAGE_S3_BUCKET: "maintenance-test", PAPERCLIP_STORAGE_S3_REGION: "us-east-1",
-        PAPERCLIP_STORAGE_S3_FORCE_PATH_STYLE: "true", PAPERCLIP_STORAGE_S3_PREFIX: "",
+      for (const [key, value] of Object.entries({ ORCHESTRATOR_STORAGE_PROVIDER: "s3", ORCHESTRATOR_STORAGE_S3_ENDPOINT: endpoint,
+        ORCHESTRATOR_STORAGE_S3_BUCKET: "maintenance-test", ORCHESTRATOR_STORAGE_S3_REGION: "us-east-1",
+        ORCHESTRATOR_STORAGE_S3_FORCE_PATH_STYLE: "true", ORCHESTRATOR_STORAGE_S3_PREFIX: "",
         AWS_ACCESS_KEY_ID: "fixture-only", AWS_SECRET_ACCESS_KEY: "fixture-only",
         RUN_LOG_S3_ENDPOINT: endpoint, RUN_LOG_S3_BUCKET: "maintenance-test", RUN_LOG_S3_REGION: "us-east-1",
         RUN_LOG_S3_FORCE_PATH_STYLE: "true", RUN_LOG_S3_PREFIX: "run-logs", RUN_LOG_BASE_PATH: f.base,
-        PAPERCLIP_EPHEMERAL_MIGRATION: "false" })) vi.stubEnv(key, value);
+        ORCHESTRATOR_EPHEMERAL_MIGRATION: "false" })) vi.stubEnv(key, value);
       await action(f);
       expect(f.s3.snapshot().errors).toEqual([]);
     });

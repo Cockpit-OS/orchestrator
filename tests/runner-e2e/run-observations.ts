@@ -251,7 +251,7 @@ export function isControlPlaneGovernedResponseWait(
     envelope.schema === "paperclip.prp.event.v1" &&
     envelope.eventType === "run.result.accepted" &&
     envelope.sourceKind === "control_plane" &&
-    result.schema === "paperclip.run_result.v1" &&
+    result.schema === "orchestrator.run_result.v1" &&
     result.reportedWorkDisposition === "yielded" &&
     continuation.kind === "response_wake" &&
     hasEvidence &&

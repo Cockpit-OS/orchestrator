@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { EvalSessionRequest } from "./eval-session-contract.js";
 
 export interface EvalGatewayDescriptor {
-  schema: "paperclip.runner-eval.gateway/v1";
+  schema: "orchestrator.runner-eval.gateway/v1";
   provider: "openai" | "anthropic";
   model: string;
   baseUrl: string;
@@ -15,7 +15,7 @@ export interface EvalGatewayDescriptor {
   upstreamRoute: "direct" | "braintrust";
 }
 
-const TOKEN_ENV = "PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN";
+const TOKEN_ENV = "ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN";
 const safeId = (value: unknown) => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,511}$/.test(value);
 
 export async function prepareEvalGatewayRuntime(
@@ -31,7 +31,7 @@ export async function prepareEvalGatewayRuntime(
     const fields = ["schema", "provider", "model", "baseUrl", "campaignId", "executionId", "attemptId", "upstreamRoute"];
     if (!descriptor || typeof descriptor !== "object" || Array.isArray(descriptor)
         || Object.keys(descriptor).length !== fields.length || Object.keys(descriptor).some(key => !fields.includes(key))
-        || descriptor.schema !== "paperclip.runner-eval.gateway/v1"
+        || descriptor.schema !== "orchestrator.runner-eval.gateway/v1"
         || !["openai", "anthropic"].includes(descriptor.provider)
         || !["direct", "braintrust"].includes(descriptor.upstreamRoute)
         || ![descriptor.campaignId, descriptor.executionId, descriptor.attemptId].every(safeId)
@@ -50,7 +50,7 @@ export async function prepareEvalGatewayRuntime(
   }
   const token = source[TOKEN_ENV];
   if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) throw new Error("Missing or invalid controller gateway token");
-  const root = await mkdtemp(join(tmpdir(), "paperclip-runner-eval-gateway-"));
+  const root = await mkdtemp(join(tmpdir(), "orchestrator-runner-eval-gateway-"));
   try {
     const home = join(root, "home"), codexHome = join(root, "codex"), claudeHome = join(root, "claude");
     const environment: NodeJS.ProcessEnv = Object.fromEntries(
@@ -61,21 +61,21 @@ export async function prepareEvalGatewayRuntime(
       HOME: home, CODEX_HOME: codexHome, CLAUDE_CONFIG_DIR: claudeHome,
       XDG_CONFIG_HOME: join(root, "config"), XDG_DATA_HOME: join(root, "data"), XDG_CACHE_HOME: join(root, "cache"),
       TMPDIR: join(root, "tmp"), TMP: join(root, "tmp"), TEMP: join(root, "tmp"),
-      PAPERCLIP_RUNNER_HOME_MODE: "preconfigured",
+      ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured",
     });
     for (const directory of [home, codexHome, claudeHome, environment.XDG_CONFIG_HOME!, environment.XDG_DATA_HOME!, environment.XDG_CACHE_HOME!, environment.TMPDIR!]) {
       await mkdir(directory, { mode: 0o700 });
     }
     if (codex) {
-      environment.PAPERCLIP_AI_PROVIDER_KEY = token;
+      environment.ORCHESTRATOR_AI_PROVIDER_KEY = token;
       await writeFile(join(codexHome, "config.toml"), [
-        'model_provider = "paperclip_eval"',
+        'model_provider = "orchestrator_eval"',
         'web_search = "disabled"',
         `model = ${JSON.stringify(request.model)}`,
-        '[model_providers.paperclip_eval]',
+        '[model_providers.orchestrator_eval]',
         'name = "Orchestrator eval controller"',
         `base_url = ${JSON.stringify(descriptor.baseUrl + "/v1")}`,
-        'wire_api = "responses"', 'requires_openai_auth = false', 'env_key = "PAPERCLIP_AI_PROVIDER_KEY"',
+        'wire_api = "responses"', 'requires_openai_auth = false', 'env_key = "ORCHESTRATOR_AI_PROVIDER_KEY"',
         // The controller gateway admits no hosted tools, so qualified evals keep
         // Codex's hosted image tool off even though product runs enable it.
         '[features]', 'shell_snapshot = false', 'image_generation = false', '',

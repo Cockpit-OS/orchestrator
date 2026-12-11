@@ -7,7 +7,7 @@ import { resolveOrchestratorRunnerNativeProviderInput } from "./provider-profile
 export interface ProviderApiPlacement {
   kind: "provider_api";
   provider: "cursor_cloud";
-  controller: "paperclip";
+  controller: "orchestrator";
 }
 
 export function managedCursorApiDefaultEnabled(experimental: {
@@ -46,15 +46,15 @@ export function resolveProviderApiPlacement(input: {
   const saved = profile.executionPlacement;
   const savedRecord = parseObject(saved);
   if (saved !== undefined && (Object.keys(savedRecord).sort().join(",") !== "controller,kind,provider"
-      || savedRecord.kind !== "provider_api" || savedRecord.provider !== "cursor_cloud" || savedRecord.controller !== "paperclip"
+      || savedRecord.kind !== "provider_api" || savedRecord.provider !== "cursor_cloud" || savedRecord.controller !== "orchestrator"
       || persisted?.provider.kind !== "cursor_cloud" || profile.backend !== "cursor_cloud_api")) {
     throw new Error("provider_api_placement_binding_mismatch");
   }
   if (persisted) return persisted.provider.kind === "cursor_cloud"
-    ? { kind: "provider_api", provider: "cursor_cloud", controller: "paperclip" } : null;
+    ? { kind: "provider_api", provider: "cursor_cloud", controller: "orchestrator" } : null;
   const config = parseObject(input.agent.adapterConfig);
   if (input.agent.adapterType !== "paperclip_runner" || config.provider !== "cursor_cloud") return null;
   // Validate the provider's complete launch contract before granting placement.
   resolveOrchestratorRunnerNativeProviderInput({ backend: "cursor_cloud_api", adapterConfig: config });
-  return { kind: "provider_api", provider: "cursor_cloud", controller: "paperclip" };
+  return { kind: "provider_api", provider: "cursor_cloud", controller: "orchestrator" };
 }

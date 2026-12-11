@@ -46,11 +46,11 @@ describe("buildInviteOnboardingTextDocument", () => {
     expect(text).toContain("/api/invites/token-123/accept");
     expect(text).toContain("/api/join-requests/{requestId}/claim-api-key");
     expect(text).toContain("/api/invites/token-123/onboarding.txt");
-    expect(text).toContain("/api/invites/token-123/skills/paperclip");
+    expect(text).toContain("/api/invites/token-123/skills/orchestrator");
     expect(text).toContain("Suggested Orchestrator base URLs to try");
     expect(text).toContain("http://localhost:3100");
     expect(text).toContain("host.docker.internal");
-    expect(text).toContain("paperclipApiUrl");
+    expect(text).toContain("orchestratorApiUrl");
     expect(text).toContain('"adapterType": "openclaw_gateway"');
     expect(text).toContain("headers.x-openclaw-token");
     expect(text).toContain("Do NOT use /v1/responses or /hooks/*");
@@ -62,7 +62,7 @@ describe("buildInviteOnboardingTextDocument", () => {
     expect(text).toContain("hermes gateway run --replace --accept-hooks");
     expect(text).toContain("Default Hermes API server port: 8642");
     expect(text).toContain("agentDefaultsPayload.apiBaseUrl");
-    expect(text).toContain("agentDefaultsPayload.paperclipApiUrl");
+    expect(text).toContain("agentDefaultsPayload.orchestratorApiUrl");
     expect(text).toContain("hermes_local");
     expect(text).toContain("Hermes-originated Orchestrator API usage");
     expect(text).toContain("http://127.0.0.1:8642");
@@ -76,8 +76,8 @@ describe("buildInviteOnboardingTextDocument", () => {
     expect(text).toContain("tailnet-name.ts.net:8642");
     expect(text).toContain("http://host.docker.internal:8642");
     expect(text).toContain("https://hermes-gateway.example");
-    expect(text).toContain("set the first reachable candidate as agentDefaultsPayload.paperclipApiUrl");
-    expect(text).toContain("PAPERCLIP_API_KEY");
+    expect(text).toContain("set the first reachable candidate as agentDefaultsPayload.orchestratorApiUrl");
+    expect(text).toContain("ORCHESTRATOR_API_KEY");
     expect(text).toContain("Store the parsed token field from the raw HTTP JSON response");
     expect(text).toContain("A token value containing literal ... or [redacted]");
     expect(text).toContain("The response body includes the full token exactly once");
@@ -179,7 +179,7 @@ describe("buildInviteOnboardingTextDocument", () => {
     });
 
     try {
-      const req = buildReq("paperclip.example.test:3103");
+      const req = buildReq("orchestrator.example.test:3103");
       const invite = {
         id: "invite-4",
         companyId: "company-1",
@@ -199,7 +199,7 @@ describe("buildInviteOnboardingTextDocument", () => {
         deploymentMode: "authenticated",
         deploymentExposure: "private",
         bindHost: "0.0.0.0",
-        allowedHostnames: ["paperclip.example.test", "203.0.113.42"],
+        allowedHostnames: ["orchestrator.example.test", "203.0.113.42"],
       });
 
       expect(text).toContain("http://192.168.6.178:3103");

@@ -1,7 +1,7 @@
 {
   "commandDigest": "sha256:5186e5acd48dd5f951ee62656be9e266d05e880127fb1d8d6f26161e444770af",
   "declaration": {
-    "schema": "paperclip.acpx_profile_declaration.v1",
+    "schema": "orchestrator.acpx_profile_declaration.v1",
     "agent": "pi",
     "agentProfileVersion": 36,
     "acpxVersion": "0.13.1",
@@ -25,7 +25,7 @@
     "nativeNotices": "session-extension-v2-bounded-runtime-failure",
     "messageProjectionSha256": "17d1e91b948dfa6a56e1905645add52b502041ad843c8d50a13b07956f22aadd",
     "noticeProjectionSha256": "014485adc690998e395d334ea3ae67f72be6060a2fc78a1185df7b8d1da28fbf",
-    "sharedRuntimeContract": "paperclip.acpx-runtime-contract.v1",
+    "sharedRuntimeContract": "orchestrator.acpx-runtime-contract.v1",
     "nativeInputDisposition": "queued-only-v1",
     "cacheWarming": "disabled-owned-decision-v1",
     "thinkingLevel": {

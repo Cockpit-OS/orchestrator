@@ -63,7 +63,7 @@ export function createManagedSlackSetup(store: SlackRegistrationStore, grants: R
         await store.endpoint(endpointId, actor);
         // Vault before auth.test/inventory so network failures never lose this installation.
         await store.saveSecrets(row, { botToken }, actor, lease, { status: "credentials_saved", workspaceId: grant.workspaceId, errorCode: null },
-          { externalUserId: grant.slackUserId, paperclipUserId: actor.userId, status: "pending", welcomeStatus: "pending" });
+          { externalUserId: grant.slackUserId, orchestratorUserId: actor.userId, status: "pending", welcomeStatus: "pending" });
       } catch (error) {
         const code = object(object(error).details).code;
         const safe = typeof code === "string" ? code : "slack_install_failed";

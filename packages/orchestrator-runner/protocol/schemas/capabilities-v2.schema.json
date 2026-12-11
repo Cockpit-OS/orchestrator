@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v2/capabilities.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v2/capabilities.schema.json",
   "title": "PRP v2 negotiated capabilities",
   "type": "object",
   "required": [
@@ -33,7 +33,7 @@
     "runtimeRequests": { "type": "boolean" },
     "structuredResult": { "type": "boolean" },
     "typedEvents": { "type": "boolean" },
-    "sessionGoals": { "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability" },
+    "sessionGoals": { "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability" },
     "unsupported": {
       "type": "array",
       "items": { "type": "string", "minLength": 1 },

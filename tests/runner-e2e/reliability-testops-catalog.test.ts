@@ -97,11 +97,11 @@ it("reports the real reliability grader output through the standing projection w
     const matcherResults = checks.map(check => ({ matcher: { kind: "json_path" as const, path: check.id, expected: true }, passed: check.passed, detail: "contract control" }));
     for (const result of matcherResults) expect(productReportingMatcherKinds).toContain(result.matcher.kind);
     const sourceSha = "b".repeat(40);
-    const raw: RunnerE2EResult = { schema: "paperclip.runner-e2e.result/v2", executionId: row.executionId, suiteId: row.suite, caseId: row.name,
+    const raw: RunnerE2EResult = { schema: "orchestrator.runner-e2e.result/v2", executionId: row.executionId, suiteId: row.suite, caseId: row.name,
       profileId: row.profile, environmentId: row.environment, source: { sha: sourceSha, ref: null, workflowRunUrl: null },
       attempt: 1, status: "failed", failureClass: "candidate_failure", cleanup: "passed", model: row.model, provider: "opencode",
       runtimeMode: "native", startedAt: "2026-11-06T00:00:00Z", finishedAt: "2026-11-06T00:00:01Z", durationMs: 1000, matcherResults };
-    const projected = projectProductResults({ schema: "paperclip.runner-e2e.campaign/v2", campaignId: "gha-123-1", source: { sha: sourceSha },
+    const projected = projectProductResults({ schema: "orchestrator.runner-e2e.campaign/v2", campaignId: "gha-123-1", source: { sha: sourceSha },
       expected: [row.executionId], results: [raw] }, { runId: "123", attempt: "1", workflowSha: "a".repeat(40), cases: [row] }, sourceSha);
     expect(projected.summary).toMatchObject({ selected: 1, passed: 0, failed: 1, plan: "reliability", fullPlan: false });
     expect(projected.records[1]!.value.checks?.map(check => check.passed)).toEqual(matcherResults.map(check => check.passed));

@@ -6,7 +6,7 @@
 - [Minimum real-provider journeys](#minimum-real-provider-journeys)
 - [Select additional rows from the capability contract](#select-additional-rows-from-the-capability-contract)
 - [Record evidence that survives a handoff](#record-evidence-that-survives-a-handoff)
-- [Historical Paperclip test entry point](#historical-paperclip-test-entry-point)
+- [Historical Orchestrator test entry point](#historical-orchestrator-test-entry-point)
 
 ## Keep the evidence levels explicit
 
@@ -21,7 +21,7 @@
 For UI, a Storybook fixture proves a rendered state, not that the backend reaches
 that state. A deep link that bypasses onboarding does not prove discoverability.
 
-Use the current repo's `paperclip-evals`, `add-runner-eval`, and
+Use the current repo's `orchestrator-evals`, `add-runner-eval`, and
 `add-product-e2e-eval` procedures when relevant and available. Locate an existing
 case before adding a new fixture. The recipes below specify outcomes; adapt their
 tool calls to the actual provider. Do not infer live success from this document.
@@ -62,7 +62,7 @@ result through a connector yourself and describe that as the bot's execution.
 With no active assignment, tell the real bot:
 
 ```text
-Create a Paperclip task titled <UNIQUE_TITLE> and assign it to my responsible
+Create a Orchestrator task titled <UNIQUE_TITLE> and assign it to my responsible
 human owner. Find that person using the connection's identity/people tools.
 Start governed work yourself if necessary, then return the created task link.
 ```
@@ -188,7 +188,7 @@ Keep secrets, callback signing keys, access/refresh tokens, pairing codes, and
 private source data out of reports and public PRs. Internal IDs may belong in a
 private qualification record; follow the repo's public issue/PR rules.
 
-## Historical Paperclip test entry point
+## Historical Orchestrator test entry point
 
 The October 9 integration used `server/src/__tests__/dot-runner.test.ts` for
 actual Rust/PostgreSQL tests and an opt-in private Daytona case:
@@ -197,9 +197,9 @@ actual Rust/PostgreSQL tests and an opt-in private Daytona case:
 pnpm exec vitest run server/src/__tests__/dot-runner.test.ts -t 'private Daytona Rust'
 ```
 
-That candidate read `PAPERCLIP_DOT_DAYTONA_LIVE=1`, `DAYTONA_API_KEY`, an immutable
-`PAPERCLIP_DOT_DAYTONA_IMAGE`, optional `PAPERCLIP_DOT_DAYTONA_RUNNER_BINARY`, and
-`PAPERCLIP_DOT_DAYTONA_EVIDENCE`. Locate the current fixture and inspect its flags,
+That candidate read `ORCHESTRATOR_DOT_DAYTONA_LIVE=1`, `DAYTONA_API_KEY`, an immutable
+`ORCHESTRATOR_DOT_DAYTONA_IMAGE`, optional `ORCHESTRATOR_DOT_DAYTONA_RUNNER_BINARY`, and
+`ORCHESTRATOR_DOT_DAYTONA_EVIDENCE`. Locate the current fixture and inspect its flags,
 cost bounds, dependencies, and `finally` cleanup before running. Do not print
 credentials. This case used a scripted MCP client; it never replaced real Dot
 qualification. The command/flags are historical anchors, not a guaranteed current CLI.

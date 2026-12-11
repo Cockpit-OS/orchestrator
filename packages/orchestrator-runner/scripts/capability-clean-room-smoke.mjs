@@ -30,7 +30,7 @@ const CREDENTIAL_PATTERNS = [
   // as an `sk-` provider key. A real key is preceded by a delimiter.
   /(?<![A-Za-z0-9])sk-[a-z0-9]{8,}/i,
   /"api[_-]?key"\s*:/i,
-  /PAPERCLIP_API_KEY/,
+  /ORCHESTRATOR_API_KEY/,
   /OPENAI_API_KEY/,
 ];
 
@@ -122,7 +122,7 @@ async function main() {
       opened.view.mode === "live" &&
       opened.view.identity.agentLabel === "Real Codex" &&
       opened.view.identity.runnerLabel === "Real runnerd" &&
-      opened.view.identity.controlPlaneLabel === "Mock Paperclip";
+      opened.view.identity.controlPlaneLabel === "Mock Orchestrator";
     assertions.freshMockTenant =
       typeof opened.identity?.token === "string" &&
       opened.view.issue.identifier === opened.identity.identifier &&
@@ -153,7 +153,7 @@ async function main() {
     const guard = second.view.evidence.control_plane.find((record) =>
       record.id.startsWith("network-guard-"),
     );
-    assertions.realApiBlocked = guard?.outcome === "no_real_paperclip_request";
+    assertions.realApiBlocked = guard?.outcome === "no_real_orchestrator_request";
     assertions.noCredentialInView = credentialLeaks(second.view).length === 0;
 
     const fresh = await post("/api/capability/ui/cleanroom/session", { sessionId: opened.sessionId });
@@ -175,10 +175,10 @@ async function main() {
     );
     await foreign.text();
     assertions.crossSessionDenied = foreign.status === 404;
-    assertions.capabilityBound = typeof jar.value("paperclip_capability_chat") === "string";
+    assertions.capabilityBound = typeof jar.value("orchestrator_capability_chat") === "string";
 
     summary = {
-      schema: "paperclip.capability.clean-room-smoke.v1",
+      schema: "orchestrator.capability.clean-room-smoke.v1",
       firstSessionId: opened.sessionId,
       firstIssue: opened.view.issue.identifier,
       newChatSessionId: fresh.sessionId,

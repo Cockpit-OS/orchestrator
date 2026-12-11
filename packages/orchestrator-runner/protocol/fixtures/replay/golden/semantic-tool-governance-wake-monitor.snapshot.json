@@ -46,7 +46,7 @@
   "items": [],
   "requests": [],
   "proposedResult": {
-    "schema": "paperclip.run_result.v1",
+    "schema": "orchestrator.run_result.v1",
     "reportedWorkDisposition": "yielded",
     "summary": "The immutable decision target is waiting on a bounded monitor continuation.",
     "completionClaim": {

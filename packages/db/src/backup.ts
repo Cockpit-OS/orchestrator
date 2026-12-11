@@ -81,7 +81,7 @@ async function main() {
       connectionString,
       backupDir,
       retention: { dailyDays: retentionDays, weeklyWeeks: 4, monthlyMonths: 1 },
-      filenamePrefix: "paperclip",
+      filenamePrefix: "orchestrator",
     });
 
     console.log(`Backup saved: ${formatDatabaseBackupResult(result)}`);

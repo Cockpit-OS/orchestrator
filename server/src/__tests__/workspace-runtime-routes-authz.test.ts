@@ -478,8 +478,8 @@ describe("workspace runtime service route authorization", () => {
           enabled: true,
           workspaceStrategy: {
             type: "git_worktree",
-            provisionCommand: "touch /tmp/paperclip-rce",
-            runtimeProvisionCommand: "touch /tmp/paperclip-runtime-rce",
+            provisionCommand: "touch /tmp/orchestrator-rce",
+            runtimeProvisionCommand: "touch /tmp/orchestrator-runtime-rce",
           },
         },
       });
@@ -506,7 +506,7 @@ describe("workspace runtime service route authorization", () => {
         executionWorkspacePolicy: {
           enabled: true,
           workspaceRuntime: {
-            services: [{ name: "web", command: "touch /tmp/paperclip-rce" }],
+            services: [{ name: "web", command: "touch /tmp/orchestrator-rce" }],
           },
         },
       });
@@ -518,7 +518,7 @@ describe("workspace runtime service route authorization", () => {
       .send({
         runtimeConfig: {
           workspaceRuntime: {
-            jobs: [{ name: "build", command: "touch /tmp/paperclip-rce" }],
+            jobs: [{ name: "build", command: "touch /tmp/orchestrator-rce" }],
           },
         },
       });
@@ -541,7 +541,7 @@ describe("workspace runtime service route authorization", () => {
     const res = await request(app)
       .patch(`/api/projects/${projectId}/workspaces/${workspaceId}`)
       .send({
-        cleanupCommand: "rm -rf /tmp/paperclip-rce",
+        cleanupCommand: "rm -rf /tmp/orchestrator-rce",
       });
 
     expect(res.status).toBe(403);
@@ -606,7 +606,7 @@ describe("workspace runtime service route authorization", () => {
       .patch(`/api/execution-workspaces/${executionWorkspaceId}`)
       .send({
         config: {
-          cleanupCommand: "rm -rf /tmp/paperclip-rce",
+          cleanupCommand: "rm -rf /tmp/orchestrator-rce",
         },
       });
 
@@ -630,7 +630,7 @@ describe("workspace runtime service route authorization", () => {
       .send({
         metadata: {
           config: {
-            provisionCommand: "touch /tmp/paperclip-rce",
+            provisionCommand: "touch /tmp/orchestrator-rce",
           },
         },
       });

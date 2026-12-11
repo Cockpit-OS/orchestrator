@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-const templateUrl = new URL("../infra/aws-agentcore-paperclip.yaml", import.meta.url);
+const templateUrl = new URL("../infra/aws-agentcore-orchestrator.yaml", import.meta.url);
 const wrapperUrl = new URL("./aws-agentcore.sh", import.meta.url);
 const labServerUrl = new URL("./capability-issue-thread-server.mjs", import.meta.url);
 const liveSessionUrl = new URL("../src/live/live-session.ts", import.meta.url);
@@ -102,7 +102,7 @@ test("AgentCore wrapper is valid shell and writes only nonsecret profile metadat
   assert.ok(teardownBlock.length > 0);
   assert.doesNotMatch(generatedBlock, /AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN|Authorization|X-Amz-Signature/);
   assert.doesNotMatch(teardownBlock, /AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN|Authorization|X-Amz-Signature/);
-  assert.match(teardownBlock, /PAPERCLIP_AWS_AGENTCORE_STACK_NAME=\$STACK_NAME/);
+  assert.match(teardownBlock, /ORCHESTRATOR_AWS_AGENTCORE_STACK_NAME=\$STACK_NAME/);
   assert.match(teardownBlock, /chmod 600 "\$tmp"/);
   assert.match(source, /chmod 600 "\$tmp"/);
   assert.match(source, /printf '%q\\n'/);
@@ -127,12 +127,12 @@ test("AgentCore wrapper is valid shell and writes only nonsecret profile metadat
   assert.match(source, /existing_status.*ROLLBACK_COMPLETE/s);
   assert.match(source, /--replace-failed-stack/);
   assert.match(provisionBlock, /existing_description.*STACK_DESCRIPTION/s);
-  assert.match(provisionBlock, /existing_owned.*paperclip:owned/s);
-  assert.match(provisionBlock, /existing_environment.*paperclip:environment/s);
-  assert.match(provisionBlock, /existing_cost_center.*paperclip:cost-center/s);
+  assert.match(provisionBlock, /existing_owned.*orchestrator:owned/s);
+  assert.match(provisionBlock, /existing_environment.*orchestrator:environment/s);
+  assert.match(provisionBlock, /existing_cost_center.*orchestrator:cost-center/s);
   assert.ok(provisionBlock.indexOf("ownership tags or template provenance") < provisionBlock.indexOf("cloudformation delete-stack"));
   assert.ok(provisionBlock.indexOf("REPLACE_FAILED_STACK") < provisionBlock.indexOf("cloudformation delete-stack"));
-  assert.match(provisionBlock, /Unable to verify whether stack .* exists and is owned by Paperclip/);
+  assert.match(provisionBlock, /Unable to verify whether stack .* exists and is owned by Orchestrator/);
   assert.match(source, /cloudformation wait stack-delete-complete/);
   assert.match(source, /--query harness\.status/);
   assert.match(source, /AgentCore tool allowlist drift/);
@@ -143,10 +143,10 @@ test("AgentCore wrapper is valid shell and writes only nonsecret profile metadat
   assert.match(source, /--github-oidc-provider-arn/);
   assert.match(source, /GitHubOidcProviderArn=\$GITHUB_OIDC_PROVIDER_ARN/);
   assert.match(source, /BedrockMarketplaceProductId=\$MARKETPLACE_PRODUCT_ID/);
-  assert.match(generatedBlock, /PAPERCLIP_AWS_AGENTCORE_CONTEXT_BUCKET=\$context_bucket/);
-  assert.match(generatedBlock, /PAPERCLIP_AWS_AGENTCORE_CONTEXT_PREFIX=\$context_prefix/);
-  assert.match(generatedBlock, /PAPERCLIP_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN=\$context_kms_key_arn/);
-  assert.match(generatedBlock, /PAPERCLIP_AWS_AGENTCORE_EXECUTION_ROLE_ARN=\$role_arn/);
+  assert.match(generatedBlock, /ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_BUCKET=\$context_bucket/);
+  assert.match(generatedBlock, /ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_PREFIX=\$context_prefix/);
+  assert.match(generatedBlock, /ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN=\$context_kms_key_arn/);
+  assert.match(generatedBlock, /ORCHESTRATOR_AWS_AGENTCORE_EXECUTION_ROLE_ARN=\$role_arn/);
   assert.match(source, /ContextPrefix=\$CONTEXT_PREFIX/);
   assert.match(source, /s3 rm "s3:\/\/\$context_bucket\/\$context_prefix\/assets\/" --recursive/);
   assert.ok(source.indexOf("delete-harness-endpoint") < source.lastIndexOf("cloudformation delete-stack"));
@@ -175,9 +175,9 @@ printf '%s\\n' "$*" >>"$MOCK_AWS_LOG"
 if [[ " $* " == *" --version "* || "$1" == "--version" ]]; then
   printf 'aws-cli/2.31.0 Python/3.13.0\\n'
 elif [[ " $* " == *" sts get-caller-identity "* ]]; then
-  printf '{"Account":"123456789012","Arn":"arn:aws:iam::123456789012:role/paperclip-test"}\\n'
+  printf '{"Account":"123456789012","Arn":"arn:aws:iam::123456789012:role/orchestrator-test"}\\n'
 elif [[ " $* " == *" cloudformation describe-stacks "* ]]; then
-  printf '{"Stacks":[{"StackStatus":"ROLLBACK_COMPLETE","Description":"%s","Tags":[{"Key":"paperclip:owned","Value":"%s"},{"Key":"paperclip:environment","Value":"development"},{"Key":"paperclip:cost-center","Value":"runner-lab"}]}]}\\n' "\${MOCK_STACK_DESCRIPTION}" "\${MOCK_STACK_OWNED}"
+  printf '{"Stacks":[{"StackStatus":"ROLLBACK_COMPLETE","Description":"%s","Tags":[{"Key":"orchestrator:owned","Value":"%s"},{"Key":"orchestrator:environment","Value":"development"},{"Key":"orchestrator:cost-center","Value":"runner-lab"}]}]}\\n' "\${MOCK_STACK_DESCRIPTION}" "\${MOCK_STACK_OWNED}"
 elif [[ " $* " == *" cloudformation deploy "* ]]; then
   exit 42
 fi
@@ -187,7 +187,7 @@ fi
     ...process.env,
     PATH: `${temp}:${process.env.PATH}`,
     MOCK_AWS_LOG: commandLog,
-    MOCK_STACK_DESCRIPTION: "Paperclip proof-of-concept Amazon Bedrock AgentCore Harness and least-privilege invocation roles.",
+    MOCK_STACK_DESCRIPTION: "Orchestrator proof-of-concept Amazon Bedrock AgentCore Harness and least-privilege invocation roles.",
     MOCK_STACK_OWNED: "true",
   };
   try {
@@ -225,9 +225,9 @@ test("Runner Lab accepts and resolves the complete qualified AgentCore profile",
   assert.match(source, /AWS AgentCore requires exact model global\.anthropic\.claude-sonnet-4-6/);
   assert.match(source, /function resolveAgentCoreProfile\(configuration\)/);
   for (const field of [
-    "PAPERCLIP_AWS_AGENTCORE_CONTEXT_BUCKET",
-    "PAPERCLIP_AWS_AGENTCORE_CONTEXT_PREFIX",
-    "PAPERCLIP_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN",
+    "ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_BUCKET",
+    "ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_PREFIX",
+    "ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN",
   ]) assert.match(source, new RegExp(field));
   assert.match(source, /agentCoreProfile: resolveAgentCoreProfile\(configuration\)/);
   assert.match(source, /agentCoreProfileId: snapshot\.config\.agentCoreProfile\.profileId/);
@@ -241,7 +241,7 @@ test("Runner Lab qualifies Claude Managed and exposes remote governance for both
   assert.match(source, /Claude Managed requires exact model claude-sonnet-5/);
   assert.match(source, /function resolveManagedProfile\(configuration\)/);
   for (const field of [
-    "PAPERCLIP_CLAUDE_MANAGED_PROFILE_ID",
+    "ORCHESTRATOR_CLAUDE_MANAGED_PROFILE_ID",
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_MANAGED_AGENT_ID",
     "ANTHROPIC_MANAGED_AGENT_VERSION",

@@ -1,4 +1,4 @@
-# @paperclipai/adapter-utils
+# @cockpit-orchestrator/adapter-utils
 
 ## Unreleased
 

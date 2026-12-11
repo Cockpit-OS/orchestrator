@@ -200,8 +200,8 @@ describe("resolveServerVersion", () => {
         packageVersion: "2026.707.0-canary.12",
         debugLog,
         gitDescribeCommand,
-        packageRoot: "/tmp/node_modules/source/paperclip/server",
-        pathExists: (path) => path === "/tmp/node_modules/source/paperclip/.git",
+        packageRoot: "/tmp/node_modules/source/orchestrator/server",
+        pathExists: (path) => path === "/tmp/node_modules/source/orchestrator/.git",
         realpath: (path) => path,
       }),
     ).toBe("2026.626.0+58.git.518fc71ce");
@@ -211,8 +211,8 @@ describe("resolveServerVersion", () => {
   });
 
   it("keeps fallback diagnostics quiet by default", () => {
-    const previousDebugFlag = process.env.PAPERCLIP_DEBUG_VERSION_RESOLUTION;
-    delete process.env.PAPERCLIP_DEBUG_VERSION_RESOLUTION;
+    const previousDebugFlag = process.env.ORCHESTRATOR_DEBUG_VERSION_RESOLUTION;
+    delete process.env.ORCHESTRATOR_DEBUG_VERSION_RESOLUTION;
     const consoleDebug = vi.spyOn(console, "debug").mockImplementation(() => {});
 
     try {
@@ -230,9 +230,9 @@ describe("resolveServerVersion", () => {
     } finally {
       consoleDebug.mockRestore();
       if (previousDebugFlag === undefined) {
-        delete process.env.PAPERCLIP_DEBUG_VERSION_RESOLUTION;
+        delete process.env.ORCHESTRATOR_DEBUG_VERSION_RESOLUTION;
       } else {
-        process.env.PAPERCLIP_DEBUG_VERSION_RESOLUTION = previousDebugFlag;
+        process.env.ORCHESTRATOR_DEBUG_VERSION_RESOLUTION = previousDebugFlag;
       }
     }
   });

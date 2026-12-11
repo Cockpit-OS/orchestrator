@@ -51,7 +51,7 @@ required v2 protocol cannot be replayed by this consumer.
 
 ## Within-turn checklist snapshots
 
-`plan.updated` / `paperclip.plan.updated.v1` is a complete, ordered snapshot of
+`plan.updated` / `orchestrator.plan.updated.v1` is a complete, ordered snapshot of
 the provider's checklist for one active turn. It is not an Orchestrator Plan
 document and must never be inferred from assistant prose, Codex proposed-plan
 items, or generic TodoWrite output. Every replacement uses the provider turn ID
@@ -76,9 +76,9 @@ adding a control-plane endpoint.
 
 ## Governance activity: hooks and automatic approval reviews
 
-`hook.started` / `hook.completed` (`paperclip.hook.v1`) and
+`hook.started` / `hook.completed` (`orchestrator.hook.v1`) and
 `safety.review.started` / `safety.review.completed`
-(`paperclip.safety.review.v1`) are display records. They make decisions that
+(`orchestrator.safety.review.v1`) are display records. They make decisions that
 no person clicked auditable. They never grant or deny execution authority.
 
 - A hook record has an `outcome`: `running`, `passed`, `context`, `feedback`,
@@ -131,8 +131,8 @@ not yet emitted them.
 
 Harness-initiated forms cross PRP as `paperclip.runtime_request.v2` with
 `requestKind: "runtime"`, `type: "input"`, and an embedded
-`paperclip.question_set.v1`. A submission is always
-`{ "action": "submit", "response": paperclip.question_response.v1 }`.
+`orchestrator.question_set.v1`. A submission is always
+`{ "action": "submit", "response": orchestrator.question_response.v1 }`.
 Codex answer objects, OpenCode answer arrays, and ACP typed content exist only
 inside their adapters; `origin` may retain the provider method and adapter name
 for diagnostics but never provider response data.
@@ -159,7 +159,7 @@ the untrusted server edge and again against the persisted question set before a
 provider receives the translated response.
 
 Every harness adapter must add a
-`paperclip.question_adapter_fixture.v1` fixture proving its native request
+`orchestrator.question_adapter_fixture.v1` fixture proving its native request
 normalizes to the canonical shape and its canonical response can be translated
 back. The shared fixture format deliberately contains both native and canonical
 objects so adding a provider does not change PRP or the UI contract.
@@ -178,13 +178,13 @@ cancellation and already-resolved requests never create that fallback.
 
 ## Native execution permission compatibility
 
-`paperclip.native-execution-input.v4` pins the effective harness permission
+`orchestrator.native-execution-input.v4` pins the effective harness permission
 policy in the closed provider configuration: `approvalPolicy` for Codex and
 `permissionMode` for OpenCode and ACPX. The pinned value participates in
 provider-session identity, so an incompatible idle or recovered session is
 replaced on the next execution. An active turn is never mutated in place.
 
-`paperclip.native-execution-input.v5` remains the ordinary input format.
+`orchestrator.native-execution-input.v5` remains the ordinary input format.
 Claude inputs with explicitly configured effort use v9 with the optional
 `provider.claudeEffort` field. V9 retains the compact v3 model envelope; effort
 is host configuration, never model-visible task text. V6 remains the separate
@@ -195,7 +195,7 @@ descriptor. Missing effort retains the provider default; values are never clampe
 
 The v5 input format retains
 the v4 permission pinning and adds optional completion-source references;
-`paperclip.native-model-envelope.v3` is the corresponding explicit model
+`orchestrator.native-model-envelope.v3` is the corresponding explicit model
 projection. Readers continue to accept persisted v1-v4 inputs, and v5 readers
 must preserve the historical behavior of inputs that do not carry the new
 optional fields. Missing Codex and OpenCode policy fields retain their
@@ -239,8 +239,8 @@ two surfaces.
 
 - Mock-core commands use `paperclip.prp.command.v1` over stdin JSONL.
 - Runner output uses `paperclip.runner.stream.v1` over stdout JSONL.
-- Fake-harness commands use `paperclip.fake_harness.command.v1`.
-- Fake-harness output uses `paperclip.fake_harness.message.v1`.
+- Fake-harness commands use `orchestrator.fake_harness.command.v1`.
+- Fake-harness output uses `orchestrator.fake_harness.message.v1`.
 - An equivalent repeated `commandId` returns a duplicate receipt and has no
   second driver effect. Reuse with different data is rejected.
 - A new command must use the next contiguous `controllerSeq`.
@@ -308,9 +308,9 @@ remain in v1 only when old consumers can safely ignore them.
 
 PRP is one independently versioned component of the runner bundle. Catalog,
 runner-client, control-plane-adapter, testkit, and eval-corpus compatibility is
-declared by `PAPERCLIP_RUNNER_COMPATIBILITY` and checked before execution by
+declared by `ORCHESTRATOR_RUNNER_COMPATIBILITY` and checked before execution by
 `assertOrchestratorRunnerCompatibility`. A mismatch fails with
-`paperclip_runner_incompatible` and stable per-issue codes; a provider-specific
+`orchestrator_runner_incompatible` and stable per-issue codes; a provider-specific
 tool error is not a compatibility negotiation mechanism.
 
 See [ADR 0001](adr/0001-runner-testing-eval-package-boundaries.md) for the
@@ -323,14 +323,14 @@ App/Evals join. `assertOrchestratorRunnerEvalCompatibility` requires simultaneou
 agreement on package semver, runnerd build metadata, a common PRP version,
 semantic catalog version and SHA-256 digest, harness-driver contract and
 required capabilities, and the native-execution version. It reports
-`paperclip_runner_eval_incompatible` with expected/received values for every
+`orchestrator_runner_eval_incompatible` with expected/received values for every
 mismatch and must run before launching a provider.
 
-runnerd itself reports `paperclip-runner/runnerd-build-metadata/v1` from
+runnerd itself reports `orchestrator-runner/runnerd-build-metadata/v1` from
 `--build-metadata`. The consumer passes its path and expected content digest to
 `resolveOrchestratorRunnerdArtifact`; implicit PATH or source-tree discovery is
 not part of the contract. Native attempt output is
-`paperclip-runner/native-execution/v1`, whose parser accepts unknown additive
+`orchestrator-runner/native-execution/v1`, whose parser accepts unknown additive
 fields but rejects unknown required versions and inconsistent terminal,
 semantic-denial, usage, or transcript facts. Full fields and the deterministic
 gate are exercised by the package-local deterministic conformance suite.
@@ -350,8 +350,8 @@ fresh compatibility checks; earlier provider runs retain their original identiti
 
 ## Claude essential task tools
 
-Claude's runner-owned MCP bridge marks `set_task_title`, `paperclip_finish` and
-`paperclip_block` with `_meta["anthropic/alwaysLoad"]: true`. The pinned SDK can
+Claude's runner-owned MCP bridge marks `set_task_title`, `orchestrator_finish` and
+`orchestrator_block` with `_meta["anthropic/alwaysLoad"]: true`. The pinned SDK can
 include these definitions in its first request without a ToolSearch round trip.
 Other public tools keep their existing deferral policy. Private operations stay
 undiscoverable, and incoming tool definitions cannot set this metadata themselves.

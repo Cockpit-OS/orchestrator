@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/request.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/request.schema.json",
   "title": "PRP request",
   "oneOf": [
     {
@@ -188,7 +188,7 @@
         "type": { "const": "input" },
         "status": { "enum": ["pending", "resolved", "expired", "cancelled"] },
         "prompt": { "type": "string", "minLength": 1, "maxLength": 4000 },
-        "input": { "$ref": "https://paperclip.dev/schemas/prp/v1/question-set.schema.json" },
+        "input": { "$ref": "https://orchestrator.dev/schemas/prp/v1/question-set.schema.json" },
         "origin": {
           "type": "object",
           "required": ["adapter"],
@@ -233,7 +233,7 @@
       "type": "object",
       "required": ["schema", "requestKind", "requestId", "kind", "blocking", "payload"],
       "properties": {
-        "schema": { "const": "paperclip.interaction_request.v1" },
+        "schema": { "const": "orchestrator.interaction_request.v1" },
         "requestKind": { "const": "issue_thread" },
         "requestId": { "type": "string", "minLength": 1, "maxLength": 160 },
         "kind": {

@@ -1,5 +1,5 @@
 /**
- * `@cockpit-orchestrator/plugin-sdk` — Paperclip plugin worker-side SDK.
+ * `@cockpit-orchestrator/plugin-sdk` — Orchestrator plugin worker-side SDK.
  *
  * This is the main entrypoint for plugin worker code.  For plugin UI bundles,
  * import from `@cockpit-orchestrator/plugin-sdk/ui` instead.
@@ -98,7 +98,7 @@ export {
 // Plugin definition and lifecycle types
 export type {
   PluginDefinition,
-  PaperclipPlugin,
+  OrchestratorPlugin,
   PluginHealthDiagnostics,
   PluginConfigChangeContext,
   PluginConfigValidationResult,

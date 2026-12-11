@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.copilot-authenticated-discovery/v1",
+  "schema": "orchestrator.copilot-authenticated-discovery/v1",
   "observedAt": "2026-09-28T19:15:41.413Z",
   "harnessVersion": "1.0.88",
   "sourceRevision": "5272fc6398d42344d1888a3f97ca6909684eefbf",

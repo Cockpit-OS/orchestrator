@@ -26,7 +26,7 @@ test("a seed keeps third-party crates and loses every unit of the workspace crat
     write(path.join(base, ".fingerprint/orchestrator-runner-core-4567/bin-orchestrator-runnerd"));
     write(path.join(base, "deps/libserde-0123.rlib"));
     write(path.join(base, "deps/liborchestrator_runner_core-0123.rlib"));
-    write(path.join(base, "deps/paperclip_runnerd-0123"));
+    write(path.join(base, "deps/orchestrator_runnerd-0123"));
     write(path.join(base, "deps/fake_codex_app_server-0123.d"));
     write(path.join(base, "build/ring-0123/out/lib.a"));
     write(path.join(base, "incremental/orchestrator_runner_core-0123/s"));
@@ -92,9 +92,9 @@ test("keys depend on content and repo-relative paths, not the checkout location"
 });
 
 test("the cache directory follows the environment and can be turned off", () => {
-  assert.equal(cacheRoot({ PAPERCLIP_AGENT_CACHE: "0" }), null);
-  assert.equal(cacheRoot({ PAPERCLIP_AGENT_CACHE_DIR: "/tmp/agent-cache" }), "/tmp/agent-cache");
-  assert.equal(cacheRoot({ XDG_CACHE_HOME: "/tmp/xdg" }), "/tmp/xdg/paperclip/agent-build");
+  assert.equal(cacheRoot({ ORCHESTRATOR_AGENT_CACHE: "0" }), null);
+  assert.equal(cacheRoot({ ORCHESTRATOR_AGENT_CACHE_DIR: "/tmp/agent-cache" }), "/tmp/agent-cache");
+  assert.equal(cacheRoot({ XDG_CACHE_HOME: "/tmp/xdg" }), "/tmp/xdg/orchestrator/agent-build");
 });
 
 test("pruning keeps the most recently used entries and anything in use", t => {

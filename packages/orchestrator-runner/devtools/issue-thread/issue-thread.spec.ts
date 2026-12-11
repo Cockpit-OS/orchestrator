@@ -74,7 +74,7 @@ test.describe("Capability issue thread", () => {
         monoStatuses: statuses(monoFamily),
         symbolStatuses: statuses(symbolFamily),
         sansWeightsLoaded: [400, 500, 600, 700].every((weight) =>
-          document.fonts.check(`${weight} 16px "${sansFamily}"`, "Paperclip"),
+          document.fonts.check(`${weight} 16px "${sansFamily}"`, "Orchestrator"),
         ),
         monoWeightsLoaded: [400, 700].every((weight) =>
           document.fonts.check(`${weight} 16px "${monoFamily}"`, "TASK-17003"),
@@ -84,9 +84,9 @@ test.describe("Capability issue thread", () => {
     });
 
     expect(probe).toEqual({
-      sansFamily: "Paperclip Issue Thread Inter",
-      monoFamily: "Paperclip Issue Thread DejaVu Sans Mono",
-      symbolFamily: "Paperclip Issue Thread Symbols",
+      sansFamily: "Orchestrator Issue Thread Inter",
+      monoFamily: "Orchestrator Issue Thread DejaVu Sans Mono",
+      symbolFamily: "Orchestrator Issue Thread Symbols",
       sansStatuses: ["loaded"],
       monoStatuses: ["loaded", "loaded"],
       symbolStatuses: ["loaded", "loaded"],
@@ -103,7 +103,7 @@ test.describe("Capability issue thread", () => {
     const chips = page.getByTestId("identity-chips");
     await expect(chips.getByTestId("agent-chip")).toHaveText("Fake agent");
     await expect(chips.getByTestId("runner-chip")).toContainText("In-process runner");
-    await expect(chips.getByTestId("control-plane-chip")).toHaveText("Mock Paperclip");
+    await expect(chips.getByTestId("control-plane-chip")).toHaveText("Mock Orchestrator");
 
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator('[data-turn-id]')).toHaveCount(3);
@@ -501,7 +501,7 @@ const DEVTOOLS_API = "**/api/capability/ui/devtools?*";
 
 function devtoolsPayload() {
   const state = {
-    company: { id: "company-1", name: "Mock Paperclip" },
+    company: { id: "company-1", name: "Mock Orchestrator" },
     actors: [], tasks: [], comments: [], interactions: [], approvals: [], artifacts: [],
     workProducts: [], blockers: [], workspaceServices: [], budgets: [], runs: [], wakes: [],
     audit: [], decisions: [], idempotency: [], faults: [],
@@ -513,7 +513,7 @@ function devtoolsPayload() {
     }],
   };
   return {
-    schema: "paperclip.capability.devtools.v1",
+    schema: "orchestrator.capability.devtools.v1",
     currentRevision: 4,
     revisions: [{ revision: 4, at: "2026-08-10T12:00:00.000Z", turnId: "turn-1", operationId: "write_document", state }],
     protocol: [], runtime: {}, authority: {},
@@ -525,21 +525,21 @@ function cleanRoomView(identifier: string, withTurn: boolean) {
     id: `network-guard-session-${identifier}`,
     turnId: "turn-0",
     category: "session",
-    outcome: "no_real_paperclip_request",
-    reason: "Real Orchestrator API requests: 0. Child PAPERCLIP_* environment keys: none.",
+    outcome: "no_real_orchestrator_request",
+    reason: "Real Orchestrator API requests: 0. Child ORCHESTRATOR_* environment keys: none.",
     stateRevision: 3,
     threadAnchorId: null,
   };
   return {
-    schema: "paperclip.capability.issue-thread-view.v1",
+    schema: "orchestrator.capability.issue-thread-view.v1",
     sessionId: `session-${identifier}`,
     mode: "live",
     identity: {
       agentLabel: "Real Codex",
       runnerLabel: "Real runnerd",
       runnerAttached: true,
-      controlPlaneLabel: "Mock Paperclip",
-      controlPlaneTooltip: "All issue records are mock. No real Paperclip API is reachable.",
+      controlPlaneLabel: "Mock Orchestrator",
+      controlPlaneTooltip: "All issue records are mock. No real Orchestrator API is reachable.",
       replaySource: null,
     },
     issue: {
@@ -633,7 +633,7 @@ function cleanRoomPayload(identifier: string, withTurn = false) {
  */
 function turnStreamBody(payload: unknown, interim: unknown[] = []): string {
   const frames = interim.map((view, index) => ({
-    schema: "paperclip.capability.turn-stream.v1",
+    schema: "orchestrator.capability.turn-stream.v1",
     type: "frame",
     seq: index + 1,
     reason: "delta",
@@ -643,7 +643,7 @@ function turnStreamBody(payload: unknown, interim: unknown[] = []): string {
   return [
     ...frames,
     {
-      schema: "paperclip.capability.turn-stream.v1",
+      schema: "orchestrator.capability.turn-stream.v1",
       type: "settled",
       seq: frames.length + 1,
       payload,
@@ -688,7 +688,7 @@ test.describe("Capability clean-room chat", () => {
   test("a new chat opens a blank live thread with no scenario controls", async ({ page }) => {
     await openCleanRoom(page);
 
-    await expect(page).toHaveTitle("🫧 Mock Paperclip · Issue thread");
+    await expect(page).toHaveTitle("🫧 Mock Orchestrator · Issue thread");
     await expect(page.locator('[data-surface="chat"]')).toBeVisible();
     await expect(page.getByTestId("clean-room-empty")).toBeVisible();
     await expect(page.locator("[data-turn-id]")).toHaveCount(0);
@@ -699,7 +699,7 @@ test.describe("Capability clean-room chat", () => {
     const chips = page.getByTestId("identity-chips");
     await expect(chips.getByTestId("agent-chip")).toHaveText("Real Codex");
     await expect(chips.getByTestId("runner-chip")).toContainText("Real runnerd");
-    await expect(chips.getByTestId("control-plane-chip")).toHaveText("Mock Paperclip");
+    await expect(chips.getByTestId("control-plane-chip")).toHaveText("Mock Orchestrator");
     await expect(page.locator('[data-composer-state="ready"]')).toHaveCount(1);
   });
 

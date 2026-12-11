@@ -25,7 +25,7 @@ describeEmbeddedPostgres("unclaimed native bootstrap retry admission", () => {
     const [issue] = await db.select().from(issues).where(eq(issues.id, issueId));
     const [contract] = await db.select().from(completionContracts).where(eq(completionContracts.issueId, issueId));
     const execution = parseNativeExecutionInput({
-      schema: "paperclip.native-execution-input.v5", executionMode: "default", planningContext: null,
+      schema: "orchestrator.native-execution-input.v5", executionMode: "default", planningContext: null,
       runtimeContext: nativeRuntimeContextFixture(),
       binding: { companyId, agentId, issueId, runId, executionWorkspaceId: runId },
       provider: { kind: "codex", model: "fixture-model", approvalPolicy: "never" },
@@ -33,7 +33,7 @@ describeEmbeddedPostgres("unclaimed native bootstrap retry admission", () => {
       workspace: { cwd: runtimeRoot, repoUrl: null, repoRef: null, branchName: null },
       session: { normalizedSessionId: native.normalizedSessionId, driverKind: "codex_app_server", protocolVersion: 1,
         lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
-      completionContract: { id: contract!.id, sha256: contract!.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: contract!.id, sha256: contract!.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
         contract: buildNativeCompletionContract(issue!, { revision: contract!.revision }) }, interactionResponses: [], credentialBindings: [],
     });
     await db.update(heartbeatRuns).set({ runnerProfileJson: sql`coalesce(${heartbeatRuns.runnerProfileJson}, '{}'::jsonb)
@@ -95,7 +95,7 @@ describeEmbeddedPostgres("unclaimed native bootstrap retry admission", () => {
       if (scenario === "expired claim") await db.update(nativeRunFinalizations).set({ leaseExpiresAt: new Date(0) })
         .where(eq(nativeRunFinalizations.runId, runId));
       if (scenario === "Stop") await db.update(heartbeatRuns).set({ resultJson: {
-        nativeCancellation: { schema: "paperclip.native-cancellation.v1", companyId, issueId, runId,
+        nativeCancellation: { schema: "orchestrator.native-cancellation.v1", companyId, issueId, runId,
           scope: "run", dispatchState: "pending", intentAuditId: randomUUID() },
       } }).where(eq(heartbeatRuns.id, runId));
       if (scenario === "paused agent") await db.update(agents).set({ status: "paused" }).where(eq(agents.id, agentId));

@@ -17,7 +17,7 @@ import { DELIVERY_QUEUES } from "../services/delivery-work-notifications.js";
 import { createDeliveryWorkCoordinator } from "../services/delivery-work-coordinator.js";
 import { idleWorkSnapshot } from "../services/task-admission.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_TOOL_HEALTH_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_TOOL_HEALTH_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("scheduled tool connection health", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
@@ -393,18 +393,18 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
   });
   it("cancels and restores experimental connector checks through the settings producer", async () => {
     const settings = instanceSettingsService(db);
-    const original = (await settings.getExperimental()).enablePaperclipNotebook;
+    const original = (await settings.getExperimental()).enableOrchestratorNotebook;
     try {
-      await settings.updateExperimental({ enablePaperclipNotebook: false });
-      await connection({ config: { sourceTemplateKey: "paperclip-notebook" } });
+      await settings.updateExperimental({ enableOrchestratorNotebook: false });
+      await connection({ config: { sourceTemplateKey: "orchestrator-notebook" } });
       await start(); await quiet(); expect(probe).not.toHaveBeenCalled();
-      await settings.updateExperimental({ enablePaperclipNotebook: true });
+      await settings.updateExperimental({ enableOrchestratorNotebook: true });
       await checked();
-      await settings.updateExperimental({ enablePaperclipNotebook: false });
+      await settings.updateExperimental({ enableOrchestratorNotebook: false });
       await quiet();
     } finally {
       await coordinator?.stop(); coordinator = undefined;
-      await settings.updateExperimental({ enablePaperclipNotebook: original });
+      await settings.updateExperimental({ enableOrchestratorNotebook: original });
     }
   });
   it("cancels a company's cached deadline when the real deletion service commits", async () => {

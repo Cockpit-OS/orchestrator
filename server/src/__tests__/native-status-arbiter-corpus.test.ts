@@ -412,7 +412,7 @@ describe("P6-31 Section 18.13 executable status-authority corpus", () => {
   const outsideAgentId = randomUUID();
 
   beforeAll(async () => {
-    const external = resolveExternalTestDatabaseUrl("PAPERCLIP_STATUS_CORPUS_TEST_DATABASE_URL");
+    const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_STATUS_CORPUS_TEST_DATABASE_URL");
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-status-corpus-");
     db = createDb(external ?? temporary!.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Status corpus", issuePrefix: `PSC${companyId.replaceAll("-", "").toUpperCase()}` });
@@ -493,7 +493,7 @@ describe("P6-31 Section 18.13 executable status-authority corpus", () => {
       companyId,
       issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -550,7 +550,7 @@ describe("P6-31 Section 18.13 executable status-authority corpus", () => {
       companyId,
       issueId,
       type: "artifact",
-      provider: "paperclip",
+      provider: "orchestrator",
       title: `${fixture.id} evidence`,
       status: "ready_for_review",
       reviewState: completionState === "new_evidence_satisfies_contract" ? "none" : "approved",
@@ -928,7 +928,7 @@ describe("P6-31 Section 18.13 executable status-authority corpus", () => {
         if (
           activeResolution.kind !== "native"
           || freshMode !== "rejected"
-          || freshReason !== "paperclip_runner_rollout_disabled"
+          || freshReason !== "orchestrator_runner_rollout_disabled"
           || runtimeConfig.nativeRunner.mode !== "native"
         ) {
           throw new Error(`${fixture.id}: global kill-switch transition missing`);
@@ -1795,7 +1795,7 @@ describe("P6-31 Section 18.13 executable status-authority corpus", () => {
         if (
           execution.observed.activeMode !== "native"
           || execution.observed.freshMode !== "rejected"
-          || execution.observed.freshReason !== "paperclip_runner_rollout_disabled"
+          || execution.observed.freshReason !== "orchestrator_runner_rollout_disabled"
           || execution.observed.profileMode !== "native"
         ) continue;
       }
@@ -1857,7 +1857,7 @@ describe("P6-31 Section 18.13 executable status-authority corpus", () => {
   }
 
   it("executes all 53 fixtures, joins all 70 matrix rows, and rejects mutated comparison fields", async () => {
-    expect(corpus.schema).toBe("paperclip.status-authority-conformance.v1");
+    expect(corpus.schema).toBe("orchestrator.status-authority-conformance.v1");
     expect(corpus.fixtures).toHaveLength(53);
 
     const observations = new Map<string, FixtureObservation>();
@@ -3011,7 +3011,7 @@ describe("P6-31 Section 18.13 executable status-authority corpus", () => {
           ? `native-status-wake-dispatch:${randomUUID()}` : "native-status-committer",
         status: delivery.startsWith("current_") ? "claimed" : delivery,
         runId: delivery === "current_run" ? seeded.runId : null,
-        payload: { issueId: seeded.issueId, _paperclipWakeContext: {
+        payload: { issueId: seeded.issueId, _orchestratorWakeContext: {
           wakeReason: "issue_children_completed", nativeChildCompletionDecisionId: randomUUID(),
         } },
       });
@@ -3041,7 +3041,7 @@ describe("P6-31 Section 18.13 executable status-authority corpus", () => {
       await db.insert(agentWakeupRequests).values({
         companyId, agentId, source: "automation", triggerDetail: "system", reason: "issue_children_completed",
         requestedByActorType: "system", requestedByActorId: "native-status-committer", status: "queued",
-        payload: { issueId: seeded.issueId, _paperclipWakeContext: { nativeChildCompletionDecisionId: randomUUID() } },
+        payload: { issueId: seeded.issueId, _orchestratorWakeContext: { nativeChildCompletionDecisionId: randomUUID() } },
       });
       return pending;
     });
@@ -3075,7 +3075,7 @@ describe("P6-31 Section 18.13 executable status-authority corpus", () => {
     await db.insert(agentWakeupRequests).values({
       companyId, agentId, source: "automation", triggerDetail: "system", reason: "issue_children_completed",
       requestedByActorType: "system", requestedByActorId: "native-status-committer", status: delivery,
-      payload: { issueId: seeded.issueId, _paperclipWakeContext: { nativeChildCompletionDecisionId: randomUUID() } },
+      payload: { issueId: seeded.issueId, _orchestratorWakeContext: { nativeChildCompletionDecisionId: randomUUID() } },
     });
     const results = await reconcileNativeFinalizations(db, [seeded.runId]);
     expect(results).toEqual([expect.objectContaining({ reconciliationAction: delivery === "queued"

@@ -59,7 +59,7 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
   let oldOrchestratorHome: string | undefined;
   let oldOrchestratorApiUrl: string | undefined;
-  let paperclipHome: string | null = null;
+  let orchestratorHome: string | null = null;
   const capturedRuns: Array<{
     agentId: string;
     skills: OrchestratorSkillEntry[];
@@ -72,14 +72,14 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
   beforeAll(async () => {
     tempDb = await startEmbeddedPostgresTestDatabase("heartbeat-runtime-skills-");
     db = createDb(tempDb.connectionString);
-    oldOrchestratorHome = process.env.PAPERCLIP_HOME;
-    paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-skills-home-"));
-    process.env.PAPERCLIP_HOME = paperclipHome;
-    // The server normalizes PAPERCLIP_API_URL into its own env at boot
+    oldOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-skills-home-"));
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    // The server normalizes ORCHESTRATOR_API_URL into its own env at boot
     // (server/src/index.ts); heartbeat gateway delivery requires it, so pin
     // a deterministic value for tests that never boot the full server.
-    oldOrchestratorApiUrl = process.env.PAPERCLIP_API_URL;
-    process.env.PAPERCLIP_API_URL = "http://127.0.0.1:3100/api";
+    oldOrchestratorApiUrl = process.env.ORCHESTRATOR_API_URL;
+    process.env.ORCHESTRATOR_API_URL = "http://127.0.0.1:3100/api";
     registerServerAdapter({
       type: TEST_ADAPTER_TYPE,
       execute: async (ctx) => {
@@ -91,7 +91,7 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
         await ctx.onLog("stdout", `${serializedRuntimeInput}\n`);
         capturedRuns.push({
           agentId: ctx.agent.id,
-          skills: (ctx.config.paperclipRuntimeSkills ?? []) as OrchestratorSkillEntry[],
+          skills: (ctx.config.orchestratorRuntimeSkills ?? []) as OrchestratorSkillEntry[],
           mcpServers: ctx.runtimeMcp?.getServers() ?? [],
           config: ctx.config,
           serializedRuntimeInput,
@@ -138,12 +138,12 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
 
   afterAll(async () => {
     unregisterServerAdapter(TEST_ADAPTER_TYPE);
-    if (oldOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = oldOrchestratorHome;
-    if (oldOrchestratorApiUrl === undefined) delete process.env.PAPERCLIP_API_URL;
-    else process.env.PAPERCLIP_API_URL = oldOrchestratorApiUrl;
-    if (paperclipHome) {
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+    if (oldOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = oldOrchestratorHome;
+    if (oldOrchestratorApiUrl === undefined) delete process.env.ORCHESTRATOR_API_URL;
+    else process.env.ORCHESTRATOR_API_URL = oldOrchestratorApiUrl;
+    if (orchestratorHome) {
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
     }
     await tempDb?.cleanup();
   });
@@ -205,7 +205,7 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
       defaultResponsibleUserId: "responsible-user",
@@ -461,7 +461,7 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
     expect(captured?.mcpServers).toHaveLength(1);
     expect(captured?.mcpServers[0]).toMatchObject({
       connectionId: expect.stringMatching(/^assignment:[a-f0-9]{64}$/),
-      name: "paperclip-assigned",
+      name: "orchestrator-assigned",
       token: expect.stringMatching(/^pcgw_/),
       url: expect.stringMatching(/\/mcp\/gateways\/gw_[a-f0-9]{32}$/),
     });
@@ -477,7 +477,7 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
     const bearer = captured?.mcpServers[0]?.token;
     expect(bearer).toMatch(/^pcgw_/);
     if (!bearer) throw new Error("Expected runtime MCP bearer");
-    expect(captured?.config).not.toHaveProperty("paperclipRuntimeMcpServers");
+    expect(captured?.config).not.toHaveProperty("orchestratorRuntimeMcpServers");
     expect(JSON.stringify(captured?.config)).not.toContain(bearer);
     expect(captured?.serializedRuntimeInput).not.toContain(bearer);
     const log = await heartbeat.readLog(run!.id);

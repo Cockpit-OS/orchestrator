@@ -17,7 +17,7 @@ import type { MatrixExecution } from "./types.js";
  * The product server itself stays unrestricted because it loads its E2E entry
  * from the harness.
  */
-export const AGENT_FILESYSTEM_SANDBOX_ENV = "PAPERCLIP_RUNNER_E2E_AGENT_FS_SANDBOX";
+export const AGENT_FILESYSTEM_SANDBOX_ENV = "ORCHESTRATOR_RUNNER_E2E_AGENT_FS_SANDBOX";
 export const RUNNERD_EXECUTABLE_NAME = "orchestrator-runnerd";
 
 export interface AgentFilesystemSandboxConfig {

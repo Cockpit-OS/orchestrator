@@ -2,8 +2,8 @@
 
 Plan: [`doc/plans/2026-11-06-control-plane-restart-chaos.md`](../../doc/plans/2026-11-06-control-plane-restart-chaos.md).
 
-A script, not an LLM. It starts an isolated Paperclip control plane (temporary
-`PAPERCLIP_HOME`, wrapper-owned embedded Postgres, its own port), seeds a
+A script, not an LLM. It starts an isolated Orchestrator control plane (temporary
+`ORCHESTRATOR_HOME`, wrapper-owned embedded Postgres, its own port), seeds a
 "Chaos Lab" company, launches real agent tasks, kills or restarts the control
 plane during those tasks, and grades every task on R1–R6 plus a deterministic
 T-oracle.
@@ -121,7 +121,7 @@ finished brief has both markers. S1 is not a default workload.
 
 ```sh
 node cli/node_modules/tsx/dist/cli.mjs tests/restart-chaos/main.ts --env local \
-  --adapters codex,claude --workloads R1,C1 --workspace-repo /path/to/paperclip \
+  --adapters codex,claude --workloads R1,C1 --workspace-repo /path/to/orchestrator \
   --faults K1,K2,K4 --concurrency 4 --tasks 8 --seed 22
 ```
 
@@ -136,10 +136,10 @@ not combine with `--workspace-repo`. Local only.
 ## Upgrade mid-run (K14, `--upgrade-from`)
 
 ```sh
-git worktree add ../paperclip-838e9bf3 838e9bf3d2        # an older master build
-(cd ../paperclip-838e9bf3 && node scripts/agent-preflight.mjs)
+git worktree add ../orchestrator-838e9bf3 838e9bf3d2        # an older master build
+(cd ../orchestrator-838e9bf3 && node scripts/agent-preflight.mjs)
 node cli/node_modules/tsx/dist/cli.mjs tests/restart-chaos/main.ts --env local \
-  --adapters codex,claude --workloads A1,C1,M1 --faults K14 --upgrade-from ../paperclip-838e9bf3 \
+  --adapters codex,claude --workloads A1,C1,M1 --faults K14 --upgrade-from ../orchestrator-838e9bf3 \
   --concurrency 4 --tasks 8 --seed 21
 ```
 
@@ -170,7 +170,7 @@ node cli/node_modules/tsx/dist/cli.mjs tests/restart-chaos/main.ts --env daytona
   --adapters codex,claude --tasks 3 --concurrency 2 --faults K1 --seed 11
 ```
 
-`PAPERCLIP_E2E_DAYTONA_IMAGE` can replace `--daytona-image`. B5 is local-only
+`ORCHESTRATOR_E2E_DAYTONA_IMAGE` can replace `--daytona-image`. B5 is local-only
 (its oracle reads the live workspace, which is inside the sandbox).
 
 **vCPU budget.** The Daytona org is shared with the live Cloud fleet. Chaos
@@ -182,14 +182,14 @@ HTTP 400 "Total CPU limit exceeded", so use 8 there and `--daytona-cpu 2`.
 
 **Fleet safety.** The harness never stops, archives or deletes a Daytona
 sandbox. Its Daytona client is a frozen wrapper that exposes only a
-label-filtered `list`. `assertHarnessMayMutate` refuses `paperclip-create-*`
+label-filtered `list`. `assertHarnessMayMutate` refuses `orchestrator-create-*`
 names (every plugin-created sandbox has one) and `fleet-sbx-*` snapshots, so a
 future mutating path cannot act on fleet sandboxes either. Cleanup goes only
-through Paperclip, by deleting the wave's own environment.
+through Orchestrator, by deleting the wave's own environment.
 
 **Image matching.** The controller needs the image's own Linux amd64
-`/usr/local/bin/paperclip-runnerd` (`PAPERCLIP_RUNNER_REMOTE_BINARY_PATH`) and
-`/opt/paperclip-runner/provider-pack/` (`PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH`).
+`/usr/local/bin/orchestrator-runnerd` (`ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH`) and
+`/opt/orchestrator-runner/provider-pack/` (`ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH`).
 `daytona-image.ts` gets them without a daemon: `skopeo copy --override-os linux
 --override-arch amd64 docker://<image> dir:<cache>`, then walks the layers from
 top to bottom (honouring `.wh.` and `.wh..wh..opq` whiteouts), extracts only
@@ -211,7 +211,7 @@ gate:
 gh workflow run runner-full-stack-e2e.yml --ref master -f cadence=manual -f all=false \
   -f id=core-compatibility.runner-codex.daytona.message-marker
 # when the run waits on the paid environment:
-gh api -X POST repos/paperclipai/paperclip/actions/runs/<run>/pending_deployments \
+gh api -X POST repos/Cockpit-OS/orchestrator/actions/runs/<run>/pending_deployments \
   -F "environment_ids[]=20786721735" -f state=rejected -f comment="Image build only"
 ```
 
@@ -223,7 +223,7 @@ prepared outside the root workspace as CI does), the `daytona` environment
 fixture from `catalog.ts`, and the native Codex platform-qualification probe.
 
 **R6 sweep.** After the wave, `daytona-sweep.ts` lists (read-only) the
-sandboxes whose `paperclip-company-id` and `paperclip-environment-id` labels
+sandboxes whose `orchestrator-company-id` and `orchestrator-environment-id` labels
 both equal the UUIDs this wave's isolated instance minted, re-checks every row,
 and reconciles them with the environment's leases. It retries for the product's
 pending-cleanup backoff plus 90 seconds (6.5 minutes, capped at 8) before
@@ -232,7 +232,7 @@ lease was released is expected (the plugin archives on release and Daytona
 deletes it after 60 minutes). Any other live sandbox without a held lease, or
 an `active`/`pending_cleanup` lease, is a leak: it fails R6 for the
 task whose run owns it, or the wave when no task does. The harness then deletes
-the wave's environment through Paperclip and lists again: a wave sandbox that
+the wave's environment through Orchestrator and lists again: a wave sandbox that
 is still neither archived nor destroyed after 90 seconds fails the wave and is
 reported for a person to act on (the environment's 60-minute ttl also expires
 it). An environment DELETE that returns 409 because a sandbox cleanup is still
@@ -274,7 +274,7 @@ re-arms the task's own triggered faults instead of using their offsets.
 | `workloads.ts` | A1 brief document, B1 python CLI with tests, B5 long bench, C1 comment while running, M1 delegation, G1 approval across a restart, H1 budget hard stop across a restart, with their T-oracles. |
 | `evidence.ts`, `ledger.ts` | Evidence bundle for each failure and the JSONL ledger plus `SUMMARY.md`. |
 | `daytona-image.ts` | Docker-free extraction of the image's runnerd and provider pack, cached per digest, and the controller/image content-ID check. |
-| `daytona-sweep.ts` | Daytona R6: read-only reconciliation of this wave's labelled sandboxes with leases; cleanup only through Paperclip. |
+| `daytona-sweep.ts` | Daytona R6: read-only reconciliation of this wave's labelled sandboxes with leases; cleanup only through Orchestrator. |
 
 ## Output (gitignored)
 
@@ -335,7 +335,7 @@ registry entry lists), plus `--daytona-image`, `--daytona-cpu`, `--budget-cents`
 
 The suite runs one wave, `main.ts --crash-point <a>:<nth>,<b>:<nth>,...`:
 
-1. One isolated control plane boots once, with `PAPERCLIP_CRASH_POINT_CONTROL`
+1. One isolated control plane boots once, with `ORCHESTRATOR_CRASH_POINT_CONTROL`
    set to an empty control file (nothing armed) and without the Vite UI.
 2. For each point in turn: invariants are read as a baseline, the harness
    arms the point by writing `<token> <name>:<nth>` to the control file, and
@@ -383,7 +383,7 @@ workload or `--nth` that does) and `harness_error`. Exit code 0, 1, 3 and 2.
 **Daytona points.** Six points are reachable only with `--env daytona`
 (`node scripts/crash-points.mjs --list --env daytona`). The run needs
 `DAYTONA_API_KEY` and an image matching this checkout (`--daytona-image` or
-`PAPERCLIP_E2E_DAYTONA_IMAGE`; see "Daytona" above), and refuses to start
+`ORCHESTRATOR_E2E_DAYTONA_IMAGE`; see "Daytona" above), and refuses to start
 without them. A plain codex task reaches both `sandbox.create.*` points and
 both `environment.teardown.*` points (a native run releases its sandbox through
 teardown). `environment.lease_release.after_provider_before_lease` (the plain
@@ -411,7 +411,7 @@ and grades only (no server logs).
 2. Call `crashPoint("<name>")` at the gap: after the first durable write (or
    outside effect) returns and before the next one starts. Server code imports
    `crashPoint` from `@cockpit-orchestrator/shared/crash-points`. Controller code in
-   `packages/paperclip-runner` uses `src/crash-point.ts` (add the name to its
+   `packages/orchestrator-runner` uses `src/crash-point.ts` (add the name to its
    union too). Do not put a point inside a transaction; the gap is between
    commits.
 3. `server/src/__tests__/crash-point-call-sites.test.ts` fails until every
@@ -420,7 +420,7 @@ and grades only (no server logs).
    `not_reached` result means the workload never crosses it.
 
 Disarmed, a point costs one comparison (about 4 ns), and the arming variables
-(`PAPERCLIP_CRASH_POINT`, `PAPERCLIP_CRASH_POINT_CONTROL`) are ignored under
+(`ORCHESTRATOR_CRASH_POINT`, `ORCHESTRATOR_CRASH_POINT_CONTROL`) are ignored under
 `NODE_ENV=production`, so points may sit on the path before `turn.start`.
 In-process tests use `armCrashPointForTest("<name>:<nth>")`, which throws
 `CrashPointReached` at the hit instead of killing the test runner.

@@ -4,7 +4,7 @@ navigation: {"section":"Oversight and operation","sectionOrder":70,"order":40}
 
 # Instance operations
 
-An operator can install and run Paperclip, diagnose the instance, configure supported deployment settings, manage its service, and produce a recoverable database backup.
+An operator can install and run Orchestrator, diagnose the instance, configure supported deployment settings, manage its service, and produce a recoverable database backup.
 
 Feature ID: `instance-operations`.
 
@@ -25,17 +25,17 @@ Agent access: [companion](../agent-access-map/instance-operations.md).
 
 ### `operator-cli`
 
-Use `paperclipai install`, `run`, `service`, `doctor`, `configure`, `channels`, or `update --help` for the intended operation.
+Use `cockpit-orchestrator install`, `run`, `service`, `doctor`, `configure`, `channels`, or `update --help` for the intended operation.
 
 ### `settings-backup`
 
-Use currently visible instance settings for experiments/access and `paperclipai db:backup --help` for one-off backup. Some legacy general-settings URLs redirect.
+Use currently visible instance settings for experiments/access and `cockpit-orchestrator db:backup --help` for one-off backup. Some legacy general-settings URLs redirect.
 
 ### `runtime-provisioning`
 
-On an owned published server installation, use `paperclipai runtime setup pi`, `paperclipai runtime setup cursor`, `paperclipai runtime setup antigravity`, or `paperclipai runtime import-remote <companion-directory> --sha256 <trusted-companion-json-digest>`. Run as the OS user operating that installation; this is separate from source-checkout dependency installation. Antigravity setup stages a pinned patched macOS ARM64 runtime; it remains unavailable for tasks until native acceptance passes.
+On an owned published server installation, use `cockpit-orchestrator runtime setup pi`, `cockpit-orchestrator runtime setup cursor`, `cockpit-orchestrator runtime setup antigravity`, or `cockpit-orchestrator runtime import-remote <companion-directory> --sha256 <trusted-companion-json-digest>`. Run as the OS user operating that installation; this is separate from source-checkout dependency installation. Antigravity setup stages a pinned patched macOS ARM64 runtime; it remains unavailable for tasks until native acceptance passes.
 
-## Driving it with Playwright and the Paperclip CLI
+## Driving it with Playwright and the Orchestrator CLI
 
 Preconditions: follow the [baseline](./README.md#before-driving-a-journey). Use a disposable data directory/service identity. Do not update, restart, or restore over an unrelated live instance as a documentation test.
 
@@ -83,7 +83,7 @@ includes a real fixture worker; it does not establish a hosted replacement.
 
 Manual: Change a harmless experimental setting, reload, and confirm the affected route honors it. Back up a disposable instance, inspect the reported file and metadata, and restore using the documented procedure into a second isolated target. Verify a known record after restoration.
 
-Cloud staging: On a managed `*.staging.paperclip.app` instance, verify experiments
+Cloud staging: On a managed `*.staging.orchestrator.app` instance, verify experiments
 are visible, Cloud-enabled controls are locked on, and other experiments are
 editable by a Cloud stack Admin or instance admin with changes surviving reload.
 With an old stored false value and a Cloud true value, verify the effective

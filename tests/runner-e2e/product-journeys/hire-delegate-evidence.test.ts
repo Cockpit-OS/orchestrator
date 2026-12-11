@@ -13,7 +13,7 @@ function fixture() {
     adapterConfig: { model: scope.model }, runtimeConfig: { aiConnection: scope.connectionBinding } };
   const task = { id: "task", title: names.checklist, identifier: "TEST-1", companyId: scope.companyId, projectId: scope.projectId, status: "done", assigneeAgentId: agent.id };
   const run = (id: string, issueId: string, agentId: string) => ({ id, companyId: scope.companyId, agentId, issueId, status: "succeeded", runtimeMode: "native",
-    contextSnapshot: { issueId, paperclipEnvironment: { id: scope.environmentId } }, runnerProfileJson: { nativeExecutionInput: { provider: { kind: scope.provider, model: scope.model } } } });
+    contextSnapshot: { issueId, orchestratorEnvironment: { id: scope.environmentId } }, runnerProfileJson: { nativeExecutionInput: { provider: { kind: scope.provider, model: scope.model } } } });
   const leadRun = run("lead-run", scope.chatId, scope.leadId), taskRun = run("task-run", task.id, agent.id);
   const event = (action: string, entityId: string): Row => ({ companyId: scope.companyId, actorType: "agent", actorId: scope.leadId, agentId: scope.leadId, runId: leadRun.id, action, entityId, entityType: action.startsWith("agent.") ? "agent" : "issue",
     details: { assigneeAgentId: agent.id, assigneeUserId: null, status: "todo" } });
@@ -139,7 +139,7 @@ describe("deployment hiring qualification", () => {
   it("binds lead and worker runs to their exact tasks, provider, model and environment", () => {
     const f = fixture(); expect(() => assertHireRuns(scope, f.agent.id, [f.task], [f.leadRun, f.taskRun])).not.toThrow();
     for (const change of [{ companyId: "other" }, { agentId: scope.leadId }, { issueId: "other" }, { status: "failed" },
-      { runtimeMode: "legacy" }, { contextSnapshot: { paperclipEnvironment: { id: "local" } } },
+      { runtimeMode: "legacy" }, { contextSnapshot: { orchestratorEnvironment: { id: "local" } } },
       { runnerProfileJson: { nativeExecutionInput: { provider: { kind: "opencode", model: "other" } } } }]) {
       expect(() => assertHireRuns(scope, f.agent.id, [f.task], [f.leadRun, { ...f.taskRun, ...change }])).toThrow();
     }

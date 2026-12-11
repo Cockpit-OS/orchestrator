@@ -628,10 +628,10 @@ export interface SlackFileUploadAcceptedReceipt {
 }
 
 interface SlackAdapterInternals {
-  paperclipFileUploadReceiptContext?: AsyncLocalStorage<
+  orchestratorFileUploadReceiptContext?: AsyncLocalStorage<
     (receipt: SlackFileUploadAcceptedReceipt) => Promise<void>
   >;
-  paperclipResolveFileUploadReceipt?: (
+  orchestratorResolveFileUploadReceipt?: (
     fileIds: string[],
     threadId: string,
   ) => Promise<string | null>;
@@ -639,7 +639,7 @@ interface SlackAdapterInternals {
 
 interface DiscordAdapterInternals {
   ensureRootThread?: unknown;
-  paperclipCompatibilityRevision?: unknown;
+  orchestratorCompatibilityRevision?: unknown;
   startGatewayListener?: unknown;
 }
 
@@ -787,7 +787,7 @@ function installDiscordNativeCommands(
       interaction.type === 2 &&
       interaction.commandType === 1 &&
       interaction.applicationId === applicationId &&
-      interaction.commandName === "paperclip" &&
+      interaction.commandName === "orchestrator" &&
       snowflake(interaction.commandId) &&
       snowflake(interaction.user?.id) &&
       !interaction.user.bot &&
@@ -821,7 +821,7 @@ function installDiscordNativeCommands(
         data: {
           id: interaction.commandId,
           type: 1,
-          name: "paperclip",
+          name: "orchestrator",
           options: [{ type: 1, name: option.name }],
         },
       };
@@ -832,7 +832,7 @@ function installDiscordNativeCommands(
         try {
           await dispatchContext.run(dispatch, () =>
             sdk.handleSlashCommandEvent({
-              command: `/paperclip ${option.name}`,
+              command: `/orchestrator ${option.name}`,
               text: "",
               adapter,
               raw,
@@ -882,9 +882,9 @@ function installDiscordNativeCommands(
 
 function assertDiscordAdapterCompatibility(adapter: Adapter, chat: Chat): void {
   const discord = adapter as unknown as DiscordAdapterInternals;
-  if (discord.paperclipCompatibilityRevision !== "paperclip-discord-v6") {
+  if (discord.orchestratorCompatibilityRevision !== "orchestrator-discord-v6") {
     throw new DiscordAdapterCompatibilityError(
-      "Paperclip patch revision paperclip-discord-v6 is unavailable",
+      "Orchestrator patch revision orchestrator-discord-v6 is unavailable",
     );
   }
   if (typeof discord.startGatewayListener !== "function") {
@@ -942,12 +942,12 @@ interface TeamsAdapterInternals {
   getIncomingUser?: (...args: unknown[]) => Promise<unknown>;
   getUser?: (...args: unknown[]) => Promise<unknown>;
   openDM?: (userId: string) => Promise<unknown>;
-  paperclipRecordAcceptedActivity?: (activity: unknown) => Promise<void>;
-  paperclipRecordThreadServiceUrl?: (
+  orchestratorRecordAcceptedActivity?: (activity: unknown) => Promise<void>;
+  orchestratorRecordThreadServiceUrl?: (
     threadId: string,
     serviceUrl: unknown,
   ) => Promise<void>;
-  paperclipSendFileCard?: (
+  orchestratorSendFileCard?: (
     threadId: string,
     kind: "consent" | "file_info",
     card: unknown,
@@ -1074,12 +1074,12 @@ export function scopeMicrosoftTeamsEgress(
   // members or Graph APIs before Chat dispatches to Orchestrator's reach and
   // tenant checks. Keep authenticated but unadmitted events observationally
   // inert. Accepted activities explicitly persist the minimum routing context
-  // through paperclipRecordAcceptedActivity below.
+  // through orchestratorRecordAcceptedActivity below.
   teams.cacheUserContext = () => {};
   teams.getIncomingUser = async () => null;
   teams.getUser = async () => null;
 
-  teams.paperclipRecordAcceptedActivity = async (activityValue: unknown) => {
+  teams.orchestratorRecordAcceptedActivity = async (activityValue: unknown) => {
     if (!isRecord(activityValue)) return;
     const from = isRecord(activityValue.from) ? activityValue.from : null;
     const conversation = isRecord(activityValue.conversation)
@@ -1243,7 +1243,7 @@ export function scopeMicrosoftTeamsEgress(
         "file-consent App hooks are unavailable",
       );
     }
-    teams.paperclipSendFileCard = async (threadId, kind, input) => {
+    teams.orchestratorSendFileCard = async (threadId, kind, input) => {
       const card =
         kind === "consent"
           ? parseTeamsFileConsentCard(input)
@@ -1299,7 +1299,7 @@ export function scopeMicrosoftTeamsEgress(
     };
   }
 
-  teams.paperclipRecordThreadServiceUrl = async (
+  teams.orchestratorRecordThreadServiceUrl = async (
     threadId: string,
     serviceUrlValue: unknown,
   ) => {
@@ -1342,7 +1342,7 @@ export function scopeMicrosoftTeamsEgress(
     return await withServiceUrl(serviceUrl, async () => {
       const threadId = await Reflect.apply(originalOpenDM, teams, [userId]);
       if (typeof threadId === "string") {
-        await teams.paperclipRecordThreadServiceUrl!(threadId, serviceUrl);
+        await teams.orchestratorRecordThreadServiceUrl!(threadId, serviceUrl);
       }
       return threadId;
     });
@@ -1387,7 +1387,7 @@ function createProviderAdapter(
       const adapter = new OrchestratorSlackAdapter(adapterConfig);
       (
         adapter as unknown as SlackAdapterInternals
-      ).paperclipFileUploadReceiptContext = new AsyncLocalStorage<
+      ).orchestratorFileUploadReceiptContext = new AsyncLocalStorage<
         (receipt: SlackFileUploadAcceptedReceipt) => Promise<void>
       >();
       return adapter;
@@ -1776,7 +1776,7 @@ async function telegramWebhookUpdateId(
  * Chat SDK's message and provider-level retry markers are written before the
  * application callback runs. That ordering is unsafe for Orchestrator: if the
  * `chat_deliveries` insert fails, a provider retry can be discarded by the SDK
- * even though Paperclip never durably accepted it. Paperclip's delivery ledger
+ * even though Orchestrator never durably accepted it. Orchestrator's delivery ledger
  * is the authoritative dedupe boundary, so these early SDK markers are
  * deliberately bypassed while subscriptions and all other adapter state stay
  * durable.
@@ -2503,7 +2503,7 @@ export class ChatSdkEndpointRuntime {
     control: TelegramDraftControl,
   ): Promise<{ id: string } | TelegramDraftStopped> {
     const adapter = this.adapter as unknown as {
-      paperclipDraftStopVersion?: number;
+      orchestratorDraftStopVersion?: number;
       stream(
         threadId: string,
         stream: AsyncIterable<string>,
@@ -2513,12 +2513,12 @@ export class ChatSdkEndpointRuntime {
     if (
       this.provider !== "telegram" ||
       !telegramPrivateDraftDestination(threadId) ||
-      adapter.paperclipDraftStopVersion !== 1
+      adapter.orchestratorDraftStopVersion !== 1
     ) {
       throw new Error("Telegram durable draft transport is unavailable");
     }
     return adapter.stream(threadId, textStream, {
-      paperclipDraftControl: control,
+      orchestratorDraftControl: control,
     });
   }
 
@@ -2542,14 +2542,14 @@ export class ChatSdkEndpointRuntime {
     }
     const slack = this.adapter as unknown as SlackAdapterInternals;
     if (
-      !slack.paperclipFileUploadReceiptContext ||
-      typeof slack.paperclipResolveFileUploadReceipt !== "function"
+      !slack.orchestratorFileUploadReceiptContext ||
+      typeof slack.orchestratorResolveFileUploadReceipt !== "function"
     ) {
       throw new SlackAdapterCompatibilityError(
         "file publication receipt capture is unavailable",
       );
     }
-    return await slack.paperclipFileUploadReceiptContext.run(
+    return await slack.orchestratorFileUploadReceiptContext.run(
       onUploadAccepted,
       async () => await this.chat.thread(threadId).post(message),
     );
@@ -2566,12 +2566,12 @@ export class ChatSdkEndpointRuntime {
       );
     }
     const slack = this.adapter as unknown as SlackAdapterInternals;
-    if (typeof slack.paperclipResolveFileUploadReceipt !== "function") {
+    if (typeof slack.orchestratorResolveFileUploadReceipt !== "function") {
       throw new SlackAdapterCompatibilityError(
         "file publication receipt lookup is unavailable",
       );
     }
-    return await slack.paperclipResolveFileUploadReceipt.call(
+    return await slack.orchestratorResolveFileUploadReceipt.call(
       this.adapter,
       fileIds,
       threadId,
@@ -2592,7 +2592,7 @@ export class ChatSdkEndpointRuntime {
   ): Promise<void> {
     if (this.provider !== "microsoft-teams") return;
     const teams = this.adapter as unknown as TeamsAdapterInternals;
-    const recorder = teams.paperclipRecordThreadServiceUrl;
+    const recorder = teams.orchestratorRecordThreadServiceUrl;
     if (typeof recorder !== "function") {
       throw new TeamsAdapterCompatibilityError(
         "durable route recorder is unavailable",
@@ -2600,7 +2600,7 @@ export class ChatSdkEndpointRuntime {
     }
     await recorder.call(this.adapter, threadId, serviceUrl);
     if (raw !== undefined) {
-      const acceptedActivityRecorder = teams.paperclipRecordAcceptedActivity;
+      const acceptedActivityRecorder = teams.orchestratorRecordAcceptedActivity;
       if (typeof acceptedActivityRecorder !== "function") {
         throw new TeamsAdapterCompatibilityError(
           "durable accepted-activity recorder is unavailable",
@@ -2632,13 +2632,13 @@ export class ChatSdkEndpointRuntime {
     const teams = this.adapter as unknown as TeamsAdapterInternals;
     if (
       !this.teamsFileConsentEnabled ||
-      typeof teams.paperclipSendFileCard !== "function"
+      typeof teams.orchestratorSendFileCard !== "function"
     ) {
       throw new TeamsAdapterCompatibilityError(
         "file-consent runtime is not enabled",
       );
     }
-    return await teams.paperclipSendFileCard(threadId, kind, card);
+    return await teams.orchestratorSendFileCard(threadId, kind, card);
   }
 
   channel(channelId: string): Channel {

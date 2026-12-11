@@ -77,14 +77,14 @@ disposable 1 GiB Ubuntu sandbox; it does not fill a disk or modify existing sand
 
 - `src/manifest.ts` declares the sandbox-provider driver metadata
 - `src/plugin.ts` implements the environment lifecycle hooks
-- `paperclipPlugin.manifest` and `paperclipPlugin.worker` point the host at the built plugin entrypoints in `dist/`
+- `orchestratorPlugin.manifest` and `orchestratorPlugin.worker` point the host at the built plugin entrypoints in `dist/`
 
 
 ### Interrupted run-lease creation
 
 The host commits a company-scoped creation operation before acquiring a new run
-lease. The operation UUID becomes `paperclip-create-<uuid>` and the
-`paperclip-create-attempt` label. The existing inspection hook can resolve that
+lease. The operation UUID becomes `orchestrator-create-<uuid>` and the
+`orchestrator-create-attempt` label. The existing inspection hook can resolve that
 name and validate company, environment and run labels without starting a sandbox.
 Recovery persists the observed provider ID before the existing cleanup worker
 deletes it. A missing creation name is an uncertain outcome, not proof of removal.

@@ -100,8 +100,8 @@ function recordParentContext() {
 describe("resolveEnvironmentExecutionTarget", () => {
   beforeEach(() => {
     mockResolveEnvironmentDriverConfigForRuntime.mockReset();
-    delete process.env.PAPERCLIP_API_URL;
-    delete process.env.PAPERCLIP_RUNTIME_API_URL;
+    delete process.env.ORCHESTRATOR_API_URL;
+    delete process.env.ORCHESTRATOR_RUNTIME_API_URL;
   });
 
   it("forwards the physical task binding through the plugin task target", async () => {
@@ -176,7 +176,7 @@ describe("resolveEnvironmentExecutionTarget", () => {
       },
       leaseId: "lease-1",
       leaseMetadata: {
-        paperclipApiUrl: "https://paperclip.example.test",
+        orchestratorApiUrl: "https://orchestrator.example.test",
       },
       lease: null,
       environmentRuntime: null,
@@ -188,8 +188,8 @@ describe("resolveEnvironmentExecutionTarget", () => {
       providerKey: "fake-plugin",
       remoteCwd: DEFAULT_SANDBOX_REMOTE_CWD,
     });
-    expect(target).not.toHaveProperty("paperclipApiUrl");
-    expect(target).not.toHaveProperty("paperclipTransport");
+    expect(target).not.toHaveProperty("orchestratorApiUrl");
+    expect(target).not.toHaveProperty("orchestratorTransport");
   });
 
   it("passes through a provider-declared sandbox shell command from lease metadata", async () => {
@@ -251,12 +251,12 @@ describe("resolveEnvironmentExecutionTarget", () => {
       },
       leaseId: "lease-1",
       leaseMetadata: {
-        remoteCwd: "/home/sandbox/paperclip-workspace",
+        remoteCwd: "/home/sandbox/orchestrator-workspace",
         sshAccess: {
           type: "ssh",
           host: "ssh.example.test",
           port: 22,
-          username: "paperclip",
+          username: "orchestrator",
         },
       },
       lease: null,
@@ -267,7 +267,7 @@ describe("resolveEnvironmentExecutionTarget", () => {
       kind: "remote",
       transport: "sandbox",
       providerKey: "fake-plugin",
-      remoteCwd: "/home/sandbox/paperclip-workspace",
+      remoteCwd: "/home/sandbox/orchestrator-workspace",
     });
   });
 
@@ -342,8 +342,8 @@ describe("resolveEnvironmentExecutionTarget", () => {
       config: {
         host: "ssh.example.test",
         port: 22,
-        username: "paperclip",
-        remoteWorkspacePath: "/srv/paperclip",
+        username: "orchestrator",
+        remoteWorkspacePath: "/srv/orchestrator",
         privateKey: "PRIVATE KEY",
         knownHosts: "[ssh.example.test]:22 ssh-ed25519 AAAA",
         strictHostKeyChecking: true,
@@ -368,7 +368,7 @@ describe("resolveEnvironmentExecutionTarget", () => {
     expect(target).toMatchObject({
       kind: "remote",
       transport: "ssh",
-      remoteCwd: "/srv/paperclip",
+      remoteCwd: "/srv/orchestrator",
     });
   });
 
@@ -378,8 +378,8 @@ describe("resolveEnvironmentExecutionTarget", () => {
       config: {
         host: "ssh.example.test",
         port: 22,
-        username: "paperclip",
-        remoteWorkspacePath: "/srv/paperclip",
+        username: "orchestrator",
+        remoteWorkspacePath: "/srv/orchestrator",
         privateKey: "PRIVATE KEY",
         knownHosts: "[ssh.example.test]:22 ssh-ed25519 AAAA",
         strictHostKeyChecking: true,
@@ -404,7 +404,7 @@ describe("resolveEnvironmentExecutionTarget", () => {
     expect(target).toMatchObject({
       kind: "remote",
       transport: "ssh",
-      remoteCwd: "/srv/paperclip",
+      remoteCwd: "/srv/orchestrator",
     });
   });
 
@@ -414,8 +414,8 @@ describe("resolveEnvironmentExecutionTarget", () => {
       config: {
         host: "ssh.example.test",
         port: 22,
-        username: "paperclip",
-        remoteWorkspacePath: "/srv/paperclip",
+        username: "orchestrator",
+        remoteWorkspacePath: "/srv/orchestrator",
         privateKey: "PRIVATE KEY",
         knownHosts: "[ssh.example.test]:22 ssh-ed25519 AAAA",
         strictHostKeyChecking: true,
@@ -440,18 +440,18 @@ describe("resolveEnvironmentExecutionTarget", () => {
     expect(target).toMatchObject({
       kind: "remote",
       transport: "ssh",
-      remoteCwd: "/srv/paperclip",
+      remoteCwd: "/srv/orchestrator",
       leaseId: "lease-ssh-1",
       environmentId: "env-ssh-1",
       spec: {
         host: "ssh.example.test",
         port: 22,
-        username: "paperclip",
-        remoteWorkspacePath: "/srv/paperclip",
-        remoteCwd: "/srv/paperclip",
+        username: "orchestrator",
+        remoteWorkspacePath: "/srv/orchestrator",
+        remoteCwd: "/srv/orchestrator",
       },
     });
-    expect(target).not.toHaveProperty("paperclipApiUrl");
+    expect(target).not.toHaveProperty("orchestratorApiUrl");
   });
 
   it("exposes a sandbox runner with single-stream stdin upload disabled", async () => {
@@ -1327,7 +1327,7 @@ describe("resolveEnvironmentExecutionTarget", () => {
   });
 
   // Fire one run-time exec from a bridge continuation that runs after the step
-  // span ended. Each bridge step (`bridge.paperclip`, `bridge.process-session`)
+  // span ended. Each bridge step (`bridge.orchestrator`, `bridge.process-session`)
   // starts long-lived work with `criticalPath: false`. The bridge boundary wraps
   // that long-lived work in `runWithoutActiveStep`, exactly as modeled here, so
   // the continuation reads an empty active step. Return the recorded exec span.
@@ -1381,8 +1381,8 @@ describe("resolveEnvironmentExecutionTarget", () => {
     expect(execSpan!.parent).toBeNull();
   });
 
-  it("opens an unparented exec span for a paperclip bridge continuation", async () => {
-    const execSpan = await runContinuationExec("bridge.paperclip", { wrap: true });
+  it("opens an unparented exec span for a orchestrator bridge continuation", async () => {
+    const execSpan = await runContinuationExec("bridge.orchestrator", { wrap: true });
     expect(execSpan).toBeTruthy();
     expect(execSpan!.parent).toBeNull();
   });

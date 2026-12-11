@@ -79,7 +79,7 @@ describe("createGitRemoteAuthProvider", () => {
   const githubUrl = "https://github.com/example/repo.git";
 
   it("prefers company secrets in declared order", async () => {
-    const secrets = buildSecretsFake({ GH_TOKEN: "gh-token", PAPERCLIP_GITHUB_TOKEN: "pc-token" });
+    const secrets = buildSecretsFake({ GH_TOKEN: "gh-token", ORCHESTRATOR_GITHUB_TOKEN: "pc-token" });
     const provider = createGitRemoteAuthProvider(fakeDb, "company-1", undefined, {
       secrets,
       env: { GITHUB_TOKEN: "env-token" },
@@ -403,7 +403,7 @@ describe("DEFAULT_GITHUB_TOKEN_SECRET_NAMES", () => {
     expect([...DEFAULT_GITHUB_TOKEN_SECRET_NAMES]).toEqual([
       "GITHUB_TOKEN",
       "GH_TOKEN",
-      "PAPERCLIP_GITHUB_TOKEN",
+      "ORCHESTRATOR_GITHUB_TOKEN",
     ]);
   });
 });

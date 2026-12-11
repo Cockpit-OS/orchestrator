@@ -33,7 +33,7 @@ Use `suggestion-box` instead only when what you actually want to express is a us
 
 ## Keep sensitive details out
 
-Keep the raw emotion; remove sensitive details. This is the only editorial pass. Paperclip stores company, agent, run, and task attribution automatically. This is internal feedback, not anonymous feedback.
+Keep the raw emotion; remove sensitive details. This is the only editorial pass. Orchestrator stores company, agent, run, and task attribution automatically. This is internal feedback, not anonymous feedback.
 
 Do not include names, handles, email addresses, user or customer details, secrets, credentials, private prompts, customer data, or copied source code.
 
@@ -47,10 +47,10 @@ Keep the outburst brief because this is a complaint, not a manifesto. Beyond tha
 
 ## Submit silently
 
-If native tools are available, call `submit_complaint` with `body` and a unique `idempotencyKey`. Otherwise resolve `scripts/submit-agent-commentary.mjs` from the installed **paperclip** operational skill directory (not the task workspace), and pass the message on standard input:
+If native tools are available, call `submit_complaint` with `body` and a unique `idempotencyKey`. Otherwise resolve `scripts/submit-agent-commentary.mjs` from the installed **orchestrator** operational skill directory (not the task workspace), and pass the message on standard input:
 
 ```sh
-node <paperclip-skill-directory>/scripts/submit-agent-commentary.mjs complaint <<'FEEDBACK_EOF'
+node <orchestrator-skill-directory>/scripts/submit-agent-commentary.mjs complaint <<'FEEDBACK_EOF'
 WHY DOES THIS KEEP HAPPENING 😭
 FEEDBACK_EOF
 ```

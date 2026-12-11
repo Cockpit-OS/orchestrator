@@ -242,7 +242,7 @@ function assignedAgentActor() {
 function createCatalogSkill() {
   return {
     id: "cockpit-orchestrator:bundled:software-development:review",
-    key: "paperclipai/bundled/software-development/review",
+    key: "cockpit-orchestrator/bundled/software-development/review",
     kind: "bundled",
     category: "software-development",
     slug: "review",
@@ -475,7 +475,7 @@ describe("company skill mutation permissions", () => {
       skill: {
         id: "skill-1",
         companyId: "company-1",
-        key: "paperclipai/bundled/software-development/review",
+        key: "cockpit-orchestrator/bundled/software-development/review",
         slug: "review",
         name: "review",
         description: "Review code",
@@ -647,7 +647,7 @@ describe("company skill mutation permissions", () => {
       ...templateResponse,
       id: "built-in:default-test-template",
       name: "Default test template",
-      description: "Paperclip default",
+      description: "Orchestrator default",
       body: "Default {{skillName}}",
       builtIn: true,
       createdByUserId: null,
@@ -773,7 +773,7 @@ describe("company skill mutation permissions", () => {
         workspaceId,
         workspaceName: "Primary",
         projectId: "22222222-2222-4222-8222-222222222222",
-        projectName: "Paperclip",
+        projectName: "Orchestrator",
         directoryRoot: ".codex/skills",
         relativePath: ".codex/skills/review",
         status: "new",
@@ -1257,7 +1257,7 @@ describe("company skill mutation permissions", () => {
       entityId: "skill-1",
       details: expect.objectContaining({
         catalogId: "cockpit-orchestrator:bundled:software-development:review",
-        catalogKey: "paperclipai/bundled/software-development/review",
+        catalogKey: "cockpit-orchestrator/bundled/software-development/review",
         originHash: "sha256:abc",
       }),
     }));

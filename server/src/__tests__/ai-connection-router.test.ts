@@ -35,7 +35,7 @@ vi.mock("../sentry.js", async (importOriginal) => ({
 }));
 
 let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
-const externalTestDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL?.trim();
+const externalTestDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL?.trim();
 let db: ReturnType<typeof createDb>;
 let home: string;
 let isolatedHome: ReturnType<typeof createIsolatedTestHome> | undefined;
@@ -57,7 +57,7 @@ const makePool = async (config = {}) => service().save(pluginKey, { companyId, c
 beforeAll(async () => {
   isolatedHome = createIsolatedTestHome();
   home = isolatedHome.home;
-  vi.stubEnv("PAPERCLIP_HOME", home); vi.stubEnv("PAPERCLIP_INSTANCE_ID", "router-fixture");
+  vi.stubEnv("ORCHESTRATOR_HOME", home); vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "router-fixture");
   if (externalTestDatabaseUrl) db = createDb(externalTestDatabaseUrl);
   else { database = await startEmbeddedPostgresTestDatabase("orchestrator-router-db-"); db = createDb(database.connectionString); }
   await db.insert(companies).values([{ id: companyId, name: "Router fixture", issuePrefix: "RTF" }, { id: otherCompanyId, name: "Other", issuePrefix: "RTO" }]);
@@ -443,7 +443,7 @@ describe("durable, authorized connection routing", () => {
       const current = await buildEffectiveRunSessionConfigMetadata(currentInput);
       const alternatives = aiConnectionSessionCompatibilityInputs({ ...currentInput, originalIssueOverrides: null, binding: selected.binding, router: true, storedIdentity: before.sessionIdentity, sessionIdentity: after.sessionIdentity, credentialIdentity: after.identity, revisions: [] });
       const compatibleConfigMetadata = await Promise.all(alternatives.map(candidate => buildEffectiveRunSessionConfigMetadata({ ...currentInput, ...candidate })));
-      expect(resolveTaskSessionConfigFreshness({ hasTaskSession: true, configuredModel: String(selected.runtimeConfig.model), taskSessionParams: { __paperclipConfiguredModel: selected.runtimeConfig.model, __paperclipConfigFingerprint: previous.fingerprint, __paperclipConfigFingerprintVersion: previous.version, __paperclipConfigCategoryFingerprints: previous.categoryFingerprints }, configMetadata: current, compatibleConfigMetadata }).reset).toBe(false);
+      expect(resolveTaskSessionConfigFreshness({ hasTaskSession: true, configuredModel: String(selected.runtimeConfig.model), taskSessionParams: { __orchestratorConfiguredModel: selected.runtimeConfig.model, __orchestratorConfigFingerprint: previous.fingerprint, __orchestratorConfigFingerprintVersion: previous.version, __orchestratorConfigCategoryFingerprints: previous.categoryFingerprints }, configMetadata: current, compatibleConfigMetadata }).reset).toBe(false);
     } finally { await before.cleanup(); await after.cleanup(); }
   });
   it("admits a healthy pool member when the saved Grok connection is held", async () => {

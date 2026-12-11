@@ -20,9 +20,9 @@ export async function preparePluginRunnerCredentials(input: {
   home?: string;
   environment: NodeJS.ProcessEnv;
 }): Promise<PreparedPluginRunnerCredentials> {
-  const github = input.environment.PAPERCLIP_GITHUB_BROKER_TOKEN ? { githubBroker: {
-    url: input.environment.PAPERCLIP_GITHUB_BROKER_URL ?? "",
-    token: input.environment.PAPERCLIP_GITHUB_BROKER_TOKEN,
+  const github = input.environment.ORCHESTRATOR_GITHUB_BROKER_TOKEN ? { githubBroker: {
+    url: input.environment.ORCHESTRATOR_GITHUB_BROKER_URL ?? "",
+    token: input.environment.ORCHESTRATOR_GITHUB_BROKER_TOKEN,
   } } : {};
   if (!input.identity) return github;
   const accountIdentity = input.accountIdentity ?? input.identity;

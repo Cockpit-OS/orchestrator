@@ -27,7 +27,7 @@ import {
   startEmbeddedPostgresTestDatabase,
 } from "./helpers/embedded-postgres.js";
 
-const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_GITHUB_EVENTS_TEST_DATABASE_URL");
+const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_GITHUB_EVENTS_TEST_DATABASE_URL");
 const embeddedPostgresSupport = externalTestDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
@@ -64,7 +64,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
     const applicationId = randomUUID();
     const connectionId = randomUUID();
     const grantId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "GHE" });
+    await db.insert(companies).values({ id: companyId, name: "Orchestrator", issuePrefix: "GHE" });
     await db.insert(toolApplications).values({
       id: applicationId,
       companyId,
@@ -96,7 +96,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
       status: "active",
       isDefault: false,
       providerTenant: {
-        oauth: { strategy: "paperclip_cloud_connector", accessTokenExpiresAt: null },
+        oauth: { strategy: "orchestrator_cloud_connector", accessTokenExpiresAt: null },
         github: {
           userId: "42",
           login: "octocat",
@@ -105,7 +105,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
           repositorySelection: "selected",
           installationIds: ["101"],
           installationOwnerLogins: ["cockpit-orchestrator"],
-          repositories: [{ id: "203", fullName: "paperclipai/removed", installationId: "101" }],
+          repositories: [{ id: "203", fullName: "cockpit-orchestrator/removed", installationId: "101" }],
           webhookHealth: "pending",
         },
       },
@@ -120,7 +120,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
       companyId,
       providerKey: "github",
       objectType: "pull_request",
-      externalId: "paperclipai/paperclip#pull/123",
+      externalId: "Cockpit-OS/orchestrator#pull/123",
       statusCategory: "open",
       statusTone: "info",
       data: { provider: "github", marker: "preserved" },
@@ -136,7 +136,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
       createdAt: "2026-09-04T12:00:00.000Z",
       bindingIds: [`${grantId}_101`],
       payload: {
-        repository: "paperclipai/paperclip",
+        repository: "Cockpit-OS/orchestrator",
         number: 123,
         state: "closed",
         merged: true,
@@ -228,7 +228,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
       attempts: 1,
       provider: "github",
       normalizedPayload: {
-        repository: "paperclipai/paperclip",
+        repository: "Cockpit-OS/orchestrator",
         number: 123,
         state: "closed",
         merged: true,
@@ -281,7 +281,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
     const applicationId = randomUUID();
     const connectionId = randomUUID();
     const grantId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "GHI" });
+    await db.insert(companies).values({ id: companyId, name: "Orchestrator", issuePrefix: "GHI" });
     await db.insert(toolApplications).values({
       id: applicationId,
       companyId,
@@ -314,7 +314,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
       status: "active",
       isDefault: false,
       providerTenant: {
-        oauth: { strategy: "paperclip_cloud_connector", accessTokenExpiresAt: null },
+        oauth: { strategy: "orchestrator_cloud_connector", accessTokenExpiresAt: null },
         github: {
           userId: "42",
           login: "octocat",
@@ -323,7 +323,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
           repositorySelection: "selected",
           installationIds: ["101"],
           installationOwnerLogins: ["cockpit-orchestrator"],
-          repositories: [{ id: "203", fullName: "paperclipai/removed", installationId: "101" }],
+          repositories: [{ id: "203", fullName: "cockpit-orchestrator/removed", installationId: "101" }],
           webhookHealth: "pending",
         },
       },

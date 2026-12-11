@@ -36,9 +36,9 @@ type Run = typeof heartbeatRuns.$inferSelect;
 export const LEGACY_RECOVERY_CAUSE = "legacy_execution_requires_reconciliation";
 
 const unusedReconciliationContextKeys = [
-  "executionContinuation", "paperclipWake", "paperclipWakeComment",
-  "paperclipTaskMarkdown", "paperclipTaskMarkdownCompact", "paperclipTaskAssignment",
-  "paperclipTaskAssignmentCompact", "paperclipWorkspace", "paperclipEnvironment", "paperclipContinuationSummary",
+  "executionContinuation", "paperclipWake", "orchestratorWakeComment",
+  "orchestratorTaskMarkdown", "orchestratorTaskMarkdownCompact", "orchestratorTaskAssignment",
+  "orchestratorTaskAssignmentCompact", "paperclipWorkspace", "orchestratorEnvironment", "orchestratorContinuationSummary",
 ] as const;
 
 export const legacyReconciliationRunFields = {

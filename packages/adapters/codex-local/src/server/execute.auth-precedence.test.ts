@@ -22,8 +22,8 @@ const {
   prepareAdapterExecutionTargetRuntime: vi.fn(async () => ({
     target: { kind: "remote", transport: "sandbox", remoteCwd: "/sandbox/workspace" },
     workspaceRemoteDir: "/sandbox/workspace",
-    runtimeRootDir: "/sandbox/.paperclip-runtime",
-    assetDirs: { home: "/sandbox/.paperclip-runtime/codex/home" },
+    runtimeRootDir: "/sandbox/.orchestrator-runtime",
+    assetDirs: { home: "/sandbox/.orchestrator-runtime/codex/home" },
     restoreWorkspace: vi.fn(async () => undefined),
   })),
   resolveAdapterExecutionTargetCommandForLogs: vi.fn(async () => "/usr/bin/codex"),
@@ -139,7 +139,7 @@ describe("codex sandbox auth precedence warning", () => {
     const homeAsset = runtimeCall.assets.find((asset) => asset.key === "home");
     expect(homeAsset).toBeDefined();
     expect(homeAsset?.localDir).not.toBe(hostCodexHome);
-    expect(homeAsset?.localDir).toContain("paperclip-codex-home-sync");
+    expect(homeAsset?.localDir).toContain("orchestrator-codex-home-sync");
     expect(homeAsset?.exclude).toBeUndefined();
     expect(runAdapterExecutionTargetShellCommand).toHaveBeenCalledWith(
       "run-auth-precedence",

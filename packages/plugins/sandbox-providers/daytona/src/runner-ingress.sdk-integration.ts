@@ -65,7 +65,7 @@ describe("Daytona ingress SDK failure over worker RPC", () => {
         .toEqual({ phase, httpStatus: status });
       expect(result.error.message).toContain(String(status));
       expect(JSON.stringify(result)).not.toContain("fixture-private");
-      expect(result.error.data).toEqual({ schema: "paperclip/environment-runner-ingress-error/v1",
+      expect(result.error.data).toEqual({ schema: "orchestrator/environment-runner-ingress-error/v1",
         failure: { phase, httpStatus: status } });
     } finally {
       worker.stop(); lines.close(); stdin.destroy(); stdout.destroy();

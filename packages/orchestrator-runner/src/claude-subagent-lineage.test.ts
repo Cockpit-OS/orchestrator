@@ -40,7 +40,7 @@ describe("Claude subagent lineage", () => {
       eventType: "delegation.started",
       itemId: "toolu_agent",
       payload: {
-        schema: "paperclip.delegation.v1",
+        schema: "orchestrator.delegation.v1",
         status: "running",
         children: [{ childId: "toolu_agent", role: "Explore", summary: "Trace the retry path", prompt: "Find every retry.", result: null }],
       },

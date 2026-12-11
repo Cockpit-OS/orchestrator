@@ -110,10 +110,10 @@ describe("isOrchestratorDevRunnerCommand", () => {
 
 describe("rewriteUrlHostToLoopback", () => {
   it("redirects a MagicDNS probe target to loopback, keeping port and path", () => {
-    expect(rewriteUrlHostToLoopback("http://paperclip-dev:42003/api/health")).toBe(
+    expect(rewriteUrlHostToLoopback("http://orchestrator-dev:42003/api/health")).toBe(
       "http://127.0.0.1:42003/api/health",
     );
-    expect(rewriteUrlHostToLoopback("http://paperclip-dev:42003")).toBe("http://127.0.0.1:42003/");
+    expect(rewriteUrlHostToLoopback("http://orchestrator-dev:42003")).toBe("http://127.0.0.1:42003/");
   });
 
   it("leaves an already-loopback target alone", () => {

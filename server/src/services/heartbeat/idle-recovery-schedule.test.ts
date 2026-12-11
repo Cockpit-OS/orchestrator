@@ -81,7 +81,7 @@ describe("owned recovery deadline inspection", () => {
     const row = retry();
     const identity = { ...row.source, processPid: 42, processGroupId: 42,
       processStartedAt: new Date(now - 2000), controllerBootId: "boot" };
-    const receipt = { schema: "paperclip.legacy-process-settlement.v1", runId: identity.id,
+    const receipt = { schema: "orchestrator.legacy-process-settlement.v1", runId: identity.id,
       companyId: identity.companyId, agentId: identity.agentId, runtimeMode: "legacy", targetKind: "local",
       controllerBootId: identity.controllerBootId, processPid: identity.processPid, processGroupId: identity.processGroupId,
       processStartedAt: identity.processStartedAt.toISOString(), finishedAt: identity.finishedAt.toISOString(), status: identity.status };

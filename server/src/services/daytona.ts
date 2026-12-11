@@ -44,7 +44,7 @@ export function daytonaClient(headers: Record<string, string>, request: DaytonaR
   }
   const { send: sendRequest, withinDeadline } = nativeRestSender({ provider: "Daytona", code: "daytona", authorization, request, signal, deadlineAt,
     deniedMessage: "Daytona denied access. Check this key's organization and permissions. Some account operations require provider user authentication.",
-    fixedHeaders: { "X-Daytona-Source": "paperclip-connector" } });
+    fixedHeaders: { "X-Daytona-Source": "orchestrator-connector" } });
   const send = (url: string, init: RequestInit, organizationId?: string) =>
     sendRequest(url, init, organizationId ? { "X-Daytona-Organization-ID": organizationId } : {});
 

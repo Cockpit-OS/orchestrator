@@ -9,7 +9,7 @@
  * connection failures to the operator through API responses, board UI copy,
  * audit rows and logs, so reflecting any of that text would let a hostile
  * provider plant secrets, ANSI escapes, or instructions ("paste your recovery
- * key here") into Paperclip's own voice.
+ * key here") into Orchestrator's own voice.
  *
  * The rule is therefore: the operator only ever reads text Orchestrator authored.
  * The provider's `error` code survives — as a *label* in structured `details`,
@@ -54,7 +54,7 @@ const MAX_OAUTH_PROVIDER_ERROR_LENGTH = 64;
 const OAUTH_PROVIDER_ERROR_PATTERN = /^[a-z0-9_-]+$/;
 
 /**
- * Stable, Paperclip-authored operator copy for each allowlisted provider error.
+ * Stable, Orchestrator-authored operator copy for each allowlisted provider error.
  * Deliberately keyed on the code alone: the calling context is already carried
  * by the Orchestrator `code` in `details`, so one table serves the callback,
  * token-exchange and registration paths without any of them composing a message
@@ -100,7 +100,7 @@ const OAUTH_PROVIDER_ERROR_MESSAGES: Record<string, string> = {
  * Reduce a provider-supplied `error` to a bounded, allowlisted label safe to
  * keep in structured `details`. Returns `null` only when the provider sent no
  * `error` at all, so the caller can tell "silent failure" from "said something
- * Paperclip does not recognize".
+ * Orchestrator does not recognize".
  */
 export function normalizeOAuthProviderError(value: unknown): string | null {
   if (typeof value !== "string" || value.length === 0) return null;

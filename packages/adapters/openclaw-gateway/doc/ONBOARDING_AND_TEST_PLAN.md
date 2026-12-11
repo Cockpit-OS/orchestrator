@@ -39,7 +39,7 @@ This plan is now **gateway-only**. Orchestrator supports OpenClaw through `openc
 Recommended fields:
 ```json
 {
-  "paperclipApiUrl": "http://host.docker.internal:3100",
+  "orchestratorApiUrl": "http://host.docker.internal:3100",
   "waitTimeoutMs": 120000,
   "sessionKeyStrategy": "issue",
   "role": "operator",
@@ -104,6 +104,6 @@ If full suite is too heavy locally, run at least:
 ```bash
 pnpm --filter @cockpit-orchestrator/server test:run -- openclaw-gateway
 pnpm --filter @cockpit-orchestrator/server typecheck
-pnpm --filter @paperclipai/ui typecheck
-pnpm --filter paperclipai typecheck
+pnpm --filter @cockpit-orchestrator/ui typecheck
+pnpm --filter cockpit-orchestrator typecheck
 ```

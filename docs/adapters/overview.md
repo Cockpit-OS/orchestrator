@@ -25,8 +25,8 @@ When a heartbeat fires, Orchestrator:
 | OpenCode | `opencode_local` | Runs OpenCode CLI locally (multi-provider `provider/model`) |
 | Cursor | `cursor` | Runs Cursor in background mode |
 | Pi | `pi_local` | Runs an embedded Pi agent locally |
-| Hermes | `hermes_local` | Runs the local Hermes CLI through `@paperclipai/hermes-paperclip-adapter` |
-| Hermes Gateway | `hermes_gateway` | Calls an already-running Hermes API server through `@paperclipai/hermes-paperclip-adapter/gateway` |
+| Hermes | `hermes_local` | Runs the local Hermes CLI through `@cockpit-orchestrator/hermes-orchestrator-adapter` |
+| Hermes Gateway | `hermes_gateway` | Calls an already-running Hermes API server through `@cockpit-orchestrator/hermes-orchestrator-adapter/gateway` |
 | OpenClaw Gateway | `openclaw_gateway` | Connects to an OpenClaw gateway endpoint |
 | [Process](/adapters/process) | `process` | Executes arbitrary shell commands |
 | [HTTP](/adapters/http) | `http` | Sends webhooks to external agents |
@@ -76,7 +76,7 @@ of spawning a process. Both type keys are stable built-ins.
 The unified Hermes package owns both built-in adapters. The older
 `@cockpit-orchestrator/adapter-hermes-gateway` package remains only as a deprecated
 compatibility shim that re-exports the gateway entrypoints for one release.
-New plugin overrides should target `@paperclipai/hermes-paperclip-adapter` and
+New plugin overrides should target `@cockpit-orchestrator/hermes-orchestrator-adapter` and
 set the desired type key (`hermes_local` or `hermes_gateway`).
 
 ### External (plugin) adapters
@@ -85,7 +85,7 @@ These adapters ship as standalone npm packages and are installed via the plugin 
 
 | Adapter | Package | Type Key | Description |
 |---------|---------|----------|-------------|
-| Droid | `@henkey/droid-paperclip-adapter` | `droid_local` | Runs Factory Droid locally |
+| Droid | `@henkey/droid-orchestrator-adapter` | `droid_local` | Runs Factory Droid locally |
 
 ## External Adapters
 
@@ -94,7 +94,7 @@ You can build and distribute adapters as standalone packages — no changes to O
 ```sh
 # Install from npm via API
 curl -X POST http://localhost:3102/api/adapters \
-  -d '{"packageName": "my-paperclip-adapter"}'
+  -d '{"packageName": "my-orchestrator-adapter"}'
 
 # Or link from a local directory
 curl -X POST http://localhost:3102/api/adapters \
@@ -117,7 +117,7 @@ my-adapter/
       test.ts           # Environment diagnostics
     ui-parser.ts        # Self-contained UI transcript parser (for external adapters)
     cli/
-      format-event.ts   # Terminal output for `paperclipai run --watch`
+      format-event.ts   # Terminal output for `cockpit-orchestrator run --watch`
 ```
 
 | Registry | What it does | Source |

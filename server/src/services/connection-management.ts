@@ -95,7 +95,7 @@ export function connectionManagementService(db: Db) {
         const [issue] = issueId ? await db.select().from(issues).where(and(eq(issues.id, issueId), eq(issues.companyId, resource.companyId))) : [];
         workContext = { runId: run.id, issueId, projectId: issue?.projectId ?? null };
         if (issueId && (!issue || issue.assigneeAgentId !== actor.agentId || ["cancelled", "done"].includes(issue.status))) throw forbidden("Run no longer owns an eligible task");
-        if (snapshot.paperclipSkillTest || issue?.workMode === "skill_test") throw forbidden("Skill tests cannot administer connections");
+        if (snapshot.orchestratorSkillTest || issue?.workMode === "skill_test") throw forbidden("Skill tests cannot administer connections");
         if ((options.mutation ?? action !== "connections:read") && issue && issue.workMode !== "standard") throw forbidden("Connection changes are unavailable in Ask and Plan modes");
       }
     }

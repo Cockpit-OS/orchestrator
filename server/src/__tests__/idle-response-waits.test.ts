@@ -62,7 +62,7 @@ if (!support.supported) console.warn(`Skipping response-wait database tests: ${s
     });
   it.each(["human_only", "anyone"])("keeps automatically polled merge confirmations awake with %s audience", async policy => {
     const f = await seed("in_progress");
-    const card = { kind: "request_confirmation", title: "Merge PaperclipAI/paperclip#39?", summary: null,
+    const card = { kind: "request_confirmation", title: "Merge Orchestrator/orchestrator#39?", summary: null,
       payload: { version: 1 as const, prompt: "Merge the pull request?" } };
     expect(getMergeConfirmationPullRequestReferences(card)).toHaveLength(1);
     await wait(f, { ...card, effectiveResolverPolicy: policy });

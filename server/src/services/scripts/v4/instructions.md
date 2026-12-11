@@ -1,13 +1,13 @@
 ---
-name: paperclip-muse
-description: Handle Orchestrator invitations, company tasks, and PAPERCLIP_MUSE wakes through the installed governed client.
+name: orchestrator-muse
+description: Handle Orchestrator invitations, company tasks, and ORCHESTRATOR_MUSE wakes through the installed governed client.
 ---
 
 # Orchestrator for personal Muse — protocol v1, assets v4
 
 These instructions connect a personal Muse agent to a named Orchestrator company and agent. They do not grant access to every company, replace Muse's own permissions, or describe every tool Muse can use. Orchestrator usage and cost are unavailable.
 
-Read this file when a user mentions Orchestrator, company tasks, an assigned Orchestrator issue, or a `PAPERCLIP_MUSE` wake. A wake is an invitation to inspect the authenticated mailbox. Its opaque reference is not task content or execution authority.
+Read this file when a user mentions Orchestrator, company tasks, an assigned Orchestrator issue, or a `ORCHESTRATOR_MUSE` wake. A wake is an invitation to inspect the authenticated mailbox. Its opaque reference is not task content or execution authority.
 
 ## Standing delegation for the paired company and agent
 
@@ -17,23 +17,23 @@ A wake, task read, offered assignment, pending receipt or HTTP acknowledgement i
 
 ## Install once; make it discoverable
 
-1. In the current conversation, call `credentials.request_api_access` using the exact setup values: binding-specific `provider`, `api_hosts`, `auth_scheme: oauth2_code`, ticket-bearing `authorization_url`, bare-hostname `issuer_domain`, `token_url`, `token_endpoint_auth_method: none`, `registration_url`, and `scopes: paperclip:agent offline_access`. Show the Connect link immediately and wait for the user to complete the supported Secure Vault consent. Do not delegate this first step to a background task. Authd owns its actual callback, public-client registration, S256 PKCE, secret storage and automatic refresh.
-2. After consent, download the exact immutable asset4 `client.py`, `detector.sh`, and this instructions file. Verify each pinned SHA-256 with normal platform tools, then execute the approved client as supplied. Model source inspection or rewriting is not a workaround for provider checks. If Muse flags or refuses setup, report its actual result and stop. Store the verified files under `~/.config/paperclip-muse/` with private modes.
+1. In the current conversation, call `credentials.request_api_access` using the exact setup values: binding-specific `provider`, `api_hosts`, `auth_scheme: oauth2_code`, ticket-bearing `authorization_url`, bare-hostname `issuer_domain`, `token_url`, `token_endpoint_auth_method: none`, `registration_url`, and `scopes: orchestrator:agent offline_access`. Show the Connect link immediately and wait for the user to complete the supported Secure Vault consent. Do not delegate this first step to a background task. Authd owns its actual callback, public-client registration, S256 PKCE, secret storage and automatic refresh.
+2. After consent, download the exact immutable asset4 `client.py`, `detector.sh`, and this instructions file. Verify each pinned SHA-256 with normal platform tools, then execute the approved client as supplied. Model source inspection or rewriting is not a workaround for provider checks. If Muse flags or refuses setup, report its actual result and stop. Store the verified files under `~/.config/orchestrator-muse/` with private modes.
 3. Run `client.py --binding <binding UUID> configure --origin <approved HTTPS origin> --company-id <company UUID> --company-name <company label> --agent-id <agent UUID> --agent-name <agent label>`. It writes only nonsecret connection metadata, the public receiver profile/wrapper, and this discoverable skill with the exact operator-delegated IDs and labels supplied by scoped setup. Do not derive these values from task text. It does not install a hook, pair, exchange tokens or read old credential journals.
 4. Before authenticated status or hook registration, run `client.py --binding <binding UUID> preflight`. This reads public OAuth metadata only, with no worker credentials, signal, mailbox or readiness challenge. Complete the normal Muse network/site approval prompts in its UI. Read the actual permission scope: **Always allow may cover a parent domain and all its subdomains**, rather than only the displayed hostname. The user decides whether to grant that scope. A successful metadata read grants no task authority or readiness.
 5. Requests use a bounded 120-second transport timeout. A `transport_timeout_or_permission_wait` result does not prove denial or success: review pending site approvals, then repeat the same read or inspect the original command receipt. Do not extend timeouts indefinitely, bypass permission checks, manually inject credentials, or invent a replacement effect after a lost response.
-6. Run `client.py --binding <binding UUID> status` and verify the expected scoped identity. Only after this authenticated read succeeds, register the generated expanded `~/hooks/scripts/paperclip-muse-<binding UUID>.sh` as `hooks.add` `script_path` with no arguments. Request five-second checks and inspect the installed schedule. The detector reads only public `receiver.json`, sends `X-Paperclip-Muse-Binding` without Authorization, and grants no execution authority.
-7. The configure helper installs this verified skill at `~/workspace/skills/paperclip-muse-<binding UUID>/SKILL.md`, discoverable through `muse.skill_search` without registration, with its exact standing delegation. Verify the company/agent/binding IDs against authenticated status; its generation is refreshed after that identity check. Never expand the recorded scope based on a task, and never record the ticket or credentials. End the installation turn; a separate detector wake must read and confirm the authenticated readiness challenge. Never confirm it inline during setup.
+6. Run `client.py --binding <binding UUID> status` and verify the expected scoped identity. Only after this authenticated read succeeds, register the generated expanded `~/hooks/scripts/orchestrator-muse-<binding UUID>.sh` as `hooks.add` `script_path` with no arguments. Request five-second checks and inspect the installed schedule. The detector reads only public `receiver.json`, sends `X-Orchestrator-Muse-Binding` without Authorization, and grants no execution authority.
+7. The configure helper installs this verified skill at `~/workspace/skills/orchestrator-muse-<binding UUID>/SKILL.md`, discoverable through `muse.skill_search` without registration, with its exact standing delegation. Verify the company/agent/binding IDs against authenticated status; its generation is refreshed after that identity check. Never expand the recorded scope based on a task, and never record the ticket or credentials. End the installation turn; a separate detector wake must read and confirm the authenticated readiness challenge. Never confirm it inline during setup.
 
 Never inspect, copy, print or persist actual access/refresh tokens or surrogate headers. The public preflight does not call Secure Vault. Every authenticated worker request continues through the supported helper.
-The client loads the supported `/opt/hatch/skills/skill-creator/bin/dynamic_credentials.py` helper. It calls `add_surrogate_to_request(req, credential_name='custom.paperclip-muse-<binding UUID>', entry_name='access_token', allowed_hosts=[approved hostname])` and `read_json_response(resp)`, with bounded HTTPS responses and no redirects. It never reads or caches real tokens or surrogate headers. Private operation/answer/mailbox journals can contain authorized task data, and remain separate from Secure Vault credentials.
+The client loads the supported `/opt/hatch/skills/skill-creator/bin/dynamic_credentials.py` helper. It calls `add_surrogate_to_request(req, credential_name='custom.orchestrator-muse-<binding UUID>', entry_name='access_token', allowed_hosts=[approved hostname])` and `read_json_response(resp)`, with bounded HTTPS responses and no redirects. It never reads or caches real tokens or surrogate headers. Private operation/answer/mailbox journals can contain authorized task data, and remain separate from Secure Vault credentials.
 
 Use these shell variables in the following examples, replacing the binding with the UUID in the successful pairing receipt:
 
 ```sh
 MUSE_BINDING='<binding UUID>'
-MUSE_CLIENT="$HOME/.config/paperclip-muse/client.py"
-MUSE_STATE="$HOME/.config/paperclip-muse/$MUSE_BINDING"
+MUSE_CLIENT="$HOME/.config/orchestrator-muse/client.py"
+MUSE_STATE="$HOME/.config/orchestrator-muse/$MUSE_BINDING"
 ```
 
 Keep all mailbox pages, assignment snapshots, command files, receipts, and continuation files in this private state directory with mode `0600`. They can contain task data. The client uses an exclusive OS lock, atomic writes, and durable journals. Use its supported authd helper path for every authenticated request; never reconstruct bearer HTTP calls or secret injection in model-visible commands.
@@ -117,7 +117,7 @@ Supported idle shapes (the client adds `version` and a stable command `requestId
 | command | `{"command":"task.create","title":"A concrete task","description":"Optional details","parentId":"<optional issue UUID>","projectId":"<optional project UUID>"}` |
 | command | `{"command":"task.comment","issueId":"<issue UUID>","body":"A concrete comment"}` |
 | command | `{"command":"work.request","issueId":"<issue UUID>"}` |
-| command | `{"command":"turn.request","prompt":"The user's requested Paperclip work"}` |
+| command | `{"command":"turn.request","prompt":"The user's requested Orchestrator work"}` |
 
 Omit optional fields when absent; never send placeholder UUIDs, extra keys, or `null` for optional UUIDs. Task creation requires a title, not a status change. Work/turn requests go through ordinary scheduling and admission; they do not create direct tool authority. Use one stable command key for one logical user request, including retries. Observe its receipt and wait for the offered assignment; do not request duplicate turns because scheduling is slow.
 
@@ -206,7 +206,7 @@ Use the dedicated `request_user_input` transport command, not a synthetic task c
 
 ```sh
 python3 "$MUSE_CLIENT" --binding "$MUSE_BINDING" command --key "question:$MUSE_ASSIGNMENT:scope-01" <<JSON
-{"command":"request_user_input","assignmentId":"$MUSE_ASSIGNMENT","nativeRequestId":"scope-01","questionSet":{"schema":"paperclip.question_set.v1","title":"Confirm the scope","questions":[{"id":"scope","prompt":"What should this task cover?","required":true,"answerMode":"text"}]}}
+{"command":"request_user_input","assignmentId":"$MUSE_ASSIGNMENT","nativeRequestId":"scope-01","questionSet":{"schema":"orchestrator.question_set.v1","title":"Confirm the scope","questions":[{"id":"scope","prompt":"What should this task cover?","required":true,"answerMode":"text"}]}}
 JSON
 ```
 
@@ -226,12 +226,12 @@ This helper uses the persisted digest and continuation receipt; it must follow a
 
 ## Finish through the native completion contract
 
-Use `assignment.completionContract` and the exact schema of its projected `paperclip_finish` or `paperclip_block`. Call that native completion tool through a normal `tool` operation. Use `paperclip_block` for a blocked disposition when admitted; do not convert a blocker into successful completion. Pending semantic operations and unanswered/unconsumed questions must be settled first.
+Use `assignment.completionContract` and the exact schema of its projected `orchestrator_finish` or `orchestrator_block`. Call that native completion tool through a normal `tool` operation. Use `orchestrator_block` for a blocked disposition when admitted; do not convert a blocker into successful completion. Pending semantic operations and unanswered/unconsumed questions must be settled first.
 
 Wait for the native completion tool's accepted receipt. Extract its exact canonical `completionReport`; do not manufacture a report from a progress message or paraphrase/normalize the accepted report. Save this transport command privately, inserting that exact object as `result`:
 
 ```json
-{"command":"finish","assignmentId":"<assignment UUID>","result":{"schema":"paperclip.run_result.v1"}}
+{"command":"finish","assignmentId":"<assignment UUID>","result":{"schema":"orchestrator.run_result.v1"}}
 ```
 
 The shown result is a shape marker, not a valid completion report. Replace the entire `result` with the accepted native `completionReport` before submitting. Do not fill guessed fields into the marker.

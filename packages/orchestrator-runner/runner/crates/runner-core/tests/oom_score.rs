@@ -15,7 +15,7 @@ fn listener_runner(directory: &Path, port: u16, flag: &[&str]) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_orchestrator-runnerd"));
     command
         .env(
-            "PAPERCLIP_RUNNER_BOOTSTRAP_TICKET",
+            "ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET",
             "fixture-bootstrap-ticket",
         )
         .args(flag)

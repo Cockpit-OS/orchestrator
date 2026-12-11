@@ -15,7 +15,7 @@ import {
 } from "./helpers/route-test-harness.js";
 
 describeEmbeddedPostgres("Execution-backed task presentation", () => {
-  const ctx = useEmbeddedPostgres("paperclip-monitoring-status-", {
+  const ctx = useEmbeddedPostgres("orchestrator-monitoring-status-", {
     resetEach: async (db) => { await db.execute(sql`SET client_min_messages = warning`); await db.execute(sql`TRUNCATE TABLE companies CASCADE`); },
   });
 

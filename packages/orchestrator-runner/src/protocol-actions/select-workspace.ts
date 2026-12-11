@@ -40,7 +40,7 @@ export const selectWorkspaceAction = {
   "live": {
     "order": 82,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "select_workspace",
       "version": 1,
       "title": "Select task workspace",

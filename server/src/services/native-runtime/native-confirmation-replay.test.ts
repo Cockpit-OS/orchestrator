@@ -16,7 +16,7 @@ describe("native accepted confirmation replay", () => {
   let db: ReturnType<typeof createDb>;
 
   beforeAll(async () => {
-    temporary = await startRecoveryPostgres("paperclip-confirmation-replay-");
+    temporary = await startRecoveryPostgres("orchestrator-confirmation-replay-");
     db = createDb(temporary.connectionString);
   });
 
@@ -65,7 +65,7 @@ describe("native accepted confirmation replay", () => {
       taskPrompt: "Continue the accepted work.", provider: "codex", normalizedSessionId: randomUUID(), resumedSession: true,
       workspace: { id: randomUUID(), cwd: "/workspace", repoUrl: null, repoRef: null, branchName: null },
       interactionResponses: responses, runtimeContext: nativeRuntimeContextFixture(),
-      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "paperclip.run-result.v1",
+      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "orchestrator.run-result.v1",
         contract: { revision: "1", objective: "Deliver the requested artifact", criteria: [{ id: "artifact", requirement: "Publish the requested artifact." }] } } });
     await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeExecutionInput: execution } }).where(eq(heartbeatRuns.id, runId));
     await db.update(issues).set({ executionRunId: runId }).where(eq(issues.id, issueId));
@@ -93,7 +93,7 @@ describe("native accepted confirmation replay", () => {
     await expect(f.authority.recover(call)).resolves.toEqual({ result });
     await expect(f.authority.execute({ tool: "report_progress", callId: randomUUID(), arguments: {
       idempotencyKey: f.input.idempotencyKey, body: "A different operation cannot reuse this receipt key.",
-    } })).rejects.toThrow("paperclip_runner_tool_idempotency_conflict");
+    } })).rejects.toThrow("orchestrator_runner_tool_idempotency_conflict");
     const child = await f.authority.execute({ tool: "create_task", callId: randomUUID(), arguments: {
       idempotencyKey: "approved-child", title: "Create the approved artifact", description: "Create the requested file and task document.",
     } });

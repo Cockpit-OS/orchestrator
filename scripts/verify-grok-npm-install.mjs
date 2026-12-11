@@ -32,7 +32,7 @@ async function verifyMacConsumer(packageDirectory, sourceRevision, receiptPath) 
   assert.ok(manifest.archives.some(entry => entry.name === '@cockpit-orchestrator/server'));
   assert.ok(manifest.archives.some(entry => entry.name === 'cockpit-orchestrator'));
   assert.equal(new Set(manifest.archives.map(entry => entry.name)).size, manifest.archives.length);
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'paperclip-mac-public-install-')));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'orchestrator-mac-public-install-')));
   try {
     const consumer = join(root, 'consumer'), home = join(root, 'home'), tools = join(root, 'tools');
     for (const directory of [consumer, home, tools, join(root, 'tmp'), join(root, 'cache')]) mkdirSync(directory);
@@ -52,13 +52,13 @@ async function verifyMacConsumer(packageDirectory, sourceRevision, receiptPath) 
     });
     writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
     const sentinelSource = join(root, 'lifecycle-sentinel'); mkdirSync(sentinelSource);
-    writeFileSync(join(sentinelSource, 'package.json'), JSON.stringify({ name: 'paperclip-verification-lifecycle-sentinel', version: '1.0.0',
+    writeFileSync(join(sentinelSource, 'package.json'), JSON.stringify({ name: 'orchestrator-verification-lifecycle-sentinel', version: '1.0.0',
       scripts: { postinstall: 'node -e "require(\'node:fs\').writeFileSync(\'lifecycle-ran\', \'ok\')"' } }));
     run(process.execPath, [npmCli, 'pack', '--ignore-scripts', '--pack-destination', root], sentinelSource);
     const sentinelTar = join(root, readdirSync(root).find(name => name.endsWith('.tgz')));
     runMacInitialInstallWithDiagnostics(() => run(process.execPath, [npmCli, 'install', '--ignore-scripts', '--omit=dev', '--timing', ...tarballs, sentinelTar]),
       { sourceRevision, platform: process.platform, architecture: process.arch, cacheDirectory: join(root, 'cache'), receiptPath });
-    const sentinel = join(consumer, 'node_modules/paperclip-verification-lifecycle-sentinel/lifecycle-ran');
+    const sentinel = join(consumer, 'node_modules/orchestrator-verification-lifecycle-sentinel/lifecycle-ran');
     assert.equal(existsSync(sentinel), false);
     const lock = readFileSync(join(consumer, 'package-lock.json'), 'utf8');
     const profile = join(root, 'lifecycle.sb'); writeFileSync(profile, macPublicInstallLifecycleProfile(root));
@@ -89,7 +89,7 @@ async function verifyMacConsumer(packageDirectory, sourceRevision, receiptPath) 
     const startupScript = macInstalledStartupProbeSource(consumer, server, daemon.sha256, join(repo, 'tests/runner-e2e/installed-cli.ts'));
     const startupFile = join(root, 'startup-probe.mts'); writeFileSync(startupFile, startupScript);
     const startup = JSON.parse(run(process.execPath, ['--import', 'tsx', startupFile], join(repo, 'server')).trim());
-    const receipt = { schema: 'paperclip.runner.mac-public-install.v1', sourceRevision, platform: process.platform, architecture: process.arch,
+    const receipt = { schema: 'orchestrator.runner.mac-public-install.v1', sourceRevision, platform: process.platform, architecture: process.arch,
       cleanNpmInstall: true, packageCount: manifest.archives.length, codexPackedPayloadsOmitted: true,
       consumerLockPreserved: true, lifecycleSentinelVerified: true, lifecycleNodeHeadersVerified: true, lifecycleNodeVersion: process.versions.node,
       lifecycleNetwork: 'sandbox-exec denied (loopback negative control)',
@@ -110,7 +110,7 @@ async function verifyLinuxArmConsumer(packageDirectory, sourceRevision, receiptP
   assert.ok(manifest.archives.some(entry => entry.name === '@cockpit-orchestrator/server'));
   assert.ok(manifest.archives.some(entry => entry.name === 'cockpit-orchestrator'));
   assert.equal(new Set(manifest.archives.map(entry => entry.name)).size, manifest.archives.length);
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'paperclip-arm-public-install-')));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'orchestrator-arm-public-install-')));
   try {
     const assets = join(root, 'assets'), consumer = join(root, 'consumer'), cache = join(root, 'cache');
     for (const directory of [assets, consumer, cache]) mkdirSync(directory);
@@ -131,11 +131,11 @@ async function verifyLinuxArmConsumer(packageDirectory, sourceRevision, receiptP
     }
     writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
     const sentinelSource = join(root, 'lifecycle-sentinel'); mkdirSync(sentinelSource);
-    writeFileSync(join(sentinelSource, 'package.json'), JSON.stringify({ name: 'paperclip-verification-lifecycle-sentinel', version: '1.0.0',
+    writeFileSync(join(sentinelSource, 'package.json'), JSON.stringify({ name: 'orchestrator-verification-lifecycle-sentinel', version: '1.0.0',
       scripts: { postinstall: 'node -e "require(\'node:fs\').writeFileSync(\'lifecycle-ran\', \'ok\')"' } }));
     run('npm', ['pack', '--ignore-scripts', '--pack-destination', assets], sentinelSource);
     isolated(['npm', 'install', '--ignore-scripts', '--omit=dev', ...readdirSync(assets).filter(file => file.endsWith('.tgz')).map(file => `/packages/${file}`)], { download: true });
-    const sentinel = join(consumer, 'node_modules/paperclip-verification-lifecycle-sentinel/lifecycle-ran');
+    const sentinel = join(consumer, 'node_modules/orchestrator-verification-lifecycle-sentinel/lifecycle-ran');
     assert.equal(existsSync(sentinel), false);
     const lock = readFileSync(join(consumer, 'package-lock.json'), 'utf8');
     isolated(GROK_PUBLIC_INSTALL_LIFECYCLE);
@@ -197,11 +197,11 @@ if (process.argv[2] === '--linux-arm64-consumer') {
   await verifyMacConsumer(process.argv[3], process.argv[4], process.argv[5]);
 } else {
 assert.equal(process.platform, 'linux', 'Run this verification on disposable EC2 Linux, not a developer host');
-const root = mkdtempSync(join(tmpdir(), 'paperclip-grok-public-install-'));
+const root = mkdtempSync(join(tmpdir(), 'orchestrator-grok-public-install-'));
 const prerequisite = join(root, 'native/grok');
-const cache = process.env.PAPERCLIP_PUBLIC_INSTALL_NPM_CACHE ? resolve(process.env.PAPERCLIP_PUBLIC_INSTALL_NPM_CACHE) : join(root, 'cache');
+const cache = process.env.ORCHESTRATOR_PUBLIC_INSTALL_NPM_CACHE ? resolve(process.env.ORCHESTRATOR_PUBLIC_INSTALL_NPM_CACHE) : join(root, 'cache');
 mkdirSync(cache, { recursive: true });
-const env = { ...process.env, NODE_PATH: '', ...(process.env.PAPERCLIP_PUBLIC_INSTALL_NPM_CACHE ? { npm_config_cache: cache } : {}), npm_config_ignore_scripts: 'false', npm_config_audit: 'false', npm_config_fund: 'false' };
+const env = { ...process.env, NODE_PATH: '', ...(process.env.ORCHESTRATOR_PUBLIC_INSTALL_NPM_CACHE ? { npm_config_cache: cache } : {}), npm_config_ignore_scripts: 'false', npm_config_audit: 'false', npm_config_fund: 'false' };
 const run = (cmd, args, cwd = root) => execFileSync(cmd, args, { cwd, env, stdio: 'pipe', maxBuffer: 32 * 1024 * 1024 });
 const sourceRevision = run('git', ['rev-parse', 'HEAD'], repo).toString().trim();
 const releaseVersion = grokPublicInstallVersion(sourceRevision);
@@ -219,7 +219,7 @@ const stagedGrok = join(prefetched, 'grok');
 const prefetches = [];
 const downloads = [];
 const timing = {};
-const piSetupContainer = `paperclip-pi-setup-${basename(root)}`;
+const piSetupContainer = `orchestrator-pi-setup-${basename(root)}`;
 let piSetupStarted = false;
 // A prefetch failure surfaces where its result is awaited, never as an
 // unhandled rejection that would mask an earlier staging error.
@@ -251,7 +251,7 @@ try {
   // read a standalone build is qualification-package retention at the end:
   // it packs the Daytona plugin from its `dist`, which only this build
   // produces, so the build runs when retention is requested and nowhere else.
-  const retainQualificationPackages = Boolean(process.env.PAPERCLIP_RUNNER_QUALIFICATION_PACKAGES_DIR);
+  const retainQualificationPackages = Boolean(process.env.ORCHESTRATOR_RUNNER_QUALIFICATION_PACKAGES_DIR);
   if (retainQualificationPackages) {
     const standaloneStarted = performance.now();
     run(process.execPath, [join(repo, 'scripts/build-standalone-public-packages.mjs')], repo);
@@ -318,8 +318,8 @@ try {
   timing.stage_pack_ms = Math.round(performance.now() - packStarted);
   Object.assign(timing, packTimings(packs, concurrency));
 
-  if (process.env.PAPERCLIP_RUNNER_PUBLIC_PACKS_DIR) {
-    const output = resolve(process.env.PAPERCLIP_RUNNER_PUBLIC_PACKS_DIR);
+  if (process.env.ORCHESTRATOR_RUNNER_PUBLIC_PACKS_DIR) {
+    const output = resolve(process.env.ORCHESTRATOR_RUNNER_PUBLIC_PACKS_DIR);
     assert.equal(JSON.parse(readFileSync(join(repo, 'server/dist/build-info.json'))).commit, sourceRevision);
     assert.ok(!existsSync(output), 'Never replace retained public packages');
     mkdirSync(output, { recursive: true });
@@ -346,11 +346,11 @@ try {
   // Prove lifecycle execution is real even if npm changes its script defaults.
   const sentinelSource = join(root, 'lifecycle-sentinel'); mkdirSync(sentinelSource);
   writeFileSync(join(sentinelSource, 'package.json'), JSON.stringify({
-    name: 'paperclip-verification-lifecycle-sentinel', version: '1.0.0', private: true,
+    name: 'orchestrator-verification-lifecycle-sentinel', version: '1.0.0', private: true,
     scripts: { postinstall: 'node -e "require(\'node:fs\').writeFileSync(\'lifecycle-ran\', \'ok\')"' },
   }));
   run('npm', ['pack', '--ignore-scripts', '--pack-destination', assets], sentinelSource);
-  const sentinel = join(consumer, 'node_modules/paperclip-verification-lifecycle-sentinel/lifecycle-ran');
+  const sentinel = join(consumer, 'node_modules/orchestrator-verification-lifecycle-sentinel/lifecycle-ran');
   const consumerUid = process.getuid();
   const isolated = (command, options = {}) => run('docker', grokConsumerDockerArgs({ assets, consumer, cache, uid: consumerUid, gid: process.getgid(), command, ...options }));
   phase('stage_packages');
@@ -372,9 +372,9 @@ try {
   assert.equal(readFileSync(sentinel, 'utf8'), 'ok', 'Offline lifecycle scripts must actually execute');
   assert.equal(readFileSync(join(consumer, 'package-lock.json'), 'utf8'), consumerLock, 'Lifecycle execution must preserve the resolved consumer lock');
   phase('lifecycle_rebuild');
-  const piSetupReceipt = join(consumer, '.paperclip-pi-setup.json');
+  const piSetupReceipt = join(consumer, '.orchestrator-pi-setup.json');
   const piSetupArgs = grokConsumerDockerArgs({ assets, consumer, cache, uid: consumerUid, gid: process.getgid(),
-    command: ['sh', '-c', 'exec node /consumer/node_modules/paperclipai/dist/index.js runtime setup pi > /consumer/.paperclip-pi-setup.json'],
+    command: ['sh', '-c', 'exec node /consumer/node_modules/cockpit-orchestrator/dist/index.js runtime setup pi > /consumer/.orchestrator-pi-setup.json'],
     download: true, temporarySizeMiB: 2048 });
   piSetupArgs.splice(1, 0, '--name', piSetupContainer);
   const piSetupReady = prefetch('pi_setup', 'docker', piSetupArgs);
@@ -418,7 +418,7 @@ try {
   renameSync(stagedGrok, prerequisite);
   isolated(['node', '/packages/probe.mjs', 'present'], { prerequisite });
   phase('grok_probes');
-  console.log(JSON.stringify({ schema: 'paperclip.grok.public-npm-install.v1', artifactTransport: 'loopback-registry', sourceRevision, releaseVersion, lifecycleScriptsEnabled: true, lifecycleSentinelVerified: true, lifecycleNetwork: 'none', consumerImage: GROK_PUBLIC_INSTALL_IMAGE, consumerUid, consumerLockPreserved: true, cleanNpmInstall: true, packageCount: needed.size, codexPackedPayloadsOmitted: true, codexPackedPackagesChecked: tarballs.length, ...codex, builtinLauncherPresent: true, separateGrokPackage: false, npmProvisionedBinary: false, missingPrerequisiteRejected: true, provisionedBinaryVerified: true, commandLeaseVerified: true, providerCalls: 0 }));
+  console.log(JSON.stringify({ schema: 'orchestrator.grok.public-npm-install.v1', artifactTransport: 'loopback-registry', sourceRevision, releaseVersion, lifecycleScriptsEnabled: true, lifecycleSentinelVerified: true, lifecycleNetwork: 'none', consumerImage: GROK_PUBLIC_INSTALL_IMAGE, consumerUid, consumerLockPreserved: true, cleanNpmInstall: true, packageCount: needed.size, codexPackedPayloadsOmitted: true, codexPackedPackagesChecked: tarballs.length, ...codex, builtinLauncherPresent: true, separateGrokPackage: false, npmProvisionedBinary: false, missingPrerequisiteRejected: true, provisionedBinaryVerified: true, commandLeaseVerified: true, providerCalls: 0 }));
   // Exercise Pi's public CLI and installed server, never a private workspace
   // package or binary override. Public dependency downloads are explicit and
   // isolated; the actual admission probe runs without a network or credentials.
@@ -448,9 +448,9 @@ try {
   // is each concurrent install. `stage_standalone_build_ms` appears only when
   // qualification-package retention made the standalone build necessary.
   const downloaded = Object.fromEntries(downloads.map(({ name, durationMs }) => [`${name}_prefetch_ms`, durationMs]));
-  console.log(JSON.stringify({ schema: 'paperclip.public-npm-install.timing.v1', ...timing, ...downloaded, ...bundledInstallTimings(installs) }));
+  console.log(JSON.stringify({ schema: 'orchestrator.public-npm-install.timing.v1', ...timing, ...downloaded, ...bundledInstallTimings(installs) }));
   if (retainQualificationPackages) {
-    const retained = retainRunnerQualificationPackages({ repo, output: process.env.PAPERCLIP_RUNNER_QUALIFICATION_PACKAGES_DIR, sourceRevision, releaseVersion, env,
+    const retained = retainRunnerQualificationPackages({ repo, output: process.env.ORCHESTRATOR_RUNNER_QUALIFICATION_PACKAGES_DIR, sourceRevision, releaseVersion, env,
       publicArchives: [...needed].map((name, index) => ({ name, file: tarballs[index] })),
     });
     console.log(JSON.stringify(retained));

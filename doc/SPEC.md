@@ -581,7 +581,7 @@ The core Orchestrator system must be extensible. Features like knowledge bases, 
 - **Agent Adapter plugins** — new Adapter types can be registered via the plugin system
 - Plugin-registrable UI components (future)
 
-The plugin framework has shipped. Plugins can register new adapter types, hook into lifecycle events, and contribute UI components (e.g. global toolbar buttons). A plugin SDK and CLI commands (`paperclipai plugin`) are available for authoring and installing plugins.
+The plugin framework has shipped. Plugins can register new adapter types, hook into lifecycle events, and contribute UI components (e.g. global toolbar buttons). A plugin SDK and CLI commands (`cockpit-orchestrator plugin`) are available for authoring and installing plugins.
 
 ---
 
@@ -798,7 +798,7 @@ existing domain authorization and scheduling; OAuth does not grant agent
 identity, native run ownership, approval decisions or third-party credentials.
 See [Public MCP](public-mcp.md) for the implemented instance-side boundary,
 configuration, plugin packages and outstanding hosted release gates. The
-[delivery plan](plans/2026-09-30-paperclip-public-mcp-and-plugins.md) separates
+[delivery plan](plans/2026-09-30-orchestrator-public-mcp-and-plugins.md) separates
 external agent participation and granted third-party tools into later releases.
 
 The experimental OpenAI Dot Runner provider uses a separate `/mcp/runner`

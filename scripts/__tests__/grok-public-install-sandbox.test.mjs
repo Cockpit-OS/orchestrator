@@ -38,7 +38,7 @@ test('ordinary Claude consumer admission rejects authority overrides before invo
     const fixture = join(root, 'runner.mjs'), probe = join(root, 'probe.mjs');
     writeFileSync(probe, installedClaudeProbeSource(fixture));
     writeFileSync(fixture, "export async function probeAcpxClaudeInstallation() { throw Error('provider verifier invoked'); }\n");
-    for (const key of ['PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT', 'PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST']) {
+    for (const key of ['ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT', 'ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST']) {
       const rejected = spawnSync(process.execPath, [probe], { encoding: 'utf8', timeout: 5000,
         env: { PATH: process.env.PATH, [key]: root } });
       assert.notEqual(rejected.status, 0);
@@ -194,7 +194,7 @@ test('only the scripts-disabled dependency download gets network access', () => 
 });
 
 test('Pi assembly gets bounded scratch capacity while preserving sandbox restrictions', () => {
-  const args = grokConsumerDockerArgs({ ...paths, download: true, temporarySizeMiB: 2048, command: ['node', '/consumer/node_modules/paperclipai/dist/index.js', 'runtime', 'setup', 'pi'] });
+  const args = grokConsumerDockerArgs({ ...paths, download: true, temporarySizeMiB: 2048, command: ['node', '/consumer/node_modules/cockpit-orchestrator/dist/index.js', 'runtime', 'setup', 'pi'] });
   assert.deepEqual(values(args, '--tmpfs'), ['/tmp:rw,nosuid,nodev,noexec,size=2048m,mode=1777']);
   assert.deepEqual(values(args, '--memory'), ['3g']);
   assert.ok(args.includes('--read-only'));
@@ -224,7 +224,7 @@ test('the separately provisioned executable is exposed read-only to the offline 
   const prerequisite = '/private/staging/native/grok';
   const args = grokConsumerDockerArgs({ ...paths, prerequisite, command: ['node', '/packages/probe.mjs', 'present'] });
   assert.deepEqual(values(args, '--network'), ['none']);
-  assert.equal(values(args, '--mount').at(-1), `type=bind,src=${prerequisite},dst=/opt/paperclip/providers/grok/1.0.13/grok,readonly`);
+  assert.equal(values(args, '--mount').at(-1), `type=bind,src=${prerequisite},dst=/opt/orchestrator/providers/grok/1.0.13/grok,readonly`);
 });
 
 test('verification never elevates PR-controlled provisioning or cleanup on the host', () => {
@@ -312,10 +312,10 @@ test('the verifier stages only workspace packages, so it skips the standalone bu
   // the same flag is what later decides whether retention runs at all.
   const standaloneBuild = "run(process.execPath, [join(repo, 'scripts/build-standalone-public-packages.mjs')], repo)";
   assert.equal(source.split('build-standalone-public-packages').length - 1, 1, 'the standalone build is referenced once, inside the retention gate');
-  const gate = position("const retainQualificationPackages = Boolean(process.env.PAPERCLIP_RUNNER_QUALIFICATION_PACKAGES_DIR);\n  if (retainQualificationPackages) {\n    const standaloneStarted = performance.now();\n    " + standaloneBuild);
+  const gate = position("const retainQualificationPackages = Boolean(process.env.ORCHESTRATOR_RUNNER_QUALIFICATION_PACKAGES_DIR);\n  if (retainQualificationPackages) {\n    const standaloneStarted = performance.now();\n    " + standaloneBuild);
   assert.ok(source.includes('timing.stage_standalone_build_ms ='), 'the gated build is timed under its own key');
   assert.ok(source.includes('if (retainQualificationPackages) {\n    const retained = retainRunnerQualificationPackages({'), 'retention is gated by the same flag as the build');
-  assert.doesNotMatch(source, /if \(process\.env\.PAPERCLIP_RUNNER_QUALIFICATION_PACKAGES_DIR\)/, 'no second reading of the retention flag can diverge from the build gate');
+  assert.doesNotMatch(source, /if \(process\.env\.ORCHESTRATOR_RUNNER_QUALIFICATION_PACKAGES_DIR\)/, 'no second reading of the retention flag can diverge from the build gate');
   const retention = readFileSync(new URL('../retain-runner-qualification-packages.mjs', import.meta.url), 'utf8');
   assert.ok(retention.includes("const pluginRelative = 'packages/plugins/sandbox-providers/daytona';") && retention.includes("cpSync(join(repo, pluginRelative, 'dist'), join(plugin, 'dist'), { recursive: true })"), 'retention still packs the Daytona plugin from its dist, which is why the gated build exists');
   const repo = new URL('../../', import.meta.url);
@@ -552,7 +552,7 @@ test('installed daemon proof uses the production host resolver and complete sour
   assert.match(source, /createHash\('sha256'\)/);
   assert.match(source, /metadata.binaryContractVersion, expected.contracts.runnerdArtifact/);
   assert.match(source, /'linux-arm64'/);
-  assert.doesNotMatch(source, /PAPERCLIP_RUNNERD_BINARY|runner\/target\/debug|execFileSync\('orchestrator-runnerd'/);
+  assert.doesNotMatch(source, /ORCHESTRATOR_RUNNERD_BINARY|runner\/target\/debug|execFileSync\('orchestrator-runnerd'/);
 });
 
 test('native ARM clean consumers keep the existing container and installed-runtime boundaries', () => {
@@ -575,7 +575,7 @@ test('native ARM clean consumers keep the existing container and installed-runti
   assert.match(arm, /process.versions.node.split\('\.'\)\[0\], '24'/);
   assert.match(arm, /macInstalledStartupProbeSource\(consumer, hostServer, daemon.sha256, join\(assets, 'installed-cli.ts'\)\)/);
   assert.match(arm, /startupEnvironment: 'native host, same installed graph, isolated empty homes'/);
-  assert.doesNotMatch(arm, /stage-runner|runner\/target|PAPERCLIP_RUNNER_BINARY|prerequisite:/);
+  assert.doesNotMatch(arm, /stage-runner|runner\/target|ORCHESTRATOR_RUNNER_BINARY|prerequisite:/);
 });
 
 
@@ -598,7 +598,7 @@ test('Pi admission verifies assembled host daemon identity and preserves the fla
   const binary = join(output, 'bin', target, 'orchestrator-runnerd'), manifestPath = join(output, 'bin/release-manifest.json');
   const bytes = Buffer.alloc(64); bytes.set([0x7f, 0x45, 0x4c, 0x46, 2, 1]); bytes.writeUInt16LE(62, 18);
   const sha256 = value => `sha256:${createHash('sha256').update(value).digest('hex')}`;
-  const manifest = { schema: 'paperclip.runner.release-binaries.v1', sourceRevision: source,
+  const manifest = { schema: 'orchestrator.runner.release-binaries.v1', sourceRevision: source,
     platforms: { [target]: { path: `${target}/orchestrator-runnerd`, sha256: sha256(bytes) } } };
   const check = () => verifyPiPackagedDaemon(server, binary, target, runnerBinaryTarget);
   try {

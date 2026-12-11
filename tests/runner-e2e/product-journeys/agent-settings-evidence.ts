@@ -96,7 +96,7 @@ export function gradeAgentSettings(scope: AgentSettingsScope, value: AgentSettin
     && run.agentId === scope.agentId && boundIssue(run) === issue.id && run.status === "succeeded"
     && run.runtimeMode === "native" && run.nativePhase === "committed"
     && provider?.kind === scope.provider && provider.model === scope.model
-    && run.contextSnapshot?.paperclipEnvironment?.id === scope.environmentId);
+    && run.contextSnapshot?.orchestratorEnvironment?.id === scope.environmentId);
   const document = task?.document, revision = task?.revision;
   const output = configured && issue && issue.status === "done" && !issue.executionRunId && !issue.scheduledRetry && !issue.activeRecoveryAction
     && Array.isArray(task!.interactions) && task!.interactions.every(row => row.status !== "pending")

@@ -112,7 +112,7 @@ export function cloudConfigurationMigrationService(db: CloudConfigurationDb, opt
             completedAt: now(),
             adapter: { authority: adapterFromDatabase ? "database" : adapterCandidate ? "legacy_file" : "default", sourceDigest: cloudConfigurationDigest(adapterFromDatabase ? { disabledTypes: adapter.disabledTypes } : adapterCandidate), importedRevision: adapter.revision },
             config: { authority: configFromDatabase ? "database" : configCandidate ? "legacy_file" : "default", sourceDigest: cloudConfigurationDigest(configFromDatabase ? runtime.config : configCandidate), importedRevision: runtime.revision },
-            externalRegistrations: await inspectLegacyExternalRegistrations(getAdapterPluginStorePath(env.PAPERCLIP_HOME)),
+            externalRegistrations: await inspectLegacyExternalRegistrations(getAdapterPluginStorePath(env.ORCHESTRATOR_HOME)),
           },
           qualification: null, lastPackageMismatch: null,
         };
@@ -126,7 +126,7 @@ export function cloudConfigurationMigrationService(db: CloudConfigurationDb, opt
         if (!row) throw new Error("Cloud configuration migration has not completed");
         const receipt = parseReceipt(row.general);
         if (receipt.revision !== expectedRevision) throw new Error("Cloud configuration migration receipt revision conflict");
-        const filePath = getAdapterPluginStorePath(env.PAPERCLIP_HOME);
+        const filePath = getAdapterPluginStorePath(env.ORCHESTRATOR_HOME);
         if (cloudConfigurationDigest(filePath) !== receipt.migration.externalRegistrations.sourceLocatorDigest) {
           throw new Error("External registration recheck requires the original legacy source location");
         }

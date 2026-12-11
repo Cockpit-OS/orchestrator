@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/runner-workflow-observation.v1.schema.json",
+  "$id": "https://orchestrator.dev/schemas/runner-workflow-observation.v1.schema.json",
   "title": "RunnerWorkflowObservation v1",
   "type": "object",
   "required": ["schema", "caseId", "candidateId", "provider", "classification", "base", "lifecycle", "continuation", "presentation", "traceLineage", "metrics", "observedPrpEventTypes", "artifactDigests"],

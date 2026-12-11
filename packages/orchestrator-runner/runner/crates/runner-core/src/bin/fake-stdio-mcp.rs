@@ -25,7 +25,7 @@ fn main() {
                     if message.pointer("/params/padding") == Some(&json!(true)) {
                         std::fs::write(std::env::var("FIXTURE_PING_READY").unwrap(), "ready").unwrap();
                         json!({"padding":"x".repeat(1024*1024)})
-                    } else { json!({"secretLeaked":std::env::var_os("PAPERCLIP_RUNNER_BOOTSTRAP_TICKET").is_some()}) }
+                    } else { json!({"secretLeaked":std::env::var_os("ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET").is_some()}) }
                 },
                 "tools/call" => {
                     let log = std::env::var("FIXTURE_LOG").unwrap();

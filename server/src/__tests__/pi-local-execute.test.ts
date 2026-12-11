@@ -129,7 +129,7 @@ describe("pi_local execute", () => {
           cwd: workspace,
           model: "google/gemini-3-flash-preview",
           promptTemplate: "Keep working.",
-          paperclipRuntimeSkills: [
+          orchestratorRuntimeSkills: [
             { key: "demo-skill", runtimeName: "demo-skill", source: skillDir },
           ],
           paperclipSkillSync: {
@@ -188,9 +188,9 @@ describe("pi_local execute", () => {
           cwd: workspace,
           model: "google/gemini-3-flash-preview",
           promptTemplate: "Keep working.",
-          // The implicit legacy default applies only to the canonical Paperclip
+          // The implicit legacy default applies only to the canonical Orchestrator
           // operational skill, so this unrelated skill remains unselected.
-          paperclipRuntimeSkills: [
+          orchestratorRuntimeSkills: [
             { key: "not-injected", runtimeName: "not-injected", source: nonInjectedSkillDir },
           ],
         },
@@ -228,14 +228,14 @@ console.log(JSON.stringify({ type: "agent_end", messages: [] }));
     await fs.chmod(commandPath, 0o755);
 
     const serverSecrets = {
-      PAPERCLIP_AGENT_JWT_SECRET: "server-jwt-secret",
-      PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: "server-tool-action-secret",
-      PAPERCLIP_SECRETS_MASTER_KEY_FILE: "/server/master.key",
+      ORCHESTRATOR_AGENT_JWT_SECRET: "server-jwt-secret",
+      ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET: "server-tool-action-secret",
+      ORCHESTRATOR_SECRETS_MASTER_KEY_FILE: "/server/master.key",
     };
     const permittedEnv = {
-      PAPERCLIP_RUNTIME_API_URL: "https://runtime.example.test",
-      PAPERCLIP_LISTEN_HOST: "127.0.0.1",
-      PAPERCLIP_LISTEN_PORT: "3100",
+      ORCHESTRATOR_RUNTIME_API_URL: "https://runtime.example.test",
+      ORCHESTRATOR_LISTEN_HOST: "127.0.0.1",
+      ORCHESTRATOR_LISTEN_PORT: "3100",
     };
     const inheritedEnv = { ...serverSecrets, ...permittedEnv };
     const previous = { HOME: process.env.HOME, ...Object.fromEntries(Object.keys(inheritedEnv).map((k) => [k, process.env[k]])) };
@@ -277,7 +277,7 @@ console.log(JSON.stringify({ type: "agent_end", messages: [] }));
         (line) => JSON.parse(line) as { args: string[]; env: Record<string, string> },
       );
       const discovery = captures.find(({ args }) => args.includes("--list-models"));
-      const execution = captures.find(({ env }) => env.PAPERCLIP_AGENT_ID === "agent-env");
+      const execution = captures.find(({ env }) => env.ORCHESTRATOR_AGENT_ID === "agent-env");
       const probe = captures.find(({ args }) => args.includes("Respond with hello."));
       expect(discovery).toBeDefined();
       expect(execution).toBeDefined();
@@ -287,7 +287,7 @@ console.log(JSON.stringify({ type: "agent_end", messages: [] }));
         expect(capture.env.AGENT_SETTING).toBe("kept");
         expect(capture.env).toMatchObject(permittedEnv);
       }
-      expect(execution!.env.PAPERCLIP_API_KEY).toBe("run-jwt-token");
+      expect(execution!.env.ORCHESTRATOR_API_KEY).toBe("run-jwt-token");
     } finally {
       for (const [key, value] of Object.entries(previous)) {
         if (value === undefined) delete process.env[key];

@@ -63,7 +63,7 @@ Binding revisions and request keys fence retries;
 selection applies at the next normal admission without interrupting a live run.
 
 The managed `remoteWorkspaceStorageEnabled` setting defaults on for Cloud and
-self-hosted instances. New native Paperclip Runner sandbox workspaces with
+self-hosted instances. New native Orchestrator Runner sandbox workspaces with
 supported fresh sources reserve company/task-bound remote authority through
 existing admission only when durable Postgres, S3, and a stable key are configured.
 Existing host workspaces and configured local folders stay on the legacy path

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as codexSecurity from "../drivers/codex/codex-security-config.js";
 
 import { buildNativeModelEnvelope, parseNativeExecutionInput, type NativeExecutionInput, type NativeExecutionInputV1, type NativeExecutionInputV2 } from "../contracts/native-execution.js";
-import { NATIVE_RUNTIME_ASSET_SCHEMA, PAPERCLIP_EXECUTION_PROMPT, PAPERCLIP_EXECUTION_PROMPT_REVISION, nativeRuntimePromptDigest, canonicalNativeRuntimeContextDigest, composeNativeSystemInstructions } from "../contracts/runtime-context.js";
+import { NATIVE_RUNTIME_ASSET_SCHEMA, ORCHESTRATOR_EXECUTION_PROMPT, ORCHESTRATOR_EXECUTION_PROMPT_REVISION, nativeRuntimePromptDigest, canonicalNativeRuntimeContextDigest, composeNativeSystemInstructions } from "../contracts/runtime-context.js";
 
 const contextRoots: string[] = [];
 afterEach(() => { for (const root of contextRoots.splice(0)) rmSync(root, { recursive: true, force: true }); });
@@ -17,12 +17,12 @@ function preparedExecution(base: NativeExecutionInput, version: "v5" | "v7" | "v
   writeFileSync(join(root, "AGENTS.md"), "Keep assigned instructions.");
   const digest = "0".repeat(64);
   const context = {
-    prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+    prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
     instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: root, fileCount: 1, totalBytes: 27 } },
     skills: [], mcp: { assignmentSetId: "none", digest, bindingId: null },
   };
   return parseNativeExecutionInput({
-    ...base, schema: `paperclip.native-execution-input.${version}`, ...(version === "v5" ? {} : { homeMode: "isolated" }), executionMode: "default", planningContext: null,
+    ...base, schema: `orchestrator.native-execution-input.${version}`, ...(version === "v5" ? {} : { homeMode: "isolated" }), executionMode: "default", planningContext: null,
     runtimeContext: { ...context, aggregateDigest: canonicalNativeRuntimeContextDigest(context) },
     completionContract: { ...base.completionContract, contract: { ...base.completionContract.contract, criteria: [{ id: "objective", requirement: "Complete the task." }] } },
   });
@@ -43,7 +43,7 @@ function execution(
   },
 ): NativeExecutionInputV1 {
   return {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: {
       companyId: "company",
       runId: "run",
@@ -127,7 +127,7 @@ function opencodeExecution(): NativeExecutionInputV1 {
 function planningExecution(input: NativeExecutionInputV1): NativeExecutionInputV2 {
   return {
     ...input,
-    schema: "paperclip.native-execution-input.v2",
+    schema: "orchestrator.native-execution-input.v2",
     task: { ...input.task, workMode: "planning" },
     executionMode: "plan",
     planningContext: {
@@ -294,7 +294,7 @@ describe("native backend factory", () => {
 
   it("reports Cursor Cloud capabilities without inheriting native Codex promises", async () => {
     const input = execution({ kind: "cursor_cloud", model: "explicit-model", cursorCloud: {
-      schema: "paperclip.cursor-cloud.config.v1", repos: [{ url: "https://github.com/example/project" }],
+      schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/example/project" }],
     } });
     input.session.driverKind = "cursor_cloud_api";
     const backend = createRunnerdNativeSessionBackend(preparedExecution(input), {
@@ -310,7 +310,7 @@ describe("native backend factory", () => {
   });
 
   it("defers remote ACPX workspace admission to the runner filesystem", async () => {
-    const remoteWorkspace = "/home/daytona/paperclip-workspace";
+    const remoteWorkspace = "/home/daytona/orchestrator-workspace";
     const transport = new FakeCodexTransport();
     const request = transport.request.bind(transport);
     transport.request = async (method, params) => {
@@ -333,7 +333,7 @@ describe("native backend factory", () => {
       environment: {
         HOME: remoteWorkspace,
         CODEX_HOME: `${remoteWorkspace}/.codex`,
-        PAPERCLIP_WORKSPACE_CWD: remoteWorkspace,
+        ORCHESTRATOR_WORKSPACE_CWD: remoteWorkspace,
       },
     });
 
@@ -367,7 +367,7 @@ describe("native backend factory", () => {
         captured = context?.baseInstructions;
         return transport;
       },
-      environment: { ...process.env, PAPERCLIP_WORKSPACE_CWD: WORKSPACE },
+      environment: { ...process.env, ORCHESTRATOR_WORKSPACE_CWD: WORKSPACE },
     });
     const session = await backend.openSession({
       identity: { runId: "run", sessionId: "session", companyId: "company", issueId: "issue", agentId: "agent" },
@@ -383,7 +383,7 @@ describe("native backend factory", () => {
     const retainedSystemInstructions = composeNativeSystemInstructions(input.runtimeContext, "Keep assigned instructions.");
     const original = await createNativeSessionBackend(input, {
       codexTransportFactory: () => new FakeCodexTransport(),
-      environment: { ...process.env, PAPERCLIP_WORKSPACE_CWD: WORKSPACE },
+      environment: { ...process.env, ORCHESTRATOR_WORKSPACE_CWD: WORKSPACE },
     }).openSession({
       identity: { runId: "run", sessionId: "session", companyId: "company", agentId: "agent", issueId: "issue" },
       workingDirectory: WORKSPACE,
@@ -398,7 +398,7 @@ describe("native backend factory", () => {
     expect(factory).not.toHaveBeenCalled();
     const backend = createNativeSessionBackend(input, {
       retainedSystemInstructions, codexTransportFactory: factory,
-      workingDirectoryAuthority: "remote_runner", environment: { PAPERCLIP_WORKSPACE_CWD: WORKSPACE },
+      workingDirectoryAuthority: "remote_runner", environment: { ORCHESTRATOR_WORKSPACE_CWD: WORKSPACE },
     });
     const recovered = await backend.recoverSession!({ ...snapshot, activeTurnId: null }, { signal: new AbortController().signal });
     expect(recovered).toMatchObject({ recovered: true });
@@ -481,7 +481,7 @@ describe("native backend factory", () => {
         codexTransportFactory: () => transport, workingDirectoryAuthority: "runner_prepared_launch", environment: {},
       });
       await expect(backend.recoverSession!({
-        schema: "paperclip.native-session.v1", backendKind: "codex_app_server", driverKind: "codex_app_server",
+        schema: "orchestrator.native-session.v1", backendKind: "codex_app_server", driverKind: "codex_app_server",
         sessionId: transport.threadId, providerSessionId: transport.providerSessionId, workingDirectory: "/home/agent",
         identity: { ...identity, issueId: "issue" }, activeTurnId: null, terminalTurns: [], lastCursor: null,
       } as never, { signal: new AbortController().signal })).resolves.toEqual({ recovered: false, reason: cwds.reason });
@@ -506,7 +506,7 @@ describe("native backend factory", () => {
       createNativeSessionBackend(execution(), {
         workingDirectoryAuthority: "remote_runner",
         environment: {
-          PAPERCLIP_WORKSPACE_CWD: "/home/daytona/paperclip-workspace",
+          ORCHESTRATOR_WORKSPACE_CWD: "/home/daytona/orchestrator-workspace",
         },
       }),
     ).toThrow("requires a runnerd transport");
@@ -524,7 +524,7 @@ describe("native backend factory", () => {
         codexTransportFactory: () => transport,
         environment: {
           ...process.env,
-          PAPERCLIP_WORKSPACE_CWD: WORKSPACE,
+          ORCHESTRATOR_WORKSPACE_CWD: WORKSPACE,
         },
       });
 
@@ -550,7 +550,7 @@ describe("native backend factory", () => {
       ).resolves.toMatchObject({ effectiveCollaborationMode: "plan" });
       expect(
         transport.calls.find((call) => call.method === "thread/start")?.params,
-      ).toMatchObject({ permissions: "paperclip-runner-workspace-read-only" });
+      ).toMatchObject({ permissions: "orchestrator-runner-workspace-read-only" });
       expect(
         transport.calls.find((call) => call.method === "turn/start")?.params,
       ).toMatchObject({ collaborationMode: { mode: "plan" } });
@@ -763,7 +763,7 @@ describe("native backend factory", () => {
     const backend = createCodexNativeSessionBackend(input, {
       transportFactory: (context) => { currentInstructions = context?.baseInstructions; return transport; },
       workingDirectoryAuthority: "remote_runner",
-      environment: { PAPERCLIP_WORKSPACE_CWD: WORKSPACE },
+      environment: { ORCHESTRATOR_WORKSPACE_CWD: WORKSPACE },
     });
 
     await backend.openSession({
@@ -794,7 +794,7 @@ describe("native backend factory", () => {
     const input = preparedExecution({ ...acpxExecution("claude"), provider: {
       kind: "acpx", agent: "claude", model: "claude-opus-5-5", permissionMode: "approve-all", profile,
     } }, "v9");
-    if (input.schema !== "paperclip.native-execution-input.v9" || input.provider.kind !== "acpx") throw new Error("invalid fixture");
+    if (input.schema !== "orchestrator.native-execution-input.v9" || input.provider.kind !== "acpx") throw new Error("invalid fixture");
     input.provider.claudeEffort = "high";
     const transport = new FakeCodexTransport("thread-1", "provider-session-1", {
       kind: "acpx", normalizedSessionId: "session", acpxRecordId: "fixture-record",
@@ -805,14 +805,14 @@ describe("native backend factory", () => {
     });
     const backend = createRunnerdNativeSessionBackend(input, {
       transportFactory: () => transport,
-      environment: { PAPERCLIP_WORKSPACE_CWD: WORKSPACE },
+      environment: { ORCHESTRATOR_WORKSPACE_CWD: WORKSPACE },
     });
     const session = await backend.openSession({
       identity: { companyId: "company", issueId: "issue", agentId: "agent", runId: "run", sessionId: "session" },
       workingDirectory: WORKSPACE,
     });
     const first = JSON.stringify(buildNativeModelEnvelope(input));
-    const completion = "Call paperclip_finish with the result of the work already completed.";
+    const completion = "Call orchestrator_finish with the result of the work already completed.";
     try {
       for (const [index, text] of [first, completion].entries()) {
         transport.turnStartResponse = Promise.resolve({ turn: { id: `turn-${index + 1}`, status: "inProgress", items: [] } });
@@ -833,7 +833,7 @@ describe("native backend factory", () => {
   it.each(["v5", "v7", "v9"] as const)("projects %s OpenCode constraints to the prepared runtime boundary", version => {
     const input = preparedExecution(opencodeExecution(), version);
     const backend = createOpenCodeNativeSessionBackend(input, {
-      runtimeDirectory: "/tmp/paperclip-opencode-prepared-factory",
+      runtimeDirectory: "/tmp/orchestrator-opencode-prepared-factory",
     });
     expect(backend.preparedTaskConstraints).toEqual(
       expect.arrayContaining([

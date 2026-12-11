@@ -13,7 +13,7 @@ beforeAll(async () => { database = await startEmbeddedPostgresTestDatabase("ephe
 afterAll(async () => { await db?.$client.end({ timeout: 1 }); await database?.cleanup(); });
 afterEach(() => vi.unstubAllEnvs());
 it("refuses volume-dependent rows before readiness and accepts their durable replacement", async () => {
-  vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "true"); vi.stubEnv("PAPERCLIP_DURABLE_AGENT_FILES", "true");
+  vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true"); vi.stubEnv("ORCHESTRATOR_DURABLE_AGENT_FILES", "true");
   await expect(assertEphemeralServerData(db)).resolves.toBeUndefined();
   const companyId = randomUUID(), agentId = randomUUID();
   await db.insert(companies).values({ id: companyId, name: "Deployment gate", issuePrefix: "GATE" });
@@ -43,7 +43,7 @@ it("refuses volume-dependent rows before readiness and accepts their durable rep
 });
 
 it("keeps replacement readiness independent of a serving controller's unfinished skill selection", async () => {
-  vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "true"); vi.stubEnv("PAPERCLIP_DURABLE_AGENT_FILES", "true");
+  vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true"); vi.stubEnv("ORCHESTRATOR_DURABLE_AGENT_FILES", "true");
   const companyId = randomUUID(), agentId = randomUUID(), skillId = randomUUID(), versionId = randomUUID();
   await db.insert(companies).values({ id: companyId, name: "Overlapping skill preparation", issuePrefix: "PINS" });
   await db.insert(agents).values({ id: agentId, companyId, name: "Preparing agent" });
@@ -68,7 +68,7 @@ it("keeps replacement readiness independent of a serving controller's unfinished
 });
 
 it("keeps an unsettled local instruction copy visible after its canonical files become durable", async () => {
-  vi.stubEnv("PAPERCLIP_DURABLE_AGENT_FILES", "true");
+  vi.stubEnv("ORCHESTRATOR_DURABLE_AGENT_FILES", "true");
   const companyId = randomUUID(), agentId = randomUUID();
   await db.insert(companies).values({ id: companyId, name: "Private copy preservation", issuePrefix: "COPY" });
   await db.insert(agents).values({ id: agentId, companyId, name: "File owner" });

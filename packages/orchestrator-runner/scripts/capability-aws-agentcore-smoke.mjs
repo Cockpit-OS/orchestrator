@@ -12,7 +12,7 @@ const { readCapabilityTurnStream, CAPABILITY_TURN_STREAM_ACCEPT } = await import
   new URL("../dist/live/index.js", import.meta.url).href
 );
 
-const envPath = new URL("../.paperclip-local/aws-agentcore.env", import.meta.url);
+const envPath = new URL("../.orchestrator-local/aws-agentcore.env", import.meta.url);
 
 function assert(condition, message) {
   if (!condition) throw new Error(`assertion failed: ${message}`);
@@ -46,9 +46,9 @@ async function loadProfileEnvironment() {
 async function main() {
   await loadProfileEnvironment();
   for (const key of [
-    "PAPERCLIP_AWS_AGENTCORE_CONTEXT_BUCKET",
-    "PAPERCLIP_AWS_AGENTCORE_CONTEXT_PREFIX",
-    "PAPERCLIP_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN",
+    "ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_BUCKET",
+    "ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_PREFIX",
+    "ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN",
   ]) assert(process.env[key], `the qualified profile includes ${key}`);
   let providerFailure = null;
   const middleware = createCapabilityIssueThreadMiddleware({
@@ -85,8 +85,8 @@ async function main() {
   try {
     const configuration = {
       provider: "aws_agentcore",
-      model: process.env.PAPERCLIP_AWS_AGENTCORE_MODEL,
-      agentCoreProfileId: process.env.PAPERCLIP_AWS_AGENTCORE_PROFILE_ID,
+      model: process.env.ORCHESTRATOR_AWS_AGENTCORE_MODEL,
+      agentCoreProfileId: process.env.ORCHESTRATOR_AWS_AGENTCORE_PROFILE_ID,
       maxEstimatedSessionCostUsd: 1,
       lifecyclePolicy: { mode: "warm", idleTimeoutMs: 300_000 },
     };
@@ -108,7 +108,7 @@ async function main() {
       operationId: "get_task_context",
       input: {},
     })).json();
-    assert(read.toolResult && typeof read.toolResult === "object", "the mock Paperclip read operation succeeded");
+    assert(read.toolResult && typeof read.toolResult === "object", "the mock Orchestrator read operation succeeded");
 
     const serialized = JSON.stringify({ opened, first, second, read });
     for (const pattern of [
@@ -123,7 +123,7 @@ async function main() {
       assert(!pattern.test(serialized), `browser payload excludes ${pattern}`);
     }
     process.stdout.write(`${JSON.stringify({
-      schema: "paperclip.capability.aws-agentcore-smoke.v1",
+      schema: "orchestrator.capability.aws-agentcore-smoke.v1",
       sessionId: opened.sessionId,
       runtimeSessionId: second.runtime.providerSessionId,
       model: configuration.model,

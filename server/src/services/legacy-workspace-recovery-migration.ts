@@ -8,9 +8,9 @@ export type LegacyWorkspaceRecoverySource = {
   runId: string; issueId: string; reference: NativeWorkspaceSyncReference | null;
   recoveryAllocations?: { leaseId: string; providerLeaseId: string; remoteCwd: string }[] | null;
   unresolvedFinalization?: { phase: string; leaseOwner: string | null; leaseExpiresAt: string | null };
-  onlineProof?: { schema: "paperclip.online-legacy-workspace-preservation.v1"; fingerprint: string };
+  onlineProof?: { schema: "orchestrator.online-legacy-workspace-preservation.v1"; fingerprint: string };
 };
-export const LEGACY_WORKSPACE_RECOVERY_MIGRATION = "paperclip.legacy-workspace-recovery-migration.v1";
+export const LEGACY_WORKSPACE_RECOVERY_MIGRATION = "orchestrator.legacy-workspace-recovery-migration.v1";
 
 /** Migration preserves an unresolved coordinator, but it cannot replay
  * an old execution against a local copyback destination that is no longer its

@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.e2e.retained-copilot-context-discovery.v1",
+  "schema": "orchestrator.e2e.retained-copilot-context-discovery.v1",
   "sourceRevision": "e00fe7ba5952533f6036f7abb883d110992889f8",
   "retainedResult": "tests/runner-e2e/results/local-2026-10-04T00-21-23-068Z/copilot-provider-death/runner-acpx-copilot/local/pending-permission-provider-death/attempt-1",
   "outcome": "failed before provider-death dispatch; unanswered read-only discovery card; calibration only",
@@ -80,7 +80,7 @@
                     "label": "Cancel"
                   }
                 ],
-                "threadId": "paperclip-3dc0e2121b9b0232adf0e633c60d6190ef9047753210ca9a51ef02830a4af613"
+                "threadId": "orchestrator-3dc0e2121b9b0232adf0e633c60d6190ef9047753210ca9a51ef02830a4af613"
               },
               "requestId": "acpx-input-5dab1f28c05b3e9ae25de1ec",
               "requestKind": "permission_approval"
@@ -123,7 +123,7 @@
           "turnId": "turn_lab_61222317c2304f13ab1e4fca31b8d578",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -187,13 +187,13 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_61222317c2304f13ab1e4fca31b8d578",
           "payload": {
-            "name": "paperclip-search_api",
+            "name": "orchestrator-search_api",
             "output": "null",
-            "schema": "paperclip.tool.execution.v1",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
-            "progress": "paperclip-search_api (pending): get task context",
+            "progress": "orchestrator-search_api (pending): get task context",
             "readOnly": true,
             "namespace": null,
             "operation": "search",
@@ -242,7 +242,7 @@
           "turnId": "turn_lab_61222317c2304f13ab1e4fca31b8d578",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",

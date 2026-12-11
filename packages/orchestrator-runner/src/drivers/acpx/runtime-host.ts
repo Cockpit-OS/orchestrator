@@ -124,7 +124,7 @@ export interface AcpxRuntimeGoalSnapshot {
   updatedAt?: number | string | null;
 }
 
-/** A harness-native proposed plan captured for Paperclip's approval gate. */
+/** A harness-native proposed plan captured for Orchestrator's approval gate. */
 export interface AcpxPlanProposal {
   toolCallId: string;
   markdown: string;
@@ -138,7 +138,7 @@ export interface AcpxRuntimeTurnInput {
   onPermissionRequest?: AcpRuntimeOptions["onPermissionRequest"];
   onExtensionRequest?: AcpRuntimeOptions["onExtensionRequest"];
   onExtensionNotification?: AcpRuntimeOptions["onExtensionNotification"];
-  /** Receives a harness-native proposed plan that Paperclip, not the harness, approves. */
+  /** Receives a harness-native proposed plan that Orchestrator, not the harness, approves. */
   onPlanProposal?: (proposal: AcpxPlanProposal) => void;
   /** Receives the typed AIR failure behind ACPX's generic terminal error. */
   onTerminalSessionFailure?: (failure: AcpxTerminalSessionFailure) => void;
@@ -376,7 +376,7 @@ export class AcpxRuntimeHost {
     // shortcut: qualify session permissions that deny Runner state before enabling this provider.
     if (preconfigured && options.agent === "codex") throw new Error("preconfigured ACPX Codex cannot protect Runner state; use native Codex or isolated mode");
     const nativeMcp = preconfigured ? null : nativeMcpLaunchBinding(options.environment);
-    if (nativeMcp?.name === "paperclip") {
+    if (nativeMcp?.name === "orchestrator") {
       throw new Error("assigned native MCP name conflicts with the task bridge");
     }
     if (!preconfigured && options.runtimeContext?.mcp.bindingId && !nativeMcp
@@ -697,9 +697,9 @@ export class AcpxRuntimeHost {
             ...(options.signal === undefined ? {} : { signal: options.signal }),
             mcpServers: [
               ...(options.providerPolicy?.readOnly ? [] : prepareStdioMcpBindings(options.environment ?? {}, sandbox.root)),
-              ...(toolBridge ? [{ name: preconfigured ? `paperclip_runner_${binding.profileSessionKey.slice(-16)}` : "paperclip", url: toolBridge.url,
+              ...(toolBridge ? [{ name: preconfigured ? `paperclip_runner_${binding.profileSessionKey.slice(-16)}` : "orchestrator", url: toolBridge.url,
                 bearerToken: toolBridge.secret, runnerOwned: true }] : []),
-              // This is Paperclip's authenticated gateway, not a direct upstream
+              // This is Orchestrator's authenticated gateway, not a direct upstream
               // binding. Its existing grants and approval checks remain authoritative.
               ...(nativeMcp ? [{ name: nativeMcp.name, url: nativeMcp.url,
                 bearerToken: nativeMcp.token, runnerOwned: true }] : []),

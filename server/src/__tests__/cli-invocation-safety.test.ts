@@ -325,7 +325,7 @@ function findOffenders(relPath: string, text: string): string[] {
 // `doc/logs` holds past verification logs, `doc/plans` holds dated design
 // plans, and `scripts` holds trusted automation with fixed arguments. It skips
 // test files, because a test names the unsafe form to assert against it. The
-// root .paperclip-runtime directory contains ignored historical session
+// root .orchestrator-runtime directory contains ignored historical session
 // recordings, not checked-in guidance; never scan those private recordings.
 
 const SKIP_DIRS = new Set([
@@ -335,7 +335,7 @@ const SKIP_DIRS = new Set([
   "build",
   ".next",
   "coverage",
-  ".paperclip",
+  ".orchestrator",
   "tmp",
 ]);
 
@@ -383,7 +383,7 @@ function listGuidanceFiles(rootDir = repoRoot): string[] {
       if (entry.isDirectory()) {
         if (SKIP_DIRS.has(entry.name)) continue;
         if (SKIP_PATH_PREFIXES.some((prefix) => `${relPath}/`.startsWith(prefix))) continue;
-        if (SKIP_DIRS.has(entry.name) || relPath === ".paperclip-runtime") continue;
+        if (SKIP_DIRS.has(entry.name) || relPath === ".orchestrator-runtime") continue;
         walk(path.join(absDir, entry.name), relPath);
         continue;
       }
@@ -516,8 +516,8 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
       const fixtures = [
         "doc/CLI.md",
         "src/guidance.ts",
-        "src/.paperclip-runtime/guidance.md",
-        ".paperclip-runtime/sessions/recording.json",
+        "src/.orchestrator-runtime/guidance.md",
+        ".orchestrator-runtime/sessions/recording.json",
       ];
       for (const relPath of fixtures) {
         const file = path.join(fixtureRoot, relPath);
@@ -527,7 +527,7 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
       const files = listGuidanceFiles(fixtureRoot).sort();
       expect(files).toEqual([
         "doc/CLI.md",
-        "src/.paperclip-runtime/guidance.md",
+        "src/.orchestrator-runtime/guidance.md",
         "src/guidance.ts",
       ]);
       for (const relPath of files) {
@@ -597,7 +597,7 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
     // Path, ref, id, and name options on worktree commands.
     expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree repair --branch PAP-1-x")).toHaveLength(1);
     expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree:make my-feature --start-point origin/main")).toHaveLength(1);
-    expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree init --from-config ~/.paperclip/config.json")).toHaveLength(1);
+    expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree init --from-config ~/.orchestrator/config.json")).toHaveLength(1);
     expect(scanText("doc/E.md", "pnpm cockpit-orchestrator worktree reseed --to PAP-1-x")).toHaveLength(1);
   });
 
@@ -875,7 +875,7 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
   });
 
   it("emits the setup form from the board skill", () => {
-    const source = read("skills/paperclip-board/SKILL.md");
+    const source = read("skills/orchestrator-board/SKILL.md");
     expect(source).toContain("`cockpit-orchestrator board setup`");
     expect(source).not.toContain("pnpm cockpit-orchestrator board setup");
     expect(source).not.toContain("pnpm exec cockpit-orchestrator board setup");
@@ -910,7 +910,7 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
   });
 
   it("documents the safe form in the agent-facing skill", () => {
-    const skill = read("skills/paperclip/SKILL.md");
+    const skill = read("skills/orchestrator/SKILL.md");
     expect(skill).toContain("CLI safety");
     expect(skill).toContain("use `cockpit-orchestrator` for any argument");
     expect(skill).toContain("Do not use `pnpm cockpit-orchestrator`");

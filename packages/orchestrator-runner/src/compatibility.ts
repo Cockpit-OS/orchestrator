@@ -1,7 +1,7 @@
 import { capabilityCanonicalOperation } from "./catalog/index.js";
 
-export const PAPERCLIP_RUNNER_COMPATIBILITY = Object.freeze({
-  schema: "paperclip.runner.compatibility.v1" as const,
+export const ORCHESTRATOR_RUNNER_COMPATIBILITY = Object.freeze({
+  schema: "orchestrator.runner.compatibility.v1" as const,
   packageName: "@cockpit-orchestrator/orchestrator-runner" as const,
   packageVersion: "0.0.0" as const,
   components: Object.freeze({
@@ -20,7 +20,7 @@ export const PAPERCLIP_RUNNER_COMPATIBILITY = Object.freeze({
 });
 
 export type OrchestratorRunnerCompatibilityComponent =
-  keyof typeof PAPERCLIP_RUNNER_COMPATIBILITY.components;
+  keyof typeof ORCHESTRATOR_RUNNER_COMPATIBILITY.components;
 
 export type OrchestratorRunnerCompatibilityIssueCode =
   | "component_version_mismatch"
@@ -53,7 +53,7 @@ export interface OrchestratorRunnerCompatibilityRequirement {
 }
 
 export class OrchestratorRunnerCompatibilityError extends Error {
-  readonly code = "paperclip_runner_incompatible" as const;
+  readonly code = "orchestrator_runner_incompatible" as const;
   readonly issues: readonly OrchestratorRunnerCompatibilityIssue[];
 
   constructor(
@@ -61,7 +61,7 @@ export class OrchestratorRunnerCompatibilityError extends Error {
     issues: readonly OrchestratorRunnerCompatibilityIssue[],
   ) {
     super(
-      `Paperclip runner compatibility check failed for ${consumer}: ${issues
+      `Orchestrator runner compatibility check failed for ${consumer}: ${issues
         .map((issue) => `${issue.code}: ${issue.message}`)
         .join("; ")}`,
     );
@@ -77,13 +77,13 @@ export class OrchestratorRunnerCompatibilityError extends Error {
  */
 export function assertOrchestratorRunnerCompatibility(
   requirement: OrchestratorRunnerCompatibilityRequirement,
-): typeof PAPERCLIP_RUNNER_COMPATIBILITY {
+): typeof ORCHESTRATOR_RUNNER_COMPATIBILITY {
   const issues: OrchestratorRunnerCompatibilityIssue[] = [];
 
   for (const [component, received] of Object.entries(requirement.components ?? {}) as Array<
     [OrchestratorRunnerCompatibilityComponent, number]
   >) {
-    const expected = PAPERCLIP_RUNNER_COMPATIBILITY.components[component];
+    const expected = ORCHESTRATOR_RUNNER_COMPATIBILITY.components[component];
     if (received !== expected) {
       issues.push({
         code: "component_version_mismatch",
@@ -96,7 +96,7 @@ export function assertOrchestratorRunnerCompatibility(
   }
 
   if (requirement.evalCorpusVersion !== undefined) {
-    const { minimum, maximum } = PAPERCLIP_RUNNER_COMPATIBILITY.evalCorpus;
+    const { minimum, maximum } = ORCHESTRATOR_RUNNER_COMPATIBILITY.evalCorpus;
     if (
       requirement.evalCorpusVersion < minimum
       || requirement.evalCorpusVersion > maximum
@@ -150,5 +150,5 @@ export function assertOrchestratorRunnerCompatibility(
   if (issues.length > 0) {
     throw new OrchestratorRunnerCompatibilityError(requirement.consumer, issues);
   }
-  return PAPERCLIP_RUNNER_COMPATIBILITY;
+  return ORCHESTRATOR_RUNNER_COMPATIBILITY;
 }

@@ -42,7 +42,7 @@ export const getWorkspaceAction = {
   "live": {
     "order": 80,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "get_workspace",
       "version": 1,
       "title": "Inspect task workspace",

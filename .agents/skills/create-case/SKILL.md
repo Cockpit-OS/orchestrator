@@ -5,9 +5,9 @@ description: Create and kick off an Orchestrator case from a user request, with 
 
 # Create a Case
 
-Read the [case instructions](../../../skills/paperclip/references/cases.md)
+Read the [case instructions](../../../skills/orchestrator/references/cases.md)
 before acting. If this skill is installed outside the checkout, locate the
-Orchestrator repository and read `skills/paperclip/references/cases.md` there.
+Orchestrator repository and read `skills/orchestrator/references/cases.md` there.
 
 Follow that guide to create and kick off the user's case using native
 `create_case` or its documented REST equivalent. Include a Mermaid

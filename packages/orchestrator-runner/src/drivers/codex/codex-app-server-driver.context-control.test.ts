@@ -130,9 +130,9 @@ describe("Codex app-server Codex driver", () => {
         include_apps_instructions: false,
         include_collaboration_mode_instructions: true,
       },
-      permissions: "paperclip-runner-workspace-only",
+      permissions: "orchestrator-runner-workspace-only",
       runtimeWorkspaceRoots: [WORKSPACE],
-      dynamicTools: [{ name: "paperclip_finish" }, { name: "paperclip_block" }],
+      dynamicTools: [{ name: "orchestrator_finish" }, { name: "orchestrator_block" }],
     });
     const commandPolicy = transport.calls.find(
       (call) => call.method === "thread/start",
@@ -149,12 +149,12 @@ describe("Codex app-server Codex driver", () => {
     expect(appServerArgs).toEqual(
       expect.arrayContaining([
         expect.stringContaining(
-          'default_permissions="paperclip-runner-workspace-only"',
+          'default_permissions="orchestrator-runner-workspace-only"',
         ),
         expect.stringContaining(
-          "permissions.paperclip-runner-workspace-only.filesystem=",
+          "permissions.orchestrator-runner-workspace-only.filesystem=",
         ),
-        "permissions.paperclip-runner-workspace-only.network.enabled=false",
+        "permissions.orchestrator-runner-workspace-only.network.enabled=false",
         'shell_environment_policy.inherit="none"',
         expect.stringContaining(
           'shell_environment_policy.set={PATH="/bin",LANG="C.UTF-8"}',
@@ -170,7 +170,7 @@ describe("Codex app-server Codex driver", () => {
     expect(JSON.stringify(appServerArgs)).not.toContain("HOME=");
     expect(CODEX_RESULT_OUTPUT_SCHEMA.properties.schema).toEqual({
       type: "string",
-      const: "paperclip.run_result.v1",
+      const: "orchestrator.run_result.v1",
     });
     expect(
       CODEX_BLOCK_RESULT_OUTPUT_SCHEMA.properties.reportedWorkDisposition,
@@ -241,7 +241,7 @@ describe("Codex app-server Codex driver", () => {
     expect(
       transport.calls.find((call) => call.method === "thread/start")?.params,
     ).toMatchObject({
-      permissions: "paperclip-runner-workspace-read-only",
+      permissions: "orchestrator-runner-workspace-read-only",
       config: { include_collaboration_mode_instructions: true },
     });
     expect(
@@ -267,7 +267,7 @@ describe("Codex app-server Codex driver", () => {
           developer_instructions: null,
         },
       },
-      permissions: "paperclip-runner-workspace-read-only",
+      permissions: "orchestrator-runner-workspace-read-only",
     });
   });
 
@@ -703,7 +703,7 @@ describe("Codex app-server Codex driver", () => {
     const session = await makeDriver([transport], {
       skillInputs: [{ type: "skill", name: "first-task", path: "/skills/first-task/SKILL.md" }],
     }).openSession({ runId: "run-delta", normalizedSessionId: "session-delta", workingDirectory: WORKSPACE });
-    const text = JSON.stringify({ schema: "paperclip.native-continuation.v1", events: '{"messages":[{"body":"Go ahead"}]}', completion: { revision: "2", criterionIds: ["comment"] } });
+    const text = JSON.stringify({ schema: "orchestrator.native-continuation.v1", events: '{"messages":[{"body":"Go ahead"}]}', completion: { revision: "2", criterionIds: ["comment"] } });
     await session.startTurn({ message: { role: "user", text }, ...(continuation ? { continuation: true as const } : {}) });
     const params = transport.calls.find((call) => call.method === "turn/start")!.params;
     if (continuation) {

@@ -103,7 +103,7 @@ async function captureLateUsageForOwner(db: Db, input: NativeUsageDeliveryInput,
   const owner = exact ?? runs[0] ?? { id: input.runId };
   const receipt = priceAnthropicReceipt(priceCodexReceipt({ ...input.billing, model: input.provider.model ?? "unknown", usage, usageBasis: "per_run",
     complete: true, costUsd: nativeUsageCostUsd(measured, input.provider) ?? null }));
-  await persistUsageReceipt(db, { schema: "paperclip/accounting-receipt/v1", id: uuid(`${owner.id}:${input.runnerInstanceId}:${event.sourceEventId}`),
+  await persistUsageReceipt(db, { schema: "orchestrator/accounting-receipt/v1", id: uuid(`${owner.id}:${input.runnerInstanceId}:${event.sourceEventId}`),
     companyId: input.companyId, runId: owner.id, adapterType: "paperclip_runner", sourceId: uuid(`late:${owner.id}:${input.runId}:${input.runnerInstanceId}`),
     sequence: event.sourceSeq, receivedAt: event.emittedAt, receipt,
     producerEvent: { sourceEventId: event.sourceEventId, turnId: event.turnId, eventType: event.eventType, usage: { runDelta: payload.runDelta, reconciliation } },
@@ -176,7 +176,7 @@ function createNativeUsageReceiver(db: Db, input: NativeUsageDeliveryInput, sour
     if (accepted.has(event.sourceEventId)) return;
     if (pending && pending.producerEvent?.sourceEventId !== event.sourceEventId) throw new Error("native_usage_report_pending");
     if (!pending) {
-      const envelope: UsageReceiptEnvelope = { schema: "paperclip/accounting-receipt/v1",
+      const envelope: UsageReceiptEnvelope = { schema: "orchestrator/accounting-receipt/v1",
         id: uuid(`${input.runId}:${input.runnerInstanceId}:${event.sourceEventId}`), companyId: input.companyId,
         runId: input.runId, adapterType: "paperclip_runner", sourceId, sequence: event.sourceSeq,
         receivedAt: event.emittedAt, producerEvent: fact, receipt: { complete: false } };

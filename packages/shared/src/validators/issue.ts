@@ -309,8 +309,8 @@ export const issueAssigneeAdapterOverridesSchema = z
   .object({
     adapterConfig: z.record(z.string(), z.unknown())
       .refine(config => !Object.prototype.hasOwnProperty.call(config, "homeMode"), "homeMode must be set by an operator on the agent, not on a task")
-      .refine(config => !config.env || typeof config.env !== "object" || !Object.keys(config.env).some(key => key.toUpperCase() === "PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME"), "Prepared harness homes must be provisioned by the execution environment, not on a task")
-      .refine(config => !config.env || typeof config.env !== "object" || !Object.keys(config.env).some(key => ["BASH_ENV", "ZDOTDIR", "GH_CONFIG_DIR", "PAPERCLIP_GITHUB_LAUNCHER_DIR"].includes(key.toUpperCase())), "Managed shell helpers must be provisioned by the execution environment, not on a task")
+      .refine(config => !config.env || typeof config.env !== "object" || !Object.keys(config.env).some(key => key.toUpperCase() === "ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME"), "Prepared harness homes must be provisioned by the execution environment, not on a task")
+      .refine(config => !config.env || typeof config.env !== "object" || !Object.keys(config.env).some(key => ["BASH_ENV", "ZDOTDIR", "GH_CONFIG_DIR", "ORCHESTRATOR_GITHUB_LAUNCHER_DIR"].includes(key.toUpperCase())), "Managed shell helpers must be provisioned by the execution environment, not on a task")
       .optional(),
     useProjectWorkspace: z.boolean().optional(),
   })
@@ -599,7 +599,7 @@ export const confirmNativeControllerStoppedSchema = z.object({
   stopEvidence: z.string().trim().min(20).max(12000),
 }).strict();
 
-/** Board attestation that the owner of a record Paperclip cannot judge (saved
+/** Board attestation that the owner of a record Orchestrator cannot judge (saved
  * before owners were recorded) has stopped, so recovery may settle the record. */
 export const confirmOwnerGoneSchema = z.object({
   actionId: z.string().guid(),
@@ -1500,7 +1500,7 @@ const orchestratorQuestionSchema = z
 
 export const orchestratorQuestionSetPayloadSchema = z
   .object({
-    schema: z.literal("paperclip.question_set.v1"),
+    schema: z.literal("orchestrator.question_set.v1"),
     title: maxStringLength(z.string(), 1000).optional(),
     description: maxStringLength(z.string(), 100_000).optional(),
     submitLabel: maxStringLength(z.string(), 200).optional(),

@@ -36,7 +36,7 @@ const sentryPackage = (() => {
   }
 })();
 
-if (process.env.PAPERCLIP_REQUIRE_SENTRY_TEST_SDK === "1" && !sentryPackage) {
+if (process.env.ORCHESTRATOR_REQUIRE_SENTRY_TEST_SDK === "1" && !sentryPackage) {
   throw new Error("The Sentry SDK contract job requires the audited optional peer");
 }
 
@@ -137,14 +137,14 @@ describe.skipIf(!sentryPackage)("run failure context with the real Sentry SDK", 
       errorCode: "process_lost", errorMessage: "Provider process lost" });
     captureTaskInterruptionFailure({ companyId, agentId, taskId, runId, agentAdapter: "process", runStatus: "succeeded", intentId: "sdk-provenance" });
     Sentry.captureEvent({ message: "Unrelated request failure", request: { headers: {
-      "X-Paperclip-Source-Run-Token": "private-provenance-credential", "content-type": "application/json",
+      "X-Orchestrator-Source-Run-Token": "private-provenance-credential", "content-type": "application/json",
     } } });
     await Sentry.flush(2000);
     const failures = events.filter(event => (event.tags as Record<string, string> | undefined)?.event_kind === "run_failure");
     expect(failures).toHaveLength(2);
     for (const failure of failures) expect(failure).toMatchObject({ tags: {
       automation_origin_status: "complete", automation_routine_ids: routineId, task_shareable: "true",
-    }, contexts: { paperclip_creation: { routineIds: [routineId] } } });
+    }, contexts: { orchestrator_creation: { routineIds: [routineId] } } });
     const unrelated = events.find(event => event.message === "Unrelated request failure");
     expect(unrelated).toBeDefined();
     expect(unrelated?.tags ?? {}).not.toHaveProperty("automation_origin_status");
@@ -488,7 +488,7 @@ describe.skipIf(!sentryPackage)("run failure context with the real Sentry SDK", 
       exitCode: 1,
       signal: null,
     };
-    vi.stubEnv("PAPERCLIP_PUBLIC_URL", "https://paperclip.example.com");
+    vi.stubEnv("ORCHESTRATOR_PUBLIC_URL", "https://orchestrator.example.com");
     const { setSentryRunLinkResolver } = await import("../sentry-links.js");
     setSentryRunLinkResolver(async ({ runId }) => ({
       companyId: first.companyId, companyPrefix: "TEAM", agentId: first.agentId,
@@ -558,15 +558,15 @@ describe.skipIf(!sentryPackage)("run failure context with the real Sentry SDK", 
     });
     expect(JSON.stringify(events)).not.toContain("private-signal-payload");
     const firstCapture = captured(first.errorMessage)!;
-    expect(firstCapture).toHaveProperty("contexts.paperclip.runPath", `/api/heartbeat-runs/${first.runId}`);
+    expect(firstCapture).toHaveProperty("contexts.orchestrator.runPath", `/api/heartbeat-runs/${first.runId}`);
     expect(firstCapture).toMatchObject({ tags: {
-      task_url: "https://paperclip.example.com/TEAM/issues/TEAM-42",
-      run_url: `https://paperclip.example.com/TEAM/agents/${first.agentId}/runs/${first.runId}`,
-    }, contexts: { paperclip: { taskUrl: "https://paperclip.example.com/TEAM/issues/TEAM-42" } } });
-    expect(captured(second.errorMessage)).toHaveProperty("tags.task_url", "https://paperclip.example.com/TEAM/issues/TEAM-43");
-    expect(captured("run-related request error")).toHaveProperty("tags.task_url", "https://paperclip.example.com/TEAM/issues/TEAM-42");
+      task_url: "https://orchestrator.example.com/TEAM/issues/TEAM-42",
+      run_url: `https://orchestrator.example.com/TEAM/agents/${first.agentId}/runs/${first.runId}`,
+    }, contexts: { orchestrator: { taskUrl: "https://orchestrator.example.com/TEAM/issues/TEAM-42" } } });
+    expect(captured(second.errorMessage)).toHaveProperty("tags.task_url", "https://orchestrator.example.com/TEAM/issues/TEAM-43");
+    expect(captured("run-related request error")).toHaveProperty("tags.task_url", "https://orchestrator.example.com/TEAM/issues/TEAM-42");
     expect(events.find(event => (event.tags as Record<string, unknown>)?.error_code === "adapter_stop_unconfirmed"))
-      .toHaveProperty("tags.task_url", "https://paperclip.example.com/TEAM/issues/TEAM-42");
+      .toHaveProperty("tags.task_url", "https://orchestrator.example.com/TEAM/issues/TEAM-42");
     const exceptions = (firstCapture.exception as { values: Array<Record<string, unknown>> }).values;
     expect(exceptions).toHaveLength(2);
     expect(JSON.stringify(exceptions)).toContain("originalAdapter");

@@ -33,11 +33,11 @@ afterEach(async () => {
   vi.resetModules();
   (
     globalThis as typeof globalThis & {
-      __paperclipDirectorySyncHelperRegistryV1?: {
+      __orchestratorDirectorySyncHelperRegistryV1?: {
         activeParentOperations: Set<symbol>;
       };
     }
-  ).__paperclipDirectorySyncHelperRegistryV1?.activeParentOperations.clear();
+  ).__orchestratorDirectorySyncHelperRegistryV1?.activeParentOperations.clear();
   await Promise.all(
     temporaryDirectories
       .splice(0)
@@ -63,7 +63,7 @@ describe("managed Codex credentials", () => {
     const lease = await stageManagedCodexCredential({
       agentHomeDirectory: fixture.home,
       environment: {
-        PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: JSON.stringify({
+        ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: JSON.stringify({
           tokens: { access_token: "inline-canary" },
         }),
       },
@@ -84,13 +84,13 @@ describe("managed Codex credentials", () => {
     );
     const cleanupIntent = join(
       fixture.home,
-      ".paperclip-auth-cleanup-required",
+      ".orchestrator-auth-cleanup-required",
     );
     await expect(readFile(lease.path, "utf8")).resolves.toContain(
       "inline-canary",
     );
     await expect(readFile(cleanupIntent, "utf8")).resolves.toBe(
-      "paperclip-managed-codex-cleanup-v1\n",
+      "orchestrator-managed-codex-cleanup-v1\n",
     );
     if (process.platform !== "win32") {
       expect((await stat(lease.path)).mode & 0o777).toBe(0o600);
@@ -110,7 +110,7 @@ describe("managed Codex credentials", () => {
     const firstLease = await stageManagedCodexCredential({
       agentHomeDirectory: fixture.home,
       environment: {
-        PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"first"}',
+        ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"first"}',
       },
     });
 
@@ -118,7 +118,7 @@ describe("managed Codex credentials", () => {
       stageManagedCodexCredential({
         agentHomeDirectory: fixture.home,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
         },
       }),
     ).rejects.toThrow("already has an active lease");
@@ -130,7 +130,7 @@ describe("managed Codex credentials", () => {
     const secondLease = await stageManagedCodexCredential({
       agentHomeDirectory: fixture.home,
       environment: {
-        PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
+        ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
       },
     });
     await expect(readFile(secondLease.path, "utf8")).resolves.toBe(
@@ -144,7 +144,7 @@ describe("managed Codex credentials", () => {
     const firstLease = await stageManagedCodexCredential({
       agentHomeDirectory: fixture.home,
       environment: {
-        PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"first"}',
+        ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"first"}',
       },
     });
 
@@ -154,7 +154,7 @@ describe("managed Codex credentials", () => {
       freshCredentials.stageManagedCodexCredential({
         agentHomeDirectory: fixture.home,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
         },
       }),
     ).rejects.toThrow("already has an active lease");
@@ -176,11 +176,11 @@ describe("managed Codex credentials", () => {
         const lease = await stageManagedCodexCredential({
           agentHomeDirectory: fixture.home,
           environment: {
-            PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"paperclip"}',
+            ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"orchestrator"}',
           },
         });
         await expect(readFile(lease.path, "utf8")).resolves.toBe(
-          '{"owner":"paperclip"}',
+          '{"owner":"orchestrator"}',
         );
         await lease.close();
       } finally {
@@ -257,7 +257,7 @@ describe("managed Codex credentials", () => {
       await expect(listenSilently(credentialLeasePorts(foreign.fixture.home)[0])).rejects.toMatchObject({ code: "EADDRINUSE" });
       const destination = join(prepared.fixture.home, "auth.json");
       await writeFile(destination, '{"sentinel":true}', { mode: 0o600 });
-      await expect(stageManagedCodexCredential({ agentHomeDirectory: prepared.fixture.home, environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}' } })).rejects.toThrow("already has an active lease");
+      await expect(stageManagedCodexCredential({ agentHomeDirectory: prepared.fixture.home, environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}' } })).rejects.toThrow("already has an active lease");
       await expect(readFile(destination, "utf8")).resolves.toBe('{"sentinel":true}');
     } finally {
       await prepared?.occupied.close();
@@ -274,7 +274,7 @@ describe("managed Codex credentials", () => {
         stageManagedCodexCredential({
           agentHomeDirectory: fixture.home,
           environment: {
-            PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
+            ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"contender"}',
           },
         }),
       ).rejects.toThrow("already has an active lease");
@@ -297,13 +297,13 @@ describe("managed Codex credentials", () => {
       firstCredentials.stageManagedCodexCredential({
         agentHomeDirectory: fixture.home,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"first"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"first"}',
         },
       }),
       secondCredentials.stageManagedCodexCredential({
         agentHomeDirectory: fixture.home,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
         },
       }),
     ]);
@@ -327,7 +327,7 @@ describe("managed Codex credentials", () => {
     const childScript = join(fixture.root, "credential-owner.mjs");
     const credentialModule = new URL("./codex-credentials.ts", import.meta.url)
       .href;
-    // paperclip-runner intentionally does not ship a TS runtime dependency.
+    // orchestrator-runner intentionally does not ship a TS runtime dependency.
     // Resolve the existing monorepo dev loader from a workspace that declares
     // it, instead of asking the child to resolve an undeclared bare package.
     const tsxLoader = createRequire(
@@ -339,7 +339,7 @@ describe("managed Codex credentials", () => {
         `const { stageManagedCodexCredential } = await import(${JSON.stringify(credentialModule)});`,
         "const lease = await stageManagedCodexCredential({",
         "  agentHomeDirectory: process.argv[2],",
-        '  environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: \'{"owner":"first"}\' },',
+        '  environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: \'{"owner":"first"}\' },',
         "});",
         'process.send?.({ type: "ready", path: lease.path });',
         "process.on('message', async (message) => {",
@@ -369,7 +369,7 @@ describe("managed Codex credentials", () => {
         stageManagedCodexCredential({
           agentHomeDirectory: fixture.home,
           environment: {
-            PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
+            ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
           },
         }),
       ).rejects.toThrow("already has an active lease");
@@ -384,7 +384,7 @@ describe("managed Codex credentials", () => {
       const successor = await stageManagedCodexCredential({
         agentHomeDirectory: fixture.home,
         environment: {
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
         },
       });
       await expect(readFile(destination, "utf8")).resolves.toBe(
@@ -394,8 +394,8 @@ describe("managed Codex credentials", () => {
       expect(
         (await readdir(fixture.home)).filter(
           (name) =>
-            name.includes("paperclip-auth-lease") ||
-            name.includes("paperclip-auth-home-claim"),
+            name.includes("orchestrator-auth-lease") ||
+            name.includes("orchestrator-auth-home-claim"),
         ),
       ).toEqual([]);
     } finally {
@@ -412,7 +412,7 @@ describe("managed Codex credentials", () => {
       const fixture = await credentialFixture();
       const lease = await stageManagedCodexCredential({
         agentHomeDirectory: fixture.home,
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       });
       const probe = await open(fixture.home, "r");
       const prototype = Object.getPrototypeOf(probe) as {
@@ -447,7 +447,7 @@ describe("managed Codex credentials", () => {
         await expect(
           freshCredentials.stageManagedCodexCredential({
             agentHomeDirectory: fixture.home,
-            environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+            environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
           }),
         ).rejects.toThrow("already has an active lease");
 
@@ -455,7 +455,7 @@ describe("managed Codex credentials", () => {
         await expect(closing).resolves.toBeUndefined();
         const successor = await freshCredentials.stageManagedCodexCredential({
           agentHomeDirectory: fixture.home,
-          environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+          environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
         });
         await successor.close();
       } finally {
@@ -470,7 +470,7 @@ describe("managed Codex credentials", () => {
     const firstLease = await stageManagedCodexCredential({
       agentHomeDirectory: fixture.home,
       environment: {
-        PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"first"}',
+        ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"first"}',
       },
     });
     await rm(firstLease.path, { force: true });
@@ -484,7 +484,7 @@ describe("managed Codex credentials", () => {
     const secondLease = await stageManagedCodexCredential({
       agentHomeDirectory: fixture.home,
       environment: {
-        PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
+        ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"second"}',
       },
     });
     await expect(firstLease.close()).resolves.toBeUndefined();
@@ -505,9 +505,9 @@ describe("managed Codex credentials", () => {
     expect(
       (await readdir(fixture.home)).filter(
         (name) =>
-          name.includes("paperclip-auth-lease") ||
-          name.includes("paperclip-auth-home-claim") ||
-          name.includes("paperclip-auth-lock"),
+          name.includes("orchestrator-auth-lease") ||
+          name.includes("orchestrator-auth-home-claim") ||
+          name.includes("orchestrator-auth-lock"),
       ),
     ).toEqual([]);
   });
@@ -516,10 +516,10 @@ describe("managed Codex credentials", () => {
     const destination = join(fixture.home, "auth.json");
     const cleanupIntent = join(
       fixture.home,
-      ".paperclip-auth-cleanup-required",
+      ".orchestrator-auth-cleanup-required",
     );
     await writeFile(destination, '{"crash_stale":true}', { mode: 0o600 });
-    await writeFile(cleanupIntent, "paperclip-managed-codex-cleanup-v1\n", {
+    await writeFile(cleanupIntent, "orchestrator-managed-codex-cleanup-v1\n", {
       mode: 0o600,
     });
 
@@ -531,7 +531,7 @@ describe("managed Codex credentials", () => {
       code: "ENOENT",
     });
     await expect(readFile(cleanupIntent, "utf8")).resolves.toBe(
-      "paperclip-managed-codex-cleanup-v1\n",
+      "orchestrator-managed-codex-cleanup-v1\n",
     );
     await lease.close();
     await expect(readFile(cleanupIntent)).rejects.toMatchObject({
@@ -541,15 +541,15 @@ describe("managed Codex credentials", () => {
 
   it("scrubs a crash-left credential staging file before admission", async () => {
     const fixture = await credentialFixture();
-    const stagingPath = join(fixture.home, ".paperclip-auth-staging-v1");
+    const stagingPath = join(fixture.home, ".orchestrator-auth-staging-v1");
     const cleanupIntent = join(
       fixture.home,
-      ".paperclip-auth-cleanup-required",
+      ".orchestrator-auth-cleanup-required",
     );
     await writeFile(stagingPath, '{"crash_secret":"must-not-survive"}', {
       mode: 0o600,
     });
-    await writeFile(cleanupIntent, "paperclip-managed-codex-cleanup-v1\n", {
+    await writeFile(cleanupIntent, "orchestrator-managed-codex-cleanup-v1\n", {
       mode: 0o600,
     });
 
@@ -558,7 +558,7 @@ describe("managed Codex credentials", () => {
     const lease = await freshCredentials.stageManagedCodexCredential({
       agentHomeDirectory: fixture.home,
       environment: {
-        PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"successor"}',
+        ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"owner":"successor"}',
       },
     });
     await expect(readFile(stagingPath)).rejects.toMatchObject({
@@ -575,7 +575,7 @@ describe("managed Codex credentials", () => {
     async () => {
       const fixture = await credentialFixture();
       const target = join(fixture.root, "external-secret.json");
-      const stagingPath = join(fixture.home, ".paperclip-auth-staging-v1");
+      const stagingPath = join(fixture.home, ".orchestrator-auth-staging-v1");
       await writeFile(target, '{"external":"unchanged"}', { mode: 0o600 });
       await symlink(target, stagingPath);
 
@@ -595,7 +595,7 @@ describe("managed Codex credentials", () => {
 
   it("fails closed instead of recursively removing a staging directory", async () => {
     const fixture = await credentialFixture();
-    const stagingPath = join(fixture.home, ".paperclip-auth-staging-v1");
+    const stagingPath = join(fixture.home, ".orchestrator-auth-staging-v1");
     await mkdir(stagingPath, { mode: 0o700 });
 
     await expect(
@@ -618,7 +618,7 @@ describe("managed Codex credentials", () => {
       const fixture = await credentialFixture();
       const lease = await stageManagedCodexCredential({
         agentHomeDirectory: fixture.home,
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       });
       const probe = await open(fixture.home, "r");
       const prototype = Object.getPrototypeOf(probe) as {
@@ -677,7 +677,7 @@ describe("managed Codex credentials", () => {
       try {
         const lease = await stageManagedCodexCredential({
           agentHomeDirectory: fixture.home,
-          environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+          environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
         });
         await expect(readFile(lease.path, "utf8")).resolves.toBe("{}");
         await expect(lease.close()).resolves.toBeUndefined();
@@ -721,7 +721,7 @@ describe("managed Codex credentials", () => {
     const lease = await stageManagedCodexCredential({
       agentHomeDirectory: fixture.home,
       environment: {
-        PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: '{"fresh":true}',
+        ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: '{"fresh":true}',
       },
     });
     await expect(readFile(destination, "utf8")).resolves.toBe('{"fresh":true}');
@@ -894,11 +894,11 @@ describe("managed Codex credentials", () => {
         leases = await firstStaging;
         const registry = (
           globalThis as typeof globalThis & {
-            __paperclipDirectorySyncHelperRegistryV1?: {
+            __orchestratorDirectorySyncHelperRegistryV1?: {
               activeParentOperations: Set<symbol>;
             };
           }
-        ).__paperclipDirectorySyncHelperRegistryV1;
+        ).__orchestratorDirectorySyncHelperRegistryV1;
         expect(registry?.activeParentOperations.size).toBe(4);
 
         vi.resetModules();
@@ -1291,11 +1291,11 @@ describe("managed Codex credentials", () => {
       const fixture = await credentialFixture();
       const registry = (
         globalThis as typeof globalThis & {
-          __paperclipDirectorySyncHelperRegistryV1?: {
+          __orchestratorDirectorySyncHelperRegistryV1?: {
             activeChildren: Set<ChildProcess>;
           };
         }
-      ).__paperclipDirectorySyncHelperRegistryV1;
+      ).__orchestratorDirectorySyncHelperRegistryV1;
       expect(registry).toBeDefined();
       const reservations = Array.from(
         { length: 4 },
@@ -1359,7 +1359,7 @@ describe("managed Codex credentials", () => {
       const fixture = await credentialFixture();
       const registry = (
         globalThis as typeof globalThis & {
-          __paperclipDirectorySyncHelperRegistryV1?: {
+          __orchestratorDirectorySyncHelperRegistryV1?: {
             activeChildren: Set<ChildProcess>;
             childDirectories: Map<ChildProcess, string>;
             activeParentOperations: Set<symbol>;
@@ -1367,7 +1367,7 @@ describe("managed Codex credentials", () => {
             stuckChildren: Map<string, ChildProcess>;
           };
         }
-      ).__paperclipDirectorySyncHelperRegistryV1;
+      ).__orchestratorDirectorySyncHelperRegistryV1;
       expect(registry).toBeDefined();
 
       const parentReservations = Array.from({ length: 4 }, () => Symbol());
@@ -1462,7 +1462,7 @@ describe("managed Codex credentials", () => {
       const destination = join(fixture.home, "auth.json");
       const cleanupIntent = join(
         fixture.home,
-        ".paperclip-auth-cleanup-required",
+        ".orchestrator-auth-cleanup-required",
       );
       const probe = await open(fixture.home, "r");
       const prototype = Object.getPrototypeOf(probe) as {
@@ -1486,7 +1486,7 @@ describe("managed Codex credentials", () => {
         await expect(
           stageManagedCodexCredential({
             agentHomeDirectory: fixture.home,
-            environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+            environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
           }),
         ).rejects.toThrow("remained non-durable after 8 attempts");
         await expect(readFile(destination)).rejects.toMatchObject({
@@ -1556,7 +1556,7 @@ describe("managed Codex credentials", () => {
         await expect(
           stageManagedCodexCredential({
             agentHomeDirectory: fixture.home,
-            environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+            environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
           }),
         ).rejects.toThrow("remained non-durable after 8 attempts");
         await expect(readFile(destination, "utf8")).resolves.toBe("{}");
@@ -1564,7 +1564,7 @@ describe("managed Codex credentials", () => {
         syncSpy.mockRestore();
         const lease = await stageManagedCodexCredential({
           agentHomeDirectory: fixture.home,
-          environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+          environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
         });
         await expect(readFile(destination, "utf8")).resolves.toBe("{}");
         await lease.close();
@@ -1584,14 +1584,14 @@ describe("managed Codex credentials", () => {
         agentHomeDirectory: fixture.home,
         environment: {
           OPENAI_API_KEY: "key",
-          PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}",
+          ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}",
         },
       }),
     ).rejects.toThrow(/ambiguous/);
     await expect(
       stageManagedCodexCredential({
         agentHomeDirectory: fixture.home,
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "[]" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "[]" },
       }),
     ).rejects.toThrow(/malformed/);
 
@@ -1652,7 +1652,7 @@ describe("managed Codex credentials", () => {
 
       const lease = await stageManagedCodexCredential({
         agentHomeDirectory: fixture.home,
-        environment: { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
+        environment: { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: "{}" },
       });
       await expect(readFile(target, "utf8")).resolves.toBe('{"outside":true}');
       expect((await stat(lease.path)).isFile()).toBe(true);
@@ -1760,7 +1760,7 @@ function credentialLeasePortsForScope(
   home: string,
 ): readonly number[] {
   const digest = createHash("sha256")
-    .update("paperclip-managed-codex-lease-v2:")
+    .update("orchestrator-managed-codex-lease-v2:")
     .update(userScope)
     .update("\0")
     .update(home)

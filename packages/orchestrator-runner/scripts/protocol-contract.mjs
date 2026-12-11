@@ -6,7 +6,7 @@ import { relative, resolve, sep } from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 
 export const JSON_SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema";
-export const PRP_SCHEMA_ID_PREFIX = "https://paperclip.dev/schemas/prp/";
+export const PRP_SCHEMA_ID_PREFIX = "https://orchestrator.dev/schemas/prp/";
 export const PRP_V1_SCHEMA_ID_PREFIX = `${PRP_SCHEMA_ID_PREFIX}v1/`;
 export const SUPPORTED_FIXTURE_VERSION = 1;
 export const MIN_SUPPORTED_PROTOCOL_VERSION = 1;
@@ -181,7 +181,7 @@ export function assertReplayFixtureCompatibility(fixture) {
   requireVersion(fixture.fixtureVersion, SUPPORTED_FIXTURE_VERSION, "fixtureVersion");
   requireSupportedProtocolVersion(fixture.protocolVersion);
   requireSchema(fixture.identity, "paperclip.prp.identity.v1", "identity");
-  if (!/^paperclip\.prp\.capabilities\.v[1-3]$/.test(fixture.capabilities?.schema)) throw contractError("unsupported_required_schema", "capabilities");
+  if (!/^orchestrator\.prp\.capabilities\.v[1-3]$/.test(fixture.capabilities?.schema)) throw contractError("unsupported_required_schema", "capabilities");
 
   if (!Array.isArray(fixture.commands)) throw contractError("invalid_fixture", "commands must be an array");
   for (const [index, command] of fixture.commands.entries()) {
@@ -202,14 +202,14 @@ export function assertReplayFixtureCompatibility(fixture) {
     }
   }
 
-  requireSchema(fixture.result, "paperclip.run_result.v1", "result");
+  requireSchema(fixture.result, "orchestrator.run_result.v1", "result");
   return fixture;
 }
 
 export function assertQuestionAdapterFixture(fixture) {
-  requireSchema(fixture, "paperclip.question_adapter_fixture.v1", "question fixture");
-  requireSchema(fixture.canonicalQuestionSet, "paperclip.question_set.v1", "canonicalQuestionSet");
-  requireSchema(fixture.canonicalResponse, "paperclip.question_response.v1", "canonicalResponse");
+  requireSchema(fixture, "orchestrator.question_adapter_fixture.v1", "question fixture");
+  requireSchema(fixture.canonicalQuestionSet, "orchestrator.question_set.v1", "canonicalQuestionSet");
+  requireSchema(fixture.canonicalResponse, "orchestrator.question_response.v1", "canonicalResponse");
 
   const questions = fixture.canonicalQuestionSet.questions;
   if (!Array.isArray(questions) || questions.length === 0) {
@@ -439,7 +439,7 @@ function projectAcpxFixture(params, canonicalResponse) {
     optionalFixtureText(schema.description),
   ].filter((value, index, all) => value !== undefined && value !== title && all.indexOf(value) === index);
   const questionSet = {
-    schema: "paperclip.question_set.v1",
+    schema: "orchestrator.question_set.v1",
     title,
     ...(descriptions.length > 0 ? { description: descriptions.join("\n\n") } : {}),
     submitLabel: "Submit answers",
@@ -722,10 +722,10 @@ function isPlainRecord(value) {
 }
 
 export function assertConformanceFixturePair(fixture, output) {
-  if (fixture?.schemaVersion !== "paperclip.runner.conformance.fixture.v1") {
+  if (fixture?.schemaVersion !== "orchestrator.runner.conformance.fixture.v1") {
     throw contractError("unsupported_required_schema", `conformance fixture requires ${String(fixture?.schemaVersion)}`);
   }
-  if (output?.schemaVersion !== "paperclip.runner.conformance.output.v1") {
+  if (output?.schemaVersion !== "orchestrator.runner.conformance.output.v1") {
     throw contractError("unsupported_required_schema", `conformance output requires ${String(output?.schemaVersion)}`);
   }
   if (fixture.run?.runId !== output.runIdentity?.runId || fixture.run?.sessionId !== output.runIdentity?.sessionId) {

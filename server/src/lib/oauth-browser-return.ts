@@ -4,7 +4,7 @@ import type { Request } from "express";
 // page is still on screen ~2s later, replace it with a "you can close this
 // window" screen (Railway does exactly this). Exchanging the code and
 // discovering the tool catalog routinely takes longer than that, so the
-// provider's timer wins and the browser never lands back in Paperclip even
+// provider's timer wins and the browser never lands back in Orchestrator even
 // though the connection completed. For a cross-site browser navigation, commit
 // an Orchestrator document immediately and repeat the same request from it; the
 // repeat is same-origin and does the slow work.

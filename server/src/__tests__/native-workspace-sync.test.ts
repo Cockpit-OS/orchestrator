@@ -22,16 +22,16 @@ import {
 const digest = "a".repeat(64);
 
 describe("native workspace sync durable metadata", () => {
-  const originalOrchestratorHome = process.env.PAPERCLIP_HOME;
-  const originalOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+  const originalOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+  const originalOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
   const cleanupDirs: string[] = [];
 
   afterEach(async () => {
-    if (originalOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = originalOrchestratorHome;
+    if (originalOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = originalOrchestratorHome;
     if (originalOrchestratorInstanceId === undefined)
-      delete process.env.PAPERCLIP_INSTANCE_ID;
-    else process.env.PAPERCLIP_INSTANCE_ID = originalOrchestratorInstanceId;
+      delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    else process.env.ORCHESTRATOR_INSTANCE_ID = originalOrchestratorInstanceId;
     await Promise.all(
       cleanupDirs
         .splice(0)
@@ -115,7 +115,7 @@ describe("native workspace sync durable metadata", () => {
 
   it("reads backward-compatible references and the resource disposition", () => {
     const base = {
-      schema: "paperclip.native-workspace-sync/v1",
+      schema: "orchestrator.native-workspace-sync/v1",
       state: "prepared",
       descriptorSha256: digest,
       baselineSha256: digest,
@@ -156,8 +156,8 @@ describe("native workspace sync durable metadata", () => {
   it.each(["corrupt", "symlink", "foreign"] as const)("persists compact v2 manifests and rejects %s recovery storage", async (tamper) => {
     const orchestratorHome = await mkdtemp(path.join(os.tmpdir(), "orchestrator-native-manifest-"));
     cleanupDirs.push(orchestratorHome);
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "manifest-test";
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "manifest-test";
     const workspace = path.join(orchestratorHome, "workspace");
     await mkdir(workspace);
     await writeFile(path.join(workspace, "private-filename-雪"), "baseline");
@@ -173,7 +173,7 @@ describe("native workspace sync durable metadata", () => {
     const serialized = serializeDirectorySnapshot(baseline);
     if (serialized.version !== 2) throw new Error("Expected v2");
     const descriptor = {
-      schema: "paperclip.native-workspace-sync/v2" as const,
+      schema: "orchestrator.native-workspace-sync/v2" as const,
       binding: { runId, companyId: "company", workspaceId: "workspace", leaseId: "lease", providerLeaseId: "sandbox", localCwd: workspace, remoteCwd: "/workspace" },
       state: "prepared" as const, baselineSha256: directorySnapshotSha256(baseline),
       baseline: serialized, gitSnapshot: null, seed: null,
@@ -210,10 +210,10 @@ describe("native workspace sync durable metadata", () => {
       path.join(os.tmpdir(), "orchestrator-native-workspace-sync-"),
     );
     cleanupDirs.push(orchestratorHome);
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "descriptor-test";
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "descriptor-test";
     const baseline = {
-      exclude: [".paperclip-runtime"],
+      exclude: [".orchestrator-runtime"],
       entries: new Map([
         [
           "continuity.txt",
@@ -222,7 +222,7 @@ describe("native workspace sync durable metadata", () => {
       ]),
     };
     const descriptor = {
-      schema: "paperclip.native-workspace-sync/v1" as const,
+      schema: "orchestrator.native-workspace-sync/v1" as const,
       binding: {
         runId: "run-idempotent",
         companyId: "company-1",
@@ -237,7 +237,7 @@ describe("native workspace sync durable metadata", () => {
       baseline: serializeDirectorySnapshot(baseline),
       gitSnapshot: multipleRepositories ? {
         headCommit: "a".repeat(40), branchName: "main", overlayPaths: [], deletedPaths: [], ignoredPaths: [],
-        repositories: [{ path: ".paperclip-repositories/backend", snapshot: {
+        repositories: [{ path: ".orchestrator-repositories/backend", snapshot: {
           headCommit: "b".repeat(40), branchName: "backend-work", overlayPaths: ["dirty.txt"], deletedPaths: [], ignoredPaths: ["secret.txt"],
         } }],
       } : null,
@@ -278,10 +278,10 @@ describe("native workspace sync durable metadata", () => {
       path.join(os.tmpdir(), "orchestrator-native-workspace-sync-repair-"),
     );
     cleanupDirs.push(orchestratorHome);
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "descriptor-repair-test";
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "descriptor-repair-test";
     const baseline = {
-      exclude: [".paperclip-runtime"],
+      exclude: [".orchestrator-runtime"],
       entries: new Map([
         [
           "continuity.txt",
@@ -291,7 +291,7 @@ describe("native workspace sync durable metadata", () => {
     };
     const finalHostSha256 = "b".repeat(64);
     const descriptor = {
-      schema: "paperclip.native-workspace-sync/v1" as const,
+      schema: "orchestrator.native-workspace-sync/v1" as const,
       binding: {
         runId: "run-finalized-repair",
         companyId: "company-1",
@@ -369,7 +369,7 @@ describe("native workspace sync durable metadata", () => {
     expect(persistedLeaseMetadata).toMatchObject({
       retained: true,
       nativeWorkspaceSync: {
-        schema: "paperclip.native-workspace-stamp/v1",
+        schema: "orchestrator.native-workspace-stamp/v1",
         workspaceId: descriptor.binding.workspaceId,
         providerLeaseId: descriptor.binding.providerLeaseId,
         remoteCwd: descriptor.binding.remoteCwd,

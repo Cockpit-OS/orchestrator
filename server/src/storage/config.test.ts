@@ -30,8 +30,8 @@ const file = orchestratorConfigSchema.parse({
 });
 describe("shared instance storage configuration", () => {
   it("reuses the saved Cloud storage profile after its legacy config file is gone", () => {
-    vi.stubEnv("PAPERCLIP_MANAGED_CONFIG", "");
-    vi.stubEnv("PAPERCLIP_CONFIG", "/nonexistent/legacy-config.json");
+    vi.stubEnv("ORCHESTRATOR_MANAGED_CONFIG", "");
+    vi.stubEnv("ORCHESTRATOR_CONFIG", "/nonexistent/legacy-config.json");
     for (const name of [
       "PROVIDER",
       "S3_BUCKET",
@@ -40,7 +40,7 @@ describe("shared instance storage configuration", () => {
       "S3_PREFIX",
       "S3_FORCE_PATH_STYLE",
     ])
-      vi.stubEnv(`PAPERCLIP_STORAGE_${name}`, undefined);
+      vi.stubEnv(`ORCHESTRATOR_STORAGE_${name}`, undefined);
     setCloudRuntimeConfigSnapshot({
       version: 1,
       revision: 4,
@@ -69,12 +69,12 @@ describe("shared instance storage configuration", () => {
   it("preserves environment precedence and an explicit false path-style setting", () => {
     expect(
       loadStorageConfig(file, {
-        PAPERCLIP_STORAGE_PROVIDER: "s3",
-        PAPERCLIP_STORAGE_S3_BUCKET: "stack-env",
-        PAPERCLIP_STORAGE_S3_REGION: "us-east-1",
-        PAPERCLIP_STORAGE_S3_ENDPOINT: "https://other.example.test",
-        PAPERCLIP_STORAGE_S3_PREFIX: "",
-        PAPERCLIP_STORAGE_S3_FORCE_PATH_STYLE: "false",
+        ORCHESTRATOR_STORAGE_PROVIDER: "s3",
+        ORCHESTRATOR_STORAGE_S3_BUCKET: "stack-env",
+        ORCHESTRATOR_STORAGE_S3_REGION: "us-east-1",
+        ORCHESTRATOR_STORAGE_S3_ENDPOINT: "https://other.example.test",
+        ORCHESTRATOR_STORAGE_S3_PREFIX: "",
+        ORCHESTRATOR_STORAGE_S3_FORCE_PATH_STYLE: "false",
       }),
     ).toMatchObject({
       storageProvider: "s3",

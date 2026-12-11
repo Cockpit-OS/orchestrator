@@ -27,7 +27,7 @@ async function fixture() {
   // Synthetic ELF header; these tests never launch it or claim native qualification.
   const elf = Buffer.alloc(128); Buffer.from([127, 69, 76, 70, 2, 1]).copy(elf); elf.writeUInt16LE(62, 18); writeFileSync(join(directory, "bin/orchestrator-runnerd"), elf, { mode: 0o755 });
   const payload = { runnerSourceRevision: source, target: { platform: "linux", architecture: "x64" }, candidateProviders: { pi: { qualification: "qualified", profileDigest: QUALIFIED_ACPX_PROFILES.pi.commandDigest, path: "provider-assets/pi/linux-x64" } } };
-  writeFileSync(join(directory, "provider-pack/provider-pack.json"), JSON.stringify({ schema: "paperclip-runner/remote-provider-pack/v1", digest: `sha256:${hash(canonical(payload))}`, payload }));
+  writeFileSync(join(directory, "provider-pack/provider-pack.json"), JSON.stringify({ schema: "orchestrator-runner/remote-provider-pack/v1", digest: `sha256:${hash(canonical(payload))}`, payload }));
   const manifest = await createRemotePiCompanionManifest(directory, source); const bytes = JSON.stringify(manifest); writeFileSync(join(directory, "companion.json"), bytes); return { root, directory, serverRoot, sha256: hash(bytes), manifest, source };
 }
 it("imports the release-generated closure and resolves target bytes without environment overrides", async () => {
@@ -110,7 +110,7 @@ it.each(["new", "existing"])("defers actual SIGTERM on the %s import path and dr
   await build({ entryPoints: [new URL("../services/native-runtime/remote-pi-companion.ts", import.meta.url).pathname], outfile: bundle,
     platform: "node", format: "esm", target: "node24", bundle: true, logLevel: "silent",
     plugins: [{ name: "source-owned-profile-only", setup(builder) {
-      builder.onResolve({ filter: /vendor\/paperclip-runner\/index\.js$/ }, () => ({ path: new URL("../../../packages/orchestrator-runner/src/drivers/acpx/qualified-profiles.ts", import.meta.url).pathname }));
+      builder.onResolve({ filter: /vendor\/orchestrator-runner\/index\.js$/ }, () => ({ path: new URL("../../../packages/orchestrator-runner/src/drivers/acpx/qualified-profiles.ts", import.meta.url).pathname }));
     } }],
   });
   const script = join(f.root, "cancel.mjs");

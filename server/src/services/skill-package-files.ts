@@ -26,7 +26,7 @@ export type SkillPackageFile = {
   sha256: string;
 };
 export type SkillPackageManifest = {
-  format: "paperclip-skill-package/v1";
+  format: "orchestrator-skill-package/v1";
   contentHash: string;
   totalBytes: number;
   files: SkillPackageFile[];
@@ -36,7 +36,7 @@ export const packageSha256 = (bytes: string | Buffer) => createHash("sha256").up
 
 export function validateSkillPackageManifest(value: unknown): SkillPackageManifest {
   const manifest = value as SkillPackageManifest;
-  if (!manifest || manifest.format !== "paperclip-skill-package/v1" || !/^[a-f0-9]{64}$/.test(manifest.contentHash)
+  if (!manifest || manifest.format !== "orchestrator-skill-package/v1" || !/^[a-f0-9]{64}$/.test(manifest.contentHash)
     || !Array.isArray(manifest.files) || !manifest.files.length || manifest.files.length > MAX_SKILL_PACKAGE_FILES) {
     throw new Error("Invalid skill package manifest");
   }
@@ -65,7 +65,7 @@ export function validateSkillPackageManifest(value: unknown): SkillPackageManife
 
 export function skillPackageManifest(files: CompanySkillVersionFileInventoryEntry[]): SkillPackageManifest {
   return validateSkillPackageManifest({
-    format: "paperclip-skill-package/v1", contentHash: skillSnapshotHash(files),
+    format: "orchestrator-skill-package/v1", contentHash: skillSnapshotHash(files),
     totalBytes: files.reduce((sum, file) => sum + skillFileBytes(file).length, 0),
     files: files.map(file => {
       const bytes = skillFileBytes(file);

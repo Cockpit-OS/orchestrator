@@ -21,7 +21,7 @@ describe("standalone Node commentary helper", () => {
     root = await mkdtemp(join(tmpdir(), "orchestrator-node-feedback-"));
     helper = join(root, "submit-agent-commentary.mjs");
     // An installed skill must work outside the repository/package boundary.
-    await copyFile(fileURLToPath(new URL("../../../skills/paperclip/scripts/submit-agent-commentary.mjs", import.meta.url)), helper);
+    await copyFile(fileURLToPath(new URL("../../../skills/orchestrator/scripts/submit-agent-commentary.mjs", import.meta.url)), helper);
   });
   afterAll(async () => { await rm(root, { recursive: true, force: true }); });
   afterEach(async () => {
@@ -39,7 +39,7 @@ describe("standalone Node commentary helper", () => {
     const server = createServer(async (request, response) => {
       const chunks: Buffer[] = [];
       for await (const chunk of request) chunks.push(chunk);
-      requests.push({ url: request.url, method: request.method, authorization: request.headers.authorization, runId: request.headers["x-paperclip-run-id"], payload: JSON.parse(Buffer.concat(chunks).toString("utf8")) });
+      requests.push({ url: request.url, method: request.method, authorization: request.headers.authorization, runId: request.headers["x-orchestrator-run-id"], payload: JSON.parse(Buffer.concat(chunks).toString("utf8")) });
       reply(response);
     });
     servers.push(server);
@@ -54,7 +54,7 @@ describe("standalone Node commentary helper", () => {
       const child = spawn(process.execPath, [helper, ...args], {
         cwd: root,
         // No Python, shell, or other executable is available through PATH.
-        env: { ...process.env, PATH: "", PAPERCLIP_API_URL: apiUrl, PAPERCLIP_API_KEY: token, PAPERCLIP_COMPANY_ID: companyId, PAPERCLIP_RUN_ID: runId, ...env },
+        env: { ...process.env, PATH: "", ORCHESTRATOR_API_URL: apiUrl, ORCHESTRATOR_API_KEY: token, ORCHESTRATOR_COMPANY_ID: companyId, ORCHESTRATOR_RUN_ID: runId, ...env },
         stdio: "pipe",
       });
       let out = "", err = "";
@@ -93,8 +93,8 @@ describe("standalone Node commentary helper", () => {
 
   it.each([
     ["invalid kind", ["unknown"], {}],
-    ["missing credential", ["complaint"], { PAPERCLIP_API_KEY: "" }],
-    ["invalid run", ["complaint"], { PAPERCLIP_RUN_ID: "not-a-run" }],
+    ["missing credential", ["complaint"], { ORCHESTRATOR_API_KEY: "" }],
+    ["invalid run", ["complaint"], { ORCHESTRATOR_RUN_ID: "not-a-run" }],
   ] as const)("rejects %s without making a request", async (_name, args, env) => {
     const target = await endpoint();
     expect(await run(target.url, "private body", [...args], env)).toEqual({ code: 0, out: "", err: diagnostic });

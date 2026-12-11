@@ -78,14 +78,14 @@ describePostgres("heartbeat session preparation through adapter dispatch", () =>
     const first = await execute(f);
     expect(first.input.runtime.sessionId).toBeNull();
     const stored = await db.select().from(agentTaskSessions).where(eq(agentTaskSessions.agentId, f.agentId)).then(rows => rows[0]);
-    expect(stored?.sessionParamsJson).toHaveProperty("__paperclipConfigFingerprint");
-    const resumed = await execute(f, { paperclipSessionHandoffMarkdown: "stale handoff", paperclipSessionRotationReason: "stale reason", paperclipPreviousSessionId: "stale session" });
+    expect(stored?.sessionParamsJson).toHaveProperty("__orchestratorConfigFingerprint");
+    const resumed = await execute(f, { orchestratorSessionHandoffMarkdown: "stale handoff", orchestratorSessionRotationReason: "stale reason", orchestratorPreviousSessionId: "stale session" });
     expect(resumed.input.runtime).toMatchObject({ sessionId: "saved-session", sessionDisplayId: "saved-session", taskKey: f.issueId });
     expect(resumed.input.runtime.sessionParams).toMatchObject({ sessionId: "saved-session", adapterState: "preserved" });
-    expect(resumed.input.runtime.sessionParams).not.toHaveProperty("__paperclipConfigFingerprint");
-    expect(resumed.input.context.paperclipSessionHandoffMarkdown).toBeUndefined();
-    expect(resumed.input.context.paperclipSessionRotationReason).toBeUndefined();
-    expect(resumed.input.context.paperclipPreviousSessionId).toBeUndefined();
+    expect(resumed.input.runtime.sessionParams).not.toHaveProperty("__orchestratorConfigFingerprint");
+    expect(resumed.input.context.orchestratorSessionHandoffMarkdown).toBeUndefined();
+    expect(resumed.input.context.orchestratorSessionRotationReason).toBeUndefined();
+    expect(resumed.input.context.orchestratorPreviousSessionId).toBeUndefined();
     expect(resumed.finished.sessionIdBefore).toBe("saved-session");
   });
 
@@ -201,9 +201,9 @@ describePostgres("heartbeat session preparation through adapter dispatch", () =>
     const next = await execute(f);
     expect(next.input.runtime.sessionId).toBeNull();
     expect(next.input.runtime.sessionParams).toBeNull();
-    expect(next.input.context.paperclipPreviousSessionId).toBe("saved-session");
-    expect(next.input.context.paperclipSessionRotationReason).toBe("session exceeded 1 runs");
-    expect(next.input.context.paperclipSessionHandoffMarkdown).toEqual(expect.any(String));
+    expect(next.input.context.orchestratorPreviousSessionId).toBe("saved-session");
+    expect(next.input.context.orchestratorSessionRotationReason).toBe("session exceeded 1 runs");
+    expect(next.input.context.orchestratorSessionHandoffMarkdown).toEqual(expect.any(String));
     expect(next.finished.sessionIdBefore).toBeNull();
   });
 });

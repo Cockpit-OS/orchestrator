@@ -50,12 +50,12 @@ export interface ExternalProviderCodec {
 export const DOT_EXTERNAL_CODEC: ExternalProviderCodec = {
   provider: "openai_dot", driverKind: "openai_dot_mcp", displayName: "OpenAI Dot", revision: "dot-mcp-v1",
   checkpointFile: "dot-provider-state.json", checkpointSchema: "paperclip.runner.dot-provider-state.v1", commandPrefix: "dot",
-  completionGuidance: "paperclip_dot_finish", runtimeRequestResolution: false,
+  completionGuidance: "orchestrator_dot_finish", runtimeRequestResolution: false,
 };
 export const GROK_EXTERNAL_CODEC: ExternalProviderCodec = {
   provider: "grok_bot", driverKind: "grok_bot_mcp", displayName: "Grok Bot", revision: "grok-bot-mcp-v1",
   checkpointFile: "dot-provider-state.json", checkpointSchema: "paperclip.runner.dot-provider-state.v1", commandPrefix: "dot",
-  completionGuidance: "paperclip_grok_finish", runtimeRequestResolution: false,
+  completionGuidance: "orchestrator_grok_finish", runtimeRequestResolution: false,
 };
 export const MUSE_EXTERNAL_CODEC: ExternalProviderCodec = {
   provider: "muse", driverKind: "muse_external", displayName: "Muse", revision: "muse-v1",
@@ -71,7 +71,7 @@ const capabilities = {
 /** The admission path can inspect Dot without allocating a broker port or Runner. */
 export function describeRunnerdExternalDriver(codec: ExternalProviderCodec): HarnessDriverDescriptor {
   return { kind: codec.driverKind, displayName: codec.displayName, version: codec.revision, protocolVersion: "prp.v3",
-    capabilities: { ...structuredClone(capabilities), completionBoundary: "paperclip_work_session", providerTermination: "unavailable", providerTranscriptStreaming: false, runtimeRequestResolution: codec.runtimeRequestResolution,
+    capabilities: { ...structuredClone(capabilities), completionBoundary: "orchestrator_work_session", providerTermination: "unavailable", providerTranscriptStreaming: false, runtimeRequestResolution: codec.runtimeRequestResolution,
       ...(codec.runtimeRequestResolution ? { runtimeRequestHandoff: true } : {}),
       unsupported: capabilities.unsupported.filter(name => !codec.runtimeRequestResolution || name !== "runtimeRequestResolution") }, runtimeContextCapabilities: { instructions: "native", skills: "native", mcp: "native" } };
 }
@@ -177,7 +177,7 @@ class RunnerdExternalSession implements HarnessSession {
     const binary = o.runnerBinary ?? defaultCapabilityRunnerdBinary();
     const artifact = o.runnerArtifact ?? readRunnerdArtifactBinding(binary);
     const handleSemanticInput: NonNullable<DurablePrpControlPlaneOptions["onSemanticToolInput"]> = async call => {
-      if (call.operationId === "paperclip_finish" || call.operationId === "paperclip_block") {
+      if (call.operationId === "orchestrator_finish" || call.operationId === "orchestrator_block") {
         let completionInput: unknown;
         try {
           completionInput = await resolveCompletionContinuation(call.input, o.identity.runId,
@@ -189,7 +189,7 @@ class RunnerdExternalSession implements HarnessSession {
           return { result: { error: error instanceof Error ? error.message : "Completion rejected" }, isError: true };
         }
         const result = validatePrpStructuredRunResult(completionInput);
-        if (!result.ok || (call.operationId === "paperclip_block") !== (result.ok && result.result.reportedWorkDisposition === "blocked")) {
+        if (!result.ok || (call.operationId === "orchestrator_block") !== (result.ok && result.result.reportedWorkDisposition === "blocked")) {
           return { result: { error: "Invalid completion report. Use the admitted completion contract and the correct completion tool." }, isError: true };
         }
         try { return { result: { accepted: true, completionReport: result.result, feedback: await o.completionFeedback?.(result.result) ?? "Completion accepted; finish the external turn." } }; }
@@ -218,7 +218,7 @@ class RunnerdExternalSession implements HarnessSession {
       },
       onSemanticToolInput: handleSemanticInput,
       recoverSemanticToolInput: async call =>
-        call.operationId === "paperclip_finish" || call.operationId === "paperclip_block"
+        call.operationId === "orchestrator_finish" || call.operationId === "orchestrator_block"
           ? handleSemanticInput(call) : o.recoverSemanticToolInput?.(call) ?? null,
     });
     // Rehydrate the projection from the authenticated transport journal. Broker
@@ -278,7 +278,7 @@ class RunnerdExternalSession implements HarnessSession {
     }, () => this.interrupt(), !!checkpoint);
     await this.#command("run.prepare", {
       provider: { kind: this.codec.provider, ...o.execution.provider.binding,
-        instructions: `${nativeSystemInstructions(o.execution)}\n\nAccept the assignment before calling tools. Invoke paperclip_finish or paperclip_block, then submit the same structured result with ${this.codec.completionGuidance}. Keep request IDs stable across retries.` },
+        instructions: `${nativeSystemInstructions(o.execution)}\n\nAccept the assignment before calling tools. Invoke orchestrator_finish or orchestrator_block, then submit the same structured result with ${this.codec.completionGuidance}. Keep request IDs stable across retries.` },
       authorizedTools: authorizedToolSetForProvider(undefined, [...o.dynamicTools ?? [], ...codexSemanticToolSpecs()]),
       completionContract: { revision: o.execution.completionContract.contract.revision,
         criterionIds: o.execution.completionContract.contract.criteria.map(c => c.id) },

@@ -78,7 +78,7 @@ const HARNESS_DEFINITIONS: Record<TestDriveHarness, HarnessDefinition> = {
   },
 };
 
-const NON_PAPERCLIP_ISOLATED_ENV_KEYS = [
+const NON_ORCHESTRATOR_ISOLATED_ENV_KEYS = [
   "DATABASE_URL",
   "DATABASE_MIGRATION_URL",
   "HOST",
@@ -163,7 +163,7 @@ export async function resolveTestDriveServerPort(preferredPort = 3100, available
 /**
  * Establish isolation before the CLI's normal config and .env loading hook.
  * The selected credential source is preserved in case its name happens to use
- * a PAPERCLIP_ prefix; all other Orchestrator routing/configuration is discarded.
+ * a ORCHESTRATOR_ prefix; all other Orchestrator routing/configuration is discarded.
  */
 export async function prepareTestDriveEnvironment(
   options: Pick<TestDriveOptions, "dataDir" | "apiKeyEnv">,
@@ -173,11 +173,11 @@ export async function prepareTestDriveEnvironment(
   const preservedCredential = sourceEnvName ? process.env[sourceEnvName] : undefined;
 
   for (const key of Object.keys(process.env)) {
-    if (key.startsWith("PAPERCLIP_")) {
+    if (key.startsWith("ORCHESTRATOR_")) {
       delete process.env[key];
     }
   }
-  for (const key of NON_PAPERCLIP_ISOLATED_ENV_KEYS) {
+  for (const key of NON_ORCHESTRATOR_ISOLATED_ENV_KEYS) {
     delete process.env[key];
   }
   if (sourceEnvName && preservedCredential !== undefined) {
@@ -186,20 +186,20 @@ export async function prepareTestDriveEnvironment(
 
   const dataDir = resolveTestDriveDataDir(options.dataDir);
   const linkedWorktree = isLinkedGitWorktree(cwd);
-  process.env.PAPERCLIP_HOME = dataDir;
-  process.env.PAPERCLIP_INSTANCE_ID = "default";
-  process.env.PAPERCLIP_CONFIG = resolveDefaultConfigPath("default");
-  process.env.PAPERCLIP_CONTEXT = resolveDefaultContextPath();
-  process.env.PAPERCLIP_IN_WORKTREE = linkedWorktree ? "true" : "false";
-  process.env.PAPERCLIP_OPEN_ON_LISTEN = "false";
-  process.env.PAPERCLIP_DISABLE_CWD_ENV_FILE = "true";
-  process.env.PAPERCLIP_DEPLOYMENT_MODE = "local_trusted";
-  process.env.PAPERCLIP_DEPLOYMENT_EXPOSURE = "private";
-  process.env.PAPERCLIP_BIND = "loopback";
+  process.env.ORCHESTRATOR_HOME = dataDir;
+  process.env.ORCHESTRATOR_INSTANCE_ID = "default";
+  process.env.ORCHESTRATOR_CONFIG = resolveDefaultConfigPath("default");
+  process.env.ORCHESTRATOR_CONTEXT = resolveDefaultContextPath();
+  process.env.ORCHESTRATOR_IN_WORKTREE = linkedWorktree ? "true" : "false";
+  process.env.ORCHESTRATOR_OPEN_ON_LISTEN = "false";
+  process.env.ORCHESTRATOR_DISABLE_CWD_ENV_FILE = "true";
+  process.env.ORCHESTRATOR_DEPLOYMENT_MODE = "local_trusted";
+  process.env.ORCHESTRATOR_DEPLOYMENT_EXPOSURE = "private";
+  process.env.ORCHESTRATOR_BIND = "loopback";
   process.env.HOST = "127.0.0.1";
   let preferredPort = 3100;
   try {
-    preferredPort = readConfig(process.env.PAPERCLIP_CONFIG)?.server.port ?? preferredPort;
+    preferredPort = readConfig(process.env.ORCHESTRATOR_CONFIG)?.server.port ?? preferredPort;
   } catch {
     // The normal startup doctor owns invalid-config diagnostics and repair.
   }
@@ -322,7 +322,7 @@ export async function reconcileTestDriveWorktreeExecution(
   if (!worktreeExecutionArmed(verified, instanceId)) {
     throw new Error(
       `Could not arm “Run tasks in this worktree” for Orchestrator instance ${instanceId}. ` +
-        "Check that PAPERCLIP_IN_WORKTREE=true and retry the command.",
+        "Check that ORCHESTRATOR_IN_WORKTREE=true and retry the command.",
     );
   }
 }
@@ -422,9 +422,9 @@ export async function testDriveCommand(
   // Commander has already copied the value into options. Remove it from the
   // JavaScript argv view before logging, telemetry, diagnostics, or startup.
   redactTestDriveArgv(options.apiKey);
-  const dataDir = path.resolve(process.env.PAPERCLIP_HOME ?? resolveTestDriveDataDir(options.dataDir));
-  const linkedWorktree = process.env.PAPERCLIP_IN_WORKTREE === "true";
-  const instanceId = process.env.PAPERCLIP_INSTANCE_ID ?? "default";
+  const dataDir = path.resolve(process.env.ORCHESTRATOR_HOME ?? resolveTestDriveDataDir(options.dataDir));
+  const linkedWorktree = process.env.ORCHESTRATOR_IN_WORKTREE === "true";
+  const instanceId = process.env.ORCHESTRATOR_INSTANCE_ID ?? "default";
   // Resolve environment-backed credentials against the CLI environment as it
   // exists before server startup. In-process server initialization must not
   // change which credential the post-listen bootstrap observes.

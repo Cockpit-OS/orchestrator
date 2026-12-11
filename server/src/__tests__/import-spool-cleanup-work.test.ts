@@ -22,7 +22,7 @@ describe("import spool cleanup", () => {
   const errors: unknown[] = [];
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
   beforeAll(async () => {
-    const external = resolveExternalTestDatabaseUrl("PAPERCLIP_IMPORT_SPOOL_TEST_DATABASE_URL");
+    const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_IMPORT_SPOOL_TEST_DATABASE_URL");
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("import-spool-");
     db = createDb(external ?? temporary!.connectionString, { idleTimeoutSeconds: 0, connectTimeoutSeconds: 0, maxLifetimeSeconds: 0 });
   }, 30_000);

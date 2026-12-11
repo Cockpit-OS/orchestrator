@@ -41,7 +41,7 @@ export interface StandaloneStandaloneAdapterFactories {
 }
 
 export interface StandaloneStandaloneDemoResult {
-  schema: "paperclip.runner.standalone.standalone-demo.v1";
+  schema: "orchestrator.runner.standalone.standalone-demo.v1";
   resolvedMode: "native" | "legacy";
   resolutionReason: "feature_flag_disabled" | "kill_switch_enabled" | "native_demo_enabled";
   adapter: "native_demo_adapter" | "legacy_demo_adapter";
@@ -170,7 +170,7 @@ export async function runStandaloneStandaloneDemo(
   );
 
   return {
-    schema: "paperclip.runner.standalone.standalone-demo.v1",
+    schema: "orchestrator.runner.standalone.standalone-demo.v1",
     ...resolution,
     adapter: adapter.kind,
     nativeAdapterInvocationCount: adapter.kind === "native_demo_adapter" ? adapter.invocationCount() : 0,

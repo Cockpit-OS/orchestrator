@@ -251,7 +251,7 @@ fn preserves_closed_admission_categories_over_the_sidecar_pipe() {
 fn session_ensure_rejection_carries_its_provider_cause_outside_the_error_text() {
     let mut transport = transport("remote-error", Duration::from_secs(1));
     let cause = |category: &str| {
-        json!({ "schema": "paperclip.provider-failure.v1", "provider": "anthropic", "phase": "startup",
+        json!({ "schema": "orchestrator.provider-failure.v1", "provider": "anthropic", "phase": "startup",
             "category": category, "message": "You've hit your limit [REDACTED] amber-cause-5512",
             "retryability": "requires_action" })
     };
@@ -323,7 +323,7 @@ fn preserves_only_allowlisted_stderr_categories_when_the_process_exits() {
 
 #[test]
 fn assigned_gateway_binding_reaches_qualified_sidecar_without_unrelated_secrets() {
-    const CHILD: &str = "PAPERCLIP_TEST_MCP_ENV_CHILD";
+    const CHILD: &str = "ORCHESTRATOR_TEST_MCP_ENV_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let status = std::process::Command::new(std::env::current_exe().unwrap())
             .args([
@@ -332,16 +332,16 @@ fn assigned_gateway_binding_reaches_qualified_sidecar_without_unrelated_secrets(
                 "--nocapture",
             ])
             .env(CHILD, "1")
-            .env("PAPERCLIP_NATIVE_MCP_NAME", "paperclip-assigned")
-            .env("PAPERCLIP_NATIVE_MCP_URL", "http://127.0.0.1:3100/mcp")
+            .env("ORCHESTRATOR_NATIVE_MCP_NAME", "orchestrator-assigned")
+            .env("ORCHESTRATOR_NATIVE_MCP_URL", "http://127.0.0.1:3100/mcp")
             .env(
-                "PAPERCLIP_NATIVE_MCP_TOKEN",
+                "ORCHESTRATOR_NATIVE_MCP_TOKEN",
                 "fixture-token-never-returned-in-test-output",
             )
             .env("UNRELATED_EVAL_SECRET", "must-not-cross-boundary")
             .env(
-                "PAPERCLIP_ACPX_CREDENTIAL_BINDING",
-                r#"{"schema":"paperclip.acpx_credential_binding.v1","agent":"pi","sessionId":"session-1","names":["OPENROUTER_API_KEY","GEMINI_API_KEY","MY_PI_SERVICE_KEY","LD_API_KEY","DYLD_API_KEY","PAPERCLIP_PI_PROVIDERS"]}"#,
+                "ORCHESTRATOR_ACPX_CREDENTIAL_BINDING",
+                r#"{"schema":"orchestrator.acpx_credential_binding.v1","agent":"pi","sessionId":"session-1","names":["OPENROUTER_API_KEY","GEMINI_API_KEY","MY_PI_SERVICE_KEY","LD_API_KEY","DYLD_API_KEY","PAPERCLIP_PI_PROVIDERS"]}"#,
             )
             .envs(
                 [
@@ -384,7 +384,7 @@ fn assigned_gateway_binding_reaches_qualified_sidecar_without_unrelated_secrets(
         let response = sidecar
             .request(GeneratedAcpxSidecarCommand::Initialize, json!({}))
             .unwrap();
-        assert_eq!(response["name"], "paperclip-assigned");
+        assert_eq!(response["name"], "orchestrator-assigned");
         assert_eq!(response["url"], "http://127.0.0.1:3100/mcp");
         assert_eq!(
             response["hasToken"], true,
@@ -411,7 +411,7 @@ fn assigned_gateway_binding_reaches_qualified_sidecar_without_unrelated_secrets(
             response["credentialBinding"],
             if matches!(agent, "pi" | "cursor" | "copilot") {
                 json!(
-                    r#"{"schema":"paperclip.acpx_credential_binding.v1","agent":"pi","sessionId":"session-1","names":["OPENROUTER_API_KEY","GEMINI_API_KEY","MY_PI_SERVICE_KEY","LD_API_KEY","DYLD_API_KEY","PAPERCLIP_PI_PROVIDERS"]}"#
+                    r#"{"schema":"orchestrator.acpx_credential_binding.v1","agent":"pi","sessionId":"session-1","names":["OPENROUTER_API_KEY","GEMINI_API_KEY","MY_PI_SERVICE_KEY","LD_API_KEY","DYLD_API_KEY","PAPERCLIP_PI_PROVIDERS"]}"#
                 )
             } else {
                 serde_json::Value::Null
@@ -423,13 +423,13 @@ fn assigned_gateway_binding_reaches_qualified_sidecar_without_unrelated_secrets(
 
 #[test]
 fn antigravity_candidate_forwards_only_selected_credentials_and_binding() {
-    const CHILD: &str = "PAPERCLIP_TEST_ANTIGRAVITY_ENV_CHILD";
+    const CHILD: &str = "ORCHESTRATOR_TEST_ANTIGRAVITY_ENV_CHILD";
     let selected = match std::env::var(CHILD) {
         Ok(selected) => selected,
         Err(_) => {
             for selected in [
                 "GEMINI_API_KEY",
-                "PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET",
+                "ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET",
             ] {
                 let status = std::process::Command::new(std::env::current_exe().unwrap())
                     .args([
@@ -442,7 +442,7 @@ fn antigravity_candidate_forwards_only_selected_credentials_and_binding() {
                     .env(CHILD, selected)
                     .env(selected, "fixture-selected-credential")
                     .env(
-                        "PAPERCLIP_ACPX_CREDENTIAL_BINDING",
+                        "ORCHESTRATOR_ACPX_CREDENTIAL_BINDING",
                         "fixture-controller-binding",
                     )
                     .envs(

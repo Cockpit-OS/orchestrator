@@ -38,14 +38,14 @@ function required(name: string) {
   return value;
 }
 
-const logPath = required("PAPERCLIP_RUNNER_E2E_SERVER_LOG");
-const temporaryRoot = required("PAPERCLIP_RUNNER_E2E_TEMP_ROOT");
-const paperclipHome = required("PAPERCLIP_HOME");
-const configPath = required("PAPERCLIP_CONFIG");
-const port = required("PAPERCLIP_RUNNER_E2E_PORT");
+const logPath = required("ORCHESTRATOR_RUNNER_E2E_SERVER_LOG");
+const temporaryRoot = required("ORCHESTRATOR_RUNNER_E2E_TEMP_ROOT");
+const orchestratorHome = required("ORCHESTRATOR_HOME");
+const configPath = required("ORCHESTRATOR_CONFIG");
+const port = required("ORCHESTRATOR_RUNNER_E2E_PORT");
 const repositoryRoot = path.resolve(import.meta.dirname, "../..");
-const paperclipCli = path.join(repositoryRoot, "tests/runner-e2e/server-entry.ts");
-const executionIds: string[] = JSON.parse(process.env.PAPERCLIP_RUNNER_E2E_EXECUTION_IDS ?? "[]");
+const orchestratorCli = path.join(repositoryRoot, "tests/runner-e2e/server-entry.ts");
+const executionIds: string[] = JSON.parse(process.env.ORCHESTRATOR_RUNNER_E2E_EXECUTION_IDS ?? "[]");
 const upgradeArtifacts = await readUpgradeArtifacts(process.env[upgradeArtifactKey]);
 let artifactIndex = 0;
 let kimiCandidateAdmission: RestartRequest["kimiCandidateAdmission"];
@@ -61,11 +61,11 @@ const {
 } = runnerE2EServerControlPaths(temporaryRoot);
 const restartTimeoutMs = 180_000;
 const gracefulStopTimeoutMs = 30_000;
-const initialCli = upgradeArtifacts?.artifacts.A.pins.PAPERCLIP_RUNNER_E2E_INSTALLED_CLI ?? process.env.PAPERCLIP_RUNNER_E2E_INSTALLED_CLI;
+const initialCli = upgradeArtifacts?.artifacts.A.pins.ORCHESTRATOR_RUNNER_E2E_INSTALLED_CLI ?? process.env.ORCHESTRATOR_RUNNER_E2E_INSTALLED_CLI;
 const installedRelease = initialCli ? installedReleaseLaunch(initialCli) : null;
 const workspaceStorage = remoteWorkspaceStorageServerEnvironment({
   executions: executionIds.map(id => runnerMatrix.find(execution => execution.id === id)).filter((execution): execution is typeof runnerMatrix[number] => Boolean(execution)),
-  env: process.env, instanceId: required("PAPERCLIP_INSTANCE_ID"),
+  env: process.env, instanceId: required("ORCHESTRATOR_INSTANCE_ID"),
 });
 const servingArtifacts = new WeakMap<ChildProcess, ServingArtifact>();
 const serverEnvironment = buildOrchestratorServerEnvironment(installedRelease
@@ -76,45 +76,45 @@ const serverEnvironment = buildOrchestratorServerEnvironment(installedRelease
   // Keep provider caches attempt-private without changing Playwright's browser
   // cache lookup in the parent process.
   XDG_CACHE_HOME: path.join(temporaryRoot, "xdg-cache"),
-  PAPERCLIP_HOME: paperclipHome,
-  PAPERCLIP_CONFIG: configPath,
-  PAPERCLIP_INSTANCE_ID: required("PAPERCLIP_INSTANCE_ID"),
-  PAPERCLIP_AGENT_JWT_SECRET: required("PAPERCLIP_AGENT_JWT_SECRET"),
-  PAPERCLIP_DECISION_SIGNING_SECRET: required(
-    "PAPERCLIP_DECISION_SIGNING_SECRET",
+  ORCHESTRATOR_HOME: orchestratorHome,
+  ORCHESTRATOR_CONFIG: configPath,
+  ORCHESTRATOR_INSTANCE_ID: required("ORCHESTRATOR_INSTANCE_ID"),
+  ORCHESTRATOR_AGENT_JWT_SECRET: required("ORCHESTRATOR_AGENT_JWT_SECRET"),
+  ORCHESTRATOR_DECISION_SIGNING_SECRET: required(
+    "ORCHESTRATOR_DECISION_SIGNING_SECRET",
   ),
-  PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: required(
-    "PAPERCLIP_TOOL_ACTION_SIGNING_SECRET",
+  ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET: required(
+    "ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET",
   ),
   BETTER_AUTH_SECRET: required("BETTER_AUTH_SECRET"),
-  PAPERCLIP_BIND: "loopback",
-  PAPERCLIP_BIND_HOST: "127.0.0.1",
-  PAPERCLIP_DEPLOYMENT_MODE: process.env.PAPERCLIP_RUNNER_E2E_PUBLIC_MCP === "1" ? "authenticated" : "local_trusted",
-  ...(process.env.PAPERCLIP_RUNNER_E2E_PUBLIC_MCP === "1" ? {
-    PAPERCLIP_PUBLIC_URL: `http://127.0.0.1:${port}`,
-    PAPERCLIP_AUTH_PUBLIC_BASE_URL: `http://127.0.0.1:${port}`,
-    PAPERCLIP_AUTH_BASE_URL_MODE: "explicit",
+  ORCHESTRATOR_BIND: "loopback",
+  ORCHESTRATOR_BIND_HOST: "127.0.0.1",
+  ORCHESTRATOR_DEPLOYMENT_MODE: process.env.ORCHESTRATOR_RUNNER_E2E_PUBLIC_MCP === "1" ? "authenticated" : "local_trusted",
+  ...(process.env.ORCHESTRATOR_RUNNER_E2E_PUBLIC_MCP === "1" ? {
+    ORCHESTRATOR_PUBLIC_URL: `http://127.0.0.1:${port}`,
+    ORCHESTRATOR_AUTH_PUBLIC_BASE_URL: `http://127.0.0.1:${port}`,
+    ORCHESTRATOR_AUTH_BASE_URL_MODE: "explicit",
     // Use empty provider configuration as the managed homes' seed. A local
     // operator's installed plugins, MCP connections and auth are not fixtures.
     CODEX_HOME: path.join(temporaryRoot, "provider-config", "codex"),
     CLAUDE_CONFIG_DIR: path.join(temporaryRoot, "provider-config", "claude"),
   } : {}),
-  PAPERCLIP_DEPLOYMENT_EXPOSURE: "private",
+  ORCHESTRATOR_DEPLOYMENT_EXPOSURE: "private",
   SERVE_UI: "true",
-  PAPERCLIP_STORAGE_PROVIDER: "local_disk",
-  PAPERCLIP_STORAGE_LOCAL_DIR: path.join(temporaryRoot, "storage"),
-  PAPERCLIP_SECRETS_PROVIDER: "local_encrypted",
-  PAPERCLIP_SECRETS_STRICT_MODE: "true",
-  PAPERCLIP_DB_BACKUP_ENABLED: "false",
-  PAPERCLIP_DB_BACKUP_DIR: path.join(temporaryRoot, "backups"),
+  ORCHESTRATOR_STORAGE_PROVIDER: "local_disk",
+  ORCHESTRATOR_STORAGE_LOCAL_DIR: path.join(temporaryRoot, "storage"),
+  ORCHESTRATOR_SECRETS_PROVIDER: "local_encrypted",
+  ORCHESTRATOR_SECRETS_STRICT_MODE: "true",
+  ORCHESTRATOR_DB_BACKUP_ENABLED: "false",
+  ORCHESTRATOR_DB_BACKUP_DIR: path.join(temporaryRoot, "backups"),
   // Onboarding normally opens the app after listen. Browser ownership belongs
   // to Playwright in this harness, so never create a developer desktop tab.
-  PAPERCLIP_OPEN_ON_LISTEN: "false",
+  ORCHESTRATOR_OPEN_ON_LISTEN: "false",
   ...workspaceStorage,
 });
 assertIsolatedServerEnvironment(serverEnvironment, {
   temporaryRoot,
-  paperclipHome,
+  orchestratorHome,
   configPath,
   workspaceStorage,
 });
@@ -129,7 +129,7 @@ await prepareSourceServerDependencies(repositoryRoot, definedServerEnvironment, 
 await Promise.all([
   mkdir(path.dirname(logPath), { recursive: true }),
   mkdir(controlDirectory, { recursive: true, mode: 0o700 }),
-  ...(process.env.PAPERCLIP_RUNNER_E2E_PUBLIC_MCP === "1" ? [
+  ...(process.env.ORCHESTRATOR_RUNNER_E2E_PUBLIC_MCP === "1" ? [
     mkdir(path.join(temporaryRoot, "provider-config", "codex"), { recursive: true, mode: 0o700 }),
     mkdir(path.join(temporaryRoot, "provider-config", "claude"), { recursive: true, mode: 0o700 }),
   ] : []),
@@ -146,14 +146,14 @@ let controllerDatabase: Awaited<ReturnType<typeof prepareControllerDatabase>> | 
 
 function recoverFeedbackBeforeShutdown() {
   return feedbackRecovery ??= (async () => {
-    const privateDir = process.env.PAPERCLIP_RUNNER_E2E_PRIVATE_DIR;
-    const campaignId = process.env.PAPERCLIP_E2E_ACCOUNTING_CAMPAIGN_ID;
-    const attemptId = process.env.PAPERCLIP_E2E_ACCOUNTING_ATTEMPT_ID;
-    if (!privateDir || !campaignId || !attemptId || process.env.PAPERCLIP_RUNNER_E2E_PUBLIC_MCP === "1") return;
+    const privateDir = process.env.ORCHESTRATOR_RUNNER_E2E_PRIVATE_DIR;
+    const campaignId = process.env.ORCHESTRATOR_E2E_ACCOUNTING_CAMPAIGN_ID;
+    const attemptId = process.env.ORCHESTRATOR_E2E_ACCOUNTING_ATTEMPT_ID;
+    if (!privateDir || !campaignId || !attemptId || process.env.ORCHESTRATOR_RUNNER_E2E_PUBLIC_MCP === "1") return;
     const deadlineAt = Date.now() + 5_000;
     const secrets = normalizedSecrets([...CREDENTIAL_NAMES, ...EVAL_OBSERVABILITY_SECRET_NAMES,
-      "PAPERCLIP_E2E_GATEWAY_TOKEN", "PAPERCLIP_AGENT_JWT_SECRET", "PAPERCLIP_DECISION_SIGNING_SECRET",
-      "PAPERCLIP_TOOL_ACTION_SIGNING_SECRET", "BETTER_AUTH_SECRET"].map(name => process.env[name]));
+      "ORCHESTRATOR_E2E_GATEWAY_TOKEN", "ORCHESTRATOR_AGENT_JWT_SECRET", "ORCHESTRATOR_DECISION_SIGNING_SECRET",
+      "ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET", "BETTER_AUTH_SECRET"].map(name => process.env[name]));
     for (const executionId of executionIds) {
       if (Date.now() >= deadlineAt) break;
       const execution = runnerMatrix.find(row => row.id === executionId);
@@ -201,7 +201,7 @@ function describeChildExit(candidate: ChildProcess) {
 
 async function startServer() {
   if (shutdownRequested()) {
-    throw new Error("Refusing to start Paperclip after wrapper shutdown");
+    throw new Error("Refusing to start Orchestrator after wrapper shutdown");
   }
   // Recheck bytes and dependency resolution on every controller restart.
   const selected = upgradeArtifacts?.sequence[artifactIndex];
@@ -211,15 +211,15 @@ async function startServer() {
   const launch = installed ? installedReleaseLaunch(installed.entry) : null;
   // The serving process must report its baked-in revision, never a test-supplied SHA.
   const environment = { ...definedServerEnvironment };
-  if (kimiCandidateAdmission) environment.PAPERCLIP_ACPX_CANDIDATE_ADMISSION = JSON.stringify(kimiCandidateAdmission);
+  if (kimiCandidateAdmission) environment.ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION = JSON.stringify(kimiCandidateAdmission);
   if (upgradeArtifacts) {
-    delete environment.PAPERCLIP_BUILD_COMMIT;
+    delete environment.ORCHESTRATOR_BUILD_COMMIT;
     delete environment[upgradeArtifactKey];
     environment.GIT_CEILING_DIRECTORIES = upgradeArtifacts.artifacts[selected!].root;
   }
   const candidate = spawn(
     process.execPath,
-    installed ? [installed.entry, "onboard", "--yes", "--run"] : runnerE2ETypeScriptProcessArgs(repositoryRoot, paperclipCli, ["onboard", "--yes", "--run"]),
+    installed ? [installed.entry, "onboard", "--yes", "--run"] : runnerE2ETypeScriptProcessArgs(repositoryRoot, orchestratorCli, ["onboard", "--yes", "--run"]),
     {
       cwd: launch?.cwd ?? repositoryRoot,
       env: environment,
@@ -244,7 +244,7 @@ async function startServer() {
     childErrors.set(candidate, error);
     if (!expectedStops.has(candidate) && !shutdownRequested()) {
       unexpectedChildFailure = new Error(
-        `Paperclip server spawn failed: ${error.message}`,
+        `Orchestrator server spawn failed: ${error.message}`,
       );
     }
   });
@@ -252,7 +252,7 @@ async function startServer() {
     appendLog(`\n${describeChildExit(candidate)}\n`);
     if (!expectedStops.has(candidate) && !shutdownRequested()) {
       unexpectedChildFailure = new Error(
-        `Paperclip server stopped unexpectedly: ${describeChildExit(candidate)}`,
+        `Orchestrator server stopped unexpectedly: ${describeChildExit(candidate)}`,
       );
     }
   });
@@ -284,11 +284,11 @@ async function waitForHealth(candidate: ChildProcess) {
   const healthUrl = `http://127.0.0.1:${port}/api/health`;
   while (Date.now() < deadline) {
     if (shutdownRequested()) {
-      throw new Error("Wrapper shutdown interrupted the Paperclip restart");
+      throw new Error("Wrapper shutdown interrupted the Orchestrator restart");
     }
     if (childErrors.has(candidate) || childExited(candidate)) {
       throw new Error(
-        `Replacement Paperclip server could not start: ${describeChildExit(candidate)}`,
+        `Replacement Orchestrator server could not start: ${describeChildExit(candidate)}`,
       );
     }
     try {
@@ -307,7 +307,7 @@ async function waitForHealth(candidate: ChildProcess) {
     await delay(250);
   }
   throw new Error(
-    `Replacement Paperclip server did not become healthy within ${restartTimeoutMs}ms`,
+    `Replacement Orchestrator server did not become healthy within ${restartTimeoutMs}ms`,
   );
 }
 
@@ -316,7 +316,7 @@ async function waitForHealthToStop() {
   const deadline = Date.now() + gracefulStopTimeoutMs;
   while (Date.now() < deadline) {
     if (shutdownRequested()) {
-      throw new Error("Wrapper shutdown interrupted the Paperclip restart");
+      throw new Error("Wrapper shutdown interrupted the Orchestrator restart");
     }
     try {
       await fetch(healthUrl, { signal: AbortSignal.timeout(500) });
@@ -326,7 +326,7 @@ async function waitForHealthToStop() {
     await delay(100);
   }
   throw new Error(
-    "The old Paperclip server remained healthy after its launcher exited",
+    "The old Orchestrator server remained healthy after its launcher exited",
   );
 }
 
@@ -358,11 +358,11 @@ async function writeRestartAck(
 
 async function restartServer({ requestId, kimiCandidateAdmission: stagedKimiAdmission, preserveRunner, discardControllerCache, crashAfterResult, controllerOutage, recoveryBinding, controllerDowntimeMs = 0 }: RestartRequest) {
   activeRestartRequestId = requestId;
-  appendLog(`\nRestart request ${requestId}: stopping Paperclip\n`);
+  appendLog(`\nRestart request ${requestId}: stopping Orchestrator\n`);
   const previous = child;
-  if (!previous) throw new Error("No Paperclip server is available to restart");
+  if (!previous) throw new Error("No Orchestrator server is available to restart");
   const discardCache = async () => {
-    const cache = path.join(paperclipHome, "instances", required("PAPERCLIP_INSTANCE_ID"), "runtime", "paperclip-runner");
+    const cache = path.join(orchestratorHome, "instances", required("ORCHESTRATOR_INSTANCE_ID"), "runtime", "orchestrator-runner");
     await retireControllerCache(cache, path.join(controlDirectory, `retired-controller-cache-${requestId}`));
     appendLog(`Restart request ${requestId}: old controller cache made unavailable\n`);
   };
@@ -389,7 +389,7 @@ async function restartServer({ requestId, kimiCandidateAdmission: stagedKimiAdmi
         },
       });
       await writeRestartAck(requestId, "ready", undefined, true, undefined, receipt);
-      appendLog(`Restart request ${requestId}: Paperclip is healthy after ${Math.round(receipt.readyAfterMs!)}ms\n`);
+      appendLog(`Restart request ${requestId}: Orchestrator is healthy after ${Math.round(receipt.readyAfterMs!)}ms\n`);
       activeRestartRequestId = null;
       return;
     } finally { await observer?.close(); }
@@ -415,18 +415,18 @@ async function restartServer({ requestId, kimiCandidateAdmission: stagedKimiAdmi
     await discardCache();
   }
   if (shutdownRequested()) {
-    throw new Error("Wrapper shutdown interrupted the Paperclip restart");
+    throw new Error("Wrapper shutdown interrupted the Orchestrator restart");
   }
 
   if (stagedKimiAdmission) kimiCandidateAdmission = stagedKimiAdmission;
-  appendLog(`Restart request ${requestId}: starting Paperclip\n`);
+  appendLog(`Restart request ${requestId}: starting Orchestrator\n`);
   const replacement = await startServer();
   await waitForHealth(replacement);
   if (shutdownRequested()) {
-    throw new Error("Wrapper shutdown interrupted the Paperclip restart");
+    throw new Error("Wrapper shutdown interrupted the Orchestrator restart");
   }
   await writeRestartAck(requestId, "ready", undefined, discardControllerCache, crashBoundary);
-  appendLog(`Restart request ${requestId}: Paperclip is healthy\n`);
+  appendLog(`Restart request ${requestId}: Orchestrator is healthy\n`);
   activeRestartRequestId = null;
 }
 
@@ -440,7 +440,7 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 }
 
 async function supervise() {
-  const executionIds: string[] = JSON.parse(process.env.PAPERCLIP_RUNNER_E2E_EXECUTION_IDS ?? "[]");
+  const executionIds: string[] = JSON.parse(process.env.ORCHESTRATOR_RUNNER_E2E_EXECUTION_IDS ?? "[]");
   if (executionIds.some(id => id.includes(".legacy-claude.local.") || /\.assistant-claude-(?:haiku|sonnet)\.local\./.test(id))) {
     definedServerEnvironment.PATH = await qualifyLegacyClaudeCli(temporaryRoot, definedServerEnvironment);
   }
@@ -489,12 +489,12 @@ async function supervise() {
 let exitCode = 0;
 let closeCursorCloudCallbackProxy: (() => Promise<void>) | undefined;
 try {
-  if (executionIds.some(id => id.startsWith("cursor-cloud."))) closeCursorCloudCallbackProxy = await startCursorCloudCallbackProxy({ port: Number(required("PAPERCLIP_CURSOR_CLOUD_CALLBACK_PORT")), appPort: Number(port) });
+  if (executionIds.some(id => id.startsWith("cursor-cloud."))) closeCursorCloudCallbackProxy = await startCursorCloudCallbackProxy({ port: Number(required("ORCHESTRATOR_CURSOR_CLOUD_CALLBACK_PORT")), appPort: Number(port) });
   await supervise();
 } catch (error) {
   exitCode = 1;
   const message = error instanceof Error ? error.message : String(error);
-  appendLog(`\nPaperclip E2E server supervisor failed: ${message}\n`);
+  appendLog(`\nOrchestrator E2E server supervisor failed: ${message}\n`);
   if (activeRestartRequestId) {
     try {
       await writeRestartAck(activeRestartRequestId, "failed", message);
@@ -508,7 +508,7 @@ try {
     await recoverFeedbackBeforeShutdown();
     await stopServer.stopAll();
   } catch (stopError) {
-    appendLog(`Failed to stop Paperclip after supervisor failure: ${stopError instanceof Error ? stopError.message : String(stopError)}\n`);
+    appendLog(`Failed to stop Orchestrator after supervisor failure: ${stopError instanceof Error ? stopError.message : String(stopError)}\n`);
   }
 }
 

@@ -33,7 +33,7 @@ describe("durable native provider capacity retry", () => {
   const companyId = randomUUID(), agentId = randomUUID(), otherAgentId = randomUUID();
   const providerDisplayMessage = "Distinctive upstream explanation for the task display only.";
   beforeAll(async () => {
-    vi.stubEnv("PAPERCLIP_SENTRY_RUN_FAILURES", "unexpected");
+    vi.stubEnv("ORCHESTRATOR_SENTRY_RUN_FAILURES", "unexpected");
     temporary = await startEmbeddedPostgresTestDatabase("native-capacity-retry-");
     db = createDb(temporary.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Capacity regression", issuePrefix: "CAP" });
@@ -53,16 +53,16 @@ describe("durable native provider capacity retry", () => {
     const contractInput = buildNativeCompletionContract(issue, { revision: contract.revision });
     await db.insert(nativeRunFinalizations).values({ runId, companyId, issueId, phase: "observed" });
     const execution: NativeExecutionInputV1 = {
-      schema: "paperclip.native-execution-input.v1", binding: { companyId, runId, issueId, agentId, executionWorkspaceId: runId },
+      schema: "orchestrator.native-execution-input.v1", binding: { companyId, runId, issueId, agentId, executionWorkspaceId: runId },
       provider: { kind: "codex", model: "test-model" },
       task: { identifier: issueId, title: issue.title, description: null, prompt: "Continue the task using its history.", workMode: "standard" },
       workspace: { cwd: "/tmp", repoUrl: null, repoRef: null, branchName: null },
       session: { normalizedSessionId: native.normalizedSessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
-      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1", contract: contractInput },
+      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1", contract: contractInput },
       interactionResponses: [], credentialBindings: [],
     };
     await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeExecutionInput: execution } }).where(eq(heartbeatRuns.id, runId));
-    const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "openai", phase: "turn",
+    const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "openai", phase: "turn",
       category: "overloaded", message: providerDisplayMessage, retryability: "transient" };
     const event: PrpEvent = {
       schema: "paperclip.prp.event.v1", runId, normalizedSessionId: native.normalizedSessionId, turnId: native.turnId,
@@ -151,7 +151,7 @@ describe("durable native provider capacity retry", () => {
     await db.insert(issueComments).values({ id: commentId, companyId, issueId, authorUserId: "capacity-owner", authorType: "user", body: "Continue the investigation." });
     const consumedContext = { issueId, wakeCommentId: commentId, wakeCommentIds: [commentId],
       explicitUserContinuation: { previousRunId: olderRunId, commentId },
-      previousRunId: olderRunId, resumeIntent: "continue", paperclipTurnContext: "Previously delivered context" };
+      previousRunId: olderRunId, resumeIntent: "continue", orchestratorTurnContext: "Previously delivered context" };
     await db.insert(heartbeatRuns).values([
       { id: olderRunId, companyId, agentId, status: "failed", contextSnapshot: { issueId } },
       { id: runId, companyId, agentId, responsibleUserId: "capacity-owner", contextSnapshot: consumedContext },
@@ -161,7 +161,7 @@ describe("durable native provider capacity retry", () => {
     expect(retry.contextSnapshot).not.toHaveProperty("explicitUserContinuation");
     expect(retry.contextSnapshot).not.toHaveProperty("wakeCommentId");
     expect(retry.contextSnapshot).not.toHaveProperty("resumeIntent");
-    expect(retry.contextSnapshot).not.toHaveProperty("paperclipTurnContext");
+    expect(retry.contextSnapshot).not.toHaveProperty("orchestratorTurnContext");
     const continuation = await buildExecutionContinuation({ db, companyId, issueId, agentId,
       runId: retry.id, context: retry.contextSnapshot!, summary: null, exposeLowTrustRaw: false });
     expect(continuation).toMatchObject({ trigger: { sourceRunId: runId }, objective: "Continue the investigation.",

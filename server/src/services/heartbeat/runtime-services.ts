@@ -83,9 +83,9 @@ export function prepareHeartbeatRuntimeServiceIntents(input: {
     runtimeServiceCount: runtimeServiceIntents.length,
   });
   if (runtimeServiceIntents.length > 0) {
-    context.paperclipRuntimeServiceIntents = runtimeServiceIntents;
+    context.orchestratorRuntimeServiceIntents = runtimeServiceIntents;
   } else {
-    delete context.paperclipRuntimeServiceIntents;
+    delete context.orchestratorRuntimeServiceIntents;
   }
 }
 
@@ -119,8 +119,8 @@ export async function startHeartbeatRuntimeServices(db: Db, input: RuntimeServic
     recorder: workspaceOperationRecorder,
   });
   if (runtimeServices.length > 0) {
-    context.paperclipRuntimeServices = runtimeServices;
-    context.paperclipRuntimePrimaryUrl =
+    context.orchestratorRuntimeServices = runtimeServices;
+    context.orchestratorRuntimePrimaryUrl =
       runtimeServices.find((service) => readNonEmptyString(service.url))
         ?.url ?? null;
     await db
@@ -148,7 +148,7 @@ export async function startHeartbeatRuntimeServices(db: Db, input: RuntimeServic
     } catch (err) {
       await onLog(
         "stderr",
-        `[paperclip] Failed to post workspace-ready comment: ${err instanceof Error ? err.message : String(err)}\n`,
+        `[orchestrator] Failed to post workspace-ready comment: ${err instanceof Error ? err.message : String(err)}\n`,
       );
     }
   }
@@ -181,8 +181,8 @@ export async function recordHeartbeatAdapterRuntimeServices(db: Db, input: Runti
       ...runtimeServices,
       ...adapterManagedRuntimeServices,
     ];
-    context.paperclipRuntimeServices = combinedRuntimeServices;
-    context.paperclipRuntimePrimaryUrl =
+    context.orchestratorRuntimeServices = combinedRuntimeServices;
+    context.orchestratorRuntimePrimaryUrl =
       combinedRuntimeServices.find((service) =>
         readNonEmptyString(service.url),
       )?.url ?? null;
@@ -206,7 +206,7 @@ export async function recordHeartbeatAdapterRuntimeServices(db: Db, input: Runti
       } catch (err) {
         await onLog(
           "stderr",
-          `[paperclip] Failed to post adapter-managed runtime comment: ${err instanceof Error ? err.message : String(err)}\n`,
+          `[orchestrator] Failed to post adapter-managed runtime comment: ${err instanceof Error ? err.message : String(err)}\n`,
         );
       }
     }

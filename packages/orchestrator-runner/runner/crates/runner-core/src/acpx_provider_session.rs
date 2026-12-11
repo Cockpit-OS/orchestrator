@@ -34,7 +34,7 @@ const MAX_JSON_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 #[serde(rename_all = "kebab-case")]
 pub enum AcpxPermissionMode {
     ApproveAll,
-    ApprovePaperclip,
+    ApproveOrchestrator,
     ApproveReads,
     DenyAll,
 }
@@ -362,7 +362,7 @@ pub struct AcpxProviderSession {
 }
 
 pub(crate) fn goal_is_dormant(projection: &Value) -> bool {
-    projection["schema"] == "paperclip.session_goal.snapshot.v1"
+    projection["schema"] == "orchestrator.session_goal.snapshot.v1"
         && projection["workingNow"].as_bool() == Some(false)
         && projection
             .pointer("/goal/workingNow")
@@ -846,7 +846,7 @@ impl AcpxProviderSession {
                 != Some("ACPX_PROVIDER_PROCESS_LOST")
         {
             let snapshot = event.payload.get("goalAtTerminal").filter(|snapshot| {
-                snapshot["schema"] == "paperclip.session_goal.snapshot.v1"
+                snapshot["schema"] == "orchestrator.session_goal.snapshot.v1"
                     && snapshot["workingNow"] == false
                     && snapshot["providerRevision"]
                         .as_u64()
@@ -1708,7 +1708,7 @@ fn verify_initialize_response(value: &Value, process_id: u32) -> Result<(), Loca
         || value
             .pointer("/capabilities/structuredInput")
             .and_then(Value::as_str)
-            != Some("paperclip.question_set.v1")
+            != Some("orchestrator.question_set.v1")
     {
         return Err(LocalRunnerError::invalid(
             "ACPX sidecar initialization capabilities are invalid",
@@ -1932,7 +1932,7 @@ mod tests {
             ("unknown", false),
         ] {
             let mut projection = json!({
-                "schema":"paperclip.session_goal.snapshot.v1", "workingNow":false,
+                "schema":"orchestrator.session_goal.snapshot.v1", "workingNow":false,
                 "goal":{"status":status,"workingNow":false}
             });
             assert_eq!(goal_is_dormant(&projection), expected, "{status}");
@@ -1970,7 +1970,7 @@ mod tests {
     fn startup_cleanup_failure_keeps_the_validated_provider_cause() {
         use super::*;
         let cause = json!({
-            "schema":"paperclip.provider-failure.v1", "provider":"claude", "phase":"startup",
+            "schema":"orchestrator.provider-failure.v1", "provider":"claude", "phase":"startup",
             "category":"authentication", "message":"Sign in to the provider.", "retryability":"requires_action"
         });
         let original = LocalRunnerError::invalid("ACPX sidecar command session.open was rejected (retryable=false, classification=provider_authentication)")
@@ -2106,9 +2106,9 @@ mod permission_mode_tests {
     use super::AcpxPermissionMode;
 
     #[test]
-    fn paperclip_permission_mode_round_trips_without_widening_legacy_modes() {
+    fn orchestrator_permission_mode_round_trips_without_widening_legacy_modes() {
         for (name, mode) in [
-            ("approve-paperclip", AcpxPermissionMode::ApprovePaperclip),
+            ("approve-orchestrator", AcpxPermissionMode::ApproveOrchestrator),
             ("approve-reads", AcpxPermissionMode::ApproveReads),
             ("approve-all", AcpxPermissionMode::ApproveAll),
             ("deny-all", AcpxPermissionMode::DenyAll),
@@ -2215,7 +2215,7 @@ mod mode_tests {
             (
                 1,
                 prior_events,
-                json!({"schema":"paperclip.session_goal.snapshot.v1","providerRevision":2,"goal":null,"workingNow":false}),
+                json!({"schema":"orchestrator.session_goal.snapshot.v1","providerRevision":2,"goal":null,"workingNow":false}),
             ),
             (
                 2,
@@ -2276,7 +2276,7 @@ mod mode_tests {
             event_type: GeneratedAcpxSidecarEventType::RuntimeGoal,
             run_id: Some("run-1".to_owned()),
             turn_id: None,
-            payload: json!({"schema":"paperclip.session_goal.snapshot.v1","providerRevision":revision,
+            payload: json!({"schema":"orchestrator.session_goal.snapshot.v1","providerRevision":revision,
                 "goal":{"status":status,"workingNow":false},"workingNow":false}),
         }
     }

@@ -32,8 +32,8 @@ import type {
 } from "./protocol/replay-contract.js";
 import {
   NATIVE_RUNTIME_ASSET_SCHEMA,
-  PAPERCLIP_EXECUTION_PROMPT,
-  PAPERCLIP_EXECUTION_PROMPT_REVISION,
+  ORCHESTRATOR_EXECUTION_PROMPT,
+  ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
   canonicalNativeRuntimeContextDigest,
   nativeRuntimePromptDigest,
   type NativeRuntimeContextSnapshot,
@@ -56,7 +56,7 @@ const identity = {
 };
 
 const result: PrpStructuredRunResult = {
-  schema: "paperclip.run_result.v1",
+  schema: "orchestrator.run_result.v1",
   reportedWorkDisposition: "done",
   summary: "Recovered native work completed.",
   completionClaim: {
@@ -81,7 +81,7 @@ const terminal: PrpTerminalState = {
 };
 
 const yieldedResult: PrpStructuredRunResult = {
-  schema: "paperclip.run_result.v1",
+  schema: "orchestrator.run_result.v1",
   reportedWorkDisposition: "yielded",
   summary: "Waiting for the requested response.",
   completionClaim: {
@@ -110,7 +110,7 @@ const yieldedResult: PrpStructuredRunResult = {
 };
 
 const input: NativeExecutionInputV1 = {
-  schema: "paperclip.native-execution-input.v1",
+  schema: "orchestrator.native-execution-input.v1",
   binding: {
     companyId: identity.companyId,
     runId: identity.runId,
@@ -141,7 +141,7 @@ const input: NativeExecutionInputV1 = {
   completionContract: {
     id: "contract-recovery",
     sha256: "contract-recovery-sha",
-    schemaVersion: "paperclip.completion-contract.v1",
+    schemaVersion: "orchestrator.completion-contract.v1",
     contract: {
       revision: "1",
       objective: "Recover native work",
@@ -157,14 +157,14 @@ type RuntimeContextFields = Omit<NativeRuntimeContextSnapshot, "aggregateDigest"
 function preparedInput(): NativeExecutionInputV5 {
   const digest = "0".repeat(64);
   const context = {
-    prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+    prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
     instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: "/runtime/instructions", fileCount: 1, totalBytes: 1 } },
     skills: [], mcp: { assignmentSetId: "none", digest, bindingId: null },
   } satisfies RuntimeContextFields;
   const requirement = input.completionContract.contract.criteria[0]!.requirement;
   const prompt = `${input.task.prompt}\n\n${requirement}`;
   return {
-    ...input, schema: "paperclip.native-execution-input.v5", executionMode: "default", planningContext: null,
+    ...input, schema: "orchestrator.native-execution-input.v5", executionMode: "default", planningContext: null,
     task: { ...input.task, description: requirement, prompt },
     provider: { kind: "codex", model: null, approvalPolicy: "never" },
     runtimeContext: { ...context, aggregateDigest: canonicalNativeRuntimeContextDigest(context) },
@@ -217,7 +217,7 @@ function canonicalTestJson(value: unknown): string {
 const RESTART_LOST_PROCESS_GUIDANCE = "may no longer be running";
 function expectRestartContinuationGuidance(text: string) {
   const events = String(JSON.parse(text).events);
-  expect(events).toContain("This is a resumed session after a Paperclip control-plane restart.");
+  expect(events).toContain("This is a resumed session after a Orchestrator control-plane restart.");
   expect(events).toContain("Shell commands and background processes started in earlier turns " + RESTART_LOST_PROCESS_GUIDANCE);
   expect(events).toContain("check the workspace for the outputs or artifacts");
   expect(events).toContain("If the expected output is missing, re-run the command.");
@@ -269,7 +269,7 @@ describe("executeNativeSession recovery", () => {
       runtimeContext: { ...context, aggregateDigest: canonicalNativeRuntimeContextDigest(context) },
       workspace: { ...input.workspace, cwd: WORKSPACE },
       session: { ...input.session, driverKind: "cursor_cloud_api", lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
-      provider: { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: { schema: "paperclip.cursor-cloud.config.v1", repos: [{ url: "https://github.com/example/fixture" }] } },
+      provider: { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: { schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/example/fixture" }] } },
     };
     const planResult: PrpStructuredRunResult = { ...result, summary: "The requested plan is ready.", artifacts: [{ kind: "native_provider_plan", ref: "<proposed_plan>Keep the requested scope.</proposed_plan>" }] };
     const transport = new FakeCodexTransport();
@@ -297,7 +297,7 @@ describe("executeNativeSession recovery", () => {
       expect(transport.calls.find(call => call.method === "thread/start")?.params.baseInstructions).toContain("Make the plan only. Do not implement it.");
       expect(started.params).not.toHaveProperty("collaborationMode");
       transport.push("turn/started", { threadId: "thread-1", turn: { id: "turn-1", status: "inProgress" } });
-      transport.push("paperclip/runResult", { threadId: "thread-1", turnId: "turn-1", result: planResult });
+      transport.push("orchestrator/runResult", { threadId: "thread-1", turnId: "turn-1", result: planResult });
       transport.push("turn/completed", { threadId: "thread-1", turn: { id: "turn-1", status: "completed", items: [] } });
       await expect(completion).resolves.toMatchObject({ result: planResult, terminal: { runTerminalState: "succeeded" } });
       expect(completeRun).toHaveBeenCalledOnce();
@@ -390,12 +390,12 @@ describe("executeNativeSession recovery", () => {
     void execution.catch(() => undefined);
     await vi.waitFor(() => expect(turnStarts()).toHaveLength(1));
     // Like the RC-60 Claude turns: the continuation ends saying it will wait
-    // for a background command, with no paperclip_finish.
+    // for a background command, with no orchestrator_finish.
     recoveredTransport.push("turn/completed", { threadId: "thread-1", turn: { id: "turn-2", status: "completed", items: [] } });
     await vi.waitFor(() => expect(turnStarts()).toHaveLength(2));
     const disposition = JSON.stringify(turnStarts()[1]!.params);
-    expect(disposition).toContain("Paperclip semantic-result recovery after a restart continuation");
-    recoveredTransport.push("paperclip/runResult", { threadId: "thread-1", turnId: "turn-3", result });
+    expect(disposition).toContain("Orchestrator semantic-result recovery after a restart continuation");
+    recoveredTransport.push("orchestrator/runResult", { threadId: "thread-1", turnId: "turn-3", result });
     recoveredTransport.push("turn/completed", { threadId: "thread-1", turn: { id: "turn-3", status: "completed", items: [] } });
     await expect(execution).resolves.toMatchObject({ result, turnId: "turn-3" });
     expect(completeRun).toHaveBeenCalledOnce();
@@ -434,7 +434,7 @@ describe("executeNativeSession recovery", () => {
     await drainThrough("turn.started");
     const checkpoint = await original.snapshot();
     expect(checkpoint.semanticResult).toBeNull();
-    originalTransport.push("paperclip/runResult", {
+    originalTransport.push("orchestrator/runResult", {
       threadId: "thread-1", turnId: "turn-1", result,
     });
     await drainThrough("run.result.proposed");
@@ -828,7 +828,7 @@ describe("executeNativeSession recovery", () => {
         yield runnerEvent(1, "turn.failed", { status: "failed", error: failure });
         if (!startTurn.mock.calls.length) return;
         // The agent ends the continuation saying it will wait for a
-        // background command, without paperclip_finish.
+        // background command, without orchestrator_finish.
         continuationDone = true;
         yield { ...runnerEvent(2, "turn.completed", { status: "completed", error: null }), turnId: "turn-continuation" };
         if (startTurn.mock.calls.length < 2) return;
@@ -874,12 +874,12 @@ describe("executeNativeSession recovery", () => {
     await expect(execution).resolves.toMatchObject({ result, turnId: "turn-disposition" });
     expect(startTurn).toHaveBeenCalledTimes(2);
     const continuation = startTurn.mock.calls[0]![0] as Parameters<NativeSession["startTurn"]>[0];
-    expect(continuation.message.text).toContain("paperclip_finish");
+    expect(continuation.message.text).toContain("orchestrator_finish");
     expect(continuation.message.text).toContain("background");
     const disposition = startTurn.mock.calls[1]![0] as Parameters<NativeSession["startTurn"]>[0];
     expect(disposition.continuation).toBeUndefined();
-    expect(disposition.message.text).toContain("Paperclip semantic-result recovery");
-    expect(disposition.message.text).toContain("paperclip_finish or paperclip_block");
+    expect(disposition.message.text).toContain("Orchestrator semantic-result recovery");
+    expect(disposition.message.text).toContain("orchestrator_finish or orchestrator_block");
     expect(disposition.message.text).not.toContain(input.task.prompt);
   });
 
@@ -956,7 +956,7 @@ describe("executeNativeSession recovery", () => {
     await startCheckpointHeld;
     expect(startTurn).toHaveBeenCalledTimes(2);
     expect((startTurn.mock.calls[0]![0] as { continuation?: true }).continuation).toBe(true);
-    expect(startTurn.mock.calls[1]![0].message.text).toContain("Paperclip semantic-result recovery after a restart continuation");
+    expect(startTurn.mock.calls[1]![0].message.text).toContain("Orchestrator semantic-result recovery after a restart continuation");
   });
 
   it("never continues task work when a restart loses a compaction turn", async () => {
@@ -1320,13 +1320,13 @@ describe("executeNativeSession recovery", () => {
     const appended: PrpEvent[] = [];
     const digest = "0".repeat(64);
     const context = {
-      prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+      prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
       instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: "/runtime/instructions", fileCount: 1, totalBytes: 1 } },
       skills: [], mcp: { assignmentSetId: "none", digest, bindingId: null },
     } satisfies RuntimeContextFields;
     const completed = await executeNativeSession({
       input: snapshotBeforeUpdate ? {
-        ...input, schema: "paperclip.native-execution-input.v4", executionMode: "default", planningContext: null,
+        ...input, schema: "orchestrator.native-execution-input.v4", executionMode: "default", planningContext: null,
         provider: { kind: "codex", model: null, approvalPolicy: "never" },
         runtimeContext: { ...context, aggregateDigest: canonicalNativeRuntimeContextDigest(context) },
         continuationPrompt: "Say bye",
@@ -1358,7 +1358,7 @@ describe("executeNativeSession recovery", () => {
     const submitted = startTurn.mock.calls[0]![0]!;
     if (snapshotBeforeUpdate) {
       expect(submitted.continuation).toBe(true);
-      expect(JSON.parse(submitted.message.text)).toMatchObject({ schema: "paperclip.native-continuation.v1", events: "Say bye",
+      expect(JSON.parse(submitted.message.text)).toMatchObject({ schema: "orchestrator.native-continuation.v1", events: "Say bye",
         completion: { instruction: expect.stringContaining("Earlier reports belong to earlier turns") } });
     } else {
       expect(submitted).not.toHaveProperty("continuation");
@@ -1853,7 +1853,7 @@ describe("executeNativeSession recovery", () => {
         async *events() {
           yield runnerEvent(1, "turn.started");
           yield runnerEvent(2, "context.compacted", {
-            schema: "paperclip.context.compacted.v1",
+            schema: "orchestrator.context.compacted.v1",
             compactionId: "compaction-1",
             reason: "provider",
             preTokens: null,
@@ -3167,8 +3167,8 @@ describe("executeNativeSession recovery", () => {
     const digest = "0".repeat(64);
     const context = {
       prompt: {
-        revision: PAPERCLIP_EXECUTION_PROMPT_REVISION,
-        text: PAPERCLIP_EXECUTION_PROMPT,
+        revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
+        text: ORCHESTRATOR_EXECUTION_PROMPT,
         digest: nativeRuntimePromptDigest(),
       },
       instructions: {
@@ -3177,7 +3177,7 @@ describe("executeNativeSession recovery", () => {
           schema: NATIVE_RUNTIME_ASSET_SCHEMA,
           digest,
           manifestDigest: digest,
-          rootPath: "/paperclip/context/instructions",
+          rootPath: "/orchestrator/context/instructions",
           fileCount: 1,
           totalBytes: 1,
         },
@@ -3219,7 +3219,7 @@ describe("executeNativeSession recovery", () => {
       executeNativeSession({
         input: {
           ...input,
-          schema: "paperclip.native-execution-input.v3",
+          schema: "orchestrator.native-execution-input.v3",
           executionMode: "default",
           planningContext: null,
           runtimeContext: {
@@ -7797,7 +7797,7 @@ describe("executeNativeSession recovery", () => {
       },
     } as const;
     const context = {
-      prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+      prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
       instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: "/runtime/instructions", fileCount: 1, totalBytes: 1 } },
       skills: [skill],
       mcp: { assignmentSetId: "none", digest, bindingId: null },
@@ -7821,7 +7821,7 @@ describe("executeNativeSession recovery", () => {
       : {
           ...input,
           task: { ...input.task, prompt: "FULL_ASSIGNMENT_CONTEXT\nCURRENT_EVENT_CONTEXT" },
-          schema: "paperclip.native-execution-input.v4" as const,
+          schema: "orchestrator.native-execution-input.v4" as const,
           executionMode: "default" as const,
           planningContext: null,
           provider: { kind: "codex" as const, model: null, approvalPolicy: "never" as const },
@@ -7963,7 +7963,7 @@ describe("executeNativeSession recovery", () => {
       completionContract: executionInput.completionContract.contract,
     });
     expect(replacementEnvelope.schema).toBe(
-      preparedMode ? "paperclip.native-model-envelope.v3" : "paperclip.native-model-envelope.v2",
+      preparedMode ? "orchestrator.native-model-envelope.v3" : "orchestrator.native-model-envelope.v2",
     );
     if (preparedMode) expect(replacementEnvelope.requestedSkills).toEqual(["recovery-skill"]);
     else expect(replacementEnvelope).not.toHaveProperty("requestedSkills");
@@ -8179,7 +8179,7 @@ describe("executeNativeSession recovery", () => {
     expect(recoveryEnvelope.task.prompt).toBe(executionInput.task.prompt);
     if (prepared) {
       expect(recoveryEnvelope).toMatchObject({
-        schema: "paperclip.native-model-envelope.v3",
+        schema: "orchestrator.native-model-envelope.v3",
         constraints: ["Retain the original workspace rule."],
         completionContract: { criteria: [{ id: "objective", source: { id: identity.issueId, location: "task.prompt" } }] },
       });
@@ -9062,7 +9062,7 @@ describe("executeNativeSession recovery", () => {
       payload: {},
     };
     const yielded: PrpStructuredRunResult = {
-      schema: "paperclip.run_result.v1",
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "yielded",
       summary: "Waiting for the requested response.",
       completionClaim: {
@@ -9451,7 +9451,7 @@ describe("executeNativeSession recovery", () => {
     vi.useFakeTimers();
     try {
     const yielded: PrpStructuredRunResult = {
-      schema: "paperclip.run_result.v1",
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "yielded",
       summary: "Waiting for the requested response.",
       completionClaim: {
@@ -9625,7 +9625,7 @@ describe("executeNativeSession recovery", () => {
     vi.useFakeTimers();
     try {
       const questionSet = {
-        schema: "paperclip.question_set.v1" as const,
+        schema: "orchestrator.question_set.v1" as const,
         questions: [
           {
             id: "region",
@@ -9825,7 +9825,7 @@ describe("executeNativeSession recovery", () => {
       status: "pending",
       prompt: "Which region?",
       input: {
-        schema: "paperclip.question_set.v1",
+        schema: "orchestrator.question_set.v1",
         questions: [
           {
             id: "region",
@@ -10058,7 +10058,7 @@ describe("executeNativeSession recovery", () => {
       status: "pending",
       prompt: "Which region?",
       input: {
-        schema: "paperclip.question_set.v1",
+        schema: "orchestrator.question_set.v1",
         questions: [
           {
             id: "region",
@@ -10199,7 +10199,7 @@ describe("executeNativeSession recovery", () => {
       status: "pending",
       prompt: "Which region?",
       input: {
-        schema: "paperclip.question_set.v1",
+        schema: "orchestrator.question_set.v1",
         questions: [
           {
             id: "region",
@@ -10397,7 +10397,7 @@ it("fails preconfigured recovery without replacing a missing provider session", 
     replayEvents: async () => ({ events: [], highestContiguousSourceSeq: 0 }),
   };
   await expect(executeNativeSession({
-    input: { ...preparedInput(), schema: "paperclip.native-execution-input.v7", homeMode: "preconfigured" },
+    input: { ...preparedInput(), schema: "orchestrator.native-execution-input.v7", homeMode: "preconfigured" },
     backend, controlPlane: port, runnerInstanceId: "runner-preconfigured", controlPlaneInstanceId: "control-preconfigured", persistedSession: checkpoint,
   })).rejects.toThrow("native_session_recovery_failed: provider history is missing");
   expect(openSession).not.toHaveBeenCalled();

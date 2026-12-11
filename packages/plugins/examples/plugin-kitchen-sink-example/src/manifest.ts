@@ -17,7 +17,7 @@ const manifest: OrchestratorPluginManifestV1 = {
   version: PLUGIN_VERSION,
   displayName: "Kitchen Sink (Example)",
   description: "Reference plugin that demonstrates the current Orchestrator plugin API surface, UI surfaces, bridge actions, events, jobs, webhooks, tools, local workspace access, and runtime diagnostics in one place.",
-  author: "Paperclip",
+  author: "Orchestrator",
   categories: ["ui", "automation", "workspace", "connector"],
   capabilities: [
     "companies.read",

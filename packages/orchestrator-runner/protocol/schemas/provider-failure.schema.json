@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/provider-failure.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/provider-failure.schema.json",
   "title": "Provider failure",
   "type": "object",
   "required": ["schema", "provider", "phase", "category", "message", "retryability"],
   "properties": {
-    "schema": { "const": "paperclip.provider-failure.v1" },
+    "schema": { "const": "orchestrator.provider-failure.v1" },
     "provider": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_.:/-]+$" },
     "phase": { "enum": ["startup", "turn"] },
     "category": { "enum": ["rate_limit", "quota_exhausted", "authentication", "permission", "model_unavailable", "invalid_request", "overloaded", "timeout", "unknown"] },

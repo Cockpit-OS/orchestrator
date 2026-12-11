@@ -25,12 +25,12 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
   let db: ReturnType<typeof createDb>;
   let home: ReturnType<typeof createIsolatedTestHome>;
   let root: string;
-  const previousHome = process.env.PAPERCLIP_HOME;
+  const previousHome = process.env.ORCHESTRATOR_HOME;
   const companyId = randomUUID(), agentId = randomUUID();
   const compatibility = { configDigest: `sha256:${"a".repeat(64)}`, processConfigDigest: null };
   beforeAll(async () => {
     home = createIsolatedTestHome();
-    process.env.PAPERCLIP_HOME = home.home;
+    process.env.ORCHESTRATOR_HOME = home.home;
     root = await mkdtemp(join(tmpdir(), "native-controller-discovery-"));
     database = await startRecoveryPostgres("native-controller-discovery-");
     db = createDb(database.connectionString);
@@ -41,8 +41,8 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
     await database?.cleanup();
     if (root) await rm(root, { recursive: true, force: true });
     home?.cleanup();
-    if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = previousHome;
+    if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = previousHome;
   });
 
   async function seed() {
@@ -71,7 +71,7 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
     await db.update(heartbeatRuns).set({ status: "succeeded", finishedAt: new Date(), runnerProfileJson: profile }).where(eq(heartbeatRuns.id, runId));
     const scope = { companyId, agentId, issueId, runId, normalizedSessionId: native.normalizedSessionId };
     return { scope, native, profile, snapshot, owner,
-      supervisor: { schema: "paperclip.native-session-supervisor.v1", ...compatibility, snapshot } };
+      supervisor: { schema: "orchestrator.native-session-supervisor.v1", ...compatibility, snapshot } };
   }
 
   it("imports a retained source once, rejects stale input, and resolves it without any local projection", async () => {
@@ -100,7 +100,7 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
     const fixture = await seed(), runId = randomUUID(), environmentId = randomUUID(), leaseId = randomUUID();
     const remoteCwd = join(root, runId, "remote"), providerLeaseId = randomUUID();
     const previous = parseNativeExecutionInput({
-      schema: "paperclip.native-execution-input.v1", provider: { kind: "codex", model: null },
+      schema: "orchestrator.native-execution-input.v1", provider: { kind: "codex", model: null },
       binding: { companyId, agentId, issueId: fixture.scope.issueId, runId: fixture.scope.runId,
         executionWorkspaceId: randomUUID() },
       task: { identifier: "NCD-1", title: "Continue retained work", description: null,
@@ -108,7 +108,7 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
       workspace: { cwd: remoteCwd, repoUrl: null, repoRef: null, branchName: null },
       session: { normalizedSessionId: fixture.scope.normalizedSessionId, driverKind: "codex_app_server",
         protocolVersion: 1, lifecyclePolicy: { mode: "warm", idleTimeoutMs: 60_000 } },
-      completionContract: { id: randomUUID(), sha256: "fixture", schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: randomUUID(), sha256: "fixture", schemaVersion: "orchestrator.completion-contract.v1",
         contract: { revision: "1", objective: "Continue the saved work", criteria: [{ id: "objective", requirement: "Save the result" }] } },
       credentialBindings: [], interactionResponses: [],
     });
@@ -133,7 +133,7 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
     const identity = { runId: fixture.scope.runId, normalizedSessionId: fixture.scope.normalizedSessionId,
       runnerInstanceId: fixture.native.runnerInstanceId, environmentLeaseId: fixture.native.environmentLeaseId,
       turnId: fixture.native.turnId, itemId: fixture.native.itemId };
-    const runnerRoot = join(remoteCwd, ".paperclip-runtime", "paperclip-runner", "sessions",
+    const runnerRoot = join(remoteCwd, ".orchestrator-runtime", "orchestrator-runner", "sessions",
       createHash("sha256").update(fixture.scope.normalizedSessionId).digest("hex"), "runner");
     await mkdir(runnerRoot, { recursive: true });
     await writeFile(join(runnerRoot, "runner-state.json"), JSON.stringify({ ...identity, lifecycle: "ready", outbox: [], pendingTerminalDelivery: null }));
@@ -247,7 +247,7 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
   it.each(["committed", "workspace_finalizing"])("defers a remote warm continuation while its %s predecessor has a finalization lease", async phase => {
     const fixture = await seed(), runId = randomUUID(), environmentId = randomUUID();
     const previous = parseNativeExecutionInput({
-      schema: "paperclip.native-execution-input.v1", provider: { kind: "codex", model: null },
+      schema: "orchestrator.native-execution-input.v1", provider: { kind: "codex", model: null },
       binding: { companyId, agentId, issueId: fixture.scope.issueId, runId: fixture.scope.runId,
         executionWorkspaceId: randomUUID() },
       task: { identifier: "NCD-1", title: "Continue retained execution", description: null,
@@ -255,7 +255,7 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
       workspace: { cwd: "/workspace", repoUrl: null, repoRef: null, branchName: null },
       session: { normalizedSessionId: fixture.scope.normalizedSessionId, driverKind: "codex_app_server",
         protocolVersion: 1, lifecyclePolicy: { mode: "warm", idleTimeoutMs: 60_000 } },
-      completionContract: { id: randomUUID(), sha256: "fixture", schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: randomUUID(), sha256: "fixture", schemaVersion: "orchestrator.completion-contract.v1",
         contract: { revision: "1", objective: "Continue the saved work.", criteria: [{ id: "objective", requirement: "Save the result." }] } },
       credentialBindings: [], interactionResponses: [],
     });

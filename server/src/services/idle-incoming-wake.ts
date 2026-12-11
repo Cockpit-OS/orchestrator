@@ -86,7 +86,7 @@ export async function readIdleIncomingWakeProof(
     remaining();
   };
   if (capability.routes.includes("tenant-api-http-v2")) {
-    const stackId = process.env.PAPERCLIP_CLOUD_STACK_ID;
+    const stackId = process.env.ORCHESTRATOR_CLOUD_STACK_ID;
     if (!stackId || !capability.apiKeyProof) throw new Error("API wake challenge is missing");
     await beforeRead();
     const rows = await tx.execute<{ keyHash: string; expiresAt: Date | null }>(sql`
@@ -103,7 +103,7 @@ export async function readIdleIncomingWakeProof(
     });
   }
   if (capability.routes.includes("mcp-oauth-http-v1")) {
-    const stackId = process.env.PAPERCLIP_CLOUD_STACK_ID;
+    const stackId = process.env.ORCHESTRATOR_CLOUD_STACK_ID;
     if (!stackId || !capability.mcpOAuthProof) throw new Error("MCP wake challenge is missing");
     proof.mcp = await readIdleMcpSleepProof(tx, input.receiverOwner, { stackId, ownerId: input.ownerId,
       capabilityGeneration: capability.generation, challenge: capability.mcpOAuthProof.challenge, now: inspectionNow, budget: { beforeRead, check: () => { remaining(); } } });

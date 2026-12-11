@@ -11,8 +11,8 @@ import {
 } from "@cursor/sdk";
 import type { AdapterExecutionContext, AdapterExecutionResult, AdapterInvocationMeta } from "@cockpit-orchestrator/adapter-utils";
 import {
-  DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE,
-  DEFAULT_PAPERCLIP_CONVERSATION_PROMPT_TEMPLATE,
+  DEFAULT_ORCHESTRATOR_AGENT_PROMPT_TEMPLATE,
+  DEFAULT_ORCHESTRATOR_CONVERSATION_PROMPT_TEMPLATE,
   asBoolean,
   asString,
   buildOrchestratorEnv,
@@ -114,13 +114,13 @@ function buildWakeEnv(ctx: AdapterExecutionContext, configEnv: Record<string, st
     // just like a managed local host (see doc/AGENT-IDENTITY.md).
     ...buildOrchestratorEnv(agent, ctx.agentIdentity),
     ...buildRuntimeToolsEnv(ctx.runtimeTools),
-    PAPERCLIP_RUN_ID: runId,
+    ORCHESTRATOR_RUN_ID: runId,
   };
-  // PAPERCLIP_API_KEY is never accepted from config — the harness-minted run
+  // ORCHESTRATOR_API_KEY is never accepted from config — the harness-minted run
   // token is the only source of Orchestrator API identity.
-  delete env.PAPERCLIP_API_KEY;
+  delete env.ORCHESTRATOR_API_KEY;
   // Wake context travels in the prompt; a configured copy can exceed spawn limits.
-  delete env.PAPERCLIP_WAKE_PAYLOAD_JSON;
+  delete env.ORCHESTRATOR_WAKE_PAYLOAD_JSON;
 
   const wakeTaskId = trimNullable(context.taskId) ?? trimNullable(context.issueId);
   const wakeReason = trimNullable(context.wakeReason);
@@ -132,40 +132,40 @@ function buildWakeEnv(ctx: AdapterExecutionContext, configEnv: Record<string, st
     : [];
   const issueWorkMode = readOrchestratorIssueWorkModeFromContext(context);
 
-  if (wakeTaskId) env.PAPERCLIP_TASK_ID = wakeTaskId;
-  if (wakeReason) env.PAPERCLIP_WAKE_REASON = wakeReason;
-  if (wakeCommentId) env.PAPERCLIP_WAKE_COMMENT_ID = wakeCommentId;
-  if (approvalId) env.PAPERCLIP_APPROVAL_ID = approvalId;
-  if (approvalStatus) env.PAPERCLIP_APPROVAL_STATUS = approvalStatus;
-  if (linkedIssueIds.length > 0) env.PAPERCLIP_LINKED_ISSUE_IDS = linkedIssueIds.join(",");
-  if (issueWorkMode) env.PAPERCLIP_ISSUE_WORK_MODE = issueWorkMode;
+  if (wakeTaskId) env.ORCHESTRATOR_TASK_ID = wakeTaskId;
+  if (wakeReason) env.ORCHESTRATOR_WAKE_REASON = wakeReason;
+  if (wakeCommentId) env.ORCHESTRATOR_WAKE_COMMENT_ID = wakeCommentId;
+  if (approvalId) env.ORCHESTRATOR_APPROVAL_ID = approvalId;
+  if (approvalStatus) env.ORCHESTRATOR_APPROVAL_STATUS = approvalStatus;
+  if (linkedIssueIds.length > 0) env.ORCHESTRATOR_LINKED_ISSUE_IDS = linkedIssueIds.join(",");
+  if (issueWorkMode) env.ORCHESTRATOR_ISSUE_WORK_MODE = issueWorkMode;
   if (authToken) {
-    env.PAPERCLIP_API_KEY = authToken;
+    env.ORCHESTRATOR_API_KEY = authToken;
   }
 
   // cursor_cloud runs remotely in Cursor's cloud and is intentionally not
   // issued an Orchestrator run JWT (registry: supportsLocalAgentJwt=false).
-  // buildOrchestratorEnv always sets PAPERCLIP_API_URL, defaulting to the local
+  // buildOrchestratorEnv always sets ORCHESTRATOR_API_URL, defaulting to the local
   // runtime host — which a remote worker can neither reach nor authenticate
   // against, so any agent-initiated Orchestrator API call would fail with a 401
   // (or be unreachable) and add noise. When there is no usable key, drop the
-  // callback wiring so cloud-side Paperclip tools degrade to a clean no-op.
+  // callback wiring so cloud-side Orchestrator tools degrade to a clean no-op.
   // Run results are delivered server-side via the Cursor Agent SDK (getRun /
   // wait), not through this callback, so nothing is lost.
-  if (!trimNullable(env.PAPERCLIP_API_KEY)) {
-    delete env.PAPERCLIP_API_URL;
-    delete env.PAPERCLIP_API_BRIDGE_MODE;
+  if (!trimNullable(env.ORCHESTRATOR_API_KEY)) {
+    delete env.ORCHESTRATOR_API_URL;
+    delete env.ORCHESTRATOR_API_BRIDGE_MODE;
   }
 
   const workspace = parseObject(context.paperclipWorkspace);
   const workspaceMappings: Array<[string, unknown]> = [
-    ["PAPERCLIP_WORKSPACE_CWD", workspace.cwd],
-    ["PAPERCLIP_WORKSPACE_SOURCE", workspace.source],
-    ["PAPERCLIP_WORKSPACE_ID", workspace.workspaceId],
-    ["PAPERCLIP_WORKSPACE_REPO_URL", workspace.repoUrl],
-    ["PAPERCLIP_WORKSPACE_REPO_REF", workspace.repoRef],
-    ["PAPERCLIP_WORKSPACE_BRANCH", workspace.branch],
-    ["PAPERCLIP_WORKSPACE_WORKTREE_PATH", workspace.worktreePath],
+    ["ORCHESTRATOR_WORKSPACE_CWD", workspace.cwd],
+    ["ORCHESTRATOR_WORKSPACE_SOURCE", workspace.source],
+    ["ORCHESTRATOR_WORKSPACE_ID", workspace.workspaceId],
+    ["ORCHESTRATOR_WORKSPACE_REPO_URL", workspace.repoUrl],
+    ["ORCHESTRATOR_WORKSPACE_REPO_REF", workspace.repoRef],
+    ["ORCHESTRATOR_WORKSPACE_BRANCH", workspace.branch],
+    ["ORCHESTRATOR_WORKSPACE_WORKTREE_PATH", workspace.worktreePath],
     ["AGENT_HOME", workspace.agentHome],
   ];
   for (const [key, value] of workspaceMappings) {
@@ -205,7 +205,7 @@ async function buildInstructionsPrefix(
     const reason = err instanceof Error ? err.message : String(err);
     await onLog(
       "stderr",
-      `[paperclip] Warning: could not read agent instructions file "${instructionsFilePath}": ${reason}\n`,
+      `[orchestrator] Warning: could not read agent instructions file "${instructionsFilePath}": ${reason}\n`,
     );
     return {
       prefix: "",
@@ -219,12 +219,12 @@ async function buildInstructionsPrefix(
 
 function renderOrchestratorEnvNote(env: Record<string, string>): string {
   const keys = Object.keys(env)
-    .filter((key) => key.startsWith("PAPERCLIP_"))
+    .filter((key) => key.startsWith("ORCHESTRATOR_"))
     .sort();
   if (keys.length === 0) return "";
   return [
     "Orchestrator runtime note:",
-    `The following PAPERCLIP_* environment variables are available in the cloud agent shell: ${keys.join(", ")}`,
+    `The following ORCHESTRATOR_* environment variables are available in the cloud agent shell: ${keys.join(", ")}`,
     "Use them directly instead of assuming they are absent.",
   ].join("\n");
 }
@@ -407,8 +407,8 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     : null);
   const canReuseSession = sessionMatches(session, envType, envName, repos);
   const promptTemplate = asString(config.promptTemplate, context.conversationMode === true
-    ? DEFAULT_PAPERCLIP_CONVERSATION_PROMPT_TEMPLATE
-    : DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE);
+    ? DEFAULT_ORCHESTRATOR_CONVERSATION_PROMPT_TEMPLATE
+    : DEFAULT_ORCHESTRATOR_AGENT_PROMPT_TEMPLATE);
   const bootstrapPromptTemplate = asString(config.bootstrapPromptTemplate, "");
   const templateData = {
     agentId: agent.id,
@@ -443,7 +443,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     orchestratorEnvNote,
     renderedPrompt,
   ]);
-  const sessionHandoffNote = asString(context.paperclipSessionHandoffMarkdown, "").trim();
+  const sessionHandoffNote = asString(context.orchestratorSessionHandoffMarkdown, "").trim();
   const finalPrompt = joinPromptSections([prompt, sessionHandoffNote]);
   const promptMetrics = {
     promptChars: finalPrompt.length,
@@ -456,7 +456,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
 
   const agentOptions = buildAgentOptions({
     apiKey,
-    name: `Paperclip ${agent.name}`,
+    name: `Orchestrator ${agent.name}`,
     model,
     envType,
     envName,

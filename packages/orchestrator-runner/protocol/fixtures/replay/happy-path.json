@@ -159,7 +159,7 @@
       "priority": 0,
       "emittedAt": "2026-08-07T12:00:00.090Z",
       "payload": {
-        "schema": "paperclip.run_result.v1",
+        "schema": "orchestrator.run_result.v1",
         "reportedWorkDisposition": "done",
         "summary": "The scripted run completed successfully.",
         "completionClaim": {
@@ -213,7 +213,7 @@
   ],
   "requests": [],
   "result": {
-    "schema": "paperclip.run_result.v1",
+    "schema": "orchestrator.run_result.v1",
     "reportedWorkDisposition": "done",
     "summary": "The scripted run completed successfully.",
     "completionClaim": {

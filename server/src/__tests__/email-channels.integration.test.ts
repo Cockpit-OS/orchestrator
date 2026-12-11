@@ -77,16 +77,16 @@ import { toolAccessService } from "../services/tool-access.js";
 import { emailSendSchema } from "@cockpit-orchestrator/shared";
 import { chatChannelService } from "../services/chat-channels.js";
 
-const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_EMAIL_TEST_DATABASE_URL");
+const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_EMAIL_TEST_DATABASE_URL");
 
 describe("AgentMail durable email pipeline", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   const folder = mkdtempSync(path.join(os.tmpdir(), "orchestrator-email-"));
-  const previous = process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE;
+  const previous = process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE;
   const services: EmailChannelService[] = [];
   beforeAll(async () => {
-    process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE = path.join(
+    process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE = path.join(
       folder,
       "master.key",
     );
@@ -122,8 +122,8 @@ describe("AgentMail durable email pipeline", () => {
     await db?.$client.end({ timeout: 1 });
     await database?.cleanup();
     if (previous === undefined)
-      delete process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE;
-    else process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE = previous;
+      delete process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE;
+    else process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE = previous;
     rmSync(folder, { recursive: true, force: true });
   });
   it("installs one connector skill and provider tools only for the assigned agent", async () => {
@@ -135,23 +135,23 @@ describe("AgentMail durable email pipeline", () => {
     const base = { paperclipSkillSync: { desiredSkills: [] } };
     const configured = await applyConnectorSkills(base, [], assignments);
     expect(base.paperclipSkillSync.desiredSkills).toEqual([]);
-    expect(resolveOrchestratorDesiredSkillNames(configured, configured.paperclipRuntimeSkills)).toEqual(["paperclipai/paperclip/agentmail"]);
-    expect(resolveLegacyOrchestratorDesiredSkillNames(configured, configured.paperclipRuntimeSkills)).toContain("paperclipai/paperclip/agentmail");
-    const markdown = readFileSync(path.join(configured.paperclipRuntimeSkills[0].source, "SKILL.md"), "utf8");
+    expect(resolveOrchestratorDesiredSkillNames(configured, configured.orchestratorRuntimeSkills)).toEqual(["cockpit-os/orchestrator/agentmail"]);
+    expect(resolveLegacyOrchestratorDesiredSkillNames(configured, configured.orchestratorRuntimeSkills)).toContain("cockpit-os/orchestrator/agentmail");
+    const markdown = readFileSync(path.join(configured.orchestratorRuntimeSkills[0].source, "SKILL.md"), "utf8");
     expect(markdown).toContain(f.endpointId);
     expect(markdown).toContain("agentmail_send");
     expect(markdown).not.toContain("test-key");
     for (const adapterType of ["cursor_local", "gemini_local", "opencode_local", "pi_local", "codex_local"]) {
       const delivery = await prepareConnectorSkillDelivery(configured, adapterType);
-      expect(delivery.config.paperclipRuntimeSkills).toEqual([]);
-      expect(delivery.config.paperclipConnectorSkillDigest).toBe(configured.paperclipConnectorSkillDigest);
+      expect(delivery.config.orchestratorRuntimeSkills).toEqual([]);
+      expect(delivery.config.orchestratorConnectorSkillDigest).toBe(configured.orchestratorConnectorSkillDigest);
       for (const resumedSession of [false, true]) {
         expect(renderOrchestratorWakePrompt({ connectorSkillInstructions: delivery.instructions }, { resumedSession })).toContain(f.endpointId);
       }
     }
     const nativeDelivery = await prepareConnectorSkillDelivery(configured, "paperclip_runner");
     expect(nativeDelivery.instructions).toBe("");
-    expect(nativeDelivery.config.paperclipRuntimeSkills).toHaveLength(1);
+    expect(nativeDelivery.config.orchestratorRuntimeSkills).toHaveLength(1);
     const authority = new OrchestratorRunnerToolAuthority(db, { ...binding, issueId: randomUUID(), runId: randomUUID(), connectorAssignments: assignments });
     expect(authority.definitions().filter((tool) => String(tool.name).startsWith("agentmail_")).map((tool) => tool.name)).toEqual([
       "agentmail_inboxes", "agentmail_read_thread", "agentmail_send", "agentmail_delivery",
@@ -159,9 +159,9 @@ describe("AgentMail durable email pipeline", () => {
     expect(authority.definitions().some((tool) => tool.name === "task_email")).toBe(false);
     expect(await resolveConnectorAssignments(db, { ...binding, agentId: randomUUID() })).toEqual([]);
     expect(await resolveConnectorAssignments(db, { ...binding, companyId: randomUUID() })).toEqual([]);
-    const disconnected = await applyConnectorSkills(configured, configured.paperclipRuntimeSkills, []);
-    expect(disconnected.paperclipRuntimeSkills).toEqual([]);
-    expect(disconnected.paperclipConnectorSkillDigest).toBeNull();
+    const disconnected = await applyConnectorSkills(configured, configured.orchestratorRuntimeSkills, []);
+    expect(disconnected.orchestratorRuntimeSkills).toEqual([]);
+    expect(disconnected.orchestratorConnectorSkillDigest).toBeNull();
     expect(resolveOrchestratorDesiredSkillNames(disconnected, [])).toEqual([]);
     expect(new OrchestratorRunnerToolAuthority(db, { ...binding, issueId: randomUUID(), runId: randomUUID() }).definitions().some((tool) => String(tool.name).startsWith("agentmail_"))).toBe(false);
     const snapshot = annotateConnectorSkills({ adapterType: "codex_local", supported: true, mode: "ephemeral", desiredSkills: [assignments[0].skillKey], entries: [{ key: assignments[0].skillKey, runtimeName: "agentmail", desired: true, managed: true, state: "configured" }], warnings: [] }, assignments);
@@ -184,11 +184,11 @@ describe("AgentMail durable email pipeline", () => {
     const assignments = await resolveConnectorAssignments(db, binding);
     expect(assignments).toHaveLength(1);
     expect(assignments[0].resources).toHaveLength(2);
-    const after = await applyConnectorSkills(before, before.paperclipRuntimeSkills, assignments);
-    expect(after.paperclipRuntimeSkills).toHaveLength(1);
-    expect(after.paperclipConnectorSkillDigest).not.toBe(before.paperclipConnectorSkillDigest);
-    expect(after.paperclipRuntimeSkills[0].source).not.toBe(before.paperclipRuntimeSkills[0].source);
-    const markdown = readFileSync(path.join(after.paperclipRuntimeSkills[0].source, "SKILL.md"), "utf8");
+    const after = await applyConnectorSkills(before, before.orchestratorRuntimeSkills, assignments);
+    expect(after.orchestratorRuntimeSkills).toHaveLength(1);
+    expect(after.orchestratorConnectorSkillDigest).not.toBe(before.orchestratorConnectorSkillDigest);
+    expect(after.orchestratorRuntimeSkills[0].source).not.toBe(before.orchestratorRuntimeSkills[0].source);
+    const markdown = readFileSync(path.join(after.orchestratorRuntimeSkills[0].source, "SKILL.md"), "utf8");
     expect(markdown).toContain(first.address);
     expect(markdown).toContain(second.address);
     await second.service.control(extra.id, "remove", { userId: "email-board" });
@@ -328,7 +328,7 @@ describe("AgentMail durable email pipeline", () => {
     const service = emailChannelService(db, {
       heartbeat: { wakeup },
       fetch: fetcher,
-      publicBaseUrl: "https://paperclip.example.test",
+      publicBaseUrl: "https://orchestrator.example.test",
       createSocket,
       storage,
     });
@@ -1434,7 +1434,7 @@ describe("AgentMail durable email pipeline", () => {
       username: "ralph", domain: "agentmail.to", receiveMode: "websocket", idempotencyKey: id };
     const route = `/api/companies/${f.companyId}/email/inboxes`;
     const failure = await request(server).post(route).send(input).expect(failedOperation === "address_taken" ? 409 : 422);
-    expect(failure.body.error).toContain(failedOperation === "address_taken" ? "already in use" : "AgentMail did not allow Paperclip");
+    expect(failure.body.error).toContain(failedOperation === "address_taken" ? "already in use" : "AgentMail did not allow Orchestrator");
     expect(failure.body.details).toMatchObject({ providerStatus: 403, operation: failedOperation === "address_taken" ? "create_inbox" : failedOperation });
     expect(failure.text).not.toMatch(/private provider denial|organization-test-key|Internal server error/);
     const [draft] = await db.select().from(chatEndpoints).where(eq(chatEndpoints.id, id));
@@ -1489,7 +1489,7 @@ describe("AgentMail durable email pipeline", () => {
     const inbox = await f.service.setup(f.companyId, { assignedAgentId: f.agentId,
       credentialConnectionId: account.id, receiveMode: "websocket", idempotencyKey: id }, actor);
     expect(createdInboxes).toEqual(scope === "organization"
-      ? [{ display_name: "Email agent", client_id: `paperclip-${id}` }] : []);
+      ? [{ display_name: "Email agent", client_id: `orchestrator-${id}` }] : []);
     const retry = await f.service.setup(f.companyId, { assignedAgentId: f.agentId,
       credentialConnectionId: account.id, receiveMode: "websocket", idempotencyKey: id }, actor);
     expect(retry.connectionId).toBe(inbox.connectionId);

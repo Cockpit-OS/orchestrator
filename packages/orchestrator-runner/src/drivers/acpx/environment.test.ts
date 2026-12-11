@@ -25,11 +25,11 @@ describe("ACPX launch environment", () => {
   });
   it("keeps explicit Claude managed-command transport without forwarding GitHub credentials", () => {
     const helpers = { PATH: "/managed:/usr/bin", BASH_ENV: "/managed/.bashrc", ZDOTDIR: "/managed",
-      GH_CONFIG_DIR: "/managed", PAPERCLIP_GITHUB_LAUNCHER_DIR: "/managed",
-      PAPERCLIP_GITHUB_BROKER_URL: "http://127.0.0.1:3210", PAPERCLIP_GITHUB_BROKER_TOKEN: "session-capability",
-      PAPERCLIP_GITHUB_BRIDGE_TOKEN: "bridge-capability" };
+      GH_CONFIG_DIR: "/managed", ORCHESTRATOR_GITHUB_LAUNCHER_DIR: "/managed",
+      ORCHESTRATOR_GITHUB_BROKER_URL: "http://127.0.0.1:3210", ORCHESTRATOR_GITHUB_BROKER_TOKEN: "session-capability",
+      ORCHESTRATOR_GITHUB_BRIDGE_TOKEN: "bridge-capability" };
     const source = { ...helpers, GH_TOKEN: "host-secret", GITHUB_TOKEN: "host-secret",
-      PAPERCLIP_GIT_TOKEN: "host-secret", NODE_OPTIONS: "--require=untrusted" };
+      ORCHESTRATOR_GIT_TOKEN: "host-secret", NODE_OPTIONS: "--require=untrusted" };
     expect(createSanitizedAcpxSpawnInput(source, "claude").env).toEqual({ ...helpers, ...claudeLauncherEnv });
     for (const [key, value] of Object.entries(helpers)) vi.stubEnv(key, value);
     const ambient = createSanitizedAcpxSpawnInput(undefined, "claude").env;
@@ -38,31 +38,31 @@ describe("ACPX launch environment", () => {
       expect(ambient).not.toHaveProperty(key);
       expect(sibling).not.toHaveProperty(key);
     }
-    const { PAPERCLIP_GITHUB_LAUNCHER_DIR: _launcher, ...withoutLauncher } = source;
+    const { ORCHESTRATOR_GITHUB_LAUNCHER_DIR: _launcher, ...withoutLauncher } = source;
     expect(createSanitizedAcpxSpawnInput(withoutLauncher, "claude").env).toEqual({ PATH: helpers.PATH, ...claudeLauncherEnv });
-    for (const [key, value] of Object.entries(helpers).filter(([key]) => key.startsWith("PAPERCLIP_GITHUB_"))) {
+    for (const [key, value] of Object.entries(helpers).filter(([key]) => key.startsWith("ORCHESTRATOR_GITHUB_"))) {
       expect(configuredEnvironmentProjection({ [key]: value })).not.toHaveProperty(key);
       expect(() => createSanitizedAcpxSpawnInput({ [key]: value, [CONFIGURED_ENVIRONMENT_KEYS]: JSON.stringify([key]) }, "claude")).toThrow("configured environment");
     }
   });
   it("does not inherit ambient prepared storage", () => {
-    vi.stubEnv("PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME", "/ambient/claude");
+    vi.stubEnv("ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME", "/ambient/claude");
     vi.stubEnv("CLAUDE_CONFIG_DIR", "/ambient/claude");
-    vi.stubEnv("PAPERCLIP_RUNNER_HOME_MODE", undefined);
+    vi.stubEnv("ORCHESTRATOR_RUNNER_HOME_MODE", undefined);
     const launch = createSanitizedAcpxSpawnInput(undefined, "claude").env;
-    expect(launch.PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME).toBeUndefined();
+    expect(launch.ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME).toBeUndefined();
     expect(launch.CLAUDE_CONFIG_DIR).toBeUndefined();
   });
   it.each([undefined, "/ignored/claude"])("derives Claude's config directory from prepared storage over %s", configured => {
-    const environment = { PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME: "/prepared/claude", ...(configured ? {CLAUDE_CONFIG_DIR: configured} : {}) };
+    const environment = { ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME: "/prepared/claude", ...(configured ? {CLAUDE_CONFIG_DIR: configured} : {}) };
     const launch = createSanitizedAcpxSpawnInput(environment, "claude").env;
     expect(launch.CLAUDE_CONFIG_DIR).toBe("/prepared/claude");
-    expect(launch.PAPERCLIP_RUNNER_HOME_MODE).toBeUndefined();
+    expect(launch.ORCHESTRATOR_RUNNER_HOME_MODE).toBeUndefined();
     expect(launch.ACPX_CLAUDE_INCLUDE_USER_SETTINGS).toBeUndefined();
     expect(environment.CLAUDE_CONFIG_DIR).toBe(configured);
   });
   it.each(["claude", "kimi"] as const)("retains %s Runner notification discovery while denying task-supplied overrides", agent => {
-    for (const key of ["PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT", "PAPERCLIP_RUNTIME_NOTIFICATION_HELPER"]) {
+    for (const key of ["ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT", "ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER"]) {
       expect(createSanitizedAcpxSpawnInput({ [key]: "/private/runner/context" }, agent).env[key]).toBe("/private/runner/context");
       expect(configuredEnvironmentProjection({ [key]: "/caller/override" })).not.toHaveProperty(key);
     }
@@ -97,7 +97,7 @@ describe("ACPX launch environment", () => {
       CLAUDE_CODE_USE_BEDROCK: "1", AWS_REGION: "us-east-1",
       AWS_BEARER_TOKEN_BEDROCK: "bedrock-key",
       AWS_ACCESS_KEY_ID: "general-aws-key", AWS_SECRET_ACCESS_KEY: "general-aws-secret", AWS_SESSION_TOKEN: "general-aws-session",
-      PAPERCLIP_AI_PROVIDER_KEY: "codex-key", UNRELATED_SECRET: "private",
+      ORCHESTRATOR_AI_PROVIDER_KEY: "codex-key", UNRELATED_SECRET: "private",
     };
     expect(createSanitizedAcpxSpawnInput(source, "claude").env).toEqual({
       ANTHROPIC_BASE_URL: source.ANTHROPIC_BASE_URL,
@@ -105,7 +105,7 @@ describe("ACPX launch environment", () => {
       AWS_REGION: "us-east-1", AWS_BEARER_TOKEN_BEDROCK: "bedrock-key",
       ...claudeLauncherEnv,
     });
-    expect(createSanitizedAcpxSpawnInput(source, "codex").env).toEqual({ PAPERCLIP_AI_PROVIDER_KEY: "codex-key" });
+    expect(createSanitizedAcpxSpawnInput(source, "codex").env).toEqual({ ORCHESTRATOR_AI_PROVIDER_KEY: "codex-key" });
     expect(createSanitizedAcpxSpawnInput(source, "cursor").env).toEqual({});
   });
 
@@ -117,10 +117,10 @@ describe("ACPX launch environment", () => {
       OPENAI_API_KEY: "openai-secret",
       ANTHROPIC_API_KEY: "anthropic-secret",
       OPENROUTER_API_KEY: "openrouter-secret",
-      PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET:
+      ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET:
         '{"tokens":{"access_token":"managed-secret"}}',
-      PAPERCLIP_RUNNER_BOOTSTRAP_TICKET: "transport-secret",
-      PAPERCLIP_NATIVE_MCP_TOKEN: "bridge-secret",
+      ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET: "transport-secret",
+      ORCHESTRATOR_NATIVE_MCP_TOKEN: "bridge-secret",
       UNRELATED_SECRET: "not-visible",
     };
 
@@ -146,9 +146,9 @@ describe("ACPX launch environment", () => {
       OPENAI_API_KEY: "openai-secret",
       ANTHROPIC_API_KEY: "anthropic-secret",
     });
-    expect(codex.env).not.toHaveProperty("PAPERCLIP_NATIVE_MCP_TOKEN");
+    expect(codex.env).not.toHaveProperty("ORCHESTRATOR_NATIVE_MCP_TOKEN");
     expect(codex.env).not.toHaveProperty(
-      "PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET",
+      "ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET",
     );
     expect(Object.isFrozen(codex)).toBe(true);
     expect(Object.isFrozen(codex.env)).toBe(true);
@@ -186,18 +186,18 @@ describe("ACPX launch environment", () => {
       KIMI_CODE_HOME: "/unselected/home",
     };
     const source = { ...configuredEnvironmentProjection({ ...overrides, CUSTOM_SETTING: "allowed" }),
-      KIMI_API_KEY: "selected-code-key", PAPERCLIP_NATIVE_MCP_NAME: "assigned",
-      PAPERCLIP_NATIVE_MCP_URL: "https://assigned.example/mcp", PAPERCLIP_NATIVE_MCP_TOKEN: "controller-only" };
+      KIMI_API_KEY: "selected-code-key", ORCHESTRATOR_NATIVE_MCP_NAME: "assigned",
+      ORCHESTRATOR_NATIVE_MCP_URL: "https://assigned.example/mcp", ORCHESTRATOR_NATIVE_MCP_TOKEN: "controller-only" };
     const binding = createAcpxCredentialBinding(source, "kimi", "session-1")!;
     const sidecar = createAcpxSidecarHostEnvironment({ ...source, [ACPX_CREDENTIAL_BINDING_ENV]: binding }, "kimi", "session-1");
     for (const environment of [sidecar, createSanitizedAcpxSpawnInput(source, "kimi").env,
       createSanitizedAcpxSpawnInput(sidecar, "kimi").env]) {
       for (const name of Object.keys(overrides)) expect(environment).not.toHaveProperty(name);
       expect(environment).toMatchObject({ KIMI_API_KEY: "selected-code-key", CUSTOM_SETTING: "allowed",
-        PAPERCLIP_NATIVE_MCP_NAME: "assigned", PAPERCLIP_NATIVE_MCP_URL: "https://assigned.example/mcp" });
+        ORCHESTRATOR_NATIVE_MCP_NAME: "assigned", ORCHESTRATOR_NATIVE_MCP_URL: "https://assigned.example/mcp" });
       expect(JSON.parse(environment[CONFIGURED_ENVIRONMENT_KEYS]!)).toEqual(["CUSTOM_SETTING"]);
     }
-    expect(createSanitizedAcpxSpawnInput(source, "kimi").env).not.toHaveProperty("PAPERCLIP_NATIVE_MCP_TOKEN");
+    expect(createSanitizedAcpxSpawnInput(source, "kimi").env).not.toHaveProperty("ORCHESTRATOR_NATIVE_MCP_TOKEN");
   });
 
   it.each([

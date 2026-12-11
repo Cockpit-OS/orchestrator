@@ -39,7 +39,7 @@ test("refresh uses medians, removes obsolete paths and refuses partial lane cove
 });
 
 test("only successful same-repository master push verification can supply weights", () => {
-  const run = { repository: { id: 1170821064, full_name: "paperclipai/paperclip" }, head_repository: { id: 1170821064 },
+  const run = { repository: { id: 1170821064, full_name: "Cockpit-OS/orchestrator" }, head_repository: { id: 1170821064 },
     head_branch: "master", event: "push", path: ".github/workflows/cloud-readiness.yml", status: "completed",
     conclusion: "success", head_sha: "a".repeat(40), id: 1, run_attempt: 1 };
   validateRun(run);

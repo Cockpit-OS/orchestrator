@@ -7,7 +7,7 @@ Canonical branch: `codex/codex-runner-default`. Delivery:
 The published baseline `ea6c8eb5e16d61111968f633a66748b397b64a3e` has
 53 successful hosted checks, two conditional Storybook skips, required verify
 and E2E passes, fresh 5/5 review and 30 resolved threads. Its
-[package qualification](https://github.com/paperclipai/paperclip/actions/runs/38478290686)
+[package qualification](https://github.com/Cockpit-OS/orchestrator/actions/runs/38478290686)
 passes all four native producers and clean Apple Silicon, Intel Mac and Linux
 ARM64 consumers. All 18 package source manifests and binary hashes match; no
 Codex payload is bundled. The isolated Apple Silicon install and zero-turn native
@@ -17,7 +17,7 @@ of the new repairs. Linux remains GNU libc 2.39 or newer on x64/AArch64; Windows
 Alpine and 32-bit ARM stay deferred. No warm-cache speedup or paid ARM task is
 claimed. Docker, Cargo and native builds remain remote.
 
-The [single baseline managed attempt](https://github.com/paperclipai/paperclip/actions/runs/38478333712)
+The [single baseline managed attempt](https://github.com/Cockpit-OS/orchestrator/actions/runs/38478333712)
 fails completion reporting and the physical child-file assertion; its
 [existing report](https://d1p6rlowie26tp.cloudfront.net/runner-e2e/campaigns/gha-38478333712-1/index.html)
 remains red. Two runs execute provider turns. A third callback is falsely marked
@@ -197,8 +197,8 @@ onboarding, credentials, workspace, DB, CLI or packaging source relative to 578.
 The isolated GitHub review-heading change and Storybook build preparation retain
 their incoming master source. Fresh published-head CI/review is still required.
 
-Literal 578 [remote package qualification](https://github.com/paperclipai/paperclip/actions/runs/38464237723)
-has completed successfully. The [single managed onboarding attempt](https://github.com/paperclipai/paperclip/actions/runs/38464212481)
+Literal 578 [remote package qualification](https://github.com/Cockpit-OS/orchestrator/actions/runs/38464237723)
+has completed successfully. The [single managed onboarding attempt](https://github.com/Cockpit-OS/orchestrator/actions/runs/38464212481)
 passes automatic selection, saved environment qualification, native authentication,
 hire and reload, then completes two successful native runs with session continuity.
 It fails the accepted-child assertion: the model puts its document/file on the
@@ -218,13 +218,13 @@ and no production deployment, default promotion or timer is authorized here.
 Published `e301c68d645eabd9fa7ae3a9450a460f6d2d0439` passes required CI with
 52 successes and two conditional skips. Its fresh review finds one linked-login
 setup defect. Literal executable source `6c0eca871616a110954553d6ff971e7655c85f93`
-passes [remote package qualification](https://github.com/paperclipai/paperclip/actions/runs/38445419339),
+passes [remote package qualification](https://github.com/Cockpit-OS/orchestrator/actions/runs/38445419339),
 including all four producers and clean Apple Silicon, Intel Mac and Linux ARM64
 consumers. Fresh installed JavaScript initializes migration0339. The existing
 Mac app upgrades while preserving three full agent configurations, eight
 historical runs and saved account summaries, with no provider work during upgrade.
 
-The [managed6c attempt](https://github.com/paperclipai/paperclip/actions/runs/38448001365)
+The [managed6c attempt](https://github.com/Cockpit-OS/orchestrator/actions/runs/38448001365)
 passes the saved environment probe, native account/model hello, native hire and
 campaign bounds. A legitimate reload then returns onboarding to step one before
 Get started. Both setup leases and fixture cleanup pass; no task/artifact/follow-up
@@ -282,7 +282,7 @@ controls, server no-emit and independent source review. The first93-control run'
 91 passes and two import-deadline/follow-on failures remain recorded; the unchanged
 standalone run passes without extending a deadline or weakening an assertion.
 
-The [1d CI run](https://github.com/paperclipai/paperclip/actions/runs/38459704117)
+The [1d CI run](https://github.com/Cockpit-OS/orchestrator/actions/runs/38459704117)
 passes build, typecheck and native verification but has two independent blockers.
 The onboarding browser case expects the obsolete return to the Agent step. Its
 captured screen correctly restores Connect, Ada and the original authorization
@@ -305,13 +305,13 @@ checkpoints are retained history, not the current merge state.
 
 The runtime prerequisite [#16028](https://github.com/paperclipai/paperclip/pull/16028)
 is ready for review at `271d434c170e74bdedde65d0b13059a55419c943`.
-[CI attempt 2](https://github.com/paperclipai/paperclip/actions/runs/38346601686)
+[CI attempt 2](https://github.com/Cockpit-OS/orchestrator/actions/runs/38346601686)
 passes 54 checks with four conditional skips; fresh Greptile is 5/5 and all four
 threads are resolved. The first attempt's bounded Pi Node archive timeout is
 retained. The unchanged-source retry passed without relaxing source or deadlines;
 its underlying network/host cause remains unknown. The passing CI installation
 records merge source `7a82a37438e6e448abc7cc5caa60dc2519a97be0`, distinct from the
-PR head. The [final literal-source package campaign](https://github.com/paperclipai/paperclip/actions/runs/38347027535)
+PR head. The [final literal-source package campaign](https://github.com/Cockpit-OS/orchestrator/actions/runs/38347027535)
 passes all four daemon producers, public Linux assembly and Apple Silicon,
 Intel Mac and Linux ARM64 clean consumers. The Linux ACPX component probe uses
 explicit installed authority; normal Mac/ARM native lookup rejects authority
@@ -462,7 +462,7 @@ is clear. Receipts:
 `/private/tmp/pr2-dae808-held-authorization-independent-review.json`.
 
 The already-running package campaign
-https://github.com/paperclipai/paperclip/actions/runs/38342104102
+https://github.com/Cockpit-OS/orchestrator/actions/runs/38342104102
 is immutable to literal `dae808` throughout: daemon, assembly and installed
 consumer checkouts use its explicit 40-character SHA, while the tooling checkout
 uses the captured workflow SHA. Publishing this test-only correction cannot
@@ -520,7 +520,7 @@ unchanged. The catalog check passes 223 files/2,210 stories. No new live or
 visual coverage is claimed for the inherited backend requirements.
 
 The exact `16a532` remote package campaign is
-https://github.com/paperclipai/paperclip/actions/runs/38338806076.
+https://github.com/Cockpit-OS/orchestrator/actions/runs/38338806076.
 The campaign completed successfully. All four native producers, public Linux
 package assembly and the Apple Silicon, Intel Mac and Linux ARM64 installed
 consumers pass. The earlier Intel timeout remains a separate failed receipt;
@@ -550,7 +550,7 @@ limitation at that literal source. Full workspace checks, Linux DB controls,
 Rust suites, isolated native compilation and all eight browser shards pass.
 Receipt: `/private/tmp/pr2-64c074-full-ci-review-0144-receipt.json`.
 
-The [existing final package campaign](https://github.com/paperclipai/paperclip/actions/runs/38332921463)
+The [existing final package campaign](https://github.com/Cockpit-OS/orchestrator/actions/runs/38332921463)
 completed on literal `64c074`. All four native producers, public Linux package
 assembly, Apple Silicon and Linux ARM64 installed consumers pass. Intel Mac
 fails during initial `npm install --ignore-scripts --omit=dev`, with `ETIMEDOUT`
@@ -895,9 +895,9 @@ and discovery must not provision resources or accept client-authored evidence.
 Unknown targets retain automatic Legacy with an actionable explicit-native error.
 No new product API or database migration is planned.
 
-Preview runs [38303434211](https://github.com/paperclipai/paperclip/actions/runs/38303434211),
-[38304889308](https://github.com/paperclipai/paperclip/actions/runs/38304889308), and
-[38306885592](https://github.com/paperclipai/paperclip/actions/runs/38306885592)
+Preview runs [38303434211](https://github.com/Cockpit-OS/orchestrator/actions/runs/38303434211),
+[38304889308](https://github.com/Cockpit-OS/orchestrator/actions/runs/38304889308), and
+[38306885592](https://github.com/Cockpit-OS/orchestrator/actions/runs/38306885592)
 were cancelled as shared source defects changed their candidates. They are
 excluded from final qualification. Preserve historical evidence and all cost
 and cleanup holds. The next action is to finish the four fixes, run affected
@@ -936,7 +936,7 @@ Do not count the diagnostic as a passing standard command.
 Retained qualification keeps literal identities: four producers and Linux x64
 and both Mac consumers pass at `a200495`; installed ARM native startup passes
 with scoped stock Ubuntu prerequisites in
-[38291535914](https://github.com/paperclipai/paperclip/actions/runs/38291535914).
+[38291535914](https://github.com/Cockpit-OS/orchestrator/actions/runs/38291535914).
 Those artifacts are not relabeled as the extracted source. The Linux baseline
 is GNU libc 2.39+, on x64/AArch64. Windows and Alpine remain deferred.
 Cargo caches and overlapping JavaScript/native preparation use existing hosted
@@ -971,7 +971,7 @@ installation, and both Mac installed startup/cleanup consumers pass. The origina
 unprepared ARM failure remains recorded; qualified ARM startup passes with stock
 scoped OS prerequisites and no global restriction change.
 
-The [committed-helper consumer](https://github.com/paperclipai/paperclip/actions/runs/38290234153)
+The [committed-helper consumer](https://github.com/Cockpit-OS/orchestrator/actions/runs/38290234153)
 passes using tooling `0690801` and literal `a200495` packages. Receipt:
 `/private/tmp/ci-final-0690801-integrated-arm-receipt.json`.
 Fresh review at `a5b1683` is 5/5, with all 16 threads resolved. That correction
@@ -981,7 +981,7 @@ uses `job.workflow_repository`/`job.workflow_sha`; both source identities and
 the helper digest enter the existing report. No mutable branch or caller-source
 fallback is used. The original product consumer and archive guards stay intact.
 
-The [actual final workflow wiring](https://github.com/paperclipai/paperclip/actions/runs/38291535914)
+The [actual final workflow wiring](https://github.com/Cockpit-OS/orchestrator/actions/runs/38291535914)
 also passes: immutable helper checkout, stock prerequisite preparation, native
 session, default daemon, read-only model context, and joined cleanup. Its three
 critical steps are byte-preserved from the delivery workflow. Literal product
@@ -1039,7 +1039,7 @@ component boundaries; no new managed live proof or paid turn is claimed.
 
 Fresh review at `e79254b` verifies the preceding fixes and reports one valid
 development override edge. The common remote resolver now preserves
-`PAPERCLIP_RUNNER_BINARY` only when the measured target OS/CPU matches the
+`ORCHESTRATOR_RUNNER_BINARY` only when the measured target OS/CPU matches the
 controller. Explicit remote overrides retain priority; every selected artifact
 still requires a matching native header. Cross-target selection ignores the
 controller override. Seven new baseline failures reproduce the defect; 133
@@ -1077,7 +1077,7 @@ the final hosted run. Receipt:
 `/private/tmp/pr2-native-cache-parallel-owned-receipt.json`.
 
 The exact `dcdf09a0f33536fa2b6daaf6e731d921d5711282` four-target qualifier
-[38268767165](https://github.com/paperclipai/paperclip/actions/runs/38268767165)
+[38268767165](https://github.com/Cockpit-OS/orchestrator/actions/runs/38268767165)
 has built all four actual daemons. Linux package installation passes, as does
 the clean Apple Silicon consumer. ARM64 installs successfully but native session
 startup fails; cleanup masked the original cause. Ordinary CI passes at that
@@ -1131,7 +1131,7 @@ experimental flag false. Normal staging selects the verified Mac target and
 reports `needsBuild: false`; there is no binary override or local Cargo build.
 Receipt: `/private/tmp/pr2-final-preservation-after.json`.
 
-The hosted [ARM diagnostic](https://github.com/paperclipai/paperclip/actions/runs/38273898742)
+The hosted [ARM diagnostic](https://github.com/Cockpit-OS/orchestrator/actions/runs/38273898742)
 used tooling `695506ad` and the literal `dcdf09a` package archives. It recovered
 the primary failure: Codex's bubblewrap cannot create a namespace inside the
 restricted Docker fixture. Daemon/CLI installation and ABI were not the cause.
@@ -1154,14 +1154,14 @@ Next action: freeze this corrected tooling and run one remote ARM host treatment
 against the same verified archives. Require actual host startup before the final
 four-target qualification; retain literal product/tool source identities.
 
-The [host treatment](https://github.com/paperclipai/paperclip/actions/runs/38276826878)
+The [host treatment](https://github.com/Cockpit-OS/orchestrator/actions/runs/38276826878)
 at tooling `123a18837478d8cd0e2aff23f7e7aa86c9107de3` also fails native startup.
 The actual ARM host reaches the installed daemon and Codex, then bubblewrap
 fails loopback `RTM_NEWADDR` with `Operation not permitted`. No successful
 native session or after-start continuity is claimed. Docker/host installation
 identity passed. Exact upstream Codex 0.160 source places namespace creation
 before its own seccomp filter and always restricts networking for filesystem
-helpers. A Paperclip network-mode change would not solve this. Prepare one
+helpers. A Orchestrator network-mode change would not solve this. Prepare one
 temporary same-policy direct Codex control plus read-only host namespace facts
 to distinguish host enforcement from native mediation. Do not alter kernel,
 Docker, or product permission policy. Receipts:
@@ -1191,7 +1191,7 @@ on a compatible target; package installation and direct execution alone do not
 qualify the native runner. All Docker/native builds remain remote.
 
 Checkpoint `598e190cb308f4d7f8f43c188c2e7d88c3fc90d1` passes
-[ordinary CI](https://github.com/paperclipai/paperclip/actions/runs/38279960223):
+[ordinary CI](https://github.com/Cockpit-OS/orchestrator/actions/runs/38279960223):
 both required gates, 54 successful checks/statuses, and four conditional skips.
 Fresh review is 5/5; all 15 review threads are resolved. Human code-owner approval
 is still absent. The test-drive serves `2026.1005.0+350.git.598e190cb3`; all four
@@ -1201,7 +1201,7 @@ no binary override, native compilation, Docker build, or provider turn locally.
 Receipts: `/private/tmp/ci-final-598e190-ci-review-receipt.json` and
 `/private/tmp/pr2-final-preservation-after.json`.
 
-The [direct/native ARM diagnostic](https://github.com/paperclipai/paperclip/actions/runs/38280515437)
+The [direct/native ARM diagnostic](https://github.com/Cockpit-OS/orchestrator/actions/runs/38280515437)
 records GNU libc 2.39, AppArmor enabled with restricted unprivileged user
 namespaces, an unconfined current profile, zero effective capabilities, and no
 seccomp filter. Native startup still fails at bubblewrap loopback `RTM_NEWADDR`.
@@ -1219,7 +1219,7 @@ real 1.9.1 treatment repairs five valid configurations and keeps two invalid
 configurations unchanged. Runner/server typechecks pass. Receipt:
 `/private/tmp/codex-default-startup-trust-fix-receipt.json`.
 
-The [four-target performance qualifier](https://github.com/paperclipai/paperclip/actions/runs/38281631416)
+The [four-target performance qualifier](https://github.com/Cockpit-OS/orchestrator/actions/runs/38281631416)
 uses literal `598e190` product/workflow source. Observed Linux x64/ARM64 and Apple
 Silicon builds pass with actual concurrent JavaScript/native preparation.
 Cache restore is exercised; observed results are cold misses, not measured
@@ -1237,14 +1237,14 @@ Require fresh CI/review after the correction. ARM startup and managed staging
 remain unresolved; no merge or production recommendation is made.
 
 The frozen production checkpoint `a200495cc7488f4d59da570407e516cf702e5af8`
-passes [CI](https://github.com/paperclipai/paperclip/actions/runs/38283122068)
+passes [CI](https://github.com/Cockpit-OS/orchestrator/actions/runs/38283122068)
 (54 successful checks/statuses, four conditional skips) and fresh 5/5 review;
 all 15 review threads are resolved. It serves the test-drive at
 `2026.1005.0+351.git.a200495cc7`, with four complete agent configurations and two
 historical native runs unchanged after restart. No local native/Docker build
 or additional provider turn ran.
 
-Its [exact-source qualifier](https://github.com/paperclipai/paperclip/actions/runs/38283695248)
+Its [exact-source qualifier](https://github.com/Cockpit-OS/orchestrator/actions/runs/38283695248)
 builds and verifies all four daemons. Linux clean installation and both actual
 Mac native startup/cleanup consumers pass. Cache restores are real cold misses;
 JavaScript/native preparation overlaps on all four producers. The unchanged
@@ -1253,7 +1253,7 @@ original run remains failed. Public artifact `11763536756` contains the verified
 18-package graph. Receipts: `/private/tmp/ci-final-a200495-hosted-qualification-receipt.json`
 and `/private/tmp/ci-final-a200495-cached-producer-observations.json`.
 
-The separate [stock-prerequisite ARM treatment](https://github.com/paperclipai/paperclip/actions/runs/38287918968)
+The separate [stock-prerequisite ARM treatment](https://github.com/Cockpit-OS/orchestrator/actions/runs/38287918968)
 passes actual native startup, default daemon resolution, model selection,
 read-only context, and joined cleanup on the exact same packages. Lock, daemon,
 official Codex launcher, and native payload hashes match before/after. GNU libc
@@ -1266,7 +1266,7 @@ The user has no other QA ARM host. No new paid environment was provisioned.
 Receipt: `/private/tmp/ci-final-a200495-arm-stock-prerequisite-receipt.json`.
 
 Keep the boundaries explicit: normal OS APT installation is unproven; the actual
-Paperclip npm installation and native startup are proven. The separate direct
+Orchestrator npm installation and native startup are proven. The separate direct
 control hits a read-only temporary-home error and is excluded from native
 qualification. No ARM paid task/follow-up is claimed. Actual Apple Silicon
 useful-task/follow-up evidence remains tied to its recorded source and identical
@@ -1305,7 +1305,7 @@ provider pack distinct from the local ARM64 daemon.
 No local Rust/Docker builds or new paid Linux campaign. Apple Silicon task and
 follow-up acceptance remains valid at the explicitly recorded source; Linux
 ARM64 build/install/startup must acquire its own evidence. The existing
-[three-target qualifier](https://github.com/paperclipai/paperclip/actions/runs/38259364638)
+[three-target qualifier](https://github.com/Cockpit-OS/orchestrator/actions/runs/38259364638)
 completed successfully at `d522822`, including both clean Mac consumers. It does
 not qualify ARM64. Candidate `058af8f1b69c5fa3d9bc974b9eab73c141b52823` passed
 ordinary CI and fresh 5/5 review. Its remaining import display finding is fixed
@@ -1352,7 +1352,7 @@ The user requires macOS support in the same Codex-default PR. The earlier
 Linux-only scope and macOS deferral below are superseded. Qualify Linux x64,
 macOS arm64 and macOS x64 through the shipped package path. Windows and Linux
 ARM keep their legacy defaults. Existing agents retain recorded execution.
-The user explicitly invoked `dotta:paperclip-test-drive`. Real task/follow-up
+The user explicitly invoked `dotta:orchestrator-test-drive`. Real task/follow-up
 acceptance is required on this Apple Silicon Mac. Intel builds must be attempted;
 an attended Intel provider journey is not required. Reuse the healthy test drive
 and the existing Product E2E helpers rather than create another test system.
@@ -1360,7 +1360,7 @@ and the existing Product E2E helpers rather than create another test system.
 Keep the current PR and branch: [#15683](https://github.com/paperclipai/paperclip/pull/15683),
 `codex/codex-runner-default`. The Mac qualification source is
 `d522822a5daeb72d124360b576b82a8bb52b43f4`; its
-[ordinary CI](https://github.com/paperclipai/paperclip/actions/runs/38259205327)
+[ordinary CI](https://github.com/Cockpit-OS/orchestrator/actions/runs/38259205327)
 is green. Fresh automated review is 5/5. The development release-manifest
 finding is fixed with focused tests and awaits fresh final-head review.
 Earlier Linux-only source `6ca302426b768791b499d2d563bbca4276f2c908` had fresh
@@ -1469,7 +1469,7 @@ agent. Exactly two paused imports were submitted, with no third Apply. The
 combined receipt is `/private/tmp/codex-default-dc-import-live/receipt.json`;
 it separates `d522822` persistence proof from the corrected UI's content hashes.
 
-[Three-target qualification](https://github.com/paperclipai/paperclip/actions/runs/38252137381)
+[Three-target qualification](https://github.com/Cockpit-OS/orchestrator/actions/runs/38252137381)
 built all three daemons, including actual Intel Mac. Its clean Linux consumer
 passed the 18-package installation and Codex ownership controls, then a Pi probe
 failed because it expected the old flat daemon path. Both Mac consumers reached
@@ -1479,7 +1479,7 @@ and use the host SDK. These failed attempts remain evidence; installed-package
 qualification still requires a passing corrected run.
 
 Test-only head `dc7304d7c4db1c9c9ee2ed80a98d004371372771` is production-byte
-identical to `f4abdc2`. Its [ordinary CI](https://github.com/paperclipai/paperclip/actions/runs/38253941991)
+identical to `f4abdc2`. Its [ordinary CI](https://github.com/Cockpit-OS/orchestrator/actions/runs/38253941991)
 passes the required checks. Two fixture repairs enabled Dot only in its intended
 experiment cases and restored owner directory permissions only inside each test
 worker's scratch home for teardown. The actual asset producer/symlink control
@@ -1497,7 +1497,7 @@ unknown or cleanup hold was released, no automatic retry ran, and no additional
 paid Linux campaign started. The aggregate ceiling remains $250.
 
 The import, dev-stager and installation-probe fixes are pushed at `d522822`.
-The [corrected three-target qualifier](https://github.com/paperclipai/paperclip/actions/runs/38259364638)
+The [corrected three-target qualifier](https://github.com/Cockpit-OS/orchestrator/actions/runs/38259364638)
 has passed all three daemon producers and the real Linux clean installation,
 including the corrected Pi probe. Both Mac consumers are checking the same
 18 tarballs. Ordinary CI reports 53 successful check runs, Snyk success and four
@@ -1527,12 +1527,12 @@ qualification links above retain their literal tested source rather than claim
 that an earlier workflow ran on a later development/UI commit.
 Managed staging execution/access renewal, code-owner approval and actual
 post-merge Cloud composition remain unverified. Prior staging preflight evidence
-is retained at [37962635959](https://github.com/paperclipai/paperclip/actions/runs/37962635959)
+is retained at [37962635959](https://github.com/Cockpit-OS/orchestrator/actions/runs/37962635959)
 and [37965658123](https://github.com/paperclipai/paperclip-cloud/actions/runs/37965658123).
 
 ## Outcome and ownership
 
-Users choose a harness. New agents use Paperclip Runner where the harness and
+Users choose a harness. New agents use Orchestrator Runner where the harness and
 execution target are qualified. Existing agents keep their recorded runner.
 The task owns implementation, verification, review fixes, and reviewable PRs.
 Merging and deployment require separate authorization.
@@ -1577,8 +1577,8 @@ separate database. Hosted Linux live onboarding passed at `38199ea8`; it remains
 historical proof after the lifecycle integration. UI has separate revision-bound proof.
 Attended local subscription and managed staging journeys remain unverified.
 
-New Codex agents select Paperclip Runner on qualified Linux x64 targets. Users
-choose Codex, with Paperclip Runner or Legacy runner inside Advanced. Other
+New Codex agents select Orchestrator Runner on qualified Linux x64 targets. Users
+choose Codex, with Orchestrator Runner or Legacy runner inside Advanced. Other
 harness defaults stay unchanged. Existing legacy/native agents and ordinary
 edits retain recorded execution; explicit runner changes use revisions/session
 invalidation. No database migration or permission-policy change.
@@ -1719,7 +1719,7 @@ compilation, and the clean public npm consumer pass. The consumer checks all
 18 packed packages contain no Codex payload and acquires host Codex from official
 npm. The merge and generated-lock CI stamps are recorded separately from source.
 
-The existing Linux Product E2E campaign [37950165589](https://github.com/paperclipai/paperclip/actions/runs/37950165589)
+The existing Linux Product E2E campaign [37950165589](https://github.com/Cockpit-OS/orchestrator/actions/runs/37950165589)
 passed its only selected case on attempt one, without a retry. The ordinary
 onboarding picker saved `paperclip_runner` / `codex`. All 13 assertions passed,
 including an independently checked nonce-bearing document and follow-up with
@@ -1919,13 +1919,13 @@ The human merged prerequisite #16028 at actual Core master `d67e3507b23041212fa2
 
 The human approved a separate $25 ceiling: $15 for one owned QA stack/sandbox including pool backfill, $5 for setup and at most four short task/follow-up turns, and $5 for cleanup. Zero automatic retries. The original $248.179254104 held/consumed and all original unknown and cleanup holds remain unchanged. Actual new resource cost is unknown and held within the new reservation.
 
-Ordinary authenticated staging signup created `stack-pool-7998e841ace7` at https://runner-canary-d67-qa-oct-13.staging.paperclip.app. It reached fresh first-agent onboarding with zero agents or provider turns. Its user-managed pin is verified. Initial distribution `cloud-38355190192-1` is old source and has observed schema drift; it is baseline only. Exact d67 signed standard image, source gate and signed migrator have passed. Matching private composition is building through the existing canonical workflow, without a duplicate dispatch.
+Ordinary authenticated staging signup created `stack-pool-7998e841ace7` at https://runner-canary-d67-qa-oct-13.staging.orchestrator.app. It reached fresh first-agent onboarding with zero agents or provider turns. Its user-managed pin is verified. Initial distribution `cloud-38355190192-1` is old source and has observed schema drift; it is baseline only. Exact d67 signed standard image, source gate and signed migrator have passed. Matching private composition is building through the existing canonical workflow, without a duplicate dispatch.
 
 The public d67 release38389963483 ended successfully but skipped native production, publication and canary onboarding. Registry canary.5 provenance binds it to old4a641d, so local acceptance remains blocked. The focused repair [PR #16149](https://github.com/paperclipai/paperclip/pull/16149), exact `ab99d3f7604cb2ac8d8a45c81276797af834e325`, adds explicit cancellation/source-result guards to the existing producer and canary smoke. Its existing contract cases reproduce two missing guards before treatment. All70 release controls and20 source-verification neighbors pass after treatment; independent source review is clear. All required hosted gates passed with fresh5/5 and actual code-owner approval. PR #16149 merged at `60bc0d5fee9a6e48db08fc016521fee3d9f57d67`; its new master-push release38395574681 is running. Concurrent master changes include Storybook indexing and verification-skill docs; npm and staging source identities remain separate. Source predicate tests support the diagnosis but do not establish actual GitHub scheduling or publication.
 
 The native-runner QA override is applied and converged through one-target feature campaign1791869766576, with zero failed targets. Literal d67 private distribution `cloud:38392212140:1` is qualified. Supported one-target deployment request `f7cb6751-91f8-49a4-9ab8-6092ecb27e7c` passed exact-source/private-artifact preflight38395788220; deployment38395855695 succeeded with authenticated serving verification and `set_default=false`. The pin and current private distribution remain verified.
 
-Attended OpenAI device authorization completed in the embedded browser. Ordinary fresh onboarding created Legacy preservation QA (`f9e30b8e-7ceb-4f88-b373-1a2cba65859d`) with its Codex Legacy configuration and unopened first-task question. Its sandbox and connection settings were retained. Native Codex package QA (`861f95bc-c9fc-4e32-8abb-8829d3fe42de`) was created separately through the explicit experimental runner picker, using Codex, gpt-5.6-luna, the responsible user's saved subscription and Paperclip Computer. This tests the merged prerequisite; automatic Codex defaults remain outside this source.
+Attended OpenAI device authorization completed in the embedded browser. Ordinary fresh onboarding created Legacy preservation QA (`f9e30b8e-7ceb-4f88-b373-1a2cba65859d`) with its Codex Legacy configuration and unopened first-task question. Its sandbox and connection settings were retained. Native Codex package QA (`861f95bc-c9fc-4e32-8abb-8829d3fe42de`) was created separately through the explicit experimental runner picker, using Codex, gpt-5.6-luna, the responsible user's saved subscription and Orchestrator Computer. This tests the merged prerequisite; automatic Codex defaults remain outside this source.
 
 The native creation Test reported success, but its visible details and exact d67 route show a Legacy Codex ACP/CLI model hello, not native runtime execution. At least one real setup hello is held in the setup reservation separately from the four task-turn allowance; other unmeasured setup usage is not assumed zero. Setup lease `1f2b04ce-97c2-4f81-8f92-0ece0fb54feb` and provider resource `622b8bb6-8bec-40d2-83c2-fa5edddfa6e8` have no independent cleanup confirmation yet. Green setup is not native execution or physical cleanup proof.
 
@@ -1940,13 +1940,13 @@ Next action: verify the actual staging serving revision, wait for the source-bou
 
 #### 2026-10-13 Final published-consumer and fresh-stack result
 
-Actual master release38395574681 completed all four native producers, npm publication and real canary onboarding smoke. Public `paperclipai@2026.1013.0-canary.6` binds to exact60bc, including narrow merged release repair #16149. Its clean isolated Apple Silicon install passed normal lifecycle, all18 no-bundled-Codex tar checks, packaged daemon/provider verification, native startup/open/close and CLI/doctor checks. Official optional npm Codex dependencies are retained; no local Cargo/Rust/Docker/runner-source build occurred. Literal d67 private staging composition and literal60bc npm remain separately attributed.
+Actual master release38395574681 completed all four native producers, npm publication and real canary onboarding smoke. Public `cockpit-orchestrator@2026.1013.0-canary.6` binds to exact60bc, including narrow merged release repair #16149. Its clean isolated Apple Silicon install passed normal lifecycle, all18 no-bundled-Codex tar checks, packaged daemon/provider verification, native startup/open/close and CLI/doctor checks. Official optional npm Codex dependencies are retained; no local Cargo/Rust/Docker/runner-source build occurred. Literal d67 private staging composition and literal60bc npm remain separately attributed.
 
 Ordinary local onboarding completed with the explicitly authorized OpenAI API key saved in a managed connection, and created Legacy preservation QA. The local subscription device flow expired; no subscription was saved. No credential values were written into prompts/reports. Native saved-account setup exposed a real published UI defect: the selected native runtime delegates to Legacy readiness and can trigger a second forced CLI probe, failing `Command not found in PATH: "codex"` despite successful packaged native resolution. Current private #15683 already contains the native setup probe correction, but its artifact/UI has not been tested here. Configure navigation cannot adopt the failed connection; no developer PATH or global Codex workaround was used.
 
 The supported published API created a separate explicit-native local QA agent with the saved responsible-user OpenAI API-key binding. Real UI task [NPM-2](http://127.0.0.1:3136/NPM/issues/NPM-2) completed native runs88eeb636 and4990be3e in43/46seconds. Independent26/52-byte downloads, exact random challenges, negative newline controls, durable attachments and run-attributed work products pass. Same saved account/grant and execution workspace are recorded. A self-added200-cent monthly cap correctly paused after unpriced metered gpt-5.6-luna usage; spent0 is not proof of free use. Removing only that supplemental cap to ordinary budget0 and explicit resume caused a recorded adapter config-revision freshness reset. The second provider session is fresh, so strict same-provider-session continuity fails and is not waived. No pricing or production budget policy was changed.
 
-Fresh staging [RUN-2](https://runner-canary-d67-qa-oct-13.staging.paperclip.app/RUN/issues/RUN-2) completed native runs7d242e7b and a8e62d9c in93/73seconds at d67/cloud:38392212140:1. Independent26/52-byte downloads pass; recorded UI/PRP events show session.started then session.resumed with the same provider session and workspace. Source-bound UI proof is distinct from a direct stored-row/full-grader export, which was unavailable. Its setup green was a Legacy hello and remains excluded as native readiness proof.
+Fresh staging [RUN-2](https://runner-canary-d67-qa-oct-13.staging.orchestrator.app/RUN/issues/RUN-2) completed native runs7d242e7b and a8e62d9c in93/73seconds at d67/cloud:38392212140:1. Independent26/52-byte downloads pass; recorded UI/PRP events show session.started then session.resumed with the same provider session and workspace. Source-bound UI proof is distinct from a direct stored-row/full-grader export, which was unavailable. Its setup green was a Legacy hello and remains excluded as native readiness proof.
 
 Existing local Legacy full execution settings survived native enablement, an unrelated title edit and reload byte-for-byte; that control made zero provider calls. Both native QA agents are paused after four total authorized manual task/follow-up messages, zero test reruns, with normal product recovery unchanged. Local live runs are0. The installed preview remains [3136](http://127.0.0.1:3136/NPM/issues/NPM-2). Historical3125 is stopped, with its original data intact; no current safe staged source-build preflight was available and it was not restarted. Staging remains pinned/user-managed and available for inspection, with no production/default promotion.
 
@@ -1989,11 +1989,11 @@ The correction skips project instruction discovery only in the new empty setup w
 
 The existing managed first-task fixture now snapshots and restores its prior instance default and managed-only setting before deletion, including lost setup responses. Unconfirmed default restoration blocks deletion and remains red; other restoration/deletion errors remain inspectable and retry only outstanding cleanup. Three reproduced baseline failures become129 passing first-task controls, with direct E2E TypeScript passing. Independent source review finds no actionable runtime/permission P1/P2; the required source-comment cleanup is applied. Final source needs fresh CI/review, package artifacts and successful ordinary Mac/managed journeys before normal merge. The one owned Core preview deployment for30bc completes through its existing exact-source check/deploy path; actual readiness is independently checked next. No fleet default is changed.
 
-Corrected product source ca31623d36a3d63204077e2e951ff9cdcf2664cf passes all48 ordinary hosted CI jobs, required verify/E2E and fresh5/5 review with26 resolved threads. Its hosted package artifact11834160973 has verified ZIP digest d5d60bf5056f5573461f8d4bd873da78a0204c7f7295d03d5aa7234e55d4af69. The second isolated Mac consumer verifies all18 tarballs, no bundled Codex, official npm Codex0.160, all four daemon bindings and zero-turn native startup/cleanup. Normal install hooks include third-party optional C++ addons; no Paperclip runner/Cargo/Rust/Docker source build occurs locally. The source-bound preview completes one-target deployment38438245490 to the existing pinned QA stack, without default promotion; independent result admission remains separate.
+Corrected product source ca31623d36a3d63204077e2e951ff9cdcf2664cf passes all48 ordinary hosted CI jobs, required verify/E2E and fresh5/5 review with26 resolved threads. Its hosted package artifact11834160973 has verified ZIP digest d5d60bf5056f5573461f8d4bd873da78a0204c7f7295d03d5aa7234e55d4af69. The second isolated Mac consumer verifies all18 tarballs, no bundled Codex, official npm Codex0.160, all four daemon bindings and zero-turn native startup/cleanup. Normal install hooks include third-party optional C++ addons; no Orchestrator runner/Cargo/Rust/Docker source build occurs locally. The source-bound preview completes one-target deployment38438245490 to the existing pinned QA stack, without default promotion; independent result admission remains separate.
 
 Before paid cell38435063658 entered its matrix job, an admission audit found that ordinary onboarding timeout0 and agent concurrency20 did not satisfy this campaign's retained180-second/single-run bounds. Cancelled the campaign before its live cell started; image/build costs remain unknown and held. Extend the existing first-task fixture with a normal operator configuration PATCH and independent read-back before Get started. Only the timeout/concurrency bounds may change; runner/account/model/environment/permissions remain the wizard's original selection. This is a fixture correction, not a production default or API change. Its first iteration passes149 controls but independent review identifies the concurrency gap. The final combined bound reproduces three functional failures with the previous helper, then passes153 controls and direct E2E TypeScript. Independent review confirms that the timeout reaches the native turn deadline and the queue uses the saved single-run cap; exact source review closes before publication or further live eval admission. No failing or cancelled attempt is relabeled as passed.
 
-The owned local3136 server is updated from30bc to literal ca316 hosted packages after an idle snapshot and stopped-data/home backup. All existing full execution configurations and recorded run projections match before/after, with no provider tasks during upgrade. The fresh Mac company's saved draft resumes with its agent name retained. Ordinary OpenAI API-key Connect creates native Codex with gpt-5.6-sol without a runner override; only the existing QA timeout/concurrency settings are then bounded before Get started. Actual useful task/artifact/follow-up proof is still pending. The staging immutable QA environment is selected temporarily as the instance default, with the prior Paperclip Computer value recorded for restoration. Its normal server credential fallback has not yet been verified. No direct provider-key extraction or production rollout is attempted.
+The owned local3136 server is updated from30bc to literal ca316 hosted packages after an idle snapshot and stopped-data/home backup. All existing full execution configurations and recorded run projections match before/after, with no provider tasks during upgrade. The fresh Mac company's saved draft resumes with its agent name retained. Ordinary OpenAI API-key Connect creates native Codex with gpt-5.6-sol without a runner override; only the existing QA timeout/concurrency settings are then bounded before Get started. Actual useful task/artifact/follow-up proof is still pending. The staging immutable QA environment is selected temporarily as the instance default, with the prior Orchestrator Computer value recorded for restoration. Its normal server credential fallback has not yet been verified. No direct provider-key extraction or production rollout is attempted.
 
 The literal ca316 Mac journey now passes independent exact-file and registration checks for29/63 bytes, saved API-key account binding, native Codex provider session and workspace continuity across all five executed runs. One queued child run is cancelled before start and retained in evidence. Two manual messages and two confirmation responses produce five successful native runs; no process-loss retry occurs. Both task and child finish Done, and the QA agent is paused afterward. Rate-card estimates total$3.504199600, not invoice cost. The existing strict artifact/session helpers are reused offline; this is a real UI journey with independent evidence, not a full catalog-cell pass. Receipt7ef97c4705b085d465eeaf19f11d231e7b01e5a66c61b517cfcde0ec70a2db97 remains literalca316.
 
@@ -2029,7 +2029,7 @@ The human selected the actual new Test environment for pre-merge acceptance. Its
 
 Remote preview38498802456 completes at exact9546, through trusted workflow definitionb8ffeb973a2a1d430efabffd755f15b6c7cf112a. The ready result matches its single request; immutable Core image digest4cba5c3546c3af3b948f0ee9c3532ada7c754491ce2d175a00164adc46698976 and exact9546 DB/shared registry archives match producer bytes/integrities. This Core preview has no standard signed-image attestation; npm SLSA structure is source/invocation-bound but cryptographic verification is not claimed. The signed execution image is a distinct artifact. No image layers or large transfer archive are downloaded locally. Terminal admission receipt: /private/tmp/current-9546-preview-preparation/TERMINAL-PREVIEW-PAIR-QUALIFICATION.json, SHA25692faae84c89e9e37e23129b6a5cd18580ed1c09517db91286afdf1445e3b5c6f.
 
-Before merge, actual master advances to875943ac83e730fd4cfbe1e1860b3f4d7bf0ac78 and GitHub reports five content conflicts. Ordinary reconciliation preserves the Codex shared exports, flag-free Codex runtime, unified harness picker/display and incoming Grok Bot exports, three-flag admission, dedicated connection and Execution/Usage summary. The shared display helper additionally preserves Grok Bot branding; it must not label that existing external provider as Paperclip Runner. Seven narrow controls extend the existing display, mounted configuration and runtime-selection suites. An initial new test expected a saved connection section from an unsaved fixture; it is corrected to the existing save-first guidance without changing production behavior. Required maps now align35areas/176 capability IDs and direct token gates pass. Incoming shared Rust/backend/protocol bytes and migration0344 are materially different:9546 artifacts/live proof remain literal, and final integrated native/package/DB qualification must be refreshed remotely. No evidence is relabeled as combined-source proof.
+Before merge, actual master advances to875943ac83e730fd4cfbe1e1860b3f4d7bf0ac78 and GitHub reports five content conflicts. Ordinary reconciliation preserves the Codex shared exports, flag-free Codex runtime, unified harness picker/display and incoming Grok Bot exports, three-flag admission, dedicated connection and Execution/Usage summary. The shared display helper additionally preserves Grok Bot branding; it must not label that existing external provider as Orchestrator Runner. Seven narrow controls extend the existing display, mounted configuration and runtime-selection suites. An initial new test expected a saved connection section from an unsaved fixture; it is corrected to the existing save-first guidance without changing production behavior. Required maps now align35areas/176 capability IDs and direct token gates pass. Incoming shared Rust/backend/protocol bytes and migration0344 are materially different:9546 artifacts/live proof remain literal, and final integrated native/package/DB qualification must be refreshed remotely. No evidence is relabeled as combined-source proof.
 
 The resolved composition passes226 cases across the five existing runtime/display/mounted/selection/heartbeat suites. Direct server and UI no-emit checks pass after JavaScript-only Runner SDK declaration preparation and isolated installation of the exact declared Speko0.0.13 dependency with lifecycle scripts disabled. Initial missing-dependency/stale-declaration diagnostics remain setup limitations; no production workaround or dependency/lockfile change is made. All three existing token checks and staged diff checks pass. Fresh hosted full checks/review and remote native/package qualification remain required.
 

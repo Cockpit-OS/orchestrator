@@ -112,7 +112,7 @@ export function createToolCatalogDiscovery(db: Db, { now, audit, secrets, creden
     // Pinned to the address the guard approved: `config.url` is operator-supplied,
     // so a second DNS resolution here would reopen the rebinding window that
     // PAP-17098 closed for the OAuth endpoints.
-    let listRequestId = "paperclip-catalog-refresh";
+    let listRequestId = "orchestrator-catalog-refresh";
     let sessionHeaders = headers;
     const sendRemote = (init: RequestInit) => withMcpConnectionFailure(() => requestRemoteHttpEndpoint(new URL(endpoint), init));
     const sendToolsList = (requestHeaders: Record<string, string>, cursor?: string) => {
@@ -155,7 +155,7 @@ export function createToolCatalogDiscovery(db: Db, { now, audit, secrets, creden
           const sessionHeaders = await initializeMcpHttpSession({
             send: sendRemote,
             headers,
-            requestId: "paperclip-catalog-refresh",
+            requestId: "orchestrator-catalog-refresh",
           });
           response = await sendToolsList(sessionHeaders);
           usedInitializedSession = response.ok;
@@ -330,7 +330,7 @@ export function createToolCatalogDiscovery(db: Db, { now, audit, secrets, creden
       if (!cursor) break;
       if (seenCursors.has(cursor) || page >= 99 || descriptors.length > 20_000) throw new HttpError(502, "Remote MCP tool catalog pagination did not finish", { code: "mcp_catalog_pagination" });
       seenCursors.add(cursor);
-      listRequestId = `paperclip-catalog-refresh-${page + 1}`;
+      listRequestId = `orchestrator-catalog-refresh-${page + 1}`;
       response = await sendToolsList(sessionHeaders, cursor);
       if (!response.ok) throw mcpDiscoveryHttpFailure(response, "Remote MCP catalog page could not be read");
     }
@@ -362,7 +362,7 @@ export function createToolCatalogDiscovery(db: Db, { now, audit, secrets, creden
   }
 
   async function validateCogneeConnection(connection: typeof toolConnections.$inferSelect, actor?: ActorInfo, probe = true) {
-    if (connection.config.templateId !== "paperclip.cognee-cloud") return;
+    if (connection.config.templateId !== "orchestrator.cognee-cloud") return;
     const grant = await vaultGrantForConnection(connection, actor);
     const refs = grant?.credentialSecretRefs ?? connection.credentialSecretRefs;
     const values: Record<string, string> = {};

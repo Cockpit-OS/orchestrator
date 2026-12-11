@@ -21,8 +21,8 @@ afterEach(() => {
 describe("home path resolution", () => {
   it("resolves config and runtime data directly under the instance root", () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-home-paths-"));
-    process.env.PAPERCLIP_HOME = home;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
+    process.env.ORCHESTRATOR_HOME = home;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
 
     const instanceRoot = path.join(home, "instances", "default");
     expect(resolveOrchestratorInstanceRoot()).toBe(instanceRoot);

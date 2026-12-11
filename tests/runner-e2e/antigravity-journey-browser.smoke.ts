@@ -58,7 +58,7 @@ export async function runAntigravityBrowserCalibration(page: Page) {
       payload: { name, operation, target, status, executionId, transport: 'builtin' },
     });
     const entries = [event('edit', 'completed', 'edit'), event('read', 'completed', 'read'),
-      event('execute', 'failed', 'finish', 'paperclip_paperclip_finish')];
+      event('execute', 'failed', 'finish', 'orchestrator_orchestrator_finish')];
     if (scenario === 'failed-read-activity') entries.unshift(event('read', 'failed', 'failed-read'));
     if (scenario === 'interrupted-edit-activity') entries.unshift(event('edit', 'interrupted', 'interrupted-edit'));
     if (scenario === 'running-read-activity') entries.unshift(event('read', 'running', 'running-read'));
@@ -70,7 +70,7 @@ export async function runAntigravityBrowserCalibration(page: Page) {
     const transcriptOf = values => legacy ? values.flatMap(entry => {
       const { operation, target, executionId } = entry.payload;
       const call = { kind: 'tool_call', ts: entry.ts, toolUseId: executionId,
-        name: operation === 'read' ? 'Running client_view_file' : operation === 'edit' ? 'exec_command' : operation === 'write' ? 'write' : 'paperclip_paperclip_finish',
+        name: operation === 'read' ? 'Running client_view_file' : operation === 'edit' ? 'exec_command' : operation === 'write' ? 'write' : 'orchestrator_orchestrator_finish',
         input: { operation, target } };
       if (['interrupted', 'pending'].includes(entry.status)) return [call];
       return [call, { kind: 'tool_result', ts: entry.ts, toolUseId: executionId, isError: entry.status === 'failed',
@@ -101,7 +101,7 @@ export async function runAntigravityBrowserCalibration(page: Page) {
     const first = ${JSON.stringify(artifactBytes.toString('utf8'))}, second = ${JSON.stringify(followupBytes.toString('utf8'))};
     const bytes = id => id === secondId ? second : first;
     const product = (id, size = bytes(id).length) => ({ id: 'product-' + id, companyId: 'synthetic-company', issueId: 'synthetic-issue',
-      type: 'artifact', provider: 'paperclip', externalId: id, title: 'Prepared proof file', status: 'active', reviewState: 'none',
+      type: 'artifact', provider: 'orchestrator', externalId: id, title: 'Prepared proof file', status: 'active', reviewState: 'none',
       healthStatus: 'unknown', createdAt: '2026-10-29T00:00:00Z', updatedAt: '2026-10-29T00:00:00Z',
       metadata: { attachmentId: id, originalFilename: 'antigravity-proof.txt', contentType: 'text/plain', byteSize: size,
         contentPath: '/api/attachments/' + id + '/content', openPath: '/api/attachments/' + id + '/content', downloadPath: '/api/attachments/' + id + '/content?download=1' } });

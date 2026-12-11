@@ -36,8 +36,8 @@ import { readNativeControllerRecovery } from "./native-controller-recovery.js";
 import { verifyDurableNativeHarnessBackup } from "./native-harness-backup-storage.js";
 
 const KEY = "nativeHarnessFilesystemIndependence";
-const SCHEMA = "paperclip.native-harness-filesystem-independence.v1";
-const WEB_SCHEMA = "paperclip.native-harness-web-evidence.v1";
+const SCHEMA = "orchestrator.native-harness-filesystem-independence.v1";
+const WEB_SCHEMA = "orchestrator.native-harness-web-evidence.v1";
 const terminal = ["succeeded", "failed", "cancelled", "interrupted", "timed_out"];
 const sha = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const digest = (value: unknown) => nativeSha256(JSON.parse(JSON.stringify(value)));
@@ -396,7 +396,7 @@ async function preserveControllerEvidence(db: Db, facts: Awaited<ReturnType<type
     facts.source.runnerProfileJson.sessionCheckpoint)) fail();
   if (web && material.supervisor !== undefined) {
     const saved = JSON.parse(material.supervisor), identity = saved.snapshot?.identity;
-    if (saved.schema !== "paperclip.native-session-supervisor.v1" || identity?.companyId !== facts.anchor.companyId
+    if (saved.schema !== "orchestrator.native-session-supervisor.v1" || identity?.companyId !== facts.anchor.companyId
       || identity.agentId !== facts.anchor.agentId || identity.issueId !== facts.anchor.nativeIssueId
       || identity.sessionId !== facts.anchor.nativeSessionId || !facts.runs.some(run => run.id === identity.runId)) fail();
   }
@@ -442,7 +442,7 @@ function runtimeFiles(skill: { bundle: { digest: string; manifestDigest: string;
   text: string): FileManifestEntry[] {
   if (Buffer.byteLength(text) > 4 * 1024 * 1024 || sha(text) !== skill.bundle.manifestDigest) fail();
   const manifest = JSON.parse(text);
-  if (manifest.schema !== "paperclip.runtime-asset-manifest.v1" || manifest.digest !== skill.bundle.digest
+  if (manifest.schema !== "orchestrator.runtime-asset-manifest.v1" || manifest.digest !== skill.bundle.digest
     || manifest.fileCount !== skill.bundle.fileCount || manifest.totalBytes !== skill.bundle.totalBytes || !Array.isArray(manifest.files)
     || manifest.files.length !== manifest.fileCount || manifest.files.length > 10_000 || sha(JSON.stringify(manifest.files)) !== manifest.digest) fail();
   let total = 0; const paths = new Set<string>();
@@ -693,7 +693,7 @@ async function localFacts(facts: Awaited<ReturnType<typeof databaseFacts>>, asse
         const runtimeManifest = files.map(({ path, size, sha256, mode }) => ({ path, sha256, mode, size })).sort((a, b) => a.path.localeCompare(b.path));
         if (sha(JSON.stringify(runtimeManifest)) !== skill.bundle.digest || files.length !== skill.bundle.fileCount
           || files.reduce((n, file) => n + file.size, 0) !== skill.bundle.totalBytes) fail();
-        runtimeFiles(skill, JSON.stringify({ schema: "paperclip.runtime-asset-manifest.v1", digest: skill.bundle.digest,
+        runtimeFiles(skill, JSON.stringify({ schema: "orchestrator.runtime-asset-manifest.v1", digest: skill.bundle.digest,
           fileCount: files.length, totalBytes: skill.bundle.totalBytes, files: runtimeManifest }) + "\n");
       }
       bytes += skill.bundle.totalBytes; if (bytes > 64 * 1024 * 1024) fail();

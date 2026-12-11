@@ -110,15 +110,15 @@ describe("board-only denial", () => {
   });
 
   it("does not link plugin settings while the operator hides plugin management", async () => {
-    const previous = process.env.PAPERCLIP_HIDDEN_SETTINGS;
-    process.env.PAPERCLIP_HIDDEN_SETTINGS = "instance.plugins";
+    const previous = process.env.ORCHESTRATOR_HIDDEN_SETTINGS;
+    process.env.ORCHESTRATOR_HIDDEN_SETTINGS = "instance.plugins";
     try {
       const res = await request(createApp(agentActor)).post(`/api/plugins/${AGENT_ID}/config`).expect(403);
       expect(res.body.remediation).toContain("this denial is final");
       expect(res.body.remediation).not.toContain("/instance/plugins");
     } finally {
-      if (previous === undefined) delete process.env.PAPERCLIP_HIDDEN_SETTINGS;
-      else process.env.PAPERCLIP_HIDDEN_SETTINGS = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_HIDDEN_SETTINGS;
+      else process.env.ORCHESTRATOR_HIDDEN_SETTINGS = previous;
     }
   });
 
@@ -144,7 +144,7 @@ describe("board-only denial", () => {
 
   it("says in the API catalog who sets up a Claude Managed Agent profile", () => {
     const post = buildOpenApiDocument().paths["/api/companies/{companyId}/managed-agent-profiles"].post;
-    expect(post["x-paperclip-authorization"]).toEqual({ actor: "board" });
+    expect(post["x-orchestrator-authorization"]).toEqual({ actor: "board" });
     expect(post.description).toContain("Board only: agent credentials get 403");
     expect(post.description).toContain("explicitly acknowledges stateful retention");
   });

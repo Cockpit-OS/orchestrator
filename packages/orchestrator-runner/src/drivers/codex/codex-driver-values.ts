@@ -39,10 +39,10 @@ export function record(value: unknown): Record<string, unknown> {
 // Registered by name so dependency-free modules (provider-events) can test
 // it without importing the Codex driver graph.
 export const RUNNERD_CANONICAL_ITEM = Symbol.for(
-  "paperclip.runnerd.canonical-item",
+  "orchestrator.runnerd.canonical-item",
 );
 
-export const RUNNERD_RUNTIME_ACTIVITY = Symbol("paperclip.runnerd.runtime-activity");
+export const RUNNERD_RUNTIME_ACTIVITY = Symbol("orchestrator.runnerd.runtime-activity");
 
 export function text(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
@@ -77,7 +77,7 @@ export function parseProviderIdentity(
   if (
     permissionMode !== undefined &&
     permissionMode !== "approve-all" &&
-    permissionMode !== "approve-paperclip" &&
+    permissionMode !== "approve-orchestrator" &&
     permissionMode !== "approve-reads" &&
     permissionMode !== "deny-all"
   ) {

@@ -70,5 +70,5 @@ export function readPendingCursorCloudStopExecution(events: readonly Row[], runI
   const matches = canonical.filter(event => event.payload?.executionId === pending.callId);
   if (matches.some(event => event.eventType === "tool.execution.completed" || event.eventType === "tool.execution.progressed" && event.payload.status !== "running")) return;
   const starts = matches.filter(event => event.eventType === "tool.execution.started");
-  return starts.length > 0 && starts.every(event => event.payload.schema === "paperclip.tool.execution.v1" && event.payload.transport === "builtin" && event.payload.status === "running" && event.payload.name === pending.toolName) ? pending.callId : undefined;
+  return starts.length > 0 && starts.every(event => event.payload.schema === "orchestrator.tool.execution.v1" && event.payload.transport === "builtin" && event.payload.status === "running" && event.payload.name === pending.toolName) ? pending.callId : undefined;
 }

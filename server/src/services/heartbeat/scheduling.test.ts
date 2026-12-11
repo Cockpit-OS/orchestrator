@@ -89,7 +89,7 @@ describe("heartbeat scheduling module boundary", () => {
   );
 });
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_HEARTBEAT_SCHEDULING_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_HEARTBEAT_SCHEDULING_TEST_DATABASE_URL");
 const postgres = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 describe.skipIf(!postgres.supported)("heartbeat scheduling database boundary", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
@@ -343,7 +343,7 @@ describe.skipIf(!postgres.supported)("heartbeat scheduling database boundary", (
     const timeoutAt = new Date(start.getTime() + 120_000).toISOString();
     const [contract] = await db.insert(completionContracts).values({
       companyId: f.company.id, issueId: f.issue.id, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test",
       risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "test", criteria: [] }, canonicalSha256: randomUUID(),
       createdByActorType: "system", createdByActorId: "test",
@@ -361,7 +361,7 @@ describe.skipIf(!postgres.supported)("heartbeat scheduling database boundary", (
       monitor: { nextCheckAt, timeoutAt, notes: "Check once saved", recoveryPolicy: "escalate_to_board" },
     } });
     const result: PrpStructuredRunResult = {
-      schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary: "Wait for the check.",
+      schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary: "Wait for the check.",
       completionClaim: { contractRevision: "test", objectiveSatisfied: false, criteria: [],
         remainingWork: [{ description: "Check after saving", blocksCompletion: true }] },
       continuation: { kind: "monitor", summary: "Wait for the saved check", idempotencyKey: "wait" },
@@ -621,7 +621,7 @@ describe.skipIf(!postgres.supported)("heartbeat scheduling database boundary", (
       const deadline = now.getTime() + 3_600_000;
       await db.update(issues).set({ monitorNextCheckAt: new Date(deadline),
         executionPolicy: { monitor: { nextCheckAt: new Date(deadline).toISOString() } } }).where(eq(issues.id, f.issue.id));
-      const runtimeEnv = { PAPERCLIP_IN_WORKTREE: "true", PAPERCLIP_INSTANCE_ID: "monitor-activation-fixture" };
+      const runtimeEnv = { ORCHESTRATOR_IN_WORKTREE: "true", ORCHESTRATOR_INSTANCE_ID: "monitor-activation-fixture" };
       const settings = instanceSettingsService(db, { runtimeEnv });
       await settings.updateExperimental({ enableWorktreeRunExecution: false });
       const heartbeat = heartbeatService(db, { runtimeEnv });
@@ -660,7 +660,7 @@ describe.skipIf(!postgres.supported)("heartbeat scheduling database boundary", (
 
     it("uses fresh worktree activation for immediate monitor deadline inspection", async () => {
       const f = await fixture();
-      const runtimeEnv = { PAPERCLIP_IN_WORKTREE: "true", PAPERCLIP_INSTANCE_ID: "monitor-fresh-fixture" };
+      const runtimeEnv = { ORCHESTRATOR_IN_WORKTREE: "true", ORCHESTRATOR_INSTANCE_ID: "monitor-fresh-fixture" };
       const settings = instanceSettingsService(db, { runtimeEnv });
       await settings.updateExperimental({ enableWorktreeRunExecution: false });
       const heartbeat = heartbeatService(db, { runtimeEnv });

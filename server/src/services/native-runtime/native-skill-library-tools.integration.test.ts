@@ -19,9 +19,9 @@ describe("native company skill discovery", () => {
   let home: string;
   beforeAll(async () => {
     home = await mkdtemp(join(tmpdir(), "native-skill-library-"));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "local_disk");
-    vi.stubEnv("PAPERCLIP_STORAGE_LOCAL_DIR", join(home, "objects"));
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "local_disk");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_LOCAL_DIR", join(home, "objects"));
     temporary = await startRecoveryPostgres("native-skill-library-");
     db = createDb(temporary.connectionString);
   }, 60_000);
@@ -96,8 +96,8 @@ describe("native company skill discovery", () => {
       ? { repositorySnapshotId: packageId, repositorySkillPath: `${root}SKILL.md` }
       : { packageSnapshotId: packageId }) }).where(eq(companySkillVersions.id, s.versionId));
     const first = await f.call("load_skill", { skill: s.id, versionId: s.versionId }) as any;
-    expect(first.text).toContain(repository ? ".paperclip-repository/skills/review/SKILL.md" : "Use [checks]");
-    const path = `${repository ? ".paperclip-repository/" : ""}${root}references/checks.md`;
+    expect(first.text).toContain(repository ? ".orchestrator-repository/skills/review/SKILL.md" : "Use [checks]");
+    const path = `${repository ? ".orchestrator-repository/" : ""}${root}references/checks.md`;
     expect(first.files).toContainEqual({ path, kind: "reference" });
     expect(await f.call("load_skill", { skill: s.id, versionId: s.versionId, path })).toMatchObject({ text: "These bytes came from saved storage." });
     expect(await f.authority.recover({ tool: "load_skill", callId: "recover-read", arguments: { skill: s.id, versionId: s.versionId, path } })).toMatchObject({ result: { text: "These bytes came from saved storage." } });
@@ -129,7 +129,7 @@ describe("native company skill discovery", () => {
     await db.update(companySkillVersions).set({ fileInventory: [], ...(repository
       ? { repositorySnapshotId: packageId, repositorySkillPath: "SKILL.md" }
       : { packageSnapshotId: packageId }) }).where(eq(companySkillVersions.id, s.versionId));
-    const path = `${repository ? ".paperclip-repository/" : ""}checks.md`;
+    const path = `${repository ? ".orchestrator-repository/" : ""}checks.md`;
     const open = vi.spyOn(fs, "open"), read = vi.spyOn(fs, "readFile");
     const bodyReads = () => [...open.mock.calls, ...read.mock.calls].filter(args => String(args[0]).endsWith("/checks.md")).length;
     try {
@@ -170,7 +170,7 @@ describe("native company skill discovery", () => {
       await Promise.race([
         (async () => {
           expect(await f.call("load_skill", { skill: s.id })).toMatchObject({ path: "SKILL.md" });
-          expect(await f.call("load_skill", { skill: s.id, versionId: s.versionId, path: ".paperclip-repository/checks.md" }))
+          expect(await f.call("load_skill", { skill: s.id, versionId: s.versionId, path: ".orchestrator-repository/checks.md" }))
             .toMatchObject({ text: "Repository checks." });
         })(),
         new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Skill read waited for the startup lock")), 3000); }),
@@ -195,7 +195,7 @@ describe("native company skill discovery", () => {
     }
     const open = vi.spyOn(fs, "open"), read = vi.spyOn(fs, "readFile");
     try {
-      const path = `${storage === "repository" ? ".paperclip-repository/" : ""}${root}references/oversized.md`;
+      const path = `${storage === "repository" ? ".orchestrator-repository/" : ""}${root}references/oversized.md`;
       for (const offset of [0, 6000]) {
         expect(await f.call("load_skill", { skill: s.id, versionId: s.versionId, path, offset }))
           .toMatchObject({ outcome: "failed", code: "runner_skill_file_size_limit" });

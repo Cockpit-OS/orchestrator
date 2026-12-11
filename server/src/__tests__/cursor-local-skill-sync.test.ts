@@ -19,7 +19,7 @@ async function createSkillDir(root: string, name: string) {
 }
 
 describe("cursor local skill sync", () => {
-  const orchestratorKey = "paperclipai/paperclip/paperclip";
+  const orchestratorKey = "cockpit-os/orchestrator/orchestrator";
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -49,7 +49,7 @@ describe("cursor local skill sync", () => {
 
     const after = await syncCursorSkills(ctx, [orchestratorKey]);
     expect(after.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("installed");
-    expect((await fs.lstat(path.join(home, ".cursor", "skills", "paperclip"))).isSymbolicLink()).toBe(true);
+    expect((await fs.lstat(path.join(home, ".cursor", "skills", "orchestrator"))).isSymbolicLink()).toBe(true);
   });
 
   it("keeps the operational skill installed after an explicit empty replacement", async () => {
@@ -66,18 +66,18 @@ describe("cursor local skill sync", () => {
       },
     }, []);
 
-    expect(snapshot.desiredSkills).toEqual([orchestratorKey, "paperclipai/paperclip/complain", "paperclipai/paperclip/suggestion-box"]);
+    expect(snapshot.desiredSkills).toEqual([orchestratorKey, "cockpit-os/orchestrator/complain", "cockpit-os/orchestrator/suggestion-box"]);
     expect(snapshot.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("installed");
-    expect((await fs.lstat(path.join(home, ".cursor", "skills", "paperclip"))).isSymbolicLink()).toBe(true);
+    expect((await fs.lstat(path.join(home, ".cursor", "skills", "orchestrator"))).isSymbolicLink()).toBe(true);
   });
 
-  it("recognizes company-library runtime skills supplied outside the bundled Paperclip directory", async () => {
+  it("recognizes company-library runtime skills supplied outside the bundled Orchestrator directory", async () => {
     const home = await makeTempDir("orchestrator-cursor-runtime-skills-home-");
     const runtimeSkills = await makeTempDir("orchestrator-cursor-runtime-skills-src-");
     cleanupDirs.add(home);
     cleanupDirs.add(runtimeSkills);
 
-    const orchestratorDir = await createSkillDir(runtimeSkills, "paperclip");
+    const orchestratorDir = await createSkillDir(runtimeSkills, "orchestrator");
     const asciiHeartDir = await createSkillDir(runtimeSkills, "ascii-heart");
 
     const ctx = {
@@ -88,10 +88,10 @@ describe("cursor local skill sync", () => {
         env: {
           HOME: home,
         },
-        paperclipRuntimeSkills: [
+        orchestratorRuntimeSkills: [
           {
-            key: "paperclip",
-            runtimeName: "paperclip",
+            key: "orchestrator",
+            runtimeName: "orchestrator",
             source: orchestratorDir,
           },
           {

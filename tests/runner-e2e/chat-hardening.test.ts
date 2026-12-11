@@ -104,12 +104,12 @@ describe("agent chat hardening oracles", () => {
     expect(cells.every(cell => cell.suite.manualOnly && cell.profile.generation === "native")).toBe(true);
     expect(cells.filter(cell => cell.environment.id === "daytona")).toHaveLength(6);
     for (const cell of cells) {
-      expect(buildRunnerE2EProcessEnvironment({}, [cell]).PAPERCLIP_RUNNER_API_TOOLS_ENABLED).toBe(
+      expect(buildRunnerE2EProcessEnvironment({}, [cell]).ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED).toBe(
         ["hire-delegate-reuse", "blocked-status-review"].includes(cell.task.id) ? "true" : undefined);
       const config = cell.profile.buildAgent({ executionId: "fixture", workspacePath: "/workspace", environmentId: "local",
         environmentFixtureId: "local", secretRefs: { [cell.profile.credential]: { type: "secret_ref", secretId: "secret", version: "latest" } } });
       expect(config.role).toBe("ceo");
-      expect(JSON.stringify(config.instructionsBundle)).not.toMatch(/mark the task done|paperclip_finish|POST \/api|PUT \/api/);
+      expect(JSON.stringify(config.instructionsBundle)).not.toMatch(/mark the task done|orchestrator_finish|POST \/api|PUT \/api/);
       expect(config.adapterConfig).not.toHaveProperty("codexPermissionMode");
       expect(config.adapterConfig).not.toHaveProperty("acpxPermissionMode");
     }

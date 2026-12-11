@@ -22,8 +22,8 @@ test("selected server tests can launch independent chat runner fixtures", (t) =>
   const result = spawnSync(process.execPath, ["scripts/run-vitest-stable.mjs", "--mode", "general",
     "--group", "general-server-without-chat", "--shard-index", "0", "--shard-count", "1"], {
     encoding: "utf8", timeout: 180_000, maxBuffer: 4 * 1024 * 1024,
-    env: { ...process.env, CI: "true", PAPERCLIP_CI_PROFILE: "false",
-      PAPERCLIP_CI_TEST_SELECTION: file, PAPERCLIP_CI_SELECTION_HASH: selectionHash(manifest) },
+    env: { ...process.env, CI: "true", ORCHESTRATOR_CI_PROFILE: "false",
+      ORCHESTRATOR_CI_TEST_SELECTION: file, ORCHESTRATOR_CI_SELECTION_HASH: selectionHash(manifest) },
   });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -43,7 +43,7 @@ test("production runner catches the filesystem regression that raw Vitest select
   write("vitest.config.mjs", 'export default {test:{projects:["ui"]}}');
   write("ui/vitest.config.mjs", 'export default {test:{name:"@cockpit-orchestrator/ui",include:["src/**/*.test.mjs"]}}');
   write("ui/src/leaf.mjs", "export const value = 42;\n");
-  write("ui/src/import.test.mjs", 'import {test,expect} from "vitest"; import {value} from "./leaf.mjs"; test("value",()=>{expect(value).toBe(42); expect(process.env.PAPERCLIP_CI_TEST_SELECTION).toBeUndefined(); expect(process.env.PAPERCLIP_CI_SELECTION_HASH).toBeUndefined();});');
+  write("ui/src/import.test.mjs", 'import {test,expect} from "vitest"; import {value} from "./leaf.mjs"; test("value",()=>{expect(value).toBe(42); expect(process.env.ORCHESTRATOR_CI_TEST_SELECTION).toBeUndefined(); expect(process.env.ORCHESTRATOR_CI_SELECTION_HASH).toBeUndefined();});');
   write("ui/src/import.test.mjs.test.mjs", 'throw new Error("UNSELECTED_FILE: substring filters must not execute this file");');
   write("ui/src/contract.test.mjs", 'import {test,expect} from "vitest"; import {readFileSync} from "node:fs"; test("filesystem contract",()=>expect(readFileSync(new URL("./leaf.mjs",import.meta.url),"utf8")).not.toContain("FORBIDDEN_MARKER"));');
   git("init", "-q"); git("add", ".");
@@ -56,8 +56,8 @@ test("production runner catches the filesystem regression that raw Vitest select
     write("selection.json", JSON.stringify(manifest));
     return spawnSync(process.execPath, [path.join(repo, "scripts/run-vitest-stable.mjs"), "--mode", "general", "--group", "general-workspaces-a", "--shard-index", "0", "--shard-count", "1"], {
       cwd: root, encoding: "utf8", timeout: 60000,
-      env: { ...process.env, PAPERCLIP_CI_TEST_SELECTION: path.join(root, "selection.json"),
-        PAPERCLIP_CI_SELECTION_HASH: selectionHash(manifest) },
+      env: { ...process.env, ORCHESTRATOR_CI_TEST_SELECTION: path.join(root, "selection.json"),
+        ORCHESTRATOR_CI_SELECTION_HASH: selectionHash(manifest) },
     });
   };
   const baseline = run(["ui/src/import.test.mjs", "ui/src/contract.test.mjs"]);

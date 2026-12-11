@@ -125,7 +125,7 @@ function alwaysHeldSql() {
     or exists (select 1 from heartbeat_runs run where run.id = ${environmentLeases.heartbeatRunId}
       and run.runtime_mode = 'native'
       and run.runner_profile_json#>>'{nativeWorkspaceSync,schema}' in
-        ('paperclip.native-workspace-sync/v1', 'paperclip.native-workspace-sync/v2', 'paperclip.native-workspace-sync/v3')
+        ('orchestrator.native-workspace-sync/v1', 'orchestrator.native-workspace-sync/v2', 'orchestrator.native-workspace-sync/v3')
       and run.runner_profile_json#>>'{nativeWorkspaceSync,state}' = 'prepared'
       and coalesce(run.runner_profile_json#>>'{nativeWorkspaceSync,descriptorSha256}' ~ '^[0-9a-f]{64}$', false)
       and coalesce(run.runner_profile_json#>>'{nativeWorkspaceSync,baselineSha256}' ~ '^[0-9a-f]{64}$', false)

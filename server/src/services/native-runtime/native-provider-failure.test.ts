@@ -21,7 +21,7 @@ const observation = () => createNativeProviderFailureObservation({ kind: "codex"
 describe("native provider failure observation", () => {
   it.each(["acpx", "codex", "opencode"])("retains a typed explanation for %s without granting recovery authority", kind => {
     const observed = createNativeProviderFailureObservation({ kind });
-    const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "new-provider", phase: "turn",
+    const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "new-provider", phase: "turn",
       category: "unknown", message: "An unfamiliar provider rejection.", retryability: "unknown" };
     const failed = { ...event, payload: { status: "failed", error: { providerFailure } } };
     observed.observe({ ...failed, sourceKind: "control_plane" });
@@ -34,7 +34,7 @@ describe("native provider failure observation", () => {
   });
   it.each(["opencode", "codex"])("classifies an action-required model_unavailable failure from %s as a model rejection", kind => {
     const observed = createNativeProviderFailureObservation({ kind });
-    const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "openrouter", phase: "turn",
+    const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "openrouter", phase: "turn",
       category: "model_unavailable", message: "vendor/private-model is not a valid model ID", retryability: "requires_action", httpStatus: 400 };
     observed.observe({ ...event, payload: { status: "failed", error: { providerFailure } } });
     const result = observed.forTerminal("turn", terminal);
@@ -49,7 +49,7 @@ describe("native provider failure observation", () => {
   });
   it.each(["transient", "unknown"])("does not treat a %s model_unavailable failure as a model rejection", retryability => {
     const observed = createNativeProviderFailureObservation({ kind: "opencode" });
-    observed.observe({ ...event, payload: { status: "failed", error: { providerFailure: { schema: "paperclip.provider-failure.v1", provider: "openrouter", phase: "turn", category: "model_unavailable", message: "busy", retryability } } } });
+    observed.observe({ ...event, payload: { status: "failed", error: { providerFailure: { schema: "orchestrator.provider-failure.v1", provider: "openrouter", phase: "turn", category: "model_unavailable", message: "busy", retryability } } } });
     expect(observed.forTerminal("turn", terminal)).toBeNull();
   });
   it("surfaces a structured capacity failure without copying arbitrary provider text", () => {
@@ -219,7 +219,7 @@ describe("native provider failure observation", () => {
 
   it("records an OpenCode upstream provider failure's closed fields without its message or code", () => {
     const observed = createNativeProviderFailureObservation({ kind: "opencode", model });
-    const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "openrouter", phase: "turn",
+    const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "openrouter", phase: "turn",
       category: "unknown", message: "Private upstream explanation", providerCode: "private_provider_type",
       httpStatus: 502, retryability: "unknown" };
     observed.observe({ ...event, payload: { status: "failed", error: {

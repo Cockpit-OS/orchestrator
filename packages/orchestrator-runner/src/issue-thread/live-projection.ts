@@ -43,7 +43,7 @@ import type {
 } from "./types.js";
 import { CAPABILITY_ISSUE_THREAD_VIEW_SCHEMA } from "./types.js";
 
-const INTERACTION_RESULT_SCHEMA = "paperclip.semantic-interaction-result.v1";
+const INTERACTION_RESULT_SCHEMA = "orchestrator.semantic-interaction-result.v1";
 
 const PROVIDER_FAMILY_PREFIXES = {
   "plan.": "plan", "tool.execution.": "tool_execution", "research.": "research",
@@ -614,9 +614,9 @@ function composerModel(
 /**
  * The real-API block, rendered as a record rather than a claim in prose.
  *
- * Both the clean-room chat and the scenario path route every Paperclip
+ * Both the clean-room chat and the scenario path route every Orchestrator
  * operation through the in-process mock port, so "no request reached a real
- * Paperclip API" is a fact the session already carries. Projecting it into the
+ * Orchestrator API" is a fact the session already carries. Projecting it into the
  * Control plane section is what makes it inspectable in the drawer instead of
  * something a reader has to take on trust.
  */
@@ -624,18 +624,18 @@ function networkGuardRecord(
   snapshot: CapabilityLiveSessionSnapshot,
   state: CapabilityFixtureState | null,
 ): CapabilityEvidenceControlPlaneRecord {
-  const { realPaperclipRequests, childPaperclipEnvironmentKeys } = snapshot.networkEvidence;
+  const { realOrchestratorRequests, childOrchestratorEnvironmentKeys } = snapshot.networkEvidence;
   return {
     id: `network-guard-${snapshot.sessionId}`,
     turnId: "turn-0",
     category: "session",
-    outcome: realPaperclipRequests === 0 ? "no_real_paperclip_request" : "real_paperclip_request",
+    outcome: realOrchestratorRequests === 0 ? "no_real_orchestrator_request" : "real_orchestrator_request",
     reason:
-      `Real Orchestrator API requests: ${realPaperclipRequests}. ` +
-      `Child PAPERCLIP_* environment keys: ${
-        childPaperclipEnvironmentKeys.length === 0
+      `Real Orchestrator API requests: ${realOrchestratorRequests}. ` +
+      `Child ORCHESTRATOR_* environment keys: ${
+        childOrchestratorEnvironmentKeys.length === 0
           ? "none"
-          : childPaperclipEnvironmentKeys.join(", ")
+          : childOrchestratorEnvironmentKeys.join(", ")
       }.`,
     stateRevision: state?.revision ?? 0,
     threadAnchorId: null,
@@ -926,8 +926,8 @@ export function projectCapabilityIssueThread(
       agentLabel,
       runnerLabel: mode === "live" ? "Real runnerd" : "In-process runner",
       runnerAttached: ["idle", "warm_idle", "waiting_input", "running"].includes(snapshot.status),
-      controlPlaneLabel: "Mock Paperclip",
-      controlPlaneTooltip: "All issue records are mock. No real Paperclip API is reachable.",
+      controlPlaneLabel: "Mock Orchestrator",
+      controlPlaneTooltip: "All issue records are mock. No real Orchestrator API is reachable.",
       replaySource: input.replaySource ?? null,
     },
     issue: {

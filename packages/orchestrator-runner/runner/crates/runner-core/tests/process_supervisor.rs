@@ -55,7 +55,7 @@ fn sha256_file(path: &Path) -> String {
 #[test]
 fn verified_launch_uses_open_command_and_script_after_atomic_path_replacement() {
     let directory = std::env::temp_dir().join(format!(
-        "paperclip-verified-launch-{}-{}",
+        "orchestrator-verified-launch-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -65,7 +65,7 @@ fn verified_launch_uses_open_command_and_script_after_atomic_path_replacement() 
     fs::create_dir(&directory).unwrap();
     let command = directory.join("command");
     let script = directory.join("script");
-    let original_command = "#!/bin/sh\nprintf '%s\\n' old-command\nprintf '%s\\n' \"$PAPERCLIP_VERIFIED_RUNTIME_EXECUTABLE\"\nexec /bin/sh \"$1\"\n";
+    let original_command = "#!/bin/sh\nprintf '%s\\n' old-command\nprintf '%s\\n' \"$ORCHESTRATOR_VERIFIED_RUNTIME_EXECUTABLE\"\nexec /bin/sh \"$1\"\n";
     let original_script = "#!/bin/sh\nprintf '%s\\n' old-script\n";
     write_executable(&command, original_command);
     write_executable(&script, original_script);
@@ -123,7 +123,7 @@ fn verified_launch_uses_open_command_and_script_after_atomic_path_replacement() 
     assert!(inherited_runtime.starts_with("/proc/self/fd/"));
     #[cfg(target_os = "macos")]
     {
-        assert!(inherited_runtime.contains(".paperclip-verified-executable-"));
+        assert!(inherited_runtime.contains(".orchestrator-verified-executable-"));
         assert_eq!(
             Path::new(&inherited_runtime).parent(),
             command.parent(),
@@ -200,7 +200,7 @@ mod darwin_executable_role {
     impl OwnedDirectory {
         fn new() -> Self {
             let path = std::env::temp_dir().join(format!(
-                "paperclip-executable-role-{}",
+                "orchestrator-executable-role-{}",
                 uuid::Uuid::new_v4().simple()
             ));
             fs::create_dir(&path).unwrap();
@@ -236,7 +236,7 @@ mod darwin_executable_role {
         let directory = OwnedDirectory::new();
         let command = directory.0.join("command");
         let script = directory.0.join("script");
-        let original_command = "#!/bin/sh\nprintf '%s\\n' old-command\nprintf '%s\\n' \"$PAPERCLIP_VERIFIED_RUNTIME_EXECUTABLE\"\nexec /bin/sh \"$1\"\n";
+        let original_command = "#!/bin/sh\nprintf '%s\\n' old-command\nprintf '%s\\n' \"$ORCHESTRATOR_VERIFIED_RUNTIME_EXECUTABLE\"\nexec /bin/sh \"$1\"\n";
         let original_script = "#!/bin/sh\nprintf '%s\\n' old-script\n";
         write_executable(&command, original_command);
         write_executable(&script, original_script);
@@ -297,7 +297,7 @@ mod darwin_executable_role {
             .file_name()
             .unwrap()
             .to_string_lossy()
-            .starts_with(".paperclip-verified-executable-"));
+            .starts_with(".orchestrator-verified-executable-"));
         assert!(Path::new(&inherited_runtime).exists());
         assert_eq!(
             process
@@ -353,7 +353,7 @@ mod darwin_executable_role {
             .file_name()
             .unwrap()
             .to_string_lossy()
-            .starts_with(".paperclip-verified-executable-"));
+            .starts_with(".orchestrator-verified-executable-"));
         assert!(Path::new(&executed_node).exists());
         wait_for_success(&mut process);
         drop(process);
@@ -384,7 +384,7 @@ fn spawn_linger_process() -> (SupervisedProcess, u32, u64) {
         .expect("ready line should exist");
     process
         .send(&HarnessCommand {
-            schema: "paperclip.fake_harness.command.v1".to_owned(),
+            schema: "orchestrator.fake_harness.command.v1".to_owned(),
             command_id: "open".to_owned(),
             command_type: "session.open".to_owned(),
             payload: json!({}),
@@ -396,7 +396,7 @@ fn spawn_linger_process() -> (SupervisedProcess, u32, u64) {
         .expect("session line should exist");
     process
         .send(&HarnessCommand {
-            schema: "paperclip.fake_harness.command.v1".to_owned(),
+            schema: "orchestrator.fake_harness.command.v1".to_owned(),
             command_id: "turn".to_owned(),
             command_type: "turn.start".to_owned(),
             payload: json!({ "turnId": "turn_cleanup" }),
@@ -438,7 +438,7 @@ fn natural_harness_exit_also_cleans_up_workers() {
     let (mut process, harness_pid, worker_pid) = spawn_linger_process();
     process
         .send(&HarnessCommand {
-            schema: "paperclip.fake_harness.command.v1".to_owned(),
+            schema: "orchestrator.fake_harness.command.v1".to_owned(),
             command_id: "interrupt".to_owned(),
             command_type: "turn.interrupt".to_owned(),
             payload: json!({ "reason": "cleanup_test" }),
@@ -476,7 +476,7 @@ fn oversized_harness_stdout_frame_is_rejected() {
         .expect("ready frame should exist");
     process
         .send(&HarnessCommand {
-            schema: "paperclip.fake_harness.command.v1".to_owned(),
+            schema: "orchestrator.fake_harness.command.v1".to_owned(),
             command_id: "open".to_owned(),
             command_type: "session.open".to_owned(),
             payload: json!({}),
@@ -488,7 +488,7 @@ fn oversized_harness_stdout_frame_is_rejected() {
         .expect("session frame should exist");
     process
         .send(&HarnessCommand {
-            schema: "paperclip.fake_harness.command.v1".to_owned(),
+            schema: "orchestrator.fake_harness.command.v1".to_owned(),
             command_id: "turn".to_owned(),
             command_type: "turn.start".to_owned(),
             payload: json!({ "turnId": "turn_oversized" }),

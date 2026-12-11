@@ -33,16 +33,16 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
   let oldOrchestratorHome: string | undefined;
 
   beforeAll(async () => {
-    oldOrchestratorHome = process.env.PAPERCLIP_HOME;
+    oldOrchestratorHome = process.env.ORCHESTRATOR_HOME;
     tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-teams-catalog-no-overrides-"));
-    process.env.PAPERCLIP_HOME = tempHome;
+    process.env.ORCHESTRATOR_HOME = tempHome;
     tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-teams-catalog-no-overrides-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
 
   afterAll(async () => {
-    if (oldOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = oldOrchestratorHome;
+    if (oldOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = oldOrchestratorHome;
     if (tempHome) await fs.rm(tempHome, { recursive: true, force: true });
     await tempDb?.cleanup();
   });

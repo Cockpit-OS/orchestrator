@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.e2e.copilot-context-permission-fixture.v1",
+  "schema": "orchestrator.e2e.copilot-context-permission-fixture.v1",
   "provenance": {
     "source": "b41e8e2b6aa97a734ddfc363cd2466831a5b9895",
     "attempt": "local-2026-10-03T21-21-10-776Z",
@@ -83,7 +83,7 @@
                     "label": "Cancel"
                   }
                 ],
-                "threadId": "paperclip-ad8774ab01e9c0d2f68bdd24378679c2ae71490f9bf41e3096d5708331765383"
+                "threadId": "orchestrator-ad8774ab01e9c0d2f68bdd24378679c2ae71490f9bf41e3096d5708331765383"
               },
               "requestId": "acpx-input-77b887edc8c38070824692b3",
               "requestKind": "permission_approval"
@@ -126,7 +126,7 @@
           "turnId": "turn_lab_e3bf9964656b47bdb71b6cf1ba78912d",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -194,13 +194,13 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_e3bf9964656b47bdb71b6cf1ba78912d",
           "payload": {
-            "name": "paperclip-get_task_context",
+            "name": "orchestrator-get_task_context",
             "output": "null",
-            "schema": "paperclip.tool.execution.v1",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
-            "progress": "paperclip-get_task_context (pending)",
+            "progress": "orchestrator-get_task_context (pending)",
             "readOnly": true,
             "namespace": null,
             "operation": "read",
@@ -249,7 +249,7 @@
           "turnId": "turn_lab_e3bf9964656b47bdb71b6cf1ba78912d",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",

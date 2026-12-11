@@ -173,8 +173,8 @@ const RECOVERABLE_READ_OPERATIONS = new Set([
   READ_TOOL_RESULT, "connections_search",
 ]);
 const RECOVERABLE_READ_ERRORS = new Set([
-  "paperclip_runner_document_not_found", "paperclip_runner_agent_not_found",
-  "paperclip_runner_approval_not_found", "paperclip_runner_tool_input_invalid",
+  "orchestrator_runner_document_not_found", "orchestrator_runner_agent_not_found",
+  "orchestrator_runner_approval_not_found", "orchestrator_runner_tool_input_invalid",
 ]);
 const idSimilarity = (left: string, right: string) => {
   const a = left.toLowerCase(), b = right.toLowerCase();
@@ -323,7 +323,7 @@ function hireAgentApiRequest(input: Record<string, unknown>, binding: Pick<Bindi
 }
 
 function hireAgentResult(value: unknown, provider: unknown) {
-  return { ...apiToolResult(value), ...(provider === "openai_dot" ? { setupRequired: "This creates a separate Paperclip Dot agent. Its operator must pair a separate OpenAI Dot before it can run. The existing Dot binding and workspace permission are never inherited." } : {}) };
+  return { ...apiToolResult(value), ...(provider === "openai_dot" ? { setupRequired: "This creates a separate Orchestrator Dot agent. Its operator must pair a separate OpenAI Dot before it can run. The existing Dot binding and workspace permission are never inherited." } : {}) };
 }
 
 export class OrchestratorRunnerToolAuthority {
@@ -342,7 +342,7 @@ export class OrchestratorRunnerToolAuthority {
           .map((tool) => ({ name: tool.operationId, description: tool.description, inputSchema: tool.inputSchema })),
         {
           name: "resolve_review",
-          description: "Record your decision on the one completion review assigned to this run. Inspect the submitted work first. Accept only if it meets the request; otherwise reject with specific changes. This does not change task ownership. After recording the decision, report your review complete with paperclip_finish. Do not redo the worker's task or wait for your own parent task to become runnable.",
+          description: "Record your decision on the one completion review assigned to this run. Inspect the submitted work first. Accept only if it meets the request; otherwise reject with specific changes. This does not change task ownership. After recording the decision, report your review complete with orchestrator_finish. Do not redo the worker's task or wait for your own parent task to become runnable.",
           inputSchema: {
             type: "object", additionalProperties: false,
             properties: {
@@ -374,7 +374,7 @@ export class OrchestratorRunnerToolAuthority {
         name: descriptor.operationId,
         description:
           descriptor.operationId === "register_deliverable"
-            ? "Prepare one verified workspace file for Paperclip's final task or external-chat response. This records the attachment, work product, and explicit same-run selection; it does not confirm provider delivery."
+            ? "Prepare one verified workspace file for Orchestrator's final task or external-chat response. This records the attachment, work product, and explicit same-run selection; it does not confirm provider delivery."
             : descriptor.description,
         inputSchema:
           descriptor.operationId === "register_deliverable"
@@ -462,7 +462,7 @@ export class OrchestratorRunnerToolAuthority {
     }
     const input = record(call.arguments);
     if (call.tool === "create_project") {
-      const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
+      const apiUrl = this.binding.apiUrl ?? process.env.ORCHESTRATOR_API_URL;
       const token = this.#apiToken(context);
       if (!apiUrl || !token) throw new Error("Project tool authentication is unavailable");
       const result = await callProjectTool({ name: call.tool, arguments: input, apiUrl, token,
@@ -534,7 +534,7 @@ export class OrchestratorRunnerToolAuthority {
       .filter(candidate => candidate.score >= 8)
       .sort((left, right) => right.score - left.score).slice(0, 3)
       .map(({ actor }) => `${actor.name} (${actor.id})`);
-    return new Error(`paperclip_runner_agent_not_found: no agent in this company has id ${JSON.stringify(actorId.slice(0, 80))}.`
+    return new Error(`orchestrator_runner_agent_not_found: no agent in this company has id ${JSON.stringify(actorId.slice(0, 80))}.`
       + (closest.length ? ` Closest ids: ${closest.join(", ")}.` : "")
       + " Call list_agents and copy a valid id exactly; nothing was created or changed.");
   }
@@ -694,7 +694,7 @@ export class OrchestratorRunnerToolAuthority {
       if (!(this.binding.connectorAssignments ?? []).some((assignment) => assignment.tools.some((tool) => tool.name === call.tool))) throw forbidden("Connector tool is not available to this run");
       const { run } = await this.#boundContext({ tool: call.tool, includeChatWake: call.tool.startsWith("agentmail_") });
       const snapshot = record(run.contextSnapshot);
-      if (call.tool.startsWith("agentmail_") && (isOrchestratorExternalChatContractTurn(snapshot.paperclipWake) || String(snapshot.source ?? "").startsWith("chat:") || snapshot.paperclipExternalChatQuestionResponse)) throw forbidden("Restricted chat runs cannot use email actions");
+      if (call.tool.startsWith("agentmail_") && (isOrchestratorExternalChatContractTurn(snapshot.paperclipWake) || String(snapshot.source ?? "").startsWith("chat:") || snapshot.orchestratorExternalChatQuestionResponse)) throw forbidden("Restricted chat runs cannot use email actions");
       return executeConnectorTool(this.db, this.binding, call.tool, call.arguments);
     }
     if (RUNTIME_CONNECTION_TOOL_DEFINITIONS.some((tool) => tool.name === call.tool)) {
@@ -740,7 +740,7 @@ export class OrchestratorRunnerToolAuthority {
       call.tool !== REUSE_CHAT_ATTACHMENT_TOOL_NAME &&
       call.tool !== READ_CHAT_ATTACHMENT_TOOL_NAME
     ) {
-      throw new Error("paperclip_runner_tool_not_advertised");
+      throw new Error("orchestrator_runner_tool_not_advertised");
     }
     if (
       !runnerApiToolsEnabled(
@@ -749,7 +749,7 @@ export class OrchestratorRunnerToolAuthority {
       ) &&
       ["search_api", "call_api", "hire_agent"].includes(call.tool)
     ) {
-      throw new Error("paperclip_runner_tool_not_advertised");
+      throw new Error("orchestrator_runner_tool_not_advertised");
     }
     const context = await this.#boundContext({ tool: call.tool });
     const input = record(call.arguments);
@@ -757,10 +757,10 @@ export class OrchestratorRunnerToolAuthority {
       const scope = this.binding.chatAttachmentReadScope;
       const identityKeys = ["companyId", "issueId", "runId", "agentId"] as const;
       if (!scope || identityKeys.some((key) => scope.options.binding[key] !== this.binding[key])) {
-        throw new Error("paperclip_runner_chat_attachment_read_scope_unavailable");
+        throw new Error("orchestrator_runner_chat_attachment_read_scope_unavailable");
       }
       if (Object.keys(input).some((key) => key !== "sourceCommentId" && key !== "attachmentId")) {
-        throw new Error("paperclip_runner_chat_attachment_read_arguments_invalid");
+        throw new Error("orchestrator_runner_chat_attachment_read_arguments_invalid");
       }
       return scope.read({
         sourceCommentId: requiredUuid(input.sourceCommentId),
@@ -769,7 +769,7 @@ export class OrchestratorRunnerToolAuthority {
     }
     if (call.tool === READ_CURRENT_WAKE_COMMENTS_TOOL_NAME) {
       if (!this.binding.currentWakeComments) {
-        throw new Error("paperclip_runner_tool_not_advertised");
+        throw new Error("orchestrator_runner_tool_not_advertised");
       }
       return readCurrentWakeComments(
         this.db,
@@ -804,7 +804,7 @@ export class OrchestratorRunnerToolAuthority {
         context.issue.workMode as "standard" | "planning" | "ask",
       )
     ) {
-      throw new Error("paperclip_runner_tool_mode_denied");
+      throw new Error("orchestrator_runner_tool_mode_denied");
     }
     switch (call.tool) {
       case "list_workflows":
@@ -833,13 +833,13 @@ export class OrchestratorRunnerToolAuthority {
         return this.#withInstructionMutationReceipt(call.tool, call.callId, input);
       }
       case "create_skill": {
-        const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
+        const apiUrl = this.binding.apiUrl ?? process.env.ORCHESTRATOR_API_URL;
         const token = this.#apiToken(context);
         if (!apiUrl || !token) throw new Error("Skill tool authentication is unavailable");
         return callCreateSkillTool({ arguments: input, apiUrl, token, companyId: this.binding.companyId });
       }
       case "update_skill": {
-        const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
+        const apiUrl = this.binding.apiUrl ?? process.env.ORCHESTRATOR_API_URL;
         const token = this.#apiToken(context);
         if (!apiUrl || !token) throw new Error("Skill tool authentication is unavailable");
         return callUpdateSkillTool({ arguments: input, apiUrl, token, companyId: this.binding.companyId });
@@ -848,7 +848,7 @@ export class OrchestratorRunnerToolAuthority {
       case "list_workspaces":
       case "select_workspace":
       case "prepare_repository": {
-        const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
+        const apiUrl = this.binding.apiUrl ?? process.env.ORCHESTRATOR_API_URL;
         const token = this.#apiToken(context);
         if (!apiUrl || !token) throw new Error("Workspace tool authentication is unavailable");
         return callTaskWorkspaceTool({ name: call.tool, arguments: input, apiUrl, token, companyId: this.binding.companyId, issueId: this.binding.issueId, workspaceRoot: this.binding.workspaceRoot });
@@ -856,7 +856,7 @@ export class OrchestratorRunnerToolAuthority {
       case "create_project":
       case "list_project_repositories":
       case "list_projects": {
-        const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
+        const apiUrl = this.binding.apiUrl ?? process.env.ORCHESTRATOR_API_URL;
         const token = this.#apiToken(context);
         if (!apiUrl || !token) throw new Error("Project tool authentication is unavailable");
         return callProjectTool({ name: call.tool, arguments: input, apiUrl, token,
@@ -985,7 +985,7 @@ export class OrchestratorRunnerToolAuthority {
           await documentService(this.db).listIssueDocuments(this.binding.issueId)) };
       case "read_document": {
         const document = await documentService(this.db).getIssueDocumentByKey(this.binding.issueId, requiredString(input.key));
-        if (!document) throw new Error("paperclip_runner_document_not_found");
+        if (!document) throw new Error("orchestrator_runner_document_not_found");
         const [visible] = await this.#visibleMuseDocuments(context.issue, [document]);
         return { document: visible };
       }
@@ -1036,7 +1036,7 @@ export class OrchestratorRunnerToolAuthority {
       case "set_task_monitor": return this.#setTaskMonitor(input);
       case "set_dependencies": return this.#setDependencies(input);
       case "register_deliverable": return this.#registerDeliverable(input);
-      default: throw new Error("paperclip_runner_tool_not_bound");
+      default: throw new Error("orchestrator_runner_tool_not_bound");
     }
   }
 
@@ -1101,7 +1101,7 @@ export class OrchestratorRunnerToolAuthority {
     const assertAvailable = (workMode: string) => {
       if (options && workMode !== "standard") throw forbidden("Case tools require standard work mode");
       if (!dedicatedCaseRoute && !runnerApiToolsEnabled(this.binding.companyId, this.binding.apiToolsEnabled)) {
-        throw new Error("paperclip_runner_tool_not_advertised");
+        throw new Error("orchestrator_runner_tool_not_advertised");
       }
     };
     const caseCaptureId = dedicatedCaseRoute ? options!.caseId
@@ -1113,7 +1113,7 @@ export class OrchestratorRunnerToolAuthority {
       assertAvailable(bound.issue.workMode);
       return this.#completedApiReceipt(bound.run.resultJson?.apiToolReceipts, callId, input);
     }
-    const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
+    const apiUrl = this.binding.apiUrl ?? process.env.ORCHESTRATOR_API_URL;
     if (!apiUrl) throw new Error("Orchestrator API origin is unavailable");
     const token = this.#apiToken(bound);
     if (!token) throw new Error("Orchestrator run authentication is unavailable");
@@ -1408,7 +1408,7 @@ export class OrchestratorRunnerToolAuthority {
       if (!capture) throw forbidden("Saved tool result is not available to this task");
     };
     await authorize();
-    const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
+    const apiUrl = this.binding.apiUrl ?? process.env.ORCHESTRATOR_API_URL;
     const token = this.#apiToken(context);
     if (!apiUrl || !token) throw new Error("Orchestrator run authentication is unavailable");
     // This dedicated read grants only a saved result from this task. It remains
@@ -1641,9 +1641,9 @@ export class OrchestratorRunnerToolAuthority {
 
   async #approval(id: string) {
     const approval = await approvalService(this.db).getById(id);
-    if (!approval || approval.companyId !== this.binding.companyId) throw new Error("paperclip_runner_approval_not_found");
+    if (!approval || approval.companyId !== this.binding.companyId) throw new Error("orchestrator_runner_approval_not_found");
     const context = await this.#boundContext();
-    if (!(await canActorReadApproval(this.db, this.#privacyActor(context.run), id))) throw new Error("paperclip_runner_approval_not_found");
+    if (!(await canActorReadApproval(this.db, this.#privacyActor(context.run), id))) throw new Error("orchestrator_runner_approval_not_found");
     return approval;
   }
 
@@ -1683,9 +1683,9 @@ export class OrchestratorRunnerToolAuthority {
       invocationSource: heartbeatRuns.invocationSource,
       responsibleUserId: heartbeatRuns.responsibleUserId,
       contextSnapshot: sql<Record<string, unknown> | null>`case when jsonb_typeof(${heartbeatRuns.contextSnapshot}) = 'object'
-        then ${heartbeatRuns.contextSnapshot} - array['executionContinuation', 'paperclipTaskMarkdown',
-          'paperclipTaskMarkdownCompact', 'paperclipTaskMarkdownAssignment', 'paperclipTaskMarkdownAssignmentCompact',
-          'paperclipWorkspace', 'paperclipEnvironment', 'paperclipContinuationSummary', 'paperclipWakeComment']
+        then ${heartbeatRuns.contextSnapshot} - array['executionContinuation', 'orchestratorTaskMarkdown',
+          'orchestratorTaskMarkdownCompact', 'orchestratorTaskMarkdownAssignment', 'orchestratorTaskMarkdownAssignmentCompact',
+          'paperclipWorkspace', 'orchestratorEnvironment', 'orchestratorContinuationSummary', 'orchestratorWakeComment']
           ${options.includeChatWake ? sql`` : sql`- 'paperclipWake'`}
         else ${heartbeatRuns.contextSnapshot} end`,
       resultJson: heartbeatRuns.resultJson,
@@ -1712,7 +1712,7 @@ export class OrchestratorRunnerToolAuthority {
       || row.run.status !== "running"
       || ["paused", "terminated", "pending_approval", "error"].includes(row.actor.status)
     ) {
-      throw new Error("paperclip_runner_tool_binding_not_authorized");
+      throw new Error("orchestrator_runner_tool_binding_not_authorized");
     }
     const [company] = await this.db.select().from(companies).where(eq(companies.id, this.binding.companyId));
     if (company?.status !== "active"
@@ -1761,14 +1761,14 @@ export class OrchestratorRunnerToolAuthority {
       if (review.interaction.status !== expectedStatus) throw badRequest("This review already has a different decision.");
       return { interactionId: review.interaction.id, status: expectedStatus, deduplicated: true };
     }
-    const apiUrl = this.binding.apiUrl ?? process.env.PAPERCLIP_API_URL;
+    const apiUrl = this.binding.apiUrl ?? process.env.ORCHESTRATOR_API_URL;
     const token = this.#apiToken(context);
     if (!apiUrl || !token) throw new Error("Review tool authentication is unavailable");
     // Use the existing resolution route so authorization, activity, dependency
     // wakes and request-changes continuation have one implementation.
     const response = await fetch(`${apiUrl.replace(/\/$/, "")}/api/issues/${this.binding.issueId}/interactions/${review.interaction.id}/${input.decision}`, {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(30_000),
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Paperclip-Run-Id": this.binding.runId },
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Orchestrator-Run-Id": this.binding.runId },
       body: JSON.stringify(input.decision === "reject" ? { reason } : {}),
     });
     if (!response.ok) throw new Error(`Review decision was not accepted (${response.status}): ${(await response.text()).slice(0, 2_000)}`);
@@ -1786,7 +1786,7 @@ export class OrchestratorRunnerToolAuthority {
   async #reportProgress(input: Record<string, unknown>): Promise<unknown> {
     const body = typeof input.body === "string" ? input.body.trim() : "";
     const idempotencyKey = typeof input.idempotencyKey === "string" ? input.idempotencyKey.trim() : "";
-    if (!body || !idempotencyKey) throw new Error("paperclip_runner_tool_input_invalid");
+    if (!body || !idempotencyKey) throw new Error("orchestrator_runner_tool_input_invalid");
     let publication: Awaited<ReturnType<typeof persistActivity>>["publication"] | null = null;
     const result = await this.#withMutationReceipt(
       "report_progress",
@@ -1799,7 +1799,7 @@ export class OrchestratorRunnerToolAuthority {
           this.binding.issueId,
           body,
           { agentId: this.binding.agentId, runId: this.binding.runId },
-          { authorizationReason: "paperclip_runner_protocol", sourceTrust },
+          { authorizationReason: "orchestrator_runner_protocol", sourceTrust },
           tx,
         );
         const result = { commentId: comment.id, issueId: this.binding.issueId, disposition: "applied" };
@@ -1818,8 +1818,8 @@ export class OrchestratorRunnerToolAuthority {
             bodySnippet: comment.body.slice(0, 120),
             identifier: context.issue.identifier,
             issueTitle: context.issue.title,
-            authorizationReason: "paperclip_runner_protocol",
-            source: "paperclip_runner_protocol",
+            authorizationReason: "orchestrator_runner_protocol",
+            source: "orchestrator_runner_protocol",
           },
         });
         publication = activity.publication;
@@ -1866,14 +1866,14 @@ export class OrchestratorRunnerToolAuthority {
           title: write.document.title,
           format: write.document.format,
           revisionNumber: write.document.latestRevisionNumber,
-          source: "paperclip_runner_protocol",
+          source: "orchestrator_runner_protocol",
         },
       });
       publication = activity.publication;
       const [target] = await tx.select({ identifier: issues.identifier, issuePrefix: companies.issuePrefix })
         .from(issues).innerJoin(companies, eq(companies.id, issues.companyId))
         .where(and(eq(issues.id, this.binding.issueId), eq(issues.companyId, this.binding.companyId)));
-      if (!target) throw new Error("paperclip_runner_document_task_not_found");
+      if (!target) throw new Error("orchestrator_runner_document_task_not_found");
       return {
         disposition: "applied",
         created: write.created,
@@ -1894,7 +1894,7 @@ export class OrchestratorRunnerToolAuthority {
   async #createTask(input: Record<string, unknown>, identityContextId: string | null, receiptOnly = false): Promise<unknown> {
     const idempotencyKey = requiredString(input.idempotencyKey);
     if (input.status !== undefined && input.status !== "backlog" && input.status !== "todo") {
-      throw new Error("paperclip_runner_tool_input_invalid");
+      throw new Error("orchestrator_runner_tool_input_invalid");
     }
     const assigneeUserId = input.assigneeUserId == null ? null : requiredString(input.assigneeUserId);
     if (assigneeUserId && input.assigneeActorId != null) throw badRequest("Choose one agent or person assignee");
@@ -1911,7 +1911,7 @@ export class OrchestratorRunnerToolAuthority {
       ? input.blockedByTaskIds.map(requiredString)
       : [];
     const durableIdempotencyKey =
-      `paperclip-runner:create-task:${this.binding.issueId}:${idempotencyKey}`;
+      `orchestrator-runner:create-task:${this.binding.issueId}:${idempotencyKey}`;
     const inputFingerprint = createHash("sha256")
       .update(canonicalJson(input))
       .digest("hex");
@@ -1944,7 +1944,7 @@ export class OrchestratorRunnerToolAuthority {
         const [parent] = await tx.select().from(issues).where(and(
           eq(issues.id, requestedParentId), eq(issues.companyId, this.binding.companyId),
         ));
-        if (!parent) throw new Error("paperclip_runner_task_not_found");
+        if (!parent) throw new Error("orchestrator_runner_task_not_found");
         if (parent.conversationAgentId) {
           throw forbidden("A conversation cannot be a parent; omit parentTaskId to create a top-level task");
         }
@@ -2018,7 +2018,7 @@ export class OrchestratorRunnerToolAuthority {
       )).limit(1).then((rows) => rows[0] ?? null);
       if (existingChild) {
         if (existingChild.originFingerprint !== inputFingerprint) {
-          throw new Error("paperclip_runner_tool_idempotency_conflict");
+          throw new Error("orchestrator_runner_tool_idempotency_conflict");
         }
         return {
           commandId: `create-task:${existingChild.id}`,
@@ -2085,7 +2085,7 @@ export class OrchestratorRunnerToolAuthority {
         ? (await issueService(tx).createChild(parentIssueId, createInput)).issue
         : await issueService(tx).create(this.binding.companyId, createInput);
       if (deduplicated && child.originFingerprint !== inputFingerprint) {
-        throw new Error("paperclip_runner_tool_idempotency_conflict");
+        throw new Error("orchestrator_runner_tool_idempotency_conflict");
       }
       let childStatus = child.status;
       let childStatusVersion = child.statusVersion;
@@ -2108,7 +2108,7 @@ export class OrchestratorRunnerToolAuthority {
           agentId: this.binding.agentId, runId: this.binding.runId, issueId: child.id,
           action: "issue.created", entityType: "issue", entityId: child.id,
           details: { identifier: child.identifier, title: child.title, parentId: child.parentId,
-            assigneeAgentId: child.assigneeAgentId, assigneeUserId: child.assigneeUserId, status: childStatus, source: "paperclip_runner_protocol",
+            assigneeAgentId: child.assigneeAgentId, assigneeUserId: child.assigneeUserId, status: childStatus, source: "orchestrator_runner_protocol",
             ...("parentAdjusted" in child && child.parentAdjusted ? { parentAdjusted: child.parentAdjusted } : {}) },
         });
         publication = activity.publication;
@@ -2178,10 +2178,10 @@ export class OrchestratorRunnerToolAuthority {
     const expectedVersion = input.expectedStatusVersion;
     const reason = requiredString(input.reason);
     if (!Number.isSafeInteger(expectedVersion) || Number(expectedVersion) < 0 || key.length > 240 || reason.length > 20_000) {
-      throw new Error("paperclip_runner_tool_input_invalid");
+      throw new Error("orchestrator_runner_tool_input_invalid");
     }
     if (taskId === this.binding.issueId) {
-      throw new Error("paperclip_runner_reassignment_current_task: delegate with create_task; this tool cannot interrupt its own caller");
+      throw new Error("orchestrator_runner_reassignment_current_task: delegate with create_task; this tool cannot interrupt its own caller");
     }
     const durableKey = `reassign:${this.binding.issueId}:${key}`;
     const fingerprint = createHash("sha256").update(canonicalJson(input)).digest("hex");
@@ -2191,7 +2191,7 @@ export class OrchestratorRunnerToolAuthority {
         sql`${activityLog.details}->>'reassignmentKey' = ${durableKey}`,
       )).limit(1);
       if (!prior) return null;
-      if (prior.details?.inputFingerprint !== fingerprint) throw new Error("paperclip_runner_tool_idempotency_conflict");
+      if (prior.details?.inputFingerprint !== fingerprint) throw new Error("orchestrator_runner_tool_idempotency_conflict");
       return record(prior.details?.receipt);
     };
     const authorize = async (tx: Db, run: typeof heartbeatRuns.$inferSelect) => {
@@ -2201,11 +2201,11 @@ export class OrchestratorRunnerToolAuthority {
         eq(issues.id, taskId), eq(issues.companyId, this.binding.companyId),
       )).for("update", this.binding.museRuntime ? { noWait: true } : undefined).catch((error: unknown) => {
         if (this.binding.museRuntime && (record(error).code === "55P03" || record(record(error).cause).code === "55P03")) {
-          throw new HttpError(409, "paperclip_runner_reassignment_conflict: target is busy; retry after current work settles");
+          throw new HttpError(409, "orchestrator_runner_reassignment_conflict: target is busy; retry after current work settles");
         }
         throw error;
       });
-      if (!target) throw new Error("paperclip_runner_task_not_found");
+      if (!target) throw new Error("orchestrator_runner_task_not_found");
       const actor = this.#privacyActor(run);
       for (const action of ["issue:read", "tasks:assign"] as const) {
         const decision = await authorizationService(tx).decide({ actor, action, resource: {
@@ -2220,23 +2220,23 @@ export class OrchestratorRunnerToolAuthority {
       const [externalChat] = await tx.select({ id: chatConversations.id }).from(chatConversations).where(and(
         eq(chatConversations.companyId, this.binding.companyId), eq(chatConversations.issueId, taskId),
       )).limit(1);
-      if (externalChat) throw new Error("paperclip_runner_reassignment_conversation_locked");
+      if (externalChat) throw new Error("orchestrator_runner_reassignment_conversation_locked");
       return target;
     };
     const validate = (target: typeof issues.$inferSelect) => {
-      if (target.conversationAgentId) throw new Error("paperclip_runner_reassignment_conversation_locked");
+      if (target.conversationAgentId) throw new Error("orchestrator_runner_reassignment_conversation_locked");
       if (["done", "cancelled", "in_review"].includes(target.status) || record(target.executionState).status === "pending") {
-        throw new Error("paperclip_runner_reassignment_state_denied");
+        throw new Error("orchestrator_runner_reassignment_state_denied");
       }
       if (target.assigneeUserId !== expectedUser || target.assigneeAgentId !== expectedOwner || target.statusVersion !== expectedVersion) {
-        throw new Error("paperclip_runner_reassignment_conflict: refresh search_tasks before deciding again");
+        throw new Error("orchestrator_runner_reassignment_conflict: refresh search_tasks before deciding again");
       }
     };
     // Stop outside row locks: the runtime needs those locks to acknowledge cancellation.
     // A second locked check below prevents any intervening ownership/version change.
     const prepared = receiptOnly ? null : await this.db.transaction(async (tx) => {
       const context = await this.#lockAuthorizedMutationContext(tx as unknown as Db);
-      if (context.issue.workMode !== "standard") throw new Error("paperclip_runner_tool_mode_denied");
+      if (context.issue.workMode !== "standard") throw new Error("orchestrator_runner_tool_mode_denied");
       const target = await authorize(tx as unknown as Db, context.run);
       if (await priorReceipt(tx as unknown as Db)) return null;
       validate(target);
@@ -2271,12 +2271,12 @@ export class OrchestratorRunnerToolAuthority {
           issueStateGuard: { statuses: ["todo", "in_progress"], assigneeAgentId: current.assigneeAgentId, statusVersion: current.statusVersion },
         });
       } catch (restoreError) {
-        throw new AggregateError([error, restoreError], "paperclip_runner_reassignment_restore_failed");
+        throw new AggregateError([error, restoreError], "orchestrator_runner_reassignment_restore_failed");
       }
     };
     if (prepared && prepared.assigneeAgentId && prepared.assigneeAgentId !== assigneeAgentId) {
       if (prepared.executionRunId && (!this.binding.stopTaskForReassignment || !this.binding.enqueueWakeup)) {
-        throw new Error("paperclip_runner_reassignment_stop_unavailable");
+        throw new Error("orchestrator_runner_reassignment_stop_unavailable");
       }
       try {
         await this.binding.stopTaskForReassignment?.({ companyId: this.binding.companyId, issueId: taskId,
@@ -2288,17 +2288,17 @@ export class OrchestratorRunnerToolAuthority {
     }
     let publication: Awaited<ReturnType<typeof persistActivity>>["publication"] | null = null;
     const result = await this.#withMutationReceipt("reassign_task", key, input, async (tx, context) => {
-      if (context.issue.workMode !== "standard") throw new Error("paperclip_runner_tool_mode_denied");
+      if (context.issue.workMode !== "standard") throw new Error("orchestrator_runner_tool_mode_denied");
       const target = await authorize(tx, context.run);
       const prior = await priorReceipt(tx);
       if (prior) return prior;
       validate(target);
       if (target.executionRunId && target.executionRunId !== prepared?.executionRunId) {
-        throw new Error("paperclip_runner_reassignment_conflict: a new execution started; refresh before retrying");
+        throw new Error("orchestrator_runner_reassignment_conflict: a new execution started; refresh before retrying");
       }
       if (target.executionRunId && target.assigneeAgentId !== assigneeAgentId) {
         const [run] = await tx.select({ status: heartbeatRuns.status }).from(heartbeatRuns).where(eq(heartbeatRuns.id, target.executionRunId));
-        if (run && ["running", "queued", "scheduled_retry"].includes(run.status)) throw new Error("paperclip_runner_reassignment_stop_unconfirmed");
+        if (run && ["running", "queued", "scheduled_retry"].includes(run.status)) throw new Error("orchestrator_runner_reassignment_stop_unconfirmed");
       }
       const changed = target.assigneeAgentId !== assigneeAgentId || target.assigneeUserId !== assigneeUserId;
       const updated = changed ? await issueService(tx).update(taskId, {
@@ -2306,7 +2306,7 @@ export class OrchestratorRunnerToolAuthority {
         status: target.status === "in_progress" ? "todo" : target.status,
         statusVersion: target.statusVersion + 1, actorAgentId: this.binding.agentId,
       }, tx) : target;
-      if (!updated) throw new Error("paperclip_runner_task_not_found");
+      if (!updated) throw new Error("orchestrator_runner_task_not_found");
       const receipt = {
         commandId: `reassign-task:${taskId}:${updated.statusVersion}`, disposition: changed ? "applied" : "duplicate",
         stateRevision: updated.statusVersion, entityRefs: [taskId],
@@ -2317,7 +2317,7 @@ export class OrchestratorRunnerToolAuthority {
         companyId: this.binding.companyId, actorType: "agent", actorId: this.binding.agentId,
         agentId: this.binding.agentId, runId: this.binding.runId, issueId: taskId,
         action: "issue.reassigned", entityType: "issue", entityId: taskId,
-        details: { source: "paperclip_runner_protocol", reassignmentKey: durableKey, inputFingerprint: fingerprint,
+        details: { source: "orchestrator_runner_protocol", reassignmentKey: durableKey, inputFingerprint: fingerprint,
           previousAssigneeAgentId: target.assigneeAgentId, previousAssigneeUserId: target.assigneeUserId,
           assigneeAgentId, assigneeUserId, reason, changed, receipt },
       });
@@ -2425,7 +2425,7 @@ export class OrchestratorRunnerToolAuthority {
       )).orderBy(desc(heartbeatRuns.createdAt)).limit(1);
       if (earlier?.receipt) {
         if (earlier.receipt.operationId !== "set_task_monitor" || canonicalJson(earlier.receipt.input) !== canonicalJson(input)) {
-          throw new Error("paperclip_runner_tool_idempotency_conflict");
+          throw new Error("orchestrator_runner_tool_idempotency_conflict");
         }
         replayed = true;
         replayStatus = target.status;
@@ -2465,7 +2465,7 @@ export class OrchestratorRunnerToolAuthority {
   async #setDependencies(input: Record<string, unknown>): Promise<unknown> {
     const idempotencyKey = requiredString(input.idempotencyKey);
     if (!Array.isArray(input.blockedByTaskIds)) {
-      throw new Error("paperclip_runner_tool_input_invalid");
+      throw new Error("orchestrator_runner_tool_input_invalid");
     }
     const blockedByIssueIds = input.blockedByTaskIds.map(requiredString);
     return this.#withMutationReceipt("set_dependencies", idempotencyKey, input, async (tx, context) => {
@@ -2479,7 +2479,7 @@ export class OrchestratorRunnerToolAuthority {
         actorAgentId: this.binding.agentId,
         actorRunId: this.binding.runId,
       }, tx);
-      if (!updated) throw new Error("paperclip_runner_task_not_found");
+      if (!updated) throw new Error("orchestrator_runner_task_not_found");
       return {
         commandId: `set-dependencies:${updated.id}:${updated.statusVersion}`,
         disposition: "applied",
@@ -2494,7 +2494,7 @@ export class OrchestratorRunnerToolAuthority {
     const idempotencyKey = requiredString(input.idempotencyKey);
     const workspaceRoot = this.binding.workspaceRoot?.trim();
     if (!workspaceRoot) {
-      throw new Error("paperclip_runner_file_handoff_workspace_unavailable");
+      throw new Error("orchestrator_runner_file_handoff_workspace_unavailable");
     }
     const current = await this.#boundContext();
     const authorizeWorkspace = async (actor: typeof agents.$inferSelect) => {
@@ -2534,7 +2534,7 @@ export class OrchestratorRunnerToolAuthority {
       input,
       async (tx, context) => {
         await authorizeWorkspace(context.actor);
-        if (!verifiedFile) throw new Error("paperclip_runner_file_handoff_receipt_changed");
+        if (!verifiedFile) throw new Error("orchestrator_runner_file_handoff_receipt_changed");
         const prepared = await prepareNativeRunnerFileHandoff({
           db: tx,
           binding: fileBinding,
@@ -2560,7 +2560,7 @@ export class OrchestratorRunnerToolAuthority {
               commentId: prepared.result.entityRefs[2],
               identifier: context.issue.identifier,
               issueTitle: context.issue.title,
-              source: "paperclip_runner_protocol",
+              source: "orchestrator_runner_protocol",
             },
           });
           publication = activity.publication;
@@ -2582,12 +2582,12 @@ export class OrchestratorRunnerToolAuthority {
   async #reuseChatAttachment(input: Record<string, unknown>): Promise<unknown> {
     const idempotencyKey = requiredString(input.idempotencyKey);
     if (idempotencyKey.length > 200) {
-      throw new Error("paperclip_runner_tool_input_invalid");
+      throw new Error("orchestrator_runner_tool_input_invalid");
     }
     const sourceCommentId = requiredUuid(input.sourceCommentId);
     const attachmentId = requiredUuid(input.attachmentId);
     const title = requiredString(input.title);
-    if (title.length > 500) throw new Error("paperclip_runner_tool_input_invalid");
+    if (title.length > 500) throw new Error("orchestrator_runner_tool_input_invalid");
     let source: ChatAttachmentReuseSource | null = null;
     let publication:
       Awaited<ReturnType<typeof persistActivity>>["publication"] | null = null;
@@ -2607,7 +2607,7 @@ export class OrchestratorRunnerToolAuthority {
       input,
       async (tx, context) => {
         if (context.issue.workMode === "ask") {
-          throw new Error("paperclip_runner_tool_mode_denied");
+          throw new Error("orchestrator_runner_tool_mode_denied");
         }
         await authorize(tx, context.run.contextSnapshot);
         const resultJson = record(context.run.resultJson);
@@ -2647,7 +2647,7 @@ export class OrchestratorRunnerToolAuthority {
             commentId: prepared.result.prepared.commentId,
             identifier: context.issue.identifier,
             issueTitle: context.issue.title,
-            source: "paperclip_runner_chat_attachment_reuse",
+            source: "orchestrator_runner_chat_attachment_reuse",
             sourceCommentId,
             sourceAttachmentId: attachmentId,
             sourceSha256: source!.sha256,
@@ -2659,7 +2659,7 @@ export class OrchestratorRunnerToolAuthority {
       {
         beforeReceiptReplay: async (tx, context) => {
           if (context.issue.workMode === "ask") {
-            throw new Error("paperclip_runner_tool_mode_denied");
+            throw new Error("orchestrator_runner_tool_mode_denied");
           }
           await authorize(tx, context.run.contextSnapshot);
         },
@@ -2855,14 +2855,14 @@ export class OrchestratorRunnerToolAuthority {
         const prior = record(attempts[key]);
         if (attempts[key] !== undefined) {
           if (prior.operationId !== tool || prior.inputDigest !== digest) {
-            throw new Error("paperclip_runner_tool_idempotency_conflict");
+            throw new Error("orchestrator_runner_tool_idempotency_conflict");
           }
           const failure = record(prior.failure);
           if (typeof failure.status === "number" && instructionPreWriteFailureStatuses.has(failure.status)
             && typeof failure.message === "string") {
             throw new HttpError(failure.status, failure.message, failure.details);
           }
-          throw new SemanticToolOutcomeUnknownError(`paperclip_runner_instruction_outcome_unknown call_id=${callId} operation_id=${tool} input_digest=${digest}`);
+          throw new SemanticToolOutcomeUnknownError(`orchestrator_runner_instruction_outcome_unknown call_id=${callId} operation_id=${tool} input_digest=${digest}`);
         }
         if (Object.keys(attempts).length >= 512) throw badRequest("Run instruction mutation limit reached");
         attempts[key] = { operationId: tool, inputDigest: digest, targetAgentId };
@@ -2881,7 +2881,7 @@ export class OrchestratorRunnerToolAuthority {
         return await this.#withMutationReceipt(tool, key, input, async (tx) => {
           // Recovery reuses current authorization and receipt validation. If
           // the saved receipt vanished after inspection, never repeat the write.
-          if (recoveryOnly) throw new SemanticToolOutcomeUnknownError(`paperclip_runner_instruction_receipt_unavailable call_id=${callId}`);
+          if (recoveryOnly) throw new SemanticToolOutcomeUnknownError(`orchestrator_runner_instruction_receipt_unavailable call_id=${callId}`);
           return executeAgentInstructionTool({ db: tx, binding: {
             companyId: this.binding.companyId, agentId: this.binding.agentId, runId: this.binding.runId,
           }, tool, arguments: input });
@@ -2916,14 +2916,14 @@ export class OrchestratorRunnerToolAuthority {
             });
           } catch (persistenceError) {
             throw new SemanticToolOutcomeUnknownError(
-              `paperclip_runner_instruction_failure_receipt_unavailable call_id=${callId}`,
+              `orchestrator_runner_instruction_failure_receipt_unavailable call_id=${callId}`,
               { cause: new AggregateError([error, persistenceError], "Definite instruction failure could not be saved") },
             );
           }
           throw error;
         }
         throw new SemanticToolOutcomeUnknownError(
-          `paperclip_runner_instruction_outcome_unknown call_id=${callId}: ${error instanceof Error ? error.message : String(error)}`,
+          `orchestrator_runner_instruction_outcome_unknown call_id=${callId}: ${error instanceof Error ? error.message : String(error)}`,
           { cause: error },
         );
       }
@@ -2975,7 +2975,7 @@ export class OrchestratorRunnerToolAuthority {
         if (
           isFilePreparation &&
           snapshot.source === "issue.interaction.respond" &&
-          snapshot.paperclipExternalChatQuestionResponse
+          snapshot.orchestratorExternalChatQuestionResponse
         ) {
           // Answer text is invocation-only, so the persisted wake cannot use
           // the prompt-shape question predicate. Resolve the durable answer
@@ -2998,7 +2998,7 @@ export class OrchestratorRunnerToolAuthority {
               ),
             );
           if (!endpoint || endpoint.provider === "agentmail") {
-            throw new Error("paperclip_runner_chat_attachment_binding_denied");
+            throw new Error("orchestrator_runner_chat_attachment_binding_denied");
           }
           provider = endpoint.provider;
         }
@@ -3021,7 +3021,7 @@ export class OrchestratorRunnerToolAuthority {
             canonicalJson(prior.input) !== canonicalJson(input)
           ) {
             if (effect === null || options.receiptOnly) return undefined;
-            throw new Error("paperclip_runner_tool_idempotency_conflict");
+            throw new Error("orchestrator_runner_tool_idempotency_conflict");
           }
           await options.beforeReceiptReplay?.(tx as unknown as Db, context);
           return describeResult(prior.result);
@@ -3106,7 +3106,7 @@ export class OrchestratorRunnerToolAuthority {
       || context.actor.companyId !== this.binding.companyId
       || ["paused", "terminated", "pending_approval", "error"].includes(context.actor.status)
     ) {
-      throw new Error("paperclip_runner_tool_binding_not_authorized");
+      throw new Error("orchestrator_runner_tool_binding_not_authorized");
     }
     if (this.binding.museRuntime) {
       const decision = await authorizationService(tx).decide({
@@ -3134,7 +3134,7 @@ export class OrchestratorRunnerToolAuthority {
     const kind = interactionKinds[
       interactionKind as keyof typeof interactionKinds
     ];
-    if (!kind) throw new Error("paperclip_runner_interaction_kind_invalid");
+    if (!kind) throw new Error("orchestrator_runner_interaction_kind_invalid");
     const prompt = requiredString(input.prompt);
     const idempotencyKey = requiredString(input.idempotencyKey);
     let publication: Awaited<ReturnType<typeof persistActivity>>["publication"] | null = null;
@@ -3158,7 +3158,7 @@ export class OrchestratorRunnerToolAuthority {
             }
           : null;
         if (targetRevisionId !== null && suppliedPayload.target === undefined && inferredPlanningTarget === null) {
-          throw new Error('paperclip_runner_interaction_target_incomplete: targetRevisionId also requires payload.target = { type: "issue_document", key: "plan", revisionId: targetRevisionId }. Use the actual document key. If the source plan already authorized this scope, do not request approval again merely because the execution task has a new plan document.');
+          throw new Error('orchestrator_runner_interaction_target_incomplete: targetRevisionId also requires payload.target = { type: "issue_document", key: "plan", revisionId: targetRevisionId }. Use the actual document key. If the source plan already authorized this scope, do not request approval again merely because the execution task has a new plan document.');
         }
         const normalizedPayload = inferredPlanningTarget !== null
           ? { ...suppliedPayload, target: inferredPlanningTarget }
@@ -3223,7 +3223,7 @@ export class OrchestratorRunnerToolAuthority {
             interactionKind: interaction.kind,
             interactionStatus: interaction.status,
             continuationPolicy: interaction.continuationPolicy,
-            source: "paperclip_runner_protocol",
+            source: "orchestrator_runner_protocol",
           },
         });
         publication = activity.publication;
@@ -3245,7 +3245,7 @@ export class OrchestratorRunnerToolAuthority {
 }
 
 function requiredString(value: unknown): string {
-  if (typeof value !== "string" || value.trim() === "") throw new Error("paperclip_runner_tool_input_invalid");
+  if (typeof value !== "string" || value.trim() === "") throw new Error("orchestrator_runner_tool_input_invalid");
   return value.trim();
 }
 
@@ -3265,7 +3265,7 @@ function nullableProviderId(value: unknown): string | null {
 function requiredUuid(value: unknown): string {
   const normalized = requiredString(value);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(normalized)) {
-    throw new Error("paperclip_runner_tool_input_invalid");
+    throw new Error("orchestrator_runner_tool_input_invalid");
   }
   return normalized;
 }

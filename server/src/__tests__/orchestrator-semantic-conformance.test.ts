@@ -18,10 +18,10 @@ import {
 } from "./helpers/orchestrator-semantic-conformance.js";
 
 vi.hoisted(() => {
-  process.env.PAPERCLIP_HOME = "/tmp/orchestrator-semantic-conformance-home";
-  process.env.PAPERCLIP_INSTANCE_ID = "semantic-conformance";
-  process.env.PAPERCLIP_LOG_DIR = "/tmp/orchestrator-semantic-conformance-home/logs";
-  process.env.PAPERCLIP_IN_WORKTREE = "false";
+  process.env.ORCHESTRATOR_HOME = "/tmp/orchestrator-semantic-conformance-home";
+  process.env.ORCHESTRATOR_INSTANCE_ID = "semantic-conformance";
+  process.env.ORCHESTRATOR_LOG_DIR = "/tmp/orchestrator-semantic-conformance-home/logs";
+  process.env.ORCHESTRATOR_IN_WORKTREE = "false";
 });
 
 const embeddedSupport = await getEmbeddedPostgresTestSupport();
@@ -31,7 +31,7 @@ if (!embeddedSupport.supported) {
   console.warn(`Skipping semantic production conformance: ${embeddedSupport.reason ?? "unsupported host"}`);
 }
 
-describeEmbedded("Paperclip semantic mock/production conformance", () => {
+describeEmbedded("Orchestrator semantic mock/production conformance", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
   let mock: Awaited<ReturnType<typeof CapabilityMockSemanticConformanceAdapter.create>> | null = null;
 
@@ -84,7 +84,7 @@ describeEmbedded("Paperclip semantic mock/production conformance", () => {
     });
 
     expect(report.rows).toHaveLength(CAPABILITY_HIGH_RISK_SEMANTIC_VECTORS.length);
-    expect(report.rows.every((row) => row.adapterIds.join(",") === "capability-mock,paperclip-production-services"))
+    expect(report.rows.every((row) => row.adapterIds.join(",") === "capability-mock,orchestrator-production-services"))
       .toBe(true);
     expect(report.rows.find((row) => row.vectorId === "progress-duplicate-retry")?.observation.audit)
       .toEqual([]);

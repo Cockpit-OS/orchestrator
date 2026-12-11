@@ -30,8 +30,8 @@ const embeddedPostgresSupport = await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
 const STACK_ID = "stack-pool-123";
-const POOL_ORIGIN = "https://pool-123.staging.paperclip.app";
-const CANONICAL_ORIGIN = "https://gonzo.staging.paperclip.app";
+const POOL_ORIGIN = "https://pool-123.staging.orchestrator.app";
+const CANONICAL_ORIGIN = "https://gonzo.staging.orchestrator.app";
 const NOW = new Date("2099-01-01T00:00:00.000Z");
 
 const pair = generateKeyPairSync("ed25519");
@@ -92,41 +92,41 @@ describeEmbeddedPostgres("Cloud runtime identity", () => {
   beforeEach(async () => {
     await db.delete(instanceSettings);
     resetCloudRuntimeIdentityForTests();
-    process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN = "test-tenant-server-token";
-    process.env.PAPERCLIP_CLOUD_STACK_ID = STACK_ID;
-    process.env.PAPERCLIP_CLOUD_API_ORIGIN = "https://my-staging.paperclip.app";
-    process.env.PAPERCLIP_PUBLIC_URL = POOL_ORIGIN;
-    process.env.PAPERCLIP_AUTH_PUBLIC_BASE_URL = POOL_ORIGIN;
-    process.env.PAPERCLIP_API_URL = POOL_ORIGIN;
-    process.env.PAPERCLIP_PRIMARY_HOST = "pool-123.staging.paperclip.app";
-    process.env.PAPERCLIP_STACK_SLUG = "pool-123";
-    process.env.PAPERCLIP_CLOUD_RUNTIME_IDENTITY_JWKS = JSON.stringify({ keys: [publicJwk] });
-    process.env.PAPERCLIP_CLOUD_CONNECTOR_INSTANCE_ID = "managed-instance";
-    process.env.PAPERCLIP_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY = "managed-signing-key";
-    process.env.PAPERCLIP_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY = "managed-sealing-key";
-    process.env.PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT = "staging";
-    process.env.PAPERCLIP_CLOUD_CONNECTOR_BASE_URL = "https://my-staging.paperclip.app";
+    process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN = "test-tenant-server-token";
+    process.env.ORCHESTRATOR_CLOUD_STACK_ID = STACK_ID;
+    process.env.ORCHESTRATOR_CLOUD_API_ORIGIN = "https://my-staging.orchestrator.app";
+    process.env.ORCHESTRATOR_PUBLIC_URL = POOL_ORIGIN;
+    process.env.ORCHESTRATOR_AUTH_PUBLIC_BASE_URL = POOL_ORIGIN;
+    process.env.ORCHESTRATOR_API_URL = POOL_ORIGIN;
+    process.env.ORCHESTRATOR_PRIMARY_HOST = "pool-123.staging.orchestrator.app";
+    process.env.ORCHESTRATOR_STACK_SLUG = "pool-123";
+    process.env.ORCHESTRATOR_CLOUD_RUNTIME_IDENTITY_JWKS = JSON.stringify({ keys: [publicJwk] });
+    process.env.ORCHESTRATOR_CLOUD_CONNECTOR_INSTANCE_ID = "managed-instance";
+    process.env.ORCHESTRATOR_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY = "managed-signing-key";
+    process.env.ORCHESTRATOR_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY = "managed-sealing-key";
+    process.env.ORCHESTRATOR_CLOUD_CONNECTOR_ENVIRONMENT = "staging";
+    process.env.ORCHESTRATOR_CLOUD_CONNECTOR_BASE_URL = "https://my-staging.orchestrator.app";
     await initializeCloudRuntimeIdentity(db);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     for (const key of [
-      "PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN",
-      "PAPERCLIP_CLOUD_STACK_ID",
-      "PAPERCLIP_CLOUD_API_ORIGIN",
-      "PAPERCLIP_PUBLIC_URL",
-      "PAPERCLIP_AUTH_PUBLIC_BASE_URL",
-      "PAPERCLIP_API_URL",
-      "PAPERCLIP_PRIMARY_HOST",
-      "PAPERCLIP_STACK_SLUG",
-      "PAPERCLIP_CLOUD_RUNTIME_IDENTITY_JWKS",
-      "PAPERCLIP_CLOUD_CONNECTOR_INSTANCE_ID",
-      "PAPERCLIP_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY",
-      "PAPERCLIP_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY",
-      "PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT",
-      "PAPERCLIP_CLOUD_CONNECTOR_BASE_URL",
-      "PAPERCLIP_RUNTIME_API_CANDIDATES_JSON",
+      "ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN",
+      "ORCHESTRATOR_CLOUD_STACK_ID",
+      "ORCHESTRATOR_CLOUD_API_ORIGIN",
+      "ORCHESTRATOR_PUBLIC_URL",
+      "ORCHESTRATOR_AUTH_PUBLIC_BASE_URL",
+      "ORCHESTRATOR_API_URL",
+      "ORCHESTRATOR_PRIMARY_HOST",
+      "ORCHESTRATOR_STACK_SLUG",
+      "ORCHESTRATOR_CLOUD_RUNTIME_IDENTITY_JWKS",
+      "ORCHESTRATOR_CLOUD_CONNECTOR_INSTANCE_ID",
+      "ORCHESTRATOR_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY",
+      "ORCHESTRATOR_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY",
+      "ORCHESTRATOR_CLOUD_CONNECTOR_ENVIRONMENT",
+      "ORCHESTRATOR_CLOUD_CONNECTOR_BASE_URL",
+      "ORCHESTRATOR_RUNTIME_API_CANDIDATES_JSON",
     ]) {
       const original = originalEnv[key];
       if (original === undefined) delete process.env[key];
@@ -149,13 +149,13 @@ describeEmbeddedPostgres("Cloud runtime identity", () => {
     expect(applied.canonicalOrigin).toBe(CANONICAL_ORIGIN);
     expect(getCloudRuntimeIdentity()?.stackSlug).toBe("gonzo");
     expect(runtimePublicOrigin()).toBe(CANONICAL_ORIGIN);
-    expect(process.env.PAPERCLIP_PUBLIC_URL).toBe(CANONICAL_ORIGIN);
-    expect(process.env.PAPERCLIP_AUTH_PUBLIC_BASE_URL).toBe(CANONICAL_ORIGIN);
-    expect(process.env.PAPERCLIP_API_URL).toBe(CANONICAL_ORIGIN);
-    expect(process.env.PAPERCLIP_PRIMARY_HOST).toBe("gonzo.staging.paperclip.app");
-    expect(process.env.PAPERCLIP_STACK_SLUG).toBe("gonzo");
+    expect(process.env.ORCHESTRATOR_PUBLIC_URL).toBe(CANONICAL_ORIGIN);
+    expect(process.env.ORCHESTRATOR_AUTH_PUBLIC_BASE_URL).toBe(CANONICAL_ORIGIN);
+    expect(process.env.ORCHESTRATOR_API_URL).toBe(CANONICAL_ORIGIN);
+    expect(process.env.ORCHESTRATOR_PRIMARY_HOST).toBe("gonzo.staging.orchestrator.app");
+    expect(process.env.ORCHESTRATOR_STACK_SLUG).toBe("gonzo");
     expect(routineWebhookUrl("hook-1")).toBe(
-      "https://gonzo.staging.paperclip.app/api/routine-triggers/public/hook-1/fire",
+      "https://gonzo.staging.orchestrator.app/api/routine-triggers/public/hook-1/fire",
     );
     expect(orchestratorCloudConnectorEnrollmentStatus()).toMatchObject({
       configured: true,
@@ -177,7 +177,7 @@ describeEmbeddedPostgres("Cloud runtime identity", () => {
 
     const response = await request(app)
       .get("/api/health")
-      .set("x-paperclip-cloud-runtime-identity", assertion({
+      .set("x-orchestrator-cloud-runtime-identity", assertion({
         claims: { iat: requestTime, exp: requestTime + 300 },
       }));
 
@@ -206,7 +206,7 @@ describeEmbeddedPostgres("Cloud runtime identity", () => {
     trackIdleRequestHandlers(app);
     const requestTime = Math.floor(Date.now() / 1000);
     const accepted = request(app).get("/api/health")
-      .set("x-paperclip-cloud-runtime-identity", assertion({ claims: { iat: requestTime, exp: requestTime + 300 } }))
+      .set("x-orchestrator-cloud-runtime-identity", assertion({ claims: { iat: requestTime, exp: requestTime + 300 } }))
       .then(response => response);
     try {
       await entered;
@@ -220,7 +220,7 @@ describeEmbeddedPostgres("Cloud runtime identity", () => {
   });
 
   it("keeps probes idle until a verified durable claim and stays active across restart", async () => {
-    const env = { ...process.env, PAPERCLIP_CLOUD_WARM_STANDBY: "1" };
+    const env = { ...process.env, ORCHESTRATOR_CLOUD_WARM_STANDBY: "1" };
     const isStandby = await createCloudWarmStandby(db, env);
     const execute = vi.spyOn(db, "execute");
     const health = healthRoutes(db, {
@@ -234,20 +234,20 @@ describeEmbeddedPostgres("Cloud runtime identity", () => {
     expect((await request(app).get("/api/health")).body.warmStandby).toBe(true);
     expect(execute).not.toHaveBeenCalled();
     const requestTime = Math.floor(Date.now() / 1000);
-    const invalid = await request(app).get("/api/health").set("x-paperclip-cloud-runtime-identity", assertion({
+    const invalid = await request(app).get("/api/health").set("x-orchestrator-cloud-runtime-identity", assertion({
       claims: { sub: "another-stack", iat: requestTime, exp: requestTime + 300 },
     }));
     expect(invalid.status).toBe(401);
     expect(isStandby()).toBe(true);
     const signed = assertion({ claims: { iat: requestTime, exp: requestTime + 300 } });
-    const claimed = await request(app).get("/api/health").set("x-paperclip-cloud-runtime-identity", signed);
+    const claimed = await request(app).get("/api/health").set("x-orchestrator-cloud-runtime-identity", signed);
     expect(claimed.status).toBe(200);
     expect(claimed.body.warmStandby).toBeUndefined();
     expect(isStandby()).toBe(false);
     expect(execute).toHaveBeenCalledOnce();
-    expect((await request(app).get("/api/health").set("x-paperclip-cloud-runtime-identity", signed)).status).toBe(200);
+    expect((await request(app).get("/api/health").set("x-orchestrator-cloud-runtime-identity", signed)).status).toBe(200);
     resetCloudRuntimeIdentityForTests();
-    process.env.PAPERCLIP_PUBLIC_URL = POOL_ORIGIN;
+    process.env.ORCHESTRATOR_PUBLIC_URL = POOL_ORIGIN;
     await initializeCloudRuntimeIdentity(db);
     expect((await createCloudWarmStandby(db, env))()).toBe(false);
   });
@@ -255,22 +255,22 @@ describeEmbeddedPostgres("Cloud runtime identity", () => {
   it("restores the canonical identity before consumers read stale startup variables", async () => {
     await applyCloudRuntimeIdentityAssertion({ db, compactJws: assertion(), now: NOW });
     resetCloudRuntimeIdentityForTests();
-    process.env.PAPERCLIP_PUBLIC_URL = POOL_ORIGIN;
-    process.env.PAPERCLIP_AUTH_PUBLIC_BASE_URL = POOL_ORIGIN;
-    process.env.PAPERCLIP_API_URL = POOL_ORIGIN;
+    process.env.ORCHESTRATOR_PUBLIC_URL = POOL_ORIGIN;
+    process.env.ORCHESTRATOR_AUTH_PUBLIC_BASE_URL = POOL_ORIGIN;
+    process.env.ORCHESTRATOR_API_URL = POOL_ORIGIN;
 
     await initializeCloudRuntimeIdentity(db);
 
     expect(runtimePublicOrigin()).toBe(CANONICAL_ORIGIN);
-    expect(process.env.PAPERCLIP_API_URL).toBe(CANONICAL_ORIGIN);
+    expect(process.env.ORCHESTRATOR_API_URL).toBe(CANONICAL_ORIGIN);
   });
 
   it("accepts the identical claim after a restart with already-aligned provider variables", async () => {
     await applyCloudRuntimeIdentityAssertion({ db, compactJws: assertion(), now: NOW });
     resetCloudRuntimeIdentityForTests();
-    process.env.PAPERCLIP_PUBLIC_URL = CANONICAL_ORIGIN;
-    process.env.PAPERCLIP_AUTH_PUBLIC_BASE_URL = CANONICAL_ORIGIN;
-    process.env.PAPERCLIP_API_URL = CANONICAL_ORIGIN;
+    process.env.ORCHESTRATOR_PUBLIC_URL = CANONICAL_ORIGIN;
+    process.env.ORCHESTRATOR_AUTH_PUBLIC_BASE_URL = CANONICAL_ORIGIN;
+    process.env.ORCHESTRATOR_API_URL = CANONICAL_ORIGIN;
     await initializeCloudRuntimeIdentity(db);
 
     await expect(applyCloudRuntimeIdentityAssertion({
@@ -297,7 +297,7 @@ describeEmbeddedPostgres("Cloud runtime identity", () => {
   it.each([
     ["expired", { exp: Math.floor(NOW.getTime() / 1000) - 1 }],
     ["cross-stack", { sub: "stack-someone-else" }],
-    ["wrong previous origin", { previousOrigin: "https://another.staging.paperclip.app" }],
+    ["wrong previous origin", { previousOrigin: "https://another.staging.orchestrator.app" }],
     ["path-bearing destination", { canonicalOrigin: `${CANONICAL_ORIGIN}/GON` }],
     ["slug mismatch", { stackSlug: "kermit" }],
   ])("rejects %s assertions", async (_label, claims) => {

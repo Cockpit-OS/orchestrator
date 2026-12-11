@@ -88,7 +88,7 @@ async function readObservedSpends(db: Db, policies: SpendPolicy[], now: Date): P
       policy.scopeType === "project" ? eq(budgetReservations.projectId, policy.scopeId) : undefined)!;
     // Hosted browser work is a separate paid operation from its parent run.
     // Its durable hold survives unknown POST outcomes and monthly rollover.
-    const browserHold = sql`${browserUseRuns.result}->'paperclipBudgetHold'`;
+    const browserHold = sql`${browserUseRuns.result}->'orchestratorBudgetHold'`;
     const hasBrowserHold = sql`coalesce(jsonb_typeof(${browserHold}) = 'object'
       and ${browserHold}->>'invocationId' = ${browserUseRuns.invocationId}::text, false)`;
     // Earlier browser rows did not persist a cap/dispatch projection. Their

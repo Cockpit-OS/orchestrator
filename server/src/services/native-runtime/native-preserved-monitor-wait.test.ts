@@ -16,7 +16,7 @@ import { hasPendingRunCleanup } from "../execution-blocker.js";
 import { reconcileNativeFinalizations } from "./native-finalization-reconciler.js";
 import { issueRecoveryActionService } from "../issue-recovery-actions.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_PRESERVED_MONITOR_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_PRESERVED_MONITOR_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 describe.skipIf(!support.supported)("released native monitor results", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
@@ -44,11 +44,11 @@ describe.skipIf(!support.supported)("released native monitor results", () => {
       idempotencyKey: "saved-monitor", monitor: { nextCheckAt, notes: "Check the saved result." },
     } });
     await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "standard",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "test", criteria: [] }, canonicalSha256: randomUUID(),
       createdByActorType: "system", createdByActorId: "test" });
-    const result = { result: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded",
+    const result = { result: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded",
       summary: "Wait for the saved check.", completionClaim: { contractRevision: "test", objectiveSatisfied: false,
         criteria: [], remainingWork: [{ description: "Check again", blocksCompletion: true }] },
       continuation: { kind: "monitor", summary: "Wait for the check", idempotencyKey: "provider-selected" },
@@ -241,7 +241,7 @@ describe.skipIf(!support.supported)("released native monitor results", () => {
       source: "automation", reason: "issue_reopened_via_comment", requestedByActorType: "user", requestedByActorId: "operator",
       status: successorId ? "failed" : "queued", runId: successorId,
       payload: { issueId: f.issueId, commentId: comment!.id,
-        _paperclipWakeContext: { issueId: f.issueId, wakeCommentId: comment!.id, wakeCommentIds: [comment!.id] } },
+        _orchestratorWakeContext: { issueId: f.issueId, wakeCommentId: comment!.id, wakeCommentIds: [comment!.id] } },
     }).returning();
     if (successorId) await db.update(heartbeatRuns).set({ wakeupRequestId: wake!.id }).where(eq(heartbeatRuns.id, successorId));
     if (!existing) await db.update(nativeRunFinalizations).set({ attempt: 1 }).where(eq(nativeRunFinalizations.runId, f.runId));

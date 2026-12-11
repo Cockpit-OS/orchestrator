@@ -22,9 +22,9 @@ pnpm build
 From the Orchestrator checkout, with your instance running:
 
 ```sh
-node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts plugin install /absolute/path/to/paperclip/packages/plugins/sandbox-providers/createos
+node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts plugin install /absolute/path/to/orchestrator/packages/plugins/sandbox-providers/createos
 node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts plugin list
-node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts plugin inspect paperclip.createos-sandbox-provider
+node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts plugin inspect orchestrator.createos-sandbox-provider
 ```
 
 Rebuild after source changes; local plugin output watching reloads the worker.
@@ -32,8 +32,8 @@ If the running worker still uses the previous build, explicitly reload it when
 no sandbox commands are active:
 
 ```sh
-node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts plugin disable paperclip.createos-sandbox-provider
-node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts plugin enable paperclip.createos-sandbox-provider
+node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts plugin disable orchestrator.createos-sandbox-provider
+node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts plugin enable orchestrator.createos-sandbox-provider
 ```
 
 The plugin uses the same package entrypoints and publish manifest helper as
@@ -97,7 +97,7 @@ command, and deletes the sandbox. It therefore uses real provider resources.
   Unknown process-creation outcomes and failed process cleanup prevent reuse
   in the current worker; the operator/host must destroy the affected lease.
   No automatic retry of process creation or command execution occurs.
-- Workspace realization at `/paperclip-workspace` and native binary file sync,
+- Workspace realization at `/orchestrator-workspace` and native binary file sync,
   including directory archives, file modes, exclusions, symlink containment,
   atomic file downloads, and ordered post-upload commands. This keeps bulk data
   out of CreateOS's 1 MiB managed-process output journal. Ordinary command

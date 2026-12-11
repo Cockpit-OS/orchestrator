@@ -139,7 +139,7 @@ const MAX_OUTPUT = 64 * 1024;
  * shortened before parsing, keyed by property name. JSON serialization skips
  * symbol keys, so the marker never reaches persisted payloads.
  */
-export const OMITTED_PROVIDER_TEXT = Symbol("paperclip.omittedProviderText");
+export const OMITTED_PROVIDER_TEXT = Symbol("orchestrator.omittedProviderText");
 export interface OmittedProviderText {
   chars: number;
   bytes: number;
@@ -555,7 +555,7 @@ export function createAcpxToolEventNormalizer<
     // A sidecar computes the detail before rawInput is dropped; an in-process
     // driver hands over the raw event. Later updates refine earlier facts.
     const incomingDetail = boundedToolDetail(
-      event.paperclipToolDetail ?? acpxToolDetailFromRuntimeEvent(event),
+      event.orchestratorToolDetail ?? acpxToolDetailFromRuntimeEvent(event),
     );
     const detail: AcpxToolDetail = { ...previous.detail, ...incomingDetail };
     if (status !== "running") {
@@ -570,7 +570,7 @@ export function createAcpxToolEventNormalizer<
       status: boundedStatus,
       tag: boundedTag,
       text: progress && status === "running" ? progress : boundedText,
-      ...(Object.keys(detail).length > 0 ? { paperclipToolDetail: detail } : {}),
+      ...(Object.keys(detail).length > 0 ? { orchestratorToolDetail: detail } : {}),
     } as T;
     if (status === "running") {
       if (
@@ -766,7 +766,7 @@ function executionPayload(
   );
   const target = text(action.path) || null;
   return {
-    schema: "paperclip.tool.execution.v1",
+    schema: "orchestrator.tool.execution.v1",
     executionId: id,
     transport:
       text(item.type) === "mcpToolCall"
@@ -814,7 +814,7 @@ function turnPlanPayload(
   const planId = safeId(text(params.turnId), "turn-plan");
   const revision = Number(params.revision);
   return {
-    schema: "paperclip.plan.updated.v1",
+    schema: "orchestrator.plan.updated.v1",
     planId,
     revision: Number.isSafeInteger(revision) && revision > 0 ? revision : 1,
     explanation: text(params.explanation).slice(0, 4000) || null,
@@ -827,7 +827,7 @@ function turnPlanPayload(
 
 // Matches the provider-event schema; keeps the event under the 256 KiB payload cap.
 /** Same registered Symbol as `RUNNERD_CANONICAL_ITEM` in the Codex driver values. */
-const RUNNERD_CANONICAL_ITEM_KEY = Symbol.for("paperclip.runnerd.canonical-item");
+const RUNNERD_CANONICAL_ITEM_KEY = Symbol.for("orchestrator.runnerd.canonical-item");
 
 const PLAN_PROPOSAL_MAX_MARKDOWN = 60_000;
 
@@ -843,7 +843,7 @@ export function planProposalPayload(
   source: "codex_plan_item" | "claude_exit_plan_mode",
 ): Record<string, unknown> {
   return {
-    schema: "paperclip.plan.proposed.v1",
+    schema: "orchestrator.plan.proposed.v1",
     proposalId,
     status,
     markdown: unwrapProposedPlan(markdown).slice(0, PLAN_PROPOSAL_MAX_MARKDOWN),
@@ -989,7 +989,7 @@ export function canonicalProviderEventsFromCodex(
       eventType: "provider.notice.recorded",
       itemId: noticeId,
       payload: {
-        schema: "paperclip.provider.notice.v1",
+        schema: "orchestrator.provider.notice.v1",
         noticeId,
         severity: "warning",
         category: "mcp_server_startup_failed",
@@ -1067,7 +1067,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: completed ? "tool.execution.completed" : "tool.execution.started",
         payload: {
-          schema: "paperclip.tool.execution.v1",
+          schema: "orchestrator.tool.execution.v1",
           executionId: itemId,
           transport: "builtin",
           operation: "edit",
@@ -1115,7 +1115,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: completed ? "research.completed" : "research.started",
         payload: {
-          schema: "paperclip.research.v1",
+          schema: "orchestrator.research.v1",
           researchId: itemId,
           action: actionType,
           status: completed ? "completed" : "running",
@@ -1139,7 +1139,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: completed ? "delegation.completed" : "delegation.started",
         payload: {
-          schema: "paperclip.delegation.v1",
+          schema: "orchestrator.delegation.v1",
           delegationId: itemId,
           action: text(item.tool, "spawnAgent")
             .replace("spawnAgent", "spawn")
@@ -1158,7 +1158,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: "model.route.changed",
         payload: {
-          schema: "paperclip.model.route_changed.v1",
+          schema: "orchestrator.model.route_changed.v1",
           routeId: safeId(text(params.turnId), "model-route"),
           provider: "openai",
           requestedModel: text(params.fromModel, "unknown"),
@@ -1178,7 +1178,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: "model.verification.updated",
         payload: {
-          schema: "paperclip.model.verification.v1",
+          schema: "orchestrator.model.verification.v1",
           verificationId: safeId(text(params.turnId), "model-verification"),
           status: params.showBufferingUi === true ? "running" : "completed",
           classes: Array.isArray(params.verifications)
@@ -1203,7 +1203,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: "context.compacted",
         payload: {
-          schema: "paperclip.context.compacted.v1",
+          schema: "orchestrator.context.compacted.v1",
           compactionId: itemId,
           reason: "provider",
           preTokens: null,
@@ -1220,7 +1220,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: "artifact.viewed",
         payload: {
-          schema: "paperclip.artifact.viewed.v1",
+          schema: "orchestrator.artifact.viewed.v1",
           artifactId: itemId,
           reference:
             path.startsWith("/") || path.split("/").includes("..")
@@ -1239,7 +1239,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: "artifact.generated",
         payload: {
-          schema: "paperclip.artifact.generated.v1",
+          schema: "orchestrator.artifact.generated.v1",
           artifactId: itemId,
           status: completed ? text(item.status, "completed") : "running",
           reference:
@@ -1266,7 +1266,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: "review.mode.changed",
         payload: {
-          schema: "paperclip.review.mode_changed.v1",
+          schema: "orchestrator.review.mode_changed.v1",
           reviewId: itemId,
           state: type === "enteredReviewMode" ? "entered" : "exited",
           scope: text(item.review) || null,
@@ -1294,7 +1294,7 @@ export function canonicalProviderEventsFromCodex(
       .map((entry, index) => ({
         eventType: "memory.citation.referenced" as const,
         payload: {
-          schema: "paperclip.memory.citation.v1",
+          schema: "orchestrator.memory.citation.v1",
           citationId: `${itemId}:citation:${index + 1}`,
           messageItemId: itemId,
           label: text(record(entry).label, `Memory source ${index + 1}`).slice(
@@ -1327,7 +1327,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: "terminal.input.sent",
         payload: {
-          schema: "paperclip.terminal.input_sent.v1",
+          schema: "orchestrator.terminal.input_sent.v1",
           executionId: safeId(text(params.itemId), "execution"),
           origin: "agent",
           inputClass: "text",
@@ -1342,7 +1342,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: completed ? "wait.completed" : "wait.started",
         payload: {
-          schema: "paperclip.wait.v1",
+          schema: "orchestrator.wait.v1",
           waitId: itemId,
           reason: "timer",
           status: completed ? "completed" : "running",
@@ -1367,7 +1367,7 @@ export function canonicalProviderEventsFromCodex(
       {
         eventType: "provider.notice.recorded",
         payload: {
-          schema: "paperclip.provider.notice.v1",
+          schema: "orchestrator.provider.notice.v1",
           noticeId: safeId(
             `${method}:${text(params.code, "notice")}`,
             "provider-notice",
@@ -1430,7 +1430,7 @@ function codexErrorNotice(
   return {
     eventType: "provider.notice.recorded",
     payload: {
-      schema: "paperclip.provider.notice.v1",
+      schema: "orchestrator.provider.notice.v1",
       // Retries within one turn update one chip; the final error is its own row.
       noticeId: safeId(
         `error:${willRetry ? "retry" : "final"}:${turnId || text(params.code, "notice")}`,
@@ -1491,7 +1491,7 @@ export function canonicalProviderEventsFromOpenCodePart(
             : null;
     const output = outputOwner ? text(outputOwner[0][outputOwner[1]]) : "";
     const payload = {
-      schema: "paperclip.tool.execution.v1",
+      schema: "orchestrator.tool.execution.v1",
       executionId: itemId,
       transport:
         type === "tool" || type.includes("tool") ? "builtin" : "process",
@@ -1532,7 +1532,7 @@ export function canonicalProviderEventsFromOpenCodePart(
         eventType:
           status === "running" ? "research.progressed" : "research.completed",
         payload: {
-          schema: "paperclip.research.v1",
+          schema: "orchestrator.research.v1",
           researchId: itemId,
           action: "search",
           status: status === "interrupted" ? "cancelled" : status,
@@ -1551,7 +1551,7 @@ export function canonicalProviderEventsFromOpenCodePart(
         eventType:
           status === "running" ? "delegation.updated" : "delegation.completed",
         payload: {
-          schema: "paperclip.delegation.v1",
+          schema: "orchestrator.delegation.v1",
           delegationId: itemId,
           action: "spawn",
           status: status === "cancelled" ? "interrupted" : status,
@@ -1566,7 +1566,7 @@ export function canonicalProviderEventsFromOpenCodePart(
       {
         eventType: "context.compacted",
         payload: {
-          schema: "paperclip.context.compacted.v1",
+          schema: "orchestrator.context.compacted.v1",
           compactionId: itemId,
           reason: "provider",
           preTokens: null,
@@ -1597,7 +1597,7 @@ export function canonicalProviderEventsFromAcpxRuntimeEvent(
       {
         eventType: "provider.notice.recorded",
         payload: {
-          schema: "paperclip.provider.notice.v1",
+          schema: "orchestrator.provider.notice.v1",
           noticeId: safeId(
             `${fallbackItemId}:${runtimeType || "unknown"}`,
             "acpx-unclassified-update",
@@ -1646,7 +1646,7 @@ export function canonicalProviderEventsFromAcpxRuntimeEvent(
       {
         eventType: "plan.updated",
         payload: {
-          schema: "paperclip.plan.updated.v1",
+          schema: "orchestrator.plan.updated.v1",
           planId: safeId(text(turnId, fallbackItemId), "turn-plan"),
           revision: 1,
           explanation: null,
@@ -1661,16 +1661,16 @@ export function canonicalProviderEventsFromAcpxRuntimeEvent(
   }
   if (event.type === "tool_call") {
     const status = canonicalStatus(event.status, "running");
-    const subagent = (event as AcpxSubagentAnnotations).paperclipSubagent;
+    const subagent = (event as AcpxSubagentAnnotations).orchestratorSubagent;
     if (subagent) return [acpxSubagentDelegationEvent(event, subagent, status, itemId)];
-    const parentToolCallId = (event as AcpxSubagentAnnotations).paperclipParentToolCallId;
+    const parentToolCallId = (event as AcpxSubagentAnnotations).orchestratorParentToolCallId;
     const output =
       typeof event.rawOutput === "string"
         ? event.rawOutput
         : event.rawOutput === undefined
           ? ""
           : JSON.stringify(event.rawOutput);
-    const detail = boundedToolDetail(event.paperclipToolDetail) ?? {};
+    const detail = boundedToolDetail(event.orchestratorToolDetail) ?? {};
     const title = isGenericAcpToolName(event.title)
       ? ""
       : text(event.title).trim();
@@ -1689,7 +1689,7 @@ export function canonicalProviderEventsFromAcpxRuntimeEvent(
       context.workingDirectory,
     );
     const payload = {
-      schema: "paperclip.tool.execution.v1",
+      schema: "orchestrator.tool.execution.v1",
       executionId: itemId,
       transport: mcp ? "mcp" : "builtin",
       operation,
@@ -1741,7 +1741,7 @@ export function canonicalProviderEventsFromAcpxRuntimeEvent(
       {
         eventType: "review.mode.changed",
         payload: {
-          schema: "paperclip.review.mode_changed.v1",
+          schema: "orchestrator.review.mode_changed.v1",
           reviewId: itemId,
           state,
           scope: statusText.slice(0, 4000) || null,
@@ -1764,7 +1764,7 @@ export function canonicalProviderEventsFromAcpxRuntimeEvent(
       {
         eventType: "provider.notice.recorded",
         payload: {
-          schema: "paperclip.provider.notice.v1",
+          schema: "orchestrator.provider.notice.v1",
           noticeId: itemId,
           severity: "info",
           category: `acp_${event.tag}`.slice(0, 160),
@@ -1805,7 +1805,7 @@ function acpxSubagentDelegationEvent(
           : "delegation.updated"
         : "delegation.completed",
     payload: {
-      schema: "paperclip.delegation.v1",
+      schema: "orchestrator.delegation.v1",
       delegationId: itemId,
       action: "spawn",
       status: childStatus,
@@ -1841,12 +1841,12 @@ export function canonicalOpenCodeDisplayToolName(
     );
     if (qualified?.[1]) name = qualified[1];
   }
-  // OpenCode exposes MCP tools as `<server>_<tool>`. Paperclip's semantic
-  // tools already carry the paperclip prefix, producing names such as
-  // `paperclip_paperclip_finish` in native events. Keep the transport-native
+  // OpenCode exposes MCP tools as `<server>_<tool>`. Orchestrator's semantic
+  // tools already carry the orchestrator prefix, producing names such as
+  // `orchestrator_orchestrator_finish` in native events. Keep the transport-native
   // name in the raw trace, while presenting the stable protocol operation.
-  while (name.startsWith("paperclip_paperclip_")) {
-    name = name.slice("paperclip_".length);
+  while (name.startsWith("orchestrator_orchestrator_")) {
+    name = name.slice("orchestrator_".length);
   }
   return name;
 }

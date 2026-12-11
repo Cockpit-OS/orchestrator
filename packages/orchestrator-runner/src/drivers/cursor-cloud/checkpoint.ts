@@ -9,7 +9,7 @@ import { releaseCursorCloudStaleSocket } from "./stale-socket.js";
 export const cursorCloudDigest = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export interface CursorCloudTerminalDelivery {
-  schema: "paperclip.cursor-cloud.terminal-delivery.v1";
+  schema: "orchestrator.cursor-cloud.terminal-delivery.v1";
   threadId: string;
   turnId: string;
   providerRunId: string;
@@ -20,7 +20,7 @@ export interface CursorCloudTerminalDelivery {
 }
 
 export interface CursorCloudCheckpoint {
-  schema: "paperclip.cursor-cloud.checkpoint.v1";
+  schema: "orchestrator.cursor-cloud.checkpoint.v1";
   driverSessionId: string;
   normalizedSessionId: string;
   bindingDigest: string;
@@ -137,7 +137,7 @@ export class CursorCloudCheckpointStore {
       if (cp.instructionsRevisionPending === undefined) cp.instructionsRevisionPending = false;
       if (cp.relayTurnToken === undefined) cp.relayTurnToken = null;
       const digestFields = [cp.bindingDigest, cp.configDigest, cp.modelDigest, cp.instructionsDigest];
-      if (cp.schema !== "paperclip.cursor-cloud.checkpoint.v1" || !digestFields.every(v => typeof v === "string" && /^[a-f0-9]{64}$/.test(v))
+      if (cp.schema !== "orchestrator.cursor-cloud.checkpoint.v1" || !digestFields.every(v => typeof v === "string" && /^[a-f0-9]{64}$/.test(v))
         || !["idle", "creating", "running", "stopping", "terminal"].includes(cp.phase)
         || !Number.isSafeInteger(cp.sourceSequence) || cp.sourceSequence < 0
         || typeof cp.instructionsRevisionPending !== "boolean"
@@ -150,7 +150,7 @@ export class CursorCloudCheckpointStore {
         || ![null, "create_agent", "create_run"].includes(cp.pendingOperation)) throw new Error("Invalid Cursor Cloud checkpoint");
       const pending = cp.pendingTerminalDelivery;
       if (pending !== null && (typeof pending !== "object" || Array.isArray(pending)
-        || pending.schema !== "paperclip.cursor-cloud.terminal-delivery.v1" || pending.threadId !== cp.driverSessionId
+        || pending.schema !== "orchestrator.cursor-cloud.terminal-delivery.v1" || pending.threadId !== cp.driverSessionId
         || pending.turnId !== cp.turnId || pending.providerRunId !== cp.runId
         || typeof pending.receiptId !== "string" || !/^[a-f0-9-]{36}$/.test(pending.receiptId)
         || !["FINISHED", "ERROR", "CANCELLED", "EXPIRED"].includes(pending.status)

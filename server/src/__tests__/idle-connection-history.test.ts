@@ -114,7 +114,7 @@ if (!support.supported) console.warn(`Skipping connection-history database tests
       setup: { step: "provider_setup", ...(command ? { command } : {}) } }).returning();
     return { ...f, connection: c, endpoint: endpoint! };
   }
-  it.each([undefined, "/paperclip-fixture"])("permits an unconfigured disabled Slack draft without losing setup state (%s)", async command => {
+  it.each([undefined, "/orchestrator-fixture"])("permits an unconfigured disabled Slack draft without losing setup state (%s)", async command => {
     const f = await slackDraft(command); expect(await read()).toEqual(none);
     expect(await db.select().from(chatEndpoints)).toEqual([f.endpoint]);
   });

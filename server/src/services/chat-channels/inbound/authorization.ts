@@ -52,7 +52,7 @@ export function createChatInboundAuthority(db: Db, options: InboundAuthorityOpti
         eq(companyMemberships.principalId, userId), eq(companyMemberships.status, "active"), ne(companyMemberships.membershipRole, "viewer"),
       ))
       .where(and(eq(chatIdentityLinks.companyId, endpoint.companyId), eq(chatIdentityLinks.endpointId, endpoint.id),
-        eq(chatIdentityLinks.paperclipUserId, userId), eq(chatIdentityLinks.status, "linked")))
+        eq(chatIdentityLinks.orchestratorUserId, userId), eq(chatIdentityLinks.status, "linked")))
       .limit(1).then((rows) => rows[0] ?? null);
   }
 
@@ -108,7 +108,7 @@ export function createChatInboundAuthority(db: Db, options: InboundAuthorityOpti
     }
     const link = await db
       .select({
-        userId: chatIdentityLinks.paperclipUserId,
+        userId: chatIdentityLinks.orchestratorUserId,
         status: chatIdentityLinks.status,
       })
       .from(chatIdentityLinks)
@@ -204,7 +204,7 @@ export function createChatInboundAuthority(db: Db, options: InboundAuthorityOpti
     const link = await tx
       .select({
         status: chatIdentityLinks.status,
-        userId: chatIdentityLinks.paperclipUserId,
+        userId: chatIdentityLinks.orchestratorUserId,
       })
       .from(chatIdentityLinks)
       .where(

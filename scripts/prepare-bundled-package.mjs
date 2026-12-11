@@ -62,7 +62,7 @@ export function configureBundledProviderOverrides(installManifest, bundledDepend
   ]) {
     if (!bundledDependencies.includes(serverPackage)) continue;
     const profile = profileData?.profiles?.[agent];
-    if (profileData?.schema !== "paperclip.acpx-profiles.v1" || profile?.agentServerPackage !== serverPackage
+    if (profileData?.schema !== "orchestrator.acpx-profiles.v1" || profile?.agentServerPackage !== serverPackage
       || profile.agentRuntimePackage !== runtimePackage || !/^\d+\.\d+\.\d+$/.test(profile.agentServerVersion ?? "")
       || !/^\d+\.\d+\.\d+$/.test(profile.agentRuntimeVersion ?? "")
       || result.dependencies?.[serverPackage] !== profile.agentServerVersion) {
@@ -200,7 +200,7 @@ export function stageBundledProviderOptionalDependencies(destinationDir, publish
   for (const field of ["bundleDependencies", "bundledDependencies"]) {
     if (Array.isArray(result[field])) result[field] = result[field].filter(name => !Object.hasOwn(optional, name));
   }
-  delete result.paperclipProviderArtifacts;
+  delete result.orchestratorProviderArtifacts;
   return result;
 }
 

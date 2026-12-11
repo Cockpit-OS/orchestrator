@@ -64,7 +64,7 @@ export function slackCommandForAgent(agentName: string, publicId: string): strin
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "")
     .slice(0, 6);
-  return `/${slug || "paperclip"}-${suffix || "agent"}`;
+  return `/${slug || "orchestrator"}-${suffix || "agent"}`;
 }
 
 type SlackCommandsOptions = {
@@ -165,7 +165,7 @@ export function createSlackCommands(db: Db, options: SlackCommandsOptions) {
             status: "pending", confirmationTokenHash: tokenHash, expiresAt,
           }).onConflictDoUpdate({
             target: [chatIdentityLinks.endpointId, chatIdentityLinks.principalId],
-            set: { paperclipUserId: null, status: "pending", confirmationTokenHash: tokenHash, expiresAt, confirmedAt: null, revokedAt: null, updatedAt: new Date() },
+            set: { orchestratorUserId: null, status: "pending", confirmationTokenHash: tokenHash, expiresAt, confirmedAt: null, revokedAt: null, updatedAt: new Date() },
           });
           await tx.update(chatActions).set({ payload: {
             version: 1, channelId: event.event.channel.id, userId: event.event.user.userId, identityLinkHash: tokenHash,

@@ -32,7 +32,7 @@ codex app-server --help
 Run the real-Codex steps from an ordinary operator shell with a workspace that
 has no `AGENTS.md` in that directory or any ancestor. A child directory of this
 repository is not skillless because Codex discovers the repository
-`AGENTS.md`. In an Orchestrator-managed agent run, `PAPERCLIP_WORKSPACE_CWD` also
+`AGENTS.md`. In an Orchestrator-managed agent run, `ORCHESTRATOR_WORKSPACE_CWD` also
 prevents `mktemp -d` from selecting a directory outside the assigned workspace;
 use a separate clean operator workspace rather than bypassing that guard.
 
@@ -75,7 +75,7 @@ test "$(cat "$codex_workspace/hello.txt")" = "hello from Codex runner"
 
 Orchestrator sends its runtime instructions as additive `developerInstructions`
 on Codex thread start and resume. Codex retains its stock base instructions.
-The historical `context.baseInstructions` trace field contains the Paperclip
+The historical `context.baseInstructions` trace field contains the Orchestrator
 fragment, not the full Codex base prompt. The driver option with the same name
 also supplies this additive fragment.
 
@@ -108,7 +108,7 @@ Confirm:
 - `instructionSources` is empty;
 - all three instruction-policy values are `false`;
 - `modelInputKinds` contains only `text`;
-- the semantic tools are `paperclip_finish` and `paperclip_block`;
+- the semantic tools are `orchestrator_finish` and `orchestrator_block`;
 - no environment **value** is present;
 - the requested permission profile denies root and host-home access, exposes
   read-only minimal runtime files, grants write access to the assigned
@@ -122,7 +122,7 @@ Confirm:
 Check that no control-plane route or bearer credential appears:
 
 ```sh
-if rg -ni 'authorization: bearer|paperclip_api_key|/api/issues/' "$codex_trace"; then
+if rg -ni 'authorization: bearer|orchestrator_api_key|/api/issues/' "$codex_trace"; then
   echo "FAIL: forbidden control-plane context found"
   exit 1
 fi

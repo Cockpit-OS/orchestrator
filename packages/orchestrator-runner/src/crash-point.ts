@@ -1,7 +1,7 @@
 /**
- * Runner-side crash points: the same `PAPERCLIP_CRASH_POINT` contract as
+ * Runner-side crash points: the same `ORCHESTRATOR_CRASH_POINT` contract as
  * `@cockpit-orchestrator/shared/crash-points`, for the controller code in this package
- * (it runs inside the Paperclip server process). This package does not depend
+ * (it runs inside the Orchestrator server process). This package does not depend
  * on `@cockpit-orchestrator/shared`, so it keeps this small copy; the names are checked
  * against the shared registry by server/src/__tests__/crash-point-call-sites.test.ts.
  *
@@ -18,7 +18,7 @@ export type RunnerCrashPointName =
 
 type Armed = {
   name: string; nth: number; hits: number; receiptPath: string | null; gatePath: string | null;
-  /** Runtime arming (PAPERCLIP_CRASH_POINT_CONTROL): read "<token> <name>[:<nth>]" at each hit. */
+  /** Runtime arming (ORCHESTRATOR_CRASH_POINT_CONTROL): read "<token> <name>[:<nth>]" at each hit. */
   controlPath: string | null; token: string | null;
 };
 
@@ -32,15 +32,15 @@ function parseSpec(raw: string): { name: string; nth: number } | null {
 function armFromEnvironment(): Armed | null {
   const env = typeof process === "undefined" ? undefined : process.env;
   if (!env || env.NODE_ENV === "production") return null;
-  const receiptPath = env.PAPERCLIP_CRASH_POINT_RECEIPT?.trim() || null;
-  const controlPath = env.PAPERCLIP_CRASH_POINT_CONTROL?.trim() || null;
+  const receiptPath = env.ORCHESTRATOR_CRASH_POINT_RECEIPT?.trim() || null;
+  const controlPath = env.ORCHESTRATOR_CRASH_POINT_CONTROL?.trim() || null;
   if (controlPath) return { name: "", nth: 1, hits: 0, receiptPath, gatePath: null, controlPath, token: null };
-  const raw = env.PAPERCLIP_CRASH_POINT?.trim();
+  const raw = env.ORCHESTRATOR_CRASH_POINT?.trim();
   if (!raw) return null;
   const spec = parseSpec(raw);
   // The shared helper validates the name; this copy only arms its own names.
   if (!spec || !spec.name.startsWith("runner.")) return null;
-  return { ...spec, hits: 0, receiptPath, gatePath: env.PAPERCLIP_CRASH_POINT_GATE?.trim() || null, controlPath: null, token: null };
+  return { ...spec, hits: 0, receiptPath, gatePath: env.ORCHESTRATOR_CRASH_POINT_GATE?.trim() || null, controlPath: null, token: null };
 }
 
 const armed: Armed | null = armFromEnvironment();

@@ -197,9 +197,9 @@ export async function inspectArchivedGitMigrationSource(db: Pick<Db, "select">, 
     // not certify lost untracked files. Any surviving worktree registration
     // can retain additional index/files authority and must stay blocked.
     if (workspace.mode !== "isolated_workspace" || !workspace.projectId || !managedSourcePaths(workspace).includes(sourcePath)) return null;
-    await assertNoRetainedWorktree(sourcePath, path.join(sourcePath, ".paperclip", "worktrees", workspace.branchName), workspace.branchName);
+    await assertNoRetainedWorktree(sourcePath, path.join(sourcePath, ".orchestrator", "worktrees", workspace.branchName), workspace.branchName);
     await git(sourcePath, ["check-ref-format", `refs/heads/${workspace.branchName}`]);
-    const expected = path.join(sourcePath, ".paperclip", "worktrees", workspace.branchName);
+    const expected = path.join(sourcePath, ".orchestrator", "worktrees", workspace.branchName);
     if (workspace.cwd !== expected || workspace.providerRef && workspace.providerRef !== expected) return null;
     let removalId: string | null = null;
     if (!isRuntimeOwnedGitBranch(workspace.metadata)) {

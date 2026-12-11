@@ -13,7 +13,7 @@ existing prefix. Local-disk instances keep them local.
 Files are stored at:
 
 ```
-~/.paperclip/instances/default/data/storage
+~/.orchestrator/instances/default/data/storage
 ```
 
 No configuration required. Suitable for local development and single-machine deployments.
@@ -25,7 +25,7 @@ For production or multi-node deployments, use S3-compatible object storage (AWS 
 Configure via CLI:
 
 ```sh
-pnpm paperclipai configure --section storage
+pnpm cockpit-orchestrator configure --section storage
 ```
 
 ## Configuration
@@ -38,5 +38,5 @@ pnpm paperclipai configure --section storage
 Storage configuration is stored in the instance config file:
 
 ```
-~/.paperclip/instances/default/config.json
+~/.orchestrator/instances/default/config.json
 ```

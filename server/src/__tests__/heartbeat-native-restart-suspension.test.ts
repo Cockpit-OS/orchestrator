@@ -462,7 +462,7 @@ describeEmbeddedPostgres("heartbeat native recovery interrupted by graceful shut
   it("keeps an unrecorded-host lease on an ephemeral server and asks the board to confirm the stop", async () => {
     const f = await seedAcceptedResult("ACCEPTED-LEGACY-EPHEMERAL", (runner) => `${runner}:${randomUUID()}`);
     await killedController(f, deadController(null));
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true");
     try {
       const report = await runOwnershipReconciliationPass(f.db, { state: createOwnershipReportState() });
       expect(report.kinds.find(kind => kind.kind === "native_accepted_result_lease"))
@@ -520,7 +520,7 @@ describeEmbeddedPostgres("heartbeat native recovery interrupted by graceful shut
     await killedController(f, deadController(null));
     await f.db.update(nativeRunFinalizations).set({ leaseExpiresAt: new Date(Date.now() - 1_000) })
       .where(eq(nativeRunFinalizations.runId, f.runId));
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true");
     try {
       const kind = OWNABLE_KINDS.find(candidate => candidate.id === "native_accepted_result_lease")!;
       expect(await kind.listForRuns!(f.db, [f.runId])).toEqual([]);
@@ -682,7 +682,7 @@ describeEmbeddedPostgres("heartbeat native recovery interrupted by graceful shut
     const f = await seedAcceptedResult("FINALIZER-STALE-HOLDER", () => `native-finalizer:${randomUUID()}`);
     await heldBy(f, deadHolder(), `native-finalizer:${randomUUID()}`);
     const legacy = await seedAcceptedResult("FINALIZER-PREVIOUS-RELEASE", () => `native-finalizer:${randomUUID()}`);
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true");
     try {
       for (const row of [f, legacy]) {
         expect(await proofOf(row, "native-finalizer")).toEqual({ owner: "fence", verdict: "alive", reason: "fence_held" });

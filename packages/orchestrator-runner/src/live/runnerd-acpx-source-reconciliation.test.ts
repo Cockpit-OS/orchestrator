@@ -43,13 +43,13 @@ async function fixture(agent: "codex" | "claude" = "codex", nativeSource = false
   const address = server.address(); if (!address || typeof address === "string") throw new Error("missing fixture listener");
   const identity = { runnerInstanceId: "runner-source", environmentLeaseId: "lease-source", runId: "run-source", normalizedSessionId: "session-source", turnId: "turn-source", itemId: "item-source" };
   const nativeIdentity = { companyId: "company", agentId: "agent", issueId: "issue", runId: identity.runId, sessionId: identity.normalizedSessionId };
-  const execution: NativeExecutionInput = { schema: "paperclip.native-execution-input.v1",
+  const execution: NativeExecutionInput = { schema: "orchestrator.native-execution-input.v1",
     binding: { companyId: nativeIdentity.companyId, agentId: nativeIdentity.agentId, issueId: nativeIdentity.issueId, runId: identity.runId, executionWorkspaceId: "workspace" },
     task: { identifier: "TASK-1", title: "Complete fake work", description: null, prompt: "Complete fake work", workMode: "standard" },
     workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },
     session: { normalizedSessionId: identity.normalizedSessionId, driverKind: "acpx_runtime", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     provider: { kind: "acpx", agent, model: "explicit-source-model", permissionPolicy: "interactive", profile: resolveQualifiedAcpxProfile(agent, "explicit-source-model") },
-    completionContract: { id: "contract", sha256: sha("contract"), schemaVersion: "paperclip.completion-contract.v1",
+    completionContract: { id: "contract", sha256: sha("contract"), schemaVersion: "orchestrator.completion-contract.v1",
       contract: { revision: "1", objective: "Complete fake work", criteria: [{ id: "objective", requirement: "Complete fake work" }] } }, interactionResponses: [], credentialBindings: [] };
   const bundles: Bundle[] = [], runnerPids = new Set<number>();
   let requirements: RunnerProviderLaunchRequirements | undefined;
@@ -109,7 +109,7 @@ async function fixture(agent: "codex" | "claude" = "codex", nativeSource = false
     let thread: { id: string; sessionId: string };
     if (nativeSource) {
       const session = await createNativeSessionBackend(execution, { codexTransportFactory: () => first.transport,
-        environment: { PAPERCLIP_WORKSPACE_CWD: root }, dynamicTools: [] }).openSession({ identity: nativeIdentity, workingDirectory: root });
+        environment: { ORCHESTRATOR_WORKSPACE_CWD: root }, dynamicTools: [] }).openSession({ identity: nativeIdentity, workingDirectory: root });
       await session.startTurn({ message: { role: "user", text: "Complete before abrupt loss." } });
       for await (const event of session.events()) if (event.eventType === "turn.completed") break;
       nativeSnapshot = await session.snapshot();
@@ -144,7 +144,7 @@ it.skipIf(process.platform === "win32")("recovers and adopts ACPX through the re
     let owner = "run-target";
     let source = f.recover({ get authorityRunId() { return owner; } });
     const backend = () => createNativeSessionBackend(f.execution, { codexTransportFactory: () => source.transport,
-      environment: { PAPERCLIP_WORKSPACE_CWD: f.root }, dynamicTools: [] });
+      environment: { ORCHESTRATOR_WORKSPACE_CWD: f.root }, dynamicTools: [] });
     let recovered = await backend().recoverSession!(f.nativeSnapshot!, { signal: new AbortController().signal });
     expect(recovered.recovered).toBe(true);
     const pid = source.evidence().runnerPid, startedAt = source.transport.processInfo!().startedAt;
@@ -247,7 +247,7 @@ it.skipIf(process.platform === "win32").each(["limited", "usage_limited", "budge
   const f = await fixture("claude");
   try {
     const state = await read(f.providerFile);
-    state.goalProjection = { schema: "paperclip.session_goal.snapshot.v1", goal: { objective: "Settled limited goal", status, workingNow: false }, workingNow: false };
+    state.goalProjection = { schema: "orchestrator.session_goal.snapshot.v1", goal: { objective: "Settled limited goal", status, workingNow: false }, workingNow: false };
     await writeFile(f.providerFile, JSON.stringify(state)); await writeFile(f.fault, "goal");
     await expect(f.recover().transport.request("thread/read", {})).rejects.toThrow("saved dormant ACPX resumed an active or unknown goal");
     await vi.waitFor(async () => {
@@ -263,7 +263,7 @@ it.skipIf(process.platform === "win32")("preserves ordinary same-run active goal
   const f = await fixture();
   try {
     const state = await read(f.providerFile);
-    state.goalProjection = { schema: "paperclip.session_goal.snapshot.v1", goal: { objective: "Authorized same-run goal", status: "active" }, workingNow: false };
+    state.goalProjection = { schema: "orchestrator.session_goal.snapshot.v1", goal: { objective: "Authorized same-run goal", status: "active" }, workingNow: false };
     await writeFile(f.providerFile, JSON.stringify(state)); await writeFile(f.fault, "goal");
     const sameRun = f.recover({ authorityRunId: f.identity.runId });
     expect((await sameRun.transport.request("thread/read", {})).thread).toMatchObject(f.thread);

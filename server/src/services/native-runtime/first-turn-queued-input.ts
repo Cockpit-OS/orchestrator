@@ -27,10 +27,10 @@ import { PROVIDER_TURN_ACCEPTED_EVENT_TYPES } from "./provider-attempt-outcome.j
  * before the turn was accepted repeats the same claim from the receipt.
  */
 export const FIRST_TURN_QUEUED_INPUT_KEY = "firstTurnQueuedInput";
-export const FIRST_TURN_QUEUED_INPUT_SCHEMA = "paperclip.first-turn-queued-input.v1";
+export const FIRST_TURN_QUEUED_INPUT_SCHEMA = "orchestrator.first-turn-queued-input.v1";
 
 const DEFERRED_WAKE_STATUS = "deferred_issue_execution";
-const DEFERRED_WAKE_CONTEXT_KEY = "_paperclipWakeContext";
+const DEFERRED_WAKE_CONTEXT_KEY = "_orchestratorWakeContext";
 const COMMENT_WAKE_REASONS = new Set(["issue_commented", "issue_reopened_via_comment", "issue_comment_mentioned"]);
 const MAX_COMMENT_CHARS = 16_000;
 const MAX_TOTAL_CHARS = 48_000;

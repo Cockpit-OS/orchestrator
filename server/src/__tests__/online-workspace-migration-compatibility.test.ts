@@ -43,8 +43,8 @@ describe.skipIf(!support.supported)("versioned online migration compatibility wi
   afterAll(async () => { await db?.$client.end({ timeout: 1 }); await database?.cleanup(); });
   beforeEach(async () => {
     home = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "online-migration-compatibility-")));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "61".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "61".repeat(32));
     const disk = createLocalDiskStorageProvider(path.join(home, "controlled-s3-backend"));
     storage = createStorageService({ ...disk, id: "s3" });
   });
@@ -68,7 +68,7 @@ describe.skipIf(!support.supported)("versioned online migration compatibility wi
     return { companyId, projectId: project.id, workspaceId: workspace.id, cwd };
   }
   function request(f: Awaited<ReturnType<typeof fixture>>, extra: Partial<OnlineWorkspaceMigrationRequest> = {}): OnlineWorkspaceMigrationRequest {
-    return { schema: "paperclip.online-workspace-migration.v1", toolCommit: "1".repeat(40), toolRoot: path.join(home, "versioned-tool"),
+    return { schema: "orchestrator.online-workspace-migration.v1", toolCommit: "1".repeat(40), toolRoot: path.join(home, "versioned-tool"),
       source: { commit: oldCommit, deploymentId: "11111111-1111-4111-8111-111111111111" }, companyId: f.companyId,
       workspaceIds: [f.workspaceId], mode: "single", deadlineMs: 60_000, concurrency: 1, ...extra };
   }
@@ -163,7 +163,7 @@ describe.skipIf(!support.supported)("versioned online migration compatibility wi
     expect(operation.metadata?.nestedWorkspaceScope).toMatchObject({ version: 1, state: state === "pending" ? "pending" : "fixed" });
     expect(snapshot.status).toBe(state);
     const before = await workspace(f.workspaceId);
-    expect(before.metadata?.remoteWorkspaceMigration).toMatchObject({ schema: "paperclip.remote-workspace-migration.v1", operationId: operation.id });
+    expect(before.metadata?.remoteWorkspaceMigration).toMatchObject({ schema: "orchestrator.remote-workspace-migration.v1", operationId: operation.id });
     expect(old.readRemoteWorkspaceAuthority(before.metadata)).toBeNull();
     await expect(apply(request(f, { mode: "resume", operationId: operation.id, snapshotId: snapshot.id }))).resolves.toMatchObject({ applied: true, snapshotId: snapshot.id });
     expect((await db.select().from(workspaceOperations)).map(o => o.id)).toEqual([operation.id]);

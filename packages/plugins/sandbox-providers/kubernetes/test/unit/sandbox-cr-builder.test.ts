@@ -6,13 +6,13 @@ const buildSandboxCrManifest = (input: BuildSandboxCrManifestInput) =>
   buildRawSandboxCrManifest(input) as unknown as SandboxCrManifestView;
 
 const baseInput = {
-  namespace: "paperclip-acme",
+  namespace: "orchestrator-acme",
   sandboxName: "pc-01h00000000000000000000000",
   adapterType: "claude_local",
   image: "ghcr.io/paperclipai/agent-runtime-claude:v1",
   envSecretName: "pc-01h00000000000000000000000-env",
-  serviceAccountName: "paperclip-tenant-sa",
-  labels: { "paperclip.io/run-id": "r1" },
+  serviceAccountName: "orchestrator-tenant-sa",
+  labels: { "orchestrator.io/run-id": "r1" },
   resources: {
     requests: { cpu: "250m", memory: "512Mi" },
     limits: { cpu: "2", memory: "4Gi" },
@@ -82,8 +82,8 @@ describe("buildSandboxCrManifest", () => {
       .map((m: { mountPath: string }) => m.mountPath)
       .sort();
     expect(mountPaths).toEqual([
-      "/home/paperclip",
-      "/home/paperclip/.cache",
+      "/home/orchestrator",
+      "/home/orchestrator/.cache",
       "/tmp",
       "/workspace",
     ]);
@@ -115,11 +115,11 @@ describe("buildSandboxCrManifest", () => {
 
   it("applies provided labels to CR metadata and pod template labels (with role=agent added)", () => {
     const cr = buildSandboxCrManifest(baseInput);
-    expect(cr.metadata.labels["paperclip.io/run-id"]).toBe("r1");
+    expect(cr.metadata.labels["orchestrator.io/run-id"]).toBe("r1");
     expect(
-      cr.spec.podTemplate.metadata.labels["paperclip.io/run-id"],
+      cr.spec.podTemplate.metadata.labels["orchestrator.io/run-id"],
     ).toBe("r1");
-    expect(cr.spec.podTemplate.metadata.labels["paperclip.io/role"]).toBe(
+    expect(cr.spec.podTemplate.metadata.labels["orchestrator.io/role"]).toBe(
       "agent",
     );
   });

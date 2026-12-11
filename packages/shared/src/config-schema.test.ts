@@ -5,7 +5,7 @@ import {
   orchestratorConfigSchema,
 } from "./config-schema.js";
 
-describe("paperclip config schema", () => {
+describe("orchestrator config schema", () => {
   it("defaults omitted runtime paths to legacy instance-root locations", () => {
     const parsed = orchestratorConfigSchema.parse({
       $meta: {
@@ -22,11 +22,11 @@ describe("paperclip config schema", () => {
       server: {},
     });
 
-    expect(parsed.database.embeddedPostgresDataDir).toBe("~/.paperclip/instances/default/db");
-    expect(parsed.database.backup.dir).toBe("~/.paperclip/instances/default/data/backups");
-    expect(parsed.logging.logDir).toBe("~/.paperclip/instances/default/logs");
-    expect(parsed.storage.localDisk.baseDir).toBe("~/.paperclip/instances/default/data/storage");
-    expect(parsed.secrets.localEncrypted.keyFilePath).toBe("~/.paperclip/instances/default/secrets/master.key");
+    expect(parsed.database.embeddedPostgresDataDir).toBe("~/.orchestrator/instances/default/db");
+    expect(parsed.database.backup.dir).toBe("~/.orchestrator/instances/default/data/backups");
+    expect(parsed.logging.logDir).toBe("~/.orchestrator/instances/default/logs");
+    expect(parsed.storage.localDisk.baseDir).toBe("~/.orchestrator/instances/default/data/storage");
+    expect(parsed.secrets.localEncrypted.keyFilePath).toBe("~/.orchestrator/instances/default/secrets/master.key");
   });
 
   it("retains extension keys at the top level and every nested config boundary", () => {

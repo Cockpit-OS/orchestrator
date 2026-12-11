@@ -13,7 +13,7 @@ function native(seq: number, eventType: string, payload: Row): Row {
       sourceSeq: seq, sourceInstanceId: "runner-instance", sourceEventId: `event-${seq}`, turnId: "turn", eventType, payload } } };
 }
 function readEvents(): Row[] {
-  const payload = { schema: "paperclip.tool.execution.v1", executionId: "read-skill", name: "read", operation: "read",
+  const payload = { schema: "orchestrator.tool.execution.v1", executionId: "read-skill", name: "read", operation: "read",
     transport: "builtin", readOnly: true, target: `/workspace/.agents/skills/${fixture.slug}/SKILL.md` };
   return [native(1, "tool.execution.started", { ...payload, status: "running" }),
     native(2, "tool.execution.completed", { ...payload, status: "completed", output: fixture.markdown, outputBytes: Buffer.byteLength(fixture.markdown), outputTruncated: false })];
@@ -35,7 +35,7 @@ function assignedReadEvents(): Row[] {
   const output = JSON.stringify({ type: "inputText", text: JSON.stringify(result) });
   const events = readEvents();
   for (const row of events) Object.assign(row.payload.prpEvent.payload,
-    { name: "paperclip_read_assigned_skill", operation: "unknown", target: null });
+    { name: "orchestrator_read_assigned_skill", operation: "unknown", target: null });
   Object.assign(events[1]!.payload.prpEvent.payload, { output, outputBytes: Buffer.byteLength(output) });
   return events;
 }
@@ -180,7 +180,7 @@ describe("saved skill use evidence", () => {
     ["changed full source", (e: Row[]) => changeAssignedResult(e, r => { r.text += "extra source"; })],
     ["semantic failure with copied source", (e: Row[]) => changeAssignedResult(e, r => { r.outcome = "failed"; r.code = "runner_skill_not_assigned"; })],
     ["shell copied receipt", (e: Row[]) => { for (const row of e) row.payload.prpEvent.payload.name = "bash"; }],
-    ["another first-party tool", (e: Row[]) => { for (const row of e) row.payload.prpEvent.payload.name = "paperclip_read_document"; }],
+    ["another first-party tool", (e: Row[]) => { for (const row of e) row.payload.prpEvent.payload.name = "orchestrator_read_document"; }],
     ["non-builtin transport", (e: Row[]) => { for (const row of e) row.payload.prpEvent.payload.transport = "process"; }],
     ["mutating operation", (e: Row[]) => { for (const row of e) row.payload.prpEvent.payload.operation = "edit"; }],
     ["not read only", (e: Row[]) => { e[1]!.payload.prpEvent.payload.readOnly = false; }],

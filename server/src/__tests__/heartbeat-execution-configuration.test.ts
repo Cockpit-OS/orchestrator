@@ -47,8 +47,8 @@ describe("Runner home mode during recovery preparation", () => {
     workspaceConfig: {}, environment: null, environmentEnv: null, projectEnv: null, routineEnv: null, runtimeSkills: [],
   });
   it.each([
-    { schema: "paperclip.native-execution-input.v5" },
-    { schema: "paperclip.native-execution-input.v7", homeMode: "isolated" },
+    { schema: "orchestrator.native-execution-input.v5" },
+    { schema: "orchestrator.native-execution-input.v7", homeMode: "isolated" },
   ])("preserves the implicit isolated fingerprint through recovery and the next run: %j", async saved => {
     const config = { provider: "codex", model: "fixture-model" };
     // This is the effective configuration shape built by preparation, including
@@ -60,30 +60,30 @@ describe("Runner home mode during recovery preparation", () => {
     expect(recovered.fingerprint).toBe(fresh.fingerprint);
     expect(next.fingerprint).toBe(recovered.fingerprint);
     expect(resolveTaskSessionConfigFreshness({ hasTaskSession: true, configuredModel: config.model,
-      taskSessionParams: { __paperclipConfiguredModel: config.model, __paperclipConfigFingerprint: recovered.fingerprint,
-        __paperclipConfigFingerprintVersion: recovered.version, __paperclipConfigCategoryFingerprints: recovered.categoryFingerprints },
+      taskSessionParams: { __orchestratorConfiguredModel: config.model, __orchestratorConfigFingerprint: recovered.fingerprint,
+        __orchestratorConfigFingerprintVersion: recovered.version, __orchestratorConfigCategoryFingerprints: recovered.categoryFingerprints },
       configMetadata: next })).toMatchObject({ reset: false, changedCategories: [] });
     expect(config).not.toHaveProperty("homeMode");
   });
 
   it("pins the admitted isolated mode but invalidates a genuinely preconfigured next run", async () => {
     const config = { provider: "codex", model: "fixture-model", homeMode: "preconfigured" };
-    const recoveredConfig = bindHeartbeatRunnerHomeMode(config, { schema: "paperclip.native-execution-input.v5" });
+    const recoveredConfig = bindHeartbeatRunnerHomeMode(config, { schema: "orchestrator.native-execution-input.v5" });
     expect(recoveredConfig.homeMode).toBe("isolated");
     expect(bindHeartbeatRunnerHomeMode(config, null).homeMode).toBe("preconfigured");
     const recovered = await fingerprint(recoveredConfig);
     const next = await fingerprint(config);
     expect(next.fingerprint).not.toBe(recovered.fingerprint);
     expect(resolveTaskSessionConfigFreshness({ hasTaskSession: true, configuredModel: config.model,
-      taskSessionParams: { __paperclipConfiguredModel: config.model, __paperclipConfigFingerprint: recovered.fingerprint,
-        __paperclipConfigFingerprintVersion: recovered.version, __paperclipConfigCategoryFingerprints: recovered.categoryFingerprints },
+      taskSessionParams: { __orchestratorConfiguredModel: config.model, __orchestratorConfigFingerprint: recovered.fingerprint,
+        __orchestratorConfigFingerprintVersion: recovered.version, __orchestratorConfigCategoryFingerprints: recovered.categoryFingerprints },
       configMetadata: next })).toMatchObject({ reset: true, changedCategories: ["adapterConfig"] });
   });
 
   it.each([
-    ["preconfigured", { schema: "paperclip.native-execution-input.v5" }, "isolated"],
-    ["preconfigured", { schema: "paperclip.native-execution-input.v7", homeMode: "isolated" }, "isolated"],
-    ["isolated", { schema: "paperclip.native-execution-input.v7", homeMode: "preconfigured" }, "preconfigured"],
+    ["preconfigured", { schema: "orchestrator.native-execution-input.v5" }, "isolated"],
+    ["preconfigured", { schema: "orchestrator.native-execution-input.v7", homeMode: "isolated" }, "isolated"],
+    ["isolated", { schema: "orchestrator.native-execution-input.v7", homeMode: "preconfigured" }, "preconfigured"],
   ])("prepares the saved mode after current configuration changes to %s", (current, saved, expected) => {
     const config = { homeMode: current, model: "current-model", env: { TASK_VALUE: "kept" } };
     // Called before router selection and again after mutable task overrides.
@@ -125,14 +125,14 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
   const captured = new Map<string, AdapterExecutionContext>();
   const inspect = new Map<string, (input: AdapterExecutionContext) => Promise<void>>();
   const adapterType = "codex_local";
-  const oldHome = process.env.PAPERCLIP_HOME;
+  const oldHome = process.env.ORCHESTRATOR_HOME;
   let home: string;
 
   beforeAll(async () => {
     temporary = await startRecoveryPostgres("heartbeat-execution-config-");
     db = createDb(temporary.connectionString);
     home = await mkdtemp(path.join(tmpdir(), "orchestrator-execution-skills-"));
-    process.env.PAPERCLIP_HOME = home;
+    process.env.ORCHESTRATOR_HOME = home;
     heartbeat = heartbeatService(db);
     // Exercise real preparation for a managed-capable adapter without calling a provider.
     registerServerAdapter({
@@ -152,7 +152,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     unregisterServerAdapter(adapterType);
     await db?.$client.end({ timeout: 0 });
     await temporary?.cleanup();
-    if (oldHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = oldHome;
+    if (oldHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = oldHome;
     if (home) await rm(home, { recursive: true, force: true });
   });
 
@@ -178,7 +178,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
 
   async function execute(f: Awaited<ReturnType<typeof seed>>) {
     const run = await heartbeat.wakeup(f.agentId, { source: "on_demand", triggerDetail: "manual", reason: "manual", payload: { issueId: f.issueId }, contextSnapshot: {
-      issueId: f.issueId, paperclipSecrets: { manifest: [{ secretKey: "untrusted-wake-value" }] },
+      issueId: f.issueId, orchestratorSecrets: { manifest: [{ secretKey: "untrusted-wake-value" }] },
       paperclipWake: { connectorSkillInstructions: "untrusted wake instructions" },
     } });
     expect(run).not.toBeNull();
@@ -204,7 +204,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const prepare = vi.spyOn(aiRuntime, "prepareManagedAiRuntime").mockRejectedValue(new Error("saved managed login required"));
     skillFailures.set(f.companyId, "saved isolated skills required");
     // Preparation only reads the persisted mode and whether recovery is active.
-    const persisted = saved === null ? null : { schema: saved === "isolated" ? "paperclip.native-execution-input.v5" : "paperclip.native-execution-input.v7",
+    const persisted = saved === null ? null : { schema: saved === "isolated" ? "orchestrator.native-execution-input.v5" : "orchestrator.native-execution-input.v7",
       ...(saved === "preconfigured" ? { homeMode: saved } : {}),
     } as unknown as HeartbeatExecutionConfigurationInput["environment"]["persistedNativeExecutionInput"];
     const localEnvironment = await environmentService(db).ensureLocalEnvironment();
@@ -234,7 +234,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const nativeHome = await mkdtemp(path.join(tmpdir(), "orchestrator-preconfigured-preparation-"));
     const workspace = path.join(nativeHome, "workspace");
     await mkdir(workspace);
-    process.env.PAPERCLIP_HOME = nativeHome;
+    process.env.ORCHESTRATOR_HOME = nativeHome;
     await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: {
       provider: "codex", model: "gpt-6.1-sol", homeMode: "preconfigured", cwd: workspace,
     } }).where(eq(agents.id, f.agentId));
@@ -263,7 +263,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
       expect(saved?.contextSnapshot?.aiConnection).toBeUndefined();
     } finally {
       await nativeHeartbeat.drainActiveRunExecutions();
-      process.env.PAPERCLIP_HOME = home;
+      process.env.ORCHESTRATOR_HOME = home;
       // Native preparation seals context bundles; release only this test's tree.
       const release = async (directory: string): Promise<void> => {
         await chmod(directory, 0o700);
@@ -280,7 +280,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const pluginId = randomUUID(), pluginKey = `test.runner-tasks.${pluginId}`;
     await db.insert(plugins).values({ id: pluginId, pluginKey, packageName: "@test/runner-tasks", version: "1.0.0", apiVersion: 1,
       categories: ["automation"], status: "ready", manifestJson: { id: pluginKey, apiVersion: 1, version: "1.0.0",
-        displayName: "Runner tasks", description: "Runner task fixture", author: "Paperclip", categories: ["automation"],
+        displayName: "Runner tasks", description: "Runner task fixture", author: "Orchestrator", categories: ["automation"],
         capabilities: ["environment.drivers.register"], entrypoints: { worker: "worker.js" },
         environmentDrivers: [{ driverKey: "tasks", displayName: "Tasks", supportsTasks, configSchema: { type: "object" } }] } });
     const [environment] = await db.insert(environments).values({ name: `Runner tasks ${pluginId}`, driver: "plugin", status: "active",
@@ -314,7 +314,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
         useIsolatedTaskDirectory: false, explicitTaskDirectory: false, requestedExecutionWorkspaceMode: "shared_workspace" },
       environment: { selectedEnvironmentId: environment.id, selectedEnvironmentForConfig: environment,
         resolvedInstanceSettings: await instanceSettingsService(db).get(),
-        persistedNativeExecutionInput: persisted ? { schema: "paperclip.native-execution-input.v5" } as unknown as HeartbeatExecutionConfigurationInput["environment"]["persistedNativeExecutionInput"] : null },
+        persistedNativeExecutionInput: persisted ? { schema: "orchestrator.native-execution-input.v5" } as unknown as HeartbeatExecutionConfigurationInput["environment"]["persistedNativeExecutionInput"] : null },
       services: { secretsSvc: secretService(db), companySkills: companySkillService(db), appendRunEvent: vi.fn(), finalizeAiConnectionBusyDeferral: vi.fn() },
       onFailureSecretsResolved: secretsResolved, onManagedAiRuntimeAcquired: vi.fn(), onIdentityRedactorPrepared: redactorPrepared,
     });
@@ -391,14 +391,14 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     await skills.updateFile(f.companyId, selected.id, "scripts/prove.sh", "#!/bin/sh\necho newer\n", null, { executable: true });
     const { finished, input } = await execute(f);
     expect(finished.status, finished.error ?? undefined).toBe("succeeded");
-    const delivered = input?.config.paperclipRuntimeSkills as Array<{ key: string; source: string; versionId: string }>;
+    const delivered = input?.config.orchestratorRuntimeSkills as Array<{ key: string; source: string; versionId: string }>;
     const testSkill = delivered.find(entry => entry.key === selected.key)!;
     expect(testSkill).toMatchObject({ versionId: saved.versionId });
     expect(delivered.some(entry => entry.key === other.key)).toBe(false);
     expect(await readFile(path.join(testSkill.source, "scripts/prove.sh"), "utf8")).toBe(script);
     expect((await stat(path.join(testSkill.source, "scripts/prove.sh"))).mode & 0o111).not.toBe(0);
     expect(finished.contextSnapshot).toMatchObject({ skillVersions: { [selected.key]: saved.versionId },
-      paperclipSkillTest: { skillKey: selected.key, skillVersionId: saved.versionId } });
+      orchestratorSkillTest: { skillKey: selected.key, skillVersionId: saved.versionId } });
     const [unchangedAgent] = await db.select().from(agents).where(eq(agents.id, f.agentId));
     expect(unchangedAgent.adapterConfig).toMatchObject({ paperclipSkillSync: { desiredSkills: [other.key] } });
   }, 60_000);
@@ -576,7 +576,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
       companyId: f.companyId, agentId: agent.id, runId: run.id, normalizedSessionId: randomUUID(), provider: "codex",
       issue: { id: issue.id, identifier: "CFG-1", title: issue.title, description: null, workMode: "standard" },
       taskPrompt: "Continue the admitted work", workspace: { id: workspaceId, cwd: workspace.cwd!, repoUrl: null, repoRef: null, branchName: null },
-      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "paperclip.run-result.v1",
+      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "orchestrator.run-result.v1",
         contract: { revision: "1", objective: "Retain the directory", criteria: [{ id: "objective", requirement: "Preserve the workspace" }] } },
       runtimeContext: nativeRuntimeContextFixture(),
     }) };
@@ -585,8 +585,8 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     expect(recovered.selected.useIsolatedTaskDirectory).toBe(false);
     expect(recovered.result.runtimeSkillEntries).toEqual(first.result.runtimeSkillEntries);
     expect(resolveTaskSessionConfigFreshness({ hasTaskSession: true, configuredModel: config.model,
-      taskSessionParams: { __paperclipConfiguredModel: config.model, __paperclipConfigFingerprint: first.metadata.fingerprint,
-        __paperclipConfigFingerprintVersion: first.metadata.version, __paperclipConfigCategoryFingerprints: first.metadata.categoryFingerprints },
+      taskSessionParams: { __orchestratorConfiguredModel: config.model, __orchestratorConfigFingerprint: first.metadata.fingerprint,
+        __orchestratorConfigFingerprintVersion: first.metadata.version, __orchestratorConfigCategoryFingerprints: first.metadata.categoryFingerprints },
       configMetadata: recovered.metadata })).toMatchObject({ reset: false, changedCategories: [] });
     expect(recovered.result.runtimeConfig).toEqual(first.result.runtimeConfig);
     expect(recovered.metadata.fingerprint).toBe(first.metadata.fingerprint);
@@ -670,7 +670,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     } finally { release(); await holder; }
     const result = await pending;
     expect(result.prepared).toBe(true);
-    if (result.prepared) expect(result.runtimeSkillEntries.some(entry => entry.key === (kind === "selected native" ? selected.key : "paperclipai/paperclip/paperclip"))).toBe(true);
+    if (result.prepared) expect(result.runtimeSkillEntries.some(entry => entry.key === (kind === "selected native" ? selected.key : "cockpit-os/orchestrator/orchestrator"))).toBe(true);
   });
 
   it("applies project environment and issue overrides and replaces caller-supplied runtime fields", async () => {
@@ -678,7 +678,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     const { finished, input } = await execute(f);
     expect(finished.status, finished.error ?? undefined).toBe("succeeded");
     expect(input?.config).toMatchObject({ model: "issue-model", env: { SHARED_VALUE: "project", AGENT_ONLY: "agent-only", PROJECT_ONLY: "project-only" } });
-    expect(input?.context.paperclipSecrets).toBeUndefined();
+    expect(input?.context.orchestratorSecrets).toBeUndefined();
     expect(JSON.stringify(input?.context.paperclipWake)).not.toContain("untrusted wake instructions");
   });
 
@@ -709,7 +709,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
       await provider.forceFlush();
       const runIdHash = createHash("sha256").update(finished.id).digest("hex").slice(0, 12);
       const steps = exporter.getFinishedSpans().filter(span => span.name.startsWith("heartbeat.prepare.configuration_")
-        && span.attributes["paperclip.task.run.run_id"] === runIdHash);
+        && span.attributes["orchestrator.task.run.run_id"] === runIdHash);
       expect(steps.map(span => span.name).sort()).toEqual([
         "configuration_mentions", "configuration_github_identity", "configuration_secrets", "configuration_ai_runtime",
         "configuration_skills", "configuration_connector_assignments", "configuration_connector_skills",
@@ -717,7 +717,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
       ].map(step => `heartbeat.prepare.${step}`).sort());
       for (const span of steps) {
         expect(span.status).toEqual({ code: 0 });
-        expect(span.attributes).toEqual({ "paperclip.task.run.run_id": runIdHash });
+        expect(span.attributes).toEqual({ "orchestrator.task.run.run_id": runIdHash });
         expect(span.events).toEqual([]);
       }
     } finally {
@@ -756,12 +756,12 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
       await provider.forceFlush();
       const runIdHash = createHash("sha256").update(finished.id).digest("hex").slice(0, 12);
       const steps = exporter.getFinishedSpans().filter(span => span.name.startsWith("heartbeat.prepare.configuration_")
-        && span.attributes["paperclip.task.run.run_id"] === runIdHash);
+        && span.attributes["orchestrator.task.run.run_id"] === runIdHash);
       expect(steps.find(span => span.name === "heartbeat.prepare.configuration_ai_runtime")?.status.code).toBe(0);
       expect(steps.find(span => span.name === "heartbeat.prepare.configuration_skills")?.status).toEqual({ code: 2 });
       expect(steps.some(span => span.name === "heartbeat.prepare.configuration_connector_assignments")).toBe(true);
       for (const span of steps) {
-        expect(span.attributes).toEqual({ "paperclip.task.run.run_id": runIdHash });
+        expect(span.attributes).toEqual({ "orchestrator.task.run.run_id": runIdHash });
         expect(span.events).toEqual([]);
       }
       expect(JSON.stringify(steps.map(span => ({ name: span.name, status: span.status, attributes: span.attributes, events: span.events })))).not.toContain(f.credential);
@@ -792,7 +792,7 @@ describePostgres("heartbeat execution configuration through adapter dispatch", (
     await db.update(issues).set({ description: "Use [/selected](skill://" + selected.id + "?s=selected-workflow)." }).where(eq(issues.id, f.issueId));
     const { finished, input } = await execute(f);
     expect(finished.status, finished.error ?? undefined).toBe("succeeded");
-    const inventory = input?.config.paperclipRuntimeSkills as Array<{ key: string; source: string; versionId: string }>;
+    const inventory = input?.config.orchestratorRuntimeSkills as Array<{ key: string; source: string; versionId: string }>;
     expect(inventory.some(entry => entry.key === unused.key || entry.key === restricted.key)).toBe(false);
     const delivered = inventory.find(entry => entry.key === selected.key)!;
     expect(delivered.versionId).toBe(selected.currentVersionId);

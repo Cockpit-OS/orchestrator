@@ -2,8 +2,8 @@ import type { HarnessDriverDescriptor } from "../contracts/harness-driver.js";
 import type { NativeSessionCapabilities } from "../contracts/types.js";
 import { negotiateProtocolVersion } from "../protocol/replay-contract.js";
 import {
-  PAPERCLIP_RUNNER_BUILD_METADATA,
-  PAPERCLIP_RUNNER_EVAL_INTEGRATION_SCHEMA,
+  ORCHESTRATOR_RUNNER_BUILD_METADATA,
+  ORCHESTRATOR_RUNNER_EVAL_INTEGRATION_SCHEMA,
 } from "./build-metadata.js";
 import type { OrchestratorRunnerdBuildMetadata } from "./runnerd-artifact.js";
 
@@ -48,7 +48,7 @@ export interface OrchestratorRunnerEvalCompatibilityRequirement {
 }
 
 export interface OrchestratorRunnerEvalCompatibilityReceipt {
-  schema: typeof PAPERCLIP_RUNNER_EVAL_INTEGRATION_SCHEMA;
+  schema: typeof ORCHESTRATOR_RUNNER_EVAL_INTEGRATION_SCHEMA;
   consumer: string;
   packageVersion: string;
   runnerdPackageVersion: string;
@@ -59,14 +59,14 @@ export interface OrchestratorRunnerEvalCompatibilityReceipt {
 }
 
 export class OrchestratorRunnerEvalCompatibilityError extends Error {
-  readonly code = "paperclip_runner_eval_incompatible" as const;
+  readonly code = "orchestrator_runner_eval_incompatible" as const;
 
   constructor(
     readonly consumer: string,
     readonly issues: readonly OrchestratorRunnerEvalCompatibilityIssue[],
   ) {
     super(
-      `Paperclip runner eval compatibility check failed for ${consumer}: ${issues
+      `Orchestrator runner eval compatibility check failed for ${consumer}: ${issues
         .map((issue) => `${issue.code}: ${issue.message}`)
         .join("; ")}`,
     );
@@ -83,7 +83,7 @@ export class OrchestratorRunnerEvalCompatibilityError extends Error {
 export function assertOrchestratorRunnerEvalCompatibility(
   requirement: OrchestratorRunnerEvalCompatibilityRequirement,
 ): OrchestratorRunnerEvalCompatibilityReceipt {
-  const expected = PAPERCLIP_RUNNER_BUILD_METADATA;
+  const expected = ORCHESTRATOR_RUNNER_BUILD_METADATA;
   const issues: OrchestratorRunnerEvalCompatibilityIssue[] = [];
   const issue = (
     code: OrchestratorRunnerEvalCompatibilityIssueCode,
@@ -137,7 +137,7 @@ export function assertOrchestratorRunnerEvalCompatibility(
       "nativeExecution",
       expected.contracts.nativeExecution,
       `${requirement.nativeExecutionVersion}/${requirement.runnerd.nativeExecutionVersion}`,
-      "consumer and runnerd must both emit paperclip-runner/native-execution/v1",
+      "consumer and runnerd must both emit orchestrator-runner/native-execution/v1",
     );
   }
 
@@ -232,7 +232,7 @@ export function assertOrchestratorRunnerEvalCompatibility(
   }
 
   return {
-    schema: PAPERCLIP_RUNNER_EVAL_INTEGRATION_SCHEMA,
+    schema: ORCHESTRATOR_RUNNER_EVAL_INTEGRATION_SCHEMA,
     consumer: requirement.consumer,
     packageVersion: expected.package.version,
     runnerdPackageVersion: requirement.runnerd.packageVersion,

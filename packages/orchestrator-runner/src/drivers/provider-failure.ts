@@ -35,7 +35,7 @@ export function createProviderFailure(input: {
   const token = (value: unknown) => typeof value === "string" && /^[a-zA-Z0-9_.:/-]{1,160}$/.test(value)
     && providerFailureMessage(value, input.environment) === value ? value : undefined;
   return readProviderFailure({
-    schema: "paperclip.provider-failure.v1", provider: token(input.provider)?.slice(0, 80) ?? "unknown", phase: input.phase,
+    schema: "orchestrator.provider-failure.v1", provider: token(input.provider)?.slice(0, 80) ?? "unknown", phase: input.phase,
     category, message: providerFailureMessage(input.message, input.environment),
     ...(token(input.providerCode) ? { providerCode: token(input.providerCode) } : {}),
     ...(token(input.requestId) ? { requestId: token(input.requestId) } : {}),

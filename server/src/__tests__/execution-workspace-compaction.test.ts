@@ -59,12 +59,12 @@ async function writeFile(filePath: string, contents: string) {
 async function createRepo() {
   const repoRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-compaction-")));
   await git(repoRoot, ["init"]);
-  await git(repoRoot, ["config", "user.name", "Paperclip Test"]);
-  await git(repoRoot, ["config", "user.email", "test@paperclip.local"]);
+  await git(repoRoot, ["config", "user.name", "Orchestrator Test"]);
+  await git(repoRoot, ["config", "user.email", "test@orchestrator.local"]);
   await writeFile(path.join(repoRoot, "README.md"), "# Test repo\n");
   await writeFile(
     path.join(repoRoot, ".gitignore"),
-    ["node_modules/", "dist/", ".env", ".paperclip/", "local-data/", ""].join("\n"),
+    ["node_modules/", "dist/", ".env", ".orchestrator/", "local-data/", ""].join("\n"),
   );
   await git(repoRoot, ["add", "README.md", ".gitignore"]);
   await git(repoRoot, ["commit", "-m", "Initial commit"]);
@@ -79,7 +79,7 @@ const PRESERVED_PATHS = [
   "notes/findings.md",
   ".env",
   "local-data/state.json",
-  ".paperclip/instances/default/db.txt",
+  ".orchestrator/instances/default/db.txt",
 ];
 
 async function populateWorktree(worktreePath: string) {
@@ -89,7 +89,7 @@ async function populateWorktree(worktreePath: string) {
   await writeFile(path.join(worktreePath, "notes/findings.md"), "untracked agent notes\n");
   await writeFile(path.join(worktreePath, ".env"), "TOKEN=local\n");
   await writeFile(path.join(worktreePath, "local-data/state.json"), "{}\n");
-  await writeFile(path.join(worktreePath, ".paperclip/instances/default/db.txt"), "instance data\n");
+  await writeFile(path.join(worktreePath, ".orchestrator/instances/default/db.txt"), "instance data\n");
   await fs.appendFile(path.join(worktreePath, "README.md"), "uncommitted edit\n");
 }
 
@@ -138,7 +138,7 @@ describeEmbeddedPostgres("terminal workspace compaction", () => {
     const issuePrefix = `C${companyId.slice(0, 7).toUpperCase()}`;
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
     });
@@ -170,7 +170,7 @@ describeEmbeddedPostgres("terminal workspace compaction", () => {
     const branchName = `PAP-${Math.floor(Math.random() * 100000)}-finished-task`;
     let worktreePath = options.worktreePath;
     if (!worktreePath) {
-      worktreePath = path.join(repoRoot, ".paperclip", "worktrees", branchName);
+      worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
       await git(repoRoot, ["worktree", "add", "-b", branchName, worktreePath, "main"]);
     }
     if (options.commitOnBranch) {

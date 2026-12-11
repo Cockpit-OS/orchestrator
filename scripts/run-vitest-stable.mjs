@@ -73,9 +73,9 @@ const additionalSerializedServerTests = new Set([
   "server/src/__tests__/routines-e2e.test.ts",
 ]);
 // Suite-specific external URLs can also name a shared mutable database.
-// Owned database factories use PAPERCLIP_TEST_POSTGRES_ADMIN_URL instead.
+// Owned database factories use ORCHESTRATOR_TEST_POSTGRES_ADMIN_URL instead.
 const hasSharedTestDatabase = Object.entries(process.env).some(([key, value]) =>
-  key.startsWith("PAPERCLIP_") && key.endsWith("_TEST_DATABASE_URL") && value?.trim(),
+  key.startsWith("ORCHESTRATOR_") && key.endsWith("_TEST_DATABASE_URL") && value?.trim(),
 );
 let invocationIndex = 0;
 const serializedModeName = "serialized";
@@ -109,7 +109,7 @@ const nativeRunnerSuites = [
   "server/src/services/native-runtime/plugin-runner-eviction.integration.test.ts",
 ];
 // In the PR workflow (pr.yml, the caller of pr-trusted.yml — reusable
-// workflows inherit the caller's GITHUB_WORKFLOW), the last Verify Paperclip
+// workflows inherit the caller's GITHUB_WORKFLOW), the last Verify Orchestrator
 // Runner vitest shard runs the native-runner group instead, because those
 // lanes restore the shared release-runner-v2 Rust cache (see
 // packages/orchestrator-runner/scripts/run-pr-vitest-lane.mjs). Every other
@@ -346,7 +346,7 @@ function parseCliOptions(argv) {
     mode === serializedModeName ||
     (mode === generalModeName &&
       ([...generalServerGroups, generalChatGroupName, generalWorkspacesAGroupName].includes(group)
-        || Boolean(process.env.PAPERCLIP_CI_TEST_SELECTION)
+        || Boolean(process.env.ORCHESTRATOR_CI_TEST_SELECTION)
           && [generalWorkspacesBGroupName, generalWorkspacesCGroupName].includes(group)));
   if (!shardAllowed && shardIndex !== null) {
     fail(
@@ -418,20 +418,20 @@ async function runVitest(args, label, testShard = null, exactFiles = false) {
   const env = {
     ...process.env,
     NODE_ENV: "test",
-    PAPERCLIP_TEST_HOST_HOME: process.env.PAPERCLIP_TEST_HOST_HOME
-      ?? (process.env.PAPERCLIP_HOME?.trim() || path.join(os.homedir(), ".paperclip")),
-    PAPERCLIP_HOME: path.join(testRoot, "h"),
-    // Config discovery otherwise prefers the checkout's .paperclip/config.json
-    // over PAPERCLIP_HOME, importing preview scheduling policy into unit tests.
-    PAPERCLIP_CONFIG: path.join(testRoot, "h", "config.json"),
-    PAPERCLIP_INSTANCE_ID: `vt-${process.pid}-${invocationIndex}`,
+    ORCHESTRATOR_TEST_HOST_HOME: process.env.ORCHESTRATOR_TEST_HOST_HOME
+      ?? (process.env.ORCHESTRATOR_HOME?.trim() || path.join(os.homedir(), ".orchestrator")),
+    ORCHESTRATOR_HOME: path.join(testRoot, "h"),
+    // Config discovery otherwise prefers the checkout's .orchestrator/config.json
+    // over ORCHESTRATOR_HOME, importing preview scheduling policy into unit tests.
+    ORCHESTRATOR_CONFIG: path.join(testRoot, "h", "config.json"),
+    ORCHESTRATOR_INSTANCE_ID: `vt-${process.pid}-${invocationIndex}`,
     TMPDIR: path.join(testRoot, "t"),
   };
   // The wrapper has already validated and consumed this shard's manifest.
   // Tests may launch independent runner fixtures with a different root/inventory.
-  delete env.PAPERCLIP_CI_TEST_SELECTION;
-  delete env.PAPERCLIP_CI_SELECTION_HASH;
-  mkdirSync(env.PAPERCLIP_HOME, { recursive: true });
+  delete env.ORCHESTRATOR_CI_TEST_SELECTION;
+  delete env.ORCHESTRATOR_CI_SELECTION_HASH;
+  mkdirSync(env.ORCHESTRATOR_HOME, { recursive: true });
   mkdirSync(env.TMPDIR, { recursive: true });
   if (testShard) {
     const file = path.resolve(repoRoot, chatSuite);
@@ -661,7 +661,7 @@ const selectionProjects = options.mode === serializedModeName || generalServerGr
   : options.group === generalWorkspacesAGroupName ? generalWorkspacesAProjects
     : options.group === generalWorkspacesBGroupName ? generalWorkspacesBProjects
       : options.group === generalWorkspacesCGroupName ? generalWorkspacesCProjects : [];
-const selection = process.env.PAPERCLIP_CI_TEST_SELECTION
+const selection = process.env.ORCHESTRATOR_CI_TEST_SELECTION
   ? selectedShard(loadSelection(), options, selectionProjects) : null;
 if (selection?.["@cockpit-orchestrator/server"]) {
   const owned = new Set(options.mode === serializedModeName ? routeTests.map((test) => test.repoPath)

@@ -11,7 +11,7 @@ import { createToolGatewayService } from "../services/tool-gateway.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 
 const actor = { actorType: "user" as const, actorId: "braintrust-reviewer" };
-const redirectUri = "https://paperclip.fixture.test/api/tools/oauth/callback";
+const redirectUri = "https://orchestrator.fixture.test/api/tools/oauth/callback";
 const initialTools: McpToolDescriptor[] = [
   { name: "sql_query", inputSchema: { type: "object", properties: { query: { type: "string" } } }, annotations: { readOnlyHint: true } },
   // Deliberately incorrect provider hints must never downgrade reviewed risk.

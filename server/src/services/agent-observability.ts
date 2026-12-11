@@ -16,7 +16,7 @@ import { withAccountHomeSecretMutationLock } from "@cockpit-orchestrator/adapter
 type Row = typeof companyObservability.$inferSelect;
 const target = { targetType: "system" as const, targetId: "company-observability" };
 const binding = { consumerType: "system" as const, consumerId: target.targetId, configPath: "headers", actorType: "system" as const };
-const credentialSchema = "paperclip.agent_observability.credentials.v1";
+const credentialSchema = "orchestrator.agent_observability.credentials.v1";
 type ResolutionAccess = { runId?: string; agentId?: string; userId?: string; responsibleUserId?: string | null; issueId?: string | null };
 export type ResolvedAgentObservability = {
   state: "disabled" | "unavailable"; revision: string | null; compatibilityKey: string; reason?: string;
@@ -27,7 +27,7 @@ export type ResolvedAgentObservability = {
 };
 
 function identity(companyId: string, revision: string | null, state: string, version?: number) {
-  return createHash("sha256").update(JSON.stringify(["paperclip.agent-observability.launch.v1", companyId, revision, state, version ?? null])).digest("hex");
+  return createHash("sha256").update(JSON.stringify(["orchestrator.agent-observability.launch.v1", companyId, revision, state, version ?? null])).digest("hex");
 }
 export function unavailableAgentObservability(companyId: string, reason: AgentObservabilityUnavailableReason, revision: string | null = null): ResolvedAgentObservability {
   return { state: "unavailable", reason, revision, compatibilityKey: identity(companyId, revision, `unavailable:${reason}`) };

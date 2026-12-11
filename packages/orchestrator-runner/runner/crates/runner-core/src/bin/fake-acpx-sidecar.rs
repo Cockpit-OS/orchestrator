@@ -220,7 +220,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 let frame = json!({
                     "protocolVersion":GENERATED_ACPX_SIDECAR_PROTOCOL_VERSION,
                     "sequence":next_sequence,"eventType":"runtime.goal","runId":source_run,"turnId":null,
-                    "payload":{"schema":"paperclip.session_goal.snapshot.v1","providerRevision":source_goal_revision,
+                    "payload":{"schema":"orchestrator.session_goal.snapshot.v1","providerRevision":source_goal_revision,
                         "goal":{"objective":"Changed during final status","status":"active","workingNow":false},"workingNow":false}
                 });
                 write_json(journal, &json!({"emitted":frame}))?;
@@ -282,7 +282,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             if command == "turn.start" {
                 let turn = request["params"]["turnId"].as_str().unwrap();
                 if args.iter().any(|arg| arg == "--wait-completion-feedback") {
-                    let report = json!({"schema":"paperclip.run_result.v1", "reportedWorkDisposition":"done", "summary":"Completed fake ACPX work",
+                    let report = json!({"schema":"orchestrator.run_result.v1", "reportedWorkDisposition":"done", "summary":"Completed fake ACPX work",
                     "completionClaim":{"contractRevision":"1","objectiveSatisfied":true,
                         "criteria":[{"criterionId":"objective","status":"satisfied","evidenceRefs":[]}],"remainingWork":[]},
                     "evidence":[],"verification":[],"attentionRequests":[],"artifacts":[]});
@@ -293,7 +293,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         "runtime.tool_called",
                         &source_run,
                         turn,
-                        json!({"callId":call_id,"operationId":"paperclip_finish","input":report}),
+                        json!({"callId":call_id,"operationId":"orchestrator_finish","input":report}),
                     )?;
                     next_sequence += 1;
                     source_pending_completion = Some(turn.to_owned());
@@ -307,7 +307,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         &source_run,
                         turn,
                         json!({"requestId":"input-at-terminal","questionSet":{
-                            "schema":"paperclip.question_set.v1",
+                            "schema":"orchestrator.question_set.v1",
                             "questions":[{"id":"target","prompt":"Which target?","required":true,
                                 "answerMode":"single_select","options":[{"id":"first","label":"First"}]}]}}),
                     )?;
@@ -414,7 +414,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 _ => {}
             }
             let projection = json!({
-                "schema":"paperclip.session_goal.snapshot.v1", "goal":goal,"workingNow":false,
+                "schema":"orchestrator.session_goal.snapshot.v1", "goal":goal,"workingNow":false,
                 "sessionGoals":{"availability":"available","actions":["set","pause","resume","clear"],
                     "autonomousUpdates":true,"persistentAcrossResume":true,"maxObjectiveChars":4000,
                     "tokenBudgetControl":false,"usageReporting":false},
@@ -486,7 +486,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     turn_id,
                     json!({
                         "callId":"call-finish-2",
-                        "operationId":"paperclip_finish",
+                        "operationId":"orchestrator_finish",
                         "input":valid_reserved_completion_result(),
                     }),
                 )?;
@@ -512,12 +512,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         "protocolVersion": GENERATED_ACPX_SIDECAR_PROTOCOL_VERSION,
                         "id": id, "ok": true,
                         "result": {
-                            "name": std::env::var("PAPERCLIP_NATIVE_MCP_NAME").ok(),
-                            "url": std::env::var("PAPERCLIP_NATIVE_MCP_URL").ok(),
-                            "hasToken": std::env::var("PAPERCLIP_NATIVE_MCP_TOKEN").is_ok(),
+                            "name": std::env::var("ORCHESTRATOR_NATIVE_MCP_NAME").ok(),
+                            "url": std::env::var("ORCHESTRATOR_NATIVE_MCP_URL").ok(),
+                            "hasToken": std::env::var("ORCHESTRATOR_NATIVE_MCP_TOKEN").is_ok(),
                             "hasUnrelatedSecret": std::env::var("UNRELATED_EVAL_SECRET").is_ok(),
-                            "credentialBinding": std::env::var("PAPERCLIP_ACPX_CREDENTIAL_BINDING").ok(),
-                            "credentialKeys": (["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET", "MY_PI_SERVICE_KEY", "LD_API_KEY", "DYLD_API_KEY", "PAPERCLIP_PI_PROVIDERS", "CURSOR_API_KEY", "CURSOR_AUTH_TOKEN", "COPILOT_GITHUB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"].into_iter().filter(|key| std::env::var(key).is_ok()).collect::<Vec<_>>()),
+                            "credentialBinding": std::env::var("ORCHESTRATOR_ACPX_CREDENTIAL_BINDING").ok(),
+                            "credentialKeys": (["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY", "ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET", "MY_PI_SERVICE_KEY", "LD_API_KEY", "DYLD_API_KEY", "PAPERCLIP_PI_PROVIDERS", "CURSOR_API_KEY", "CURSOR_AUTH_TOKEN", "COPILOT_GITHUB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"].into_iter().filter(|key| std::env::var(key).is_ok()).collect::<Vec<_>>()),
                             "ambientAntigravityKeys": (["GEMINI_HOME", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_API_KEY", "GOOGLE_CLOUD_PROJECT", "AGY_ACP_FORCE_FILE_STORAGE", "PYTHONPATH", "PYTHONHOME"].into_iter().filter(|key| std::env::var(key).is_ok()).collect::<Vec<_>>()),
                         }
                     }),
@@ -896,9 +896,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 {
                     let (operation_id, result) = if mode == "turns-reserved-feedback-roundtrip" {
                         (
-                            "paperclip_finish",
+                            "orchestrator_finish",
                             json!({
-                                "schema":"paperclip.run_result.v1",
+                                "schema":"orchestrator.run_result.v1",
                                 "reportedWorkDisposition":"needs_review",
                                 "summary":"Needs review before completion.",
                                 "completionClaim":{"contractRevision":"acpx-provider-turns-v1","objectiveSatisfied":false,"criteria":[],"remainingWork":[]},
@@ -910,9 +910,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         "turns-reserved-block-terminal" | "turns-invalid-reserved-block-terminal"
                     ) {
                         (
-                            "paperclip_block",
+                            "orchestrator_block",
                             json!({
-                                "schema":"paperclip.run_result.v1",
+                                "schema":"orchestrator.run_result.v1",
                                 "reportedWorkDisposition":"blocked",
                                 "summary":"Reserved blocker accepted.",
                                 "completionClaim":{
@@ -942,9 +942,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         )
                     } else if mode == "turns-reserved-yielded-terminal" {
                         (
-                            "paperclip_finish",
+                            "orchestrator_finish",
                             json!({
-                                "schema":"paperclip.run_result.v1",
+                                "schema":"orchestrator.run_result.v1",
                                 "reportedWorkDisposition":"yielded",
                                 "summary":"Reserved continuation accepted.",
                                 "completionClaim":{
@@ -966,9 +966,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         )
                     } else {
                         (
-                            "paperclip_finish",
+                            "orchestrator_finish",
                             json!({
-                                "schema":"paperclip.run_result.v1",
+                                "schema":"orchestrator.run_result.v1",
                                 "reportedWorkDisposition":"done",
                                 "summary":if matches!(
                                     mode,
@@ -1087,7 +1087,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                     "input-1"
                                 },
                                 "questionSet":{
-                                    "schema":"paperclip.question_set.v1",
+                                    "schema":"orchestrator.question_set.v1",
                                     "questions":[{
                                         "id":"target",
                                         "prompt":"Which target?",
@@ -1168,7 +1168,7 @@ fn bootstrap_success(
                 "exactModelVerification": true,
                 "permissions": "runner_policy",
                 "semanticTools": "runner_bridge",
-                "structuredInput": "paperclip.question_set.v1",
+                "structuredInput": "orchestrator.question_set.v1",
             },
         }),
         "session.open" => {
@@ -1265,7 +1265,7 @@ fn bootstrap_success(
         }),
         "session.close" => json!({"closed":true}),
         "session.goal.get" => json!({
-            "schema":"paperclip.session_goal.snapshot.v1", "goal":null, "workingNow":false,
+            "schema":"orchestrator.session_goal.snapshot.v1", "goal":null, "workingNow":false,
             "sessionGoals": {"availability":"unsupported", "actions":[], "autonomousUpdates":false,
                 "persistentAcrossResume":false, "maxObjectiveChars":4000, "tokenBudgetControl":false, "usageReporting":false}
         }),
@@ -1314,7 +1314,7 @@ fn success(id: u64, command: &str, request: &Value) -> Value {
 
 fn valid_reserved_completion_result() -> Value {
     json!({
-        "schema":"paperclip.run_result.v1",
+        "schema":"orchestrator.run_result.v1",
         "reportedWorkDisposition":"done",
         "summary":"Corrected completion.",
         "completionClaim":{"contractRevision":"acpx-provider-turns-v1","objectiveSatisfied":true,"criteria":[],"remainingWork":[]},

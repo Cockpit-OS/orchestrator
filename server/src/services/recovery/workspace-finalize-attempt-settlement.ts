@@ -56,7 +56,7 @@ export async function settleAbandonedWorkspaceFinalizeAttempt(db: Db, record: In
     }
     const now = context.now;
     const provenance = {
-      schema: "paperclip.workspace-finalize-abandonment.v1",
+      schema: "orchestrator.workspace-finalize-abandonment.v1",
       reason: ABANDONED_WORKSPACE_FINALIZE_REASON,
       proof: context.proof.reason,
       previousStatus: operation.status,

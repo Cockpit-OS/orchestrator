@@ -126,8 +126,8 @@ function supportedDetection() {
     manager: {
       platform: "systemd" as const,
       instanceId: "default",
-      serviceName: "paperclipai.service",
-      definitionPath: "/tmp/paperclipai.service",
+      serviceName: "cockpit-orchestrator.service",
+      definitionPath: "/tmp/cockpit-orchestrator.service",
       renderDefinition: () => "unit",
       install: vi.fn(async () => ({ changed: true })),
       uninstall: vi.fn(async () => undefined),
@@ -136,7 +136,7 @@ function supportedDetection() {
       restart: vi.fn(async () => undefined),
       status: vi.fn(async () => ({
         platform: "systemd" as const,
-        serviceName: "paperclipai.service",
+        serviceName: "cockpit-orchestrator.service",
         installed: true,
         active: true,
         enabled: true,
@@ -269,8 +269,8 @@ describe("onboarded service dashboard handoff", () => {
   it("uses the configured public URL when auth requires one", () => {
     expect(resolveOnboardServiceDashboardUrl(dashboardConfig({
       baseUrlMode: "explicit",
-      publicBaseUrl: "https://paperclip.example.com/",
-    }))).toBe("https://paperclip.example.com");
+      publicBaseUrl: "https://orchestrator.example.com/",
+    }))).toBe("https://orchestrator.example.com");
   });
 
   it("prints the dashboard URL without opening a browser in non-interactive runs", async () => {

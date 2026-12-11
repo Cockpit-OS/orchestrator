@@ -49,7 +49,7 @@
   "items": [],
   "requests": [],
   "proposedResult": {
-    "schema": "paperclip.run_result.v1",
+    "schema": "orchestrator.run_result.v1",
     "reportedWorkDisposition": "needs_review",
     "summary": "The governed action was denied without fallback.",
     "completionClaim": {

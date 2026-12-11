@@ -14,7 +14,7 @@ const execute = promisify(execFile);
 
 it("delivers authenticated runtime activity through the real Runner bridge across runs", async () => {
   const root = await realpath(await mkdtemp(join(tmpdir(), "runnerd-runtime-activity-")));
-  const runner = process.env.PAPERCLIP_ATTACH_TRANSITION_RUNNER ?? defaultCapabilityRunnerdBinary();
+  const runner = process.env.ORCHESTRATOR_ATTACH_TRANSITION_RUNNER ?? defaultCapabilityRunnerdBinary();
   const workspace = join(root, "workspace");
   await Promise.all([mkdir(workspace), mkdir(join(root, "home"))]);
   const environment = { PATH: process.env.PATH, HOME: join(root, "home"), CODEX_HOME: join(root, "codex-home") };
@@ -42,7 +42,7 @@ it("delivers authenticated runtime activity through the real Runner bridge acros
   const notifications = bundle.transport.notifications.bind(bundle.transport);
   bundle.transport.notifications = async function* () {
     for await (const notification of notifications()) {
-      if (notification.method === "paperclip/runtimeActivityRecorded" && notification.params.runId === "activity-next") observedNewActivity();
+      if (notification.method === "orchestrator/runtimeActivityRecorded" && notification.params.runId === "activity-next") observedNewActivity();
       yield notification;
     }
   };
@@ -53,7 +53,7 @@ it("delivers authenticated runtime activity through the real Runner bridge acros
     transportFactory: () => bundle.transport,
   });
   const helper = (args: string[]) => execute(runner, args, { env: {
-    ...environment, PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT: join(root, "runner/runtime-notifications.json"),
+    ...environment, ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT: join(root, "runner/runtime-notifications.json"),
   } });
   const payload = { namespace: "example.runtime", activityKey: "screen.used" };
   let session: Awaited<ReturnType<typeof driver.openSession>> | undefined;

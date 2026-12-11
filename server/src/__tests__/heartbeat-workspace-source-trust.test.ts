@@ -43,8 +43,8 @@ suite("heartbeat physical workspace source trust", () => {
   let heartbeat: ReturnType<typeof heartbeatService>;
   beforeAll(async () => {
     root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-project-repos-"));
-    vi.stubEnv("PAPERCLIP_HOME", path.join(root, "home"));
-    vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC", "false");
+    vi.stubEnv("ORCHESTRATOR_HOME", path.join(root, "home"));
+    vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC", "false");
     database = await startEmbeddedPostgresTestDatabase("project-repositories");
     db = createDb(database.connectionString);
     await db.insert(authUsers).values({ id: "responsible-user", name: "Fixture owner", email: "owner@example.test", createdAt: new Date(), updatedAt: new Date() });
@@ -64,7 +64,7 @@ suite("heartbeat physical workspace source trust", () => {
   afterEach(async () => {
     await drainHeartbeatRunsToQuiescence(db, heartbeat);
     setExpensiveWorkspaceGitExecutor(null);
-    vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC", "false");
+    vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC", "false");
     await instanceSettingsService(db).updateExperimental({
       enableIsolatedWorkspaces: false,
       enableIsolatedWorkspacesByDefault: false,
@@ -131,7 +131,7 @@ suite("heartbeat physical workspace source trust", () => {
       expect(await driver.getRun(run!.id)).toMatchObject({ status: "succeeded", error: null });
       const calls = execute.mock.calls.filter(([input]) => input.runId === run!.id);
       expect(calls).toHaveLength(1);
-      expect(calls[0][0].context.paperclipEnvironment.driver).toBe("sandbox");
+      expect(calls[0][0].context.orchestratorEnvironment.driver).toBe("sandbox");
       await expect(readFile(path.join(cwd, "provision-ran"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
     } else {
       expect(await driver.getRun(run!.id)).toMatchObject({ status: "succeeded", error: null });
@@ -216,7 +216,7 @@ suite("heartbeat physical workspace source trust", () => {
     expect(await readFile(path.join(cwd, "source.txt"), "utf8")).toBe("read-only source bytes");
     const calls = execute.mock.calls.filter(([input]) => input.runId === run!.id);
     expect(calls).toHaveLength(1);
-    expect(calls[0][0].context.paperclipEnvironment.driver).toBe(placement === "sandbox" ? "sandbox" : "local");
+    expect(calls[0][0].context.orchestratorEnvironment.driver).toBe(placement === "sandbox" ? "sandbox" : "local");
     if (!implicitDefault) await expect(readFile(marker, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
     else expect(await readFile(marker, "utf8")).toBe("host-script-ran");
     await rm(marker, { force: true });

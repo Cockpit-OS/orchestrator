@@ -1,5 +1,5 @@
 // One explicitly authorized real-service prompt. This probes native ACP denial,
-// not Paperclip's durable approval presentation or recovery.
+// not Orchestrator's durable approval presentation or recovery.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { appendFileSync, writeFileSync } from "node:fs";
@@ -70,7 +70,7 @@ export async function runDenial(packInput, privateParent, token) {
   const started = performance.now();
   const elapsed = () => Math.round(performance.now() - started);
   const evidence = {
-    schema: "paperclip.cursor-native-denial-probe/v1", model: MODEL,
+    schema: "orchestrator.cursor-native-denial-probe/v1", model: MODEL,
     sourceRevision: SOURCE, providerPackDigest: manifest.digest, providerVersion: "2026.09.26-dd393fe",
     startedAt: new Date().toISOString(), promptRequestsSent: 0, providerReportedUsage: null,
     providerReportedCostUsd: null, activeDeadlineSeconds: 120, outerDeadlineSeconds: 180,
@@ -127,8 +127,8 @@ export async function runDenial(packInput, privateParent, token) {
     for (const key of ["HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "CURSOR_CONFIG_DIR", "CURSOR_DATA_DIR", "NODE_COMPILE_CACHE", "TMPDIR"]) {
       env[key] = join(root, key.toLowerCase()); await mkdir(env[key], { mode: 0o700 });
     }
-    process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT = pack;
-    process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST = join(pack, "package.json");
+    process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT = pack;
+    process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST = join(pack, "package.json");
     const { verifyAcpxProfileInstallation, assertAcpxProfileWorkspace, assertAcpxProfileEnvironment } = await import(pathToFileURL(join(pack, "dist/drivers/acpx/profile-installation.js")));
     const { resolveQualifiedAcpxProfile } = await import(pathToFileURL(join(pack, "dist/drivers/acpx/qualified-profiles.js")));
     assertAcpxProfileEnvironment("cursor", { CURSOR_AUTH_TOKEN: token });
@@ -184,7 +184,7 @@ export async function runDenial(packInput, privateParent, token) {
         if (entry) { clearTimeout(entry.timer); pending.delete(message.id); message.error ? entry.reject(new Error(`provider_rpc_error:${message.error.code}`)) : entry.resolve(message.result); }
       }
     });
-    const initialized = await request("initialize", { protocolVersion: 1, clientInfo: { name: "paperclip-cursor-denial-qualification", version: "1" }, clientCapabilities: {} });
+    const initialized = await request("initialize", { protocolVersion: 1, clientInfo: { name: "orchestrator-cursor-denial-qualification", version: "1" }, clientCapabilities: {} });
     assert.equal(initialized.protocolVersion, 1);
     const opened = await request("session/new", { cwd: workspace, mcpServers: [] });
     sessionId = opened.sessionId; assert.ok(typeof sessionId === "string" && sessionId.length > 0);

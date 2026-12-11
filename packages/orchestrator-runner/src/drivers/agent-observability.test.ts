@@ -21,17 +21,17 @@ it("transports a valid encoded header set in both Codex exporters without reject
   const exporter = { "otlp-http": { headers } };
   const value = JSON.stringify({ exporter, trace_exporter: exporter });
   expect(Buffer.byteLength(value)).toBeGreaterThan(65536);
-  expect(providerObservabilityEnvironment({ PAPERCLIP_OBSERVABILITY_CODEX_CONFIG: value }, "codex")).toEqual({ PAPERCLIP_OBSERVABILITY_CODEX_CONFIG: value });
-  expect(() => providerObservabilityEnvironment({ PAPERCLIP_OBSERVABILITY_CODEX_CONFIG: "x".repeat(128 * 1024 + 1) }, "codex")).toThrow("Invalid observability launch environment");
+  expect(providerObservabilityEnvironment({ ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG: value }, "codex")).toEqual({ ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG: value });
+  expect(() => providerObservabilityEnvironment({ ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG: "x".repeat(128 * 1024 + 1) }, "codex")).toThrow("Invalid observability launch environment");
 });
 it("materializes the real native home with both governed MCP and protected export config", async () => {
   const home = await mkdtemp(join(tmpdir(), "orchestrator-native-otel-")); roots.push(home);
   await mkdir(join(home, "source"));
   await writeFile(join(home, "source", "auth.json"), '{"OPENAI_API_KEY":"fixture"}');
   await prepareIsolatedCodexHome({ context: null, codexHome: home, sourceCodexHome: join(home, "source"), observability: launch,
-    nativeMcp: { name: "paperclip-assigned", url: "https://paperclip.example/mcp", token: "mcp-secret" } });
+    nativeMcp: { name: "orchestrator-assigned", url: "https://orchestrator.example/mcp", token: "mcp-secret" } });
   const config = parse(await readFile(join(home, "config.toml"), "utf8"));
-  expect(config.otel).toEqual(launch.otelConfig); expect(config.mcp_servers).toHaveProperty("paperclip-assigned");
+  expect(config.otel).toEqual(launch.otelConfig); expect(config.mcp_servers).toHaveProperty("orchestrator-assigned");
   expect(JSON.stringify(config)).not.toContain("secret-canary");
   expect((await stat(join(home, "config.toml"))).mode & 0o777).toBe(0o600);
 });
@@ -39,8 +39,8 @@ it("delivers Codex headers only through its provider environment and redacts dia
   const source = applyProviderObservabilityEnvironment({ KEEP: "task" }, launch, true);
   const sanitized = createSanitizedAcpxSpawnInput(source, "codex").env;
   expect(sanitized).toMatchObject(launch.environment);
-  expect(sanitized.PAPERCLIP_OBSERVABILITY_CODEX_CONFIG).not.toContain("secret-canary");
-  expect(configuredEnvironmentProjection(source).PAPERCLIP_CONFIGURED_ENV_KEYS).toBe('["KEEP"]');
+  expect(sanitized.ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG).not.toContain("secret-canary");
+  expect(configuredEnvironmentProjection(source).ORCHESTRATOR_CONFIGURED_ENV_KEYS).toBe('["KEEP"]');
   expect(createSanitizedAcpxSpawnInput(source, "pi").env).not.toHaveProperty("OTEL_EXPORTER_OTLP_LOGS_HEADERS");
   const diagnostic = redactObservabilityDiagnostic("Bearer secret-canary Bearer%20secret-canary secret-canary", sanitized);
   expect(diagnostic).toBe("[REDACTED] [REDACTED] [REDACTED]");
@@ -50,14 +50,14 @@ it("passes only explicit Claude observability through its sanitizer and excludes
   expect(createSanitizedAcpxSpawnInput(source, "claude").env).toMatchObject({ OTEL_LOGS_EXPORTER: "otlp", OTEL_EXPORTER_OTLP_LOGS_HEADERS: source.OTEL_EXPORTER_OTLP_LOGS_HEADERS });
   expect(createSanitizedAcpxSpawnInput(source, "pi").env).not.toHaveProperty("OTEL_EXPORTER_OTLP_LOGS_HEADERS");
   const projected = configuredEnvironmentProjection(source);
-  expect(projected.PAPERCLIP_CONFIGURED_ENV_KEYS).toBe('["KEEP"]');
+  expect(projected.ORCHESTRATOR_CONFIGURED_ENV_KEYS).toBe('["KEEP"]');
   expect(redactObservabilityDiagnostic("export authorization=Bearer secret-canary", source)).not.toContain("secret-canary");
 });
 it("clears stale launch values and serializes Codex only for its trusted ACPX process", () => {
   const environment = applyProviderObservabilityEnvironment({ OTEL_EXPORTER_OTLP_HEADERS: "stale" }, launch, true);
   expect(environment).not.toHaveProperty("OTEL_EXPORTER_OTLP_HEADERS");
-  expect(environment.PAPERCLIP_OBSERVABILITY_CODEX_CONFIG).toBe(JSON.stringify(launch.otelConfig));
-  expect(AGENT_OBSERVABILITY_ENV_KEYS).toContain("PAPERCLIP_OBSERVABILITY_CODEX_CONFIG");
+  expect(environment.ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG).toBe(JSON.stringify(launch.otelConfig));
+  expect(AGENT_OBSERVABILITY_ENV_KEYS).toContain("ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG");
 });
 it("redacts encoded Codex header values and their decoded transport form", () => {
   const raw = "Bearer arbitrary%26secret,with=punctuation";

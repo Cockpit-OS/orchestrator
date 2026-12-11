@@ -20,7 +20,7 @@ const entries = {
   "packages/plugins/sdk/src/index.ts": 'SDK API',
   "server/src/server.ts": 'server',
 };
-const scope = { node: 'v24.19.0', root: '/work/paperclip', arch: 'x64', libc: '2.39', pnpm: '9.15.4', store: '/store' };
+const scope = { node: 'v24.19.0', root: '/work/orchestrator', arch: 'x64', libc: '2.39', pnpm: '9.15.4', store: '/store' };
 const plan = (files = entries, runtime = scope) => cachePlan({
   files: Object.keys(files), read: (file) => files[file] === null ? null : Buffer.from(files[file]), scope: runtime,
   packageDirs: ['.', 'packages/plugins/sdk', 'packages/shared', 'server'],
@@ -86,7 +86,7 @@ test('known Copilot hooks permit caching, track their helpers, and still run on 
   });
   const original = compute(files);
   assert.equal(original.cacheable, true);
-  for (const file of Object.keys(files).filter(file => /^(server|packages\/paperclip-runner)\/scripts\//.test(file))) {
+  for (const file of Object.keys(files).filter(file => /^(server|packages\/orchestrator-runner)\/scripts\//.test(file))) {
     for (const replacement of ['changed', null]) {
       assert.notEqual(compute({ ...files, [file]: replacement }).dependencyKey, original.dependencyKey, file);
     }
@@ -108,7 +108,7 @@ test('cache restores are exact and only a frozen canonical master push can publi
   for (const restore of [installed, builds]) assert.doesNotMatch(restore, /restore-keys:/);
   for (const step of action.split('    - name: Save ').slice(1)) {
     assert.match(step, /inputs\.save-cache == 'true'/);
-    assert.match(step, /github\.repository == 'cockpit-orchestrator\/paperclip'/);
+    assert.match(step, /github\.repository == 'cockpit-orchestrator\/orchestrator'/);
     assert.match(step, /github\.event_name == 'push'/);
     assert.match(step, /github\.ref == 'refs\/heads\/master'/);
     assert.match(step, /steps\.install\.outputs\.frozen == 'true'/);

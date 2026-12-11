@@ -6,7 +6,7 @@
   "skills": [
     {
       "id": "cockpit-orchestrator:bundled:docs:doc-maintenance",
-      "key": "paperclipai/bundled/docs/doc-maintenance",
+      "key": "cockpit-orchestrator/bundled/docs/doc-maintenance",
       "kind": "bundled",
       "category": "docs",
       "slug": "doc-maintenance",
@@ -39,14 +39,14 @@
       "contentHash": "sha256:2e02299210fd17c1fe1867b4ee8c144a11b6fe1fe481f83b8268cfbaaf10f9aa"
     },
     {
-      "id": "cockpit-orchestrator:bundled:paperclip-operations:issue-triage",
-      "key": "paperclipai/bundled/paperclip-operations/issue-triage",
+      "id": "cockpit-orchestrator:bundled:orchestrator-operations:issue-triage",
+      "key": "cockpit-orchestrator/bundled/orchestrator-operations/issue-triage",
       "kind": "bundled",
-      "category": "paperclip-operations",
+      "category": "orchestrator-operations",
       "slug": "issue-triage",
       "name": "issue-triage",
       "description": "Triage Orchestrator inbox issues that are stale, blocked, in-review, or assigned-but-not-progressing, and decide a single next action per issue (resume, reassign, unblock, escalate, or close).",
-      "path": "catalog/bundled/paperclip-operations/issue-triage",
+      "path": "catalog/bundled/orchestrator-operations/issue-triage",
       "entrypoint": "SKILL.md",
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
@@ -58,7 +58,7 @@
       ],
       "requires": [],
       "tags": [
-        "paperclip",
+        "orchestrator",
         "triage",
         "inbox",
         "workflow"
@@ -74,14 +74,14 @@
       "contentHash": "sha256:1127954ce68f4411c27b102f5a5f10bb0afdbf6ae8f586b5a06a7ef0c92cc363"
     },
     {
-      "id": "cockpit-orchestrator:bundled:paperclip-operations:reflection-coach",
-      "key": "paperclipai/bundled/paperclip-operations/reflection-coach",
+      "id": "cockpit-orchestrator:bundled:orchestrator-operations:reflection-coach",
+      "key": "cockpit-orchestrator/bundled/orchestrator-operations/reflection-coach",
       "kind": "bundled",
-      "category": "paperclip-operations",
+      "category": "orchestrator-operations",
       "slug": "reflection-coach",
       "name": "reflection-coach",
       "description": "Reflect on another agent's recent execution record and propose the smallest durable instruction, skill, or tool-description change. Use for evidence-backed coaching proposals, never hot-swaps.",
-      "path": "catalog/bundled/paperclip-operations/reflection-coach",
+      "path": "catalog/bundled/orchestrator-operations/reflection-coach",
       "entrypoint": "SKILL.md",
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
@@ -92,7 +92,7 @@
       ],
       "requires": [],
       "tags": [
-        "paperclip",
+        "orchestrator",
         "reflection",
         "coaching",
         "agents",
@@ -109,14 +109,14 @@
       "contentHash": "sha256:e28ea88b1f11632b95f377815fc8e061b1f6e508f8a363dc9411d2e799f3e96e"
     },
     {
-      "id": "cockpit-orchestrator:bundled:paperclip-operations:status-card-query",
-      "key": "paperclipai/bundled/paperclip-operations/status-card-query",
+      "id": "cockpit-orchestrator:bundled:orchestrator-operations:status-card-query",
+      "key": "cockpit-orchestrator/bundled/orchestrator-operations/status-card-query",
       "kind": "bundled",
-      "category": "paperclip-operations",
+      "category": "orchestrator-operations",
       "slug": "status-card-query",
       "name": "status-card-query",
       "description": "Create and maintain agent-authored Orchestrator status cards, or compile a prose interest prompt into bounded CompanySearchQuery objects and write the first summary from the assigned Summarizer run.",
-      "path": "catalog/bundled/paperclip-operations/status-card-query",
+      "path": "catalog/bundled/orchestrator-operations/status-card-query",
       "entrypoint": "SKILL.md",
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
@@ -127,7 +127,7 @@
       ],
       "requires": [],
       "tags": [
-        "paperclip",
+        "orchestrator",
         "status",
         "search",
         "reporting",
@@ -144,14 +144,14 @@
       "contentHash": "sha256:12064496dffb4d62f329102e885fdf229476b1762201abfb85f6c2afdf3bb4e7"
     },
     {
-      "id": "cockpit-orchestrator:bundled:paperclip-operations:summarize-status",
-      "key": "paperclipai/bundled/paperclip-operations/summarize-status",
+      "id": "cockpit-orchestrator:bundled:orchestrator-operations:summarize-status",
+      "key": "cockpit-orchestrator/bundled/orchestrator-operations/summarize-status",
       "kind": "bundled",
-      "category": "paperclip-operations",
+      "category": "orchestrator-operations",
       "slug": "summarize-status",
       "name": "summarize-status",
       "description": "Write a short, colloquial summary for an Orchestrator summary slot: open with the 1–3 specific, concrete actions the reader needs to take right now to unblock the work, then a brief plain-language status, streaming progress as it works.",
-      "path": "catalog/bundled/paperclip-operations/summarize-status",
+      "path": "catalog/bundled/orchestrator-operations/summarize-status",
       "entrypoint": "SKILL.md",
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
@@ -162,7 +162,7 @@
       ],
       "requires": [],
       "tags": [
-        "paperclip",
+        "orchestrator",
         "summary",
         "status",
         "reporting",
@@ -179,14 +179,14 @@
       "contentHash": "sha256:96fd9fd41527fb46c4a381a93c809d7c8128715ff536ff59aff56156a47ac630"
     },
     {
-      "id": "cockpit-orchestrator:bundled:paperclip-operations:task-planning",
-      "key": "paperclipai/bundled/paperclip-operations/task-planning",
+      "id": "cockpit-orchestrator:bundled:orchestrator-operations:task-planning",
+      "key": "cockpit-orchestrator/bundled/orchestrator-operations/task-planning",
       "kind": "bundled",
-      "category": "paperclip-operations",
+      "category": "orchestrator-operations",
       "slug": "task-planning",
       "name": "task-planning",
       "description": "Write or revise a useful Orchestrator plan with a clear outcome and verification. Use when a plan is requested or uncertainty needs resolving before execution.",
-      "path": "catalog/bundled/paperclip-operations/task-planning",
+      "path": "catalog/bundled/orchestrator-operations/task-planning",
       "entrypoint": "SKILL.md",
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
@@ -198,7 +198,7 @@
       ],
       "requires": [],
       "tags": [
-        "paperclip",
+        "orchestrator",
         "planning",
         "issues",
         "delegation"
@@ -214,14 +214,14 @@
       "contentHash": "sha256:18a82a151b0349bc42be5aba162143a3da357716dc37c67abbc6e3d48682e84d"
     },
     {
-      "id": "cockpit-orchestrator:bundled:product:paperclip-capsules",
-      "key": "paperclipai/bundled/product/paperclip-capsules",
+      "id": "cockpit-orchestrator:bundled:product:orchestrator-capsules",
+      "key": "cockpit-orchestrator/bundled/product/orchestrator-capsules",
       "kind": "bundled",
       "category": "product",
-      "slug": "paperclip-capsules",
-      "name": "paperclip-capsules",
+      "slug": "orchestrator-capsules",
+      "name": "orchestrator-capsules",
       "description": "Generate, implement, or review Orchestrator capsule visuals. Use for capsule art, agent capsules, heartbeat status capsules, identicons, capsule banks, or brand-usage validation.",
-      "path": "catalog/bundled/product/paperclip-capsules",
+      "path": "catalog/bundled/product/orchestrator-capsules",
       "entrypoint": "SKILL.md",
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
@@ -234,7 +234,7 @@
       ],
       "requires": [],
       "tags": [
-        "paperclip",
+        "orchestrator",
         "brand",
         "capsules",
         "agents",
@@ -277,7 +277,7 @@
     },
     {
       "id": "cockpit-orchestrator:bundled:product:wireframe",
-      "key": "paperclipai/bundled/product/wireframe",
+      "key": "cockpit-orchestrator/bundled/product/wireframe",
       "kind": "bundled",
       "category": "product",
       "slug": "wireframe",
@@ -349,7 +349,7 @@
     },
     {
       "id": "cockpit-orchestrator:bundled:quality:qa-acceptance",
-      "key": "paperclipai/bundled/quality/qa-acceptance",
+      "key": "cockpit-orchestrator/bundled/quality/qa-acceptance",
       "kind": "bundled",
       "category": "quality",
       "slug": "qa-acceptance",
@@ -384,7 +384,7 @@
     },
     {
       "id": "cockpit-orchestrator:bundled:software-development:github-pr-workflow",
-      "key": "paperclipai/bundled/software-development/github-pr-workflow",
+      "key": "cockpit-orchestrator/bundled/software-development/github-pr-workflow",
       "kind": "bundled",
       "category": "software-development",
       "slug": "github-pr-workflow",
@@ -417,7 +417,7 @@
     },
     {
       "id": "cockpit-orchestrator:optional:browser:agent-browser",
-      "key": "paperclipai/optional/browser/agent-browser",
+      "key": "cockpit-orchestrator/optional/browser/agent-browser",
       "kind": "optional",
       "category": "browser",
       "slug": "agent-browser",
@@ -452,7 +452,7 @@
     },
     {
       "id": "cockpit-orchestrator:optional:content:release-announcement",
-      "key": "paperclipai/optional/content/release-announcement",
+      "key": "cockpit-orchestrator/optional/content/release-announcement",
       "kind": "optional",
       "category": "content",
       "slug": "release-announcement",
@@ -487,7 +487,7 @@
     },
     {
       "id": "cockpit-orchestrator:optional:content:simplified-english",
-      "key": "paperclipai/optional/content/simplified-english",
+      "key": "cockpit-orchestrator/optional/content/simplified-english",
       "kind": "optional",
       "category": "content",
       "slug": "simplified-english",
@@ -523,7 +523,7 @@
     },
     {
       "id": "cockpit-orchestrator:optional:finance:ramp",
-      "key": "paperclipai/optional/finance/ramp",
+      "key": "cockpit-orchestrator/optional/finance/ramp",
       "kind": "optional",
       "category": "finance",
       "slug": "ramp",
@@ -560,7 +560,7 @@
     },
     {
       "id": "cockpit-orchestrator:optional:product:design-critique",
-      "key": "paperclipai/optional/product/design-critique",
+      "key": "cockpit-orchestrator/optional/product/design-critique",
       "kind": "optional",
       "category": "product",
       "slug": "design-critique",
@@ -595,7 +595,7 @@
     },
     {
       "id": "cockpit-orchestrator:optional:research:last30days",
-      "key": "paperclipai/optional/research/last30days",
+      "key": "cockpit-orchestrator/optional/research/last30days",
       "kind": "optional",
       "category": "research",
       "slug": "last30days",
@@ -1116,7 +1116,7 @@
     },
     {
       "id": "cockpit-orchestrator:optional:software-development:prepare-mcp-integration",
-      "key": "paperclipai/optional/software-development/prepare-mcp-integration",
+      "key": "cockpit-orchestrator/optional/software-development/prepare-mcp-integration",
       "kind": "optional",
       "category": "software-development",
       "slug": "prepare-mcp-integration",

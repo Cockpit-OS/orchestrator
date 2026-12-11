@@ -26,7 +26,7 @@ it("removes immutable cache directories at process exit even after filesystem sp
     console.log(owned.home);
   `, helper], { encoding: "utf8" });
   const home = result.trim();
-  expect(path.basename(home)).toMatch(/^paperclip-vitest-home-/);
+  expect(path.basename(home)).toMatch(/^orchestrator-vitest-home-/);
   expect(fs.existsSync(home)).toBe(false);
 });
 

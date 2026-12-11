@@ -50,9 +50,9 @@ beforeAll(async () => {
   home = await realpath(
     await mkdtemp(path.join(os.tmpdir(), "orchestrator-fast-response-")),
   );
-  vi.stubEnv("PAPERCLIP_HOME", home);
-  vi.stubEnv("PAPERCLIP_INSTANCE_ID", "fast-response-fixture");
-  const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
+  vi.stubEnv("ORCHESTRATOR_HOME", home);
+  vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "fast-response-fixture");
+  const external = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
   if (external && !new URL(external).pathname.endsWith("_test")) throw new Error("Fast-response tests require a database ending in _test");
   database = external ? undefined : await startEmbeddedPostgresTestDatabase(
     "orchestrator-fast-response-db-",

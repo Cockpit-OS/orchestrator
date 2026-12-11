@@ -88,7 +88,7 @@ export function createCloudOAuthCallback(db: Db, dependencies: Dependencies) {
           code:
             input.error === "access_denied"
               ? "oauth_authorization_denied"
-              : "paperclip_cloud_connector_failed",
+              : "orchestrator_cloud_connector_failed",
         },
       );
     }
@@ -99,9 +99,9 @@ export function createCloudOAuthCallback(db: Db, dependencies: Dependencies) {
     const cloudConnector = currentCloudConnector();
     if (!cloudConnector) {
       throw unprocessable(
-        `${providerName} connections through Paperclip are not available on this instance yet`,
+        `${providerName} connections through Orchestrator are not available on this instance yet`,
         {
-          code: "paperclip_cloud_connector_unavailable",
+          code: "orchestrator_cloud_connector_unavailable",
         },
       );
     }
@@ -312,7 +312,7 @@ export function createCloudOAuthCallback(db: Db, dependencies: Dependencies) {
           name: githubMetadata?.login ?? providerName,
           externalId: credentials.subject,
           oauth: {
-            strategy: "paperclip_cloud_connector",
+            strategy: "orchestrator_cloud_connector",
             accessTokenExpiresAt: credentials.accessTokenExpiresAt,
             scopes: credentials.scopes,
             requestedScopes: stateRow.requestedScopes ?? undefined,
@@ -360,7 +360,7 @@ export function createCloudOAuthCallback(db: Db, dependencies: Dependencies) {
         ...connection.config,
         oauth: {
           ...oauthConfig(connection),
-          strategy: "paperclip_cloud_connector",
+          strategy: "orchestrator_cloud_connector",
           provider: galleryEntry?.slug,
           connectorProfile,
           connectorSubjectUserId: subjectUserId,
@@ -445,7 +445,7 @@ export function createCloudOAuthCallback(db: Db, dependencies: Dependencies) {
       }
     });
     // The transaction above committed the connection's lifecycle write; a
-    // Paperclip Cloud connector callback is the managed variant of an OAuth
+    // Orchestrator Cloud connector callback is the managed variant of an OAuth
     // callback completion.
     emitConnectionUpdated(connection, preCloudCallbackLifecycle, "oauth_callback");
     // Binding registration is saved above before Cloud I/O. The continuity

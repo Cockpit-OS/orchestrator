@@ -23,7 +23,7 @@ import { promptInjectionCorpus } from "./fixtures/prompt-injection-corpus.js";
 let db: ReturnType<typeof createDb>, database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>, home: string;
 beforeAll(async () => {
   home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-guard-gateway-")));
-  vi.stubEnv("PAPERCLIP_HOME", home);
+  vi.stubEnv("ORCHESTRATOR_HOME", home);
   database = await startEmbeddedPostgresTestDatabase("orchestrator-guard-gateway-db-"); db = createDb(database.connectionString);
 }, 90000);
 afterAll(async () => { await database?.cleanup(); vi.unstubAllEnvs(); if (home) await rm(home, { recursive: true, force: true }); });
@@ -217,7 +217,7 @@ describe("model classification at gateway result boundaries", () => {
     if (source === "disconnect") { server.listen(0, "127.0.0.1"); await once(server, "listening"); }
     const pending = source === "disconnect"
       ? fetch(`http://127.0.0.1:${(server.address() as { port: number }).port}/tool-gateway/tools/call`, {
-          method: "POST", headers: { "content-type": "application/json", "x-paperclip-tool-gateway-token": f.session.token },
+          method: "POST", headers: { "content-type": "application/json", "x-orchestrator-tool-gateway-token": f.session.token },
           body: JSON.stringify({ tool: f.tool.name, parameters: {} }), signal: caller.signal,
         })
       : f.gateway.executeTool({ sessionToken: f.session.token, tool: f.tool.name, parameters: {}, signal: caller.signal });

@@ -84,7 +84,7 @@ const SENSITIVE_KEYS = new Set<string>([
   "webhooksecret",
   "webhookkey",
   "webhookurl",
-  "paperclip_capability",
+  "orchestrator_capability",
   // The Claude setup-token login fields. `browserCode` carries the one-time
   // sign-in code and `authorization_code` carries the OAuth code; neither may
   // reach a log line.

@@ -31,7 +31,7 @@ describe("authenticated Slack Cloud receipt consumer", () => {
     const runtime = createChatSdkEndpointRuntime({ companyId: f.binding.companyId, endpointId: f.binding.endpointId,
       logger: "silent", callbacks: { onMessage }, persistence: { read: async () => null,
         compareAndSet: async () => true, deleteIfVersion: async () => true },
-      providerConfig: { provider: "slack", userName: "paperclip-agent",
+      providerConfig: { provider: "slack", userName: "orchestrator-agent",
         credentials: { apiUrl: "http://127.0.0.1:1/api/", botToken: "xoxb-synthetic", botUserId: "UBOT", signingSecret: f.binding.signingSecret } } });
     try {
       await runtime.initialize();

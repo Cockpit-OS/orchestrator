@@ -7,15 +7,15 @@ import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-auth
 
 describe("native Studio test authorization", () => {
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
-  const oldSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
+  const oldSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
   beforeAll(async () => {
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID();
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID();
     server = await startRunnerApiTestServer();
   }, 60_000);
   afterAll(async () => {
     await server?.close();
-    if (oldSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET;
-    else process.env.PAPERCLIP_AGENT_JWT_SECRET = oldSecret;
+    if (oldSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+    else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = oldSecret;
   });
 
   it.each(["skill_test", "standard"] as const)("keeps admitted tests task-scoped with current mode %s", async workMode => {
@@ -23,7 +23,7 @@ describe("native Studio test authorization", () => {
     await server.db.update(issues).set({ workMode }).where(eq(issues.id, fixture.issueId));
     await server.db.update(issues).set({ parentId: fixture.issueId }).where(eq(issues.id, fixture.blockerId));
     await server.db.update(heartbeatRuns).set({ contextSnapshot: {
-      issueId: fixture.issueId, paperclipAgentJwtScope: { kind: "skill_test", issueId: fixture.issueId },
+      issueId: fixture.issueId, orchestratorAgentJwtScope: { kind: "skill_test", issueId: fixture.issueId },
     } }).where(eq(heartbeatRuns.id, fixture.runId));
     const authority = new OrchestratorRunnerToolAuthority(server.db, { ...fixture, workMode });
     const call = (tool: string, args: unknown = {}) => ({ tool, callId: randomUUID(), arguments: args });

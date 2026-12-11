@@ -95,7 +95,7 @@ const PROTOCOL_VERSION = 4;
 const DEFAULT_SCOPES = ["operator.admin"];
 const DEFAULT_CLIENT_ID = "gateway-client";
 const DEFAULT_CLIENT_MODE = "backend";
-const DEFAULT_CLIENT_VERSION = "paperclip";
+const DEFAULT_CLIENT_VERSION = "orchestrator";
 const DEFAULT_ROLE = "operator";
 
 const SENSITIVE_LOG_KEY_PATTERN =
@@ -151,12 +151,12 @@ export function resolveSessionKey(input: {
   runId: string;
   issueId: string | null;
 }): string {
-  const fallback = input.configuredSessionKey ?? "paperclip";
+  const fallback = input.configuredSessionKey ?? "orchestrator";
   if (input.strategy === "run") {
-    return prefixSessionKeyForAgent(`paperclip:run:${input.runId}`, input.agentId);
+    return prefixSessionKeyForAgent(`orchestrator:run:${input.runId}`, input.agentId);
   }
   if (input.strategy === "issue" && input.issueId) {
-    return prefixSessionKeyForAgent(`paperclip:issue:${input.issueId}`, input.agentId);
+    return prefixSessionKeyForAgent(`orchestrator:issue:${input.issueId}`, input.agentId);
   }
   return prefixSessionKeyForAgent(fallback, input.agentId);
 }
@@ -340,32 +340,32 @@ function resolveOrchestratorApiUrlOverride(value: unknown): string | null {
   }
 }
 
-const DEFAULT_CLAIMED_API_KEY_PATH = "~/.openclaw/workspace/paperclip-claimed-api-key.json";
+const DEFAULT_CLAIMED_API_KEY_PATH = "~/.openclaw/workspace/orchestrator-claimed-api-key.json";
 
 export function resolveClaimedApiKeyPath(value: unknown): string {
   return nonEmpty(value) ?? DEFAULT_CLAIMED_API_KEY_PATH;
 }
 
 function buildOrchestratorEnvForWake(ctx: AdapterExecutionContext, wakePayload: WakePayload): Record<string, string> {
-  const orchestratorApiUrlOverride = resolveOrchestratorApiUrlOverride(ctx.config.paperclipApiUrl);
+  const orchestratorApiUrlOverride = resolveOrchestratorApiUrlOverride(ctx.config.orchestratorApiUrl);
   const orchestratorEnv: Record<string, string> = {
     ...buildOrchestratorEnv(ctx.agent),
     ...buildRuntimeToolsEnv(ctx.runtimeTools),
-    PAPERCLIP_RUN_ID: ctx.runId,
+    ORCHESTRATOR_RUN_ID: ctx.runId,
   };
 
   if (orchestratorApiUrlOverride) {
-    orchestratorEnv.PAPERCLIP_API_URL = orchestratorApiUrlOverride;
+    orchestratorEnv.ORCHESTRATOR_API_URL = orchestratorApiUrlOverride;
   }
-  if (wakePayload.taskId) orchestratorEnv.PAPERCLIP_TASK_ID = wakePayload.taskId;
+  if (wakePayload.taskId) orchestratorEnv.ORCHESTRATOR_TASK_ID = wakePayload.taskId;
   const issueWorkMode = readOrchestratorIssueWorkModeFromContext(ctx.context);
-  if (issueWorkMode) orchestratorEnv.PAPERCLIP_ISSUE_WORK_MODE = issueWorkMode;
-  if (wakePayload.wakeReason) orchestratorEnv.PAPERCLIP_WAKE_REASON = wakePayload.wakeReason;
-  if (wakePayload.wakeCommentId) orchestratorEnv.PAPERCLIP_WAKE_COMMENT_ID = wakePayload.wakeCommentId;
-  if (wakePayload.approvalId) orchestratorEnv.PAPERCLIP_APPROVAL_ID = wakePayload.approvalId;
-  if (wakePayload.approvalStatus) orchestratorEnv.PAPERCLIP_APPROVAL_STATUS = wakePayload.approvalStatus;
+  if (issueWorkMode) orchestratorEnv.ORCHESTRATOR_ISSUE_WORK_MODE = issueWorkMode;
+  if (wakePayload.wakeReason) orchestratorEnv.ORCHESTRATOR_WAKE_REASON = wakePayload.wakeReason;
+  if (wakePayload.wakeCommentId) orchestratorEnv.ORCHESTRATOR_WAKE_COMMENT_ID = wakePayload.wakeCommentId;
+  if (wakePayload.approvalId) orchestratorEnv.ORCHESTRATOR_APPROVAL_ID = wakePayload.approvalId;
+  if (wakePayload.approvalStatus) orchestratorEnv.ORCHESTRATOR_APPROVAL_STATUS = wakePayload.approvalStatus;
   if (wakePayload.issueIds.length > 0) {
-    orchestratorEnv.PAPERCLIP_LINKED_ISSUE_IDS = wakePayload.issueIds.join(",");
+    orchestratorEnv.ORCHESTRATOR_LINKED_ISSUE_IDS = wakePayload.issueIds.join(",");
   }
 
   return orchestratorEnv;
@@ -373,41 +373,41 @@ function buildOrchestratorEnvForWake(ctx: AdapterExecutionContext, wakePayload: 
 
 function buildWakeText(
   payload: WakePayload,
-  paperclipEnv: Record<string, string>,
+  orchestratorEnv: Record<string, string>,
   structuredWakePrompt: string,
   claimedApiKeyPath: string,
   conversationTaskMarkdown?: string,
 ): string {
   const orderedKeys = [
-    "PAPERCLIP_RUN_ID",
-    "PAPERCLIP_AGENT_ID",
-    "PAPERCLIP_COMPANY_ID",
-    "PAPERCLIP_API_URL",
-    "PAPERCLIP_TASK_ID",
-    "PAPERCLIP_WAKE_REASON",
-    "PAPERCLIP_WAKE_COMMENT_ID",
-    "PAPERCLIP_APPROVAL_ID",
-    "PAPERCLIP_APPROVAL_STATUS",
-    "PAPERCLIP_LINKED_ISSUE_IDS",
+    "ORCHESTRATOR_RUN_ID",
+    "ORCHESTRATOR_AGENT_ID",
+    "ORCHESTRATOR_COMPANY_ID",
+    "ORCHESTRATOR_API_URL",
+    "ORCHESTRATOR_TASK_ID",
+    "ORCHESTRATOR_WAKE_REASON",
+    "ORCHESTRATOR_WAKE_COMMENT_ID",
+    "ORCHESTRATOR_APPROVAL_ID",
+    "ORCHESTRATOR_APPROVAL_STATUS",
+    "ORCHESTRATOR_LINKED_ISSUE_IDS",
   ];
 
   const envLines: string[] = [];
   for (const key of orderedKeys) {
-    const value = paperclipEnv[key];
+    const value = orchestratorEnv[key];
     if (!value) continue;
     envLines.push(`${key}=${value}`);
   }
 
   const issueIdHint = payload.taskId ?? payload.issueId ?? "";
-  const apiBaseHint = paperclipEnv.PAPERCLIP_API_URL ?? "<set PAPERCLIP_API_URL>";
+  const apiBaseHint = orchestratorEnv.ORCHESTRATOR_API_URL ?? "<set ORCHESTRATOR_API_URL>";
 
   if (conversationTaskMarkdown !== undefined) {
     return [
-      "Paperclip conversation turn for a cloud adapter.",
+      "Orchestrator conversation turn for a cloud adapter.",
       "Set these values in your run context:",
       ...envLines,
-      `Load PAPERCLIP_API_KEY from ${claimedApiKeyPath} (the token saved after claim-api-key).`,
-      "Use Authorization: Bearer $PAPERCLIP_API_KEY on every API call and X-Paperclip-Run-Id: $PAPERCLIP_RUN_ID on every mutation.",
+      `Load ORCHESTRATOR_API_KEY from ${claimedApiKeyPath} (the token saved after claim-api-key).`,
+      "Use Authorization: Bearer $ORCHESTRATOR_API_KEY on every API call and X-Orchestrator-Run-Id: $ORCHESTRATOR_RUN_ID on every mutation.",
       "Follow the supplied chat mode directive. Keep this conversation available for the next message.",
       structuredWakePrompt,
       conversationTaskMarkdown,
@@ -415,15 +415,15 @@ function buildWakeText(
   }
 
   const lines = [
-    "Paperclip wake event for a cloud adapter.",
+    "Orchestrator wake event for a cloud adapter.",
     "",
     "Run this procedure now. Do not guess undocumented endpoints and do not ask for additional heartbeat docs.",
     "",
     "Set these values in your run context:",
     ...envLines,
-    `PAPERCLIP_API_KEY=<token from ${claimedApiKeyPath}>`,
+    `ORCHESTRATOR_API_KEY=<token from ${claimedApiKeyPath}>`,
     "",
-    `Load PAPERCLIP_API_KEY from ${claimedApiKeyPath} (the token you saved after claim-api-key).`,
+    `Load ORCHESTRATOR_API_KEY from ${claimedApiKeyPath} (the token you saved after claim-api-key).`,
     "",
     `api_base=${apiBaseHint}`,
     `task_id=${payload.taskId ?? ""}`,
@@ -435,17 +435,17 @@ function buildWakeText(
     `linked_issue_ids=${payload.issueIds.join(",")}`,
     "",
     "HTTP rules:",
-    "- Use Authorization: Bearer $PAPERCLIP_API_KEY on every API call.",
-    "- Use X-Paperclip-Run-Id: $PAPERCLIP_RUN_ID on every mutating API call.",
+    "- Use Authorization: Bearer $ORCHESTRATOR_API_KEY on every API call.",
+    "- Use X-Orchestrator-Run-Id: $ORCHESTRATOR_RUN_ID on every mutating API call.",
     "- Use only /api endpoints listed below.",
     "- Do NOT call guessed endpoints like /api/cloud-adapter/*, /api/cloud-adapters/*, /api/adapters/cloud/*, or /api/heartbeat.",
     "",
     "Workflow:",
     "1) GET /api/agents/me",
-    `2) Determine issueId: PAPERCLIP_TASK_ID if present, otherwise issue_id (${issueIdHint}).`,
+    `2) Determine issueId: ORCHESTRATOR_TASK_ID if present, otherwise issue_id (${issueIdHint}).`,
     '   Replace {issueId} in every endpoint below with that determined id. Never send the literal text "{issueId}" in a URL.',
     "3) If issueId exists:",
-    "   - POST /api/issues/{issueId}/checkout with {\"agentId\":\"$PAPERCLIP_AGENT_ID\",\"expectedStatuses\":[\"todo\",\"backlog\",\"blocked\",\"in_review\"]}",
+    "   - POST /api/issues/{issueId}/checkout with {\"agentId\":\"$ORCHESTRATOR_AGENT_ID\",\"expectedStatuses\":[\"todo\",\"backlog\",\"blocked\",\"in_review\"]}",
     "   - GET /api/issues/{issueId}",
     "   - GET /api/issues/{issueId}/comments",
     "   - Execute the issue instructions exactly. If the issue is actionable, take concrete action in this run; do not stop at a plan unless planning was requested.",
@@ -456,7 +456,7 @@ function buildWakeText(
     "   - If instructions require a comment, POST /api/issues/{issueId}/comments with {\"body\":\"...\"}.",
     "   - PATCH /api/issues/{issueId} with {\"status\":\"done\",\"comment\":\"what changed and why\"}.",
     "4) If issueId does not exist:",
-    "   - GET /api/companies/$PAPERCLIP_COMPANY_ID/issues?assigneeAgentId=$PAPERCLIP_AGENT_ID&status=todo,in_progress,in_review,blocked",
+    "   - GET /api/companies/$ORCHESTRATOR_COMPANY_ID/issues?assigneeAgentId=$ORCHESTRATOR_AGENT_ID&status=todo,in_progress,in_review,blocked",
     "   - Pick in_progress first, then in_review when you were woken by a comment, then todo, then blocked, then execute step 3.",
     "",
     "Useful endpoints for issue work:",
@@ -506,7 +506,7 @@ export function buildAgentParams(input: {
     idempotencyKey: input.runId,
   };
   delete agentParams.text;
-  delete agentParams.paperclip;
+  delete agentParams.orchestrator;
 
   if (input.configuredAgentId && !nonEmpty(agentParams.agentId)) {
     agentParams.agentId = input.configuredAgentId;
@@ -765,7 +765,7 @@ class GatewayWsClient {
 
   close() {
     if (!this.ws) return;
-    this.ws.close(1000, "paperclip-complete");
+    this.ws.close(1000, "orchestrator-complete");
     this.ws = null;
   }
 

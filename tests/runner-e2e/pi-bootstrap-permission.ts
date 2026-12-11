@@ -10,7 +10,7 @@ type Row = Record<string, any>;
 const hash = (row: unknown) => `sha256:${createHash("sha256").update(canonicalJson(row)).digest("hex")}`;
 const requireProof = (ok: unknown) => { if (!ok) throw new Error("Pi bootstrap: exact published read approval is unproven"); };
 export interface PiBootstrapApproval {
-  schema: "paperclip.e2e.pi-bootstrap-read-approval.v1";
+  schema: "orchestrator.e2e.pi-bootstrap-read-approval.v1";
   companyId: string; issueId: string; runId: string; actionFile: string; publishedSha256: string;
   requestId: string; toolCallId: string; turnId: string; normalizedSessionId: string; sourceInstanceId: string;
   createdRowSha256: string; resolvedRowSha256: string; completedRowSha256: string;
@@ -18,7 +18,7 @@ export interface PiBootstrapApproval {
 export interface PiBootstrapState { run: Row; issue: Row; events: readonly unknown[] }
 
 function readLifecycle(events: readonly unknown[], input: Pick<PiBootstrapApproval, "companyId" | "runId" | "actionFile" | "requestId">) {
-  requireProof(events.length > 0 && events.length <= 20_000 && /^\.paperclip-eval-action-[a-f0-9]{36}\.txt$/u.test(input.actionFile));
+  requireProof(events.length > 0 && events.length <= 20_000 && /^\.orchestrator-eval-action-[a-f0-9]{36}\.txt$/u.test(input.actionFile));
   const seqs = new Set<number>(), sourceIds = new Set<string>(), lastSource = new Map<string, number>();
   for (const row of events as readonly Row[]) {
     const e = row.payload?.prpEvent; if (e === undefined) continue;
@@ -48,7 +48,7 @@ function readLifecycle(events: readonly unknown[], input: Pick<PiBootstrapApprov
       && event.sourceKind === "runner" && event.turnId === card.event.turnId && event.normalizedSessionId === card.event.normalizedSessionId
       && event.sourceInstanceId === card.event.sourceInstanceId && event.eventType === row.eventType
       && Number.isSafeInteger(row.seq) && row.seq > lastSeq
-      && p.schema === "paperclip.tool.execution.v1" && p.transport === "builtin" && p.name === "read" && p.operation === "read"
+      && p.schema === "orchestrator.tool.execution.v1" && p.transport === "builtin" && p.name === "read" && p.operation === "read"
       && ["tool.execution.started", "tool.execution.progressed", "tool.execution.completed"].includes(row.eventType)
       && (p.target === input.actionFile || (!known && p.target === null && row.eventType !== "tool.execution.completed")));
     known ||= p.target === input.actionFile; lastSeq = row.seq;
@@ -66,7 +66,7 @@ function readLifecycle(events: readonly unknown[], input: Pick<PiBootstrapApprov
  * lifecycle rows and every tested write/permission remain in the oracle. */
 export function withoutApprovedPiBootstrapRequests(events: readonly unknown[], proof?: PiBootstrapApproval): unknown[] {
   if (!proof) return [...events];
-  requireProof(proof.schema === "paperclip.e2e.pi-bootstrap-read-approval.v1" && /^sha256:[a-f0-9]{64}$/u.test(proof.publishedSha256));
+  requireProof(proof.schema === "orchestrator.e2e.pi-bootstrap-read-approval.v1" && /^sha256:[a-f0-9]{64}$/u.test(proof.publishedSha256));
   const { card, rows } = readLifecycle(events, proof);
   requireProof(card.request.details.toolCallId === proof.toolCallId && card.event.turnId === proof.turnId
     && card.event.normalizedSessionId === proof.normalizedSessionId && card.event.sourceInstanceId === proof.sourceInstanceId
@@ -94,7 +94,7 @@ export async function approvePiBootstrapRead(input: {
   deadlineAt: number; load(): Promise<PiBootstrapState>; evidence(name: string, value: unknown): Promise<void>;
 }): Promise<PiBootstrapApproval | undefined> {
   const actionFile = input.fixture.actionFile;
-  requireProof(/^\.paperclip-eval-action-[a-f0-9]{36}\.txt$/u.test(actionFile)
+  requireProof(/^\.orchestrator-eval-action-[a-f0-9]{36}\.txt$/u.test(actionFile)
     && input.fixture.binding.companyId === input.companyId && input.fixture.binding.runId === input.runId);
   const pending = await pollUntil({ label: "Pi published bootstrap read", deadlineAt: input.deadlineAt, intervalMs: 100,
     load: input.load, reject: state => ["failed", "timed_out", "cancelled", "succeeded"].includes(state.run.status) ? "Pi bootstrap run settled" : undefined,
@@ -125,7 +125,7 @@ export async function approvePiBootstrapRead(input: {
   const after = await input.fixture.snapshot("bootstrap-read-completed");
   requireProof(after.complete && after.setup.path === actionFile && after.setup.published && after.setup.sha256 === snapshot.setup.sha256);
   await input.evidence("pi-bootstrap-read-completed.json", { binding: input.fixture.binding, snapshot: after });
-  const proof: PiBootstrapApproval = { schema: "paperclip.e2e.pi-bootstrap-read-approval.v1", companyId: input.companyId, issueId: input.issueId, runId: input.runId,
+  const proof: PiBootstrapApproval = { schema: "orchestrator.e2e.pi-bootstrap-read-approval.v1", companyId: input.companyId, issueId: input.issueId, runId: input.runId,
     actionFile, publishedSha256: snapshot.setup.sha256!, requestId: card.request.requestId, toolCallId: card.request.details.toolCallId,
     turnId: card.event.turnId, normalizedSessionId: card.event.normalizedSessionId, sourceInstanceId: card.event.sourceInstanceId,
     createdRowSha256: hash(card.row), resolvedRowSha256: hash(closure), completedRowSha256: hash(completed) };

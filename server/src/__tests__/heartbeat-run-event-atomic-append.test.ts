@@ -7,7 +7,7 @@ import { agents, companies, createDb, heartbeatRunEvents, heartbeatRuns } from "
 import { appendHeartbeatRunEvent } from "../services/heartbeat-run-events.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 
-const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_ATOMIC_EVENTS_TEST_DATABASE_URL");
+const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_ATOMIC_EVENTS_TEST_DATABASE_URL");
 const embeddedPostgresSupport = externalTestDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
@@ -68,7 +68,7 @@ describeEmbeddedPostgres("atomic ordinary run events", () => {
       schema: db._.fullSchema,
       logger: { logQuery: query => statements.push(query) },
     }) as typeof db;
-    const payload = { nested: ["before\u0000after"], $paperclipRunEventJsonV1: "literal" };
+    const payload = { nested: ["before\u0000after"], $orchestratorRunEventJsonV1: "literal" };
     const receipt = await appendHeartbeatRunEvent(recorded, {
       companyId, agentId, runId, eventType: "run.performance.span", stream: "system",
       level: "info", color: "green", message: "runner span", payload,

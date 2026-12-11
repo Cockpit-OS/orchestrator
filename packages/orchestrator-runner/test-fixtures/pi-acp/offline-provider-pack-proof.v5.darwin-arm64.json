@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.pi-v5-offline-qualification/v1",
+  "schema": "orchestrator.pi-v5-offline-qualification/v1",
   "sourceRevision": "aec26ad83f1d082f0d0a5eaffbd615a9e2e26155",
   "profileVersion": 5,
   "model": "openrouter/deepseek/deepseek-v4-flash-0731",
@@ -75,7 +75,7 @@
     "relocatedPackInterpreterExecuted": true
   },
   "nativeLaunch": {
-    "schema": "paperclip.combined-provider-offline-smoke/v1",
+    "schema": "orchestrator.combined-provider-offline-smoke/v1",
     "provider": "pi",
     "target": {
       "platform": "darwin",
@@ -170,7 +170,7 @@
     "Historical v1-v4 evidence remains bound to its own source and bytes."
   ],
   "independentCombinedRegistryStartup": {
-    "schema": "paperclip.combined-provider-probe-index/v2",
+    "schema": "orchestrator.combined-provider-probe-index/v2",
     "sourceRevision": "aec26ad83f1d082f0d0a5eaffbd615a9e2e26155",
     "providerPackDigest": "sha256:cf7d0998bbc2bed7b893c726c2b6455ba8a683d9cff7d92afedbff2d5900d500",
     "platform": {

@@ -60,7 +60,7 @@ const MAX_RESULT_BYTES = 1_048_576;
 export function canonicalOpenCodeMcpToolName(name: string): string {
   const trimmed = name.trim();
   if (trimmed === PRP_COMPLETION_TOOL_NAME || trimmed === PRP_BLOCK_TOOL_NAME) return trimmed;
-  for (const prefix of ["paperclip__", "paperclip_", "paperclip."]) {
+  for (const prefix of ["orchestrator__", "orchestrator_", "orchestrator."]) {
     if (trimmed.startsWith(prefix)) return trimmed.slice(prefix.length);
   }
   return trimmed;
@@ -82,7 +82,7 @@ export async function startOpenCodeMcpBridge(
     if (!finishSchemaSha256 || !options.onDiagnostic) return;
     if (rejection && rejectionDiagnostics++ >= 8) return;
     const diagnostic = {
-      schema: "paperclip.opencode.finish-input-diagnostic/v1",
+      schema: "orchestrator.opencode.finish-input-diagnostic/v1",
       stage: rejection ? "input_rejected" : "offered", schemaSha256: finishSchemaSha256,
       ...(rejection ? {
         callIdSha256: createHash("sha256").update(rejection.callId).digest("hex"),
@@ -247,7 +247,7 @@ async function handleRequest(
     writeRpc(response, id, {
       protocolVersion: "2025-03-26",
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: "paperclip-runner", version: "1" },
+      serverInfo: { name: "orchestrator-runner", version: "1" },
     });
     return;
   }
@@ -265,7 +265,7 @@ async function handleRequest(
   }
   const params = isRecord(message.params) ? message.params : {};
   const rawName = typeof params.name === "string" ? params.name : "";
-  // A declared operation may itself start with paperclip_. Preserve that
+  // A declared operation may itself start with orchestrator_. Preserve that
   // authority identity before accepting an OpenCode transport prefix alias.
   const exactName = rawName.trim();
   const tool = context.admittedTools.some(entry => entry.name === exactName)
@@ -398,9 +398,9 @@ function withCancellationAndTimeout<T>(
       controller.signal.removeEventListener("abort", onAbort);
       callback();
     };
-    const onAbort = () => finish(() => reject(new Error("Paperclip tool call cancelled")));
+    const onAbort = () => finish(() => reject(new Error("Orchestrator tool call cancelled")));
     const timer = timeoutMs === null ? undefined : setTimeout(() => {
-      finish(() => reject(new Error("Paperclip tool call timed out")));
+      finish(() => reject(new Error("Orchestrator tool call timed out")));
       controller.abort();
     }, timeoutMs);
     timer?.unref?.();

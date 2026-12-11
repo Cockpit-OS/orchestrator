@@ -41,8 +41,8 @@ suite("task project repository provisioning", () => {
   let heartbeat: ReturnType<typeof heartbeatService>;
   beforeAll(async () => {
     root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-project-repos-"));
-    vi.stubEnv("PAPERCLIP_HOME", path.join(root, "home"));
-    vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC", "false");
+    vi.stubEnv("ORCHESTRATOR_HOME", path.join(root, "home"));
+    vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC", "false");
     database = await startEmbeddedPostgresTestDatabase("project-repositories");
     db = createDb(database.connectionString);
     await db.insert(authUsers).values({ id: "responsible-user", name: "Fixture owner", email: "owner@example.test", createdAt: new Date(), updatedAt: new Date() });
@@ -62,7 +62,7 @@ suite("task project repository provisioning", () => {
   afterEach(async () => {
     await drainHeartbeatRunsToQuiescence(db, heartbeat);
     setExpensiveWorkspaceGitExecutor(null);
-    vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC", "false");
+    vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC", "false");
     await instanceSettingsService(db).updateExperimental({
       enableIsolatedWorkspaces: false,
       enableIsolatedWorkspacesByDefault: false,
@@ -72,7 +72,7 @@ suite("task project repository provisioning", () => {
   it.each(["agent", "organization"] as const)("isolates repository-free low-trust tasks while preserving reassignment and authorized referenced projects (%s policy)", async policyOwner => {
     const companyId = randomUUID(), projectId = randomUUID(), agentId = randomUUID(), environmentId = randomUUID();
     const referencedProjectId = randomUUID(), deniedProjectId = randomUUID();
-    vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC", "true");
+    vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC", "true");
     await instanceSettingsService(db).updateExperimental({ enableIsolatedWorkspaces: true });
     await db.insert(companies).values({ id: companyId, name: "Email company", issuePrefix: `E${companyId.slice(0, 6)}`, defaultResponsibleUserId: "responsible-user" });
     await db.insert(companyMemberships).values({ companyId, principalType: "user", principalId: "responsible-user", status: "active", membershipRole: "owner" });
@@ -126,13 +126,13 @@ suite("task project repository provisioning", () => {
       expect(workspace.cwd).toContain(`/isolated-workspaces/${companyId}/${issueId}`);
       expect(execute.mock.calls.filter(([input]) => input.runId === run!.id)).toHaveLength(1);
       const call = execute.mock.calls.find(([input]) => input.runId === run!.id)![0];
-      expect(call.context.paperclipEnvironment.driver).toBe("sandbox");
+      expect(call.context.orchestratorEnvironment.driver).toBe("sandbox");
       expect((await sandboxHeartbeat.getRun(run!.id))?.contextSnapshot).toMatchObject({
         executionPolicy: { trustPreset: "low_trust_review", authorizationPolicy: {
           trustBoundary: { projectIds: [projectId, referencedProjectId].sort() },
         } },
       });
-      expect(call.context.paperclipWorkspaces.map((workspace: { projectId: string }) => workspace.projectId)).toEqual([referencedProjectId]);
+      expect(call.context.orchestratorWorkspaces.map((workspace: { projectId: string }) => workspace.projectId)).toEqual([referencedProjectId]);
       directories.push(workspace.cwd!);
       await writeFile(path.join(workspace.cwd!, "email.txt"), `private email ${index}`);
     }
@@ -464,15 +464,15 @@ suite("task project repository provisioning", () => {
   }, 30_000);
 
   it.each(["success", "provision_failure", "copy_only_provision", "occupied_target"] as const)("copies selected Git source regardless of nested private filesystem history while preserving provisioning integrity (%s)", async (scenario) => {
-    const previousPrivacyMode = process.env.PAPERCLIP_ISSUE_PRIVACY_MODE;
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    const previousPrivacyMode = process.env.ORCHESTRATOR_ISSUE_PRIVACY_MODE;
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     try {
       if (scenario === "provision_failure") await instanceSettingsService(db).updateExperimental({ enableIsolatedWorkspaces: true });
       const companyId = randomUUID(), projectId = randomUUID(), privateProjectId = randomUUID();
       const sourceId = randomUUID(), agentId = randomUUID(), issueId = randomUUID();
       const cwd = path.join(root, companyId, "public-source");
       const privateCwd = path.join(cwd, "private");
-      const occupiedTarget = path.join(cwd, ".paperclip", "worktrees", "occupied-private");
+      const occupiedTarget = path.join(cwd, ".orchestrator", "worktrees", "occupied-private");
       await mkdir(privateCwd, { recursive: true });
       const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
       git("init", "-b", "main");
@@ -570,7 +570,7 @@ suite("task project repository provisioning", () => {
       }
       expect(await readFile(path.join(workspace.cwd, "private/secret.txt"), "utf8")).toBe("NESTED_PRIVATE_TRACKED_BYTES");
     } finally {
-      vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", previousPrivacyMode);
+      vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", previousPrivacyMode);
     }
   }, 40_000);
 
@@ -726,7 +726,7 @@ suite("task project repository provisioning", () => {
     expect(execute.mock.calls.filter(([input]) => input.runId === retry!.id)).toHaveLength(1);
     const [task] = await db.select().from(issues).where(and(eq(issues.companyId, companyId), eq(issues.id, issueId)));
     expect(task).toMatchObject({ status: "done", assigneeAgentId: agentId });
-    const copies = (execute.mock.calls.find(([input]) => input.runId === retry!.id)![0].context.paperclipWorkspaces as Array<{ cwd: string }>).filter((hint) => hint.cwd.includes(".paperclip-repositories"));
+    const copies = (execute.mock.calls.find(([input]) => input.runId === retry!.id)![0].context.orchestratorWorkspaces as Array<{ cwd: string }>).filter((hint) => hint.cwd.includes(".orchestrator-repositories"));
     expect(copies.length).toBeGreaterThan(0);
     expect(await readFile(path.join(copies[0]!.cwd, "README.md"), "utf8")).toBe("preserved dirty work");
     await expect(readFile(path.join(copies[0]!.cwd, "private.secret"))).rejects.toMatchObject({ code: "ENOENT" });
@@ -734,8 +734,8 @@ suite("task project repository provisioning", () => {
   }, 40_000);
 
   it.each(["fresh", "existing", "occupied", "file_url", "absolute_path"] as const)("prepares an authorized configured sibling independently of private task filesystem history (%s)", async (scenario) => {
-    const previousPrivacyMode = process.env.PAPERCLIP_ISSUE_PRIVACY_MODE;
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    const previousPrivacyMode = process.env.ORCHESTRATOR_ISSUE_PRIVACY_MODE;
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     try {
       const companyId = randomUUID(), projectId = randomUUID(), agentId = randomUUID(), issueId = randomUUID();
       const sourceId = randomUUID(), siblingId = randomUUID(), privateIssueId = randomUUID();
@@ -783,7 +783,7 @@ suite("task project repository provisioning", () => {
       const configuredCwd = urlOnly ? null : sibling;
       await db.insert(projectWorkspaces).values({ id: siblingId, companyId, projectId, name: "Late sibling", sourceType: "local_path", cwd: configuredCwd, repoUrl, isPrimary: false });
       const key = (scenario === "absolute_path" ? "repo-" : "private-sibling-") + createHash("sha256").update(JSON.stringify([siblingId, repoUrl, null, configuredCwd])).digest("hex").slice(0, 12);
-      const copy = path.join(taskCwd, ".paperclip-repositories", key);
+      const copy = path.join(taskCwd, ".orchestrator-repositories", key);
       if (scenario === "existing" || scenario === "occupied") {
         await mkdir(path.dirname(copy), { recursive: true });
         if (scenario === "existing") execFileSync("git", ["clone", "--no-hardlinks", sibling, copy], { stdio: "ignore" });
@@ -800,7 +800,7 @@ suite("task project repository provisioning", () => {
       if (urlOnly) {
         const sharedBase = await realpath(resolveManagedProjectWorkspaceDir({ companyId, projectId, repoName: scenario === "absolute_path" ? null : "private-sibling" }));
         expect(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: copy, encoding: "utf8" }).trim()).toBe(path.join(sharedBase, ".git"));
-        expect(execFileSync("git", ["symbolic-ref", "--short", "HEAD"], { cwd: copy, encoding: "utf8" }).trim()).toMatch(/^paperclip\/[a-f0-9]{12}\/main$/);
+        expect(execFileSync("git", ["symbolic-ref", "--short", "HEAD"], { cwd: copy, encoding: "utf8" }).trim()).toMatch(/^orchestrator\/[a-f0-9]{12}\/main$/);
       }
       expect((await db.select().from(issues).where(eq(issues.id, issueId)))[0].executionWorkspaceId).toBe(binding);
       const app = express();
@@ -823,7 +823,7 @@ suite("task project repository provisioning", () => {
       expect(continued.status).toBe("succeeded");
       expect(execute.mock.calls.filter(([input]) => input.runId === continued.id)).toHaveLength(1);
       // Removing a configured repository detaches its files under the same task root.
-      const detachedRoot = path.join(taskCwd, ".paperclip-runtime", "detached-repositories");
+      const detachedRoot = path.join(taskCwd, ".orchestrator-runtime", "detached-repositories");
       const detached = await readdir(detachedRoot);
       expect(detached.length).toBeGreaterThan(0);
       const retained = await Promise.all(detached.map(name => readFile(path.join(detachedRoot, name, "private.txt"), "utf8").catch(() => null)));
@@ -833,13 +833,13 @@ suite("task project repository provisioning", () => {
           .toBe(await realpath(path.join(detachedRoot, name)));
       }
     } finally {
-      vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", previousPrivacyMode);
+      vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", previousPrivacyMode);
     }
   }, 60_000);
 
   it("checks current run identity for an unbound file-URL anchor without inheriting private filesystem history", async () => {
-    const previousPrivacyMode = process.env.PAPERCLIP_ISSUE_PRIVACY_MODE;
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    const previousPrivacyMode = process.env.ORCHESTRATOR_ISSUE_PRIVACY_MODE;
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     try {
       const companyId = randomUUID(), projectId = randomUUID(), agentId = randomUUID(), issueId = randomUUID();
       const sourceId = randomUUID(), privateIssueId = randomUUID();
@@ -904,7 +904,7 @@ suite("task project repository provisioning", () => {
       for (const download of [false, true]) await request(app).get(fileUrl).query({ workspace: "execution", path: "secret.txt", download }).expect(200);
       expect(await readFile(path.join(copiedCwd, "secret.txt"), "utf8")).toBe("PRIVATE_ANCHOR_COMMITTED_BYTES");
     } finally {
-      vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", previousPrivacyMode);
+      vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", previousPrivacyMode);
     }
   }, 40_000);
 
@@ -937,7 +937,7 @@ suite("task project repository provisioning", () => {
       expect({ status: latest?.status, error: latest?.error }).toEqual({ status: "succeeded", error: null });
     }, { timeout: 15_000 });
     const input = execute.mock.calls.find(([ctx]) => ctx.runId === run!.id)![0];
-    const hints = input.context.paperclipWorkspaces as Array<{ workspaceId: string; cwd: string }>;
+    const hints = input.context.orchestratorWorkspaces as Array<{ workspaceId: string; cwd: string }>;
     for (let index = 0; index < count; index++) {
       const hint = hints.find((entry) => entry.workspaceId === repositoryRows[index]!.id);
       expect(hint?.cwd).toBeTruthy();

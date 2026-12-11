@@ -79,7 +79,7 @@ import {
   subscribeCompanyLiveEvents,
 } from "../live-events.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_CONTROL_PLANE_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_CONTROL_PLANE_TEST_DATABASE_URL");
 
 describe("OrchestratorControlPlanePort conformance", () => {
   let temporary: Awaited<ReturnType<typeof startRecoveryPostgres>> | null = null;
@@ -107,7 +107,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
     outputStorageRoot = await mkdtemp(join(tmpdir(), "orchestrator-native-port-output-"));
     if (external) db = createDb(external);
     else {
-      temporary = await startRecoveryPostgres("paperclip-native-port-");
+      temporary = await startRecoveryPostgres("orchestrator-native-port-");
       db = createDb(temporary.connectionString);
     }
     const identity = CONTROL_PLANE_CONFORMANCE_OPEN.identity;
@@ -132,7 +132,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId: identity.issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -172,7 +172,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId: taskIssueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -206,7 +206,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId: taskIssueId,
       type: "artifact",
-      provider: "paperclip",
+      provider: "orchestrator",
       title: "Verified native task result",
       status: "ready_for_review",
       reviewState: "approved",
@@ -225,7 +225,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId: workspaceFailureIssueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -264,7 +264,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId: governanceIssueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -392,13 +392,13 @@ describe("OrchestratorControlPlanePort conformance", () => {
     const options = { backend, controlPlane: port, timeoutMs: 2_000,
       ...(mode === "checkpoint timeout" ? { checkpointTimeoutMs: 1_000 } : {}),
       runnerInstanceId: runnerId, controlPlaneInstanceId: "park-control",
-      input: parseNativeExecutionInput({ schema: "paperclip.native-execution-input.v1", binding: {
+      input: parseNativeExecutionInput({ schema: "orchestrator.native-execution-input.v1", binding: {
         companyId: identity.companyId, runId: identity.runId, issueId: identity.issueId, agentId: identity.agentId, executionWorkspaceId: "park-workspace" },
         task: { identifier: "PARK-1", title: "Wait for a human", description: null, prompt: "Wait for a human", workMode: "standard" },
         workspace: { cwd: process.cwd(), repoUrl: null, repoRef: null, branchName: null },
         session: { normalizedSessionId: identity.sessionId, driverKind: "codex_app_server", protocolVersion: 1 },
         provider: { kind: "codex", model: null }, interactionResponses: [], credentialBindings: [],
-        completionContract: { id: fixtureContractId, sha256: contractSha, schemaVersion: "paperclip.completion-contract.v1", contract } }),
+        completionContract: { id: fixtureContractId, sha256: contractSha, schemaVersion: "orchestrator.completion-contract.v1", contract } }),
       resolveGovernedWait: ({ event }: { event: PrpEvent }) => {
         const result = observation.consume(event);
         triggerConsumed ||= result !== null;
@@ -659,7 +659,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
     expect(statements.filter(statement => /^(?:with|select)\b/i.test(statement.trim()))).toHaveLength(1);
     const [saved] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, identity.runId));
     expect(saved.runnerProfileJson).toMatchObject({ unrelated: "preserve", sessionCheckpoint: snapshot,
-      nativeControllerRecovery: { schema: "paperclip.native-controller-recovery.v1", snapshotSha256: nativeSha256(saved.runnerProfileJson?.sessionCheckpoint),
+      nativeControllerRecovery: { schema: "orchestrator.native-controller-recovery.v1", snapshotSha256: nativeSha256(saved.runnerProfileJson?.sessionCheckpoint),
         checkpoint: null, processConfigDigest: null } });
     // Missing PRP is an explicit incomplete publication, never fabricated authority.
     await db.update(nativeRunFinalizations).set({ controllerGeneration: 2 }).where(eq(nativeRunFinalizations.runId, identity.runId));
@@ -888,7 +888,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
     await port.openRun({ identity, backendKind: "mock", sourceInstanceId: runnerId });
     const payload = {
       provider: "codex", code: "semantic_tool_denied", operationId, callId: "schema-denied",
-      message: `provider arguments for ${operationId} failed JSON Schema validation`, paperclipExecuted: false,
+      message: `provider arguments for ${operationId} failed JSON Schema validation`, orchestratorExecuted: false,
       inputSchemaGuidance: "Invalid tool arguments. Check these input schema locations: /required (missing title).",
     };
     const event: PrpEvent = {
@@ -936,7 +936,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       sourceInstanceId: runnerId, sourceKind: "runner", runId: identity.runId,
       normalizedSessionId: identity.sessionId, eventType: "tool.execution.started", schemaVersion: 1,
       priority: 0, emittedAt: new Date().toISOString(), payload: {
-        schema: "paperclip.tool.execution.v1", executionId: "identity-output", transport: "builtin",
+        schema: "orchestrator.tool.execution.v1", executionId: "identity-output", transport: "builtin",
         operation: "execute", name: "diagnostic", target: null, namespace: null, readOnly: true,
         status: "running", durationMs: null, exitCode: null, progress: null,
         output: privateKeyPem, outputBytes: Buffer.byteLength(privateKeyPem), outputTruncated: false,
@@ -1091,7 +1091,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -1168,7 +1168,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       priority: 0,
       emittedAt: "2026-09-08T10:30:00.000Z",
       payload: {
-        schema: "paperclip.tool.execution.v1",
+        schema: "orchestrator.tool.execution.v1",
         executionId: "safe-progress-execution",
         transport: "builtin",
         operation: "execute",
@@ -1273,7 +1273,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -1341,7 +1341,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
           turnId: "runtime-question-recovery-turn",
           itemId: "runtime-question-recovery-item",
           input: {
-            schema: "paperclip.question_set.v1",
+            schema: "orchestrator.question_set.v1",
             title: "Choose a recovery option",
             questions: [
               {
@@ -1418,7 +1418,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       sourceKind: "runner",
       runId: taskRunId,
       normalizedSessionId: sessionId,
-      turnId: "turn-phase6-paperclip-task",
+      turnId: "turn-phase6-orchestrator-task",
       eventType,
       schemaVersion: 1,
       priority: 0,
@@ -1452,16 +1452,16 @@ describe("OrchestratorControlPlanePort conformance", () => {
             await new Promise((resolve) => setTimeout(resolve, 6_000));
             yield* events.slice(1);
           },
-          async startTurn() { return { turnId: "turn-phase6-paperclip-task" }; },
+          async startTurn() { return { turnId: "turn-phase6-orchestrator-task" }; },
           cancel() { throw new Error("A completion report must not interrupt the provider"); },
-          async result() { return { result: taskResult, terminal: CONTROL_PLANE_CONFORMANCE_TERMINAL, turnId: "turn-phase6-paperclip-task" }; },
-          async snapshot() { return { backendKind: "mock", sessionId, identity: input.identity, providerSessionId: "provider-phase6-paperclip-task" }; },
+          async result() { return { result: taskResult, terminal: CONTROL_PLANE_CONFORMANCE_TERMINAL, turnId: "turn-phase6-orchestrator-task" }; },
+          async snapshot() { return { backendKind: "mock", sessionId, identity: input.identity, providerSessionId: "provider-phase6-orchestrator-task" }; },
           async close() {},
         };
       },
     };
     const execution = parseNativeExecutionInput({
-      schema: "paperclip.native-execution-input.v4",
+      schema: "orchestrator.native-execution-input.v4",
       executionMode: "default",
       planningContext: null,
       binding: {
@@ -1494,7 +1494,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       completionContract: {
         id: taskContractId,
         sha256: "phase6-task-contract",
-        schemaVersion: "paperclip.completion-contract.v1",
+        schemaVersion: "orchestrator.completion-contract.v1",
         contract: { revision: "phase6-v1", objective: "Complete one native task", criteria: [{ id: "objective", requirement: "Complete the task" }] },
       },
       interactionResponses: [],
@@ -1581,14 +1581,14 @@ describe("OrchestratorControlPlanePort conformance", () => {
     await expect(port.completeRun({
       result: taskResult,
       terminal: CONTROL_PLANE_CONFORMANCE_TERMINAL,
-      turnId: "turn-phase6-paperclip-task",
+      turnId: "turn-phase6-orchestrator-task",
       callerResultId: `phase6-scripted-runner:${taskRunId}:result`,
       callerDedupeKey: `${taskRunId}:phase6-task-contract`,
     })).resolves.toBeUndefined();
     await expect(port.completeRun({
       result: { ...structuredClone(taskResult), summary: "Conflicting changed result bytes" },
       terminal: CONTROL_PLANE_CONFORMANCE_TERMINAL,
-      turnId: "turn-phase6-paperclip-task",
+      turnId: "turn-phase6-orchestrator-task",
       callerResultId: `phase6-scripted-runner:${taskRunId}:result`,
       callerDedupeKey: `${taskRunId}:phase6-task-contract`,
     })).rejects.toThrow("structured_result_replay_conflict");
@@ -1642,7 +1642,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "strict-binding-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -1863,7 +1863,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -2227,12 +2227,12 @@ describe("OrchestratorControlPlanePort conformance", () => {
     await db.insert(authUsers).values({ id: userId, name: "First-task board", email: `${userId}@example.test`, createdAt: new Date(), updatedAt: new Date() });
     await db.insert(companyMemberships).values({ companyId, principalType: "user", principalId: userId, status: "active", membershipRole: "member" });
     await db.insert(agents).values({ id: agentId, companyId, name: "First-task agent", adapterType: "codex_local", status: "running" });
-    await db.insert(issues).values({ id: issueId, companyId, title: onboarding ? "Paperclip onboarding" : "Ordinary low-risk task",
+    await db.insert(issues).values({ id: issueId, companyId, title: onboarding ? "Orchestrator onboarding" : "Ordinary low-risk task",
       description: onboarding ? "/first-task\nSingle-task proposal mode: confirmation" : objective ?? "Complete the requested ordinary task. Mentioning /first-task does not grant the server-owned onboarding origin.",
       originKind: onboarding ? ONBOARDING_FIRST_TASK_ORIGIN_KIND : "manual", status: "in_progress", assigneeAgentId: agentId,
       responsibleUserId: userId, workMode: "standard" });
     await db.insert(completionContracts).values({ id: localContractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "phase6-v3", risk: "low", completionAuthority: "agent_claim_policy",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "phase6-v3", risk: "low", completionAuthority: "agent_claim_policy",
       incompleteCriteriaPolicy: "preserve_non_terminal", contractJson: { revision: "first-task-native-finish-v1",
         objective: onboarding ? "Understand the user request, propose one task, and honor their decision" : "Complete the requested ordinary task",
         criteria: [{ id: "objective", requirement: objective ?? "Complete the requested workflow" }] },
@@ -2605,7 +2605,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v3",
       risk: "low",
       completionAuthority: "agent_claim_policy",
@@ -2679,7 +2679,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
           ? `native-status-wake-dispatch:${randomUUID()}` : "native-status-committer",
         status: delivery.startsWith("current_") ? "claimed" : delivery,
         runId: delivery === "current_run" ? runId : null,
-        payload: { issueId, _paperclipWakeContext: { wakeReason: "issue_children_completed", nativeChildCompletionDecisionId: randomUUID() } },
+        payload: { issueId, _orchestratorWakeContext: { wakeReason: "issue_children_completed", nativeChildCompletionDecisionId: randomUUID() } },
       });
       if (delivery === "current_intent") await db.update(heartbeatRuns)
         .set({ contextSnapshot: { issueId, nativeStatusWakeIntentId: intentId } })
@@ -2730,7 +2730,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
         title: parentId ? "Revised child" : "Deliver revised child result", status: "in_progress",
         assigneeAgentId: agentId, workMode: "standard" });
       await db.insert(completionContracts).values({ id: localContractId, companyId: identity.companyId,
-        issueId, revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "phase6-v3",
+        issueId, revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "phase6-v3",
         risk: "low", completionAuthority: "agent_claim_policy", incompleteCriteriaPolicy: "preserve_non_terminal",
         contractJson: { revision: "handoff-race-v1", objective: "Deliver the requested result",
           criteria: [{ id: "objective", requirement: "Complete the requested work" }] },
@@ -2857,7 +2857,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       companyId: identity.companyId,
       issueId: childIssueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "phase6-v3",
       risk: "low",
       completionAuthority: "agent_claim_policy",
@@ -2954,7 +2954,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
             summary: `Implemented revision ${revision} and passed 44/44 tests.`,
           }],
           childIssueSummaryTruncated: false,
-          _paperclipWakeContext: {
+          _orchestratorWakeContext: {
             wakeReason: "issue_children_completed",
             childIssueSummaries: [{
               id: childIssueId,
@@ -2964,7 +2964,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
         },
       });
       if (latestWake) {
-        const delivery = latestWake.payload?._paperclipWakeContext as Record<string, unknown>;
+        const delivery = latestWake.payload?._orchestratorWakeContext as Record<string, unknown>;
         expect(delivery.nativeChildCompletionDecisionId).toBe(
           originKind === "task_watchdog" ? undefined : completedChild!.lastStatusDecisionId,
         );
@@ -3139,7 +3139,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
         companyId: identity.companyId,
         issueId,
         revision: 1,
-        schemaVersion: "paperclip.completion-contract.v1",
+        schemaVersion: "orchestrator.completion-contract.v1",
         policyVersion: "phase6-v1",
         risk: "standard",
         completionAuthority: "server_arbiter",

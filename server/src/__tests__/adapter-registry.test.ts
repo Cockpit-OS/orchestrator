@@ -272,7 +272,7 @@ describe("server adapter registry", () => {
       adapterType: "paperclip_runner",
       status: "fail",
       checks: [{
-        code: "paperclip_runner_claude_managed_profile_required",
+        code: "orchestrator_runner_claude_managed_profile_required",
         level: "error",
       }],
     });

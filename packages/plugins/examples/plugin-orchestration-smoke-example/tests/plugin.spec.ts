@@ -56,7 +56,7 @@ function issue(input: Partial<Issue> & Pick<Issue, "id" | "companyId" | "title">
 describe("orchestration smoke plugin", () => {
   it("declares the Phase 1 orchestration surfaces", () => {
     expect(pluginManifestV1Schema.parse(manifest)).toMatchObject({
-      id: "paperclipai.plugin-orchestration-smoke-example",
+      id: "cockpit-orchestrator.plugin-orchestration-smoke-example",
       database: {
         migrationsDir: "migrations",
         coreReadTables: ["issues"],

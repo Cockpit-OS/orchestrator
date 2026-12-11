@@ -336,7 +336,7 @@ Evidence: `source-only` — [interaction routes](../../server/src/routes/issues.
 
 Verification: `not-run` — Inspect submitted work through a real bound reviewer, accept or reject with a reason, replay the exact decision, and reject retargeting, missing/stale binding, creator exclusion and conflicting verdict. Compare reviewer receipt, task ownership and all required review outcomes.
 
-Gaps: A declared scenario review tool is not an admitted review run. Review verdict and the reviewer’s own paperclip_finish report are separate obligations.
+Gaps: A declared scenario review tool is not an admitted review run. Review verdict and the reviewer’s own orchestrator_finish report are separate obligations.
 
 ### `resolve-chat-plan-continuation`
 
@@ -428,7 +428,7 @@ Formal approval request/read/revision/decision operations retain independent boa
 
 API: `present` — GET /api/companies/{companyId}/approvals; GET /api/approvals/{id}; GET /api/approvals/{id}/issues; GET /api/approvals/{id}/comments.
 
-Agent access: `available` — agent REST/CLI approval list/get; native list_approvals/get_approval/get_approval_context; public MCP paperclip_pending_approvals returns links only.
+Agent access: `available` — agent REST/CLI approval list/get; native list_approvals/get_approval/get_approval_context; public MCP orchestrator_pending_approvals returns links only.
 
 Policy: Company_scope:read where route requires; every ID route hides approval unless all linked/payload tasks readable, including responsible-user/private scope. Native context filters linked tasks. Read capability doesn't grant decisions.
 
@@ -624,7 +624,7 @@ Slack presentation uses opaque native response tokens for text, choices,
 multiple selections, custom answers, validated text, ordinary confirmations,
 checklists, item verdicts, suggested tasks, and connection decline. Permission
 grants, governed approvals, and forms that exceed native limits retain authenticated
-Paperclip review. Link clicks are passive and confer no decision authority.
+Orchestrator review. Link clicks are passive and confer no decision authority.
 Current company, audience, identity, connection, and governed-action checks apply.
 Selections map back to the canonical response through the existing transaction
 and callback receipt. Terminal cards retain the submitted answer only in the

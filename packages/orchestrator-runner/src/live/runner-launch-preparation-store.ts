@@ -26,7 +26,7 @@ export class RunnerLaunchPreparationStore {
       throw new Error("runner_launch_recovery_requirements_unavailable");
     }
     for (const entry of value.entries) {
-      if (entry?.requirements?.schema !== "paperclip.runner.launch-requirements.v1"
+      if (entry?.requirements?.schema !== "orchestrator.runner.launch-requirements.v1"
         || !entry.requirements.identity) throw new Error("runner_launch_recovery_requirements_unavailable");
       validatePreparedRunnerLaunch(entry.requirements, entry.prepared);
     }

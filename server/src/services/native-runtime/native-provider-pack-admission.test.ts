@@ -14,7 +14,7 @@ function manifest(revision = "a".repeat(40)): ProviderPackIdentity {
   const payload = { runnerSourceRevision: revision, pins: { opencode: "1.18.34" },
     target: { platform: "linux", architecture: "x64" },
     artifacts: { nodeCommand: artifact, opencodeCommand: artifact, opencodeProxy: artifact } };
-  return { schema: "paperclip-runner/remote-provider-pack/v1", payload, digest: hash(canonicalProviderPackJson(payload)) };
+  return { schema: "orchestrator-runner/remote-provider-pack/v1", payload, digest: hash(canonicalProviderPackJson(payload)) };
 }
 const initial = { companyId: "company", agentId: "agent", issueId: "issue", runId: "source-run", sessionId: "session" };
 function sessionFixture(identity = initial) {

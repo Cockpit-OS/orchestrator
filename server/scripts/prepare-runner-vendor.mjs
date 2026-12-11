@@ -17,7 +17,7 @@
 // runs the full Runner build exactly as before. The standalone guarantee
 // therefore holds: a fresh checkout, a changed input, a deleted or truncated
 // output, or an edit that landed while the build ran always rebuilds. Set
-// PAPERCLIP_RUNNER_VENDOR_REBUILD=1 to rebuild regardless of the stamp.
+// ORCHESTRATOR_RUNNER_VENDOR_REBUILD=1 to rebuild regardless of the stamp.
 //
 // Usage: node scripts/prepare-runner-vendor.mjs [--repo-root <dir>]
 // The repo root defaults to this checkout; the flag exists for tests that
@@ -34,7 +34,7 @@ import {
 
 /** The command the server build has always run here; the rebuild path is unchanged. */
 export const RUNNER_VENDOR_BUILD_COMMAND = "pnpm --filter @cockpit-orchestrator/orchestrator-runner build";
-export const FORCE_REBUILD_VARIABLE = "PAPERCLIP_RUNNER_VENDOR_REBUILD";
+export const FORCE_REBUILD_VARIABLE = "ORCHESTRATOR_RUNNER_VENDOR_REBUILD";
 export const TIMING_SCHEMA = "paperclip.runner-vendor.timing.v1";
 
 export function decideRunnerVendorAction({ env, assessment }) {

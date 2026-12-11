@@ -1,7 +1,7 @@
 # Durable recovery Durable Transport and Recovery
 
 Durable recovery adds a real outbound WebSocket path to the standalone package. The
-Rust `paperclip-runnerd` process is the client. The TypeScript mock core is the
+Rust `orchestrator-runnerd` process is the client. The TypeScript mock core is the
 remote peer. Neither side imports Orchestrator server, UI, database, or shared
 control-plane code.
 
@@ -208,7 +208,7 @@ hash. A hit reuses the earlier digest; metadata identity is not a fresh content
 hash. Claude, Codex, and Grok use the same native executable admission path.
 
 Cache entries live in the operating-system temporary directory under
-`paperclip-runner-<uid>/executable-digests-v1`, outside task workspaces such as
+`orchestrator-runner-<uid>/executable-digests-v1`, outside task workspaces such as
 `/home/agent`. Neither `HOME` nor the task working directory selects this path.
 Node's `os.tmpdir()` selects the root and honors the platform's absolute
 `TMPDIR`, `TMP`, or `TEMP` override. Hosts must keep that root outside task
@@ -277,7 +277,7 @@ pending. An already queued authoritative result is replayed without resolving
 its business outcome again. Failed or unknown outcomes retain the existing
 reconciliation and authority rules.
 
-Pending completion inputs (`paperclip_finish` and `paperclip_block`) use the
+Pending completion inputs (`orchestrator_finish` and `orchestrator_block`) use the
 driver's existing completion handler even when its caller supplies no recovery
 lookup for ordinary tools. Codex transport waits for both authenticated startup
 and handler installation; the external driver waits for session opening.
@@ -337,7 +337,7 @@ The connection starts in this order:
 
 1. The mock core creates a random bootstrap ticket with a five-second lifetime.
 2. The ticket is passed to the runner through
-   `PAPERCLIP_RUNNER_BOOTSTRAP_TICKET`. It is not a command-line argument.
+   `ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET`. It is not a command-line argument.
 3. The runner opens an unauthenticated WebSocket upgrade with no bearer header,
    then sends only a public credential locator, a fresh client nonce, complete
    runner/run/session identity, approved runner version and digest, negotiated
@@ -535,7 +535,7 @@ same process wait for the first handler before checking the receipt again.
 The filesystem and PostgreSQL are not one atomic store. If a write is visible
 but its receipt transaction rolls back, the attempt record remains durable and
 the result is unknown. An identical call with an attempt but no committed result
-raises `paperclip_runner_instruction_outcome_unknown`; it does not write again
+raises `orchestrator_runner_instruction_outcome_unknown`; it does not write again
 or pretend to have succeeded. This also applies to another process reaching a
 reserved call before its effect transaction starts. The controller retains an
 unsettled operation for authoritative reconciliation. If only the commit

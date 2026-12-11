@@ -44,7 +44,7 @@ Keep credential values out of logs and diagnostic reports.
 
 ## Budget admission, accounting, and enforcement
 
-The operator-gated `paperclip.budgets` tracer records
+The operator-gated `orchestrator.budgets` tracer records
 `budget.admission.inspect`, `budget.admission.reconcile`,
 `budget.admission.evaluate`, `budget.admission.reserve`,
 `budget.accounting.transaction`, `budget.accounting.settlement`, `budget.accounting.lock_wait`,
@@ -83,12 +83,12 @@ unfurls before message dispatch. Text, formatted content, link URLs and file
 download handles remain available. Orchestrator does not consume that optional
 preview metadata for task admission.
 
-With an operator OTLP endpoint, the `paperclip.chat` tracer records
+With an operator OTLP endpoint, the `orchestrator.chat` tracer records
 `chat.slack.receipt` around each Slack reaction API attempt. Its closed attributes
-are `paperclip.chat.receipt.operation` (`add` or `remove`),
-`paperclip.chat.receipt.outcome` (`confirmed` or `failed`),
-`paperclip.chat.receipt.queue_ms` (action creation to transport), and
-`paperclip.chat.receipt.delivery_age_ms` (durable inbound receipt to provider
+are `orchestrator.chat.receipt.operation` (`add` or `remove`),
+`orchestrator.chat.receipt.outcome` (`confirmed` or `failed`),
+`orchestrator.chat.receipt.queue_ms` (action creation to transport), and
+`orchestrator.chat.receipt.delivery_age_ms` (durable inbound receipt to provider
 confirmation or failure). `already_reacted` confirms an idempotent add.
 Delivery age excludes Slack-to-webhook transit and SDK parsing; the span duration
 measures provider I/O. A failed attempt is not an acknowledgement latency sample.
@@ -98,13 +98,13 @@ cannot change reaction transport or settlement.
 
 ## Task detail loading
 
-`GET /api/issues/:id` returns `Server-Timing` with `paperclip_issue` for the
+`GET /api/issues/:id` returns `Server-Timing` with `orchestrator_issue` for the
 whole handler and `issue_<phase>` for its reads. The total includes the final
 execution-blocker read after recovery revalidation. Concurrent phases overlap;
 do not sum them to obtain request duration.
 
 With the existing operator-configured OTLP endpoint, the same reads produce
-`issue.read.<phase>` child spans through the `paperclip.issue-read` tracer.
+`issue.read.<phase>` child spans through the `orchestrator.issue-read` tracer.
 There are no custom attributes, identifiers, content, or exception messages.
 The closed phase names in `server/src/services/issue-read-timing.ts` are:
 `lookup`, `authorization`, `project_goal`, `ancestors`, `mentions`, `documents`,
@@ -172,7 +172,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT="http://otel-collector:4317"
 export OTEL_EXPORTER_OTLP_PROTOCOL="grpc"
 
 # Optional — service identity attached to every span.
-export OTEL_SERVICE_NAME="paperclip"
+export OTEL_SERVICE_NAME="orchestrator"
 export OTEL_SERVICE_VERSION="2026.5.0"
 ```
 
@@ -186,7 +186,7 @@ returns a value:
    `dist/build-info.json`. The stamp wins so the reported version tracks the
    true built commit and cannot go stale across rebuilds. The build script
    reads the commit from `git rev-parse --short HEAD` first. A Docker image
-   build excludes `.git`, so the build script reads the `PAPERCLIP_BUILD_COMMIT`
+   build excludes `.git`, so the build script reads the `ORCHESTRATOR_BUILD_COMMIT`
    environment variable instead. Pass the built commit in that variable so the
    image stamp records the true commit.
 2. **A runtime `git rev-parse --short HEAD`.** This covers `tsx src/index.ts`
@@ -225,7 +225,7 @@ Those sections follow below.
 
 ## Controller preparation phases
 
-With an operator OTLP endpoint, `paperclip.heartbeat-preparation` emits active
+With an operator OTLP endpoint, `orchestrator.heartbeat-preparation` emits active
 `heartbeat.prepare.<phase>` spans around environment selection, execution
 configuration, session preparation, workspace preparation, GitHub environment
 and launcher preparation, run output initialization, workspace validation,
@@ -275,7 +275,7 @@ same hashed run ID and never capture reply content. A successful task status is
 separate from the time the reply is saved.
 
 These spans exist before provider dispatch, including setup failures. Preparation phases have
-only the existing `paperclip.task.run.run_id` attribute: the first 12 hexadecimal
+only the existing `orchestrator.task.run.run_id` attribute: the first 12 hexadecimal
 characters of the run UUID's SHA-256 hash. Failed operations set error status
 without recording exception messages, paths, inputs, or returned content.
 Search by that hash without a root-name filter to include these preparation
@@ -292,7 +292,7 @@ project repositories, and recovery-root reservation. These intervals are inside
 Do not add these intervals to the containing workspace duration. They use the
 same run hash and contain no workspace paths, commands, or returned records.
 
-The `paperclip.native-controller` tracer records
+The `orchestrator.native-controller` tracer records
 `native.controller.<phase>` spans around GitHub access setup, wake binding,
 backend construction, connector assignments, assigned MCP discovery, tool
 authority, companion selection and Runner binary resolution. It also records
@@ -316,7 +316,7 @@ cannot repeat work or replace its result or error. Automatic database children
 are not guaranteed: an aggregate workspace trace can contain just one span.
 If a process exits before an operation settles, its open span may not be exported.
 
-With an endpoint, `paperclip.controller-startup` records independent
+With an endpoint, `orchestrator.controller-startup` records independent
 `controller.startup.<phase>` root spans for tool reviews, gateway sessions,
 delivery-worker readiness, accounting, plugin-worker readiness, native recovery,
 hot-restart adoption, orphan reaping, scheduled retries, queued runs, and goal
@@ -329,11 +329,11 @@ Tracing failures cannot repeat recovery or replace its result or error.
 Native recovery and orphan reaping each run a native finalization
 reconciliation pass; the periodic recovery loop runs it on every scheduler tick.
 With an endpoint, a pass that takes at least one second records, after it ends,
-a `controller.native_reconciliation` root span from `paperclip.native-reconciliation`
+a `controller.native_reconciliation` root span from `orchestrator.native-reconciliation`
 with one child span per phase: `legacy_workspace_exports`,
 `obsolete_policy_reviews`, `automatic_completion_reviews`, `candidate_scan` and
-`candidates`. The pass span carries `paperclip.native_reconciliation.scoped` and,
-once known, `paperclip.native_reconciliation.candidates` (a count). A failed
+`candidates`. The pass span carries `orchestrator.native_reconciliation.scoped` and,
+once known, `orchestrator.native_reconciliation.candidates` (a count). A failed
 pass marks the pass span and the phase that was running with an error status.
 Faster passes record nothing.
 
@@ -347,7 +347,7 @@ branches before it returns an error or releases acquired credentials.
 
 ### Detailed execution phases
 
-The `paperclip.execution` tracer adds these content-free spans beneath the current
+The `orchestrator.execution` tracer adds these content-free spans beneath the current
 attempt or owning phase:
 
 | Span family | Measured work |
@@ -391,7 +391,7 @@ attempt or owning phase:
 | `execution.realtime` | Synchronous live-event and plugin publication dispatch. It does not measure browser receipt or paint. |
 
 For bounded native OpenCode diagnosis, set
-`PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS=1` as an agent/environment variable.
+`ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS=1` as an agent/environment variable.
 The existing configured-environment projection carries it into the native Runner.
 It defaults off. The Runner creates an authenticated loopback OTLP sink and enables
 the pinned OpenCode runtime's internal tracing. The sink discards logs, resource
@@ -431,14 +431,14 @@ or per-file spans. Adding detail spans does not itself change work, query order,
 authorization, or locks.
 Manual transaction and dispatch boundaries retain their actual lifetime.
 Asset writes and verification may add only non-negative integer
-`paperclip.execution.fileCount` and `paperclip.execution.bytes` attributes.
+`orchestrator.execution.fileCount` and `orchestrator.execution.bytes` attributes.
 The closed keys are declared in `EXECUTION_PREPARATION_SPAN_ATTRS` in
 `packages/adapter-utils/src/acpx-engine/startup-timing.ts`.
 Repository checkout cache phases also carry the closed
-`paperclip.execution.repositoryCache.outcome` value: `disabled`, `hit`, `miss`,
+`orchestrator.execution.repositoryCache.outcome` value: `disabled`, `hit`, `miss`,
 `published`, `already_present`, `contended`, `capacity`, `budget`, `invalid`, or `error`.
 The clone span carries the boolean
-`paperclip.execution.repositoryCache.reference_supplied`, including `false` for
+`orchestrator.execution.repositoryCache.reference_supplied`, including `false` for
 a fallback clone. A lookup hit means a validated cache was found, and supplying
 a reference does not prove Git avoided a download. These attributes carry no
 cache keys, remote URLs, paths, refs, credentials, or error text.
@@ -594,7 +594,7 @@ No authorization result is cached across calls.
 
 ### Reading a slow startup in Honeycomb
 
-Filter `paperclip.task.run.run_id` to the first 12 hex characters of
+Filter `orchestrator.task.run.run_id` to the first 12 hex characters of
 `SHA256(run UUID)`, then inspect the attempt's waterfall with its
 `service.version`. An agent/model setting or the repository's checked-out commit
 does not establish the server revision. The detailed spans are available only
@@ -770,7 +770,7 @@ only for newly committed output; it does not reconstruct prior first-token timin
 `task.time_to_first_token` is a child of `task.provider_session` that overlaps
 queueing, preparation and execution; do not add its duration to those phases.
 No text or provider event identifiers are exported. The existing duration attribute
-is `paperclip.native.span.duration_ms`.
+is `orchestrator.native.span.duration_ms`.
 
 `task.time_to_first_agent_activity` uses the same start and `anchor` as
 `task.time_to_first_token`, and ends when Core commits the first event that
@@ -808,7 +808,7 @@ retain their documented fallback behavior.
 
 The root carries only a hashed run id, runtime label, schema version, wall time,
 and outcome. Native child attributes use the bounded
-`paperclip.native.span.` prefix and a closed key allowlist; values are limited
+`orchestrator.native.span.` prefix and a closed key allowlist; values are limited
 to finite numbers, booleans, or short strings. Commands, arguments, environment
 values, paths, output, credentials, and raw identifiers are discarded by the
 trace helper. `task.provider_session.measured` records that same interval in the
@@ -992,7 +992,7 @@ below.
 ### Run failure context
 
 Run failure reporting requires a separate operator choice in addition to the
-backend Sentry DSN and the audited SDK. Set `PAPERCLIP_SENTRY_RUN_FAILURES` to:
+backend Sentry DSN and the audited SDK. Set `ORCHESTRATOR_SENTRY_RUN_FAILURES` to:
 
 | Value | Reports |
 | --- | --- |
@@ -1010,7 +1010,7 @@ it on one staging instance without enabling it on other deployments. Restart the
 server after changing deployment environment variables.
 
 **Upgrade:** A backend DSN alone previously enabled run failure reports. Set
-`PAPERCLIP_SENTRY_RUN_FAILURES=unexpected` to preserve that reporting policy.
+`ORCHESTRATOR_SENTRY_RUN_FAILURES=unexpected` to preserve that reporting policy.
 Use `all` to investigate every failed run in a selected deployment.
 
 Terminal run failures carry the company, agent, run and optional task IDs,
@@ -1051,9 +1051,9 @@ tag; it does not change the fingerprint.
 This task-state event can accompany a separate terminal run-failure report;
 the `failure_source` tag distinguishes them.
 
-The versioned `paperclip` context supplies company and agent IDs and relative
+The versioned `orchestrator` context supplies company and agent IDs and relative
 API paths for the saved run, events, log, and optional task. A valid HTTP(S)
-origin in `PAPERCLIP_PUBLIC_URL` also supplies absolute run, events, and log URLs.
+origin in `ORCHESTRATOR_PUBLIC_URL` also supplies absolute run, events, and log URLs.
 Values with credentials, query parameters, fragments, or a path are omitted.
 The event never includes an API key or an access token. These references grant
 no access. A bot must authenticate to the correct instance and pass its existing
@@ -1061,12 +1061,12 @@ company, run-output, and private-task access checks.
 
 Server events associated with a saved run also include `task_url` and `run_url`
 tags for the normal company-prefixed board pages, plus `task_identifier` when
-available. The `paperclip` context contains the same navigation links as
+available. The `orchestrator` context contains the same navigation links as
 `taskUrl` and `runPageUrl`; the existing `runUrl` remains an API reference.
 This enrichment applies to run failures, adapter Stop timeouts, and server errors
 with authenticated run context. It resolves the saved company, agent, and task
 instead of copying request URLs, queries, or bodies. Taskless runs receive only a
-run link. Missing or unsafe `PAPERCLIP_PUBLIC_URL` values omit these links.
+run link. Missing or unsafe `ORCHESTRATOR_PUBLIC_URL` values omit these links.
 The optional indexed metadata lookup has a one-second reporting deadline and a
 limit of eight unfinished reads. A failed or slow lookup preserves the original
 event without navigation links.
@@ -1646,7 +1646,7 @@ The server sets `release` to the full source commit from its build metadata.
 An explicit `SENTRY_RELEASE` overrides that default. If neither is available,
 the server leaves the release unset.
 
-The browser also sets `release`, using the full `PAPERCLIP_BUILD_COMMIT`
+The browser also sets `release`, using the full `ORCHESTRATOR_BUILD_COMMIT`
 supplied when its bundle is built, or the checkout commit for source and npm
 builds. The server reads its packaged build stamp when no deployment marker
 is present. Docker passes the same commit to both
@@ -1794,7 +1794,7 @@ configured. With no endpoint the whole span path is a no-op. Orchestrator opens 
 spans only for a run that targets a remote sandbox. A local run and an SSH run
 stay out of these spans.
 
-Every span attribute uses the closed `paperclip.sandbox.startup.` prefix and
+Every span attribute uses the closed `orchestrator.sandbox.startup.` prefix and
 rides a fixed allowlist. A command line, an argument, an environment value, a
 file path, program output, or a raw identifier never rides a span. It rides
 neither as an attribute nor as an event. The producer bounds each free-form
@@ -1823,7 +1823,7 @@ absent, never a misleading `0`.
 | `stage.asset.<key>`                   | One inbound asset stage task inside `stage.sync`. It packs and uploads one managed-home asset. The `<key>` segment is the asset key.                       | `stage.sync`                    |
 | `stage.project.<id>`                  | One inbound referenced-project stage task inside `stage.sync`. It uploads one referenced project. The `<id>` segment is the project id.                    | `stage.sync`                    |
 | `pack`                                | Host-side workspace tarball build inside the `stage.workspace` task.                                                                                       | `stage.workspace`               |
-| `bridge.paperclip`                    | Orchestrator bridge start step.                                                                                                                               | `sandbox.startup`               |
+| `bridge.orchestrator`                    | Orchestrator bridge start step.                                                                                                                               | `sandbox.startup`               |
 | `bridge.process-session`              | Process-session bridge start step.                                                                                                                         | `sandbox.startup`               |
 | `acp.handshake`                       | ACP session handshake step.                                                                                                                                | `sandbox.startup`               |
 | `sandbox.syncBack`                    | The settlement sync-back that restores the managed home at teardown.                                                                                       | the active run span             |
@@ -1873,7 +1873,7 @@ status when the exit code is non-zero or the execution throws.
 
 ### Outcome values
 
-The `paperclip.sandbox.startup.outcome` attribute uses a closed value set:
+The `orchestrator.sandbox.startup.outcome` attribute uses a closed value set:
 
 - `ok` — the step or the execution settled with a success result.
 - `skipped` — a warm cache skipped the step; the step ran no work.
@@ -1885,16 +1885,16 @@ The `sandbox.startup` root span uses this closed attribute allowlist.
 
 | Attribute                                | Type    | Optional | Meaning                                                    |
 | ---------------------------------------- | ------- | -------- | ---------------------------------------------------------- |
-| `paperclip.sandbox.startup.root.wall_ms` | number  | no       | The root-span wall time of the whole bring-up.             |
-| `paperclip.sandbox.startup.root.work_ms` | number  | no       | The sum of the step wall times.                            |
-| `paperclip.sandbox.startup.root.diff_ms` | number  | no       | `work_ms − wall_ms`; the overlap the parallel steps saved. |
-| `paperclip.sandbox.startup.provider`     | string  | yes      | The normalized provider family.                            |
-| `paperclip.sandbox.startup.cold_start`   | boolean | yes      | Legacy value, set only when receipts establish cold or warm startup. |
-| `paperclip.sandbox.startup.warmth`       | string  | yes      | Receipt-derived `cold`, `warm`, `partial_reuse`, or `unknown`. |
-| `paperclip.sandbox.startup.region`       | string  | yes      | The clamped region label.                                  |
-| `paperclip.sandbox.startup.image_id`     | string  | yes      | The hashed image id.                                       |
-| `paperclip.sandbox.startup.sandbox_id`   | string  | yes      | The hashed sandbox id.                                     |
-| `paperclip.sandbox.startup.lease_id`     | string  | yes      | The hashed lease id.                                       |
+| `orchestrator.sandbox.startup.root.wall_ms` | number  | no       | The root-span wall time of the whole bring-up.             |
+| `orchestrator.sandbox.startup.root.work_ms` | number  | no       | The sum of the step wall times.                            |
+| `orchestrator.sandbox.startup.root.diff_ms` | number  | no       | `work_ms − wall_ms`; the overlap the parallel steps saved. |
+| `orchestrator.sandbox.startup.provider`     | string  | yes      | The normalized provider family.                            |
+| `orchestrator.sandbox.startup.cold_start`   | boolean | yes      | Legacy value, set only when receipts establish cold or warm startup. |
+| `orchestrator.sandbox.startup.warmth`       | string  | yes      | Receipt-derived `cold`, `warm`, `partial_reuse`, or `unknown`. |
+| `orchestrator.sandbox.startup.region`       | string  | yes      | The clamped region label.                                  |
+| `orchestrator.sandbox.startup.image_id`     | string  | yes      | The hashed image id.                                       |
+| `orchestrator.sandbox.startup.sandbox_id`   | string  | yes      | The hashed sandbox id.                                     |
+| `orchestrator.sandbox.startup.lease_id`     | string  | yes      | The hashed lease id.                                       |
 
 ### Step span attributes
 
@@ -1909,12 +1909,12 @@ rides the span name, so no `step` attribute repeats it.
 
 | Attribute                                                    | Type   | Optional | Meaning                                                  |
 | ------------------------------------------------------------ | ------ | -------- | -------------------------------------------------------- |
-| `paperclip.sandbox.startup.step.wall_ms`                     | number | no       | The wall time of the step.                               |
-| `paperclip.sandbox.startup.outcome`                          | string | no       | The step outcome (`ok`, `skipped`, or `failed`).         |
-| `paperclip.sandbox.startup.provider`                         | string | yes      | The normalized provider family.                          |
-| `paperclip.sandbox.startup.batch`                            | string | yes      | A shared tag that marks two parallel steps as one batch. |
-| `paperclip.sandbox.startup.handshake.create_runtime.wall_ms` | number | yes      | The create-runtime sub-time of the `acp.handshake` step. |
-| `paperclip.sandbox.startup.handshake.ensure_session.wall_ms` | number | yes      | The ensure-session sub-time of the `acp.handshake` step. |
+| `orchestrator.sandbox.startup.step.wall_ms`                     | number | no       | The wall time of the step.                               |
+| `orchestrator.sandbox.startup.outcome`                          | string | no       | The step outcome (`ok`, `skipped`, or `failed`).         |
+| `orchestrator.sandbox.startup.provider`                         | string | yes      | The normalized provider family.                          |
+| `orchestrator.sandbox.startup.batch`                            | string | yes      | A shared tag that marks two parallel steps as one batch. |
+| `orchestrator.sandbox.startup.handshake.create_runtime.wall_ms` | number | yes      | The create-runtime sub-time of the `acp.handshake` step. |
+| `orchestrator.sandbox.startup.handshake.ensure_session.wall_ms` | number | yes      | The ensure-session sub-time of the `acp.handshake` step. |
 
 The round-trip count and the provider durations no longer ride a step span. The
 per-execution `sandbox.exec` child spans carry that detail.
@@ -1926,16 +1926,16 @@ numeric attribute when the provider does not report the value.
 
 | Attribute                                       | Type    | Optional | Meaning                                                                    |
 | ----------------------------------------------- | ------- | -------- | -------------------------------------------------------------------------- |
-| `paperclip.sandbox.startup.provider`            | string  | no       | The normalized provider family.                                            |
-| `paperclip.sandbox.startup.exec.command`        | string  | no       | The clamped `argv[0]` command label.                                       |
-| `paperclip.sandbox.startup.exec.exit_code`      | number  | yes      | The numeric process exit code.                                             |
-| `paperclip.sandbox.startup.exec.wall_ms`        | number  | no       | The host-measured wall time of the execution.                              |
-| `paperclip.sandbox.startup.exec.wait_before_ms` | number  | yes      | The provider handle-fetch wait before the execution ran.                   |
-| `paperclip.sandbox.startup.exec.sandbox_ms`     | number  | yes      | The in-sandbox run time of the execution.                                  |
-| `paperclip.sandbox.startup.exec.network_ms`     | number  | yes      | The transport time the host adds; `wall_ms − wait_before_ms − sandbox_ms`. |
-| `paperclip.sandbox.startup.exec.critical_path`  | boolean | no       | Whether the execution sits on the startup critical path.                   |
-| `paperclip.sandbox.startup.exec.cache_hit`      | boolean | yes      | Whether the provider served the sandbox handle from its warm cache.        |
-| `paperclip.sandbox.startup.outcome`             | string  | no       | The execution outcome (`ok` or `failed`).                                  |
+| `orchestrator.sandbox.startup.provider`            | string  | no       | The normalized provider family.                                            |
+| `orchestrator.sandbox.startup.exec.command`        | string  | no       | The clamped `argv[0]` command label.                                       |
+| `orchestrator.sandbox.startup.exec.exit_code`      | number  | yes      | The numeric process exit code.                                             |
+| `orchestrator.sandbox.startup.exec.wall_ms`        | number  | no       | The host-measured wall time of the execution.                              |
+| `orchestrator.sandbox.startup.exec.wait_before_ms` | number  | yes      | The provider handle-fetch wait before the execution ran.                   |
+| `orchestrator.sandbox.startup.exec.sandbox_ms`     | number  | yes      | The in-sandbox run time of the execution.                                  |
+| `orchestrator.sandbox.startup.exec.network_ms`     | number  | yes      | The transport time the host adds; `wall_ms − wait_before_ms − sandbox_ms`. |
+| `orchestrator.sandbox.startup.exec.critical_path`  | boolean | no       | Whether the execution sits on the startup critical path.                   |
+| `orchestrator.sandbox.startup.exec.cache_hit`      | boolean | yes      | Whether the provider served the sandbox handle from its warm cache.        |
+| `orchestrator.sandbox.startup.outcome`             | string  | no       | The execution outcome (`ok` or `failed`).                                  |
 
 The plugin decides the cache hit at the sandbox-handle lookup. The span no
 longer infers a cache hit from `wait_before_ms == 0`. Orchestrator omits the
@@ -1948,7 +1948,7 @@ the code first. Keep the attribute low-cardinality and free of user content.
 
 A sandbox provider plugin also opens spans for its own sync steps. These spans
 use the `sandbox.daytona.` name prefix. They share the
-`paperclip.sandbox.startup.` attribute prefix and obey the same opt-in and
+`orchestrator.sandbox.startup.` attribute prefix and obey the same opt-in and
 no-user-content rules as the startup spans above.
 
 The plugin worker runs in a separate process from the host. So the host treats
@@ -1959,7 +1959,7 @@ before it records the span.
 | Span                                 | Scope                                                                                                                                                                                | Parent                                                                                       |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
 | `sandbox.daytona.pack`               | The host-local pack step that builds the upload tarball. It makes no sandbox round trip.                                                                                             | the active startup step span                                                                 |
-| `sandbox.daytona.transfer`           | The transfer step: an upload to the sandbox (inbound) or a download from the sandbox (outbound). The `paperclip.sandbox.startup.transfer.direction` attribute records the direction. | the active sync task span (`stage.*` inbound, `restore.*` under `sandbox.syncBack` outbound) |
+| `sandbox.daytona.transfer`           | The transfer step: an upload to the sandbox (inbound) or a download from the sandbox (outbound). The `orchestrator.sandbox.startup.transfer.direction` attribute records the direction. | the active sync task span (`stage.*` inbound, `restore.*` under `sandbox.syncBack` outbound) |
 | `sandbox.daytona.ensureDirectory`    | The `mkdir -p` step that ensures a directory exists before a write.                                                                                                                  | the active startup step span                                                                 |
 | `sandbox.daytona.checkSymlinkEscape` | The re-check step that a path resolves inside the workspace root before use.                                                                                                         | the active startup step span                                                                 |
 | `sandbox.daytona.promote`            | The atomic move of a staged temp onto its target via a pinned dir handle.                                                                                                            | the active startup step span                                                                 |
@@ -2002,7 +2002,7 @@ execution.plugin_dispatch
 `lease.start` and `lease.recover` measure the actual SDK operation, including its
 internal readiness wait. They also cover starts triggered by execution or sync.
 They do not separate SDK-internal requests or provider-side queue time.
-Their `paperclip.sandbox.startup.state` attribute records the state before the
+Their `orchestrator.sandbox.startup.state` attribute records the state before the
 call: `started`, `stopped`, `archived`, `error`, or `other`. Both the plugin and
 host restrict this value; no provider error text or resource identity is sent.
 
@@ -2027,13 +2027,13 @@ the attributes that the producer sends for one span.
 
 | Attribute                                        | Type   | Optional | Meaning                                                                                                   |
 | ------------------------------------------------ | ------ | -------- | --------------------------------------------------------------------------------------------------------- |
-| `paperclip.sandbox.startup.provider`             | string | no       | The normalized provider family.                                                                           |
-| `paperclip.sandbox.startup.state`                | string | yes      | State before start/recovery: `started`, `stopped`, `archived`, `error`, or `other`.                            |
-| `paperclip.sandbox.startup.outcome`              | string | yes      | The step outcome (`ok`, `skipped`, or `failed`).                                                          |
-| `paperclip.sandbox.startup.pack.wall_ms`         | number | yes      | The host-local wall time of the pack step. It rides the `sandbox.daytona.pack` span.                      |
-| `paperclip.sandbox.startup.transfer.wall_ms`     | number | yes      | The wall time of the transfer step. It rides the `sandbox.daytona.transfer` span.                         |
-| `paperclip.sandbox.startup.transfer.guard.count` | number | yes      | The number of serial guard round trips before one transfer. It rides the `sandbox.daytona.transfer` span. |
-| `paperclip.sandbox.startup.transfer.direction`   | string | yes      | The transfer direction (`inbound` or `outbound`). It rides the `sandbox.daytona.transfer` span.           |
+| `orchestrator.sandbox.startup.provider`             | string | no       | The normalized provider family.                                                                           |
+| `orchestrator.sandbox.startup.state`                | string | yes      | State before start/recovery: `started`, `stopped`, `archived`, `error`, or `other`.                            |
+| `orchestrator.sandbox.startup.outcome`              | string | yes      | The step outcome (`ok`, `skipped`, or `failed`).                                                          |
+| `orchestrator.sandbox.startup.pack.wall_ms`         | number | yes      | The host-local wall time of the pack step. It rides the `sandbox.daytona.pack` span.                      |
+| `orchestrator.sandbox.startup.transfer.wall_ms`     | number | yes      | The wall time of the transfer step. It rides the `sandbox.daytona.transfer` span.                         |
+| `orchestrator.sandbox.startup.transfer.guard.count` | number | yes      | The number of serial guard round trips before one transfer. It rides the `sandbox.daytona.transfer` span. |
+| `orchestrator.sandbox.startup.transfer.direction`   | string | yes      | The transfer direction (`inbound` or `outbound`). It rides the `sandbox.daytona.transfer` span.           |
 
 The `span.record` host handler enforces the allowlist. It re-maps `provider`
 through the provider-family normalizer. It keeps `outcome` only when the value
@@ -2194,7 +2194,7 @@ no first-party Telemetry event is added.
 The `skills.*` detail spans above distinguish inventory reconciliation and lock
 acquisition from repository transfer and file validation. A repository-backed
 skill's authored `SKILL.md` is not its complete runtime payload: the generated
-discovery entrypoint includes the pinned repository under `.paperclip-repository`.
+discovery entrypoint includes the pinned repository under `.orchestrator-repository`.
 Measure the delivered bundle's file count and bytes when reproducing its cost.
 
 Runtime preparation refreshes the company inventory once per listing. Local and

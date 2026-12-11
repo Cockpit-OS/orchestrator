@@ -1,6 +1,6 @@
-//! Bounded per-edit file changes for `paperclip.tool.execution.v1`
+//! Bounded per-edit file changes for `orchestrator.tool.execution.v1`
 //! (`fileChanges`) and the Codex whole-turn diff projection
-//! (`paperclip.workspace.diff.v1`). Paths are workspace-relative and every
+//! (`orchestrator.workspace.diff.v1`). Paths are workspace-relative and every
 //! patch passes through the shared secret redaction before it is emitted.
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -278,7 +278,7 @@ fn turn_diff_path(raw: &str, cwd: Option<&str>) -> Option<String> {
 }
 
 /// Project a Codex `turn/diff/updated` unified diff into a
-/// `paperclip.workspace.diff.v1` snapshot for the turn's change set.
+/// `orchestrator.workspace.diff.v1` snapshot for the turn's change set.
 pub fn codex_turn_diff_snapshot(turn_id: &str, diff: &str, cwd: Option<&str>) -> Value {
     struct File {
         lines: Vec<String>,
@@ -439,7 +439,7 @@ pub fn codex_turn_diff_snapshot(turn_id: &str, diff: &str, cwd: Option<&str>) ->
         })
         .collect();
     json!({
-        "schema": "paperclip.workspace.diff.v1",
+        "schema": "orchestrator.workspace.diff.v1",
         "changeSetId": format!("{turn_id}:workspace"),
         "revision": TURN_DIFF_REVISION.fetch_add(1, Ordering::Relaxed) + 1,
         "source": "harness_reported",

@@ -12,7 +12,7 @@ import { createKimiInstructionRuntime } from "./kimi-instructions-runtime.mjs";
 import { KIMI_RUNTIME_PATCH, patchKimiRuntime, patchKimiRuntimeSource, replaceKimiPatchAnchor } from "./patch-kimi-runtime.mjs";
 
 const sha = text => createHash("sha256").update(text, "utf8").digest("hex");
-const binding = content => JSON.stringify({ schema: "paperclip.kimi.instructions.v1", content,
+const binding = content => JSON.stringify({ schema: "orchestrator.kimi.instructions.v1", content,
   digest: `sha256:${sha(content)}`, byteLength: Buffer.byteLength(content) });
 const runtime = raw => createKimiInstructionRuntime(raw, { createHash, byteLength: text => Buffer.byteLength(text, "utf8") });
 
@@ -24,7 +24,7 @@ test("native instruction binding preserves exact literals and rejects false read
   assert.equal(state.append(native), effective);
   assert.equal(state.append(effective), effective);
   const receipt = state.receipt("native-session", effective);
-  assert.deepEqual(receipt, { schema: "paperclip.kimi.instructions.v1", sessionId: "native-session",
+  assert.deepEqual(receipt, { schema: "orchestrator.kimi.instructions.v1", sessionId: "native-session",
     digest: `sha256:${sha(content)}`, byteLength: Buffer.byteLength(content),
     effectiveDigest: `sha256:${sha(effective)}`, effectiveByteLength: Buffer.byteLength(effective) });
   assert.throws(() => state.receipt("native-session", native), /binding/);
@@ -71,9 +71,9 @@ function segment(source, start, end) {
 }
 
 test("pinned native package binds new/load and rejects failed turns", {
-  skip: !process.env.PAPERCLIP_KIMI_VENDOR_MAIN,
+  skip: !process.env.ORCHESTRATOR_KIMI_VENDOR_MAIN,
 }, async () => {
-  const input = await readFile(process.env.PAPERCLIP_KIMI_VENDOR_MAIN, "utf8");
+  const input = await readFile(process.env.ORCHESTRATOR_KIMI_VENDOR_MAIN, "utf8");
   const patched = patchKimiRuntimeSource(input);
   assert.equal(sha(patched), KIMI_RUNTIME_PATCH.patchedSha256);
   const { build } = await import("esbuild");
@@ -89,21 +89,21 @@ test("pinned native package binds new/load and rejects failed turns", {
   } finally { await rm(bundledRoot, { recursive: true, force: true }); }
   const content = " Exact ${cwd} instructions\n日本語\n";
   const env = { PAPERCLIP_KIMI_INSTRUCTIONS: binding(content) };
-  const helper = segment(patched, "let paperclipKimiInstructionSnapshot;", "import { fileURLToPath");
-  const context = { process: { env }, Buffer, paperclipKimiCreateHash: createHash };
-  const state = runInNewContext(`${helper};paperclipKimiInstructionState()`, context);
+  const helper = segment(patched, "let orchestratorKimiInstructionSnapshot;", "import { fileURLToPath");
+  const context = { process: { env }, Buffer, orchestratorKimiCreateHash: createHash };
+  const state = runInNewContext(`${helper};orchestratorKimiInstructionState()`, context);
   assert.equal(env.PAPERCLIP_KIMI_INSTRUCTIONS, undefined);
   env.PAPERCLIP_KIMI_INSTRUCTIONS = binding("replacement");
-  assert.equal(runInNewContext("paperclipKimiInstructionState()", context), state);
+  assert.equal(runInNewContext("orchestratorKimiInstructionState()", context), state);
   env.KIMI_API_KEY = "fake-provider-key";
-  env.PAPERCLIP_TASK_SCOPED = "assigned-task-value";
+  env.ORCHESTRATOR_TASK_SCOPED = "assigned-task-value";
   const childEnvironment = segment(patched, "function buildEnv(overrides) {", "function waitForSpawn(child)");
   const buildEnvironment = runInNewContext(`${childEnvironment};buildEnv`, context);
   for (const overrides of [undefined, { KIMI_API_KEY: "override-key", PAPERCLIP_KIMI_INSTRUCTIONS: "private", EXTRA: "assigned" }]) {
     const child = buildEnvironment(overrides);
     assert.equal(child.KIMI_API_KEY, undefined);
     assert.equal(child.PAPERCLIP_KIMI_INSTRUCTIONS, undefined);
-    assert.equal(child.PAPERCLIP_TASK_SCOPED, "assigned-task-value");
+    assert.equal(child.ORCHESTRATOR_TASK_SCOPED, "assigned-task-value");
     assert.equal(child.EXTRA, overrides?.EXTRA);
   }
   assert.equal(env.KIMI_API_KEY, "fake-provider-key");
@@ -120,7 +120,7 @@ test("pinned native package binds new/load and rejects failed turns", {
   const baseline = segment(patched, "\t\tmerged() {\n\t\t\treturn {};", "\n\t\tasync watchConfigFiles()");
   const merged = runInNewContext(`({${baseline}}).merged`, context);
   assert.deepEqual(Object.keys(merged.call(new Proxy({}, { get: () => assert.fail("ambient MCP was read") }))), []);
-  const policy = segment(patched, '\t\tasync evaluate(context) {\n\t\t\treturn { policyName: "paperclip-runner"', '\n\t};');
+  const policy = segment(patched, '\t\tasync evaluate(context) {\n\t\t\treturn { policyName: "orchestrator-runner"', '\n\t};');
   const evaluate = runInNewContext(`({${policy}}).evaluate`, context);
   assert.equal((await evaluate.call(new Proxy({}, { get: () => assert.fail("native heuristic was read") }), {})).result.kind, "ask");
   const userRoots = segment(patched, "async function userRoots(homeDir, osHomeDir, options = {}) {", "async function projectRoots(");
@@ -135,18 +135,18 @@ test("pinned native package binds new/load and rejects failed turns", {
   const wire = segment(patched, "\t\tasync wireSession(sessionId) {", "\n\t\t/**");
   await assert.rejects(runInNewContext(`({${wire}}).wireSession`, context).call(host, "s"), /native instruction receipt/);
   const admitted = { ensureAuthed: async () => {}, klient: { global: { sessions: { create: async () => ({ id: "s" }) } } },
-    activateSession: async () => ({}), paperclipInstructionReceipts: new Map([["s", receipt]]) };
+    activateSession: async () => ({}), orchestratorInstructionReceipts: new Map([["s", receipt]]) };
   const create = segment(patched, "\t\tasync newSession(params) {", "\n\t\t/**");
   const createContext = { ...context, acpMcpServersToConfigRecord: value => value };
   const created = await runInNewContext(`({${create}}).newSession`, createContext).call(admitted, { cwd: "/workspace", mcpServers: [] });
-  assert.equal(created._meta.paperclipKimiInstructions, receipt);
+  assert.equal(created._meta.orchestratorKimiInstructions, receipt);
   for (const [name, next] of [["loadSession", "resumeSession"], ["resumeSession", "listSessions"]]) {
     const method = segment(patched, `\t\tasync ${name}(params) {`, `\t\tasync ${next}(params)`);
     const response = await runInNewContext(`({${method}}).${name}`, createContext).call({ ...admitted,
       warnIgnoredAdditionalDirs() {}, scheduleAvailableCommandsUpdate() {},
       resumeAcpSession: async () => ({ replayHistory: async () => {}, configOptions: async () => [], modeState: () => ({}) }) },
     { sessionId: "s", mcpServers: [] });
-    assert.equal(response._meta.paperclipKimiInstructions, receipt);
+    assert.equal(response._meta.orchestratorKimiInstructions, receipt);
   }
   const terminal = segment(patched, "\t\tonTurnEnded(event) {", "\n\t\t/**");
   const rejection = [];
@@ -164,7 +164,7 @@ test("pinned native package binds new/load and rejects failed turns", {
   const permission = runInNewContext(`${infer}\n${approval}\nbuildPermissionToolCallUpdate`, {
     displayBlockToAcpContent: () => null, acpToolCallId: (turn, id) => `${turn}:${id}`,
   });
-  for (const [toolName, kind] of [["Write", "edit"], ["Edit", "edit"], ["Read", "read"], ["Bash", "execute"], ["mcp__paperclip__read_workspace_file", "other"]]) {
+  for (const [toolName, kind] of [["Write", "edit"], ["Edit", "edit"], ["Read", "read"], ["Bash", "execute"], ["mcp__orchestrator__read_workspace_file", "other"]]) {
     const args = { path: "/workspace/exact.txt", content: "body" };
     const request = permission({ toolName, toolInput: args, toolCallId: "native-tool", turnId: 1, display: {}, action: "test" });
     assert.equal(request.kind, kind);
@@ -174,14 +174,14 @@ test("pinned native package binds new/load and rejects failed turns", {
 });
 
 test("native step identity separates identical commentary/final text and retains empty boundaries", {
-  skip: !process.env.PAPERCLIP_KIMI_VENDOR_MAIN,
+  skip: !process.env.ORCHESTRATOR_KIMI_VENDOR_MAIN,
 }, async () => {
-  const patched = patchKimiRuntimeSource(await readFile(process.env.PAPERCLIP_KIMI_VENDOR_MAIN, "utf8"));
-  const methods = segment(patched, "\t\tpaperclipKimiMessageFailure(driver) {", "\n\t\tonToolCallStarted(event)");
+  const patched = patchKimiRuntimeSource(await readFile(process.env.ORCHESTRATOR_KIMI_VENDOR_MAIN, "utf8"));
+  const methods = segment(patched, "\t\torchestratorKimiMessageFailure(driver) {", "\n\t\tonToolCallStarted(event)");
   const host = () => {
     const events = [], rejected = [];
     const driver = { reject: value => rejected.push(value) };
-    const session = runInNewContext(`new class {${methods}}`, { paperclipKimiCreateHash: createHash,
+    const session = runInNewContext(`new class {${methods}}`, { orchestratorKimiCreateHash: createHash,
       RequestError$1: { internalError: value => value } });
     Object.assign(session, { sessionId: "native-session", emit: value => events.push(value),
       driverFor: turnId => turnId === 7 && !driver.settled ? driver : undefined,
@@ -189,15 +189,15 @@ test("native step identity separates identical commentary/final text and retains
     return { session, events, rejected, driver };
   };
   const h = host();
-  h.session.paperclipKimiStep({ turnId: 7, step: 1, stepId: "native-step-uuid-one" }, "start");
+  h.session.orchestratorKimiStep({ turnId: 7, step: 1, stepId: "native-step-uuid-one" }, "start");
   h.session.onAssistantDelta({ turnId: 7, delta: "SAME café" });
   h.session.onThinkingDelta({ turnId: 7, delta: "reasoning" });
-  h.session.paperclipKimiStep({ turnId: 7, step: 1, stepId: "native-step-uuid-one", finishReason: "tool_use" }, "end");
-  h.session.paperclipKimiStep({ turnId: 7, step: 2, stepId: "native-step-uuid-two" }, "start");
+  h.session.orchestratorKimiStep({ turnId: 7, step: 1, stepId: "native-step-uuid-one", finishReason: "tool_use" }, "end");
+  h.session.orchestratorKimiStep({ turnId: 7, step: 2, stepId: "native-step-uuid-two" }, "start");
   h.session.onAssistantDelta({ turnId: 7, delta: "SAME café" });
-  h.session.paperclipKimiStep({ turnId: 7, step: 2, stepId: "native-step-uuid-two", finishReason: "end_turn" }, "end");
-  h.session.paperclipKimiStep({ turnId: 7, step: 3, stepId: "native-step-uuid-empty" }, "start");
-  h.session.paperclipKimiStep({ turnId: 7, step: 3, stepId: "native-step-uuid-empty", finishReason: "end_turn" }, "end");
+  h.session.orchestratorKimiStep({ turnId: 7, step: 2, stepId: "native-step-uuid-two", finishReason: "end_turn" }, "end");
+  h.session.orchestratorKimiStep({ turnId: 7, step: 3, stepId: "native-step-uuid-empty" }, "start");
+  h.session.orchestratorKimiStep({ turnId: 7, step: 3, stepId: "native-step-uuid-empty", finishReason: "end_turn" }, "end");
   const chunks = h.events.map(event => event.update);
   assert.equal(h.rejected.length, 0);
   assert.deepEqual(chunks.map(chunk => chunk._meta.kind), ["start", "delta", "delta", "end:tool_use", "start", "delta", "end:end_turn", "start", "end:end_turn"]);
@@ -210,10 +210,10 @@ test("native step identity separates identical commentary/final text and retains
   assert.equal(h.events.length, 9);
   for (const mutate of [
     value => value.session.onAssistantDelta({ turnId: 7, delta: "orphan" }),
-    value => { value.session.paperclipKimiStep({ turnId: 7, step: 1, stepId: "uuid" }, "start"); value.session.paperclipKimiStep({ turnId: 7, step: 2, stepId: "other" }, "start"); },
-    value => { value.session.paperclipKimiStep({ turnId: 7, step: 1, stepId: "uuid" }, "start"); value.session.paperclipKimiStep({ turnId: 7, step: 1, stepId: "foreign", finishReason: "end_turn" }, "end"); },
-    value => { value.session.paperclipKimiStep({ turnId: 7, step: 1, stepId: "uuid" }, "start"); value.session.paperclipKimiStep({ turnId: 7, step: 1, stepId: "uuid", finishReason: "invented" }, "end"); },
-    value => { value.session.paperclipKimiStep({ turnId: 7, step: 1, stepId: "uuid" }, "start"); value.session.paperclipKimiStep({ turnId: 7, step: 1, reason: "aborted" }, "interrupted"); value.session.paperclipKimiStep({ turnId: 7, step: 2, stepId: "uuid" }, "start"); },
+    value => { value.session.orchestratorKimiStep({ turnId: 7, step: 1, stepId: "uuid" }, "start"); value.session.orchestratorKimiStep({ turnId: 7, step: 2, stepId: "other" }, "start"); },
+    value => { value.session.orchestratorKimiStep({ turnId: 7, step: 1, stepId: "uuid" }, "start"); value.session.orchestratorKimiStep({ turnId: 7, step: 1, stepId: "foreign", finishReason: "end_turn" }, "end"); },
+    value => { value.session.orchestratorKimiStep({ turnId: 7, step: 1, stepId: "uuid" }, "start"); value.session.orchestratorKimiStep({ turnId: 7, step: 1, stepId: "uuid", finishReason: "invented" }, "end"); },
+    value => { value.session.orchestratorKimiStep({ turnId: 7, step: 1, stepId: "uuid" }, "start"); value.session.orchestratorKimiStep({ turnId: 7, step: 1, reason: "aborted" }, "interrupted"); value.session.orchestratorKimiStep({ turnId: 7, step: 2, stepId: "uuid" }, "start"); },
   ]) {
     const invalid = host(); mutate(invalid);
     assert.equal(invalid.rejected.length, 1);
@@ -225,7 +225,7 @@ test("native step identity separates identical commentary/final text and retains
 });
 
 test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a simulated local model service", {
-  skip: process.env.PAPERCLIP_TEST_KIMI_MODEL_PEER !== "1",
+  skip: process.env.ORCHESTRATOR_TEST_KIMI_MODEL_PEER !== "1",
   timeout: 60_000,
 }, async t => {
   const packageRoot = await realpath(fileURLToPath(new URL("../", import.meta.url)));
@@ -237,7 +237,7 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
     return;
   }
   const { tsImport } = await import("tsx/esm/api");
-  const selectorPeer = process.env.PAPERCLIP_TEST_KIMI_FAULT_SELECTOR_PEER === "1";
+  const selectorPeer = process.env.ORCHESTRATOR_TEST_KIMI_FAULT_SELECTOR_PEER === "1";
   let compiledFactory;
   if (selectorPeer) {
     assert.equal(process.platform, "darwin"); assert.equal(process.arch, "arm64");
@@ -273,14 +273,14 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
   const toolReceipt = sha(JSON.stringify(argumentsObject));
   const deniedPath = join(workspace, "denied-peer.txt");
   const notificationEnvironment = {
-    PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT: join(root, "controlled-notification-context.json"),
-    PAPERCLIP_RUNTIME_NOTIFICATION_HELPER: join(root, "controlled-notification-helper"),
+    ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT: join(root, "controlled-notification-context.json"),
+    ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER: join(root, "controlled-notification-helper"),
   };
-  await writeFile(notificationEnvironment.PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT, '{"controlledEnvironmentOnly":true}\n', { flag: "wx", mode: 0o600 });
-  await writeFile(notificationEnvironment.PAPERCLIP_RUNTIME_NOTIFICATION_HELPER, "controlled path fixture\n", { flag: "wx", mode: 0o700 });
+  await writeFile(notificationEnvironment.ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT, '{"controlledEnvironmentOnly":true}\n', { flag: "wx", mode: 0o600 });
+  await writeFile(notificationEnvironment.ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER, "controlled path fixture\n", { flag: "wx", mode: 0o700 });
   const shellQuote = value => "'" + value.replaceAll("'", "'\\''") + "'";
   const notificationChecks = Object.entries(notificationEnvironment).map(([key, value]) => `if test "$${key}" != ${shellQuote(value)}; then printf "NOTIFICATION_DISCOVERY_CHANGED"; exit 1; fi; `).join("");
-  const bashArguments = { command: 'if test -n "${KIMI_API_KEY+x}"; then printf "PROVIDER_KEY_PRESENT"; exit 1; fi; if test -n "${PAPERCLIP_KIMI_INSTRUCTIONS+x}"; then printf "PRIVATE_BINDING_PRESENT"; exit 1; fi; if test "$PAPERCLIP_TASK_SCOPED" != "assigned-task-canary"; then printf "TASK_VARIABLE_MISSING"; exit 1; fi; ' + notificationChecks + 'printf "KIMI_CHILD_CREDENTIAL_FENCE_OK"', timeout: 5 };
+  const bashArguments = { command: 'if test -n "${KIMI_API_KEY+x}"; then printf "PROVIDER_KEY_PRESENT"; exit 1; fi; if test -n "${PAPERCLIP_KIMI_INSTRUCTIONS+x}"; then printf "PRIVATE_BINDING_PRESENT"; exit 1; fi; if test "$ORCHESTRATOR_TASK_SCOPED" != "assigned-task-canary"; then printf "TASK_VARIABLE_MISSING"; exit 1; fi; ' + notificationChecks + 'printf "KIMI_CHILD_CREDENTIAL_FENCE_OK"', timeout: 5 };
   const modelRequests = [], mcpCalls = [], permissions = [], deliveries = [], nativeMessages = [], owners = [];
   let scenario = "echo", modelStep = 0, peerFailure, permissionGate;
   const complete = (response, chunks) => {
@@ -302,7 +302,7 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
         const system = value.messages.find(message => message.role === "system")?.content;
         assert.equal(typeof system, "string");
         assert.ok(system.endsWith(`\n\n${instructions}`), "exact literal instructions reached native HTTP request");
-        const ack = nativeMessages.map(entry => entry.message.result?._meta?.paperclipKimiInstructions).filter(Boolean).at(-1);
+        const ack = nativeMessages.map(entry => entry.message.result?._meta?.orchestratorKimiInstructions).filter(Boolean).at(-1);
         assert.equal(ack?.digest, binding.digest);
         assert.equal(ack?.effectiveDigest, `sha256:${sha(system)}`, "native instruction receipt matches the full actual model-request prompt");
         modelRequests.push({ scenario, value });
@@ -360,7 +360,7 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
       response.end(JSON.stringify({ error: { type: "peer_assertion_failed", message: "simulated peer assertion failed" } }));
     }
   });
-  const keys = ["PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", "PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST"];
+  const keys = ["ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", "ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST"];
   const previous = keys.map(key => process.env[key]);
   const closeOwner = async owner => {
     if (owner.closed) return;
@@ -388,7 +388,7 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
       ? await compiledFactory.verifyKimiInstallation(compiledFactory.QUALIFIED_ACPX_PROFILES.kimi)
       : await verifyKimiInstallation(QUALIFIED_ACPX_PROFILES.kimi);
     const store = createFileSessionStore({ stateDir: join(root, "acpx-state") });
-    const taskEnvironment = configuredEnvironmentProjection({ PAPERCLIP_TASK_SCOPED: "assigned-task-canary",
+    const taskEnvironment = configuredEnvironmentProjection({ ORCHESTRATOR_TASK_SCOPED: "assigned-task-canary",
       ...Object.fromEntries(Object.keys(notificationEnvironment).map(key => [key, "forged-task-override"])) });
     for (const key of Object.keys(notificationEnvironment)) assert.ok(!Object.hasOwn(taskEnvironment, key));
     const explicitEnvironment = { ...taskEnvironment, ...notificationEnvironment, PATH: "/usr/bin:/bin", LANG: "C.UTF-8", KIMI_API_KEY: "simulated-peer-not-a-credential" };
@@ -402,14 +402,14 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
       assert.throws(() => compose.createSanitizedAcpxSpawnInput({ ...sidecarEnvironment,
         [CONFIGURED_ENVIRONMENT_KEYS]: JSON.stringify([key]), [key]: "forged-task-override" }, "kimi"), /configured environment projection/);
     }
-    assert.equal(launchEnvironment.PAPERCLIP_TASK_SCOPED, "assigned-task-canary");
+    assert.equal(launchEnvironment.ORCHESTRATOR_TASK_SCOPED, "assigned-task-canary");
     assert.equal(launchEnvironment.KIMI_API_KEY, "simulated-peer-not-a-credential");
     const spawnNative = (lease, owner) => {
       const child = lease.spawn([], { cwd: workspace, stdio: "pipe", env: { ...launchEnvironment, HOME: home,
         CI: "1", NO_COLOR: "1", TERM: "dumb", KIMI_CODE_HOME: home,
         KIMI_CODE_NO_AUTO_UPDATE: "1", KIMI_DISABLE_TELEMETRY: "1",
         KIMI_CODE_WATCH: "0", KIMI_DISABLE_CRON: "1", PAPERCLIP_KIMI_INSTRUCTIONS: binding.payload,
-        ...(selectorPeer ? { PAPERCLIP_FAULT_ENV_CANARY: "must-not-appear-in-observed-argv" } : {}) } },
+        ...(selectorPeer ? { ORCHESTRATOR_FAULT_ENV_CANARY: "must-not-appear-in-observed-argv" } : {}) } },
       owner.fence ? { credentialFenceFds: owner.fence.lifetimeFenceFds, activateCredentialFenceOwner: pid => owner.fence.activateLifetimeOwner(pid) } : undefined);
       owner.children.push(child);
       owner.completions.push(new Promise((resolve, reject) => { child.once("close", resolve); child.once("error", reject); }));
@@ -422,7 +422,7 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
       const owner = { lease, fence, children: [], completions: [], handle: undefined, runtime: undefined, closed: false };
       owners.push(owner);
       owner.runtime = createAcpRuntime({ cwd: workspace, sessionStore: store,
-        agentRegistry: { resolve: () => "paperclip-verified-kimi-command", list: () => ["kimi"] },
+        agentRegistry: { resolve: () => "orchestrator-verified-kimi-command", list: () => ["kimi"] },
         mcpServers: [{ type: "http", name: "peer", url: `${endpoint}/mcp`, headers: [] }],
         permissionMode: "approve-all", permissionPolicy: { defaultAction: "escalate" }, timeoutMs: 15_000,
         protocolGuardFactory: () => admission.createGuard(),
@@ -535,7 +535,7 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
     assert.ok(owners.every(owner => owner.children.every(child => child.exitCode !== null || child.signalCode !== null)));
     await assert.rejects(access(deniedPath), { code: "ENOENT" });
     t.diagnostic("SIMULATED provider service; real pinned Kimi 2.3.3 + ACPX manager: 7 native model requests with provider auth intact, exact create/resume instruction suffix, native UUID start/end separates pre-tool commentary from final text despite reused model response IDs, actual provider projection yields toolUse/stop boundaries, two MCP JSON/result round trips including terminal {}, native Bash excludes provider/private credentials and retains the assigned task variable and exact owned Runner notification paths after actual configured-environment projection rejected forged task overrides, rejected Write with no file, typed provider failure, owned process closure; zero external model calls");
-    if (process.env.PAPERCLIP_TEST_KIMI_LIFECYCLE_PEER === "1") {
+    if (process.env.ORCHESTRATOR_TEST_KIMI_LIFECYCLE_PEER === "1") {
       const { readProcessTable, observeDescendantProcessTree } = await tsImport("../../../tests/runner-e2e/process-tree.ts", import.meta.url);
       const bounded = async (promise, label, milliseconds = 5_000) => {
         let timer;

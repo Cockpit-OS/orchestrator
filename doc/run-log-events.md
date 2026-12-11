@@ -7,7 +7,7 @@ event needs no operator endpoint.
 
 ## Startup reuse evidence
 
-`run.startup.reuse` uses schema `paperclip.startup-reuse.v1`. Each receipt names
+`run.startup.reuse` uses schema `orchestrator.startup-reuse.v1`. Each receipt names
 one layer: `environment` (the lease), `workspace`, `runner`, `provider_process`,
 or `provider_session`. Its state is `reused`, `fresh`, `unknown`, or
 `not_applicable`. Reasons use a closed set: `verified_reuse`, `created`,
@@ -94,7 +94,7 @@ earlier output timing. The event contains no text or provider identifiers.
 
 ## Speed budget breaches
 
-`run.performance.budget_exceeded` (schema `paperclip.run-performance-budget.v1`,
+`run.performance.budget_exceeded` (schema `orchestrator.run-performance-budget.v1`,
 level `warn`) records one native run that exceeded its p95 speed budget. The
 budgets come from the Phase 0 local baseline and are listed in
 `doc/plans/2026-11-07-durable-ownership-and-reconciliation.md` ("Speed budgets").
@@ -143,7 +143,7 @@ They also become native Observability spans only with an operator OTLP endpoint.
 - `runner.runtime.stage`: controller-side launch preparation before the Runner
   process exists (runtime context, provider home, launch profiles; on resume, the
   durable-state checks and authority rotation as well).
-- `runner.process.launch`: from spawning `paperclip-runnerd` until its first
+- `runner.process.launch`: from spawning `orchestrator-runnerd` until its first
   authenticated connection to the PRP control plane. An exact adoption of a live
   Runner records no launch, so this span keeps meaning a fresh Runner process
   (see startup reuse above).
@@ -162,7 +162,7 @@ spans. They are not Telemetry.
 ## Native PRP Run-Log Events
 
 Provider startup command failures and failed provider turns can carry a
-`providerFailure` cause with schema `paperclip.provider-failure.v1`. The cause
+`providerFailure` cause with schema `orchestrator.provider-failure.v1`. The cause
 retains a normalized category, a bounded and redacted provider explanation, the
 startup/turn phase, and available status, code, request ID, or retry time. Provider
 adapters extract these fields; arbitrary exception objects, request bodies,
@@ -204,7 +204,7 @@ directory, redacts secrets in each patch, and bounds a patch to 32 KiB and one
 call to 32 files. Counts cover the whole patch even when the patch is shortened.
 Codex `fileChange` items produce these rows. Claude Edit and Write calls produce
 them from the ACP `diff` content. Codex `turn/diff/updated` also records the
-whole-turn diff as `workspace.change.updated` (`paperclip.workspace.diff.v1`).
+whole-turn diff as `workspace.change.updated` (`orchestrator.workspace.diff.v1`).
 The task chat shows each patch under its edit row. It ends the turn with the
 change set, or with one built from the edit rows when the harness reports no
 whole-turn diff.
@@ -283,7 +283,7 @@ restoring its plaintext into the checkpoint.
 PostgreSQL JSONB cannot represent NUL (U+0000), which can occur in command
 output such as Vite virtual-module paths. The run-event payload column uses a
 lossless storage codec for these events: the JSONB projection renders NUL as
-the literal `\u0000`, and the reserved `$paperclipRunEventJsonV1` field contains
+the literal `\u0000`, and the reserved `$orchestratorRunEventJsonV1` field contains
 the original serialized JSON as a doubly escaped string. Ordinary payloads
 retain their existing representation. Drizzle reads restore the exact stored
 payload before replay, hash validation, redaction, or API presentation. SQL
@@ -299,12 +299,12 @@ tickets, reconnect leases, authentication proofs, encryption keys, and raw
 credential material are never written to the run log.
 
 These records remain run-log events. They do not create an OpenTelemetry or
-Paperclip Telemetry export, and legacy adapters do not use this writer.
+Orchestrator Telemetry export, and legacy adapters do not use this writer.
 
 ## Semantic Settlement Diagnostics and Retry Logs
 
 When native tool arguments fail their authorized JSON Schema, the runner records
-`harness.diagnostic` with code `semantic_tool_denied` and `paperclipExecuted: false`.
+`harness.diagnostic` with code `semantic_tool_denied` and `orchestratorExecuted: false`.
 Its optional `inputSchemaGuidance` retains the same safe repair guidance sent to
 the provider: at most three authorized schema locations within 512 bytes.
 It includes no rejected arguments, submitted values, or unknown input keys.
@@ -727,7 +727,7 @@ Provider rate-limit windows use `provider.notice.recorded` with category
 (`_claude/rateLimit`) when it uses a subscription sign-in. The runner merges
 sparse Codex updates and records a notice only when the windows change. The
 notice has one `rateLimits` detail: a JSON snapshot with schema
-`paperclip.provider.rate_limits.v1` (windows with used percent and reset time,
+`orchestrator.provider.rate_limits.v1` (windows with used percent and reset time,
 credits, and the reached window). Chat does not show the notice. The server
 keeps the latest snapshot in the agent's runtime state under
 `providerRateLimits`, and the task properties pane shows it as the assignee's

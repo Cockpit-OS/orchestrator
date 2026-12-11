@@ -50,7 +50,7 @@ capability is unsupported; clients do not infer support from an adapter name.
 ## Harness credential updates
 
 `auth.credentials.updated` is a P0 runner event available in the v1, v2, and v3 event
-schemas. Its payload uses `paperclip.auth.credentials.updated.v1` and contains
+schemas. Its payload uses `orchestrator.auth.credentials.updated.v1` and contains
 only `provider`, `bindingId`, `revision`, and `detection`. No tokens, account
 identifiers, credential paths, or credential fingerprints are permitted.
 
@@ -143,10 +143,10 @@ callers cannot supply those identities in the payload. Recording activity does
 not independently verify the reported action or grant access to any resource.
 The event uses the ordinary durable outbox, acknowledgement and replay contract.
 
-Local clients capture an opaque context with `paperclip-runnerd notification-context`
+Local clients capture an opaque context with `orchestrator-runnerd notification-context`
 before an operation and invoke `record-activity CONTEXT NAMESPACE ACTIVITY_KEY`
 after success. Runner publishes its matching absolute executable as host-owned
-`PAPERCLIP_RUNTIME_NOTIFICATION_HELPER` and the stable endpoint descriptor path
-as `PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT`. Configured task environment cannot
+`ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER` and the stable endpoint descriptor path
+as `ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT`. Configured task environment cannot
 override either value. Context is invalidated on warm attachment and process
 recovery, so a caller cannot attribute a later completion to a different run.

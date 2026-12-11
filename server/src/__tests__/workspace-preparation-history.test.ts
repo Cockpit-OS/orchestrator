@@ -23,7 +23,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let directory: string;
   let fixture: Awaited<ReturnType<typeof createWorkspacePreparationHistoryFixture>>;
   beforeAll(async () => {
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     database = await startEmbeddedPostgresTestDatabase("workspace-preparation-history-regression-");
     db = createDb(database.connectionString);
     directory = await fs.mkdtemp(path.join(os.tmpdir(), "workspace-preparation-history-regression-"));
@@ -158,7 +158,7 @@ const support = await getEmbeddedPostgresTestSupport();
     let repositoryId: string | undefined;
     try {
       const repository = await request(app).post(`${endpoint}/repositories`).send({
-        repository: { kind: "url", url: "https://github.com/paperclip-synthetic/route-request" }, requestKey: randomUUID(),
+        repository: { kind: "url", url: "https://github.com/orchestrator-synthetic/route-request" }, requestKey: randomUUID(),
       }).expect(200);
       repositoryId = repository.body.operationId;
       expect(repository.body.kind).toBe("requires_next_admission");
@@ -216,7 +216,7 @@ const support = await getEmbeddedPostgresTestSupport();
   it("permits a current trusted repository request despite a historical anonymous-only root", async () => {
     const { queries, service } = record();
     const intent = await service.request({ companyId: fixture.companyId, issueId: fixture.issueId, actor: fixture.actor,
-      request: { repository: { kind: "url", url: "https://github.com/paperclip-synthetic/new-current-request" }, requestKey: randomUUID() } });
+      request: { repository: { kind: "url", url: "https://github.com/orchestrator-synthetic/new-current-request" }, requestKey: randomUUID() } });
     expect(intent.kind).toBe("requires_next_admission");
     expectNoHistory(queries);
     await db.delete(executionWorkspaceRepositories).where(eq(executionWorkspaceRepositories.id, intent.operationId));
@@ -224,7 +224,7 @@ const support = await getEmbeddedPostgresTestSupport();
 
   it("keeps current low-trust acquisition restrictions even though directory policy is retired", async () => {
     const intent = await executionWorkspaceRepositoryService(db).request({ companyId: fixture.companyId, issueId: fixture.issueId,
-      actor: fixture.actor, request: { repository: { kind: "url", url: "https://github.com/paperclip-synthetic/low-trust-request" },
+      actor: fixture.actor, request: { repository: { kind: "url", url: "https://github.com/orchestrator-synthetic/low-trust-request" },
         requestKey: randomUUID() } });
     await db.update(heartbeatRuns).set({ contextSnapshot: { issueId: fixture.issueId, executionPolicy: {
       trustPreset: "low_trust_review", authorizationPolicy: { trustPreset: "low_trust_review", trustBoundary: {

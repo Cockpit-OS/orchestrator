@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const reducedManuals = new Set([
   "You are an agent in an Orchestrator company.\n",
-  "You are an agent in a Paperclip company.\n",
+  "You are an agent in a Orchestrator company.\n",
 ]);
 const historicalSha256 = "e4d2375d722602cd744403292d99f6e6c9b7e8014d9cdfa6f9811ace03428e5f";
 

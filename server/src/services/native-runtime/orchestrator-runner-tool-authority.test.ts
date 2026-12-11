@@ -51,14 +51,14 @@ describe("OrchestratorRunnerToolAuthority", () => {
   const runId = "00000000-0000-4000-8000-000000000104";
 
   beforeEach(() => {
-    vi.stubEnv("PAPERCLIP_RUNNER_API_TOOLS_ENABLED", undefined);
-    vi.stubEnv("PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS", undefined);
+    vi.stubEnv("ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED", undefined);
+    vi.stubEnv("ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS", undefined);
   });
   afterEach(() => vi.unstubAllEnvs());
 
   beforeAll(async () => {
     temporary = await startRecoveryPostgres(
-      "paperclip-runner-tools-",
+      "orchestrator-runner-tools-",
     );
     db = createDb(temporary.connectionString);
     await db.insert(companies).values({
@@ -123,12 +123,12 @@ describe("OrchestratorRunnerToolAuthority", () => {
       const controllerAddress = controller.address();
       const callbackAddress = callback.address();
       if (!controllerAddress || typeof controllerAddress === "string" || !callbackAddress || typeof callbackAddress === "string") throw new Error("Expected owned TCP listeners");
-      vi.stubEnv("PAPERCLIP_AGENT_JWT_SECRET", "private-controller-test-secret");
-      vi.stubEnv("PAPERCLIP_RUNNER_API_TOOLS_ENABLED", "true");
-      vi.stubEnv("PAPERCLIP_API_URL", `http://127.0.0.1:${callbackAddress.port}`);
-      vi.stubEnv("PAPERCLIP_AUTH_PUBLIC_BASE_URL", "https://callback-only.example.test");
-      vi.stubEnv("PAPERCLIP_LISTEN_HOST", "127.0.0.1");
-      vi.stubEnv("PAPERCLIP_LISTEN_PORT", String(controllerAddress.port));
+      vi.stubEnv("ORCHESTRATOR_AGENT_JWT_SECRET", "private-controller-test-secret");
+      vi.stubEnv("ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED", "true");
+      vi.stubEnv("ORCHESTRATOR_API_URL", `http://127.0.0.1:${callbackAddress.port}`);
+      vi.stubEnv("ORCHESTRATOR_AUTH_PUBLIC_BASE_URL", "https://callback-only.example.test");
+      vi.stubEnv("ORCHESTRATOR_LISTEN_HOST", "127.0.0.1");
+      vi.stubEnv("ORCHESTRATOR_LISTEN_PORT", String(controllerAddress.port));
       vi.stubEnv("PORT", "3100");
       const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
         apiUrl: resolveLocalRuntimeApiUrl() });
@@ -138,7 +138,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       expect(result).toMatchObject({ ok: true, status: 200 });
       expect(privateRequests).toEqual([{ path: `/api/issues/${issueId}/work-products`, authenticated: true }]);
       expect(callbackRequests).toEqual([]);
-      expect(process.env.PAPERCLIP_API_URL).toBe(`http://127.0.0.1:${callbackAddress.port}`);
+      expect(process.env.ORCHESTRATOR_API_URL).toBe(`http://127.0.0.1:${callbackAddress.port}`);
     } finally {
       await Promise.all([controller, callback].map(server => new Promise<void>((resolve, reject) => {
         server.closeAllConnections();
@@ -149,7 +149,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
 
   it("registers pinned connector definitions without discovery and rejects revoked assignments at use", async () => {
     const connectorAssignments = connectorRuntime.connectorToolDefinitionsForSkills(new Set([
-      "paperclipai/paperclip/slack", "paperclipai/paperclip/browser-use-cloud", "custom/agentmail",
+      "cockpit-os/orchestrator/slack", "cockpit-os/orchestrator/browser-use-cloud", "custom/agentmail",
     ]));
     expect(connectorAssignments).toHaveLength(1);
     const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId, connectorAssignments });
@@ -170,7 +170,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       { tool: "get_agent", callId: "t06-spliced-read", arguments: { actorId: spliced } },
     ]) {
       const error = await authority.execute(call).then(() => null, (failure: Error) => failure);
-      expect(error?.message).toMatch(/^paperclip_runner_agent_not_found: /);
+      expect(error?.message).toMatch(/^orchestrator_runner_agent_not_found: /);
       expect(error?.message).toContain(spliced);
       expect(error?.message).toContain(`Chaos claude (${claudeId})`);
       expect(error?.message).toContain("list_agents");
@@ -178,11 +178,11 @@ describe("OrchestratorRunnerToolAuthority", () => {
     const recovered = await authority.recover({ tool: "get_agent", callId: "t06-spliced-recovered", arguments: { actorId: spliced } });
     expect(recovered).toMatchObject({ isError: true });
     const text = JSON.stringify(recovered);
-    expect(text).toContain("paperclip_runner_agent_not_found: ");
+    expect(text).toContain("orchestrator_runner_agent_not_found: ");
     expect(text).toContain(`Chaos claude (${claudeId})`);
     expect(text).toContain("list_agents");
     const created = await db.select({ id: issues.id }).from(issues).where(eq(issues.originId,
-      `paperclip-runner:create-task:${issueId}:t06-spliced`));
+      `orchestrator-runner:create-task:${issueId}:t06-spliced`));
     expect(created).toEqual([]);
     await db.delete(agents).where(eq(agents.id, claudeId));
   });
@@ -256,28 +256,28 @@ describe("OrchestratorRunnerToolAuthority", () => {
         callId: "hidden",
         arguments: {},
       }),
-    ).rejects.toThrow("paperclip_runner_tool_not_advertised");
+    ).rejects.toThrow("orchestrator_runner_tool_not_advertised");
     await expect(
       authority.execute({
         tool: "list_chat_attachments",
         callId: "historical-list-without-chat-binding",
         arguments: {},
       }),
-    ).rejects.toThrow("paperclip_runner_chat_attachment_binding_denied");
+    ).rejects.toThrow("orchestrator_runner_chat_attachment_binding_denied");
     await expect(
       authority.execute({
         tool: READ_CURRENT_WAKE_COMMENTS_TOOL_NAME,
         callId: "reader-without-bound-wake",
         arguments: {},
       }),
-    ).rejects.toThrow("paperclip_runner_tool_not_advertised");
+    ).rejects.toThrow("orchestrator_runner_tool_not_advertised");
     await expect(
       authority.execute({
         tool: READ_CHAT_ATTACHMENT_TOOL_NAME,
         callId: "attachment-read-without-run-scope",
         arguments: { sourceCommentId: randomUUID(), attachmentId: randomUUID() },
       }),
-    ).rejects.toThrow("paperclip_runner_chat_attachment_read_scope_unavailable");
+    ).rejects.toThrow("orchestrator_runner_chat_attachment_read_scope_unavailable");
   });
 
   it("keeps run-scoped reader declarations stable for resumed provider threads", () => {
@@ -337,8 +337,8 @@ describe("OrchestratorRunnerToolAuthority", () => {
       expect(reads.reduce((bytes, event) => bytes + Number(event.responseValueBytes), 0)).toBeLessThan(16 * 1024);
       expect((await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId)))[0]).toEqual(expanded);
       await db.update(agents).set({ status: "paused" }).where(eq(agents.id, agentId));
-      await expect(reader.execute(contextCall)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
-      await expect(reader.execute(apiCall)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+      await expect(reader.execute(contextCall)).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
+      await expect(reader.execute(apiCall)).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
     } finally {
       capture.flush();
       await observed.$client.end();
@@ -359,10 +359,10 @@ describe("OrchestratorRunnerToolAuthority", () => {
     const expectedContext = await authority.execute(contextCall), expectedApi = await authority.execute(apiCall);
     const [original] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
     const payload = "retained-launch-rendering🙂".repeat(8192);
-    const context = { ...original.contextSnapshot, executionContinuation: { savedInput: payload }, paperclipTaskMarkdown: payload,
-      paperclipTaskMarkdownCompact: payload, paperclipTaskMarkdownAssignment: payload, paperclipTaskMarkdownAssignmentCompact: payload,
-      paperclipWorkspace: { savedInput: payload }, paperclipEnvironment: { savedInput: payload },
-      paperclipContinuationSummary: payload, paperclipWakeComment: payload, paperclipWake: { retainedPayload: payload } };
+    const context = { ...original.contextSnapshot, executionContinuation: { savedInput: payload }, orchestratorTaskMarkdown: payload,
+      orchestratorTaskMarkdownCompact: payload, orchestratorTaskMarkdownAssignment: payload, orchestratorTaskMarkdownAssignmentCompact: payload,
+      paperclipWorkspace: { savedInput: payload }, orchestratorEnvironment: { savedInput: payload },
+      orchestratorContinuationSummary: payload, orchestratorWakeComment: payload, paperclipWake: { retainedPayload: payload } };
     await db.update(heartbeatRuns).set({ contextSnapshot: context }).where(eq(heartbeatRuns.id, runId));
     const [expanded] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
     const observed = createDb(temporary!.connectionString), events: Array<Record<string, unknown>> = [], now = Date.now();
@@ -379,8 +379,8 @@ describe("OrchestratorRunnerToolAuthority", () => {
       expect(actualApi).toEqual(expectedApi);
       expect((await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId)))[0]).toEqual(expanded);
       await db.update(heartbeatRuns).set({ status: "cancelled" }).where(eq(heartbeatRuns.id, runId));
-      await expect(reader.execute(contextCall)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
-      await expect(reader.execute(apiCall)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+      await expect(reader.execute(contextCall)).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
+      await expect(reader.execute(apiCall)).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
     } finally {
       capture.flush(); await observed.$client.end();
       await db.update(heartbeatRuns).set({ contextSnapshot: original.contextSnapshot, status: original.status }).where(eq(heartbeatRuns.id, runId));
@@ -388,7 +388,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
   });
 
   it("checks the current full wake before mail actions while ordinary tools omit its payload", async () => {
-    const connectorAssignments = connectorRuntime.connectorToolDefinitionsForSkills(new Set(["paperclipai/paperclip/agentmail"]));
+    const connectorAssignments = connectorRuntime.connectorToolDefinitionsForSkills(new Set(["cockpit-os/orchestrator/agentmail"]));
     const name = connectorAssignments.flatMap(assignment => assignment.tools).find(tool => tool.name.startsWith("agentmail_"))!.name;
     const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId, connectorAssignments });
     const [original] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
@@ -415,7 +415,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
         externalChatExecutionBound: true, issue: { ...wake.issue, status: "in_review" } } } }).where(eq(heartbeatRuns.id, runId));
       await expect(authority.execute(call)).rejects.toThrow("Restricted chat runs cannot use email actions");
       expect(dispatch).toHaveBeenCalledTimes(1);
-      for (const context of [{ issueId, source: "chat:github" }, { issueId, paperclipExternalChatQuestionResponse: true }]) {
+      for (const context of [{ issueId, source: "chat:github" }, { issueId, orchestratorExternalChatQuestionResponse: true }]) {
         await db.update(heartbeatRuns).set({ contextSnapshot: context }).where(eq(heartbeatRuns.id, runId));
         await expect(authority.execute(call)).rejects.toThrow("Restricted chat runs cannot use email actions");
         expect(dispatch).toHaveBeenCalledTimes(1);
@@ -457,7 +457,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       const expected = [
         { id: commentIds[0], authorAgentId: null, authorUserId: "board-user", origin: "comment", body: "Check the configuration." },
         { id: commentIds[1], authorAgentId: agentId, authorUserId: null, origin: "fast_response",
-          body: "[Paperclip acknowledgement; not agent work] I will check the configuration." },
+          body: "[Orchestrator acknowledgement; not agent work] I will check the configuration." },
         { id: commentIds[2], authorAgentId: agentId, authorUserId: null, origin: "comment",
           body: "Verified the configuration: two settings need updates." },
       ];
@@ -514,7 +514,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
         { id: commentIds[0], sourceTrust: quarantine,
           body: lowTrustReader ? "QUARANTINED legacy history canary" : LOW_TRUST_QUARANTINED_BODY },
         { id: commentIds[1], origin: "fast_response", sourceTrust: quarantine,
-          body: `[Paperclip acknowledgement; not agent work] ${lowTrustReader ? "QUARANTINED acknowledgement canary" : LOW_TRUST_QUARANTINED_BODY}` },
+          body: `[Orchestrator acknowledgement; not agent work] ${lowTrustReader ? "QUARANTINED acknowledgement canary" : LOW_TRUST_QUARANTINED_BODY}` },
         { id: commentIds[2], sourceTrust: promotion, body: "Reviewed and promoted summary" },
         { id: commentIds[3], sourceTrust: null, body: "Trusted coordination message" },
       ] });
@@ -557,7 +557,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       expect(await search({ statuses: ["blocked"], limit: 200 })).toMatchObject({ tasks: ids.slice(200).map(id => ({ id })), returnedCount: 5, hasMore: false });
       expect(await search({})).toMatchObject({ limit: 50, returnedCount: 50, hasMore: true });
       expect((await search({ limit: 200, cursor: ids[199]!.toUpperCase() })).tasks.map(task => task.id)).toEqual(ids.slice(200));
-      await expect(search({ cursor: "invalid" })).rejects.toThrow("paperclip_runner_tool_input_invalid");
+      await expect(search({ cursor: "invalid" })).rejects.toThrow("orchestrator_runner_tool_input_invalid");
     } finally {
       await db.delete(issues).where(inArray(issues.id, [...ids, foreignId]));
       await db.delete(companies).where(eq(companies.id, foreignCompanyId));
@@ -622,16 +622,16 @@ describe("OrchestratorRunnerToolAuthority", () => {
   });
 
   it("advertises API tools by default and preserves direct-chat file tools when disabled", () => {
-    const previousEnabled = process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED;
+    const previousEnabled = process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED;
     const previousCompanies =
-      process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS;
+      process.env.ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS;
     const createAuthority = () =>
       new OrchestratorRunnerToolAuthority(db, {
         companyId,
         agentId,
         issueId,
         runId,
-        workspaceRoot: "/tmp/paperclip-runner-tools",
+        workspaceRoot: "/tmp/orchestrator-runner-tools",
         executionTargetKind: "local",
       });
     const requiredChatFileTools = [
@@ -641,8 +641,8 @@ describe("OrchestratorRunnerToolAuthority", () => {
     ];
 
     try {
-      delete process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED;
-      delete process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS;
+      delete process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED;
+      delete process.env.ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS;
       const defaultNames = createAuthority()
         .definitions()
         .map((tool) => tool.name);
@@ -653,8 +653,8 @@ describe("OrchestratorRunnerToolAuthority", () => {
       expect(defaultNames).toContain("call_api");
       expect(defaultNames).toContain("hire_agent");
 
-      process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED = "true";
-      process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS = companyId;
+      process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED = "true";
+      process.env.ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS = companyId;
       const enabledNames = createAuthority()
         .definitions()
         .map((tool) => tool.name);
@@ -672,7 +672,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       expect(hireSchema.properties).not.toHaveProperty("adapterConfig");
       expect(hireSchema.properties).not.toHaveProperty("env");
 
-      process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED = "false";
+      process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED = "false";
       const disabledNames = createAuthority().definitions().map((tool) => tool.name);
       expect(disabledNames).toEqual(expect.arrayContaining(requiredChatFileTools));
       for (const name of ["search_api", "call_api", "hire_agent"]) {
@@ -680,25 +680,25 @@ describe("OrchestratorRunnerToolAuthority", () => {
       }
     } finally {
       if (previousEnabled === undefined) {
-        delete process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED;
+        delete process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED;
       } else {
-        process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED = previousEnabled;
+        process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED = previousEnabled;
       }
       if (previousCompanies === undefined) {
-        delete process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS;
+        delete process.env.ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS;
       } else {
-        process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS = previousCompanies;
+        process.env.ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS = previousCompanies;
       }
     }
   });
 
   it("dispatches hire_agent with fixed caller context and replays its API receipt", async () => {
-    const previousEnabled = process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED;
-    const previousCompanies = process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS;
-    const previousSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = "hire-agent-test-secret";
-    process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED = "true";
-    process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS = companyId;
+    const previousEnabled = process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED;
+    const previousCompanies = process.env.ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS;
+    const previousSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = "hire-agent-test-secret";
+    process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED = "true";
+    process.env.ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS = companyId;
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify({ id: randomUUID(), status: "active" }), {
         status: 201,
@@ -748,17 +748,17 @@ describe("OrchestratorRunnerToolAuthority", () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     } finally {
       fetchMock.mockRestore();
-      if (previousEnabled === undefined) delete process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED;
-      else process.env.PAPERCLIP_RUNNER_API_TOOLS_ENABLED = previousEnabled;
-      if (previousCompanies === undefined) delete process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS;
-      else process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS = previousCompanies;
-      if (previousSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET;
-      else process.env.PAPERCLIP_AGENT_JWT_SECRET = previousSecret;
+      if (previousEnabled === undefined) delete process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED;
+      else process.env.ORCHESTRATOR_RUNNER_API_TOOLS_ENABLED = previousEnabled;
+      if (previousCompanies === undefined) delete process.env.ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS;
+      else process.env.ORCHESTRATOR_RUNNER_API_TOOLS_COMPANY_IDS = previousCompanies;
+      if (previousSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+      else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = previousSecret;
     }
   });
 
   it("dispatches cross-task Markdown documents that pass route validation and persist revisions", async () => {
-    vi.stubEnv("PAPERCLIP_AGENT_JWT_SECRET", "document-test-secret");
+    vi.stubEnv("ORCHESTRATOR_AGENT_JWT_SECRET", "document-test-secret");
     const taskId = randomUUID();
     await db.insert(issues).values({ id: taskId, companyId, title: "Cross-task document target", status: "todo" });
     const service = documentService(db);
@@ -929,7 +929,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       : {
           version: 1,
           questionSet: {
-            schema: "paperclip.question_set.v1",
+            schema: "orchestrator.question_set.v1",
             questions: [
               { id: "goal", prompt: "What should we accomplish?", answerMode: "text", required: true },
               ...(answerMode === "mixed" ? [{ id: "color", prompt: "Choose one color", answerMode: "single_select", required: true, options: questions[0].options }] : []),
@@ -1047,7 +1047,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
     const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
       dotRuntime: true, workspaceBridge: true, workspaceRoot: "/tmp/fixture-workspace" });
     try {
-      for (const contentRef of [".paperclip/.env", "nested/.PaPeRcLiP/config.json"]) {
+      for (const contentRef of [".orchestrator/.env", "nested/.OrChEsTrAtOr/config.json"]) {
         await expect(authority.execute({ tool: "register_deliverable", callId: contentRef, arguments: {
           idempotencyKey: contentRef, filename: "config.txt", title: "Config", contentType: "text/plain",
           byteSize: 10, sha256: "0".repeat(64), contentRef,
@@ -1076,14 +1076,14 @@ describe("OrchestratorRunnerToolAuthority", () => {
     expect(tools).toEqual(expect.arrayContaining(baseline));
     expect(tools.filter(tool => String(tool.name).startsWith("app_"))).toEqual([]);
     expect(tools.map(tool => tool.name)).toEqual(expect.arrayContaining([
-      "paperclip_search_assigned_tools", "paperclip_call_assigned_tool", "register_deliverable",
+      "orchestrator_search_assigned_tools", "orchestrator_call_assigned_tool", "register_deliverable",
     ]));
-    const call = { tool: "paperclip_search_assigned_tools", callId: "discover", arguments: { query: "Action 223" } };
+    const call = { tool: "orchestrator_search_assigned_tools", callId: "discover", arguments: { query: "Action 223" } };
     await expect(authority.execute(call)).resolves.toMatchObject({ tools: [expect.objectContaining({ description: "Action 223: Read a fixture" })] });
     listToolsForNamedGateway.mockClear();
     await db.update(heartbeatRuns).set({ status: "succeeded" }).where(eq(heartbeatRuns.id, runId));
     try {
-      await expect(authority.execute(call)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+      await expect(authority.execute(call)).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
       expect(listToolsForNamedGateway).not.toHaveBeenCalled();
     } finally {
       await db.update(heartbeatRuns).set({ status: "running" }).where(eq(heartbeatRuns.id, runId));
@@ -1111,7 +1111,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
     execute.mockClear();
     await db.update(heartbeatRuns).set({ status: "succeeded" }).where(eq(heartbeatRuns.id, runId));
     try {
-      await expect(authority.execute(call)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+      await expect(authority.execute(call)).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
       expect(execute).not.toHaveBeenCalled();
     } finally {
       await db.update(heartbeatRuns).set({ status: "running" }).where(eq(heartbeatRuns.id, runId));
@@ -1175,7 +1175,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
         bodySnippet: "Runner progress",
         identifier: "RNT-1",
         issueTitle: "Exercise real runner tools",
-        source: "paperclip_runner_protocol",
+        source: "orchestrator_runner_protocol",
       }),
     });
     await expect(
@@ -1183,7 +1183,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
         ...call,
         arguments: { body: "Changed", idempotencyKey: "progress-1" },
       }),
-    ).rejects.toThrow("paperclip_runner_tool_idempotency_conflict");
+    ).rejects.toThrow("orchestrator_runner_tool_idempotency_conflict");
   });
 
   it("creates checkbox interactions through the real interaction service", async () => {
@@ -1240,7 +1240,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
           prompt: "Use the same key for a different prompt.",
         },
       }),
-    ).rejects.toThrow("paperclip_runner_tool_idempotency_conflict");
+    ).rejects.toThrow("orchestrator_runner_tool_idempotency_conflict");
   });
 
   it("writes a real revisioned document and replays the mutation receipt", async () => {
@@ -1302,7 +1302,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
         entityType: "issue",
         details: expect.objectContaining({
           key: "plan",
-          source: "paperclip_runner_protocol",
+          source: "orchestrator_runner_protocol",
         }),
       }),
     ]);
@@ -1311,7 +1311,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
         ...call,
         arguments: { ...call.arguments, body: "Conflicting retry." },
       }),
-    ).rejects.toThrow("paperclip_runner_tool_idempotency_conflict");
+    ).rejects.toThrow("orchestrator_runner_tool_idempotency_conflict");
   });
 
   it("returns the exact accepted plan revision in task context", async () => {
@@ -1695,7 +1695,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
           title: "Conflicting title for the same caller key",
         },
       }),
-    ).rejects.toThrow("paperclip_runner_tool_idempotency_conflict");
+    ).rejects.toThrow("orchestrator_runner_tool_idempotency_conflict");
 
     const creationEvents = (await db.select().from(activityLog).where(eq(activityLog.entityId, prerequisiteId)))
       .filter(event => event.action === "issue.created");
@@ -1737,7 +1737,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
           assigneeActorId: foreignAgentId,
         },
       }),
-    ).rejects.toThrow("paperclip_runner_agent_not_found");
+    ).rejects.toThrow("orchestrator_runner_agent_not_found");
     await expect(
       retryAuthority.execute({
         tool: "create_task",
@@ -1815,7 +1815,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       .set({ assigneeAgentId: null })
       .where(eq(issues.id, guardedIssueId));
     await expect(authority.execute(mutation)).rejects.toThrow(
-      "paperclip_runner_tool_binding_not_authorized",
+      "orchestrator_runner_tool_binding_not_authorized",
     );
 
     await db
@@ -1827,7 +1827,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       .where(eq(issues.id, guardedIssueId));
     await expect(
       authority.execute({ ...mutation, callId: "replaced-run" }),
-    ).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+    ).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
 
     await db
       .update(issues)
@@ -1839,7 +1839,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       .where(eq(heartbeatRuns.id, guardedRunId));
     await expect(
       authority.execute({ ...mutation, callId: "terminal-run" }),
-    ).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+    ).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
 
     expect(
       await db
@@ -1909,7 +1909,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
         callId: "late",
         arguments: {},
       }),
-    ).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+    ).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
   });
 });
 

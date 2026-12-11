@@ -52,7 +52,7 @@ what runs it, what control plane it talks to, and whether this session is live.
    - `Real runnerd` — neutral chip with a live process dot (pulse while a runnerd session is
      attached; static gray when detached). Shown in `live` mode only; `fake`/`replay` show
      `In-process runner`.
-   - `Mock Paperclip` — amber chip, shown in **all** modes. Tooltip: "All issue records are
+   - `Mock Orchestrator` — amber chip, shown in **all** modes. Tooltip: "All issue records are
      mock. No real Orchestrator API is reachable."
 2. **Mode is data, not styling**: the root element carries `data-session-mode="live|fake|replay"`
    and the chips render from the server-reported session record. A session artifact with
@@ -74,7 +74,7 @@ what runs it, what control plane it talks to, and whether this session is live.
 ┌──────────────────────────────────────────────────────────────┬───────────────┐
 │ Issue header (sticky):                                       │               │
 │  MCK-31 · title · StatusBadge · PriorityIcon · assignee      │  Debug panel  │
-│  [Fake agent|Real Codex] [Real runnerd] [Mock Paperclip]     │  (collapsed   │
+│  [Fake agent|Real Codex] [Real runnerd] [Mock Orchestrator]     │  (collapsed   │
 │  run state · Scenario ▾ · Replay · Reset · Stop              │   by default; │
 ├──────────────────────────────────────────────────────────────┤   resizable   │
 │ Thread column (centered, max-width 760px, single column):    │   320–640px)  │
@@ -227,7 +227,7 @@ mock state, not from browser memory.
   rotates/clears session authority (Revision 4), and lands on a clean thread with a fresh
   `Turn 0` seeded context. Reset affects only the current browser session's scenario instance.
 - **Replay**: mode `replay` re-renders a recorded run from canonical events. Composer
-  `disabled` (`Replay is read-only`), identity chip row shows `Replay` + `Mock Paperclip`,
+  `disabled` (`Replay is read-only`), identity chip row shows `Replay` + `Mock Orchestrator`,
   and a top progress strip allows step/next-turn/play-all with a deterministic `?at=<ordinal>`
   deep-link parameter. Replay of a `fake` recording must still be labeled as fake-derived
   (chip `Replay · fake source`) so replay evidence can never satisfy a live criterion.
@@ -334,7 +334,7 @@ Follow the Orchestrator design language without importing the product `ui/` pack
 ### 10.2 Required matrix (12 slugs × 2 viewports = 24 PNGs)
 
 Viewports: desktop `1440×900`, mobile `390×844`. Output path:
-`.paperclip-local/evidence/capability/ui/<slug>--<desktop|mobile>.png` (package-local). Every capture
+`.orchestrator-local/evidence/capability/ui/<slug>--<desktop|mobile>.png` (package-local). Every capture
 also asserts `scrollWidth <= clientWidth` on the scrolling element at 390×844.
 
 | Slug | Seeded state | Must be visible |
@@ -359,7 +359,7 @@ locale-dependent renders from fixture data.
 ### 10.3 Evidence naming
 
 Per-eval-case evidence (7F/7K scope) reuses `browserEvidenceRecipe` verbatim:
-`.paperclip-local/evidence/capability/cases/<group>/<case-id>--<viewport>.png`. The §10.2 matrix is
+`.orchestrator-local/evidence/capability/cases/<group>/<case-id>--<viewport>.png`. The §10.2 matrix is
 the UI acceptance set; case evidence is additive and follows the same settle/determinism
 rules.
 

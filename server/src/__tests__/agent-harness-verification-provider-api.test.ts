@@ -15,7 +15,7 @@ import { environmentService } from "../services/environments.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 
-const externalDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_PROVIDER_API_LIFECYCLE_TEST_DATABASE_URL");
+const externalDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_PROVIDER_API_LIFECYCLE_TEST_DATABASE_URL");
 const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 
 describe.skipIf(!support.supported)("Cursor Cloud API controller activation", () => {
@@ -35,10 +35,10 @@ describe.skipIf(!support.supported)("Cursor Cloud API controller activation", ()
 
   beforeAll(async () => {
     home = await mkdtemp(join(tmpdir(), "orchestrator-provider-api-lifecycle-"));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_MANAGED_CONFIG", undefined);
-    vi.stubEnv("PAPERCLIP_SETTING_DEFAULTS", undefined);
-    vi.stubEnv("PAPERCLIP_PUBLIC_URL", "https://callback.example.test");
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_MANAGED_CONFIG", undefined);
+    vi.stubEnv("ORCHESTRATOR_SETTING_DEFAULTS", undefined);
+    vi.stubEnv("ORCHESTRATOR_PUBLIC_URL", "https://callback.example.test");
     if (externalDatabaseUrl) await applyPendingMigrations(externalDatabaseUrl);
     database = externalDatabaseUrl ? { connectionString: externalDatabaseUrl, cleanup: async () => {} }
       : await startEmbeddedPostgresTestDatabase("orchestrator-provider-api-lifecycle-");
@@ -150,7 +150,7 @@ describe.skipIf(!support.supported)("Cursor Cloud API controller activation", ()
 
   it("does not grant API placement to an incomplete active profile", async () => {
     const agent = await saved("paperclip_runner", { ...config, model: "" });
-    await expect(agentHarnessVerificationService(db, {} as never).verify(agent)).rejects.toMatchObject({ code: "paperclip_runner_cursor_cloud_model_required" });
+    await expect(agentHarnessVerificationService(db, {} as never).verify(agent)).rejects.toMatchObject({ code: "orchestrator_runner_cursor_cloud_model_required" });
     expect(fetch).not.toHaveBeenCalled();
     await noComputerWork();
   });

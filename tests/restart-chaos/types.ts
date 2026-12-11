@@ -119,7 +119,7 @@ export interface ScheduledFault {
 }
 
 export interface WavePlan {
-  schema: "paperclip.restart-chaos.wave-plan/v1";
+  schema: "orchestrator.restart-chaos.wave-plan/v1";
   waveId: string;
   seed: number;
   createdAt: string;

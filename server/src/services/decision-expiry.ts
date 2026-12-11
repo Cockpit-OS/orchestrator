@@ -41,7 +41,7 @@ export function decisionExpiryService(db: Db, deliverContinuation: (id: string) 
     let expired = 0;
     if (signal?.aborted) return { expired };
     const errors: unknown[] = [];
-    const configuredBatchSize = Number(process.env.PAPERCLIP_DECISIONS_SWEEP_BATCH_SIZE ?? 100);
+    const configuredBatchSize = Number(process.env.ORCHESTRATOR_DECISIONS_SWEEP_BATCH_SIZE ?? 100);
     const batchSize = Number.isFinite(configuredBatchSize) ? Math.max(1, Math.trunc(configuredBatchSize)) : 100;
     const rows = await due(now, batchSize, recoveryCursor);
     for (const row of rows) {

@@ -53,7 +53,7 @@ describeEmbeddedPostgres("native runner restart recovery: preparation", () => {
       taskPrompt: "Continue the admitted work once.", provider: "codex",
       workspace: { id: fixture.runId, cwd: sandbox, repoUrl: null, repoRef: null, branchName: null },
       normalizedSessionId: fixture.native.normalizedSessionId, runtimeContext,
-      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
         contract: buildNativeCompletionContract(issue, { revision: contract.revision }) },
     });
     await fixture.db.update(heartbeatRuns).set({ runnerProfileJson: {
@@ -126,14 +126,14 @@ describeEmbeddedPostgres("native runner restart recovery: preparation", () => {
       expect(run).toMatchObject({ status: "running", nativeSessionId: fixture.native.normalizedSessionId });
       const [action] = await fixture.db.select().from(issueRecoveryActions).where(eq(issueRecoveryActions.sourceIssueId, fixture.issueId));
       expect(action).toMatchObject({ ownerType: "agent", ownerAgentId: agentId });
-      if (process.env.PAPERCLIP_TEST_DRAIN_CONTINUATION === "1") {
+      if (process.env.ORCHESTRATOR_TEST_DRAIN_CONTINUATION === "1") {
         const claim = claims[0];
         const root = join(runtimeRoot, `continued-${fixture.runId}`);
         const home = join(root, "codex-home");
         await mkdir(home, { recursive: true });
         const report = join(root, "result.json");
         const calls = join(root, "calls.log");
-        await writeFile(report, JSON.stringify({ schema: "paperclip.run_result.v1", reportedWorkDisposition: "done",
+        await writeFile(report, JSON.stringify({ schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done",
           summary: "Admitted work completed after controller restart.", completionClaim: {
             contractRevision: execution.completionContract.contract.revision, objectiveSatisfied: true,
             criteria: execution.completionContract.contract.criteria.map(criterion => ({ criterionId: criterion.id,
@@ -184,7 +184,7 @@ describeEmbeddedPostgres("native runner restart recovery: preparation", () => {
       taskPrompt: "Prepare a fresh execution.", provider: "codex",
       workspace: { id: fixture.runId, cwd: runtimeRoot, repoUrl: null, repoRef: null, branchName: null },
       normalizedSessionId: fixture.native.normalizedSessionId, runtimeContext: nativeRuntimeContextFixture(),
-      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "paperclip.run-result.v1",
+      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "orchestrator.run-result.v1",
         contract: { revision: "1", objective: "Prepare once", criteria: [{ id: "objective", requirement: "Retain ownership" }] } },
     });
     // Stop at the provider boundary after checking ownership; no harness is launched.

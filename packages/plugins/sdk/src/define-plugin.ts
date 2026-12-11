@@ -3,7 +3,7 @@ import type { PluginEnvironmentTaskParams, PluginEnvironmentTaskResult } from ".
 import type { AgentLifecycleRequest, AgentLifecycleResult } from "@cockpit-orchestrator/shared";
 import type { AiConnectionRouterRequest, AiConnectionRouterResult } from "@cockpit-orchestrator/shared";
 /**
- * `definePlugin` — the top-level helper for authoring a Paperclip plugin.
+ * `definePlugin` — the top-level helper for authoring a Orchestrator plugin.
  *
  * Plugin authors call `definePlugin()` and export the result as the default
  * export from their worker entrypoint. The host imports the worker module,
@@ -347,7 +347,7 @@ export interface PluginDefinition {
   onApiRequest?(input: PluginApiRequestInput): Promise<PluginApiResponse>;
 
   /**
-   * Called when Paperclip scans issue/comment/document content and asks this
+   * Called when Orchestrator scans issue/comment/document content and asks this
    * plugin whether any sanitized URL candidates belong to its external object
    * providers. The host has already stripped URL userinfo, query strings, and
    * fragments unless provider-safe identity components were explicitly hashed.
@@ -378,7 +378,7 @@ export interface PluginDefinition {
   onRouteAiConnection?(params: AiConnectionRouterRequest): Promise<AiConnectionRouterResult>;
 
   /**
-   * Called when Paperclip needs the current normalized status for one external
+   * Called when Orchestrator needs the current normalized status for one external
    * object owned by a manifest-declared provider.
    *
    * Requires `external.objects.read`.
@@ -566,7 +566,7 @@ export interface PluginDefinition {
 }
 
 // ---------------------------------------------------------------------------
-// PaperclipPlugin — the sealed object returned by definePlugin()
+// OrchestratorPlugin — the sealed object returned by definePlugin()
 // ---------------------------------------------------------------------------
 
 /**
@@ -577,7 +577,7 @@ export interface PluginDefinition {
  *
  * @see PLUGIN_SPEC.md §14 — SDK Surface
  */
-export interface PaperclipPlugin {
+export interface OrchestratorPlugin {
   /** The original plugin definition passed to `definePlugin()`. */
   readonly definition: PluginDefinition;
 }
@@ -587,14 +587,14 @@ export interface PaperclipPlugin {
 // ---------------------------------------------------------------------------
 
 /**
- * Define a Paperclip plugin.
+ * Define a Orchestrator plugin.
  *
  * Call this function in your worker entrypoint and export the result as the
  * default export. The host will import the module and call lifecycle methods
  * on the returned object.
  *
  * @param definition - Plugin lifecycle handlers
- * @returns A sealed `PaperclipPlugin` object for the host to consume
+ * @returns A sealed `OrchestratorPlugin` object for the host to consume
  *
  * @example
  * ```ts
@@ -616,6 +616,6 @@ export interface PaperclipPlugin {
  *
  * @see PLUGIN_SPEC.md §14.1 — Example SDK Shape
  */
-export function definePlugin(definition: PluginDefinition): PaperclipPlugin {
+export function definePlugin(definition: PluginDefinition): OrchestratorPlugin {
   return Object.freeze({ definition });
 }

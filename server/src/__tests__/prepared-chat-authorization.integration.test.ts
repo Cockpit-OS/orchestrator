@@ -16,7 +16,7 @@ describe("prepared bound-chat authorization", () => {
     conversationId: string, principalId: string, commentId: string, deliveryId: string, userId: string;
   const authorize = (handle: Db = db, ids = [commentId]) =>
     authorizeChatConversationForBoundRun(handle, binding, { ...context, wakeCommentIds: ids }, "read");
-  const denied = "paperclip_runner_chat_attachment_binding_denied";
+  const denied = "orchestrator_runner_chat_attachment_binding_denied";
   beforeAll(async () => {
     temporary = await startEmbeddedPostgresTestDatabase("prepared-chat-");
     db = createDb(temporary.connectionString);

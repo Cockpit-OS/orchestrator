@@ -388,7 +388,7 @@ export function actorMiddleware(db: Db, opts: ActorMiddlewareOptions): RequestHa
           url: req.originalUrl,
         });
         next(
-          unprocessable("X-Paperclip-Run-Id does not match signed agent JWT run_id", {
+          unprocessable("X-Orchestrator-Run-Id does not match signed agent JWT run_id", {
             code: "agent_jwt_run_id_mismatch",
             claimRunId: claims.run_id,
             headerRunId: normalizedRunIdHeader,
@@ -427,7 +427,7 @@ export function actorMiddleware(db: Db, opts: ActorMiddlewareOptions): RequestHa
             eq(heartbeatRuns.id, claims.run_id), eq(heartbeatRuns.companyId, claims.company_id), eq(heartbeatRuns.agentId, claims.sub),
           ));
           const execution = parseNativeExecutionInput(nativeRun?.nativeExecutionInput);
-          if (nativeRun?.status !== "running" || nativeRun.runtimeMode !== "native" || execution.schema !== "paperclip.native-execution-input.v8"
+          if (nativeRun?.status !== "running" || nativeRun.runtimeMode !== "native" || execution.schema !== "orchestrator.native-execution-input.v8"
             || execution.binding.runId !== claims.run_id || execution.binding.agentId !== claims.sub || execution.binding.companyId !== claims.company_id
             || await museRunnerBroker(db).authorizingUserIdForBinding(execution.provider.binding) !== claims.authorizing_user_id) {
             throw new Error("Muse internal tool authority mismatch");
@@ -590,20 +590,20 @@ async function resolveCloudTenantActorOnce(
   db: Db,
   req: CloudActorHeaderSource,
 ): Promise<Express.Request["actor"] | null> {
-  const expectedToken = process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN?.trim();
+  const expectedToken = process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN?.trim();
   if (!expectedToken) return null;
 
-  const token = req.header("x-paperclip-cloud-tenant-token")?.trim();
+  const token = req.header("x-orchestrator-cloud-tenant-token")?.trim();
   if (!token || !constantTimeStringEqual(token, expectedToken)) return null;
 
-  const userId = requiredCloudHeader(req, "x-paperclip-cloud-user-id");
-  const userEmail = requiredCloudHeader(req, "x-paperclip-cloud-user-email").toLowerCase();
-  const stackId = requiredCloudHeader(req, "x-paperclip-cloud-stack-id");
-  const stackRole = stackMembershipRole(req.header("x-paperclip-cloud-stack-role"));
-  const userName = req.header("x-paperclip-cloud-user-name")?.trim() || userEmail;
-  const orchestratorCompanyId = req.header("x-paperclip-cloud-paperclip-company-id")?.trim();
+  const userId = requiredCloudHeader(req, "x-orchestrator-cloud-user-id");
+  const userEmail = requiredCloudHeader(req, "x-orchestrator-cloud-user-email").toLowerCase();
+  const stackId = requiredCloudHeader(req, "x-orchestrator-cloud-stack-id");
+  const stackRole = stackMembershipRole(req.header("x-orchestrator-cloud-stack-role"));
+  const userName = req.header("x-orchestrator-cloud-user-name")?.trim() || userEmail;
+  const orchestratorCompanyId = req.header("x-orchestrator-cloud-orchestrator-company-id")?.trim();
   const orchestratorCompanyName = req
-    .header("x-paperclip-cloud-paperclip-company-name")
+    .header("x-orchestrator-cloud-orchestrator-company-name")
     ?.trim();
   const companyId = cloudTenantCompanyId(stackId);
   const companyName = orchestratorCompanyName || humanizeCloudStackSlug(stackId);
@@ -651,8 +651,8 @@ async function resolveCloudTenantActorOnce(
     if (orchestratorCompanyName) {
       await repairCloudTenantCompanyName(db, {
         companyId,
-        paperclipCompanyId: orchestratorCompanyId,
-        paperclipCompanyName: orchestratorCompanyName,
+        orchestratorCompanyId: orchestratorCompanyId,
+        orchestratorCompanyName: orchestratorCompanyName,
         now,
       });
     }
@@ -775,7 +775,7 @@ function cloudTenantCompanyId(stackId: string): string {
 export function humanizeCloudStackSlug(stackId: string): string {
   const slug = stackId
     .trim()
-    .replace(/^paperclip-stack-/i, "")
+    .replace(/^orchestrator-stack-/i, "")
     .replace(/^stack-/i, "");
   const displayName = slug
     .split(/[-_]+/)
@@ -787,15 +787,15 @@ export function humanizeCloudStackSlug(stackId: string): string {
 
 export function isKnownBadCloudCompanyName(
   name: string,
-  ids: { companyId: string; paperclipCompanyId?: string },
+  ids: { companyId: string; orchestratorCompanyId?: string },
 ): boolean {
   const normalized = name.trim();
   return (
-    /^paperclip-stack-.+/i.test(normalized) ||
-    /^stack-.+\s+paperclip$/i.test(normalized) ||
+    /^orchestrator-stack-.+/i.test(normalized) ||
+    /^stack-.+\s+orchestrator$/i.test(normalized) ||
     normalized === ids.companyId ||
-    (ids.paperclipCompanyId !== undefined &&
-      normalized === ids.paperclipCompanyId)
+    (ids.orchestratorCompanyId !== undefined &&
+      normalized === ids.orchestratorCompanyId)
   );
 }
 
@@ -803,8 +803,8 @@ async function repairCloudTenantCompanyName(
   db: Db,
   input: {
     companyId: string;
-    paperclipCompanyId?: string;
-    paperclipCompanyName: string;
+    orchestratorCompanyId?: string;
+    orchestratorCompanyName: string;
     now: Date;
   },
 ): Promise<void> {
@@ -818,7 +818,7 @@ async function repairCloudTenantCompanyName(
       !existing ||
       !isKnownBadCloudCompanyName(existing.name, {
         companyId: input.companyId,
-        paperclipCompanyId: input.paperclipCompanyId,
+        orchestratorCompanyId: input.orchestratorCompanyId,
       })
     ) {
       return;
@@ -826,7 +826,7 @@ async function repairCloudTenantCompanyName(
     await db.transaction(async (tx) => {
       const [updated] = await tx
         .update(companies)
-        .set({ name: input.paperclipCompanyName, updatedAt: input.now })
+        .set({ name: input.orchestratorCompanyName, updatedAt: input.now })
         .where(
           and(
             eq(companies.id, input.companyId),
@@ -850,7 +850,7 @@ async function repairCloudTenantCompanyName(
           source: "cloud_tenant_auth",
           reason: "legacy_machine_name_repair",
           previousName: existing.name,
-          name: input.paperclipCompanyName,
+          name: input.orchestratorCompanyName,
         },
       });
     });
@@ -912,7 +912,7 @@ function legacyProvisionedIssuePrefix(stackId: string): string {
 }
 
 /** The placeholder description that pre-name-derivation builds wrote. */
-const LEGACY_PROVISIONED_DESCRIPTION_PREFIX = "Provisioned by Paperclip Cloud for stack ";
+const LEGACY_PROVISIONED_DESCRIPTION_PREFIX = "Provisioned by Orchestrator Cloud for stack ";
 
 /**
  * One-time repair for companies claimed by a pre-name-derivation build.

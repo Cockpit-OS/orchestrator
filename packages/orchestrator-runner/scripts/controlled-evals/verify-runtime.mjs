@@ -37,7 +37,7 @@ export async function verifyControllerRuntime({ directory, sourceRevision, recei
   const receiptBytes = await readRegular(join(root, 'runtime.json'), RUNTIME_MAX_RECEIPT_BYTES);
   if (sha256(receiptBytes) !== receiptSha256) throw new Error('Runtime receipt digest mismatch');
   const receipt = JSON.parse(receiptBytes.toString('utf8'));
-  if (receipt.schema !== 'paperclip.runner-eval.controller-runtime/v1' || receipt.sourceRevision !== sourceRevision
+  if (receipt.schema !== 'orchestrator.runner-eval.controller-runtime/v1' || receipt.sourceRevision !== sourceRevision
       || receipt.nodeMajor !== 24 || !Number.isSafeInteger(receipt.payloadBytes) || receipt.payloadBytes < 1 || receipt.payloadBytes + receiptBytes.length > RUNTIME_MAX_BYTES
       || !receipt.files || typeof receipt.files !== 'object' || Array.isArray(receipt.files)
       || !Object.keys(receipt.files).length || Object.keys(receipt.files).length >= RUNTIME_MAX_FILES) throw new Error('Invalid runtime receipt');

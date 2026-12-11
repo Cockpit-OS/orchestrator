@@ -9,7 +9,7 @@ import { KIMI_DISTRIBUTION_CLOSURE_SHA256 as closures } from "../src/drivers/acp
 function fixture(profile, target) {
   const [platform, architecture] = target.split("-");
   const pending = profile.qualificationStatus === "pending";
-  return { schema: "paperclip-runner/remote-provider-pack/v1", payload: { target: { platform, architecture },
+  return { schema: "orchestrator-runner/remote-provider-pack/v1", payload: { target: { platform, architecture },
     [pending ? "candidateProviders" : "providers"]: { kimi: { version: profile.agentServerVersion,
       qualification: pending ? "pending" : "qualified", profileDigest: profile.commandDigest,
       closureDigest: `sha256:${closures[target]}`, path: `provider-assets/kimi/${target}`, sha256: `sha256:${"a".repeat(64)}` } } } };

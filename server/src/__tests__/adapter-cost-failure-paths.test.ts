@@ -50,7 +50,7 @@ describe("CLI adapter accounting on timeout", () => {
       const result = await execute({
         runId: "invalid-counter-run", agent: { id: "agent", companyId: "company", name: "Worker", adapterType: `${fixture.name}_local`, adapterConfig: {} },
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
-        config: { engine: "cli", command, cwd: dir, model: fixture.name === "opencode" ? "openai/test" : "gpt-6-astra", paperclipRuntimeSkills: [],
+        config: { engine: "cli", command, cwd: dir, model: fixture.name === "opencode" ? "openai/test" : "gpt-6-astra", orchestratorRuntimeSkills: [],
           env: { XDG_CONFIG_HOME: dir, OPENAI_API_KEY: "fixture", OPENCODE_ALLOW_ALL_MODELS: "1" } },
         context: {}, onLog: async () => {}, onUsage,
       });
@@ -78,7 +78,7 @@ describe("CLI adapter accounting on timeout", () => {
     const context: AdapterExecutionContext = {
       runId: "test-run", agent: { id: "test-agent", companyId: "test-company", name: "Accounting", adapterType: `${fixture.name}_local`, adapterConfig: {} },
       runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
-      config: { engine: "cli", command, cwd: dir, model: ["opencode", "pi"].includes(fixture.name) ? "openai/test" : fixture.name === "cursor" ? "gpt-5" : "test", paperclipRuntimeSkills: [],
+      config: { engine: "cli", command, cwd: dir, model: ["opencode", "pi"].includes(fixture.name) ? "openai/test" : fixture.name === "cursor" ? "gpt-5" : "test", orchestratorRuntimeSkills: [],
         env: { XDG_CONFIG_HOME: dir, OPENAI_API_KEY: "test-placeholder", ANTHROPIC_API_KEY: "test-placeholder", GEMINI_API_KEY: "test-placeholder", OPENCODE_ALLOW_ALL_MODELS: "1", CLAUDE_CONFIG_DIR: dir } },
       context: {}, onLog: async () => {}, onUsage,
     };
@@ -100,7 +100,7 @@ describe("CLI adapter accounting on timeout", () => {
       }
       for (const [kind, auth, biller] of [["openrouter", "api_key", "openrouter"], ["custom", "api_key", "unknown"], ["local", "none", "unknown"]]) {
         const routed = await execute({ ...context, config: { ...context.config,
-          managedAiRouting: { kind, auth }, env: { ...(context.config.env as object), OPENAI_API_KEY: "", PAPERCLIP_AI_PROVIDER_KEY: auth === "none" ? "" : "fixture" },
+          managedAiRouting: { kind, auth }, env: { ...(context.config.env as object), OPENAI_API_KEY: "", ORCHESTRATOR_AI_PROVIDER_KEY: auth === "none" ? "" : "fixture" },
         } });
         expect(routed).toMatchObject({ billingType: "api", biller, costUsd: null });
         expect(onUsage.mock.calls.at(-1)![0]).toMatchObject({ billingType: "api", biller, costUsd: null });
@@ -213,7 +213,7 @@ describe("CLI adapter accounting on timeout", () => {
       const result = await execute({
         runId: "tail-run", agent: { id: "test-agent", companyId: "test-company", name: "Accounting", adapterType: `${fixture.name}_local`, adapterConfig: {} },
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
-        config: { engine: "cli", command, cwd: dir, model: "anthropic/test", paperclipRuntimeSkills: [], env: { XDG_CONFIG_HOME: dir, ANTHROPIC_API_KEY: "fixture", OPENAI_BASE_URL: "https://unrelated-proxy.example/v1", OPENROUTER_API_KEY: "unrelated-key", OPENCODE_ALLOW_ALL_MODELS: "1" } },
+        config: { engine: "cli", command, cwd: dir, model: "anthropic/test", orchestratorRuntimeSkills: [], env: { XDG_CONFIG_HOME: dir, ANTHROPIC_API_KEY: "fixture", OPENAI_BASE_URL: "https://unrelated-proxy.example/v1", OPENROUTER_API_KEY: "unrelated-key", OPENCODE_ALLOW_ALL_MODELS: "1" } },
         context: {}, onLog: async () => {}, onUsage,
       });
       expect(result.usage).toMatchObject({ inputTokens: 40, outputTokens: 20, cachedInputTokens: 200 });
@@ -232,7 +232,7 @@ describe("CLI adapter accounting on timeout", () => {
     const result = await execute({
       runId: "test-run", agent: { id: "test-agent", companyId: "test-company", name: "Accounting", adapterType: `${fixture.name}_local`, adapterConfig: {} },
       runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
-      config: { engine: "cli", command, cwd: dir, model: ["opencode", "pi"].includes(fixture.name) ? "openai/test" : fixture.name === "cursor" ? "gpt-5" : "test", paperclipRuntimeSkills: [],
+      config: { engine: "cli", command, cwd: dir, model: ["opencode", "pi"].includes(fixture.name) ? "openai/test" : fixture.name === "cursor" ? "gpt-5" : "test", orchestratorRuntimeSkills: [],
         env: { XDG_CONFIG_HOME: dir, OPENAI_API_KEY: "test-placeholder", ANTHROPIC_API_KEY: "test-placeholder", GEMINI_API_KEY: "test-placeholder", MOONSHOT_API_KEY: "test-placeholder", OPENCODE_ALLOW_ALL_MODELS: "1", CLAUDE_CONFIG_DIR: dir } },
       context: {}, onLog: async () => {},
     });
@@ -307,8 +307,8 @@ describe("process adapter bootstrap accounting proof", () => {
     runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
     config, context: {}, onLog: async () => {},
   });
-  it.each([{}, { command: "/nonexistent-paperclip-accounting-command" },
-    { command: process.execPath, cwd: "/nonexistent-paperclip-accounting-directory" }])(
+  it.each([{}, { command: "/nonexistent-orchestrator-accounting-command" },
+    { command: process.execPath, cwd: "/nonexistent-orchestrator-accounting-directory" }])(
     "proves no provider work for a failure before spawn: %j", async (config) => {
       const { execute } = await import("../adapters/process/execute.js");
       const onSpawn = vi.fn();

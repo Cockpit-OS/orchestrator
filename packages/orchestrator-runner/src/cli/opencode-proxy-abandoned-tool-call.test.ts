@@ -135,7 +135,7 @@ describe("OpenCode proxy abandoned completion (driver + proxy wiring)", () => {
     await Promise.all(cleanup.splice(0).map(path => rm(path, { recursive: true, force: true })));
   });
 
-  it("withdraws a queued paperclip_finish feedback frame when its MCP client cancels", async () => {
+  it("withdraws a queued orchestrator_finish feedback frame when its MCP client cancels", async () => {
     const fixtureRoot = await mkdtemp(join(tmpdir(), "orchestrator-opencode-abandon-fixture-"));
     const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-abandon-"));
     const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-abandon-workspace-"));
@@ -174,9 +174,9 @@ describe("OpenCode proxy abandoned completion (driver + proxy wiring)", () => {
       // The MCP client times out and cancels the call it is waiting on.
       const sessionDir = (await readdir(root, { withFileTypes: true })).find(entry => entry.isDirectory())!.name;
       const config = JSON.parse(await readFile(join(root, sessionDir, "config/opencode/opencode.json"), "utf8"));
-      const cancel = await fetch(config.mcp.paperclip.url, {
+      const cancel = await fetch(config.mcp.orchestrator.url, {
         method: "POST",
-        headers: { ...config.mcp.paperclip.headers, "Content-Type": "application/json" },
+        headers: { ...config.mcp.orchestrator.headers, "Content-Type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId: Number(queuedCallId), reason: "Request timed out" } }),
       });
       expect(cancel.status).toBe(202);

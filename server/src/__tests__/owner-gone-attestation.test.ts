@@ -30,7 +30,7 @@ describe("board confirmation that an unrecorded owner stopped", () => {
 
   /** A run lease saved before holders were stamped, on an ephemeral server, after its run finished. */
   async function seed(holder: Record<string, unknown> | null = null) {
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true");
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID(), leaseId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Owner", issuePrefix: `O${companyId.slice(0, 6)}` });
     await db.insert(agents).values({ id: agentId, companyId, name: "Agent", adapterType: "codex_local", status: "idle" });

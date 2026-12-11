@@ -45,7 +45,7 @@ npx cockpit-orchestrator plugin install ./packages/plugins/examples/plugin-file-
 To uninstall:
 
 ```bash
-npx cockpit-orchestrator plugin uninstall paperclip-file-browser-example --force
+npx cockpit-orchestrator plugin uninstall orchestrator-file-browser-example --force
 ```
 
 **Local development notes:**

@@ -146,7 +146,7 @@ an external-reference secret:
   "name": "prod-stripe-key",
   "provider": "aws_secrets_manager",
   "managedMode": "external_reference",
-  "externalRef": "arn:aws:secretsmanager:us-east-1:123456789012:secret:paperclip/prod/stripe",
+  "externalRef": "arn:aws:secretsmanager:us-east-1:123456789012:secret:orchestrator/prod/stripe",
   "providerVersionRef": "version-id-or-label"
 }
 ```
@@ -172,7 +172,7 @@ credentials must not be stored in Orchestrator `company_secrets`.
 The equivalent CLI check is:
 
 ```sh
-npx paperclipai secrets doctor --company-id {companyId}
+npx cockpit-orchestrator secrets doctor --company-id {companyId}
 ```
 
 ## Provider Vaults
@@ -208,8 +208,8 @@ POST /api/companies/{companyId}/secret-provider-configs
   "isDefault": true,
   "config": {
     "region": "us-east-1",
-    "namespace": "paperclip",
-    "secretNamePrefix": "paperclip",
+    "namespace": "orchestrator",
+    "secretNamePrefix": "orchestrator",
     "kmsKeyId": "arn:aws:kms:us-east-1:123456789012:key/abcd-...",
     "environmentTag": "production"
   }
@@ -324,7 +324,7 @@ POST /api/companies/{companyId}/secrets
   "provider": "aws_secrets_manager",
   "providerConfigId": "<vault-uuid>",
   "managedMode": "external_reference",
-  "externalRef": "arn:aws:secretsmanager:us-east-1:123456789012:secret:paperclip/prod/stripe"
+  "externalRef": "arn:aws:secretsmanager:us-east-1:123456789012:secret:orchestrator/prod/stripe"
 }
 ```
 
@@ -459,7 +459,7 @@ The import response is row-level:
       "key": "stripe-production-key",
       "status": "imported",
       "reason": null,
-      "secretId": "<paperclip-secret-id>",
+      "secretId": "<orchestrator-secret-id>",
       "conflicts": []
     }
   ]
@@ -543,7 +543,7 @@ as declarations in the package manifest. Exports omit secret values, secret IDs,
 provider references, and encrypted provider material. Use:
 
 ```sh
-npx paperclipai secrets declarations --company-id {companyId}
+npx cockpit-orchestrator secrets declarations --company-id {companyId}
 ```
 
 to inspect the declarations that an export would emit before moving a package.

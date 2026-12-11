@@ -47,7 +47,7 @@ describe("committed native recovery notice lifecycle", () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), "native-recovery-notice-"));
     process.env.WORKSPACE_OPERATION_LOG_BASE_PATH = root;
-    const external = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_RECOVERY_NOTICE_TEST_DATABASE_URL");
+    const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_NATIVE_RECOVERY_NOTICE_TEST_DATABASE_URL");
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("native-recovery-notice-");
     db = createDb(external ?? temporary!.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Result commits", issuePrefix: `RC${randomUUID().slice(0, 6)}` });
@@ -92,7 +92,7 @@ describe("committed native recovery notice lifecycle", () => {
     const runId = randomUUID(), issueId = randomUUID(), contractId = randomUUID(), sourceInstanceId = randomUUID();
     await db.insert(issues).values({ id: issueId, companyId, title: "Commit accepted work", status: "in_progress", assigneeAgentId: agentId });
     await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "result-worker-v1", risk: "standard",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "result-worker-v1", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "result-worker-v1", objective: "Finish", criteria: [{ id: "objective", requirement: "Complete the task" }] },
       canonicalSha256: contractId, createdByActorType: "system", createdByActorId: "test" });
@@ -218,8 +218,8 @@ describe("committed native recovery notice lifecycle", () => {
   });
   it.each(["restore", "worktree"])("preserves %s suppression and settings activation", async mode => {
     const binding = await committed(); const pending = await notice(binding);
-    const runtimeEnv = mode === "restore" ? { PAPERCLIP_DATABASE_RESTORE_IN_PROGRESS: "true" }
-      : { PAPERCLIP_IN_WORKTREE: "true", PAPERCLIP_INSTANCE_ID: "notice-suppression-test" };
+    const runtimeEnv = mode === "restore" ? { ORCHESTRATOR_DATABASE_RESTORE_IN_PROGRESS: "true" }
+      : { ORCHESTRATOR_IN_WORKTREE: "true", ORCHESTRATOR_INSTANCE_ID: "notice-suppression-test" };
     const settings = instanceSettingsService(db, { runtimeEnv });
     if (mode === "worktree") await settings.updateExperimental({ enableWorktreeRunExecution: false });
     coordinator = createDeliveryWorkCoordinator({ owner: db, canRun: () => admitted, canReconcile: () => admitted,

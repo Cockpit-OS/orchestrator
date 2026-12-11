@@ -31,7 +31,7 @@ describe("historical ACPX profile decoding", () => {
       records: Array<{ path: string; originRevision: string; sha256: string; agent: keyof typeof QUALIFIED_ACPX_PROFILE_DATA;
         version: number; commandDigest: string; launchAuthority: boolean }>;
     };
-    expect(lineage.schema).toBe("paperclip.acpx-profile-history-lineage.v1");
+    expect(lineage.schema).toBe("orchestrator.acpx-profile-history-lineage.v1");
     expect(lineage.historicalDecodeOnly).toBe(true);
     expect(lineage.executionRequiresExactCurrentProfile).toBe(true);
     const reconciled = lineage.records.filter(record => [

@@ -17,7 +17,7 @@ export const RUNNER_GITHUB_LAUNCHER_VERSION = 1;
 
 /** Core's provider inputs. Executable paths and filesystem layout are supplied separately. */
 export interface RunnerProviderLaunchRequirements {
-  schema: "paperclip.runner.launch-requirements.v1";
+  schema: "orchestrator.runner.launch-requirements.v1";
   identity: DurableRecoveryIdentity;
   provider: NonNullable<CapabilityRunnerdCodexTransportOptions["provider"]>;
   model: string | null;
@@ -52,7 +52,7 @@ export function runnerProviderLaunchRequirements(
   instructions: string,
 ): RunnerProviderLaunchRequirements {
   const requirements: RunnerProviderLaunchRequirements = {
-    schema: "paperclip.runner.launch-requirements.v1",
+    schema: "orchestrator.runner.launch-requirements.v1",
     identity, provider: options.provider ?? "codex",
     model: typeof params.model === "string" ? params.model : null,
     instructions, runtimeContext,
@@ -68,7 +68,7 @@ export function runnerProviderLaunchRequirements(
     },
     approvalPolicy: params.approvalPolicy === "on-request" || params.approvalPolicy === "untrusted"
       ? params.approvalPolicy : "never",
-    readOnly: params.permissions === "paperclip-runner-workspace-read-only",
+    readOnly: params.permissions === "orchestrator-runner-workspace-read-only",
     preparedConversation: params.conversationMode === "prepared",
     includeCollaborationModeInstructions: (params.config as Record<string, unknown> | undefined)?.include_collaboration_mode_instructions !== false,
   };
@@ -406,8 +406,8 @@ const CODEX_COLLABORATION_RUNTIME_INSTRUCTIONS = `## Codex-style collaboration
 
 - Before the first tool call in a turn, send a brief commentary update describing the immediate work you are starting.
 - During tool-driven work, send concise commentary updates at meaningful transitions so the user can follow progress without opening raw logs.
-- Reserve \`report_progress\` for meaningful durable milestones on longer work. Do not call it merely to create a completion comment on a short run; Paperclip materializes the final assistant response as the durable completion comment.
-- Invoke the semantic completion tool exactly once before the final assistant response. After it succeeds, send one self-contained final response with the outcome and verification, then do not call another tool. The completion tool records task disposition; Paperclip keeps receiving your answer until the provider turn ends.`;
+- Reserve \`report_progress\` for meaningful durable milestones on longer work. Do not call it merely to create a completion comment on a short run; Orchestrator materializes the final assistant response as the durable completion comment.
+- Invoke the semantic completion tool exactly once before the final assistant response. After it succeeds, send one self-contained final response with the outcome and verification, then do not call another tool. The completion tool records task disposition; Orchestrator keeps receiving your answer until the provider turn ends.`;
 
 export function withCodexCollaborationRuntimeInstructions(
   instructions: string,

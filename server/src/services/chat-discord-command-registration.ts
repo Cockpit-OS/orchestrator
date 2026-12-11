@@ -23,7 +23,7 @@ const fenceSchema = z
   })
   .strict();
 const common = {
-  schema: z.literal("paperclip.discord.command-registration.v1"),
+  schema: z.literal("orchestrator.discord.command-registration.v1"),
   scope: scopeSchema,
   ownerId,
 };
@@ -102,8 +102,8 @@ export function discordOrchestratorCommandDefinition(publicOwnerId: string) {
     throw new Error("Invalid Discord command owner identifier");
   return {
     type: 1,
-    name: "paperclip",
-    description: `Paperclip session controls [pc:${publicOwnerId}]`,
+    name: "orchestrator",
+    description: `Orchestrator session controls [pc:${publicOwnerId}]`,
     options: [
       {
         type: 1,
@@ -157,7 +157,7 @@ export function createDiscordCommandRegistration(
   if (!parsed.success)
     throw new Error("Invalid Discord command registration scope");
   return freezeState({
-    schema: "paperclip.discord.command-registration.v1",
+    schema: "orchestrator.discord.command-registration.v1",
     scope: parsed.data,
     ownerId: randomBytes(16).toString("hex"),
     phase: "prepared",
@@ -285,7 +285,7 @@ function markedOwner(
 ): boolean {
   return (
     command.type === 1 &&
-    command.name === "paperclip" &&
+    command.name === "orchestrator" &&
     command.application_id === state.scope.applicationId &&
     command.guild_id === undefined &&
     command.description.endsWith(`[pc:${state.ownerId}]`)
@@ -510,7 +510,7 @@ export async function reconcileDiscordCommandRegistration(
         };
   }
   const namespace = commands.filter(
-    (command) => command.type === 1 && command.name === "paperclip",
+    (command) => command.type === 1 && command.name === "orchestrator",
   );
   if (namespace.length > 1)
     return { kind: "unavailable", reason: "invalid_response" };

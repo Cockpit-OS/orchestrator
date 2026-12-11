@@ -25,7 +25,7 @@ async function fixture(options: { readError?: Error; mutate?(agents: Row[], task
   const chat = { id: "chat", companyId: "company", title: `Chat with ${lead.name}`, assigneeAgentId: lead.id, conversationAgentId: lead.id,
     conversationUserId: "user", createdByUserId: "user", status: "in_review", conversationState: "waiting" };
   const run = { id: "lead-run", companyId: "company", agentId: lead.id, issueId: chat.id, status: "succeeded", runtimeMode: "native",
-    contextSnapshot: { source: "issue.comment", wakeCommentId: "user-comment", paperclipEnvironment: { id: "environment" } }, runnerProfileJson: { nativeExecutionInput: { provider: { kind: "opencode", model: "fixed-model" } } } };
+    contextSnapshot: { source: "issue.comment", wakeCommentId: "user-comment", orchestratorEnvironment: { id: "environment" } }, runnerProfileJson: { nativeExecutionInput: { provider: { kind: "opencode", model: "fixed-model" } } } };
   options.mutate?.(agents, tasks);
   if ((lead.runtimeConfig.aiConnection as Row).mode === "delegated") Object.assign(run.contextSnapshot,
     { aiConnection: { ...lead.runtimeConfig.aiConnection, responsibleUserId: "user" } });
@@ -219,7 +219,7 @@ it.each(["stale", "foreign", "truncated", "late-reply", "wrong-author", "activit
   const replyPolls = new Map<string, number>(), nativeReads = new Map<string, number>();
   const run = (id: string, issueId: string, agentId: string, metadata: Row = {}) => {
     const value = { id, companyId: "company", agentId, issueId, status: "succeeded", runtimeMode: "native",
-      contextSnapshot: { issueId, paperclipEnvironment: { id: "environment" }, aiConnection: fallback
+      contextSnapshot: { issueId, orchestratorEnvironment: { id: "environment" }, aiConnection: fallback
         ? { ...binding, ...(snapshot === "fallback-subscription-wrong-method" && agentId !== "lead" ? { method: "api_key" } : {}),
           mode: agentId === "lead" ? "delegated" : "responsible_user", responsibleUserId: "user" } : binding, ...metadata },
       runnerProfileJson: { nativeExecutionInput: { provider: { kind: provider, model: "fixed-model" } } } };

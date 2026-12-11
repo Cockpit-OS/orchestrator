@@ -1,12 +1,12 @@
 import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 
 const manifest: OrchestratorPluginManifestV1 = {
-  id: "paperclipai.plugin-orchestration-smoke-example",
+  id: "cockpit-orchestrator.plugin-orchestration-smoke-example",
   apiVersion: 1,
   version: "0.1.0",
   displayName: "Plugin Orchestration Smoke Example",
   description: "First-party smoke plugin that exercises Orchestrator orchestration-grade plugin APIs.",
-  author: "Paperclip",
+  author: "Orchestrator",
   categories: ["automation", "ui"],
   capabilities: [
     "api.routes.register",

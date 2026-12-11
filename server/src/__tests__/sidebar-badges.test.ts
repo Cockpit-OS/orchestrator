@@ -6,7 +6,7 @@ import { authorizationService } from "../services/authorization.js";
 import { getHeartbeatRunReadDecisions } from "../services/heartbeat-run-privacy.js";
 import { captureSidebarQueries, cleanupSidebarFixture, observedSidebarFailures, seedSidebarFixture, type BadgeOptions, type CapturedQuery } from "./helpers/sidebar-badges-fixture.js";
 
-const externalUrl = process.env.PAPERCLIP_SIDEBAR_TEST_DATABASE_URL;
+const externalUrl = process.env.ORCHESTRATOR_SIDEBAR_TEST_DATABASE_URL;
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describePostgres = support.supported ? describe : describe.skip;
 if (!support.supported) console.warn(`Skipping sidebar badge SQL tests: ${support.reason}`);

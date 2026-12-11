@@ -3,14 +3,14 @@ export type OrchestratorRunnerProvider =
 
 export type CodexPermissionMode = "never" | "on-request" | "untrusted";
 export type OpenCodePermissionMode = "allow" | "ask" | "deny";
-export type AcpxPermissionMode = "approve-all" | "approve-paperclip" | "approve-reads" | "deny-all";
+export type AcpxPermissionMode = "approve-all" | "approve-orchestrator" | "approve-reads" | "deny-all";
 
 export type OrchestratorRunnerPermissionMode =
   CodexPermissionMode | OpenCodePermissionMode | AcpxPermissionMode;
 
-export const PAPERCLIP_RUNNER_IDLE_TIMEOUT_DEFAULT_MS = 300_000;
-export const PAPERCLIP_RUNNER_IDLE_TIMEOUT_MAX_MS = 86_400_000;
-export const PAPERCLIP_RUNNER_DEFAULT_MODELS = {
+export const ORCHESTRATOR_RUNNER_IDLE_TIMEOUT_DEFAULT_MS = 300_000;
+export const ORCHESTRATOR_RUNNER_IDLE_TIMEOUT_MAX_MS = 86_400_000;
+export const ORCHESTRATOR_RUNNER_DEFAULT_MODELS = {
   codex: "gpt-6.1-sol",
   acpx: "claude-opus-5-5",
   opencode: "openrouter/deepseek/deepseek-v4-flash-0731",
@@ -45,7 +45,7 @@ export type OrchestratorRunnerPermissionCapability =
  * Runtime contracts validate the same native values again at the process
  * boundary; this catalog must remain browser-safe.
  */
-export const PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES = {
+export const ORCHESTRATOR_RUNNER_PERMISSION_CAPABILITIES = {
   codex: {
     configurable: true,
     configKey: "codexPermissionMode",
@@ -120,7 +120,7 @@ export const PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES = {
         description: "Approve ACPX operations without approval pauses.",
       },
       {
-        value: "approve-paperclip",
+        value: "approve-orchestrator",
         label: "Automatic Orchestrator actions",
         description:
           "Automatically run assigned Orchestrator planning and task tools, including reassignment. Company permissions and approval requirements still apply. Other operations require permission.",
@@ -159,7 +159,7 @@ export function resolveOrchestratorRunnerPermissionMode(
   provider: OrchestratorRunnerProvider,
   value: unknown,
 ): OrchestratorRunnerPermissionMode | "provider-managed" {
-  const capability = PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES[provider];
+  const capability = ORCHESTRATOR_RUNNER_PERMISSION_CAPABILITIES[provider];
   if (!capability.configurable) return capability.defaultMode;
   return capability.options.some((option) => option.value === value)
     ? (value as OrchestratorRunnerPermissionMode)
@@ -182,21 +182,21 @@ export function resolveOrchestratorRunnerCursorMode(
 }
 
 export function resolveOrchestratorRunnerModel(
-  provider: keyof typeof PAPERCLIP_RUNNER_DEFAULT_MODELS,
+  provider: keyof typeof ORCHESTRATOR_RUNNER_DEFAULT_MODELS,
   value: unknown,
 ): string {
   return typeof value === "string" && value.trim().length > 0
     ? value.trim()
-    : PAPERCLIP_RUNNER_DEFAULT_MODELS[provider];
+    : ORCHESTRATOR_RUNNER_DEFAULT_MODELS[provider];
 }
 
 export function resolveOrchestratorRunnerIdleTimeoutMs(value: unknown): number {
   return typeof value === "number" &&
     Number.isSafeInteger(value) &&
     value > 0 &&
-    value <= PAPERCLIP_RUNNER_IDLE_TIMEOUT_MAX_MS
+    value <= ORCHESTRATOR_RUNNER_IDLE_TIMEOUT_MAX_MS
     ? value
-    : PAPERCLIP_RUNNER_IDLE_TIMEOUT_DEFAULT_MS;
+    : ORCHESTRATOR_RUNNER_IDLE_TIMEOUT_DEFAULT_MS;
 }
 
 /**
@@ -241,8 +241,8 @@ export function orchestratorRunnerTransitionConfig(
       provider === previousProvider ? previousModel : undefined,
     ),
     ...(provider === "acpx" ? { acpxAgent: previousAdapterType === "grok_local" ? "grok" : previousAdapterType === "pi_local" ? "pi" : "claude" } : {}),
-    [PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES[provider].configKey]:
-      PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES[provider].defaultMode,
+    [ORCHESTRATOR_RUNNER_PERMISSION_CAPABILITIES[provider].configKey]:
+      ORCHESTRATOR_RUNNER_PERMISSION_CAPABILITIES[provider].defaultMode,
   };
   return orchestratorRunnerFollowsLifecycleDefault(converted) ? converted : { ...converted, lifecycleMode: "per_turn" };
 }
@@ -261,7 +261,7 @@ export function normalizeLegacyRunnerProvider(
 }
 
 /** Qualification is a release property, never an operator-configurable bypass. */
-export const PAPERCLIP_RUNNER_ACPX_PROFILES = Object.freeze([
+export const ORCHESTRATOR_RUNNER_ACPX_PROFILES = Object.freeze([
   { value: "grok", label: "Grok Build", qualified: true, credentialEnvironment: ["XAI_API_KEY"] },
   { value: "claude", label: "Claude", qualified: true, credentialEnvironment: ["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"] },
   { value: "cursor", label: "Cursor", qualified: true, credentialEnvironment: ["CURSOR_API_KEY", "CURSOR_AUTH_TOKEN"] },

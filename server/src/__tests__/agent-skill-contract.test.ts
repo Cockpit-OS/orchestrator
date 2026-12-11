@@ -31,8 +31,8 @@ describe("agent skill contract", () => {
       mode: "ephemeral",
       desiredSkills: [],
       entries: [{
-        key: "paperclipai/paperclip/paperclip",
-        runtimeName: "paperclip",
+        key: "cockpit-os/orchestrator/orchestrator",
+        runtimeName: "orchestrator",
         desired: true,
         managed: true,
         state: "configured",
@@ -41,7 +41,7 @@ describe("agent skill contract", () => {
     })).toMatchObject({
       adapterType: "claude_local",
       entries: [{
-        key: "paperclipai/paperclip/paperclip",
+        key: "cockpit-os/orchestrator/orchestrator",
         state: "configured",
       }],
     });

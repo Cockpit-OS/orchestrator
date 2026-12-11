@@ -33,7 +33,7 @@ async function verifyLiveRunnerAdoption(
   const pendingCompletion = toolHandlerOrder?.startsWith("completion-") === true;
   const completionPath = join(stateDirectory, "pending-completion.json");
   if (pendingCompletion) await writeFile(completionPath, JSON.stringify({
-    schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Completed the synthetic work",
+    schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Completed the synthetic work",
     completionClaim: { contractRevision: "1", objectiveSatisfied: true, criteria: [], remainingWork: [] },
     evidence: [], verification: [], attentionRequests: [], artifacts: [],
   }));
@@ -400,7 +400,7 @@ async function verifyLiveRunnerAdoption(
       }, { timeout: 5_000 });
       if (pendingCompletion) {
         expect(recoveredTool).not.toHaveBeenCalled();
-        expect(redispatchedTool).toHaveBeenCalledWith(expect.objectContaining({ params: expect.objectContaining({ tool: "paperclip_finish" }) }));
+        expect(redispatchedTool).toHaveBeenCalledWith(expect.objectContaining({ params: expect.objectContaining({ tool: "orchestrator_finish" }) }));
       } else expect(redispatchedTool).not.toHaveBeenCalled();
     }
     expect(adopted.evidence().runnerPid).toBe(runnerPid);

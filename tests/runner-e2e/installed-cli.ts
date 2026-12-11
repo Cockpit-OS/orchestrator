@@ -9,8 +9,8 @@ import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { CREDENTIAL_NAMES, type MatrixExecution } from "./types.js";
 
-export const installedCliKeys = ["PAPERCLIP_RUNNER_E2E_INSTALLED_CLI", "PAPERCLIP_RUNNER_E2E_INSTALLED_CLI_SHA256", "PAPERCLIP_RUNNER_E2E_INSTALLED_SERVER_ROOT", "PAPERCLIP_RUNNER_E2E_INSTALLED_SERVER_SHA256"] as const;
-const overrideKeys = ["PAPERCLIP_RUNNER_BINARY", "PAPERCLIP_RUNNER_REMOTE_BINARY_PATH", "PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH", "PAPERCLIP_RUNNER_ACPX_QUALIFICATION", "PAPERCLIP_ACPX_BUILTIN_ROOT", "PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", "PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST"] as const;
+export const installedCliKeys = ["ORCHESTRATOR_RUNNER_E2E_INSTALLED_CLI", "ORCHESTRATOR_RUNNER_E2E_INSTALLED_CLI_SHA256", "ORCHESTRATOR_RUNNER_E2E_INSTALLED_SERVER_ROOT", "ORCHESTRATOR_RUNNER_E2E_INSTALLED_SERVER_SHA256"] as const;
+const overrideKeys = ["ORCHESTRATOR_RUNNER_BINARY", "ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH", "ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH", "ORCHESTRATOR_RUNNER_ACPX_QUALIFICATION", "ORCHESTRATOR_ACPX_BUILTIN_ROOT", "ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", "ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST"] as const;
 const suites = new Set(["extended-harnesses", "pi-native", "pi-controls", "rich-acp-warm-continuity"]);
 const installedCodexCells = new Set([
   "first-task.runner-codex.local.task-card-accept",
@@ -67,8 +67,8 @@ async function readOwned(path: string, maximum: number): Promise<Buffer> {
 export async function verifyInstalledCli(env: NodeJS.ProcessEnv, executions: readonly MatrixExecution[]) {
   if (!usesInstalledCli(env)) return undefined;
   assertInstalledCliSelection(env, executions);
-  const entry = env.PAPERCLIP_RUNNER_E2E_INSTALLED_CLI!;
-  const serverRoot = env.PAPERCLIP_RUNNER_E2E_INSTALLED_SERVER_ROOT!;
+  const entry = env.ORCHESTRATOR_RUNNER_E2E_INSTALLED_CLI!;
+  const serverRoot = env.ORCHESTRATOR_RUNNER_E2E_INSTALLED_SERVER_ROOT!;
   for (const path of [entry, serverRoot]) if (!isAbsolute(path) || resolve(path) !== path || await realpath(path) !== path) throw new Error("Installed CLI proof paths must be canonical and unlinked");
   if (!entry.endsWith("/dist/index.js")) throw new Error("Installed CLI proof requires published dist/index.js");
   const cliRoot = resolve(dirname(entry), "..");
@@ -76,14 +76,14 @@ export async function verifyInstalledCli(env: NodeJS.ProcessEnv, executions: rea
   const manifest = findPackageJSON("@cockpit-orchestrator/server", pathToFileURL(entry));
   if (!manifest || await realpath(manifest) !== join(serverRoot, "package.json")) throw new Error("Installed CLI resolved a foreign server dependency");
   const server = JSON.parse((await readOwned(join(serverRoot, "package.json"), 65536)).toString());
-  if (cli.name !== "cockpit-orchestrator" || cli.bin?.paperclipai !== "./dist/index.js" || server.name !== "@cockpit-orchestrator/server" || typeof cli.version !== "string" || cli.version !== server.version || server.exports?.["."]?.import !== "./dist/index.js") throw new Error("Installed CLI/server public package identity differs");
+  if (cli.name !== "cockpit-orchestrator" || cli.bin?.cockpit-orchestrator !== "./dist/index.js" || server.name !== "@cockpit-orchestrator/server" || typeof cli.version !== "string" || cli.version !== server.version || server.exports?.["."]?.import !== "./dist/index.js") throw new Error("Installed CLI/server public package identity differs");
   const serverEntry = join(serverRoot, "dist/index.js");
   if (await realpath(serverEntry) !== serverEntry) throw new Error("Installed server entrypoint escapes its package");
   const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
   const cliSha256 = digest(await readOwned(entry, 64 * 1024 * 1024));
   const serverSha256 = digest(await readOwned(serverEntry, 16 * 1024 * 1024));
-  if (cliSha256 !== env.PAPERCLIP_RUNNER_E2E_INSTALLED_CLI_SHA256 || serverSha256 !== env.PAPERCLIP_RUNNER_E2E_INSTALLED_SERVER_SHA256) throw new Error("Installed CLI/server bytes differ from their reviewed pins");
-  return { schema: "paperclip.e2e.installed-cli-admission/v1", entry, cliRoot, cliSha256, serverRoot, serverEntry, serverSha256, version: cli.version, defaultRuntimeResolution: true, qualificationOverride: false };
+  if (cliSha256 !== env.ORCHESTRATOR_RUNNER_E2E_INSTALLED_CLI_SHA256 || serverSha256 !== env.ORCHESTRATOR_RUNNER_E2E_INSTALLED_SERVER_SHA256) throw new Error("Installed CLI/server bytes differ from their reviewed pins");
+  return { schema: "orchestrator.e2e.installed-cli-admission/v1", entry, cliRoot, cliSha256, serverRoot, serverEntry, serverSha256, version: cli.version, defaultRuntimeResolution: true, qualificationOverride: false };
 }
 
 export async function probeInstalledCodexStartup(input: {
@@ -118,7 +118,7 @@ export async function probeInstalledCodexStartup(input: {
   const home = join(directory, "home"), codexHome = join(directory, "codex-home"), workspace = join(directory, "workspace");
   for (const filename of [home, codexHome, workspace]) await mkdir(filename, { mode: 0o700 });
   const environment = { PATH: `${dirname(process.execPath)}:/usr/bin:/bin:/usr/sbin`, HOME: home, CODEX_HOME: codexHome,
-    TMPDIR: directory, LC_ALL: "C", TZ: "UTC", PAPERCLIP_RUNNER_NETWORK_ACCESS: "disabled" };
+    TMPDIR: directory, LC_ALL: "C", TZ: "UTC", ORCHESTRATOR_RUNNER_NETWORK_ACCESS: "disabled" };
   let session: any;
   let bundle: any;
   let cleanupConfirmed = false;
@@ -138,8 +138,8 @@ export async function probeInstalledCodexStartup(input: {
       sourceCodexHome: "", runnerBinary, codexCommand, codexArgs: args, closeGraceMs: 10000,
       lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } });
     const driver = new runtime.CodexAppServerDriver({
-      taskEnvelope: { schema: "paperclip.skillless_task.v1", objective: "Credential-free installed startup proof.",
-        completionContract: { revision: "installed-startup-v1", criteria: [] }, constraints: [], expectedResultSchema: "paperclip.run_result.v1" },
+      taskEnvelope: { schema: "orchestrator.skillless_task.v1", objective: "Credential-free installed startup proof.",
+        completionContract: { revision: "installed-startup-v1", criteria: [] }, constraints: [], expectedResultSchema: "orchestrator.run_result.v1" },
       model: "gpt-6.1-sol", conversationMode: "direct", requestedCollaborationMode: "plan", approvalPolicy: "never",
       includeCollaborationModeInstructions: false, dynamicTools: [], environment,
       transportFactory: () => bundle.transport, requireProviderSessionIdentity: true,
@@ -149,14 +149,14 @@ export async function probeInstalledCodexStartup(input: {
     const identity = session.ids();
     const evidence = bundle.evidence();
     if (event.value?.eventType !== "session.started" || event.value.payload?.context?.model !== "gpt-6.1-sol" ||
-      event.value.payload?.context?.sandbox?.permissionProfile?.id !== "paperclip-runner-workspace-read-only" ||
+      event.value.payload?.context?.sandbox?.permissionProfile?.id !== "orchestrator-runner-workspace-read-only" ||
       !identity.driverSessionId || !identity.providerSessionId || evidence.providerDriver !== "codex_app_server" ||
       !(evidence.runnerPid > 0) || !(evidence.codexPid > 0)) throw new Error("Installed Codex startup returned no matching native identity or read-only model context");
     await session.close({ reason: "credential-free installed startup complete" });
     session = undefined;
     if (!bundle.evidence().runnerExited) throw new Error("Installed Codex startup cleanup is incomplete");
     cleanupConfirmed = true;
-    return { schema: "paperclip.e2e.installed-codex-startup/v1", platform: `${process.platform}-${process.arch}`,
+    return { schema: "orchestrator.e2e.installed-codex-startup/v1", platform: `${process.platform}-${process.arch}`,
       runnerSha256, codexSha256, codexVersion, providerDriver: "codex_app_server", model: "gpt-6.1-sol",
       nativeSessionStarted: true, cleanupConfirmed: true, providerTurns: 0, credentialsUsed: false,
       defaultRuntimeResolution: true, reasoningEffortExercised: false };
@@ -178,7 +178,7 @@ export async function probeInstalledCodexStartup(input: {
       const evidence = bundle?.evidence();
       const bounded = (value: unknown) => String(value).replaceAll(directory, "[private-startup]").slice(0, 2000);
       const primaryMessage = bounded(startupFailure instanceof Error ? startupFailure.message : startupFailure);
-      const diagnostic = { schema: "paperclip.e2e.installed-codex-startup-failure/v1", platform: `${process.platform}-${process.arch}`,
+      const diagnostic = { schema: "orchestrator.e2e.installed-codex-startup-failure/v1", platform: `${process.platform}-${process.arch}`,
         runnerExited: evidence?.runnerExited ?? null, runnerExitCode: evidence?.runnerExitCode ?? null,
         runnerSignal: evidence?.runnerSignal ?? null,
         diagnostics: (Array.isArray(evidence?.diagnostics) ? evidence.diagnostics : []).slice(-16).map(bounded),

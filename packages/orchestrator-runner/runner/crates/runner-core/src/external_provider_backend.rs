@@ -593,7 +593,7 @@ impl ExternalCommandExecutor {
                     .as_str()
                     .ok_or_else(|| invalid("Dot tool name is missing"))?;
                 let args = op.input["arguments"].clone();
-                if matches!(tool, "paperclip_finish" | "paperclip_block")
+                if matches!(tool, "orchestrator_finish" | "orchestrator_block")
                     && state.runtime_inputs.values().any(|input| !input.consumed)
                 {
                     return Err(invalid(
@@ -746,7 +746,7 @@ impl ExternalCommandExecutor {
         }
         if matches!(
             result.operation_id.as_str(),
-            "paperclip_finish" | "paperclip_block"
+            "orchestrator_finish" | "orchestrator_block"
         ) && !result.is_error
             && result
                 .result
@@ -763,7 +763,7 @@ impl ExternalCommandExecutor {
                 .get("completionReport")
                 .cloned()
                 .unwrap_or_else(|| accepted_input.clone());
-            completion["schema"] = json!("paperclip.run_result.v1");
+            completion["schema"] = json!("orchestrator.run_result.v1");
             let schema: Value = serde_json::from_str(include_str!(
                 "../../../../protocol/schemas/result.schema.json"
             ))
@@ -1049,7 +1049,7 @@ mod tests {
     impl TestDirectory {
         fn new() -> Self {
             let p =
-                std::env::temp_dir().join(format!("paperclip-dot-test-{}", uuid::Uuid::new_v4()));
+                std::env::temp_dir().join(format!("orchestrator-dot-test-{}", uuid::Uuid::new_v4()));
             fs::create_dir(&p).unwrap();
             Self(p)
         }
@@ -1119,7 +1119,7 @@ mod tests {
             fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
         }
         let now = crate::durable::current_unix_ms().unwrap();
-        let tools = ["save_report", "paperclip_finish"]
+        let tools = ["save_report", "orchestrator_finish"]
             .into_iter()
             .map(|name| AuthorizedTool {
                 operation_id: name.into(),
@@ -1348,7 +1348,7 @@ mod tests {
         let dir = TestDirectory::new();
         let mut e = prepared(dir.path());
         accept(&mut e);
-        let result = json!({"schema":"paperclip.run_result.v1","reportedWorkDisposition":"done","summary":"Saved report",
+        let result = json!({"schema":"orchestrator.run_result.v1","reportedWorkDisposition":"done","summary":"Saved report",
             "completionClaim":{"contractRevision":"contract-1","objectiveSatisfied":true,"criteria":[{"criterionId":"criterion-1","status":"satisfied","evidenceRefs":[]}],"remainingWork":[]},
             "evidence":[],"verification":[],"attentionRequests":[],"artifacts":[]});
         assert!(e
@@ -1363,7 +1363,7 @@ mod tests {
             operation(
                 "completion-1",
                 "tool",
-                json!({"name":"paperclip_finish","arguments":result}),
+                json!({"name":"orchestrator_finish","arguments":result}),
             ),
         );
         assert!(e
@@ -1375,7 +1375,7 @@ mod tests {
         call(
             &mut e,
             "semantic_tool.result",
-            json!({"callId":"completion-1","operationId":"paperclip_finish","result":{"accepted":true},"isError":false}),
+            json!({"callId":"completion-1","operationId":"orchestrator_finish","result":{"accepted":true},"isError":false}),
         );
         call(
             &mut e,
@@ -1400,7 +1400,7 @@ mod tests {
             "completionClaim":{"contractRevision":"contract-1","objectiveSatisfied":true,"criteria":[{"criterionId":"criterion-1","status":"passed","evidenceRefs":[]}],"remainingWork":[]},
             "evidence":[],"verification":[]});
         let mut canonical = input.clone();
-        canonical["schema"] = json!("paperclip.run_result.v1");
+        canonical["schema"] = json!("orchestrator.run_result.v1");
         canonical["reportedWorkDisposition"] = json!("done");
         canonical["completionClaim"]["criteria"][0]["status"] = json!("satisfied");
         canonical["attentionRequests"] = json!([]);
@@ -1411,13 +1411,13 @@ mod tests {
             operation(
                 "completion-1",
                 "tool",
-                json!({"name":"paperclip_finish","arguments":input}),
+                json!({"name":"orchestrator_finish","arguments":input}),
             ),
         );
         call(
             &mut e,
             "semantic_tool.result",
-            json!({"callId":"completion-1","operationId":"paperclip_finish","result":{"accepted":true,"completionReport":canonical},"isError":false}),
+            json!({"callId":"completion-1","operationId":"orchestrator_finish","result":{"accepted":true,"completionReport":canonical},"isError":false}),
         );
         drop(e);
         let mut e = DotCommandExecutor::with_runner_config(dir.path(), &config(dir.path()));
@@ -1586,11 +1586,11 @@ mod tests {
         assert_assignment_authority_errors(ExternalProviderCodec::Dot, "Dot");
     }
     fn muse_question() -> Value {
-        json!({"schema":"paperclip.question_set.v1","questions":[{"id":"environment","prompt":"Which environment?","required":true,"answerMode":"single_select",
+        json!({"schema":"orchestrator.question_set.v1","questions":[{"id":"environment","prompt":"Which environment?","required":true,"answerMode":"single_select",
             "options":[{"id":"prod","label":"Production"},{"id":"test","label":"Test"}]}]})
     }
     fn muse_response() -> Value {
-        json!({"schema":"paperclip.question_response.v1","answers":{"environment":{"selectedOptionIds":["test"]}}})
+        json!({"schema":"orchestrator.question_response.v1","answers":{"environment":{"selectedOptionIds":["test"]}}})
     }
     fn assert_question_rejected_without_effects(request_id: &str, question_set: Value) {
         let dir = TestDirectory::new();
@@ -1652,7 +1652,7 @@ mod tests {
     #[test]
     fn muse_rejects_bridge_unsupported_question_patterns_before_effects() {
         for pattern in ["^[0-9]+$", "", "(a+)+$", "["] {
-            let text = json!({"schema":"paperclip.question_set.v1","questions":[{
+            let text = json!({"schema":"orchestrator.question_set.v1","questions":[{
                 "id":"digits","prompt":"Number?","required":true,"answerMode":"text",
                 "textValidation":{"pattern":pattern}}]});
             assert_question_rejected_without_effects("native-question", text);
@@ -1671,7 +1671,7 @@ mod tests {
             assert_question_rejected_without_effects(
                 "native-question",
                 json!({
-                "schema":"paperclip.question_set.v1","questions":[{
+                "schema":"orchestrator.question_set.v1","questions":[{
                     "id":"amount","prompt":"Amount?","required":true,"answerMode":"text",
                     "textValidation":validation}]}),
             );
@@ -1687,7 +1687,7 @@ mod tests {
         accept(&mut muse);
         let request_id = format!("1{}", ".:_-".repeat(39) + "abc");
         assert_eq!(request_id.len(), 160);
-        let questions = json!({"schema":"paperclip.question_set.v1","title":"Complete form",
+        let questions = json!({"schema":"orchestrator.question_set.v1","title":"Complete form",
             "description":"Synthetic grammar coverage","submitLabel":"Choose",
             "questions":[
                 {"id":".question","prompt":"Which environment?","required":true,"answerMode":"single_select",
@@ -1853,7 +1853,7 @@ mod tests {
                 operation(
                     "completion-before-ingest",
                     "tool",
-                    json!({"name":"paperclip_finish","arguments":{}})
+                    json!({"name":"orchestrator_finish","arguments":{}})
                 )
             ))
             .is_err());

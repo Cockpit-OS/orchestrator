@@ -36,7 +36,7 @@ export const CONTROL_PLANE_CONFORMANCE_OPEN: OpenControlPlaneRunInput = {
 };
 
 export const CONTROL_PLANE_CONFORMANCE_RESULT: PrpStructuredRunResult = {
-  schema: "paperclip.run_result.v1",
+  schema: "orchestrator.run_result.v1",
   reportedWorkDisposition: "done",
   summary: "Standalone conformance task completed.",
   completionClaim: {

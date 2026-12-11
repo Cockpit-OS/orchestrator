@@ -954,9 +954,9 @@ const chatPrincipalLinkResponseSchema = z
     principalId: z.string().uuid(),
     externalLabel: z.string(),
     externalDetail: z.string(),
-    paperclipUserId: z.string().nullable(),
-    paperclipUserLabel: z.string().nullable(),
-    paperclipUserImage: z.string().nullable(),
+    orchestratorUserId: z.string().nullable(),
+    orchestratorUserLabel: z.string().nullable(),
+    orchestratorUserImage: z.string().nullable(),
     status: chatIdentityLinkStatusSchema,
   })
   .strict();
@@ -1062,7 +1062,7 @@ const chatActivityResponseSchema = z
 
 const safeExternalChatCardResponseSchema = z
   .object({
-    schema: z.literal("paperclip.chat.card.v1"),
+    schema: z.literal("orchestrator.chat.card.v1"),
     kind: z.enum(["status", "question", "confirmation"]),
     title: z.string(),
     body: z.string().optional(),
@@ -1302,8 +1302,8 @@ function paramsSchemaFromPath(
 }
 
 function registerCurrentRoute(input: {
-  "x-paperclip-transport"?: "rest" | "protocol";
-  "x-paperclip-connection-management"?: string;
+  "x-orchestrator-transport"?: "rest" | "protocol";
+  "x-orchestrator-connection-management"?: string;
   method: string;
   path: string;
   tags: string[];
@@ -1325,7 +1325,7 @@ function registerCurrentRoute(input: {
   registry.registerPath({
     method: input.method,
     path: input.path,
-    ...(input["x-paperclip-transport"] ? { "x-paperclip-transport": input["x-paperclip-transport"], "x-paperclip-connection-management": input["x-paperclip-connection-management"] } : {}),
+    ...(input["x-orchestrator-transport"] ? { "x-orchestrator-transport": input["x-orchestrator-transport"], "x-orchestrator-connection-management": input["x-orchestrator-connection-management"] } : {}),
     tags: input.tags,
     summary: input.summary,
     ...(input.description ? { description: input.description } : {}),
@@ -1718,7 +1718,7 @@ function applyDocumentFixups(document: any): any {
     [BOARD_SESSION_AUTH_SCHEME]: {
       type: "apiKey",
       in: "cookie",
-      name: "paperclip_session",
+      name: "orchestrator_session",
       description:
         "Board session cookie in authenticated mode. Orchestrator uses Better Auth; cookie transport may vary by deployment.",
     },
@@ -1756,7 +1756,7 @@ function applyDocumentFixups(document: any): any {
     for (const [method, operation] of Object.entries(
       pathItem as Record<string, any>,
     )) {
-      const authLevel = operation["x-paperclip-connection-management"] ? "authenticated" : resolveOperationAuthLevel(method, path);
+      const authLevel = operation["x-orchestrator-connection-management"] ? "authenticated" : resolveOperationAuthLevel(method, path);
       if (authLevel === "public") {
         operation.security = [];
       } else if (authLevel === "agent_run") {
@@ -1771,7 +1771,7 @@ function applyDocumentFixups(document: any): any {
         operation.security = BOARD_SECURITY;
       }
 
-      operation["x-paperclip-authorization"] =
+      operation["x-orchestrator-authorization"] =
         authLevel === "instance_admin"
           ? { actor: "board", instanceAdmin: true }
           : authLevel === "board"
@@ -1788,7 +1788,7 @@ function applyDocumentFixups(document: any): any {
 
       if (isVoiceSessionOperation(path)) {
         operation.security = [{[BOARD_SESSION_AUTH_SCHEME]: []}];
-        operation["x-paperclip-authorization"] = {actor: "board", sessionBound: true};
+        operation["x-orchestrator-authorization"] = {actor: "board", sessionBound: true};
       }
 
       const key = operationKey(method, path);
@@ -1919,7 +1919,7 @@ registry.registerPath({
         cloud: z
           .object({
             managed: z.literal(true),
-            managedBy: z.literal("paperclip-cloud"),
+            managedBy: z.literal("orchestrator-cloud"),
             stackSlug: z.string().nullable(),
             stackDisplayName: z.string().optional(),
             cloudBaseUrl: z.string().nullable(),
@@ -2270,7 +2270,7 @@ for (const [method,path,summary,body,response] of [
 // Explicit task-bound email. Board setup and agent actions share the same vaulted
 // connection, while automatic chat publication never applies to these endpoints.
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/email/connections/{connectionId}/check-address",
   tags: ["Email"],
@@ -2303,7 +2303,7 @@ for (const [method, path, summary, body, success] of [
 ] as const) {
   registry.registerPath({ method, path, tags: ["Email"], summary,
     ...(!path.includes("/send") && !path.includes("/tasks/") && !path.includes("/deliveries/") && !(method === "get" && path.endsWith("/inboxes"))
-      ? { "x-paperclip-transport": "rest", "x-paperclip-connection-management": method === "get" ? "connections:read" : "connections:configure" } : {}),
+      ? { "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": method === "get" ? "connections:read" : "connections:configure" } : {}),
     description: "AgentMail email connection. Available without the experimental chat setting. Internal comments never send email. Agent sends require assigned inbox and task ownership, active run authority, and configured action policies. Preserve the same idempotencyKey and payload across retries. New conversations create an email child task; replies require conversationId and replyToMessageId. Reply-all is deliberate and never includes Bcc.",
     request: { params: z.object(Object.fromEntries([...path.matchAll(/\{([^}]+)\}/g)].map(match => [match[1], z.string().uuid()]))), ...(body ? { body: jsonBody(body) } : {}) },
     responses: { [success]: r.ok(), 400: r.badRequest, 401: r.unauthorized, 403: r.forbidden, 404: r.notFound, 409: r.conflict },
@@ -2335,8 +2335,8 @@ registry.registerPath({ method: "get", path: "/api/slack/search/callback", tags:
 // ─── Chat Channels ─────────────────────────────────────────────────────────
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/chat-endpoints",
   tags: ["chat-channels"],
@@ -2352,8 +2352,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/chat-endpoints",
   tags: ["chat-channels"],
@@ -2375,8 +2375,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/chat-endpoints/{endpointId}",
   tags: ["chat-channels"],
@@ -2517,7 +2517,7 @@ for (const operation of githubBotOperations) {
   registry.registerPath({
     method: operation.method,
     path: `/api/chat-endpoints/{endpointId}/github/${operation.suffix}`,
-    ...(!["identity", "identity/confirm"].includes(operation.suffix) ? { "x-paperclip-transport": "rest", "x-paperclip-connection-management": operation.method === "get" ? "connections:read" : "connections:configure" } : {}),
+    ...(!["identity", "identity/confirm"].includes(operation.suffix) ? { "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": operation.method === "get" ? "connections:read" : "connections:configure" } : {}),
     tags: ["chat-channels"], summary: operation.summary, description: operation.description,
     request: {
       params: z.object({ endpointId: z.string().uuid(), ...(operation.suffix.includes("{reviewId}") ? { reviewId: z.string().uuid() } : {}) }),
@@ -2534,8 +2534,8 @@ for (const operation of githubBotOperations) {
 }
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "patch",
   path: "/api/chat-endpoints/{endpointId}",
   tags: ["chat-channels"],
@@ -2556,8 +2556,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/chat-endpoints/{endpointId}/setup",
   tags: ["chat-channels"],
@@ -2583,23 +2583,23 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get", path: "/api/companies/{companyId}/chat-slack/setup-options", tags: ["chat-channels"],
   summary: "Discover Slack setup methods and the current user's authorized workspaces",
   description: "Managed setup is advertised only for approved Cloud deployments with the broker profile enabled. Self-hosted discovery makes no hosted-service requests. Grants are personal and company scoped.",
   request: { params: z.object({ companyId: z.string().uuid() }) }, responses: { 200: r.ok(slackSetupOptionsSchema), 401: r.unauthorized, 403: r.forbidden },
 });
 for (const action of ["authorize", "provision"] as const) registry.registerPath({
-  method: "post", path: `/api/chat-endpoints/{endpointId}/slack/managed/${action}`, "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure", tags: ["chat-channels"],
+  method: "post", path: `/api/chat-endpoints/{endpointId}/slack/managed/${action}`, "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure", tags: ["chat-channels"],
   summary: action === "authorize" ? "Authorize a personal Slack manager workspace grant" : "Provision the saved managed Slack app",
   description: "Requires the selected managed method, company membership, connection-management permission and Cloud availability. Authorization state is actor/session bound and single use. Provisioning accepts a personal grant ID and idempotent request ID; no provider credentials or arbitrary manifests are accepted. Explicit reconnect uses reconnect=true with a fresh request ID to reinstall the saved app. Repeating that reconnect request returns its saved result without reinstalling a healthy connection.",
   request: { params: z.object({ endpointId: z.string().uuid() }), body: jsonBody(action === "authorize" ? slackSetupActionSchema : slackManagedProvisionSchema) },
   responses: { 200: r.ok(action === "authorize" ? slackManagerAuthorizationSchema : slackManagedResultSchema), 400: r.badRequest, 401: r.unauthorized, 403: r.forbidden, 404: r.notFound, 409: r.conflict, 422: r.unprocessable },
 });
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "delete", path: "/api/companies/{companyId}/chat-slack/manager-grants/{grantId}", tags: ["chat-channels"],
   summary: "Revoke the current user's workspace grant for future managed provisioning",
   description: "Removes local manager credentials and invalidates pending manager authorization. Installed bots remain connected; this does not uninstall Slack apps.",
@@ -2614,8 +2614,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:test",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:test",
   method: "post", path: "/api/chat-endpoints/{endpointId}/slack/test-message", tags: ["chat-channels"],
   summary: "Connect the current user's Slack identity and send a test DM",
   description: "Requires a board connection manager and active company membership. Reuses only the actor's verified identity in the same workspace; otherwise returns paginated account choices and sends a private connection challenge. The account holder must confirm it while signed in before linking or test delivery. Revoked and conflicting links cannot be overwritten. The request ID prevents duplicate or ambiguous sends from being replayed.",
@@ -2625,7 +2625,7 @@ registry.registerPath({
 
 for (const action of ["registration", "install", "resume"] as const) {
   registry.registerPath({
-    method: "post", path: `/api/chat-endpoints/{endpointId}/slack/${action}`, "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure", tags: ["chat-channels"],
+    method: "post", path: `/api/chat-endpoints/{endpointId}/slack/${action}`, "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure", tags: ["chat-channels"],
     summary: { registration: "Create a Slack app for a saved draft", install: "Authorize installation of the saved Slack app", resume: "Connect already-vaulted Slack installation credentials" }[action],
     description: "Requires a board session, company membership, connection-management permission, and the chat connector rollout gate. Secrets are never returned. Creation request IDs are idempotent; uncertain creation requires an explicit checked-no-app confirmation before a new attempt. OAuth installation is bound to the initiating actor/session and expires in ten minutes.",
     request: { params: z.object({ endpointId: z.string().uuid() }), body: jsonBody(action === "registration" ? slackRegistrationSchema : slackSetupActionSchema) },
@@ -2641,8 +2641,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/chat-endpoints/{endpointId}/setup-secret",
   tags: ["chat-channels"],
@@ -2662,8 +2662,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/chat-endpoints/{endpointId}/photon/inspect",
   tags: ["chat-channels"],
@@ -2699,8 +2699,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post", path: "/api/chat-endpoints/{endpointId}/finish", tags: ["chat-channels"],
   summary: "Finish Slack or GitHub onboarding with an optional conversation test",
   description: "Requires verified provider delivery and an authorized identity linked to the current user. GitHub also checks the assigned agent’s current bot capabilities. Records that a full conversation test was not required.",
@@ -2708,8 +2708,8 @@ registry.registerPath({
   responses: { 200: r.ok(chatEndpointResponseSchema), 401: r.unauthorized, 403: r.forbidden, 404: r.notFound, 409: r.conflict },
 });
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get", path: "/api/chat-endpoints/{endpointId}/test-status", tags: ["chat-channels"],
   summary: "Check for the current user's first setup message",
   request: { params: z.object({ endpointId: z.string().uuid() }) },
@@ -2724,8 +2724,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/chat-endpoints/{endpointId}/test",
   tags: ["chat-channels"],
@@ -2743,8 +2743,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/chat-endpoints/{endpointId}/resources",
   tags: ["chat-channels"],
@@ -2761,8 +2761,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "put",
   path: "/api/chat-endpoints/{endpointId}/resources",
   tags: ["chat-channels"],
@@ -2785,8 +2785,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/chat-endpoints/{endpointId}/principals",
   tags: ["chat-channels"],
@@ -2803,8 +2803,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/chat-endpoints/{endpointId}/principals/{principalId}/link-intent",
   tags: ["chat-channels"],
@@ -2830,8 +2830,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "delete",
   path: "/api/chat-endpoints/{endpointId}/principals/{principalId}/link",
   tags: ["chat-channels"],
@@ -2890,8 +2890,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/chat-endpoints/{endpointId}/conversations",
   tags: ["chat-channels"],
@@ -2908,8 +2908,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:audit",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:audit",
   method: "get",
   path: "/api/chat-endpoints/{endpointId}/activity",
   tags: ["chat-channels"],
@@ -3046,7 +3046,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/issues/{issueId}/chat-binding",
   tags: ["chat-channels", "issues"],
@@ -3064,8 +3064,8 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:test",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:test",
   method: "get",
   path: "/api/chat-endpoints/{endpointId}/conversations/{conversationId}/publications/{publicationId}/status",
   tags: ["chat-channels"],
@@ -3187,7 +3187,7 @@ registry.registerPath({
   path: "/api/agent-avatars/{version}/{palette}/{file}",
   tags: ["agents"],
   summary: "Render or retrieve a public preset agent portrait",
-  description: "On-demand PNG artwork; no agent or company lookup. Logical size determines face detail independently of density. Background defaults to transparent; paperclip-dark supplies the opaque Orchestrator dark-mode background for Slack exports. Successful URLs are immutable for one year and return a content-derived ETag. Cache entries regenerate after deletion.",
+  description: "On-demand PNG artwork; no agent or company lookup. Logical size determines face detail independently of density. Background defaults to transparent; orchestrator-dark supplies the opaque Orchestrator dark-mode background for Slack exports. Successful URLs are immutable for one year and return a content-derived ETag. Cache entries regenerate after deletion.",
   request: {
     params: z.object({
       version: z.literal("cap-v1"),
@@ -3197,7 +3197,7 @@ registry.registerPath({
     query: z.object({
       size: z.enum(AGENT_AVATAR_SIZES.map(String)).optional().default("512"),
       scale: z.enum(["1", "2"]).optional().default("1"),
-      background: z.enum(["transparent", "paperclip-dark"]).optional().default("transparent"),
+      background: z.enum(["transparent", "orchestrator-dark"]).optional().default("transparent"),
     }).strict(),
   },
   responses: {
@@ -4179,7 +4179,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/adapters/{type}/login-sessions",
   tags: ["adapters"],
@@ -4198,7 +4198,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/adapters/{type}/login-sessions/active",
   tags: ["adapters"],
@@ -4215,7 +4215,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/adapters/{type}/login-sessions/{sessionId}",
   tags: ["adapters"],
@@ -4236,7 +4236,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/adapters/{type}/login-sessions/{sessionId}/cancel",
   tags: ["adapters"],
@@ -4284,7 +4284,7 @@ registry.registerPath({
   tags: ["issues"],
   summary: "List issues in a company",
   description:
-    "Use view=index for collection membership/order without task bodies or diagnostic enrichment; view=rows enriches visible rows without task bodies. These responses include listProjection and cannot stand in for a full issue. view=compact retains the board row compatibility contract. The default response remains the broad compatibility contract. All projections enforce company and task access. Results are paged: limit defaults to 500 (maximum 1000) and offset to 0. For actors who can read the whole company's task list, every page sets X-Paperclip-Has-More (true when more results exist) and X-Paperclip-Limit; a capped page also sets X-Paperclip-Next-Offset, or X-Paperclip-Next-After-Id for sortField=id&sortDir=asc cursor paging (not with oneChildPerParent). Actors whose rows are filtered by task access, such as low-trust agents, get no pagination headers. Agent call_api results carry these as pagination.hasMore/nextOffset/nextAfterId. A page whose hasMore is true is not the complete list: repeat the request with the same filters and the next offset or afterId until hasMore is false.",
+    "Use view=index for collection membership/order without task bodies or diagnostic enrichment; view=rows enriches visible rows without task bodies. These responses include listProjection and cannot stand in for a full issue. view=compact retains the board row compatibility contract. The default response remains the broad compatibility contract. All projections enforce company and task access. Results are paged: limit defaults to 500 (maximum 1000) and offset to 0. For actors who can read the whole company's task list, every page sets X-Orchestrator-Has-More (true when more results exist) and X-Orchestrator-Limit; a capped page also sets X-Orchestrator-Next-Offset, or X-Orchestrator-Next-After-Id for sortField=id&sortDir=asc cursor paging (not with oneChildPerParent). Actors whose rows are filtered by task access, such as low-trust agents, get no pagination headers. Agent call_api results carry these as pagination.hasMore/nextOffset/nextAfterId. A page whose hasMore is true is not the complete list: repeat the request with the same filters and the next offset or afterId until hasMore is false.",
   request: {
     params: z.object({ companyId: z.string() }),
     query: z.object({
@@ -4292,11 +4292,11 @@ registry.registerPath({
       ids: z.string().optional().describe("One to 100 comma-separated task UUIDs; requires index or rows without attention."),
       parentIds: z.string().optional().describe("One to 100 comma-separated parent UUIDs; requires index or rows without attention."),
       oneChildPerParent: z.boolean().optional().describe("Return at most one readable child per parent; requires view=index and parentIds."),
-      limit: z.number().int().min(1).max(1000).optional().describe("Page size; defaults to 500, at most 1000. Check X-Paperclip-Has-More (call_api: pagination.hasMore) for more results."),
-      offset: z.number().int().min(0).optional().describe("Rows to skip; use X-Paperclip-Next-Offset (call_api: pagination.nextOffset) from the previous page."),
+      limit: z.number().int().min(1).max(1000).optional().describe("Page size; defaults to 500, at most 1000. Check X-Orchestrator-Has-More (call_api: pagination.hasMore) for more results."),
+      offset: z.number().int().min(0).optional().describe("Rows to skip; use X-Orchestrator-Next-Offset (call_api: pagination.nextOffset) from the previous page."),
       sortField: z.enum(["updated", "created", "id"]).optional(),
       sortDir: z.enum(["asc", "desc"]).optional(),
-      afterId: z.string().uuid().optional().describe("Cursor paging: return rows after this task UUID; requires sortField=id, sortDir=asc and no offset. Use X-Paperclip-Next-After-Id (call_api: pagination.nextAfterId)."),
+      afterId: z.string().uuid().optional().describe("Cursor paging: return rows after this task UUID; requires sortField=id, sortDir=asc and no offset. Use X-Orchestrator-Next-After-Id (call_api: pagination.nextAfterId)."),
     }).passthrough(),
   },
   responses: {
@@ -5367,8 +5367,8 @@ registry.registerPath({
   request: {
     params: z.object({ publicId: z.string() }),
     headers: z.object({
-      "X-Paperclip-Source-Run-Token": z.string().optional().describe("Optional current Orchestrator run JWT. It establishes creation provenance only; the trigger still requires its own authentication."),
-      "X-Paperclip-Idempotency-Scope": z.enum(["trigger", "routine"]).optional().describe("Scope of a stable Idempotency-Key. Default: trigger. Timestamped HMAC always uses trigger scope."),
+      "X-Orchestrator-Source-Run-Token": z.string().optional().describe("Optional current Orchestrator run JWT. It establishes creation provenance only; the trigger still requires its own authentication."),
+      "X-Orchestrator-Idempotency-Scope": z.enum(["trigger", "routine"]).optional().describe("Scope of a stable Idempotency-Key. Default: trigger. Timestamped HMAC always uses trigger scope."),
       "Idempotency-Key": z.string().optional().describe("Stable sender event identity, reused on retries."),
     }),
     body: jsonBody(z.record(z.string(), z.unknown())),
@@ -5873,7 +5873,7 @@ registry.registerPath({
   path: "/api/companies/{companyId}/agent-commentary",
   tags: ["agents"],
   summary: "Submit internally attributed agent feedback",
-  description: "Requires an active legacy agent run: a run-bound agent JWT, or an agent API key with X-Paperclip-Run-Id. Attribution is derived from authority; ownership fields are rejected. Equivalent replay returns the existing acknowledgement. Native runs use their bound feedback tools. Failure must not interrupt the primary task or trigger retries.",
+  description: "Requires an active legacy agent run: a run-bound agent JWT, or an agent API key with X-Orchestrator-Run-Id. Attribution is derived from authority; ownership fields are rejected. Equivalent replay returns the existing acknowledgement. Native runs use their bound feedback tools. Failure must not interrupt the primary task or trigger retries.",
   request: {
     params: z.object({ companyId: z.string() }),
     body: jsonBody(submitAgentCommentarySchema),
@@ -8120,7 +8120,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/setup-token-login-sessions",
   tags: ["companies"],
@@ -8140,7 +8140,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/setup-token-login-sessions/active",
   tags: ["companies"],
@@ -8155,7 +8155,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/setup-token-login-sessions/{sessionId}",
   tags: ["companies"],
@@ -8172,7 +8172,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/setup-token-login-sessions/{sessionId}/prompt",
   tags: ["companies"],
@@ -8208,7 +8208,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/setup-token-login-sessions/{sessionId}/completion",
   tags: ["companies"],
@@ -8226,7 +8226,7 @@ registry.registerPath({
 });
 
 registry.registerPath({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/setup-token-login-sessions/{sessionId}/cancel",
   tags: ["companies"],
@@ -8591,7 +8591,7 @@ registry.registerPath({
   method: "post",
   path: "/api/companies/{companyId}/onboarding-seed",
   tags: ["companies"],
-  summary: "Apply the onboarding seed Paperclip Cloud collected at signup",
+  summary: "Apply the onboarding seed Orchestrator Cloud collected at signup",
   request: { params: z.object({ companyId: z.string() }) },
   responses: { 200: r.ok(), 401: r.unauthorized, 422: r.unprocessable },
 });
@@ -10107,8 +10107,8 @@ registry.registerPath({
     "JSON `meta` field, or a bare `application/zip` body with the `meta` JSON in the `meta` " +
     "query parameter); the zip is unzipped server-side into the same import bundle. " +
     "Callers can opt into asynchronous processing: trusted Cloud tenants set the " +
-    "`x-paperclip-cloud-async-import: 1` header (browsers cannot — the Cloud harness proxy " +
-    "strips inbound `x-paperclip-cloud-*` headers), while board sessions use the proxy-safe " +
+    "`x-orchestrator-cloud-async-import: 1` header (browsers cannot — the Cloud harness proxy " +
+    "strips inbound `x-orchestrator-cloud-*` headers), while board sessions use the proxy-safe " +
     "`?async=1` query parameter. Either way the server responds 202 with a job id and status " +
     "URL instead of holding the connection open for the whole import. While a board actor " +
     "already has an async job running, a resubmit returns 409 carrying the running job's id " +
@@ -11393,8 +11393,8 @@ registerCurrentRoute({
 // --- AI runtime connections -------------------------------------------------
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/ai-connection-pools",
   tags: ["ai-connections"],
@@ -11403,8 +11403,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/ai-connection-pools",
   tags: ["ai-connections"],
@@ -11414,8 +11414,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "delete",
   path: "/api/companies/{companyId}/ai-connection-pools/{poolId}",
   tags: ["ai-connections"],
@@ -11425,8 +11425,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/ai-connection-pools/{poolId}/inspection",
   tags: ["ai-connections"],
@@ -11435,8 +11435,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/ai-connections/{connectionId}/identity",
   tags: ["ai-connections"],
@@ -11446,8 +11446,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/ai-connections/{connectionId}/usage",
   tags: ["ai-connections"],
@@ -11457,8 +11457,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/ai-connections",
   tags: ["ai-connections"],
@@ -11468,8 +11468,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/ai-connections",
   tags: ["ai-connections"],
@@ -11479,8 +11479,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "put",
   path: "/api/companies/{companyId}/ai-connections/default",
   tags: ["ai-connections"],
@@ -11490,8 +11490,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/ai-connections/{connectionId}/active-runs",
   tags: ["ai-connections"],
@@ -11500,8 +11500,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/ai-connections/login/{sessionId}",
   tags: ["ai-connections"],
@@ -11511,7 +11511,7 @@ registerCurrentRoute({
 
 registerCurrentRoute({
   method: "get", path: "/api/companies/{companyId}/ai-connections/login/{sessionId}/setup",
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:read",
   tags: ["ai-connections"], summary: "Reopen an owned saved AI sign-in with its original account and environment",
   responses: { 200: r.ok(), 401: r.unauthorized, 403: r.forbidden, 404: r.notFound },
 });
@@ -11616,8 +11616,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/tools/gallery",
   tags: ["tool-access"],
@@ -11625,8 +11625,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/tools/apps/{galleryKey}/preflight",
   tags: ["tool-access"],
@@ -11635,8 +11635,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/tools/apps/connect",
   tags: ["tool-access"],
@@ -11653,8 +11653,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/tools/apps/{connectionId}/finish",
   tags: ["tool-access"],
@@ -11671,8 +11671,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/tools/apps/{connectionId}/finalize-oauth-access",
   tags: ["tool-access"],
@@ -11689,8 +11689,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/tools/apps/attention",
   tags: ["tool-access"],
@@ -11698,8 +11698,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/tools/action-requests",
   tags: ["tool-access"],
@@ -11707,8 +11707,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/tools/examples",
   tags: ["tool-access"],
@@ -11716,8 +11716,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/tools/examples/{id}/install",
   tags: ["tool-access"],
@@ -11747,8 +11747,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/tools/applications",
   tags: ["tool-access"],
@@ -11756,8 +11756,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/tools/applications",
   tags: ["tool-access"],
@@ -11772,8 +11772,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "patch",
   path: "/api/tool-applications/{applicationId}",
   tags: ["tool-access"],
@@ -11782,8 +11782,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "delete",
   path: "/api/tool-applications/{applicationId}",
   tags: ["tool-access"],
@@ -11791,8 +11791,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/tools/connections",
   tags: ["tool-access"],
@@ -11800,8 +11800,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/tools/connections",
   tags: ["tool-access"],
@@ -11816,8 +11816,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/tool-connections/{connectionId}",
   tags: ["tool-access"],
@@ -11825,8 +11825,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/tools/connections/{connectionId}/start-authorization",
   tags: ["tool-access"],
@@ -11835,7 +11835,7 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/agents/me/connections/{connectionId}/start-authorization",
   tags: ["tool-access"],
@@ -11844,8 +11844,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/tool-connections/{connectionId}/grants",
   tags: ["tool-access"],
@@ -11853,8 +11853,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/tool-connections/{connectionId}/grants/installations",
   tags: ["tool-access"],
@@ -11869,8 +11869,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/tool-connections/{connectionId}/grants/{grantId}/delegations",
   tags: ["tool-access"],
@@ -11886,8 +11886,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "delete",
   path: "/api/tool-connections/{connectionId}/grants/{grantId}/delegations/{delegationId}",
   tags: ["tool-access"],
@@ -11895,8 +11895,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "delete",
   path: "/api/tool-connections/{connectionId}/grants/{grantId}",
   tags: ["tool-access"],
@@ -11904,8 +11904,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/tool-connections/{connectionId}/review-counts",
   tags: ["tool-access"],
@@ -11913,8 +11913,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/tool-connections/{connectionId}/usage",
   tags: ["tool-access"],
@@ -11922,8 +11922,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "put",
   path: "/api/tool-connections/{connectionId}/grants/{grantId}/members",
   tags: ["tool-access"],
@@ -11931,8 +11931,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/tool-connections/{connectionId}/railway/ssh",
   tags: ["tool-access"],
@@ -11950,8 +11950,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "get",
   path: "/api/tool-connections/{connectionId}/installs",
   tags: ["tool-access"],
@@ -11959,8 +11959,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "put",
   path: "/api/tool-connections/{connectionId}/installs",
   tags: ["tool-access"],
@@ -11969,8 +11969,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "patch",
   path: "/api/tool-connections/{connectionId}",
   tags: ["tool-access"],
@@ -11979,8 +11979,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "delete",
   path: "/api/tool-connections/{connectionId}",
   tags: ["tool-access"],
@@ -11988,8 +11988,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/tool-connections/{connectionId}/health-check",
   tags: ["tool-access"],
@@ -11997,8 +11997,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/tool-connections/{connectionId}/reconnect",
   tags: ["tool-access"],
@@ -12014,8 +12014,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/tool-connections/{connectionId}/catalog/refresh",
   tags: ["tool-access"],
@@ -12023,8 +12023,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/tool-connections/{connectionId}/catalog",
   tags: ["tool-access"],
@@ -12032,8 +12032,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:audit",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:audit",
   method: "get",
   path: "/api/tool-connections/{connectionId}/activity",
   tags: ["tool-access"],
@@ -12042,48 +12042,48 @@ registerCurrentRoute({
 
 for (const provider of ["aggregator", "composio"] as const) {
   registerCurrentRoute({
-    "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:read",
+    "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:read",
     method: "get", path: `/api/tool-connections/{connectionId}/${provider}/apps`, tags: ["tool-access"],
     summary: "List upstream account observations for the current connection manager",
   });
   registerCurrentRoute({
-    "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure",
+    "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure",
     method: "post", path: `/api/tool-connections/{connectionId}/${provider}/apps/sync`, tags: ["tool-access"],
     summary: "Start upstream account discovery without changing tool access",
     body: provider === "aggregator" ? aggregatorAppsSyncSchema : composioAppsSyncSchema,
   });
   registerCurrentRoute({
-    "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:configure",
+    "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:configure",
     method: "post", path: `/api/tool-connections/{connectionId}/${provider}/apps/refresh`, tags: ["tool-access"],
     summary: "Refresh upstream account observations",
     body: provider === "aggregator" ? aggregatorAppsRefreshSchema : composioAppsRefreshSchema,
   });
 }
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "put", path: "/api/tool-connections/{connectionId}/aggregator/discovery", tags: ["tool-access"],
   summary: "Save manager-owned optional Arcade account discovery credentials",
   body: arcadeDiscoverySetupSchema,
 });
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post", path: "/api/tool-connections/{connectionId}/composio/apps/{toolkit}/setup", tags: ["tool-access"],
   summary: "Start or verify Composio app authorization through a saved gateway",
   body: composioAppSetupSchema,
 });
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post", path: "/api/tool-connections/{connectionId}/composio/apps/{toolkit}/accounts", tags: ["tool-access"],
   summary: "Manage a Composio account through a saved gateway",
   body: composioAppAccountSchema,
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/tool-connections/{connectionId}/test-agents",
   tags: ["tool-access"],
@@ -12091,8 +12091,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/tool-connections/{connectionId}/test-agents/{agentId}/access",
   tags: ["tool-access"],
@@ -12100,8 +12100,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:test",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:test",
   method: "post",
   path: "/api/tool-connections/{connectionId}/test-calls",
   tags: ["tool-access"],
@@ -12119,8 +12119,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:test",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:test",
   method: "get",
   path: "/api/tool-connections/{connectionId}/test-calls/{actionRequestId}",
   tags: ["tool-access"],
@@ -12136,8 +12136,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/tools/oauth/{connectionId}/start",
   tags: ["tool-access"],
@@ -12156,28 +12156,28 @@ registerCurrentRoute({
   method: "get",
   path: "/api/tools/oauth/cloud-connector/callback",
   tags: ["tool-access"],
-  summary: "Handle a brokered Paperclip Cloud OAuth callback",
+  summary: "Handle a brokered Orchestrator Cloud OAuth callback",
 });
 
 registerCurrentRoute({
   method: "get",
-  path: "/api/tools/oauth/paperclip-id/callback",
+  path: "/api/tools/oauth/orchestrator-id/callback",
   tags: ["tool-access"],
-  summary: "Handle a legacy brokered Paperclip ID OAuth callback",
+  summary: "Handle a legacy brokered Orchestrator ID OAuth callback",
 });
 
 registerCurrentRoute({
   method: "get",
   path: "/api/tools/oauth/cloud-connector/enrollment",
   tags: ["tool-access"],
-  summary: "Get Paperclip Cloud connector enrollment status",
+  summary: "Get Orchestrator Cloud connector enrollment status",
 });
 
 registerCurrentRoute({
   method: "post",
   path: "/api/tools/oauth/cloud-connector/enrollment",
   tags: ["tool-access"],
-  summary: "Start Paperclip Cloud connector enrollment",
+  summary: "Start Orchestrator Cloud connector enrollment",
   body: z
     .object({ companyId: z.string().min(1), label: z.string().optional() })
     .strict(),
@@ -12194,7 +12194,7 @@ registerCurrentRoute({
   method: "get",
   path: "/api/tools/oauth/cloud-connector/enrollment-callback",
   tags: ["tool-access"],
-  summary: "Complete Paperclip Cloud connector enrollment",
+  summary: "Complete Orchestrator Cloud connector enrollment",
   query: z
     .object({
       enrollment_id: z.string().min(1),
@@ -12212,8 +12212,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "get",
   path: "/api/tool-connections/{connectionId}/profile-configuration",
   tags: ["tool-access"],
@@ -12221,8 +12221,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "get",
   path: "/api/companies/{companyId}/tools/profiles",
   tags: ["tool-access"],
@@ -12230,8 +12230,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/companies/{companyId}/tools/profiles",
   tags: ["tool-access"],
@@ -12246,8 +12246,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "get",
   path: "/api/companies/{companyId}/tools/profiles/effective/agents/{agentId}",
   tags: ["tool-access"],
@@ -12255,8 +12255,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "get",
   path: "/api/tool-profiles/{profileId}/new-tools",
   tags: ["tool-access"],
@@ -12264,8 +12264,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "patch",
   path: "/api/tool-profiles/{profileId}",
   tags: ["tool-access"],
@@ -12274,8 +12274,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/tool-profiles/{profileId}/duplicate",
   tags: ["tool-access"],
@@ -12290,8 +12290,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "delete",
   path: "/api/tool-profiles/{profileId}",
   tags: ["tool-access"],
@@ -12306,8 +12306,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/tool-profiles/{profileId}/new-tools/review",
   tags: ["tool-access"],
@@ -12322,8 +12322,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/tool-profiles/{profileId}/entries",
   tags: ["tool-access"],
@@ -12338,8 +12338,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "patch",
   path: "/api/tool-profile-entries/{entryId}",
   tags: ["tool-access"],
@@ -12348,8 +12348,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "delete",
   path: "/api/tool-profile-entries/{entryId}",
   tags: ["tool-access"],
@@ -12357,8 +12357,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/companies/{companyId}/tools/profiles/{profileId}/bind",
   tags: ["tool-access"],
@@ -12375,8 +12375,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/companies/{companyId}/tools/profiles/{profileId}/unbind",
   tags: ["tool-access"],
@@ -12386,8 +12386,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:runtime",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:runtime",
   method: "get",
   path: "/api/companies/{companyId}/tools/runtime-slots",
   tags: ["tool-access"],
@@ -12395,8 +12395,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:runtime",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:runtime",
   method: "post",
   path: "/api/companies/{companyId}/tools/runtime-slots/{id}/stop",
   tags: ["tool-access"],
@@ -12404,8 +12404,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:runtime",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:runtime",
   method: "post",
   path: "/api/companies/{companyId}/tools/runtime-slots/{id}/restart",
   tags: ["tool-access"],
@@ -12413,8 +12413,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:runtime",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:runtime",
   method: "get",
   path: "/api/companies/{companyId}/tools/runtime-health",
   tags: ["tool-access"],
@@ -12422,8 +12422,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:audit",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:audit",
   method: "get",
   path: "/api/companies/{companyId}/tools/runs/{runId}/decisions",
   tags: ["tool-access"],
@@ -12431,8 +12431,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "get",
   path: "/api/companies/{companyId}/tools/trust-rules",
   tags: ["tool-access"],
@@ -12440,8 +12440,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "get",
   path: "/api/companies/{companyId}/tools/policies",
   tags: ["tool-access"],
@@ -12449,8 +12449,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/companies/{companyId}/tools/policies/reorder",
   tags: ["tool-access"],
@@ -12459,8 +12459,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/companies/{companyId}/tools/policies",
   tags: ["tool-access"],
@@ -12475,8 +12475,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/companies/{companyId}/tools/policies/{policyId}/duplicate",
   tags: ["tool-access"],
@@ -12491,8 +12491,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "patch",
   path: "/api/companies/{companyId}/tools/policies/{policyId}",
   tags: ["tool-access"],
@@ -12501,8 +12501,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "delete",
   path: "/api/companies/{companyId}/tools/policies/{policyId}",
   tags: ["tool-access"],
@@ -12524,8 +12524,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:profiles",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:profiles",
   method: "post",
   path: "/api/companies/{companyId}/tools/trust-rules/{policyId}/revoke",
   tags: ["tool-access"],
@@ -12534,7 +12534,7 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest", "x-paperclip-connection-management": "connections:read",
+  "x-orchestrator-transport": "rest", "x-orchestrator-connection-management": "connections:read",
   method: "get",
   path: "/api/companies/{companyId}/tools/stdio-templates",
   tags: ["tool-access"],
@@ -12580,8 +12580,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/tools/policy/test",
   tags: ["tool-access"],
@@ -12644,8 +12644,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:gateway",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:gateway",
   method: "get",
   path: "/api/companies/{companyId}/tools/gateways",
   tags: ["tool-gateway"],
@@ -12653,8 +12653,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:gateway",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:gateway",
   method: "post",
   path: "/api/companies/{companyId}/tools/gateways",
   tags: ["tool-gateway"],
@@ -12670,8 +12670,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:gateway",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:gateway",
   method: "patch",
   path: "/api/tool-gateway/gateways/{gatewayId}",
   tags: ["tool-gateway"],
@@ -12688,8 +12688,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:gateway",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:gateway",
   method: "post",
   path: "/api/tool-gateway/gateways/{gatewayId}/tokens",
   tags: ["tool-gateway"],
@@ -12706,8 +12706,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:gateway",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:gateway",
   method: "post",
   path: "/api/tool-gateway/gateway-tokens/{tokenId}/revoke",
   tags: ["tool-gateway"],
@@ -13070,8 +13070,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:runtime",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:runtime",
   method: "get",
   path: "/api/tool-gateway/runtime-slots",
   tags: ["tool-gateway"],
@@ -13080,8 +13080,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:runtime",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:runtime",
   method: "post",
   path: "/api/tool-gateway/runtime-slots/{slotId}/stop",
   tags: ["tool-gateway"],
@@ -13091,8 +13091,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:runtime",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:runtime",
   method: "post",
   path: "/api/tool-gateway/runtime-slots/{slotId}/restart",
   tags: ["tool-gateway"],
@@ -13102,8 +13102,8 @@ registerCurrentRoute({
 });
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:audit",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:audit",
   method: "get",
   path: "/api/tool-gateway/audit",
   tags: ["tool-gateway"],
@@ -13247,8 +13247,8 @@ export function openApiRoutes() {
 }
 
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/ai-connections/local",
   tags: ["ai-connections"],
@@ -13257,8 +13257,8 @@ registerCurrentRoute({
   responses: { 201: r.ok(), 400: r.badRequest, 401: r.unauthorized, 403: r.forbidden, 422: r.unprocessable },
 });
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/ai-connections/local/attempts",
   tags: ["ai-connections"], summary: "Prepare an isolated local subscription sign-in",
@@ -13266,16 +13266,16 @@ registerCurrentRoute({
   responses: { 201: r.ok(), 400: r.badRequest, 401: r.unauthorized, 403: r.forbidden, 422: r.unprocessable },
 });
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "delete",
   path: "/api/companies/{companyId}/ai-connections/local/attempts/{sessionId}",
   tags: ["ai-connections"], summary: "Cancel an owned local subscription sign-in",
   responses: { 200: r.ok(), 401: r.unauthorized, 403: r.forbidden, 404: r.notFound },
 });
 registerCurrentRoute({
-  "x-paperclip-transport": "rest",
-  "x-paperclip-connection-management": "connections:configure",
+  "x-orchestrator-transport": "rest",
+  "x-orchestrator-connection-management": "connections:configure",
   method: "post",
   path: "/api/companies/{companyId}/ai-connections/local/check",
   tags: ["ai-connections"], summary: "Check an owned local subscription sign-in without saving a connection",

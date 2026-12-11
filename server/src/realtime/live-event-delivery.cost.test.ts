@@ -67,9 +67,9 @@ it("bounds presentation cost for the same output with zero, one, multiple and co
         else expect(deliveries[0].metrics().needsResync).toBe(true);
       } finally { for (const delivery of deliveries) delivery.dispose(); }
     }
-    const report = { schema: "paperclip.live-delivery-cost/v1", scope: "in-process presentation boundary; simulated socket congestion",
+    const report = { schema: "orchestrator.live-delivery-cost/v1", scope: "in-process presentation boundary; simulated socket congestion",
       sqlMeasured: false, networkMeasured: false, timingAndMemoryAreDiagnostic: true, reports };
-    if (process.env.PAPERCLIP_LIVE_DELIVERY_COST_REPORT) await writeFile(process.env.PAPERCLIP_LIVE_DELIVERY_COST_REPORT, `${JSON.stringify(report, null, 2)}\n`);
+    if (process.env.ORCHESTRATOR_LIVE_DELIVERY_COST_REPORT) await writeFile(process.env.ORCHESTRATOR_LIVE_DELIVERY_COST_REPORT, `${JSON.stringify(report, null, 2)}\n`);
     expect(source.every(event => event.payload.chunk === "x".repeat(2_048))).toBe(true);
   } finally { now.mockRestore(); }
 });

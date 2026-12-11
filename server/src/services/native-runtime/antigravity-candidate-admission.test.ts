@@ -10,7 +10,7 @@ const model = "gemini-3.8-flash-low";
 const config = { provider: "acpx", acpxAgent: "antigravity", model };
 const localHost = process.platform === "darwin" && process.arch === "arm64";
 const distributions = JSON.parse(readFileSync(new URL("../../../../packages/orchestrator-runner/antigravity-distributions.json", import.meta.url), "utf8"));
-const admission = () => ({ schema: "paperclip.acpx-candidate-admission.v1", companyId,
+const admission = () => ({ schema: "orchestrator.acpx-candidate-admission.v1", companyId,
   agent: "antigravity", model, profileDigest: QUALIFIED_ACPX_PROFILES.antigravity.commandDigest,
   nativeClosureDigest: `sha256:${distributions.platforms["darwin-arm64"].closureSha256}`,
   platform: "darwin", architecture: "arm64", expiresAt: Date.now() + 60_000 });
@@ -23,7 +23,7 @@ describe("Antigravity operator candidate admission", () => {
     const injected = { ...config, candidateAdmission: admission(),
       env: { [ANTIGRAVITY_CANDIDATE_ADMISSION_ENV]: JSON.stringify(admission()) } };
     expect(() => resolveOrchestratorRunnerProviderProfile(injected, { companyId }))
-      .toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_agent_unavailable" }));
+      .toThrow(expect.objectContaining({ code: "orchestrator_runner_acpx_agent_unavailable" }));
   });
 
   it("requires explicit company authority and never projects it to another company", () => {
@@ -47,7 +47,7 @@ describe("Antigravity operator candidate admission", () => {
     expect(resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config, companyId }))
       .toMatchObject({ ...config, acpxPermissionMode: "approve-all" });
     expect(() => resolveOrchestratorRunnerProviderProfile({ ...config, model: "different-model" }, { companyId }))
-      .toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_qualification_invalid" }));
+      .toThrow(expect.objectContaining({ code: "orchestrator_runner_acpx_qualification_invalid" }));
     expect(resolveNativeRuntimeMode({ enabled: false, runtimeConfig: {}, adapterConfig: config,
       agent: { id: "candidate-agent", companyId, adapterType: "paperclip_runner", status: "active" },
       issue: { id: "candidate-task", workMode: "standard" }, target: { kind: "local" }, workspaceId: null }))
@@ -62,6 +62,6 @@ describe("Antigravity operator candidate admission", () => {
     vi.stubEnv(ANTIGRAVITY_CANDIDATE_ADMISSION_ENV, JSON.stringify({ ...admission(), ...changes }));
     expect(() => resolveAntigravityCandidateAdmission({ companyId, model })).toThrow();
     expect(() => resolveOrchestratorRunnerProviderProfile(config, { companyId }))
-      .toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_qualification_invalid" }));
+      .toThrow(expect.objectContaining({ code: "orchestrator_runner_acpx_qualification_invalid" }));
   });
 });

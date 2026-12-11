@@ -94,12 +94,12 @@ export function repoRootFromRunnerPackage(packageRoot) {
 }
 
 export function buildInputsStampPath(packageRoot) {
-  return path.join(packageRoot, "node_modules", ".cache", "paperclip-runner-build-inputs.json");
+  return path.join(packageRoot, "node_modules", ".cache", "orchestrator-runner-build-inputs.json");
 }
 
 /** One record per build in progress, written by `--begin` and consumed by that build's `--finish`. */
 export function buildInputsPendingDirectory(packageRoot) {
-  return path.join(packageRoot, "node_modules", ".cache", "paperclip-runner-build-inputs.pending");
+  return path.join(packageRoot, "node_modules", ".cache", "orchestrator-runner-build-inputs.pending");
 }
 
 export function buildInputsPendingPath(packageRoot, buildId) {

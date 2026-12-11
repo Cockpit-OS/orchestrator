@@ -677,7 +677,7 @@ function explainGitWorktreeBranchReconcileInspection(input: {
   ancestryVerdict: GitWorktreeBranchAncestryVerdict;
 }) {
   if (!input.fromSha || !input.toSha) {
-    return `Paperclip could not determine branch ancestry because "${input.fromBranch}" or "${input.toBranch}" is missing a resolvable HEAD commit.`;
+    return `Orchestrator could not determine branch ancestry because "${input.fromBranch}" or "${input.toBranch}" is missing a resolvable HEAD commit.`;
   }
   if (input.fromSha === input.toSha) {
     return `The recorded branch "${input.fromBranch}" and checked-out branch "${input.toBranch}" resolve to the same commit.`;
@@ -688,7 +688,7 @@ function explainGitWorktreeBranchReconcileInspection(input: {
   if (input.ancestryVerdict === "diverged") {
     return `The recorded branch "${input.fromBranch}" is not an ancestor of the checked-out branch "${input.toBranch}".`;
   }
-  return `Paperclip could not determine whether "${input.toBranch}" is forward of "${input.fromBranch}".`;
+  return `Orchestrator could not determine whether "${input.toBranch}" is forward of "${input.fromBranch}".`;
 }
 
 async function inspectExecutionWorkspaceBranchForReconcile(
@@ -975,12 +975,12 @@ async function inspectGitCloseReadiness(workspace: ExecutionWorkspace): Promise<
   }
 
   if (!workspacePath) {
-    warnings.push("Workspace has no local path, so Paperclip cannot inspect git status before close.");
+    warnings.push("Workspace has no local path, so Orchestrator cannot inspect git status before close.");
     return { git: null, warnings, statusInspectionSucceeded: false };
   }
 
   if (!(await pathExists(workspacePath))) {
-    warnings.push(`Workspace path "${workspacePath}" does not exist, so Paperclip cannot inspect git status before close.`);
+    warnings.push(`Workspace path "${workspacePath}" does not exist, so Orchestrator cannot inspect git status before close.`);
     return {
       git: {
         repoRoot: null,
@@ -3296,7 +3296,7 @@ export function executionWorkspaceService(db: Db, opts: ExecutionWorkspaceServic
       const remoteWorkspace = readRemoteWorkspaceAuthority(workspace.metadata);
       if (!statusInspectionSucceeded) {
         blockingReasons.push(remoteWorkspace ? gitWarnings[0] ?? "The remote workspace save is incomplete."
-          : "Paperclip could not verify the workspace git status. Retry before destructive cleanup.");
+          : "Orchestrator could not verify the workspace git status. Retry before destructive cleanup.");
       }
       const isSharedWorkspace = executionWorkspace.mode === "shared_workspace";
       const workspacePath = readNullableString(executionWorkspace.providerRef) ?? readNullableString(executionWorkspace.cwd);
@@ -3463,7 +3463,7 @@ export function executionWorkspaceService(db: Db, opts: ExecutionWorkspaceServic
             )
           : false;
         if (containsProjectWorkspace) {
-          warnings.push(`Paperclip will archive this workspace but keep "${workspacePath}" because it contains the project workspace.`);
+          warnings.push(`Orchestrator will archive this workspace but keep "${workspacePath}" because it contains the project workspace.`);
         } else {
           plannedActions.push({
             kind: "remove_local_directory",
@@ -3534,7 +3534,7 @@ export function executionWorkspaceService(db: Db, opts: ExecutionWorkspaceServic
           and(eq(executionWorkspaces.providerType, "plugin"), inArray(executionWorkspaces.status, ["archived", "cleanup_failed"]),
             sql`(${executionWorkspaces.metadata}->>'workspaceProviderRemoved') IS DISTINCT FROM 'true'`),
           and(inArray(executionWorkspaces.status, ["archived", "cleanup_failed"]),
-            sql`${executionWorkspaces.metadata}->'remoteWorkspace'->>'schema' = 'paperclip.remote-workspace.v1'`,
+            sql`${executionWorkspaces.metadata}->'remoteWorkspace'->>'schema' = 'orchestrator.remote-workspace.v1'`,
             sql`jsonb_typeof(${executionWorkspaces.metadata}->'remoteWorkspace'->'location') = 'object'`),
           opts.gitCacheExpirationEnabled ? and(inArray(executionWorkspaces.status, ["archived", "cleanup_failed"]),
             sql`${executionWorkspaces.metadata}->'gitCacheExpiration'->>'completed' = 'false'`) : undefined,

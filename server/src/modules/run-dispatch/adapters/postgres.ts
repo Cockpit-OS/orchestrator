@@ -624,7 +624,7 @@ export function createPostgresRunDispatchAdapter(
     if (continuationParkApplies) {
       const queuedWake = parseObject(context.paperclipWake);
       const queuedContinuationSummary =
-        readNonEmptyString(parseObject(context.paperclipContinuationSummary).body) ??
+        readNonEmptyString(parseObject(context.orchestratorContinuationSummary).body) ??
         readNonEmptyString(parseObject(queuedWake.continuationSummary).body);
       const currentContinuationSummary = queuedContinuationSummary
         ? null
@@ -1106,7 +1106,7 @@ export function createPostgresRunDispatchAdapter(
     await notifyDeferredExecutionWork(tx, { companyId: run.companyId, requestId: wake.id });
     const [deferred] = await tx.update(agentWakeupRequests).set({
       status: "deferred_issue_execution", runId: null, claimedAt: null, finishedAt: null, error: null,
-      payload: withQueuedCommentIdsInWakePayload({ ...payload, _paperclipWakeContext: context,
+      payload: withQueuedCommentIdsInWakePayload({ ...payload, _orchestratorWakeContext: context,
         executionWait: { ...parseObject(run.resultJson?.executionWait), reason: "execution_recovery",
           message: "Waiting for execution recovery. Your message is saved." } }, commentIds), updatedAt: now,
     }).where(and(eq(agentWakeupRequests.id, wake.id), eq(agentWakeupRequests.companyId, run.companyId),

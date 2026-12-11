@@ -18,13 +18,13 @@ describe("http adapter execute", () => {
     guardedFetchMock.mockImplementation(async (_url: string, init?: RequestInit) => {
       expect(onDispatch).toHaveBeenCalledOnce();
       const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
-      expect(body.paperclipRuntimeTools).toEqual({
+      expect(body.orchestratorRuntimeTools).toEqual({
         version: 1,
         guidance: CONNECTION_INTENT_AGENT_GUIDANCE,
-        mcpEndpoint: "https://paperclip.test/mcp/runtime-tools",
+        mcpEndpoint: "https://orchestrator.test/mcp/runtime-tools",
         rest: {
-          connectionsSearch: "https://paperclip.test/runtime-tools/connections/search",
-          connectionRequest: "https://paperclip.test/runtime-tools/connections/request",
+          connectionsSearch: "https://orchestrator.test/runtime-tools/connections/search",
+          connectionRequest: "https://orchestrator.test/runtime-tools/connections/request",
         },
         bearerToken: "run-token",
         expiresAt: "2026-08-26T15:00:00.000Z",
@@ -53,10 +53,10 @@ describe("http adapter execute", () => {
       runtimeTools: {
         version: 1,
         guidance: CONNECTION_INTENT_AGENT_GUIDANCE,
-        mcpEndpoint: "https://paperclip.test/mcp/runtime-tools",
+        mcpEndpoint: "https://orchestrator.test/mcp/runtime-tools",
         rest: {
-          connectionsSearch: "https://paperclip.test/runtime-tools/connections/search",
-          connectionRequest: "https://paperclip.test/runtime-tools/connections/request",
+          connectionsSearch: "https://orchestrator.test/runtime-tools/connections/search",
+          connectionRequest: "https://orchestrator.test/runtime-tools/connections/request",
         },
         bearerToken: "run-token",
         expiresAt: "2026-08-26T15:00:00.000Z",

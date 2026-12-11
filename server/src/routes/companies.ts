@@ -260,15 +260,15 @@ async function readImportZipArchive(zipBytes: Buffer) {
 }
 
 /**
- * Async job opt-in. Cloud tenants set the `x-paperclip-cloud-async-import`
+ * Async job opt-in. Cloud tenants set the `x-orchestrator-cloud-async-import`
  * header server-side (they are not a browser, so it is never stripped). Board
  * browsers cannot use that header — the Cloud harness proxy strips every
- * inbound `x-paperclip-cloud-*` header as anti-spoofing — so they opt in with
+ * inbound `x-orchestrator-cloud-*` header as anti-spoofing — so they opt in with
  * the proxy-safe `?async=1` query parameter instead. Either signal enters the
  * async path.
  */
 function wantsAsyncImport(req: Request) {
-  return req.query.async === "1" || req.header("x-paperclip-cloud-async-import") === "1";
+  return req.query.async === "1" || req.header("x-orchestrator-cloud-async-import") === "1";
 }
 
 export interface CompanyRoutesOptions {
@@ -553,7 +553,7 @@ export function companyRoutes(db: Db, storage?: StorageService, options?: Compan
    *   provisions the company, so materializing imported companies on a
    *   managed instance is disabled unconditionally;
    * - the operator hiding the Import page (`company.import` in
-   *   `PAPERCLIP_HIDDEN_SETTINGS` → `settings_operator_managed`): hiding the
+   *   `ORCHESTRATOR_HIDDEN_SETTINGS` → `settings_operator_managed`): hiding the
    *   page also disables its API, so the hide is real rather than cosmetic.
    *
    * Export routes stay open either way — they are the tenant's
@@ -1204,7 +1204,7 @@ export function companyRoutes(db: Db, storage?: StorageService, options?: Compan
   router.post("/", (req, _res, next) => {
     assertBoard(req);
     if (isCloudManagedInstance()) {
-      throw forbidden("Company creation is managed by Paperclip Cloud", {
+      throw forbidden("Company creation is managed by Orchestrator Cloud", {
         code: "cloud_managed",
       });
     }
@@ -1434,8 +1434,8 @@ interface ImportedCompanyActivityContext {
 function cloudTenantRequestKey(req: Request) {
   return [
     req.actor.userId ?? "",
-    req.header("x-paperclip-cloud-stack-id")?.trim() ?? "",
-    req.header("x-paperclip-cloud-paperclip-company-id")?.trim() ?? "",
+    req.header("x-orchestrator-cloud-stack-id")?.trim() ?? "",
+    req.header("x-orchestrator-cloud-orchestrator-company-id")?.trim() ?? "",
   ].join(":");
 }
 

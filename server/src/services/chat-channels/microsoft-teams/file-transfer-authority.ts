@@ -358,7 +358,7 @@ export function createTeamsFileAuthority(options: TeamsFileAuthorityOptions) {
       )
       .for("update", { noWait: true });
     const userId =
-      link?.status === "linked" ? link.paperclipUserId : endpoint.sponsorUserId;
+      link?.status === "linked" ? link.orchestratorUserId : endpoint.sponsorUserId;
     if (userId)
       await tx
         .select()
@@ -686,7 +686,7 @@ export function createTeamsFileAuthority(options: TeamsFileAuthorityOptions) {
     userId: string,
   ) {
     return {
-      schema: "paperclip.teams.board-file-intent.v1",
+      schema: "orchestrator.teams.board-file-intent.v1",
       publicationId: scope.publication.id,
       issueId: scope.conversation.issueId,
       commentId: scope.comment.id,
@@ -884,7 +884,7 @@ export function createTeamsFileAuthority(options: TeamsFileAuthorityOptions) {
       if (
         !run ||
         !marker ||
-        marker.schema !== "paperclip.native_committed_chat_response.v1" ||
+        marker.schema !== "orchestrator.native_committed_chat_response.v1" ||
         typeof marker.resultId !== "string" ||
         !isUuidLike(marker.resultId) ||
         typeof marker.decisionId !== "string" ||
@@ -1001,7 +1001,7 @@ export function createTeamsFileAuthority(options: TeamsFileAuthorityOptions) {
     // No mutable stage, attempt, receipt, route URL or provider token enters
     // this digest. The next authorization derives these facts afresh.
     const sourceDigest = teamsFileProofHash({
-      schema: "paperclip.teams.file-source.v1",
+      schema: "orchestrator.teams.file-source.v1",
       companyId: scope.endpoint.companyId,
       endpointId: scope.endpoint.id,
       conversationId: scope.conversation.id,

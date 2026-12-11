@@ -53,7 +53,7 @@ const TEST_MANIFEST: OrchestratorPluginManifestV1 = {
   version: "1.0.0",
   displayName: "Test plugin",
   description: "Test plugin",
-  author: "Paperclip",
+  author: "Orchestrator",
   categories: ["automation"],
   capabilities: [],
   entrypoints: { worker: "dist/worker.js" },
@@ -672,7 +672,7 @@ describe("plugin host company context guards", () => {
 describe("plugin proactive company scope (LOOA-629)", () => {
   // A proactive plugin (e.g. the chat gateway) makes company-scoped worker→host
   // calls from its own timers/loops — outside any host-issued invocation, so
-  // those calls carry no paperclipInvocationId (the fixture's "omit" mode). The
+  // those calls carry no orchestratorInvocationId (the fixture's "omit" mode). The
   // host authorizes a bounded set of companies for such proactive work; calls
   // referencing an authorized company resolve to that scope, all others stay
   // denied. Each case drives a real worker so the nested call flows through the
@@ -1195,7 +1195,7 @@ function makeLoginPtyHandle(extra?: Record<string, unknown>) {
 }
 
 // One valid session home. The shape is the fixed root, one slash, and one UUID.
-const PTY_SESSION_HOME = "/tmp/paperclip-adapter-login/11111111-2222-4333-8444-555555555555";
+const PTY_SESSION_HOME = "/tmp/orchestrator-adapter-login/11111111-2222-4333-8444-555555555555";
 
 function ptyOpenInput(directive: unknown) {
   return {
@@ -1255,7 +1255,7 @@ describe("plugin worker manager setup-token pty route gate", () => {
           environmentId: "env-1",
           providerLeaseId: JSON.stringify({ mode: "normal" }),
           loginCommandKey: "claude" as const,
-          sessionHome: "/tmp/paperclip-adapter-login/../etc",
+          sessionHome: "/tmp/orchestrator-adapter-login/../etc",
         }),
       ).rejects.toThrow("LOGIN_PTY_INVALID_SESSION_HOME");
       // The rejected open never consumed the single route.

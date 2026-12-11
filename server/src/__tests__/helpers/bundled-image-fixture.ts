@@ -11,14 +11,14 @@ export function bundledImageFixture(manifestOverrides: Partial<OrchestratorPlugi
   const root = realpathSync(mkdtempSync(path.join(os.tmpdir(), "bundled-image-")));
   const packageRoot = path.join(root, "distribution", "fixture");
   const manifest: OrchestratorPluginManifestV1 = {
-    id: "paperclip.image-fixture", apiVersion: 1, version: "1.0.0", displayName: "Image Fixture",
-    description: "Image package relocation fixture", author: "Paperclip", categories: ["automation"], capabilities: ["issues.read"],
+    id: "orchestrator.image-fixture", apiVersion: 1, version: "1.0.0", displayName: "Image Fixture",
+    description: "Image package relocation fixture", author: "Orchestrator", categories: ["automation"], capabilities: ["issues.read"],
     entrypoints: { worker: "dist/worker.js", ui: "dist/ui" }, ...manifestOverrides,
   };
   mkdirSync(path.join(packageRoot, "dist", "ui"), { recursive: true });
   writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({
     name: "@cockpit-orchestrator/plugin-image-fixture", version: manifest.version, type: "module",
-    paperclipPlugin: { manifest: "dist/manifest.js", ...manifest.entrypoints },
+    orchestratorPlugin: { manifest: "dist/manifest.js", ...manifest.entrypoints },
   }));
   writeFileSync(path.join(packageRoot, "dist", "manifest.js"), `export default ${JSON.stringify(manifest)};`);
   writeFileSync(path.join(packageRoot, "dist", "worker.js"), `import readline from "node:readline";

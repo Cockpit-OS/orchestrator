@@ -53,8 +53,8 @@ function fixture(t) {
   const env = localEnvironment({ ...process.env, FORCE_COLOR: "0" });
   delete env.NODE_TEST_CONTEXT;
   delete env.DATABASE_URL;
-  delete env.PAPERCLIP_TEST_POSTGRES_ADMIN_URL;
-  for (const name of Object.keys(env)) if (/^PAPERCLIP_.*_TEST_DATABASE_URL$/.test(name)) delete env[name];
+  delete env.ORCHESTRATOR_TEST_POSTGRES_ADMIN_URL;
+  for (const name of Object.keys(env)) if (/^ORCHESTRATOR_.*_TEST_DATABASE_URL$/.test(name)) delete env[name];
   const run = (args = [], extra = {}) => {
     const result = spawnSync(process.execPath, [path.join(root, "scripts/local-verify.mjs"), "--base", base, ...args], {
       cwd: root, env: { ...env, ...extra }, encoding: "utf8", timeout: 120_000, maxBuffer: 8 * 1024 * 1024,
@@ -163,7 +163,7 @@ test("dependency installation, ignored dotenv and child environment enter the ca
   f.write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
   assert.notEqual(snapshot(f.root, f.env).hash, before);
   assert.notEqual(snapshot(f.root, { ...f.env, NEW_TEST_FLAG: "1" }).hash, before);
-  assert.equal(snapshot(f.root, { ...f.env, PAPERCLIP_TEST_POSTGRES_ADMIN_URL: "postgres://external.invalid/test" }).cacheable, false);
+  assert.equal(snapshot(f.root, { ...f.env, ORCHESTRATOR_TEST_POSTGRES_ADMIN_URL: "postgres://external.invalid/test" }).cacheable, false);
 });
 
 test("installed dependency code changes invalidate a real passing result", { timeout: 120_000 }, t => {

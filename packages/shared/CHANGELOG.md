@@ -1,4 +1,4 @@
-# @paperclipai/shared
+# @cockpit-orchestrator/shared
 
 ## 0.3.1
 

@@ -212,7 +212,7 @@ export function projectGitAuthorizationService(db: Db) {
           agentId: scope.agentId,
         });
         if (result.status !== "available") throw forbidden(result.reason ?? "Run GitHub authorization unavailable");
-        return transientGitToken(result.env.PAPERCLIP_GIT_TOKEN);
+        return transientGitToken(result.env.ORCHESTRATOR_GIT_TOKEN);
       }
       if (!isPrivate) return null;
       if (!row.gitAuthorizationGrantId)

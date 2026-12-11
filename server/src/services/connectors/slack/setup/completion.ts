@@ -31,7 +31,7 @@ export function createSlackCompletion(store: SlackRegistrationStore) {
     const user = object((await api("users.info", { user: account.externalUserId }, token)).user);
     if (user.id !== account.externalUserId || user.team_id !== row.workspaceId || user.is_bot !== false || user.is_app_user === true || user.deleted !== false) throw providerFailure("slack_install_account_missing");
     await endpoint(row.endpointId, actor);
-    await options.linkInstaller(row.endpointId, user, { ...actor, userId: account.paperclipUserId }, lease);
+    await options.linkInstaller(row.endpointId, user, { ...actor, userId: account.orchestratorUserId }, lease);
     await saveAccount(row, { ...account, status: "linked" }, actor, lease);
     try { await audit(row, actor, "account_linked"); }
     catch { logger.warn({ endpointId: row.endpointId, appId: row.appId }, "Slack account activity could not be recorded"); }
@@ -78,7 +78,7 @@ export function createSlackCompletion(store: SlackRegistrationStore) {
       const [saved] = await db.select({ setup: chatEndpoints.setup, status: chatEndpoints.status }).from(chatEndpoints).where(eq(chatEndpoints.id, endpointId));
       const account = saved?.setup.slackAccount;
       if (!account || !["verifying", "active"].includes(saved.status)) return;
-      await sendSetupMessage(row, { userId: account.paperclipUserId, sessionId: null, bypassPermissionCheck: false }, lease, "verification");
+      await sendSetupMessage(row, { userId: account.orchestratorUserId, sessionId: null, bypassPermissionCheck: false }, lease, "verification");
     });
   }
   function pendingVerificationMessages(limit: number) {

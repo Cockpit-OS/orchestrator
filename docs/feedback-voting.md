@@ -26,20 +26,20 @@ When a vote is marked for sharing, Orchestrator immediately tries to upload the 
 ### Quick report (terminal)
 
 ```bash
-pnpm paperclipai feedback report
+pnpm cockpit-orchestrator feedback report
 ```
 
 Shows a color-coded summary: vote counts, per-trace details with reasons, and export statuses.
 
 ```bash
 # Installed CLI
-paperclipai feedback report
+cockpit-orchestrator feedback report
 
 # Point to a different server or company
-npx paperclipai feedback report --api-base http://127.0.0.1:3000 --company-id <company-id>
+npx cockpit-orchestrator feedback report --api-base http://127.0.0.1:3000 --company-id <company-id>
 
 # Include raw payload dumps in the report
-pnpm paperclipai feedback report --payloads
+pnpm cockpit-orchestrator feedback report --payloads
 ```
 
 ### API endpoints
@@ -89,7 +89,7 @@ The trace endpoints accept query parameters:
 ### Export to files + zip
 
 ```bash
-pnpm paperclipai feedback export
+pnpm cockpit-orchestrator feedback export
 ```
 
 Creates a timestamped directory with:
@@ -100,7 +100,7 @@ feedback-export-20260331T120000Z/
   votes/
     PAP-123-a1b2c3d4.json      # vote metadata (one per vote)
   traces/
-    PAP-123-e5f6g7h8.json      # Paperclip feedback envelope (one per trace)
+    PAP-123-e5f6g7h8.json      # Orchestrator feedback envelope (one per trace)
   full-traces/
     PAP-123-e5f6g7h8/
       bundle.json              # full export manifest for the trace
@@ -120,7 +120,7 @@ masked. The redaction summary counts text that was actually replaced.
 
 ```bash
 # Custom server and output directory
-npx paperclipai feedback export --api-base http://127.0.0.1:3000 --company-id <company-id> --out ./my-export
+npx cockpit-orchestrator feedback export --api-base http://127.0.0.1:3000 --company-id <company-id> --out ./my-export
 ```
 
 ### Reading an exported trace

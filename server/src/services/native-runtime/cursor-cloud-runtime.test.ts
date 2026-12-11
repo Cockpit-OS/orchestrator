@@ -19,7 +19,7 @@ const runningDb = { select: () => ({ from: () => ({ where: () => ({ limit: async
 
 function execution(runId: string): NativeExecutionInput {
   return { binding: { companyId: "company", agentId: "agent", issueId: "issue", runId, executionWorkspaceId: "workspace" },
-    provider: { kind: "cursor_cloud", model: "explicit-model", cursorCloud: { schema: "paperclip.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }] } },
+    provider: { kind: "cursor_cloud", model: "explicit-model", cursorCloud: { schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }] } },
     session: { normalizedSessionId: "same-cloud-session", lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
   } as NativeExecutionInput;
 }
@@ -28,7 +28,7 @@ async function prepare(root: string, current: NativeExecutionInput, authorityCur
   const runtime = prepareCursorCloudRuntime({ root, execution: current, db: runningDb, publicOrigin: "https://relay.example.test",
     environment: { CURSOR_API_KEY: "selected-key", OPENAI_API_KEY: "other-secret" }, authorityCurrent });
   disposers.push(runtime.unregister);
-  const socketPath = runtime.environment.PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH;
+  const socketPath = runtime.environment.ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH;
   disposers.push(() => rm(dirname(socketPath), { recursive: true, force: true }));
   return runtime;
 }
@@ -56,36 +56,36 @@ describe("Cursor Cloud controller runtime capability", () => {
       res.setHeader("content-type", "application/json");
       res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { tools: [] } }));
     });
-    await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(before.PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH, resolve); });
+    await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(before.ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH, resolve); });
     disposers.push(() => new Promise<void>(resolve => server.close(() => resolve())));
-    expect((await invoke(first.binding.runId, before.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(401);
+    expect((await invoke(first.binding.runId, before.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(401);
     initial.register();
-    expect((await invoke(first.binding.runId, before.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(200);
+    expect((await invoke(first.binding.runId, before.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(200);
     authority = false;
-    expect((await invoke(first.binding.runId, before.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(403);
+    expect((await invoke(first.binding.runId, before.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(403);
     initial.unregister();
     const exact = await prepare(root, first);
-    expect(exact.environment.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN).toBe(before.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN);
+    expect(exact.environment.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN).toBe(before.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN);
     exact.register(); exact.unregister();
     const next = execution("next-run");
     const subsequent = await prepare(root, next);
     const after = subsequent.environment;
-    expect(after.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH).toBe(before.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH);
-    expect(after.PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH).toBe(before.PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH);
-    expect(after.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN).not.toBe(before.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN);
-    expect(after.PAPERCLIP_CURSOR_CLOUD_RELAY_URL).toBe("https://relay.example.test/mcp/native-runs/next-run");
+    expect(after.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH).toBe(before.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH);
+    expect(after.ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH).toBe(before.ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH);
+    expect(after.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN).not.toBe(before.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN);
+    expect(after.ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL).toBe("https://relay.example.test/mcp/native-runs/next-run");
     subsequent.register();
-    expect((await invoke(next.binding.runId, before.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(401);
-    expect((await invoke(first.binding.runId, before.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(401);
-    expect((await invoke(next.binding.runId, after.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(200);
+    expect((await invoke(next.binding.runId, before.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(401);
+    expect((await invoke(first.binding.runId, before.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(401);
+    expect((await invoke(next.binding.runId, after.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN)).status).toBe(200);
     expect(calls).toBe(2);
     const projected = createCapabilityRunnerdProviderEnvironment({ provider: "cursor_cloud", options: { environment: after } as never,
       identity: { runnerInstanceId: "controller", environmentLeaseId: "workspace", runId: next.binding.runId,
         normalizedSessionId: next.session.normalizedSessionId!, turnId: "turn", itemId: "item" },
       codexHome: "/unused", runtimeContextPath: "/unused", hasRuntimeContext: false });
-    expect(projected.PAPERCLIP_RUN_ID).toBe("next-run");
-    expect(projected.PAPERCLIP_NORMALIZED_SESSION_ID).toBe("same-cloud-session");
-    expect(projected.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN).toBe(after.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN);
+    expect(projected.ORCHESTRATOR_RUN_ID).toBe("next-run");
+    expect(projected.ORCHESTRATOR_NORMALIZED_SESSION_ID).toBe("same-cloud-session");
+    expect(projected.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN).toBe(after.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN);
     expect(projected).not.toHaveProperty("OPENAI_API_KEY");
   });
 
@@ -98,20 +98,20 @@ describe("Cursor Cloud controller runtime capability", () => {
     const capabilityPath = join(root, "cursor-cloud", "relay-capability.json");
     const capability = JSON.parse(await readFile(capabilityPath, "utf8"));
     expect(capability.expiresAt).toBe(now + CURSOR_CLOUD_DEFAULT_TIMEOUT_MS + 120_000);
-    expect(initial.environment.PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT).toBe(String(capability.expiresAt));
+    expect(initial.environment.ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT).toBe(String(capability.expiresAt));
     expect((await stat(capabilityPath)).mode & 0o077).toBe(0);
-    expect(await readFile(initial.environment.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH, "utf8")).not.toContain("selected-key");
+    expect(await readFile(initial.environment.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH, "utf8")).not.toContain("selected-key");
     clock.mockReturnValue(capability.expiresAt + 1);
     const recovered = await prepare(root, current);
-    expect(recovered.environment.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN).toBe(capability.token);
+    expect(recovered.environment.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN).toBe(capability.token);
     expect(() => recovered.register()).toThrow("expired");
     recovered.register({ cleanupOnly: true });
     expect((await invoke(current.binding.runId, capability.token)).status).toBe(401);
   });
 
   it("derives the relay origin from normal auth public URL configuration", () => {
-    vi.stubEnv("PAPERCLIP_PUBLIC_URL", "");
-    vi.stubEnv("PAPERCLIP_AUTH_PUBLIC_BASE_URL", "https://normal-public-origin.example.test");
+    vi.stubEnv("ORCHESTRATOR_PUBLIC_URL", "");
+    vi.stubEnv("ORCHESTRATOR_AUTH_PUBLIC_BASE_URL", "https://normal-public-origin.example.test");
     expect(resolveCursorCloudPublicOrigin()).toBe("https://normal-public-origin.example.test");
   });
 });

@@ -61,7 +61,7 @@ and skill compatibility still gate recovery. An MCP-only assignment change can
 resume only when the selected harness explicitly supports refreshing tools.
 
 Compact continuation messages include the active completion revision and criterion
-IDs plus a reminder to obtain an accepted `paperclip_finish` or `paperclip_block`
+IDs plus a reminder to obtain an accepted `orchestrator_finish` or `orchestrator_block`
 result for this turn. Reports from earlier turns do not finish the new turn.
 Provider final text alone remains insufficient; governed waits and strict native
 completion validation keep their existing behavior. This reminder changes the
@@ -186,7 +186,7 @@ full contents; the original trace file retains them. Do not restore a full
 synchronous trace scan for each pending event: it blocks event delivery and can
 leave the board showing an active run after the provider turn has already ended.
 
-The package also builds `paperclip-runner-acpx-sidecar`. This bounded v2
+The package also builds `orchestrator-runner-acpx-sidecar`. This bounded v2
 stdin/stdout bridge admits the pinned Claude, Codex, Grok and Cursor ACPX profiles.
 It validates the exact model, session identity, tool catalog, structured input,
 and terminal settlement at the process boundary. Copilot and Pi remain gated.
@@ -201,10 +201,10 @@ PRP tool delivery and supply the semantic tool bridge.
 PRP delivery keeps the controller's exact operation names, including compact MCP catalog tools.
 The selected permission and read-only policies still apply.
 
-Install Cursor explicitly with `paperclipai runtime setup cursor`; npm installation
+Install Cursor explicitly with `cockpit-orchestrator runtime setup cursor`; npm installation
 does not download it. Run setup as the OS user that runs Orchestrator (the service
 account for a managed service). Setup writes to that account's
-`~/.paperclip/runtimes/cursor/<platform>-<arch>/<closure-sha256>`, so a system-wide
+`~/.orchestrator/runtimes/cursor/<platform>-<arch>/<closure-sha256>`, so a system-wide
 npm installation can remain read-only. Isolated provider HOME/XDG settings do not
 redirect this cache. Container images continue to use their packaged assets.
 Configure a company secret binding for `CURSOR_API_KEY` or
@@ -223,21 +223,21 @@ Legacy selection. The initial controller target is local; Cursor executes tools
 in its hosted VM. Native Cloud requires per-turn Runner lifecycle.
 For direct Runner use, configure `NativeProviderConfig` with
 `kind: "cursor_cloud"`, an explicit `model`, and a `cursorCloud` object using
-`paperclip.cursor-cloud.config.v1`. Supply a repository list or a named Cursor
+`orchestrator.cursor-cloud.config.v1`. Supply a repository list or a named Cursor
 Cloud environment; the launch environment provides `CURSOR_API_KEY` and the
 scoped tool relay configuration.
 Agent environment bindings support `CURSOR_API_KEY` only. Configure hosted shell
 secrets in the Cursor Cloud environment. Other selected process variables are
 rejected; they are not silently omitted from the hosted run.
 
-Orchestrator native tools use the injected `paperclip` MCP server with
+Orchestrator native tools use the injected `orchestrator` MCP server with
 controller-managed authentication; they need no Orchestrator REST credentials in the
 Cloud VM. Cursor also loads account and team MCP servers. The driver directs
 Orchestrator operations to the run-bound server; Cursor controls the other account
 tools. See [Cloud MCP configuration](https://cursor.com/docs/sdk/typescript).
 
 The hosted agent needs a reachable HTTPS callback origin from the server's public
-URL configuration (for example `PAPERCLIP_PUBLIC_URL`). Forward only
+URL configuration (for example `ORCHESTRATOR_PUBLIC_URL`). Forward only
 `POST /mcp/native-runs/:runId` through a callback proxy; keep the local trusted
 application private. The callback requires an expiring run capability and current
 company/run authority, then passes tool calls through normal PRP/Core dispatch.
@@ -296,7 +296,7 @@ blocks new imports rather than resetting the budget. See the
 for runnable acceptance cells and the remaining live qualification gates.
 
 Google Antigravity is an **unqualified, pending** native ACPX integration. The
-explicit `paperclipai runtime setup antigravity` command installs the verified
+explicit `cockpit-orchestrator runtime setup antigravity` command installs the verified
 Antigravity ACP 1.4.3 distribution and its owned admission patch on macOS ARM64.
 It verifies both the official vendor closure and the separately pinned patched
 closure; npm installation downloads no Antigravity runtime. This setup installs
@@ -431,7 +431,7 @@ operator-controlled qualification admission.
 Remote Codex sessions relay assigned app tools through the server's configured
 gateway. Small catalogs are sent directly. When a catalog would exceed the
 runner's 256-operation or 768 KiB contract limit, the server exposes
-`paperclip_search_assigned_tools` and `paperclip_call_assigned_tool` instead.
+`orchestrator_search_assigned_tools` and `orchestrator_call_assigned_tool` instead.
 Search accepts a `limit` from 1 to 20 and defaults to 5 results per page.
 Use the returned `nextOffset` as `offset` to read the next page. The tool and
 parameter descriptions include these bounds for providers that render numeric
@@ -512,12 +512,12 @@ proxy; already-recorded conversation history is not rewritten.
 The runner's authenticated bridge and controller still enforce company access,
 action claims, task modes, and governed approvals. Provider permission defaults
 do not change workspace isolation or grant credentials or connection access.
-`approve-paperclip` remains an optional narrower mode for assigned planning and
+`approve-orchestrator` remains an optional narrower mode for assigned planning and
 task tools; `approve-reads` allows assigned reads; `deny-all` rejects requests.
 None of these restrictive modes is the default.
 
 `prepare_repository` requires a provider permission decision in restrictive
-modes, including `approve-paperclip`: repository acquisition can clone onto the
+modes, including `approve-orchestrator`: repository acquisition can clone onto the
 controller and is not automatically approved as a planning action. Full auto
 still allows it; repository acquisition currently has no cumulative disk quota.
 
@@ -667,7 +667,7 @@ The tracer's final line is stable:
 
 ```json
 {
-  "schemaVersion": "paperclip.runner.conformance.output.v1",
+  "schemaVersion": "orchestrator.runner.conformance.output.v1",
   "runIdentity": {
     "runId": "run_conformance_0001",
     "sessionId": "session_conformance_0001"
@@ -719,8 +719,8 @@ with the pinned executable and the matching freshly built Runner helper:
 
 ```sh
 CODEX_NOTIFICATION_SANDBOX_COMMAND=/absolute/path/to/pinned/codex \
-PAPERCLIP_RUNTIME_NOTIFICATION_HELPER=/absolute/path/to/paperclip-runnerd \
-cargo test --release --manifest-path runner/Cargo.toml --locked -p paperclip-runner-core --lib \
+ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER=/absolute/path/to/orchestrator-runnerd \
+cargo test --release --manifest-path runner/Cargo.toml --locked -p orchestrator-runner-core --lib \
   publisher_crosses_real_codex_tool_boundary_without_runner_state_access -- --ignored
 ```
 
@@ -741,7 +741,7 @@ actual channel/policy producer against the pinned Linux Codex sandbox:
 ```sh
 CODEX_NOTIFICATION_SANDBOX_COMMAND=/absolute/path/to/pinned/codex \
 CODEX_NOTIFICATION_SANDBOX_RESOURCES=/absolute/path/to/pinned/executable/resources \
-cargo test --manifest-path runner/Cargo.toml --locked -p paperclip-runner-core --lib \
+cargo test --manifest-path runner/Cargo.toml --locked -p orchestrator-runner-core --lib \
   read_only_codex_opens_with_runtime_activity -- --ignored
 ```
 
@@ -755,12 +755,12 @@ the fixture does not execute or verify the sandbox.
 ## Direct live protocol qualification
 
 The canonical direct live protocol suite lives in the separate
-`paperclip-evals` repository under `evals/paperclip-runner/`. Its
+`orchestrator-evals` repository under `evals/orchestrator-runner/`. Its
 `live-mini.json` roster is the complete 35-case Codex qualification lane. Build
-this package's TypeScript output, release `paperclip-runnerd`, package tarball,
+this package's TypeScript output, release `orchestrator-runnerd`, package tarball,
 and `dist-issue-thread` viewer, then use the roster runner documented in that
 repository. The package ships the required orchestration entry point as
-`paperclip-runner-eval-session` (`dist/cli/eval-session.js`). Evalbook owns the
+`orchestrator-runner-eval-session` (`dist/cli/eval-session.js`). Evalbook owns the
 consistent HTML matrix and read-only attempt drill-down pages.
 
 The hosted full-campaign workflow, parallel matrix, credential boundaries,
@@ -788,16 +788,16 @@ qualification uses `eval-session --candidate-profile <pi|cursor|copilot>` with a
 explicit model and a separately materialized pinned candidate pack. This option
 is a constructor-bound diagnostic opt-in; session JSON cannot enable a candidate.
 Missing credentials or unverifiable spend block paid qualification. Set
-`PAPERCLIP_EVAL_MAX_CAMPAIGN_COST_USD` to a positive finite number to bound
+`ORCHESTRATOR_EVAL_MAX_CAMPAIGN_COST_USD` to a positive finite number to bound
 additional scheduling after the observed campaign total reaches that value:
 
 ```sh
-PAPERCLIP_EVAL_MAX_CAMPAIGN_COST_USD=12 \
-  PAPERCLIP_EVALS_ROOT=/path/to/paperclip-evals \
+ORCHESTRATOR_EVAL_MAX_CAMPAIGN_COST_USD=12 \
+  ORCHESTRATOR_EVALS_ROOT=/path/to/orchestrator-evals \
   pnpm --filter @cockpit-orchestrator/orchestrator-runner report:runner-live-evals
 
 # Run two scheduled native Codex executions only.
-PAPERCLIP_EVALS_ROOT=/path/to/paperclip-evals \
+ORCHESTRATOR_EVALS_ROOT=/path/to/orchestrator-evals \
   pnpm --filter @cockpit-orchestrator/orchestrator-runner report:runner-live-evals -- \
   --candidate codex-luna --limit 2
 ```
@@ -833,11 +833,11 @@ environment binding:
 
 ```sh
 pnpm --filter @cockpit-orchestrator/orchestrator-runner aws-agentcore:provision -- \
-  --aws-profile paperclip-dev \
+  --aws-profile orchestrator-dev \
   --github-oidc-provider-arn arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com
 ```
 
-This adds only `repo:paperclipai/paperclip:environment:runner-e2e-paid` as a
+This adds only `repo:Cockpit-OS/orchestrator:environment:runner-e2e-paid` as a
 web-identity subject on the scoped invocation role. The generated nonsecret
 profile records that role as both the local invocation role and the hosted
 execution role.
@@ -865,7 +865,7 @@ recorded lab unless `--force` is also supplied.
 | `test:eval-slice`                                       | Run the credential-free eval bundle, scoring, and behavior/fault slice.                                                                     |
 | `test:runner-workflow-evals`                            | Run the deterministic provider-neutral workflow matrix.                                                                                     |
 | `report:runner-workflow-evals`                          | Validate deterministic fail-closed results and write JSON, Markdown, JUnit, and GitHub-safe reports.                                        |
-| `report:runner-live-evals`                              | Execute the paid provider schedule and render its immutable attempts with the canonical `paperclip-evals` HTML grid.                        |
+| `report:runner-live-evals`                              | Execute the paid provider schedule and render its immutable attempts with the canonical `orchestrator-evals` HTML grid.                        |
 | `report:runner-chaos-evals`                             | Write the credential-free eight-scenario chaos schedule.                                                                                    |
 | `test:aws-agentcore-provisioning`                       | Validate the AgentCore template and wrapper safety contracts without provisioning.                                                          |
 | `aws-agentcore:provision` / `probe` / `lab` / `destroy` | Manage the scoped AgentCore proof-of-concept lifecycle.                                                                                     |
@@ -946,8 +946,8 @@ historical `remoteProviderPack` field remains the Linux x64 identity. Linux
 ARM64 packs do not qualify Pi, Cursor or Copilot on that target.
 
 For an installed SSH host, install the same release producer's pack at
-`$HOME/.local/share/paperclip-runner/provider-pack` or
-`/opt/paperclip-runner/provider-pack`. A Mac controller selects its packaged
+`$HOME/.local/share/orchestrator-runner/provider-pack` or
+`/opt/orchestrator-runner/provider-pack`. A Mac controller selects its packaged
 Linux target identity after probing the selected host. The runtime verifies the
 installed pack before prompting. No development pack override is needed. A
 missing or mismatched pack fails clearly. Existing explicit overrides remain
@@ -982,7 +982,7 @@ reuses the original handler execution, including when delivery failed.
 ## Prepared harness storage
 
 An execution environment can supply an existing Claude configuration directory
-through `PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME`, using an absolute, non-symlinked
+through `ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME`, using an absolute, non-symlinked
 path. Runner derives `CLAUDE_CONFIG_DIR` from this value, overriding any separately
 supplied value. This selects persistent harness storage without
 changing the run's permission mode or enabling preconfigured-home behavior.
@@ -1008,7 +1008,7 @@ permissions can enforce denial of Runner state; use native Codex or isolated mod
 An operator must select this mode on the agent/Runner
 configuration. Task-level overrides are rejected, and agent credentials cannot
 set or inherit this option. Other providers reject this option. The internal ACPX task bridge uses a stable
-session name so an existing user MCP server named `paperclip` remains available.
+session name so an existing user MCP server named `orchestrator` remains available.
 
 Prepare authentication, skills, and external MCP servers on the execution machine
 before launching. Runner does not install skills, copy or remove credentials, or
@@ -1051,11 +1051,11 @@ qualification before this mode can be enabled for them.
 ## Assigned local MCP servers
 
 An execution host can assign local stdio MCP servers alongside the existing
-`PAPERCLIP_NATIVE_MCP_NAME` / `URL` / `TOKEN` HTTP gateway. This is general transport
+`ORCHESTRATOR_NATIVE_MCP_NAME` / `URL` / `TOKEN` HTTP gateway. This is general transport
 support for local MCP implementations that satisfy the executable-verification
 and private Unix socket requirements below. Runner uses each server's own tool
 schemas and responses. Set
-`PAPERCLIP_NATIVE_MCP_STDIO` to a JSON array of bindings with these fields:
+`ORCHESTRATOR_NATIVE_MCP_STDIO` to a JSON array of bindings with these fields:
 
 ```json
 [{"name":"local_tools","command":"/opt/local-tools/bin/mcp-server","args":[],"env":{"HOME":"/home/agent"},"sha256":"sha256:<64 lowercase hex digits>","serialResource":"/home/agent/.local/state/local-tools/runtime/service.sock"}]
@@ -1065,7 +1065,7 @@ schemas and responses. Set
 the MCP transport itself uses stdio. It must name an existing private Unix socket
 with the ownership and path requirements below.
 
-Set `PAPERCLIP_NATIVE_MCP_PROXY` to the assigned Runner executable. These are
+Set `ORCHESTRATOR_NATIVE_MCP_PROXY` to the assigned Runner executable. These are
 execution-host inputs, excluded from configurable task environment and provider
 shell inheritance. Names use letters, digits, underscores or hyphens and cannot
 replace the internal task server or gateway. Commands are verified against their
@@ -1111,7 +1111,7 @@ require no candidate grant.
 The installation targets are macOS ARM64 and Linux x64. Platform startup,
 authenticated driver checks, and product acceptance are separate evidence levels.
 
-Run `paperclipai runtime setup kimi` on the execution host to install its complete
+Run `cockpit-orchestrator runtime setup kimi` on the execution host to install its complete
 verified runtime. Setup downloads public pinned dependencies without model calls
 or provider credentials. An invalid existing installation fails without ambient
 Kimi fallback. Bind a company secret as `KIMI_API_KEY` and select an exact model.
@@ -1151,8 +1151,8 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner exec vitest run \
   src/control-plane/acpx-controller-recovery.test.ts --maxWorkers=1
 ```
 
-Set `PAPERCLIP_ACPX_REPRO_BINARY` to an existing Runner executable to skip the
-Cargo build. All five tests still run. Set `PAPERCLIP_ACPX_REPRO_PROFILES` to an
+Set `ORCHESTRATOR_ACPX_REPRO_BINARY` to an existing Runner executable to skip the
+Cargo build. All five tests still run. Set `ORCHESTRATOR_ACPX_REPRO_PROFILES` to an
 alternate `acpx-profiles.json` when that executable uses a different profile
 manifest. Both overrides are optional.
 

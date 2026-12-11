@@ -37,10 +37,10 @@ explicit provisioning permits verified execution. See
 |---|---|---|---|
 | Codex | `codexPermissionMode` | `never`, `on-request`, `untrusted` | `never` |
 | OpenCode | `opencodePermissionMode` | `allow`, `ask`, `deny` | `allow` |
-| ACPX (Claude, Codex, Grok) | `acpxPermissionMode` | `approve-all`, `approve-paperclip`, `approve-reads`, `deny-all` | `approve-all` |
+| ACPX (Claude, Codex, Grok) | `acpxPermissionMode` | `approve-all`, `approve-orchestrator`, `approve-reads`, `deny-all` | `approve-all` |
 
 The browser-safe source of truth for labels, defaults, and configuration
-validation is `PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES` in
+validation is `ORCHESTRATOR_RUNNER_PERMISSION_CAPABILITIES` in
 `@cockpit-orchestrator/adapter-utils`. Native process boundaries validate the pinned
 provider value again; they must not silently accept an unknown mode.
 

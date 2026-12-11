@@ -34,11 +34,11 @@ describe.skipIf(!support.supported)("native terminal status projection", () => {
       idempotencyKey: "saved-monitor", monitor: { nextCheckAt: new Date(Date.now() + 60_000).toISOString(), notes: "Check the saved result." },
     } });
     await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "standard",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "test", criteria: [] }, canonicalSha256: randomUUID(),
       createdByActorType: "system", createdByActorId: "test" });
-    const accepted = { result: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded",
+    const accepted = { result: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded",
       summary: "Wait for the saved check.", completionClaim: { contractRevision: "test", objectiveSatisfied: false,
         criteria: [], remainingWork: [{ description: "Check again", blocksCompletion: true }] },
       continuation: { kind: "monitor", summary: "Wait for the check", idempotencyKey: "provider-selected" },

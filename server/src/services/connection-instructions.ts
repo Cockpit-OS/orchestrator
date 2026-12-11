@@ -44,5 +44,5 @@ export async function prepareConnectionInstructionDelivery(input: {
     ...(wake && typeof wake === "object" && !Array.isArray(wake) ? wake : {}),
     connectionInstructions: input.native ? null : snapshot,
   };
-  return { ...input.config, paperclipConnectionInstructions: snapshot };
+  return { ...input.config, orchestratorConnectionInstructions: snapshot };
 }

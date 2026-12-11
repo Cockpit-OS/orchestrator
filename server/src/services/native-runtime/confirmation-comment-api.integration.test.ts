@@ -10,9 +10,9 @@ import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-auth
 
 describe("confirmation reply through the native API tool", () => {
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
-  const oldSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
-  beforeAll(async () => { process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID(); server = await startRunnerApiTestServer(); }, 60_000);
-  afterAll(async () => { await server?.close(); if (oldSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET; else process.env.PAPERCLIP_AGENT_JWT_SECRET = oldSecret; });
+  const oldSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+  beforeAll(async () => { process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID(); server = await startRunnerApiTestServer(); }, 60_000);
+  afterAll(async () => { await server?.close(); if (oldSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET; else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = oldSecret; });
   async function proposal(
     f: Awaited<ReturnType<typeof server.fixture>>,
     idempotencyKey: string,

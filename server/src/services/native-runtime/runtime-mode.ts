@@ -14,7 +14,7 @@ import {
  * original heartbeat selection seam and must remain stable for existing runs
  * and downstream importers.
  */
-export const NATIVE_RUNTIME_RESOLVER_VERSION = "paperclip-runner-v1" as const;
+export const NATIVE_RUNTIME_RESOLVER_VERSION = "orchestrator-runner-v1" as const;
 
 /** Resolver version for the richer native runtime profile used by runnerd. */
 export const NATIVE_RUNTIME_PROFILE_RESOLVER_VERSION = "phase6-v1" as const;
@@ -28,7 +28,7 @@ export type HeartbeatRuntimeResolution =
   | {
       kind: "native";
       resolverVersion: typeof NATIVE_RUNTIME_RESOLVER_VERSION;
-      reason: "explicit_paperclip_runner" | "persisted_native_selection";
+      reason: "explicit_orchestrator_runner" | "persisted_native_selection";
       provider: OrchestratorRunnerProviderProfile["provider"];
     };
 
@@ -133,19 +133,19 @@ export function resolveNativeRuntimeMode(input: {
   }
   // Dot has its own rollout; enabling it does not opt in other Runner providers.
   if (runnerProfile.provider === "muse") {
-    if (!input.enabled) throw ineligible("paperclip_runner_rollout_disabled", "Paperclip Runner is experimental and disabled on this instance.");
-    if (input.museEnabled !== true) throw ineligible("paperclip_runner_muse_disabled", "Enable Muse personal-agent connections in experimental settings before assigning new work.");
+    if (!input.enabled) throw ineligible("orchestrator_runner_rollout_disabled", "Orchestrator Runner is experimental and disabled on this instance.");
+    if (input.museEnabled !== true) throw ineligible("orchestrator_runner_muse_disabled", "Enable Muse personal-agent connections in experimental settings before assigning new work.");
   } else if (runnerProfile.provider === "openai_dot") {
-    if (input.dotEnabled !== true) throw ineligible("paperclip_runner_dot_disabled", "Enable OpenAI Dot and Assistant connections (MCP) in experimental settings before assigning new work.");
+    if (input.dotEnabled !== true) throw ineligible("orchestrator_runner_dot_disabled", "Enable OpenAI Dot and Assistant connections (MCP) in experimental settings before assigning new work.");
   } else if (runnerProfile.provider === "grok_bot" && (input.grokEnabled !== true || !input.enabled)) {
-    throw ineligible("paperclip_runner_grok_disabled", "Enable Grok Bot, Paperclip Runner, and Assistant connections (MCP) before assigning new work.");
+    throw ineligible("orchestrator_runner_grok_disabled", "Enable Grok Bot, Orchestrator Runner, and Assistant connections (MCP) before assigning new work.");
   } else if (runnerProfile.provider !== "codex" && runnerProfile.provider !== "opencode"
     && !(runnerProfile.provider === "acpx"
       && (["claude", "copilot", "pi", "antigravity"].includes(runnerProfile.acpxAgent ?? "")))
     && !input.enabled) {
     throw ineligible(
-      "paperclip_runner_rollout_disabled",
-      "Paperclip Runner is experimental and disabled on this instance.",
+      "orchestrator_runner_rollout_disabled",
+      "Orchestrator Runner is experimental and disabled on this instance.",
     );
   }
   if (
@@ -153,18 +153,18 @@ export function resolveNativeRuntimeMode(input: {
     || input.agent.status !== "active" && input.agent.status !== "running"
   ) {
     throw ineligible(
-      "paperclip_runner_agent_ineligible",
-      "Paperclip Runner requires an active agent.",
+      "orchestrator_runner_agent_ineligible",
+      "Orchestrator Runner requires an active agent.",
     );
   }
   if (runnerProfile.provider === "cursor_cloud" && (input.target?.kind ?? "local") !== "local") {
-    throw ineligible("paperclip_runner_cursor_cloud_local_controller_required", "Cursor Cloud currently requires a local Paperclip controller. Cursor hosts its execution environment.");
+    throw ineligible("orchestrator_runner_cursor_cloud_local_controller_required", "Cursor Cloud currently requires a local Orchestrator controller. Cursor hosts its execution environment.");
   }
   const allowedWorkModes = ["standard", "planning", "ask", "skill_test"];
   if (!input.issue || !allowedWorkModes.includes(input.issue.workMode)) {
     throw ineligible(
-      "paperclip_runner_issue_ineligible",
-      "Paperclip Runner requires a standard, planning, ask, or skill test task.",
+      "orchestrator_runner_issue_ineligible",
+      "Orchestrator Runner requires a standard, planning, ask, or skill test task.",
     );
   }
   const rollout = resolveNativeMigrationStatus({
@@ -174,7 +174,7 @@ export function resolveNativeRuntimeMode(input: {
   });
   if (!rollout.effects.some((effect) => effect.kind === "record_mode_native")) {
     throw ineligible(
-      "paperclip_runner_rollout_policy_rejected",
+      "orchestrator_runner_rollout_policy_rejected",
       "Native rollout policy did not select native mode.",
     );
   }
@@ -262,7 +262,7 @@ export function resolveHeartbeatRuntimeMode(input: {
   return {
     kind: "native",
     resolverVersion: NATIVE_RUNTIME_RESOLVER_VERSION,
-    reason: "explicit_paperclip_runner",
+    reason: "explicit_orchestrator_runner",
     provider: resolution.profile.backend === "opencode_server"
       ? "opencode"
       : resolution.profile.backend === "claude_managed_agents_api"
@@ -306,8 +306,8 @@ export function resolveHeartbeatNativeRuntimeMode(input: {
     if (input.persisted.runtimeMode === "native") {
       if (input.agent.adapterType !== "paperclip_runner") {
         throw ineligible(
-          "paperclip_runner_adapter_binding_mismatch",
-          "A persisted native run must remain bound to the Paperclip Runner adapter.",
+          "orchestrator_runner_adapter_binding_mismatch",
+          "A persisted native run must remain bound to the Orchestrator Runner adapter.",
         );
       }
       if (
@@ -315,8 +315,8 @@ export function resolveHeartbeatNativeRuntimeMode(input: {
         input.agent.status !== "running"
       ) {
         throw ineligible(
-          "paperclip_runner_agent_ineligible",
-          "A persisted Paperclip Runner run cannot recover through a non-invokable agent.",
+          "orchestrator_runner_agent_ineligible",
+          "A persisted Orchestrator Runner run cannot recover through a non-invokable agent.",
         );
       }
       const driverKind = input.persisted.driverKind;
@@ -340,8 +340,8 @@ export function resolveHeartbeatNativeRuntimeMode(input: {
             : null;
       if (backend === null) {
         throw ineligible(
-          "paperclip_runner_driver_unsupported",
-          `Persisted Paperclip Runner driver is unsupported: ${driverKind}`,
+          "orchestrator_runner_driver_unsupported",
+          `Persisted Orchestrator Runner driver is unsupported: ${driverKind}`,
         );
       }
       return {

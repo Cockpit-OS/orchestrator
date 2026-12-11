@@ -6,7 +6,7 @@ Feature ID: `runs-adapters`.
 
 Scoped local Git author contract (`runs-adapters/runs`): an admitted execution
 with managed launchers can create a local commit without a GitHub grant. A
-private per-operation Git config supplies `Paperclip <noreply@paperclip.ing>`
+private per-operation Git config supplies `Orchestrator <noreply@paperclip.ing>`
 only as a default. Repository/command configuration and captured managed identity
 retain precedence. The default conveys no API, repository-network or credential
 authority; current run, company, trust and GitHub-grant checks stay in force.
@@ -122,7 +122,7 @@ agent-install checks; runtime preparation clears alternate credentials and rejec
 custom Pi provider overrides. This adds no cross-company access or runtime installation API.
 An absent forced-Kubernetes environment is an unqualified sandbox target, never
 a local target. Discovery and automatic creation keep the Legacy path without
-provisioning it; explicit Paperclip selection returns qualification guidance.
+provisioning it; explicit Orchestrator selection returns qualification guidance.
 The existing execution path owns lazy environment creation. Saved runners remain
 unchanged. This is source/control evidence, not live Kubernetes qualification.
 
@@ -225,7 +225,7 @@ remain separate from live latency and permitted/denied agent acceptance.
 
 Scoped OpenCode assigned-tool source evidence: local and remote native sessions
 use the server-owned authenticated relay. The provider sees bounded
-`paperclip_search_assigned_tools` and `paperclip_call_assigned_tool` schemas,
+`orchestrator_search_assigned_tools` and `orchestrator_call_assigned_tool` schemas,
 then uses pinned aliases. Search describes its 1–20 page limit and default of 5
 in the tool and parameter descriptions. It intersects fresh grants and work modes; calls
 retain the run's original gateway policy, validation, approvals, revocation and
@@ -271,7 +271,7 @@ Capability ID: `runs-adapters/runs`.
 Review: `baseline`.
 
 Run reads and task interruption projections can include a sanitized
-`paperclip.provider-failure.v1` cause. Existing company and task/run read policy
+`orchestrator.provider-failure.v1` cause. Existing company and task/run read policy
 applies. The cause exposes no credential values or new secret access and grants
 no retry authority. Startup receipts and failed-turn events use the same cause;
 unknown categories retain their explanation. Transport/controller restart and
@@ -305,7 +305,7 @@ API: `present` — representative operation IDs:
 Agent access: `available` — REST / native call_api / CLI run, plus the listed
 read-only paths through the default queue and HTTP/2 sandbox callback bridge.
 The sandbox uses its injected run credential. See
-[run diagnostics](../../skills/paperclip/references/run-diagnostics.md) and the
+[run diagnostics](../../skills/orchestrator/references/run-diagnostics.md) and the
 [activity access contract](activity.md#runs).
 
 Policy: Same company, company-scope read authority and run/task visibility still

@@ -13,17 +13,17 @@ import {
 const ORIGINAL_ENV = { ...process.env };
 const ORIGINAL_CWD = process.cwd();
 
-// The ambient shell can carry real PAPERCLIP_* settings (agent shells export
-// PAPERCLIP_CONFIG pointing at the live default instance). Repair helpers
+// The ambient shell can carry real ORCHESTRATOR_* settings (agent shells export
+// ORCHESTRATOR_CONFIG pointing at the live default instance). Repair helpers
 // resolve paths from these, so a test that forgets to override one would
 // otherwise rewrite the machine's real config/env files.
 beforeEach(() => {
   for (const key of Object.keys(process.env)) {
-    if (key.startsWith("PAPERCLIP_")) {
+    if (key.startsWith("ORCHESTRATOR_")) {
       delete process.env[key];
     }
   }
-  process.env.PAPERCLIP_INSTANCE_ID = "default";
+  process.env.ORCHESTRATOR_INSTANCE_ID = "default";
 });
 
 afterEach(() => {
@@ -80,7 +80,7 @@ function buildLegacyConfig(sharedRoot: string, publicBaseUrl = "http://127.0.0.1
         baseDir: path.join(sharedRoot, "data", "storage"),
       },
       s3: {
-        bucket: "paperclip",
+        bucket: "orchestrator",
         region: "us-east-1",
         prefix: "",
         forcePathStyle: false,
@@ -119,35 +119,35 @@ describe("worktree config repair", () => {
   it("repairs legacy repo-local worktree config and env files into an isolated instance", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-repair-"));
     const worktreeRoot = path.join(tempRoot, "PAP-884-ai-commits-component");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
-    const sharedRoot = path.join(tempRoot, ".paperclip", "instances", "default");
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const sharedRoot = path.join(tempRoot, ".orchestrator", "instances", "default");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
     await fs.writeFile(configPath, JSON.stringify(buildLegacyConfig(sharedRoot), null, 2) + "\n", "utf8");
     await fs.writeFile(
       envPath,
       [
-        "# Paperclip environment variables",
-        "PAPERCLIP_IN_WORKTREE=true",
-        "PAPERCLIP_WORKTREE_NAME=PAP-884-ai-commits-component",
-        "PAPERCLIP_AGENT_JWT_SECRET=shared-secret",
+        "# Orchestrator environment variables",
+        "ORCHESTRATOR_IN_WORKTREE=true",
+        "ORCHESTRATOR_WORKTREE_NAME=PAP-884-ai-commits-component",
+        "ORCHESTRATOR_AGENT_JWT_SECRET=shared-secret",
         "",
       ].join("\n"),
       "utf8",
     );
 
     process.chdir(worktreeRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-884-ai-commits-component";
-    process.env.PAPERCLIP_WORKTREES_DIR = isolatedHome;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
     delete process.env.PORT;
-    delete process.env.PAPERCLIP_HOME;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
-    delete process.env.PAPERCLIP_CONFIG;
-    delete process.env.PAPERCLIP_CONTEXT;
+    delete process.env.ORCHESTRATOR_HOME;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    delete process.env.ORCHESTRATOR_CONFIG;
+    delete process.env.ORCHESTRATOR_CONTEXT;
 
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
 
@@ -166,27 +166,27 @@ describe("worktree config repair", () => {
     expect(repairedConfig.logging.logDir).toBe(path.join(instanceRoot, "logs"));
     expect(repairedConfig.storage.localDisk.baseDir).toBe(path.join(instanceRoot, "data", "storage"));
     expect(repairedConfig.secrets.localEncrypted.keyFilePath).toBe(path.join(instanceRoot, "secrets", "master.key"));
-    expect(repairedEnv).toContain(`PAPERCLIP_HOME=${JSON.stringify(isolatedHome)}`);
-    expect(repairedEnv).toContain('PAPERCLIP_INSTANCE_ID="pap-884-ai-commits-component"');
-    expect(repairedEnv).toContain(`PAPERCLIP_CONFIG=${JSON.stringify(await fs.realpath(configPath))}`);
-    expect(repairedEnv).toContain(`PAPERCLIP_CONTEXT=${JSON.stringify(path.join(isolatedHome, "context.json"))}`);
-    expect(repairedEnv).toContain('PAPERCLIP_DB_BACKUP_ENABLED="false"');
-    expect(repairedEnv).toContain("PAPERCLIP_AGENT_JWT_SECRET=shared-secret");
-    expect(repairedEnv).toContain("PAPERCLIP_TOOL_ACTION_SIGNING_SECRET=");
-    expect(process.env.PAPERCLIP_HOME).toBe(isolatedHome);
+    expect(repairedEnv).toContain(`ORCHESTRATOR_HOME=${JSON.stringify(isolatedHome)}`);
+    expect(repairedEnv).toContain('ORCHESTRATOR_INSTANCE_ID="pap-884-ai-commits-component"');
+    expect(repairedEnv).toContain(`ORCHESTRATOR_CONFIG=${JSON.stringify(await fs.realpath(configPath))}`);
+    expect(repairedEnv).toContain(`ORCHESTRATOR_CONTEXT=${JSON.stringify(path.join(isolatedHome, "context.json"))}`);
+    expect(repairedEnv).toContain('ORCHESTRATOR_DB_BACKUP_ENABLED="false"');
+    expect(repairedEnv).toContain("ORCHESTRATOR_AGENT_JWT_SECRET=shared-secret");
+    expect(repairedEnv).toContain("ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET=");
+    expect(process.env.ORCHESTRATOR_HOME).toBe(isolatedHome);
     expect(process.env.PORT).toBe("3101");
-    expect(process.env.PAPERCLIP_INSTANCE_ID).toBe("pap-884-ai-commits-component");
-    expect(process.env.PAPERCLIP_DB_BACKUP_ENABLED).toBe("false");
-    expect(process.env.PAPERCLIP_TOOL_ACTION_SIGNING_SECRET).toHaveLength(64);
+    expect(process.env.ORCHESTRATOR_INSTANCE_ID).toBe("pap-884-ai-commits-component");
+    expect(process.env.ORCHESTRATOR_DB_BACKUP_ENABLED).toBe("false");
+    expect(process.env.ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET).toHaveLength(64);
   });
 
   it("disables backups in an otherwise isolated existing worktree config", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-backup-migration-"));
     const worktreeRoot = path.join(tempRoot, "disable-worktree-backups");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
     const instanceRoot = path.join(isolatedHome, "instances", "disable-worktree-backups");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
@@ -196,14 +196,14 @@ describe("worktree config repair", () => {
     await fs.writeFile(
       envPath,
       [
-        "# Paperclip environment variables",
+        "# Orchestrator environment variables",
         "# Keep this operator note during repair",
-        `PAPERCLIP_HOME=${JSON.stringify(isolatedHome)}`,
-        'PAPERCLIP_INSTANCE_ID="disable-worktree-backups"',
-        `PAPERCLIP_CONFIG=${JSON.stringify(configPath)}`,
-        'PAPERCLIP_DB_BACKUP_ENABLED="true" # managed worktree policy',
-        'PAPERCLIP_IN_WORKTREE="true"',
-        'PAPERCLIP_WORKTREE_NAME="disable-worktree-backups"',
+        `ORCHESTRATOR_HOME=${JSON.stringify(isolatedHome)}`,
+        'ORCHESTRATOR_INSTANCE_ID="disable-worktree-backups"',
+        `ORCHESTRATOR_CONFIG=${JSON.stringify(configPath)}`,
+        'ORCHESTRATOR_DB_BACKUP_ENABLED="true" # managed worktree policy',
+        'ORCHESTRATOR_IN_WORKTREE="true"',
+        'ORCHESTRATOR_WORKTREE_NAME="disable-worktree-backups"',
         "# Keep this trailing note too",
         "",
       ].join("\n"),
@@ -211,12 +211,12 @@ describe("worktree config repair", () => {
     );
 
     process.chdir(worktreeRoot);
-    process.env.PAPERCLIP_HOME = isolatedHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "disable-worktree-backups";
-    process.env.PAPERCLIP_CONFIG = configPath;
-    process.env.PAPERCLIP_DB_BACKUP_ENABLED = "true";
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "disable-worktree-backups";
+    process.env.ORCHESTRATOR_HOME = isolatedHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "disable-worktree-backups";
+    process.env.ORCHESTRATOR_CONFIG = configPath;
+    process.env.ORCHESTRATOR_DB_BACKUP_ENABLED = "true";
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "disable-worktree-backups";
 
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
     const repairedConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
@@ -225,44 +225,44 @@ describe("worktree config repair", () => {
     expect(result).toEqual({ repairedConfig: true, repairedEnv: true });
     expect(repairedConfig.database.backup.enabled).toBe(false);
     expect(repairedEnv).toContain(
-      'PAPERCLIP_DB_BACKUP_ENABLED="false" # managed worktree policy',
+      'ORCHESTRATOR_DB_BACKUP_ENABLED="false" # managed worktree policy',
     );
     expect(repairedEnv).toContain("# Keep this operator note during repair");
     expect(repairedEnv).toContain("# Keep this trailing note too");
-    expect(process.env.PAPERCLIP_DB_BACKUP_ENABLED).toBe("false");
+    expect(process.env.ORCHESTRATOR_DB_BACKUP_ENABLED).toBe("false");
   });
 
   it("preserves an externally supplied PORT while repairing worktree config", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-repair-external-port-"));
     const worktreeRoot = path.join(tempRoot, "PAP-10341-runtime-managed-port");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
-    const sharedRoot = path.join(tempRoot, ".paperclip", "instances", "default");
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const sharedRoot = path.join(tempRoot, ".orchestrator", "instances", "default");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
     await fs.writeFile(configPath, JSON.stringify(buildLegacyConfig(sharedRoot), null, 2) + "\n", "utf8");
     await fs.writeFile(
       envPath,
       [
-        "# Paperclip environment variables",
-        "PAPERCLIP_IN_WORKTREE=true",
-        "PAPERCLIP_WORKTREE_NAME=PAP-10341-runtime-managed-port",
+        "# Orchestrator environment variables",
+        "ORCHESTRATOR_IN_WORKTREE=true",
+        "ORCHESTRATOR_WORKTREE_NAME=PAP-10341-runtime-managed-port",
         "",
       ].join("\n"),
       "utf8",
     );
 
     process.chdir(worktreeRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-10341-runtime-managed-port";
-    process.env.PAPERCLIP_WORKTREES_DIR = isolatedHome;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-10341-runtime-managed-port";
+    process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
     process.env.PORT = "32987";
-    delete process.env.PAPERCLIP_HOME;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
-    delete process.env.PAPERCLIP_CONFIG;
-    delete process.env.PAPERCLIP_CONTEXT;
+    delete process.env.ORCHESTRATOR_HOME;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    delete process.env.ORCHESTRATOR_CONFIG;
+    delete process.env.ORCHESTRATOR_CONTEXT;
 
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
     const repairedConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
@@ -270,12 +270,12 @@ describe("worktree config repair", () => {
     expect(result.repairedConfig).toBe(true);
     expect(repairedConfig.server.port).toBe(3101);
     expect(process.env.PORT).toBe("32987");
-    expect(process.env.PAPERCLIP_HOME).toBe(isolatedHome);
+    expect(process.env.ORCHESTRATOR_HOME).toBe(isolatedHome);
   });
 
   it("never rewrites a main-instance env when ambient worktree flags leak into the process", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-leak-"));
-    const homeDir = path.join(tempRoot, ".paperclip");
+    const homeDir = path.join(tempRoot, ".orchestrator");
     const instanceRoot = path.join(homeDir, "instances", "default");
     const configPath = path.join(instanceRoot, "config.json");
     const envPath = path.join(instanceRoot, ".env");
@@ -284,35 +284,35 @@ describe("worktree config repair", () => {
     const originalConfig = JSON.stringify(buildLegacyConfig(instanceRoot), null, 2) + "\n";
     await fs.writeFile(configPath, originalConfig, "utf8");
     const cleanEnv = [
-      "# Paperclip environment variables",
-      "# Generated by `paperclip onboard`",
-      `PAPERCLIP_HOME=${JSON.stringify(homeDir)}`,
-      'PAPERCLIP_INSTANCE_ID="default"',
-      `PAPERCLIP_CONFIG=${JSON.stringify(configPath)}`,
+      "# Orchestrator environment variables",
+      "# Generated by `orchestrator onboard`",
+      `ORCHESTRATOR_HOME=${JSON.stringify(homeDir)}`,
+      'ORCHESTRATOR_INSTANCE_ID="default"',
+      `ORCHESTRATOR_CONFIG=${JSON.stringify(configPath)}`,
       "",
     ].join("\n");
     await fs.writeFile(envPath, cleanEnv, "utf8");
 
     process.chdir(tempRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-884-ai-commits-component";
-    process.env.PAPERCLIP_HOME = homeDir;
-    process.env.PAPERCLIP_INSTANCE_ID = "default";
-    process.env.PAPERCLIP_CONFIG = configPath;
-    delete process.env.PAPERCLIP_CONTEXT;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_HOME = homeDir;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "default";
+    process.env.ORCHESTRATOR_CONFIG = configPath;
+    delete process.env.ORCHESTRATOR_CONTEXT;
 
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
 
     expect(result).toEqual({ repairedConfig: false, repairedEnv: false });
     expect(await fs.readFile(envPath, "utf8")).toBe(cleanEnv);
     expect(await fs.readFile(configPath, "utf8")).toBe(originalConfig);
-    expect(process.env.PAPERCLIP_HOME).toBe(homeDir);
-    expect(process.env.PAPERCLIP_INSTANCE_ID).toBe("default");
+    expect(process.env.ORCHESTRATOR_HOME).toBe(homeDir);
+    expect(process.env.ORCHESTRATOR_INSTANCE_ID).toBe("default");
   });
 
   it("does not persist runtime ports into a main-instance config when ambient worktree flags leak in", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-leak-ports-"));
-    const homeDir = path.join(tempRoot, ".paperclip");
+    const homeDir = path.join(tempRoot, ".orchestrator");
     const instanceRoot = path.join(homeDir, "instances", "default");
     const configPath = path.join(instanceRoot, "config.json");
 
@@ -320,11 +320,11 @@ describe("worktree config repair", () => {
     await fs.writeFile(configPath, JSON.stringify(buildLegacyConfig(instanceRoot), null, 2) + "\n", "utf8");
 
     process.chdir(tempRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-884-ai-commits-component";
-    process.env.PAPERCLIP_HOME = homeDir;
-    process.env.PAPERCLIP_INSTANCE_ID = "default";
-    process.env.PAPERCLIP_CONFIG = configPath;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_HOME = homeDir;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "default";
+    process.env.ORCHESTRATOR_CONFIG = configPath;
     delete process.env.PORT;
     delete process.env.DATABASE_URL;
 
@@ -335,10 +335,10 @@ describe("worktree config repair", () => {
     expect(writtenConfig.database.embeddedPostgresPort).toBe(54329);
   });
 
-  it("does not adopt a .paperclip config whose own env does not declare a worktree", async () => {
+  it("does not adopt a .orchestrator config whose own env does not declare a worktree", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-unattested-"));
     const repoRoot = path.join(tempRoot, "repo");
-    const orchestratorDir = path.join(repoRoot, ".paperclip");
+    const orchestratorDir = path.join(repoRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
 
@@ -347,19 +347,19 @@ describe("worktree config repair", () => {
       JSON.stringify(buildLegacyConfig(path.join(tempRoot, "shared")), null, 2) + "\n";
     await fs.writeFile(configPath, originalConfig, "utf8");
     const nonWorktreeEnv = [
-      "# Paperclip environment variables",
-      `PAPERCLIP_CONFIG=${JSON.stringify(configPath)}`,
+      "# Orchestrator environment variables",
+      `ORCHESTRATOR_CONFIG=${JSON.stringify(configPath)}`,
       "",
     ].join("\n");
     await fs.writeFile(envPath, nonWorktreeEnv, "utf8");
 
     process.chdir(repoRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-884-ai-commits-component";
-    process.env.PAPERCLIP_WORKTREES_DIR = path.join(tempRoot, ".paperclip-worktrees");
-    delete process.env.PAPERCLIP_HOME;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
-    delete process.env.PAPERCLIP_CONFIG;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_WORKTREES_DIR = path.join(tempRoot, ".orchestrator-worktrees");
+    delete process.env.ORCHESTRATOR_HOME;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    delete process.env.ORCHESTRATOR_CONFIG;
 
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
 
@@ -371,11 +371,11 @@ describe("worktree config repair", () => {
   it("avoids sibling worktree ports when repairing legacy configs", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-repair-ports-"));
     const worktreeRoot = path.join(tempRoot, "PAP-880-thumbs-capture-for-evals-feature");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
-    const sharedRoot = path.join(tempRoot, ".paperclip", "instances", "default");
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const sharedRoot = path.join(tempRoot, ".orchestrator", "instances", "default");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
     const siblingInstanceRoot = path.join(isolatedHome, "instances", "pap-878-create-a-mine-tab-in-inbox");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
@@ -384,9 +384,9 @@ describe("worktree config repair", () => {
     await fs.writeFile(
       envPath,
       [
-        "# Paperclip environment variables",
-        "PAPERCLIP_IN_WORKTREE=true",
-        "PAPERCLIP_WORKTREE_NAME=PAP-880-thumbs-capture-for-evals-feature",
+        "# Orchestrator environment variables",
+        "ORCHESTRATOR_IN_WORKTREE=true",
+        "ORCHESTRATOR_WORKTREE_NAME=PAP-880-thumbs-capture-for-evals-feature",
         "",
       ].join("\n"),
       "utf8",
@@ -413,13 +413,13 @@ describe("worktree config repair", () => {
     );
 
     process.chdir(worktreeRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-880-thumbs-capture-for-evals-feature";
-    process.env.PAPERCLIP_WORKTREES_DIR = isolatedHome;
-    delete process.env.PAPERCLIP_HOME;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
-    delete process.env.PAPERCLIP_CONFIG;
-    delete process.env.PAPERCLIP_CONTEXT;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-880-thumbs-capture-for-evals-feature";
+    process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
+    delete process.env.ORCHESTRATOR_HOME;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    delete process.env.ORCHESTRATOR_CONFIG;
+    delete process.env.ORCHESTRATOR_CONTEXT;
 
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
     const repairedConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
@@ -431,18 +431,18 @@ describe("worktree config repair", () => {
 
   it("serializes and persists cross-repo worktree port reservations", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-port-registry-"));
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
     const firstWorktreeRoot = path.join(tempRoot, "repo-one", "PAP-14013-import-bulk-skills");
     const secondWorktreeRoot = path.join(tempRoot, "repo-two", "PAP-14069-port-conflicts");
-    const firstConfigPath = path.join(firstWorktreeRoot, ".paperclip", "config.json");
-    const secondConfigPath = path.join(secondWorktreeRoot, ".paperclip", "config.json");
+    const firstConfigPath = path.join(firstWorktreeRoot, ".orchestrator", "config.json");
+    const secondConfigPath = path.join(secondWorktreeRoot, ".orchestrator", "config.json");
 
     const writeWorktree = async (
       worktreeRoot: string,
       name: string,
       databaseMode: "embedded-postgres" | "postgres" = "embedded-postgres",
     ) => {
-      const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+      const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
       const instanceRoot = path.join(isolatedHome, "instances", name.toLowerCase());
       const config = buildIsolatedConfig(instanceRoot, 45439, 55439);
       await fs.mkdir(orchestratorDir, { recursive: true });
@@ -454,7 +454,7 @@ describe("worktree config repair", () => {
             ...config.database,
             mode: databaseMode,
             ...(databaseMode === "postgres"
-              ? { connectionString: "postgres://paperclip:paperclip@127.0.0.1:55439/paperclip" }
+              ? { connectionString: "postgres://orchestrator:orchestrator@127.0.0.1:55439/orchestrator" }
               : {}),
           },
         }, null, 2)}\n`,
@@ -463,12 +463,12 @@ describe("worktree config repair", () => {
       await fs.writeFile(
         path.join(orchestratorDir, ".env"),
         [
-          "# Paperclip environment variables",
-          "PAPERCLIP_IN_WORKTREE=true",
-          `PAPERCLIP_WORKTREE_NAME=${name}`,
-          `PAPERCLIP_HOME=${JSON.stringify(isolatedHome)}`,
-          `PAPERCLIP_INSTANCE_ID=${name.toLowerCase()}`,
-          `PAPERCLIP_CONFIG=${JSON.stringify(path.join(orchestratorDir, "config.json"))}`,
+          "# Orchestrator environment variables",
+          "ORCHESTRATOR_IN_WORKTREE=true",
+          `ORCHESTRATOR_WORKTREE_NAME=${name}`,
+          `ORCHESTRATOR_HOME=${JSON.stringify(isolatedHome)}`,
+          `ORCHESTRATOR_INSTANCE_ID=${name.toLowerCase()}`,
+          `ORCHESTRATOR_CONFIG=${JSON.stringify(path.join(orchestratorDir, "config.json"))}`,
           "",
         ].join("\n"),
         "utf8",
@@ -477,12 +477,12 @@ describe("worktree config repair", () => {
 
     const activateWorktree = (worktreeRoot: string, name: string) => {
       process.chdir(worktreeRoot);
-      process.env.PAPERCLIP_IN_WORKTREE = "true";
-      process.env.PAPERCLIP_WORKTREE_NAME = name;
-      process.env.PAPERCLIP_WORKTREES_DIR = isolatedHome;
-      process.env.PAPERCLIP_HOME = isolatedHome;
-      process.env.PAPERCLIP_INSTANCE_ID = name.toLowerCase();
-      process.env.PAPERCLIP_CONFIG = path.join(worktreeRoot, ".paperclip", "config.json");
+      process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+      process.env.ORCHESTRATOR_WORKTREE_NAME = name;
+      process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
+      process.env.ORCHESTRATOR_HOME = isolatedHome;
+      process.env.ORCHESTRATOR_INSTANCE_ID = name.toLowerCase();
+      process.env.ORCHESTRATOR_CONFIG = path.join(worktreeRoot, ".orchestrator", "config.json");
       delete process.env.PORT;
       delete process.env.DATABASE_URL;
     };
@@ -528,36 +528,36 @@ describe("worktree config repair", () => {
   it("ignores stale migrated env paths when the dev runner resolved the local config", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-migrated-env-"));
     const worktreeRoot = path.join(tempRoot, "PAP-9940-what-can-we-learn");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
-    const oldHome = "/old/home/.paperclip-worktrees";
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const oldHome = "/old/home/.orchestrator-worktrees";
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
     await fs.writeFile(configPath, JSON.stringify(buildLegacyConfig(oldHome), null, 2) + "\n", "utf8");
     await fs.writeFile(
       envPath,
       [
-        "# Paperclip environment variables",
-        "PAPERCLIP_HOME=/old/home/.paperclip-worktrees",
-        "PAPERCLIP_INSTANCE_ID=pap-9940-what-can-we-learn",
-        "PAPERCLIP_CONFIG=/old/home/paperclip/.paperclip/worktrees/PAP-9940-what-can-we-learn/.paperclip/config.json",
-        "PAPERCLIP_CONTEXT=/old/home/.paperclip-worktrees/context.json",
-        "PAPERCLIP_IN_WORKTREE=true",
-        "PAPERCLIP_WORKTREE_NAME=PAP-9940-what-can-we-learn",
+        "# Orchestrator environment variables",
+        "ORCHESTRATOR_HOME=/old/home/.orchestrator-worktrees",
+        "ORCHESTRATOR_INSTANCE_ID=pap-9940-what-can-we-learn",
+        "ORCHESTRATOR_CONFIG=/old/home/orchestrator/.orchestrator/worktrees/PAP-9940-what-can-we-learn/.orchestrator/config.json",
+        "ORCHESTRATOR_CONTEXT=/old/home/.orchestrator-worktrees/context.json",
+        "ORCHESTRATOR_IN_WORKTREE=true",
+        "ORCHESTRATOR_WORKTREE_NAME=PAP-9940-what-can-we-learn",
         "",
       ].join("\n"),
       "utf8",
     );
 
     process.chdir(worktreeRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_CONFIG = configPath;
-    process.env.PAPERCLIP_WORKTREES_DIR = isolatedHome;
-    delete process.env.PAPERCLIP_HOME;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
-    delete process.env.PAPERCLIP_CONTEXT;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_CONFIG = configPath;
+    process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
+    delete process.env.ORCHESTRATOR_HOME;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    delete process.env.ORCHESTRATOR_CONTEXT;
 
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
     const repairedConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
@@ -570,17 +570,17 @@ describe("worktree config repair", () => {
     });
     expect(repairedConfig.database.embeddedPostgresDataDir).toBe(path.join(instanceRoot, "db"));
     expect(repairedConfig.secrets.localEncrypted.keyFilePath).toBe(path.join(instanceRoot, "secrets", "master.key"));
-    expect(repairedEnv).toContain(`PAPERCLIP_HOME=${JSON.stringify(isolatedHome)}`);
-    expect(repairedEnv).toContain(`PAPERCLIP_CONFIG=${JSON.stringify(configPath)}`);
+    expect(repairedEnv).toContain(`ORCHESTRATOR_HOME=${JSON.stringify(isolatedHome)}`);
+    expect(repairedEnv).toContain(`ORCHESTRATOR_CONFIG=${JSON.stringify(configPath)}`);
     expect(repairedEnv).not.toContain("/old/home");
   });
 
   it("does not persist transient runtime home overrides over repo-local worktree env", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-runtime-override-"));
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
     const transientHome = path.join(tempRoot, "tests", "e2e", ".tmp", "multiuser-authenticated");
     const worktreeRoot = path.join(tempRoot, "PAP-989-multi-user-implementation-using-plan-from-pap-958");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
     const instanceId = "pap-989-multi-user-implementation-using-plan-from-pap-958";
@@ -621,7 +621,7 @@ describe("worktree config repair", () => {
               baseDir: path.join(transientHome, "instances", instanceId, "data", "storage"),
             },
             s3: {
-              bucket: "paperclip",
+              bucket: "orchestrator",
               region: "us-east-1",
               prefix: "",
               forcePathStyle: false,
@@ -643,24 +643,24 @@ describe("worktree config repair", () => {
     await fs.writeFile(
       envPath,
       [
-        "# Paperclip environment variables",
-        `PAPERCLIP_HOME=${JSON.stringify(isolatedHome)}`,
-        `PAPERCLIP_INSTANCE_ID=${JSON.stringify(instanceId)}`,
-        `PAPERCLIP_CONFIG=${JSON.stringify(configPath)}`,
-        `PAPERCLIP_CONTEXT=${JSON.stringify(path.join(isolatedHome, "context.json"))}`,
-        'PAPERCLIP_IN_WORKTREE="true"',
-        'PAPERCLIP_WORKTREE_NAME="PAP-989-multi-user-implementation-using-plan-from-pap-958"',
+        "# Orchestrator environment variables",
+        `ORCHESTRATOR_HOME=${JSON.stringify(isolatedHome)}`,
+        `ORCHESTRATOR_INSTANCE_ID=${JSON.stringify(instanceId)}`,
+        `ORCHESTRATOR_CONFIG=${JSON.stringify(configPath)}`,
+        `ORCHESTRATOR_CONTEXT=${JSON.stringify(path.join(isolatedHome, "context.json"))}`,
+        'ORCHESTRATOR_IN_WORKTREE="true"',
+        'ORCHESTRATOR_WORKTREE_NAME="PAP-989-multi-user-implementation-using-plan-from-pap-958"',
         "",
       ].join("\n"),
       "utf8",
     );
 
     process.chdir(worktreeRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-989-multi-user-implementation-using-plan-from-pap-958";
-    process.env.PAPERCLIP_HOME = transientHome;
-    process.env.PAPERCLIP_INSTANCE_ID = instanceId;
-    process.env.PAPERCLIP_CONFIG = configPath;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-989-multi-user-implementation-using-plan-from-pap-958";
+    process.env.ORCHESTRATOR_HOME = transientHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = instanceId;
+    process.env.ORCHESTRATOR_CONFIG = configPath;
 
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
     const repairedConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
@@ -677,24 +677,24 @@ describe("worktree config repair", () => {
     expect(repairedConfig.secrets.localEncrypted.keyFilePath).toBe(
       path.join(stableInstanceRoot, "secrets", "master.key"),
     );
-    expect(repairedEnv).toContain(`PAPERCLIP_HOME=${JSON.stringify(isolatedHome)}`);
-    expect(repairedEnv).toContain('PAPERCLIP_DB_BACKUP_ENABLED="false"');
-    expect(repairedEnv).not.toContain(`PAPERCLIP_HOME=${JSON.stringify(transientHome)}`);
-    expect(process.env.PAPERCLIP_HOME).toBe(isolatedHome);
+    expect(repairedEnv).toContain(`ORCHESTRATOR_HOME=${JSON.stringify(isolatedHome)}`);
+    expect(repairedEnv).toContain('ORCHESTRATOR_DB_BACKUP_ENABLED="false"');
+    expect(repairedEnv).not.toContain(`ORCHESTRATOR_HOME=${JSON.stringify(transientHome)}`);
+    expect(process.env.ORCHESTRATOR_HOME).toBe(isolatedHome);
   });
 
   it("rebalances duplicate ports for already isolated worktree configs", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-rebalance-"));
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
-    const repoWorktreesRoot = path.join(tempRoot, "repo", ".paperclip", "worktrees");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
+    const repoWorktreesRoot = path.join(tempRoot, "repo", ".orchestrator", "worktrees");
     const siblingWorktreeRoot = path.join(repoWorktreesRoot, "PAP-878-create-a-mine-tab-in-inbox");
     const siblingInstanceRoot = path.join(isolatedHome, "instances", "pap-878-create-a-mine-tab-in-inbox");
     const currentWorktreeRoot = path.join(repoWorktreesRoot, "PAP-884-ai-commits-component");
-    const orchestratorDir = path.join(currentWorktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(currentWorktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
     const envPath = path.join(orchestratorDir, ".env");
     const currentInstanceRoot = path.join(isolatedHome, "instances", "pap-884-ai-commits-component");
-    const siblingConfigPath = path.join(siblingWorktreeRoot, ".paperclip", "config.json");
+    const siblingConfigPath = path.join(siblingWorktreeRoot, ".orchestrator", "config.json");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
     await fs.mkdir(path.dirname(siblingConfigPath), { recursive: true });
@@ -721,9 +721,9 @@ describe("worktree config repair", () => {
     await fs.writeFile(
       envPath,
       [
-        "# Paperclip environment variables",
-        "PAPERCLIP_IN_WORKTREE=true",
-        "PAPERCLIP_WORKTREE_NAME=PAP-884-ai-commits-component",
+        "# Orchestrator environment variables",
+        "ORCHESTRATOR_IN_WORKTREE=true",
+        "ORCHESTRATOR_WORKTREE_NAME=PAP-884-ai-commits-component",
         "",
       ].join("\n"),
       "utf8",
@@ -750,13 +750,13 @@ describe("worktree config repair", () => {
     );
 
     process.chdir(currentWorktreeRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-884-ai-commits-component";
-    process.env.PAPERCLIP_WORKTREES_DIR = isolatedHome;
-    delete process.env.PAPERCLIP_HOME;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
-    delete process.env.PAPERCLIP_CONFIG;
-    delete process.env.PAPERCLIP_CONTEXT;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-884-ai-commits-component";
+    process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedHome;
+    delete process.env.ORCHESTRATOR_HOME;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    delete process.env.ORCHESTRATOR_CONFIG;
+    delete process.env.ORCHESTRATOR_CONTEXT;
 
     const result = maybeRepairLegacyWorktreeConfigAndEnvFiles();
     const repairedConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
@@ -769,9 +769,9 @@ describe("worktree config repair", () => {
   it("persists runtime-selected worktree ports back into explicit-port auth URLs", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-ports-"));
     const worktreeRoot = path.join(tempRoot, "PAP-878-create-a-mine-tab-in-inbox");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
     const instanceRoot = path.join(isolatedHome, "instances", "pap-878-create-a-mine-tab-in-inbox");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
@@ -798,16 +798,16 @@ describe("worktree config repair", () => {
 
     await fs.writeFile(
       path.join(orchestratorDir, ".env"),
-      ["# Paperclip environment variables", "PAPERCLIP_IN_WORKTREE=true", ""].join("\n"),
+      ["# Orchestrator environment variables", "ORCHESTRATOR_IN_WORKTREE=true", ""].join("\n"),
       "utf8",
     );
 
     process.chdir(worktreeRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-878-create-a-mine-tab-in-inbox";
-    process.env.PAPERCLIP_HOME = isolatedHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "pap-878-create-a-mine-tab-in-inbox";
-    process.env.PAPERCLIP_CONFIG = configPath;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-878-create-a-mine-tab-in-inbox";
+    process.env.ORCHESTRATOR_HOME = isolatedHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "pap-878-create-a-mine-tab-in-inbox";
+    process.env.ORCHESTRATOR_CONFIG = configPath;
     delete process.env.PORT;
     delete process.env.DATABASE_URL;
 
@@ -826,13 +826,13 @@ describe("worktree config repair", () => {
   it("does not rewrite no-port public auth URLs when persisting runtime-selected ports", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-public-ports-"));
     const worktreeRoot = path.join(tempRoot, "PAP-125-public-base-url");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
     const instanceRoot = path.join(isolatedHome, "instances", "pap-125-public-base-url");
 
     await fs.mkdir(orchestratorDir, { recursive: true });
-    const config = buildLegacyConfig(instanceRoot, "https://paperclip.example");
+    const config = buildLegacyConfig(instanceRoot, "https://orchestrator.example");
     await fs.writeFile(
       configPath,
       JSON.stringify(
@@ -855,16 +855,16 @@ describe("worktree config repair", () => {
 
     await fs.writeFile(
       path.join(orchestratorDir, ".env"),
-      ["# Paperclip environment variables", "PAPERCLIP_IN_WORKTREE=true", ""].join("\n"),
+      ["# Orchestrator environment variables", "ORCHESTRATOR_IN_WORKTREE=true", ""].join("\n"),
       "utf8",
     );
 
     process.chdir(worktreeRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "PAP-125-public-base-url";
-    process.env.PAPERCLIP_HOME = isolatedHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "pap-125-public-base-url";
-    process.env.PAPERCLIP_CONFIG = configPath;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "PAP-125-public-base-url";
+    process.env.ORCHESTRATOR_HOME = isolatedHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "pap-125-public-base-url";
+    process.env.ORCHESTRATOR_CONFIG = configPath;
     delete process.env.PORT;
     delete process.env.DATABASE_URL;
 
@@ -877,15 +877,15 @@ describe("worktree config repair", () => {
 
     expect(writtenConfig.server.port).toBe(3103);
     expect(writtenConfig.database.embeddedPostgresPort).toBe(54335);
-    expect(writtenConfig.auth.publicBaseUrl).toBe("https://paperclip.example");
+    expect(writtenConfig.auth.publicBaseUrl).toBe("https://orchestrator.example");
   });
 
   it("preserves top-level and nested config extensions while persisting runtime ports", async () => {
     const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-config-extensions-"));
     const worktreeRoot = path.join(tempRoot, "config-extensions");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
     const configPath = path.join(orchestratorDir, "config.json");
-    const isolatedHome = path.join(tempRoot, ".paperclip-worktrees");
+    const isolatedHome = path.join(tempRoot, ".orchestrator-worktrees");
     const instanceRoot = path.join(isolatedHome, "instances", "config-extensions");
     const base = buildIsolatedConfig(instanceRoot, 3101, 54331);
     const config = {
@@ -915,16 +915,16 @@ describe("worktree config repair", () => {
     await fs.writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf8");
     await fs.writeFile(
       path.join(orchestratorDir, ".env"),
-      ["# Paperclip environment variables", "PAPERCLIP_IN_WORKTREE=true", ""].join("\n"),
+      ["# Orchestrator environment variables", "ORCHESTRATOR_IN_WORKTREE=true", ""].join("\n"),
       "utf8",
     );
 
     process.chdir(worktreeRoot);
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
-    process.env.PAPERCLIP_WORKTREE_NAME = "config-extensions";
-    process.env.PAPERCLIP_HOME = isolatedHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "config-extensions";
-    process.env.PAPERCLIP_CONFIG = configPath;
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_WORKTREE_NAME = "config-extensions";
+    process.env.ORCHESTRATOR_HOME = isolatedHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "config-extensions";
+    process.env.ORCHESTRATOR_CONFIG = configPath;
     delete process.env.PORT;
     delete process.env.DATABASE_URL;
 
@@ -976,7 +976,7 @@ describe("worktree config repair", () => {
 
   it("does not rewrite the in-memory config when auth URL has no explicit port", () => {
     const { config, changed } = applyRuntimePortSelectionToConfig(
-      orchestratorConfigSchema.parse(buildLegacyConfig("/tmp/shared", "https://paperclip.example")),
+      orchestratorConfigSchema.parse(buildLegacyConfig("/tmp/shared", "https://orchestrator.example")),
       {
         serverPort: 3104,
         databasePort: 54340,
@@ -988,6 +988,6 @@ describe("worktree config repair", () => {
     expect(changed).toBe(true);
     expect(config.server.port).toBe(3100);
     expect(config.database.embeddedPostgresPort).toBe(54340);
-    expect(config.auth.publicBaseUrl).toBe("https://paperclip.example");
+    expect(config.auth.publicBaseUrl).toBe("https://orchestrator.example");
   });
 });

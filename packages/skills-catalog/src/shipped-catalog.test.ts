@@ -5,26 +5,26 @@ import { describe, expect, it } from "vitest";
 import { catalogManifest, catalogSkills, resolveCatalogSkillRef } from "./index.js";
 
 const EXPECTED_BUNDLED_KEYS = [
-  "paperclipai/bundled/docs/doc-maintenance",
-  "paperclipai/bundled/paperclip-operations/issue-triage",
-  "paperclipai/bundled/paperclip-operations/reflection-coach",
-  "paperclipai/bundled/paperclip-operations/status-card-query",
-  "paperclipai/bundled/paperclip-operations/summarize-status",
-  "paperclipai/bundled/paperclip-operations/task-planning",
-  "paperclipai/bundled/product/paperclip-capsules",
-  "paperclipai/bundled/product/wireframe",
-  "paperclipai/bundled/quality/qa-acceptance",
-  "paperclipai/bundled/software-development/github-pr-workflow",
+  "cockpit-orchestrator/bundled/docs/doc-maintenance",
+  "cockpit-orchestrator/bundled/orchestrator-operations/issue-triage",
+  "cockpit-orchestrator/bundled/orchestrator-operations/reflection-coach",
+  "cockpit-orchestrator/bundled/orchestrator-operations/status-card-query",
+  "cockpit-orchestrator/bundled/orchestrator-operations/summarize-status",
+  "cockpit-orchestrator/bundled/orchestrator-operations/task-planning",
+  "cockpit-orchestrator/bundled/product/orchestrator-capsules",
+  "cockpit-orchestrator/bundled/product/wireframe",
+  "cockpit-orchestrator/bundled/quality/qa-acceptance",
+  "cockpit-orchestrator/bundled/software-development/github-pr-workflow",
 ];
 
 const EXPECTED_OPTIONAL_KEYS = [
-  "paperclipai/optional/browser/agent-browser",
-  "paperclipai/optional/content/release-announcement",
-  "paperclipai/optional/content/simplified-english",
-  "paperclipai/optional/finance/ramp",
-  "paperclipai/optional/product/design-critique",
-  "paperclipai/optional/research/last30days",
-  "paperclipai/optional/software-development/prepare-mcp-integration",
+  "cockpit-orchestrator/optional/browser/agent-browser",
+  "cockpit-orchestrator/optional/content/release-announcement",
+  "cockpit-orchestrator/optional/content/simplified-english",
+  "cockpit-orchestrator/optional/finance/ramp",
+  "cockpit-orchestrator/optional/product/design-critique",
+  "cockpit-orchestrator/optional/research/last30days",
+  "cockpit-orchestrator/optional/software-development/prepare-mcp-integration",
 ];
 
 const MAX_FRONTMATTER_DESCRIPTION_LENGTH = 300;
@@ -41,7 +41,7 @@ const SKILL_FRONTMATTER_ROOTS = [
 function listSkillFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     // Standalone provider installs can contain third-party skills. They are not
-    // shipped Paperclip skills and must not participate in this repo audit.
+    // shipped Orchestrator skills and must not participate in this repo audit.
     if (entry.name === "node_modules") return [];
     const entryPath = path.join(dir, entry.name);
     if (entry.isDirectory()) return listSkillFiles(entryPath);
@@ -77,7 +77,7 @@ describe("shipped skills catalog", () => {
     const skill = readFileSync(
       path.join(
         REPO_ROOT,
-        "packages/skills-catalog/catalog/bundled/paperclip-operations/summarize-status/SKILL.md",
+        "packages/skills-catalog/catalog/bundled/orchestrator-operations/summarize-status/SKILL.md",
       ),
       "utf8",
     );
@@ -131,7 +131,7 @@ describe("shipped skills catalog", () => {
     // carry the "assets" trust level and are installable.
     const scriptBearing = catalogSkills.filter((skill) => skill.trustLevel === "scripts_executables");
     expect(scriptBearing.map((skill) => skill.key)).toEqual([
-      "paperclipai/optional/research/last30days",
+      "cockpit-orchestrator/optional/research/last30days",
     ]);
   });
 
@@ -157,7 +157,7 @@ describe("shipped skills catalog", () => {
   it("uses canonical cockpit-orchestrator keys derived from kind/category/slug", () => {
     const violations: string[] = [];
     for (const skill of catalogSkills) {
-      const expectedKey = `paperclipai/${skill.kind}/${skill.category}/${skill.slug}`;
+      const expectedKey = `cockpit-orchestrator/${skill.kind}/${skill.category}/${skill.slug}`;
       const expectedId = `cockpit-orchestrator:${skill.kind}:${skill.category}:${skill.slug}`;
       if (skill.key !== expectedKey) violations.push(`${skill.key} should be ${expectedKey}`);
       if (skill.id !== expectedId) violations.push(`${skill.id} should be ${expectedId}`);
@@ -172,7 +172,7 @@ describe("shipped skills catalog", () => {
   });
 
   it("resolves shipped skills by id, key, and unique slug", () => {
-    const sample = catalogSkills.find((skill) => skill.key === "paperclipai/bundled/software-development/github-pr-workflow");
+    const sample = catalogSkills.find((skill) => skill.key === "cockpit-orchestrator/bundled/software-development/github-pr-workflow");
     expect(sample, "expected github-pr-workflow to ship in the bundled catalog").toBeDefined();
     if (!sample) return;
 
@@ -185,7 +185,7 @@ describe("shipped skills catalog", () => {
     const rampSkill = readFileSync(new URL("../catalog/optional/finance/ramp/SKILL.md", import.meta.url), "utf8");
 
     expect(rampSkill).toContain("mixes Official and Community playbooks");
-    expect(rampSkill).toContain("do not execute them inside Paperclip unless a Paperclip approval explicitly names the playbook");
+    expect(rampSkill).toContain("do not execute them inside Orchestrator unless a Orchestrator approval explicitly names the playbook");
     expect(rampSkill).toContain("third-party browser automation, MCP server, CLI, or connector");
   });
 

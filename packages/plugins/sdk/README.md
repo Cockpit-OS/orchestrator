@@ -313,14 +313,14 @@ A runtime client captures Runner's opaque activity context before an eligible
 operation, then sends a structured notification after successful use:
 
 ```sh
-context=$("$PAPERCLIP_RUNTIME_NOTIFICATION_HELPER" notification-context)
+context=$("$ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER" notification-context)
 # Perform the operation; notify only on success.
-"$PAPERCLIP_RUNTIME_NOTIFICATION_HELPER" record-activity "$context" example.runtime desktop.used
+"$ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER" record-activity "$context" example.runtime desktop.used
 ```
 
 Runner supplies the matching absolute executable as
-`PAPERCLIP_RUNTIME_NOTIFICATION_HELPER` and an atomic endpoint descriptor as
-`PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT`. Configured task environment cannot
+`ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER` and an atomic endpoint descriptor as
+`ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT`. Configured task environment cannot
 override them. Provider launch boundaries preserve both values. Codex receives
 read access to the helper, descriptor and publisher lock, plus write access to
 one named pipe. The pipe and lock live in a private temporary directory, outside
@@ -607,7 +607,7 @@ const child = await ctx.issues.create({
   status: "todo",
   assigneeAgentId: workerAgentId,
   billingCode: "mission:alpha",
-  originKind: "plugin:paperclip.missions:feature",
+  originKind: "plugin:orchestrator.missions:feature",
   originId: "mission-alpha:feature-1",
   blockedByIssueIds: [planningIssueId],
 });
@@ -681,7 +681,7 @@ passing `actorUserId`:
 
 ```ts
 await ctx.issues.createComment(issueId, replyText, companyId, {
-  actorUserId: verifiedSlackUser.paperclipUserId,
+  actorUserId: verifiedSlackUser.orchestratorUserId,
 });
 ```
 
@@ -915,7 +915,7 @@ target URL shape:
 
 ```tsx
 <MarkdownBlock
-  content={"See [[wiki/entities/paperclip|Paperclip]]."}
+  content={"See [[wiki/entities/orchestrator|Orchestrator]]."}
   enableWikiLinks
   wikiLinkRoot="/wiki/page"
 />

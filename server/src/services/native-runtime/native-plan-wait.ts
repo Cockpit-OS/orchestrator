@@ -127,7 +127,7 @@ function planWaitFromFacts(facts: PlanWaitFacts, committedSource?: NativePlanWai
       const ends = lifecycle.filter(e => e.eventType === "tool.execution.completed");
       if (starts.length !== 1 || ends.length !== 1 || starts[0]!.sourceSeq >= resolved.sourceSeq || ends[0]!.sourceSeq <= resolved.sourceSeq || ends[0]!.sourceSeq >= terminal.sourceSeq ||
         lifecycle[0] !== starts[0] || lifecycle.at(-1) !== ends[0] ||
-        lifecycle.some(e => record(e.payload).schema !== "paperclip.tool.execution.v1" || record(e.payload).transport !== "builtin" || record(e.payload).operation !== "execute" || record(e.payload).status !== (e.eventType === "tool.execution.completed" ? "completed" : "running")) ||
+        lifecycle.some(e => record(e.payload).schema !== "orchestrator.tool.execution.v1" || record(e.payload).transport !== "builtin" || record(e.payload).operation !== "execute" || record(e.payload).status !== (e.eventType === "tool.execution.completed" ? "completed" : "running")) ||
         tools.some(e => e.sourceSeq > created.sourceSeq && record(e.payload).executionId !== id)) return null;
       toolBinding = { toolExecutionId: id, toolLifecycleSha256: nativeSha256(lifecycle) };
     }
@@ -139,7 +139,7 @@ function planWaitFromFacts(facts: PlanWaitFacts, committedSource?: NativePlanWai
     if (matches.length !== 1) return null;
     const { interaction: i, delivery: d } = matches[0]!;
     if (i.companyId !== b.companyId || i.issueId !== b.issueId || i.sourceRunId !== b.runId || i.createdByAgentId !== b.agentId || i.kind !== "ask_user_questions" || i.status !== "answered" || i.continuationPolicy !== "none" || !i.resolvedByUserId || !i.resolvedAt || i.resolvedByAgentId ||
-      i.idempotencyKey !== `paperclip-runner-question:${b.runId}:${request.requestId}` || !same(record(i.payload).questionSet, questionSet) ||
+      i.idempotencyKey !== `orchestrator-runner-question:${b.runId}:${request.requestId}` || !same(record(i.payload).questionSet, questionSet) ||
       d.companyId !== b.companyId || d.issueId !== b.issueId || d.interactionId !== i.id || d.sourceRunId !== b.runId || d.targetRunId !== b.runId || d.status !== "delivered" || d.deliveryMode !== "steered" || !d.acknowledgedAt || (d.targetTurnId !== null && d.targetTurnId !== terminal.turnId)) return null;
     const envelope = buildQuestionResponseDeliveryEnvelope(i as unknown as AskUserQuestionsInteraction);
     if (d.payloadSha256 !== nativeSha256(envelope) || !same(parseOrchestratorQuestionResponse(questionSet, envelope.response), response)) return null;
@@ -153,7 +153,7 @@ function planWaitFromFacts(facts: PlanWaitFacts, committedSource?: NativePlanWai
     if (committedSource && !same(source, committedSource)) return null;
     const ref = `interaction:${i.id}`;
     const result: PrpStructuredRunResult = {
-      schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary: SUMMARY,
+      schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary: SUMMARY,
       completionClaim: { contractRevision: String(contract.contractJson.revision), objectiveSatisfied: false,
         criteria: (contract.contractJson.criteria as Array<{id: string}>).map(c => ({ criterionId: c.id, status: "unknown", evidenceRefs: [ref] })),
         remainingWork: [{ description: "Continue or finalize the accepted plan only after explicit direction; remain in the selected mode.", blocksCompletion: true }] },

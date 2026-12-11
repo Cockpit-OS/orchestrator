@@ -29,7 +29,7 @@ export function recordedIsolatedRemoteSource(input: {
   const value = input.metadata?.isolatedRemoteSource;
   if (value === undefined) return null;
   const source = value as Record<string, unknown> | null;
-  if (!source || source.schema !== "paperclip.isolated-remote-source.v1"
+  if (!source || source.schema !== "orchestrator.isolated-remote-source.v1"
     || !input.companyId || !input.sourceIssueId || source.companyId !== input.companyId
     || source.issueId !== input.sourceIssueId || source.repoUrl !== input.repoUrl) {
     throw new Error("Recorded isolated repository source identity changed");

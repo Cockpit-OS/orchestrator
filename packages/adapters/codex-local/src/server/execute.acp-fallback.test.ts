@@ -37,7 +37,7 @@ const {
     pid: 123,
     startedAt: new Date().toISOString(),
   })),
-  tempCodexHome: "/tmp/paperclip-codex-acp-fallback-test-home",
+  tempCodexHome: "/tmp/orchestrator-codex-acp-fallback-test-home",
 }));
 
 vi.mock("./acp.js", () => ({

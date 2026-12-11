@@ -38,7 +38,7 @@ Installed-target implementation and API-key qualification are complete on the ex
 
 ## Hosted user acceptance — 2026-10-15
 
-A dedicated test organization served exact candidate `49f99e130aff317cb270c367523755910f20d080` after a successful single-organization deployment. The supported Core-only branch preview excluded private Cloud UI plugins; it does not qualify the full private distribution. [Cloud image build](https://github.com/paperclipai/paperclip/actions/runs/38778601920) completed remotely. No local Docker or Rust build ran.
+A dedicated test organization served exact candidate `49f99e130aff317cb270c367523755910f20d080` after a successful single-organization deployment. The supported Core-only branch preview excluded private Cloud UI plugins; it does not qualify the full private distribution. [Cloud image build](https://github.com/Cockpit-OS/orchestrator/actions/runs/38778601920) completed remotely. No local Docker or Rust build ran.
 
 The strict user-only journey started at the supplied management entry, entered the fresh organization, created Claude Staging Writer, connected the authorized API key through the normal masked field, and completed onboarding without any runner/model override. The saved runtime form displayed `Default (claude-opus-5-5)` but **`Legacy runner (default)`** in Advanced. Acceptance failed at that point. No task or follow-up was submitted, so native execution, downloaded artifacts and session continuity remain unverified on this hosted deployment. The failure is preserved in 33 chronological screenshots and the structured journal; later engineering diagnosis is separate.
 
@@ -50,7 +50,7 @@ Experience findings: the Connectors announcement covered part of the first-task 
 
 ## Delivery checkpoint — 2026-10-15
 
-New Claude agents use Paperclip Runner and ordinary Opus 5.5 defaults on the four qualified installed targets. Saved Legacy/native choices, explicit models, provider routing, and the latest Codex defaults remain intact. Runtime source is `0670b85392a0be51745f1ba7ca84f998bf122c07`, integrated with master through `7420af26fc9a80d6252ababd879e2fc991eebd07`. Required source CI passed, with exact-source Greptile 5/5 and zero unresolved threads. The final record changes evidence only; the linked PRs show current-head checks.
+New Claude agents use Orchestrator Runner and ordinary Opus 5.5 defaults on the four qualified installed targets. Saved Legacy/native choices, explicit models, provider routing, and the latest Codex defaults remain intact. Runtime source is `0670b85392a0be51745f1ba7ca84f998bf122c07`, integrated with master through `7420af26fc9a80d6252ababd879e2fc991eebd07`. Required source CI passed, with exact-source Greptile 5/5 and zero unresolved threads. The final record changes evidence only; the linked PRs show current-head checks.
 
 | Target | Completed evidence |
 | --- | --- |
@@ -67,7 +67,7 @@ Known rate-card estimates total **$4.810616600**, excluding unknown charges. Agg
 
 ## Finish line and baseline
 
-New Claude agents created through ordinary product entry points select Paperclip Runner automatically, use `claude-opus-5-5` unless an explicit model/provider override exists, and complete a useful task plus revision. Saved Legacy/native choices remain stable. Deliver tested, reviewable PRs; merge and production rollout remain separate.
+New Claude agents created through ordinary product entry points select Orchestrator Runner automatically, use `claude-opus-5-5` unless an explicit model/provider override exists, and complete a useful task plus revision. Saved Legacy/native choices remain stable. Deliver tested, reviewable PRs; merge and production rollout remain separate.
 
 Planning baseline fetched from origin/master: `7fc2dc8b3236e1149ae32756b6153a503623404b`. Implementation later integrated master through `7420af26fc9a80d6252ababd879e2fc991eebd07`; see the current evidence below.
 Clean baseline checkout: `/private/tmp/claude-default-master-plan`, branch `codex/claude-default-master-plan`. Existing three PR branches and installed preview are preserved. This planning checkout is current master plus this record; it does not yet contain the Claude implementation.
@@ -78,7 +78,7 @@ Clean baseline checkout: `/private/tmp/claude-default-master-plan`, branch `code
 - Existing native Claude ACPX profile: Claude ACP 0.73.0, SDK 0.3.286. Native Claude is not a new adapter implementation.
 - Pinned Claude Linux ARM64 executable admission, including actual digest `0292fa22ac2fd43e16be9d0e511ddd8347280d6e0ebaca744ef5b27e05d8d0f8`, landed in #16372 (`854ab294cc`). Reuse this implementation.
 - Network-safe libc detection and asynchronous startup probing (#16333/#16335), plus newer task recovery, repository admission, workspace retention, and snapshot isolation. These must survive integration.
-- Claude still has no automatic runner mapping: `paperclipRunnerProfileForHarness` and `agentRunnerAvailability` select Codex only. Legacy Claude defaults to Opus 5; generic ACPX defaults to Sonnet 5. Native Claude remains subject to the experimental gate.
+- Claude still has no automatic runner mapping: `orchestratorRunnerProfileForHarness` and `agentRunnerAvailability` select Codex only. Legacy Claude defaults to Opus 5; generic ACPX defaults to Sonnet 5. Native Claude remains subject to the experimental gate.
 - Native setup's SSH architecture whitelist still excludes Linux ARM64. Executable admission alone does not prove onboarding/remote selection works.
 
 ## Existing work and evidence at the planning checkpoint
@@ -101,8 +101,8 @@ Use the existing PR stack; integrate master forward into its prerequisite, then 
 
 An index-free merge rehearsal against the complete local stack found 25 overlapping changed files and six textual conflicts:
 
-- packages/paperclip-runner/README.md
-- packages/paperclip-runner/src/drivers/acpx/installation-integrity.ts
+- packages/orchestrator-runner/README.md
+- packages/orchestrator-runner/src/drivers/acpx/installation-integrity.ts
 - server/src/__tests__/agent-skills-routes.test.ts
 - server/src/__tests__/issue-update-comment-wakeup-routes.test.ts
 - ui/src/components/AgentConfigForm.render.test.tsx
@@ -119,7 +119,7 @@ Exit: focused selection/UI/protocol/resume checks pass with current Codex behavi
 First implementation delivery enables Apple Silicon only. Other Claude targets retain their current default until their package/execution gates pass.
 
 - Extend existing centralized resolution to `claude_local` -> `paperclip_runner`, `provider: acpx`, `acpxAgent: claude`. Graduate this profile only from the experimental gate.
-- Preserve request-level `runner: auto | paperclip | legacy`, discovery fields, and resolved stored configuration. No migration or bulk rewrite of saved agents.
+- Preserve request-level `runner: auto | orchestrator | legacy`, discovery fields, and resolved stored configuration. No migration or bulk rewrite of saved agents.
 - Reuse Claude connections, secret storage, selected account, subscription actions, and built-in setup probes. Use the API key from ~/.secrets through the existing connection flow without exposing it.
 - Reuse the shared Advanced runner selector with Claude branding. Omit legacy-only defaults from native forms; incompatible custom execution settings require explicit Legacy with a useful error.
 - Apply ordinary Opus 5.5 defaults consistently while preserving explicit models, ANTHROPIC_MODEL, and provider routing.
@@ -191,14 +191,14 @@ After rebuilding the corrected TypeScript runtime, the new pair passed on `f1dfd
 
 The local daemon retains verified source `2646b94533bac1eae0d30b11d3774b104eeaf981` and its original manifest. Rust/protocol trees are unchanged; Darwin ARM64 daemon SHA256 is `094e5e809843efc3d16c796ee4271ff11fcb550afb927b3fa0e745d964bcba2d`. Current-source JS was rebuilt locally. No local Docker or Rust builds ran. Local source acceptance is passed; final installed-package proof remains separate.
 
-The first new cloud campaign [38734513491](https://github.com/paperclipai/paperclip/actions/runs/38734513491), source `64e721e5f5`, was cancelled after review identified the v7 session defect. Its ARM64 Linux, ARM64 Mac and x64 Linux daemon jobs succeeded; Intel and package assembly were cancelled. Those artifacts are preserved and are not final qualification. Following the corrected local pair, [campaign 38738177651](https://github.com/paperclipai/paperclip/actions/runs/38738177651) builds frozen source `bd74bf5059` in cloud workers. The exact-artifact image consumer and final installed Mac/Linux execution follow that successful producer. Live subscription acceptance remains unverified under the user's API-key direction.
+The first new cloud campaign [38734513491](https://github.com/Cockpit-OS/orchestrator/actions/runs/38734513491), source `64e721e5f5`, was cancelled after review identified the v7 session defect. Its ARM64 Linux, ARM64 Mac and x64 Linux daemon jobs succeeded; Intel and package assembly were cancelled. Those artifacts are preserved and are not final qualification. Following the corrected local pair, [campaign 38738177651](https://github.com/Cockpit-OS/orchestrator/actions/runs/38738177651) builds frozen source `bd74bf5059` in cloud workers. The exact-artifact image consumer and final installed Mac/Linux execution follow that successful producer. Live subscription acceptance remains unverified under the user's API-key direction.
 
 Budget remains $50 total with historical holds intact. The fresh fixture cap is now $2.30: $0.80 from the original safe reallocation, then $1.50 from unused allowance in held fixture `16cc3ada` while retaining its $1 pending reservation and $1 setup reserve. Donor remains hard-stopped and its agents paused. Receipts: `/private/tmp/claude-master-local-allocation-20261015.json` and `/private/tmp/claude-master-platform-allocation-20261015.json`. Fresh fixture observed usage is $0.688181200, pending/unpriced zero, leaving $1.611818800. Historical known rate-card estimate plus these runs is $3.742819800, excluding unknown charges. Per-run reservation remains $0.50; automatic paid retries and timer heartbeats remain disabled.
 
 
 ## Packaged acceptance and remote staging repair — 2026-10-15
 
-Cloud producer [38738177651](https://github.com/paperclipai/paperclip/actions/runs/38738177651) passed all four native daemon builds and clean package consumers on source `bd74bf50596d099e138bc6824cf0230f1026bfe1`. Public package artifact 11976635617 has ZIP SHA256 `079a0e5277ce978ccbe8464e4413ddb7f9a537a76fd71da931e3ee355bbe4198`; all 18 package archives were independently verified and installed into `/private/tmp/claude-installed-bd74bf50-preview/consumer`. The [cloud image consumer](https://github.com/paperclipai/paperclip/actions/runs/38744991246) also passed. Image `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:41cde6894c649ff76a06ddb925f1be1945d5efc901b13a7e43d371427a205235` contains the exact producer's Linux x64 daemon and provider pack. No Docker or Rust build ran locally.
+Cloud producer [38738177651](https://github.com/Cockpit-OS/orchestrator/actions/runs/38738177651) passed all four native daemon builds and clean package consumers on source `bd74bf50596d099e138bc6824cf0230f1026bfe1`. Public package artifact 11976635617 has ZIP SHA256 `079a0e5277ce978ccbe8464e4413ddb7f9a537a76fd71da931e3ee355bbe4198`; all 18 package archives were independently verified and installed into `/private/tmp/claude-installed-bd74bf50-preview/consumer`. The [cloud image consumer](https://github.com/Cockpit-OS/orchestrator/actions/runs/38744991246) also passed. Image `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:41cde6894c649ff76a06ddb925f1be1945d5efc901b13a7e43d371427a205235` contains the exact producer's Linux x64 daemon and provider pack. No Docker or Rust build ran locally.
 
 The installed Mac task/revision passed in ordinary New Agent UI with saved API key, Default model, high effort, and no runner override. Agent `766dddf5-1178-4cdf-81ee-ec542cfe0673` saved native ACPX Claude/Opus 5.5 with the experimental gate disabled. Preview http://127.0.0.1:3105/CLA/issues/CLA-3. Runs `ae8386b6-6a41-493c-a35c-a34bcd5feb7c` and `f79a151e-2267-4acd-ad81-6a34be25e1ff` succeeded across a controller restart with the same task/provider/backend session and high-effort acknowledgment. Independently downloaded v1 (114 bytes) SHA256 `f1da81caf11f90e80c3fe008adf3c1d6e180d38188f929dc8244edd64e4ff41a`; v2 (157 bytes) SHA256 `cae638f5f239806842b9ef1fa9694097e142035f803a89ff743696e558f5b3b2`. V1 remained unchanged. Settled API estimate $0.347345000. Report `/private/tmp/claude-v7-installed-mac-proof-20261015/acceptance.json` retains the state at acceptance; later company holds do not invalidate those settled runs.
 
@@ -209,7 +209,7 @@ Credential-free reproduction proved that BSD tar emits non-contiguous directory 
 Earlier allocation receipt `/private/tmp/claude-v7-remote-allocation-20261015.json` preserves the $50 aggregate ceiling and all historical holds. Known rate-card estimates total $4.090164800, excluding pending/unpriced charges and setup reservations. The current remote fixture has a $1.22 cap with its new $0.50 pending hold. Live subscription acceptance remains explicitly unverified under the user's API-key direction.
 
 
-The staging repair is frozen at `0670b85392a0be51745f1ba7ca84f998bf122c07`. Its source CI passed; Greptile reviewed this exact commit at 5/5 with zero unresolved threads. [Package campaign 38751544488](https://github.com/paperclipai/paperclip/actions/runs/38751544488) passed the Linux and Apple Silicon producers, then was cancelled after the Intel worker stalled in checkout for 17 minutes. Its artifacts and checkout log remain preserved. A single infrastructure retry, [38756070238](https://github.com/paperclipai/paperclip/actions/runs/38756070238), uses the same frozen source and one consistent producer attempt. Its Intel checkout completed normally; all three other producers passed. All four producers subsequently passed; package assembly is queued for a hosted Linux worker, followed by clean consumers. No provider retry occurred. The new ARM pack differs from the previous payload only in `runnerSourceRevision`; its new manifest digest is `sha256:9b4dfddca028ac8befcc84b9cbe724553531d991386f80329b4bdcab3890874d`. Daemon bytes remain SHA256 `4720c6a23784d3b4535329ecf852d38af8c14ae920447a662a00c4657711387a`, and the pinned Claude executable remains SHA256 `0292fa22ac2fd43e16be9d0e511ddd8347280d6e0ebaca744ef5b27e05d8d0f8`. The verified new pack is installed in the dedicated QA user's standard location; receipt `/private/tmp/claude-staging-arm-activation-20261015.json`. The previous user pack and the system/root installations remain preserved.
+The staging repair is frozen at `0670b85392a0be51745f1ba7ca84f998bf122c07`. Its source CI passed; Greptile reviewed this exact commit at 5/5 with zero unresolved threads. [Package campaign 38751544488](https://github.com/Cockpit-OS/orchestrator/actions/runs/38751544488) passed the Linux and Apple Silicon producers, then was cancelled after the Intel worker stalled in checkout for 17 minutes. Its artifacts and checkout log remain preserved. A single infrastructure retry, [38756070238](https://github.com/Cockpit-OS/orchestrator/actions/runs/38756070238), uses the same frozen source and one consistent producer attempt. Its Intel checkout completed normally; all three other producers passed. All four producers subsequently passed; package assembly is queued for a hosted Linux worker, followed by clean consumers. No provider retry occurred. The new ARM pack differs from the previous payload only in `runnerSourceRevision`; its new manifest digest is `sha256:9b4dfddca028ac8befcc84b9cbe724553531d991386f80329b4bdcab3890874d`. Daemon bytes remain SHA256 `4720c6a23784d3b4535329ecf852d38af8c14ae920447a662a00c4657711387a`, and the pinned Claude executable remains SHA256 `0292fa22ac2fd43e16be9d0e511ddd8347280d6e0ebaca744ef5b27e05d8d0f8`. The verified new pack is installed in the dedicated QA user's standard location; receipt `/private/tmp/claude-staging-arm-activation-20261015.json`. The previous user pack and the system/root installations remain preserved.
 
 The prerequisite [#15994](https://github.com/paperclipai/paperclip/pull/15994) and Apple Silicon default [#15993](https://github.com/paperclipai/paperclip/pull/15993) are ready for review, with final packaged Mac evidence in their bodies. Neither is merged. The platform PR [#15997](https://github.com/paperclipai/paperclip/pull/15997) remains draft until its final remote task/revision acceptance passes. The installed Mac acceptance report and screenshot are attached to the completed preview task as `beec99dd-a9b3-40bb-84f5-6cae7c867562` and `fa8f2a00-d18b-444b-802e-11ad25166055`; both were downloaded again and verified after upload.
 
@@ -220,12 +220,12 @@ The isolated database is backed up before package replacement at `/private/tmp/c
 
 ### Final installed ARM acceptance — 2026-10-15
 
-The replacement campaign's public package assembly passed. Artifact `11985673906` is 109691616 bytes, ZIP SHA256 `de6810dca086f2320a52bc4dc3d06e6e07374a0e9246add568f017b56b1bef89`. All 18 archive digests were verified before installing into `/private/tmp/claude-installed-0670b853-preview/consumer`. The controller preview now reports frozen source `0670b85392a0be51745f1ba7ca84f998bf122c07`, with the native experiment disabled. All four installed daemon hashes match the release manifest and are unchanged from the prior packaged Mac proof. The installed ARM provider-pack authority exactly matches the dedicated host's standard installation. All four native builds and all clean consumers have now passed in [campaign 38756070238](https://github.com/paperclipai/paperclip/actions/runs/38756070238). The matching x64 image is building in cloud via [38764436597](https://github.com/paperclipai/paperclip/actions/runs/38764436597); no local Docker build runs.
+The replacement campaign's public package assembly passed. Artifact `11985673906` is 109691616 bytes, ZIP SHA256 `de6810dca086f2320a52bc4dc3d06e6e07374a0e9246add568f017b56b1bef89`. All 18 archive digests were verified before installing into `/private/tmp/claude-installed-0670b853-preview/consumer`. The controller preview now reports frozen source `0670b85392a0be51745f1ba7ca84f998bf122c07`, with the native experiment disabled. All four installed daemon hashes match the release manifest and are unchanged from the prior packaged Mac proof. The installed ARM provider-pack authority exactly matches the dedicated host's standard installation. All four native builds and all clean consumers have now passed in [campaign 38756070238](https://github.com/Cockpit-OS/orchestrator/actions/runs/38756070238). The matching x64 image is building in cloud via [38764436597](https://github.com/Cockpit-OS/orchestrator/actions/runs/38764436597); no local Docker build runs.
 
 The ARM task and revision both succeeded on the final installed source: `47cf1e62-2023-4198-ba04-65564b56ecf8` and `3f07e836-acc0-4141-9daa-bd74013317ac`. Preview http://127.0.0.1:3105/CLAAA/issues/CLAAA-1. Independent downloads match the 114/157-byte oracles and SHA256 values recorded for the packaged Mac pair; the original remains unchanged. Task/provider/backend session identity is the same across turns, and high effort is requested and acknowledged on both. API accounting settled at $0.216398000 and $0.163966600 ($0.380364600 combined), with no pending or unpriced usage in this fresh company. Report `/private/tmp/claude-staging-installed-arm-proof-20261015/acceptance.json`; runtime identities `/private/tmp/claude-0670b853-installed-runtime-identity.json`. The earlier read-only staging failure is preserved and is not counted as passing evidence. The report and reloaded completed-task screenshot were attached and independently downloaded again (`13602319-1f90-4176-94c6-4789df9c630a`, `10c4c7fe-d745-4034-b356-b15565304a8e`). Reloading the agent also retained Claude/Opus 5.5/High settings; UI journal step 51. No runner or provider processes remained in the dedicated ARM account after both turns.
 
 
-The [cloud image consumer](https://github.com/paperclipai/paperclip/actions/runs/38764436597) passed. Immutable image `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:d241ab13d48297a0fe85b04acf70980a427a5fbcd4a95ca2284c7022cd29d03c` contains the exact installed Linux x64 pack `sha256:6adcfdf1a90d922fb65d647e13936eafff7d9cc5f0142ebdfbc11d9470b00c55` and daemon SHA256 `cd46aa8e809f4f3a4f705bfdc93b17b1466c010235f37b0b2f71572f927b5f8f`. Evidence artifact `11989266220` ZIP SHA256 `f6878e2c8e97d0f9d0dc8bfc8af9ea4b255d1f5b92ea6323cd5a983c6e003f34` was independently verified, as were source and inner-image identities. The dedicated x64 environment now uses this image with its saved credential reference preserved. No local Docker or Rust build ran.
+The [cloud image consumer](https://github.com/Cockpit-OS/orchestrator/actions/runs/38764436597) passed. Immutable image `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:d241ab13d48297a0fe85b04acf70980a427a5fbcd4a95ca2284c7022cd29d03c` contains the exact installed Linux x64 pack `sha256:6adcfdf1a90d922fb65d647e13936eafff7d9cc5f0142ebdfbc11d9470b00c55` and daemon SHA256 `cd46aa8e809f4f3a4f705bfdc93b17b1466c010235f37b0b2f71572f927b5f8f`. Evidence artifact `11989266220` ZIP SHA256 `f6878e2c8e97d0f9d0dc8bfc8af9ea4b255d1f5b92ea6323cd5a983c6e003f34` was independently verified, as were source and inner-image identities. The dedicated x64 environment now uses this image with its saved credential reference preserved. No local Docker or Rust build ran.
 
 
 ### Final installed x64 acceptance and accounting — 2026-10-15
@@ -246,7 +246,7 @@ Updated 2026-10-12.
 
 ## Outcome and constraints
 
-Start from `058af8f1b69c5fa3d9bc974b9eab73c141b52823`; branch `codex/claude-runner-default`, checkout `/Users/dotta/.codex/worktrees/670b/paperclip`. New Claude agents eventually default to native ACPX Claude on Apple Silicon, Intel Mac, Linux x64 and Linux ARM64. Codex selection remains owned by the dependency branch. On 2026-10-12 the user explicitly approved preserving its latest Linux ARM64 default from `dcdf09a0f33536fa2b6daaf6e731d921d5711282` during reconciliation. Ordinary Claude defaults become Opus 5.5; explicit models and existing runner selections remain intact.
+Start from `058af8f1b69c5fa3d9bc974b9eab73c141b52823`; branch `codex/claude-runner-default`, checkout `/Users/dotta/.codex/worktrees/670b/orchestrator`. New Claude agents eventually default to native ACPX Claude on Apple Silicon, Intel Mac, Linux x64 and Linux ARM64. Codex selection remains owned by the dependency branch. On 2026-10-12 the user explicitly approved preserving its latest Linux ARM64 default from `dcdf09a0f33536fa2b6daaf6e731d921d5711282` during reconciliation. Ordinary Claude defaults become Opus 5.5; explicit models and existing runner selections remain intact.
 
 Local Apple Silicon API-key task and follow-up are the first gate. Keep existing connection/login tools. Complete core settings and local subscription next, then package/qualify other targets. Two behavior/platform delivery boundaries plus the user-approved protocol prerequisite PR; no merge or deployment. Linux ARM64 covers installed hosts and SSH, not ARM cloud images. Separate $50 Claude ceiling including setup probes, unknown-charge holds and task turns. No automatic paid retry loops. Docker and expensive Rust builds run in cloud infrastructure; never build Docker images on this Mac.
 
@@ -259,11 +259,11 @@ Local Apple Silicon API-key task and follow-up are the first gate. Keep existing
 - The user redirected the remaining live checks to API keys. Subscription login remains supported, but no further attended subscription qualification is required; subscription follow-up is not claimed.
 - Shared runner controls passed light/dark, 390-pixel mobile and keyboard opening/closing checks. The walkthrough found native Command/Extra args controls; they are now hidden for native execution. The saved Claude preservation test covers this path. Agent form 111 tests, UI TypeScript and token gates passed.
 - Four-target cloud producers and required source checks are running on 9788c05; clean-install consumers are still pending. The existing authorized SSH development host is Linux ARM64 with GNU libc 2.39; qualification will use an isolated directory and preserve its other services.
-- Reviewed source chat “Make Paperclip Runner the default”; source worktree remains separate and active.
+- Reviewed source chat “Make Orchestrator Runner the default”; source worktree remains separate and active.
 - Isolated feature branch starts at the exact requested SHA.
 - Workspace dependencies installed with pinned pnpm 9.15.4 and lifecycle scripts disabled.
 - Local key source exists; no credentials retained here.
-- Verified baseline Apple Silicon daemon is available at `/private/tmp/pr2-d522-mac-remote-daemon/darwin-arm64/paperclip-runnerd`; use its receipt and digest for phase 1.
+- Verified baseline Apple Silicon daemon is available at `/private/tmp/pr2-d522-mac-remote-daemon/darwin-arm64/orchestrator-runnerd`; use its receipt and digest for phase 1.
 - Local default selection, narrow experimental-gate graduation, Opus defaults, and shared runner UI are being implemented. Claude effort transport and acknowledgment are being implemented; the live milestone used default effort on the unchanged baseline daemon.
 
 ## Remaining gates
@@ -302,9 +302,9 @@ Implementation commit `6fd56c445d` adds the Apple Silicon default, native-input 
 Reconcile the latest Codex dependency (`dcdf09a0f3`, direct descendant of the requested baseline), preserve its newly supplied four-target producer/consumer work, and keep Claude automatic selection restricted to Apple Silicon. No Docker build ran locally. The baseline local API proof remains tied to its original runtime; new effort acceptance requires the cloud-built candidate.
 
 
-Frozen runtime candidate: `5f0b898e9ecef77afefe309a230e04d7fef66cde`. [Cloud daemon and clean-install qualification](https://github.com/paperclipai/paperclip/actions/runs/38273229107) uses the reconciled source's four-target release matrix. [Cloud required-source verification](https://github.com/paperclipai/paperclip/actions/runs/38273238920) resolves the branch to an immutable target under the trusted master workflow. Both are in progress; no passing claim yet. Image publication is disabled. All Docker/Rust compilation is remote.
+Frozen runtime candidate: `5f0b898e9ecef77afefe309a230e04d7fef66cde`. [Cloud daemon and clean-install qualification](https://github.com/Cockpit-OS/orchestrator/actions/runs/38273229107) uses the reconciled source's four-target release matrix. [Cloud required-source verification](https://github.com/Cockpit-OS/orchestrator/actions/runs/38273238920) resolves the branch to an immutable target under the trusted master workflow. Both are in progress; no passing claim yet. Image publication is disabled. All Docker/Rust compilation is remote.
 
-Subscription setup is prepared through the ordinary Claude Code wizard. The existing host CLI account is Paperclip Team (`claude.ai`, Team subscription), but the provider browser requires fresh reauthentication after selecting that organization. The user has been asked to complete that sign-in; no credential was extracted from the host or pasted into chat. The API-key preview/artifacts remain available while the subscription draft is pending.
+Subscription setup is prepared through the ordinary Claude Code wizard. The existing host CLI account is Orchestrator Team (`claude.ai`, Team subscription), but the provider browser requires fresh reauthentication after selecting that organization. The user has been asked to complete that sign-in; no credential was extracted from the host or pasted into chat. The API-key preview/artifacts remain available while the subscription draft is pending.
 
 ## Cold-resume diagnosis and corrective candidate
 
@@ -330,7 +330,7 @@ Independent downloads matched both byte oracles, and the original remained uncha
 
 Executable identities: daemon source `5f0b898e9ecef77afefe309a230e04d7fef66cde`, sha256 `228c7814c4786614c8358b205da01cf43df822ca5e6f6b74d5a1e8304d03a6de`; sidecar sha256 `daabddfc1373e6b6d2a754cb60bc4c33d7a8b6d6d5c3564ce511ebfaeb8a463d`; Claude SDK 0.3.286 executable sha256 `75e3016e9d2570767b08e43a7467d4817a4f149232c169ca295f2c95fef21433`. Behavior source is `9788c05d0a9825d825c0461eab3191da6a6dcad7`. Reconciled source `966b3d5bc294442f71c1def9406ed2027f41d191` merges Codex dependency `123a18837478d8cd0e2aff23f7e7aa86c9107de3`, retaining its GNU libc 2.39 gate and Linux ARM64 selection. Claude admission/sandbox/input and daemon Rust sources did not change during that reconciliation; the rebuilt sidecar digest is identical. Updated runner TypeScript build, server TypeScript, 95 selection controls and 15 installed-startup controls passed after reconciliation.
 
-[Corrected cloud source checks](https://github.com/paperclipai/paperclip/actions/runs/38279356267) and [corrected four-target packaging](https://github.com/paperclipai/paperclip/actions/runs/38279359427) run on frozen behavior source 9788c05. Carry forward only unchanged evidence; final source and package consumers still require passing checks. Active company caps after archiving the unused subscription-only fixture total $42: original $17, failed candidate $9, API acceptance $16. Agent limits share these allocations, and unknown-charge holds remain in place. Known API estimates now total $0.9975406; this excludes the original unpriced receipt and is not a provider invoice.
+[Corrected cloud source checks](https://github.com/Cockpit-OS/orchestrator/actions/runs/38279356267) and [corrected four-target packaging](https://github.com/Cockpit-OS/orchestrator/actions/runs/38279359427) run on frozen behavior source 9788c05. Carry forward only unchanged evidence; final source and package consumers still require passing checks. Active company caps after archiving the unused subscription-only fixture total $42: original $17, failed candidate $9, API acceptance $16. Agent limits share these allocations, and unknown-charge holds remain in place. Known API estimates now total $0.9975406; this excludes the original unpriced receipt and is not a provider invoice.
 
 
 ## Approved prerequisite split and current CI
@@ -362,7 +362,7 @@ The first new ARM selection test failed from shared durable fixture identity;
 a unique workspace/session per case fixed the fixture. No product guard was
 removed. Platform TypeScript build passed. Cloud package and actual Linux task
 pairs remain required. Current behavior package campaign:
-https://github.com/paperclipai/paperclip/actions/runs/38284813521 .
+https://github.com/Cockpit-OS/orchestrator/actions/runs/38284813521 .
 
 ## Review and qualification update after the prerequisite split
 
@@ -453,8 +453,8 @@ noemit and token gates passed. Current historical instruction admission: 6
 passed. Platform `33077bed73` pins producer Node to the image's 24.21.0 version;
 its narrow policy exception and workflow controls passed (71 tests).
 
-[Four-target campaign](https://github.com/paperclipai/paperclip/actions/runs/38293566808)
-and [cloud image build](https://github.com/paperclipai/paperclip/actions/runs/38293576503)
+[Four-target campaign](https://github.com/Cockpit-OS/orchestrator/actions/runs/38293566808)
+and [cloud image build](https://github.com/Cockpit-OS/orchestrator/actions/runs/38293576503)
 retain source `557c3064a30779e86e1ae312eab3d1d42c3a8b8d`. Actual pack/image
 identity agreement remains required. Additional Claude defaults remain gated
 pending clean-install and execution evidence. No local Docker or Rust build.
@@ -483,10 +483,10 @@ explicit Mac SSH assets. The restriction now applies only when selecting a
 bundled pack; explicit assets retain their existing manifest integrity checks.
 Eight targeted controls passed, including both Mac architectures and unchanged
 automatic Linux selection. Final broad source checks run in the cloud on
-reconciled `06c4f5e5a0`: [campaign 38296110502](https://github.com/paperclipai/paperclip/actions/runs/38296110502).
+reconciled `06c4f5e5a0`: [campaign 38296110502](https://github.com/Cockpit-OS/orchestrator/actions/runs/38296110502).
 The behavior head `2874232d25` received 5/5 after its three settings fixes.
 
-Installed Mac proof is available as a Paperclip
+Installed Mac proof is available as a Orchestrator
 [acceptance report](http://127.0.0.1:3105/api/attachments/61653e0a-3ae0-459c-b1d1-20b5d1db73d6/content?download=1)
 and [screenshot](http://127.0.0.1:3105/api/attachments/bce37c56-3984-45b9-a995-b6a23cc9a85d/content?download=1),
 with artifact work products on CLAA-2. The actual native SDK is the server's
@@ -558,7 +558,7 @@ Aggregate allocated cap is $46, reserving $4 for Linux x64, within the separate
 $50 ceiling. Timer heartbeats and automatic paid retries remain disabled.
 Known estimates remain $1.331719, excluding unknown charges.
 
-[Required cloud source checks](https://github.com/paperclipai/paperclip/actions/runs/38302321706)
+[Required cloud source checks](https://github.com/Cockpit-OS/orchestrator/actions/runs/38302321706)
 passed authorization and await a build worker. Current-source full checks,
 latest reviews, useful remote task/follow-up pairs, additional platform defaults,
 and final package qualification remain gates. No local Docker or Rust build.
@@ -668,7 +668,7 @@ saved native configuration by applying actual form changes. Explicit empty
 model/effort and account-binding removal remain removals. Mounted Codex and
 Claude import cases cover ordinary edits, model/effort clears, connection-binding
 removal, Legacy selection and harness changes. Switching a Legacy Claude import
-to Paperclip preserves deny-all/approve-reads through the native builder.
+to Orchestrator preserves deny-all/approve-reads through the native builder.
 Current import/builder controls: 123 passed; mounted existing-agent form controls:
 121 passed, including hydration and explicit Auto clearing for both harnesses
 and all three effort aliases. Server/UI noemit, token gates and capability-map
@@ -683,7 +683,7 @@ stale `/opt` pack cannot hide a matching user installation. Failed verification
 still uses the existing upload/error path. These controls are separate from live
 provider execution evidence.
 
-[Cloud required-source campaign](https://github.com/paperclipai/paperclip/actions/runs/38302321706)
+[Cloud required-source campaign](https://github.com/Cockpit-OS/orchestrator/actions/runs/38302321706)
 completed on immutable source `b754869376e7bee831e87d879d5d89575044cb04`:
 recursive typecheck, build, token gates, Runner E2E typecheck, 124 Runner E2E
 unit files (2619 tests), and public installation verification passed. The full
@@ -1170,7 +1170,7 @@ remain unchanged until that dependency is reconciled. Local behavior/platform
 review slices remain 88/42 files.
 
 The source owner's provider-free campaign
-[38338806076](https://github.com/paperclipai/paperclip/actions/runs/38338806076)
+[38338806076](https://github.com/Cockpit-OS/orchestrator/actions/runs/38338806076)
 passed four native producers and all clean consumers, including Intel Mac, on
 literal source 16a53254. That result is not relabeled as the Claude v7/Pi25
 composition. A separate immutable qualification ref will carry this composition
@@ -1183,7 +1183,7 @@ later source changes require an explicit evidence applicability check.
 
 Frozen qualification source is `ad5875fa4b78804e77911703f7ab2aacb9b32067`
 on `codex/claude-runner-qualification-ad5875`. Its
-[four-target package campaign](https://github.com/paperclipai/paperclip/actions/runs/38342761144)
+[four-target package campaign](https://github.com/Cockpit-OS/orchestrator/actions/runs/38342761144)
 has passed all native producers; package assembly and clean consumers remain
 pending at this checkpoint. Independent no-follow reads verified all downloaded
 daemon hashes, source bindings and executable architectures without executing
@@ -1196,7 +1196,7 @@ them locally. Receipt: `/private/tmp/claude-ad5875-daemon-identities.json`.
 | Linux ARM64 | `2b8f13c311cc33de809ba97718fd6f79e9f184658a2fe316dfc6c1f3251fdddc` |
 | Linux x64 | `e55a45705095558110592fa38a7bf6e5ae52da5199c6051298e6db3c27ca3a78` |
 
-The [Linux x64 image build](https://github.com/paperclipai/paperclip/actions/runs/38342885632)
+The [Linux x64 image build](https://github.com/Cockpit-OS/orchestrator/actions/runs/38342885632)
 passed on the same source. Its recorded immutable image is
 `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:d42fc84fda9af4cf37c52ba850b6d928c475e8ec72d3c9df0332120f247ea62d`.
 Source/digest receipts are in `/private/tmp/claude-ad5875-image-evidence`; build
@@ -1246,7 +1246,7 @@ heartbeat scheduling and zero live runs are verified. Receipts:
 `/private/tmp/claude-ad5875-local-installed-identity.json` and
 `/private/tmp/claude-ad5875-preview-health-receipt.json`.
 
-The actual creation UI selected Claude Code and displayed Paperclip Runner as
+The actual creation UI selected Claude Code and displayed Orchestrator Runner as
 the default with the existing saved API-key account. Setup then failed before
 authentication with `acpx_runtime_unavailable`: the default installed verifier
 did not carry its owning server's package authority. The SDK and qualified
@@ -1362,7 +1362,7 @@ complete data backed up to /private/tmp/claude-qa-before-js-treatment-snapshot,
 and the private treatment started at 3105 with scheduling and ambient Claude
 credentials disabled. This is explicitly a treatment, not a final package.
 
-The real creation UI displays Paperclip Runner (default) for Claude Code. Both
+The real creation UI displays Orchestrator Runner (default) for Claude Code. Both
 native readiness and the existing supplementary credential check pass with the
 saved personal Anthropic API key. Three bounded setup walkthroughs were used:
 the first browser harness waited on the wrong Configure label; the corrected
@@ -1490,7 +1490,7 @@ production defaults.
 
 Codex #15683 merged as `adb69e8f09852c772d9901ae270e5b2d66e39c77`.
 Fetched that exact object using the existing repository authentication. The
-original /Users/dotta/.codex/worktrees/670b/paperclip checkout no longer exists,
+original /Users/dotta/.codex/worktrees/670b/orchestrator checkout no longer exists,
 but its committed behavior branch is intact at f4b24bf695. App-managed recovery
 reported Not a git repository, so the same branch was recovered into the isolated
 /private/tmp/claude-runner-default-recovery worktree. No source-owner branch,
@@ -1580,7 +1580,7 @@ A replacement package campaign waits for fresh review of the corrected runtime.
 
 The existing Product E2E browser helper exercised UI source 7069077274 against
 the retained older backend at 3115 through New Agent, Claude Code and Advanced.
-The runner shows Paperclip Runner (default); keyboard Legacy/native selection
+The runner shows Orchestrator Runner (default); keyboard Legacy/native selection
 passes. Stable light/dark screenshots at 1440 and 390 px show no horizontal page
 overflow. The inherited Custom Gateway subtitle clips on 390 px; Claude API-key
 controls remain visible. Every API mutation was blocked by the browser guard;
@@ -1619,7 +1619,7 @@ present and untouched; retrying that exact old session is not execution proof.
 
 ### Installed API-key acceptance — 2026-10-14
 
-The full frozen package campaign [38610086180](https://github.com/paperclipai/paperclip/actions/runs/38610086180)
+The full frozen package campaign [38610086180](https://github.com/Cockpit-OS/orchestrator/actions/runs/38610086180)
 passed all four native producers and clean consumers, including default installed
 Claude authority on Apple Silicon, Intel Mac and Linux ARM64. Linux x64 passed
 its existing clean public-install controls; that lane does not separately run
@@ -1682,7 +1682,7 @@ source Release Smoke artifact set. It validates repository/workflow/source,
 artifact archive digests, canonical paths, package authority, daemon architecture
 and daemon bytes before constructing the image. The release pack must equal the
 manifest inside the public server tarball. This mode copies the producer's pack
-and daemon over an immutable Paperclip base image without rebuilding either or
+and daemon over an immutable Orchestrator base image without rebuilding either or
 resolving dependencies. The resulting image is read back to compare pack and
 daemon identities. Existing source-build mode remains available. Fifteen focused
 negative/positive controls and 71 existing release workflow controls pass; full
@@ -1738,9 +1738,9 @@ states. All remain draft. No merge or production deployment occurred.
 
 Behavior head 4ee0d1d444 subsequently completed all 54 checks successfully, with
 fresh Greptile 5/5 and zero unresolved review threads. Exact hosted source CI:
-[38622133620](https://github.com/paperclipai/paperclip/actions/runs/38622133620);
+[38622133620](https://github.com/Cockpit-OS/orchestrator/actions/runs/38622133620);
 Docker context/native compilation control:
-[38622133915](https://github.com/paperclipai/paperclip/actions/runs/38622133915).
+[38622133915](https://github.com/Cockpit-OS/orchestrator/actions/runs/38622133915).
 The behavior PR checklist now reflects those completed gates. This does not
 qualify or publish the still-local platform image consumer.
 
@@ -1788,15 +1788,15 @@ The corrected candidate `15e37379e94535fd9692a4f0c4d3fadd2595b188` is deployed
 to the dedicated test organization. The deployment receipt confirms
 `sha-15e37379e94535fd9692a4f0c4d3fadd2595b188-cloud`, status succeeded, and
 verification verified. Cloud build:
-[38793774125](https://github.com/paperclipai/paperclip/actions/runs/38793774125).
+[38793774125](https://github.com/Cockpit-OS/orchestrator/actions/runs/38793774125).
 Deployment campaign: `fleet-campaign-1791979001533`. This is a Core-only preview;
 private Cloud UI plugins are excluded. All image builds ran in cloud infrastructure.
 
-A fresh strict browser journey started at `https://test.paperclip.app`, selected
+A fresh strict browser journey started at `https://test.orchestrator.app`, selected
 the test organization, created Claude Hosted Writer through New Agent, reused
 the saved personal Claude API connection, and submitted default model/runner
-settings. The saved Runtime form showed Paperclip Runner (default), Claude
-Opus 5.5, effort Auto, and Paperclip Computer. No runner or model override was
+settings. The saved Runtime form showed Orchestrator Runner (default), Claude
+Opus 5.5, effort Auto, and Orchestrator Computer. No runner or model override was
 submitted. The native experimental flag remained at its disabled app default.
 Prior interface familiarity and the preconfigured $2 project are disclosed.
 
@@ -1881,7 +1881,7 @@ v9 preserves master's explicit homeMode and historical v1–v8 readers.
 
 The first task attempt (`075e4543-e04f-4af2-bad3-c0d6c4987947`, original company
 `1de13e1c-5957-4920-9332-f77396c976ec`) failed before provider launch because
-the test-drive CLI intentionally removes inherited PAPERCLIP_* overrides.
+the test-drive CLI intentionally removes inherited ORCHESTRATOR_* overrides.
 The verified daemon was then staged in the package-owned target location.
 That failed record and its full $2 pending reservation remain intact.
 
@@ -1918,7 +1918,7 @@ The cloud-built Mac daemon used by this pair has source
 `04e0202ca81387b17cbe7fd094a8338648356fe9` and SHA-256
 `0d7ef273fb9b7df2e73a4a6ef6b284a8b6cb59f949a8b9f78af5f391f8d296ef`.
 Its header, receipt digest, regular-file status, and build metadata were checked.
-[Exact-source four-target package qualification](https://github.com/paperclipai/paperclip/actions/runs/39267321383)
+[Exact-source four-target package qualification](https://github.com/Cockpit-OS/orchestrator/actions/runs/39267321383)
 passed, including the four native builds, package assembly, and installed-host
 consumers. Subsequent changes affect setup, controller admission, credential
 configuration guards, and sandbox proof revocation; the runner/provider source

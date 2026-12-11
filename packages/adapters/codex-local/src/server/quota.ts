@@ -584,7 +584,7 @@ class CodexRpcClient {
   async initialize() {
     await this.request("initialize", {
       clientInfo: {
-        name: "paperclip",
+        name: "orchestrator",
         version: "0.0.0",
       },
     });

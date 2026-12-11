@@ -15,7 +15,7 @@ const effects = vi.hoisted(() => ({
 }));
 vi.mock("./muse-runner-broker.js", () => ({ museRunnerBroker: () => effects }));
 vi.mock("./muse-receiver.js", () => ({ museReceiver: () => effects }));
-const externalUrl = process.env.PAPERCLIP_MUSE_MAINTENANCE_TEST_DATABASE_URL;
+const externalUrl = process.env.ORCHESTRATOR_MUSE_MAINTENANCE_TEST_DATABASE_URL;
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeDatabase = support.supported ? describe : describe.skip;
 

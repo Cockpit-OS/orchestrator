@@ -48,7 +48,7 @@ describe("Orchestrator Runner native provider configuration", () => {
       adapterConfig: { provider: "acpx", acpxAgent: "codex", model: "gpt-6.1-sol", homeMode: "preconfigured" },
     })).toThrow("cannot protect Runner state");
   });
-  it.each(["approve-reads", "approve-paperclip", "deny-all"])("rejects unqualified preconfigured Runner policy %s before launch", acpxPermissionMode => {
+  it.each(["approve-reads", "approve-orchestrator", "deny-all"])("rejects unqualified preconfigured Runner policy %s before launch", acpxPermissionMode => {
     expect(() => resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime",
       adapterConfig: { provider: "acpx", acpxAgent: "codex", model: "gpt-6.1-sol", homeMode: "preconfigured", acpxPermissionMode },
     })).toThrow("currently requires ACPX approve-all");
@@ -68,19 +68,19 @@ describe("Orchestrator Runner native provider configuration", () => {
     (codexCliVersion) => {
       const adapterConfig = {
         provider: "acpx", acpxAgent: "copilot", model: "gpt-5.6-luna",
-        acpxPermissionMode: "approve-paperclip",
+        acpxPermissionMode: "approve-orchestrator",
       };
       expect(resolveOrchestratorRunnerNativeProviderInput({
         backend: "acpx_runtime", adapterConfig, codexCliVersion,
       })).toEqual({
         provider: "acpx", acpxAgent: "copilot", model: "gpt-5.6-luna",
-        acpxPermissionMode: "approve-paperclip",
+        acpxPermissionMode: "approve-orchestrator",
       });
       expect(adapterConfig.model).toBe("gpt-5.6-luna");
     },
   );
 
-  it.each([undefined, "approve-all", "approve-paperclip", "approve-reads", "deny-all"])(
+  it.each([undefined, "approve-all", "approve-orchestrator", "approve-reads", "deny-all"])(
     "passes Grok's full-auto default or explicit %s policy to the native runner",
     (acpxPermissionMode) => {
       expect(resolveOrchestratorRunnerNativeProviderInput({
@@ -187,9 +187,9 @@ describe("Orchestrator Runner native provider configuration", () => {
     const projected = projectOrchestratorRunnerTaskConfig("opencode_server",
       { provider: "opencode", model: "openai/gpt-5.4" },
       { provider: "codex", model: "team-alias" },
-      "paperclip/team-alias");
+      "orchestrator/team-alias");
     expect(resolveOrchestratorRunnerNativeProviderInput({ backend: "opencode_server", adapterConfig: projected }))
-      .toMatchObject({ provider: "opencode", model: "paperclip/team-alias" });
+      .toMatchObject({ provider: "opencode", model: "orchestrator/team-alias" });
   });
 
   it("requires persisted Claude recovery to use the qualified identity and current profile secret", () => {
@@ -247,7 +247,7 @@ describe("Orchestrator Runner native provider configuration", () => {
       memoryArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/m-1",
       memoryId: "m-1",
       invocationRoleArn: "arn:aws:iam::123456789012:role/invoke",
-      contextBucket: "paperclip-context",
+      contextBucket: "orchestrator-context",
       contextPrefix: "runner/",
       contextKmsKeyArn: "arn:aws:kms:us-east-1:123456789012:key/key-1",
       qualificationRevision: "aws-agentcore-harness-context-v2",
@@ -384,7 +384,7 @@ describe("Orchestrator Runner native provider configuration", () => {
           memoryArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/m-1",
           memoryId: "m-1",
           invocationRoleArn: "arn:aws:iam::123456789012:role/invoke",
-          contextBucket: "paperclip-context",
+          contextBucket: "orchestrator-context",
           contextPrefix: "runner/",
           contextKmsKeyArn: "arn:aws:kms:us-east-1:123456789012:key/key-1",
           qualificationRevision: "aws-agentcore-harness-context-v2",
@@ -438,7 +438,7 @@ describe("Orchestrator Runner native provider configuration", () => {
           memoryArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/m-1",
           memoryId: "m-1",
           invocationRoleArn: "arn:aws:iam::123456789012:role/invoke",
-          contextBucket: "paperclip-context",
+          contextBucket: "orchestrator-context",
           contextPrefix: "runner/",
           contextKmsKeyArn: "arn:aws:kms:us-east-1:123456789012:key/key-1",
           qualificationRevision: "aws-agentcore-harness-context-v2",
@@ -512,7 +512,7 @@ describe("Orchestrator Runner native provider configuration", () => {
           memoryArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/m-1",
           memoryId: "m-1",
           invocationRoleArn: "arn:aws:iam::123456789012:role/invoke",
-          contextBucket: "paperclip-context",
+          contextBucket: "orchestrator-context",
           contextPrefix: "runner/",
           contextKmsKeyArn: "arn:aws:kms:us-east-1:123456789012:key/key-1",
           qualificationRevision: "aws-agentcore-harness-context-v2",

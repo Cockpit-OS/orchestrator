@@ -19,7 +19,7 @@ if (!Number.isInteger(parsedPort) || parsedPort < 0 || parsedPort > 65535) {
 }
 const requestedDirectory = option("--working-directory");
 const workingDirectory = requestedDirectory === undefined
-  ? await mkdtemp(resolve(process.env.PAPERCLIP_RUN_SCRATCH_DIR ?? tmpdir(), "live-console-demo-"))
+  ? await mkdtemp(resolve(process.env.ORCHESTRATOR_RUN_SCRATCH_DIR ?? tmpdir(), "live-console-demo-"))
   : resolve(requestedDirectory);
 
 const server = new LiveConsoleDemoServer({
@@ -34,7 +34,7 @@ const server = new LiveConsoleDemoServer({
 
 const address = await server.start();
 process.stdout.write(`${JSON.stringify({
-  schema: "paperclip.runner.live-console.server.v1",
+  schema: "orchestrator.runner.live-console.server.v1",
   ...address,
   workingDirectory,
   providerAuthentication: "server-side",

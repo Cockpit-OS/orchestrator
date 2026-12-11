@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { IssueComment, IssueQueuedCommentQueue } from "@cockpit-orchestrator/shared";
 
-const QUEUE_CONTEXT_KEY = "_paperclipWakeContext";
+const QUEUE_CONTEXT_KEY = "_orchestratorWakeContext";
 const QUEUE_IDS_KEY = "wakeCommentIds";
 
 function record(value: unknown): Record<string, unknown> {
@@ -102,12 +102,12 @@ export function withQueuedCommentIdsInRunContext(
   // These projections are generated immediately before dispatch. Any queue
   // mutation must force them to be rebuilt from the canonical comment ids.
   delete context.paperclipWake;
-  delete context.paperclipWakeComment;
-  delete context.paperclipTaskMarkdown;
-  delete context.paperclipTaskMarkdownCompact;
-  delete context.paperclipTaskMarkdownAssignment;
-  delete context.paperclipTaskMarkdownAssignmentCompact;
-  delete context.paperclipTurnContext;
+  delete context.orchestratorWakeComment;
+  delete context.orchestratorTaskMarkdown;
+  delete context.orchestratorTaskMarkdownCompact;
+  delete context.orchestratorTaskMarkdownAssignment;
+  delete context.orchestratorTaskMarkdownAssignmentCompact;
+  delete context.orchestratorTurnContext;
   return context;
 }
 

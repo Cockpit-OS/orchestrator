@@ -48,7 +48,7 @@ describe("boardAuthService touchBoardApiKey", () => {
   });
 });
 
-const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
+const external = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const databaseSuite = support.supported ? describe : describe.skip;
 

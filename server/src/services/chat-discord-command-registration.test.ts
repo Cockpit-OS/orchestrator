@@ -299,7 +299,7 @@ describe("Discord owned native-command registration", () => {
       reconcileDiscordCommandRegistration(f.options()),
     ).resolves.toMatchObject({ kind: "registered" });
     expect(f.commands.slice(0, 4)).toEqual([f.unrelated, ...generic]);
-    expect(f.commands[4]!.name).toBe("paperclip");
+    expect(f.commands[4]!.name).toBe("orchestrator");
   });
 
   it("reconciles a committed create after lost response without sending another POST", async () => {

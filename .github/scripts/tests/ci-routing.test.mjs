@@ -13,7 +13,7 @@ test("authorization uses reserved capacity and runs no PR code or actions", () =
   assert.deepEqual([...jobs.matchAll(/^ {2}([a-z_]+):$/gm)].map((match) => match[1]), ["gate"]);
   const placement = jobs.match(/^ {4}runs-on: (.+)$/m)?.[1];
   assert.ok(placement, "routing placement must be defined");
-  assert.match(placement, /runs-on\/fleet=paperclip-ci-routing-x64\/env=public-ci/);
+  assert.match(placement, /runs-on\/fleet=orchestrator-ci-routing-x64\/env=public-ci/);
   assert.doesNotMatch(placement, /fromJSON/);
   assert.doesNotMatch(jobs, /uses:|actions\/checkout|secrets\./);
   assert.doesNotMatch(workflow, /^ {2}(?:actions|contents|pull-requests): write$/m);
@@ -39,7 +39,7 @@ function stepScript(name) {
 }
 
 function executeStep(name, overrides = {}) {
-  const directory = mkdtempSync(path.join(tmpdir(), "paperclip-routing-test-"));
+  const directory = mkdtempSync(path.join(tmpdir(), "orchestrator-routing-test-"));
   const output = path.join(directory, "output");
   try {
     const gh = path.join(directory, "gh");
@@ -57,7 +57,7 @@ function executeStep(name, overrides = {}) {
         AWS_CI_ENABLED: "true",
         TRUSTED_USER_IDS: "[34892728]",
         EVENT_NAME: "pull_request",
-        EVENT_REPOSITORY: "paperclipai/paperclip",
+        EVENT_REPOSITORY: "Cockpit-OS/orchestrator",
         EVENT_REPOSITORY_ID: "1170821064",
         EVENT_ACTION: "synchronize",
         EVENT_PR_NUMBER: "12350",
@@ -85,7 +85,7 @@ function executeStep(name, overrides = {}) {
   }
 }
 
-const awsRunner = "runs-on/fleet=paperclip-public-pr-x64/env=public-ci";
+const awsRunner = "runs-on/fleet=orchestrator-public-pr-x64/env=public-ci";
 const stackedBase = {
   EVENT_BASE_REF: "trusted-stack-base",
   TEST_BASE_REF: "trusted-stack-base",
@@ -295,7 +295,7 @@ function routingPlacement(vars = {}, github = {}, placementJobs = jobs) {
       ...vars,
     },
     github: {
-      repository: "paperclipai/paperclip",
+      repository: "Cockpit-OS/orchestrator",
       repository_id: "1170821064",
       event_name: "pull_request",
       ref: "refs/heads/master",
@@ -309,7 +309,7 @@ function routingPlacement(vars = {}, github = {}, placementJobs = jobs) {
 }
 
 const placementCases = [
-  ["approved PR", {}, {}, "runs-on/fleet=paperclip-ci-routing-x64/env=public-ci"],
+  ["approved PR", {}, {}, "runs-on/fleet=orchestrator-ci-routing-x64/env=public-ci"],
   ["unapproved author", {}, { event: { pull_request: { user: { id: 999 } }, sender: { id: 34892728 } } }],
   ["unapproved sender", {}, { event: { pull_request: { user: { id: 34892728 } }, sender: { id: 999 } } }],
   ["partial ID cannot match", {}, { event: { pull_request: { user: { id: 4892728 } }, sender: { id: 34892728 } } }],
@@ -320,7 +320,7 @@ const placementCases = [
   ["disabled routing", { AWS_CI_ENABLED: "false" }, {}],
   ["different repository", {}, { repository: "other/repo" }],
   ["different repository ID", {}, { repository_id: "999" }],
-  ["approved manual master canary", {}, { event_name: "workflow_dispatch" }, "runs-on/fleet=paperclip-ci-routing-x64/env=public-ci"],
+  ["approved manual master canary", {}, { event_name: "workflow_dispatch" }, "runs-on/fleet=orchestrator-ci-routing-x64/env=public-ci"],
   ["unapproved manual actor", {}, { event_name: "workflow_dispatch", actor_id: "999" }],
   ["manual branch canary", {}, { event_name: "workflow_dispatch", ref: "refs/heads/other" }],
 ];
@@ -335,7 +335,7 @@ const catalogWorkflow = readFileSync(new URL("../../workflows/chat-catalog-testo
 const catalogAuthorize = catalogWorkflow.split("  authorize:\n")[1].split("\n  select:\n")[0];
 const catalogContext = {
   event_name: "workflow_dispatch",
-  workflow_ref: "paperclipai/paperclip/.github/workflows/chat-catalog-testops.yml@refs/heads/master",
+  workflow_ref: "Cockpit-OS/orchestrator/.github/workflows/chat-catalog-testops.yml@refs/heads/master",
   actor: "dotta",
   triggering_actor: "dotta",
   run_attempt: "1",
@@ -343,14 +343,14 @@ const catalogContext = {
 
 const catalogPlacementCases = [
   ["approved first manual master attempt", {}, awsRunner],
-  ["foreign repository", { repository: "other/paperclip" }],
+  ["foreign repository", { repository: "other/orchestrator" }],
   ["foreign repository ID", { repository_id: "999" }],
   ["untrusted branch", { ref: "refs/heads/other" }],
   ["tag", { ref: "refs/tags/master" }],
   ["pull request", { event_name: "pull_request" }],
   ["push", { event_name: "push" }],
-  ["different workflow", { workflow_ref: "paperclipai/paperclip/.github/workflows/ci-routing.yml@refs/heads/master" }],
-  ["branch workflow", { workflow_ref: "paperclipai/paperclip/.github/workflows/chat-catalog-testops.yml@refs/heads/other" }],
+  ["different workflow", { workflow_ref: "Cockpit-OS/orchestrator/.github/workflows/ci-routing.yml@refs/heads/master" }],
+  ["branch workflow", { workflow_ref: "Cockpit-OS/orchestrator/.github/workflows/chat-catalog-testops.yml@refs/heads/other" }],
   ["unapproved actor", { actor_id: "999" }],
   ["partial actor ID", { actor_id: "4892728" }],
   ["different triggering actor", { triggering_actor: "other" }],

@@ -150,7 +150,7 @@ export function observeRunProcesses() {
       providerDeathDispatched = true;
       const dispatchedMonotonicNs = process.hrtime.bigint().toString();
       process.kill(child.pid, "SIGKILL");
-      return { schema: "paperclip.e2e.copilot-owned-provider-death.v1", root, child, signal: "SIGKILL", commandSha256: copilotDeathCommandDigest(command), dispatchedMonotonicNs };
+      return { schema: "orchestrator.e2e.copilot-owned-provider-death.v1", root, child, signal: "SIGKILL", commandSha256: copilotDeathCommandDigest(command), dispatchedMonotonicNs };
     },
     sample(authority?: RunProcessAuthority) {
       const table = processTable();

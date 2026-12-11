@@ -10,7 +10,7 @@ import { collectUntilTerminal } from "../drivers/codex/codex-app-server-driver.t
 it.each(["omitted", "null", "resolved"] as const)("retains a server-owned workspace yield through the actual Rust bridge (%s)", async form => {
   const root = await mkdtemp(join(tmpdir(), "runnerd-saved-continuation-")), runId = "run-saved-workspace";
   const continuation = { kind: "same_agent", summary: "Continue with the prepared task repository.", idempotencyKey: "repository:task:receipt:run" };
-  const report = { schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary: "The repository is staged; the requested verification continues.",
+  const report = { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary: "The repository is staged; the requested verification continues.",
     completionClaim: { contractRevision: "1", objectiveSatisfied: false, criteria: [{ criterionId: "objective", status: "not_satisfied", evidenceRefs: [] }],
       remainingWork: [{ description: "Read the prepared repository and deliver its result.", blocksCompletion: true }] },
     evidence: [], verification: [], attentionRequests: [], artifacts: [],
@@ -21,7 +21,7 @@ it.each(["omitted", "null", "resolved"] as const)("retains a server-owned worksp
   await Promise.all([mkdir(join(root, "home")), mkdir(workspace)]);
   const environment = { PATH: process.env.PATH, HOME: join(root, "home"), CODEX_HOME: join(root, "codex-home"), LANG: "C.UTF-8" };
   const bundle = createCapabilityRunnerdCodexTransport({
-    runnerBinary: process.env.PAPERCLIP_ATTACH_TRANSITION_RUNNER ?? defaultCapabilityRunnerdBinary(),
+    runnerBinary: process.env.ORCHESTRATOR_ATTACH_TRANSITION_RUNNER ?? defaultCapabilityRunnerdBinary(),
     codexCommand: resolve(import.meta.dirname, "../../runner/target/debug/fake-codex-app-server"),
     codexArgs: ["--state-file", join(root, "provider-state.json"), "--call-log", callLog, "--terminal-result-file", reportFile],
     stateDirectory: root, environment,

@@ -47,7 +47,7 @@ async function executeFailure(
       stateDir: path.join(root, "state"),
       env: {
         ...extraEnv,
-        PAPERCLIP_ACPX_TYPED_FAILURE_FILE: failureFile,
+        ORCHESTRATOR_ACPX_TYPED_FAILURE_FILE: failureFile,
       },
     },
     context: {},

@@ -1,4 +1,4 @@
-export type AgentRunnerChoice = "auto" | "paperclip" | "legacy";
+export type AgentRunnerChoice = "auto" | "orchestrator" | "legacy";
 export type AgentRunner = Exclude<AgentRunnerChoice, "auto">;
 
 export interface AgentRunnerAvailability {
@@ -29,7 +29,7 @@ export function orchestratorRunnerCreationLifecycle(
     ? {} : { lifecycleMode: "per_turn" };
 }
 
-export const PAPERCLIP_RUNNER_MINIMUM_GLIBC_VERSION = "2.39";
+export const ORCHESTRATOR_RUNNER_MINIMUM_GLIBC_VERSION = "2.39";
 
 function supportsLinuxLibc(libc?: "glibc" | "musl" | "unknown", version?: string): boolean {
   if (libc !== undefined && libc !== "glibc") return false;
@@ -38,7 +38,7 @@ function supportsLinuxLibc(libc?: "glibc" | "musl" | "unknown", version?: string
   if (!match) return false;
   const major = Number(match[1]), minor = Number(match[2]);
   if (!Number.isSafeInteger(major) || !Number.isSafeInteger(minor)) return false;
-  const [requiredMajor, requiredMinor] = PAPERCLIP_RUNNER_MINIMUM_GLIBC_VERSION.split(".").map(Number);
+  const [requiredMajor, requiredMinor] = ORCHESTRATOR_RUNNER_MINIMUM_GLIBC_VERSION.split(".").map(Number);
   return major > requiredMajor! || (major === requiredMajor && minor >= requiredMinor!);
 }
 
@@ -62,7 +62,7 @@ export function agentHarnessType(adapterType: string, config: Record<string, unk
 }
 
 export function agentRunner(adapterType: string): AgentRunner {
-  return adapterType === "paperclip_runner" ? "paperclip" : "legacy";
+  return adapterType === "paperclip_runner" ? "orchestrator" : "legacy";
 }
 
 /** Stable configuration group across native and legacy execution backends. */

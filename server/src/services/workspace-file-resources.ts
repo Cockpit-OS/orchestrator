@@ -50,7 +50,7 @@ export interface WorkspaceFileScanContext {
 
 const DENIED_SEGMENTS = new Set([
   ".git",
-  ".paperclip",
+  ".orchestrator",
   "node_modules",
   ".pnpm-store",
   ".yarn",

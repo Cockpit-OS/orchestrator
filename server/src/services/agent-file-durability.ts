@@ -18,7 +18,7 @@ type Head = typeof agentFileRoots.$inferSelect;
 const where = (owner: Owner) => and(eq(agentFileRoots.companyId, owner.companyId), eq(agentFileRoots.agentId, owner.id));
 const marker = (root: string) => path.join(path.dirname(root), "file-sync", "durable-generation");
 const adoptionReceipt = (root: string) => path.join(path.dirname(root), "file-sync", "durable-adoption.json");
-export const durableAgentFilesEnabled = () => process.env.PAPERCLIP_DURABLE_AGENT_FILES === "true";
+export const durableAgentFilesEnabled = () => process.env.ORCHESTRATOR_DURABLE_AGENT_FILES === "true";
 
 /** A newly created agent has no legacy files to import. Commit its empty
  * authority with the agent row, before any API can acknowledge file mutations. */

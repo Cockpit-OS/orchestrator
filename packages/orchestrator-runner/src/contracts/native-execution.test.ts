@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { buildNativeModelEnvelope, parseNativeExecutionInput, NATIVE_EXECUTION_INPUT_SCHEMA, NATIVE_EXECUTION_INPUT_SCHEMA_V6, NATIVE_EXECUTION_INPUT_SCHEMA_V7, NATIVE_EXECUTION_INPUT_SCHEMA_V9, NATIVE_EXECUTION_INPUT_SCHEMA_V10, type NativeExecutionInputV1 } from "./native-execution.js";
 import {
   NATIVE_RUNTIME_ASSET_SCHEMA,
-  PAPERCLIP_EXECUTION_PROMPT,
-  PAPERCLIP_EXECUTION_PROMPT_REVISION,
+  ORCHESTRATOR_EXECUTION_PROMPT,
+  ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
   canonicalNativeRuntimeContextDigest,
   composeNativeSystemInstructions,
   nativeRuntimePromptDigest,
@@ -15,7 +15,7 @@ import {
 } from "./runtime-context.js";
 
 const input: NativeExecutionInputV1 = {
-  schema: "paperclip.native-execution-input.v1",
+  schema: "orchestrator.native-execution-input.v1",
   binding: {
     companyId: "company-1",
     runId: "run-1",
@@ -41,7 +41,7 @@ const input: NativeExecutionInputV1 = {
   completionContract: {
     id: "contract-1",
     sha256: "abc123",
-    schemaVersion: "paperclip.completion-contract.v1",
+    schemaVersion: "orchestrator.completion-contract.v1",
     contract: {
       revision: "1",
       objective: "Complete the safe task.",
@@ -59,7 +59,7 @@ const input: NativeExecutionInputV1 = {
 };
 
 describe("NativeExecutionInputV1", () => {
-  it.each(["paperclip.native-execution-input.v3", "paperclip.native-execution-input.v4", NATIVE_EXECUTION_INPUT_SCHEMA])(
+  it.each(["orchestrator.native-execution-input.v3", "orchestrator.native-execution-input.v4", NATIVE_EXECUTION_INPUT_SCHEMA])(
     "preserves a saved %s execution through recovery parsing",
     (schema) => {
       const digest = "0".repeat(64);
@@ -76,7 +76,7 @@ describe("NativeExecutionInputV1", () => {
       const persisted = JSON.parse(JSON.stringify({
         ...input,
         schema,
-        provider: schema === "paperclip.native-execution-input.v3" ? input.provider : { ...input.provider, approvalPolicy: "never" },
+        provider: schema === "orchestrator.native-execution-input.v3" ? input.provider : { ...input.provider, approvalPolicy: "never" },
         executionMode: "default",
         planningContext: null,
         runtimeContext: { ...context, aggregateDigest: canonicalNativeRuntimeContextDigest(context) },
@@ -91,7 +91,7 @@ describe("NativeExecutionInputV1", () => {
   it("parses v3 immutable runtime context without changing the model task envelope", () => {
     const digest = "0".repeat(64);
     const context: Omit<NativeRuntimeContextSnapshot, "aggregateDigest"> = {
-      prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+      prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
       instructions: {
         entryPath: "AGENTS.md",
         bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: "/runtime/instructions", fileCount: 2, totalBytes: 42 },
@@ -105,7 +105,7 @@ describe("NativeExecutionInputV1", () => {
       mcp: { assignmentSetId: "sha256:test", digest, bindingId: "native-mcp:run-1" },
     };
     const preconfigured = {
-      ...input, schema: "paperclip.native-execution-input.v7", homeMode: "preconfigured",
+      ...input, schema: "orchestrator.native-execution-input.v7", homeMode: "preconfigured",
       provider: { kind: "codex", model: null, approvalPolicy: "never" },
       executionMode: "default", planningContext: null,
       runtimeContext: { ...context, aggregateDigest: canonicalNativeRuntimeContextDigest(context) },
@@ -115,30 +115,30 @@ describe("NativeExecutionInputV1", () => {
       expect(() => parseNativeExecutionInput({ ...preconfigured, executionMode: "plan",
         provider: { kind: "acpx", agent, permissionMode: "approve-all" } })).toThrow("preconfigured ACPX read-only execution is not supported");
     }
-    for (const permissionMode of ["approve-reads", "approve-paperclip", "deny-all"]) {
+    for (const permissionMode of ["approve-reads", "approve-orchestrator", "deny-all"]) {
       expect(() => parseNativeExecutionInput({ ...preconfigured, provider: { kind: "acpx", agent: "codex", permissionMode } })).toThrow("requires ACPX approve-all");
     }
     expect(() => parseNativeExecutionInput({ ...preconfigured, provider: { kind: "acpx", agent: "codex", permissionMode: "approve-all" } })).toThrow("cannot protect Runner state");
-    expect(buildNativeModelEnvelope(parseNativeExecutionInput(preconfigured)).schema).toBe("paperclip.native-model-envelope.v3");
+    expect(buildNativeModelEnvelope(parseNativeExecutionInput(preconfigured)).schema).toBe("orchestrator.native-model-envelope.v3");
     expect(() => parseNativeExecutionInput({ ...preconfigured, homeMode: "other" })).toThrow("homeMode");
     expect(() => parseNativeExecutionInput({ ...preconfigured, provider: { kind: "opencode", model: "provider/model", permissionMode: "allow" } })).toThrow("supports native Codex");
-    expect(() => parseNativeExecutionInput({ ...preconfigured, schema: "paperclip.native-execution-input.v5" })).toThrow("homeMode");
+    expect(() => parseNativeExecutionInput({ ...preconfigured, schema: "orchestrator.native-execution-input.v5" })).toThrow("homeMode");
     const parsed = parseNativeExecutionInput({
       ...input,
-      schema: "paperclip.native-execution-input.v3",
+      schema: "orchestrator.native-execution-input.v3",
       executionMode: "default",
       planningContext: null,
       runtimeContext: { ...context, aggregateDigest: canonicalNativeRuntimeContextDigest(context) },
     });
-    expect(parsed.schema).toBe("paperclip.native-execution-input.v3");
+    expect(parsed.schema).toBe("orchestrator.native-execution-input.v3");
     if (!("runtimeContext" in parsed)) throw new Error("Expected a runtime context");
     const envelope = buildNativeModelEnvelope(parsed);
     expect(envelope.task).toEqual(buildNativeModelEnvelope(input).task);
     expect(envelope.completionContract).toEqual(buildNativeModelEnvelope(input).completionContract);
     expect(JSON.stringify(envelope)).not.toContain("runtimeContext");
-    expect(JSON.stringify(envelope)).not.toContain(PAPERCLIP_EXECUTION_PROMPT);
+    expect(JSON.stringify(envelope)).not.toContain(ORCHESTRATOR_EXECUTION_PROMPT);
     expect(composeNativeSystemInstructions(parsed.runtimeContext, "Follow sibling.md")).toBe(
-      `${PAPERCLIP_EXECUTION_PROMPT}\n\nFollow sibling.md\n\nRead-only instruction sibling root: /runtime/instructions`,
+      `${ORCHESTRATOR_EXECUTION_PROMPT}\n\nFollow sibling.md\n\nRead-only instruction sibling root: /runtime/instructions`,
     );
     const agentFilesContext = {
       ...parsed.runtimeContext,
@@ -162,7 +162,7 @@ describe("NativeExecutionInputV1", () => {
     })).toBe(parsed.runtimeContext.aggregateDigest);
     const current = parseNativeExecutionInput({
       ...parsed,
-      schema: "paperclip.native-execution-input.v4",
+      schema: "orchestrator.native-execution-input.v4",
       provider: { kind: "codex", model: null, approvalPolicy: "on-request" },
     });
     const withDelta = parseNativeExecutionInput({ ...current, continuationPrompt: '{"messages":[{"authorType":"user","body":"Just this new comment"}]}' });
@@ -170,10 +170,10 @@ describe("NativeExecutionInputV1", () => {
     expect(buildNativeModelEnvelope(withDelta)).toEqual(buildNativeModelEnvelope(current));
     const delta = buildNativeModelEnvelope(withDelta, { resumedSession: true });
     expect(delta).toEqual({
-      schema: "paperclip.native-continuation.v1",
+      schema: "orchestrator.native-continuation.v1",
       events: '{"messages":[{"authorType":"user","body":"Just this new comment"}]}',
       completion: { revision: "1", criterionIds: ["objective"],
-        instruction: "Before ending this turn, obtain one accepted paperclip_finish or paperclip_block result. Earlier reports belong to earlier turns; a final message alone does not complete this turn." },
+        instruction: "Before ending this turn, obtain one accepted orchestrator_finish or orchestrator_block result. Earlier reports belong to earlier turns; a final message alone does not complete this turn." },
     });
     expect(JSON.stringify(delta)).not.toContain(input.task.title);
     expect(JSON.stringify(delta)).not.toContain(input.completionContract.contract.objective);
@@ -186,7 +186,7 @@ describe("NativeExecutionInputV1", () => {
     expect(buildNativeModelEnvelope(parseNativeExecutionInput({ ...withGuidance, continuationPrompt: "new message" }), { resumedSession: true })).not.toHaveProperty("task");
     expect(buildNativeModelEnvelope(withGuidance).task.prompt.match(/Saved Slack instructions/g)).toHaveLength(1);
     expect(current).toMatchObject({
-      schema: "paperclip.native-execution-input.v4",
+      schema: "orchestrator.native-execution-input.v4",
       provider: { kind: "codex", approvalPolicy: "on-request" },
     });
     const withEffort = parseNativeExecutionInput({
@@ -213,7 +213,7 @@ describe("NativeExecutionInputV1", () => {
     })).toThrow("input.provider");
     expect(() => parseNativeExecutionInput({
       ...parsed,
-      schema: "paperclip.native-execution-input.v4",
+      schema: "orchestrator.native-execution-input.v4",
       provider: { kind: "codex", model: null, approvalPolicy: "sometimes" },
     })).toThrow("approvalPolicy");
   });
@@ -221,7 +221,7 @@ describe("NativeExecutionInputV1", () => {
   it("rejects runtime-context traversal and aggregate digest drift", () => {
     const digest = "0".repeat(64);
     const context = {
-      prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+      prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
       instructions: {
         entryPath: "../AGENTS.md",
         bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: "/runtime/instructions", fileCount: 1, totalBytes: 1 },
@@ -230,10 +230,10 @@ describe("NativeExecutionInputV1", () => {
       mcp: { assignmentSetId: "none", digest, bindingId: null },
       aggregateDigest: digest,
     } as const;
-    expect(() => parseNativeExecutionInput({ ...input, schema: "paperclip.native-execution-input.v3", executionMode: "default", planningContext: null, runtimeContext: context })).toThrow("bundle root");
+    expect(() => parseNativeExecutionInput({ ...input, schema: "orchestrator.native-execution-input.v3", executionMode: "default", planningContext: null, runtimeContext: context })).toThrow("bundle root");
     expect(() => parseNativeExecutionInput({
       ...input,
-      schema: "paperclip.native-execution-input.v3",
+      schema: "orchestrator.native-execution-input.v3",
       executionMode: "default",
       planningContext: null,
       runtimeContext: { ...context, instructions: { ...context.instructions, entryPath: "AGENTS.md" } },
@@ -257,7 +257,7 @@ describe("NativeExecutionInputV1", () => {
     );
     expect(() => parseNativeExecutionInput({
       ...input,
-      workspace: { ...input.workspace, env: { PAPERCLIP_API_KEY: "canary" } },
+      workspace: { ...input.workspace, env: { ORCHESTRATOR_API_KEY: "canary" } },
     })).toThrow("unknown field env");
   });
 
@@ -337,14 +337,14 @@ describe("NativeExecutionInputV1", () => {
           accountId: "123456789012",
           harnessArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:harness/harness-1",
           harnessVersion: "3",
-          endpointArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:harness-endpoint/harness-1/paperclip",
-          endpointQualifier: "paperclip",
+          endpointArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:harness-endpoint/harness-1/orchestrator",
+          endpointQualifier: "orchestrator",
           agentRuntimeArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:runtime/runtime-1",
           memoryArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/memory-1",
           memoryId: "memory-1",
-          invocationRoleArn: "arn:aws:iam::123456789012:role/paperclip-agentcore-runner",
-          contextBucket: "paperclip-agentcore-context",
-          contextPrefix: "paperclip/runtime",
+          invocationRoleArn: "arn:aws:iam::123456789012:role/orchestrator-agentcore-runner",
+          contextBucket: "orchestrator-agentcore-context",
+          contextPrefix: "orchestrator/runtime",
           contextKmsKeyArn: "arn:aws:kms:us-east-1:123456789012:key/test",
           qualificationRevision: "aws-agentcore-harness-context-v2",
           eventExpiryDays: 90,
@@ -526,7 +526,7 @@ describe("NativeExecutionInputV1", () => {
 describe("NativeExecutionInputV2 planning", () => {
   const planning = {
     ...input,
-    schema: "paperclip.native-execution-input.v2",
+    schema: "orchestrator.native-execution-input.v2",
     executionMode: "plan",
     task: { ...input.task, workMode: "planning" },
     planningContext: {
@@ -541,15 +541,15 @@ describe("NativeExecutionInputV2 planning", () => {
 
   it("round-trips native plan mode and its pinned canonical revision into model context", () => {
     const parsed = parseNativeExecutionInput(planning);
-    expect(parsed).toMatchObject({ schema: "paperclip.native-execution-input.v2", executionMode: "plan" });
+    expect(parsed).toMatchObject({ schema: "orchestrator.native-execution-input.v2", executionMode: "plan" });
     expect(buildNativeModelEnvelope(parsed)).toMatchObject({
-      schema: "paperclip.native-model-envelope.v2",
+      schema: "orchestrator.native-model-envelope.v2",
       executionMode: "plan",
       planningContext: { baseRevisionId: "revision-3", baseRevisionNumber: 3 },
     });
   });
 
-  it("fails closed when plan mode omits its pinned Paperclip context", () => {
+  it("fails closed when plan mode omits its pinned Orchestrator context", () => {
     expect(() => parseNativeExecutionInput({ ...planning, planningContext: null }))
       .toThrow("planningContext is required");
     expect(() => parseNativeExecutionInput({
@@ -567,13 +567,13 @@ describe("NativeExecutionInputV2 planning", () => {
   });
 
   const cloudContext: Omit<NativeRuntimeContextSnapshot, "aggregateDigest"> = {
-    prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+    prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
     instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest: "0".repeat(64), manifestDigest: "0".repeat(64), rootPath: "/runtime/instructions", fileCount: 1, totalBytes: 1 } },
     skills: [], mcp: { assignmentSetId: "none", digest: "0".repeat(64), bindingId: null },
   };
   const cloudPlanning = {
-    ...planning, schema: "paperclip.native-execution-input.v5",
-    provider: { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: { schema: "paperclip.cursor-cloud.config.v1", repos: [{ url: "https://github.com/example/fixture" }] } },
+    ...planning, schema: "orchestrator.native-execution-input.v5",
+    provider: { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: { schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/example/fixture" }] } },
     session: { ...planning.session, driverKind: "cursor_cloud_api" },
     runtimeContext: { ...cloudContext, aggregateDigest: canonicalNativeRuntimeContextDigest(cloudContext) },
   } as const;
@@ -599,18 +599,18 @@ describe.each(["ask", "skill_test"])("NativeExecutionInputV2 %s mode", (workMode
   it("round-trips the restricted mode as a default execution without planning context", () => {
     const parsed = parseNativeExecutionInput({
       ...input,
-      schema: "paperclip.native-execution-input.v2",
+      schema: "orchestrator.native-execution-input.v2",
       executionMode: "default",
       task: { ...input.task, workMode },
       planningContext: null,
     });
     expect(parsed).toMatchObject({
-      schema: "paperclip.native-execution-input.v2",
+      schema: "orchestrator.native-execution-input.v2",
       executionMode: "default",
       task: { workMode },
     });
     expect(buildNativeModelEnvelope(parsed)).toMatchObject({
-      schema: "paperclip.native-model-envelope.v2",
+      schema: "orchestrator.native-model-envelope.v2",
       task: { workMode },
       executionMode: "default",
       planningContext: null,
@@ -620,7 +620,7 @@ describe.each(["ask", "skill_test"])("NativeExecutionInputV2 %s mode", (workMode
   it("rejects plan execution for the restricted mode", () => {
     expect(() => parseNativeExecutionInput({
       ...input,
-      schema: "paperclip.native-execution-input.v2",
+      schema: "orchestrator.native-execution-input.v2",
       executionMode: "plan",
       task: { ...input.task, workMode },
       planningContext: {
@@ -640,7 +640,7 @@ describe("native task context ownership", () => {
   function currentInput() {
     const digest = "0".repeat(64);
     const context: Omit<NativeRuntimeContextSnapshot, "aggregateDigest"> = {
-      prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+      prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
       instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: "/runtime/instructions", fileCount: 1, totalBytes: 1 } },
       skills: [],
       mcp: { assignmentSetId: "none", digest, bindingId: null },
@@ -717,8 +717,8 @@ describe("native task context ownership", () => {
   });
 
   it.each([
-    ["v4", "paperclip.native-execution-input.v4", "paperclip.native-model-envelope.v2"],
-    ["v5", NATIVE_EXECUTION_INPUT_SCHEMA, "paperclip.native-model-envelope.v3"],
+    ["v4", "orchestrator.native-execution-input.v4", "orchestrator.native-model-envelope.v2"],
+    ["v5", NATIVE_EXECUTION_INPUT_SCHEMA, "orchestrator.native-model-envelope.v3"],
   ] as const)("applies communication guidance once for fresh %s input and never on resume", (_label, schema, envelopeSchema) => {
     const guidance = "Saved Slack instructions";
     const v5 = currentInput();
@@ -767,7 +767,7 @@ describe("native task context ownership", () => {
       parseNativeExecutionInput({ ...parsed, continuationPrompt: "new message" }),
       { resumedSession: true },
     );
-    expect(compactResume).toMatchObject({ schema: "paperclip.native-continuation.v1" });
+    expect(compactResume).toMatchObject({ schema: "orchestrator.native-continuation.v1" });
     expect(JSON.stringify(compactResume)).not.toContain(guidance);
   });
 
@@ -819,7 +819,7 @@ describe("native task context ownership", () => {
 describe("Claude effort input v9", () => {
   const { permissionPolicy: _permission, ...profile } = QUALIFIED_ACPX_PROFILES.claude;
   const digest = "0".repeat(64);
-  const context = { prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+  const context = { prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
     instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: "/runtime/instructions", fileCount: 1, totalBytes: 1 } },
     skills: [], mcp: { assignmentSetId: "none", digest, bindingId: null } };
   const current = { ...input, schema: NATIVE_EXECUTION_INPUT_SCHEMA_V9, homeMode: "isolated", executionMode: "default", planningContext: null,
@@ -829,7 +829,7 @@ describe("Claude effort input v9", () => {
   it.each(["low", "medium", "high", "xhigh", "max"])("round trips explicit %s and retains the compact model envelope", claudeEffort => {
     const parsed = parseNativeExecutionInput({ ...current, provider: { ...current.provider, claudeEffort } });
     expect(parsed).toMatchObject({ schema: NATIVE_EXECUTION_INPUT_SCHEMA_V9, provider: { claudeEffort } });
-    expect(buildNativeModelEnvelope(parsed).schema).toBe("paperclip.native-model-envelope.v3");
+    expect(buildNativeModelEnvelope(parsed).schema).toBe("orchestrator.native-model-envelope.v3");
     expect(JSON.stringify(buildNativeModelEnvelope(parsed))).not.toContain("claudeEffort");
   });
   it("directs answered Claude v9 questions to the actual compact envelope on fresh and resumed turns", () => {
@@ -848,7 +848,7 @@ describe("Claude effort input v9", () => {
   });
   it("keeps historical readers closed and rejects aliases and foreign effort", () => {
     const { homeMode: _homeMode, ...historical } = current;
-    for (const schema of ["paperclip.native-execution-input.v4", NATIVE_EXECUTION_INPUT_SCHEMA]) {
+    for (const schema of ["orchestrator.native-execution-input.v4", NATIVE_EXECUTION_INPUT_SCHEMA]) {
       expect(() => parseNativeExecutionInput({ ...historical, schema, provider: { ...current.provider, claudeEffort: "high" } })).toThrow("claudeEffort");
       expect(parseNativeExecutionInput({ ...historical, schema }).schema).toBe(schema);
     }
@@ -860,7 +860,7 @@ describe("Claude effort input v9", () => {
 describe("Grok effort input v10", () => {
   const { permissionPolicy: _permission, ...profile } = QUALIFIED_ACPX_PROFILES.grok;
   const digest = "0".repeat(64);
-  const context = { prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+  const context = { prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
     instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: "/runtime/instructions", fileCount: 1, totalBytes: 1 } },
     skills: [], mcp: { assignmentSetId: "none", digest, bindingId: null } };
   const current = { ...input, schema: NATIVE_EXECUTION_INPUT_SCHEMA_V10, homeMode: "isolated", executionMode: "default", planningContext: null,
@@ -878,7 +878,7 @@ describe("Grok effort input v10", () => {
   it.each(["minimal", "low", "medium", "high", "xhigh"])("round trips explicit %s and retains the compact model envelope", grokEffort => {
     const parsed = parseNativeExecutionInput({ ...current, provider: { ...current.provider, grokEffort } });
     expect(parsed).toMatchObject({ schema: NATIVE_EXECUTION_INPUT_SCHEMA_V10, provider: { grokEffort } });
-    expect(buildNativeModelEnvelope(parsed).schema).toBe("paperclip.native-model-envelope.v3");
+    expect(buildNativeModelEnvelope(parsed).schema).toBe("orchestrator.native-model-envelope.v3");
     expect(JSON.stringify(buildNativeModelEnvelope(parsed))).not.toContain("grokEffort");
   });
   it("directs answered Grok v10 questions to the actual compact envelope on fresh and resumed turns", () => {
@@ -897,7 +897,7 @@ describe("Grok effort input v10", () => {
   });
   it("keeps historical readers closed and rejects aliases and foreign effort", () => {
     const { homeMode: _homeMode, ...historical } = current;
-    for (const schema of ["paperclip.native-execution-input.v4", NATIVE_EXECUTION_INPUT_SCHEMA]) {
+    for (const schema of ["orchestrator.native-execution-input.v4", NATIVE_EXECUTION_INPUT_SCHEMA]) {
       expect(() => parseNativeExecutionInput({ ...historical, schema, provider: { ...current.provider, grokEffort: "high" } })).toThrow("grokEffort");
       expect(parseNativeExecutionInput({ ...historical, schema }).schema).toBe(schema);
     }

@@ -42,7 +42,7 @@ export function buildOpenClawGatewayConfig(v: CreateConfigValues): Record<string
   }
 
   // Orchestrator API override
-  if (v.paperclipApiUrl) ac.paperclipApiUrl = v.paperclipApiUrl;
+  if (v.orchestratorApiUrl) ac.orchestratorApiUrl = v.orchestratorApiUrl;
 
   // Headers — parse headersJson first, then inject authToken on top
   const headers = parseJsonObject(v.headersJson ?? "");

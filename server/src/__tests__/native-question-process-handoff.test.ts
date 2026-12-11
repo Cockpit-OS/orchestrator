@@ -151,7 +151,7 @@ it("delivers a B-to-A native answer promptly after a competing claim and becomes
             type: "input",
             status: "pending",
             input: {
-              schema: "paperclip.question_set.v1",
+              schema: "orchestrator.question_set.v1",
               questions: [{
                 id: "color",
                 prompt: "Which color?",
@@ -220,7 +220,7 @@ it("delivers a B-to-A native answer promptly after a competing claim and becomes
       commandId: `question_${interaction!.id}`,
       payload: {
         response: {
-          schema: "paperclip.question_response.v1",
+          schema: "orchestrator.question_response.v1",
           answers: {
             color: {
               selectedOptionIds: ["green"]

@@ -334,7 +334,7 @@ const restartWaitSuites = ["lease-renewal", "preparation", "checkpoint-cost", "d
 
 // Mirrors pr-trusted.yml (12 shards, called by pr.yml so GITHUB_WORKFLOW is
 // "PR"): the chat suite runs in its dedicated lanes and the cargo-dependent
-// native-runner suite in the Rust-cached final Verify Paperclip Runner vitest
+// native-runner suite in the Rust-cached final Verify Orchestrator Runner vitest
 // shard, so together the three cover the full server group exactly.
 test("12 PR without-chat shards plus the dedicated chat and native-runner lanes cover the original server group exactly", () => {
   const durations = loadShardDurations(durationsManifest);
@@ -456,7 +456,7 @@ test("the PR workflow wiring for the native-runner lane holds", () => {
     "renaming pr.yml silently moves the native-runner suite back into the uncached server shards");
 
   const matrix = JSON.parse(readFileSync(path.join(repoRoot, ".github/ci-task-matrix.json"), "utf8"));
-  const vitestLanes = matrix.verify_paperclip_runner.filter((entry) => entry.command.startsWith("test:typescript:vitest"));
+  const vitestLanes = matrix.verify_orchestrator_runner.filter((entry) => entry.command.startsWith("test:typescript:vitest"));
   for (const entry of vitestLanes) {
     assert.match(entry.command, /^test:typescript:vitest (--package-lane=\d+\/\d+|--native-server)$/, entry.lane_label);
     assert.equal(entry.task, "ci:runner-vitest", entry.lane_label);
@@ -571,7 +571,7 @@ test("the package lane manifest uses the general server duration schema", () => 
   const entries = Object.entries(manifest.durations);
   assert.ok(entries.length > 100);
   for (const [file, ms] of entries) {
-    assert.match(file, /^packages\/paperclip-runner\/.+\.test\.[cm]?[jt]sx?$/);
+    assert.match(file, /^packages\/orchestrator-runner\/.+\.test\.[cm]?[jt]sx?$/);
     assert.ok(Number.isFinite(ms) && ms >= 0, file);
   }
 });
@@ -626,7 +626,7 @@ test("parallel chat jobs form a complete disjoint partition", () => {
   for (const count of [2, 3, 4]) {
     const shards = Array.from({ length: count }, (_, index) =>
       dryRunJson(["--mode", "general", "--group", "general-chat", "--shard-index", String(index), "--shard-count", String(count)],
-        { PAPERCLIP_TEST_DATABASE_URL: "" }).chatVitestShards,
+        { ORCHESTRATOR_TEST_DATABASE_URL: "" }).chatVitestShards,
     );
     assert.ok(shards.every((workers) => workers.length === 2));
     assert.deepEqual(shards.flat().map(({ index }) => index).sort((a, b) => a - b),
@@ -638,17 +638,17 @@ test("parallel chat jobs form a complete disjoint partition", () => {
 test("shared-database and unsharded chat runs retain one serial partition", () => {
   for (let index = 0; index < 3; index++) {
     const result = dryRunJson(["--mode", "general", "--group", "general-chat", "--shard-index", String(index), "--shard-count", "3"],
-      { PAPERCLIP_TEST_DATABASE_URL: "postgresql://shared/test" });
+      { ORCHESTRATOR_TEST_DATABASE_URL: "postgresql://shared/test" });
     assert.deepEqual(result.chatVitestShards, [{ index, count: 3 }]);
   }
   assert.deepEqual(dryRunJson(["--mode", "general", "--group", "general-chat"],
-    { PAPERCLIP_TEST_DATABASE_URL: "" }).chatVitestShards, [{ index: 0, count: 1 }]);
+    { ORCHESTRATOR_TEST_DATABASE_URL: "" }).chatVitestShards, [{ index: 0, count: 1 }]);
 });
 
 test("default chat isolation covers six partitions without dropping native suites", () => {
   for (const args of [[], ["--mode", "general"]]) {
     for (const workflow of ["PR", "Release", ""]) {
-      const env = { GITHUB_WORKFLOW: workflow, PAPERCLIP_TEST_DATABASE_URL: "" };
+      const env = { GITHUB_WORKFLOW: workflow, ORCHESTRATOR_TEST_DATABASE_URL: "" };
       const plan = dryRunJson(args, env);
       const full = dryRunJson(["--mode", "general", "--group", "general-server",
         "--shard-index", "0", "--shard-count", "1"], env);
@@ -662,18 +662,18 @@ test("default chat isolation covers six partitions without dropping native suite
 
 test("default chat isolation leaves explicit groups and shared databases unchanged", () => {
   for (const args of [[], ["--mode", "general"]]) {
-    const shared = dryRunJson(args, { PAPERCLIP_TEST_DATABASE_URL: "postgresql://shared/test", GITHUB_WORKFLOW: "PR" });
+    const shared = dryRunJson(args, { ORCHESTRATOR_TEST_DATABASE_URL: "postgresql://shared/test", GITHUB_WORKFLOW: "PR" });
     assert.equal(shared.chatVitestShards, null);
     assert.equal(shared.selectedGeneralServerSuites, null);
   }
   const full = dryRunJson(["--mode", "general", "--group", "general-server",
-    "--shard-index", "0", "--shard-count", "1"], { PAPERCLIP_TEST_DATABASE_URL: "", GITHUB_WORKFLOW: "PR" });
+    "--shard-index", "0", "--shard-count", "1"], { ORCHESTRATOR_TEST_DATABASE_URL: "", GITHUB_WORKFLOW: "PR" });
   assert.equal(full.chatVitestShards, null);
   assert.ok(full.selectedGeneralServerSuites.includes(chatSuitePath));
   assert.ok(full.selectedGeneralServerSuites.includes(nativeRunnerSuitePath));
   assert.deepEqual(dryRunJson(["--mode", "general", "--group", "general-chat"],
-    { PAPERCLIP_TEST_DATABASE_URL: "" }).chatVitestShards, [{ index: 0, count: 1 }]);
-  assert.equal(dryRunJson(["--mode", "serialized"], { PAPERCLIP_TEST_DATABASE_URL: "" }).chatVitestShards, null);
+    { ORCHESTRATOR_TEST_DATABASE_URL: "" }).chatVitestShards, [{ index: 0, count: 1 }]);
+  assert.equal(dryRunJson(["--mode", "serialized"], { ORCHESTRATOR_TEST_DATABASE_URL: "" }).chatVitestShards, null);
 });
 
 function defaultLauncher({ shared = false, failureIndex = null } = {}) {
@@ -701,8 +701,8 @@ function defaultLauncher({ shared = false, failureIndex = null } = {}) {
         fs.writeFileSync(output, JSON.stringify(selected.length
           ? tests.filter(test => selected.includes(test.location.line)) : tests));
       } else {
-        const entry = { args, selected, home: process.env.PAPERCLIP_HOME,
-          config: process.env.PAPERCLIP_CONFIG, instance: process.env.PAPERCLIP_INSTANCE_ID,
+        const entry = { args, selected, home: process.env.ORCHESTRATOR_HOME,
+          config: process.env.ORCHESTRATOR_CONFIG, instance: process.env.ORCHESTRATOR_INSTANCE_ID,
           tmpdir: process.env.TMPDIR };
         const record = edge => fs.appendFileSync(${JSON.stringify(receipt)}, JSON.stringify({ ...entry, edge }) + '\\n');
         record('begin');
@@ -719,7 +719,7 @@ function defaultLauncher({ shared = false, failureIndex = null } = {}) {
     const result = spawnSync(process.execPath, [script, "--mode", "general"], {
       cwd: repoRoot, encoding: "utf8", timeout: 30_000,
       env: workflowEnv({ GITHUB_WORKFLOW: "PR", PATH: `${directory}${path.delimiter}${process.env.PATH}`,
-        PAPERCLIP_TEST_DATABASE_URL: shared ? "postgresql://shared/test" : "", PAPERCLIP_CI_PROFILE: "false" }),
+        ORCHESTRATOR_TEST_DATABASE_URL: shared ? "postgresql://shared/test" : "", ORCHESTRATOR_CI_PROFILE: "false" }),
     });
     const events = existsSync(receipt) ? readFileSync(receipt, "utf8").trim().split("\n").map(line => JSON.parse(line)) : [];
     return { result, events, lines };
@@ -807,7 +807,7 @@ test("a failed chat child fails the job after its sibling finishes", { skip: pro
       "--shard-index", "0", "--shard-count", "3"], {
       cwd: repoRoot, encoding: "utf8", timeout: 30_000,
       env: { ...process.env, PATH: `${directory}${path.delimiter}${process.env.PATH}`,
-        PAPERCLIP_TEST_DATABASE_URL: "", PAPERCLIP_CI_PROFILE: "false" },
+        ORCHESTRATOR_TEST_DATABASE_URL: "", ORCHESTRATOR_CI_PROFILE: "false" },
     });
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /failed \(7\)/);
@@ -829,11 +829,11 @@ for (const [group, parallelWorkers, shardArgs] of [
   try {
     for (const [databaseEnv, workers] of [
       [{}, parallelWorkers],
-      [{ PAPERCLIP_TEST_DATABASE_URL: "postgresql://shared/test" }, 1],
-      [{ PAPERCLIP_ISSUE_RECOVERY_TEST_DATABASE_URL: "postgresql://shared/recovery_test" }, 1],
-      [{ PAPERCLIP_TEST_POSTGRES_ADMIN_URL: "postgresql://owned/postgres" }, parallelWorkers],
+      [{ ORCHESTRATOR_TEST_DATABASE_URL: "postgresql://shared/test" }, 1],
+      [{ ORCHESTRATOR_ISSUE_RECOVERY_TEST_DATABASE_URL: "postgresql://shared/recovery_test" }, 1],
+      [{ ORCHESTRATOR_TEST_POSTGRES_ADMIN_URL: "postgresql://owned/postgres" }, parallelWorkers],
     ]) {
-      const env = workflowEnv({ PATH: `${directory}${path.delimiter}${process.env.PATH}`, PAPERCLIP_CI_PROFILE: "false" });
+      const env = workflowEnv({ PATH: `${directory}${path.delimiter}${process.env.PATH}`, ORCHESTRATOR_CI_PROFILE: "false" });
       for (const key of Object.keys(env)) if (key.endsWith("_TEST_DATABASE_URL")) delete env[key];
       Object.assign(env, databaseEnv);
       const result = spawnSync(process.execPath, [script, "--mode", "general", "--group", group, ...shardArgs], {

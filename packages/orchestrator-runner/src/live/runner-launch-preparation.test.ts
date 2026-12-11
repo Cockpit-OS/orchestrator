@@ -7,7 +7,7 @@ import { bindRunnerLaunchResources, createRunnerProviderLaunch, runnerLaunchRequ
 const identity = { runnerInstanceId: "runner", environmentLeaseId: "lease", runId: "run",
   normalizedSessionId: "session", turnId: "turn", itemId: "item" };
 const requirements = () => runnerProviderLaunchRequirements({ provider: "codex" }, identity,
-  { model: "selected", permissions: "paperclip-runner-workspace-read-only", approvalPolicy: "on-request" }, null, "Core instructions");
+  { model: "selected", permissions: "orchestrator-runner-workspace-read-only", approvalPolicy: "on-request" }, null, "Core instructions");
 const prepare = (request = requirements()) => ({ configurationId: "configuration-1",
   requirementsDigest: runnerLaunchRequirementsDigest(request),
   provider: createRunnerProviderLaunch(request, { options: { codexArgs: ["app-server"] },

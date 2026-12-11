@@ -22,8 +22,8 @@ describe("concurrent git worktree creation", () => {
     const origin = path.join(root, "origin");
     await fs.mkdir(origin);
     await git(origin, ["init", "--initial-branch", "main"]);
-    await git(origin, ["config", "user.email", "paperclip@example.com"]);
-    await git(origin, ["config", "user.name", "Paperclip Test"]);
+    await git(origin, ["config", "user.email", "orchestrator@example.com"]);
+    await git(origin, ["config", "user.name", "Orchestrator Test"]);
     await fs.writeFile(path.join(origin, "README.md"), "hello\n");
     await git(origin, ["add", "README.md"]);
     await git(origin, ["commit", "-m", "Initial commit"]);

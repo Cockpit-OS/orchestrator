@@ -114,7 +114,7 @@ const support = await getEmbeddedPostgresTestSupport();
   });
 
   it("paginates both sources without losing answered questions; filters before limiting; isolates companies and private tasks", async () => {
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     const companyId = randomUUID(), otherCompanyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), hiddenId = randomUUID(), otherIssueId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values([{ id: companyId, name: "History", issuePrefix: "HIS" }, { id: otherCompanyId, name: "Other", issuePrefix: "OTH" }]);
     await db.insert(agents).values({ id: agentId, companyId, name: "Writer", role: "engineer", adapterType: "codex_local" });

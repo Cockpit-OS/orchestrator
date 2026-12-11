@@ -63,7 +63,7 @@ async function fixture() {
     runnerSourceRevision: "a".repeat(40),
   };
   const manifest = {
-    schema: "paperclip-runner/remote-provider-pack/v1",
+    schema: "orchestrator-runner/remote-provider-pack/v1",
     payload,
     digest: `sha256:${createHash("sha256").update(canonicalProviderPackJson(payload)).digest("hex")}`,
   } as ProviderPackIdentity;
@@ -272,7 +272,7 @@ it("rejects administrative symlinks and source hash drift before publication", a
     await readdir(
       join(
         f.accountHome,
-        ".paperclip-runtime/paperclip-runner/provider-artifacts",
+        ".orchestrator-runtime/orchestrator-runner/provider-artifacts",
       ),
     ),
   ).toEqual([]);

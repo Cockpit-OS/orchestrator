@@ -167,7 +167,7 @@ Remote email images are not rendered. Attachments use Orchestrator's content-typ
 size, company, and task bounds.
 
 An agent must own the inbox, be assigned the source task, and supply the running
-source task's `X-Paperclip-Run-Id` at acceptance. Board actions require company
+source task's `X-Orchestrator-Run-Id` at acceptance. Board actions require company
 write access. Configured action policies apply to both. Authority is checked
 again when the durable send executes. A new conversation creates its child task
 and immutable send intent in one transaction before contacting AgentMail.
@@ -228,11 +228,11 @@ also expose these operations. The CLI uses the same authenticated
 operations and inherits the agent run ID:
 
 ```sh
-paperclipai email inboxes
-paperclipai email thread "$PAPERCLIP_TASK_ID"
-paperclipai email send --file email-request.json
-paperclipai email reply --file email-reply.json
-paperclipai email delivery '<publication-uuid>'
+cockpit-orchestrator email inboxes
+cockpit-orchestrator email thread "$ORCHESTRATOR_TASK_ID"
+cockpit-orchestrator email send --file email-request.json
+cockpit-orchestrator email reply --file email-reply.json
+cockpit-orchestrator email delivery '<publication-uuid>'
 ```
 
 A `202` response includes task, conversation, and publication IDs immediately.

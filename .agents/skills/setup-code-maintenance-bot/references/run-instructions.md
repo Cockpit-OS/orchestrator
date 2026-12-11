@@ -26,7 +26,7 @@ not output quotas. Reserve time for verification and reporting.
 2. Fetch the target branch and record the base revision. Work in an isolated
    workspace/branch for this execution issue; use the repository's branch
    convention and a descriptive name. Record the issue/run-to-branch mapping
-   on the Paperclip execution issue. Include internal identifiers in published
+   on the Orchestrator execution issue. Include internal identifiers in published
    branch names only when the target repository's rules permit them.
    Preserve unrelated work.
    Do not edit a shared live checkout or reuse another active run's worktree.
@@ -39,7 +39,7 @@ not output quotas. Reserve time for verification and reporting.
 5. If a useful validated diff exists, commit, push, and open/update the owned
    PR against <target branch>, using the repository's PR template. Explain
    the problem, change, evidence, risks, and verification. Requested PR state:
-   <draft or ready>. Record the PR URL, branch, and head on the Paperclip
+   <draft or ready>. Record the PR URL, branch, and head on the Orchestrator
    execution issue for future deduplication. Include routine/run issue links
    in the published PR only when the target repository's rules permit them.
    Monitor the PR and revise it until all required checks pass on its current

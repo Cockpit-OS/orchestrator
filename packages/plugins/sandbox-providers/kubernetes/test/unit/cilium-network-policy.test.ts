@@ -7,8 +7,8 @@ const buildCiliumNetworkPolicyManifest = (input: BuildCiliumNetworkPolicyInput) 
 
 describe("buildCiliumNetworkPolicyManifest", () => {
   const baseInput = {
-    namespace: "paperclip-acme",
-    paperclipServerNamespace: "paperclip",
+    namespace: "orchestrator-acme",
+    orchestratorServerNamespace: "orchestrator",
     egressAllowFqdns: ["api.anthropic.com"],
     egressAllowCidrs: [] as string[],
   };
@@ -21,7 +21,7 @@ describe("buildCiliumNetworkPolicyManifest", () => {
 
   it("targets agent pods by role label", () => {
     const cnp = buildCiliumNetworkPolicyManifest(baseInput);
-    expect(cnp.spec.endpointSelector.matchLabels["paperclip.io/role"]).toBe("agent");
+    expect(cnp.spec.endpointSelector.matchLabels["orchestrator.io/role"]).toBe("agent");
   });
 
   it("includes an FQDN allow rule for each adapter FQDN", () => {
@@ -45,10 +45,10 @@ describe("buildCiliumNetworkPolicyManifest", () => {
     expect(dnsRule).toBeDefined();
   });
 
-  it("includes a rule for paperclip-server callback", () => {
+  it("includes a rule for orchestrator-server callback", () => {
     const cnp = buildCiliumNetworkPolicyManifest(baseInput);
     const cb = cnp.spec.egress.find((e: { toEndpoints?: { matchLabels: Record<string, string> }[] }) =>
-      e.toEndpoints?.some((ep) => ep.matchLabels.app === "paperclip-server"),
+      e.toEndpoints?.some((ep) => ep.matchLabels.app === "orchestrator-server"),
     );
     expect(cb).toBeDefined();
   });
@@ -66,7 +66,7 @@ describe("buildCiliumNetworkPolicyManifest", () => {
     const cnp = buildCiliumNetworkPolicyManifest({
       ...baseInput,
       name: "pc-run-egress",
-      endpointSelector: { "paperclip.io/run-id": "run-123" },
+      endpointSelector: { "orchestrator.io/run-id": "run-123" },
       includeBaseRules: false,
       ownerReferences: [{ apiVersion: "batch/v1", kind: "Job", name: "pc-run", uid: "uid-1" }],
       egressAllowFqdns: ["github.com", "pypi.org"],
@@ -74,7 +74,7 @@ describe("buildCiliumNetworkPolicyManifest", () => {
 
     expect(cnp.metadata.name).toBe("pc-run-egress");
     expect(cnp.metadata.ownerReferences).toHaveLength(1);
-    expect(cnp.spec.endpointSelector.matchLabels).toEqual({ "paperclip.io/run-id": "run-123" });
+    expect(cnp.spec.endpointSelector.matchLabels).toEqual({ "orchestrator.io/run-id": "run-123" });
     expect(cnp.spec.egress).toHaveLength(1);
   });
 });

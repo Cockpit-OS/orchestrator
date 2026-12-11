@@ -74,11 +74,11 @@ function escapeRegExp(value: string): string {
 }
 
 export function resolveServiceShimPath(homeDir = os.homedir()): string {
-  return process.env.PAPERCLIP_SHIM_PATH?.trim() || path.join(homeDir, ".local", "bin", "cockpit-orchestrator");
+  return process.env.ORCHESTRATOR_SHIM_PATH?.trim() || path.join(homeDir, ".local", "bin", "cockpit-orchestrator");
 }
 
 // The installed definition, not the current environment, is the truth
-// about what the service executes: PAPERCLIP_SHIM_PATH may have changed
+// about what the service executes: ORCHESTRATOR_SHIM_PATH may have changed
 // or been unset since the definition was written.
 function unescapeSystemd(value: string): string {
   return value.replace(/\\\\|\\"|\$\$|%%/g, (m) =>
@@ -117,12 +117,12 @@ export async function isExecutableFile(filePath: string): Promise<boolean> {
 }
 
 export function systemdServiceName(instanceId: string, legacy = false): string {
-  const name = legacy ? "paperclipai" : "cockpit-orchestrator";
+  const name = legacy ? "cockpit-orchestrator" : "cockpit-orchestrator";
   return instanceId === "default" ? `${name}.service` : `${name}-${instanceId}.service`;
 }
 
 export function launchdServiceName(instanceId: string, legacy = false): string {
-  const label = legacy ? "ing.paperclip.paperclipai" : "com.cockpit-os.orchestrator";
+  const label = legacy ? "ing.orchestrator.cockpit-orchestrator" : "com.cockpit-os.orchestrator";
   return instanceId === "default" ? label : `${label}.${instanceId}`;
 }
 
@@ -138,9 +138,9 @@ Type=notify
 NotifyAccess=all
 KillMode=mixed
 ExecStart="${escapeSystemd(input.shimPath)}" run --instance "${escapeSystemd(input.instanceId)}"
-Environment="PAPERCLIP_SERVICE_MANAGED=1"
-Environment="PAPERCLIP_INSTANCE_ID=${escapeSystemd(input.instanceId)}"
-Environment="PAPERCLIP_HOME=${escapeSystemd(input.homeDir)}"
+Environment="ORCHESTRATOR_SERVICE_MANAGED=1"
+Environment="ORCHESTRATOR_INSTANCE_ID=${escapeSystemd(input.instanceId)}"
+Environment="ORCHESTRATOR_HOME=${escapeSystemd(input.homeDir)}"
 WorkingDirectory=%h
 Restart=always
 RestartSec=5
@@ -164,9 +164,9 @@ export function renderLaunchdPlist(input: { instanceId: string; shimPath: string
   </array>
   <key>EnvironmentVariables</key>
   <dict>
-    <key>PAPERCLIP_SERVICE_MANAGED</key><string>1</string>
-    <key>PAPERCLIP_INSTANCE_ID</key><string>${escapeXml(input.instanceId)}</string>
-    <key>PAPERCLIP_HOME</key><string>${escapeXml(input.homeDir)}</string>
+    <key>ORCHESTRATOR_SERVICE_MANAGED</key><string>1</string>
+    <key>ORCHESTRATOR_INSTANCE_ID</key><string>${escapeXml(input.instanceId)}</string>
+    <key>ORCHESTRATOR_HOME</key><string>${escapeXml(input.homeDir)}</string>
   </dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
@@ -367,7 +367,7 @@ export async function detectServiceManager(input: { instanceId?: string; platfor
 }
 
 export async function assertForegroundRunAllowed(instanceId: string, force = false, detector: typeof detectServiceManager = detectServiceManager): Promise<void> {
-  if (force || process.env.PAPERCLIP_SERVICE_MANAGED === "1") return;
+  if (force || process.env.ORCHESTRATOR_SERVICE_MANAGED === "1") return;
   const detection = await detector({ instanceId });
   if (!detection.supported) return;
   const status = await detection.manager.status();

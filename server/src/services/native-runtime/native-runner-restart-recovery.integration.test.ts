@@ -96,8 +96,8 @@ import { claimNativeRestartRecoveries, currentNativeControllerIdentity, NATIVE_P
 
 // Exact v5 wire prompt from before the task-monitor upgrade (#15446).
 const historicalPrompt = {
-  revision: "paperclip-execution.v5",
-  text: "You are running as a Paperclip agent. Complete the assigned task in the provided execution environment. Follow the attached agent instructions and use assigned skills and tools when relevant. Use Paperclip tools for coordination. To hire or reuse a persistent teammate, use list_agents, then search_api for agent-hires and call_api if a hire is needed. Provider helper threads do not create Paperclip agents. When the user assigns work or a revision to a teammate, use create_task with that agent's ID; review their result rather than doing their assigned work yourself. When remaining work depends on a child task, use set_dependencies to add its ID while preserving existing blocker IDs. Complete independent work, then call paperclip_block with the child agent as owner and child completion as the unblock action. End the turn so the child can use the workspace. Do not sleep or poll for child results while holding the workspace. Paperclip resumes the parent when the dependency completes. When the user asks to connect a service, call connections_search before any service tool, even when that tool is already installed. Follow the returned instruction and wait for any required user choice before executing. For other tasks needing a service, use installed tools if available; otherwise use connections_search and follow its instruction. The request appears as a card in the task. Finish independent work before yielding for access; do not poll or request the same connection repeatedly. Paperclip will continue automatically with updated tools after resolution. After a decline, pursue alternatives unless the user explicitly asks to retry. Finish exactly once with `paperclip_finish` or `paperclip_block`.",
+  revision: "orchestrator-execution.v5",
+  text: "You are running as a Orchestrator agent. Complete the assigned task in the provided execution environment. Follow the attached agent instructions and use assigned skills and tools when relevant. Use Orchestrator tools for coordination. To hire or reuse a persistent teammate, use list_agents, then search_api for agent-hires and call_api if a hire is needed. Provider helper threads do not create Orchestrator agents. When the user assigns work or a revision to a teammate, use create_task with that agent's ID; review their result rather than doing their assigned work yourself. When remaining work depends on a child task, use set_dependencies to add its ID while preserving existing blocker IDs. Complete independent work, then call orchestrator_block with the child agent as owner and child completion as the unblock action. End the turn so the child can use the workspace. Do not sleep or poll for child results while holding the workspace. Orchestrator resumes the parent when the dependency completes. When the user asks to connect a service, call connections_search before any service tool, even when that tool is already installed. Follow the returned instruction and wait for any required user choice before executing. For other tasks needing a service, use installed tools if available; otherwise use connections_search and follow its instruction. The request appears as a card in the task. Finish independent work before yielding for access; do not poll or request the same connection repeatedly. Orchestrator will continue automatically with updated tools after resolution. After a decline, pursue alternatives unless the user explicitly asks to retry. Finish exactly once with `orchestrator_finish` or `orchestrator_block`.",
   digest: "bec3e633d8d828103ce50b3a8b8dc9991c8ef65e07538bdab1a7663957c2ef9b",
 } as const;
 
@@ -175,7 +175,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     const nodeDigest = digest(await readFile(sidecarNode));
     const identity = { runId: "fresh-resume-run", normalizedSessionId: "checkpointed-session", runnerInstanceId: "fresh-runner",
       environmentLeaseId: "same-lease", turnId: "same-turn", itemId: "same-item" };
-    const stateDirectory = join(root, ".paperclip-runtime", "paperclip-runner", "sessions",
+    const stateDirectory = join(root, ".orchestrator-runtime", "orchestrator-runner", "sessions",
       createHash("sha256").update(identity.normalizedSessionId).digest("hex"));
     const bundles: ReturnType<typeof createCapabilityRunnerdCodexTransport>[] = [];
     const children: ReturnType<typeof spawn>[] = [];
@@ -444,16 +444,16 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     expect(coordinator).toMatchObject({ phase: "observed", controllerGeneration: 0, leaseOwner: null });
   });
 
-  it.skipIf(!process.env.PAPERCLIP_TEST_RUNNER_CONTAINER).each(["warm", "hard", "finalizer-wait", "warm-suspended", "stale-projection", "legacy", "changed", "same-server", "diskless", "diskless-per-turn", "diskless-per-turn-read-retry", "diskless-warm-suspended", "diskless-warm-suspended-read-retry", "diskless-live-inspection"])("preserves remote warm continuity across completed turns: %s", async (scenario) => {
+  it.skipIf(!process.env.ORCHESTRATOR_TEST_RUNNER_CONTAINER).each(["warm", "hard", "finalizer-wait", "warm-suspended", "stale-projection", "legacy", "changed", "same-server", "diskless", "diskless-per-turn", "diskless-per-turn-read-retry", "diskless-warm-suspended", "diskless-warm-suspended-read-retry", "diskless-live-inspection"])("preserves remote warm continuity across completed turns: %s", async (scenario) => {
     const hardRestart = !["warm", "same-server", "warm-suspended"].includes(scenario);
     const diskless = scenario.startsWith("diskless");
     const perTurn = scenario.startsWith("diskless-per-turn");
     const warmSuspended = scenario === "warm-suspended" || scenario.startsWith("diskless-warm-suspended");
     const resumedAfterSuspension = perTurn || warmSuspended;
     const suspendedBeforeThird = perTurn || (diskless && warmSuspended);
-    const container = process.env.PAPERCLIP_TEST_RUNNER_CONTAINER!;
-    const tunnel = await createRunnerTestTlsTunnel({ port: Number(process.env.PAPERCLIP_TEST_RUNNER_PORT),
-      key: process.env.PAPERCLIP_TEST_RUNNER_TLS_KEY!, cert: process.env.NODE_EXTRA_CA_CERTS! });
+    const container = process.env.ORCHESTRATOR_TEST_RUNNER_CONTAINER!;
+    const tunnel = await createRunnerTestTlsTunnel({ port: Number(process.env.ORCHESTRATOR_TEST_RUNNER_PORT),
+      key: process.env.ORCHESTRATOR_TEST_RUNNER_TLS_KEY!, cert: process.env.NODE_EXTRA_CA_CERTS! });
     const runner = dockerCommandRunner(container);
     const fixture = await seedRun(`REMOTE-WARM-CONTINUITY-${scenario}`);
     const boundContract = async (runId: string) => {
@@ -482,7 +482,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       ...fixture.preparedProfile, nativeExecutionInput: execution,
       nativeToolContractFingerprint: nativeToolContractFingerprintForTarget("remote", execution.provider.kind),
     } }).where(eq(heartbeatRuns.id, fixture.runId));
-    const remoteCwd = `/tmp/paperclip-continuity-${fixture.issueId}`;
+    const remoteCwd = `/tmp/orchestrator-continuity-${fixture.issueId}`;
     expect((await runner.execute({ command: "mkdir", args: ["-p", remoteCwd] })).exitCode).toBe(0);
     const target = {
       kind: "remote" as const, transport: "sandbox" as const,
@@ -508,9 +508,9 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     const options = {
       db: fixture.db, runnerInstanceId: fixture.native.runnerInstanceId,
       useRunnerd: true, runnerIngressAuthorized: true,
-      runnerRemoteBinaryPath: process.env.PAPERCLIP_TEST_LINUX_RUNNER_BINARY!,
-      runnerRemoteCodexPath: process.env.PAPERCLIP_TEST_FAKE_CODEX_WRAPPER!,
-      runnerEnvironment: { PATH: "/usr/local/bin:/usr/bin:/bin", PAPERCLIP_CONFIGURED_ENV_KEYS: '["CONTINUITY_TEST_CONFIG"]', CONTINUITY_TEST_CONFIG: "first" },
+      runnerRemoteBinaryPath: process.env.ORCHESTRATOR_TEST_LINUX_RUNNER_BINARY!,
+      runnerRemoteCodexPath: process.env.ORCHESTRATOR_TEST_FAKE_CODEX_WRAPPER!,
+      runnerEnvironment: { PATH: "/usr/local/bin:/usr/bin:/bin", ORCHESTRATOR_CONFIGURED_ENV_KEYS: '["CONTINUITY_TEST_CONFIG"]', CONTINUITY_TEST_CONFIG: "first" },
       onLog: async (_stream: "stdout" | "stderr", text: string) => { logs.push(text); },
     };
     let controller: ReturnType<typeof spawn> | undefined;
@@ -540,7 +540,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         if (scenario !== "same-server") return executeOrchestratorNativeSession(firstOptions);
         await fixture.db.update(heartbeatRuns).set({ runnerProfileJson: {
           ...fixture.preparedProfile, nativeExecutionInput: execution,
-          nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v1", state: "prepared",
+          nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v1", state: "prepared",
             descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64),
             workspaceId: randomUUID(), leaseId: target.leaseId, providerLeaseId: container, remoteCwd },
         } }).where(eq(heartbeatRuns.id, fixture.runId));
@@ -552,7 +552,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
           }
         } })).rejects.toBeInstanceOf(NativeControllerDetachedForRestartError);
         expect(await detach).toMatchObject({ detachedRunIds: [fixture.runId] });
-        const checkpoints = resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner", "sessions");
+        const checkpoints = resolve(resolveOrchestratorInstanceRoot(), "runtime", "orchestrator-runner", "sessions");
         let staleCaches = 0;
         for (const name of await readdir(checkpoints)) {
           if (!name.endsWith(".json")) continue;
@@ -567,7 +567,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
           staleCaches++;
         }
         expect(staleCaches).toBe(1);
-        const priorProcess = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/runner/runner-process.identity`] });
+        const priorProcess = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/runner/runner-process.identity`] });
         await fixture.db.update(nativeRunFinalizations).set({ leaseExpiresAt: new Date(Date.now() - 1) })
           .where(eq(nativeRunFinalizations.runId, fixture.runId));
         let preparation: NativeExecutionLeaseRenewal | undefined;
@@ -600,7 +600,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         expect(logs.filter(line => line.includes("controller authority detached for restart"))).toHaveLength(1);
         const recoveredCalls = await runner.execute({ command: "cat", args: [`${remoteCwd}/provider-calls.log`] });
         expect(recoveredCalls.stdout.split("\n").filter(line => line === "turn/start")).toHaveLength(1);
-        const nextProcess = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/runner/runner-process.identity`] });
+        const nextProcess = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/runner/runner-process.identity`] });
         expect(nextProcess.stdout).toBe(priorProcess.stdout);
         return result;
       };
@@ -609,13 +609,13 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       if (scenario === "warm-suspended") expect(await closeIdleWarmNativeSessionsForRestart())
         .toEqual({ closed: 1, busy: 0, failed: 0 });
       await finalizeNativeRun({ db: fixture.db, runId: fixture.runId, workspaceFinalizeStatus: "succeeded", projectRunStatus: true });
-      const snapshot = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/runner/runner-state.json`] });
+      const snapshot = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/runner/runner-state.json`] });
       expect(snapshot.exitCode).toBe(0);
       const saved = JSON.parse(snapshot.stdout);
       expect(saved.lifecycle).toBe(resumedAfterSuspension ? "suspended" : "ready");
-      const processBefore = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/runner/runner-process.identity`] });
+      const processBefore = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/runner/runner-process.identity`] });
       expect(processBefore.exitCode).toBe(0);
-      const historyBefore = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/filesystem/codex-home/fake-codex-state.json`] });
+      const historyBefore = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/filesystem/codex-home/fake-codex-state.json`] });
       const providerBefore = JSON.parse(historyBefore.stdout);
       const nextRunId = randomUUID();
       const nextLeaseId = randomUUID();
@@ -649,7 +649,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         })).rejects.toThrow("prior_owner_terminal_state_indeterminate");
       }
       if (scenario === "legacy") {
-        const checkpoints = resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner", "sessions");
+        const checkpoints = resolve(resolveOrchestratorInstanceRoot(), "runtime", "orchestrator-runner", "sessions");
         let changed = 0;
         for (const name of await readdir(checkpoints)) {
           if (!name.endsWith(".json")) continue;
@@ -666,7 +666,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         const checkpoint = await loadNativeRunnerCheckpoint(fixture.db, { companyId,
           issueId: fixture.issueId, runId: fixture.runId });
         expect(checkpoint).not.toBeNull();
-        const sessions = resolve(resolveOrchestratorInstanceRoot(), "runtime/paperclip-runner/durable-sessions");
+        const sessions = resolve(resolveOrchestratorInstanceRoot(), "runtime/orchestrator-runner/durable-sessions");
         let projected = 0;
         for (const name of await readdir(sessions)) {
           const root = resolve(sessions, name), path = resolve(root, "control-plane/control-plane-state.json");
@@ -687,7 +687,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       if (diskless) {
         // Preserve sandbox/provider storage and workspace dependencies. Delete
         // both native controller projections; admission must discover the source.
-        await rm(resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner"), { recursive: true, force: true });
+        await rm(resolve(resolveOrchestratorInstanceRoot(), "runtime", "orchestrator-runner"), { recursive: true, force: true });
       }
       // Exercise the existing admission selector/rebinder, which supplies per-turn
       // runtime snapshots. It does not restore PRP or supervisor files.
@@ -741,7 +741,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         ...(continuationLeaseOwner ? { leaseOwner: continuationLeaseOwner } : {}) });
       expect(second.exitCode).toBe(0);
       if (scenario === "diskless-live-inspection") expect("inspectionOverridden" in second && second.inspectionOverridden).toBe(true);
-      const historyAfter = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/filesystem/codex-home/fake-codex-state.json`] });
+      const historyAfter = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/filesystem/codex-home/fake-codex-state.json`] });
       const providerAfter = JSON.parse(historyAfter.stdout);
       expect(providerAfter.threadId).toBe(providerBefore.threadId);
       expect(providerAfter.nextTurn).toBe(2);
@@ -751,7 +751,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       const providerStarts = calls.stdout.split("\n").filter(line => line === "process-start").length;
       expect(providerStarts).toBeGreaterThanOrEqual(1);
       expect(providerStarts).toBeLessThanOrEqual(resumedAfterSuspension || ["legacy", "changed"].includes(scenario) ? 3 : hardRestart ? 2 : 1);
-      const processAfter = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/runner/runner-process.identity`] });
+      const processAfter = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/runner/runner-process.identity`] });
       expect(processAfter.exitCode).toBe(0);
       if (resumedAfterSuspension || ["legacy", "changed"].includes(scenario)) expect(processAfter.stdout).not.toBe(processBefore.stdout);
       else expect(processAfter.stdout).toBe(processBefore.stdout);
@@ -761,7 +761,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         (controller as ReturnType<typeof spawn>).kill("SIGKILL");
         await exited;
         controller = undefined;
-        await rm(resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner"), { recursive: true, force: true });
+        await rm(resolve(resolveOrchestratorInstanceRoot(), "runtime", "orchestrator-runner"), { recursive: true, force: true });
       }
       const thirdRunId = randomUUID();
       const thirdLeaseId = randomUUID();
@@ -787,22 +787,22 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         runnerExecutionTarget: { ...nextOptions.runnerExecutionTarget, leaseId: thirdLeaseId },
       });
       expect(third.exitCode).toBe(0);
-      const finalHistory = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/filesystem/codex-home/fake-codex-state.json`] });
+      const finalHistory = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/filesystem/codex-home/fake-codex-state.json`] });
       expect(JSON.parse(finalHistory.stdout)).toMatchObject({ threadId: providerBefore.threadId, nextTurn: 3 });
       const finalCalls = await runner.execute({ command: "cat", args: [`${remoteCwd}/provider-calls.log`] });
       expect(finalCalls.stdout.split("\n").filter(line => line === "turn/start")).toHaveLength(3);
       expect(finalCalls.stdout.split("\n").filter(line => line === "thread/start")).toHaveLength(1);
       expect(finalCalls.stdout.split("\n").filter(line => line === "process-start")).toHaveLength(providerStarts + (suspendedBeforeThird ? 1 : 0));
-      const finalProcess = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/runner/runner-process.identity`] });
+      const finalProcess = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/runner/runner-process.identity`] });
       if (suspendedBeforeThird) expect(finalProcess.stdout).not.toBe(processAfter.stdout);
       else expect(finalProcess.stdout).toBe(processAfter.stdout);
       expect(await closeIdleWarmNativeSessionsForRestart()).toEqual({ closed: perTurn ? 0 : 1, busy: 0, failed: 0 });
-      const suspended = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.paperclip-runtime/paperclip-runner/sessions/*/runner/runner-state.json`] });
+      const suspended = await runner.execute({ command: "sh", args: ["-c", `cat '${remoteCwd}'/.orchestrator-runtime/orchestrator-runner/sessions/*/runner/runner-state.json`] });
       expect(suspended.exitCode).toBe(0);
       expect(JSON.parse(suspended.stdout).lifecycle).toBe("suspended");
     } catch (error) {
       await writeFile(resolve(runtimeRoot, "remote-continuity-failure.log"), logs.join(""));
-      throw new Error(`Remote continuity regression failed: ${logs.filter(line => line.startsWith("[paperclip-runner]")).join("").slice(-4_000)}`, { cause: error });
+      throw new Error(`Remote continuity regression failed: ${logs.filter(line => line.startsWith("[orchestrator-runner]")).join("").slice(-4_000)}`, { cause: error });
     } finally {
       controller?.kill("SIGKILL");
       await closeIdleWarmNativeSessionsForRestart();
@@ -932,8 +932,8 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     await expect(recover({ ...apiRead, input: { operationId: "GET /unknown" } })).resolves.toBeNull();
     expect(executeRead).toHaveBeenCalledTimes(2);
     await fixture.db.update(heartbeatRuns).set({ status: "cancelled" }).where(eq(heartbeatRuns.id, fixture.runId));
-    await expect(recover(call)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
-    await expect(recover(apiRead)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+    await expect(recover(call)).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
+    await expect(recover(apiRead)).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
     expect(executeRead).toHaveBeenCalledTimes(2);
   });
 
@@ -977,7 +977,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       assertBridgeAuthority.mockRejectedValueOnce(new Error("controller lease lost"));
       await expect(read("get_identity")).rejects.toThrow("controller lease lost");
       await fixture.db.update(heartbeatRuns).set({ status: "cancelled" }).where(eq(heartbeatRuns.id, fixture.runId));
-      await expect(read("list_people")).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+      await expect(read("list_people")).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
     } finally {
       await fixture.db.update(agents).set({ adapterConfig: originalAgent.adapterConfig }).where(eq(agents.id, agentId));
     }
@@ -1009,7 +1009,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     });
     const read = { tool: "read_document", callId: "missing-document", arguments: { key: "deleted" } };
     await expect(authority.recover(read)).resolves.toEqual({ isError: true, result: {
-      success: false, contentItems: [{ type: "inputText", text: "paperclip_runner_document_not_found" }],
+      success: false, contentItems: [{ type: "inputText", text: "orchestrator_runner_document_not_found" }],
     } });
     await expect(authority.recover({ tool: "get_task_context", callId: "next-read", arguments: {} }))
       .resolves.toMatchObject({ result: { activeTask: { id: fixture.issueId } } });
@@ -1024,9 +1024,9 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     await expect(authority.recover(read)).rejects.toThrow("database unavailable");
     execute.mockImplementationOnce(async () => {
       await fixture.db.update(heartbeatRuns).set({ status: "cancelled" }).where(eq(heartbeatRuns.id, fixture.runId));
-      throw new Error("paperclip_runner_document_not_found");
+      throw new Error("orchestrator_runner_document_not_found");
     });
-    await expect(authority.recover(read)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+    await expect(authority.recover(read)).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
     execute.mockRestore();
     assertBridgeAuthority.mockRejectedValueOnce(new Error("controller lease lost"));
     await expect(authority.recover(read)).rejects.toThrow("controller lease lost");
@@ -1331,7 +1331,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         await fixture.db.insert(nativeRunResults).values({
           id: resultId, ...binding, turnId: identity.turnId, completionContractId: run.completionContractId,
           serverFingerprint: `completed-warm-${scenario}`, schemaStatus: "accepted",
-          resultJson: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Completed warm turn." },
+          resultJson: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Completed warm turn." },
           canonicalSha256: "a".repeat(64),
         });
         await fixture.db.update(heartbeatRuns).set({ status: "succeeded", finishedAt: new Date() })
@@ -1423,7 +1423,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       await fixture.db.insert(nativeRunResults).values({ id: resultId, ...binding, turnId: options.prpIdentity.turnId,
         completionContractId: run.completionContractId!, serverFingerprint: "real-retirement-accepted",
         schemaStatus: "accepted", canonicalSha256: "a".repeat(64),
-        resultJson: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Accepted before provider cleanup." },
+        resultJson: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Accepted before provider cleanup." },
       });
       await fixture.db.update(nativeRunFinalizations).set({ phase: "committed", resultId, leaseOwner: null, leaseExpiresAt: null })
         .where(eq(nativeRunFinalizations.runId, fixture.runId));
@@ -1528,7 +1528,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       processStartedAt: new Date("2020-01-01T00:00:00Z"),
       runnerProfileJson: {
         nativeWorkspaceSync: {
-          schema: "paperclip.native-workspace-sync/v1", state: "prepared",
+          schema: "orchestrator.native-workspace-sync/v1", state: "prepared",
           descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64),
           workspaceId: "workspace", leaseId: "lease", providerLeaseId: "sandbox",
           remoteCwd: "/workspace",
@@ -1558,7 +1558,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     const root = resolve(runtimeRoot, fixture.runId);
     const observedAt = new Date(Date.now() - 90_000);
     await fixture.db.update(heartbeatRuns).set({ runnerProfileJson: {
-      nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v1", state: "prepared",
+      nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v1", state: "prepared",
         descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), workspaceId: "workspace",
         leaseId: "lease", providerLeaseId: "sandbox", remoteCwd: "/workspace" },
       sessionCheckpoint: { identity: { ...binding, agentId, sessionId: fixture.native.normalizedSessionId },
@@ -1585,7 +1585,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
             cancellation: { expected: true, initiator: { type: "user" }, reason: "Operator requested Stop" },
             startupCancellation: { beforeNativeSelection: false, requestedAt, errorCode: "cancelled" },
             executionCancellation: { state: "requested", requestedAt },
-            nativeCancellation: { schema: "paperclip.native-cancellation.v1", ...binding,
+            nativeCancellation: { schema: "orchestrator.native-cancellation.v1", ...binding,
               ...(mode === "interrupted-foreign-intent" ? { issueId: randomUUID() } : {}), scope: "run", reasonCode: "cancellation_run_only",
               intentId: `native-cancellation:${randomUUID()}`, intentAuditId: mode === "interrupted-missing-audit" ? randomUUID() : intentAuditId, dispatchState: "pending", dispatched: false,
               effects: ["release_run_resources"] },
@@ -1814,7 +1814,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       workspace: { id: fixture.runId, cwd: tmpdir(), repoUrl: null, repoRef: null, branchName: null },
       normalizedSessionId: fixture.native.normalizedSessionId,
       provider: "codex",
-      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "paperclip.run-result.v1", contract: { revision: "1", objective: "Recover the same turn", criteria: [{ id: "objective", requirement: "Resume without a duplicate turn" }] } },
+      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "orchestrator.run-result.v1", contract: { revision: "1", objective: "Recover the same turn", criteria: [{ id: "objective", requirement: "Resume without a duplicate turn" }] } },
       runtimeContext: context,
     }), runtimeContext };
     const stateDirectory = resolve(runtimeRoot, fixture.runId);
@@ -2062,7 +2062,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       serverFingerprint: "result-before-restart",
       schemaStatus: "accepted",
       resultJson: {
-        schema: "paperclip.run_result.v1",
+        schema: "orchestrator.run_result.v1",
         reportedWorkDisposition: "done",
         summary: "Durable result proposed before restart.",
       },
@@ -2368,7 +2368,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       workspace: { id: randomUUID(), cwd: runtimeRoot, repoUrl: null, repoRef: null, branchName: null },
       normalizedSessionId: fixture.native.normalizedSessionId,
       runtimeContext: nativeRuntimeContextFixture(),
-      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "paperclip.run-result.v1",
+      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "orchestrator.run-result.v1",
         contract: { revision: "1", objective: "Resume prepared work", criteria: [{ id: "result", requirement: "Complete work" }] } },
     });
     let prepared!: () => void, release!: () => void;
@@ -2532,7 +2532,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       workspace: { id: randomUUID(), cwd: runtimeRoot, repoUrl: null, repoRef: null, branchName: null },
       normalizedSessionId: fixture.native.normalizedSessionId,
       runtimeContext: nativeRuntimeContextFixture(),
-      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "paperclip.run-result.v1",
+      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "orchestrator.run-result.v1",
         contract: { revision: "1", objective: "Restart bootstrap", criteria: [{ id: "result", requirement: "Complete work" }] } },
     });
     const root = resolve(runtimeRoot, `marker-${fixture.runId}`);
@@ -2975,7 +2975,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       }) }],
       // A restart during the first continuation: its turn is still the
       // checkpointed active turn and the consumed marker names it.
-      ...(heldResult ? { semanticResult: { schema: "paperclip.run_result.v1", summary: "Saved before the restart." } } : {}),
+      ...(heldResult ? { semanticResult: { schema: "orchestrator.run_result.v1", summary: "Saved before the restart." } } : {}),
       ...(lostContinuation ? { activeTurnId: "continuation-turn", ...(staleTerminal ? {} : { terminal: null }),
         dispositionOnlyRecoveryConsumed: true, dispositionOnlyRecoveryTurnId: "continuation-turn" } : {}),
     } } }).where(eq(heartbeatRuns.id, fixture.runId));
@@ -3391,7 +3391,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     await db.update(issues).set({ executionRunId: null })
       .where(inArray(issues.id, fixtures.slice(0, -1).map(fixture => fixture.issueId)));
     await db.update(heartbeatRuns).set({ runnerProfileJson: {
-      nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v1", state: "prepared",
+      nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v1", state: "prepared",
         descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), workspaceId: "workspace",
         leaseId: "lease", providerLeaseId: "sandbox", remoteCwd: "/workspace" },
       sessionCheckpoint: { identity: { companyId, agentId, issueId: eligible.issueId, runId: eligible.runId,

@@ -4,7 +4,7 @@ This document expands the roadmap preview in `README.md`.
 
 Orchestrator is still moving quickly. The list below is directional, not promised, and priorities may shift as we learn from users and from operating real AI companies with the product.
 
-Status tracks the default branch: ✅ available, 🟡 partial or experimental, ⚪ planned. Check [release notes](https://github.com/paperclipai/paperclip/releases) for packaged versions. Some capabilities require instance settings, plugins, or provider setup.
+Status tracks the default branch: ✅ available, 🟡 partial or experimental, ⚪ planned. Check [release notes](https://github.com/Cockpit-OS/orchestrator/releases) for packaged versions. Some capabilities require instance settings, plugins, or provider setup.
 
 We value community involvement and want to make sure contributor energy goes toward areas where it can land.
 
@@ -68,7 +68,7 @@ Orchestrator should get stricter about what counts as finished work. Watchdogs, 
 
 ### ✅ MCP Tool Gateway & Apps (governed tool access)
 
-MCP tools and apps should be available through a governed gateway instead of unmanaged direct access. Paperclip can apply company boundaries, approval gates, and activity attribution while giving agents the tools they need.
+MCP tools and apps should be available through a governed gateway instead of unmanaged direct access. Orchestrator can apply company boundaries, approval gates, and activity attribution while giving agents the tools they need.
 
 ### ✅ Secrets Manager with per-agent access
 

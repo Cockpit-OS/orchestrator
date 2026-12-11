@@ -23,7 +23,7 @@ Terminology in this document:
 - `Connector` — an implementation of this protocol for one provider, hosted in the Orchestrator
   plugin runtime.
 - `External task` — a task record that lives in the provider.
-- `Paperclip issue` — the native Orchestrator task record.
+- `Orchestrator issue` — the native Orchestrator task record.
 - `Host` — the Orchestrator control plane: companies, agents, issues, checkout, heartbeat runs,
   execution workspaces, budgets, approvals, blockers, issue documents, and work products.
 
@@ -263,11 +263,11 @@ Fields:
     company, e.g. two Jira sites).
 - `companyId`, `projectId`, `goalId`, `issueId` (strings; `issueId` is the linked Orchestrator issue)
 - `handoffHistory` (list of `{issueId, endedAt, cause}`; empty for a link that has never moved)
-  - Prior Paperclip issue associations retained when reopened work is handed to a follow-up.
+  - Prior Orchestrator issue associations retained when reopened work is handed to a follow-up.
 - `externalWorkspaceId`, `externalProjectId` (strings or null)
   - Provider container coordinates (team/project/board/database).
 - `externalTaskId`, `externalKey`, `externalUrl`
-- `originSide` (enum: `paperclip`, `external`, `manual_link`)
+- `originSide` (enum: `orchestrator`, `external`, `manual_link`)
   - Which side created the pairing.
 - `syncMode` (enum, Section 4.2.1)
 - `runMode` (enum, Section 4.2.2)
@@ -275,7 +275,7 @@ Fields:
 - `baseSnapshot` (object)
   - Last agreed projected state of both sides; the three-way merge base for conflict detection.
 - `lastExternalRevision` (string or null)
-- `lastPaperclipFingerprint` (string or null)
+- `lastOrchestratorFingerprint` (string or null)
   - Hash of the last Orchestrator-side state this connector projected outbound.
 - `lastInboundAt`, `lastOutboundAt`, `lastReconcileAt` (timestamps or null)
 - `status` (enum, Section 4.2.3)
@@ -295,12 +295,12 @@ Invariants:
 
 Per-field ownership controlling sync direction and conflict classification.
 
-- Owners: `external`, `paperclip`, `shared`.
+- Owners: `external`, `orchestrator`, `shared`.
 - Coverable fields (minimum): `title`, `description`, `state`, `priority`, `labels`, `assignee`,
   `dueAt`.
 - Default policy (RECOMMENDED): `title`/`description`/`priority`/`labels`/`dueAt` owned by
-  `external` for links with `originSide=external` (and by `paperclip` when
-  `originSide=paperclip`); `state` is `shared` and mediated by Section 7.4 and Section 10.3;
+  `external` for links with `originSide=external` (and by `orchestrator` when
+  `originSide=orchestrator`); `state` is `shared` and mediated by Section 7.4 and Section 10.3;
   `assignee` is never directly synced — it flows through routing (Section 8).
 - Writes from the non-owning side to an owned field MUST NOT be applied silently; they produce a
   conflict entry (Section 11) or are dropped per policy, and the choice MUST be visible in link
@@ -380,7 +380,7 @@ Per-link data flow direction:
 
 Per-link execution posture:
 
-- `paperclip_controlled` — Orchestrator governance decides when agents run; external state changes
+- `orchestrator_controlled` — Orchestrator governance decides when agents run; external state changes
   inform but do not command execution.
 - `symphony_compatible` — active external states create/wake Orchestrator work automatically per
   Section 9; the external tracker effectively drives dispatch.
@@ -403,7 +403,7 @@ Per-link execution posture:
 - `Idempotency key` for inbound effects — `(connectorInstanceId, externalTaskId, eventId)` where
   the provider supplies event IDs, else a content hash of the normalized change. Replayed webhooks
   MUST NOT duplicate issues or comments.
-- `Idempotency key` for outbound effects — `(linkId, effectKind, paperclipSourceId)` (e.g. the
+- `Idempotency key` for outbound effects — `(linkId, effectKind, orchestratorSourceId)` (e.g. the
   Orchestrator comment ID being mirrored). Retried jobs MUST NOT double-post.
 - State names compare after trim + lowercase.
 - Labels normalize to trimmed, lowercased strings.
@@ -442,7 +442,7 @@ Write operations are OPTIONAL per connector and gated by policy (Section 10):
 - `updateTaskState(externalTaskId, targetStateName)`
 - `postComment(externalTaskId, body, attribution) -> externalCommentId`
 - `setFields(externalTaskId, partial fields per fieldPolicy)`
-- `setBacklink(externalTaskId, paperclipUrl)`
+- `setBacklink(externalTaskId, orchestratorUrl)`
   - Via link field, custom field, or pinned comment — provider-dependent.
 
 A connector MUST declare a static capability set (readable by host UI) enumerating which
@@ -509,7 +509,7 @@ Transitions MUST be recorded with timestamps and causes in the link record or it
    - The created issue MUST carry: source attribution (provider, external key, URL), the
      normalized description, and routing-resolved assignee (Section 8).
 
-2. `Export` (`originSide=paperclip`)
+2. `Export` (`originSide=orchestrator`)
    - An Orchestrator issue is projected into the provider via `createTask`.
    - REQUIRED only for connectors declaring write capability.
 
@@ -634,9 +634,9 @@ changes (assignee change, label/field change, lane move, command comment).
 ### 8.1 Routing Pipeline
 
 1. `comment_command` — strict slash command in an external comment (Section 8.2).
-2. `custom_field` — provider custom field naming an agent (example: `Paperclip Agent = CodexCoder`).
+2. `custom_field` — provider custom field naming an agent (example: `Orchestrator Agent = CodexCoder`).
 3. `label` — namespaced label (example: `pc:agent/codexcoder`, `pc:route/qa`).
-4. `state_lane` — provider state/lane mapped to a route (example: Trello list `Paperclip: QA`).
+4. `state_lane` — provider state/lane mapped to a route (example: Trello list `Orchestrator: QA`).
 5. `user_mapping` — explicit external-user → agent mapping table (OPTIONAL; for teams that choose
    to create provider users for agents).
 6. `default_route` — connector/project default (example: all imported tasks go to a triage agent
@@ -657,7 +657,7 @@ Requirements:
 
 Comment commands give external users explicit control without new UI in the provider.
 
-- Syntax: line-anchored `/paperclip <verb> [args]`. Minimum verbs: `assign <agent>`,
+- Syntax: line-anchored `/orchestrator <verb> [args]`. Minimum verbs: `assign <agent>`,
   `status`, `pause`, `resume`. Connectors MAY add verbs; all verbs MUST be listed in capability
   metadata.
 - Parsing MUST be deterministic connector code. An LLM MUST NOT infer intent from free text.
@@ -670,14 +670,14 @@ Comment commands give external users explicit control without new UI in the prov
 
 - Orchestrator agents MUST NOT be required to exist as provider users.
 - Outbound writes use one connector service account per connector instance (Section 10.4), with
-  agent attribution carried in message content ("CodexCoder via Paperclip").
+  agent attribution carried in message content ("CodexCoder via Orchestrator").
 - `user_mapping` rules MAY map specific provider users to Orchestrator users (for `assign it back to
   me` flows) and to agents, but every such mapping is explicit configuration.
 
 ## 9. Execution Orchestration: Symphony Profile
 
 This section defines how tracker-driven execution maps onto host primitives. It applies to links
-with `runMode=symphony_compatible`; `paperclip_controlled` links use only Sections 9.4–9.5 advice.
+with `runMode=symphony_compatible`; `orchestrator_controlled` links use only Sections 9.4–9.5 advice.
 
 ### 9.1 Dispatch Model
 
@@ -831,7 +831,7 @@ inverted, with these rules:
 ### 10.4 Attribution and Echo Suppression
 
 - Outbound writes use the connector instance's service account. Message bodies MUST carry agent
-  attribution and the Paperclip issue link.
+  attribution and the Orchestrator issue link.
 - Inbound processing MUST drop events authored by the connector's own service account
   (`isConnectorServiceAccount`) **and** events matching a recently-issued outbound idempotency
   key, preventing echo loops with providers that obscure authorship.
@@ -855,14 +855,14 @@ Orchestrator value.
 ### 11.2 Conflict Entry
 
 Fields: `linkId`, `kind` (`field`, `deletion`, `closure`, `routing`, `policy`), `field` (when
-applicable), `baseValue`, `externalValue`, `paperclipValue`, `detectedAt`, `actors` (both sides
+applicable), `baseValue`, `externalValue`, `orchestratorValue`, `detectedAt`, `actors` (both sides
 where known), `status` (`open`, `resolved`, `dismissed`), `resolution`.
 
 ### 11.3 Resolution Actions
 
 Exposed in the conflict queue UI and as agent-invocable connector tools:
 
-- `keep_paperclip` (push Orchestrator value outbound)
+- `keep_orchestrator` (push Orchestrator value outbound)
 - `keep_external` (apply external value inbound)
 - `merge_manual` (operator/agent supplies the merged value)
 - `unlink`
@@ -1101,7 +1101,7 @@ every reconcile_interval per connector_instance:
 - External-side claim/run state projection into provider custom fields
 - `user_mapping` routing and "assign back to me" flows
 - Lossless rich-text round-trip per provider
-- Comment-command verb extensions (e.g. `/paperclip plan`, `/paperclip qa`)
+- Comment-command verb extensions (e.g. `/orchestrator plan`, `/orchestrator qa`)
 - Promotion of task links from plugin state to core schema once two providers validate the model
 
 ## Appendix A. Provider Profiles
@@ -1153,7 +1153,7 @@ constraints. Profiles are informative; the normative contract is Sections 4–14
 
 - Containers: board, list. Envelope: list id, checklists, members, power-up metadata, card
   position.
-- State mapping: lists are lanes; map lists→categories (`Paperclip: QA` style lanes also drive
+- State mapping: lists are lanes; map lists→categories (`Orchestrator: QA` style lanes also drive
   `state_lane` routing).
 - Webhooks: available with callback verification; signatures via content digest.
 - Notes: no native blockers/priority; both normalize to null/empty with envelope passthrough.

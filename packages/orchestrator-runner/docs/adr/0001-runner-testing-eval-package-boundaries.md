@@ -60,7 +60,7 @@ campaigns remain external.
 The dependency graph is acyclic:
 
 ```text
-Paperclip App production binding
+Orchestrator App production binding
             |
             v
 @cockpit-orchestrator/orchestrator-runner (runtime contracts)
@@ -76,7 +76,7 @@ No arrow points from App runtime to an external eval repository.
 ## Compatibility and versioning
 
 Package semver describes distribution compatibility. Independently versioned
-contracts are published in `PAPERCLIP_RUNNER_COMPATIBILITY`:
+contracts are published in `ORCHESTRATOR_RUNNER_COMPATIBILITY`:
 
 | Component | Current contract | Compatibility rule |
 |---|---:|---|
@@ -92,7 +92,7 @@ contracts are published in `PAPERCLIP_RUNNER_COMPATIBILITY`:
 | Eval corpus | 1 | Runner declares a supported inclusive corpus-version range; out-of-range bundles fail before execution |
 
 `assertOrchestratorRunnerCompatibility` performs a fail-closed preflight. It emits
-`paperclip_runner_incompatible` with stable issue codes for component mismatch,
+`orchestrator_runner_incompatible` with stable issue codes for component mismatch,
 unsupported corpus versions, unknown catalog operations, missing provider
 capability declarations, and provider-operation gaps. Provider-specific runtime
 errors must not stand in for this preflight.

@@ -40,7 +40,7 @@ list_public_package_info() {
   if [ -n "\${FAKE_PACKAGE_INFO:-}" ]; then
     printf '%b' "$FAKE_PACKAGE_INFO"
   else
-    printf 'cli\\tpaperclipai\\t0.0.0\\n'
+    printf 'cli\\tcockpit-orchestrator\\t0.0.0\\n'
   fi
 }
 package_publish_tool() { printf 'pnpm\\n'; }

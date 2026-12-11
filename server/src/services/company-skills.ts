@@ -327,7 +327,7 @@ function assertImportedSkillSourceAllowed(skill: ImportedSkill) {
 }
 
 function assertImportedSkillKeyAllowed(skill: ImportedSkill) {
-  if (!skill.key.startsWith("paperclipai/paperclip/")) return;
+  if (!skill.key.startsWith("Cockpit-OS/orchestrator/")) return;
   const metadata = isPlainRecord(skill.metadata) ? skill.metadata : null;
   const sourceKind = asString(metadata?.sourceKind);
   if (sourceKind === "paperclip_bundled") return;
@@ -628,7 +628,7 @@ function uniqueImportedSkillKey(companyId: string, baseSlug: string, usedKeys: S
 }
 
 export function buildSkillRuntimeName(key: string, slug: string) {
-  if (key.startsWith("paperclipai/paperclip/")) return slug;
+  if (key.startsWith("Cockpit-OS/orchestrator/")) return slug;
   return `${slug}--${hashSkillValue(key)}`;
 }
 
@@ -658,13 +658,13 @@ function readCanonicalSkillKey(frontmatter: Record<string, unknown>, metadata: R
     ?? asString(frontmatter.skillKey)
     ?? asString(metadata?.skillKey)
     ?? asString(metadata?.canonicalKey)
-    ?? asString(metadata?.paperclipSkillKey),
+    ?? asString(metadata?.orchestratorSkillKey),
   );
   if (direct) return direct;
-  const paperclip = isPlainRecord(metadata?.paperclip) ? metadata?.paperclip as Record<string, unknown> : null;
+  const orchestrator = isPlainRecord(metadata?.orchestrator) ? metadata?.orchestrator as Record<string, unknown> : null;
   return normalizeSkillKey(
-    asString(paperclip?.skillKey)
-    ?? asString(paperclip?.key),
+    asString(orchestrator?.skillKey)
+    ?? asString(orchestrator?.key),
   );
 }
 
@@ -677,15 +677,15 @@ function readCanonicalSkillKey(frontmatter: Record<string, unknown>, metadata: R
  * use them. Mirrors the repo-root `skills/` bundle that
  * `ensureSkillInventoryCurrent` imports into every company library.
  */
-export const PAPERCLIP_CORE_SKILL_KEYS = [
-  "paperclipai/paperclip/paperclip",
-  "paperclipai/paperclip/paperclip-board",
-  "paperclipai/paperclip/paperclip-converting-plans-to-tasks",
-  "paperclipai/paperclip/paperclip-create-agent",
-  "paperclipai/paperclip/para-memory-files",
+export const ORCHESTRATOR_CORE_SKILL_KEYS = [
+  "cockpit-os/orchestrator/orchestrator",
+  "cockpit-os/orchestrator/orchestrator-board",
+  "cockpit-os/orchestrator/orchestrator-converting-plans-to-tasks",
+  "cockpit-os/orchestrator/orchestrator-create-agent",
+  "cockpit-os/orchestrator/para-memory-files",
 ] as const;
 
-export const ONBOARDING_FIRST_TASK_SKILL_KEY = "paperclipai/paperclip/first-task";
+export const ONBOARDING_FIRST_TASK_SKILL_KEY = "cockpit-os/orchestrator/first-task";
 
 function deriveCanonicalSkillKey(
   companyId: string,
@@ -698,7 +698,7 @@ function deriveCanonicalSkillKey(
 
   const sourceKind = asString(metadata?.sourceKind);
   if (sourceKind === "paperclip_bundled") {
-    return `paperclipai/paperclip/${slug}`;
+    return `cockpit-os/orchestrator/${slug}`;
   }
 
   const owner = normalizeSkillSlug(asString(metadata?.owner));
@@ -1011,9 +1011,9 @@ function resolveBundledSkillsRoot() {
 function resolveBundledSkillReleasesRoot() {
   const moduleDir = path.dirname(fileURLToPath(import.meta.url));
   return [
-    path.resolve(moduleDir, "../../skills-releases/paperclip"),
-    path.resolve(process.cwd(), "skills-releases/paperclip"),
-    path.resolve(moduleDir, "../../../skills-releases/paperclip"),
+    path.resolve(moduleDir, "../../skills-releases/orchestrator"),
+    path.resolve(process.cwd(), "skills-releases/orchestrator"),
+    path.resolve(moduleDir, "../../../skills-releases/orchestrator"),
   ];
 }
 
@@ -1053,8 +1053,8 @@ function deriveImportedSkillSource(
     const [owner, repoName] = (repo ?? "").split("/");
     if (repo && owner && repoName) {
       const sourceKind = owner === "cockpit-orchestrator"
-        && repoName === "paperclip"
-        && canonicalKey?.startsWith("paperclipai/paperclip/")
+        && repoName === "orchestrator"
+        && canonicalKey?.startsWith("Cockpit-OS/orchestrator/")
         ? "paperclip_bundled"
         : "github";
       return {
@@ -1356,7 +1356,7 @@ function stableJsonEqual(left: unknown, right: unknown) {
 }
 
 function isOrchestratorBundledSkillKey(key: string) {
-  return key.startsWith("paperclipai/paperclip/");
+  return key.startsWith("Cockpit-OS/orchestrator/");
 }
 
 function orchestratorBundledFolderCategory(key: string, metadata?: unknown) {
@@ -1364,9 +1364,9 @@ function orchestratorBundledFolderCategory(key: string, metadata?: unknown) {
   if (keyParts[0] === "cockpit-orchestrator" && keyParts[1] === "bundled" && keyParts[2]) {
     return keyParts[2];
   }
-  if (isOrchestratorBundledSkillKey(key)) return "paperclip-core";
+  if (isOrchestratorBundledSkillKey(key)) return "orchestrator-core";
   if (isPlainRecord(metadata) && asString(metadata.sourceKind) === "paperclip_bundled") {
-    return "paperclip-core";
+    return "orchestrator-core";
   }
   return null;
 }
@@ -2000,7 +2000,7 @@ const BUILT_IN_SKILL_TEST_RUN_TEMPLATE_DATE = new Date("2026-01-01T00:00:00.000Z
 const BUILT_IN_SKILL_TEST_RUN_TEMPLATE_BODY = [
   "You are running a Skills Studio test for `{{skillName}}` (`{{skillKey}}`), skill version v{{skillVersion}}.",
   "",
-  "Invoke and use the selected skill under test: `{{skillInvocation}}`. Use the pinned skill revision supplied by Paperclip as the source of truth, regardless of any other runtime skills.",
+  "Invoke and use the selected skill under test: `{{skillInvocation}}`. Use the pinned skill revision supplied by Orchestrator as the source of truth, regardless of any other runtime skills.",
   "",
   "This is a test run. Do not make durable changes outside this test task. Do not mutate unrelated issues, push, publish, send external messages, or affect real work.",
   "",
@@ -2450,7 +2450,7 @@ function resolveManagedSkillsRoot(companyId: string) {
 }
 
 /**
- * A rename target must be a true Paperclip-managed local skill: a `local_path`
+ * A rename target must be a true Orchestrator-managed local skill: a `local_path`
  * skill whose `managed_local` source directory lives directly under the
  * company managed-skills root (e.g. `<managedRoot>/<slug>`). This deliberately
  * excludes catalog (`__catalog__/...`), runtime (`__runtime__/...`) and other
@@ -2693,7 +2693,7 @@ async function auditInstalledSkillBytes(skill: CompanySkill, requireEntrypoint =
 
 /** Audit downloaded packages before they become installed company content. */
 export async function auditSkillSnapshot(files: CompanySkillVersionFileInventoryEntry[], requireEntrypoint = true) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-skill-audit-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-skill-audit-"));
   try {
     for (const file of files) {
       const target = path.join(root, assertSkillSnapshotPath(file.path));
@@ -2736,7 +2736,7 @@ function deriveSkillSourceInfo(skill: SkillSourceInfoTarget): {
 } {
   const metadata = getSkillMeta(skill);
   if (skill.sourceType === "managed") return {
-    editable: true, editableReason: null, sourceLabel: "Orchestrator", sourceBadge: "paperclip", sourcePath: null,
+    editable: true, editableReason: null, sourceLabel: "Orchestrator", sourceBadge: "orchestrator", sourcePath: null,
   };
   const localSkillDir = normalizeSkillDirectory(skill);
   if (metadata.sourceKind === "paperclip_bundled") {
@@ -2744,7 +2744,7 @@ function deriveSkillSourceInfo(skill: SkillSourceInfoTarget): {
       editable: false,
       editableReason: "Bundled Orchestrator skills are read-only.",
       sourceLabel: "Orchestrator bundled",
-      sourceBadge: "paperclip",
+      sourceBadge: "orchestrator",
       sourcePath: null,
     };
   }
@@ -2793,7 +2793,7 @@ function deriveSkillSourceInfo(skill: SkillSourceInfoTarget): {
         editable: true,
         editableReason: null,
         sourceLabel: "Orchestrator workspace",
-        sourceBadge: "paperclip",
+        sourceBadge: "orchestrator",
         sourcePath: managedRoot,
       };
     }
@@ -3127,7 +3127,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
   }
 
   async function ensureBundledSkillReleases(companyId: string, bundledSkills: CompanySkill[]) {
-    const orchestratorSkill = bundledSkills.find((skill) => skill.key === "paperclipai/paperclip/paperclip");
+    const orchestratorSkill = bundledSkills.find((skill) => skill.key === "cockpit-os/orchestrator/orchestrator");
     if (!orchestratorSkill) return;
     for (const release of await readBundledSkillReleaseRegistry()) {
       const fileInventory = serializeVersionFileInventory(
@@ -4909,7 +4909,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
         // Keep the entire subtree, including unlisted files and empty folders.
         // A temporary directory outside the skill also supports imported roots
         // on other filesystems without adding the backup to its inventory.
-        const directory = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-skill-delete-"));
+        const directory = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-skill-delete-"));
         backup = { directory, source: absolutePath, copy: path.join(directory, "source") };
         mutation = { slug: skill.slug, sourceLocator: skill.sourceLocator, previousVersionId: skill.currentVersionId };
         await fs.cp(absolutePath, backup.copy, { recursive: true, preserveTimestamps: true, verbatimSymlinks: true })
@@ -5853,7 +5853,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       }
     }
 
-    const scratch = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-catalog-candidate-"));
+    const scratch = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-catalog-candidate-"));
     let files: CompanySkillVersionFileInventoryEntry[];
     let candidateAudit: Awaited<ReturnType<typeof auditCatalogSkillSnapshot>>;
     try {
@@ -5904,7 +5904,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       iconUrl: storeMetadata.iconUrl ?? existingByKey?.iconUrl ?? null,
       color: storeMetadata.color ?? existingByKey?.color ?? null,
       tagline: storeMetadata.tagline ?? existingByKey?.tagline ?? catalogSkill.description.slice(0, 120),
-      authorName: storeMetadata.authorName ?? existingByKey?.authorName ?? "Paperclip",
+      authorName: storeMetadata.authorName ?? existingByKey?.authorName ?? "Orchestrator",
       homepageUrl: storeMetadata.homepageUrl ?? existingByKey?.homepageUrl ?? catalogSkill.source?.url ?? null,
       categories: storeMetadata.categories.length > 0 ? storeMetadata.categories : normalizeCategoryList([catalogSkill.category, ...catalogSkill.tags]),
       sharingScope: existingByKey?.sharingScope ?? "company",
@@ -6401,7 +6401,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
         && existingMeta.sourceKind === "paperclip_bundled"
         && incomingKind === "github"
         && incomingOwner === "cockpit-orchestrator"
-        && incomingRepo === "paperclip"
+        && incomingRepo === "orchestrator"
       ) {
         out.push(existing);
         continue;

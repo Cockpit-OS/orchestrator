@@ -18,8 +18,8 @@ import { createCodexTaskEnvelope } from "../contracts/codex.js";
 import type { PrpEvent } from "../protocol/replay-contract.js";
 
 const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
-const binary = process.env.PAPERCLIP_ACPX_REPRO_BINARY ?? resolve(packageRoot, "runner/target/debug/orchestrator-runnerd");
-const profiles = JSON.parse(readFileSync(process.env.PAPERCLIP_ACPX_REPRO_PROFILES ?? resolve(packageRoot, "acpx-profiles.json"), "utf8"));
+const binary = process.env.ORCHESTRATOR_ACPX_REPRO_BINARY ?? resolve(packageRoot, "runner/target/debug/orchestrator-runnerd");
+const profiles = JSON.parse(readFileSync(process.env.ORCHESTRATOR_ACPX_REPRO_PROFILES ?? resolve(packageRoot, "acpx-profiles.json"), "utf8"));
 const profile = profiles.profiles.claude;
 const digest = (path: string) => "sha256:" + createHash("sha256").update(readFileSync(path)).digest("hex");
 const identity = { runnerInstanceId: "runner-acpx-recovery", environmentLeaseId: "lease-acpx-recovery",
@@ -28,7 +28,7 @@ const expectedRunnerVersion = "0.3.0";
 let expectedRunnerDigest: string;
 
 beforeAll(() => {
-  if (!process.env.PAPERCLIP_ACPX_REPRO_BINARY) {
+  if (!process.env.ORCHESTRATOR_ACPX_REPRO_BINARY) {
     execFileSync("cargo", ["build", "--locked", "--manifest-path", resolve(packageRoot, "runner/Cargo.toml"),
       "-p", "orchestrator-runner-core", "--bin", "orchestrator-runnerd"], { timeout: 120_000, stdio: "pipe" });
   }
@@ -43,7 +43,7 @@ function sidecarSource(root: string, selectedProfile = profile, agent = "claude"
     "const protocolVersion = " + GENERATED_ACPX_SIDECAR_PROTOCOL_VERSION + ";",
     "const send = value => process.stdout.write(JSON.stringify(value) + '\\n');",
     "let identity, runId, turnId = null, sequence = 0, lastAction = '', lastOfflineAction = '', pendingPermission = false;",
-    "let goalRevision=0; const goalSnapshot=()=>({schema:'paperclip.session_goal.snapshot.v1',providerRevision:++goalRevision,goal:null,workingNow:false,sessionGoals:{availability:'unsupported',actions:[],autonomousUpdates:false,persistentAcrossResume:false,maxObjectiveChars:4000,tokenBudgetControl:false,usageReporting:false}});",
+    "let goalRevision=0; const goalSnapshot=()=>({schema:'orchestrator.session_goal.snapshot.v1',providerRevision:++goalRevision,goal:null,workingNow:false,sessionGoals:{availability:'unsupported',actions:[],autonomousUpdates:false,persistentAcrossResume:false,maxObjectiveChars:4000,tokenBudgetControl:false,usageReporting:false}});",
     "const event = (eventType, payload) => send({protocolVersion, sequence:++sequence, eventType, runId, turnId, payload});",
     "(async () => {",
     " const lease = async () => {for(let attempt=0;attempt<64;attempt++){const s=net.createServer();try{await new Promise((resolve,reject)=>{s.once('error',reject);s.listen(randomInt(49152,65536),'127.0.0.1',resolve);});return s;}catch(error){if(error.code!=='EADDRINUSE')throw error;}}throw new Error('No lifetime fence port available');};",
@@ -56,7 +56,7 @@ function sidecarSource(root: string, selectedProfile = profile, agent = "claude"
     "  fs.appendFileSync(root+'/commands.jsonl',r.command+'\\n');",
     "  if(r.command==='session.open'&&fs.existsSync(root+'/startup-failure.json')){send({protocolVersion,id:r.id,ok:false,error:{code:'ACPX_SESSION_ENSURE_FAILED',message:'Internal error',retryable:false,providerFailure:JSON.parse(fs.readFileSync(root+'/startup-failure.json','utf8'))}});return;}",
     "  switch(r.command) {",
-    "   case 'initialize': reply(r,{protocolVersion,sidecarPid:process.pid,profile:{agent:" + JSON.stringify(agent) + "},capabilities:{persistentSessions:true,exactModelVerification:true,permissions:'runner_policy',semanticTools:'runner_bridge',structuredInput:'paperclip.question_set.v1'}});break;",
+    "   case 'initialize': reply(r,{protocolVersion,sidecarPid:process.pid,profile:{agent:" + JSON.stringify(agent) + "},capabilities:{persistentSessions:true,exactModelVerification:true,permissions:'runner_policy',semanticTools:'runner_bridge',structuredInput:'orchestrator.question_set.v1'}});break;",
     "   case 'session.open': identity={kind:'acpx',normalizedSessionId:p.normalizedSessionId,acpxRecordId:'record-1',backendSessionId:'backend-1',agentSessionId:'agent-1',profileDigest,workspaceDigest:'sha256:'+'2'.repeat(64),requestedModel:p.model,effectiveModel:p.model,permissionMode:p.permissionMode,mode:p.mode,piThinkingLevel:p.piThinkingLevel,claudeEffort:p.claudeEffort,grokEffort:p.grokEffort,grokDisableWebSearch:p.grokDisableWebSearch,providerLifetimeFenceCandidates:ports};reply(r,{sidecarPid:process.pid,identity,status:{},turnControls:{steering:false,queuedFollowUp:false}});break;",
     "   case 'run.attach': runId=p.runId; reply(r,{runId,catalogRevision:p.catalogRevision});break;",
     "   case 'session.goal.get': if(fs.existsSync(root+'/hold-goal')){const timer=setInterval(()=>{if(fs.existsSync(root+'/release-goal')){clearInterval(timer);reply(r,goalSnapshot());}},10);}else reply(r,goalSnapshot());break;",
@@ -77,7 +77,7 @@ function sidecarSource(root: string, selectedProfile = profile, agent = "claude"
 
 it("preserves a startup provider failure through the real sidecar transport and restored controller journal", async () => {
   const run = await fixture();
-  const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "anthropic", phase: "startup",
+  const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "anthropic", phase: "startup",
     category: "rate_limit", message: "This request would exceed your account's rate limit.", httpStatus: 429, retryability: "unknown" };
   try {
     writeFileSync(resolve(run.root, "startup-failure.json"), JSON.stringify(providerFailure));
@@ -145,7 +145,7 @@ async function fixture(maxLifetimeMs?: number, candidateAdmission?: AcpxCandidat
     environment: { PATH: process.env.PATH },
   });
   const child = bounded?.child as ChildProcess | undefined
-    ?? spawn(binary,args,{env:{PATH:process.env.PATH,PAPERCLIP_RUNNER_BOOTSTRAP_TICKET:ticket},stdio:["ignore","ignore","pipe"],detached:true});
+    ?? spawn(binary,args,{env:{PATH:process.env.PATH,ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET:ticket},stdio:["ignore","ignore","pipe"],detached:true});
   const exit = once(child,"exit");
   child.stderr!.on("data",bytes=>{diagnostics=(diagnostics+String(bytes)).slice(-4096);});
   let commandNumber=0;
@@ -225,7 +225,7 @@ async function assertActiveExpiry(candidate = false) {
   // session.open before the provider admission deadline it exercises.
   // Never renew this authority after setup or the active-turn witness.
   const lifetimeMs = 45_000;
-  const candidateAdmission = candidate ? bindAcpxCandidateAdmission({ schema: "paperclip.acpx-candidate-admission.v1", companyId: "company-expiry",
+  const candidateAdmission = candidate ? bindAcpxCandidateAdmission({ schema: "orchestrator.acpx-candidate-admission.v1", companyId: "company-expiry",
     agent: "antigravity", model: "gemini-3.8-flash-low", profileDigest: profiles.profiles.antigravity.commandDigest,
     nativeClosureDigest: `sha256:${ANTIGRAVITY_DISTRIBUTION_PINS["darwin-arm64"].closureSha256}`,
     platform: "darwin", architecture: "arm64", expiresAt: Date.now() + lifetimeMs }, identity) : undefined;
@@ -347,7 +347,7 @@ it.each(["running","finished"] as const)("adopts the %s turn the runner accepted
       runnerBinary:binary,runnerArtifact:{version:expectedRunnerVersion,digest:expectedRunnerDigest},prpIdentity:identity,
       resumeProviderSession:{driverSessionId:"record-1",providerSessionId:"agent-1"},
       runnerProcessLauncher:()=>{throw new Error("duplicate runner launch");},controlPlaneRegistration:run.adoptController,
-      runnerReconnectGraceMs:10000,environment:{PAPERCLIP_WORKSPACE_CWD:run.root},
+      runnerReconnectGraceMs:10000,environment:{ORCHESTRATOR_WORKSPACE_CWD:run.root},
       adoptExistingRunner:{pid:run.child.pid!,processGroupId:run.child.pid!,startedAt:run.startedAt,
         isAlive:()=>{try{process.kill(run.child.pid!,0);return true;}catch{return false;}},
         signal:signal=>{try{process.kill(-run.child.pid!,signal);return true;}catch{return false;}}},
@@ -356,7 +356,7 @@ it.each(["running","finished"] as const)("adopts the %s turn the runner accepted
     expect(adopted.transport.controllerAcceptedTurnId?.()).toBeNull();
     const driver=new CodexAppServerDriver({conversationMode:"direct",
       taskEnvelope:createCodexTaskEnvelope({objective:"Complete the fixture turn",contractRevision:"fixture",criteria:[]}),
-      transportFactory:()=>adopted!.transport,workingDirectoryAuthority:"remote_runner",environment:{PAPERCLIP_WORKSPACE_CWD:run.root},
+      transportFactory:()=>adopted!.transport,workingDirectoryAuthority:"remote_runner",environment:{ORCHESTRATOR_WORKSPACE_CWD:run.root},
       capabilities:{goals:false,threadLineage:false},driverIdentity:{kind:"acpx_runtime",displayName:"Claude via ACPX",version:"fixture"}});
     const recovery=await driver.recoverSession({driverKind:"acpx_runtime",driverSessionId:"record-1",providerSessionId:"agent-1",
       runId:identity.runId,normalizedSessionId:identity.normalizedSessionId,activeTurnId:null});

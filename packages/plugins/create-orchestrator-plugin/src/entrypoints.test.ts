@@ -66,7 +66,7 @@ describe("create-orchestrator-plugin entrypoints", () => {
       name: "demo-plugin",
       description: "An Orchestrator plugin",
       keywords: ["orchestrator", "plugin", "connector"],
-      paperclipPlugin: {
+      orchestratorPlugin: {
         manifest: "./dist/manifest.js",
         worker: "./dist/worker.js",
         ui: "./dist/ui/",

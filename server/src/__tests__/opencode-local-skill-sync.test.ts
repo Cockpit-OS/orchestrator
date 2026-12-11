@@ -12,7 +12,7 @@ async function makeTempDir(prefix: string): Promise<string> {
 }
 
 describe("opencode local skill sync", () => {
-  const orchestratorKey = "paperclipai/paperclip/paperclip";
+  const orchestratorKey = "cockpit-os/orchestrator/orchestrator";
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -43,6 +43,6 @@ describe("opencode local skill sync", () => {
 
     const after = await syncOpenCodeSkills(ctx, [orchestratorKey]);
     expect(after.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("installed");
-    expect((await fs.lstat(path.join(home, ".claude", "skills", "paperclip"))).isSymbolicLink()).toBe(true);
+    expect((await fs.lstat(path.join(home, ".claude", "skills", "orchestrator"))).isSymbolicLink()).toBe(true);
   });
 });

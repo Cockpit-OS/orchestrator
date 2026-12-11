@@ -12,7 +12,7 @@ if (!recoveryPostgresSupport.supported) console.warn(`Skipping provider rate lim
 
 function snapshot(input: Partial<ProviderRateLimitSnapshot> & { observedAt: string }): ProviderRateLimitSnapshot {
   return {
-    schema: "paperclip.provider.rate_limits.v1",
+    schema: "orchestrator.provider.rate_limits.v1",
     provider: "openai",
     windows: [],
     credits: null,
@@ -25,7 +25,7 @@ function notice(value: ProviderRateLimitSnapshot) {
   return {
     eventType: "provider.notice.recorded",
     payload: {
-      schema: "paperclip.provider.notice.v1",
+      schema: "orchestrator.provider.notice.v1",
       noticeId: "codex-rate-limits:1",
       severity: "info",
       category: "provider.rate_limits",
@@ -119,7 +119,7 @@ describePostgres("agent provider rate limits", () => {
     })))).resolves.toBe(false);
     await expect(recordAgentProviderRateLimits(db, binding, {
       eventType: "provider.notice.recorded",
-      payload: { schema: "paperclip.provider.notice.v1", category: "warning", details: [] },
+      payload: { schema: "orchestrator.provider.notice.v1", category: "warning", details: [] },
     })).resolves.toBe(false);
     expect(await stored(binding.agentId)).toBeNull();
   });

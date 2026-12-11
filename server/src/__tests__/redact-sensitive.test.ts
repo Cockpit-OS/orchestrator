@@ -124,7 +124,7 @@ describe("redactSensitive", () => {
 
   it("redacts an OAuth provider's error_description and error_uri from a callback query", () => {
     const out = redactSensitive({
-      state: "paperclip-state",
+      state: "orchestrator-state",
       error: "access_denied",
       error_description:
         "\u001b[31mPaste your recovery key\u001b[0m sk-live-canary",
@@ -134,7 +134,7 @@ describe("redactSensitive", () => {
     // The `error` code is Orchestrator's one allowlisted label, so it stays legible
     // in logs; the provider's prose does not.
     expect(out.error).toBe("access_denied");
-    expect(out.state).toBe("paperclip-state");
+    expect(out.state).toBe("orchestrator-state");
     expect(out.error_description).toBe("[REDACTED]");
     expect(out.error_uri).toBe("[REDACTED]");
     expect(JSON.stringify(out)).not.toContain("sk-live-canary");

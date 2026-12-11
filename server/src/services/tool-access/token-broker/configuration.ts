@@ -102,9 +102,9 @@ export function isPagesTokenConnection(
   const broker = tokenBrokerConfig(connection);
   const applicationKey = application?.applicationKey ?? "";
   return Boolean(
-    applicationKey === "paperclip-pages" ||
-    applicationKey === "paperclip.pages" ||
-    applicationKey === "pages.paperclip" ||
+    applicationKey === "orchestrator-pages" ||
+    applicationKey === "orchestrator.pages" ||
+    applicationKey === "pages.orchestrator" ||
     readConfigString(config, "connectionType") === "pages" ||
     readConfigString(config, "service") === "pages" ||
     readConfigString(broker, "connectionType") === "pages" ||
@@ -216,7 +216,7 @@ export function exchangeTokenUrl(
     readConfigString(config, "tokenExchangeUrl") ??
     readConfigString(config, "pagesTokenExchangeUrl");
   if (url) return url;
-  const pagesApiBase = process.env.PAPERCLIP_PAGES_API_URL?.trim();
+  const pagesApiBase = process.env.ORCHESTRATOR_PAGES_API_URL?.trim();
   if (isPages && pagesApiBase)
     return new URL(
       "/v1/tokens/exchange",

@@ -64,13 +64,13 @@ afterEach(async () => {
 
 it.each([
   { hold: "registry" as const, shell: "/bin/sh", expected: /exited before readiness.*code 1/ },
-  { hold: "log-close" as const, shell: "paperclip-missing-readiness-shell", expected: /ENOENT/ },
+  { hold: "log-close" as const, shell: "orchestrator-missing-readiness-shell", expected: /ENOENT/ },
 ])("keeps $hold child failure observed and reports the original startup error", async ({ hold, shell, expected }) => {
   boundary.hold = hold;
   boundary.spawnErrors = [];
   home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-readiness-"));
-  vi.stubEnv("PAPERCLIP_HOME", home);
-  vi.stubEnv("PAPERCLIP_MANAGED_RUNTIME_HTTPS", "off");
+  vi.stubEnv("ORCHESTRATOR_HOME", home);
+  vi.stubEnv("ORCHESTRATOR_MANAGED_RUNTIME_HTTPS", "off");
   vi.stubEnv("SHELL", shell);
   const unhandled: unknown[] = [];
   const observe = (error: unknown) => { unhandled.push(error); };
@@ -78,7 +78,7 @@ it.each([
   try {
     const result = await startRuntimeServicesForWorkspaceControl({
       invocationId: "readiness-rejection-test",
-      actor: { id: null, name: "Paperclip", companyId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" },
+      actor: { id: null, name: "Orchestrator", companyId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" },
       issue: null,
       workspace: {
         baseCwd: home, cwd: home, source: "project_primary", projectId: null,

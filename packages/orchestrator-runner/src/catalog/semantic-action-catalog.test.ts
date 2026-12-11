@@ -12,7 +12,7 @@ import { listDocumentRevisionsAction } from "../protocol-actions/list-document-r
 import { handoffCaseAction } from "../protocol-actions/handoff-case.js";
 
 import {
-  PAPERCLIP_SEMANTIC_ACTION_CATALOG,
+  ORCHESTRATOR_SEMANTIC_ACTION_CATALOG,
   canonicalOrchestratorSemanticActionCatalog,
   orchestratorSemanticAction,
 } from "./semantic-action-catalog.js";
@@ -146,7 +146,7 @@ describe("semantic action catalog", () => {
   });
 
   it("defines one immutable v1 declaration for each Codex-spine action", () => {
-    const operationIds = PAPERCLIP_SEMANTIC_ACTION_CATALOG.map(
+    const operationIds = ORCHESTRATOR_SEMANTIC_ACTION_CATALOG.map(
       (action) => action.operationId,
     );
 
@@ -155,7 +155,7 @@ describe("semantic action catalog", () => {
     expect(operationIds).toContain("send_chat_message");
     expect(new Set(operationIds).size).toBe(operationIds.length);
     expect(operationIds).not.toContain("generic_api_request");
-    expect(Object.isFrozen(PAPERCLIP_SEMANTIC_ACTION_CATALOG)).toBe(true);
+    expect(Object.isFrozen(ORCHESTRATOR_SEMANTIC_ACTION_CATALOG)).toBe(true);
     expect(
       Object.isFrozen(orchestratorSemanticAction("write_document")?.inputSchema),
     ).toBe(true);
@@ -179,7 +179,7 @@ describe("semantic action catalog", () => {
       strict: true,
     });
 
-    for (const action of PAPERCLIP_SEMANTIC_ACTION_CATALOG) {
+    for (const action of ORCHESTRATOR_SEMANTIC_ACTION_CATALOG) {
       expect(
         () => ajv.compile(action.inputSchema),
         `${action.operationId} input`,
@@ -236,7 +236,7 @@ describe("semantic action catalog", () => {
   });
 
   it("does not carry executable authorization or binding hooks", () => {
-    for (const action of PAPERCLIP_SEMANTIC_ACTION_CATALOG) {
+    for (const action of ORCHESTRATOR_SEMANTIC_ACTION_CATALOG) {
       const keys = Object.keys(action);
       expect(keys).not.toContain("authorize");
       expect(keys).not.toContain("execute");

@@ -28,7 +28,7 @@ describe.skipIf(!support.supported)("online legacy source preservation", () => {
     const [issue] = await db.insert(issues).values({ companyId, title: "Preserve old files", status: "blocked" }).returning();
     const [workspace] = await db.insert(executionWorkspaces).values({ id: workspaceId, companyId,
       sourceIssueId: issue.id, providerType: "local_fs", mode: "isolated_workspace", strategyType: "project_primary", name: "Legacy files" }).returning();
-    const reference = { schema: "paperclip.native-workspace-sync/v3" as const, state: "prepared" as const,
+    const reference = { schema: "orchestrator.native-workspace-sync/v3" as const, state: "prepared" as const,
       workspaceId, leaseId: randomUUID(), providerLeaseId: randomUUID(), remoteCwd: "/workspaces/retained",
       descriptorSha256: "12".repeat(32), baselineSha256: "34".repeat(32), resourceDisposition: "destroy" as const };
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId: agent.id, nativeIssueId: issue.id,
@@ -105,11 +105,11 @@ describe.skipIf(!support.supported)("online legacy source preservation", () => {
     const [other] = await db.insert(issues).values({ companyId: f.companyId, title: "Current unrelated work" }).returning();
     await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: f.agent.id, nativeIssueId: other.id,
       runtimeMode: "native", status: "running", controllerLeaseExpiresAt: new Date(Date.now() + 60_000),
-      runnerProfileJson: { remoteWorkspace: { schema: "paperclip.remote-workspace-run.v1" } } });
+      runnerProfileJson: { remoteWorkspace: { schema: "orchestrator.remote-workspace-run.v1" } } });
     const before = await retained(f), source = await inspect(f);
     expect(source).toMatchObject({ runId: f.runId, issueId: f.issue.id, reference: f.reference,
       recoveryAllocations: [{ leaseId: f.lease.id, providerLeaseId: f.lease.providerLeaseId, remoteCwd: f.reference.remoteCwd }],
-      onlineProof: { schema: "paperclip.online-legacy-workspace-preservation.v1" } });
+      onlineProof: { schema: "orchestrator.online-legacy-workspace-preservation.v1" } });
     await db.transaction(async tx => {
       expect(await lockOnlineLegacyWorkspaceRecoverySources(tx as unknown as Db, { companyId: f.companyId, sources: [source!] })).toBe(true);
       expect(await inspectOnlineLegacyWorkspaceRecoverySource(tx, f)).toEqual(source);

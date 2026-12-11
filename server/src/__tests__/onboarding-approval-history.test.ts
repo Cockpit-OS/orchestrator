@@ -14,9 +14,9 @@ describe.skipIf(!support.supported)("onboarding approval producer/consumer contr
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
   let decisionUserId: string;
   let cookie: string;
-  const originalSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
+  const originalSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
   beforeAll(async () => {
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID();
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID();
     server = await startRunnerApiTestServer({ humanSessions: true });
     const board = await server.fixture({ connectionScenario: "fresh", disableWakeOnDemand: true });
     decisionUserId = board.responsibleUserId!;
@@ -24,8 +24,8 @@ describe.skipIf(!support.supported)("onboarding approval producer/consumer contr
   }, 60_000);
   afterAll(async () => {
     await server?.close();
-    if (originalSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET;
-    else process.env.PAPERCLIP_AGENT_JWT_SECRET = originalSecret;
+    if (originalSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+    else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = originalSecret;
   });
 
   type Fixture = Awaited<ReturnType<typeof server.fixture>>;

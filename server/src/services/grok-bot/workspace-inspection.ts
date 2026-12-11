@@ -65,7 +65,7 @@ export async function inspectGrokWorkspaceObligations(db: Db, companyId: string,
         or(sql`${issueRecoveryActions.evidence}->>'runId' = ${run.id}`,
           sql`${issueRecoveryActions.evidence}->>'sourceRunId' = ${run.id}`),
       )).for("update");
-      const inspection = { schema: "paperclip.grok-workspace-inspection.v1", runId: run.id,
+      const inspection = { schema: "orchestrator.grok-workspace-inspection.v1", runId: run.id,
         inspectedBy: operatorId, inspectedAt: new Date().toISOString(), workspaceAccess: "none",
         remoteTerminationConfirmed: false, runnerLeaseIds: leases.map(lease => lease.id),
         previousWorkspaceRestoreFailure: run.resultJson?.workspaceRestoreFailure,

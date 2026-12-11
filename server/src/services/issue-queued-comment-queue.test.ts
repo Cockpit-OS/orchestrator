@@ -68,7 +68,7 @@ describe("decideQueuedCommentQueueSteering", () => {
     expect(decision).toEqual({ protocol: "paperclip_runner_v1", kind: "probe", steeringRunId: "run-1" });
   });
 
-  it("keeps a preparing Paperclip Runner on the steering protocol until runtime selection finishes", () => {
+  it("keeps a preparing Orchestrator Runner on the steering protocol until runtime selection finishes", () => {
     expect(decideQueuedCommentQueueSteering({ state: "deferred", queueRunRuntimeMode: null,
       activeRun: { id: "preparing-run", runtimeMode: "legacy", runtimeModeResolvedAt: null,
         runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } } },
@@ -138,12 +138,12 @@ describe("withQueuedCommentIdsInRunContext", () => {
       issueId: "issue-1",
       preserved: "keep",
       paperclipWake: { comments: [{ id: "comment-1" }] },
-      paperclipWakeComment: { id: "comment-1" },
-      paperclipTaskMarkdown: "historical",
-      paperclipTaskMarkdownCompact: "historical compact",
-      paperclipTaskMarkdownAssignment: "assignment",
-      paperclipTaskMarkdownAssignmentCompact: "assignment compact",
-      paperclipTurnContext: { version: 1, events: { owner: "wake_prompt" } },
+      orchestratorWakeComment: { id: "comment-1" },
+      orchestratorTaskMarkdown: "historical",
+      orchestratorTaskMarkdownCompact: "historical compact",
+      orchestratorTaskMarkdownAssignment: "assignment",
+      orchestratorTaskMarkdownAssignmentCompact: "assignment compact",
+      orchestratorTurnContext: { version: 1, events: { owner: "wake_prompt" } },
     }, ["comment-2"], ["source-wake"]);
 
     expect(result).toMatchObject({
@@ -155,12 +155,12 @@ describe("withQueuedCommentIdsInRunContext", () => {
       commentId: "comment-2",
     });
     expect(result).not.toHaveProperty("paperclipWake");
-    expect(result).not.toHaveProperty("paperclipWakeComment");
-    expect(result).not.toHaveProperty("paperclipTaskMarkdown");
-    expect(result).not.toHaveProperty("paperclipTaskMarkdownCompact");
-    expect(result).not.toHaveProperty("paperclipTaskMarkdownAssignment");
-    expect(result).not.toHaveProperty("paperclipTaskMarkdownAssignmentCompact");
-    expect(result).not.toHaveProperty("paperclipTurnContext");
+    expect(result).not.toHaveProperty("orchestratorWakeComment");
+    expect(result).not.toHaveProperty("orchestratorTaskMarkdown");
+    expect(result).not.toHaveProperty("orchestratorTaskMarkdownCompact");
+    expect(result).not.toHaveProperty("orchestratorTaskMarkdownAssignment");
+    expect(result).not.toHaveProperty("orchestratorTaskMarkdownAssignmentCompact");
+    expect(result).not.toHaveProperty("orchestratorTurnContext");
     expect(withQueuedCommentIdsInRunContext(result, ["comment-3"]).queuedCommentSourceWakeIds).toEqual(["source-wake"]);
   });
 });

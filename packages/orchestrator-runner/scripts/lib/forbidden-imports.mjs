@@ -59,7 +59,7 @@ export function findSpecifiersInFiles(files) {
     }
   }
   if (javascript.length === 0) return results;
-  const root = "/__paperclip_import_check__";
+  const root = "/__orchestrator_import_check__";
   const names = javascript.map(({ file }, index) => `input-${index}${extension(file) || ".ts"}`);
   const virtualFiles = Object.fromEntries(javascript.map(({ source }, index) => [`${root}/${names[index]}`, source]));
   virtualFiles[`${root}/tsconfig.json`] = JSON.stringify({
@@ -181,7 +181,7 @@ function violationReason({ file, packageRoot, specifier, publicRunnerImports, re
     !publicRunnerImports.has(specifier) &&
     !(specifier === REVIEWED_EVAL_KERNEL && reviewedEvalHarness && relativeFile === REVIEWED_EVAL_HARNESS)
   ) {
-    return "Paperclip workspace packages are outside the standalone boundary";
+    return "Orchestrator workspace packages are outside the standalone boundary";
   }
 
   if (
@@ -192,7 +192,7 @@ function violationReason({ file, packageRoot, specifier, publicRunnerImports, re
   }
 
   if (["server", "ui", "cli"].some((root) => specifier === root || specifier.startsWith(`${root}/`))) {
-    return "Paperclip application internals are outside the standalone boundary";
+    return "Orchestrator application internals are outside the standalone boundary";
   }
 
   if (specifier.startsWith(".") || specifier.startsWith("/")) {

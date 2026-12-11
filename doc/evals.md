@@ -218,7 +218,7 @@ retained content. Neither source admission nor a scripted pass proves model
 behavior.
 
 - **Runner Evals:** real Runner/provider behavior against a seeded mock control
-  plane. Definitions live in `paperclip-evals/evals/paperclip-runner`; see the
+  plane. Definitions live in `orchestrator-evals/evals/orchestrator-runner`; see the
   [direct live protocol evals](../packages/orchestrator-runner/docs/runner-protocol-live-evals.md).
 - **Product E2E Evals:** real browser, Orchestrator server, database, Runner,
   provider, and (where selected) Daytona, using an isolated instance and
@@ -271,7 +271,7 @@ All remain unqualified until measured on the exact candidate runtime and harness
 
 Use **Runner Evals** for a runner protocol, adapter, transport, native session,
 tool grant, or one-turn provider qualification question. The workflow checks
-out an exact `paperclip-evals` revision, builds the Runner and viewer, runs a
+out an exact `orchestrator-evals` revision, builds the Runner and viewer, runs a
 live roster, and renders the canonical Evalbook report. The control plane is a
 seeded test authority, so a passing result does not prove browser UX, production
 server behavior, database persistence, Daytona behavior, or a real third-party
@@ -296,7 +296,7 @@ comparison axis.
 Runner Evals are owned by the Runner/evals maintainers. Definitions, rosters,
 case prompts, and the report program live in the sibling private repository
 `paperclipai/paperclip-evals`; Runner integration, viewer, aggregation, and
-publication code live under `packages/paperclip-runner` and the
+publication code live under `packages/orchestrator-runner` and the
 `runner-protocol-live-evals.yml` workflow. The public-facing report uses the
 same Evalbook renderer and Runner Lab viewer as the trusted report after
 sanitization.
@@ -444,15 +444,15 @@ keeps last-absent/first-present bounds, resolution, strict or inclusive targets,
 and pass/fail/inconclusive timing verdicts alongside the unchanged workflow grade.
 
 Retained result snapshots and dated measurement reports belong in
-`paperclip-evals`; application tests, Product E2E fixtures/graders, and executable
+`orchestrator-evals`; application tests, Product E2E fixtures/graders, and executable
 scenario inventories remain in this repository. Keep a compact results index
 with immutable archive links and public report links, as in the
-[lifecycle baseline](../tests/lifecycle-baseline/README.md#recorded-results-moved-to-paperclip-evals).
+[lifecycle baseline](../tests/lifecycle-baseline/README.md#recorded-results-moved-to-orchestrator-evals).
 The private archive is not a dependency of app test execution. Keep large logs,
 traces, and videos in the existing campaign artifact storage.
 
 An Evalbook report is a presentation of immutable attempt records, not the
-source of truth. Keep the campaign ID, Orchestrator commit, `paperclip-evals`
+source of truth. Keep the campaign ID, Orchestrator commit, `orchestrator-evals`
 commit, catalog/roster or definition fingerprint, model/profile, environment,
 grader version, selected cells, retries, and provider/runtime usage with the
 report. Public projections follow each family's reviewed allowlist and may
@@ -489,7 +489,7 @@ and [Runner Product E2E history](https://d1p6rlowie26tp.cloudfront.net/runner-e2
 The consolidated eval hub is at
 [pages.paperclip.ing/evals](https://pages.paperclip.ing/evals/).
 
-For a repeatable workflow, use the matching skill: [paperclip-evals](../.agents/skills/paperclip-evals/SKILL.md),
+For a repeatable workflow, use the matching skill: [orchestrator-evals](../.agents/skills/orchestrator-evals/SKILL.md),
 [add-runner-eval](../.agents/skills/add-runner-eval/SKILL.md), or
 [add-product-e2e-eval](../.agents/skills/add-product-e2e-eval/SKILL.md).
 
@@ -573,7 +573,7 @@ multi-repository workspace, install the three skills at
 checkout, run:
 
 ```sh
-for skill in paperclip-evals add-runner-eval add-product-e2e-eval; do
+for skill in orchestrator-evals add-runner-eval add-product-e2e-eval; do
   install -d "$HOME/paperclipai/.agents/skills/$skill"
   install -m 644 ".agents/skills/$skill/SKILL.md" \
     "$HOME/paperclipai/.agents/skills/$skill/SKILL.md"
@@ -594,7 +594,7 @@ Build from the public history feeds and check its summary logic:
 
 ```sh
 python3 -m unittest discover -s scripts/evals-hub -p 'test_*.py'
-python3 scripts/evals-hub/build.py --output .paperclip/evals-hub
+python3 scripts/evals-hub/build.py --output .orchestrator/evals-hub
 ```
 
 The hub checks need Python 3 and do not call model providers.
@@ -604,21 +604,21 @@ For offline checks, pass `--history-dir <directory>` containing
 For a pre-merge preview, pass `--docs-ref <branch-or-sha>` to link the guide
 at that revision. The default guide link uses `master`.
 
-Publish with the [Orchestrator page helper](../.agents/skills/paperclip-page/SKILL.md)
+Publish with the [Orchestrator page helper](../.agents/skills/orchestrator-page/SKILL.md)
 and the configured page-uploader credentials. Use Bash 4 or newer; macOS's
 system Bash 3 cannot run this helper. On macOS with Homebrew Bash installed,
 put `$(brew --prefix bash)/bin` first in `PATH` before these commands:
 
 ```sh
-export PAPERCLIP_PAGE_BUCKET=pages.paperclip.ing
-export PAPERCLIP_PAGE_BASE_URL=https://pages.paperclip.ing
+export ORCHESTRATOR_PAGE_BUCKET=pages.paperclip.ing
+export ORCHESTRATOR_PAGE_BASE_URL=https://pages.paperclip.ing
 export AWS_REGION=us-east-1
-bash .agents/skills/paperclip-page/scripts/publish.sh .paperclip/evals-hub --slug evals --dry-run
-bash .agents/skills/paperclip-page/scripts/publish.sh .paperclip/evals-hub --slug evals
+bash .agents/skills/orchestrator-page/scripts/publish.sh .orchestrator/evals-hub --slug evals --dry-run
+bash .agents/skills/orchestrator-page/scripts/publish.sh .orchestrator/evals-hub --slug evals
 ```
 
 For later refreshes, rebuild in the same output directory and publish with
-`--update`. Keep its ignored `.paperclip-page/state.json` ownership record;
+`--update`. Keep its ignored `.orchestrator-page/state.json` ownership record;
 without that record, the helper will refuse to overwrite an existing prefix.
 Verify the public page and its links after publication. This manual refresh
 does not add a scheduled workflow. Preserve the measurement date when choosing

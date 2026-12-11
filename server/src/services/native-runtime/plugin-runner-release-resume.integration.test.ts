@@ -69,7 +69,7 @@ describeEmbeddedPostgres("plugin Runner release/resume through the Core executio
     runtimeContext.instructions.bundle = await materializeAsset([{ path: "AGENTS.md", mode: 0o444, content: Buffer.from("Complete only the controlled task.\n") }]);
     runtimeContext.aggregateDigest = canonicalNativeRuntimeContextDigest(runtimeContext);
     const { permissionPolicy: _permissionPolicy, ...claudeProfile } = QUALIFIED_ACPX_PROFILES.claude;
-    const execution = parseNativeExecutionInput({ schema: "paperclip.native-execution-input.v5", executionMode: "default", planningContext: null,
+    const execution = parseNativeExecutionInput({ schema: "orchestrator.native-execution-input.v5", executionMode: "default", planningContext: null,
       runtimeContext, binding: { companyId, agentId, issueId, runId, executionWorkspaceId: workspaceId },
       provider: harness === "codex" ? { kind: "codex", model: "fixture-model", approvalPolicy: "never" }
         : { kind: "acpx", agent: "claude", model: "claude-sonnet-4-6", permissionMode: "approve-all", profile: claudeProfile },
@@ -77,10 +77,10 @@ describeEmbeddedPostgres("plugin Runner release/resume through the Core executio
       workspace: { cwd: workspace, repoUrl: null, repoRef: null, branchName: null },
       session: { normalizedSessionId: native.normalizedSessionId, driverKind: harness === "codex" ? "codex_app_server" : "acpx_runtime", protocolVersion: 1,
         lifecyclePolicy: { mode: "warm", idleTimeoutMs: adopted ? 5_000 : 60_000 } },
-      completionContract: { id: contract!.id, sha256: contract!.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: contract!.id, sha256: contract!.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
         contract: buildNativeCompletionContract(issue!, { revision: contract!.revision }) }, interactionResponses: [], credentialBindings: [] });
     const resultFile = join(root, "result.json"), calls = join(root, "provider-calls");
-    await writeFile(resultFile, JSON.stringify({ schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Controlled task complete.",
+    await writeFile(resultFile, JSON.stringify({ schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Controlled task complete.",
       completionClaim: { contractRevision: execution.completionContract.contract.revision, objectiveSatisfied: true,
         criteria: execution.completionContract.contract.criteria.map(c => ({ criterionId: c.id, status: "satisfied", evidenceRefs: [] })), remainingWork: [] },
       evidence: [], verification: [], artifacts: [], attentionRequests: [] }));
@@ -222,7 +222,7 @@ describeEmbeddedPostgres("plugin Runner release/resume through the Core executio
       return { kind: "accepted", taskId };
     };
     const supervisor = async () => {
-      const directory = join(resolveOrchestratorInstanceRoot(), "runtime/paperclip-runner/sessions");
+      const directory = join(resolveOrchestratorInstanceRoot(), "runtime/orchestrator-runner/sessions");
       for (const file of await readdir(directory)) {
         const envelope = JSON.parse(await readFile(join(directory, file), "utf8"));
         if (envelope.snapshot?.identity.sessionId === native.normalizedSessionId) return envelope;
@@ -235,7 +235,7 @@ describeEmbeddedPostgres("plugin Runner release/resume through the Core executio
         .where(eq(heartbeatRuns.id, current.binding.runId));
       return executeOrchestratorNativeSession({ db, execution: current, runnerInstanceId: native.runnerInstanceId, useRunnerd: true, runnerIngressAuthorized: true,
         runnerEnvironment: { ...(harness === "claude" ? { ANTHROPIC_API_KEY: "synthetic-fixture" } : {}),
-          ...(managedGitHub ? { PAPERCLIP_GITHUB_BROKER_URL: brokerUrl, PAPERCLIP_GITHUB_BROKER_TOKEN: brokerToken(current.binding.runId) } : {}) },
+          ...(managedGitHub ? { ORCHESTRATOR_GITHUB_BROKER_URL: brokerUrl, ORCHESTRATOR_GITHUB_BROKER_TOKEN: brokerToken(current.binding.runId) } : {}) },
         managedGitHub,
         managedAiCredentialHome: home, managedAiCredentialIdentity: "fixture-revision", managedAiAccountIdentity: "fixture-account", turnTimeoutMs: 15_000,
         runnerExecutionTarget: { kind: "remote", transport: "sandbox", remoteCwd: workspace, environmentId, leaseId, providerKey: "plugin:fixture:tasks", runnerTask: operation => task(operation, current.binding.runId),

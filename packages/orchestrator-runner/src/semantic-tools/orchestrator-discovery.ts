@@ -1,4 +1,4 @@
-import { PAPERCLIP_SEMANTIC_ACTION_CATALOG } from "../catalog/semantic-action-catalog.js";
+import { ORCHESTRATOR_SEMANTIC_ACTION_CATALOG } from "../catalog/semantic-action-catalog.js";
 import type {
   OrchestratorSemanticActionDescriptor,
   OrchestratorSemanticActionId,
@@ -108,7 +108,7 @@ export function discoverOrchestratorSemanticTools(input: {
     );
 
   return deepFreeze({
-    schema: "paperclip.semantic-discovery.v1",
+    schema: "orchestrator.semantic-discovery.v1",
     query: input.query,
     namespace: namespace ?? null,
     operations: candidates
@@ -130,7 +130,7 @@ function authorizedBoundDescriptors(input: {
   readonly boundOperationIds: ReadonlySet<OrchestratorSemanticActionId>;
   readonly placement?: OrchestratorSemanticActionDescriptor["placement"];
 }): OrchestratorSemanticActionDescriptor[] {
-  return PAPERCLIP_SEMANTIC_ACTION_CATALOG.filter(
+  return ORCHESTRATOR_SEMANTIC_ACTION_CATALOG.filter(
     (descriptor) =>
       input.boundOperationIds.has(descriptor.operationId) &&
       (input.placement === undefined ||

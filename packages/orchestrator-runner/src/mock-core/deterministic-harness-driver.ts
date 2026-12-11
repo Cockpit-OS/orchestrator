@@ -19,7 +19,7 @@ import type {
 } from "../protocol/replay-contract.js";
 
 export const DETERMINISTIC_HARNESS_DRIVER_CONFIG_SCHEMA =
-  "paperclip-runner/deterministic-harness-driver-config/v1" as const;
+  "orchestrator-runner/deterministic-harness-driver-config/v1" as const;
 
 export interface DeterministicHarnessDriverConfig {
   schema: typeof DETERMINISTIC_HARNESS_DRIVER_CONFIG_SCHEMA;
@@ -77,8 +77,8 @@ export class DeterministicHarnessDriver implements HarnessDriver {
 
   async descriptor(): Promise<HarnessDriverDescriptor> {
     return {
-      kind: "paperclip-deterministic",
-      displayName: "Paperclip deterministic harness driver",
+      kind: "orchestrator-deterministic",
+      displayName: "Orchestrator deterministic harness driver",
       version: "1.0.0",
       protocolVersion: "prp.v1",
       capabilities: {
@@ -111,7 +111,7 @@ export class DeterministicHarnessDriver implements HarnessDriver {
     snapshot: PersistedHarnessSession,
   ): Promise<HarnessSessionRecoveryResult> {
     if (
-      snapshot.driverKind !== "paperclip-deterministic"
+      snapshot.driverKind !== "orchestrator-deterministic"
       || snapshot.runId === undefined
       || snapshot.normalizedSessionId === undefined
     ) {
@@ -340,7 +340,7 @@ class DeterministicHarnessSession implements HarnessSession {
 
   async transcript(): Promise<HarnessTranscriptSnapshot> {
     return {
-      schema: "paperclip-runner/harness-transcript/v1",
+      schema: "orchestrator-runner/harness-transcript/v1",
       complete: this.#transcriptOmissionReason === null,
       eventCount: this.#events.length,
       events: structuredClone(this.#events),
@@ -350,7 +350,7 @@ class DeterministicHarnessSession implements HarnessSession {
 
   async snapshot(): Promise<PersistedHarnessSession> {
     return {
-      driverKind: "paperclip-deterministic",
+      driverKind: "orchestrator-deterministic",
       driverSessionId: `driver_${this.#input.normalizedSessionId}`,
       providerSessionId: null,
       runId: this.#input.runId,
@@ -420,7 +420,7 @@ class DeterministicHarnessSession implements HarnessSession {
 
 function completedResult(): PrpStructuredRunResult {
   return {
-    schema: "paperclip.run_result.v1",
+    schema: "orchestrator.run_result.v1",
     reportedWorkDisposition: "done",
     summary: "Deterministic harness-driver conformance completed.",
     completionClaim: {
@@ -449,7 +449,7 @@ function completedTerminal(
 
 function interruptedResult(runId: string, summary: string): PrpStructuredRunResult {
   return {
-    schema: "paperclip.run_result.v1",
+    schema: "orchestrator.run_result.v1",
     reportedWorkDisposition: "yielded",
     summary,
     completionClaim: {

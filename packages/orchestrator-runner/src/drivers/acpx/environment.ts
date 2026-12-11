@@ -6,16 +6,16 @@ import { PI_CREDENTIAL_NAMES, PI_GENERAL_IAM_CREDENTIAL_NAMES, piCredentialNames
 import { PRECONFIGURED_HOME_KEYS, usesPreconfiguredHome } from "../preconfigured-home.js";
 import type { QualifiedAcpxAgent } from "./qualified-profiles.js";
 
-export const ACPX_CREDENTIAL_BINDING_ENV = "PAPERCLIP_ACPX_CREDENTIAL_BINDING";
+export const ACPX_CREDENTIAL_BINDING_ENV = "ORCHESTRATOR_ACPX_CREDENTIAL_BINDING";
 export const ACPX_CREDENTIAL_NAMES: Readonly<Record<QualifiedAcpxAgent, readonly string[]>> = {
-  antigravity: ["GEMINI_API_KEY", "PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET"],
+  antigravity: ["GEMINI_API_KEY", "ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET"],
   grok: ["XAI_API_KEY"],
   kimi: ["KIMI_API_KEY"],
   pi: PI_CREDENTIAL_NAMES,
   cursor: ["CURSOR_API_KEY", "CURSOR_AUTH_TOKEN"],
   copilot: ["COPILOT_GITHUB_TOKEN"],
   claude: ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "AWS_BEARER_TOKEN_BEDROCK"],
-  codex: ["OPENAI_API_KEY", "CODEX_API_KEY", "PAPERCLIP_AI_PROVIDER_KEY"],
+  codex: ["OPENAI_API_KEY", "CODEX_API_KEY", "ORCHESTRATOR_AI_PROVIDER_KEY"],
 };
 /** Enables Claude Code's TaskCreate/TaskUpdate tools, which feed the native plan. */
 export const CLAUDE_TODO_TOOLS_ENV = "CLAUDE_CODE_ENABLE_TODO_TOOLS";
@@ -50,7 +50,7 @@ export function createAcpxCredentialBinding(
 ): string | undefined {
   if (!isCandidate(agent)) return undefined;
   return JSON.stringify({
-    schema: "paperclip.acpx_credential_binding.v1", agent, sessionId,
+    schema: "orchestrator.acpx_credential_binding.v1", agent, sessionId,
     names: (agent === "pi" ? piCredentialNames(environment) : ACPX_CREDENTIAL_NAMES[agent]).filter(name => environment !== undefined
       && Object.hasOwn(environment, name) && Boolean(environment[name]?.trim())),
   });
@@ -74,7 +74,7 @@ export function createAcpxSidecarHostEnvironment(
     if (binding === null || typeof binding !== "object" || Array.isArray(binding)) throw invalid();
     const value = binding as Record<string, unknown>;
     if (Object.keys(value).sort().join(",") !== "agent,names,schema,sessionId"
-      || value.schema !== "paperclip.acpx_credential_binding.v1" || value.agent !== agent
+      || value.schema !== "orchestrator.acpx_credential_binding.v1" || value.agent !== agent
       || value.sessionId !== sessionId || !Array.isArray(value.names)
       || value.names.length > credentialNames.length
       || value.names.some(name => typeof name !== "string" || !credentialNames.includes(name))
@@ -112,15 +112,15 @@ export interface SanitizedAcpxSpawnInput {
 /**
  * Build the only host-environment input that may cross an ACPX child-process
  * launch boundary. Agent-specific homes are added by the later runtime sandbox;
- * Paperclip transport and native MCP credentials are never inherited from the
+ * Orchestrator transport and native MCP credentials are never inherited from the
  * host process.
  */
 export function createSanitizedAcpxSpawnInput(
   environment: NodeJS.ProcessEnv | undefined,
   agent: QualifiedAcpxAgent,
 ): SanitizedAcpxSpawnInput {
-  const source = agent === "claude" && environment?.PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME !== undefined
-    ? { ...environment, CLAUDE_CONFIG_DIR: environment.PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME }
+  const source = agent === "claude" && environment?.ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME !== undefined
+    ? { ...environment, CLAUDE_CONFIG_DIR: environment.ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME }
     : environment ?? process.env;
   const candidate = isCandidate(agent);
   const result: NodeJS.ProcessEnv = { ...configuredEnvironment(environment), ...providerObservabilityEnvironment(environment, agent) };
@@ -145,21 +145,21 @@ export function createSanitizedAcpxSpawnInput(
     "no_proxy",
     "all_proxy",
     "RUST_BACKTRACE",
-    "PAPERCLIP_NATIVE_MCP_NAME",
-    "PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT",
-    "PAPERCLIP_RUNTIME_NOTIFICATION_HELPER",
-    "PAPERCLIP_NATIVE_MCP_URL",
-    ...(environment === undefined ? [] : ["PAPERCLIP_AGENT_KEY_ID", "PAPERCLIP_AGENT_PUBLIC_KEY", "PAPERCLIP_AGENT_PRIVATE_KEY"]),
+    "ORCHESTRATOR_NATIVE_MCP_NAME",
+    "ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT",
+    "ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER",
+    "ORCHESTRATOR_NATIVE_MCP_URL",
+    ...(environment === undefined ? [] : ["ORCHESTRATOR_AGENT_KEY_ID", "ORCHESTRATOR_AGENT_PUBLIC_KEY", "ORCHESTRATOR_AGENT_PRIVATE_KEY"]),
     ...credentialNames,
     ...(agent === "claude" ? CLAUDE_ROUTING_ENV_KEYS : []),
     // The environment owner supplies helper paths, not a replacement provider executable.
     ...(agent === "claude" && environment !== undefined ? ["MCP_TOOL_TIMEOUT"] : []),
-    ...(agent === "claude" && environment?.PAPERCLIP_GITHUB_LAUNCHER_DIR?.trim()
-      ? ["BASH_ENV", "ZDOTDIR", "GH_CONFIG_DIR", "PAPERCLIP_GITHUB_LAUNCHER_DIR",
-        "PAPERCLIP_GITHUB_BROKER_URL", "PAPERCLIP_GITHUB_BROKER_TOKEN", "PAPERCLIP_GITHUB_BRIDGE_TOKEN"] : []),
-    ...(usesPreconfiguredHome(source) ? [...PRECONFIGURED_HOME_KEYS, "PAPERCLIP_RUNNER_HOME_MODE", "ACPX_CLAUDE_INCLUDE_USER_SETTINGS"] : []),
-    ...(agent === "claude" && environment?.PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME
-      ? [...PRECONFIGURED_HOME_KEYS, "PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME"] : []),
+    ...(agent === "claude" && environment?.ORCHESTRATOR_GITHUB_LAUNCHER_DIR?.trim()
+      ? ["BASH_ENV", "ZDOTDIR", "GH_CONFIG_DIR", "ORCHESTRATOR_GITHUB_LAUNCHER_DIR",
+        "ORCHESTRATOR_GITHUB_BROKER_URL", "ORCHESTRATOR_GITHUB_BROKER_TOKEN", "ORCHESTRATOR_GITHUB_BRIDGE_TOKEN"] : []),
+    ...(usesPreconfiguredHome(source) ? [...PRECONFIGURED_HOME_KEYS, "ORCHESTRATOR_RUNNER_HOME_MODE", "ACPX_CLAUDE_INCLUDE_USER_SETTINGS"] : []),
+    ...(agent === "claude" && environment?.ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME
+      ? [...PRECONFIGURED_HOME_KEYS, "ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME"] : []),
   ]);
   let retainedBytes = 0;
   for (const [key, value] of Object.entries(source)) {
@@ -183,9 +183,9 @@ export function createSanitizedAcpxSpawnInput(
   if (agent === "antigravity") sanitizeAntigravityEnvironment(result);
   // The controller-to-sidecar document is staged under a lifetime fence. The
   // native child receives the private token file, never its launch document.
-  if (agent === "antigravity") delete result.PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET;
+  if (agent === "antigravity") delete result.ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET;
   // Headless Claude Code withholds its task-list tools from current models.
-  // Paperclip renders that list as the turn plan (ACP `plan` -> `plan.updated`),
+  // Orchestrator renders that list as the turn plan (ACP `plan` -> `plan.updated`),
   // so the launcher owns this value; a host setting cannot switch it off.
   if (agent === "claude") result[CLAUDE_TODO_TOOLS_ENV] = "1";
   if (agent === "claude" && isOpenRouterUrl(result.ANTHROPIC_BASE_URL)) {

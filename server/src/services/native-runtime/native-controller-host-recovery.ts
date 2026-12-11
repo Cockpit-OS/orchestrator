@@ -25,7 +25,7 @@ export async function requestNativeControllerStopConfirmation(tx: Db, coordinato
     evidence: { runId: coordinator.runId, controller: { bootId: coordinator.controllerBootId, pid: coordinator.controllerPid,
       hostHash: coordinator.controllerHostHash,
       processStartedAt: coordinator.controllerProcessStartedAt?.toISOString() ?? null } },
-    nextAction: "Paperclip cannot verify that this run's previous server stopped from the current host. "
+    nextAction: "Orchestrator cannot verify that this run's previous server stopped from the current host. "
       + "Confirm that the previous server process has stopped (for example, its "
       + "container was replaced), and the run resumes from its saved state.",
   }).onConflictDoNothing();

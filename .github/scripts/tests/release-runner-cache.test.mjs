@@ -4,14 +4,14 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const workflow = readFileSync(new URL("../../workflows/release-verify.yml", import.meta.url), "utf8");
-const runner = workflow.split("  verify_paperclip_runner:")[1].split("  build:")[0];
+const runner = workflow.split("  verify_orchestrator_runner:")[1].split("  build:")[0];
 
 test("Runner dependency caching selects the package's pinned compiler before computing its key", () => {
   const select = runner.indexOf("      - name: Select the pinned Runner Rust toolchain");
   const cache = runner.indexOf("      - name: Cache Runner Rust dependencies");
   assert.ok(select >= 0 && cache > select);
   const setup = runner.slice(select, cache);
-  assert.match(setup, /working-directory: packages\/paperclip-runner/);
+  assert.match(setup, /working-directory: packages\/orchestrator-runner/);
   assert.match(setup, /rustup show active-toolchain/);
   assert.match(setup, /echo "RUSTUP_TOOLCHAIN=\$toolchain" >> "\$GITHUB_ENV"/);
   assert.match(runner, /uses: Swatinem\/rust-cache@[0-9a-f]{40} # v[0-9.]+/);
@@ -28,7 +28,7 @@ test("the shared cache excludes workspace artifacts and only restores or saves t
   assert.match(runner, /cache-workspace-crates: false/);
   assert.match(runner, /cache-bin: false/);
   const saveIf = runner.match(/^\s*save-if: (.+)$/m)?.[1];
-  assert.equal(saveIf, "${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}");
+  assert.equal(saveIf, "${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}");
   const cacheStep = runner.split("      - name: Cache Runner Rust dependencies")[1].split("      - name: Install dependencies")[0];
   assert.equal(cacheStep.match(/^\s*if: (.+)$/m)?.[1], saveIf.replace("matrix.lane == 'rust' && ", ""));
   assert.doesNotMatch(runner, /cache-on-failure: true|cache-all-crates: true/);
@@ -41,10 +41,10 @@ test("parallel lanes cover check:all exactly once and never bypass verification"
   assert.deepEqual([...runner.matchAll(/^          - lane: (.+)$/gm)].map(([, value]) => value), ["protocol", "rust", "server-integration"]);
   assert.match(runner, /fail-fast: false/);
   assert.doesNotMatch(runner, /max-parallel: 1|^    needs:|continue-on-error:/m);
-  const verify = runner.split("      - name: Verify Paperclip Runner\n")[1].split("      - name:")[0];
+  const verify = runner.split("      - name: Verify Orchestrator Runner\n")[1].split("      - name:")[0];
   assert.match(verify, /RUNNER_CHECKS: \$\{\{ matrix.checks \}\}/);
   assert.match(verify, /set -euo pipefail/);
-  assert.match(verify, /for check in \$RUNNER_CHECKS; do\s+pnpm --filter @cockpit-orchestrator\/paperclip-runner "\$check"\s+done/);
+  assert.match(verify, /for check in \$RUNNER_CHECKS; do\s+pnpm --filter @cockpit-orchestrator\/orchestrator-runner "\$check"\s+done/);
   const verifyIf = verify.match(/^\s*if: \$\{\{ (.+) \}\}$/m)?.[1];
   assert.equal(verifyIf, "matrix.lane != 'server-integration'");
   for (const lane of ["protocol", "rust", "server-integration"]) {
@@ -59,16 +59,16 @@ test("only the trusted Rust lane writes, and warms both build profiles before sa
   const warm = runner.split("      - name: Warm debug dependencies for the shared Runner cache")[1];
   const expr = (body, field) => body.match(new RegExp(`^ +${field}: \\$\\{\\{ (.+) \\}\\}$`, "m"))[1];
   assert.equal(expr(cache, "save-if"), expr(warm, "if"));
-  assert.match(warm, /run: pnpm --filter @cockpit-orchestrator\/paperclip-runner build:rust/);
+  assert.match(warm, /run: pnpm --filter @cockpit-orchestrator\/orchestrator-runner build:rust/);
   const sha = "a".repeat(40);
-  const base = { repository: "paperclipai/paperclip", event_name: "push", ref: "refs/heads/master", sha };
+  const base = { repository: "Cockpit-OS/orchestrator", event_name: "push", ref: "refs/heads/master", sha };
   for (const lane of ["protocol", "rust", "server-integration"]) {
     for (const [overrides, ref, trusted] of [
       [{}, sha, true],
       [{ event_name: "pull_request", ref: "refs/pull/1/merge" }, sha, false],
       [{ event_name: "pull_request_target" }, sha, false],
       [{ event_name: "workflow_dispatch" }, sha, false],
-      [{ repository: "someone/paperclip" }, sha, false],
+      [{ repository: "someone/orchestrator" }, sha, false],
       [{ ref: "refs/heads/feature" }, sha, false],
       [{}, "b".repeat(40), false],
     ]) {

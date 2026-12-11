@@ -36,9 +36,9 @@ export type {
   RegisteredPluginEventName,
 } from "./types.js";
 export type {
-  AnyPaperclipTelemetryEvent as AnyOrchestratorTelemetryEvent,
+  AnyOrchestratorTelemetryEvent as AnyOrchestratorTelemetryEvent,
   EventDimensionsMap,
-  PaperclipEventName as OrchestratorEventName,
-} from "./generated/paperclip-telemetry.js";
+  OrchestratorEventName as OrchestratorEventName,
+} from "./generated/orchestrator-telemetry.js";
 export { EVENT_RETENTION_CLASS, RETENTION_DAYS } from "./retention.js";
 export type { RetentionClass } from "./retention.js";

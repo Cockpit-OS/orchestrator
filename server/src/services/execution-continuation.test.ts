@@ -35,7 +35,7 @@ const expectMissingContinuationContext = async (run: () => Promise<unknown>) => 
   await expect(result).rejects.toThrow("continuation_source_context_missing");
   await expect(result).rejects.not.toBeInstanceOf(StaleExecutionContinuationError);
 };
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_EXECUTION_CONTINUATION_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_EXECUTION_CONTINUATION_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)(
   "authorized continuation context",

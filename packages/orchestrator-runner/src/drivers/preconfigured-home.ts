@@ -2,7 +2,7 @@ import { lstatSync, realpathSync, statSync } from "node:fs";
 import { userInfo } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 
-export const PRECONFIGURED_HOME_ENV = "PAPERCLIP_RUNNER_HOME_MODE";
+export const PRECONFIGURED_HOME_ENV = "ORCHESTRATOR_RUNNER_HOME_MODE";
 export const PRECONFIGURED_HOME_KEYS = [
   "HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR",
   "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME",
@@ -14,7 +14,7 @@ export function usesPreconfiguredHome(environment: NodeJS.ProcessEnv | undefined
 
 /** A prepared harness home changes storage lifetime, never the execution's permission policy. */
 export function preparedHarnessHome(environment: NodeJS.ProcessEnv | undefined, agent: string): string | null {
-  const directory = environment?.PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME;
+  const directory = environment?.ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME;
   if (directory === undefined) return null;
   if (agent !== "claude" || !isAbsolute(directory) || /[\0\r\n]/.test(directory)
     || resolve(directory) !== directory
@@ -29,8 +29,8 @@ export function preconfiguredHomeEnvironment(source: NodeJS.ProcessEnv = process
   const home = source.HOME ?? userInfo().homedir;
   const result: Record<string, string> = { HOME: home };
   for (const key of PRECONFIGURED_HOME_KEYS) {
-    const value = key === "CLAUDE_CONFIG_DIR" && source.PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME !== undefined
-      ? source.PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME : source[key];
+    const value = key === "CLAUDE_CONFIG_DIR" && source.ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME !== undefined
+      ? source.ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME : source[key];
     if (value !== undefined) result[key] = value;
   }
   for (const value of Object.values(result)) {

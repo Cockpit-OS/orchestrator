@@ -35,7 +35,7 @@ export function validateManifest(value, now = Date.now(), { admission = true } =
     'sourceRevision', 'definitionsRevision', 'runnerCli', 'runnerPackage', 'runnerd', 'outputDirectory', 'route', 'projectId', 'models', 'attempts', 'observability', 'hosted']);
   const deadline = Date.parse(value.deadlineAt);
   const verified = Date.parse(value.pricingVerifiedAt), expires = Date.parse(value.pricingExpiresAt);
-  if (value.schema !== 'paperclip.runner-eval.controller/v1' || !id(value.campaignId)
+  if (value.schema !== 'orchestrator.runner-eval.controller/v1' || !id(value.campaignId)
       || !Number.isFinite(now) || !Number.isFinite(deadline) || admission && (deadline <= now || deadline - now > 4 * 3_600_000)
       || !Number.isFinite(verified) || !Number.isFinite(expires) || verified >= deadline || expires <= verified || admission && verified > now || expires <= deadline || expires - verified > 31 * 86_400_000
       || !/^[a-f0-9]{40}$/.test(value.sourceRevision ?? '') || !/^[a-f0-9]{40}$/.test(value.definitionsRevision ?? '')
@@ -111,7 +111,7 @@ export function assertHostedAdmission(manifest, attempt, environment) {
   if (environment.GITHUB_ACTIONS !== 'true' || environment.GITHUB_REPOSITORY !== hosted.repository
       || environment.GITHUB_RUN_ID !== hosted.runId || environment.GITHUB_RUN_ATTEMPT !== '1'
       || environment.GITHUB_SHA !== hosted.workflowRevision
-      || environment.PAPERCLIP_RUNNER_EVAL_EXECUTION_ID !== attempt.executionId) {
+      || environment.ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID !== attempt.executionId) {
     throw new Error('Hosted controller admission does not match the current first-attempt worker');
   }
 }
@@ -129,7 +129,7 @@ export const ROOT_OTLP_LIMITS = Object.freeze({ maxRequests: 1, maxRequestBytes:
   maxConcurrent: 1, maxExpandedBytes: 65_536, maxRecords: 1 });
 export function observabilityBoundConfiguration(manifest) {
   const policy = manifest.observability;
-  return { schema: 'paperclip.runner-eval.observability-bound/v1', campaignId: manifest.campaignId, deadlineAt: manifest.deadlineAt,
+  return { schema: 'orchestrator.runner-eval.observability-bound/v1', campaignId: manifest.campaignId, deadlineAt: manifest.deadlineAt,
     sourceRevision: manifest.sourceRevision, definitionsRevision: manifest.definitionsRevision,
     projectId: policy.projectId, capture: policy.capture, nativeLimits: policy.nativeLimits, rootLimits: ROOT_OTLP_LIMITS,
     attempts: manifest.attempts.map(({ executionId, attemptId, requestSha256 }) => ({ executionId, attemptId, requestSha256 })),

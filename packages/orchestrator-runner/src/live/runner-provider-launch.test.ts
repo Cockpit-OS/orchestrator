@@ -3,7 +3,7 @@ import { createRunnerProviderLaunch, preparedRunnerLaunchWorkingDirectory, runne
   runnerProviderLaunchRequirements, type RunnerProviderLaunchEnvironment, type RunnerProviderLaunchRequirements } from "./runner-provider-launch.js";
 
 const requirements: RunnerProviderLaunchRequirements = {
-  schema: "paperclip.runner.launch-requirements.v1",
+  schema: "orchestrator.runner.launch-requirements.v1",
   identity: { runnerInstanceId: "runner", environmentLeaseId: "lease", runId: "run",
     normalizedSessionId: "session", turnId: "turn", itemId: "item" },
   provider: "codex", model: "selected-model", approvalPolicy: "on-request",
@@ -30,10 +30,10 @@ describe("built-in provider launch preparation", () => {
   it("preserves probe project-instruction suppression through a prepared launch", () => {
     const selected = runnerProviderLaunchRequirements({ provider: "codex", disableCodexProjectInstructions: true,
       disableCodexWebSearch: true }, requirements.identity,
-      { model: requirements.model, permissions: "paperclip-runner-workspace-read-only" }, null, "");
+      { model: requirements.model, permissions: "orchestrator-runner-workspace-read-only" }, null, "");
     expect(selected.settings).toHaveProperty("disableCodexProjectInstructions", true);
     const ordinary = runnerProviderLaunchRequirements({ provider: "codex", disableCodexWebSearch: true },
-      requirements.identity, { model: requirements.model, permissions: "paperclip-runner-workspace-read-only" }, null, "");
+      requirements.identity, { model: requirements.model, permissions: "orchestrator-runner-workspace-read-only" }, null, "");
     expect(runnerLaunchRequirementsDigest(selected)).not.toBe(runnerLaunchRequirementsDigest(ordinary));
     const launch = createRunnerProviderLaunch(selected, { ...environment,
       options: { codexArgs: ["-c", "project_doc_max_bytes=8192", "app-server"], disableCodexProjectInstructions: false } });
@@ -122,7 +122,7 @@ describe("built-in provider launch preparation", () => {
 
   it("preserves exact Copilot requirements and launch descriptors when Codex search disabling is absent or false", () => {
     const selected = { provider: "acpx" as const, acpxAgent: "copilot" as const, acpxPermissionMode: "deny-all" as const };
-    const params = { model: "gpt-5.6-luna", approvalPolicy: "never", permissions: "paperclip-runner-workspace-read-only" };
+    const params = { model: "gpt-5.6-luna", approvalPolicy: "never", permissions: "orchestrator-runner-workspace-read-only" };
     const baseline = runnerProviderLaunchRequirements(selected, requirements.identity, params, null, "Copilot policy");
     const scopedProbe = runnerProviderLaunchRequirements({ ...selected, disableCodexWebSearch: false },
       requirements.identity, params, null, "Copilot policy");
@@ -154,7 +154,7 @@ describe("built-in provider launch preparation", () => {
     const launch = createRunnerProviderLaunch(requirements, { ...environment,
       options: { environment: { HOME: "/execution/home" } } });
     expect(launch.args).toEqual(expect.arrayContaining(["app-server"]));
-    expect(JSON.stringify(launch.args)).toContain("paperclip-runner-workspace-read-only");
+    expect(JSON.stringify(launch.args)).toContain("orchestrator-runner-workspace-read-only");
   });
 
   it("rejects missing managed profiles before provider launch", () => {

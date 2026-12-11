@@ -63,7 +63,7 @@ impl Fixture {
             command.arg("--content-images");
         }
         let mut child = command
-            .env("PAPERCLIP_RUNNER_BOOTSTRAP_TICKET", "must-not-leak")
+            .env("ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET", "must-not-leak")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -227,7 +227,7 @@ fn lost_acknowledgement_blocks_calls_until_socket_replacement() {
             let e = e.unwrap();
             e.file_name()
                 .to_string_lossy()
-                .starts_with(".paperclip-mcp-")
+                .starts_with(".orchestrator-mcp-")
                 && fs::read(e.path()).unwrap() == b"pending"
         }),
         "unfinished marker missing"

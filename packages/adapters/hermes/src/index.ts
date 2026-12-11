@@ -130,10 +130,10 @@ to create, comment on, update, or list Orchestrator tasks.
 
 Configure credentials through Hermes env/profile secrets, never in prompt text:
 
-- \`PAPERCLIP_API_URL\` - Orchestrator base URL, with or without \`/api\`
-- \`PAPERCLIP_BRIDGE_API_KEY\` - Orchestrator agent API key created with \`scope.kind = "task_bridge"\`
-- optional fallback \`PAPERCLIP_API_KEY\` - must still be a task_bridge key, never a normal claimed agent key
-- optional \`PAPERCLIP_COMPANY_ID\`, \`PAPERCLIP_AGENT_ID\`, and \`PAPERCLIP_RUN_ID\`
+- \`ORCHESTRATOR_API_URL\` - Orchestrator base URL, with or without \`/api\`
+- \`ORCHESTRATOR_BRIDGE_API_KEY\` - Orchestrator agent API key created with \`scope.kind = "task_bridge"\`
+- optional fallback \`ORCHESTRATOR_API_KEY\` - must still be a task_bridge key, never a normal claimed agent key
+- optional \`ORCHESTRATOR_COMPANY_ID\`, \`ORCHESTRATOR_AGENT_ID\`, and \`ORCHESTRATOR_RUN_ID\`
 
 The bridge is separate from adapter execution:
 

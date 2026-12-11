@@ -22,12 +22,12 @@ describeEmbeddedPostgres("online preservation of settled legacy harness backups"
   const homes: string[] = [];
   afterEach(async () => { for (const home of homes.splice(0)) await removeNativeHarnessBackup(home); vi.unstubAllEnvs(); });
   async function fixture(options: { base?: string; scopeId?: string; unsafeLink?: boolean } = {}) {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "51".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "51".repeat(32));
     const f = await environment.seedRun(randomUUID());
     const { companyId, agentId, runtimeRoot } = environment.current;
     const base = options.base ?? join(runtimeRoot, randomUUID());
     if (!options.base) { homes.push(base); await mkdir(base); }
-    vi.stubEnv("PAPERCLIP_RUNNER_STATE_DIR", base);
+    vi.stubEnv("ORCHESTRATOR_RUNNER_STATE_DIR", base);
     const sessionScopeId = options.scopeId ?? randomUUID(), scopeDigest = createHash("sha256").update(sessionScopeId).digest("hex");
     const root = join(base, scopeDigest, "failover-backups", "current");
     await mkdir(join(root, "codex-home", "sessions"), { recursive: true }); await mkdir(join(root, "runner"));

@@ -1261,7 +1261,7 @@ async function consumeTurn(
     };
     if (initialGovernedWait) {
       return settleDurableResult(initialGovernedWait.sourceEvent, initialGovernedWait.result,
-        "Paperclip resumed settlement of this durable governed interaction.");
+        "Orchestrator resumed settlement of this durable governed interaction.");
     }
     while (true) {
       const next = await eventIterator.next().catch((error) => {
@@ -1443,7 +1443,7 @@ async function consumeTurn(
         return settleDurableResult(
           event,
           governedResult,
-          "Paperclip parked this turn on a durable governed interaction.",
+          "Orchestrator parked this turn on a durable governed interaction.",
         );
       }
       if (sessionGoalObserved) {
@@ -1771,7 +1771,7 @@ export function sessionCompactionResult(
 ): PrpStructuredRunResult {
   const summary = "Context compacted on request.";
   return {
-    schema: "paperclip.run_result.v1",
+    schema: "orchestrator.run_result.v1",
     reportedWorkDisposition: "yielded",
     summary,
     completionClaim: {
@@ -1810,7 +1810,7 @@ function sessionGoalResult(
       ? "blocked"
       : "yielded";
   const result: PrpStructuredRunResult = {
-    schema: "paperclip.run_result.v1",
+    schema: "orchestrator.run_result.v1",
     reportedWorkDisposition: disposition,
     summary: status === "complete"
       ? `Session goal completed: ${objective}`
@@ -2216,7 +2216,7 @@ function checkpointedResultlessDispositionFallback(input: {
 }
 
 /**
- * Package-owned normalized session loop. Paperclip supplies persistence and
+ * Package-owned normalized session loop. Orchestrator supplies persistence and
  * authority through ControlPlanePort; provider/session behavior stays here.
  */
 export async function executeNativeSession(
@@ -2666,9 +2666,9 @@ export async function executeNativeSession(
     const recoveredSnapshot = await session.snapshot();
     const restartContinuation = (steeredMessages: Array<{ id: string; text: string }>) => ({
       message: { role: "user" as const, text: JSON.stringify({
-        schema: "paperclip.native-continuation.v1",
+        schema: "orchestrator.native-continuation.v1",
         events: [
-          "This is a resumed session after a Paperclip control-plane restart. Paperclip restored this same conversation and workspace; the restart interrupted the previous turn.",
+          "This is a resumed session after a Orchestrator control-plane restart. Orchestrator restored this same conversation and workspace; the restart interrupted the previous turn.",
           "Continue the current user request from the recorded progress and preserved workspace.",
           ...(steeredMessages.length > 0 ? [
             "During the interrupted turn the user sent the messages in steeredMessages. The restart happened before you read them. Handle each one in this turn, oldest first, together with the current request.",
@@ -2677,7 +2677,7 @@ export async function executeNativeSession(
           "Reconcile any unfinished tool or command before proceeding: check the workspace for the outputs or artifacts it should have produced. If the expected output is present, use it. If the expected output is missing, re-run the command.",
           "Do not repeat completed work. Before you repeat an action with external effects, such as a push, a message or a deployment, check whether it already took effect. If you cannot determine that, report the specific blocker.",
           "Finish in this turn. Nothing resumes this conversation after the turn ends, so do not end it to wait for a background command or a notification; wait for or check that work first.",
-          "Then invoke exactly one paperclip_finish or paperclip_block with the accurate disposition.",
+          "Then invoke exactly one orchestrator_finish or orchestrator_block with the accurate disposition.",
         ].join("\n"),
         ...(steeredMessages.length > 0 ? { steeredMessages: steeredMessages.map(message => message.text) } : {}),
         completion: {
@@ -2698,10 +2698,10 @@ export async function executeNativeSession(
       envelope.completionContract = structuredClone(input.completionContract.contract);
       if ("requestedSkills" in envelope) envelope.requestedSkills = [];
       envelope.task.prompt = [
-        "Paperclip semantic-result recovery after a restart continuation.",
-        "The previous turn ended without paperclip_finish or paperclip_block, so Paperclip cannot settle this task.",
+        "Orchestrator semantic-result recovery after a restart continuation.",
+        "The previous turn ended without orchestrator_finish or orchestrator_block, so Orchestrator cannot settle this task.",
         "Do not repeat completed work. If a command you started is still running, wait for or check it in this turn; nothing resumes this conversation after the turn ends.",
-        "Then invoke exactly one paperclip_finish or paperclip_block with the accurate current disposition, and stop.",
+        "Then invoke exactly one orchestrator_finish or orchestrator_block with the accurate current disposition, and stop.",
       ].join("\n");
       if ("workspace" in envelope && envelope.workspace && recoveredSnapshot.workingDirectory) {
         envelope.workspace.cwd = recoveredSnapshot.workingDirectory;
@@ -3045,10 +3045,10 @@ export async function executeNativeSession(
             modelEnvelope.completionContract = structuredClone(input.completionContract.contract);
             if ("requestedSkills" in modelEnvelope) modelEnvelope.requestedSkills = [];
             modelEnvelope.task.prompt = [
-              "Paperclip semantic-result recovery for a prior completed provider turn.",
+              "Orchestrator semantic-result recovery for a prior completed provider turn.",
               "The prior turn already performed the work and its user-facing final answer is recorded.",
               "Do not repeat implementation, tests, research, or the final answer.",
-              "Use the existing session context to invoke exactly one paperclip_finish or paperclip_block with the accurate current disposition, then stop without additional user-facing prose.",
+              "Use the existing session context to invoke exactly one orchestrator_finish or orchestrator_block with the accurate current disposition, then stop without additional user-facing prose.",
             ].join("\n");
           }
           if (!(dispositionOnlyRecovery && !effectFreeInitialAcpxTurn) && "requestedSkills" in modelEnvelope && options.backend.preparedTaskConstraints) {
@@ -3067,10 +3067,10 @@ export async function executeNativeSession(
           }
           await session.startTurn({
             message: { role: "user", text: JSON.stringify(modelEnvelope) },
-            ...(recovered && modelEnvelope.schema === "paperclip.native-continuation.v1"
+            ...(recovered && modelEnvelope.schema === "orchestrator.native-continuation.v1"
               ? { continuation: true as const } : {}),
             requestedCollaborationMode:
-              // Paperclip planning remains in the envelope and tool authority.
+              // Orchestrator planning remains in the envelope and tool authority.
               // Cloud's qualified harness exposes only default collaboration.
               input.provider.kind === "cursor_cloud"
                 ? "default"

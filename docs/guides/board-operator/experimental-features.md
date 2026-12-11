@@ -11,7 +11,7 @@ When a feature is marked experimental, Orchestrator is still evaluating the prod
 
 - The feature is not part of the stable operator contract yet.
 - UI, API, CLI, behavior, and stored configuration may change as the feature evolves.
-- Paperclip does not promise compatibility, rollback, migration, or long-term support for experimental features.
+- Orchestrator does not promise compatibility, rollback, migration, or long-term support for experimental features.
 
 If you need stable behavior for an important workflow, do not rely on an experimental feature.
 
@@ -22,7 +22,7 @@ Controls are listed alphabetically within each section. Hosting operators can hi
 controls they manage; empty developer and legacy sections are omitted. Hidden
 controls retain their configured values.
 
-On Paperclip Cloud staging (`*.staging.paperclip.app`), instance admins can
+On Orchestrator Cloud staging (`*.staging.orchestrator.app`), instance admins can
 view and change experimental settings that Cloud has not enabled. A feature
 enabled by Cloud stays on for every managed stack, including staging, even when
 an older saved tenant value is false. Its control is locked, and attempts to
@@ -35,8 +35,8 @@ including managed-sandbox-only execution, remain managed on staging.
 The CLI exposes the same surface:
 
 ```sh
-pnpm paperclipai instance settings:experimental
-npx paperclipai instance settings:experimental:update --payload-json '{...}'
+pnpm cockpit-orchestrator instance settings:experimental
+npx cockpit-orchestrator instance settings:experimental:update --payload-json '{...}'
 ```
 
 Those commands change the same opt-in settings that the UI manages.
@@ -78,4 +78,4 @@ Before enabling an experimental feature:
 
 - See [Status Cards](/guides/board-operator/status-cards) for the watched-query summary experiment, refresh policies, and cost model.
 - See the CLI caveat in [Control-Plane Commands](/cli/control-plane-commands).
-- See the repo CLI reference in [`doc/CLI.md`](https://github.com/paperclipai/paperclip/blob/master/doc/CLI.md) when working from the repository.
+- See the repo CLI reference in [`doc/CLI.md`](https://github.com/Cockpit-OS/orchestrator/blob/master/doc/CLI.md) when working from the repository.

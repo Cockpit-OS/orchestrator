@@ -57,7 +57,7 @@ export async function runRepositoryVerificationFlow(input: {
     const provider = runs[0]?.runnerProfileJson?.nativeExecutionInput?.provider;
     observation.actualModel = provider?.model ?? null;
     observation.actualProvider = provider ? provider.kind === "acpx" ? `acpx:${provider.agent}` : provider.kind : null;
-    observation.environmentRetained = runs.length === 1 && runs[0]?.contextSnapshot?.paperclipEnvironment?.id === fixtures.environment.id;
+    observation.environmentRetained = runs.length === 1 && runs[0]?.contextSnapshot?.orchestratorEnvironment?.id === fixtures.environment.id;
   }
   async function save(phase: string) {
     const checks = gradeRepositoryProof(observation);
@@ -74,7 +74,7 @@ export async function runRepositoryVerificationFlow(input: {
         checks,
       });
     }
-    await input.evidence("repository-verification.json", { schema: "paperclip.e2e.repository-verification.v1", phase, observation, checks,
+    await input.evidence("repository-verification.json", { schema: "orchestrator.e2e.repository-verification.v1", phase, observation, checks,
       runs: runs.map(run => ({ id: run.id, status: run.status, nativePhase: run.nativePhase, source: run.contextSnapshot?.source,
         startedAt: run.startedAt, finishedAt: run.finishedAt })) });
   }

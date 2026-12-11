@@ -31,9 +31,9 @@ function fixture(): PlanWaitFacts {
   const contractMetadata = { schemaVersion: NATIVE_COMPLETION_CONTRACT_SCHEMA, policyVersion: NATIVE_COMPLETION_POLICY_VERSION, risk: "low", completionAuthority: "agent_claim_policy" };
   const contractSha = nativeSha256({ ...contractMetadata, contract });
   const planId = `plan-${"a".repeat(64)}`;
-  const input = { schema: "paperclip.question_set.v1", title: "Plan", description: "Exact revised plan text", questions: [{ id: planId, prompt: "Proceed?", required: true, answerMode: "single_select", options: [{ id: "accept", label: "Accept" }, { id: "reject", label: "Reject" }, { id: "cancel", label: "Cancel" }] }] };
+  const input = { schema: "orchestrator.question_set.v1", title: "Plan", description: "Exact revised plan text", questions: [{ id: planId, prompt: "Proceed?", required: true, answerMode: "single_select", options: [{ id: "accept", label: "Accept" }, { id: "reject", label: "Reject" }, { id: "cancel", label: "Cancel" }] }] };
   const i = { id: "interaction", ...b, sourceRunId: b.runId, createdByAgentId: b.agentId, resolvedByUserId: "board", resolvedByAgentId: null, resolvedAt: new Date(0),
-    kind: "ask_user_questions", status: "answered", continuationPolicy: "none", idempotencyKey: "paperclip-runner-question:run:request",
+    kind: "ask_user_questions", status: "answered", continuationPolicy: "none", idempotencyKey: "orchestrator-runner-question:run:request",
     payload: { runtimeRequestId: "request", questionSet: input }, result: { version: 1, answers: [{ questionId: planId, optionIds: ["accept"] }] } };
   const envelope = buildQuestionResponseDeliveryEnvelope(i as never);
   const d = { id: "delivery", ...b, interactionId: i.id, sourceRunId: b.runId, targetRunId: b.runId, targetTurnId: null, status: "delivered", deliveryMode: "steered", acknowledgedAt: new Date(1), payloadSha256: nativeSha256(envelope) };
@@ -47,9 +47,9 @@ function fixture(): PlanWaitFacts {
     contract: { id: "contract", ...contractMetadata, canonicalSha256: contractSha, contractJson: contract },
     events: [
       event(275, "runtime_request.created", { request: { schema: "paperclip.runtime_request.v2", status: "pending", type: "input", requestKind: "runtime", requestId: "request", turnId: "turn", itemId: "native-plan-tool", origin: { provider: "cursor", method: "cursor/create_plan", adapter: "acpx-runtime-sidecar" }, input } }),
-      event(294, "tool.execution.started", { schema: "paperclip.tool.execution.v1", executionId: "native-plan-tool", transport: "builtin", operation: "execute", status: "running", name: "arbitrary display name" }),
+      event(294, "tool.execution.started", { schema: "orchestrator.tool.execution.v1", executionId: "native-plan-tool", transport: "builtin", operation: "execute", status: "running", name: "arbitrary display name" }),
       event(300, "runtime_request.resolved", { requestId: "request", turnId: "turn", action: "submit", response: envelope.response }),
-      event(303, "tool.execution.completed", { schema: "paperclip.tool.execution.v1", executionId: "native-plan-tool", transport: "builtin", operation: "execute", status: "completed" }),
+      event(303, "tool.execution.completed", { schema: "orchestrator.tool.execution.v1", executionId: "native-plan-tool", transport: "builtin", operation: "execute", status: "completed" }),
       event(304, "turn.completed", { status: "completed", error: null }),
     ],
     interactions: [{ interaction: i, delivery: d }],
@@ -88,7 +88,7 @@ describe("accepted Cursor plan passive-wait authority", () => {
   it("writes and replays a provider-neutral receipt while preserving its exact authority", async () => {
     const f = fixture(); f.run.status = "succeeded";
     const proof = nativePlanWaitFromFacts(f)!;
-    expect(proof.source.schema).toBe("paperclip.native_plan_wait.v1");
+    expect(proof.source.schema).toBe("orchestrator.native_plan_wait.v1");
     expect(proof.result.continuation!.idempotencyKey).toMatch(/^native-plan-wait:/);
     expect(await hasCommittedNativePlanWait(committedDb(f, proof.source, proof.result), f.binding)).toBe(true);
     const changed = structuredClone(proof.result); changed.summary = "different result";
@@ -130,7 +130,7 @@ describe("accepted Cursor plan passive-wait authority", () => {
     f.events = f.events.filter(e => !e.eventType.startsWith("tool.execution."));
     const payload = (type: string) => (f.events.find(e => e.eventType === type)!.payload as any).prpEvent;
     const { interaction, delivery } = f.interactions[0]!;
-    const source = { ...proof.source, schema: "paperclip.native_cursor_plan_wait.v1", authoritySha256: nativeSha256({ admission, contract: f.contract,
+    const source = { ...proof.source, schema: "orchestrator.native_cursor_plan_wait.v1", authoritySha256: nativeSha256({ admission, contract: f.contract,
       created: payload("runtime_request.created"), resolved: payload("runtime_request.resolved"), terminal: payload("turn.completed"),
       interaction, delivery, resolvedAt: interaction.resolvedAt!.toISOString(), acknowledgedAt: delivery.acknowledgedAt!.toISOString() }) };
     delete source.toolExecutionId; delete source.toolLifecycleSha256;
@@ -185,7 +185,7 @@ describe("accepted Cursor plan passive-wait authority", () => {
     const payload = (type: string) => (f.events.find(e => e.eventType === type)!.payload as any).prpEvent;
     const { interaction, delivery } = f.interactions[0]!;
     const toolBinding = { toolExecutionId: proof.source.toolExecutionId, toolLifecycleSha256: proof.source.toolLifecycleSha256 };
-    const source = { ...proof.source, schema: "paperclip.native_cursor_plan_wait.v1", authoritySha256: nativeSha256({ admission, contract: f.contract,
+    const source = { ...proof.source, schema: "orchestrator.native_cursor_plan_wait.v1", authoritySha256: nativeSha256({ admission, contract: f.contract,
       created: payload("runtime_request.created"), resolved: payload("runtime_request.resolved"), terminal: payload("turn.completed"),
       interaction, delivery, resolvedAt: interaction.resolvedAt!.toISOString(), acknowledgedAt: delivery.acknowledgedAt!.toISOString(), toolBinding }) };
     proof.result.continuation!.idempotencyKey = proof.result.continuation!.idempotencyKey.replace("native-plan-wait:", "cursor-plan-wait:");

@@ -290,7 +290,7 @@ const RECONNECT_CREDENTIAL_KEYS: Partial<Record<ChatProvider, readonly string[]>
 // A Discord root mention is durably staged before the adapter creates its
 // provider thread. Give the bounded provider retry loop ample time to finish;
 // if the process disappears, the delivery worker verifies that thread over
-// Discord's read-only API before it permits any Paperclip task mutation.
+// Discord's read-only API before it permits any Orchestrator task mutation.
 const DISCORD_ROOT_THREAD_CONFIRMATION_DELAY_MS = 5 * 60_000;
 const DELIVERY_LEASE_TTL_MS = 90_000;
 const DELIVERY_DRAIN_LIMIT = 100;
@@ -1343,7 +1343,7 @@ export function chatChannelService(db: Db, options: ChatChannelServiceOptions) {
           return false;
         const marker = committed as Record<string, unknown>;
         if (
-          marker.schema !== "paperclip.native_committed_chat_response.v1" ||
+          marker.schema !== "orchestrator.native_committed_chat_response.v1" ||
           typeof marker.resultId !== "string" ||
           !isUuidLike(marker.resultId) ||
           typeof marker.canonicalSha256 !== "string" ||

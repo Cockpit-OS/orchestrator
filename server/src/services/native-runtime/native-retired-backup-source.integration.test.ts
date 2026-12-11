@@ -32,7 +32,7 @@ describeDb("retired native backup source authority", () => {
     const lease = (id: string) => ({ id, companyId, heartbeatRunId: sourceRunId, provider: "daytona", providerLeaseId,
       status: options.status ?? "expired", cleanupStatus: "success", releasedAt: new Date(),
       metadata: {
-        nativeHarnessBackup: { schema: "paperclip.native-harness-backup-stamp.v2", normalizedSessionId: sessionId, runnerInstanceId,
+        nativeHarnessBackup: { schema: "orchestrator.native-harness-backup-stamp.v2", normalizedSessionId: sessionId, runnerInstanceId,
           sessionScopeSha256: "a".repeat(64), sourceProviderLeaseId: providerLeaseId, authorizedProviderLeaseId: providerLeaseId,
           manifestSha256: options.stampSha ?? manifestSha256, completedAt: completedAt.toISOString() },
         ...(options.termination === null ? {} : { remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId,

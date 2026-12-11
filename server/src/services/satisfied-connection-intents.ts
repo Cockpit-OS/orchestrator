@@ -38,7 +38,7 @@ async function findAvailableToolConnection(db: Db, task: Task, intent: Intent, p
         .innerJoin(chatExternalPrincipals, and(eq(chatExternalPrincipals.id, chatIdentityLinks.principalId),
           eq(chatExternalPrincipals.companyId, chatIdentityLinks.companyId)))
         .where(and(eq(chatIdentityLinks.companyId, task.companyId), eq(chatIdentityLinks.endpointId, endpoint.id),
-          eq(chatIdentityLinks.paperclipUserId, intent.addresseeUserId), eq(chatIdentityLinks.status, "linked"),
+          eq(chatIdentityLinks.orchestratorUserId, intent.addresseeUserId), eq(chatIdentityLinks.status, "linked"),
           eq(chatExternalPrincipals.provider, endpoint.provider), eq(chatExternalPrincipals.providerAccountId, endpoint.providerAccountId)))
         .limit(1);
       if (!link) return null;

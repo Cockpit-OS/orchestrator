@@ -107,7 +107,7 @@ export async function readInheritedGitHubReviewWait(db: Db, run: WaitRun) {
   // policy. This normalized source is used only by the passive-wait boundary.
   return { kind: "published" as const, endpointId: review.endpointId, reviewId: review.id, reviewRunId: review.reviewRunId,
     headSha: review.headSha, context: {
-    source: "chat:github", paperclipHarnessCheckedOut: true,
+    source: "chat:github", orchestratorHarnessCheckedOut: true,
     wakeCommentId: commentId, wakeCommentIds: [commentId],
     paperclipWake: { checkedOutByHarness: true, externalChatProvider: "github",
       issue: { id: run.nativeIssueId }, commentIds: [commentId] },

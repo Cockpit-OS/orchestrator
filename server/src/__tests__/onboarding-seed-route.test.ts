@@ -96,10 +96,10 @@ describeEmbeddedPostgres("POST /api/companies/:companyId/onboarding-seed", () =>
     expect(companyAgents[0]?.adapterConfig).toMatchObject({
       paperclipSkillSync: {
         desiredSkills: expect.arrayContaining([
-          "paperclipai/paperclip/paperclip-board",
-          "paperclipai/paperclip/paperclip-converting-plans-to-tasks",
-          "paperclipai/paperclip/paperclip-create-agent",
-          "paperclipai/paperclip/para-memory-files",
+          "cockpit-os/orchestrator/orchestrator-board",
+          "cockpit-os/orchestrator/orchestrator-converting-plans-to-tasks",
+          "cockpit-os/orchestrator/orchestrator-create-agent",
+          "cockpit-os/orchestrator/para-memory-files",
         ]),
       },
     });
@@ -127,8 +127,8 @@ describeEmbeddedPostgres("POST /api/companies/:companyId/onboarding-seed", () =>
   });
 
   it("uses the qualified Claude default for an unsupported seed adapter override", async () => {
-    const previous = process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE;
-    process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE = "paperclip_runner";
+    const previous = process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE;
+    process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE = "paperclip_runner";
     try {
       const { companyId, app } = await seedCompany();
 
@@ -140,29 +140,29 @@ describeEmbeddedPostgres("POST /api/companies/:companyId/onboarding-seed", () =>
       expect(companyAgents[0]).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5" } });
     } finally {
       if (previous === undefined) {
-        delete process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE;
+        delete process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE;
       } else {
-        process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE = previous;
+        process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE = previous;
       }
     }
   });
 
   it("uses the creation default for server-seeded Codex", async () => {
-    const previous = process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE;
-    process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE = "codex_local";
+    const previous = process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE;
+    process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE = "codex_local";
     try {
       const { companyId, app } = await seedCompany();
       const response = await post(app, companyId, SEED);
       expect(response.status).toBe(200);
       const [agent] = await ctx.db.select().from(agents).where(eq(agents.companyId, companyId));
       expect(agent).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex" } });
-      expect(agent?.adapterConfig).toMatchObject({ paperclipSkillSync: { desiredSkills: expect.arrayContaining(["paperclipai/paperclip/paperclip-create-agent"]) } });
+      expect(agent?.adapterConfig).toMatchObject({ paperclipSkillSync: { desiredSkills: expect.arrayContaining(["cockpit-os/orchestrator/orchestrator-create-agent"]) } });
       expect((await post(app, companyId, SEED)).body.changed).toBe(false);
       const [replayed] = await ctx.db.select().from(agents).where(eq(agents.companyId, companyId));
       expect(replayed?.adapterConfig).toEqual(agent?.adapterConfig);
     } finally {
-      if (previous === undefined) delete process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE;
-      else process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE;
+      else process.env.ORCHESTRATOR_ONBOARDING_SEED_ADAPTER_TYPE = previous;
     }
   });
 
@@ -363,13 +363,13 @@ describeEmbeddedPostgres("POST /api/companies/:companyId/onboarding-seed", () =>
   it("never reads the seed from a trusted Cloud header", async () => {
     const { companyId, app } = await seedCompany();
 
-    // The `x-paperclip-cloud-*` set is the trusted identity channel, derived
+    // The `x-orchestrator-cloud-*` set is the trusted identity channel, derived
     // server-side. A mission planted there must be ignored entirely — only the
     // body is read.
     const response = await request(app)
       .post(`/api/companies/${companyId}/onboarding-seed`)
-      .set("x-paperclip-cloud-mission", "Header-supplied mission")
-      .set("x-paperclip-cloud-paperclip-company-name", "Header-supplied mission")
+      .set("x-orchestrator-cloud-mission", "Header-supplied mission")
+      .set("x-orchestrator-cloud-orchestrator-company-name", "Header-supplied mission")
       .send({ revision: "f".repeat(32), mission: "Body-supplied mission" });
 
     expect(response.status).toBe(200);

@@ -66,7 +66,7 @@ describeEmbeddedPostgres("native ingress bootstrap retry through the real Runner
       versionId: "fixture-v1", bundle: await materializeAsset([{ path: "SKILL.md", mode: 0o444, content: Buffer.from(skillContent) }]) }];
     runtimeContext.aggregateDigest = canonicalNativeRuntimeContextDigest(runtimeContext);
     const execution = parseNativeExecutionInput({
-      schema: "paperclip.native-execution-input.v5", executionMode: "default", planningContext: null, runtimeContext,
+      schema: "orchestrator.native-execution-input.v5", executionMode: "default", planningContext: null, runtimeContext,
       binding: { companyId, agentId, issueId, runId, executionWorkspaceId: runId },
       provider: provider === "codex" ? { kind: "codex", model: "fixture-model", approvalPolicy: "never" }
         : { kind: "opencode", model: "openrouter/deepseek/deepseek-v4.1-flash-1017", permissionMode: "allow" },
@@ -75,12 +75,12 @@ describeEmbeddedPostgres("native ingress bootstrap retry through the real Runner
       workspace: { cwd: sandbox, repoUrl: null, repoRef: null, branchName: null },
       session: { normalizedSessionId: native.normalizedSessionId, driverKind: provider === "codex" ? "codex_app_server" : "opencode_server", protocolVersion: 1,
         lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
-      completionContract: { id: contract!.id, sha256: contract!.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: contract!.id, sha256: contract!.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
         contract: buildNativeCompletionContract(issue!, { revision: contract!.revision }) }, interactionResponses: [], credentialBindings: [],
     });
     await db.update(heartbeatRuns).set({ runnerProfileJson: sql`coalesce(${heartbeatRuns.runnerProfileJson}, '{}'::jsonb)
       || ${JSON.stringify({ nativeExecutionInput: execution })}::jsonb` }).where(eq(heartbeatRuns.id, runId));
-    const root = join(stateBase, nativeSha256({ schema: "paperclip.native-session-scope.v2", companyId, agentId,
+    const root = join(stateBase, nativeSha256({ schema: "orchestrator.native-session-scope.v2", companyId, agentId,
       workspace: nativeSessionWorkspaceScope(execution), provider: { driverKind: execution.session.driverKind,
         identity: { kind: provider } }, normalizedSessionId: native.normalizedSessionId }));
     const digest = (file: string) => `sha256:${createHash("sha256").update(readFileSync(file)).digest("hex")}`;
@@ -110,7 +110,7 @@ describeEmbeddedPostgres("native ingress bootstrap retry through the real Runner
       expect((await stat(join(root, "codex-home", "skills", "retry-fixture"))).mode & 0o222).toBe(0);
     };
     const resultFile = join(sandbox, "fixture-result.json");
-    await writeFile(resultFile, canonicalNativeJson({ schema: "paperclip.run_result.v1", reportedWorkDisposition: "done",
+    await writeFile(resultFile, canonicalNativeJson({ schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done",
       summary: "Controlled retry completed.", completionClaim: { contractRevision: execution.completionContract.contract.revision,
         objectiveSatisfied: true, criteria: execution.completionContract.contract.criteria.map(criterion => ({
           criterionId: criterion.id, status: "satisfied", evidenceRefs: [] })), remainingWork: [] },
@@ -170,7 +170,7 @@ describeEmbeddedPostgres("native ingress bootstrap retry through the real Runner
     const handles: RunnerProcessHandle[] = [];
     const diagnostics: string[] = [];
     let usageDelivery: Awaited<ReturnType<typeof createNativeUsageDelivery>> | undefined;
-    vi.stubEnv("PAPERCLIP_RUNNER_STATE_DIR", stateBase);
+    vi.stubEnv("ORCHESTRATOR_RUNNER_STATE_DIR", stateBase);
     const endpoint: () => Promise<RunnerIngressEndpoint> = async () => {
       const response = await fetch(`https://127.0.0.1:${previewAddress.port}/preview`);
       if (!response.ok) {

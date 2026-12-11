@@ -2669,7 +2669,7 @@ mod tests {
                     executor_event_id: "credential_update_0000000000000001".to_owned(),
                     event_type: "auth.credentials.updated".to_owned(),
                     priority: EventPriority::P0,
-                    payload: json!({"schema":"paperclip.auth.credentials.updated.v1", "provider":"codex",
+                    payload: json!({"schema":"orchestrator.auth.credentials.updated.v1", "provider":"codex",
                     "bindingId":"harness-auth", "revision":1, "detection":"credential_store"}),
                 }],
                 calls: 0,
@@ -2729,7 +2729,7 @@ mod tests {
         }
 
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-response-persistence-failure-{}",
+            "orchestrator-response-persistence-failure-{}",
             uuid::Uuid::new_v4()
         ));
         let config = config(directory.clone());
@@ -2845,7 +2845,7 @@ mod tests {
             "outbox_full",
         ] {
             let directory = std::env::temp_dir().join(format!(
-                "paperclip-startup-facts-{mode}-{}",
+                "orchestrator-startup-facts-{mode}-{}",
                 uuid::Uuid::new_v4()
             ));
             let mut config = config(directory.clone());
@@ -3083,7 +3083,7 @@ mod tests {
             }
         }
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-host-retirement-{}",
+            "orchestrator-host-retirement-{}",
             uuid::Uuid::new_v4()
         ));
         let config = config(directory.clone());
@@ -3290,7 +3290,7 @@ mod tests {
             (Some(false), false, "parked", vec!["proof", "prepare"]),
         ] {
             let directory = std::env::temp_dir()
-                .join(format!("paperclip-host-prepare-{}", uuid::Uuid::new_v4()));
+                .join(format!("orchestrator-host-prepare-{}", uuid::Uuid::new_v4()));
             let config = config(directory.clone());
             let store = DurableStateStore::new(&config.state_dir).unwrap();
             let mut state = DurableState::new(&config);
@@ -3400,7 +3400,7 @@ mod tests {
         }
         for eof in [false, true] {
             let directory = std::env::temp_dir().join(format!(
-                "paperclip-hosted-park-stop-{}-{eof}",
+                "orchestrator-hosted-park-stop-{}-{eof}",
                 std::process::id()
             ));
             let _ = fs::remove_dir_all(&directory);
@@ -3542,7 +3542,7 @@ mod tests {
             ("runner.shutdown", "stopped"),
         ] {
             let directory = std::env::temp_dir().join(format!(
-                "paperclip-runner-terminal-deadline-{}-{lifecycle}",
+                "orchestrator-runner-terminal-deadline-{}-{lifecycle}",
                 std::process::id()
             ));
             let _ = fs::remove_dir_all(&directory);
@@ -3612,7 +3612,7 @@ mod tests {
     fn pending_provider_cleanup_blocks_new_work_and_preserves_failed_terminal() {
         for kind in ["run.attach", "turn.start", "runner.drain", "runner.suspend"] {
             let directory = std::env::temp_dir().join(format!(
-                "paperclip-runner-cleanup-gate-{}-{kind}",
+                "orchestrator-runner-cleanup-gate-{}-{kind}",
                 std::process::id()
             ));
             let _ = fs::remove_dir_all(&directory);
@@ -3692,7 +3692,7 @@ mod tests {
             }
         }
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-delivery-only-{}",
+            "orchestrator-runner-delivery-only-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -3807,7 +3807,7 @@ mod tests {
     #[test]
     fn pending_provider_cleanup_rejects_forged_terminal_identity_on_reload() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-cleanup-marker-{}",
+            "orchestrator-runner-cleanup-marker-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -3852,7 +3852,7 @@ mod tests {
     #[test]
     fn warm_rotation_preserves_unobserved_v2_session_state_until_native_ack() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-warm-v2-observation-{}",
+            "orchestrator-runner-warm-v2-observation-{}",
             std::process::id()
         ));
         let mut current = config(directory.clone());
@@ -3919,7 +3919,7 @@ mod tests {
     #[test]
     fn warm_run_attachment_rotates_only_the_run_authority() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-warm-authority-{}",
+            "orchestrator-runner-warm-authority-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -4016,7 +4016,7 @@ mod tests {
             }
         }
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-explicit-drain-prefix-{}",
+            "orchestrator-explicit-drain-prefix-{}",
             uuid::Uuid::new_v4()
         ));
         let mut config = config(directory.clone());
@@ -4141,7 +4141,7 @@ mod tests {
         }
         for mode in ["disk", "ack", "oversized"] {
             let directory = std::env::temp_dir()
-                .join(format!("paperclip-drain-{mode}-{}", uuid::Uuid::new_v4()));
+                .join(format!("orchestrator-drain-{mode}-{}", uuid::Uuid::new_v4()));
             let mut config = config(directory.clone());
             config.max_frame_bytes = 4096;
             config.max_outbox_bytes = 1_048_576;
@@ -4219,7 +4219,7 @@ mod tests {
         }
         for kind in ["turn.stop", "runner.suspend", "session.snapshot"] {
             let directory = std::env::temp_dir().join(format!(
-                "paperclip-control-first-retained-{}",
+                "orchestrator-control-first-retained-{}",
                 uuid::Uuid::new_v4()
             ));
             let mut config = config(directory.clone());
@@ -4284,7 +4284,7 @@ mod tests {
             }
         }
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-warm-readiness-prefix-{}",
+            "orchestrator-warm-readiness-prefix-{}",
             uuid::Uuid::new_v4()
         ));
         let mut config = config(directory.clone());
@@ -4403,7 +4403,7 @@ mod tests {
         }
         for fail_ack in [false, true] {
             let directory = std::env::temp_dir().join(format!(
-                "paperclip-attach-evidence-{}",
+                "orchestrator-attach-evidence-{}",
                 uuid::Uuid::new_v4()
             ));
             let config = config(directory.clone());
@@ -4481,7 +4481,7 @@ mod tests {
     #[test]
     fn warm_external_attachment_preserves_the_original_ingress() {
         let directory =
-            std::env::temp_dir().join(format!("paperclip-warm-external-{}", std::process::id()));
+            std::env::temp_dir().join(format!("orchestrator-warm-external-{}", std::process::id()));
         let _ = fs::remove_dir_all(&directory);
         let listener = std::net::TcpListener::bind("0.0.0.0:0").unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -4555,7 +4555,7 @@ mod tests {
     #[test]
     fn warm_run_attachment_reuses_the_provider_ingress_listener() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-warm-listener-authority-{}",
+            "orchestrator-runner-warm-listener-authority-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -4589,7 +4589,7 @@ mod tests {
     #[test]
     fn terminal_lifecycle_is_durable_before_fallible_cleanup() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-terminal-before-cleanup-{}",
+            "orchestrator-runner-terminal-before-cleanup-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -4611,7 +4611,7 @@ mod tests {
     #[test]
     fn terminal_result_delivery_failure_stops_without_reopening_lifecycle() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-terminal-result-delivery-{}",
+            "orchestrator-runner-terminal-result-delivery-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -4660,7 +4660,7 @@ mod tests {
     #[test]
     fn successful_terminal_cleanup_clears_the_recovery_fence() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-terminal-result-delivered-{}",
+            "orchestrator-runner-terminal-result-delivered-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -4705,7 +4705,7 @@ mod tests {
                     self.pending.push(PolledEvent {
                         executor_event_id: "final-credential-update".to_owned(),
                         event_type: "auth.credentials.updated".to_owned(), priority: EventPriority::P0,
-                        payload: json!({"schema":"paperclip.auth.credentials.updated.v1", "provider":"codex",
+                        payload: json!({"schema":"orchestrator.auth.credentials.updated.v1", "provider":"codex",
                             "bindingId":"harness-auth", "revision":1, "detection":"credential_store"}),
                     });
                 }
@@ -4795,7 +4795,7 @@ mod tests {
     #[test]
     fn failed_terminal_cleanup_keeps_the_recovery_fence() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-terminal-cleanup-failed-{}",
+            "orchestrator-runner-terminal-cleanup-failed-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -4850,7 +4850,7 @@ mod tests {
         }
 
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-ack-checkpoint-{}",
+            "orchestrator-runner-ack-checkpoint-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -4933,7 +4933,7 @@ mod tests {
     #[test]
     fn disconnected_ingestion_keeps_durable_prefix_and_resumes_after_backpressure_ack() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-offline-backpressure-{}",
+            "orchestrator-runner-offline-backpressure-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -4998,7 +4998,7 @@ mod tests {
             }
         }
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-offline-output-failure-{}",
+            "orchestrator-runner-offline-output-failure-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5018,7 +5018,7 @@ mod tests {
     #[test]
     fn provider_poll_yields_until_the_sent_controller_ack_prefix_is_consumed() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-controller-ack-fairness-{}",
+            "orchestrator-runner-controller-ack-fairness-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5111,7 +5111,7 @@ mod tests {
             }
         }
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-turn-boundary-{}",
+            "orchestrator-runner-turn-boundary-{}",
             uuid::Uuid::new_v4()
         ));
         let config = config(directory.clone());
@@ -5201,7 +5201,7 @@ mod tests {
             }
         }
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-controller-ack-maintenance-{}",
+            "orchestrator-runner-controller-ack-maintenance-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5245,7 +5245,7 @@ mod tests {
     #[test]
     fn controller_commands_progress_while_provider_poll_waits_for_ack() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-controller-command-fairness-{}",
+            "orchestrator-runner-controller-command-fairness-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5302,7 +5302,7 @@ mod tests {
     #[test]
     fn queued_suspend_precedes_provider_tail_after_last_controller_ack() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-control-before-provider-tail-{}",
+            "orchestrator-runner-control-before-provider-tail-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5394,7 +5394,7 @@ mod tests {
             }
         }
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-control-first-maintenance-{}",
+            "orchestrator-runner-control-first-maintenance-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5449,7 +5449,7 @@ mod tests {
     #[test]
     fn idle_control_poll_admits_only_durable_provider_events_and_keeps_ack_debt_gate() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-control-idle-events-{}",
+            "orchestrator-runner-control-idle-events-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5523,7 +5523,7 @@ mod tests {
     #[test]
     fn controller_ack_flow_control_preserves_replay_and_unsent_events() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-controller-ack-replay-{}",
+            "orchestrator-runner-controller-ack-replay-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5604,7 +5604,7 @@ mod tests {
     #[test]
     fn event_batch_acknowledges_only_bounded_durable_prefixes() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-bounded-event-prefix-{}",
+            "orchestrator-runner-bounded-event-prefix-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5657,7 +5657,7 @@ mod tests {
     #[test]
     fn event_batch_never_acknowledges_a_failed_durable_save() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-event-save-failure-{}",
+            "orchestrator-runner-event-save-failure-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5704,7 +5704,7 @@ mod tests {
     #[test]
     fn event_batch_preserves_original_error_when_prefix_ack_also_fails() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-event-prefix-double-failure-{}",
+            "orchestrator-runner-event-prefix-double-failure-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5752,7 +5752,7 @@ mod tests {
     #[test]
     fn event_batch_keeps_accepted_prefix_and_unacknowledged_suffix() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-event-batch-failure-{}",
+            "orchestrator-runner-event-batch-failure-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5806,7 +5806,7 @@ mod tests {
     #[test]
     fn receipt_survives_outbox_ack_and_prevents_duplicate_delivery() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-event-ack-crash-{}",
+            "orchestrator-runner-event-ack-crash-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5862,7 +5862,7 @@ mod tests {
     #[test]
     fn duplicate_delivery_replays_the_durable_result() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-command-replay-{}",
+            "orchestrator-runner-command-replay-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5885,7 +5885,7 @@ mod tests {
     #[test]
     fn executor_failure_is_durable_and_does_not_become_indeterminate() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-command-failure-{}",
+            "orchestrator-runner-command-failure-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5927,7 +5927,7 @@ mod tests {
     #[test]
     fn classified_executor_failure_keeps_its_closed_class_in_the_durable_result() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-command-classified-failure-{}",
+            "orchestrator-runner-command-classified-failure-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -5973,7 +5973,7 @@ mod tests {
             ("runner.shutdown", CommandLifecycle::Shutdown),
         ] {
             let directory = std::env::temp_dir().join(format!(
-                "paperclip-runner-failed-lifecycle-{}-{}",
+                "orchestrator-runner-failed-lifecycle-{}-{}",
                 command_type.replace('.', "-"),
                 std::process::id()
             ));
@@ -6146,7 +6146,7 @@ mod tests {
     #[test]
     fn process_death_after_journaling_remains_indeterminate_without_reexecution() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-command-indeterminate-{}",
+            "orchestrator-runner-command-indeterminate-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -6177,7 +6177,7 @@ mod tests {
     #[test]
     fn indeterminate_lifecycle_command_still_stops_after_recovery_delivery() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-lifecycle-indeterminate-{}",
+            "orchestrator-runner-lifecycle-indeterminate-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -6206,7 +6206,7 @@ mod tests {
     #[test]
     fn completed_shutdown_replay_still_stops_after_delivery() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-shutdown-replay-{}",
+            "orchestrator-runner-shutdown-replay-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -6268,7 +6268,7 @@ mod tests {
     #[test]
     fn rejected_suspend_keeps_the_runner_serving_its_controller() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-rejected-suspend-{}",
+            "orchestrator-runner-rejected-suspend-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);
@@ -6311,7 +6311,7 @@ mod tests {
     #[test]
     fn completed_suspend_replay_remains_restartable() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-suspend-replay-{}",
+            "orchestrator-runner-suspend-replay-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&directory);

@@ -48,11 +48,11 @@ describe("saved bootstrap continuation admission", () => {
       status: "todo", assigneeAgentId: agentId });
     await db.insert(executionWorkspaces).values({ id: workspaceId, companyId, sourceIssueId: issueId,
       mode: "isolated_workspace", strategyType: "isolated_workspace", name: "Recovered files",
-      metadata: { remoteWorkspace: { schema: "paperclip.remote-workspace.v1", epoch: 1, snapshotId,
+      metadata: { remoteWorkspace: { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId,
         source: { kind: "empty" }, location: null, writerRunId: null, dirty: false } } });
     await db.update(issues).set({ executionWorkspaceId: workspaceId }).where(eq(issues.id, issueId));
     const restore = { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [leaseId] };
-    const chunk = "[paperclip] Enabled run-scoped skills from issue mentions: fixture/status-report\n";
+    const chunk = "[orchestrator] Enabled run-scoped skills from issue mentions: fixture/status-report\n";
     const log = JSON.stringify({ ts: startedAt.toISOString(), attemptId: randomUUID(), stream: "stdout", chunk, seq: 1 }) + "\n";
     logs.set(`${companyId}/${agentId}/${sourceId}`, log);
     const [source] = await db.insert(heartbeatRuns).values({ id: sourceId, companyId, issueId, agentId,
@@ -62,7 +62,7 @@ describe("saved bootstrap continuation admission", () => {
       contextSnapshot: { issueId, skillSelectionSnapshot: true, skillVersions: { "fixture/status-report": randomUUID(),
         ...(configured ? { "fixture/configured-skill": randomUUID() } : {}) } },
       runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" },
-        remoteWorkspace: { schema: "paperclip.remote-workspace-run.v1", workspaceId, leaseId, providerLeaseId,
+        remoteWorkspace: { schema: "orchestrator.remote-workspace-run.v1", workspaceId, leaseId, providerLeaseId,
           remoteCwd: "/fixture/saved-work", epoch: 1, state: "saved", snapshotId } },
       resultJson: { stopReason: "adapter_failed", executionRecovery: { kind: "bootstrap", providerWorkStarted: false },
         workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: restore },
@@ -99,7 +99,7 @@ describe("saved bootstrap continuation admission", () => {
         workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: restore,
         systemRecovery: { ...createSystemRecovery(sourceId), state: "complete", phase: "reconcile_effects", attempts: 1,
           preservationOperationIds: [recoveryOperationId] }, continuationDelivery: "invalidated",
-        workspaceRecovery: { schema: "paperclip.workspace-recovery.v1", runId: sourceId, status: "recovered",
+        workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1", runId: sourceId, status: "recovered",
           stage: "saving_receipts", attempt: 1, attemptLimit: 6, requestIds: [] } } });
     const [child] = await db.insert(heartbeatRuns).values({ id: childId, companyId, issueId, agentId,
       status: "failed", runtimeMode: "legacy", errorCode: "setup_failed", executionStage: "preparing",

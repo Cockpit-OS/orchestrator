@@ -20,8 +20,8 @@ function assertServerVendorLayout(root: string): void {
 /** Resolve only runner-owned package assets, including descriptor-loaded sidecars. */
 export function resolveRunnerProviderAssetsRoot(moduleUrl: string, provider: NativeProvider): string {
   if (!(NATIVE_ASSET_PROVIDERS as readonly string[]).includes(provider)) throw new Error("Unknown native ACP provider assets");
-  const boundRoot = process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT;
-  const boundManifest = process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST;
+  const boundRoot = process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT;
+  const boundManifest = process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST;
   let packageRoot: string;
   if (boundRoot !== undefined) {
     const root = normalizedAbsolute(boundRoot);
@@ -66,7 +66,7 @@ export function resolveRunnerProviderAssetsRoot(moduleUrl: string, provider: Nat
     } else if (new RegExp(`/(?:src|dist)/drivers/acpx/${provider}-installation\\.(?:ts|js)$`).test(url.pathname)) packageRoot = fileURLToPath(new URL("../../../", url));
     else if (/\/dist\/cli\/acpx-runtime-sidecar\.(?:cjs|js)$/.test(url.pathname)) packageRoot = fileURLToPath(new URL("../../", url));
     else if (new RegExp(`/dist/vendor/orchestrator-runner/drivers/acpx/${provider}-installation\\.(?:js)$`).test(url.pathname)) packageRoot = fileURLToPath(new URL("../../", url));
-    else if (/\/dist\/vendor\/paperclip-runner\/cli\/acpx-runtime-sidecar\.(?:cjs|js)$/.test(url.pathname)) packageRoot = fileURLToPath(new URL("../", url));
+    else if (/\/dist\/vendor\/orchestrator-runner\/cli\/acpx-runtime-sidecar\.(?:cjs|js)$/.test(url.pathname)) packageRoot = fileURLToPath(new URL("../", url));
     else throw new Error("Provider factory is outside a verified package layout");
     packageRoot = realpathSync(packageRoot);
   }

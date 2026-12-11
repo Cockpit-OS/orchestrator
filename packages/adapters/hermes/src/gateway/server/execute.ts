@@ -140,8 +140,8 @@ const SENSITIVE_KEY_PATTERN =
   /(^|[_-])(auth|authorization|token|secret|password|api[_-]?key|private[_-]?key)([_-]|$)/i;
 const BEARER_TOKEN_PATTERN = /Bearer\s+\S+/gi;
 const HERMES_SESSION_KEY_HEADER_PATTERN = /(X-Hermes-Session-Key\s*[:=]\s*)([^\s,;]+)/gi;
-const PAPERCLIP_SESSION_KEY_PATTERN =
-  /\bpaperclip:(?:company:[A-Za-z0-9-]+:agent:[A-Za-z0-9-]+(?::(?:issue|run):[A-Za-z0-9-]+)?|run:[A-Za-z0-9-]+)\b/gi;
+const ORCHESTRATOR_SESSION_KEY_PATTERN =
+  /\borchestrator:(?:company:[A-Za-z0-9-]+:agent:[A-Za-z0-9-]+(?::(?:issue|run):[A-Za-z0-9-]+)?|run:[A-Za-z0-9-]+)\b/gi;
 
 const TERMINAL_STATUSES = new Set([
   "completed",
@@ -226,13 +226,13 @@ export function resolveSessionKey(input: {
 }): string | null {
   if (input.strategy === "none") return null;
   if (input.strategy === "agent") {
-    return `paperclip:company:${input.companyId}:agent:${input.agentId}`;
+    return `orchestrator:company:${input.companyId}:agent:${input.agentId}`;
   }
   if (input.strategy === "run") {
-    return `paperclip:run:${input.runId}`;
+    return `orchestrator:run:${input.runId}`;
   }
   const issuePart = input.issueId ? `issue:${input.issueId}` : `run:${input.runId}`;
-  return `paperclip:company:${input.companyId}:agent:${input.agentId}:${issuePart}`;
+  return `orchestrator:company:${input.companyId}:agent:${input.agentId}:${issuePart}`;
 }
 
 function stringifyForLog(value: unknown, maxChars = 4_000): string {
@@ -244,7 +244,7 @@ function sanitizeSensitiveText(value: string): string {
   return value
     .replace(BEARER_TOKEN_PATTERN, "Bearer [redacted]")
     .replace(HERMES_SESSION_KEY_HEADER_PATTERN, "$1[redacted]")
-    .replace(PAPERCLIP_SESSION_KEY_PATTERN, "[redacted-session-key]");
+    .replace(ORCHESTRATOR_SESSION_KEY_PATTERN, "[redacted-session-key]");
 }
 
 function escapeRegExp(value: string): string {
@@ -332,7 +332,7 @@ function buildHeaders(input: {
   };
 }
 
-function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null): string {
+function buildInput(ctx: AdapterExecutionContext, orchestratorApiUrl: string | null): string {
   // Stable session keys (issue/agent strategy) resume the same remote Hermes
   // conversation across runs; a stored session id from a prior run means that
   // conversation already received the task brief, so pick the compact
@@ -352,7 +352,7 @@ function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null
     : stringifyOrchestratorWakePayload(ctx.context.paperclipWake, {
         omitIssueDescription: Boolean(taskMarkdown),
       });
-  const sessionHandoff = nonEmpty(ctx.context.paperclipSessionHandoffMarkdown);
+  const sessionHandoff = nonEmpty(ctx.context.orchestratorSessionHandoffMarkdown);
   const issueWorkMode = readOrchestratorIssueWorkModeFromContext(ctx.context);
   const lines = [
     `You are ${ctx.agent.name}, an AI agent employee in an Orchestrator-managed company.`,
@@ -361,7 +361,7 @@ function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null
     `- Agent ID: ${ctx.agent.id}`,
     `- Company ID: ${ctx.agent.companyId}`,
     `- Run ID: ${ctx.runId}`,
-    ...(paperclipApiUrl ? [`- Orchestrator API URL: ${paperclipApiUrl}`] : []),
+    ...(orchestratorApiUrl ? [`- Orchestrator API URL: ${orchestratorApiUrl}`] : []),
     ...(issueWorkMode ? [`- Issue work mode: ${issueWorkMode}`] : []),
     "",
     ...(ctx.context.conversationMode === true || isOrchestratorRecoveryWakePayload(ctx.context.paperclipWake)
@@ -371,7 +371,7 @@ function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null
           "- Take concrete action in this run when the task is actionable.",
           "- Do not stop at a plan unless the issue asks for planning only.",
           "- Leave durable progress and update the issue to a clear final disposition.",
-          "- Use X-Paperclip-Run-Id on mutating Orchestrator API requests when an Orchestrator API key is available.",
+          "- Use X-Orchestrator-Run-Id on mutating Orchestrator API requests when an Orchestrator API key is available.",
           "",
         ]),
     wakePrompt,
@@ -391,7 +391,7 @@ function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null
 }
 
 function buildRunBody(ctx: AdapterExecutionContext, sessionKey: string | null): Record<string, unknown> {
-  const orchestratorApiUrl = nonEmpty(ctx.config.paperclipApiUrl);
+  const orchestratorApiUrl = nonEmpty(ctx.config.orchestratorApiUrl);
   const payloadTemplate = parseObject(ctx.config.payloadTemplate);
   const configuredInput = nonEmpty(payloadTemplate.input);
   const input = configuredInput && ctx.context.conversationMode === true

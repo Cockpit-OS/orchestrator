@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.copilot.offline-regression-evidence/v1",
+  "schema": "orchestrator.copilot.offline-regression-evidence/v1",
   "profileVersion": 26,
   "profileDigest": "sha256:1a2a0c35764105e9a85112d05187fee0862af23eeb82a75569b5198e52eaba4f",
   "priorSourceRevision": "6f424f0f042639631dd6c74053c4a339f6a6ef93",

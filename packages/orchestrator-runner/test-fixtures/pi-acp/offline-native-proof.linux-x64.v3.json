@@ -27,7 +27,7 @@
   "prompts": 0,
   "network": "none",
   "credentials": false,
-  "schema": "paperclip.pi-linux-native-admission-proof.v1",
+  "schema": "orchestrator.pi-linux-native-admission-proof.v1",
   "imageDigest": "sha256:c5fa7976bba92a186a2f70dc8b8ddc58ab86606b80a819c89bf550d2d057c832",
   "imageName": "ghcr.io/paperclipai/paperclip-daytona-runner:e2e-content-14a042557b61ea6e83046aa67c2d10028ed6a21101444ee6adc9d1c69b3d27db",
   "profileVersion": 3,

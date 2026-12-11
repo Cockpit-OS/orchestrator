@@ -26,7 +26,7 @@ type ManifestFile = { path: string; sha256: string; mode: number; size: number }
 function manifestFiles(asset: NativeRuntimeAssetReference, text: string): ManifestFile[] {
   if (Buffer.byteLength(text) > 4 * 1024 * 1024 || hash(text) !== asset.manifestDigest) throw new Error("runtime_skill_manifest_digest_mismatch");
   const manifest = JSON.parse(text);
-  if (manifest.schema !== "paperclip.runtime-asset-manifest.v1" || manifest.digest !== asset.digest
+  if (manifest.schema !== "orchestrator.runtime-asset-manifest.v1" || manifest.digest !== asset.digest
     || manifest.fileCount !== asset.fileCount || manifest.totalBytes !== asset.totalBytes
     || !Array.isArray(manifest.files) || manifest.files.length !== asset.fileCount
     || manifest.files.length > 10_000 || asset.totalBytes > 64 * 1024 * 1024) throw new Error("runtime_skill_manifest_invalid");

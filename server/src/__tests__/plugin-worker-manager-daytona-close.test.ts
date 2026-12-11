@@ -41,8 +41,8 @@ it.each(["release", "cancel", "stop", "destroy", "resume", "stalled-close"] as c
       instanceInfo: { instanceId: "fixture-instance", hostVersion: "0.0.0" },
       apiVersion: 1,
       hostHandlers: {},
-      env: { PAPERCLIP_DAYTONA_FIXTURE_JOURNAL: journal, PAPERCLIP_DAYTONA_FIXTURE_SAVED_FILE: savedFile,
-        PAPERCLIP_DAYTONA_FIXTURE_HANG_CLOSE: mode === "stalled-close" ? "1" : "0" },
+      env: { ORCHESTRATOR_DAYTONA_FIXTURE_JOURNAL: journal, ORCHESTRATOR_DAYTONA_FIXTURE_SAVED_FILE: savedFile,
+        ORCHESTRATOR_DAYTONA_FIXTURE_HANG_CLOSE: mode === "stalled-close" ? "1" : "0" },
       duplexChannelLimits: { closeTimeoutMs: 500 },
     });
     const pid = worker.diagnostics().pid;

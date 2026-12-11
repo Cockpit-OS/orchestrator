@@ -21,7 +21,7 @@ describe("Coordinator task and artifact contracts", () => {
   });
 });
 
-const externalDatabase = resolveExternalTestDatabaseUrl("PAPERCLIP_COORDINATOR_HANDOFF_TEST_DATABASE_URL");
+const externalDatabase = resolveExternalTestDatabaseUrl("ORCHESTRATOR_COORDINATOR_HANDOFF_TEST_DATABASE_URL");
 const support = externalDatabase ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("Coordinator canonical handoffs", () => {
   let db: ReturnType<typeof createDb>;

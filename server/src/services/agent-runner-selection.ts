@@ -1,7 +1,7 @@
 import { assertProviderApiPlacementPolicy, managedCursorApiDefaultEnabled, resolveProviderApiPlacement } from "./native-runtime/provider-api-placement.js";
 import type { Db } from "@cockpit-orchestrator/db";
 import { agentHarnessType, orchestratorRunnerProfileForHarness, isEnvironmentDriverSupportedForAdapter, orchestratorRunnerSupportsPlatform, type AgentRunnerChoice, type AgentRunnerAvailability } from "@cockpit-orchestrator/shared";
-import { normalizeLegacyRunnerProvider, PAPERCLIP_RUNNER_DEFAULT_MODELS } from "@cockpit-orchestrator/adapter-utils";
+import { normalizeLegacyRunnerProvider, ORCHESTRATOR_RUNNER_DEFAULT_MODELS } from "@cockpit-orchestrator/adapter-utils";
 import { resolveClaudeModel } from "@cockpit-orchestrator/adapter-claude-local";
 import { DEFAULT_GROK_LOCAL_MODEL } from "@cockpit-orchestrator/adapter-grok-local";
 import { findActiveServerAdapter, hasActiveAdapterOverride, waitForExternalAdapters } from "../adapters/registry.js";
@@ -28,7 +28,7 @@ export type RunnerTarget = {
   warmTaskVersion?: 1;
   executionMode?: ExecutionPolicy["executionMode"];
 };
-export const AGENT_RUNNER_SSH_PLATFORM_COMMAND = "uname -s; uname -m; if paperclip_glibc_version=$(getconf GNU_LIBC_VERSION 2>/dev/null) && [ -n \"$paperclip_glibc_version\" ]; then printf 'glibc\\n%s\\n' \"$paperclip_glibc_version\"; else case \"$(ldd --version 2>&1)\" in *musl*) printf 'musl\\n' ;; *) printf 'unknown\\n' ;; esac; fi";
+export const AGENT_RUNNER_SSH_PLATFORM_COMMAND = "uname -s; uname -m; if orchestrator_glibc_version=$(getconf GNU_LIBC_VERSION 2>/dev/null) && [ -n \"$orchestrator_glibc_version\" ]; then printf 'glibc\\n%s\\n' \"$orchestrator_glibc_version\"; else case \"$(ldd --version 2>&1)\" in *musl*) printf 'musl\\n' ;; *) printf 'unknown\\n' ;; esac; fi";
 export interface AgentRunnerSelection {
   adapterType?: string | null;
   disabledTypes?: string[];
@@ -61,13 +61,13 @@ export function agentRunnerAvailability(harness: string, target: RunnerTarget = 
     const supported = runnerAdaptersAvailable(harness, "local", disabledTypes)
       && orchestratorRunnerSupportsPlatform(harness, controller.platform, controller.architecture, controller.libc, controller.glibcVersion);
     const legacy = isEnvironmentDriverSupportedForAdapter(harness, target.driver);
-    return { supportedRunners: [...(supported ? ["paperclip" as const] : []), ...(legacy ? ["legacy" as const] : [])],
-      defaultRunner: legacy || !supported ? "legacy" : "paperclip" };
+    return { supportedRunners: [...(supported ? ["orchestrator" as const] : []), ...(legacy ? ["legacy" as const] : [])],
+      defaultRunner: legacy || !supported ? "legacy" : "orchestrator" };
   }
   if (target.driver === "unavailable") return { supportedRunners: [], defaultRunner: "legacy" };
   if (target.runnerTasks || target.managedCloudImage) {
     return runnerAdaptersAvailable(harness, target.driver, disabledTypes)
-      ? { supportedRunners: target.runnerTasks ? ["paperclip"] : ["paperclip", "legacy"], defaultRunner: "paperclip" }
+      ? { supportedRunners: target.runnerTasks ? ["orchestrator"] : ["orchestrator", "legacy"], defaultRunner: "orchestrator" }
       : { supportedRunners: ["legacy"], defaultRunner: "legacy" };
   }
   const supported = runnerAdaptersAvailable(harness, target.driver, disabledTypes)
@@ -77,7 +77,7 @@ export function agentRunnerAvailability(harness: string, target: RunnerTarget = 
       ? !!target.platform && orchestratorRunnerSupportsPlatform(harness, target.platform, target.architecture ?? "", target.libc, target.glibcVersion)
       : !target.platform || orchestratorRunnerSupportsPlatform(harness, target.platform, target.architecture ?? "", target.libc, target.glibcVersion));
   const automatic = supported && !(harness === "claude_local" && target.driver === "ssh" && target.platform === "darwin");
-  return { supportedRunners: supported ? ["paperclip", "legacy"] : ["legacy"], defaultRunner: automatic ? "paperclip" : "legacy" };
+  return { supportedRunners: supported ? ["orchestrator", "legacy"] : ["legacy"], defaultRunner: automatic ? "orchestrator" : "legacy" };
 }
 
 function incompatible(fields: string[]): never {
@@ -194,10 +194,10 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
   const harness = agentHarnessType(adapterType, config);
   const native = adapterType === "paperclip_runner";
   if (orchestratorRunnerProfileForHarness(adapterType) && disabledTypes.includes(adapterType)) throw unprocessable(`${adapterType === "grok_local" ? "Grok Build" : adapterType === "pi_local" ? "Pi" : adapterType === "opencode_local" ? "OpenCode" : adapterType === "claude_local" ? "Claude" : "Codex"} is disabled on this instance. Enable its adapter or choose another harness.`, { code: "agent_runner_unavailable" });
-  if (native && (input.runner === undefined || input.runner === "paperclip" || (harness !== "codex_local" && input.runner !== "legacy"))) return { adapterType, adapterConfig: normalizeLegacyRunnerProvider(config) };
+  if (native && (input.runner === undefined || input.runner === "orchestrator" || (harness !== "codex_local" && input.runner !== "legacy"))) return { adapterType, adapterConfig: normalizeLegacyRunnerProvider(config) };
   const availability = agentRunnerAvailability(harness, input.target, disabledTypes);
   const choice = input.runner ?? "auto";
-  const useNative = choice === "paperclip" || (choice === "auto" && harness !== "cursor_cloud" && availability.defaultRunner === "paperclip");
+  const useNative = choice === "orchestrator" || (choice === "auto" && harness !== "cursor_cloud" && availability.defaultRunner === "orchestrator");
   if (!useNative) {
     if (harness === "cursor_cloud") {
       if (!native) {
@@ -261,8 +261,8 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
     for (const key of ["provider", "codexPermissionMode", "opencodePermissionMode", "acpxPermissionMode", "lifecycleMode", "idleTimeoutMs"]) delete config[key];
     return { adapterType: "codex_local", adapterConfig: { ...config, dangerouslyBypassApprovalsAndSandbox: config.dangerouslyBypassApprovalsAndSandbox ?? true } };
   }
-  if (native && harness !== "codex_local" && choice === "paperclip") return { adapterType, adapterConfig: normalizeLegacyRunnerProvider(config) };
-  if (!availability.supportedRunners.includes("paperclip")) throw unprocessable(input.target?.driver === "sandbox"
+  if (native && harness !== "codex_local" && choice === "orchestrator") return { adapterType, adapterConfig: normalizeLegacyRunnerProvider(config) };
+  if (!availability.supportedRunners.includes("orchestrator")) throw unprocessable(input.target?.driver === "sandbox"
     ? "Orchestrator Runner is unavailable for this sandbox. Choose an immutable OCI image digest and run its environment connection probe to qualify the OS, architecture and libc."
     : "Orchestrator Runner is unavailable for this harness and environment. Choose a supported harness or environment.", { code: "agent_runner_unavailable" });
   if (native) return { adapterType, adapterConfig: normalizeLegacyRunnerProvider(config) };
@@ -358,18 +358,18 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
   if (unsupported.length) incompatible(unsupported.map(field => aliasSources.get(field) ?? field));
   const env = config.env && typeof config.env === "object" && !Array.isArray(config.env)
     ? config.env as Record<string, unknown> : {};
-  const network = env.PAPERCLIP_CODEX_ACP_NETWORK_ACCESS;
+  const network = env.ORCHESTRATOR_CODEX_ACP_NETWORK_ACCESS;
   const binding = network && typeof network === "object" && !Array.isArray(network)
     ? network as Record<string, unknown> : null;
   if (config.engine !== "cli" && (network === "false"
     || (binding?.type === "plain" && binding.value === "false")
     || binding?.type === "secret_ref" || binding?.type === "user_secret_ref")) {
-    incompatible(["env.PAPERCLIP_CODEX_ACP_NETWORK_ACCESS"]);
+    incompatible(["env.ORCHESTRATOR_CODEX_ACP_NETWORK_ACCESS"]);
   }
   const effort = config.modelReasoningEffort ?? config.reasoningEffort ?? config.effort;
   for (const key of ["engine", "command", "extraArgs", "args", "agentCommand", "mode", "nonInteractivePermissions", "stateDir", "warmHandleIdleMs", "dangerouslyBypassApprovalsAndSandbox", "dangerouslyBypassSandbox", "fastMode", "reasoningEffort", "effort"]) delete config[key];
   if (config.model !== undefined && typeof config.model !== "string") incompatible(["model"]);
-  config = { ...config, provider: "codex", model: typeof config.model === "string" && config.model.trim() ? config.model.trim() : PAPERCLIP_RUNNER_DEFAULT_MODELS.codex, codexPermissionMode: config.codexPermissionMode ?? "never", ...(config.lifecycleMode === undefined ? {} : { lifecycleMode: config.lifecycleMode }), ...(effort === undefined ? {} : { modelReasoningEffort: effort }) };
+  config = { ...config, provider: "codex", model: typeof config.model === "string" && config.model.trim() ? config.model.trim() : ORCHESTRATOR_RUNNER_DEFAULT_MODELS.codex, codexPermissionMode: config.codexPermissionMode ?? "never", ...(config.lifecycleMode === undefined ? {} : { lifecycleMode: config.lifecycleMode }), ...(effort === undefined ? {} : { modelReasoningEffort: effort }) };
   try { resolveOrchestratorRunnerNativeProviderInput({ backend: "codex_app_server", adapterConfig: config }); }
   catch (error) {
     if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
@@ -383,7 +383,7 @@ export async function resolveNewAgentRunnerForCompany(db: Db, companyId: string,
   input = { ...input, disabledTypes };
   const cursor = agentHarnessType(input.adapterType ?? "process", input.adapterConfig) === "cursor_cloud";
   const nativeCursor = cursor && input.runner !== "legacy"
-    && (input.adapterType === "paperclip_runner" || input.runner === "paperclip");
+    && (input.adapterType === "paperclip_runner" || input.runner === "orchestrator");
   const cursorSetupDefault = cursor && input.setupOnly === true
     && (input.runner === undefined || input.runner === "auto");
   if (nativeCursor || cursorSetupDefault) {
@@ -397,7 +397,7 @@ export async function resolveNewAgentRunnerForCompany(db: Db, companyId: string,
         throw unprocessable("Cursor Cloud is disabled on this instance. Enable its adapter or choose another harness.", { code: "agent_runner_unavailable" });
       }
       assertProviderApiPlacementPolicy(settings.general ?? {});
-      const selected = resolveNewAgentRunner({ ...input, ...(useSetupDefault ? { runner: "paperclip" as const } : {}), target: localAgentRunnerTarget() });
+      const selected = resolveNewAgentRunner({ ...input, ...(useSetupDefault ? { runner: "orchestrator" as const } : {}), target: localAgentRunnerTarget() });
       try { if (!input.setupOnly) resolveProviderApiPlacement({ agent: selected }); }
       catch (error) {
         if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
@@ -407,7 +407,7 @@ export async function resolveNewAgentRunnerForCompany(db: Db, companyId: string,
     }
   }
   if (!orchestratorRunnerProfileForHarness(agentHarnessType(input.adapterType ?? "process", input.adapterConfig))
-    || input.runner === "legacy" || (input.adapterType === "paperclip_runner" && (input.runner === undefined || input.runner === "paperclip"))) return resolveNewAgentRunner(input);
+    || input.runner === "legacy" || (input.adapterType === "paperclip_runner" && (input.runner === undefined || input.runner === "orchestrator"))) return resolveNewAgentRunner(input);
   const target = await resolveAgentRunnerTargetForCompany(db, companyId, input.defaultEnvironmentId, input.disabledTypes);
   return resolveNewAgentRunner({ ...input, target });
 }

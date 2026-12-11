@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { sanitizeAntigravityCredential } from "./antigravity-auth.js";
 import { stageManagedCodexCredential, type AcpxProviderLifetimeLease } from "./codex-credentials.js";
 
-export const ANTIGRAVITY_AUTH_ENV = "PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET";
+export const ANTIGRAVITY_AUTH_ENV = "ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET";
 
 /** The controller's selected credential crosses stdio admission once, then lives
  * only in a private, fenced native home. It never enters provider environment.
@@ -30,7 +30,7 @@ export async function stageManagedAntigravityCredential(input: {
   // Reuse the established crash scrub, cleanup intent, and inherited quorum.
   // The extra native token filename is scrubbed while that quorum is held.
   const lease = await stageManagedCodexCredential({ agentHomeDirectory: directory,
-    environment: canonical ? { PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET: canonical } : { OPENAI_API_KEY: key } });
+    environment: canonical ? { ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET: canonical } : { OPENAI_API_KEY: key } });
   const token = join(directory, "acp_token.json");
   const refresh = join(directory, "auth-refresh.json");
   try {

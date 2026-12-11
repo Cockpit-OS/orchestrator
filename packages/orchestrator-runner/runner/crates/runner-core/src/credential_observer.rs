@@ -159,7 +159,7 @@ impl CredentialObserver {
                     .join(format!("{name}-home"))
                     .join("auth.json");
                 let seed = if name == "grok" {
-                    std::env::var("PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET").ok()
+                    std::env::var("ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET").ok()
                 } else {
                     None
                 };
@@ -311,7 +311,7 @@ fn update_event(provider: &str, revision: u64) -> PolledEvent {
         executor_event_id: format!("credential_update_{revision:016}"),
         event_type: "auth.credentials.updated".to_owned(),
         priority: EventPriority::P0,
-        payload: json!({ "schema": "paperclip.auth.credentials.updated.v1", "provider": provider,
+        payload: json!({ "schema": "orchestrator.auth.credentials.updated.v1", "provider": provider,
             "bindingId": "harness-auth", "revision": revision, "detection": "credential_store" }),
     }
 }

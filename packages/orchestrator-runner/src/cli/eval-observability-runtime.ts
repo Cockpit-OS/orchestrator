@@ -66,7 +66,7 @@ export async function prepareEvalObservabilityRuntime(
   try {
     const config = object(JSON.parse(raw.toString("utf8")), ["schema", "campaignId", "executionId", "attemptId", "projectId", "traceId", "spanId", "baseUrl", "launch"]);
     projectId = text(config.projectId); traceId = text(config.traceId); spanId = text(config.spanId);
-    if (config.schema !== "paperclip.runner-eval.observability/v1" || config.attemptId !== request.attemptId
+    if (config.schema !== "orchestrator.runner-eval.observability/v1" || config.attemptId !== request.attemptId
         || config.campaignId !== gateway.evidence.campaignId || config.executionId !== gateway.evidence.executionId
         || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(projectId)
         || !/^[a-f0-9]{32}$/.test(traceId) || /^0+$/.test(traceId) || !/^[a-f0-9]{16}$/.test(spanId) || /^0+$/.test(spanId)
@@ -78,9 +78,9 @@ export async function prepareEvalObservabilityRuntime(
     if (source.kind !== kind || !/^[A-Za-z0-9_-]{1,128}$/.test(text(source.compatibilityKey))) throw invalid();
     const state = new CapabilityMockControlPlaneAdapter(request.session.seed).snapshot();
     const attributes = {
-      "paperclip.company.id": request.session.companyId ?? state.company.id,
-      "paperclip.agent.id": request.session.actorId ?? state.actors[0]!.id,
-      "paperclip.observability.revision": source.compatibilityKey,
+      "orchestrator.company.id": request.session.companyId ?? state.company.id,
+      "orchestrator.agent.id": request.session.actorId ?? state.actors[0]!.id,
+      "orchestrator.observability.revision": source.compatibilityKey,
     };
     const common = ["OTEL_EXPORTER_OTLP_LOGS_TIMEOUT", "OTEL_EXPORTER_OTLP_TRACES_TIMEOUT", "OTEL_EXPORTER_OTLP_LOGS_HEADERS", "OTEL_EXPORTER_OTLP_TRACES_HEADERS"];
     const env = object(source.environment, kind === "codex" ? common : [...common,
@@ -117,7 +117,7 @@ export async function prepareEvalObservabilityRuntime(
     }
     launch = structuredClone(source) as unknown as ProviderObservabilityLaunch;
   } catch { throw invalid(); }
-  const token = environment.PAPERCLIP_RUNNER_EVAL_OTLP_TOKEN;
+  const token = environment.ORCHESTRATOR_RUNNER_EVAL_OTLP_TOKEN;
   if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) throw new Error("Missing or invalid controlled eval OTLP token");
   const launchEnvironment = { ...launch.environment };
   for (const signal of ["LOGS", "TRACES"]) {

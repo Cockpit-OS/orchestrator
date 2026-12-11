@@ -62,7 +62,7 @@ export const handoffCaseAction = {
     success: { ok: true, operationId: "handoff_case", result: { handoffId: "handoff-id", caseId: "case-id", taskId: "task-id",
       taskIdentifier: "ABC-123", handoffVersion: 2, destinationKind: "agent", state: "awaiting_release", completedAt: null, callerMustYield: true, replayed: false } },
   },
-  live: { order: 51, descriptor: { schema: "paperclip.semantic-tool.v1", operationId: "handoff_case", version: 1,
+  live: { order: 51, descriptor: { schema: "orchestrator.semantic-tool.v1", operationId: "handoff_case", version: 1,
     title: "Handoff case", description, exposure: "optional", requiredClaims: [], allowedModes: ["standard"], inputSchema,
     outputSchema: { type: "object", additionalProperties: true } } },
   scenario: null,

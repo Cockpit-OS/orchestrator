@@ -12,7 +12,7 @@ function snapshot() {
       schema: "paperclip.runtime_request.v2", requestId: "input-1", type: "input",
       requestKind: "runtime", status: "pending", turnId: "durable-turn-1", itemId: "question-1",
       origin: { adapter: "acpx-runtime-sidecar", provider: "pi", method: "elicitation/create" },
-      input: { schema: "paperclip.question_set.v1", questions: [
+      input: { schema: "orchestrator.question_set.v1", questions: [
         { id: "answer", prompt: "Give the answer", required: true, answerMode: "text" },
       ] },
     }, {
@@ -92,7 +92,7 @@ describe("live ACP request recovery", () => {
     try {
       expect(session.pendingRuntimeRequests?.().map(request => request.requestId)).toEqual(["input-1", "permission-1"]);
       const resolution = requestId === "input-1"
-        ? { action: "submit" as const, content: { schema: "paperclip.question_response.v1", answers: { answer: { text: "undisclosed answer" } } } }
+        ? { action: "submit" as const, content: { schema: "orchestrator.question_response.v1", answers: { answer: { text: "undisclosed answer" } } } }
         : { action: "decline" as const };
       await session.resolveRuntimeRequest?.({ requestId, turnId: "turn-1", resolution });
       expect(deliver).toHaveBeenCalledExactlyOnceWith({ requestId, turnId: "turn-1", resolution });

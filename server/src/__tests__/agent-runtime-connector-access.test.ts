@@ -199,7 +199,7 @@ describeDatabase("connector access runtime synchronization", () => {
       await tx.execute(sql`SET LOCAL lock_timeout = '8s'`);
       const [row] = await tx.execute(sql`SELECT pg_backend_pid() AS pid`);
       started(Number(row.pid));
-      return slackSearchOAuthService(tx as unknown as Db, "https://paperclip.example").disconnect(companyId, endpoint.id, "alice");
+      return slackSearchOAuthService(tx as unknown as Db, "https://orchestrator.example").disconnect(companyId, endpoint.id, "alice");
     });
     const completed = Promise.allSettled([creation, disconnect]);
     try {
@@ -241,7 +241,7 @@ describeDatabase("connector access runtime synchronization", () => {
         throw error;
       }
     }) as typeof db.transaction);
-    const disconnect = slackSearchOAuthService(db, "https://paperclip.example").disconnect(companyId, endpoint.id, "alice");
+    const disconnect = slackSearchOAuthService(db, "https://orchestrator.example").disconnect(companyId, endpoint.id, "alice");
     const disconnectResult = Promise.allSettled([disconnect]);
     try {
       await vi.waitFor(async () => {

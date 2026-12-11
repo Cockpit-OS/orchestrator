@@ -25,7 +25,7 @@ fn temporary_directory(label: &str) -> PathBuf {
         .unwrap()
         .as_nanos();
     let directory = std::env::temp_dir().join(format!(
-        "paperclip-native-provider-{label}-{}-{nonce}",
+        "orchestrator-native-provider-{label}-{}-{nonce}",
         std::process::id()
     ));
     fs::create_dir_all(&directory).unwrap();
@@ -185,7 +185,7 @@ fn candidate_fixture(directory: &Path) -> (DurableRunnerConfig, Value) {
         serde_json::from_str(include_str!("../../../../antigravity-distributions.json")).unwrap();
     let profile = &profiles["profiles"]["antigravity"];
     let admission = AcpxCandidateAdmission::parse_json(&json!({
-        "schema":"paperclip.acpx-candidate-admission.v1", "companyId":"company-1",
+        "schema":"orchestrator.acpx-candidate-admission.v1", "companyId":"company-1",
         "agent":"antigravity", "model":"explicit-test-model", "profileDigest":profile["commandDigest"],
         "nativeClosureDigest":format!("sha256:{}",distributions["platforms"]["darwin-arm64"]["closureSha256"].as_str().unwrap()),
         "platform":"darwin", "architecture":"arm64", "expiresAt":SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as u64 + 60_000,
@@ -405,7 +405,7 @@ fn assert_valid_terminal(payload: &Value) {
     .unwrap();
     let registry = jsonschema::Registry::new()
         .add(
-            "https://paperclip.dev/schemas/prp/v1/stop-reason.schema.json",
+            "https://orchestrator.dev/schemas/prp/v1/stop-reason.schema.json",
             stop_reason,
         )
         .unwrap()
@@ -574,7 +574,7 @@ fn pending_acpx_runtime_request(
 fn acpx_runtime_resolution(mode: &str, request_id: &str) -> Value {
     json!({"requestId":request_id, "turnId":"turn-1", "resolution":
         if mode.starts_with("permissions-") { json!({"action":"accept"}) }
-        else { json!({"action":"submit", "response":{"schema":"paperclip.question_response.v1",
+        else { json!({"action":"submit", "response":{"schema":"orchestrator.question_response.v1",
             "answers":{"target":{"selectedOptionIds":["first"]}}}}) }
     })
 }
@@ -1238,7 +1238,7 @@ fn routes_reserved_completion_feedback_with_the_full_controller_catalog() {
     let mode = "turns-reserved-feedback-roundtrip";
     let config = acpx_config(&directory, mode);
     let mut executor = NativeProviderCommandExecutor::with_runner_config(&directory, &config);
-    let operations = ["paperclip_block", "paperclip_finish"]
+    let operations = ["orchestrator_block", "orchestrator_finish"]
         .map(|name| AuthorizedTool {
             operation_id: name.to_owned(),
             version: 1,
@@ -1279,7 +1279,7 @@ fn routes_reserved_completion_feedback_with_the_full_controller_catalog() {
         .any(|event| event.event_type == "turn.completed"));
     executor.acknowledge_events(events.len()).unwrap();
     executor.execute(&command(4, "semantic_tool.result", json!({
-        "callId":"call-finish", "operationId":"paperclip_finish", "isError":true,
+        "callId":"call-finish", "operationId":"orchestrator_finish", "isError":true,
         "result":{"success":false,"contentItems":[{"type":"inputText","text":"Name the reviewer and decision."}]},
     }))).unwrap();
     // The sidecar emits this correction only after receiving the exact reason.
@@ -1297,11 +1297,11 @@ fn routes_reserved_completion_feedback_with_the_full_controller_catalog() {
         .any(|event| event.event_type == "turn.completed"));
     executor.acknowledge_events(events.len()).unwrap();
     assert!(executor.execute(&command(5, "semantic_tool.result", json!({
-        "callId":"call-finish-2", "operationId":"paperclip_finish", "isError":false,
+        "callId":"call-finish-2", "operationId":"orchestrator_finish", "isError":false,
         "result":{"success":true,"contentItems":[{"type":"inputText","text":"Accepted"}],"unchecked":true},
     }))).is_err(), "Unexpected fields must not weaken the acknowledgement contract");
     executor.execute(&command(6, "semantic_tool.result", json!({
-        "callId":"call-finish-2", "operationId":"paperclip_finish", "isError":false,
+        "callId":"call-finish-2", "operationId":"orchestrator_finish", "isError":false,
         "result":{"success":true,"contentItems":[{"type":"inputText","text":"Completion report accepted."}]},
     }))).unwrap();
     let events = executor.poll_events().unwrap();
@@ -1467,7 +1467,7 @@ fn provider_death_expires_input_and_commits_failure_without_querying_the_dead_pr
     let provider = &mut payload["provider"];
     provider["agent"] = json!("copilot");
     provider["model"] = json!("gpt-5.6-luna");
-    provider["permissionMode"] = json!("approve-paperclip");
+    provider["permissionMode"] = json!("approve-orchestrator");
     provider["agentServerPackage"] = json!("@github/copilot");
     provider["agentServerVersion"] = json!("1.0.88");
     provider["agentRuntimePackage"] = Value::Null;
@@ -1915,7 +1915,7 @@ fn cursor_cloud_replays_a_durable_terminal_batch_after_proxy_loss_and_a_lost_ack
         let state_path = directory.join("codex-provider-state.json");
         let saved: Value = serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
         fs::write(&delivery_path, serde_json::to_vec(&json!({
-            "schema":"paperclip.cursor-cloud.terminal-delivery.v1", "threadId":saved["threadId"],
+            "schema":"orchestrator.cursor-cloud.terminal-delivery.v1", "threadId":saved["threadId"],
             "turnId":saved["activeProviderTurnId"], "providerRunId":"run-terminal-fixture",
             "receiptId":"00000000-0000-4000-8000-000000000001", "status":"FINISHED", "interrupted":false,
             "result":"Durable Cloud final",
@@ -1996,7 +1996,7 @@ fn cursor_cloud_stop_saves_and_acknowledges_terminal_delivery_before_proxy_exit(
         let state_path = directory.join("codex-provider-state.json");
         let saved: Value = serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
         fs::write(&delivery_path, serde_json::to_vec(&json!({
-        "schema":"paperclip.cursor-cloud.terminal-delivery.v1", "threadId":saved["threadId"],
+        "schema":"orchestrator.cursor-cloud.terminal-delivery.v1", "threadId":saved["threadId"],
         "turnId":saved["activeProviderTurnId"], "providerRunId":"run-stopped-fixture",
         "receiptId":"00000000-0000-4000-8000-000000000002", "status":"CANCELLED", "interrupted":true,
         "result":null,
@@ -2087,7 +2087,7 @@ fn cursor_cloud_run_attachment_reopens_the_same_thread_in_a_fresh_sidecar() {
     assert_eq!(
         calls
             .lines()
-            .filter(|line| *line == "paperclip/shutdown")
+            .filter(|line| *line == "orchestrator/shutdown")
             .count(),
         1
     );
@@ -2161,7 +2161,7 @@ fn cursor_cloud_stop_preserves_active_ownership_until_remote_termination_is_conf
     assert_eq!(
         calls
             .lines()
-            .filter(|line| *line == "paperclip/shutdown")
+            .filter(|line| *line == "orchestrator/shutdown")
             .count(),
         2
     );
@@ -2795,7 +2795,7 @@ fn resumes_opencode_after_cold_state_and_artifact_restore_into_a_new_allocation(
     let old_state = root.join("old-controller-and-lease");
     let new_state = root.join("new-controller-and-lease");
     let old_cwd =
-        root.join(".paperclip-workspaces/workspace-1-42fd5504-d7d5-4374-a622-b06335b61e61");
+        root.join(".orchestrator-workspaces/workspace-1-42fd5504-d7d5-4374-a622-b06335b61e61");
     let new_cwd = old_cwd.clone();
     for path in [&account, &old_state, &new_state, &old_cwd, &new_cwd] {
         fs::create_dir_all(path).unwrap();

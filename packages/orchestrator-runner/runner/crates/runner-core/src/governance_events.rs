@@ -186,7 +186,7 @@ pub(crate) fn codex_hook_payload(method: &str, params: &Value) -> Value {
         _ => first_entry(&entries, &["warning"]),
     };
     json!({
-        "schema": "paperclip.hook.v1",
+        "schema": "orchestrator.hook.v1",
         "hookId": codex_hook_run_id(run, text(params.get("turnId"))),
         "event": clip(match text(run.get("eventName")) { "" => "unknown", name => name }, NAME_CHARS),
         "scope": clip(match text(run.get("scope")) { "" => "provider", scope => scope }, NAME_CHARS),
@@ -348,7 +348,7 @@ pub(crate) fn codex_safety_review_payload(method: &str, params: &Value) -> Value
     };
     let target = text(params.get("targetItemId"));
     json!({
-        "schema": "paperclip.safety.review.v1",
+        "schema": "orchestrator.safety.review.v1",
         "reviewId": safe_id(text(params.get("reviewId")), "safety-review"),
         // The native tool execution uses the same stable id for this item.
         "targetExecutionId": if target.is_empty() { Value::Null } else { Value::String(safe_id(target, "execution")) },

@@ -116,7 +116,7 @@ function matchesPublishedEvent(source: unknown, published: unknown) {
  * compare every field semantically. A marker or matching substring alone is not proof.
  */
 function restoreCompactedEvent(chunk: string, source: unknown): unknown {
-  const marker = /\n\[paperclip truncated run log chunk: omitted ([1-9][0-9]*) chars\]\n/g;
+  const marker = /\n\[orchestrator truncated run log chunk: omitted ([1-9][0-9]*) chars\]\n/g;
   const found = marker.exec(chunk);
   if (!found || marker.exec(chunk)) return;
   const omitted = Number(found[1]);

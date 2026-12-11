@@ -9,11 +9,11 @@ const cleanup: string[] = [];
 function makeInstance(prefix: string, instanceId: string) {
   const cwd = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), prefix));
   cleanup.push(cwd);
-  const configDir = path.join(cwd, ".paperclip");
+  const configDir = path.join(cwd, ".orchestrator");
   const configPath = path.join(configDir, "config.json");
   fs.mkdirSync(configDir, { recursive: true });
   fs.writeFileSync(configPath, "{}\n");
-  fs.writeFileSync(path.join(configDir, ".env"), `PAPERCLIP_INSTANCE_ID=${instanceId}\n`);
+  fs.writeFileSync(path.join(configDir, ".env"), `ORCHESTRATOR_INSTANCE_ID=${instanceId}\n`);
   return { cwd, configPath, instanceId };
 }
 
@@ -31,7 +31,7 @@ function makeInstanceRoot(instanceId: string) {
   return { configPath, instanceId };
 }
 
-/** A managed project checkout: a plain clone with no `.paperclip` of its own. */
+/** A managed project checkout: a plain clone with no `.orchestrator` of its own. */
 function makePlainCheckout() {
   const cwd = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "orchestrator-seed-checkout-"));
   cleanup.push(cwd);
@@ -44,8 +44,8 @@ afterEach(() => {
 
 describe("resolveCanonicalWorktreeSeedSource", () => {
   it("returns only the registered base workspace config", () => {
-    const source = makeInstance("paperclip-seed-source-", "source-instance");
-    const target = makeInstance("paperclip-seed-target-", "target-instance");
+    const source = makeInstance("orchestrator-seed-source-", "source-instance");
+    const target = makeInstance("orchestrator-seed-target-", "target-instance");
 
     expect(resolveCanonicalWorktreeSeedSource({
       registeredBaseWorkspaceCwd: source.cwd,
@@ -63,7 +63,7 @@ describe("resolveCanonicalWorktreeSeedSource", () => {
   it("takes the named source when the base workspace carries no config of its own", () => {
     const baseCwd = makePlainCheckout();
     const source = makeInstanceRoot("default");
-    const target = makeInstance("paperclip-seed-target-", "target-instance");
+    const target = makeInstance("orchestrator-seed-target-", "target-instance");
 
     expect(resolveCanonicalWorktreeSeedSource({
       registeredBaseWorkspaceCwd: baseCwd,
@@ -81,10 +81,10 @@ describe("resolveCanonicalWorktreeSeedSource", () => {
 
   it("rejects a dangling config symlink instead of falling back to the named source", () => {
     const baseCwd = makePlainCheckout();
-    fs.mkdirSync(path.join(baseCwd, ".paperclip"), { recursive: true });
-    fs.symlinkSync(path.join(baseCwd, "absent.json"), path.join(baseCwd, ".paperclip", "config.json"));
+    fs.mkdirSync(path.join(baseCwd, ".orchestrator"), { recursive: true });
+    fs.symlinkSync(path.join(baseCwd, "absent.json"), path.join(baseCwd, ".orchestrator", "config.json"));
     const source = makeInstanceRoot("default");
-    const target = makeInstance("paperclip-seed-dangling-target-", "target-instance");
+    const target = makeInstance("orchestrator-seed-dangling-target-", "target-instance");
 
     expect(() => resolveCanonicalWorktreeSeedSource({
       registeredBaseWorkspaceCwd: baseCwd,
@@ -93,15 +93,15 @@ describe("resolveCanonicalWorktreeSeedSource", () => {
       expectedTargetInstanceId: target.instanceId,
       manifestSource: { configPath: source.configPath, instanceId: source.instanceId },
       manifestTargetInstanceId: target.instanceId,
-    })).toThrow(/Registered source Paperclip config does not exist/);
+    })).toThrow(/Registered source Orchestrator config does not exist/);
   });
 
   it("fails closed when the declared config cannot be inspected", () => {
     const baseCwd = makePlainCheckout();
-    // `.paperclip` as a regular file makes lstat report ENOTDIR, not ENOENT.
-    fs.writeFileSync(path.join(baseCwd, ".paperclip"), "not a directory\n");
+    // `.orchestrator` as a regular file makes lstat report ENOTDIR, not ENOENT.
+    fs.writeFileSync(path.join(baseCwd, ".orchestrator"), "not a directory\n");
     const source = makeInstanceRoot("default");
-    const target = makeInstance("paperclip-seed-unreadable-target-", "target-instance");
+    const target = makeInstance("orchestrator-seed-unreadable-target-", "target-instance");
 
     expect(() => resolveCanonicalWorktreeSeedSource({
       registeredBaseWorkspaceCwd: baseCwd,
@@ -113,13 +113,13 @@ describe("resolveCanonicalWorktreeSeedSource", () => {
     })).toThrow(/cannot be inspected \(ENOTDIR\)/);
   });
 
-  it("rejects a dangling .paperclip symlink instead of falling back to the named source", () => {
+  it("rejects a dangling .orchestrator symlink instead of falling back to the named source", () => {
     const baseCwd = makePlainCheckout();
-    // Resolving `.paperclip` fails before the probe reaches config.json, so the config
+    // Resolving `.orchestrator` fails before the probe reaches config.json, so the config
     // entry reports ENOENT even though this workspace is malformed rather than plain.
-    fs.symlinkSync(path.join(baseCwd, "absent-dir"), path.join(baseCwd, ".paperclip"));
+    fs.symlinkSync(path.join(baseCwd, "absent-dir"), path.join(baseCwd, ".orchestrator"));
     const source = makeInstanceRoot("default");
-    const target = makeInstance("paperclip-seed-dangling-parent-target-", "target-instance");
+    const target = makeInstance("orchestrator-seed-dangling-parent-target-", "target-instance");
 
     expect(() => resolveCanonicalWorktreeSeedSource({
       registeredBaseWorkspaceCwd: baseCwd,
@@ -128,16 +128,16 @@ describe("resolveCanonicalWorktreeSeedSource", () => {
       expectedTargetInstanceId: target.instanceId,
       manifestSource: { configPath: source.configPath, instanceId: source.instanceId },
       manifestTargetInstanceId: target.instanceId,
-    })).toThrow(/cannot be inspected \(ENOENT on its \.paperclip symlink target\)/);
+    })).toThrow(/cannot be inspected \(ENOENT on its \.orchestrator symlink target\)/);
   });
 
-  it("takes the named source when .paperclip is a symlink to a directory with no config", () => {
+  it("takes the named source when .orchestrator is a symlink to a directory with no config", () => {
     const baseCwd = makePlainCheckout();
     const linked = path.join(baseCwd, "linked-config-dir");
     fs.mkdirSync(linked, { recursive: true });
-    fs.symlinkSync(linked, path.join(baseCwd, ".paperclip"));
+    fs.symlinkSync(linked, path.join(baseCwd, ".orchestrator"));
     const source = makeInstanceRoot("default");
-    const target = makeInstance("paperclip-seed-linked-empty-target-", "target-instance");
+    const target = makeInstance("orchestrator-seed-linked-empty-target-", "target-instance");
 
     const resolved = resolveCanonicalWorktreeSeedSource({
       registeredBaseWorkspaceCwd: baseCwd,
@@ -154,7 +154,7 @@ describe("resolveCanonicalWorktreeSeedSource", () => {
 
   it("fails closed when the base workspace carries no config and none is named", () => {
     const baseCwd = makePlainCheckout();
-    const target = makeInstance("paperclip-seed-unnamed-target-", "target-instance");
+    const target = makeInstance("orchestrator-seed-unnamed-target-", "target-instance");
 
     expect(() => resolveCanonicalWorktreeSeedSource({
       registeredBaseWorkspaceCwd: baseCwd,
@@ -162,11 +162,11 @@ describe("resolveCanonicalWorktreeSeedSource", () => {
       expectedTargetInstanceId: target.instanceId,
       manifestSource: { configPath: target.configPath, instanceId: target.instanceId },
       manifestTargetInstanceId: target.instanceId,
-    })).toThrow(/no Paperclip config of its own/);
+    })).toThrow(/no Orchestrator config of its own/);
   });
 
   it("fails closed without registration and when source equals target", () => {
-    const target = makeInstance("paperclip-seed-same-target-", "target-instance");
+    const target = makeInstance("orchestrator-seed-same-target-", "target-instance");
     const diagnostic = { configPath: target.configPath, instanceId: target.instanceId };
 
     expect(() => resolveCanonicalWorktreeSeedSource({

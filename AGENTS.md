@@ -61,7 +61,7 @@ See [`rules/README.md`](rules/README.md) for rule authoring and Greptile setup.
 - `packages/plugins/`: plugin system packages
 - `packages/skills-catalog/`: app-shipped skills catalog (`@cockpit-orchestrator/skills-catalog`)
 - `packages/teams-catalog/`: app-shipped teams catalog (`@cockpit-orchestrator/teams-catalog`)
-- `cli/`: `paperclipai` CLI package (published bin, agent-facing commands)
+- `cli/`: `cockpit-orchestrator` CLI package (published bin, agent-facing commands)
 - `skills/`: Orchestrator runtime/operational skills (not part of the app catalog)
 - `doc/`: operational and product docs
 
@@ -126,17 +126,17 @@ If you change schema/API behavior, update all impacted layers:
 Prefer additive updates. Keep `doc/SPEC.md` and `doc/SPEC-implementation.md` aligned.
 
 5. Keep repo plan docs dated and centralized.
-When you are creating a plan file in the repository itself, new plan documents belong in `doc/plans/` and should use `YYYY-MM-DD-slug.md` filenames. This does not replace Orchestrator issue planning: if an Orchestrator issue asks for a plan, update the issue `plan` document per the `paperclip` skill instead of creating a repo markdown file.
+When you are creating a plan file in the repository itself, new plan documents belong in `doc/plans/` and should use `YYYY-MM-DD-slug.md` filenames. This does not replace Orchestrator issue planning: if an Orchestrator issue asks for a plan, update the issue `plan` document per the `orchestrator` skill instead of creating a repo markdown file.
 
 6. Attach inspectable generated artifacts.
-When your task produces a user-inspectable deliverable file, follow the Orchestrator skill's "Generated Artifacts and Work Products" workflow before final disposition. In this repo, prefer the self-contained skill helper at `skills/paperclip/scripts/paperclip-upload-artifact.sh` so the file is available through the Orchestrator API, create/update an artifact work product when the file is the deliverable, link the uploaded artifact in the final issue comment, and then set status. Do not rely on local filesystem paths as the only access path. If an important file intentionally remains workspace-only, create/update a work product with `metadata.resourceRef.kind: "workspace_file"` and a workspace-relative path, then name that work product and path in the final comment. Treat browse/search as a fallback for recovering workspace files, not the preferred deliverable path. See `doc/AGENT-ARTIFACTS.md` for details and `.mp4`/`.webm` examples.
+When your task produces a user-inspectable deliverable file, follow the Orchestrator skill's "Generated Artifacts and Work Products" workflow before final disposition. In this repo, prefer the self-contained skill helper at `skills/orchestrator/scripts/orchestrator-upload-artifact.sh` so the file is available through the Orchestrator API, create/update an artifact work product when the file is the deliverable, link the uploaded artifact in the final issue comment, and then set status. Do not rely on local filesystem paths as the only access path. If an important file intentionally remains workspace-only, create/update a work product with `metadata.resourceRef.kind: "workspace_file"` and a workspace-relative path, then name that work product and path in the final comment. Treat browse/search as a fallback for recovering workspace files, not the preferred deliverable path. See `doc/AGENT-ARTIFACTS.md` for details and `.mp4`/`.webm` examples.
 
 7. Name the three data paths correctly.
 This repo has three separate data paths. Do not confuse them. Match a change to a path by its file path, not by the word "observability" or "telemetry" alone.
 
 - **Telemetry** is the Orchestrator first-party event system. It is opt-out and it sends data to an Orchestrator endpoint by default. Its paths are:
   - `packages/shared/src/telemetry/`
-  - the generated contract `packages/shared/src/telemetry/generated/paperclip-telemetry.ts`
+  - the generated contract `packages/shared/src/telemetry/generated/orchestrator-telemetry.ts`
   - each caller of `packages/shared/src/telemetry/events.ts` or `packages/shared/src/telemetry/client.ts`
 - **Observability** is the OpenTelemetry trace path. An operator must set an OTLP endpoint. Until an operator sets the endpoint, the tracer is a no-operation. Its paths are:
   - `server/src/instrumentation.ts`
@@ -205,7 +205,7 @@ Structural checks are not production acceptance.
 Prepare a new or updated worktree with `node scripts/agent-preflight.mjs` instead of running
 `pnpm install`, the Runner build and `build:rust` by hand. It skips unchanged
 steps and reuses other worktrees' Runner builds, debug binaries and third-party
-crates from a content-keyed cache in `~/.cache/paperclip/agent-build`. Do not
+crates from a content-keyed cache in `~/.cache/orchestrator/agent-build`. Do not
 share `CARGO_TARGET_DIR` between worktrees. See "Agent worktree preflight" in
 `doc/DEVELOPING.md`.
 

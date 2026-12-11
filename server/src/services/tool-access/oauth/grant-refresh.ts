@@ -180,7 +180,7 @@ export function createOAuthGrantRefresh(db: Db, { now, store, leases, currentClo
                 ? { actorType: "user", actorId: grant.subjectUserId }
                 : input.actor;
             const oauthUpdates = {
-                strategy: "paperclip_cloud_connector",
+                strategy: "orchestrator_cloud_connector",
                 accessTokenExpiresAt: credentials.accessTokenExpiresAt,
                 scopes: credentials.scopes,
                 tokenType: credentials.tokenType,

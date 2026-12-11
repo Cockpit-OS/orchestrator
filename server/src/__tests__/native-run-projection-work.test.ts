@@ -48,7 +48,7 @@ describe("committed native run projection lifecycle", () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), "native-run-projection-"));
     process.env.WORKSPACE_OPERATION_LOG_BASE_PATH = root;
-    const external = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_RUN_PROJECTION_TEST_DATABASE_URL");
+    const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_NATIVE_RUN_PROJECTION_TEST_DATABASE_URL");
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("native-run-projection-");
     db = createDb(external ?? temporary!.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Result commits", issuePrefix: `RC${randomUUID().slice(0, 6)}` });
@@ -93,7 +93,7 @@ describe("committed native run projection lifecycle", () => {
     const runId = randomUUID(), issueId = randomUUID(), contractId = randomUUID(), sourceInstanceId = randomUUID();
     await db.insert(issues).values({ id: issueId, companyId, title: "Commit accepted work", status: "in_progress", assigneeAgentId: agentId });
     await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "result-worker-v1", risk: matchesCompletionClaim ? "low" : "standard",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "result-worker-v1", risk: matchesCompletionClaim ? "low" : "standard",
       completionAuthority: matchesCompletionClaim ? "agent_claim_policy" : "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: matchesCompletionClaim ? CONTROL_PLANE_CONFORMANCE_RESULT.completionClaim.contractRevision : "result-worker-v1", objective: "Finish", criteria: [{ id: "objective", requirement: "Complete the task" }] },
       canonicalSha256: contractId, createdByActorType: "system", createdByActorId: "test" });
@@ -553,8 +553,8 @@ describe("committed native run projection lifecycle", () => {
   it.each(["restore", "worktree"])("respects %s suppression through the public heartbeat registration", async mode => {
     const binding = await accepted();
     await finalizeNativeRun({ db, runId: binding.runId, workspaceFinalizeStatus: "succeeded" });
-    const runtimeEnv = mode === "restore" ? { PAPERCLIP_DATABASE_RESTORE_IN_PROGRESS: "true" }
-      : { PAPERCLIP_IN_WORKTREE: "true", PAPERCLIP_INSTANCE_ID: "projection-suppression-test" };
+    const runtimeEnv = mode === "restore" ? { ORCHESTRATOR_DATABASE_RESTORE_IN_PROGRESS: "true" }
+      : { ORCHESTRATOR_IN_WORKTREE: "true", ORCHESTRATOR_INSTANCE_ID: "projection-suppression-test" };
     const settings = instanceSettingsService(db, { runtimeEnv });
     if (mode === "worktree") await settings.updateExperimental({ enableWorktreeRunExecution: false });
     coordinator = createDeliveryWorkCoordinator({ owner: db, canRun: () => admitted, canReconcile: () => admitted,
@@ -682,7 +682,7 @@ describe("committed native run projection lifecycle", () => {
       const [wake] = await db.insert(agentWakeupRequests).values({ companyId, agentId, source: "automation",
         triggerDetail: "system", reason: "issue_commented", status: "deferred_issue_execution",
         requestedByActorType: "user", requestedByActorId: commenter,
-        payload: { issueId: binding.issueId, commentId: latest, _paperclipWakeContext: {
+        payload: { issueId: binding.issueId, commentId: latest, _orchestratorWakeContext: {
           issueId: binding.issueId, taskId: binding.issueId, commentId: latest, wakeCommentId: latest,
           wakeCommentIds: ids, wakeReason: "issue_commented", source: "issue.comment" } },
       }).returning();
@@ -698,8 +698,8 @@ describe("committed native run projection lifecycle", () => {
     // that its turn received it.
     async function steer(binding: Awaited<ReturnType<typeof seed>>, wakeId: string, commentId: string) {
       const wake = await readWake(wakeId);
-      const remaining = (wake.payload as { _paperclipWakeContext: { wakeCommentIds: string[] } })
-        ._paperclipWakeContext.wakeCommentIds.filter(id => id !== commentId);
+      const remaining = (wake.payload as { _orchestratorWakeContext: { wakeCommentIds: string[] } })
+        ._orchestratorWakeContext.wakeCommentIds.filter(id => id !== commentId);
       await db.update(agentWakeupRequests).set({ payload: withQueuedCommentIdsInWakePayload(wake.payload, remaining) })
         .where(eq(agentWakeupRequests.id, wakeId));
       const run = await read(binding.runId);

@@ -89,7 +89,7 @@ vi.mock("../services/company-import-transfers.js", async (importOriginal) => {
   };
 });
 
-const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_IMPORT_TRANSFER_TEST_DATABASE_URL");
+const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_IMPORT_TRANSFER_TEST_DATABASE_URL");
 const embeddedPostgresSupport = externalTestDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported
   ? describe
@@ -190,7 +190,7 @@ function buildFixtureZip(): Buffer {
       "COMPANY.md": `---\nname: Chunked Import ${zipSeq}\n---\n`,
       "agents/ceo/AGENTS.md": "---\nname: CEO\n---\n",
     },
-    "paperclip",
+    "orchestrator",
   );
 }
 
@@ -745,7 +745,7 @@ describeEmbeddedPostgres("company import transfer routes", () => {
     // caller can find the earlier import instead of reading it as data loss.
     mockCompanyService.getById.mockResolvedValue({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAPA",
     });
     const redeclared = await request(app).post("/api/companies/import/transfers").send(body);
@@ -754,7 +754,7 @@ describeEmbeddedPostgres("company import transfer routes", () => {
     expect(redeclared.body.alreadyCompleted).toBe(true);
     expect(redeclared.body.missingParts).toEqual([]);
     expect(mockCompanyService.getById).toHaveBeenCalledWith(companyId);
-    expect(redeclared.body.company).toEqual({ id: companyId, name: "Paperclip", issuePrefix: "PAPA" });
+    expect(redeclared.body.company).toEqual({ id: companyId, name: "Orchestrator", issuePrefix: "PAPA" });
 
     // A company deleted since the apply (or an attach that never happened)
     // degrades to company: null, never a 500.

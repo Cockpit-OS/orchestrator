@@ -97,7 +97,7 @@ describeEmbeddedPostgres("export fidelity counts", () => {
     await db.insert(issueLabels).values([{ issueId, labelId, companyId }]);
 
     const report = buildExportFidelityReport(companyId, await collectExportFidelityCounts(db, companyId));
-    expect(report.schema).toBe("paperclip-export-fidelity-v1");
+    expect(report.schema).toBe("orchestrator-export-fidelity-v1");
     expect(report.companyId).toBe(companyId);
     // Labels travel in the bundle now, so their counts stay informational.
     expect(report.counts.labelDefinitions).toBe(1);
@@ -109,7 +109,7 @@ describeEmbeddedPostgres("export fidelity counts", () => {
   async function seedCompany(companyId: string) {
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });

@@ -36,8 +36,8 @@ describe.skipIf(!recoveryPostgresSupport.supported)("subtask in a project that a
 
   beforeAll(async () => {
     root = await realpath(await mkdtemp(path.join(tmpdir(), "subtask-acquired-repository-")));
-    vi.stubEnv("PAPERCLIP_HOME", path.join(root, "home"));
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "01234567890123456789012345678901");
+    vi.stubEnv("ORCHESTRATOR_HOME", path.join(root, "home"));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "01234567890123456789012345678901");
     temporary = await startRecoveryPostgres("subtask-acquired-repository-");
     db = createDb(temporary.connectionString);
     await instanceSettingsService(db).updateExperimental({ enableIsolatedWorkspaces: true });

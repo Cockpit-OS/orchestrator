@@ -163,7 +163,7 @@ describe("idle sleep admission and local work", () => {
   });
 });
 
-const externalDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_IDLE_SLEEP_SAFETY_TEST_DATABASE_URL");
+const externalDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_IDLE_SLEEP_SAFETY_TEST_DATABASE_URL");
 const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 if (!support.supported) console.warn(`Skipping idle sleep Postgres tests: ${support.reason}`);
 (support.supported ? describe : describe.skip)("idle sleep durable work", () => {
@@ -190,8 +190,8 @@ if (!support.supported) console.warn(`Skipping idle sleep Postgres tests: ${supp
   }
 
   it.each(["true", "false"])("lets optional conversion retries sleep with package storage %s", async enabled => {
-    const previous = process.env.PAPERCLIP_SKILL_PACKAGE_STORAGE_ENABLED;
-    process.env.PAPERCLIP_SKILL_PACKAGE_STORAGE_ENABLED = enabled;
+    const previous = process.env.ORCHESTRATOR_SKILL_PACKAGE_STORAGE_ENABLED;
+    process.env.ORCHESTRATOR_SKILL_PACKAGE_STORAGE_ENABLED = enabled;
     try {
       const { companyId } = await seed();
       const [skill] = await db.insert(companySkills).values({ companyId, key: "legacy", slug: "legacy", name: "Legacy", markdown: "original" }).returning();
@@ -201,8 +201,8 @@ if (!support.supported) console.warn(`Skipping idle sleep Postgres tests: ${supp
         fileInventory: [{ path: "SKILL.md", kind: "skill", content: "original" }], migrationAt: new Date(0) });
       expect(await read()).toEqual(none);
     } finally {
-      if (previous === undefined) delete process.env.PAPERCLIP_SKILL_PACKAGE_STORAGE_ENABLED;
-      else process.env.PAPERCLIP_SKILL_PACKAGE_STORAGE_ENABLED = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_SKILL_PACKAGE_STORAGE_ENABLED;
+      else process.env.ORCHESTRATOR_SKILL_PACKAGE_STORAGE_ENABLED = previous;
     }
   });
 

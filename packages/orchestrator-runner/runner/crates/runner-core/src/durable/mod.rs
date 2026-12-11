@@ -32,7 +32,7 @@ const ORCHESTRATOR_PRP_NAME_ENV: &str = "ORCHESTRATOR_RUNNER_PRP_NAME";
 pub const PROTOCOL_MIN_VERSION: u64 = 1;
 pub const PROTOCOL_VERSION: u64 = 3;
 pub const BOOTSTRAP_TICKET_ENV: &str = "ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET";
-const LEGACY_BOOTSTRAP_TICKET_ENV: &str = "PAPERCLIP_RUNNER_BOOTSTRAP_TICKET";
+const LEGACY_BOOTSTRAP_TICKET_ENV: &str = "ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET";
 const MAX_OUTBOX_BYTES: usize = 512 * 1024 * 1024;
 const MAX_FRAME_BYTES: usize = 16 * 1024 * 1024;
 
@@ -208,7 +208,7 @@ impl AcpxLaunchProfile {
             update(&mut digest, artifact.sha256.as_bytes());
         }
         if let Some(admission) = &self.candidate_admission {
-            update(&mut digest, b"paperclip.acpx-candidate-admission.v1");
+            update(&mut digest, b"orchestrator.acpx-candidate-admission.v1");
             update(
                 &mut digest,
                 &serde_json::to_vec(admission).map_err(|_| {

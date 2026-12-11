@@ -47,7 +47,7 @@ import { recoveryService } from "../services/recovery/service.js";
 import { issueService } from "../services/issues.js";
 
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_EXTERNAL_CONVERSATION_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_EXTERNAL_CONVERSATION_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("Slack conversation idle lifecycle", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
@@ -331,8 +331,8 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     });
     it.each(["restore", "worktree"])("preserves %s suppression and activation", async mode => {
       const f = await fixture();
-      const runtimeEnv = mode === "restore" ? { PAPERCLIP_DATABASE_RESTORE_IN_PROGRESS: "true" }
-        : { PAPERCLIP_IN_WORKTREE: "true", PAPERCLIP_INSTANCE_ID: "conversation-settlement-test" };
+      const runtimeEnv = mode === "restore" ? { ORCHESTRATOR_DATABASE_RESTORE_IN_PROGRESS: "true" }
+        : { ORCHESTRATOR_IN_WORKTREE: "true", ORCHESTRATOR_INSTANCE_ID: "conversation-settlement-test" };
       const settings = instanceSettingsService(db, { runtimeEnv });
       if (mode === "worktree") await settings.updateExperimental({ enableWorktreeRunExecution: false });
       vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"], shouldAdvanceTime: true });
@@ -392,7 +392,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
         kind: "failed_run_retry", providerActionId: actionId, status: "failed", payload: { issueId: f.issueId } });
       await db.insert(agentWakeupRequests).values({ id: wakeId, companyId: f.companyId, agentId: f.agentId, source: "on_demand",
         reason: "task_retry", status: "deferred_issue_execution", payload: { issueId: f.issueId, taskRetry: {
-          schema: "paperclip.task-retry.v1", generationId: wakeId, sourceRunId: f.runId, actorId: "local-board",
+          schema: "orchestrator.task-retry.v1", generationId: wakeId, sourceRunId: f.runId, actorId: "local-board",
           strategy: "evaluate", chatActionId: actionId } } });
       await start(); await flush(); await quiet();
       await reconcileTaskChatRetryReceipts(db);

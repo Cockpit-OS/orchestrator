@@ -12,9 +12,9 @@ import { OrchestratorRunnerToolAuthority } from "../services/native-runtime/orch
 const support = await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("task workspace API and native semantic authority", () => {
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
-  const originalSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
-  beforeAll(async () => { process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID(); server = await startRunnerApiTestServer(); }, 60_000);
-  afterAll(async () => { await server?.close(); if (originalSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET; else process.env.PAPERCLIP_AGENT_JWT_SECRET = originalSecret; });
+  const originalSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+  beforeAll(async () => { process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID(); server = await startRunnerApiTestServer(); }, 60_000);
+  afterAll(async () => { await server?.close(); if (originalSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET; else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = originalSecret; });
   it("prepares a repository through native JWT authority for the local board and rechecks revoked access", async () => {
     const f = await server.fixture({ disableWakeOnDemand: true });
     await server.db.insert(authUsers).values({ id: "local-board", name: "Local Board", email: "local-board@example.invalid",

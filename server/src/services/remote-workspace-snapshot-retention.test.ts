@@ -19,8 +19,8 @@ import { idleWorkSnapshot } from "./task-admission.js";
 import { issueRecoveryActionService } from "./issue-recovery-actions.js";
 import { notifyRemoteWorkspaceSnapshots, registerRemoteWorkspaceSnapshotRetentionWork, remoteWorkspaceSnapshotRetentionService } from "./remote-workspace-snapshot-retention.js";
 
-const historyUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_HISTORY_TEST_DATABASE_URL");
-const url = historyUrl ?? process.env.PAPERCLIP_TEST_DATABASE_URL;
+const historyUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_HISTORY_TEST_DATABASE_URL");
+const url = historyUrl ?? process.env.ORCHESTRATOR_TEST_DATABASE_URL;
 if (!historyUrl && url && !/^remote_workspace_[a-z_]*test$/.test(new URL(url).pathname.slice(1))) throw new Error("Disposable remote_workspace_*test database required");
 const support = url ? { supported: true } : await getEmbeddedPostgresTestSupport();
 

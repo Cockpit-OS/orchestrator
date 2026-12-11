@@ -303,7 +303,7 @@ export async function testEnvironment(
           ? `Detected Claude Code ${detectedCliVersion}.`
           : "Could not determine the installed Claude Code version.",
         hint: targetIsSandbox && command === "claude"
-          ? "Paperclip could not prepare a compatible Claude runtime. Retry connecting."
+          ? "Orchestrator could not prepare a compatible Claude runtime. Retry connecting."
           : "Upgrade Claude Code or restore the default ACP lane, then retry the Test.",
       });
     }

@@ -4,7 +4,7 @@ description: >
   Discover the pull requests this Orchestrator instance opened (never community
   contributions), report what each is for and how confident we are that it is
   merge-ready, and automatically drive the non-ready ones back to green with
-  /prepare-paperclip-pr — without ever merging.
+  /prepare-orchestrator-pr — without ever merging.
 compatibility: Requires Node.js 20+, gh authenticated for GitHub read access, and Orchestrator run credentials.
 allowed-tools: Bash(node:*) Bash(gh:*) Bash(curl:*)
 ---
@@ -21,7 +21,7 @@ By default the workflow gardens only pull requests authored by this instance's G
 
 - **Never merge, approve, or close a pull request.**
 - **Never instruct another person or agent to merge, approve, or close a pull request.**
-- **Never garden, comment on, or run `/prepare-paperclip-pr` against a community PR.** Only PRs from the Stage A author allowlist are actionable.
+- **Never garden, comment on, or run `/prepare-orchestrator-pr` against a community PR.** Only PRs from the Stage A author allowlist are actionable.
 - Never use mutating `gh` commands or mutating GitHub API requests. The scripts only use `gh pr view` and read-only `gh api` GET requests.
 - Draft pull requests are report-only. Do not post gardening comments for drafts.
 - Comment only on existing originating issues. Never create a gardening issue per pull request.
@@ -38,7 +38,7 @@ By default the workflow gardens only pull requests authored by this instance's G
 - `--cooldown-hours <N>`: repeat-gardening cooldown, default `48`.
 - `--max-rounds <N>`: maximum gardening rounds per PR, default `3`.
 
-Use a run-owned directory such as `$PAPERCLIP_RUN_SCRATCH_DIR/pr-gardening` for generated files.
+Use a run-owned directory such as `$ORCHESTRATOR_RUN_SCRATCH_DIR/pr-gardening` for generated files.
 
 ## Stage A — Discover Candidates
 
@@ -85,11 +85,11 @@ For each branch, process one branch at a time and do this serially:
 
 Never fan out follow-up task creation in parallel. Do not issue concurrent `POST /api/companies/:companyId/issues` calls for create-PR or prepare-PR tasks. After P1's issue-create idempotency support is available, every create-PR follow-up task creation must include `idempotencyKey: "pr-gardening:create-pr:{branch}"` and every prepare-PR task `idempotencyKey: "pr-gardening:prepare-pr:{owner/repo}#{number}"`.
 
-## Stage C — Drive Our PRs to Ready with /prepare-paperclip-pr
+## Stage C — Drive Our PRs to Ready with /prepare-orchestrator-pr
 
 Skip this stage in `--dry-run` mode and for `ready` or `report_only` entries.
 
-Every `needs_gardening` PR here was opened by this instance (Stage A guarantees it), so do not just report — actively get it merge-ready by running the `/prepare-paperclip-pr` skill against it. Process PRs one at a time:
+Every `needs_gardening` PR here was opened by this instance (Stage A guarantees it), so do not just report — actively get it merge-ready by running the `/prepare-orchestrator-pr` skill against it. Process PRs one at a time:
 
 1. **Cooldown and rounds.** Locate the `originatingIssue` from `candidates.json` (selection priority: issue carrying the exact PR URL as a `pull_request` work product; then issue whose comment mentions the PR; then most recently active mentioning issue). Fetch its comments and search for the marker:
 
@@ -101,15 +101,15 @@ Every `needs_gardening` PR here was opened by this instance (Stage A guarantees 
 
 2. **Deduplicate.** Search open Orchestrator issues for the PR number/branch. If an equivalent open prepare-PR task already exists, reuse it with a concise status comment instead of creating another (see the deduplication section above).
 
-3. **Run the prepare skill.** Create one focused child task per PR assigned to a coder agent (prefer CodexCoder) instructing it to run `/prepare-paperclip-pr` for that PR — include the PR URL, branch, current head SHA, and the exact machine-detected `reasons[]` from `readiness.json`. If you are the gardener and already have the PR's branch checked out in a worktree, you may run `/prepare-paperclip-pr` directly instead of delegating. Either way, the prepare work must never merge, approve, or close the PR.
+3. **Run the prepare skill.** Create one focused child task per PR assigned to a coder agent (prefer CodexCoder) instructing it to run `/prepare-orchestrator-pr` for that PR — include the PR URL, branch, current head SHA, and the exact machine-detected `reasons[]` from `readiness.json`. If you are the gardener and already have the PR's branch checked out in a worktree, you may run `/prepare-orchestrator-pr` directly instead of delegating. Either way, the prepare work must never merge, approve, or close the PR.
 
-4. **Leave the marker comment.** Comment on the originating issue with the marker above, the current head SHA, the copied `reasons[]`, the round counter, and a link to the prepare task. Use `POST /api/issues/:issueId/comments` with `X-Paperclip-Run-Id`. Include `resume: true` when the issue is terminal so the comment creates a live continuation.
+4. **Leave the marker comment.** Comment on the originating issue with the marker above, the current head SHA, the copied `reasons[]`, the round counter, and a link to the prepare task. Use `POST /api/issues/:issueId/comments` with `X-Orchestrator-Run-Id`. Include `resume: true` when the issue is terminal so the comment creates a live continuation.
 
 Suggested body:
 
 ```markdown
-<!-- pr-gardening:paperclipai/paperclip#1234 -->
-Gardening: dispatched `/prepare-paperclip-pr` for https://github.com/paperclipai/paperclip/pull/1234 via PAP-XXXX.
+<!-- pr-gardening:Cockpit-OS/orchestrator#1234 -->
+Gardening: dispatched `/prepare-orchestrator-pr` for https://github.com/paperclipai/paperclip/pull/1234 via PAP-XXXX.
 
 Current-head verification at `abc123` found:
 - failing check: test
@@ -131,13 +131,13 @@ Do not archive PRs that are merely `ready`, closed without merging, draft, pendi
 After a successful archive, leave a standard gardening marker comment on the originating issue that names the archived issue and merged PR:
 
 ```markdown
-<!-- pr-gardening:paperclipai/paperclip#1234 -->
+<!-- pr-gardening:Cockpit-OS/orchestrator#1234 -->
 Inbox tidy-up: archived [PAP-310](/PAP/issues/PAP-310) from the responsible user's inbox after confirming https://github.com/paperclipai/paperclip/pull/1234 merged at current head `abc123`.
 
 This archive is audited and reversible; later issue activity may resurface the item.
 ```
 
-Use `POST /api/issues/:issueId/comments` and include `X-Paperclip-Run-Id` on both the archive and comment requests. In `--dry-run`, report the archive and marker comment that would have been written, but perform neither mutation.
+Use `POST /api/issues/:issueId/comments` and include `X-Orchestrator-Run-Id` on both the archive and comment requests. In `--dry-run`, report the archive and marker comment that would have been written, but perform neither mutation.
 
 ## Stage E — Monitor to Termination
 

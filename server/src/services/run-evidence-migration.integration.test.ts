@@ -25,8 +25,8 @@ import { compactRunLogChunk } from "./heartbeat/run-log.js";
 import { getRunLogStore, openLegacyRunLogForMigration } from "./run-log-store.js";
 import { readRecoverableRunLog } from "./native-runtime/native-run-log-recovery.js";
 
-const endpoint = process.env.PAPERCLIP_LOG_TEST_S3_ENDPOINT;
-const databaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_RUN_EVIDENCE_MIGRATION_DATABASE_URL");
+const endpoint = process.env.ORCHESTRATOR_LOG_TEST_S3_ENDPOINT;
+const databaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_RUN_EVIDENCE_MIGRATION_DATABASE_URL");
 describe.skipIf(!endpoint || !databaseUrl)("run evidence migration (Postgres and S3)", () => {
   let db: Db, client: S3Client, bucket: string, directory: string;
   const schema = `migration_${randomUUID().replaceAll("-", "")}`;
@@ -50,17 +50,17 @@ describe.skipIf(!endpoint || !databaseUrl)("run evidence migration (Postgres and
       byte_count bigint not null default 0, digest text, reason text, requested_by text not null, expires_at timestamptz not null,
       deleted_at timestamptz, created_at timestamptz not null default now(), updated_at timestamptz not null default now())`);
     directory = await fs.mkdtemp(path.join(os.tmpdir(), "evidence-migration-"));
-    vi.stubEnv("PAPERCLIP_CONFIG", path.join(directory, "config.json"));
+    vi.stubEnv("ORCHESTRATOR_CONFIG", path.join(directory, "config.json"));
     vi.stubEnv("RUN_LOG_BASE_PATH", path.join(directory, "logs"));
     vi.stubEnv("PROVIDER_TRACE_BASE_PATH", path.join(directory, "traces"));
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "b".repeat(64));
-    vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "s3");
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_ENDPOINT", endpoint!);
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_REGION", "us-east-1");
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_PREFIX", "");
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_FORCE_PATH_STYLE", "true");
-    bucket = `paperclip-migration-test-${randomUUID()}`;
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_BUCKET", bucket);
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "b".repeat(64));
+    vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "s3");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_ENDPOINT", endpoint!);
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_REGION", "us-east-1");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_PREFIX", "");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_FORCE_PATH_STYLE", "true");
+    bucket = `orchestrator-migration-test-${randomUUID()}`;
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_BUCKET", bucket);
     client = new S3Client({
       endpoint,
       region: "us-east-1",
@@ -118,10 +118,10 @@ describe.skipIf(!endpoint || !databaseUrl)("run evidence migration (Postgres and
     vi.stubEnv("RUN_LOG_S3_REGION", "us-east-1");
     vi.stubEnv("RUN_LOG_S3_FORCE_PATH_STYLE", "true");
     vi.stubEnv("RUN_LOG_S3_PREFIX", "run-logs");
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "false");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "false");
     const options = { apply: true, companyId, kinds: ["log"] as const, preserveHistoricalFiles: true };
     await expect(migrateRunEvidence(db, options)).rejects.toThrow("historical_log_archive_requires_offline_migration");
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "true");
     const active = randomUUID();
     // A different company's active execution must also block offline archival.
     await db.execute(sql`insert into heartbeat_runs(id,company_id,agent_id,status) values(${active},${randomUUID()},${randomUUID()},'running')`);
@@ -161,7 +161,7 @@ describe.skipIf(!endpoint || !databaseUrl)("run evidence migration (Postgres and
       ["mirror", "mirror_completeness_unproven"]]) {
       expect(result.items.find(item => item.id === runs.get(name!)!.id)).toMatchObject({ state: "blocked", reason });
     }
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "false");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "false");
     // A source that changes after it was opened cannot be published as a stable archive.
     const sourceRun = runs.get("wrong-digest")!;
     const source = await openLegacyRunLogForMigration(sourceRun.ref);
@@ -171,7 +171,7 @@ describe.skipIf(!endpoint || !databaseUrl)("run evidence migration (Postgres and
     await expect(source.assertUnchanged()).rejects.toThrow("legacy_log_source_changed");
   });
   it("fails the offline page if new execution appears during publication, and resumes verified history", async () => {
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "true");
     const companyId = randomUUID(), agentId = randomUUID(), runId = randomUUID(), activeId = randomUUID();
     const logRef = `${companyId}/${agentId}/${runId}.ndjson`, bytes = "old unfinished history";
     await fs.mkdir(path.dirname(path.join(directory, "logs", logRef)), { recursive: true });
@@ -195,7 +195,7 @@ describe.skipIf(!endpoint || !databaseUrl)("run evidence migration (Postgres and
       await db.execute(sql`delete from heartbeat_runs where id=${activeId}`);
     }
     expect((await migrateRunEvidence(db, options)).items).toEqual([]);
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "false");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "false");
   });
   it("preserves exact historical bytes and expiry, while refusing active/missing/corrupt sources", async () => {
     const company = randomUUID(),
@@ -406,7 +406,7 @@ describe.skipIf(!endpoint || !databaseUrl)("run evidence migration (Postgres and
         payload: { text: "large tool result ".repeat(12_000) },
       };
       const chunk = compactRunLogChunk(formatNativeRunLogEvent(event));
-      expect(chunk).toContain("paperclip truncated run log chunk");
+      expect(chunk).toContain("orchestrator truncated run log chunk");
       expect(() => JSON.parse(chunk)).toThrow();
       const bytes = Buffer.from(
         `${JSON.stringify({ ts: "then", seq: 1, stream: "stdout", chunk })}\n`,

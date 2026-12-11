@@ -138,7 +138,7 @@ const ENDPOINTS: Record<OrchestratorCloudConnectorOperation, string> = {
   "event-lease": "/v1/connector/events/lease",
   "event-ack": "/v1/connector/events/ack",
 };
-const JWS_TYP = "paperclip-cloud-connector-request+jwt";
+const JWS_TYP = "orchestrator-cloud-connector-request+jwt";
 const SEAL_ALGORITHM = "X25519-HKDF-SHA256-A256GCM";
 const AES_TAG_BYTES = 16;
 const RAW_PRIVATE_KEY_BYTES = 32;
@@ -216,23 +216,23 @@ export function orchestratorCloudConnectorConfigFromEnv(
 ): OrchestratorCloudConnectorConfig | null {
   const localIdentity = loadOrchestratorCloudConnectorIdentity();
   const legacyConfigured = [
-    env.PAPERCLIP_ID_CONNECTOR_INSTANCE_ID,
-    env.PAPERCLIP_ID_CONNECTOR_SIGN_PRIVATE_KEY,
-    env.PAPERCLIP_ID_CONNECTOR_SEAL_PRIVATE_KEY,
-    env.PAPERCLIP_ID_CONNECTOR_ENVIRONMENT,
-    env.PAPERCLIP_ID_CONNECTOR_BASE_URL,
+    env.ORCHESTRATOR_ID_CONNECTOR_INSTANCE_ID,
+    env.ORCHESTRATOR_ID_CONNECTOR_SIGN_PRIVATE_KEY,
+    env.ORCHESTRATOR_ID_CONNECTOR_SEAL_PRIVATE_KEY,
+    env.ORCHESTRATOR_ID_CONNECTOR_ENVIRONMENT,
+    env.ORCHESTRATOR_ID_CONNECTOR_BASE_URL,
   ].some((value) => Boolean(value?.trim()));
-  const managedInstanceId = env.PAPERCLIP_CLOUD_CONNECTOR_INSTANCE_ID?.trim();
-  const managedSignPrivateKey = env.PAPERCLIP_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY?.trim();
-  const managedSealPrivateKey = env.PAPERCLIP_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY?.trim();
-  const managedEnvironment = env.PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT?.trim();
+  const managedInstanceId = env.ORCHESTRATOR_CLOUD_CONNECTOR_INSTANCE_ID?.trim();
+  const managedSignPrivateKey = env.ORCHESTRATOR_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY?.trim();
+  const managedSealPrivateKey = env.ORCHESTRATOR_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY?.trim();
+  const managedEnvironment = env.ORCHESTRATOR_CLOUD_CONNECTOR_ENVIRONMENT?.trim();
   const hasManagedIdentityOverride = [managedInstanceId, managedSignPrivateKey, managedSealPrivateKey]
     .some(Boolean);
   const localStatus = hasManagedIdentityOverride ? null : orchestratorCloudConnectorEnrollmentStatus(env);
   const hasActiveLocalIdentity = localIdentity?.status === "active" && localStatus?.configured === true;
   if (!hasManagedIdentityOverride && !hasActiveLocalIdentity && legacyConfigured) {
     throw new OrchestratorCloudConnectorError(
-      "Paperclip ID connector settings use an incompatible legacy protocol; enroll this instance with Paperclip Cloud",
+      "Orchestrator ID connector settings use an incompatible legacy protocol; enroll this instance with Orchestrator Cloud",
       "CONNECTOR_MIGRATION_REQUIRED",
     );
   }
@@ -242,29 +242,29 @@ export function orchestratorCloudConnectorConfigFromEnv(
   const signPrivateKey = hasManagedIdentityOverride ? managedSignPrivateKey : localIdentity!.signPrivateKey;
   const sealPrivateKey = hasManagedIdentityOverride ? managedSealPrivateKey : localIdentity!.sealPrivateKey;
   const environment = hasManagedIdentityOverride ? managedEnvironment : localIdentity!.environment;
-  const baseUrl = env.PAPERCLIP_CLOUD_CONNECTOR_BASE_URL?.trim()
+  const baseUrl = env.ORCHESTRATOR_CLOUD_CONNECTOR_BASE_URL?.trim()
     || (hasActiveLocalIdentity ? localIdentity!.brokerBaseUrl : undefined)
-    || "https://my.paperclip.app";
+    || "https://my.orchestrator.app";
   const values = [instanceId, signPrivateKey, sealPrivateKey, environment];
   if (values.some((value) => !value)) {
-    throw new OrchestratorCloudConnectorError("Paperclip Cloud connector configuration is incomplete", "CONNECTOR_CONFIG_INCOMPLETE");
+    throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector configuration is incomplete", "CONNECTOR_CONFIG_INCOMPLETE");
   }
   if (environment !== "development" && environment !== "test" && environment !== "staging" && environment !== "production") {
-    throw new OrchestratorCloudConnectorError("Paperclip Cloud connector environment is invalid", "CONNECTOR_CONFIG_INVALID");
+    throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector environment is invalid", "CONNECTOR_CONFIG_INVALID");
   }
   const parsedBaseUrl = new URL(baseUrl);
   if (parsedBaseUrl.protocol !== "https:" && !(parsedBaseUrl.protocol === "http:" && isLoopback(parsedBaseUrl.hostname))) {
-    throw new OrchestratorCloudConnectorError("Paperclip Cloud connector URL must use HTTPS", "CONNECTOR_CONFIG_INVALID");
+    throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector URL must use HTTPS", "CONNECTOR_CONFIG_INVALID");
   }
   if (parsedBaseUrl.username || parsedBaseUrl.password || parsedBaseUrl.search || parsedBaseUrl.hash) {
-    throw new OrchestratorCloudConnectorError("Paperclip Cloud connector URL is invalid", "CONNECTOR_CONFIG_INVALID");
+    throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector URL is invalid", "CONNECTOR_CONFIG_INVALID");
   }
   const brokerHost = parsedBaseUrl.hostname.toLowerCase();
-  if ((brokerHost === "my.paperclip.app" && environment !== "production")
-    || (brokerHost === "test.paperclip.app" && environment !== "test")
-    || (brokerHost === "my-staging.paperclip.app" && environment !== "staging")) {
+  if ((brokerHost === "my.orchestrator.app" && environment !== "production")
+    || (brokerHost === "test.orchestrator.app" && environment !== "test")
+    || (brokerHost === "my-staging.orchestrator.app" && environment !== "staging")) {
     throw new OrchestratorCloudConnectorError(
-      "Paperclip Cloud connector broker and environment do not match",
+      "Orchestrator Cloud connector broker and environment do not match",
       "CONNECTOR_CONFIG_INVALID",
     );
   }
@@ -340,13 +340,13 @@ export function createOrchestratorCloudConnector(input: {
         signal: AbortSignal.timeout(15_000),
       });
     } catch {
-      throw new OrchestratorCloudConnectorError("Paperclip Cloud connector is unavailable", "CONNECTOR_UNAVAILABLE");
+      throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector is unavailable", "CONNECTOR_UNAVAILABLE");
     }
     if (operation === "revoke" && response.status === 204) return {};
     if (!response.ok) {
       const reason = await readBrokerRejectionReason(response);
       throw new OrchestratorCloudConnectorError(
-        `Paperclip Cloud connector rejected the request (operation=${operation}, status=${response.status}, reason=${reason})`,
+        `Orchestrator Cloud connector rejected the request (operation=${operation}, status=${response.status}, reason=${reason})`,
         response.status === 409 ? "REAUTHORIZATION_REQUIRED" : "CONNECTOR_REQUEST_FAILED",
         response.status,
         providerRetryAt(response.headers.get("retry-after"), now()),
@@ -356,7 +356,7 @@ export function createOrchestratorCloudConnector(input: {
     try {
       return await response.json() as ConnectorResponse;
     } catch {
-      throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid response", "CONNECTOR_BAD_RESPONSE");
+      throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid response", "CONNECTOR_BAD_RESPONSE");
     }
   }
 
@@ -386,13 +386,13 @@ export function createOrchestratorCloudConnector(input: {
       || credentials.companyId !== companyId
       || credentials.provider !== definition.provider
     ) {
-      throw new OrchestratorCloudConnectorError("Paperclip Cloud credential binding did not match", "CONNECTOR_BINDING_MISMATCH");
+      throw new OrchestratorCloudConnectorError("Orchestrator Cloud credential binding did not match", "CONNECTOR_BINDING_MISMATCH");
     }
     if (credentials.profile !== profile) {
-      throw new OrchestratorCloudConnectorError("Paperclip Cloud connector profile binding did not match", "CONNECTOR_BINDING_MISMATCH");
+      throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector profile binding did not match", "CONNECTOR_BINDING_MISMATCH");
     }
     if (!(profile === "workspace.all" ? isGoogleWorkspaceScopeGrant(credentials.scopes) : sameStringSet(credentials.scopes, definition.scopes))) {
-      throw new OrchestratorCloudConnectorError("Paperclip Cloud scope grant did not match", "REAUTHORIZATION_REQUIRED");
+      throw new OrchestratorCloudConnectorError("Orchestrator Cloud scope grant did not match", "REAUTHORIZATION_REQUIRED");
     }
     return credentials;
   }
@@ -445,7 +445,7 @@ export function createOrchestratorCloudConnector(input: {
       if (response.status === "active" && response.active === true) return "active";
       if (response.status === "suspended" && response.active === false) return "suspended";
       if (response.status === "removed" && response.active === false) return "removed";
-      throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid instance status", "CONNECTOR_BAD_RESPONSE");
+      throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid instance status", "CONNECTOR_BAD_RESPONSE");
     },
     async getCapabilities(): Promise<OrchestratorCloudConnectorProfileId[]> {
       let response: ConnectorResponse;
@@ -473,13 +473,13 @@ export function createOrchestratorCloudConnector(input: {
       const profile = values.profile ?? "gmail.draft";
       const response = await call("session", { ...values, profile });
       if (typeof response.confirmationUrl !== "string" || typeof response.expiresAt !== "string") {
-        throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid session", "CONNECTOR_BAD_RESPONSE");
+        throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid session", "CONNECTOR_BAD_RESPONSE");
       }
       let confirmationUrl: URL;
       try {
         confirmationUrl = new URL(response.confirmationUrl);
       } catch {
-        throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid confirmation URL", "CONNECTOR_BAD_RESPONSE");
+        throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid confirmation URL", "CONNECTOR_BAD_RESPONSE");
       }
       const expectedBroker = new URL(config.baseUrl);
       if (
@@ -489,17 +489,17 @@ export function createOrchestratorCloudConnector(input: {
         || confirmationUrl.password
         || confirmationUrl.hash
       ) {
-        throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid confirmation URL", "CONNECTOR_BAD_RESPONSE");
+        throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid confirmation URL", "CONNECTOR_BAD_RESPONSE");
       }
       let authorizationUrl: URL | undefined;
       if (response.authorizationUrl !== undefined) {
         if (typeof response.authorizationUrl !== "string") {
-          throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid provider URL", "CONNECTOR_BAD_RESPONSE");
+          throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid provider URL", "CONNECTOR_BAD_RESPONSE");
         }
         try {
           authorizationUrl = new URL(response.authorizationUrl);
         } catch {
-          throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid provider URL", "CONNECTOR_BAD_RESPONSE");
+          throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid provider URL", "CONNECTOR_BAD_RESPONSE");
         }
         if (
           authorizationUrl.protocol !== "https:"
@@ -508,7 +508,7 @@ export function createOrchestratorCloudConnector(input: {
           || authorizationUrl.hash
           || !isExpectedProviderAuthorizationUrl(profile, authorizationUrl)
         ) {
-          throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid provider URL", "CONNECTOR_BAD_RESPONSE");
+          throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid provider URL", "CONNECTOR_BAD_RESPONSE");
         }
       }
       const handoff = parseCloudHandoff(response.handoff);
@@ -566,12 +566,12 @@ export function createOrchestratorCloudConnector(input: {
       eventWakeVersion = response.eventWakeVersion === 1 && values.eventWakeVersion !== 0 ? 1 : null;
       if (Array.isArray(response.events) && response.events.length === 0) return null;
       if (typeof response.leaseId !== "string") {
-        throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid event lease", "CONNECTOR_BAD_RESPONSE");
+        throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid event lease", "CONNECTOR_BAD_RESPONSE");
       }
       const envelope = parseEnvelope(response.sealed, "events", "github", "github.code");
       const opened = unsealEvents(envelope, sealKey, config.instanceId, config.environment);
       if (opened.leaseId !== response.leaseId) {
-        throw new OrchestratorCloudConnectorError("Paperclip Cloud connector event lease did not match", "CONNECTOR_BINDING_MISMATCH");
+        throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector event lease did not match", "CONNECTOR_BINDING_MISMATCH");
       }
       const events: SealedConnectorEvents["events"] = [];
       const failedEventIds: string[] = [];
@@ -607,17 +607,17 @@ export function createOrchestratorCloudConnector(input: {
       const response = await call("event-ack", values, { field: "acknowledgement", value: acknowledgement });
       const acknowledged = response.acknowledged;
       if (typeof acknowledged !== "number" || !Number.isSafeInteger(acknowledged) || acknowledged < 0) {
-        throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid acknowledgement", "CONNECTOR_BAD_RESPONSE");
+        throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid acknowledgement", "CONNECTOR_BAD_RESPONSE");
       }
       return acknowledged;
     },
   };
 }
 
-function parseCloudHandoff(value: unknown): { kind: "paperclip_cloud"; session: string } | undefined {
+function parseCloudHandoff(value: unknown): { kind: "orchestrator_cloud"; session: string } | undefined {
   if (value === undefined) return undefined;
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid handoff", "CONNECTOR_BAD_RESPONSE");
+    throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid handoff", "CONNECTOR_BAD_RESPONSE");
   }
   const record = value as Record<string, unknown>;
   const session = record.session;
@@ -628,17 +628,17 @@ function parseCloudHandoff(value: unknown): { kind: "paperclip_cloud"; session: 
     || session.length > 512
     || !/^[A-Za-z0-9_-]+$/.test(session)
   ) {
-    throw new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid handoff", "CONNECTOR_BAD_RESPONSE");
+    throw new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid handoff", "CONNECTOR_BAD_RESPONSE");
   }
-  return { kind: "paperclip_cloud", session };
+  return { kind: "orchestrator_cloud", session };
 }
 
 export type OrchestratorCloudConnector = ReturnType<typeof createOrchestratorCloudConnector>;
 export type OrchestratorCloudGoogleWorkspaceConnector = OrchestratorCloudConnector;
 
-/** Accept persisted Paperclip ID-era records while all new records use the Cloud strategy. */
+/** Accept persisted Orchestrator ID-era records while all new records use the Cloud strategy. */
 export function isOrchestratorCloudConnectorStrategy(value: unknown): boolean {
-  return value === "paperclip_cloud_connector" || value === "paperclip_id_connector";
+  return value === "orchestrator_cloud_connector" || value === "orchestrator_id_connector";
 }
 
 /** Use the same signed instance profiles for catalog display and setup validation. */
@@ -720,7 +720,7 @@ function privateKey(value: string, curve: "ed25519" | "x25519"): KeyObject {
     if (parsed.asymmetricKeyType !== curve) throw new Error("wrong key type");
     return parsed;
   } catch {
-    throw new OrchestratorCloudConnectorError(`Paperclip Cloud ${curve} private key is invalid`, "CONNECTOR_CONFIG_INVALID");
+    throw new OrchestratorCloudConnectorError(`Orchestrator Cloud ${curve} private key is invalid`, "CONNECTOR_CONFIG_INVALID");
   }
 }
 
@@ -846,7 +846,7 @@ function decryptEnvelope(
 }
 
 function badEnvelope() {
-  return new OrchestratorCloudConnectorError("Paperclip Cloud connector returned an invalid sealed credential", "CONNECTOR_BAD_RESPONSE");
+  return new OrchestratorCloudConnectorError("Orchestrator Cloud connector returned an invalid sealed credential", "CONNECTOR_BAD_RESPONSE");
 }
 
 function sealPurpose(

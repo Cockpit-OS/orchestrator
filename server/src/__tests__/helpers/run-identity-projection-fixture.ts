@@ -8,7 +8,7 @@ export async function seedIdentityProjection(db: Db) {
   await db.insert(agents).values({ id: agentId, companyId, name: "Identity reader", adapterType: "process" });
   await db.insert(issues).values({ id: issueId, companyId, title: "Identity task", assigneeAgentId: agentId,
     conversationAgentId: agentId, conversationUserId: "operator", conversationState: "active", conversationSessionGeneration: 3, workMode: "standard" });
-  const payloads = { contextSnapshot: { issueId, conversationSessionGeneration: 3, paperclipSkillTest: false,
+  const payloads = { contextSnapshot: { issueId, conversationSessionGeneration: 3, orchestratorSkillTest: false,
     projectId: randomUUID(), routineId: randomUUID(), paperclipIssue: { id: issueId, projectId: randomUUID(),
       responsibleUserId: "nested-user", document: randomBytes(8_192).toString("base64") },
     savedInput: randomBytes(96 * 1_024).toString("base64") },

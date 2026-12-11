@@ -44,7 +44,7 @@ describe("automatic retained workspace recovery", () => {
     "dispatches the recovered failed-preparation Retry once through the native provider boundary (%s)", async mode => {
     const unavailableCatalog = mode !== "complete" && mode !== "stopped_worker" && mode !== "automatic_lost" && mode !== "invalid_published_root", withWarning = mode.includes("warning");
     const localStorage = getStorageService();
-    const databaseUrl = process.env.DATABASE_URL, masterKey = process.env.PAPERCLIP_SECRETS_MASTER_KEY;
+    const databaseUrl = process.env.DATABASE_URL, masterKey = process.env.ORCHESTRATOR_SECRETS_MASTER_KEY;
     const experimental = await instanceSettingsService(db).getExperimental();
     let stoppedWorker: Awaited<ReturnType<typeof stoppedWorkspaceWorker>> | undefined;
     let storage: { mockRestore(): void } | undefined;
@@ -59,7 +59,7 @@ describe("automatic retained workspace recovery", () => {
     let recoveryWorker: ReturnType<typeof registerWorkspaceRecoveryWork> | undefined;
     try {
       storage = vi.spyOn(storageBackend, "getStorageService").mockReturnValue({ ...localStorage, provider: "s3" });
-      process.env.DATABASE_URL = connectionString; process.env.PAPERCLIP_SECRETS_MASTER_KEY = "63".repeat(32);
+      process.env.DATABASE_URL = connectionString; process.env.ORCHESTRATOR_SECRETS_MASTER_KEY = "63".repeat(32);
       await instanceSettingsService(db).updateExperimental({ enableNativeRunner: true, enableIsolatedWorkspaces: true });
       const f = mode === "automatic_lost" ? await interruptedRemotePreparation("process_lost", "published")
         : await failedRemotePreparation(mode === "invalid_published_root" ? "raw" : "published");
@@ -96,7 +96,7 @@ describe("automatic retained workspace recovery", () => {
         return { filesTransferred: operations.reduce((count, operation) => count + operation.files.length, 0), bytesTransferred: 0, operations: [] };
       };
       const filesystemExecute = oldTarget.runner!.execute;
-      const fixtureCodex = "/opt/paperclip-fixture/bin/codex";
+      const fixtureCodex = "/opt/orchestrator-fixture/bin/codex";
       const executeCommand: typeof filesystemExecute = async input => {
         if (input.command === "sh" && input.args?.some(arg => arg.includes("command -v codex"))) {
           return { exitCode: 0, signal: null, timedOut: false, pid: null, startedAt: new Date().toISOString(), stdout: `${fixtureCodex}\n`, stderr: "" };
@@ -128,7 +128,7 @@ describe("automatic retained workspace recovery", () => {
       }] });
       const workProductId = randomUUID(), evidenceRef = `work_product:${workProductId}`;
       await db.insert(issueWorkProducts).values({ id: workProductId, companyId: f.companyId, issueId: f.issueId,
-        type: "artifact", provider: "paperclip", title: "Continued saved work", status: "ready_for_review", reviewState: "approved" });
+        type: "artifact", provider: "orchestrator", title: "Continued saved work", status: "ready_for_review", reviewState: "approved" });
       const inputs: NativeExecutionInput[] = [], startTurn = vi.fn();
       const backendFactory = (execution: NativeExecutionInput): NativeSessionBackend => {
         inputs.push(execution);
@@ -259,7 +259,7 @@ describe("automatic retained workspace recovery", () => {
       expect({ status: completed.status, error: completed.error, runtimeMode: completed.runtimeMode })
         .toEqual({ status: "succeeded", error: null, runtimeMode: "native" });
       expect(inputs).toHaveLength(1); expect(startTurn).toHaveBeenCalledOnce();
-      expect(path.basename(path.dirname(inputs[0].workspace.cwd!))).toBe(".paperclip-workspaces");
+      expect(path.basename(path.dirname(inputs[0].workspace.cwd!))).toBe(".orchestrator-workspaces");
       expect(completed.runnerProfileJson?.nativeExecutionInput).toMatchObject({ provider: { kind: "codex", model: "gpt-6.1-sol" } });
       expect(await readFile(path.join(inputs[0].workspace.cwd!, "continued.txt"), "utf8")).toBe("continued from preserved work\n");
       expect(await db.select().from(nativeRunResults).where(eq(nativeRunResults.runId, completed.id)))
@@ -282,7 +282,7 @@ describe("automatic retained workspace recovery", () => {
         stoppedWorker?.proof.mockRestore();
         storage?.mockRestore();
         if (databaseUrl === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = databaseUrl;
-        if (masterKey === undefined) delete process.env.PAPERCLIP_SECRETS_MASTER_KEY; else process.env.PAPERCLIP_SECRETS_MASTER_KEY = masterKey;
+        if (masterKey === undefined) delete process.env.ORCHESTRATOR_SECRETS_MASTER_KEY; else process.env.ORCHESTRATOR_SECRETS_MASTER_KEY = masterKey;
         await instanceSettingsService(db).updateExperimental(experimental);
       }
     }

@@ -146,9 +146,9 @@ describe("automatic task conversation evidence", () => {
   });
 
   it("survives normalized result validation and rejects raw fields inside the public projection", () => {
-    const taskChat: TaskChatEvidence = { schema: "paperclip.runner-e2e.task-chat/v1", capturedAt: time, status: "complete", missing: [],
+    const taskChat: TaskChatEvidence = { schema: "orchestrator.runner-e2e.task-chat/v1", capturedAt: time, status: "complete", missing: [],
       threads: [projectTaskChatThread(issue, [comment(1)], [], new Map())] };
-    const result: RunnerE2EResult = { schema: "paperclip.runner-e2e.result/v2", executionId: "core-compatibility.runner-codex.local.message-marker",
+    const result: RunnerE2EResult = { schema: "orchestrator.runner-e2e.result/v2", executionId: "core-compatibility.runner-codex.local.message-marker",
       suiteId: "core-compatibility", attempt: 1, status: "failed", profileId: "runner-codex", environmentId: "local", caseId: "message-marker",
       runtimeMode: "native", provider: "codex", model: "fixture", startedAt: time, finishedAt: time, durationMs: 0, cleanup: "passed", taskChat };
     expect(() => validateRetainedRunnerResult(JSON.parse(JSON.stringify(result)))).not.toThrow();

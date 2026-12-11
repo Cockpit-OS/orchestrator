@@ -30,8 +30,8 @@ function otherServiceDefinitions(platform: NodeJS.Platform, userHomeDir: string,
     : [`${launchdServiceName(instanceId, true)}.plist`, `${launchdServiceName(instanceId)}.plist`];
   const currentName = names.find((name) => fs.existsSync(path.join(directory, name)));
   const pattern = platform === "linux"
-    ? /^(?:cockpit-orchestrator|paperclipai)(?:-.+)?\.service$/
-    : /^(?:com\.cockpit-os\.orchestrator|ing\.paperclip\.paperclipai)(?:\..+)?\.plist$/;
+    ? /^(?:cockpit-orchestrator|cockpit-orchestrator)(?:-.+)?\.service$/
+    : /^(?:com\.cockpit-os\.orchestrator|ing\.orchestrator\.cockpit-orchestrator)(?:\..+)?\.plist$/;
   return fs.readdirSync(directory)
     .filter((name) => name !== currentName && pattern.test(name))
     .map((name) => path.join(directory, name));
@@ -88,5 +88,5 @@ export async function uninstallCommand(
     console.log(pc.yellow(`Left ${paths.shimPath} unchanged because it is not a Orchestrator-managed shim.`));
   }
   console.log(pc.green("Removed the managed Cockpit Orchestrator CLI install."));
-  console.log(pc.dim(`User data was left untouched under ${paths.paperclipHome}.`));
+  console.log(pc.dim(`User data was left untouched under ${paths.orchestratorHome}.`));
 }

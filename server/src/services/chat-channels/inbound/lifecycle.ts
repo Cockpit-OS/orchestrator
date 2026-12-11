@@ -741,7 +741,7 @@ export function createChatMessageLifecycle(db: Db, options: MessageLifecycleOpti
             return false;
           const invalidatedAt = new Date();
           // Provider authentication proves the exact source changed. The
-          // editor's current Paperclip rights govern admitting new content,
+          // editor's current Orchestrator rights govern admitting new content,
           // not whether a later regrant can resurrect the stale old source.
           await notifyChatDeliveryWork(tx);
           await tx

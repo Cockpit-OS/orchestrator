@@ -21,7 +21,7 @@ import { reconcileRetainedGoogleCleanup, retainGoogleCredentialCleanup } from ".
 
 // External runs require an already migrated dedicated database ending in _test.
 // The shared helper rejects ordinary application database names and overrides.
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_GOOGLE_AI_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_GOOGLE_AI_TEST_DATABASE_URL");
 const support = external ? { supported: true, reason: undefined } : await getEmbeddedPostgresTestSupport();
 if (!support.supported) console.warn(`Skipping Google AI PostgreSQL integration on this host: ${support.reason ?? "embedded PostgreSQL unavailable"}`);
 const describeDatabase = support.supported ? describe : describe.skip;
@@ -40,8 +40,8 @@ describeDatabase("Google AI connection authority with real PostgreSQL", () => {
 
   beforeAll(async () => {
     isolatedHome = createIsolatedTestHome();
-    vi.stubEnv("PAPERCLIP_HOME", isolatedHome.home);
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "google-ai-real-db");
+    vi.stubEnv("ORCHESTRATOR_HOME", isolatedHome.home);
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "google-ai-real-db");
     if (!external) embedded = await startEmbeddedPostgresTestDatabase("orchestrator-google-ai-db-");
     db = createDb(external ?? embedded!.connectionString);
     request = vi.spyOn(globalThis, "fetch");
@@ -83,7 +83,7 @@ describeDatabase("Google AI connection authority with real PostgreSQL", () => {
     const binding = { provider: "google", method, mode: "responsible_user" } as const;
     const config = { provider: "acpx", acpxAgent: "antigravity", model: "caller-selected-model", env: {
       GEMINI_API_KEY: "fixture-ambient-key", GOOGLE_API_KEY: "fixture-other-key", GEMINI_HOME: "/ambient/home",
-      GOOGLE_APPLICATION_CREDENTIALS: "/ambient/google.json", PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "fixture-forged-inline",
+      GOOGLE_APPLICATION_CREDENTIALS: "/ambient/google.json", ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "fixture-forged-inline",
     } };
     const select = { companyId, userId: owner, agentId, adapterType: "paperclip_runner", runnerProvider: "acpx", acpxAgent: "antigravity", model: config.model, binding };
     const runtime = { companyId, responsibleUserId: owner, agentId, adapterType: "paperclip_runner", config, binding };
@@ -109,7 +109,7 @@ describeDatabase("Google AI connection authority with real PostgreSQL", () => {
       expect(first.home).not.toBe(second.home);
       expect(await realpath(first.home!)).toBe(first.home);
       expect(await realpath(String(first.config.env.GEMINI_HOME))).toBe(first.config.env.GEMINI_HOME);
-      expect(first.config.env).toMatchObject({ GOOGLE_API_KEY: "", GOOGLE_APPLICATION_CREDENTIALS: "", PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "",
+      expect(first.config.env).toMatchObject({ GOOGLE_API_KEY: "", GOOGLE_APPLICATION_CREDENTIALS: "", ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "",
         GEMINI_API_KEY: method === "api_key" ? f.credential : "" });
       const directory = join(String(first.config.env.GEMINI_HOME), "antigravity-acp");
       expect(JSON.parse(await readFile(join(directory, "settings.json"), "utf8"))).toEqual({ auth: { type: method === "api_key" ? "gemini-api-key" : "oauth-personal" } });

@@ -37,7 +37,7 @@ const CLONE_HISTORY_BUDGET = 5_000;
 const CLONE_DIRECTORY_BUDGET = 1_000;
 const UNSAFE_BASE_CONFIG = /^(filter\.|include\.|includeif\.|core\.(fsmonitor|hookspath|attributesfile|worktree|gitproxy|sshcommand|askpass|editor|pager|alternaterefscommand)$|extensions\.worktreeconfig$)/;
 const GIB = 1024 * 1024 * 1024;
-const COMPACTION_TRASH_PATH = `.paperclip/worktrees/${WORKSPACE_COMPACTION_TRASH_DIR}`;
+const COMPACTION_TRASH_PATH = `.orchestrator/worktrees/${WORKSPACE_COMPACTION_TRASH_DIR}`;
 const SOURCE_ID = /^[a-zA-Z0-9_-]+$/;
 const ORPHAN_HANDLED_ELSEWHERE = new Set(["base_has_consumers", "rehome_pending", "rehome_cleanup_pending"]);
 const SOURCE_TRASH = /^\.(rehomed-checkout|rehomed-worktree|orphaned-checkout)-[a-zA-Z0-9_-]+$/;
@@ -101,7 +101,7 @@ export async function presentCommits(cwd: string, commits: Iterable<string>, sig
 }
 
 function lockToken(workspaceId: string) {
-  return createHash("sha256").update(`paperclip-isolated-repository-rehome:${workspaceId}`).digest("hex");
+  return createHash("sha256").update(`orchestrator-isolated-repository-rehome:${workspaceId}`).digest("hex");
 }
 
 async function recoverRehomeLocks(clone: string, branch: string | null, workspaceId: string) {
@@ -152,7 +152,7 @@ async function sharedManagedBase(workspace: Workspace) {
 
 function standardWorktreeSuffix(branch: string) {
   if (!branch || branch.split("/").some(part => !part || part === "." || part === "..") || branch.includes("\\")) throw new Error("unsupported_branch_name");
-  return path.join(".paperclip", "worktrees", branch);
+  return path.join(".orchestrator", "worktrees", branch);
 }
 
 async function targetWorktree(db: Db | Tx, workspace: Workspace, base: string, branch: string, signal?: AbortSignal) {
@@ -331,7 +331,7 @@ export async function assertTransferredItems(from: string, to: string, moves: st
     if (!base) continue;
     const linked = await readLinkedNestedCheckout(path.join(to, relative)).catch(() => null);
     const head = linked ? (await git(linked.checkout, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "")).trim() : "";
-    if (linked?.base !== base || (head.startsWith("paperclip/") && !head.startsWith(linked.branchPrefix))) throw new Error("transfer_incomplete");
+    if (linked?.base !== base || (head.startsWith("orchestrator/") && !head.startsWith(linked.branchPrefix))) throw new Error("transfer_incomplete");
   }
 }
 

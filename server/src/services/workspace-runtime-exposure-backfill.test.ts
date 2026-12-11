@@ -19,7 +19,7 @@ function httpOnlyRunningRow(overrides: Partial<Parameters<typeof decideManagedRu
     mode: "auto" as const,
     brokerAvailable: true,
     provider: "local_process",
-    serviceName: "paperclip-dev",
+    serviceName: "orchestrator-dev",
     command: "pnpm dev --bind lan",
     status: "running",
     hasExposure: false,

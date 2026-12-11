@@ -63,12 +63,12 @@ test("contract edits change the digest", () => {
     [`${RUST}/configured_environment.rs`, s => s.replace("const RESERVED: &[&str] = &[", "const RESERVED: &[&str] = &[\"NEW_KEY\",")],
     [`${RUST}/acpx_provider_checkpoint.rs`, s => s.replace("pub struct AcpxSuspensionCheckpoint {",
       "pub struct AcpxSuspensionCheckpoint {\n    pub extra: Option<String>,")],
-    [`${RUST}/acpx_sidecar_transport.rs`, s => s.replace(/keys\.push\("/, "keys.push(\"PAPERCLIP_NEW_SIDECAR_KEY\");\n        keys.push(\"")],
+    [`${RUST}/acpx_sidecar_transport.rs`, s => s.replace(/keys\.push\("/, "keys.push(\"ORCHESTRATOR_NEW_SIDECAR_KEY\");\n        keys.push(\"")],
     // Field names serialize (here through rename_all = "camelCase").
     [`${RUST}/acpx_provider_checkpoint.rs`, s => s.replace("pub struct AcpxSuspensionCheckpoint {\n    schema: String,\n    run_id: String,",
       "pub struct AcpxSuspensionCheckpoint {\n    schema: String,\n    turn_run_id: String,")],
     // An env key passed through a constant: the verified executable handoff.
-    [`${RUST}/process_supervisor.rs`, s => s.replace("\"PAPERCLIP_VERIFIED_RUNTIME_EXECUTABLE\"", "\"PAPERCLIP_RUNTIME_EXECUTABLE_PATH\"")],
+    [`${RUST}/process_supervisor.rs`, s => s.replace("\"ORCHESTRATOR_VERIFIED_RUNTIME_EXECUTABLE\"", "\"ORCHESTRATOR_RUNTIME_EXECUTABLE_PATH\"")],
   ];
   for (const [path, edit] of changed) assert.notEqual(digestWith(path, edit), baseline, `${path} edit changes a contract`);
 });
@@ -100,7 +100,7 @@ test("a field that names a differently shaped type changes the digest", () => {
 
 test("an env key handed to the sidecar in a key list is part of the contract", () => {
   const path = `${RUST}/acpx_sidecar_transport.rs`;
-  assert.notEqual(digestWith(path, s => s.replace("\"PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT\",", "\"PAPERCLIP_ACPX_PACKAGE_ROOT\",")), baseline);
+  assert.notEqual(digestWith(path, s => s.replace("\"ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT\",", "\"ORCHESTRATOR_ACPX_PACKAGE_ROOT\",")), baseline);
   // Lists outside compiled code are not contracts.
   assert.equal(digestWith(path, s => s.replace("\"LD_API_KEY\", \"DYLD_API_KEY\"", "\"LD_API_KEY\", \"DYLD_OTHER_KEY\"")), baseline);
 });

@@ -499,7 +499,7 @@ operator's terminal. The user completes browser sign-in, then clicks Connect.
 Grok retains its terminal sign-in flow until it has a local browser login runner.
 
 Google Antigravity sign-in uses the pinned native ACP runtime installed with
-`paperclipai runtime setup antigravity`. Its browser redirect returns to a
+`cockpit-orchestrator runtime setup antigravity`. Its browser redirect returns to a
 loopback listener; no code is pasted into Orchestrator. Setup sends only initialize
 and authenticate, verifies the Google account email, then saves the credential
 through the existing encrypted connection grant. It never imports an existing
@@ -585,7 +585,7 @@ provider key with `AI_REPAIR_TEST_KEY`. The test verifies these boundaries befor
 revoking credentials or submitting work. Delete the disposable instance and revoke
 its provider key after the test; failed tests may leave a paused task for inspection.
 
-Authenticated public deployments must configure a trusted runtime host (`PAPERCLIP_TRUSTED_MCP_RUNTIME_HOST` or `PAPERCLIP_TOOL_RUNTIME_TRUSTED_HOST`) before offering server-host subscription login, matching the local stdio runtime boundary. Health reports this capability so setup can offer a supported environment or API key when local sign-in is unavailable. Private authenticated self-hosted instances support isolated local login without that extra setting. Isolated Claude credential files must be private, owned by the server user, bounded, and free of symlinks.
+Authenticated public deployments must configure a trusted runtime host (`ORCHESTRATOR_TRUSTED_MCP_RUNTIME_HOST` or `ORCHESTRATOR_TOOL_RUNTIME_TRUSTED_HOST`) before offering server-host subscription login, matching the local stdio runtime boundary. Health reports this capability so setup can offer a supported environment or API key when local sign-in is unavailable. Private authenticated self-hosted instances support isolated local login without that extra setting. Isolated Claude credential files must be private, owned by the server user, bounded, and free of symlinks.
 
 ### Hiring and delegated work
 
@@ -820,7 +820,7 @@ follow-up timeout also remain live qualification limits.
 
 ### Gateway completion compatibility
 
-Provider-facing `paperclip_finish` accepts an omitted or `null` continuation for
+Provider-facing `orchestrator_finish` accepts an omitted or `null` continuation for
 `done`, `completed`, and `needs_review`. This supports gateways that require all
 declared tool properties to be present. Normalization removes only `null`;
 non-yielding tool calls still reject a continuation object, and `yielded` still

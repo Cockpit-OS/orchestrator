@@ -76,12 +76,12 @@ describe("createPluginSecretsHandler fail-closed guards", () => {
 describeEmbeddedPostgres("createPluginSecretsHandler shared vault integration", () => {
   let stopDb: (() => Promise<void>) | null = null;
   let db!: ReturnType<typeof createDb>;
-  const previousKeyFile = process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE;
-  const secretsTmpDir = path.join(os.tmpdir(), `paperclip-plugin-secrets-${randomUUID()}`);
+  const previousKeyFile = process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE;
+  const secretsTmpDir = path.join(os.tmpdir(), `orchestrator-plugin-secrets-${randomUUID()}`);
 
   beforeAll(async () => {
     mkdirSync(secretsTmpDir, { recursive: true });
-    process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE = path.join(secretsTmpDir, "master.key");
+    process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE = path.join(secretsTmpDir, "master.key");
     const started = await startEmbeddedPostgresTestDatabase("plugin-secrets-handler");
     stopDb = started.cleanup;
     db = createDb(started.connectionString);
@@ -100,9 +100,9 @@ describeEmbeddedPostgres("createPluginSecretsHandler shared vault integration", 
   afterAll(async () => {
     await stopDb?.();
     if (previousKeyFile === undefined) {
-      delete process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE;
+      delete process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE;
     } else {
-      process.env.PAPERCLIP_SECRETS_MASTER_KEY_FILE = previousKeyFile;
+      process.env.ORCHESTRATOR_SECRETS_MASTER_KEY_FILE = previousKeyFile;
     }
     rmSync(secretsTmpDir, { recursive: true, force: true });
   });
@@ -123,18 +123,18 @@ describeEmbeddedPostgres("createPluginSecretsHandler shared vault integration", 
   async function seedPlugin() {
     await db.insert(plugins).values({
       id: pluginId,
-      pluginKey: "paperclip.plugin-secrets-test",
+      pluginKey: "orchestrator.plugin-secrets-test",
       packageName: "@cockpit-orchestrator/plugin-secrets-test",
       version: "0.0.1",
       apiVersion: 1,
       categories: ["automation"],
       manifestJson: {
-        id: "paperclip.plugin-secrets-test",
+        id: "orchestrator.plugin-secrets-test",
         apiVersion: 1,
         version: "0.0.1",
         displayName: "Plugin Secrets Test",
         description: "Test plugin",
-        author: "Paperclip",
+        author: "Orchestrator",
         categories: ["automation"],
         capabilities: [],
         entrypoints: { worker: "./dist/worker.js" },

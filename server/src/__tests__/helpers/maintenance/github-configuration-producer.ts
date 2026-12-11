@@ -15,14 +15,14 @@ export async function prepareGitHubConfiguration(db: Db, companyId: string) {
   const [application] = await db.insert(toolApplications).values({ companyId, applicationKey: randomUUID(), name: 'GitHub qualification', type: 'mcp_http', status: 'active' }).returning();
   const [connection] = await db.insert(toolConnections).values({ companyId, applicationId: application.id, uid: randomUUID(), name: 'Retained GitHub', status: 'active', enabled: false,
     transport: 'mcp_remote', authKind: 'oauth', credentialPolicy: 'per_user', credentialSource: 'paperclip_vault', transportConfig: {},
-    config: { url: 'https://api.github.com/mcp', sourceTemplateKey: 'github', oauth: { strategy: 'paperclip_cloud_connector', connectorProfile: 'github.code' } } }).returning();
+    config: { url: 'https://api.github.com/mcp', sourceTemplateKey: 'github', oauth: { strategy: 'orchestrator_cloud_connector', connectorProfile: 'github.code' } } }).returning();
   const refs = [];
   for (const [configPath, value] of [['oauth.access_token', 'qualification-access'], ['oauth.refresh_token', 'qualification-refresh']] as const) {
     const saved = await writeConnectionCredential(db, { companyId, connectionName: 'GitHub', configPath, label: configPath, value, ownerUserId: owner });
     refs.push({ configPath, secretId: saved.secret.id, versionSelector: 'latest' as const, required: true });
   }
   const [grant] = await db.insert(connectionGrants).values({ companyId, connectionId: connection.id, kind: 'user', subjectUserId: owner, status: 'active', credentialSecretRefs: refs,
-    providerTenant: { oauth: { strategy: 'paperclip_cloud_connector', accessTokenExpiresAt: new Date(now + 8 * 3_600_000).toISOString(), refreshedAt: new Date(now).toISOString() } } }).returning();
+    providerTenant: { oauth: { strategy: 'orchestrator_cloud_connector', accessTokenExpiresAt: new Date(now + 8 * 3_600_000).toISOString(), refreshedAt: new Date(now).toISOString() } } }).returning();
   await createOAuthCredentialStore(db, secretService(db)).syncCredentialBindings(connection, refs);
   return { connectionId: connection.id, grantId: grant.id };
 }

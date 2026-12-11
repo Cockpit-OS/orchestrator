@@ -39,7 +39,7 @@ const support = await getEmbeddedPostgresTestSupport();
   }
 
   function receipt(owner: { companyId: string; runId: string }, sourceId: string, sequence: number, costUsd: number, inputTokens = 10): UsageReceiptEnvelope {
-    return { schema: "paperclip/accounting-receipt/v1", ...owner, id: randomUUID(), sourceId, sequence,
+    return { schema: "orchestrator/accounting-receipt/v1", ...owner, id: randomUUID(), sourceId, sequence,
       adapterType: "process", receivedAt: new Date().toISOString(),
       receipt: { complete: true, usageBasis: "per_run", usage: { inputTokens, cachedInputTokens: 0, outputTokens: 2 },
         provider: "test", biller: "test", model: "test", billingType: "metered_api", costUsd, costStatus: "reported",

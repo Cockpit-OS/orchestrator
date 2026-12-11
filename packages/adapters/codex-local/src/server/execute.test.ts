@@ -10,7 +10,7 @@ import type { SandboxManagedRuntimeAsset } from "@cockpit-orchestrator/adapter-u
 // harness drives every round-trip case through the REAL `execute()` wiring.
 const captured: { assets: SandboxManagedRuntimeAsset[] } = { assets: [] };
 const sandboxAuthFixture: { bytes: Buffer } = { bytes: Buffer.from("{}") };
-const REMOTE_RUNTIME_ROOT = "/remote/workspace/.paperclip-runtime/codex";
+const REMOTE_RUNTIME_ROOT = "/remote/workspace/.orchestrator-runtime/codex";
 
 const {
   runChildProcess,
@@ -200,7 +200,7 @@ describe("codex execute — outbound auth copy-back restore contribution", () =>
     const keys = policy ? JSON.parse(policy.slice(policy.indexOf("=") + 1)) : [];
     expect(keys).toContain("SLACK_BOT_TOKEN");
     if (withIdentity) expect(keys).toEqual(expect.arrayContaining([
-      "PAPERCLIP_API_KEY", "PAPERCLIP_AGENT_PRIVATE_KEY",
+      "ORCHESTRATOR_API_KEY", "ORCHESTRATOR_AGENT_PRIVATE_KEY",
     ]));
     expect(keys).not.toContain("OPENAI_API_KEY");
     expect(keys).not.toContain("DATABASE_URL");

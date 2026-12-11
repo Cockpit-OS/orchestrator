@@ -477,7 +477,7 @@ describe("automatic retained workspace recovery", () => {
     targets.get(f.lease.id)!.remoteCwd = remoteCwd;
     f.runtime.resumeRunLease.mockImplementation(async () => ({ providerLeaseId: f.providerLeaseId, metadata: { remoteCwd } }));
     const workspaceId = randomUUID();
-    let authority = { schema: "paperclip.remote-workspace.v1", epoch: 1, snapshotId: null as string | null,
+    let authority = { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId: null as string | null,
       source: { kind: "empty" }, writerRunId: f.runId, dirty: true,
       location: { environmentId: f.lease.environmentId!, leaseId: f.lease.id,
         providerLeaseId: f.providerLeaseId, remoteCwd } };
@@ -527,7 +527,7 @@ describe("automatic retained workspace recovery", () => {
     if (runtimeMode === "legacy") await writeFile(path.join(f.remote, "pre-native-change.txt"), "current preparation wrote these files\n");
     await db.update(heartbeatRuns).set({ status, runnerProfileJson: { ...before.runnerProfileJson,
       ...(status === "failed" && runtimeMode === "native" ? { nativeResourceDisposition: "destroy" } : {}),
-      remoteWorkspace: { schema: "paperclip.remote-workspace-run.v1", workspaceId, leaseId: f.lease.id,
+      remoteWorkspace: { schema: "orchestrator.remote-workspace-run.v1", workspaceId, leaseId: f.lease.id,
         providerLeaseId: f.providerLeaseId, remoteCwd, epoch: authority.epoch, state: "prepared", snapshotId: authority.snapshotId } },
       resultJson: { ...before.resultJson, ...(status === "cancelled" ? {
         nativeCancellation: { dispatchState: "acknowledged", requestedAt: new Date().toISOString() },
@@ -592,7 +592,7 @@ describe("automatic retained workspace recovery", () => {
       const [stopped] = await db.select().from(environmentLeases).where(eq(environmentLeases.id, f.lease.id));
       const termination = stopped.metadata!.remoteExecutionTermination as Record<string, unknown>;
       await db.update(environmentLeases).set({ leasePolicy: "reuse_by_environment", releasedAt: new Date(String(termination.confirmedAt)), metadata: { ...stopped.metadata,
-        sandboxStopAndRetainReceipt: { ...termination, schema: "paperclip.sandbox-stop-and-retain-receipt.v1",
+        sandboxStopAndRetainReceipt: { ...termination, schema: "orchestrator.sandbox-stop-and-retain-receipt.v1",
           pluginId: stopped.metadata!.pluginId, method: "environmentStopLease", requestId: randomUUID() },
       } }).where(eq(environmentLeases.id, f.lease.id));
       const [later] = await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: before.agentId,

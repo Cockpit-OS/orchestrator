@@ -433,12 +433,12 @@ async function checkStaleDroppedComments(db: Db, now: Date, limit: number): Prom
         and stale.payload->>'issueId' = c.issue_id::text and stale.status = 'cancelled'
         and stale.error = 'continuation_task_ownership_changed'
         and (stale.payload->>'commentId' = c.id::text
-          or coalesce(stale.payload#>'{_paperclipWakeContext,wakeCommentIds}', '[]'::jsonb) ? c.id::text))
+          or coalesce(stale.payload#>'{_orchestratorWakeContext,wakeCommentIds}', '[]'::jsonb) ? c.id::text))
       and not exists (select 1 from agent_wakeup_requests open_wake where open_wake.company_id = c.company_id
         and open_wake.payload->>'issueId' = c.issue_id::text
         and open_wake.status not in ('cancelled', 'skipped', 'failed', 'coalesced')
         and (open_wake.payload->>'commentId' = c.id::text
-          or coalesce(open_wake.payload#>'{_paperclipWakeContext,wakeCommentIds}', '[]'::jsonb) ? c.id::text))
+          or coalesce(open_wake.payload#>'{_orchestratorWakeContext,wakeCommentIds}', '[]'::jsonb) ? c.id::text))
       and exists (select 1 from heartbeat_runs closing where closing.company_id = c.company_id
         and closing.agent_id = i.assignee_agent_id and closing.status = 'succeeded'
         and (closing.context_snapshot->>'issueId' = c.issue_id::text or closing.native_issue_id = c.issue_id)
@@ -495,7 +495,7 @@ async function checkUserCommentsWithoutWake(db: Db, now: Date, limit: number): P
       and not exists (select 1 from agent_wakeup_requests w where w.company_id = c.company_id
         and w.payload->>'issueId' = c.issue_id::text
         and (w.payload->>'commentId' = c.id::text
-          or coalesce(w.payload#>'{_paperclipWakeContext,wakeCommentIds}', '[]'::jsonb) ? c.id::text))
+          or coalesce(w.payload#>'{_orchestratorWakeContext,wakeCommentIds}', '[]'::jsonb) ? c.id::text))
     order by c.created_at limit ${Math.min(limit, MAX_RECORDS_PER_KIND)}`);
   // A comment inside the grace may still get its normal wake: check it again
   // when the grace ends (a saved deadline), and report only older ones.
@@ -533,7 +533,7 @@ async function checkExactlyOnceIntents(db: Db, state: OwnershipReportState, now:
           and coalesce(${agentWakeupRequests.error}, '') ~* 'hard-stop|no reliable price')`,
         or(eq(agentWakeupRequests.requestedByActorType, "user"),
           sql`${agentWakeupRequests.payload} ? 'commentId'`,
-          sql`jsonb_typeof(${agentWakeupRequests.payload}#>'{_paperclipWakeContext,wakeCommentIds}') = 'array'`)))
+          sql`jsonb_typeof(${agentWakeupRequests.payload}#>'{_orchestratorWakeContext,wakeCommentIds}') = 'array'`)))
       .orderBy(asc(agentWakeupRequests.updatedAt), asc(agentWakeupRequests.id)).limit(limit);
     for (const row of rows) {
       violations.push({ rule: "I4_exactly_once_intent", kind: "wake_request", recordId: row.id, companyId: row.companyId,

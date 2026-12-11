@@ -15,7 +15,7 @@ const hold = () => ({ ownerId, draining: true, startedAt: new Date(now - 1000),
   expiresAt: new Date(now + 60_000), activeRuns: 0, pendingWakes: 0 });
 const localNone = async () => "none" as const;
 
-const externalDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_IDLE_SLEEP_DIAGNOSTICS_TEST_DATABASE_URL");
+const externalDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_IDLE_SLEEP_DIAGNOSTICS_TEST_DATABASE_URL");
 const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 if (!support.supported) console.warn(`Skipping idle sleep diagnostics Postgres tests: ${support.reason}`);
 (support.supported ? describe : describe.skip)("existing-instance sleep blocker diagnostics", () => {

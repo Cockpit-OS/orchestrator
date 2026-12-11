@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/runner/v1/runtime-context.schema.json",
-  "title": "Paperclip native runtime context",
+  "$id": "https://orchestrator.dev/schemas/runner/v1/runtime-context.schema.json",
+  "title": "Orchestrator native runtime context",
   "description": "The runtime context that the controller sends in native execution input and in sidecar session.open. Every object is closed; parseNativeRuntimeContext rejects unknown fields with field lists generated from this schema.",
   "$ref": "#/$defs/runtimeContext",
   "$defs": {
@@ -84,7 +84,7 @@
       "type": "object",
       "required": ["schema", "digest", "manifestDigest", "rootPath", "fileCount", "totalBytes"],
       "properties": {
-        "schema": { "const": "paperclip.runtime-asset.v1" },
+        "schema": { "const": "orchestrator.runtime-asset.v1" },
         "digest": { "$ref": "#/$defs/sha256Hex" },
         "manifestDigest": { "$ref": "#/$defs/sha256Hex" },
         "rootPath": { "$ref": "#/$defs/nonEmptyText" },

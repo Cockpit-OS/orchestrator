@@ -52,7 +52,7 @@ describe("legacy environment tool access on resumed conversations", () => {
       runId: "refresh", agent: { id: "agent", companyId: "company", name: "Agent", adapterType: type, adapterConfig: {} },
       runtime: { sessionId, sessionParams: { sessionId, cwd: root }, sessionDisplayId: sessionId, taskKey: null },
       config: { command, cwd: root, model: "openai/gpt-5", engine: "cli", env: { HOME: root, XDG_CONFIG_HOME: root, OPENCODE_ALLOW_ALL_MODELS: "1" } },
-      context: { refreshTools: true, paperclipFreshSessionHandoffMarkdown: "FRESH_HANDOFF_ONLY" }, onLog: async () => {},
+      context: { refreshTools: true, orchestratorFreshSessionHandoffMarkdown: "FRESH_HANDOFF_ONLY" }, onLog: async () => {},
       runtimeTools: { version: 1, guidance: "Tools available", mcpEndpoint: "https://example.test/current-tools/mcp",
         rest: { connectionsSearch: "https://example.test/search", connectionRequest: "https://example.test/request" },
         bearerToken: "current-tool-token", expiresAt: "2027-01-01T00:00:00Z", tools: ["connections_search", "connection_request"] },
@@ -61,13 +61,13 @@ describe("legacy environment tool access on resumed conversations", () => {
     expect(result.exitCode).toBe(0);
     const invocation = invocations.at(-1)!;
     expect(invocation.args[invocation.args.indexOf(resumeFlag) + 1]).toBe(sessionId);
-    expect(invocation.env.PAPERCLIP_RUNTIME_TOOLS_MCP_URL).toBe(ctx.runtimeTools!.mcpEndpoint);
-    expect(invocation.env.PAPERCLIP_RUNTIME_TOOLS_TOKEN).toBe("current-tool-token");
+    expect(invocation.env.ORCHESTRATOR_RUNTIME_TOOLS_MCP_URL).toBe(ctx.runtimeTools!.mcpEndpoint);
+    expect(invocation.env.ORCHESTRATOR_RUNTIME_TOOLS_TOKEN).toBe("current-tool-token");
     expect(invocation.args.join(" ")).not.toContain("FRESH_HANDOFF_ONLY");
     expect(result.sessionParams?.sessionId).toBe(sessionId);
     // Revocation likewise gets the current environment on the same session.
     await execute({ ...ctx, runtimeTools: undefined });
-    expect(invocations.at(-1)!.env.PAPERCLIP_RUNTIME_TOOLS_MCP_URL).toBeUndefined();
+    expect(invocations.at(-1)!.env.ORCHESTRATOR_RUNTIME_TOOLS_MCP_URL).toBeUndefined();
     expect(getFreshSessionHandoff).not.toHaveBeenCalled();
   });
 });

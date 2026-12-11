@@ -26,7 +26,7 @@ import {
 
 function request(overrides: Record<string, unknown> = {}): unknown {
   return {
-    schema: "paperclip-runner/eval-session-request/v1",
+    schema: "orchestrator-runner/eval-session-request/v1",
     attemptId: "attempt-1",
     prompt: "Inspect the governed task.",
     model: "gpt-5.6-sol",
@@ -73,7 +73,7 @@ it("retains only closed startup failure facts in the actual CLI artifact", async
       session: { workingDirectory: workspace },
     })));
     const error = Object.assign(new Error("Provider startup rejected"), { runnerCommandResult: { result: {
-      providerFailure: { schema: "paperclip.provider-failure.v1", provider: "codex", phase: "startup", category: "authentication",
+      providerFailure: { schema: "orchestrator.provider-failure.v1", provider: "codex", phase: "startup", category: "authentication",
         httpStatus: 401, retryability: "requires_action", message: "PRIVATE-SECRET", requestId: "private-request-id" },
     } } });
     const exit = await runEvalSessionCli(["--request", requestPath, "--output", outputPath], {
@@ -86,7 +86,7 @@ it("retains only closed startup failure facts in the actual CLI artifact", async
     expect(artifact.infrastructureError).toBe("Provider startup rejected");
   } finally {
     for (const entry of await readdir(workspace)) {
-      if (entry.startsWith(".paperclip-eval-runtime-context-")) await chmod(join(workspace, entry, "instructions"), 0o700);
+      if (entry.startsWith(".orchestrator-eval-runtime-context-")) await chmod(join(workspace, entry, "instructions"), 0o700);
     }
     await rm(workspace, { recursive: true, force: true });
   }
@@ -100,13 +100,13 @@ function agentCoreProfile(overrides: Record<string, unknown> = {}) {
     harnessArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:harness/test",
     harnessVersion: "1",
     endpointArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:harness-endpoint/test",
-    endpointQualifier: "paperclip",
+    endpointQualifier: "orchestrator",
     agentRuntimeArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:runtime/test",
     memoryArn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/test",
     memoryId: "memory-test",
-    invocationRoleArn: "arn:aws:iam::123456789012:role/paperclip-agentcore",
-    contextBucket: "paperclip-agentcore-context",
-    contextPrefix: "paperclip/agentcore/test",
+    invocationRoleArn: "arn:aws:iam::123456789012:role/orchestrator-agentcore",
+    contextBucket: "orchestrator-agentcore-context",
+    contextPrefix: "orchestrator/agentcore/test",
     contextKmsKeyArn: "arn:aws:kms:us-east-1:123456789012:key/test",
     qualificationRevision: "aws-agentcore-harness-context-v2",
     eventExpiryDays: 90,
@@ -218,7 +218,7 @@ describe("eval-session request contract", () => {
       instructionRoot = context.instructions.bundle.rootPath;
       expect(parseNativeRuntimeContext(context)).toEqual(context);
       expect(context.skills).toEqual([]);
-      expect(context.mcp.assignmentSetId).toBe("paperclip-runner-direct-eval-v1");
+      expect(context.mcp.assignmentSetId).toBe("orchestrator-runner-direct-eval-v1");
       expect(context.instructions.entryPath).toBe("AGENTS.md");
       expect(await readFile(
         join(context.instructions.bundle.rootPath, "AGENTS.md"),
@@ -308,8 +308,8 @@ describe("eval-session request contract", () => {
     }))).toMatchObject({
       provider: "aws_agentcore",
       agentCoreProfile: {
-        contextBucket: "paperclip-agentcore-context",
-        contextPrefix: "paperclip/agentcore/test",
+        contextBucket: "orchestrator-agentcore-context",
+        contextPrefix: "orchestrator/agentcore/test",
         contextKmsKeyArn: "arn:aws:kms:us-east-1:123456789012:key/test",
       },
     });
@@ -590,7 +590,7 @@ describe("eval-session budget settlement", () => {
         createdAt: "2026-09-28T19:00:00.000Z", updatedAt: "2026-09-28T19:00:01.000Z",
         authority: { companyId: "company-1", actorId: "actor-1", taskId: "task-1", runId: "run-1", sessionId: "session-1", scenarioId: "budget-test" },
         config: { provider: "acpx", acpxAgent: agent, driver: "acpx_runtime", seedState: state, workingDirectory: workspace, scenario: { id: "budget-test" }, capabilities: [], explicitClaims: [], turnTimeoutMs: 1000 },
-        mockState: state, process: null, networkEvidence: { realPaperclipRequests: 0, childPaperclipEnvironmentKeys: [] },
+        mockState: state, process: null, networkEvidence: { realOrchestratorRequests: 0, childOrchestratorEnvironmentKeys: [] },
         transcript: [{ id: "assistant-1", role: "assistant", text: "Retained actual provider response", turnId: "turn-1", at: "2026-09-28T19:00:01.000Z" }],
         evidence: [], authorizationRecords: [], attempts: [], terminalTurns: [{ turnId: "turn-1", status: "completed" }],
         usageLedger: noReceipt ? [] : [{ receiptId: "receipt-1", turnId: "turn-1", providerCalls: 1, providerRequests: 1, inputTokens: 100, outputTokens: kind === "over_limit" ? 1_000_000 : 10, cachedInputTokens: 0, reasoningTokens: 0, costNanodollars: 0 }],
@@ -646,7 +646,7 @@ describe("eval-session budget settlement", () => {
       expect(completeAttempt).toHaveBeenCalledWith("failed", artifact.accountingFailure.class);
     } finally {
       for (const entry of await readdir(workspace)) {
-        if (entry.startsWith(".paperclip-eval-runtime-context-")) await chmod(join(workspace, entry, "instructions"), 0o700).catch(() => undefined);
+        if (entry.startsWith(".orchestrator-eval-runtime-context-")) await chmod(join(workspace, entry, "instructions"), 0o700).catch(() => undefined);
       }
       await rm(workspace, { recursive: true, force: true });
     }

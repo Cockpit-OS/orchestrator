@@ -54,13 +54,13 @@ describe.skipIf(!recoveryPostgresSupport.supported)("follow-up after a recovered
   let db: ReturnType<typeof createDb>;
   let home: ReturnType<typeof createIsolatedTestHome>;
   let stateDirectory: string;
-  const previousHome = process.env.PAPERCLIP_HOME;
-  const previousStateDirectory = process.env.PAPERCLIP_RUNNER_STATE_DIR;
+  const previousHome = process.env.ORCHESTRATOR_HOME;
+  const previousStateDirectory = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
   const companyId = randomUUID(), agentId = randomUUID();
 
   beforeAll(async () => {
     home = createIsolatedTestHome();
-    process.env.PAPERCLIP_HOME = home.home;
+    process.env.ORCHESTRATOR_HOME = home.home;
     database = await startRecoveryPostgres("native-recovered-owner-");
     db = createDb(database.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Recovered owner", issuePrefix: "ROF" });
@@ -70,17 +70,17 @@ describe.skipIf(!recoveryPostgresSupport.supported)("follow-up after a recovered
   afterAll(async () => {
     await database?.cleanup();
     home?.cleanup();
-    if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = previousHome;
+    if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = previousHome;
   });
   beforeEach(async () => {
     stateDirectory = await mkdtemp(join(tmpdir(), "native-recovered-owner-state-"));
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = stateDirectory;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateDirectory;
     toolDefinitions.mockReset().mockRejectedValue(new Error(ADMITTED));
   });
   afterEach(async () => {
-    if (previousStateDirectory === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    else process.env.PAPERCLIP_RUNNER_STATE_DIR = previousStateDirectory;
+    if (previousStateDirectory === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previousStateDirectory;
     await rm(stateDirectory, { recursive: true, force: true });
   });
 

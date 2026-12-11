@@ -16,7 +16,7 @@ import { OrchestratorControlPlanePort } from "../services/native-runtime/orchest
 import type { PrpEvent } from "../vendor/orchestrator-runner/index.js";
 import { idleWorkSnapshot } from "../services/task-admission.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_PROGRESS_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_NATIVE_PROGRESS_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("native chat progress work", () => {
   let db: ReturnType<typeof createDb>;

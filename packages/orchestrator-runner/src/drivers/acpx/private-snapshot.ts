@@ -21,7 +21,7 @@ export const MAX_ACPX_RUNTIME_EXECUTABLE_BYTES = 384 * 1024 * 1024;
 const MAX_PACKAGE_SNAPSHOT_BYTES = 128 * 1024 * 1024;
 const MAX_SNAPSHOT_BYTES = MAX_PACKAGE_SNAPSHOT_BYTES + MAX_ACPX_RUNTIME_EXECUTABLE_BYTES;
 
-export const ACPX_PRIVATE_SNAPSHOT_ENV = "PAPERCLIP_ACPX_PRIVATE_SNAPSHOT";
+export const ACPX_PRIVATE_SNAPSHOT_ENV = "ORCHESTRATOR_ACPX_PRIVATE_SNAPSHOT";
 export interface AcpxPrivateSnapshot {
   roots: string[];
   executable: string | null;
@@ -60,7 +60,7 @@ export async function createAcpxPrivateSnapshot(
     sourceRoots.map((root) => lstat(root, { bigint: true })),
   );
   const directory = await realpath(
-    await mkdtemp(join(tmpdir(), "paperclip-acpx-")),
+    await mkdtemp(join(tmpdir(), "orchestrator-acpx-")),
   );
   const roots = sourceRoots.map((_, index) => join(directory, String(index)));
   const digests: Record<string, string> = {};

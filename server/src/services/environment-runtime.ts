@@ -1416,7 +1416,7 @@ function createSandboxEnvironmentDriver(
       return await input.teardown(input.metadata);
     } catch (error) {
       const previous = readEnvironmentCreationCleanupError({ data: {
-        schema: "paperclip/environment-creation-cleanup/v1", cleanup: input.metadata.failedCreateCleanup,
+        schema: "orchestrator/environment-creation-cleanup/v1", cleanup: input.metadata.failedCreateCleanup,
       } });
       const observed = readEnvironmentCreationCleanupError(error);
       const scopeKeys = ["providerLeaseId", "companyId", "environmentId", "runId", "attemptId", "accountFingerprint"] as const;
@@ -2411,7 +2411,7 @@ function createSandboxEnvironmentDriver(
           return receipt;
         }
         const failedCreation = readEnvironmentCreationCleanupError({ data: {
-          schema: "paperclip/environment-creation-cleanup/v1",
+          schema: "orchestrator/environment-creation-cleanup/v1",
           cleanup: input.lease.metadata?.failedCreateCleanup,
         } });
         // An environment deletion clears the lease FK. Retain the original
@@ -4073,7 +4073,7 @@ export function environmentRuntimeService(
                 environment, leaseRow, runId: heartbeatRunId,
                 scopeCondition: and(pendingRunLeaseReleaseCondition(true),
                   releaseOptions?.respectCleanupDeadlines ? dueRunLeaseReleaseCondition() : undefined),
-                failureReason: "paperclip_runner_destroy_after_turn",
+                failureReason: "orchestrator_runner_destroy_after_turn",
               })
             : driver
               ? await driver.releaseRunLease({

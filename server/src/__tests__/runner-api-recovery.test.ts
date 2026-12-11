@@ -14,7 +14,7 @@ describe("private API output in provider recovery", () => {
     const receipt = { operationId: "call_api", apiOperationId: "POST /api/companies/{companyId}/exports", callId: "export", ok: true, status: 200, data: { credential: "private-recovery-value" } };
     const completion = { ...result, summary: JSON.stringify(receipt) };
     expect(await first.invoke({ id: "finish", method: "item/tool/call", params: {
-      threadId: "thread-1", turnId: "turn-1", callId: "finish", tool: "paperclip_finish", arguments: completion,
+      threadId: "thread-1", turnId: "turn-1", callId: "finish", tool: "orchestrator_finish", arguments: completion,
     } })).toMatchObject({ success: true });
     const raw = await original.snapshot();
     expect(raw.activeTurnId).toBe("turn-1");

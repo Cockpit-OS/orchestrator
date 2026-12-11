@@ -117,7 +117,7 @@ it("keeps the selected key while removing conflicting explicitly projected Googl
   for (const name of Object.keys(source)) {
     if (/^(?:GOOGLE_|GEMINI_|AGY_|ANTIGRAVITY_|CLOUDSDK_)/.test(name) && name !== "GEMINI_API_KEY") expect(env[name]).toBeUndefined();
   }
-  expect(JSON.parse(env.PAPERCLIP_CONFIGURED_ENV_KEYS!)).toEqual(["GEMINI_API_KEY", "TASK_INPUT"]);
+  expect(JSON.parse(env.ORCHESTRATOR_CONFIGURED_ENV_KEYS!)).toEqual(["GEMINI_API_KEY", "TASK_INPUT"]);
 });
 
 it("does not borrow an ambient Gemini key", () => {

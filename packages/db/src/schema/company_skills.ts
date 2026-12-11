@@ -114,7 +114,7 @@ export type SkillPackageRestoreRecipe = {
   commitSha: string;
   skillPath: string | null;
   manifest: {
-    format: "paperclip-skill-package/v1";
+    format: "orchestrator-skill-package/v1";
     contentHash: string;
     totalBytes: number;
     files: Array<{ path: string; kind: CompanySkillFileInventoryEntry["kind"]; encoding: "utf8" | "base64";

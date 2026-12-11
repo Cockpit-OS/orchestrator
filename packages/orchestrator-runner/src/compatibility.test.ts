@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import {
-  PAPERCLIP_RUNNER_COMPATIBILITY,
+  ORCHESTRATOR_RUNNER_COMPATIBILITY,
   OrchestratorRunnerCompatibilityError,
   assertOrchestratorRunnerCompatibility,
 } from "./compatibility.js";
@@ -12,12 +12,12 @@ describe("runner compatibility preflight", () => {
   it("keeps the compatibility manifest synchronized with the package version", () => {
     const manifestPath = fileURLToPath(new URL("../package.json", import.meta.url));
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-    expect(PAPERCLIP_RUNNER_COMPATIBILITY.packageVersion).toBe(manifest.version);
+    expect(ORCHESTRATOR_RUNNER_COMPATIBILITY.packageVersion).toBe(manifest.version);
   });
 
   it("accepts the supported product/test/eval bundle", () => {
     expect(assertOrchestratorRunnerCompatibility({
-      consumer: "paperclip-evals",
+      consumer: "orchestrator-evals",
       components: {
         catalog: 1,
         protocol: 1,
@@ -31,7 +31,7 @@ describe("runner compatibility preflight", () => {
         id: "codex-app-server",
         supportedOperationIds: ["get_task_context", "finish_task"],
       },
-    })).toBe(PAPERCLIP_RUNNER_COMPATIBILITY);
+    })).toBe(ORCHESTRATOR_RUNNER_COMPATIBILITY);
   });
 
   it("fails with stable component, corpus, catalog, and provider issues", () => {
@@ -53,7 +53,7 @@ describe("runner compatibility preflight", () => {
       });
     } catch (error) {
       expect(error).toBeInstanceOf(OrchestratorRunnerCompatibilityError);
-      expect((error as OrchestratorRunnerCompatibilityError).code).toBe("paperclip_runner_incompatible");
+      expect((error as OrchestratorRunnerCompatibilityError).code).toBe("orchestrator_runner_incompatible");
       expect((error as OrchestratorRunnerCompatibilityError).issues.map((issue) => issue.code)).toEqual([
         "component_version_mismatch",
         "eval_corpus_version_unsupported",

@@ -204,8 +204,8 @@ that URL. The S3 test creates and removes its own random bucket. Supply test-onl
 credentials through the environment:
 
 ```sh
-PAPERCLIP_TEST_POSTGRES_ADMIN_URL=<disposable-postgres-url> \
-PAPERCLIP_TEST_S3_ENDPOINT=<disposable-s3-endpoint> \
+ORCHESTRATOR_TEST_POSTGRES_ADMIN_URL=<disposable-postgres-url> \
+ORCHESTRATOR_TEST_S3_ENDPOINT=<disposable-s3-endpoint> \
 pnpm exec vitest run server/src/__tests__/ephemeral-skills-process.test.ts
 ```
 

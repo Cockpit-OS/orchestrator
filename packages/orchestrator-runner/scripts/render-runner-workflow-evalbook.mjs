@@ -4,7 +4,7 @@ import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const EVAL_PROGRAM_RELATIVE_PATH =
-  "evals/paperclip-runner/tools/eval_program.py";
+  "evals/orchestrator-runner/tools/eval_program.py";
 
 function json(value) {
   return `${JSON.stringify(value, null, 2)}\n`;
@@ -110,7 +110,7 @@ export function runnerWorkflowEvalbookAttempt({
       ? result.observation.failure
       : undefined;
   const artifact = {
-    schema: "paperclip-runner/workflow-eval-artifact/v1",
+    schema: "orchestrator-runner/workflow-eval-artifact/v1",
     attemptId,
     createdAt: report.generatedAt,
     requestedModel: model,
@@ -163,7 +163,7 @@ export function runnerWorkflowEvalbookAttempt({
     },
   };
   const score = {
-    schema: "paperclip-runner/eval-score/v1",
+    schema: "orchestrator-runner/eval-score/v1",
     attemptId,
     caseId: result.scenarioId,
     checks,
@@ -173,7 +173,7 @@ export function runnerWorkflowEvalbookAttempt({
     digest: `sha256:${sha256(JSON.stringify({ identity, checks }))}`,
   };
   const evalCase = {
-    schema: "paperclip-runner/workflow-eval-case/v1",
+    schema: "orchestrator-runner/workflow-eval-case/v1",
     id: result.scenarioId,
     title: caseDefinition?.title ?? result.scenarioId,
     description: caseDefinition
@@ -197,7 +197,7 @@ export function runnerWorkflowEvalbookAttempt({
       : { workflowDefinition: caseDefinition }),
   };
   const config = {
-    schema: "paperclip-runner/workflow-eval-config/v1",
+    schema: "orchestrator-runner/workflow-eval-config/v1",
     id: result.candidateId,
     model,
     provider: result.observation.provider,
@@ -261,27 +261,27 @@ async function existingPath(paths) {
 }
 
 export async function resolveCanonicalEvalProgram(packageRoot, environment) {
-  const fromRoot = environment.PAPERCLIP_EVALS_ROOT
-    ? resolve(environment.PAPERCLIP_EVALS_ROOT, EVAL_PROGRAM_RELATIVE_PATH)
+  const fromRoot = environment.ORCHESTRATOR_EVALS_ROOT
+    ? resolve(environment.ORCHESTRATOR_EVALS_ROOT, EVAL_PROGRAM_RELATIVE_PATH)
     : null;
   const program = await existingPath([
-    environment.PAPERCLIP_EVALBOOK_PROGRAM,
+    environment.ORCHESTRATOR_EVALBOOK_PROGRAM,
     fromRoot,
-    resolve(packageRoot, "../../.paperclip-evals", EVAL_PROGRAM_RELATIVE_PATH),
+    resolve(packageRoot, "../../.orchestrator-evals", EVAL_PROGRAM_RELATIVE_PATH),
     resolve(
       packageRoot,
-      "../../../paperclip-evals",
+      "../../../orchestrator-evals",
       EVAL_PROGRAM_RELATIVE_PATH,
     ),
     resolve(
       packageRoot,
-      "../../../../paperclip-evals",
+      "../../../../orchestrator-evals",
       EVAL_PROGRAM_RELATIVE_PATH,
     ),
   ]);
   if (program !== null) return program;
   throw new Error(
-    `Canonical Evalbook generator not found. Set PAPERCLIP_EVALBOOK_PROGRAM to ${EVAL_PROGRAM_RELATIVE_PATH} in a paperclip-evals checkout.`,
+    `Canonical Evalbook generator not found. Set ORCHESTRATOR_EVALBOOK_PROGRAM to ${EVAL_PROGRAM_RELATIVE_PATH} in a orchestrator-evals checkout.`,
   );
 }
 
@@ -310,7 +310,7 @@ export async function renderRunnerWorkflowWithCanonicalEvalbook({
 }) {
   const program = await resolveCanonicalEvalProgram(packageRoot, environment);
   const viewerRoot = resolve(
-    environment.PAPERCLIP_EVAL_VIEWER_ROOT ??
+    environment.ORCHESTRATOR_EVAL_VIEWER_ROOT ??
       resolve(packageRoot, "dist-issue-thread"),
   );
   await access(resolve(viewerRoot, "index.html")).catch(() => {

@@ -28,7 +28,7 @@ export type InstallManifest = InstallRecord & {
 };
 
 export type InstallStorePaths = {
-  paperclipHome: string;
+  orchestratorHome: string;
   cliRoot: string;
   installsRoot: string;
   manifestPath: string;
@@ -68,14 +68,14 @@ function writeFileAtomic(filePath: string, contents: string, mode: number): void
 }
 
 export function resolveInstallStorePaths(options: {
-  paperclipHome?: string;
+  orchestratorHome?: string;
   homeDir?: string;
 } = {}): InstallStorePaths {
-  const orchestratorHome = path.resolve(options.paperclipHome ?? resolveOrchestratorHomeDir());
+  const orchestratorHome = path.resolve(options.orchestratorHome ?? resolveOrchestratorHomeDir());
   const homeDir = path.resolve(options.homeDir ?? process.env.HOME ?? path.dirname(orchestratorHome));
   const cliRoot = path.join(orchestratorHome, "cli");
   return {
-    paperclipHome: orchestratorHome,
+    orchestratorHome: orchestratorHome,
     cliRoot,
     installsRoot: path.join(cliRoot, "installs"),
     manifestPath: path.join(cliRoot, "install.json"),

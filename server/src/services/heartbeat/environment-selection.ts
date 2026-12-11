@@ -249,10 +249,10 @@ export async function selectHeartbeatEnvironment(db: Db, input: HeartbeatEnviron
         bootstrap = parseExecutionPolicyBootstrapEnv(process.env);
         if (!bootstrap) {
           bootstrapSkipReason =
-            'PAPERCLIP_EXECUTION_MODE bootstrap env is not kubernetes-forced (absent or "any")';
+            'ORCHESTRATOR_EXECUTION_MODE bootstrap env is not kubernetes-forced (absent or "any")';
         }
       } catch (err) {
-        bootstrapSkipReason = `PAPERCLIP_EXECUTION_MODE bootstrap env failed to parse: ${
+        bootstrapSkipReason = `ORCHESTRATOR_EXECUTION_MODE bootstrap env failed to parse: ${
           err instanceof Error ? err.message : String(err)
         }`;
       }
@@ -279,7 +279,7 @@ export async function selectHeartbeatEnvironment(db: Db, input: HeartbeatEnviron
       throw new Error(
         "Instance execution policy requires the Kubernetes sandbox provider " +
           "(executionMode=kubernetes) but no managed Kubernetes environment is " +
-          "configured for this company. Configure one (PAPERCLIP_K8S_* env on the " +
+          "configured for this company. Configure one (ORCHESTRATOR_K8S_* env on the " +
           "cloud instance) before running agents; refusing to fall back to local execution.",
       );
     }
@@ -449,22 +449,22 @@ export async function selectHeartbeatEnvironment(db: Db, input: HeartbeatEnviron
           ? `${existing}\n${concurrentWorkspaceNote}`
           : concurrentWorkspaceNote;
       };
-      context.paperclipTaskMarkdown = appendConcurrentWorkspaceNote(
-        context.paperclipTaskMarkdown,
+      context.orchestratorTaskMarkdown = appendConcurrentWorkspaceNote(
+        context.orchestratorTaskMarkdown,
       );
-      context.paperclipTaskMarkdownAssignment = appendConcurrentWorkspaceNote(
-        context.paperclipTaskMarkdownAssignment,
+      context.orchestratorTaskMarkdownAssignment = appendConcurrentWorkspaceNote(
+        context.orchestratorTaskMarkdownAssignment,
       );
-      if (typeof context.paperclipTaskMarkdownCompact === "string") {
-        context.paperclipTaskMarkdownCompact =
+      if (typeof context.orchestratorTaskMarkdownCompact === "string") {
+        context.orchestratorTaskMarkdownCompact =
           appendConcurrentWorkspaceNote(
-            context.paperclipTaskMarkdownCompact,
+            context.orchestratorTaskMarkdownCompact,
           );
       }
-      if (typeof context.paperclipTaskMarkdownAssignmentCompact === "string") {
-        context.paperclipTaskMarkdownAssignmentCompact =
+      if (typeof context.orchestratorTaskMarkdownAssignmentCompact === "string") {
+        context.orchestratorTaskMarkdownAssignmentCompact =
           appendConcurrentWorkspaceNote(
-            context.paperclipTaskMarkdownAssignmentCompact,
+            context.orchestratorTaskMarkdownAssignmentCompact,
           );
       }
       logger.info(

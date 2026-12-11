@@ -228,7 +228,7 @@ export async function prepareHeartbeatSession(db: Db, input: HeartbeatSessionPre
   // dispatch. Built-ins also load lazily if their resume attempt fails.
   if (agent.adapterType !== "paperclip_runner" && !previousSessionParams && getFreshSessionHandoff) {
     const handoff = await getFreshSessionHandoff();
-    if (handoff) context.paperclipFreshSessionHandoffMarkdown = handoff;
+    if (handoff) context.orchestratorFreshSessionHandoffMarkdown = handoff;
   }
   return { sessionConfigMetadata, configuredModel, sessionConfigFreshness, resetTaskSession, sessionResetReason, taskSessionForRun, getFreshSessionHandoff, previousSessionParams };
 }
@@ -309,10 +309,10 @@ export async function resolveHeartbeatAdapterSession(input: HeartbeatAdapterSess
     continuationSummaryBody: continuationSummary?.body ?? null,
   });
   if (sessionCompaction.rotate) {
-    context.paperclipSessionHandoffMarkdown =
+    context.orchestratorSessionHandoffMarkdown =
       sessionCompaction.handoffMarkdown;
-    context.paperclipSessionRotationReason = sessionCompaction.reason;
-    context.paperclipPreviousSessionId =
+    context.orchestratorSessionRotationReason = sessionCompaction.reason;
+    context.orchestratorPreviousSessionId =
       previousSessionDisplayId ?? runtimeSessionIdForAdapter;
     runtimeSessionIdForAdapter = null;
     runtimeSessionParamsForAdapter = null;
@@ -323,9 +323,9 @@ export async function resolveHeartbeatAdapterSession(input: HeartbeatAdapterSess
       );
     }
   } else {
-    delete context.paperclipSessionHandoffMarkdown;
-    delete context.paperclipSessionRotationReason;
-    delete context.paperclipPreviousSessionId;
+    delete context.orchestratorSessionHandoffMarkdown;
+    delete context.orchestratorSessionRotationReason;
+    delete context.orchestratorPreviousSessionId;
   }
 
   const taskSessionCredentialCompatible = !managedAiRuntime || managedAiSessionIdentityCompatible(

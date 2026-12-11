@@ -198,8 +198,8 @@ async function git(cwd: string, args: string[]): Promise<string> {
 async function initGitRepo(repoDir: string): Promise<void> {
   await mkdir(repoDir, { recursive: true });
   await git(repoDir, ["init", "-q"]);
-  await git(repoDir, ["config", "user.name", "Paperclip Test"]);
-  await git(repoDir, ["config", "user.email", "test@paperclip.dev"]);
+  await git(repoDir, ["config", "user.name", "Orchestrator Test"]);
+  await git(repoDir, ["config", "user.email", "test@orchestrator.dev"]);
   await writeFile(path.join(repoDir, "README.md"), "root\n", "utf8");
   await git(repoDir, ["add", "README.md"]);
   await git(repoDir, ["commit", "-qm", "base"]);
@@ -457,7 +457,7 @@ describe("sandbox managed runtime", () => {
     cleanupDirs.push(root);
     const local = path.join(root, "local");
     const remote = path.join(root, "remote");
-    const secondPath = ".paperclip-repositories/backend";
+    const secondPath = ".orchestrator-repositories/backend";
     for (const [relative, contents] of [["", "frontend"], [secondPath, "backend"]]) {
       const cwd = path.join(local, relative!);
       await mkdir(cwd, { recursive: true });
@@ -474,7 +474,7 @@ describe("sandbox managed runtime", () => {
       await git(cwd, ["commit", "-m", contents!]);
       await writeFile(path.join(cwd, "secret.txt"), "must stay local");
     }
-    await writeFile(path.join(local, ".git/info/exclude"), ".paperclip-repositories/\n");
+    await writeFile(path.join(local, ".git/info/exclude"), ".orchestrator-repositories/\n");
     await writeFile(path.join(local, secondPath, "dirty.txt"), "local edit");
     await writeFile(path.join(local, secondPath, "host-config.txt"), "excluded by operator");
     const seed = { workspaceArchivePath: path.join(root, "workspace.tar"), gitArchivePath: path.join(root, "git.tar") };
@@ -627,21 +627,21 @@ describe("sandbox managed runtime", () => {
     const targetDir = path.join(rootDir, "target");
     await mkdir(path.join(sourceDir, "src"), { recursive: true });
     await mkdir(path.join(targetDir, ".claude"), { recursive: true });
-    await mkdir(path.join(targetDir, ".paperclip-runtime"), { recursive: true });
+    await mkdir(path.join(targetDir, ".orchestrator-runtime"), { recursive: true });
     await writeFile(path.join(sourceDir, "src", "app.ts"), "export const value = 2;\n", "utf8");
     await writeFile(path.join(targetDir, "stale.txt"), "remove me\n", "utf8");
     await writeFile(path.join(targetDir, ".claude", "settings.json"), "{\"keep\":true}\n", "utf8");
     await writeFile(path.join(targetDir, ".claude.json"), "{\"keep\":true}\n", "utf8");
-    await writeFile(path.join(targetDir, ".paperclip-runtime", "state.json"), "{}\n", "utf8");
+    await writeFile(path.join(targetDir, ".orchestrator-runtime", "state.json"), "{}\n", "utf8");
 
     await mirrorDirectory(sourceDir, targetDir, {
-      preserveAbsent: [".paperclip-runtime", ".claude", ".claude.json"],
+      preserveAbsent: [".orchestrator-runtime", ".claude", ".claude.json"],
     });
 
     await expect(readFile(path.join(targetDir, "src", "app.ts"), "utf8")).resolves.toBe("export const value = 2;\n");
     await expect(readFile(path.join(targetDir, ".claude", "settings.json"), "utf8")).resolves.toBe("{\"keep\":true}\n");
     await expect(readFile(path.join(targetDir, ".claude.json"), "utf8")).resolves.toBe("{\"keep\":true}\n");
-    await expect(readFile(path.join(targetDir, ".paperclip-runtime", "state.json"), "utf8")).resolves.toBe("{}\n");
+    await expect(readFile(path.join(targetDir, ".orchestrator-runtime", "state.json"), "utf8")).resolves.toBe("{}\n");
     await expect(readFile(path.join(targetDir, "stale.txt"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
   });
 
@@ -667,7 +667,7 @@ describe("sandbox managed runtime", () => {
     await expect(readFile(targetPath, "utf8")).resolves.toBe("#!/bin/sh\necho hello\n");
     expect(chmodMock).toHaveBeenCalledTimes(1);
     expect(renameMock).toHaveBeenCalledTimes(1);
-    expect(chmodMock.mock.calls[0]?.[0]).toContain(".paperclip-copy.");
+    expect(chmodMock.mock.calls[0]?.[0]).toContain(".orchestrator-copy.");
     expect(chmodMock.mock.calls[0]?.[0]).not.toBe(targetPath);
     expect(chmodMock.mock.invocationCallOrder[0]).toBeLessThan(renameMock.mock.invocationCallOrder[0]);
   });
@@ -697,7 +697,7 @@ describe("sandbox managed runtime", () => {
     expect(chmodMock).toHaveBeenCalledTimes(1);
     expect(renameMock).not.toHaveBeenCalled();
     const stagedPath = chmodMock.mock.calls[0]?.[0];
-    expect(stagedPath).toContain(".paperclip-copy.");
+    expect(stagedPath).toContain(".orchestrator-copy.");
     await expect(readFile(stagedPath, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
     await expect(readFile(targetPath, "utf8")).rejects.toMatchObject({ code: "ENOENT" });
   });
@@ -710,7 +710,7 @@ describe("sandbox managed runtime", () => {
     const localAssetsDir = path.join(rootDir, "local-assets");
     const linkedAssetPath = path.join(rootDir, "linked-skill.md");
     await mkdir(path.join(localWorkspaceDir, ".claude"), { recursive: true });
-    const cloneStaging = path.join(".paperclip-runtime", "repository-staging", "pending.clone-abc", "partial.txt");
+    const cloneStaging = path.join(".orchestrator-runtime", "repository-staging", "pending.clone-abc", "partial.txt");
     await mkdir(path.dirname(path.join(localWorkspaceDir, cloneStaging)), { recursive: true });
     await writeFile(path.join(localWorkspaceDir, cloneStaging), "Incomplete private clone");
     await mkdir(localAssetsDir, { recursive: true });
@@ -772,8 +772,8 @@ describe("sandbox managed runtime", () => {
 
     await writeFile(path.join(remoteWorkspaceDir, "README.md"), "remote workspace\n", "utf8");
     await writeFile(path.join(remoteWorkspaceDir, "remote-only.txt"), "sync back\n", "utf8");
-    await mkdir(path.join(localWorkspaceDir, ".paperclip-runtime"), { recursive: true });
-    await writeFile(path.join(localWorkspaceDir, ".paperclip-runtime", "state.json"), "{}\n", "utf8");
+    await mkdir(path.join(localWorkspaceDir, ".orchestrator-runtime"), { recursive: true });
+    await writeFile(path.join(localWorkspaceDir, ".orchestrator-runtime", "state.json"), "{}\n", "utf8");
     await writeFile(path.join(localWorkspaceDir, "local-stale.txt"), "remove\n", "utf8");
     await prepared.restoreWorkspace();
 
@@ -781,7 +781,7 @@ describe("sandbox managed runtime", () => {
     await expect(readFile(path.join(localWorkspaceDir, "remote-only.txt"), "utf8")).resolves.toBe("sync back\n");
     await expect(readFile(path.join(localWorkspaceDir, "local-stale.txt"), "utf8")).resolves.toBe("remove\n");
     await expect(readFile(path.join(localWorkspaceDir, ".claude", "settings.json"), "utf8")).resolves.toBe("{\"local\":true}\n");
-    await expect(readFile(path.join(localWorkspaceDir, ".paperclip-runtime", "state.json"), "utf8")).resolves.toBe("{}\n");
+    await expect(readFile(path.join(localWorkspaceDir, ".orchestrator-runtime", "state.json"), "utf8")).resolves.toBe("{}\n");
     expect(runtimeStatuses).toEqual(expect.arrayContaining([
       "config_sync:Syncing workspace to environment",
       "config_sync:Syncing runtime assets to environment",
@@ -892,8 +892,8 @@ describe("sandbox managed runtime", () => {
     await mkdir(host);
     await git(host, ["init"]);
     await git(host, ["checkout", "-b", "work"]);
-    await git(host, ["config", "user.name", "Paperclip Test"]);
-    await git(host, ["config", "user.email", "test@paperclip.dev"]);
+    await git(host, ["config", "user.name", "Orchestrator Test"]);
+    await git(host, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(host, "pins.txt"), "base\n");
     await writeFile(path.join(host, "notes.txt"), "original notes\n");
     await git(host, ["add", "."]);
@@ -908,8 +908,8 @@ describe("sandbox managed runtime", () => {
     await git(host, ["checkout", "work"]);
 
     const prepared = await prepareSandboxManagedRuntime(sandboxRuntimeInput(sandboxSpec("rebase", remote), "test-adapter", makeFilesystemClient(), host));
-    await git(remote, ["config", "user.name", "Paperclip Test"]);
-    await git(remote, ["config", "user.email", "test@paperclip.dev"]);
+    await git(remote, ["config", "user.name", "Orchestrator Test"]);
+    await git(remote, ["config", "user.email", "test@orchestrator.dev"]);
     await git(remote, ["fetch", "--unshallow", host, "+refs/heads/*:refs/remotes/source/*"]);
     await expect(git(remote, ["rebase", "refs/remotes/source/upstream"])).rejects.toMatchObject({ code: 1 });
     await writeFile(path.join(remote, "pins.txt"), "resolved pins\n");
@@ -940,15 +940,15 @@ describe("sandbox managed runtime", () => {
     const origin = path.join(root, "origin");
     await mkdir(host);
     await git(host, ["init"]);
-    await git(host, ["config", "user.name", "Paperclip Test"]);
-    await git(host, ["config", "user.email", "test@paperclip.dev"]);
+    await git(host, ["config", "user.name", "Orchestrator Test"]);
+    await git(host, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(host, "tracked.txt"), "base\n");
     await git(host, ["add", "."]);
     await git(host, ["commit", "-m", "base"]);
     const baseline = await git(host, ["rev-parse", "HEAD"]);
     await git(root, ["clone", host, origin]);
-    await git(origin, ["config", "user.name", "Paperclip Test"]);
-    await git(origin, ["config", "user.email", "test@paperclip.dev"]);
+    await git(origin, ["config", "user.name", "Orchestrator Test"]);
+    await git(origin, ["config", "user.email", "test@orchestrator.dev"]);
     for (const content of ["published", "review fix"]) {
       await writeFile(path.join(origin, "tracked.txt"), content);
       await git(origin, ["commit", "-am", content]);
@@ -984,8 +984,8 @@ describe("sandbox managed runtime", () => {
     await mkdir(host);
     await git(host, ["init"]);
     await git(host, ["checkout", "-b", "work"]);
-    await git(host, ["config", "user.name", "Paperclip Test"]);
-    await git(host, ["config", "user.email", "test@paperclip.dev"]);
+    await git(host, ["config", "user.name", "Orchestrator Test"]);
+    await git(host, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(host, "tracked.txt"), "original\n");
     await git(host, ["add", "."]);
     await git(host, ["commit", "-m", "original"]);
@@ -1015,8 +1015,8 @@ describe("sandbox managed runtime", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(sourceRepoDir, ".gitignore"), "node_modules/\n*.secret\n", "utf8");
     await writeFile(path.join(sourceRepoDir, "tracked.txt"), "base\n", "utf8");
     await writeFile(path.join(sourceRepoDir, "clean.txt"), "from git\n", "utf8");
@@ -1111,8 +1111,8 @@ describe("sandbox managed runtime", () => {
     expect(workspaceMembers).not.toContain("clean.txt");
     expect(workspaceMembers.some((entry) => entry === "node_modules" || entry.startsWith("node_modules/"))).toBe(false);
 
-    await git(remoteWorkspaceDir, ["config", "user.name", "Paperclip Sandbox"]);
-    await git(remoteWorkspaceDir, ["config", "user.email", "sandbox@paperclip.dev"]);
+    await git(remoteWorkspaceDir, ["config", "user.name", "Orchestrator Sandbox"]);
+    await git(remoteWorkspaceDir, ["config", "user.email", "sandbox@orchestrator.dev"]);
     await git(remoteWorkspaceDir, ["add", "-A"]);
     await git(remoteWorkspaceDir, ["commit", "-m", "sandbox update"]);
     await writeFile(path.join(remoteWorkspaceDir, "tracked.txt"), "remote dirty\n", "utf8");
@@ -1163,8 +1163,8 @@ describe("sandbox managed runtime", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(sourceRepoDir, "kept.txt"), "kept\n", "utf8");
     await writeFile(path.join(sourceRepoDir, "restored.txt"), "restored\n", "utf8");
     await git(sourceRepoDir, ["add", "kept.txt", "restored.txt"]);
@@ -1225,8 +1225,8 @@ describe("sandbox managed runtime", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(sourceRepoDir, "kept.txt"), "base\n", "utf8");
     await git(sourceRepoDir, ["add", "kept.txt"]);
     await git(sourceRepoDir, ["commit", "-m", "base"]);
@@ -1241,7 +1241,7 @@ describe("sandbox managed runtime", () => {
         checkWorkingTreeClean: true,
       });
       expect(warnSpy).toHaveBeenCalledWith(
-        "[paperclip] Workspace restore preserved local working tree changes after clean sandbox restore.",
+        "[orchestrator] Workspace restore preserved local working tree changes after clean sandbox restore.",
       );
     } finally {
       warnSpy.mockRestore();
@@ -1262,8 +1262,8 @@ describe("sandbox managed runtime", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await mkdir(path.join(sourceRepoDir, "src"), { recursive: true });
     await writeFile(path.join(sourceRepoDir, "src", "tracked.ts"), "export const tracked = true;\n", "utf8");
     await git(sourceRepoDir, ["add", "src/tracked.ts"]);
@@ -1999,7 +1999,7 @@ describe("sandbox managed runtime", () => {
     await expect(readFile(path.join(prepared.assetDirs.widget, "seed.txt"), "utf8")).resolves.toBe("seed\n");
   });
 
-  it("stages git and workspace via syncIn preserving .paperclip-runtime (native runner → 0 direct writeFile/run)", async () => {
+  it("stages git and workspace via syncIn preserving .orchestrator-runtime (native runner → 0 direct writeFile/run)", async () => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-sandbox-native-git-"));
     cleanupDirs.push(rootDir);
     const sourceRepoDir = path.join(rootDir, "source-repo");
@@ -2008,15 +2008,15 @@ describe("sandbox managed runtime", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(sourceRepoDir, "tracked.txt"), "tracked\n", "utf8");
     await git(sourceRepoDir, ["add", "tracked.txt"]);
     await git(sourceRepoDir, ["commit", "-m", "base"]);
     await git(sourceRepoDir, ["worktree", "add", "-b", "work", localWorkspaceDir, "HEAD"]);
-    // Pre-seed the sandbox with a `.paperclip-runtime` dir that MUST survive.
-    await mkdir(path.join(remoteWorkspaceDir, ".paperclip-runtime"), { recursive: true });
-    await writeFile(path.join(remoteWorkspaceDir, ".paperclip-runtime", "keep.txt"), "keep\n", "utf8");
+    // Pre-seed the sandbox with a `.orchestrator-runtime` dir that MUST survive.
+    await mkdir(path.join(remoteWorkspaceDir, ".orchestrator-runtime"), { recursive: true });
+    await writeFile(path.join(remoteWorkspaceDir, ".orchestrator-runtime", "keep.txt"), "keep\n", "utf8");
 
     const directWrites: string[] = [];
     const directRuns: string[] = [];
@@ -2040,14 +2040,14 @@ describe("sandbox managed runtime", () => {
     expect(byBase("workspace-upload.tar")).toBeDefined();
     expect(op.files.every((mapping) => mapping.kind === "file")).toBe(true);
     // The first post-upload command extracts the git history and preserves
-    // `.paperclip-runtime` while replacing the rest of the tree (wipe-except-preserved).
+    // `.orchestrator-runtime` while replacing the rest of the tree (wipe-except-preserved).
     const gitCommand = op.postUploadCommands![0].command;
-    expect(gitCommand).toContain(".paperclip-runtime");
+    expect(gitCommand).toContain(".orchestrator-runtime");
     expect(gitCommand).toContain("tar -xf");
 
     // The pre-seeded runtime dir survived the git+workspace staging.
     await expect(
-      readFile(path.join(remoteWorkspaceDir, ".paperclip-runtime", "keep.txt"), "utf8"),
+      readFile(path.join(remoteWorkspaceDir, ".orchestrator-runtime", "keep.txt"), "utf8"),
     ).resolves.toBe("keep\n");
     await expect(readFile(path.join(remoteWorkspaceDir, "tracked.txt"), "utf8")).resolves.toBe("tracked\n");
     expect(prepared.workspaceRemoteDir).toBe(remoteWorkspaceDir);
@@ -2063,17 +2063,17 @@ describe("sandbox managed runtime", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(sourceRepoDir, "tracked.txt"), "tracked\n", "utf8");
     await git(sourceRepoDir, ["add", "tracked.txt"]);
     await git(sourceRepoDir, ["commit", "-m", "base"]);
     await git(sourceRepoDir, ["worktree", "add", "-b", "work", localWorkspaceDir, "HEAD"]);
-    // Pre-seed the sandbox root. `.paperclip-upload-test.tar` simulates a
+    // Pre-seed the sandbox root. `.orchestrator-upload-test.tar` simulates a
     // concurrent referenced-project scratch tarball in flight; `stale-junk.txt`
     // is an unrelated child that the wipe must remove.
     await mkdir(remoteWorkspaceDir, { recursive: true });
-    await writeFile(path.join(remoteWorkspaceDir, ".paperclip-upload-test.tar"), "scratch\n", "utf8");
+    await writeFile(path.join(remoteWorkspaceDir, ".orchestrator-upload-test.tar"), "scratch\n", "utf8");
     await writeFile(path.join(remoteWorkspaceDir, "stale-junk.txt"), "junk\n", "utf8");
 
     const client: SandboxManagedRuntimeClient = plainFilesystemClient();
@@ -2085,7 +2085,7 @@ describe("sandbox managed runtime", () => {
     // The real `find` wipe ran through `sh -c`. The scratch tarball survived and
     // the unrelated sibling did not.
     await expect(
-      readFile(path.join(remoteWorkspaceDir, ".paperclip-upload-test.tar"), "utf8"),
+      readFile(path.join(remoteWorkspaceDir, ".orchestrator-upload-test.tar"), "utf8"),
     ).resolves.toBe("scratch\n");
     await expect(
       readFile(path.join(remoteWorkspaceDir, "stale-junk.txt"), "utf8"),
@@ -2101,15 +2101,15 @@ describe("sandbox managed runtime", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(sourceRepoDir, "tracked.txt"), "tracked\n", "utf8");
     await git(sourceRepoDir, ["add", "tracked.txt"]);
     await git(sourceRepoDir, ["commit", "-m", "base"]);
     await git(sourceRepoDir, ["worktree", "add", "-b", "work", localWorkspaceDir, "HEAD"]);
-    // Pre-seed the sandbox with a `.paperclip-runtime` dir that MUST survive.
-    await mkdir(path.join(remoteWorkspaceDir, ".paperclip-runtime"), { recursive: true });
-    await writeFile(path.join(remoteWorkspaceDir, ".paperclip-runtime", "keep.txt"), "keep\n", "utf8");
+    // Pre-seed the sandbox with a `.orchestrator-runtime` dir that MUST survive.
+    await mkdir(path.join(remoteWorkspaceDir, ".orchestrator-runtime"), { recursive: true });
+    await writeFile(path.join(remoteWorkspaceDir, ".orchestrator-runtime", "keep.txt"), "keep\n", "utf8");
 
     const client: SandboxManagedRuntimeClient = plainFilesystemClient();
     const captured: SandboxSyncOperation[] = [];
@@ -2140,11 +2140,11 @@ describe("sandbox managed runtime", () => {
     expect(op.files).toHaveLength(2);
     expect(op.files.every((mapping) => mapping.kind === "file")).toBe(true);
 
-    // Both tar targets live under `.paperclip-runtime`, so the git extract's wipe
-    // (which preserves `.paperclip-runtime`) cannot delete the overlay tar before
+    // Both tar targets live under `.orchestrator-runtime`, so the git extract's wipe
+    // (which preserves `.orchestrator-runtime`) cannot delete the overlay tar before
     // the overlay extract runs.
     for (const mapping of op.files) {
-      expect(mapping.targetPath).toContain("/.paperclip-runtime/");
+      expect(mapping.targetPath).toContain("/.orchestrator-runtime/");
     }
 
     // Two ordered extract commands: git history first (wipe-except-preserved),
@@ -2152,7 +2152,7 @@ describe("sandbox managed runtime", () => {
     const commands = op.postUploadCommands ?? [];
     expect(commands).toHaveLength(2);
     expect(commands[0].command).toContain("git-workspace-upload.tar");
-    expect(commands[0].command).toContain(".paperclip-runtime");
+    expect(commands[0].command).toContain(".orchestrator-runtime");
     expect(commands[0].command).toContain("find ");
     expect(commands[1].command).toContain("workspace-upload.tar");
     expect(commands[1].command).not.toContain("git-workspace-upload.tar");
@@ -2160,14 +2160,14 @@ describe("sandbox managed runtime", () => {
 
     // The pre-seeded runtime dir survived and the workspace overlay applied.
     await expect(
-      readFile(path.join(remoteWorkspaceDir, ".paperclip-runtime", "keep.txt"), "utf8"),
+      readFile(path.join(remoteWorkspaceDir, ".orchestrator-runtime", "keep.txt"), "utf8"),
     ).resolves.toBe("keep\n");
     await expect(readFile(path.join(remoteWorkspaceDir, "tracked.txt"), "utf8")).resolves.toBe("tracked\n");
   });
 
   it("the merged workspace confine guard covers both tar mappings (escape in either trips it)", () => {
-    const runtimeRoot = "/home/daytona/paperclip-workspace/.paperclip-runtime/test-adapter";
-    const tempRoot = "/tmp/paperclip-sandbox-sync-abc";
+    const runtimeRoot = "/home/daytona/orchestrator-workspace/.orchestrator-runtime/test-adapter";
+    const tempRoot = "/tmp/orchestrator-sandbox-sync-abc";
     const gitMapping = {
       sourcePath: `${tempRoot}/git-workspace.tar`,
       targetPath: `${runtimeRoot}/git-workspace-upload.tar`,
@@ -2237,8 +2237,8 @@ describe("sandbox managed runtime", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(sourceRepoDir, "tracked.txt"), "tracked\n", "utf8");
     await git(sourceRepoDir, ["add", "tracked.txt"]);
     await git(sourceRepoDir, ["commit", "-m", "base"]);
@@ -2321,8 +2321,8 @@ describe("sandbox managed runtime", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(sourceRepoDir, "tracked.txt"), "tracked\n", "utf8");
     await git(sourceRepoDir, ["add", "tracked.txt"]);
     await git(sourceRepoDir, ["commit", "-m", "base"]);
@@ -2356,14 +2356,14 @@ describe("sandbox managed runtime", () => {
     // directory that the post-upload extract command fills: the workspace
     // directory for the workspace and git tars, and the asset directory for the
     // asset tar.
-    const remoteAssetDir = path.posix.join(remoteWorkspaceDir, ".paperclip-runtime", "test-adapter", "home");
+    const remoteAssetDir = path.posix.join(remoteWorkspaceDir, ".orchestrator-runtime", "test-adapter", "home");
     expect(findMapping("workspace-upload.tar")?.writablePath).toBe(remoteWorkspaceDir);
     expect(findMapping("git-workspace-upload.tar")?.writablePath).toBe(remoteWorkspaceDir);
     expect(findMapping("home-upload.tar")?.writablePath).toBe(remoteAssetDir);
   });
 
   it("authors the advisory access intent ro on referenced-project inbound mappings", async () => {
-    const flagKey = "PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC";
+    const flagKey = "ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC";
     const priorFlag = process.env[flagKey];
     process.env[flagKey] = "1";
     try {
@@ -2401,7 +2401,7 @@ describe("sandbox managed runtime", () => {
   });
 
   it("reports the real transferred bytes for a referenced project's inbound staging", async () => {
-    const flagKey = "PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC";
+    const flagKey = "ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC";
     const priorFlag = process.env[flagKey];
     process.env[flagKey] = "1";
     try {
@@ -2458,12 +2458,12 @@ describe("sandbox managed runtime", () => {
   // host filesystem (host FS stands in for the sandbox FS). The runner exposes no
   // native syncIn, so staging rides the base64/tar fallback, the same transport a
   // provider without native sync uses. In production the kill-switch
-  // `PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC` gates whether run prep resolves any
+  // `ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC` gates whether run prep resolves any
   // referenced projects (OFF ⇒ none reach this layer). Enable it in-test only to
   // model the ON scenario, and prove multi-project isolation plus one-failure
   // isolation end-to-end.
   it("stages multiple referenced projects into isolated sandbox dirs end-to-end, skipping a failing source", async () => {
-    const flagKey = "PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC";
+    const flagKey = "ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC";
     const priorFlag = process.env[flagKey];
     process.env[flagKey] = "1";
     try {
@@ -2515,7 +2515,7 @@ describe("sandbox managed runtime", () => {
         ],
       });
 
-      const runtimeRootDir = path.posix.join(remoteWorkspaceDir, ".paperclip-runtime", "test-adapter");
+      const runtimeRootDir = path.posix.join(remoteWorkspaceDir, ".orchestrator-runtime", "test-adapter");
 
       // The anchor workspace synced normally and stays byte-identical.
       await expect(readFile(path.join(remoteWorkspaceDir, "README.md"), "utf8")).resolves.toBe("anchor content\n");
@@ -2762,7 +2762,7 @@ describe("sandbox managed runtime", () => {
         "byte-breach",
         "count-breach",
       ]);
-      const runtimeRootDir = path.posix.join(remoteWorkspaceDir, ".paperclip-runtime", "test-adapter");
+      const runtimeRootDir = path.posix.join(remoteWorkspaceDir, ".orchestrator-runtime", "test-adapter");
       await expect(readFile(path.join(runtimeRootDir, "project-count-breach", "should-never-ship.txt"), "utf8")).rejects
         .toMatchObject({ code: "ENOENT" });
       await expect(readFile(path.join(runtimeRootDir, "project-byte-breach", "should-never-ship.txt"), "utf8")).rejects
@@ -2956,7 +2956,7 @@ describe("sandbox managed runtime", () => {
     expect(Object.keys(prepared.additionalSourceDirs)).toEqual(["healthy"]);
     expect(prepared.additionalSourceFailures.map((failure) => failure.projectId)).toEqual(["failed"]);
     expect(prepared.additionalSourceFailures[0]!.error).toContain("boom: git status timed out");
-    const runtimeRootDir = path.posix.join(remoteWorkspaceDir, ".paperclip-runtime", "test-adapter");
+    const runtimeRootDir = path.posix.join(remoteWorkspaceDir, ".orchestrator-runtime", "test-adapter");
     await expect(readFile(path.join(runtimeRootDir, "project-failed", "should-never-ship.txt"), "utf8")).rejects
       .toMatchObject({ code: "ENOENT" });
   });
@@ -3744,11 +3744,11 @@ describe("sandbox managed runtime outbound coordinator", () => {
     const diagnostics = lines.filter((line) => line.includes("Workspace restore diagnostic:"));
     expect(diagnostics).toHaveLength(3);
     expect(diagnostics).toEqual(expect.arrayContaining([
-      '[paperclip] Workspace restore diagnostic: {"phase":"workspace","step":"workspace_transfer","errorCode":"EACCES"}\n',
-      sharedError ? '[paperclip] Workspace restore diagnostic: {"phase":"asset","step":"asset_restore","errorCode":"EACCES"}\n'
-        : '[paperclip] Workspace restore diagnostic: {"phase":"asset","step":"asset_restore","errorCode":"unknown","httpStatus":404}\n',
-      sharedError ? '[paperclip] Workspace restore diagnostic: {"phase":"asset","step":"asset_restore","errorCode":"EACCES"}\n'
-        : '[paperclip] Workspace restore diagnostic: {"phase":"asset","step":"asset_restore","errorCode":"unknown"}\n',
+      '[orchestrator] Workspace restore diagnostic: {"phase":"workspace","step":"workspace_transfer","errorCode":"EACCES"}\n',
+      sharedError ? '[orchestrator] Workspace restore diagnostic: {"phase":"asset","step":"asset_restore","errorCode":"EACCES"}\n'
+        : '[orchestrator] Workspace restore diagnostic: {"phase":"asset","step":"asset_restore","errorCode":"unknown","httpStatus":404}\n',
+      sharedError ? '[orchestrator] Workspace restore diagnostic: {"phase":"asset","step":"asset_restore","errorCode":"EACCES"}\n'
+        : '[orchestrator] Workspace restore diagnostic: {"phase":"asset","step":"asset_restore","errorCode":"unknown"}\n',
     ]));
     expect(diagnostics.join("")).not.toContain("private");
     expect(getWorkspaceRestoreDiagnostic(workspaceError)).toEqual({ phase: "workspace", step: "workspace_transfer", errorCode: "EACCES" });
@@ -3898,8 +3898,8 @@ describe("sandbox managed runtime outbound coordinator", () => {
     expect(tempA).toBeTruthy();
     expect(tempB).toBeTruthy();
     expect(tempA).not.toBe(tempB);
-    expect(tempA!).toContain("paperclip-sandbox-restore-");
-    expect(tempB!).toContain("paperclip-sandbox-restore-");
+    expect(tempA!).toContain("orchestrator-sandbox-restore-");
+    expect(tempB!).toContain("orchestrator-sandbox-restore-");
 
     control.release("asset-a");
     control.release("asset-b");
@@ -4069,8 +4069,8 @@ describe("sandbox git-bundle export transport", () => {
     await mkdir(sourceRepoDir, { recursive: true });
     await git(sourceRepoDir, ["init"]);
     await git(sourceRepoDir, ["checkout", "-b", "main"]);
-    await git(sourceRepoDir, ["config", "user.name", "Paperclip Test"]);
-    await git(sourceRepoDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(sourceRepoDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(sourceRepoDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(sourceRepoDir, ".gitignore"), "node_modules/\n", "utf8");
     await writeFile(path.join(sourceRepoDir, "tracked.txt"), "base\n", "utf8");
     await git(sourceRepoDir, ["add", "-A"]);
@@ -4082,8 +4082,8 @@ describe("sandbox git-bundle export transport", () => {
   // Advance the sandbox history by one commit that also adds a new file. The
   // caller runs the restore after this, so the export moves this new history.
   async function commitInSandbox(remoteWorkspaceDir: string): Promise<void> {
-    await git(remoteWorkspaceDir, ["config", "user.name", "Paperclip Sandbox"]);
-    await git(remoteWorkspaceDir, ["config", "user.email", "sandbox@paperclip.dev"]);
+    await git(remoteWorkspaceDir, ["config", "user.name", "Orchestrator Sandbox"]);
+    await git(remoteWorkspaceDir, ["config", "user.email", "sandbox@orchestrator.dev"]);
     await writeFile(path.join(remoteWorkspaceDir, "remote-only.txt"), "from sandbox\n", "utf8");
     await git(remoteWorkspaceDir, ["add", "-A"]);
     await git(remoteWorkspaceDir, ["commit", "-m", "sandbox update"]);
@@ -4099,7 +4099,7 @@ describe("sandbox git-bundle export transport", () => {
     "git_export", "git_import", "workspace_transfer", "workspace_extract",
     "directory_merge", "git_integration", "index_reset", "git_ref_cleanup",
   ] as const)("identifies the actual %s failure during workspace restore", async (step) => {
-    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("paperclip-restore-diagnostic-");
+    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("orchestrator-restore-diagnostic-");
     const client = makeTransportClient(step !== "workspace_extract", { syncOutOperations: [], readFilePaths: [] });
     const prepared = await prepareSandboxManagedRuntime({
       ...sandboxRuntimeInput(gitSpec(remoteWorkspaceDir), "test-adapter", client, localWorkspaceDir),
@@ -4143,7 +4143,7 @@ describe("sandbox git-bundle export transport", () => {
     ["a dropped transfer", Object.assign(new Error("transfer reset"), { code: "ECONNRESET" })],
     ["a busy merge lock", Object.assign(new Error("lock busy"), { code: restoreMerge.WORKSPACE_RESTORE_LOCK_TIMEOUT_CODE })],
   ])("retries the copy-back after %s before any host write", async (_label, failure) => {
-    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("paperclip-restore-retry-");
+    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("orchestrator-restore-retry-");
     const client = makeTransportClient(true, { syncOutOperations: [], readFilePaths: [] });
     const prepared = await prepareSandboxManagedRuntime({
       ...sandboxRuntimeInput(gitSpec(remoteWorkspaceDir), "test-adapter", client, localWorkspaceDir),
@@ -4167,7 +4167,7 @@ describe("sandbox git-bundle export transport", () => {
   });
 
   it("gives up after three copy-back attempts", async () => {
-    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("paperclip-restore-retry-limit-");
+    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("orchestrator-restore-retry-limit-");
     const client = makeTransportClient(true, { syncOutOperations: [], readFilePaths: [] });
     const prepared = await prepareSandboxManagedRuntime({
       ...sandboxRuntimeInput(gitSpec(remoteWorkspaceDir), "test-adapter", client, localWorkspaceDir),
@@ -4191,7 +4191,7 @@ describe("sandbox git-bundle export transport", () => {
     ["a permission failure", Object.assign(new Error("denied"), { code: "EACCES" }), "directory_merge"],
     ["a failure after the merge started writing", new Error("integration failed"), "git_integration"],
   ] as const)("does not retry %s", async (_label, failure, step) => {
-    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("paperclip-restore-no-retry-");
+    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("orchestrator-restore-no-retry-");
     const client = makeTransportClient(true, { syncOutOperations: [], readFilePaths: [] });
     const prepared = await prepareSandboxManagedRuntime({
       ...sandboxRuntimeInput(gitSpec(remoteWorkspaceDir), "test-adapter", client, localWorkspaceDir),
@@ -4246,7 +4246,7 @@ describe("sandbox git-bundle export transport", () => {
 
   it("moves the bundle through one native syncOut file mapping, never through readFile", async () => {
     const capture: TransportCapture = { syncOutOperations: [], readFilePaths: [] };
-    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("paperclip-bundle-native-");
+    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("orchestrator-bundle-native-");
     const client = makeTransportClient(true, capture);
     const prepared = await prepareSandboxManagedRuntime(sandboxRuntimeInput(gitSpec(remoteWorkspaceDir), "test-adapter", client, localWorkspaceDir));
 
@@ -4271,7 +4271,7 @@ describe("sandbox git-bundle export transport", () => {
 
   it("reads the bundle through readFile when the client has no native syncOut", async () => {
     const capture: TransportCapture = { syncOutOperations: [], readFilePaths: [] };
-    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("paperclip-bundle-fallback-");
+    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("orchestrator-bundle-fallback-");
     const client = makeTransportClient(false, capture);
     const prepared = await prepareSandboxManagedRuntime(sandboxRuntimeInput(gitSpec(remoteWorkspaceDir), "test-adapter", client, localWorkspaceDir));
 
@@ -4300,8 +4300,8 @@ describe("sandbox git-bundle export transport", () => {
     await mkdir(localWorkspaceDir, { recursive: true });
     await git(localWorkspaceDir, ["init"]);
     await git(localWorkspaceDir, ["checkout", "-b", "work"]);
-    await git(localWorkspaceDir, ["config", "user.name", "Paperclip Test"]);
-    await git(localWorkspaceDir, ["config", "user.email", "test@paperclip.dev"]);
+    await git(localWorkspaceDir, ["config", "user.name", "Orchestrator Test"]);
+    await git(localWorkspaceDir, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(localWorkspaceDir, "tracked.txt"), "base\n", "utf8");
     await git(localWorkspaceDir, ["add", "-A"]);
     await git(localWorkspaceDir, ["commit", "-m", "base"]);
@@ -4390,7 +4390,7 @@ describe("sandbox git-bundle export transport", () => {
 
   it("reports the real transferred bytes for the native git-history export and workspace restore", async () => {
     const capture: TransportCapture = { syncOutOperations: [], readFilePaths: [] };
-    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("paperclip-restore-bytes-");
+    const { localWorkspaceDir, remoteWorkspaceDir } = await setupGitBackedWorkspace("orchestrator-restore-bytes-");
     const client = makeTransportClient(true, capture);
     const prepared = await prepareSandboxManagedRuntime(sandboxRuntimeInput(gitSpec(remoteWorkspaceDir), "test-adapter", client, localWorkspaceDir));
 

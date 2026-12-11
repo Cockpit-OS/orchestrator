@@ -10,7 +10,7 @@ RUN apt-get update \
 # Modify the existing node user/group to have the specified UID/GID to match host user
 RUN usermod -u $USER_UID --non-unique node \
   && groupmod -g $USER_GID --non-unique node \
-  && usermod -g $USER_GID -d /paperclip node
+  && usermod -g $USER_GID -d /orchestrator node
 
 FROM base AS deps
 WORKDIR /app
@@ -136,11 +136,11 @@ RUN find packages/orchestrator-runner/runner packages/orchestrator-runner/protoc
   && touch -d @0 packages/orchestrator-runner/rust-toolchain.toml packages/orchestrator-runner/acpx-profiles.json packages/orchestrator-runner/antigravity-distributions.json
 # Both the browser bundle and server stamp need the source commit. Declare it
 # after the stable dependency layers, before either application build.
-ARG PAPERCLIP_BUILD_COMMIT=""
+ARG ORCHESTRATOR_BUILD_COMMIT=""
 RUN pnpm --filter @cockpit-orchestrator/plugin-sdk build
 # The server build runs scripts/write-build-stamp.mjs, which stamps the built
 # commit into dist/build-info.json. The build context has no .git, so the
-# script reads PAPERCLIP_BUILD_COMMIT instead. Docker exposes an ARG to the
+# script reads ORCHESTRATOR_BUILD_COMMIT instead. Docker exposes an ARG to the
 # next RUN as an environment variable. The production stage below declares the
 # same ARG again for the runtime fallback; an ARG goes out of scope at the
 # end of its stage. Empty for local `docker build`, which then writes no stamp.
@@ -148,7 +148,7 @@ RUN pnpm --filter @cockpit-orchestrator/plugin-sdk build
 ENV NODE_OPTIONS=--max-old-space-size=4096
 # The image needs no declarations, and CI type-checks this source separately.
 # Emitting without either cuts the tsc step from more than 10 GiB to about 2.5 GiB.
-RUN PAPERCLIP_TSC_EMIT_ONLY=1 pnpm --filter @cockpit-orchestrator/server build
+RUN ORCHESTRATOR_TSC_EMIT_ONLY=1 pnpm --filter @cockpit-orchestrator/server build
 RUN test -f server/dist/index.js || (echo "ERROR: server build output missing" && exit 1)
 RUN pnpm --filter @cockpit-orchestrator/server build:runtime \
   && test -f server/dist-runtime/index.mjs || (echo "ERROR: server runtime bundle missing" && exit 1)
@@ -163,12 +163,12 @@ FROM build AS runner-provider-pack
 # Unstamped local builds remain usable, but cannot qualify a remote pack.
 # Never invent a source revision to make an unqualified pack look verified.
 RUN mkdir -p /provider-pack /provider-pack-transport \
-  && if [ -n "${PAPERCLIP_BUILD_COMMIT}" ]; then \
-    PAPERCLIP_RUNNER_SOURCE_REVISION="${PAPERCLIP_BUILD_COMMIT}" node packages/orchestrator-runner/scripts/build-provider-pack.mjs /provider-pack \
+  && if [ -n "${ORCHESTRATOR_BUILD_COMMIT}" ]; then \
+    ORCHESTRATOR_RUNNER_SOURCE_REVISION="${ORCHESTRATOR_BUILD_COMMIT}" node packages/orchestrator-runner/scripts/build-provider-pack.mjs /provider-pack \
       && node scripts/create-provider-pack-archive.mjs /provider-pack \
       && mv /provider-pack.archives /provider-pack.archive.json /provider-pack-transport/; \
   else \
-    echo "Skipping remote provider pack: supply a full PAPERCLIP_BUILD_COMMIT to enable remote OpenCode/ACPX execution"; \
+    echo "Skipping remote provider pack: supply a full ORCHESTRATOR_BUILD_COMMIT to enable remote OpenCode/ACPX execution"; \
   fi
 
 FROM base AS production
@@ -188,46 +188,46 @@ RUN echo "cli-tools-epoch: ${CLI_TOOLS_CACHE_EPOCH}" \
   && apt-get update \
   && apt-get install -y --no-install-recommends openssh-client jq \
   && rm -rf /var/lib/apt/lists/* \
-  && mkdir -p /paperclip \
-  && chown node:node /paperclip
+  && mkdir -p /orchestrator \
+  && chown node:node /orchestrator
 
 COPY scripts/docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 COPY --chown=node:node --from=build /app /app
 
-COPY --chown=0:0 --from=runner-provider-pack /provider-pack /opt/paperclip-runner/provider-pack
-COPY --from=runner-provider-pack /provider-pack-transport/ /opt/paperclip-runner/
+COPY --chown=0:0 --from=runner-provider-pack /provider-pack /opt/orchestrator-runner/provider-pack
+COPY --from=runner-provider-pack /provider-pack-transport/ /opt/orchestrator-runner/
 # Managed deployments can remap node's UID at startup. This immutable pack
 # contains public code and integrity metadata, never credentials; it must remain
 # readable afterward.
 # Keep it root-owned and verify access as an unrelated unprivileged UID.
-RUN chmod -R a+rX /opt/paperclip-runner/provider-pack \
-  && if [ -f /opt/paperclip-runner/provider-pack/provider-pack.json ]; then \
-    gosu 65534:65534 node -e 'const fs = require("node:fs"); const path = require("node:path"); const root = "/opt/paperclip-runner/provider-pack"; const manifest = JSON.parse(fs.readFileSync(path.join(root, "provider-pack.json"), "utf8")); for (const artifact of Object.values(manifest.payload.artifacts)) fs.readFileSync(path.join(root, artifact.path)); fs.accessSync(path.join(root, manifest.payload.artifacts.nodeCommand.path), fs.constants.X_OK);'; \
+RUN chmod -R a+rX /opt/orchestrator-runner/provider-pack \
+  && if [ -f /opt/orchestrator-runner/provider-pack/provider-pack.json ]; then \
+    gosu 65534:65534 node -e 'const fs = require("node:fs"); const path = require("node:path"); const root = "/opt/orchestrator-runner/provider-pack"; const manifest = JSON.parse(fs.readFileSync(path.join(root, "provider-pack.json"), "utf8")); for (const artifact of Object.values(manifest.payload.artifacts)) fs.readFileSync(path.join(root, artifact.path)); fs.accessSync(path.join(root, manifest.payload.artifacts.nodeCommand.path), fs.constants.X_OK);'; \
   fi
-ENV PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH=/opt/paperclip-runner/provider-pack
+ENV ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH=/opt/orchestrator-runner/provider-pack
 
 # Declare per-build metadata after the stable RUN layers. Docker includes
 # in-scope ARG values in a RUN's environment even when its command does not
 # mention them; declaring these earlier invalidates the weekly tool cache.
 # The build stage still receives the commit before writing dist/build-info.json.
 # Empty for local builds, preserving the server's normal version fallbacks.
-ARG PAPERCLIP_BUILD_VERSION=""
-ARG PAPERCLIP_BUILD_COMMIT=""
+ARG ORCHESTRATOR_BUILD_VERSION=""
+ARG ORCHESTRATOR_BUILD_COMMIT=""
 ENV NODE_ENV=production \
-  HOME=/paperclip \
+  HOME=/orchestrator \
   HOST=0.0.0.0 \
   PORT=3100 \
-  PAPERCLIP_HOME=/paperclip \
-  PAPERCLIP_INSTANCE_ID=default \
-  PAPERCLIP_BUILD_VERSION=${PAPERCLIP_BUILD_VERSION} \
-  PAPERCLIP_BUILD_COMMIT=${PAPERCLIP_BUILD_COMMIT} \
+  ORCHESTRATOR_HOME=/orchestrator \
+  ORCHESTRATOR_INSTANCE_ID=default \
+  ORCHESTRATOR_BUILD_VERSION=${ORCHESTRATOR_BUILD_VERSION} \
+  ORCHESTRATOR_BUILD_COMMIT=${ORCHESTRATOR_BUILD_COMMIT} \
   USER_UID=${USER_UID} \
   USER_GID=${USER_GID} \
-  PAPERCLIP_CONFIG=/paperclip/instances/default/config.json \
-  PAPERCLIP_DEPLOYMENT_MODE=authenticated \
-  PAPERCLIP_DEPLOYMENT_EXPOSURE=private \
+  ORCHESTRATOR_CONFIG=/orchestrator/instances/default/config.json \
+  ORCHESTRATOR_DEPLOYMENT_MODE=authenticated \
+  ORCHESTRATOR_DEPLOYMENT_EXPOSURE=private \
   OPENCODE_ALLOW_ALL_MODELS=true \
   GEMINI_SANDBOX=false
 
@@ -245,7 +245,7 @@ CMD ["node", "server/dist-runtime/index.mjs"]
 
 # Cloud image variant (build with `--target cloud`): the production image
 # plus built bundled sandbox-provider plugins. Managed instances receive a
-# `plugins.autoInstall` key list through PAPERCLIP_MANAGED_CONFIG and
+# `plugins.autoInstall` key list through ORCHESTRATOR_MANAGED_CONFIG and
 # install those plugins from the bundled catalog at boot
 # (server/src/services/bundled-plugins.ts), which requires each plugin's
 # dist/ to exist in the image — the default image ships only their source,
@@ -321,7 +321,7 @@ WORKDIR /app/.cloud-server-deps
 ARG CLOUD_BUNDLED_SERVER_DEPS="@sentry/node"
 RUN set -eu; \
   test -n "$CLOUD_BUNDLED_SERVER_DEPS" || { echo "ERROR: CLOUD_BUNDLED_SERVER_DEPS is empty; name at least one optional peer package to install" >&2; exit 1; }; \
-  echo '{"name":"paperclip-cloud-server-deps","private":true}' > package.json; \
+  echo '{"name":"orchestrator-cloud-server-deps","private":true}' > package.json; \
   specifiers=""; \
   for name in $CLOUD_BUNDLED_SERVER_DEPS; do \
     version="$(node -e "const pkg=require('/app/server/package.json'); const name=process.argv[1]; const version=(pkg.peerDependencies||{})[name]; if(!version){console.error('ERROR: server/package.json declares no peerDependencies version for '+JSON.stringify(name));process.exit(1);} const meta=(pkg.peerDependenciesMeta||{})[name]; if(!meta||meta.optional!==true){console.error('ERROR: '+JSON.stringify(name)+' is not declared as an optional peer dependency in server/package.json; CLOUD_BUNDLED_SERVER_DEPS may name only optional peer packages');process.exit(1);} process.stdout.write(version);" "$name")"; \

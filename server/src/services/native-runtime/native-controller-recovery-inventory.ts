@@ -44,7 +44,7 @@ export async function readNativeControllerRecoveryInventory(db: Db, input: { aft
     let reason: string | null = null;
     if (row.pending) { outstandingObligations++; reason = "persistence_or_handoff_pending"; }
     else if (!row.runId || !row.issueId || !row.sessionId) reason = "selected_binding_missing";
-    else if (row.metadata?.schema !== "paperclip.native-controller-recovery.v1") reason = "metadata_unsupported_or_missing";
+    else if (row.metadata?.schema !== "orchestrator.native-controller-recovery.v1") reason = "metadata_unsupported_or_missing";
     else {
       const checkpoint = row.metadata.checkpoint as Record<string, unknown> | null;
       const header = row.material ? inspectNativeRunnerUpgradeHeader({ companyId: row.companyId, issueId: row.issueId, runId: row.runId }, row.material) : null;

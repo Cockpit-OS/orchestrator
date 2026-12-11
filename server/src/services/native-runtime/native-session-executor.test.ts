@@ -194,7 +194,7 @@ type RunnerTransportOptions = {
   lifecyclePolicy?: NativeExecutionInput["session"]["lifecyclePolicy"];
   opencodePermissionMode?: "allow" | "ask" | "deny";
   acpxAgent?: "claude" | "codex";
-  acpxPermissionMode?: "approve-all" | "approve-paperclip" | "approve-reads" | "deny-all";
+  acpxPermissionMode?: "approve-all" | "approve-orchestrator" | "approve-reads" | "deny-all";
   resumeActiveTurnId?: string | null;
   resumeProviderSession?: {
     driverSessionId: string;
@@ -702,8 +702,8 @@ describe("remote controller restart adoption", () => {
     const stateBase = await mkdtemp(
       join(tmpdir(), "orchestrator-remote-reattach-"),
     );
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
     const current = {
       ...execution,
       binding: { ...execution.binding, runId: "run" },
@@ -727,7 +727,7 @@ describe("remote controller restart adoption", () => {
         JSON.stringify(durableControlPlaneState(identity)),
       );
       const stopIntent = { startupCancellation: { beforeNativeSelection: false }, nativeCancellation: {
-        schema: "paperclip.native-cancellation.v1", scope: "run", reasonCode: "cancellation_run_only", ...current.binding,
+        schema: "orchestrator.native-cancellation.v1", scope: "run", reasonCode: "cancellation_run_only", ...current.binding,
         intentId: `native-cancellation:${randomUUID()}`, intentAuditId: randomUUID(), dispatchState: "pending", dispatched: false,
         effects: ["release_run_resources"],
       } };
@@ -759,8 +759,8 @@ describe("remote controller restart adoption", () => {
       expect(await readdir(root)).toContain("control-plane");
       expect(await readdir(root)).not.toContain("runner");
     } finally {
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(stateBase, { recursive: true, force: true });
     }
   });
@@ -802,7 +802,7 @@ describe("remote controller restart adoption", () => {
     const { target, execute } = fixture();
     const original = execute.getMockImplementation()!;
     const operation = stage === "identity_marker"
-      ? "paperclip-runner-recovery-identity" : "paperclip-runner-recovery-check";
+      ? "orchestrator-runner-recovery-identity" : "orchestrator-runner-recovery-check";
     let probes = 0;
     execute.mockImplementation(async request => {
       if ((stage === "runner_state" ? request.args[1].includes("base64") : request.args[2] === operation) && probes++ === 0) {
@@ -821,7 +821,7 @@ describe("remote controller restart adoption", () => {
   it("rejects a marker that cannot prove its process generation", async () => {
     const { target, execute } = fixture();
     const original = execute.getMockImplementation()!;
-    execute.mockImplementation(async request => request.args[2] === "paperclip-runner-recovery-identity"
+    execute.mockImplementation(async request => request.args[2] === "orchestrator-runner-recovery-identity"
       ? { stdout: "nonce\n123\n2026-09-19T10:00:00.000Z\nrunner\n", stderr: "", exitCode: 0, timedOut: false }
       : original(request));
     await expect(verifyRemoteRunnerReattachment({ claim, target: target as never, identity, runId: "run", normalizedSessionId: "session" }))
@@ -845,7 +845,7 @@ describe("remote controller restart adoption", () => {
   ] as const)("records the closed reason for marker read exit %s", async (exitCode, reason) => {
     const { target, execute } = fixture();
     const original = execute.getMockImplementation()!;
-    execute.mockImplementation(async request => request.args[2] === "paperclip-runner-recovery-identity"
+    execute.mockImplementation(async request => request.args[2] === "orchestrator-runner-recovery-identity"
       ? { stdout: "", stderr: "private transport text", exitCode, timedOut: false }
       : original(request));
     await expect(verifyRemoteRunnerReattachment({ claim, target: target as never, identity, runId: "run", normalizedSessionId: "session" }))
@@ -859,7 +859,7 @@ describe("remote controller restart adoption", () => {
     const transportError = new Error("private bridge response");
     const original = execute.getMockImplementation()!;
     execute.mockImplementation(async request => {
-      if (request.args[2] !== "paperclip-runner-recovery-identity") return original(request);
+      if (request.args[2] !== "orchestrator-runner-recovery-identity") return original(request);
       if (failure === "transport") throw transportError;
       return { stdout: "", stderr: "private bridge response", exitCode: -1, timedOut: true };
     });
@@ -889,10 +889,10 @@ describe("remote controller restart adoption", () => {
       await writeFile(join(proc, "sys/kernel/random/boot_id"), "abcd-1234\n");
       await writeFile(markerPath, marker);
       execute.mockImplementation(async request => {
-        if (request.args[2] === "paperclip-runner-recovery-identity") {
+        if (request.args[2] === "orchestrator-runner-recovery-identity") {
           return { stdout: marker, stderr: "", exitCode: 0, timedOut: false };
         }
-        if (request.args[2] !== "paperclip-runner-recovery-check") return original(request);
+        if (request.args[2] !== "orchestrator-runner-recovery-check") return original(request);
         // Run the actual ownership shell against controlled Linux proc files.
         // kill -0 still checks a real live PID; only its generation changes.
         const args = [...request.args];
@@ -923,7 +923,7 @@ describe("remote controller restart adoption", () => {
     const original = execute.getMockImplementation()!;
     const transportError = new Error("provider_transport_failed: private bridge response");
     execute.mockImplementation(async request => {
-      if (request.args[2] !== "paperclip-runner-recovery-check") return original(request);
+      if (request.args[2] !== "orchestrator-runner-recovery-check") return original(request);
       if (failure === "transport") throw transportError;
       return { stdout: "", stderr: "private probe output", exitCode: failure === "liveness" ? 45 : -1, timedOut: failure === "timeout" };
     });
@@ -948,7 +948,7 @@ describe("remote controller restart adoption", () => {
   ] as const)("records how an exited runner last left its durable state (%j)", async (state, runnerLifecycle, runnerSettled) => {
     const { target, execute } = fixture(state);
     const original = execute.getMockImplementation()!;
-    execute.mockImplementation(async request => request.args[2] === "paperclip-runner-recovery-check"
+    execute.mockImplementation(async request => request.args[2] === "orchestrator-runner-recovery-check"
       ? { stdout: "", stderr: "private probe output", exitCode: 45, timedOut: false }
       : original(request));
     const error = await verifyRemoteRunnerReattachment({ claim, target: target as never, identity, runId: "run", normalizedSessionId: "session" })
@@ -963,7 +963,7 @@ describe("remote controller restart adoption", () => {
     const original = execute.getMockImplementation()!;
     let exited = false;
     execute.mockImplementation(async request => {
-      if (request.args[2] === "paperclip-runner-recovery-check") {
+      if (request.args[2] === "orchestrator-runner-recovery-check") {
         exited = true;
         return { stdout: "", stderr: "", exitCode: 45, timedOut: false };
       }
@@ -1011,7 +1011,7 @@ describe("remote controller restart adoption", () => {
       const postExitTimeouts: number[] = [];
       let exited = false;
       execute.mockImplementation(async request => {
-        if (request.args[2] === "paperclip-runner-recovery-check") {
+        if (request.args[2] === "orchestrator-runner-recovery-check") {
           exited = true;
           return { stdout: "", stderr: "", exitCode: 45, timedOut: false };
         }
@@ -1045,8 +1045,8 @@ describe("remote controller restart adoption", () => {
     ["stays fail-closed for", { ...settledSuspension, lifecycle: "turn_active" }],
   ] as const)("%s an exited runner when a scheduled retry builds its backend", async (outcome, runnerState) => {
     const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-remote-settled-exit-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
     const current = {
       ...execution,
       binding: { ...execution.binding, runId: "run" },
@@ -1074,8 +1074,8 @@ describe("remote controller restart adoption", () => {
       state.createBackend.mock.calls.at(-1)![1].codexTransportFactory!();
       expect(state.createTransport.mock.calls.at(-1)![0].adoptExistingRunner).toBeUndefined();
     } finally {
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(stateBase, { recursive: true, force: true });
     }
   });
@@ -1155,7 +1155,7 @@ describe("remote runner launch fingerprint compatibility", () => {
     const detached = join(root, "detached");
     let launch: { command: string; args?: string[] } | undefined;
     const execute = vi.fn(async (request: { command: string; args?: string[] }) => {
-      if (request.args?.[2] === "paperclip-runner-launch") launch = request;
+      if (request.args?.[2] === "orchestrator-runner-launch") launch = request;
       return { exitCode: 1, timedOut: false, stdout: "", stderr: "" };
     });
     try {
@@ -1240,7 +1240,7 @@ describe("remote runner process supervision", () => {
   it("confirms no replacement process exists when staging fails before the launch RPC", async () => {
     // A full sandbox disk rejects the runtime-context upload before dispatch.
     const stagingError = new Error(
-      "/home/daytona/paperclip-workspace/.paperclip-upload-1.tar.gz: create: no space left on device",
+      "/home/daytona/orchestrator-workspace/.orchestrator-upload-1.tar.gz: create: no space left on device",
     );
     const execute = vi.fn();
     const handle = createRemoteRunnerProcessLauncher({
@@ -1285,14 +1285,14 @@ describe("remote runner process supervision", () => {
     const ok = { exitCode: 0, signal: null, timedOut: false, stdout: "", stderr: "" };
     const execute = vi.fn(async (input: { args?: string[] }) => {
       const label = input.args?.[2];
-      if (label === "paperclip-runner-launch") {
+      if (label === "orchestrator-runner-launch") {
         nonce = input.args![4]!;
         enter(); await gate;
         return ok;
       }
-      if (label === "paperclip-runner-process-identity") return { ...ok, stdout: `${nonce}\n4321\n2026-09-06T00:00:00.000Z\nrunner-remote\n` };
-      if (label === "paperclip-runner-monitor") { await monitor; return { ...ok, exitCode: 45 }; }
-      if (label === "paperclip-runner-signal") return ok;
+      if (label === "orchestrator-runner-process-identity") return { ...ok, stdout: `${nonce}\n4321\n2026-09-06T00:00:00.000Z\nrunner-remote\n` };
+      if (label === "orchestrator-runner-monitor") { await monitor; return { ...ok, exitCode: 45 }; }
+      if (label === "orchestrator-runner-signal") return ok;
       return { ...ok, exitCode: 1 };
     });
     const handle = createRemoteRunnerProcessLauncher({
@@ -1305,18 +1305,18 @@ describe("remote runner process supervision", () => {
       await entered;
       expect(handle.child.kill("SIGKILL")).toBe(true);
       expect(handle.child.kill("SIGTERM")).toBe(true);
-      expect(execute.mock.calls.some(([input]) => input.args?.[2] === "paperclip-runner-signal")).toBe(false);
+      expect(execute.mock.calls.some(([input]) => input.args?.[2] === "orchestrator-runner-signal")).toBe(false);
       expect(handle.isExitConfirmed?.()).toBe(false);
       release();
-      await vi.waitFor(() => expect(execute.mock.calls.filter(([input]) => input.args?.[2] === "paperclip-runner-signal")).toHaveLength(1));
-      const signal = execute.mock.calls.find(([input]) => input.args?.[2] === "paperclip-runner-signal")![0];
+      await vi.waitFor(() => expect(execute.mock.calls.filter(([input]) => input.args?.[2] === "orchestrator-runner-signal")).toHaveLength(1));
+      const signal = execute.mock.calls.find(([input]) => input.args?.[2] === "orchestrator-runner-signal")![0];
       expect(signal.args?.slice(3)).toEqual(["/runtime/identity", nonce, "runner-remote", "4321"]);
       expect(signal.args?.[1]).toContain('kill -KILL "$expected_pid"');
       expect(handle.isExitConfirmed?.()).toBe(false);
       releaseMonitor();
       await handle.completion;
       expect(handle.isExitConfirmed?.()).toBe(true);
-      expect(execute.mock.calls.filter(([input]) => input.args?.[2] === "paperclip-runner-launch")).toHaveLength(1);
+      expect(execute.mock.calls.filter(([input]) => input.args?.[2] === "orchestrator-runner-launch")).toHaveLength(1);
     } finally {
       release(); releaseMonitor();
       await handle.completion;
@@ -1357,7 +1357,7 @@ fs.readFileSync = function(path, ...args) {
     let savedMarker = "";
     const ok = { stdout: "", stderr: "", exitCode: 0, signal: null, timedOut: false };
     const execute = vi.fn(async (request: { command: string; args?: string[] }) => {
-      if (request.args?.[2] === "paperclip-runner-launch") {
+      if (request.args?.[2] === "orchestrator-runner-launch") {
         savedMarker = `${request.args[4]}\n${child.pid}\n2026-10-26T00:00:00.000Z\nrunner-exit\nlinux:abcd-1234:100\n`;
         await writeFile(marker, savedMarker);
         return ok;
@@ -1384,7 +1384,7 @@ fs.readFileSync = function(path, ...args) {
         expect(() => process.kill(child.pid!, 0)).not.toThrow();
       }
       expect(await readFile(marker, "utf8")).toBe(savedMarker);
-      expect(execute.mock.calls.filter(([request]) => request.args?.[2] === "paperclip-runner-launch")).toHaveLength(1);
+      expect(execute.mock.calls.filter(([request]) => request.args?.[2] === "orchestrator-runner-launch")).toHaveLength(1);
     } finally {
       child.kill("SIGKILL");
       await exited;
@@ -1408,7 +1408,7 @@ fs.readFileSync = function(path, ...args) {
     const ok = { exitCode: 0, signal: null, timedOut: false, stdout: "", stderr: "" };
     const execute = vi.fn(async (input: { command: string; args?: string[] }) => {
       const label = input.args?.[2];
-      if (label === "paperclip-runner-launch") {
+      if (label === "orchestrator-runner-launch") {
         child = spawn(process.execPath, [fixture, "--runner-id", "runner-health"], { stdio: ["ignore", "pipe", "pipe"] });
         await new Promise<void>((resolve, reject) => {
           child!.stdout!.once("data", () => resolve());
@@ -1418,18 +1418,18 @@ fs.readFileSync = function(path, ...args) {
         await writeFile(marker, `${input.args![4]}\n${child.pid}\n2026-10-19T00:00:00.000Z\nrunner-health\n`);
         return ok;
       }
-      if (label === "paperclip-runner-monitor" && ++probes <= failedProbes) {
+      if (label === "orchestrator-runner-monitor" && ++probes <= failedProbes) {
         if (failure === "gateway") throw new Error("Request failed with status code 502");
         return { ...ok, exitCode: null, timedOut: true };
       }
-      if (label === "paperclip-runner-monitor" && probes > failedProbes + 1) await exitProbeReady;
+      if (label === "orchestrator-runner-monitor" && probes > failedProbes + 1) await exitProbeReady;
       const observed = await new Promise<{ exitCode: number | null; signal: null; timedOut: boolean; stdout: string; stderr: string }>(resolve => {
         execFile(input.command, input.args ?? [], { timeout: 2_000 }, (error, stdout, stderr) => resolve({
           exitCode: error ? typeof error.code === "number" ? error.code : null : 0,
           signal: null, timedOut: !!error?.killed, stdout, stderr,
         }));
       });
-      if (label === "paperclip-runner-monitor" && observed.exitCode === 0 && !observed.timedOut) healthyProbes++;
+      if (label === "orchestrator-runner-monitor" && observed.exitCode === 0 && !observed.timedOut) healthyProbes++;
       return observed;
     });
     const handle = createRemoteRunnerProcessLauncher({
@@ -1445,7 +1445,7 @@ fs.readFileSync = function(path, ...args) {
       expect(handle.startedAt).toBe("2026-10-19T00:00:00.000Z");
       expect(() => process.kill(child!.pid!, 0)).not.toThrow();
       expect((await readFile(marker, "utf8")).split("\n")[1]).toBe(String(child!.pid));
-      expect(execute.mock.calls.filter(([x]) => x.args?.[2] === "paperclip-runner-launch")).toHaveLength(1);
+      expect(execute.mock.calls.filter(([x]) => x.args?.[2] === "orchestrator-runner-launch")).toHaveLength(1);
       const childStopped = new Promise<void>(resolve => { child!.once("exit", () => resolve()); });
       child!.kill("SIGTERM");
       await childStopped;
@@ -1467,8 +1467,8 @@ fs.readFileSync = function(path, ...args) {
     const ok = { exitCode: 0, signal: null, timedOut: false, stdout: "", stderr: "" };
     const execute = vi.fn(async (input: { args?: string[] }) => {
       const label = input.args?.[2];
-      if (label === "paperclip-runner-launch") { nonce = input.args![4]!; return ok; }
-      if (label === "paperclip-runner-process-identity") return { ...ok, stdout: `${nonce}\n4321\n2026-09-06T00:00:00.000Z\nrunner-remote\n` };
+      if (label === "orchestrator-runner-launch") { nonce = input.args![4]!; return ok; }
+      if (label === "orchestrator-runner-process-identity") return { ...ok, stdout: `${nonce}\n4321\n2026-09-06T00:00:00.000Z\nrunner-remote\n` };
       return { ...ok, exitCode };
     });
     const handle = createRemoteRunnerProcessLauncher({
@@ -1488,9 +1488,9 @@ fs.readFileSync = function(path, ...args) {
     const result = { exitCode: 0, signal: null, timedOut: false, stdout: "", stderr: "" };
     const execute = vi.fn(async (input: { args?: string[] }) => {
       const label = input.args?.[2];
-      if (label === "paperclip-runner-launch") { nonce = input.args![4]!; return result; }
-      if (label === "paperclip-runner-process-identity") return { ...result, stdout: `${nonce}\n4321\n2026-09-06T00:00:00.000Z\nrunner-remote\n` };
-      if (label === "paperclip-runner-monitor") {
+      if (label === "orchestrator-runner-launch") { nonce = input.args![4]!; return result; }
+      if (label === "orchestrator-runner-process-identity") return { ...result, stdout: `${nonce}\n4321\n2026-09-06T00:00:00.000Z\nrunner-remote\n` };
+      if (label === "orchestrator-runner-monitor") {
         probes++;
         if (probes === 1) {
           if (failure === "transport") throw new Error("sandbox request timed out");
@@ -1511,8 +1511,8 @@ fs.readFileSync = function(path, ...args) {
       await vi.advanceTimersByTimeAsync(300);
       expect(settled).toBe(false);
       expect(probes).toBe(2);
-      expect(execute.mock.calls.filter(([x]) => x.args?.[2] === "paperclip-runner-launch")).toHaveLength(1);
-      expect(execute.mock.calls.some(([x]) => x.args?.[2] === "paperclip-runner-diagnostics")).toBe(false);
+      expect(execute.mock.calls.filter(([x]) => x.args?.[2] === "orchestrator-runner-launch")).toHaveLength(1);
+      expect(execute.mock.calls.some(([x]) => x.args?.[2] === "orchestrator-runner-diagnostics")).toBe(false);
       await vi.advanceTimersByTimeAsync(1_000);
       await expect(handle.completion).resolves.toMatchObject({ code: null });
     } finally { vi.useRealTimers(); }
@@ -1524,8 +1524,8 @@ fs.readFileSync = function(path, ...args) {
     const ok = { exitCode: 0, signal: null, timedOut: false, stdout: "", stderr: "" };
     const execute = vi.fn(async (input: { args?: string[]; timeoutMs?: number }) => {
       const label = input.args?.[2];
-      if (label === "paperclip-runner-launch") { nonce = input.args![4]!; return ok; }
-      if (label === "paperclip-runner-process-identity") return { ...ok, stdout: `${nonce}\n4321\n2026-09-06T00:00:00.000Z\nrunner-remote\n` };
+      if (label === "orchestrator-runner-launch") { nonce = input.args![4]!; return ok; }
+      if (label === "orchestrator-runner-process-identity") return { ...ok, stdout: `${nonce}\n4321\n2026-09-06T00:00:00.000Z\nrunner-remote\n` };
       await new Promise(resolve => setTimeout(resolve, input.timeoutMs));
       return { ...ok, exitCode: null, timedOut: true };
     });
@@ -1539,9 +1539,9 @@ fs.readFileSync = function(path, ...args) {
       await vi.advanceTimersByTimeAsync(30_000);
       expect(await failure).toEqual({ stage: "process_verification", reason: "probe_timeout" });
       expect(handle.isExitConfirmed?.()).toBe(false);
-      const probes = execute.mock.calls.filter(([x]) => x.args?.[2] === "paperclip-runner-monitor");
+      const probes = execute.mock.calls.filter(([x]) => x.args?.[2] === "orchestrator-runner-monitor");
       expect(probes.map(([x]) => x.timeoutMs)).toEqual([10_000, 10_000, 9_250]);
-      expect(execute.mock.calls.filter(([x]) => x.args?.[2] === "paperclip-runner-launch")).toHaveLength(1);
+      expect(execute.mock.calls.filter(([x]) => x.args?.[2] === "orchestrator-runner-launch")).toHaveLength(1);
     } finally { vi.useRealTimers(); }
   });
 
@@ -1557,7 +1557,7 @@ fs.readFileSync = function(path, ...args) {
         bypassSession?: boolean;
       }) => {
         const label = input.args?.[2];
-        if (label === "paperclip-runner-launch") {
+        if (label === "orchestrator-runner-launch") {
           launchNonce = input.args?.[4] ?? "";
           return {
             exitCode: 0,
@@ -1567,7 +1567,7 @@ fs.readFileSync = function(path, ...args) {
             stderr: "",
           };
         }
-        if (label === "paperclip-runner-process-identity") {
+        if (label === "orchestrator-runner-process-identity") {
           return {
             exitCode: 0,
             signal: null,
@@ -1576,7 +1576,7 @@ fs.readFileSync = function(path, ...args) {
             stderr: "",
           };
         }
-        if (label === "paperclip-runner-monitor") {
+        if (label === "orchestrator-runner-monitor") {
           return {
             exitCode: 45,
             signal: null,
@@ -1585,7 +1585,7 @@ fs.readFileSync = function(path, ...args) {
             stderr: "",
           };
         }
-        if (label === "paperclip-runner-diagnostics") {
+        if (label === "orchestrator-runner-diagnostics") {
           return {
             exitCode: 0,
             signal: null,
@@ -1608,7 +1608,7 @@ fs.readFileSync = function(path, ...args) {
             stderr: "",
           };
         }
-        if (label === "paperclip-runner-signal") {
+        if (label === "orchestrator-runner-signal") {
           if (signalOutcome !== "delivered") throw new Error("Sandbox with ID test-deleted-sandbox not found");
           return {
             exitCode: 0,
@@ -1655,7 +1655,7 @@ fs.readFileSync = function(path, ...args) {
     });
 
     const launch = execute.mock.calls.find(
-      ([input]) => input.args?.[2] === "paperclip-runner-launch",
+      ([input]) => input.args?.[2] === "orchestrator-runner-launch",
     )?.[0];
     expect(launch).toMatchObject({
       timeoutMs: 20_000,
@@ -1679,7 +1679,7 @@ fs.readFileSync = function(path, ...args) {
       expect(
         execute.mock.calls.some(
           ([input]) =>
-            input.args?.[2] === "paperclip-runner-signal" &&
+            input.args?.[2] === "orchestrator-runner-signal" &&
             input.args?.[1]?.includes('kill -KILL "$expected_pid"'),
         ),
       ).toBe(true),
@@ -1704,7 +1704,7 @@ fs.readFileSync = function(path, ...args) {
       const execute = vi.fn(
         async (input: { command?: string; args?: string[] }) => {
           const label = input.args?.[2];
-          if (label === "paperclip-runner-launch") {
+          if (label === "orchestrator-runner-launch") {
             launchNonce = input.args?.[4] ?? "";
             return {
               exitCode: 0,
@@ -1714,7 +1714,7 @@ fs.readFileSync = function(path, ...args) {
               stderr: "",
             };
           }
-          if (label === "paperclip-runner-process-identity") {
+          if (label === "orchestrator-runner-process-identity") {
             return {
               exitCode: kind === "missing fingerprint" ? 0 : 3,
               signal: null,
@@ -1723,7 +1723,7 @@ fs.readFileSync = function(path, ...args) {
               stderr: "",
             };
           }
-          if (label === "paperclip-runner-identity-failure-cleanup") {
+          if (label === "orchestrator-runner-identity-failure-cleanup") {
             expect(input.args?.[4]).toBe(launchNonce);
             return {
               exitCode: 0,
@@ -1767,7 +1767,7 @@ fs.readFileSync = function(path, ...args) {
 
       const cleanup = execute.mock.calls.find(
         ([call]) =>
-          call.args?.[2] === "paperclip-runner-identity-failure-cleanup",
+          call.args?.[2] === "orchestrator-runner-identity-failure-cleanup",
       )?.[0];
       expect(cleanup).toMatchObject({
         bypassSession: true,
@@ -1794,11 +1794,11 @@ fs.readFileSync = function(path, ...args) {
           const label = input.args?.[2];
           return {
             exitCode:
-              label === "paperclip-runner-launch"
+              label === "orchestrator-runner-launch"
                 ? 0
-                : label === "paperclip-runner-process-identity"
+                : label === "orchestrator-runner-process-identity"
                   ? 3
-                  : label === "paperclip-runner-identity-failure-cleanup"
+                  : label === "orchestrator-runner-identity-failure-cleanup"
                     ? 4
                     : 1,
             signal: null,
@@ -2149,7 +2149,7 @@ describe("native provider usage normalization", () => {
   });
   it.each([0, 100])("keeps Cursor Cloud accounting unknown despite a facade price of %s", providerCostUsd => {
     const provider = { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: {
-      schema: "paperclip.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }],
+      schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }],
     } } as NativeExecutionInput["provider"];
     expect(nativeUsageCostUsd({ runDelta: { inputTokens: 0, outputTokens: 0, providerCostUsd } }, provider)).toBeUndefined();
     expect(nativeUsageBiller(provider)).toBe("cursor");
@@ -2326,7 +2326,7 @@ describe("remote provider pack manifest", () => {
       closureDigest: `sha256:${CURSOR_DISTRIBUTION_PINS["linux-x64"].closureSha256}`, qualification: "qualified",
       path: "provider-assets/cursor/linux-x64", sha256: digest,
     } } });
-    const manifest = { schema: "paperclip-runner/remote-provider-pack/v1", payload,
+    const manifest = { schema: "orchestrator-runner/remote-provider-pack/v1", payload,
       digest: "sha256:" + createHash("sha256").update(canonical(payload)).digest("hex") };
     state.bundledPackManifestPath = join(root, "provider-pack.json");
     state.bundledRunnerBinary = join(root, "linux-orchestrator-runnerd");
@@ -2348,8 +2348,8 @@ describe("remote provider pack manifest", () => {
       if (provider !== "opencode-diagnostics") installed.payload.artifacts.opencodeProxy.sha256 = "sha256:" + "e".repeat(64);
       installed.digest = "sha256:" + createHash("sha256").update(canonical(installed.payload)).digest("hex");
     }
-    const launchRoot = `/home/runtime-account/.paperclip-runtime/paperclip-runner/provider-artifacts/${installed.digest.slice(7)}`;
-    const newReceipt = { schema: "paperclip.native-provider-artifacts.v1" as const, artifactId: randomUUID(),
+    const launchRoot = `/home/runtime-account/.orchestrator-runtime/orchestrator-runner/provider-artifacts/${installed.digest.slice(7)}`;
+    const newReceipt = { schema: "orchestrator.native-provider-artifacts.v1" as const, artifactId: randomUUID(),
       closureDigest: "sha256:" + "9".repeat(64), providerPackDigest: installed.digest, manifest: installed, launchRoot, accountUid: 1000 };
     const providerState = { schema: "paperclip.runner.codex-provider-state.v1", lifecycle: "prepared", threadId: "new-opencode-thread",
       providerSessionId: null, activeProviderTurnId: null, config: { provider: "opencode", driver: "opencode_server" } };
@@ -2392,7 +2392,7 @@ describe("remote provider pack manifest", () => {
         schema: "orchestrator-runner/runnerd-build-metadata/v1", binaryName: "orchestrator-runnerd",
         packageName: "@cockpit-orchestrator/orchestrator-runner", binaryContractVersion: 2,
         durableSessionCapabilities: ["unlimited_runtime", "connection_lease_renewal"], prpTransportModes: ["listen_ws"],
-        providerPacks: [{ root: "/opt/paperclip-runner/provider-pack", manifest: installed, immutable: true }],
+        providerPacks: [{ root: "/opt/orchestrator-runner/provider-pack", manifest: installed, immutable: true }],
       }) : firstDurable && command.args?.[1]?.startsWith("const os=require") ? JSON.stringify({ home: "/home/runtime-account", uid: 1000 })
         : firstDurable && command.args?.[1]?.includes("base64 <") ? Buffer.from(JSON.stringify(command.args[1].includes("codex-provider-state.json")
           && !command.args[1].includes("runner-state.json") ? providerState : suspendedState)).toString("base64") : "",
@@ -2402,7 +2402,7 @@ describe("remote provider pack manifest", () => {
       const prepare = createRunnerdBackend({ db: preparedDb, execution: remoteExecution,
         runnerInstanceId: "bundled-image-runner", runnerIngressAuthorized: true,
         ...(firstDurable ? { controllerPersistence: { bootId: randomUUID() } } : {}),
-        ...(opencode ? { runnerEnvironment: { ...configuredEnvironmentProjection(diagnostics ? { PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" } : {}), PAPERCLIP_NATIVE_MCP_NAME: "assigned-fixture", PAPERCLIP_NATIVE_MCP_URL: "http://127.0.0.1/mcp/gateways/assigned-fixture", PAPERCLIP_NATIVE_MCP_TOKEN: "private-fixture" } } : {}),
+        ...(opencode ? { runnerEnvironment: { ...configuredEnvironmentProjection(diagnostics ? { ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" } : {}), ORCHESTRATOR_NATIVE_MCP_NAME: "assigned-fixture", ORCHESTRATOR_NATIVE_MCP_URL: "http://127.0.0.1/mcp/gateways/assigned-fixture", ORCHESTRATOR_NATIVE_MCP_TOKEN: "private-fixture" } } : {}),
         runnerExecutionTarget: { kind: "remote", transport: "sandbox", remoteCwd: "/workspace",
           environmentId: "environment", leaseId: "lease", providerKey: "daytona",
           effectiveCapabilities: { runnerWebSocketIngress: true }, runner: { execute, syncIn, ...(firstDurable ? { syncOut } : {}) } } as never });
@@ -2422,8 +2422,8 @@ describe("remote provider pack manifest", () => {
       expect(transport.runnerBinary).toBe(state.bundledRunnerBinary);
       if (opencode) {
         expect(state.createAssignedMcpTools).toHaveBeenCalledWith(expect.objectContaining({ gatewayPublicId: "assigned-fixture", bearerToken: "private-fixture", delivery: "on_demand" }));
-        for (const name of ["PAPERCLIP_NATIVE_MCP_NAME", "PAPERCLIP_NATIVE_MCP_URL", "PAPERCLIP_NATIVE_MCP_TOKEN"]) expect(transport.environment?.[name]).toBeUndefined();
-        expect(transport.environment?.PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS).toBe(diagnostics ? "1" : undefined);
+        for (const name of ["ORCHESTRATOR_NATIVE_MCP_NAME", "ORCHESTRATOR_NATIVE_MCP_URL", "ORCHESTRATOR_NATIVE_MCP_TOKEN"]) expect(transport.environment?.[name]).toBeUndefined();
+        expect(transport.environment?.ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS).toBe(diagnostics ? "1" : undefined);
       }
       if (claude) {
         expect(state.resolveRemoteRunnerBinary).toHaveBeenCalledWith(expect.objectContaining({ remoteCwd: "/workspace", configuredPath: undefined }));
@@ -2431,12 +2431,12 @@ describe("remote provider pack manifest", () => {
         expect(bundledRemoteProviderPackManifestPath).toHaveBeenCalledWith(undefined, `linux-${architecture}`);
       }
       expect(syncIn).toHaveBeenCalledWith([expect.objectContaining({ files: [expect.objectContaining({
-        sourcePath: state.bundledRunnerBinary, targetPath: "/workspace/.paperclip-runtime/paperclip-runner/bin/orchestrator-runnerd",
+        sourcePath: state.bundledRunnerBinary, targetPath: "/workspace/.orchestrator-runtime/orchestrator-runner/bin/orchestrator-runnerd",
       })] })]);
       expect(execute.mock.calls.some(([call]) => call.args?.[1] === "uname -s; uname -m")).toBe(false);
       expect(existsSync(join(transport.stateDirectory!, "provider-pack-authority.json"))).toBe(false);
       expect(transport).toMatchObject({ providerPackAuthorityDigest: installed.digest,
-        providerNodeCommand: firstDurable ? `${launchRoot}/${installed.payload.artifacts.nodeCommand.path}` : "/opt/paperclip-runner/provider-pack/node_modules/node/bin/node",
+        providerNodeCommand: firstDurable ? `${launchRoot}/${installed.payload.artifacts.nodeCommand.path}` : "/opt/orchestrator-runner/provider-pack/node_modules/node/bin/node",
         providerNodeCommandSha256: installed.payload.artifacts.nodeCommand.sha256 });
       if (provider === "opencode" || firstDurable || provider.startsWith("opencode-continuation") || provider === "opencode-dirty") {
         const identity = { ...remoteExecution.binding, sessionId: remoteExecution.session.normalizedSessionId! };
@@ -2452,7 +2452,7 @@ describe("remote provider pack manifest", () => {
           expect(admittedNativeProviderPack(opened, identity)).toBeNull();
           expect(existsSync(join(transport.stateDirectory!, "provider-pack-authority.json"))).toBe(true);
         } else expect(admittedNativeProviderPack(opened, identity)).toMatchObject({
-          schema: "paperclip.native-provider-pack-admission.v1", stage: "session_admitted", authority: "core_verified_selection",
+          schema: "orchestrator.native-provider-pack-admission.v1", stage: "session_admitted", authority: "core_verified_selection",
           companyId: identity.companyId, agentId: identity.agentId, runId: identity.runId, sessionId: identity.sessionId,
           runnerInstanceId: transport.prpIdentity!.runnerInstanceId, runnerEnvironmentLeaseId: transport.prpIdentity!.environmentLeaseId,
           providerPackDigest: installed.digest, opencodeProxySha256: installed.payload.artifacts.opencodeProxy.sha256,
@@ -2504,8 +2504,8 @@ describe("remote provider pack manifest", () => {
         if (provider === "opencode-continuation-no-receipt") await rm(receiptPath);
         const cold = provider === "opencode-continuation-cold";
         const legacyDurable = provider === "opencode-continuation-legacy-durable";
-        const launchRoot = `/home/runtime-account/.paperclip-runtime/paperclip-runner/provider-artifacts/${installed.digest.slice(7)}`;
-        const artifactReceipt = { schema: "paperclip.native-provider-artifacts.v1" as const, artifactId: randomUUID(),
+        const launchRoot = `/home/runtime-account/.orchestrator-runtime/orchestrator-runner/provider-artifacts/${installed.digest.slice(7)}`;
+        const artifactReceipt = { schema: "orchestrator.native-provider-artifacts.v1" as const, artifactId: randomUUID(),
           closureDigest: "sha256:" + "9".repeat(64), providerPackDigest: installed.digest, manifest: installed, launchRoot, accountUid: 1000 };
         if (cold || legacyDurable) {
           if (cold) await rm(receiptPath);
@@ -2523,7 +2523,7 @@ describe("remote provider pack manifest", () => {
               schema: "orchestrator-runner/runnerd-build-metadata/v1", binaryName: "orchestrator-runnerd",
               packageName: "@cockpit-orchestrator/orchestrator-runner", binaryContractVersion: 2,
               durableSessionCapabilities: ["unlimited_runtime", "connection_lease_renewal"], prpTransportModes: ["listen_ws"],
-              providerPacks: [{ root: "/opt/paperclip-runner/provider-pack", manifest: next, immutable: true }],
+              providerPacks: [{ root: "/opt/orchestrator-runner/provider-pack", manifest: next, immutable: true }],
             }) } : (cold || legacyDurable) && command.args?.[1]?.startsWith("const os=require")
               ? { ...await execute(command), stdout: JSON.stringify({ home: "/home/runtime-account", uid: 1000 }) } : execute(command)
           : legacyDurable ? async (command: { command: string; args?: string[] }) => command.args?.[1]?.startsWith("const os=require")
@@ -2532,9 +2532,9 @@ describe("remote provider pack manifest", () => {
           runnerInstanceId: identity.runnerInstanceId, runnerIngressAuthorized: true,
           ...(legacyDurable ? { controllerPersistence: { bootId: randomUUID() } } : {}),
           ...(cold ? { controllerPersistence: { bootId: randomUUID() }, providerPackAdmissionSource: {
-            runId: remoteExecution.binding.runId, receipt: coldAdmission, state: { schema: "paperclip.native-provider-pack-admission-state.v1",
+            runId: remoteExecution.binding.runId, receipt: coldAdmission, state: { schema: "orchestrator.native-provider-pack-admission-state.v1",
               state: "verified", admissionEpoch: randomUUID() }, artifacts: artifactReceipt } } : {}),
-          runnerEnvironment: configuredEnvironmentProjection(provider === "opencode-continuation-replacement" ? {} : { PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" }),
+          runnerEnvironment: configuredEnvironmentProjection(provider === "opencode-continuation-replacement" ? {} : { ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" }),
           runnerExecutionTarget: { kind: "remote", transport: "sandbox", remoteCwd: cold ? "/workspace-new-allocation-lease" : "/workspace",
             environmentId: "environment", leaseId: "lease", providerKey: "daytona",
             effectiveCapabilities: { runnerWebSocketIngress: true }, runner: { execute: selectedExecute, syncIn,
@@ -2556,7 +2556,7 @@ describe("remote provider pack manifest", () => {
           providerPackAuthorityDigest: installed.digest,
           opencodeProxySha256: installed.payload.artifacts.opencodeProxy.sha256,
           opencodeProxyPath: cold ? `${launchRoot}/${installed.payload.artifacts.opencodeProxy.path}`
-            : "/opt/paperclip-runner/provider-pack/dist/cli/opencode-app-server-proxy.cjs",
+            : "/opt/orchestrator-runner/provider-pack/dist/cli/opencode-app-server-proxy.cjs",
           runnerArtifact: { version: transport.runnerArtifact!.version, digest: "sha256:" + createHash("sha256").update(currentDaemon).digest("hex") },
         });
         if (cold) {
@@ -2605,7 +2605,7 @@ describe("remote provider pack manifest", () => {
             schema: "orchestrator-runner/runnerd-build-metadata/v1", binaryName: "orchestrator-runnerd",
             packageName: "@cockpit-orchestrator/orchestrator-runner", binaryContractVersion: 2,
             durableSessionCapabilities: ["unlimited_runtime", "connection_lease_renewal"], prpTransportModes: ["listen_ws"],
-            providerPacks: [{ root: "/opt/paperclip-runner/provider-pack", manifest: admitted, immutable: true }],
+            providerPacks: [{ root: "/opt/orchestrator-runner/provider-pack", manifest: admitted, immutable: true }],
           }) };
           if (request.args[0] === "-e" || request.args[0] === "--version") return { exitCode: 0, timedOut: false, stderr: "", stdout: request.args[0] === "--version" ? "1.18.34" : "" };
           const script = request.args[1];
@@ -2615,7 +2615,7 @@ describe("remote provider pack manifest", () => {
         });
         const recoveryInput: Parameters<typeof createRunnerdBackend>[0] = { db: leaseDb(remoteExecution), execution: remoteExecution,
           runnerInstanceId: identity.runnerInstanceId, runnerIngressAuthorized: true,
-          ...(opencode ? { runnerEnvironment: configuredEnvironmentProjection({ PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" }) } : {}),
+          ...(opencode ? { runnerEnvironment: configuredEnvironmentProjection({ ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS: "1" }) } : {}),
           runnerExecutionTarget: { kind: "remote", transport: "sandbox", remoteCwd: "/workspace",
             environmentId: "environment", leaseId: "lease", providerKey: "daytona", effectiveCapabilities: { runnerWebSocketIngress: true }, runner: { execute: recoveryExecute },
             sandboxLeaseAcquisition: { outcome: "resumed", providerLeaseId: "sandbox" } } as never,
@@ -2786,7 +2786,7 @@ describe("remote provider pack manifest", () => {
       writeFile(
         join(root, "provider-pack.json"),
         JSON.stringify({
-          schema: "paperclip-runner/remote-provider-pack/v1",
+          schema: "orchestrator-runner/remote-provider-pack/v1",
           digest: `sha256:${createHash("sha256").update(canonical(payload)).digest("hex")}`,
           payload,
         }),
@@ -2802,7 +2802,7 @@ describe("remote provider pack manifest", () => {
       let transferred = false;
       const syncIn = vi.fn(async (operations: { files: { sourcePath?: string; targetPath: string; kind: string }[] }[]) => {
         expect(operations[0]?.files[0]).toMatchObject({ sourcePath: root,
-          targetPath: "/workspace/.paperclip-runtime/paperclip-runner/provider-pack", kind: "directory" });
+          targetPath: "/workspace/.orchestrator-runtime/orchestrator-runner/provider-pack", kind: "directory" });
         transferred = true;
         return { operations: [] };
       });
@@ -2811,11 +2811,11 @@ describe("remote provider pack manifest", () => {
         expect(command.timeoutMs).toBeLessThanOrEqual(30_000);
         const verification = command.args?.[0] === "-e";
         const packRoot = command.args?.[2];
-        const valid = mode === "staged" || mode === "preinstalled" && packRoot === "/opt/paperclip-runner/provider-pack"
+        const valid = mode === "staged" || mode === "preinstalled" && packRoot === "/opt/orchestrator-runner/provider-pack"
           || transferred && mode !== "failed-final";
         return { pid: null, startedAt: null, exitCode: verification && !valid ? 1 : 0, timedOut: false, signal: null,
           stdout: command.args?.[0] === "--version" ? "1.18.34\n"
-            : command.args?.some(value => value.includes("for candidate in")) ? "/opt/paperclip-runner/provider-pack\n" : "",
+            : command.args?.some(value => value.includes("for candidate in")) ? "/opt/orchestrator-runner/provider-pack\n" : "",
           stderr: verification && !valid ? "manifest mismatch" : "" };
       });
       const runner = { execute, ...(mode === "missing-transport" ? {} : { syncIn }) };
@@ -2825,7 +2825,7 @@ describe("remote provider pack manifest", () => {
       });
       if (mode === "failed-final") await expect(preparation).rejects.toThrow("provider pack verification");
       else if (mode === "missing-transport") await expect(preparation).rejects.toThrow("transport cannot stage a provider pack");
-      else await expect(preparation).resolves.toMatchObject({ source: mode, root: "/workspace/.paperclip-runtime/paperclip-runner/provider-pack",
+      else await expect(preparation).resolves.toMatchObject({ source: mode, root: "/workspace/.orchestrator-runtime/orchestrator-runner/provider-pack",
         manifest: selectedPack.manifest });
       expect(syncIn).toHaveBeenCalledTimes(mode === "uploaded" || mode === "failed-final" ? 1 : 0);
     }
@@ -3216,7 +3216,7 @@ describe("verified native harness backups", () => {
       cwd: "/workspace",
       repoUrl: "https://example.test/repo.git",
       repoRef: "main",
-      branchName: "paperclip/test",
+      branchName: "orchestrator/test",
     },
     session: {
       normalizedSessionId: "native-session",
@@ -3504,8 +3504,8 @@ describe("verified native harness backups", () => {
 
   it("verifies the lease stamp and all backup directory digests before replacement", async () => {
     const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-harness-stamp-"));
-    const previousStateDirectory = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
+    const previousStateDirectory = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
     try {
       const sessionScopeId = "native-session-scope-v2";
       const sessionRoot = join(
@@ -3562,9 +3562,9 @@ describe("verified native harness backups", () => {
       expect(verifyNativeHarnessBackupStamp(stamp, "sandbox-1")).toBe(false);
     } finally {
       if (previousStateDirectory === undefined) {
-        delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
+        delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
       } else {
-        process.env.PAPERCLIP_RUNNER_STATE_DIR = previousStateDirectory;
+        process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previousStateDirectory;
       }
       await rm(stateBase, { recursive: true, force: true });
     }
@@ -3574,8 +3574,8 @@ describe("verified native harness backups", () => {
     const stateBase = await mkdtemp(
       join(tmpdir(), "orchestrator-legacy-harness-stamp-"),
     );
-    const previousStateDirectory = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
+    const previousStateDirectory = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
     try {
       const legacyRoot = join(
         stateBase,
@@ -3612,7 +3612,7 @@ describe("verified native harness backups", () => {
       expect(
         verifyNativeHarnessBackupStamp(
           {
-            schema: "paperclip.native-harness-backup-stamp.v1",
+            schema: "orchestrator.native-harness-backup-stamp.v1",
             normalizedSessionId: "native-session",
             runnerInstanceId: "runner-1",
             manifestSha256: `sha256:${createHash("sha256").update(manifestBytes).digest("hex")}`,
@@ -3623,9 +3623,9 @@ describe("verified native harness backups", () => {
       ).toBe(false);
     } finally {
       if (previousStateDirectory === undefined) {
-        delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
+        delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
       } else {
-        process.env.PAPERCLIP_RUNNER_STATE_DIR = previousStateDirectory;
+        process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previousStateDirectory;
       }
       await rm(stateBase, { recursive: true, force: true });
     }
@@ -4098,7 +4098,7 @@ describe("remote provider checkpoint snapshots", () => {
     await syncRemoteRunnerDirectoryOut({
       runner: { execute, syncOut } as never,
       sourcePath: "/remote/session/filesystem/codex-home",
-      targetPath: "/tmp/paperclip-checkpoint-test-codex-home",
+      targetPath: "/tmp/orchestrator-checkpoint-test-codex-home",
       mode: 0o700,
       excludeEntries: ["tmp", ".tmp", "auth.json", "config.toml"],
     });
@@ -4124,14 +4124,14 @@ describe("remote provider checkpoint snapshots", () => {
     const batch = syncOut.mock.calls[0]?.[0]?.[0];
     expect(batch?.files[0]).toMatchObject({
       sourcePath: expect.stringMatching(
-        /^\/remote\/session\/filesystem\/\.paperclip-checkpoint-/,
+        /^\/remote\/session\/filesystem\/\.orchestrator-checkpoint-/,
       ),
-      targetPath: "/tmp/paperclip-checkpoint-test-codex-home",
+      targetPath: "/tmp/orchestrator-checkpoint-test-codex-home",
       kind: "directory",
       mode: 0o700,
     });
     expect(String(execute.mock.calls[2]?.[0]?.args?.[1])).toMatch(
-      /^rm -rf -- '\/remote\/session\/filesystem\/\.paperclip-checkpoint-/,
+      /^rm -rf -- '\/remote\/session\/filesystem\/\.orchestrator-checkpoint-/,
     );
   });
 
@@ -4154,7 +4154,7 @@ describe("remote provider checkpoint snapshots", () => {
     await syncRemoteRunnerDirectoryOut({
       runner: { execute, syncOut } as never,
       sourcePath: "/remote/session/filesystem/acpx",
-      targetPath: "/tmp/paperclip-checkpoint-test-acpx",
+      targetPath: "/tmp/orchestrator-checkpoint-test-acpx",
       mode: 0o700,
       excludeEntries: excluded,
     });
@@ -4237,14 +4237,14 @@ describe("remote provider checkpoint snapshots", () => {
     await expect(syncRemoteRunnerDirectoryOut({
       runner: { execute, syncOut } as never,
       sourcePath: "/remote/session/filesystem/codex-home",
-      targetPath: "/tmp/paperclip-checkpoint-test-codex-home",
+      targetPath: "/tmp/orchestrator-checkpoint-test-codex-home",
       mode: 0o700,
       excludeEntries: ["tmp", "auth.json"],
     })).rejects.toThrow("runner_remote_checkpoint_snapshot_failed");
     expect(syncOut).not.toHaveBeenCalled();
     expect(execute).toHaveBeenCalledTimes(3);
     expect(String(execute.mock.calls[2]?.[0]?.args?.[1])).toMatch(
-      /^rm -rf -- '\/remote\/session\/filesystem\/\.paperclip-checkpoint-/,
+      /^rm -rf -- '\/remote\/session\/filesystem\/\.orchestrator-checkpoint-/,
     );
   });
 
@@ -4259,7 +4259,7 @@ describe("remote provider checkpoint snapshots", () => {
       syncRemoteRunnerDirectoryOut({
         runner: { execute, syncOut: vi.fn() } as never,
         sourcePath: "/remote/codex-home",
-        targetPath: "/tmp/paperclip-checkpoint-invalid-codex-home",
+        targetPath: "/tmp/orchestrator-checkpoint-invalid-codex-home",
         mode: 0o700,
         excludeEntries: ["../outside"],
       }),
@@ -4373,7 +4373,7 @@ describe("remote provider checkpoint restores", () => {
         runner: { execute } as never, sourcePath, targetPath, mode: 0o600 })).rejects.toThrow("runner_remote_staging_failed");
       expect(await readdir(outside)).toEqual(["keep"]);
       expect(await readFile(join(outside, "keep"), "utf8")).toBe("untouched");
-      expect((await readdir(root)).filter(name => name.startsWith(".paperclip-runner-file."))).toEqual([]);
+      expect((await readdir(root)).filter(name => name.startsWith(".orchestrator-runner-file."))).toEqual([]);
     } finally { await rm(root, { recursive: true, force: true }); }
   });
 
@@ -4735,7 +4735,7 @@ describe("required remote checkpoint completion", () => {
 
 describe("runtime question fallback", () => {
   const questionSet = {
-    schema: "paperclip.question_set.v1" as const,
+    schema: "orchestrator.question_set.v1" as const,
     title: "Configure deployment",
     description: "These answers are required before work can continue.",
     submitLabel: "Continue",
@@ -4807,7 +4807,7 @@ describe("runtime question fallback", () => {
             {
               id: "replicas",
               selectionMode: "single",
-              options: [{ id: "__paperclip_text__", freeText: true }],
+              options: [{ id: "__orchestrator_text__", freeText: true }],
             },
           ],
         },
@@ -4903,8 +4903,8 @@ describe("native provider bootstrap environment", () => {
     const host = { PATH: "/host/bin", HOME: "/host/home", OPENROUTER_API_KEY: "ambient-pi",
       CURSOR_API_KEY: "ambient-cursor", CURSOR_AUTH_TOKEN: "ambient-cursor-login", COPILOT_GITHUB_TOKEN: "ambient-copilot", KIMI_API_KEY: "ambient-kimi",
       GEMINI_API_KEY: "ambient-google", GOOGLE_API_KEY: "ambient-other-google", GEMINI_HOME: "/ambient-google-home",
-      GOOGLE_APPLICATION_CREDENTIALS: "/ambient-google-credential.json", PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "ambient-google-subscription",
-      PAPERCLIP_ACPX_CREDENTIAL_BINDING: "ambient-forged-binding" };
+      GOOGLE_APPLICATION_CREDENTIALS: "/ambient-google-credential.json", ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "ambient-google-subscription",
+      ORCHESTRATOR_ACPX_CREDENTIAL_BINDING: "ambient-forged-binding" };
     expect(resolveNativeProviderEnvironment(provider, undefined, host)).toEqual({ PATH: "/host/bin", HOME: "/host/home" });
     const explicit = { COPILOT_GITHUB_TOKEN: "explicit-company-binding" };
     expect(resolveNativeProviderEnvironment(provider, explicit, host)).toBe(explicit);
@@ -4925,7 +4925,7 @@ describe("native provider bootstrap environment", () => {
           PATH: "/opt/homebrew/bin:/usr/bin",
           HOME: "/Users/runner",
           CODEX_HOME: "/Users/runner/.codex",
-          PAPERCLIP_INTERNAL_SECRET: "must-not-leak",
+          ORCHESTRATOR_INTERNAL_SECRET: "must-not-leak",
         },
       ),
     ).toEqual({
@@ -4958,21 +4958,21 @@ describe("native provider bootstrap environment", () => {
     expect(
       buildNativeProviderEnvironment(
         {
-          PAPERCLIP_WORKSPACE_CWD: "/untrusted/configured-workspace",
+          ORCHESTRATOR_WORKSPACE_CWD: "/untrusted/configured-workspace",
         },
         { HOME: "/Users/runner" },
-        "/Users/runner/.paperclip/instances/default/workspaces/agent-1",
+        "/Users/runner/.orchestrator/instances/default/workspaces/agent-1",
       ),
     ).toEqual({
       HOME: "/Users/runner",
-      PAPERCLIP_WORKSPACE_CWD:
-        "/Users/runner/.paperclip/instances/default/workspaces/agent-1",
+      ORCHESTRATOR_WORKSPACE_CWD:
+        "/Users/runner/.orchestrator/instances/default/workspaces/agent-1",
     });
   });
 });
 
 const execution = {
-  schema: "paperclip.native-execution-input.v1",
+  schema: "orchestrator.native-execution-input.v1",
   provider: { kind: "codex", model: null },
   binding: {
     companyId: "company",
@@ -4989,7 +4989,7 @@ const execution = {
     workMode: "standard",
   },
   workspace: {
-    cwd: "/tmp/paperclip-native-session-test",
+    cwd: "/tmp/orchestrator-native-session-test",
     repoUrl: null,
     repoRef: null,
     branchName: null,
@@ -5003,7 +5003,7 @@ const execution = {
   completionContract: {
     id: "contract",
     sha256: "sha",
-    schemaVersion: "paperclip.completion-contract.v1",
+    schemaVersion: "orchestrator.completion-contract.v1",
     contract: {
       revision: "1",
       objective: "Exercise the native session.",
@@ -5141,8 +5141,8 @@ describe("retained native cleanup activation", () => {
       "config.toml",
     ];
     let preservedHomeBytes: Buffer[] | null = null;
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = directory;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = directory;
     const canonical = (value: unknown): string =>
       value && typeof value === "object" && !Array.isArray(value)
         ? `{${Object.entries(value)
@@ -5153,7 +5153,7 @@ describe("retained native cleanup activation", () => {
     const key = createHash("sha256")
       .update(
         canonical({
-          schema: "paperclip.native-session-scope.v2",
+          schema: "orchestrator.native-session-scope.v2",
           companyId: execution.binding.companyId,
           agentId: execution.binding.agentId,
           workspace: {
@@ -5279,7 +5279,7 @@ describe("retained native cleanup activation", () => {
     const semantic = {
       ...createPrpSemanticToolInputEnvelope({
         callId: "finish-call",
-        operationId: "paperclip_finish",
+        operationId: "orchestrator_finish",
         correlation,
         content: semanticInput,
       }),
@@ -5302,7 +5302,7 @@ describe("retained native cleanup activation", () => {
       payload: {
         semantic_tool: createPrpSemanticToolResultEnvelope({
           callId: "finish-call",
-          operationId: "paperclip_finish",
+          operationId: "orchestrator_finish",
           correlation,
           content: semanticInput,
           outcome: "succeeded",
@@ -6099,7 +6099,7 @@ describe("retained native cleanup activation", () => {
           stagingName: input.stateDirectory.split("/").at(-1),
         });
         const epoch = {
-          schema: "paperclip.native_cleanup_runner_epoch.v1",
+          schema: "orchestrator.native_cleanup_runner_epoch.v1",
           requestId: input.requestId,
           epoch: 0,
           launchId: "fixture-launch",
@@ -6593,8 +6593,8 @@ describe("retained native cleanup activation", () => {
       proofSpy.mockRestore();
       state.maintenanceIdle.mockReset().mockReturnValue(true);
       releaseCommit();
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(directory, { recursive: true, force: true });
     }
   });
@@ -6606,8 +6606,8 @@ describe("stopped native conversation physical cleanup", () => {
     "foreign_run", "foreign_company", "foreign_runner", "remote", "unreleased", "changed_state", "changed_pid", "symlink", "startup_intent", "pending_identity", "wrong_schema", "replacement", "replacement_alive", "agent_alive", "checkpoint_owner_alive", "diagnostic_owner_alive", "normalized_session_receipt",
   ].map(mode => ({ provider, mode }))))("$provider $mode", async ({ provider, mode }) => {
     const base = await mkdtemp(join(tmpdir(), "native-conversation-cleanup-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = base;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = base;
     const input = parseNativeExecutionInput({ ...execution,
       provider: provider === "codex" ? execution.provider : { kind: "acpx", agent: "claude", model: "claude-sonnet-5", permissionPolicy: "interactive",
         profile: { driverKind: "acpx_runtime", protocolVersion: 1, acpxVersion: "0.13.1", agent: "claude", agentProfileVersion: 1,
@@ -6620,7 +6620,7 @@ describe("stopped native conversation physical cleanup", () => {
       : JSON.stringify(value);
     const hash = (value: unknown) => createHash("sha256").update(canonical(value)).digest("hex");
     const providerScope = input.provider.kind === "acpx" ? { kind: "acpx", agent: input.provider.agent, profile: input.provider.profile } : { kind: "codex" };
-    const root = join(base, hash({ schema: "paperclip.native-session-scope.v2", companyId: input.binding.companyId,
+    const root = join(base, hash({ schema: "orchestrator.native-session-scope.v2", companyId: input.binding.companyId,
       agentId: input.binding.agentId, workspace: { kind: "managed", executionWorkspaceId: input.binding.executionWorkspaceId },
       provider: { driverKind: input.session.driverKind, identity: providerScope }, normalizedSessionId: input.session.normalizedSessionId }));
     const identity = { runId: input.binding.runId, normalizedSessionId: input.session.normalizedSessionId,
@@ -6678,7 +6678,7 @@ describe("stopped native conversation physical cleanup", () => {
         expect(await readFile(join(root, `runner/${provider}-provider-state.json`), "utf8")).toBe(JSON.stringify(providerState));
       } else expect(proof).toBeNull();
     } finally {
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR; else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR; else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(base, { recursive: true, force: true });
     }
   });
@@ -6710,8 +6710,8 @@ describe("explicit failed native retry physical evidence", () => {
     const stateBase = await mkdtemp(
       join(tmpdir(), "orchestrator-failed-retry-state-"),
     );
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
     const canonical = (value: unknown): string =>
       value && typeof value === "object" && !Array.isArray(value)
         ? `{${Object.entries(value)
@@ -6722,7 +6722,7 @@ describe("explicit failed native retry physical evidence", () => {
     const key = createHash("sha256")
       .update(
         canonical({
-          schema: "paperclip.native-session-scope.v2",
+          schema: "orchestrator.native-session-scope.v2",
           companyId: execution.binding.companyId,
           agentId: execution.binding.agentId,
           workspace: {
@@ -6913,8 +6913,8 @@ describe("explicit failed native retry physical evidence", () => {
           await access(join(root, "control-plane", "control-plane-state.json")),
         ).toBeUndefined();
     } finally {
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(stateBase, { recursive: true, force: true });
     }
   });
@@ -7144,7 +7144,7 @@ describe("native governed waits", () => {
       }),
     ).toEqual(
       expect.objectContaining({
-        schema: "paperclip.run_result.v1",
+        schema: "orchestrator.run_result.v1",
         reportedWorkDisposition: "yielded",
         summary: "Waiting for Choose an output format.",
         completionClaim: expect.objectContaining({
@@ -7551,7 +7551,7 @@ describe("native startup cancellation fence", () => {
         grok: QUALIFIED_ACPX_PROFILES.grok.agentRuntimeVersion, claudeAcp: QUALIFIED_ACPX_PROFILES.claude.agentServerVersion, codexAcp: QUALIFIED_ACPX_PROFILES.codex.agentServerVersion },
       acpxProfileDigests: Object.fromEntries(["grok", "claude", "codex"].map(agent => [agent, QUALIFIED_ACPX_PROFILES[agent as "grok" | "claude" | "codex"].commandDigest])),
       artifacts, distDigest: sha, bridgeDigest: "sha256:" + createHash("sha256").update(sha + "\n" + sha + "\n" + sha).digest("hex") };
-    await writeFile(join(root, "provider-pack.json"), JSON.stringify({ schema: "paperclip-runner/remote-provider-pack/v1", payload,
+    await writeFile(join(root, "provider-pack.json"), JSON.stringify({ schema: "orchestrator-runner/remote-provider-pack/v1", payload,
       digest: "sha256:" + createHash("sha256").update(canonicalProviderPackJson(payload)).digest("hex") }));
     const current = { ...execution, binding: { ...execution.binding, runId: randomUUID(), executionWorkspaceId: randomUUID() },
       workspace: { ...execution.workspace, cwd: root }, provider: { kind: "opencode", model: "openai/test" },
@@ -7577,7 +7577,7 @@ describe("native startup cancellation fence", () => {
     });
     const running = executeOrchestratorNativeSession({ db: leaseDb(current), execution: current, useRunnerd: true,
       runnerInstanceId: "source-caller-runner", runnerRemoteBinaryPath: daemonPath, runnerRemoteProviderPackPath: root,
-      runnerEnvironment: { ...configuredEnvironmentProjection({}), PAPERCLIP_NATIVE_MCP_NAME: "source-caller", PAPERCLIP_NATIVE_MCP_URL: "http://127.0.0.1/mcp/gateways/source-caller", PAPERCLIP_NATIVE_MCP_TOKEN: "owned-fixture" },
+      runnerEnvironment: { ...configuredEnvironmentProjection({}), ORCHESTRATOR_NATIVE_MCP_NAME: "source-caller", ORCHESTRATOR_NATIVE_MCP_URL: "http://127.0.0.1/mcp/gateways/source-caller", ORCHESTRATOR_NATIVE_MCP_TOKEN: "owned-fixture" },
       runnerIngressAuthorized: true, runnerExecutionTarget: { kind: "remote", transport: "sandbox", remoteCwd: "/workspace", environmentId: "environment", leaseId: "lease", providerKey: "daytona",
         effectiveCapabilities: { runnerWebSocketIngress: true }, runner: { execute, syncIn } } as never });
     const failure = running.then(() => { throw Error("unexpected provider completion"); }, error => error);
@@ -7688,7 +7688,7 @@ describe("native startup cancellation fence", () => {
       cancellation: { source: "operator", expected: true, initiator: { type: "user" },
         reason: "Operator requested Stop", recordedAt: new Date().toISOString() },
       executionCancellation: { state: "requested", requestedAt: new Date().toISOString() } } : {}),
-      nativeCancellation: { schema: "paperclip.native-cancellation.v1", scope: "run",
+      nativeCancellation: { schema: "orchestrator.native-cancellation.v1", scope: "run",
       companyId: execution.binding.companyId, runId: execution.binding.runId, issueId: execution.binding.issueId,
       dispatchState: "pending", dispatched: false, intentId: `native-cancellation:${randomUUID()}`,
       intentAuditId: randomUUID(), reasonCode: "cancellation_run_only", effects: ["release_run_resources"] } };
@@ -7920,8 +7920,8 @@ describe("native startup restart detachment", () => {
     const { createHeartbeatRecovery } = await import("../heartbeat/recovery.js");
     const { writeHotRestartIntent, readHotRestartIntent } = await import("../hot-restart.js");
     const home = await mkdtemp(join(tmpdir(), "native-restart-stop-sweep-"));
-    const previousHome = process.env.PAPERCLIP_HOME;
-    process.env.PAPERCLIP_HOME = home;
+    const previousHome = process.env.ORCHESTRATOR_HOME;
+    process.env.ORCHESTRATOR_HOME = home;
     await writeHotRestartIntent({ previousServerPid: process.pid, previousServerIdentity: "test-controller" });
     const stoppingExecution = structuredClone(execution);
     stoppingExecution.binding.runId = `restart-${mode}-stop-timeout`;
@@ -7999,8 +7999,8 @@ describe("native startup restart detachment", () => {
       vi.useRealTimers(); releaseStopped(); releaseHealthy();
       await stoppedOutcome; await healthyOutcome; await shutdown;
       logged.mockRestore();
-      if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousHome;
+      if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousHome;
       await rm(home, { recursive: true, force: true });
     }
   });
@@ -8162,8 +8162,8 @@ describe("native startup restart detachment", () => {
   });
   it("waits for in-flight runner startup and its detach acknowledgement before shutdown returns", async () => {
     const root = await mkdtemp(join(tmpdir(), "native-startup-detach-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = root;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = root;
     const restarting = structuredClone(execution);
     restarting.binding.runId = "restart-inflight-bootstrap";
     restarting.session.normalizedSessionId = "restart-inflight-session";
@@ -8199,8 +8199,8 @@ describe("native startup restart detachment", () => {
       open(); acknowledge();
       await outcome;
       await detaching;
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(root, { recursive: true, force: true });
     }
   });
@@ -8225,8 +8225,8 @@ describe("native startup restart detachment", () => {
 
   it.each([false, true])("settles failed startup without claiming detachment (deadline exceeded: %s)", async (exceedDeadline) => {
     const root = await mkdtemp(join(tmpdir(), "native-startup-failure-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = root;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = root;
     const restarting = structuredClone(execution);
     restarting.binding.runId = `restart-failed-bootstrap-${exceedDeadline}`;
     restarting.session.normalizedSessionId = `restart-failed-session-${exceedDeadline}`;
@@ -8255,8 +8255,8 @@ describe("native startup restart detachment", () => {
       vi.useRealTimers();
       release();
       await outcome;
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(root, { recursive: true, force: true });
     }
   });
@@ -8275,7 +8275,7 @@ describe("native terminal-turn accounting", () => {
   it.each(["turn.completed", "turn.interrupted"])("settles proven Cursor Cloud terminal accounting as complete and unpriced (%s)", async eventType => {
     const current = { ...execution, binding: { ...execution.binding, runId: "cursor-cloud-unpriced-accounting" },
       provider: { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: {
-        schema: "paperclip.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }],
+        schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }],
       } } } as NativeExecutionInput;
     const onUsage = vi.fn(async (_receipt: import("@cockpit-orchestrator/adapter-utils").AdapterUsageCheckpoint) => {});
     const zero = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, providerCostUsd: 0 };
@@ -8302,7 +8302,7 @@ describe("native terminal-turn accounting", () => {
   it.each(["missing", "foreign-turn", "unproven", "ack-only", "recovered"])("keeps Cursor Cloud accounting bound to a proven matching terminal (%s)", async proof => {
     const current = { ...execution, binding: { ...execution.binding, runId: `cloud-terminal-${proof}` },
       provider: { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: {
-        schema: "paperclip.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }],
+        schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }],
       } } } as NativeExecutionInput;
     const terminal = { eventType: "turn.interrupted", turnId: proof === "foreign-turn" ? "prior-turn" : "cloud-turn",
       payload: { error: null, status: "interrupted", ...(proof === "unproven" ? { providerTerminalObserved: false } : {}) } } as unknown as PrpEvent;
@@ -8343,7 +8343,7 @@ describe("native terminal-turn accounting", () => {
         await db.insert(tables.companies).values({ id: companyId, name: "Cursor accounting", issuePrefix: `CA${String.fromCharCode(65 + scenarioIndex++)}` });
         await db.insert(tables.agents).values({ id: agentId, companyId, name: "Cloud", adapterType: "paperclip_runner", status: "active" });
         await db.insert(tables.issues).values({ id: issueId, companyId, title: "Cloud accounting", status: "in_progress", assigneeAgentId: agentId });
-        await db.insert(tables.completionContracts).values({ id: contractId, companyId, issueId, revision: 1, schemaVersion: "paperclip.completion-contract.v1",
+        await db.insert(tables.completionContracts).values({ id: contractId, companyId, issueId, revision: 1, schemaVersion: "orchestrator.completion-contract.v1",
           policyVersion: "v1", risk: "low", completionAuthority: "agent", incompleteCriteriaPolicy: "block", contractJson: {},
           canonicalSha256: "a".repeat(64), createdByActorType: "user", createdByActorId: "fixture" });
         await db.insert(tables.heartbeatRuns).values({ id: runId, companyId, agentId, nativeIssueId: issueId,
@@ -8356,7 +8356,7 @@ describe("native terminal-turn accounting", () => {
         if (scenario === "replaced") await createRunUsageRecorder(db, { companyId, runId, adapterType: "paperclip_runner" }, join(directory, `${runId}-replacement`));
         const current = { ...execution, binding: { ...execution.binding, companyId, agentId, runId, issueId },
           provider: { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: {
-            schema: "paperclip.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }],
+            schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }],
           } } } as NativeExecutionInput;
         const turnId = `cloud-${scenario}`;
         state.execute.mockReset().mockImplementationOnce(async () => {
@@ -8620,8 +8620,8 @@ describe("native terminal-turn accounting", () => {
   });
   it("binds retained warm transport usage to the successor run authority", async () => {
     const directory = await mkdtemp(join(tmpdir(), "native-warm-usage-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = directory;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = directory;
     const first = { ...execution, binding: { ...execution.binding, runId: "first-warm-usage", executionWorkspaceId: "warm-usage-workspace" },
       session: { ...execution.session, normalizedSessionId: "warm-usage-session", lifecyclePolicy: { mode: "warm" as const, idleTimeoutMs: 60000 } } } as NativeExecutionInputV1;
     const second = { ...first, binding: { ...first.binding, runId: "second-warm-usage" } };
@@ -8653,15 +8653,15 @@ describe("native terminal-turn accounting", () => {
       expect(secondCapture).toHaveBeenCalledTimes(1);
       await expect(recoveryHook({ ...firstReport, runId: "foreign-source" }, source)).rejects.toThrow("native_recovery_usage_source_unproven");
     } finally {
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR; else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR; else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(directory, { recursive: true, force: true });
     }
   });
 
   it("delivers plugin task usage to the producer that owns the run", async () => {
     const directory = await mkdtemp(join(tmpdir(), "native-plugin-usage-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = directory;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = directory;
     const current = { ...execution, provider: { kind: "codex", model: "gpt-6-astra" },
       binding: { ...execution.binding, runId: "plugin-usage-run", executionWorkspaceId: "plugin-usage-workspace" },
       session: { ...execution.session, normalizedSessionId: "plugin-usage-session" } } as NativeExecutionInput;
@@ -8692,15 +8692,15 @@ describe("native terminal-turn accounting", () => {
       expect(options.authorityRunId).toBe("next-plugin-owner");
     } finally {
       owner.mockRestore();
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR; else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR; else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(directory, { recursive: true, force: true });
     }
   });
 
   it("acknowledges source lifecycle events without a proven recovery usage source", async () => {
     const directory = await mkdtemp(join(tmpdir(), "native-plugin-recovery-lifecycle-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = directory;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = directory;
     const current = { ...execution, provider: { kind: "codex", model: "gpt-6-astra" },
       binding: { ...execution.binding, runId: "plugin-lifecycle-run", executionWorkspaceId: "plugin-lifecycle-workspace" },
       session: { ...execution.session, normalizedSessionId: "plugin-lifecycle-session" } } as NativeExecutionInput;
@@ -8732,7 +8732,7 @@ describe("native terminal-turn accounting", () => {
       expect(capture).not.toHaveBeenCalled();
     } finally {
       owner.mockRestore();
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR; else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR; else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(directory, { recursive: true, force: true });
     }
   });
@@ -8948,7 +8948,7 @@ describe("native resumed preparation timing", () => {
     ["item.delta", { kind: "reasoning", text: "thinking" }, "reasoning"],
     ["item.completed", { kind: "reasoning", text: "thought" }, "reasoning"],
     ["item.completed", { kind: "agentMessage", text: "answer" }, "agentMessage"],
-    ["run.result.accepted", { result: { schema: "paperclip.run_result.v1", summary: "done" } }, "agentMessage"],
+    ["run.result.accepted", { result: { schema: "orchestrator.run_result.v1", summary: "done" } }, "agentMessage"],
     ["turn.completed", { outputTails: [{ itemId: "message", payload: { kind: "agentMessage", text: "settled text" } }] }, "agentMessage"],
   ] as const)("records first deliverable %s %j once", async (eventType, payload, eventKind) => {
     const events: AdapterRuntimeEvent[] = [];
@@ -9132,8 +9132,8 @@ describe("native session cancellation", () => {
     { useRunnerd: false, durableIntentVisible: true },
   ])("waits for an in-flight startup handle before acknowledging Stop (runnerd=$useRunnerd, durable intent=$durableIntentVisible)", async ({ useRunnerd, durableIntentVisible }) => {
     const root = await mkdtemp(join(tmpdir(), "native-startup-stop-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = root;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = root;
     let open!: () => void, started!: () => void, finish!: () => void;
     const opening = new Promise<void>(resolve => { open = resolve; });
     const admitted = new Promise<void>(resolve => { started = resolve; });
@@ -9189,16 +9189,16 @@ describe("native session cancellation", () => {
       open(); finish();
       await outcome;
       await stopping;
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(root, { recursive: true, force: true });
     }
   });
 
   it.each([true, false])("fences a late startup even when Stop reaches its acknowledgement deadline (runnerd=%s)", async (useRunnerd) => {
     const root = await mkdtemp(join(tmpdir(), "native-late-startup-stop-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = root;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = root;
     let open!: () => void, started!: () => void;
     const opening = new Promise<void>(resolve => { open = resolve; });
     const admitted = new Promise<void>(resolve => { started = resolve; });
@@ -9226,16 +9226,16 @@ describe("native session cancellation", () => {
       expect(submitTurn).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers(); open(); await outcome;
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(root, { recursive: true, force: true });
     }
   });
 
   it("acknowledges a timed-out Stop's durable intent when the late startup handle opens", async () => {
     const root = await mkdtemp(join(tmpdir(), "native-late-startup-ack-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = root;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = root;
     let open!: () => void, started!: () => void;
     const opening = new Promise<void>(resolve => { open = resolve; });
     const admitted = new Promise<void>(resolve => { started = resolve; });
@@ -9273,16 +9273,16 @@ describe("native session cancellation", () => {
       });
     } finally {
       vi.useRealTimers(); open(); await outcome;
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(root, { recursive: true, force: true });
     }
   });
 
   it.each(["in-time", "late"] as const)("records that a Stop during startup (%s) preceded any provider turn", async timing => {
     const root = await mkdtemp(join(tmpdir(), "native-startup-stop-proof-"));
-    const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = root;
+    const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = root;
     let open!: () => void, started!: () => void;
     const opening = new Promise<void>(resolve => { open = resolve; });
     const admitted = new Promise<void>(resolve => { started = resolve; });
@@ -9325,8 +9325,8 @@ describe("native session cancellation", () => {
       expect(submitTurn).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers(); open(); await outcome;
-      if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+      if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
       await rm(root, { recursive: true, force: true });
     }
   });
@@ -9491,7 +9491,7 @@ describe("native session cancellation", () => {
     expect(cancellationUpdate?.values.resultJson).toMatchObject({
       durableReceipt: { operationId: "operation-1" },
       nativeCancellation: {
-        schema: "paperclip.native-cancellation.v1",
+        schema: "orchestrator.native-cancellation.v1",
         dispatchState: "acknowledged",
         scope: "run",
         dispatched: false,
@@ -9526,7 +9526,7 @@ describe("native session cancellation", () => {
     { companyId: "another-company" }, { runId: "another-run" }, { issueId: "another-issue" },
     { scope: "issue" }, { effects: ["cancel_issue"] }, { intentAuditId: null },
   ])("does not fence a failed retry for a foreign or stale Stop receipt %j", async changed => {
-    const intent = { schema: "paperclip.native-cancellation.v1", intentId: "native-cancellation:earlier-stop",
+    const intent = { schema: "orchestrator.native-cancellation.v1", intentId: "native-cancellation:earlier-stop",
       ...execution.binding, scope: "run", reasonCode: "cancellation_run_only", effects: ["release_run_resources"],
       dispatchState: "acknowledged", dispatched: true, intentAuditId: "earlier-intent-audit",
       acknowledgementAuditId: "earlier-ack-audit", ...changed };
@@ -9574,7 +9574,7 @@ describe("native session cancellation", () => {
   });
 
   it("fences a failed retry whose earlier Stop is already acknowledged without changing its receipts", async () => {
-    const intent = { schema: "paperclip.native-cancellation.v1", intentId: "native-cancellation:earlier-stop",
+    const intent = { schema: "orchestrator.native-cancellation.v1", intentId: "native-cancellation:earlier-stop",
       ...execution.binding, scope: "run", reasonCode: "cancellation_run_only",
       effects: ["release_run_resources"], dispatchState: "acknowledged", dispatched: true,
       intentAuditId: "earlier-intent-audit", acknowledgementAuditId: "earlier-ack-audit",
@@ -9742,7 +9742,7 @@ describe("native session execution lease fencing", () => {
     const payload = { runnerSourceRevision: "b".repeat(40), target: { platform: "linux", architecture: "x64" },
       pins: { opencode: "1.18.34" }, artifacts: { nodeCommand: artifact, opencodeCommand: artifact, opencodeProxy: artifact } };
     expect(rememberAdmittedNativeProviderPack(session, { identity, runnerInstanceId: "actual-runner", environmentLeaseId: "runner-scope",
-      manifest: { schema: "paperclip-runner/remote-provider-pack/v1", payload,
+      manifest: { schema: "orchestrator-runner/remote-provider-pack/v1", payload,
         digest: "sha256:" + createHash("sha256").update(canonicalProviderPackJson(payload)).digest("hex") } })).toBe(true);
     const profile: Record<string, unknown> = { preserved: { value: "unchanged" } };
     const updates: Array<{ table: unknown; values: Record<string, unknown> }> = [];
@@ -9809,7 +9809,7 @@ describe("native session execution lease fencing", () => {
     });
     await executeOrchestratorNativeSession({ db: leaseDb(execution, {}, {}, updates, profile), execution, runnerInstanceId: "runner" });
     expect(state.execute).toHaveBeenCalledOnce();
-    expect(observed).toEqual({ nativeProviderPackAdmissionState: { schema: "paperclip.native-provider-pack-admission-state.v1",
+    expect(observed).toEqual({ nativeProviderPackAdmissionState: { schema: "orchestrator.native-provider-pack-admission-state.v1",
       state: "pending", admissionEpoch: expect.any(String) } });
     expect(JSON.stringify(observed)).not.toContain(profile.nativeProviderPackAdmissionState.admissionEpoch);
     expect(profile.nativeProviderPackAdmissionState.state).toBe("verified");
@@ -9895,7 +9895,7 @@ describe("native session execution lease fencing", () => {
             {},
             {
               nativeCancellation: {
-                schema: "paperclip.native-cancellation.v1",
+                schema: "orchestrator.native-cancellation.v1",
                 intentId: "native-cancellation:intent-1",
                 intentAuditId: "native-cancellation-audit",
                 companyId: execution.binding.companyId,
@@ -10241,8 +10241,8 @@ describe("native warm session supervision", () => {
     const { prepareNativeHeartbeatRun } = await import("./prepare-native-run.js");
     const { buildNativeCompletionContract } = await import("./completion-contracts.js");
     const home = await realpath(await mkdtemp(join(tmpdir(), "warm-remote-db-")));
-    const previousHome = process.env.PAPERCLIP_HOME;
-    process.env.PAPERCLIP_HOME = home;
+    const previousHome = process.env.ORCHESTRATOR_HOME;
+    process.env.ORCHESTRATOR_HOME = home;
     const database = await startRecoveryPostgres("warm-remote-db-");
     const db = tables.createDb(database.connectionString);
     const companyId = randomUUID(), agentId = randomUUID(), userId = randomUUID(), environmentId = randomUUID(), issueId = randomUUID();
@@ -10264,8 +10264,8 @@ describe("native warm session supervision", () => {
       }
       const env = { PATH: process.env.PATH, ...input.env }, args = [...(input.args ?? [])];
       if (input.stdin != null && (args[0] === "-c" || args[0] === "-lc")) {
-        Object.assign(env, { PAPERCLIP_TEST_STDIN: input.stdin });
-        args[1] = `printf '%s' "$PAPERCLIP_TEST_STDIN" | (${args[1]})`;
+        Object.assign(env, { ORCHESTRATOR_TEST_STDIN: input.stdin });
+        args[1] = `printf '%s' "$ORCHESTRATOR_TEST_STDIN" | (${args[1]})`;
       }
       const result = await executeCommand(input.command, args, { cwd: input.cwd, env, timeout: input.timeoutMs, maxBuffer: 32 * 1024 * 1024 });
       return { exitCode: 0, signal: null, timedOut: false, ...result, pid: null, startedAt: new Date().toISOString() };
@@ -10314,9 +10314,9 @@ describe("native warm session supervision", () => {
         await prepareNativeHeartbeatRun({ db, run: run!, issue: issue!, environmentLeaseId: currentLease });
         const [contract] = await db.select().from(tables.completionContracts).where(eq(tables.completionContracts.issueId, issueId));
         const target = { kind: "remote" as const, transport: "sandbox" as const, providerKey: "daytona", environmentId, leaseId: currentLease, remoteCwd, runner: commandRunner(currentLease) };
-        const current: NativeExecutionInputV3 = { ...execution, schema: "paperclip.native-execution-input.v3",
+        const current: NativeExecutionInputV3 = { ...execution, schema: "orchestrator.native-execution-input.v3",
           executionMode: "default", planningContext: null, runtimeContext: nativeRuntimeContextFixture(),
-          completionContract: { id: contract!.id, sha256: contract!.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+          completionContract: { id: contract!.id, sha256: contract!.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
             contract: buildNativeCompletionContract(issue!, { revision: contract!.revision }) }, binding: { companyId, agentId, issueId, runId, executionWorkspaceId: runId },
           workspace: { cwd: remoteCwd, repoUrl: null, repoRef: null, branchName: null },
           session: { ...execution.session, normalizedSessionId: environmentId, lifecyclePolicy: { mode: "warm", idleTimeoutMs: 60_000 } } };
@@ -10480,7 +10480,7 @@ describe("native warm session supervision", () => {
       const cleanupFailures: unknown[] = [];
       try { await closeWarmNativeSessionsForEnvironment({ environmentId, reason: "test cleanup" }); } catch (error) { cleanupFailures.push(error); }
       try { await database.cleanup(); } catch (error) { cleanupFailures.push(error); }
-      if (previousHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = previousHome;
+      if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = previousHome;
       try {
         const writable = async (directory: string): Promise<void> => {
           await chmod(directory, 0o700);
@@ -11238,14 +11238,14 @@ describe("native warm session supervision", () => {
     let previousHome: string | undefined;
     let isolatedHome: string;
     beforeEach(async () => {
-      previousHome = process.env.PAPERCLIP_HOME;
+      previousHome = process.env.ORCHESTRATOR_HOME;
       isolatedHome = await mkdtemp(join(tmpdir(), "native-identity-transition-"));
-      process.env.PAPERCLIP_HOME = isolatedHome;
+      process.env.ORCHESTRATOR_HOME = isolatedHome;
     });
     afterEach(async () => {
       await closeIdleWarmNativeSessionsForRestart();
-      if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousHome;
+      if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousHome;
       await rm(isolatedHome, { recursive: true, force: true });
     });
     const result = {
@@ -11415,7 +11415,7 @@ describe("native warm session supervision", () => {
       });
       await executeOrchestratorNativeSession({ db: leaseDb(base), execution: base, runnerInstanceId: "runner" });
       await executeOrchestratorNativeSession({ db: leaseDb(next), execution: next, runnerInstanceId: "runner",
-        runnerEnvironment: { PAPERCLIP_AGENT_KEY_ID: "sha256:identity-key" } });
+        runnerEnvironment: { ORCHESTRATOR_AGENT_KEY_ID: "sha256:identity-key" } });
       expect(state.execute).toHaveBeenCalledTimes(2);
     });
 
@@ -11632,7 +11632,7 @@ describe("native warm session supervision", () => {
       const owner = "exact-stop-cleanup";
       const resultJson = { cancelledByActorType: "user", cancelledByUserId: "test-board",
         startupCancellation: { beforeNativeSelection: false }, nativeCancellation: {
-          schema: "paperclip.native-cancellation.v1", scope: "run", reasonCode: "cancellation_run_only", ...next.binding,
+          schema: "orchestrator.native-cancellation.v1", scope: "run", reasonCode: "cancellation_run_only", ...next.binding,
           intentId: `native-cancellation:${randomUUID()}`, intentAuditId: randomUUID(), dispatchState: "pending", dispatched: false,
           effects: ["release_run_resources"],
         } };
@@ -12162,8 +12162,8 @@ describe("native warm session supervision", () => {
 
   it.each(["checkpoint first", "turn first"])("serializes restart checkpoint and turn admission: %s", async (order) => {
     const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-close-race-"));
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    process.env.PAPERCLIP_HOME = stateBase;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    process.env.ORCHESTRATOR_HOME = stateBase;
     let finishClose!: () => void;
     const closing = new Promise<void>((resolve) => { finishClose = resolve; });
     const close = vi.fn(() => closing);
@@ -12234,16 +12234,16 @@ describe("native warm session supervision", () => {
     } finally {
       finishClose();
       await closeIdleWarmNativeSessionsForRestart();
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
       await rm(stateBase, { recursive: true, force: true });
     }
   });
 
   it.each(["idle expiry first", "turn first"])("serializes idle expiry and turn admission: %s", async (order) => {
     const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-idle-race-"));
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    process.env.PAPERCLIP_HOME = stateBase;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    process.env.ORCHESTRATOR_HOME = stateBase;
     let finishClose!: () => void;
     const closing = new Promise<void>((resolve) => { finishClose = resolve; });
     const close = vi.fn(() => closing);
@@ -12314,8 +12314,8 @@ describe("native warm session supervision", () => {
     } finally {
       finishClose();
       await closeIdleWarmNativeSessionsForRestart();
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
       await rm(stateBase, { recursive: true, force: true });
     }
   });
@@ -12385,8 +12385,8 @@ describe("native warm session supervision", () => {
     const stateBase = await mkdtemp(
       join(tmpdir(), "orchestrator-warm-same-run-recovery-"),
     );
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    process.env.PAPERCLIP_HOME = stateBase;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    process.env.ORCHESTRATOR_HOME = stateBase;
     const activeRun = {
       ...execution,
       binding: {
@@ -12469,9 +12469,9 @@ describe("native warm session supervision", () => {
       ).resolves.toBeDefined();
     } finally {
       if (previousOrchestratorHome === undefined) {
-        delete process.env.PAPERCLIP_HOME;
+        delete process.env.ORCHESTRATOR_HOME;
       } else {
-        process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+        process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
       }
       await rm(stateBase, { recursive: true, force: true });
     }
@@ -12483,8 +12483,8 @@ describe("native warm session supervision", () => {
     { name: "no accounted total", accounted: undefined, latest: { inputTokens: 100, outputTokens: 10 } },
   ])("starts a new run's usage from the prior run's total when a warm checkpoint resumes: $name", async ({ accounted, latest }) => {
     const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-warm-next-run-usage-"));
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    process.env.PAPERCLIP_HOME = stateBase;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    process.env.ORCHESTRATOR_HOME = stateBase;
     const firstRun = {
       ...execution,
       binding: {
@@ -12571,9 +12571,9 @@ describe("native warm session supervision", () => {
       expect(resumedMarker).toEqual({ consumed: false, turnId: null });
     } finally {
       if (previousOrchestratorHome === undefined) {
-        delete process.env.PAPERCLIP_HOME;
+        delete process.env.ORCHESTRATOR_HOME;
       } else {
-        process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+        process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
       }
       await rm(stateBase, { recursive: true, force: true });
     }
@@ -12838,7 +12838,7 @@ describe("native warm session supervision", () => {
       githubAccess.create.mockReset().mockImplementation(async () => {
         const creation = githubAccess.create.mock.calls.length;
         return {
-          env: { PAPERCLIP_GITHUB_BROKER_TOKEN: "stable-session-capability" },
+          env: { ORCHESTRATOR_GITHUB_BROKER_TOKEN: "stable-session-capability" },
           get ready() { return brokerReady && (creation !== 1 || !brokerLost); },
           duplexRequested: creation === 1 ? firstDuplex : secondDuplex,
           activate,
@@ -12854,10 +12854,10 @@ describe("native warm session supervision", () => {
       const stateBase = await mkdtemp(
         join(tmpdir(), "orchestrator-runnerd-warm-authority-"),
       );
-      const previousStateDirectory = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-      process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
-      process.env.PAPERCLIP_HOME = stateBase;
+      const previousStateDirectory = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+      process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
+      process.env.ORCHESTRATOR_HOME = stateBase;
       let checkpointFirstRunner: (() => Promise<void>) | undefined;
       const firstClose = vi.fn(async () => {
         if (instructionFiles) {
@@ -12908,7 +12908,7 @@ describe("native warm session supervision", () => {
               kind: "remote" as const,
               transport: "sandbox" as const,
               environmentId: "environment-runnerd-warm-authority",
-              remoteCwd: "/home/daytona/paperclip-workspace",
+              remoteCwd: "/home/daytona/orchestrator-workspace",
               enableSandboxDuplexBridge: duplex,
               runner: { execute: vi.fn() },
             }
@@ -12977,10 +12977,10 @@ describe("native warm session supervision", () => {
           db: leaseDb(first),
           execution: first,
           runnerEnvironment: {
-            PAPERCLIP_GITHUB_AUTH_MODE: firstMode,
-            PAPERCLIP_RUNNER_NETWORK_ACCESS: firstNetwork,
+            ORCHESTRATOR_GITHUB_AUTH_MODE: firstMode,
+            ORCHESTRATOR_RUNNER_NETWORK_ACCESS: firstNetwork,
             ...(firstBroker
-              ? { PAPERCLIP_GITHUB_BROKER_TOKEN: "first-run-capability" }
+              ? { ORCHESTRATOR_GITHUB_BROKER_TOKEN: "first-run-capability" }
               : {}),
           },
           runnerInstanceId: "runner-runnerd-warm",
@@ -12996,7 +12996,7 @@ describe("native warm session supervision", () => {
             await readdir(stateBase, { recursive: true })
           ).find(
             (path) =>
-              path.includes("paperclip-runner/sessions/") &&
+              path.includes("orchestrator-runner/sessions/") &&
               path.endsWith(".json"),
           );
           expect(checkpointFile).toBeDefined();
@@ -13083,10 +13083,10 @@ describe("native warm session supervision", () => {
           db: continuationDb,
           execution: second,
           runnerEnvironment: {
-            PAPERCLIP_GITHUB_AUTH_MODE: secondMode,
-            PAPERCLIP_RUNNER_NETWORK_ACCESS: secondNetwork,
+            ORCHESTRATOR_GITHUB_AUTH_MODE: secondMode,
+            ORCHESTRATOR_RUNNER_NETWORK_ACCESS: secondNetwork,
             ...(secondBroker
-              ? { PAPERCLIP_GITHUB_BROKER_TOKEN: "second-run-capability" }
+              ? { ORCHESTRATOR_GITHUB_BROKER_TOKEN: "second-run-capability" }
               : {}),
           },
           runnerInstanceId: "runner-runnerd-warm",
@@ -13128,14 +13128,14 @@ describe("native warm session supervision", () => {
         }
       } finally {
         if (previousStateDirectory === undefined) {
-          delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
+          delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
         } else {
-          process.env.PAPERCLIP_RUNNER_STATE_DIR = previousStateDirectory;
+          process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previousStateDirectory;
         }
         if (previousOrchestratorHome === undefined) {
-          delete process.env.PAPERCLIP_HOME;
+          delete process.env.ORCHESTRATOR_HOME;
         } else {
-          process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+          process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
         }
         await rm(stateBase, { recursive: true, force: true });
       }
@@ -13148,8 +13148,8 @@ describe("native warm session supervision", () => {
     { name: "rotated provider key", firstEnvironment: { OPENAI_API_KEY: "fixture-key" }, secondEnvironment: { OPENAI_API_KEY: "fixture-rotated-key" }, reuse: false },
     { name: "rotated Claude token", firstEnvironment: { CLAUDE_CODE_OAUTH_TOKEN: "fixture-token" }, secondEnvironment: { CLAUDE_CODE_OAUTH_TOKEN: "fixture-rotated-token" }, reuse: false },
     { name: "tool refresh", refreshTools: true, reuse: false },
-    { name: "network access change", firstEnvironment: { PAPERCLIP_RUNNER_NETWORK_ACCESS: "disabled" }, secondEnvironment: { PAPERCLIP_RUNNER_NETWORK_ACCESS: "enabled" }, reuse: false },
-    { name: "run-scoped environment broker", firstEnvironment: { PAPERCLIP_GITHUB_BROKER_TOKEN: "first-run-capability" }, secondEnvironment: { PAPERCLIP_GITHUB_BROKER_TOKEN: "second-run-capability" }, reuse: false },
+    { name: "network access change", firstEnvironment: { ORCHESTRATOR_RUNNER_NETWORK_ACCESS: "disabled" }, secondEnvironment: { ORCHESTRATOR_RUNNER_NETWORK_ACCESS: "enabled" }, reuse: false },
+    { name: "run-scoped environment broker", firstEnvironment: { ORCHESTRATOR_GITHUB_BROKER_TOKEN: "first-run-capability" }, secondEnvironment: { ORCHESTRATOR_GITHUB_BROKER_TOKEN: "second-run-capability" }, reuse: false },
     { name: "Core-hosted GitHub access", managedGitHub: true, reuse: true, adoptionReuse: false },
   ] as Array<{ name: string; firstEnvironment?: Record<string, string>; secondEnvironment?: Record<string, string>;
     refreshTools?: boolean; managedGitHub?: boolean; reuse: boolean; adoptionReuse?: boolean }>)(
@@ -13160,10 +13160,10 @@ describe("native warm session supervision", () => {
         githubAccess.create.mockReset().mockImplementation(async () => ({ env: {}, ready: true, duplexRequested: false,
           activate: githubAccess.activate.mockReset().mockImplementation(() => vi.fn()), stop: githubAccess.stop.mockReset().mockResolvedValue(undefined) }));
         const stateBase = await mkdtemp(join(tmpdir(), "orchestrator-runnerd-reuse-key-"));
-        const previousStateDirectory = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-        const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-        process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
-        process.env.PAPERCLIP_HOME = stateBase;
+        const previousStateDirectory = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+        const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+        process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
+        process.env.ORCHESTRATOR_HOME = stateBase;
         const scope = `${path}-${name.replaceAll(" ", "-")}`;
         const first = {
           ...execution,
@@ -13174,7 +13174,7 @@ describe("native warm session supervision", () => {
         } as NativeExecutionInputV1;
         const second = { ...first, binding: { ...first.binding, runId: `run-reuse-key-second-${scope}` } } as NativeExecutionInputV1;
         const target = { kind: "remote" as const, transport: "sandbox" as const, environmentId: "environment-reuse-key",
-          remoteCwd: "/home/daytona/paperclip-workspace", runner: { execute: vi.fn() } } as never;
+          remoteCwd: "/home/daytona/orchestrator-workspace", runner: { execute: vi.fn() } } as never;
         const firstSession = { close: vi.fn(async () => undefined) };
         const result = { result: { summary: "completed" }, terminal: { runTerminalState: "succeeded" }, turnId: "turn",
           normalizedSessionId: first.session.normalizedSessionId, providerSessionId: "provider-reuse-key", driverKind: "test",
@@ -13201,7 +13201,7 @@ describe("native warm session supervision", () => {
         try {
           await executeOrchestratorNativeSession({ db: leaseDb(first), execution: first, runnerInstanceId: "runner-reuse-key",
             useRunnerd: true, managedGitHub, runnerExecutionTarget: target,
-            runnerEnvironment: { PAPERCLIP_GITHUB_AUTH_MODE: "managed", ...firstEnvironment } });
+            runnerEnvironment: { ORCHESTRATOR_GITHUB_AUTH_MODE: "managed", ...firstEnvironment } });
           const durableRoot = (await readdir(stateBase, { withFileTypes: true }))
             .filter(entry => entry.isDirectory() && /^[a-f0-9]{64}$/.test(entry.name)).map(entry => join(stateBase, entry.name))[0]!;
           const durableIdentity = { runId: first.binding.runId, normalizedSessionId: first.session.normalizedSessionId,
@@ -13215,7 +13215,7 @@ describe("native warm session supervision", () => {
             db: { ...leaseDb(second), select: () => ({ from: () => ({ where: () => ({ limit: () =>
               Promise.resolve([{ status: "succeeded", runnerProfileJson: { nativeExecutionInput: first } }]) }) }) }) } as unknown as Db,
             execution: second, runnerInstanceId: "runner-reuse-key", useRunnerd: true, managedGitHub, refreshTools,
-            runnerExecutionTarget: target, runnerEnvironment: { PAPERCLIP_GITHUB_AUTH_MODE: "managed", ...secondEnvironment } });
+            runnerExecutionTarget: target, runnerEnvironment: { ORCHESTRATOR_GITHUB_AUTH_MODE: "managed", ...secondEnvironment } });
           if (path === "adoption") await expect(continuation).rejects.toThrow("fixture adoption decision recorded");
           else await continuation;
           expect(decisions[path]).toBe(path === "adoption" ? adoptionReuse : reuse);
@@ -13223,10 +13223,10 @@ describe("native warm session supervision", () => {
         } finally {
           inspected.mockRestore();
           await closeIdleWarmNativeSessionsForRestart();
-          if (previousStateDirectory === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-          else process.env.PAPERCLIP_RUNNER_STATE_DIR = previousStateDirectory;
-          if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-          else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
+          if (previousStateDirectory === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+          else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previousStateDirectory;
+          if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+          else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
           await rm(stateBase, { recursive: true, force: true });
         }
       }
@@ -13322,7 +13322,7 @@ describe("native warm session supervision", () => {
     const secondSession = { close: secondClose };
     const base = {
       ...execution,
-      schema: "paperclip.native-execution-input.v4",
+      schema: "orchestrator.native-execution-input.v4",
       provider: change === "ACPX runtime contract"
         ? { kind: "acpx", agent: "claude", model: "claude-sonnet-5", permissionMode: "approve-all" }
         : { kind: "codex", model: null, approvalPolicy: "never" },
@@ -13542,7 +13542,7 @@ describe("native session bounded recovery", () => {
       Object.assign(stop, { ...(source === "operator"
         ? { cancelledByActorType: "user", cancelledByUserId: "board" }
         : { reassignmentStopRequested: true }), nativeCancellation: {
-        schema: "paperclip.native-cancellation.v1", ...execution.binding, scope: "run", reasonCode: "cancellation_run_only",
+        schema: "orchestrator.native-cancellation.v1", ...execution.binding, scope: "run", reasonCode: "cancellation_run_only",
         dispatched: true, dispatchState: "acknowledged", intentAuditId: "intent", acknowledgementAuditId: "ack",
       } });
       throw failureKind === "permission-declined" ? new NativePermissionDeclinedError() : new Error("native_finalization_missing: session returned no semantic result");
@@ -13569,7 +13569,7 @@ describe("native session bounded recovery", () => {
           recordedAt: new Date().toISOString() },
         ...(reason === "Agent lifecycle stop requested" ? { pauseStop: { holds: ["company_paused"], companyPauseReason: "budget" } } : {}),
         nativeCancellation: {
-          schema: "paperclip.native-cancellation.v1", ...execution.binding, scope: "run", reasonCode: "cancellation_run_only",
+          schema: "orchestrator.native-cancellation.v1", ...execution.binding, scope: "run", reasonCode: "cancellation_run_only",
           dispatched: true, dispatchState: "acknowledged", intentAuditId: "intent", acknowledgementAuditId: "ack",
         } });
       throw new Error("native_finalization_missing: session returned no semantic result");
@@ -13636,7 +13636,7 @@ describe("native session bounded recovery", () => {
         cancellation: { reason: "Agent lifecycle stop requested", source: "control_plane", expected: true,
           initiator: { type: "system" }, recordedAt: new Date().toISOString() },
         nativeCancellation: {
-          schema: "paperclip.native-cancellation.v1", ...execution.binding, scope: "run", reasonCode: "cancellation_run_only",
+          schema: "orchestrator.native-cancellation.v1", ...execution.binding, scope: "run", reasonCode: "cancellation_run_only",
           dispatched: true, dispatchState: "acknowledged", intentAuditId: "intent", acknowledgementAuditId: "ack",
         } });
       throw new Error("native_finalization_missing: session returned no semantic result");
@@ -13656,7 +13656,7 @@ describe("native session bounded recovery", () => {
     const stop: Record<string, unknown> = {};
     state.execute.mockReset().mockImplementationOnce(async () => {
       Object.assign(stop, { nativeCancellation: {
-        schema: "paperclip.native-cancellation.v1", ...execution.binding,
+        schema: "orchestrator.native-cancellation.v1", ...execution.binding,
         scope: "run", reasonCode: "cancellation_run_only", dispatchState,
         dispatched: true, intentAuditId: "intent", acknowledgementAuditId: "ack",
       } });
@@ -13917,7 +13917,7 @@ describe("native session bounded recovery", () => {
     try {
       await expect(executeOrchestratorNativeSession({
         db: leaseDb(execution, {}, {}, updates), execution, runnerInstanceId: "runner",
-        runnerEnvironment: { PAPERCLIP_AGENT_PRIVATE_KEY: privateKeyPem },
+        runnerEnvironment: { ORCHESTRATOR_AGENT_PRIVATE_KEY: privateKeyPem },
         onLog: async (_stream, text) => { logs.push(text); },
       })).rejects.toBe(failure);
       expect(updates.some(entry => entry.table === nativeRunFinalizations && entry.values.failureDetail)).toBe(true);
@@ -14307,7 +14307,7 @@ describe("native session bounded recovery", () => {
           code: "RUNTIME",
           message: "ACP agent reported a terminal limit failure.",
           providerFailure: {
-            schema: "paperclip.provider-failure.v1",
+            schema: "orchestrator.provider-failure.v1",
             provider: "anthropic",
             phase: "turn",
             category,
@@ -14372,7 +14372,7 @@ describe("native session bounded recovery", () => {
 describe("native process ownership", () => {
   it("checks the complete wake-comment receipt before finalizing a successful provider turn", async () => {
     const expectedBinding = {
-      schema: "paperclip.current-wake-comments-binding.v1",
+      schema: "orchestrator.current-wake-comments-binding.v1",
       companyId: execution.binding.companyId,
       issueId: execution.binding.issueId,
       runId: execution.binding.runId,
@@ -14628,7 +14628,7 @@ describe("runnerd provider runtime wiring", () => {
 
   it.each(["reuse", "unsettled-describe", "claim-delay", "claim-expired", "claim-rollback", "unsupported", "fallback-clear-failed", "fallback-clear-expired", "fallback-clear-stopped"])("owns retained plugin startup through %s", async mode => {
     const first = { ...scopedNativeExecution(`plugin-cold-then-warm-${mode}`),
-      schema: "paperclip.native-execution-input.v5" as const, executionMode: "default" as const,
+      schema: "orchestrator.native-execution-input.v5" as const, executionMode: "default" as const,
       provider: { kind: "codex" as const, model: null, approvalPolicy: "never" as const },
       planningContext: null, runtimeContext: nativeRuntimeContextFixture(),
       session: { ...execution.session, normalizedSessionId: "plugin-cold-then-warm",
@@ -14944,68 +14944,68 @@ describe("runnerd provider runtime wiring", () => {
   let previousStateDirectory: string | undefined;
 
   beforeEach(async () => {
-    previousStateDirectory = process.env.PAPERCLIP_RUNNER_STATE_DIR;
+    previousStateDirectory = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
     isolatedStateDirectory = await mkdtemp(
       join(tmpdir(), "orchestrator-runnerd-wiring-"),
     );
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = isolatedStateDirectory;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = isolatedStateDirectory;
   });
 
   afterEach(async () => {
     if (previousStateDirectory === undefined) {
-      delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
+      delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
     } else {
-      process.env.PAPERCLIP_RUNNER_STATE_DIR = previousStateDirectory;
+      process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previousStateDirectory;
     }
     await rm(isolatedStateDirectory, { recursive: true, force: true });
   });
 
   function cursorCloudExecution(suffix: string): NativeExecutionInput {
     const current = scopedNativeExecution(`cursor-cloud-${suffix}`);
-    return { ...current, schema: "paperclip.native-execution-input.v5",
+    return { ...current, schema: "orchestrator.native-execution-input.v5",
       executionMode: "default", planningContext: null, runtimeContext: nativeRuntimeContextFixture(),
       provider: { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: {
-        schema: "paperclip.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture", startingRef: "test-ref" }], timeoutMs: 60_000,
+        schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture", startingRef: "test-ref" }], timeoutMs: 60_000,
       } }, session: { ...current.session, driverKind: "cursor_cloud_api" } };
   }
 
   function cursorCloudOrigin(): void {
-    const prior = process.env.PAPERCLIP_PUBLIC_URL;
-    process.env.PAPERCLIP_PUBLIC_URL = "https://cursor-relay.example.test";
-    onTestFinished(() => { if (prior === undefined) delete process.env.PAPERCLIP_PUBLIC_URL; else process.env.PAPERCLIP_PUBLIC_URL = prior; });
+    const prior = process.env.ORCHESTRATOR_PUBLIC_URL;
+    process.env.ORCHESTRATOR_PUBLIC_URL = "https://cursor-relay.example.test";
+    onTestFinished(() => { if (prior === undefined) delete process.env.ORCHESTRATOR_PUBLIC_URL; else process.env.ORCHESTRATOR_PUBLIC_URL = prior; });
   }
 
   function cloudRelayProbe(current: NativeExecutionInput, environment: NodeJS.ProcessEnv) {
     return forwardRemoteMcpRequest({ runId: current.binding.runId,
-      authorization: `Bearer ${environment.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN}`,
+      authorization: `Bearer ${environment.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN}`,
       body: { jsonrpc: "2.0", id: 1, method: "tools/list" } });
   }
 
   function cursorCloudTransportOptions(): RunnerTransportOptions {
     state.createBackend.mock.calls.at(-1)![1].codexTransportFactory!();
     const options = state.createTransport.mock.calls.at(-1)![0];
-    onTestFinished(() => rm(dirname(options.environment!.PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH!), { recursive: true, force: true }));
+    onTestFinished(() => rm(dirname(options.environment!.ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH!), { recursive: true, force: true }));
     return options;
   }
 
   async function cursorCloudTestDriver(current: NativeExecutionInput, environment: NodeJS.ProcessEnv, client?: unknown) {
     const sourceUrl = new URL("../../../../packages/orchestrator-runner/src/drivers/cursor-cloud/cursor-cloud-driver.ts", import.meta.url);
     const { CursorCloudDriver } = await import(sourceUrl.href);
-    const { binding, ...config } = JSON.parse(await readFile(environment.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH!, "utf8"));
+    const { binding, ...config } = JSON.parse(await readFile(environment.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH!, "utf8"));
     return new CursorCloudDriver({ model: "explicit-cloud-model", config, binding, environment,
-      runtimeDirectory: dirname(environment.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH!), instructions: "Controlled replacement test.",
-      relay: { url: environment.PAPERCLIP_CURSOR_CLOUD_RELAY_URL!, token: environment.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN!,
-        socketPath: environment.PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH!, expiresAt: Number(environment.PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT) },
+      runtimeDirectory: dirname(environment.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH!), instructions: "Controlled replacement test.",
+      relay: { url: environment.ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL!, token: environment.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN!,
+        socketPath: environment.ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH!, expiresAt: Number(environment.ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT) },
       dynamicToolHandler: async () => { throw new Error("Unexpected tool call"); }, client: client as never });
   }
 
   it("passes the verified listener endpoint to Core API tools", async () => {
-    const previous = Object.fromEntries(["PAPERCLIP_API_URL", "PAPERCLIP_LISTEN_HOST", "PAPERCLIP_LISTEN_PORT", "PORT"]
+    const previous = Object.fromEntries(["ORCHESTRATOR_API_URL", "ORCHESTRATOR_LISTEN_HOST", "ORCHESTRATOR_LISTEN_PORT", "PORT"]
       .map(key => [key, process.env[key]]));
     try {
-      process.env.PAPERCLIP_API_URL = "https://callback-only.example.test";
-      process.env.PAPERCLIP_LISTEN_HOST = "127.0.0.1";
-      process.env.PAPERCLIP_LISTEN_PORT = "43219";
+      process.env.ORCHESTRATOR_API_URL = "https://callback-only.example.test";
+      process.env.ORCHESTRATOR_LISTEN_HOST = "127.0.0.1";
+      process.env.ORCHESTRATOR_LISTEN_PORT = "43219";
       process.env.PORT = "3100";
       state.localRuntimeApiUrl.mockReturnValueOnce("http://127.0.0.2:43229");
       const current = scopedNativeExecution("private-api-origin");
@@ -15013,7 +15013,7 @@ describe("runnerd provider runtime wiring", () => {
       await createRunnerdBackend({ db: leaseDb(current), execution: current, runnerInstanceId: "private-api-controller" });
       expect(state.localRuntimeApiUrl).toHaveBeenCalled();
       expect(state.toolAuthorityDefinitions).toHaveBeenLastCalledWith(expect.objectContaining({ apiUrl: "http://127.0.0.2:43229" }));
-      expect(process.env.PAPERCLIP_API_URL).toBe("https://callback-only.example.test");
+      expect(process.env.ORCHESTRATOR_API_URL).toBe("https://callback-only.example.test");
     } finally {
       for (const [key, value] of Object.entries(previous)) {
         if (value === undefined) delete process.env[key];
@@ -15025,14 +15025,14 @@ describe("runnerd provider runtime wiring", () => {
   it.each([
     [undefined, "43219"], ["127.0.0.1", undefined], ["127.0.0.1", "0"], ["127.0.0.1", "invalid"],
   ])("does not fall back to an advertised API without a verified listener (%s:%s)", async (host, port) => {
-    const previous = Object.fromEntries(["PAPERCLIP_API_URL", "PAPERCLIP_LISTEN_HOST", "PAPERCLIP_LISTEN_PORT"]
+    const previous = Object.fromEntries(["ORCHESTRATOR_API_URL", "ORCHESTRATOR_LISTEN_HOST", "ORCHESTRATOR_LISTEN_PORT"]
       .map(key => [key, process.env[key]]));
     try {
-      process.env.PAPERCLIP_API_URL = "http://embedded-controller.example.test";
-      if (host === undefined) delete process.env.PAPERCLIP_LISTEN_HOST;
-      else process.env.PAPERCLIP_LISTEN_HOST = host;
-      if (port === undefined) delete process.env.PAPERCLIP_LISTEN_PORT;
-      else process.env.PAPERCLIP_LISTEN_PORT = port;
+      process.env.ORCHESTRATOR_API_URL = "http://embedded-controller.example.test";
+      if (host === undefined) delete process.env.ORCHESTRATOR_LISTEN_HOST;
+      else process.env.ORCHESTRATOR_LISTEN_HOST = host;
+      if (port === undefined) delete process.env.ORCHESTRATOR_LISTEN_PORT;
+      else process.env.ORCHESTRATOR_LISTEN_PORT = port;
       state.localRuntimeApiUrl.mockImplementationOnce(() => { throw new Error("local_runtime_api_listener_unavailable"); });
       const current = scopedNativeExecution(`embedded-api-origin-${host}-${port}`);
       const previousBackends = state.createBackend.mock.calls.length;
@@ -15041,7 +15041,7 @@ describe("runnerd provider runtime wiring", () => {
         .rejects.toThrow("local_runtime_api_listener_unavailable");
       expect(state.createBackend).toHaveBeenCalledTimes(previousBackends);
       expect(state.toolAuthorityDefinitions).toHaveBeenCalledTimes(previousDefinitions);
-      expect(process.env.PAPERCLIP_API_URL).toBe("http://embedded-controller.example.test");
+      expect(process.env.ORCHESTRATOR_API_URL).toBe("http://embedded-controller.example.test");
     } finally {
       for (const [key, value] of Object.entries(previous)) {
         if (value === undefined) delete process.env[key];
@@ -15063,17 +15063,17 @@ describe("runnerd provider runtime wiring", () => {
     const projected = createCapabilityRunnerdProviderEnvironment({ provider: "cursor_cloud", options: options as never,
       identity: options.prpIdentity as never,
       codexHome: "/unused", runtimeContextPath: "/private/runtime-context.json", hasRuntimeContext: true });
-    expect(projected).toEqual({ CURSOR_API_KEY: "selected-company-cursor-key", PAPERCLIP_RUNNER_INSTANCE_ID: "cursor-controller",
-      PAPERCLIP_RUN_ID: current.binding.runId, PAPERCLIP_NORMALIZED_SESSION_ID: current.session.normalizedSessionId,
-      PAPERCLIP_NATIVE_RUNTIME_CONTEXT_PATH: "/private/runtime-context.json",
-      ...Object.fromEntries(Object.entries(options.environment!).filter(([key]) => key.startsWith("PAPERCLIP_CURSOR_CLOUD_"))),
+    expect(projected).toEqual({ CURSOR_API_KEY: "selected-company-cursor-key", ORCHESTRATOR_RUNNER_INSTANCE_ID: "cursor-controller",
+      ORCHESTRATOR_RUN_ID: current.binding.runId, ORCHESTRATOR_NORMALIZED_SESSION_ID: current.session.normalizedSessionId,
+      ORCHESTRATOR_NATIVE_RUNTIME_CONTEXT_PATH: "/private/runtime-context.json",
+      ...Object.fromEntries(Object.entries(options.environment!).filter(([key]) => key.startsWith("ORCHESTRATOR_CURSOR_CLOUD_"))),
     });
     expect(projected).not.toHaveProperty("OPENAI_API_KEY");
     expect(projected).not.toHaveProperty("PRIVATE_HOST_VALUE");
-    const artifactRoot = projected.PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT!;
+    const artifactRoot = projected.ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT!;
     expect(state.toolAuthorityDefinitions).toHaveBeenLastCalledWith(expect.objectContaining({ workspaceRoot: artifactRoot }));
     expect(artifactRoot).not.toBe(current.workspace.cwd);
-    const config = JSON.parse(await readFile(projected.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH!, "utf8"));
+    const config = JSON.parse(await readFile(projected.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH!, "utf8"));
     expect(config).toMatchObject({ repos: [{ url: "https://github.com/acme/fixture", startingRef: "test-ref" }], binding: {
       companyId: current.binding.companyId, agentId: current.binding.agentId, issueId: current.binding.issueId,
       normalizedSessionId: current.session.normalizedSessionId,
@@ -15093,7 +15093,7 @@ describe("runnerd provider runtime wiring", () => {
     const backend = await createRunnerdBackend({ db: leaseDb(current), execution: current,
       runnerInstanceId: "cursor-replacement-controller", runnerEnvironment: { CURSOR_API_KEY: "synthetic-cursor-key" } });
     const environment = cursorCloudTransportOptions().environment!;
-    const runtimeDirectory = dirname(environment.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH!);
+    const runtimeDirectory = dirname(environment.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH!);
     const root = dirname(runtimeDirectory);
     const native = { id: "run-11111111-1111-4111-8111-111111111111", agentId: "", status: mode === "active" ? "RUNNING" : "ERROR",
       createdAt: "2026-10-29T00:00:00Z", updatedAt: "2026-10-29T00:00:00Z" };
@@ -15109,9 +15109,9 @@ describe("runnerd provider runtime wiring", () => {
     const liveOwner = mode === "live-owner" ? (await driver.recoverSession(snapshot)).session! : null;
     const checkpointName = (await readdir(runtimeDirectory)).find(name => /^checkpoint-.*\.json$/.test(name))!;
     const checkpoint = await readFile(join(runtimeDirectory, checkpointName), "utf8");
-    const configBytes = await readFile(environment.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH!, "utf8");
+    const configBytes = await readFile(environment.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH!, "utf8");
     const capability = await readFile(join(runtimeDirectory, "relay-capability.json"), "utf8");
-    await writeFile(join(environment.PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT!, "keep.txt"), "Retained artifact");
+    await writeFile(join(environment.ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT!, "keep.txt"), "Retained artifact");
     for (const name of ["runner", "control-plane"]) { await mkdir(join(root, name), { recursive: true, mode: 0o700 }); await writeFile(join(root, name, "retained.txt"), name); }
     const replacementInput = { identity: { ...current.binding, sessionId: current.session.normalizedSessionId }, workingDirectory: current.workspace.cwd };
     const previous = { backendKind: "test", driverKind: "cursor_cloud_api", sessionId: current.session.normalizedSessionId,
@@ -15134,9 +15134,9 @@ describe("runnerd provider runtime wiring", () => {
       expect(JSON.parse(await readFile(join(runtimeDirectory, checkpointName), "utf8"))).toMatchObject({ phase: "idle", agentId: null, runId: null });
       const archives = await readdir(join(root, "continuity-breaks")); expect(archives).toHaveLength(1);
       expect(await readFile(join(root, "continuity-breaks", archives[0]!, "cursor-cloud", checkpointName), "utf8")).toBe(checkpoint);
-      expect(await readFile(environment.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH!, "utf8")).toBe(configBytes);
+      expect(await readFile(environment.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH!, "utf8")).toBe(configBytes);
       expect(await readFile(join(runtimeDirectory, "relay-capability.json"), "utf8")).toBe(capability);
-      expect(await readFile(join(environment.PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT!, "keep.txt"), "utf8")).toBe("Retained artifact");
+      expect(await readFile(join(environment.ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT!, "keep.txt"), "utf8")).toBe("Retained artifact");
     } finally { await replaced.close({ reason: "replacement test complete" }); }
   });
 
@@ -15189,7 +15189,7 @@ describe("runnerd provider runtime wiring", () => {
     const reusable = suspensionReceipt || ["unchanged", "external-checkpoint", "plugin-managed-github"].includes(scenario);
     const { permissionPolicy: _permissionPolicy, ...claudeProfile } = QUALIFIED_ACPX_PROFILES.claude;
     const first = { ...scopedNativeExecution(`warm-admission-${provider}-${scenario}`),
-      schema: "paperclip.native-execution-input.v5" as const,
+      schema: "orchestrator.native-execution-input.v5" as const,
       provider: provider === "claude" ? { kind: "acpx" as const, agent: "claude" as const, model: "claude-sonnet-4-6", permissionMode: "approve-all" as const, profile: claudeProfile } : { kind: "codex" as const, model: null, approvalPolicy: "never" as const },
       executionMode: "default" as const, planningContext: null, runtimeContext: nativeRuntimeContextFixture() };
     if (provider === "claude") first.session.driverKind = "acpx_runtime";
@@ -15254,7 +15254,7 @@ describe("runnerd provider runtime wiring", () => {
       await writeRunnerAuthority(root, identity, "suspended");
     }) };
     const nextSession = { close: vi.fn(async () => undefined) };
-    const validated = validatePrpStructuredRunResult({ schema: "paperclip.run_result.v1", reportedWorkDisposition: "done",
+    const validated = validatePrpStructuredRunResult({ schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done",
       summary: "done", completionClaim: { contractRevision: first.completionContract.contract.revision, objectiveSatisfied: true,
         criteria: [], remainingWork: [] }, evidence: [], verification: [], artifacts: [], attentionRequests: [] });
     if (!validated.ok) throw new Error("Invalid completion fixture");
@@ -15439,7 +15439,7 @@ describe("runnerd provider runtime wiring", () => {
   });
 
   it.each(["isolated", "preconfigured"] as const)("pins Claude v9 permissions and effort at daemon startup in %s mode", async homeMode => {
-    const current = { ...execution, schema: "paperclip.native-execution-input.v9", homeMode,
+    const current = { ...execution, schema: "orchestrator.native-execution-input.v9", homeMode,
       provider: { kind: "acpx", agent: "claude", model: "claude-opus-5-5", permissionMode: "approve-all", claudeEffort: "high" },
       session: { ...execution.session, driverKind: "acpx_runtime" },
     } as unknown as NativeExecutionInput;
@@ -15455,7 +15455,7 @@ describe("runnerd provider runtime wiring", () => {
   it.each(["isolated", "preconfigured"].flatMap(homeMode =>
     [true, false].map(disableWebSearch => ({ homeMode, disableWebSearch })),
   ))("pins Grok v10 permissions, effort and search policy at daemon startup: $homeMode $disableWebSearch", async ({ homeMode, disableWebSearch }) => {
-    const current = { ...execution, schema: "paperclip.native-execution-input.v10", homeMode,
+    const current = { ...execution, schema: "orchestrator.native-execution-input.v10", homeMode,
       provider: { kind: "acpx", agent: "grok", model: "grok-4.7", permissionMode: "approve-all",
         grokEffort: "high", grokDisableWebSearch: disableWebSearch },
       session: { ...execution.session, driverKind: "acpx_runtime" },
@@ -15472,7 +15472,7 @@ describe("runnerd provider runtime wiring", () => {
   });
 
   it("requires explicit Grok credentials before v10 daemon startup", async () => {
-    const current = { ...execution, schema: "paperclip.native-execution-input.v10", homeMode: "isolated",
+    const current = { ...execution, schema: "orchestrator.native-execution-input.v10", homeMode: "isolated",
       provider: { kind: "acpx", agent: "grok", model: "grok-4.7", permissionMode: "approve-all", grokEffort: "high" },
       session: { ...execution.session, driverKind: "acpx_runtime" },
     } as unknown as NativeExecutionInput;
@@ -15483,9 +15483,9 @@ describe("runnerd provider runtime wiring", () => {
   });
 
   it("copies back and removes Grok credentials from the exact ACPX launch home", async () => {
-    const priorHome = process.env.PAPERCLIP_HOME;
+    const priorHome = process.env.ORCHESTRATOR_HOME;
     const privateRoot = await realpath(isolatedStateDirectory);
-    process.env.PAPERCLIP_HOME = privateRoot;
+    process.env.ORCHESTRATOR_HOME = privateRoot;
     const managedHome = join(privateRoot, "company-login");
     await mkdir(managedHome, { mode: 0o700 });
     await writeFile(join(managedHome, "auth.json"), "fixture-old-login", { mode: 0o600 });
@@ -15520,15 +15520,15 @@ describe("runnerd provider runtime wiring", () => {
         await expect(access(join(agentHome, name))).rejects.toMatchObject({ code: "ENOENT" });
       }
     } finally {
-      if (priorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = priorHome;
+      if (priorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = priorHome;
     }
   });
 
   it("projects the selected Antigravity subscription and copies refreshes from the exact native home after close", async () => {
-    const priorHome = process.env.PAPERCLIP_HOME;
+    const priorHome = process.env.ORCHESTRATOR_HOME;
     const privateRoot = await realpath(isolatedStateDirectory);
-    process.env.PAPERCLIP_HOME = privateRoot;
+    process.env.ORCHESTRATOR_HOME = privateRoot;
     const managedHome = join(privateRoot, "antigravity-managed-home");
     await mkdir(join(managedHome, "antigravity-acp"), { recursive: true, mode: 0o700 });
     const credential = (project?: string) => JSON.stringify({
@@ -15550,10 +15550,10 @@ describe("runnerd provider runtime wiring", () => {
     try {
       const backend = await createRunnerdBackend({ db: leaseDb(current), execution: current,
         runnerInstanceId: "antigravity-credential-close", managedAiCredentialHome: managedHome,
-        runnerEnvironment: { GEMINI_HOME: "/ambient", PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "spoofed" } });
+        runnerEnvironment: { GEMINI_HOME: "/ambient", ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "spoofed" } });
       state.createBackend.mock.calls.at(-1)![1].codexTransportFactory!();
       const transport = state.createTransport.mock.calls.at(-1)![0];
-      expect(transport.environment).toMatchObject({ PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: credential() });
+      expect(transport.environment).toMatchObject({ ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: credential() });
       expect(transport.environment?.GEMINI_HOME).toBeUndefined();
       await mkdir(transport.acpxRuntimeDirectory!, { recursive: true, mode: 0o700 });
       const runtimeHome = join(await resolveAcpxRuntimeRoot(transport.acpxRuntimeDirectory!, execution.session.normalizedSessionId!), "antigravity-home", "antigravity-acp");
@@ -15566,8 +15566,8 @@ describe("runnerd provider runtime wiring", () => {
       expect(await readFile(managedToken, "utf8")).toBe(credential("resolved-project"));
       for (const name of ["acp_token.json", "auth-refresh.json", "auth-refresh.json.tmp"]) await expect(access(join(runtimeHome, name))).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
-      if (priorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = priorHome;
+      if (priorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = priorHome;
     }
   });
 
@@ -15611,14 +15611,14 @@ describe("runnerd provider runtime wiring", () => {
           contentType: "text/plain",
           byteSize: 12,
           workspaceRelativePath:
-            ".paperclip-inbound/run/00000000-0000-4000-8000-000000009202",
+            ".orchestrator-inbound/run/00000000-0000-4000-8000-000000009202",
           unavailableReason: null,
         },
       ],
       cleanup,
     });
     state.renderNativeRunnerStagedAttachmentPrompt.mockReturnValueOnce(
-      "Paperclip native attachment access: staged.",
+      "Orchestrator native attachment access: staged.",
     );
     state.execute.mockReset().mockResolvedValueOnce({
       result: { summary: "completed" },
@@ -15703,7 +15703,7 @@ describe("runnerd provider runtime wiring", () => {
         if (mode === "changed-preparation") current.task.prompt = "Inspect attachment ref:mutated-during-preparation";
         return { attachments: [{ id: "attachment-original" }], cleanup: async () => undefined } as never;
       });
-      state.renderNativeRunnerStagedAttachmentPrompt.mockReturnValueOnce("Materialized attachment: .paperclip-inbound/current/original");
+      state.renderNativeRunnerStagedAttachmentPrompt.mockReturnValueOnce("Materialized attachment: .orchestrator-inbound/current/original");
       const admission = structuredClone(current);
       if (mode === "changed-admission") admission.task.prompt = "Inspect attachment ref:changed";
       const reached = new Error("verified staged admission reached recheck");
@@ -15747,7 +15747,7 @@ describe("runnerd provider runtime wiring", () => {
     const saved = JSON.parse(await readFile(join(root, "control-plane/control-plane-state.json"), "utf8"));
     state.stageNativeRunnerWakeAttachments.mockImplementationOnce(async () =>
       ({ attachments: [{ id: "attachment-original" }], cleanup: async () => undefined }) as never);
-    state.renderNativeRunnerStagedAttachmentPrompt.mockReturnValueOnce("Materialized attachment: .paperclip-inbound/current/original");
+    state.renderNativeRunnerStagedAttachmentPrompt.mockReturnValueOnce("Materialized attachment: .orchestrator-inbound/current/original");
     const reached = new Error("verified staged admission reached recheck");
     const restore = vi.spyOn(runnerCheckpoint, "restoreNativeRunnerCheckpoint").mockResolvedValue(null);
     const header = vi.spyOn(runnerCheckpoint, "loadNativeRunnerCheckpointHeader").mockResolvedValue("staged header");
@@ -15905,7 +15905,7 @@ describe("runnerd provider runtime wiring", () => {
         executionWorkspaceId: "run-projectless-next",
       },
     } as NativeExecutionInputV1;
-    const remoteCwd = "/home/daytona/paperclip-workspace";
+    const remoteCwd = "/home/daytona/orchestrator-workspace";
     const scopedRoot = await initializeScopedRunnerRoot(prior, "runner-projectless-stable");
     await mkdir(join(scopedRoot, "control-plane"), { recursive: true });
     await mkdir(join(scopedRoot, "runner"), { recursive: true });
@@ -16005,16 +16005,16 @@ describe("runnerd provider runtime wiring", () => {
   });
 
   it.each([
-    { PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned" },
-    { PAPERCLIP_NATIVE_MCP_URL: "http://127.0.0.1:3217/mcp/gateways/test" },
-    { PAPERCLIP_NATIVE_MCP_TOKEN: "private-run-token" },
+    { ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned" },
+    { ORCHESTRATOR_NATIVE_MCP_URL: "http://127.0.0.1:3217/mcp/gateways/test" },
+    { ORCHESTRATOR_NATIVE_MCP_TOKEN: "private-run-token" },
   ])("rejects partial remote assigned MCP bindings", async (runnerEnvironment) => {
     const prepareRunnerEnvironment = vi.fn(async () => runnerEnvironment);
     await expect(createRunnerdBackend({
       db: leaseDb(execution), execution, runnerInstanceId: "runner-partial-mcp", runnerEnvironment, prepareRunnerEnvironment,
       runnerExecutionTarget: {
         kind: "remote", transport: "sandbox", providerKey: "daytona",
-        leaseId: "lease-partial-mcp", remoteCwd: "/home/daytona/paperclip-workspace",
+        leaseId: "lease-partial-mcp", remoteCwd: "/home/daytona/orchestrator-workspace",
         runner: { execute: vi.fn() },
       } as never,
     })).rejects.toThrow("assigned native MCP launch binding is incomplete");
@@ -16030,15 +16030,15 @@ describe("runnerd provider runtime wiring", () => {
     const assignedGate = new Promise<void>(resolve => { releaseAssigned = resolve; });
     const assignedReady = new Promise<void>(resolve => { assignedStarted = resolve; });
     const runnerEnvironment = {
-      PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned",
-      PAPERCLIP_NATIVE_MCP_URL: "http://127.0.0.1:3217/mcp/gateways/assigned-overlap",
-      PAPERCLIP_NATIVE_MCP_TOKEN: "private-overlap-token",
+      ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned",
+      ORCHESTRATOR_NATIVE_MCP_URL: "http://127.0.0.1:3217/mcp/gateways/assigned-overlap",
+      ORCHESTRATOR_NATIVE_MCP_TOKEN: "private-overlap-token",
     };
     const assignedMcpTools = { definitions: () => [], has: () => false, execute: vi.fn() };
     const prepareRunnerEnvironment = vi.fn(async () => {
       await environmentGate;
       if (failure === "environment" || failure === "both") throw new Error("environment failed");
-      return { ...runnerEnvironment, PAPERCLIP_GITHUB_BROKER_TOKEN: "prepared-github-capability" };
+      return { ...runnerEnvironment, ORCHESTRATOR_GITHUB_BROKER_TOKEN: "prepared-github-capability" };
     });
     state.createAssignedMcpTools.mockImplementationOnce(async () => {
       assignedStarted();
@@ -16057,7 +16057,7 @@ describe("runnerd provider runtime wiring", () => {
       runnerEnvironment, prepareRunnerEnvironment,
       runnerExecutionTarget: {
         kind: "remote", transport: "sandbox", providerKey: "daytona",
-        leaseId: "lease-overlap", remoteCwd: "/home/daytona/paperclip-workspace",
+        leaseId: "lease-overlap", remoteCwd: "/home/daytona/orchestrator-workspace",
         runner: { execute: vi.fn() },
       } as never,
     }).then(value => ({ value }), error => ({ error })).finally(() => { settled = true; });
@@ -16088,8 +16088,8 @@ describe("runnerd provider runtime wiring", () => {
         expect(state.toolAuthorityDefinitions).toHaveBeenCalledWith(expect.objectContaining({ assignedMcpTools }));
         state.createBackend.mock.calls[0]![1].codexTransportFactory!();
         const options = state.createTransport.mock.calls[0]![0] as { environment: NodeJS.ProcessEnv };
-        expect(options.environment.PAPERCLIP_GITHUB_BROKER_TOKEN).toBe("prepared-github-capability");
-        expect(options.environment.PAPERCLIP_NATIVE_MCP_TOKEN).toBeUndefined();
+        expect(options.environment.ORCHESTRATOR_GITHUB_BROKER_TOKEN).toBe("prepared-github-capability");
+        expect(options.environment.ORCHESTRATOR_NATIVE_MCP_TOKEN).toBeUndefined();
       }
     } finally {
       releaseEnvironment();
@@ -16120,7 +16120,7 @@ describe("runnerd provider runtime wiring", () => {
     githubAccess.create.mockImplementationOnce(async () => {
       await githubGate;
       if (failure === "github") throw new Error("github setup failed");
-      return { env: { PAPERCLIP_GITHUB_BROKER_TOKEN: "run-owned-capability" }, ready: true,
+      return { env: { ORCHESTRATOR_GITHUB_BROKER_TOKEN: "run-owned-capability" }, ready: true,
         duplexRequested: false, activate, stop };
     });
     state.createAssignedMcpTools.mockImplementationOnce(async () => {
@@ -16135,13 +16135,13 @@ describe("runnerd provider runtime wiring", () => {
       db: leaseDb(current), execution: current, runnerInstanceId: "runner-overlap-cleanup",
       useRunnerd: true, managedGitHub: true,
       runnerEnvironment: {
-        PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned",
-        PAPERCLIP_NATIVE_MCP_URL: "http://127.0.0.1:3217/mcp/gateways/assigned-cleanup",
-        PAPERCLIP_NATIVE_MCP_TOKEN: "private-cleanup-token",
+        ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned",
+        ORCHESTRATOR_NATIVE_MCP_URL: "http://127.0.0.1:3217/mcp/gateways/assigned-cleanup",
+        ORCHESTRATOR_NATIVE_MCP_TOKEN: "private-cleanup-token",
       },
       runnerExecutionTarget: {
         kind: "remote", transport: "sandbox", providerKey: "daytona",
-        leaseId: "lease-overlap-cleanup", remoteCwd: "/home/daytona/paperclip-workspace",
+        leaseId: "lease-overlap-cleanup", remoteCwd: "/home/daytona/orchestrator-workspace",
         runner: { execute: vi.fn() },
       } as never,
     }).then(value => ({ value }), error => ({ error })).finally(() => { settled = true; });
@@ -16210,11 +16210,11 @@ describe("runnerd provider runtime wiring", () => {
     expect(state.createTransport.mock.calls.at(-1)![0]).toMatchObject({ prpIdentity: identity,
       runnerArtifact: artifact, adoptExistingRunner: { pid: 123, startedAt: "2026-09-19T10:00:00.000Z" } });
     expect(state.resolveRemoteRunnerBinary).not.toHaveBeenCalled();
-    expect(execute.mock.calls.some(([request]) => request.args.includes("paperclip-runner-launch") || request.args.includes("--build-metadata"))).toBe(false);
+    expect(execute.mock.calls.some(([request]) => request.args.includes("orchestrator-runner-launch") || request.args.includes("--build-metadata"))).toBe(false);
     const options = state.createTransport.mock.calls.at(-1)![0] as RunnerTransportOptions & { prepareExternalRunnerState: () => Promise<void> };
     await expect(options.prepareExternalRunnerState()).resolves.toBeUndefined();
-    expect(execute.mock.calls.some(([request]) => request.args.includes("paperclip-runner-launch")
-      || request.args.includes("paperclip-runner-claim-unstarted-session"))).toBe(false);
+    expect(execute.mock.calls.some(([request]) => request.args.includes("orchestrator-runner-launch")
+      || request.args.includes("orchestrator-runner-claim-unstarted-session"))).toBe(false);
   });
 
   it.each(["failed", "timeout", "succeeded"] as const)("retains the local controller checkpoint until remote continuity archiving succeeds: %s", async mode => {
@@ -16277,7 +16277,7 @@ describe("runnerd provider runtime wiring", () => {
     db.select = ((fields?: Record<string, unknown>) => fields?.status === heartbeatRuns.status && fields?.runnerProfileJson === heartbeatRuns.runnerProfileJson
       ? priorNativeRunDb(previous).select(fields as never) : ordinarySelect(fields as never)) as Db["select"];
     let alive = true;
-    const execute = vi.fn(async (request: { args: string[] }) => ({ exitCode: request.args[2] === "paperclip-runner-recovery-check" && !alive ? 45 : 0,
+    const execute = vi.fn(async (request: { args: string[] }) => ({ exitCode: request.args[2] === "orchestrator-runner-recovery-check" && !alive ? 45 : 0,
       timedOut: false, stderr: "", stdout: request.args[0] === "--build-metadata" ? JSON.stringify({
         schema: "orchestrator-runner/runnerd-build-metadata/v1", binaryName: "orchestrator-runnerd",
         packageName: "@cockpit-orchestrator/orchestrator-runner", binaryContractVersion: 2,
@@ -16302,15 +16302,15 @@ describe("runnerd provider runtime wiring", () => {
     else await expect(options.prepareExternalRunnerState()).rejects.toThrow(mode === "no-proof" ? "resumed_not_suspended"
       : mode === "dead" ? "runner_remote_process_identity_unavailable" : "fixture_warm_owner_changed");
     expect(syncIn).not.toHaveBeenCalled();
-    expect(execute.mock.calls.some(([request]) => request.args.includes("paperclip-runner-launch")
-      || request.args.includes("paperclip-runner-claim-unstarted-session"))).toBe(false);
+    expect(execute.mock.calls.some(([request]) => request.args.includes("orchestrator-runner-launch")
+      || request.args.includes("orchestrator-runner-claim-unstarted-session"))).toBe(false);
   });
 
   it.each(["claude", "codex"].flatMap(provider => (["per_turn", "warm"] as const).flatMap(policy => ["canonical", "resumed", "resumed-timeout", "local-receipt", "local-receipt-late-notice", "local-receipt-late-work", "local-receipt-missing-terminal", "local-receipt-pending-command", "quarantined", "empty-runner", "empty-runner-quarantined", "nonempty-runner", "wrong-identity", "active", "foreign-scope", "no-stop-proof", "not-suspended", "pending-outbox", "pending-command", "missing-terminal", "ambiguous", "contradictory"].filter(mode => policy === "per_turn" || !mode.startsWith("resumed")).map(mode => [provider, policy, mode] as const))))(
     "recovers a blocked %s %s plugin checkpoint on a replacement lease: %s", async (provider, policy, mode) => {
       const { permissionPolicy: _permissionPolicy, ...claudeProfile } = QUALIFIED_ACPX_PROFILES.claude;
       const first = { ...scopedNativeExecution(`plugin-${provider}-${policy}-${mode}`),
-        schema: "paperclip.native-execution-input.v5", executionMode: "default", planningContext: null, runtimeContext: nativeRuntimeContextFixture(),
+        schema: "orchestrator.native-execution-input.v5", executionMode: "default", planningContext: null, runtimeContext: nativeRuntimeContextFixture(),
         ...(provider === "claude" ? { provider: { kind: "acpx", agent: "claude", model: "claude-sonnet-4-6", permissionMode: "approve-all", profile: claudeProfile } } : { provider: { kind: "codex", model: null, approvalPolicy: "never" } }),
         session: { ...execution.session, driverKind: provider === "claude" ? "acpx_runtime" : "codex_app_server",
           normalizedSessionId: `plugin-${provider}-${policy}-${mode}`, lifecyclePolicy: policy === "warm" ? { mode: "warm", idleTimeoutMs: 60_000 } : { mode: "per_turn", idleTimeoutMs: null } },
@@ -16325,7 +16325,7 @@ describe("runnerd provider runtime wiring", () => {
         committedEvents: mode.endsWith("missing-terminal") ? [] : [{ eventType: "run.terminal", envelope: { ...identity, payload: { reportedWorkDisposition: "blocked" } } },
           ...(mode === "local-receipt-late-notice" ? [{ eventType: "provider.notice.recorded", envelope: { ...identity, payload: { schema: "paperclip.prp.event.v1", eventType: "provider.notice.recorded",
             runId: identity.runId, normalizedSessionId: identity.normalizedSessionId, sourceInstanceId: identity.runnerInstanceId, sourceKind: "runner",
-            payload: { schema: "paperclip.provider.notice.v1", noticeId: "codex-warning", severity: "warning", category: "warning", scope: "turn", recoverable: true, userActionable: true,
+            payload: { schema: "orchestrator.provider.notice.v1", noticeId: "codex-warning", severity: "warning", category: "warning", scope: "turn", recoverable: true, userActionable: true,
               summary: "ignored a notification for a settled Codex turn" } } } }] : []),
           ...(mode === "local-receipt-late-work" ? [{ eventType: "turn.started", envelope: { ...identity } }] : [])] });
       await writeFile(join(scoped, "control-plane/control-plane-state.json"), journal);
@@ -16386,7 +16386,7 @@ describe("runnerd provider runtime wiring", () => {
           runnerExecutionTarget: { kind: "remote", transport: "sandbox", remoteCwd: ".", leaseId: "replacement-lease", runnerTask: task,
             sandboxLeaseAcquisition: { outcome: mode.startsWith("resumed") ? "resumed" : "replacement", providerLeaseId: "replacement-task" } } as never };
         if (throughExecutor) {
-          const validated = validatePrpStructuredRunResult({ schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "done",
+          const validated = validatePrpStructuredRunResult({ schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "done",
             completionClaim: { contractRevision: next.completionContract.contract.revision, objectiveSatisfied: true, criteria: [], remainingWork: [] },
             evidence: [], verification: [], artifacts: [], attentionRequests: [] });
           if (!validated.ok) throw new Error("Invalid completion fixture");
@@ -16533,8 +16533,8 @@ describe("runnerd provider runtime wiring", () => {
       await createRunnerdBackend({ db: leaseDb(execution, {}, {}, updates), execution: taskExecution, runnerInstanceId: "runner", runnerExecutionTarget: target,
         runnerIngressAuthorized: true,
         runnerEnvironment: { HOME: "/controller/private", PATH: "/controller/bin", OPENAI_API_KEY: "fixture-secret",
-          PAPERCLIP_NATIVE_MCP_NAME: "assigned", PAPERCLIP_NATIVE_MCP_URL: "http://localhost/mcp/gateways/assigned-test",
-          PAPERCLIP_NATIVE_MCP_TOKEN: "fixture-mcp-secret" } });
+          ORCHESTRATOR_NATIVE_MCP_NAME: "assigned", ORCHESTRATOR_NATIVE_MCP_URL: "http://localhost/mcp/gateways/assigned-test",
+          ORCHESTRATOR_NATIVE_MCP_TOKEN: "fixture-mcp-secret" } });
       expect(state.toolAuthorityDefinitions).toHaveBeenCalledWith(expect.objectContaining({ assignedMcpTools }));
       expect(state.createAssignedMcpTools).toHaveBeenCalledWith(expect.objectContaining({ gatewayPublicId: "assigned-test", bearerToken: "fixture-mcp-secret" }));
       expect(owner).toHaveBeenCalledWith(expect.objectContaining({ task, projectIds: target.runnerTaskProjectIds,
@@ -16635,8 +16635,8 @@ describe("runnerd provider runtime wiring", () => {
     "releases settled %s only under its current owner and detaches its cache locally (unknown=%s, shutdown=%s, journalFailure=%s, deadline=%s)", async (provider, unknown, shutdown, journalFailure, deadline) => {
       await closeIdleWarmNativeSessionsForRestart();
       expect(readNativeSessionIdleWork()).toBe("none");
-      const previousHome = process.env.PAPERCLIP_HOME;
-      process.env.PAPERCLIP_HOME = isolatedStateDirectory;
+      const previousHome = process.env.ORCHESTRATOR_HOME;
+      process.env.ORCHESTRATOR_HOME = isolatedStateDirectory;
       const current = scopedNativeExecution(`released-${provider}-${unknown}`);
       current.session.lifecyclePolicy = { mode: "warm", idleTimeoutMs: unknown ? 750 : 250 };
       if (provider === "claude") current.provider = { kind: "acpx", agent: "claude", model: "fixture", permissionMode: "deny-all" } as never;
@@ -16668,7 +16668,7 @@ describe("runnerd provider runtime wiring", () => {
       const physicalStop = new Promise<void>(resolve => { allowPhysicalStop = resolve; });
       const close = vi.fn(async () => { if (shutdown || deadline || journalFailure) await physicalStop; }), detachControllerForRestart = vi.fn(async () => {});
       const session = { release, close, detachControllerForRestart };
-      const validated = validatePrpStructuredRunResult({ schema: "paperclip.run_result.v1", reportedWorkDisposition: "done",
+      const validated = validatePrpStructuredRunResult({ schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done",
         summary: "Completed", completionClaim: { contractRevision: current.completionContract.contract.revision,
           objectiveSatisfied: true, criteria: [], remainingWork: [] }, evidence: [], verification: [], artifacts: [], attentionRequests: [] });
       if (!validated.ok) throw new Error("Invalid completion fixture");
@@ -16722,12 +16722,12 @@ describe("runnerd provider runtime wiring", () => {
           allowPhysicalStop();
           await expect(execute).resolves.toMatchObject({ sessionId: source.normalizedSessionId });
           expect(readNativeSessionIdleWork()).toBe("none");
-          const directory = join(resolveOrchestratorInstanceRoot(), "runtime/paperclip-runner/sessions");
+          const directory = join(resolveOrchestratorInstanceRoot(), "runtime/orchestrator-runner/sessions");
           expect(JSON.parse(await readFile(join(directory, (await readdir(directory))[0]!), "utf8")).releasedRunner).toBeUndefined();
           return;
         }
         if (journalFailure) {
-          const directory = join(resolveOrchestratorInstanceRoot(), "runtime/paperclip-runner/sessions");
+          const directory = join(resolveOrchestratorInstanceRoot(), "runtime/orchestrator-runner/sessions");
           const path = join(directory, (await readdir(directory))[0]!);
           await rename(path, `${path}.saved`);
           await mkdir(path);
@@ -16756,7 +16756,7 @@ describe("runnerd provider runtime wiring", () => {
         allowRelease();
         await expect(execute).resolves.toMatchObject({ sessionId: source.normalizedSessionId });
         expect(readNativeSessionIdleWork()).toBe("none");
-        const directory = join(resolveOrchestratorInstanceRoot(), "runtime/paperclip-runner/sessions");
+        const directory = join(resolveOrchestratorInstanceRoot(), "runtime/orchestrator-runner/sessions");
         const files = await readdir(directory);
         const path = join(directory, files[0]!);
         const envelope = JSON.parse(await readFile(path, "utf8"));
@@ -16810,7 +16810,7 @@ describe("runnerd provider runtime wiring", () => {
         expect(JSON.parse(await readFile(path, "utf8")).releasedRunner).toEqual(replacement.releasedRunner);
       } finally {
         allowRelease(); allowPhysicalStop(); await execute.catch(() => undefined); await closeIdleWarmNativeSessionsForRestart(); owners.mockRestore();
-        if (previousHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = previousHome;
+        if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = previousHome;
       }
     });
 
@@ -16819,12 +16819,12 @@ describe("runnerd provider runtime wiring", () => {
     "records the confirmed %s source after external checkpoint registration and attachment (receipt=%s)", async (provider, receipt) => {
       const invalidReceipt = receipt !== "current";
       await closeIdleWarmNativeSessionsForRestart();
-      const previousHome = process.env.PAPERCLIP_HOME;
-      process.env.PAPERCLIP_HOME = isolatedStateDirectory;
+      const previousHome = process.env.ORCHESTRATOR_HOME;
+      process.env.ORCHESTRATOR_HOME = isolatedStateDirectory;
       const { permissionPolicy: _permissionPolicy, ...claudeProfile } = QUALIFIED_ACPX_PROFILES.claude;
       let first: NativeExecutionInput = scopedNativeExecution(`released-external-${provider}-${receipt.replaceAll(" ", "-")}`);
       first.session.lifecyclePolicy = { mode: "warm", idleTimeoutMs: 5_000 };
-      if (provider === "claude") first = { ...first, schema: "paperclip.native-execution-input.v5", executionMode: "default", planningContext: null,
+      if (provider === "claude") first = { ...first, schema: "orchestrator.native-execution-input.v5", executionMode: "default", planningContext: null,
         runtimeContext: nativeRuntimeContextFixture(), session: { ...first.session, driverKind: "acpx_runtime" },
         provider: { kind: "acpx", agent: "claude", model: "claude-sonnet-4-6", permissionMode: "approve-all", profile: claudeProfile } };
       parseNativeExecutionInput(first);
@@ -16865,7 +16865,7 @@ describe("runnerd provider runtime wiring", () => {
           : { environmentLeaseId: "successor-controller-lease" }) };
       });
       const session = { close, release, detachControllerForRestart: vi.fn(async () => {}) };
-      const validated = validatePrpStructuredRunResult({ schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Completed",
+      const validated = validatePrpStructuredRunResult({ schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Completed",
         completionClaim: { contractRevision: first.completionContract.contract.revision, objectiveSatisfied: true, criteria: [], remainingWork: [] },
         evidence: [], verification: [], artifacts: [], attentionRequests: [] });
       if (!validated.ok) throw new Error("Invalid completion fixture");
@@ -16918,7 +16918,7 @@ describe("runnerd provider runtime wiring", () => {
       try {
         await expect(run(first)).resolves.toMatchObject({ sessionId: source.normalizedSessionId });
         expect(release).toHaveBeenCalledOnce();
-        const directory = join(resolveOrchestratorInstanceRoot(), "runtime/paperclip-runner/sessions");
+        const directory = join(resolveOrchestratorInstanceRoot(), "runtime/orchestrator-runner/sessions");
         const path = join(directory, (await readdir(directory))[0]!);
         expect(JSON.parse(await readFile(path, "utf8")).releasedRunner.source).toEqual(source);
         following = run(next);
@@ -16939,7 +16939,7 @@ describe("runnerd provider runtime wiring", () => {
       } finally {
         releasePhysical(); await following?.catch(() => undefined); await closeIdleWarmNativeSessionsForRestart();
         await authority?.stop(); owners.mockRestore(); restore.mockRestore();
-        if (previousHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = previousHome;
+        if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = previousHome;
       }
     });
 
@@ -16961,13 +16961,13 @@ describe("runnerd provider runtime wiring", () => {
       await createRunnerdBackend({
         db: leaseDb(selectedExecution), execution: selectedExecution, runnerInstanceId: "runner-assigned-mcp",
         runnerEnvironment: {
-          PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned",
-          PAPERCLIP_NATIVE_MCP_URL: "http://127.0.0.1:3217/mcp/gateways/assigned-test",
-          PAPERCLIP_NATIVE_MCP_TOKEN: "private-run-token",
+          ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned",
+          ORCHESTRATOR_NATIVE_MCP_URL: "http://127.0.0.1:3217/mcp/gateways/assigned-test",
+          ORCHESTRATOR_NATIVE_MCP_TOKEN: "private-run-token",
         },
         runnerExecutionTarget: providerKind === "opencode" ? undefined : {
           kind: "remote", transport: "sandbox", providerKey: "daytona",
-          leaseId: "lease-assigned-mcp", remoteCwd: "/home/daytona/paperclip-workspace",
+          leaseId: "lease-assigned-mcp", remoteCwd: "/home/daytona/orchestrator-workspace",
           runner: { execute: vi.fn() },
         } as never,
       });
@@ -16978,9 +16978,9 @@ describe("runnerd provider runtime wiring", () => {
       expect(state.toolAuthorityDefinitions).toHaveBeenCalledWith(expect.objectContaining({ assignedMcpTools }));
       state.createBackend.mock.calls[0]![1].codexTransportFactory!();
       const options = state.createTransport.mock.calls[0]![0] as { environment: NodeJS.ProcessEnv };
-      expect(options.environment.PAPERCLIP_NATIVE_MCP_NAME).toBeUndefined();
-      expect(options.environment.PAPERCLIP_NATIVE_MCP_URL).toBeUndefined();
-      expect(options.environment.PAPERCLIP_NATIVE_MCP_TOKEN).toBeUndefined();
+      expect(options.environment.ORCHESTRATOR_NATIVE_MCP_NAME).toBeUndefined();
+      expect(options.environment.ORCHESTRATOR_NATIVE_MCP_URL).toBeUndefined();
+      expect(options.environment.ORCHESTRATOR_NATIVE_MCP_TOKEN).toBeUndefined();
       await provider.forceFlush();
       const spans = exporter.getFinishedSpans();
       expect(spans.map(span => span.name)).toEqual(expect.arrayContaining([
@@ -16988,7 +16988,7 @@ describe("runnerd provider runtime wiring", () => {
         "native.controller.wake_binding", "native.controller.companion_selection",
       ]));
       for (const span of spans) {
-        expect(Object.keys(span.attributes)).toEqual(["paperclip.task.run.run_id"]);
+        expect(Object.keys(span.attributes)).toEqual(["orchestrator.task.run.run_id"]);
         expect(JSON.stringify(span.attributes)).not.toContain("private-run-token");
       }
     } finally {
@@ -17078,7 +17078,7 @@ describe("runnerd provider runtime wiring", () => {
       controlPlaneRegistration: NonNullable<import("../../vendor/orchestrator-runner/index.js").RunnerExecutionDriver["controlPlaneRegistration"]>;
     };
     // The resumed sandbox keeps the prior run's suspended Runner and provider state.
-    const remoteSession = join(remoteCwd, ".paperclip-runtime/paperclip-runner/sessions",
+    const remoteSession = join(remoteCwd, ".orchestrator-runtime/orchestrator-runner/sessions",
       createHash("sha256").update(current.session.normalizedSessionId!).digest("hex"));
     const runnerState = durableRunnerState(priorIdentity, "suspended");
     await mkdir(join(remoteSession, "runner"), { recursive: true });
@@ -17131,7 +17131,7 @@ describe("runnerd provider runtime wiring", () => {
       transport: "sandbox" as const,
       providerKey: "daytona",
       leaseId: "lease-authority-archive",
-      remoteCwd: "/home/daytona/paperclip-workspace",
+      remoteCwd: "/home/daytona/orchestrator-workspace",
       runner: { execute: remoteExecute },
     } as never;
     const normalizedSessionId = execution.session.normalizedSessionId;
@@ -17164,7 +17164,7 @@ describe("runnerd provider runtime wiring", () => {
       expect.objectContaining({
         externallySandboxed: true,
         environment: expect.objectContaining({
-          PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "1",
+          ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "1",
         }),
       }),
     );
@@ -17225,9 +17225,9 @@ describe("runnerd provider runtime wiring", () => {
       runnerInstanceId: "runner-local-workspace",
       runnerEnvironment: {
         HOME: "/home/runner",
-        PAPERCLIP_WORKSPACE_CWD: "/untrusted/configured-workspace",
-        PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "1",
-        PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME: "/untrusted/claude",
+        ORCHESTRATOR_WORKSPACE_CWD: "/untrusted/configured-workspace",
+        ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "1",
+        ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME: "/untrusted/claude",
       },
     });
 
@@ -17237,7 +17237,7 @@ describe("runnerd provider runtime wiring", () => {
     expect(state.createTransport).toHaveBeenCalledWith(
       expect.objectContaining({
         environment: expect.objectContaining({
-          PAPERCLIP_WORKSPACE_CWD: execution.workspace.cwd,
+          ORCHESTRATOR_WORKSPACE_CWD: execution.workspace.cwd,
         }),
       }),
     );
@@ -17245,9 +17245,9 @@ describe("runnerd provider runtime wiring", () => {
       environment: NodeJS.ProcessEnv;
     };
     expect(
-      localTransportOptions.environment.PAPERCLIP_RUNNER_EXTERNAL_SANDBOX,
+      localTransportOptions.environment.ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX,
     ).toBeUndefined();
-    expect(localTransportOptions.environment.PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME).toBeUndefined();
+    expect(localTransportOptions.environment.ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME).toBeUndefined();
   });
 
   it("atomically migrates legacy unscoped state only for its exact durable run identity", async () => {
@@ -17547,7 +17547,7 @@ describe("runnerd provider runtime wiring", () => {
           privateKey: null, knownHosts: null, strictHostKeyChecking: true },
         providerKey: "daytona",
         leaseId: "environment-lease-remote-prior-scope",
-        remoteCwd: "/home/daytona/paperclip-workspace",
+        remoteCwd: "/home/daytona/orchestrator-workspace",
         runner: {
           execute: vi.fn(),
         },
@@ -17748,7 +17748,7 @@ describe("runnerd provider runtime wiring", () => {
   it("refreshes a per-turn controller projection after rejecting an active prior owner", async () => {
     const prior = parseNativeExecutionInput({
       ...scopedNativeExecution("per-turn-active-projection"),
-      schema: "paperclip.native-execution-input.v5",
+      schema: "orchestrator.native-execution-input.v5",
       executionMode: "default", planningContext: null, runtimeContext: nativeRuntimeContextFixture(),
       provider: { kind: "opencode", model: "openrouter/deepseek/deepseek-v4-flash-0731", permissionMode: "allow" },
       session: { ...execution.session, normalizedSessionId: "session-per-turn-active-projection",
@@ -17835,10 +17835,10 @@ describe("runnerd provider runtime wiring", () => {
     await writeFile(path, staleProjection);
     await mkdir(join(root, "runner"), { recursive: true });
     await writeFile(join(root, "runner/runner-state.json"), JSON.stringify(durableRunnerState(identity, "suspended")));
-    const supervisorDirectory = join(resolveOrchestratorInstanceRoot(), "runtime/paperclip-runner/sessions");
+    const supervisorDirectory = join(resolveOrchestratorInstanceRoot(), "runtime/orchestrator-runner/sessions");
     await mkdir(supervisorDirectory, { recursive: true });
     const supervisorPath = join(supervisorDirectory, `${basename(root)}.json`);
-    await writeFile(supervisorPath, JSON.stringify({ schema: "paperclip.native-session-supervisor.v1",
+    await writeFile(supervisorPath, JSON.stringify({ schema: "orchestrator.native-session-supervisor.v1",
       snapshot: { identity: { ...prior.binding, sessionId: identity.normalizedSessionId } } }));
     const restore = vi.spyOn(runnerCheckpoint, "restoreNativeRunnerCheckpoint").mockImplementation(async (_db, binding, directory, sessionId) => {
       expect(binding).toEqual({ companyId: prior.binding.companyId, issueId: prior.binding.issueId, runId: prior.binding.runId });
@@ -17883,7 +17883,7 @@ describe("runnerd provider runtime wiring", () => {
     "restores only an authorized externally persisted per-turn controller before ordinary resume: %s", async scenario => {
     const prior = parseNativeExecutionInput({
       ...scopedNativeExecution("per-turn-external-resume"),
-      schema: "paperclip.native-execution-input.v5",
+      schema: "orchestrator.native-execution-input.v5",
       executionMode: "default", planningContext: null, runtimeContext: nativeRuntimeContextFixture(),
       provider: scenario === "codex" ? { kind: "codex", model: null, approvalPolicy: "never" }
         : { kind: "opencode", model: "openrouter/deepseek/deepseek-v4-flash-0731", permissionMode: "allow" },
@@ -18119,7 +18119,7 @@ describe("runnerd provider runtime wiring", () => {
                       ? null
                       : 90000001,
                     contextSnapshot: {
-                      paperclipEnvironment: { driver: "local" },
+                      orchestratorEnvironment: { driver: "local" },
                     },
                   },
                 ]),
@@ -18220,7 +18220,7 @@ describe("runnerd provider runtime wiring", () => {
                           sourceInstanceId: identity.runnerInstanceId,
                           sourceKind: "runner",
                           payload: {
-                            schema: "paperclip.provider.notice.v1",
+                            schema: "orchestrator.provider.notice.v1",
                             noticeId: "codex-warning",
                             severity: "warning",
                             category: "warning",
@@ -18985,7 +18985,7 @@ describe("runnerd provider runtime wiring", () => {
     const scopedExecution = (companyId: string, runId: string) =>
       ({
         ...execution,
-        schema: "paperclip.native-execution-input.v4",
+        schema: "orchestrator.native-execution-input.v4",
         binding: {
           ...execution.binding,
           companyId,
@@ -19065,7 +19065,7 @@ describe("runnerd provider runtime wiring", () => {
     }) =>
       ({
         ...execution,
-        schema: "paperclip.native-execution-input.v4",
+        schema: "orchestrator.native-execution-input.v4",
         binding: {
           ...execution.binding,
           companyId: "company-session-scope",
@@ -19076,7 +19076,7 @@ describe("runnerd provider runtime wiring", () => {
         },
         workspace: {
           cwd: "/tmp/native-session-scope",
-          repoUrl: "https://example.test/paperclip.git",
+          repoUrl: "https://example.test/orchestrator.git",
           repoRef: "refs/heads/main",
           branchName: "main",
         },
@@ -19270,7 +19270,7 @@ describe("runnerd provider runtime wiring", () => {
   });
 
   it("uses the remote workspace for both the runner backend and native session", async () => {
-    const remoteCwd = "/home/daytona/paperclip-workspace";
+    const remoteCwd = "/home/daytona/orchestrator-workspace";
     const remoteExecution = {
       ...execution,
       binding: { ...execution.binding, runId: "run-remote-workspace-test" },
@@ -19282,7 +19282,7 @@ describe("runnerd provider runtime wiring", () => {
         workMode: "standard",
       },
       workspace: {
-        cwd: "/host/paperclip-workspace",
+        cwd: "/host/orchestrator-workspace",
         repoUrl: null,
         repoRef: null,
         branchName: null,
@@ -19336,7 +19336,7 @@ describe("runnerd provider runtime wiring", () => {
           strictHostKeyChecking: true,
         },
       },
-      runnerPublicUrl: "wss://paperclip.example.test",
+      runnerPublicUrl: "wss://orchestrator.example.test",
     });
 
     expect(state.createBackend).toHaveBeenCalledWith(
@@ -19361,7 +19361,7 @@ describe("runnerd provider runtime wiring", () => {
       expect.objectContaining({
         runnerBinary: "/tmp/orchestrator-runnerd",
         environment: expect.objectContaining({
-          PAPERCLIP_WORKSPACE_CWD: remoteCwd,
+          ORCHESTRATOR_WORKSPACE_CWD: remoteCwd,
         }),
       }),
     );
@@ -19369,10 +19369,10 @@ describe("runnerd provider runtime wiring", () => {
       environment: NodeJS.ProcessEnv;
     };
     expect(
-      sshTransportOptions.environment.PAPERCLIP_RUNNER_EXTERNAL_SANDBOX,
+      sshTransportOptions.environment.ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX,
     ).toBeUndefined();
     expect(state.createTransport.mock.calls[0]![0].runnerBinary).not.toBe(
-      `${remoteCwd}/.paperclip-runtime/paperclip-runner/bin/orchestrator-runnerd`,
+      `${remoteCwd}/.orchestrator-runtime/orchestrator-runner/bin/orchestrator-runnerd`,
     );
   });
 
@@ -19381,7 +19381,7 @@ describe("runnerd provider runtime wiring", () => {
       XDG_DATA_HOME: "/controller/data", XDG_CACHE_HOME: "/controller/cache" };
     const runnerEnvironment = { ...configuredEnvironmentProjection({ ...paths, TASK_FLAG: "kept" }),
       HOME: "/controller/home", CODEX_HOME: "/controller/codex", AMBIENT_FLAG: "not-task-bound" };
-    const remoteExecution = { ...execution, schema: "paperclip.native-execution-input.v7" as const,
+    const remoteExecution = { ...execution, schema: "orchestrator.native-execution-input.v7" as const,
       homeMode: "preconfigured" as const, executionMode: "default" as const, planningContext: null,
       provider: { kind: "codex" as const, model: null, approvalPolicy: "never" as const }, runtimeContext: nativeRuntimeContextFixture() };
     const remoteExecute = vi.fn(async (command: { args?: string[] }) => ({
@@ -19398,7 +19398,7 @@ describe("runnerd provider runtime wiring", () => {
     expect(environment.HOME).toBe("/home/executor");
     expect(environment.CODEX_HOME).toBeUndefined();
     for (const key of Object.keys(paths)) expect(environment[key]).toBeUndefined();
-    expect(configuredEnvironment(environment)).toEqual({ TASK_FLAG: "kept", PAPERCLIP_CONFIGURED_ENV_KEYS: '["TASK_FLAG"]' });
+    expect(configuredEnvironment(environment)).toEqual({ TASK_FLAG: "kept", ORCHESTRATOR_CONFIGURED_ENV_KEYS: '["TASK_FLAG"]' });
     expect(runnerEnvironment).toMatchObject(paths);
   });
 
@@ -19465,14 +19465,14 @@ describe("runnerd provider runtime wiring", () => {
     const current: NativeExecutionInputV1 = { ...execution,
       binding: { ...execution.binding, companyId: randomUUID(), agentId: randomUUID(), issueId: randomUUID(),
         runId: randomUUID(), executionWorkspaceId: randomUUID() },
-      workspace: { ...execution.workspace, cwd: "/paperclip/legacy/task-workspace" },
+      workspace: { ...execution.workspace, cwd: "/orchestrator/legacy/task-workspace" },
       session: { ...execution.session, normalizedSessionId: randomUUID(), lifecyclePolicy: { mode: "warm", idleTimeoutMs: 300_000 } },
     };
     const operationId = randomUUID(), runnerInstanceId = "migrated-warm-runner";
     const receipt = { operationId,
-      workspaceMetadata: { nativeWorkspaceMigration: { schema: "paperclip.native-workspace-migration.v1", operationId } },
-      metadata: { schema: "paperclip.remote-workspace-migration.v1", snapshotId: randomUUID(), nativeSessionContinuity: {
-        schema: "paperclip.native-workspace-migration.v1", remoteCwd, sessions: [{ sourceRunId: randomUUID(),
+      workspaceMetadata: { nativeWorkspaceMigration: { schema: "orchestrator.native-workspace-migration.v1", operationId } },
+      metadata: { schema: "orchestrator.remote-workspace-migration.v1", snapshotId: randomUUID(), nativeSessionContinuity: {
+        schema: "orchestrator.native-workspace-migration.v1", remoteCwd, sessions: [{ sourceRunId: randomUUID(),
           agentId: current.binding.agentId, issueId: current.binding.issueId,
           sessionId: matching ? current.session.normalizedSessionId : randomUUID(), logicalCwd: current.workspace.cwd,
         }],
@@ -19537,7 +19537,7 @@ describe("runnerd provider runtime wiring", () => {
     })));
     if (matching) {
       await expect(options.prepareExternalRunnerState()).resolves.toBeUndefined();
-      const remoteSession = join(remoteCwd, ".paperclip-runtime/paperclip-runner/sessions",
+      const remoteSession = join(remoteCwd, ".orchestrator-runtime/orchestrator-runner/sessions",
         createHash("sha256").update(current.session.normalizedSessionId!).digest("hex"));
       expect(JSON.parse(await readFile(join(remoteSession, "runner/runner-state.json"), "utf8"))).toEqual(runnerState);
       expect(await readFile(join(remoteSession, "filesystem/codex-home/sentinel.txt"), "utf8")).toBe("retained provider home");
@@ -19555,7 +19555,7 @@ describe("runnerd provider runtime wiring", () => {
   });
 
   it.each([
-    ["the source sandbox was destroyed by Paperclip", "destroyed", "matching", false, true],
+    ["the source sandbox was destroyed by Orchestrator", "destroyed", "matching", false, true],
     ["the source sandbox was only stopped", "stopped", "matching", false, false],
     ["the source stamp names another backup", "destroyed", "foreign", false, false],
     ["provider work followed the backup", "destroyed", "matching", true, false],
@@ -19575,7 +19575,7 @@ describe("runnerd provider runtime wiring", () => {
       id: "source-lease", companyId: current.binding.companyId, heartbeatRunId: "source-run", provider: "daytona",
       providerLeaseId: "prior-sandbox", status: "expired", cleanupStatus: "success", releasedAt: new Date(),
       metadata: {
-        nativeHarnessBackup: { schema: "paperclip.native-harness-backup-stamp.v2", normalizedSessionId: current.session.normalizedSessionId,
+        nativeHarnessBackup: { schema: "orchestrator.native-harness-backup-stamp.v2", normalizedSessionId: current.session.normalizedSessionId,
           runnerInstanceId, sessionScopeSha256: "a".repeat(64), sourceProviderLeaseId: "prior-sandbox",
           authorizedProviderLeaseId: "prior-sandbox", manifestSha256, completedAt },
         remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId: current.binding.companyId,
@@ -19645,7 +19645,7 @@ describe("runnerd provider runtime wiring", () => {
     })));
     if (restores) {
       await expect(options.prepareExternalRunnerState()).resolves.toBeUndefined();
-      const remoteSession = join(remoteCwd, ".paperclip-runtime/paperclip-runner/sessions",
+      const remoteSession = join(remoteCwd, ".orchestrator-runtime/orchestrator-runner/sessions",
         createHash("sha256").update(current.session.normalizedSessionId!).digest("hex"));
       expect(JSON.parse(await readFile(join(remoteSession, "runner/runner-state.json"), "utf8"))).toEqual(runnerState);
       expect(await readFile(join(remoteSession, "filesystem/codex-home/sentinel.txt"), "utf8")).toBe("retained provider home");
@@ -19741,7 +19741,7 @@ describe("runnerd provider runtime wiring", () => {
   ])(
     "bootstraps only an untouched provider session in a $outcome workspace lease: $scenario ($homeMode)", async ({ outcome, scenario, homeMode }) => {
     const remoteCwd = join(isolatedStateDirectory, "remote");
-    const runtimeRoot = join(remoteCwd, ".paperclip-runtime", "paperclip-runner");
+    const runtimeRoot = join(remoteCwd, ".orchestrator-runtime", "orchestrator-runner");
     await mkdir(runtimeRoot, { recursive: true });
     const sessionRoot = join(runtimeRoot, "sessions", createHash("sha256").update(execution.session.normalizedSessionId!).digest("hex"));
     if (scenario === "existing_state") await mkdir(sessionRoot, { recursive: true });
@@ -19753,7 +19753,7 @@ describe("runnerd provider runtime wiring", () => {
     if (scenario.startsWith("interrupted_bootstrap")) await mkdir(sessionRoot, { recursive: true });
     const syncIn = vi.fn(async () => undefined);
     const remoteExecute = vi.fn(async (command: { command: string; args?: string[] }) => {
-      if (command.args?.[2] === "paperclip-runner-claim-unstarted-session") {
+      if (command.args?.[2] === "orchestrator-runner-claim-unstarted-session") {
         let exitCode = 1;
         if (scenario !== "remote_probe_failed") {
           try { execFileSync("sh", command.args, { stdio: "pipe" }); exitCode = 0; } catch {}
@@ -19774,7 +19774,7 @@ describe("runnerd provider runtime wiring", () => {
       if (command.args?.[1]?.includes("getent passwd")) return {
         exitCode: 0, timedOut: false, stdout: "/home/executor\n", stderr: "",
       };
-      if (command.args?.[2] === "paperclip-runner-launch") {
+      if (command.args?.[2] === "orchestrator-runner-launch") {
         throw new Error("fixture_stop_after_launch_staging");
       }
       if (command.args?.[2] === "paperclip-runner-bootstrap-restart") {
@@ -19794,7 +19794,7 @@ describe("runnerd provider runtime wiring", () => {
     });
     const runtimeContext = nativeRuntimeContextFixture();
     const executionWithContext = homeMode === "preconfigured"
-      ? { ...execution, schema: "paperclip.native-execution-input.v7" as const,
+      ? { ...execution, schema: "orchestrator.native-execution-input.v7" as const,
         homeMode: "preconfigured" as const, executionMode: "default" as const, planningContext: null,
         provider: { kind: "codex" as const, model: null, approvalPolicy: "never" as const }, runtimeContext }
       : { ...execution, runtimeContext };
@@ -19884,7 +19884,7 @@ describe("runnerd provider runtime wiring", () => {
       const siblings = await readdir(dirname(sessionRoot));
       expect(siblings.filter(name => name.startsWith(`${basename(sessionRoot)}.bootstrap-restart-`))).toHaveLength(1);
       expect((await lstat(sessionRoot)).isDirectory()).toBe(true);
-      expect(remoteExecute.mock.calls.filter(([command]) => command.args?.[2] === "paperclip-runner-claim-unstarted-session")).toHaveLength(1);
+      expect(remoteExecute.mock.calls.filter(([command]) => command.args?.[2] === "orchestrator-runner-claim-unstarted-session")).toHaveLength(1);
     } else if (scenario === "fresh" || scenario === "external_checkpoint") {
       await expect(options.prepareExternalRunnerState()).resolves.toBeUndefined();
       expect(onTraceEvent).toHaveBeenCalledWith(expect.objectContaining({
@@ -19895,7 +19895,7 @@ describe("runnerd provider runtime wiring", () => {
       }));
       expect(remoteExecute.mock.calls.some(([command]) => command.args?.[1]?.includes("install -d"))).toBe(false);
       expect(syncIn).not.toHaveBeenCalled();
-      const claimCommand = remoteExecute.mock.calls.find(([command]) => command.args?.[2] === "paperclip-runner-claim-unstarted-session")![0];
+      const claimCommand = remoteExecute.mock.calls.find(([command]) => command.args?.[2] === "orchestrator-runner-claim-unstarted-session")![0];
       expect((await lstat(sessionRoot)).mode & 0o777).toBe(0o700);
       // The exact same claim cannot silently reopen an existing partial root.
       expect(() => execFileSync("sh", claimCommand.args!, { stdio: "pipe" })).toThrow();
@@ -19936,7 +19936,7 @@ describe("runnerd provider runtime wiring", () => {
       expect(syncIn).toHaveBeenCalledWith([expect.objectContaining({
         files: [expect.objectContaining({ sourcePath: join(options.stateDirectory!, "runtime-context.json"), kind: "file" })],
       })]);
-      expect(remoteExecute.mock.calls.filter(([command]) => command.args?.[2] === "paperclip-runner-claim-unstarted-session")).toHaveLength(1);
+      expect(remoteExecute.mock.calls.filter(([command]) => command.args?.[2] === "orchestrator-runner-claim-unstarted-session")).toHaveLength(1);
     } else {
       await expect(options.prepareExternalRunnerState()).rejects.toThrow(
         outcome === "replacement" ? "runner_harness_backup_unavailable" : "runner_harness_state_mismatch",
@@ -19961,7 +19961,7 @@ describe("runnerd provider runtime wiring", () => {
     { backup: "current", nextSourceSeq: 1518, controlSchema: "paperclip.runner.durable.control-plane-state.v2", registered: true },
   ])("checks the controller cursor before restoring a $backup failover backup ($controlSchema, registered=$registered)", async ({ backup, nextSourceSeq, controlSchema, registered }) => {
     const remoteCwd = join(isolatedStateDirectory, "remote");
-    await mkdir(join(remoteCwd, ".paperclip-runtime", "paperclip-runner"), { recursive: true });
+    await mkdir(join(remoteCwd, ".orchestrator-runtime", "orchestrator-runner"), { recursive: true });
     const syncIn = vi.fn(async () => undefined);
     const remoteExecute = vi.fn(async (command: { command: string; args?: string[] }) => {
       if (command.args?.[0] === "--build-metadata") return {
@@ -20113,7 +20113,7 @@ describe("runnerd provider runtime wiring", () => {
         } else if (command.args?.[0] === "--version") {
           if (
             command.command.endsWith(
-              "/.paperclip-runtime/paperclip-runner/bin/codex",
+              "/.orchestrator-runtime/orchestrator-runner/bin/codex",
             )
           ) {
             throw new Error("reached-preinstalled-codex-verification");
@@ -20124,12 +20124,12 @@ describe("runnerd provider runtime wiring", () => {
         } else if (script.includes("command -v orchestrator-runnerd")) {
           stdout = image === "missing" ? "" : "/usr/local/bin/orchestrator-runnerd\n";
         } else if (script.includes("command -v codex")) {
-          stdout = script.includes("/opt/paperclip-runner/bin/codex")
-            ? "/opt/paperclip-runner/bin/codex\n"
+          stdout = script.includes("/opt/orchestrator-runner/bin/codex")
+            ? "/opt/orchestrator-runner/bin/codex\n"
             : "/usr/local/bin/codex\n";
         } else if (
           !script.includes("ln -sfn") &&
-          !script.includes("paperclip_codex_launcher_tmp")
+          !script.includes("orchestrator_codex_launcher_tmp")
         ) {
           throw new Error(`unexpected command: ${command.command}`);
         }
@@ -20179,7 +20179,7 @@ describe("runnerd provider runtime wiring", () => {
       expect(syncIn).toHaveBeenCalledWith([expect.objectContaining({
         files: [expect.objectContaining({
           sourcePath: controllerArtifact,
-          targetPath: "/workspace/.paperclip-runtime/paperclip-runner/bin/orchestrator-runnerd",
+          targetPath: "/workspace/.orchestrator-runtime/orchestrator-runner/bin/orchestrator-runnerd",
         })],
       })]);
     } else {
@@ -20188,13 +20188,13 @@ describe("runnerd provider runtime wiring", () => {
     if (exactRetained) {
       expect(remoteExecute.mock.calls.some(([call]) => call.args?.[1]?.includes("command -v orchestrator-runnerd"))).toBe(false);
       expect(remoteExecute).toHaveBeenCalledWith(expect.objectContaining({
-        command: "/workspace/.paperclip-runtime/paperclip-runner/bin/orchestrator-runnerd",
+        command: "/workspace/.orchestrator-runtime/orchestrator-runner/bin/orchestrator-runnerd",
         args: ["--build-metadata"],
       }));
     }
     expect(remoteExecute).toHaveBeenCalledWith(
       expect.objectContaining({
-        command: "/opt/paperclip-runner/bin/codex",
+        command: "/opt/orchestrator-runner/bin/codex",
         args: ["--version"],
       }),
     );
@@ -20242,7 +20242,7 @@ describe("runnerd provider runtime wiring", () => {
             prpTransportModes: ["listen_ws"],
           });
         } else if (command.args?.[0] === "--version") {
-          if (command.command.endsWith("/.paperclip-runtime/paperclip-runner/bin/codex")) {
+          if (command.command.endsWith("/.orchestrator-runtime/orchestrator-runner/bin/codex")) {
             throw new Error("reached-preinstalled-codex-verification");
           }
           stdout = `codex-cli ${version}`;
@@ -20251,8 +20251,8 @@ describe("runnerd provider runtime wiring", () => {
         } else if (script.includes("command -v orchestrator-runnerd")) {
           stdout = "/usr/local/bin/orchestrator-runnerd\n";
         } else if (script.includes("command -v codex")) {
-          stdout = "/opt/paperclip-runner/bin/codex\n";
-        } else if (!script.includes("ln -sfn") && !script.includes("paperclip_codex_launcher_tmp")) {
+          stdout = "/opt/orchestrator-runner/bin/codex\n";
+        } else if (!script.includes("ln -sfn") && !script.includes("orchestrator_codex_launcher_tmp")) {
           throw new Error(`unexpected command: ${command.command}`);
         }
         return { exitCode: 0, signal: null, timedOut: false, stderr: "", stdout };
@@ -20295,7 +20295,7 @@ describe("runnerd provider runtime wiring", () => {
 
   it.each(["ssh", "sandbox"].flatMap(transport => ["explicit", "linux-arm64", "linux-x64", "missing", "mismatch"].map(mode => ({ transport, mode }))))
   ("binds a $transport launch to the selected controller-owned runner artifact ($mode)", async ({ transport, mode }) => {
-    const remoteCwd = "/home/daytona/paperclip-workspace";
+    const remoteCwd = "/home/daytona/orchestrator-workspace";
     const controllerArtifact = `/controller/artifacts/${mode}/orchestrator-runnerd`;
     const explicit = mode === "explicit" || mode === "missing" || mode === "mismatch";
     const error = mode === "missing" ? "runner_remote_artifact_unavailable" : mode === "mismatch" ? "runner_remote_artifact_platform_mismatch" : null;
@@ -20304,7 +20304,7 @@ describe("runnerd provider runtime wiring", () => {
     const remoteExecution = {
       ...execution,
       binding: { ...execution.binding, runId: "run-remote-runner-artifact" },
-      workspace: { ...execution.workspace, cwd: "/host/paperclip-workspace" },
+      workspace: { ...execution.workspace, cwd: "/host/orchestrator-workspace" },
     } as NativeExecutionInputV1;
 
     const backend = createRunnerdBackend({
@@ -20357,7 +20357,7 @@ describe("runnerd provider runtime wiring", () => {
     "requires a build-owned provider pack identity before launching remote %s",
     async (providerKind, provider, driverKind) => {
       state.bundledPackManifestPath = join(tmpdir(), randomUUID(), "provider-pack.json");
-      const remoteCwd = "/home/daytona/paperclip-workspace";
+      const remoteCwd = "/home/daytona/orchestrator-workspace";
       const remoteProviderExecution = {
         ...execution,
         binding: {
@@ -20396,7 +20396,7 @@ describe("runnerd provider runtime wiring", () => {
         }),
       ).rejects.toThrow(providerKind === "opencode"
         ? "runner_remote_provider_artifact_incompatible: provider-pack.json is unreadable"
-        : "runner_remote_provider_artifact_incompatible: configure PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH",
+        : "runner_remote_provider_artifact_incompatible: configure ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH",
       );
       expect(state.createBackend).not.toHaveBeenCalled();
     },
@@ -20405,7 +20405,7 @@ describe("runnerd provider runtime wiring", () => {
   it("passes the isolated ACPX runtime directory to the native backend factory", async () => {
     const acpxExecution = {
       ...execution,
-      schema: "paperclip.native-execution-input.v4",
+      schema: "orchestrator.native-execution-input.v4",
       task: {
         identifier: "DOT-ACPX",
         title: "ACPX task",
@@ -20462,7 +20462,7 @@ describe("runnerd provider runtime wiring", () => {
       acpxExecution,
       expect.objectContaining({
         acpxRuntimeDirectory: expect.stringContaining(
-          "/runtime/paperclip-runner/acpx",
+          "/runtime/orchestrator-runner/acpx",
         ),
         acpxDynamicToolHandler: expect.any(Function),
       }),
@@ -20482,7 +20482,7 @@ describe("runnerd provider runtime wiring", () => {
   it("passes the persisted OpenCode permission mode to runnerd", async () => {
     const opencodeExecution = {
       ...execution,
-      schema: "paperclip.native-execution-input.v4",
+      schema: "orchestrator.native-execution-input.v4",
       binding: { ...execution.binding, runId: "run-opencode-permissions" },
       session: {
         ...execution.session,
@@ -20608,7 +20608,7 @@ describe("HTTP Stop during remote runner staging", () => {
     const launch = createRemoteRunnerProcessLauncher({
       target: { kind: "remote", transport: "sandbox", environmentId: "controlled", leaseId: "controlled", remoteCwd: root },
       runner: { execute: async (input: { args?: string[] }) => {
-        if (input.args?.[2] === "paperclip-runner-launch") { dispatches++; }
+        if (input.args?.[2] === "orchestrator-runner-launch") { dispatches++; }
         return { exitCode: 1, timedOut: false, stdout: "", stderr: "controlled RPC failure; no process started", signal: null };
       } } as never,
       remoteBinary: artifact, processIdentityPath: join(root, "identity"), stateDirectory: root,
@@ -20623,7 +20623,7 @@ describe("HTTP Stop during remote runner staging", () => {
     });
     const dbModule = await import("@cockpit-orchestrator/db");
     const { resolveExternalTestDatabaseUrl } = await import("../../__tests__/helpers/external-test-database.js");
-    const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_TEST_DATABASE_URL");
+    const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_TEST_DATABASE_URL");
     const temporary = externalUrl
       ? { connectionString: externalUrl, cleanup: () => dbModule.closeRegisteredClients(externalUrl) }
       : await (await import("../../__tests__/helpers/embedded-postgres.js")).startEmbeddedPostgresTestDatabase("remote-staging-http-");
@@ -20650,7 +20650,7 @@ describe("HTTP Stop during remote runner staging", () => {
     app.use("/api", agentRoutes(httpDb));
     app.use((error: Error, _req: unknown, _res: unknown, next: (error: Error) => void) => { httpErrors.push(error.stack ?? String(error)); next(error); });
     app.use(errorHandler);
-    const backend = createNativeSessionBackend(localExecution, { codexTransportFactory: () => bundle.transport, runnerInstanceId: "runner", workingDirectoryAuthority: "remote_runner", environment: { PAPERCLIP_WORKSPACE_CWD: root, PATH: process.env.PATH } });
+    const backend = createNativeSessionBackend(localExecution, { codexTransportFactory: () => bundle.transport, runnerInstanceId: "runner", workingDirectoryAuthority: "remote_runner", environment: { ORCHESTRATOR_WORKSPACE_CWD: root, PATH: process.env.PATH } });
     // Execute real startup and transport code. The execution lease/event sink
     // are controlled ports; HTTP cancellation uses a fresh PostgreSQL database.
     state.execute.mockReset().mockImplementationOnce(options => executeNativeSession({ ...options, timeoutMs: 1000,

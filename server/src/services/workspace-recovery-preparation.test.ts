@@ -104,7 +104,7 @@ describe("automatic retained workspace recovery", () => {
 
   it.each(["retained_history", "ordinary_followup", "retired_followup"])("restores the newest recovered tick bytes after a later workspace selection: %s", async kind => {
     vi.stubEnv("DATABASE_URL", connectionString);
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "62".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "62".repeat(32));
     try {
       const f = await failedRemotePreparation();
       const tickLog = Array.from({ length: 12 }, (_, i) => `2026-11-06T07:${String(21 + i).padStart(2, "0")}:00Z\n`).join("");
@@ -138,7 +138,7 @@ describe("automatic retained workspace recovery", () => {
       const [placeholder] = await db.insert(executionWorkspaces).values({ companyId: f.companyId,
         sourceIssueId: f.issueId, name: "Later empty placeholder", providerType: "cloud_sandbox",
         mode: "isolated_workspace", strategyType: "project_primary", cwd: `/workspaces/${randomUUID()}`,
-        metadata: { remoteWorkspace: { schema: "paperclip.remote-workspace.v1", epoch: 1,
+        metadata: { remoteWorkspace: { schema: "orchestrator.remote-workspace.v1", epoch: 1,
           snapshotId: null, source: { kind: "empty" }, writerRunId: f.runId, dirty: false, location: null },
         ...(kind === "retained_history" ? { remoteWorkspaceRecoverySourceRunIds: [oldRunId] } : {}),
           remoteWorkspaceSnapshotRepositories: { snapshotId: randomUUID(), repositories: [] } },
@@ -309,11 +309,11 @@ describe("automatic retained workspace recovery", () => {
             const [attachedRelated] = await attachPreservedWorkspaceSnapshots({ db, companyId: f.companyId, issueId: earlierChild.id,
               sourceRunIds: [related.id], cwd: cold.remoteRoot });
             olderPaths.push({ operationId: attachedRelated.operationId, sourceRunId: related.id,
-              path: `.paperclip-recovered/${attachedRelated.operationId}` });
+              path: `.orchestrator-recovered/${attachedRelated.operationId}` });
             const [migration] = await db.insert(workspaceOperations).values({ companyId: f.companyId, issueId: f.issueId,
               executionWorkspaceId: placeholder.id, phase: "remote_workspace_migration", status: "succeeded",
               metadata: { legacyRecoverySources: [{ runId: related.id, issueId: earlierChild.id }] } }).returning();
-            const marker = { schema: "paperclip.legacy-workspace-recovery-migration.v1", operationId: migration.id };
+            const marker = { schema: "orchestrator.legacy-workspace-recovery-migration.v1", operationId: migration.id };
             await db.update(heartbeatRuns).set({ runnerProfileJson: { legacyWorkspaceRecoveryMigration:
               { ...marker, workspaceId: placeholder.id } } }).where(eq(heartbeatRuns.id, related.id));
             await db.update(executionWorkspaces).set({ metadata: { ...saved.metadata, legacyWorkspaceRecoveryMigration: marker,
@@ -536,7 +536,7 @@ describe("automatic retained workspace recovery", () => {
         companyId: fault === "wrong_company" ? randomUUID() : f.companyId,
         issueId: fault === "wrong_issue" ? randomUUID() : f.issueId,
         runId: writer.id, workspaceId: randomUUID(), sourceRunIds: [source.id], cwd: destination })).rejects.toThrow();
-      expect(await readdir(destination)).toEqual(fault === "missing_object" || fault === "corrupt_object" ? [".paperclip-recovered"] : []);
+      expect(await readdir(destination)).toEqual(fault === "missing_object" || fault === "corrupt_object" ? [".orchestrator-recovered"] : []);
       expect(await readFile(path.join(f.remote, "saved.txt"), "utf8")).toBe("finished work\n");
     } finally { failingRead?.mockRestore(); }
   }, 30_000);
@@ -590,7 +590,7 @@ describe("automatic retained workspace recovery", () => {
     expect(await readFile(path.join(first[0].path, "files", "saved.txt"), "utf8")).toBe("User edited sidecar\n");
     expect(await readFile(path.join(destination, "later.txt"), "utf8")).toBe("Later selected work\n");
     expect((await db.select().from(issues).where(eq(issues.id, f.issueId)))[0].executionWorkspaceId).toBe(selected.id);
-    expect(await readdir(path.join(destination, ".paperclip-recovered"))).toEqual([first[0].operationId]);
+    expect(await readdir(path.join(destination, ".orchestrator-recovered"))).toEqual([first[0].operationId]);
   }, 30_000);
 
   it("admits one HTTP Retry after a failed native preparation has verified saved work", async () => {

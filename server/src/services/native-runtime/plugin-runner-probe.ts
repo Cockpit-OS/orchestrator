@@ -25,7 +25,7 @@ export async function probePluginRunnerEnvironment(context: AdapterEnvironmentTe
   const task = target.runnerTask;
   const binding = target.runnerTaskProbe;
   const runnerId = `probe-${randomUUID()}`;
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "paperclip-runner-probe-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "orchestrator-runner-probe-")));
   let cleanupConfirmed = false;
   let probeStarted = false;
   try {

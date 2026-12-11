@@ -13,7 +13,7 @@ export interface CodexRpcNotification {
   method: string;
   params: Record<string, unknown>;
   /** Internal-only correlation retained outside provider params and canonical PRP payloads. */
-  paperclipTrace?: {
+  orchestratorTrace?: {
     sourceEventId: string;
     sourceEventType: string;
   };
@@ -229,7 +229,7 @@ const SAFE_ENVIRONMENT_KEYS = [
   "ALL_PROXY",
   "CODEX_HOME",
   // Only the selected managed provider credential enters the trusted server.
-  "PAPERCLIP_AI_PROVIDER_KEY",
+  "ORCHESTRATOR_AI_PROVIDER_KEY",
   "HOME",
   "HTTP_PROXY",
   "HTTPS_PROXY",
@@ -237,8 +237,8 @@ const SAFE_ENVIRONMENT_KEYS = [
   "LC_ALL",
   "NO_PROXY",
   "NODE_EXTRA_CA_CERTS",
-  "PAPERCLIP_RUNNER_EXTERNAL_SANDBOX",
-  "PAPERCLIP_RUNNER_HOME_MODE",
+  "ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX",
+  "ORCHESTRATOR_RUNNER_HOME_MODE",
   "XDG_CONFIG_HOME",
   "XDG_DATA_HOME",
   "XDG_CACHE_HOME",
@@ -271,7 +271,7 @@ export function createSanitizedCodexEnvironment(
   }
   // Secret-bearing launch material must come from the controller's explicit environment.
   for (const key of [
-    "PAPERCLIP_AGENT_KEY_ID", "PAPERCLIP_AGENT_PUBLIC_KEY", "PAPERCLIP_AGENT_PRIVATE_KEY",
+    "ORCHESTRATOR_AGENT_KEY_ID", "ORCHESTRATOR_AGENT_PUBLIC_KEY", "ORCHESTRATOR_AGENT_PRIVATE_KEY",
     "OTEL_EXPORTER_OTLP_LOGS_HEADERS", "OTEL_EXPORTER_OTLP_TRACES_HEADERS",
   ]) {
     if (explicit?.[key] !== undefined) environment[key] = explicit[key];

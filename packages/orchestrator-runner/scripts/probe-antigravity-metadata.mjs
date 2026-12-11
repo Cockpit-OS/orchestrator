@@ -9,7 +9,7 @@ import { antigravityRuntimeCachePath } from "./antigravity-provisioner-layout.mj
 import { antigravityDistribution, verifyAntigravityDistribution } from "./materialize-antigravity-distribution.mjs";
 
 const MAX_WIRE_BYTES = 1024 * 1024;
-const CLIENT_INFO = Object.freeze({ name: "paperclip-runner", title: "Paperclip Runner", version: "1" });
+const CLIENT_INFO = Object.freeze({ name: "orchestrator-runner", title: "Orchestrator Runner", version: "1" });
 const AUTH_METHOD_IDS = ["oauth-personal", "oauth-business", "gemini-api-key", "agent-platform"];
 const plainObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -159,11 +159,11 @@ function safeMetadata(result, distribution) {
   if (result.agentInfo.version !== distribution.version) throw new Error("antigravity_initialize_version_mismatch");
   if (!plainObject(result.agentCapabilities) || !Array.isArray(result.authMethods)) throw new Error("antigravity_malformed_initialize_capabilities");
   const capabilities = result.agentCapabilities;
-  if (distribution.patchVersion && capabilities._meta?.antigravity?.paperclipAdmission !== 1) throw new Error("antigravity_native_admission_patch_not_advertised");
+  if (distribution.patchVersion && capabilities._meta?.antigravity?.orchestratorAdmission !== 1) throw new Error("antigravity_native_admission_patch_not_advertised");
   const flag = (object, key) => plainObject(object) && object[key] === true;
   const present = (object, key) => plainObject(object) && Object.hasOwn(object, key) && plainObject(object[key]);
   return {
-    schema: "paperclip.antigravity_metadata_probe.v1", version: distribution.version, patchVersion: distribution.patchVersion,
+    schema: "orchestrator.antigravity_metadata_probe.v1", version: distribution.version, patchVersion: distribution.patchVersion,
     platform: distribution.platform, architecture: distribution.architecture, archiveSha256: distribution.archiveSha256, vendorClosureSha256: distribution.vendorClosureSha256,
     closureSha256: distribution.closureSha256, admissionSourceSha256: distribution.admissionSourceSha256,
     protocolVersion: 1, agentInfo: { name: "antigravity-acp", title: "Google Antigravity", version: distribution.version },
@@ -173,7 +173,7 @@ function safeMetadata(result, distribution) {
       mcpCapabilities: Object.fromEntries(["http", "sse"].map(key => [key, flag(capabilities.mcpCapabilities, key)])),
       sessionCapabilities: Object.fromEntries(["list", "resume"].map(key => [key, present(capabilities.sessionCapabilities, key)])),
       logout: present(capabilities.auth, "logout"),
-      antigravity: { tier: flag(capabilities._meta?.antigravity, "tier"), systemPromptAppend: flag(capabilities._meta?.antigravity?.systemPrompt, "append"), paperclipAdmission: 1 },
+      antigravity: { tier: flag(capabilities._meta?.antigravity, "tier"), systemPromptAppend: flag(capabilities._meta?.antigravity?.systemPrompt, "append"), orchestratorAdmission: 1 },
     },
     authMethodIds: AUTH_METHOD_IDS.filter(id => result.authMethods.some(method => plainObject(method) && method.id === id)),
     requestsSent: ["initialize"], authenticateRequestsSent: 0, sessionRequestsSent: 0, promptRequestsSent: 0,
@@ -187,7 +187,7 @@ export async function probeAntigravityMetadata(options = {}) {
   const distribution = await antigravityDistribution(options.platform, options.architecture);
   const runtimeDirectory = antigravityRuntimeCachePath(distribution.closureSha256, distribution.platform, distribution.architecture, options.home);
   await verifyAntigravityDistribution(runtimeDirectory, distribution);
-  const root = await mkdtemp(join(tmpdir(), "paperclip-antigravity-metadata-"));
+  const root = await mkdtemp(join(tmpdir(), "orchestrator-antigravity-metadata-"));
   let child, rpc, result, shutdown, failure, cleanupFailure;
   try {
     const env = antigravityMetadataEnvironment(root, runtimeDirectory);

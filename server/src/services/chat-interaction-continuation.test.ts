@@ -12,7 +12,7 @@ import { CHAT_RUN_PRESENTATION_AUTHORIZATION_REASON, isChatOriginPublicationCand
 import { resolveChatOriginPublicationBindings } from "./issues.js";
 
 describe("chat interaction continuation delivery", () => {
-  const externalUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
+  const externalUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {

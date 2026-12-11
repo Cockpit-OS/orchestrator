@@ -19,7 +19,7 @@ const sessionIdentity = { runId: "run", sessionId: "session", companyId: "compan
 
 function execution(): NativeExecutionInput {
   return {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: { companyId: "company", runId: "run", issueId: "issue", agentId: "agent", executionWorkspaceId: "workspace" },
     task: { identifier: "PAP-1", title: "Plugin-owned workspace", description: null, prompt: "Complete the task.", workMode: "standard" },
     workspace: { cwd: "/controller/workspace", repoUrl: null, repoRef: null, branchName: null },
@@ -98,7 +98,7 @@ it.each([
     expect(requests.find(request => request.method === "thread/start").params).toMatchObject({ cwd });
     expect(JSON.stringify(requests)).not.toContain("/controller/");
     for (const environment of launches) {
-      for (const key of ["HOME", "PATH", "CODEX_HOME", "PAPERCLIP_WORKSPACE_CWD", "OPENAI_API_KEY"]) expect(environment).not.toHaveProperty(key);
+      for (const key of ["HOME", "PATH", "CODEX_HOME", "ORCHESTRATOR_WORKSPACE_CWD", "OPENAI_API_KEY"]) expect(environment).not.toHaveProperty(key);
     }
     await session.close({ reason: "controller restart" });
 

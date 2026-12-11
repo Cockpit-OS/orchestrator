@@ -122,7 +122,7 @@ export function slackChatRegistrationService(db: Db, options: SlackSetupOptions)
         // Reauthorization reuses the runtime signing secret after staging was cleaned.
         await saveSecrets(row, { botToken: result.access_token }, actor, lease,
           { status: "credentials_saved", workspaceId: teamId, botUserId: result.bot_user_id, errorCode: null },
-          { externalUserId: installerId, paperclipUserId: actor.userId, status: "pending", welcomeStatus: "pending" });
+          { externalUserId: installerId, orchestratorUserId: actor.userId, status: "pending", welcomeStatus: "pending" });
       } catch (failure) {
         const code = object(object(failure).details).code;
         const safeCode = typeof code === "string" && code.startsWith("slack_install_") ? code : "slack_install_failed";

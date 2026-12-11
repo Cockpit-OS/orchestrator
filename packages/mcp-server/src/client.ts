@@ -62,7 +62,7 @@ export class OrchestratorApiClient {
   resolveCompanyId(companyId?: string | null): string {
     const resolved = companyId?.trim() || this.config.companyId;
     if (!resolved) {
-      throw new Error("companyId is required because PAPERCLIP_COMPANY_ID is not set");
+      throw new Error("companyId is required because ORCHESTRATOR_COMPANY_ID is not set");
     }
     return resolved;
   }
@@ -70,7 +70,7 @@ export class OrchestratorApiClient {
   resolveAgentId(agentId?: string | null): string {
     const resolved = agentId?.trim() || this.config.agentId;
     if (!resolved) {
-      throw new Error("agentId is required because PAPERCLIP_AGENT_ID is not set");
+      throw new Error("agentId is required because ORCHESTRATOR_AGENT_ID is not set");
     }
     return resolved;
   }
@@ -89,7 +89,7 @@ export class OrchestratorApiClient {
       headers["Content-Type"] = "application/json";
     }
     if ((options.includeRunId ?? isWriteMethod(method)) && this.config.runId) {
-      headers["X-Paperclip-Run-Id"] = this.config.runId;
+      headers["X-Orchestrator-Run-Id"] = this.config.runId;
     }
 
     const response = await fetch(url, {

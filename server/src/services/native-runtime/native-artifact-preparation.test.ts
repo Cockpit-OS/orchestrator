@@ -64,7 +64,7 @@ async function fixture(input: {
       }
     },
   };
-  const runtimeRoot = join(cwd, ".paperclip-runtime");
+  const runtimeRoot = join(cwd, ".orchestrator-runtime");
   const runnerTarget = join(runtimeRoot, "bin", "orchestrator-runnerd");
   const codexTarget = join(runtimeRoot, "bin", "codex");
   const options: Parameters<typeof createRemoteNativeArtifactPreparation>[0] = {
@@ -81,7 +81,7 @@ async function fixture(input: {
 }
 
 const discovers = (request: Request, name: string) => request.command === "sh"
-  && request.args?.some(value => value.includes(`for candidate in /opt/paperclip-runner/bin/${name} `));
+  && request.args?.some(value => value.includes(`for candidate in /opt/orchestrator-runner/bin/${name} `));
 
 afterEach(async () => {
   await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })));
@@ -102,7 +102,7 @@ describe("remote native artifact preparation", () => {
 
   it("reads installed pack metadata in the existing final runner probe", async () => {
     const f = await fixture();
-    const installation = { root: "/opt/paperclip-runner/provider-pack", manifest: { digest: "selected" }, immutable: true };
+    const installation = { root: "/opt/orchestrator-runner/provider-pack", manifest: { digest: "selected" }, immutable: true };
     await writeFile(f.runnerSource, `#!/bin/sh\n[ "$1" = --build-metadata ] || exit 17\nprintf '%s\\n' '${JSON.stringify({ ...metadata, providerPacks: [installation, { ...installation, root: "/unrequested" }] })}'\n`, { mode: 0o700 });
     const artifacts = createRemoteNativeArtifactPreparation({ ...f.options, providerPackRoots: [installation.root] });
     await artifacts.prepare("listen_ws");
@@ -116,11 +116,11 @@ describe("remote native artifact preparation", () => {
   it("reattaches an older runner without the optional pack metadata argument", async () => {
     const f = await fixture();
     await writeFile(f.runnerSource, `#!/bin/sh\n[ "$#" = 1 ] && [ "$1" = --build-metadata ] || exit 17\nprintf '%s\\n' '${JSON.stringify(metadata)}'\n`, { mode: 0o700 });
-    const artifacts = createRemoteNativeArtifactPreparation({ ...f.options, providerPackRoots: ["/opt/paperclip-runner/provider-pack"] });
+    const artifacts = createRemoteNativeArtifactPreparation({ ...f.options, providerPackRoots: ["/opt/orchestrator-runner/provider-pack"] });
     await artifacts.verifyRemoteRunner("listen_ws", f.runnerSource, true);
     expect(artifacts.providerPackInventory()).toEqual([]);
     expect(f.requests.map(request => request.args)).toEqual([
-      ["--build-metadata", "--provider-pack-root", "/opt/paperclip-runner/provider-pack"], ["--build-metadata"],
+      ["--build-metadata", "--provider-pack-root", "/opt/orchestrator-runner/provider-pack"], ["--build-metadata"],
     ]);
   });
 

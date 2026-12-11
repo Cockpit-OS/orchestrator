@@ -17,7 +17,7 @@ it("keeps thread usage reported before a run's first turn as history, not a bind
   await Promise.all([mkdir(workspace), mkdir(join(root, "home"))]);
   const environment = { PATH: process.env.PATH, HOME: join(root, "home"), CODEX_HOME: join(root, "codex-home") };
   const bundle = createRunnerdCodexTransport({
-    runnerBinary: process.env.PAPERCLIP_ATTACH_TRANSITION_RUNNER ?? defaultCapabilityRunnerdBinary(),
+    runnerBinary: process.env.ORCHESTRATOR_ATTACH_TRANSITION_RUNNER ?? defaultCapabilityRunnerdBinary(),
     codexCommand: resolve(import.meta.dirname, "../../runner/target/debug/fake-codex-app-server"),
     codexArgs: ["--state-file", join(root, "provider.json"), "--usage-before-first-turn"],
     stateDirectory: root, environment,

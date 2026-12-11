@@ -34,7 +34,7 @@
  * do bind the two selected pairs on loopback, so the readiness and exposure
  * lifecycle is exercised for real; they are reaped in `afterEach`. A pair
  * that reads free at discovery can still be taken by another process before
- * the guest binds it; this suite does not close that window. `PAPERCLIP_HOME`
+ * the guest binds it; this suite does not close that window. `ORCHESTRATOR_HOME`
  * is redirected to a temp dir so the local-service registry never touches the
  * real instance on this host.
  */
@@ -98,13 +98,13 @@ let NEXT_HMR_PORT: number;
 
 /**
  * The real, unredirected Orchestrator home directory. `beforeEach` later points
- * `PAPERCLIP_HOME` at a throwaway temp dir for the suite under test, so this
+ * `ORCHESTRATOR_HOME` at a throwaway temp dir for the suite under test, so this
  * must be read before that happens. Mirrors the default in
  * `resolveOrchestratorHomeDir`.
  */
-const REAL_PAPERCLIP_HOME = process.env.PAPERCLIP_TEST_HOST_HOME?.trim()
-  || process.env.PAPERCLIP_HOME?.trim()
-  || path.join(os.homedir(), ".paperclip");
+const REAL_ORCHESTRATOR_HOME = process.env.ORCHESTRATOR_TEST_HOST_HOME?.trim()
+  || process.env.ORCHESTRATOR_HOME?.trim()
+  || path.join(os.homedir(), ".orchestrator");
 
 /**
  * Every port a local Orchestrator instance's on-disk service registry currently
@@ -117,7 +117,7 @@ const REAL_PAPERCLIP_HOME = process.env.PAPERCLIP_TEST_HOST_HOME?.trim()
  */
 async function readLocallyLeasedPorts(): Promise<Set<number>> {
   const leased = new Set<number>();
-  const instancesDir = path.join(REAL_PAPERCLIP_HOME, "instances");
+  const instancesDir = path.join(REAL_ORCHESTRATOR_HOME, "instances");
   let instanceEntries: Dirent[];
   try {
     instanceEntries = await fs.readdir(instancesDir, { withFileTypes: true });
@@ -263,7 +263,7 @@ const DECLARED_EXPOSE = {
   type: "tailscale_https",
   hostname: "auto",
   publicPort: "same",
-  includePaperclipViteHmr: true,
+  includeOrchestratorViteHmr: true,
   failurePolicy: "fail_closed",
 } as const;
 
@@ -298,13 +298,13 @@ const GUEST_COMMAND =
      * blow the test timeout and has nothing to do with what is under test.
      */
     let workspaceRoot: string;
-    let paperclipHome: string;
+    let orchestratorHome: string;
 
     beforeAll(async () => {
       tempDb = await startEmbeddedPostgresTestDatabase("pap17419-reservation-");
       db = createDb(tempDb.connectionString);
-      previousHttpsMode = process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS;
-      process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS = "auto";
+      previousHttpsMode = process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS;
+      process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS = "auto";
     }, 60_000);
 
     beforeEach(async () => {
@@ -318,31 +318,31 @@ const GUEST_COMMAND =
       NEXT_HMR_PORT = deriveViteHmrPort(NEXT_APP_PORT);
 
       workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "pap17419-workspace-"));
-      paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "pap17419-home-"));
+      orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "pap17419-home-"));
       // Redirect the local-service registry into a throwaway instance. Without
       // this the suite would write runtime-service records into the real
       // Orchestrator instance on this host and could confuse a live server.
-      previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-      previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-      process.env.PAPERCLIP_HOME = paperclipHome;
-      process.env.PAPERCLIP_INSTANCE_ID = `pap17419-${randomUUID()}`;
+      previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+      previousInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+      process.env.ORCHESTRATOR_HOME = orchestratorHome;
+      process.env.ORCHESTRATOR_INSTANCE_ID = `pap17419-${randomUUID()}`;
     });
 
     afterAll(async () => {
-      if (previousHttpsMode === undefined) delete process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS;
-      else process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS = previousHttpsMode;
+      if (previousHttpsMode === undefined) delete process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS;
+      else process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS = previousHttpsMode;
       await tempDb?.cleanup();
     });
 
     afterEach(async () => {
       // Terminate first, while the suite's fake broker is still installed.
       await resetRuntimeServicesForTests({ terminateProcesses: true });
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousInstanceId;
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
       await db.delete(workspaceRuntimeServices);
       await db.delete(executionWorkspaces);
       await db.delete(projectWorkspaces);
@@ -367,11 +367,11 @@ const GUEST_COMMAND =
 
       await db.insert(companies).values({
         id: companyId,
-        name: "Paperclip",
+        name: "Orchestrator",
         issuePrefix: `Q${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
         requireBoardApprovalForNewAgents: false,
       });
-      await db.insert(projects).values({ id: projectId, companyId, name: "Paperclip App", status: "in_progress" });
+      await db.insert(projects).values({ id: projectId, companyId, name: "Orchestrator App", status: "in_progress" });
       await db.insert(projectWorkspaces).values({
         id: projectWorkspaceId,
         companyId,
@@ -436,7 +436,7 @@ const GUEST_COMMAND =
     function startInput(seed: Awaited<ReturnType<typeof seedIncident>>, executionWorkspaceId: string) {
       return {
         invocationId: "pap-17419-reservation",
-        actor: { id: null, name: "Paperclip", companyId: seed.companyId },
+        actor: { id: null, name: "Orchestrator", companyId: seed.companyId },
         issue: null,
         db,
         workspace: {

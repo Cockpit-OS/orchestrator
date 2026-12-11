@@ -58,7 +58,7 @@ async function fixture(externalPersistence: boolean, graceMs = 20_000, providerS
     "--session-id", identity.normalizedSessionId, "--turn-id", identity.turnId, "--item-id", identity.itemId,
     "--runner-version", expectedRunnerVersion, "--runner-digest", expectedRunnerDigest,
     "--max-outbox-bytes", "65536", "--p0-reserve-bytes", "16384", "--reconnect-grace-ms", String(graceMs),
-  ], { env: { ...process.env, PAPERCLIP_RUNNER_BOOTSTRAP_TICKET: ticket }, stdio: ["ignore", "ignore", "pipe"] });
+  ], { env: { ...process.env, ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET: ticket }, stdio: ["ignore", "ignore", "pipe"] });
   let diagnostics = "";
   child.stderr!.on("data", bytes => { diagnostics = (diagnostics + String(bytes)).slice(-4096); });
   exit = once(child, "exit");

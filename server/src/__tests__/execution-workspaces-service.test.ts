@@ -162,7 +162,7 @@ describe("execution workspace config helpers", () => {
   });
 });
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_EXECUTION_WORKSPACES_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_EXECUTION_WORKSPACES_TEST_DATABASE_URL");
 const embeddedPostgresSupport = externalUrl ? { supported: true, reason: undefined } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
@@ -184,8 +184,8 @@ async function readGit(cwd: string, args: string[]) {
 async function createTempRepo() {
   const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-execution-workspace-"));
   await runGit(repoRoot, ["init"]);
-  await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
-  await runGit(repoRoot, ["config", "user.email", "test@paperclip.local"]);
+  await runGit(repoRoot, ["config", "user.name", "Orchestrator Test"]);
+  await runGit(repoRoot, ["config", "user.email", "test@orchestrator.local"]);
   await fs.writeFile(path.join(repoRoot, "README.md"), "# Test repo\n", "utf8");
   await runGit(repoRoot, ["add", "README.md"]);
   await runGit(repoRoot, ["commit", "-m", "Initial commit"]);
@@ -418,7 +418,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const issuePrefix = `P${companyId.slice(0, 8).toUpperCase()}`;
     const identifier = `${issuePrefix}-1`;
     const repoRoot = await createTempRepo();
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-terminal-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-terminal-${randomUUID()}`);
     tempDirs.add(repoRoot);
     tempDirs.add(worktreePath);
     await runGit(repoRoot, ["branch", "PAP-16015-delivery"]);
@@ -429,7 +429,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const headSha = await readGit(worktreePath, ["rev-parse", "HEAD"]);
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
     });
@@ -450,7 +450,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       cwd: worktreePath,
       providerRef: worktreePath,
       providerType: "git_worktree",
-      repoUrl: "https://github.com/paperclipai/paperclip.git",
+      repoUrl: "https://github.com/Cockpit-OS/orchestrator.git",
       baseRef: "main",
       branchName: "PAP-16015-delivery",
     });
@@ -735,7 +735,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       providerRef: seeded.worktreePath,
       providerType: "git_worktree",
       baseRef: "main",
-      repoUrl: "https://github.com/paperclipai/paperclip.git",
+      repoUrl: "https://github.com/Cockpit-OS/orchestrator.git",
       branchName: "PAP-16015-delivery",
     }).where(eq(executionWorkspaces.id, seeded.executionWorkspaceId));
     await db.insert(issueWorkProducts).values({
@@ -873,7 +873,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     // pull request, so delivery derives to merged_by_ancestry.
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-ancestry-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-ancestry-${randomUUID()}`);
     tempDirs.add(worktreePath);
     const branchName = `ancestry-${randomUUID().slice(0, 8)}`;
     await runGit(repoRoot, ["branch", branchName]);
@@ -886,7 +886,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const issuePrefix = `P${companyId.slice(0, 8).toUpperCase()}`;
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
     });
@@ -907,7 +907,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       cwd: worktreePath,
       providerRef: worktreePath,
       providerType: "git_worktree",
-      repoUrl: "https://github.com/paperclipai/paperclip.git",
+      repoUrl: "https://github.com/Cockpit-OS/orchestrator.git",
       baseRef: "main",
       branchName,
     });
@@ -1020,7 +1020,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         state: "blocked",
         isDestructiveCloseAllowed: false,
         blockingReasons: [
-          "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
+          "Orchestrator could not verify the workspace git status. Retry before destructive cleanup.",
         ],
       });
 
@@ -1096,7 +1096,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const issuePrefix = `P${companyId.slice(0, 8).toUpperCase()}`;
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
     });
@@ -1461,7 +1461,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         type: "pull_request",
         provider: "github",
         title: "Wrong repository merged PR",
-        url: "https://github.com/unrelated/paperclip/pull/10623",
+        url: "https://github.com/unrelated/orchestrator/pull/10623",
         status: "merged",
       },
     ]);
@@ -1537,7 +1537,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     expect(readiness?.git).toMatchObject({ hasUntrackedFiles: true, untrackedEntryCount: 5_000 });
     expect(readiness?.warnings).toContain("The workspace has 5000 untracked files.");
     expect(readiness?.blockingReasons).not.toContain(
-      "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
+      "Orchestrator could not verify the workspace git status. Retry before destructive cleanup.",
     );
     expect(await svc.sweepTerminalWorkspaces()).toMatchObject({ archived: 0, skippedUndelivered: 1 });
     await expect(fs.access(seeded.worktreePath)).resolves.toBeUndefined();
@@ -2353,7 +2353,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2373,7 +2373,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       name: "Primary",
       sourceType: "local_path",
       isPrimary: true,
-      cwd: "/tmp/paperclip-primary",
+      cwd: "/tmp/orchestrator-primary",
     });
     await db.insert(executionWorkspaces).values({
       id: executionWorkspaceId,
@@ -2385,7 +2385,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       name: "Shared workspace",
       status: "active",
       providerType: "local_fs",
-      cwd: "/tmp/paperclip-primary",
+      cwd: "/tmp/orchestrator-primary",
       metadata: {
         config: {
           teardownCommand: "bash ./scripts/teardown.sh",
@@ -2426,7 +2426,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const executionWorkspaceId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2509,7 +2509,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     expect(readiness).toMatchObject({ state: "blocked", isDestructiveCloseAllowed: false });
     expect(readiness?.blockingReasons).toContain(
-      "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
+      "Orchestrator could not verify the workspace git status. Retry before destructive cleanup.",
     );
   });
 
@@ -2523,7 +2523,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     expect(readiness).toMatchObject({ state: "blocked", isDestructiveCloseAllowed: false });
     expect(readiness?.blockingReasons).toContain(
-      "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
+      "Orchestrator could not verify the workspace git status. Retry before destructive cleanup.",
     );
   });
 
@@ -2538,7 +2538,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     expect(readiness).toMatchObject({ state: "blocked", isDestructiveCloseAllowed: false });
     expect(readiness?.blockingReasons).toContain(
-      "Paperclip could not verify the workspace git status. Retry before destructive cleanup.",
+      "Orchestrator could not verify the workspace git status. Retry before destructive cleanup.",
     );
   });
 
@@ -2552,7 +2552,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2649,7 +2649,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2673,7 +2673,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         status: "idle",
         providerType: "git_worktree",
         cwd: "/tmp/open-workspace",
-        branchName: "paperclip/open",
+        branchName: "orchestrator/open",
       },
       {
         id: sharedWorkspaceId,
@@ -2712,7 +2712,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         mode: "isolated_workspace",
         status: "idle",
         cwd: "/tmp/open-workspace",
-        branchName: "paperclip/open",
+        branchName: "orchestrator/open",
       }),
     ]);
   });
@@ -2720,7 +2720,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("reconciles a forward branch record, comments on the source issue, and resolves matching workspace recovery", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-reconcile-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-reconcile-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -2746,7 +2746,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2839,7 +2839,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("reconciles forward when the recorded branch has no resolvable commit and the worktree is clean", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-missing-recorded-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-missing-recorded-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["worktree", "add", "-b", "feature/current", worktreePath, "HEAD"]);
@@ -2854,7 +2854,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2908,7 +2908,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("keeps forward reconciliation fail-closed when the recorded branch is missing but the worktree is dirty", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-missing-recorded-dirty-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-missing-recorded-dirty-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["worktree", "add", "-b", "feature/current", worktreePath, "HEAD"]);
@@ -2921,7 +2921,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -2960,7 +2960,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("keeps forward reconciliation fail-closed when the checked-out branch ref does not resolve either", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-missing-both-refs-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-missing-both-refs-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     // An empty tree keeps the worktree clean even after its branch ref is
@@ -2980,7 +2980,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3019,7 +3019,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("quarantine_restore rescues dirty live-branch work, resolves recovery, and returns the source issue to todo", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-quarantine-restore-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-quarantine-restore-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -3045,7 +3045,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3097,7 +3097,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       fingerprint,
     });
     expect(result.rescueRef).toMatchObject({
-      branchName: expect.stringMatching(/^paperclip\/rescue\/PAP-124\/\d{8}T\d{6}Z$/),
+      branchName: expect.stringMatching(/^orchestrator\/rescue\/PAP-124\/\d{8}T\d{6}Z$/),
       fileCount: 2,
     });
     expect(result.restoredSourceIssue).toMatchObject({
@@ -3151,7 +3151,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("quarantine_restore rejects active runtime services before creating a rescue branch", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-quarantine-running-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-quarantine-running-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -3166,7 +3166,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3232,7 +3232,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await expect(readGit(worktreePath, ["branch", "--show-current"])).resolves.toBe("feature/live");
     await expect(readGit(
       repoRoot,
-      ["for-each-ref", "--format=%(refname:short)", "refs/heads/paperclip/rescue"],
+      ["for-each-ref", "--format=%(refname:short)", "refs/heads/orchestrator/rescue"],
     )).resolves.toBeNull();
     const comments = await db.select().from(issueComments).where(eq(issueComments.issueId, issueId));
     expect(comments).toHaveLength(0);
@@ -3243,7 +3243,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     async (stageType) => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-quarantine-${stageType}-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-quarantine-${stageType}-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -3270,7 +3270,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3400,7 +3400,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     async ({ claimantIssueIdentifier, claimantHasActiveRun, expectedReason }) => {
       const repoRoot = await createTempRepo();
       tempDirs.add(repoRoot);
-      const worktreePath = path.join(path.dirname(repoRoot), `paperclip-quarantine-claimant-${randomUUID()}`);
+      const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-quarantine-claimant-${randomUUID()}`);
       tempDirs.add(worktreePath);
 
       await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -3417,12 +3417,12 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       const executionWorkspaceId = randomUUID();
       const claimantWorkspaceId = randomUUID();
       const claimantRunId = claimantHasActiveRun ? randomUUID() : null;
-      const claimantWorkspacePath = path.join(path.dirname(repoRoot), `paperclip-claimant-${randomUUID()}`);
+      const claimantWorkspacePath = path.join(path.dirname(repoRoot), `orchestrator-claimant-${randomUUID()}`);
       const now = new Date();
 
       await db.insert(companies).values({
         id: companyId,
-        name: "Paperclip",
+        name: "Orchestrator",
         issuePrefix: "PAP",
         requireBoardApprovalForNewAgents: false,
       });
@@ -3561,7 +3561,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("rejects branch reconciliation when the worktree is dirty", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-dirty-reconcile-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-dirty-reconcile-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -3579,7 +3579,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3640,7 +3640,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("rejects branch reconciliation while the workspace lifecycle is active", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-active-reconcile-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-active-reconcile-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -3657,7 +3657,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3718,7 +3718,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("rejects branch reconciliation if the workspace becomes active before the branch record update", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-race-reconcile-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-race-reconcile-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -3735,7 +3735,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3814,7 +3814,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("rejects branch reconciliation while runtime services are active", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-running-reconcile-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-running-reconcile-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -3832,7 +3832,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3900,7 +3900,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("rejects branch reconciliation when a runtime service starts before the locked update", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-raced-service-reconcile-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-raced-service-reconcile-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -3918,7 +3918,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4022,7 +4022,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("rejects branch reconciliation when runtime service activation is already spawning", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-spawning-service-reconcile-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-spawning-service-reconcile-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["branch", "feature/recorded"]);
@@ -4036,11 +4036,11 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const projectId = randomUUID();
     const issueId = randomUUID();
     const executionWorkspaceId = randomUUID();
-    const runtimeStartedMarker = path.join(os.tmpdir(), `paperclip-runtime-started-${randomUUID()}.marker`);
+    const runtimeStartedMarker = path.join(os.tmpdir(), `orchestrator-runtime-started-${randomUUID()}.marker`);
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4211,7 +4211,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("rejects forward branch reconciliation for diverged branches", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-diverged-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-diverged-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
     await runGit(repoRoot, ["checkout", "-b", "feature/recorded"]);
@@ -4233,7 +4233,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4297,7 +4297,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4389,7 +4389,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4549,12 +4549,12 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     const provisioningWorkspaceId = randomUUID();
     const readyServiceId = randomUUID();
     const provisioningServiceId = randomUUID();
-    const hostname = "paperclip-dev.tail29c1aa.ts.net";
+    const hostname = "orchestrator-dev.tail29c1aa.ts.net";
     const httpsUrl = `https://${hostname}:42010`;
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -4574,7 +4574,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       cwd: "/tmp/https-url-serialization",
       metadata: {
         runtimeConfig: {
-          workspaceRuntime: { services: [{ name: "paperclip-dev", command: "pnpm dev" }] },
+          workspaceRuntime: { services: [{ name: "orchestrator-dev", command: "pnpm dev" }] },
           desiredState: "running",
         },
       },
@@ -4614,7 +4614,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         executionWorkspaceId: readyWorkspaceId,
         scopeType: "execution_workspace",
         scopeId: readyWorkspaceId,
-        serviceName: "paperclip-dev",
+        serviceName: "orchestrator-dev",
         status: "running",
         lifecycle: "shared",
         reuseKey: "ready-dev",
@@ -4649,7 +4649,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         executionWorkspaceId: provisioningWorkspaceId,
         scopeType: "execution_workspace",
         scopeId: provisioningWorkspaceId,
-        serviceName: "paperclip-dev",
+        serviceName: "orchestrator-dev",
         status: "running",
         lifecycle: "shared",
         reuseKey: "provisioning-dev",
@@ -4727,7 +4727,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
     await db.insert(companies).values([
       {
         id: companyId,
-        name: "Paperclip",
+        name: "Orchestrator",
         issuePrefix: "PAP",
         requireBoardApprovalForNewAgents: false,
       },
@@ -4772,7 +4772,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         status: "active",
         providerType: "git_worktree",
         cwd: "/tmp/workspace-a",
-        branchName: "paperclip/a",
+        branchName: "orchestrator/a",
         lastUsedAt: new Date("2026-06-03T10:00:00.000Z"),
         updatedAt: new Date("2026-06-03T10:05:00.000Z"),
         metadata: {
@@ -4793,7 +4793,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
         status: "idle",
         providerType: "git_worktree",
         cwd: "/tmp/workspace-b",
-        branchName: "paperclip/b",
+        branchName: "orchestrator/b",
         lastUsedAt: new Date("2026-06-02T10:00:00.000Z"),
         updatedAt: new Date("2026-06-02T10:05:00.000Z"),
       },
@@ -4913,7 +4913,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       projectId,
       projectUrlKey: "workspaces",
       projectName: "Workspaces",
-      branchName: "paperclip/a",
+      branchName: "orchestrator/a",
       serviceCount: 1,
       runningServiceCount: 1,
       primaryServiceUrl: "http://localhost:3100",
@@ -4947,7 +4947,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -5025,11 +5025,11 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
   it("warns about dirty and unmerged git worktrees and reports cleanup actions", async () => {
     const repoRoot = await createTempRepo();
     tempDirs.add(repoRoot);
-    const worktreePath = path.join(path.dirname(repoRoot), `paperclip-worktree-${randomUUID()}`);
+    const worktreePath = path.join(path.dirname(repoRoot), `orchestrator-worktree-${randomUUID()}`);
     tempDirs.add(worktreePath);
 
-    await runGit(repoRoot, ["branch", "paperclip-close-check"]);
-    await runGit(repoRoot, ["worktree", "add", worktreePath, "paperclip-close-check"]);
+    await runGit(repoRoot, ["branch", "orchestrator-close-check"]);
+    await runGit(repoRoot, ["worktree", "add", worktreePath, "orchestrator-close-check"]);
     await fs.writeFile(path.join(worktreePath, "feature.txt"), "hello\n", "utf8");
     await runGit(worktreePath, ["add", "feature.txt"]);
     await runGit(worktreePath, ["commit", "-m", "Feature commit"]);
@@ -5042,7 +5042,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: "PAP",
       requireBoardApprovalForNewAgents: false,
     });
@@ -5081,7 +5081,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       providerType: "git_worktree",
       cwd: worktreePath,
       providerRef: worktreePath,
-      branchName: "paperclip-close-check",
+      branchName: "orchestrator-close-check",
       baseRef: "main",
       metadata: {
         createdByRuntime: true,
@@ -5103,7 +5103,7 @@ describeEmbeddedPostgres("executionWorkspaceService.getCloseReadiness", () => {
       isDestructiveCloseAllowed: true,
       git: {
         workspacePath: worktreePath,
-        branchName: "paperclip-close-check",
+        branchName: "orchestrator-close-check",
         baseRef: "main",
         createdByRuntime: true,
         hasDirtyTrackedFiles: false,

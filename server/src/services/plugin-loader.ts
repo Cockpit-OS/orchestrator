@@ -6,8 +6,8 @@ import { finishServiceShutdown } from "../shutdown.js";
  * This service is the entry point for the plugin system's I/O boundary:
  *
  * 1. **Discovery** — Scans the local plugin directory
- *    (`~/.paperclip/plugins/`) and `node_modules` for packages matching
- *    the `paperclip-plugin-*` naming convention. Aggregates results with
+ *    (`~/.orchestrator/plugins/`) and `node_modules` for packages matching
+ *    the `orchestrator-plugin-*` naming convention. Aggregates results with
  *    path-based deduplication.
  *
  * 2. **Installation** — `installPlugin()` downloads from npm (or reads a
@@ -69,11 +69,11 @@ const STANDALONE_BUNDLED_PLUGIN_SDK_PACKAGE = "@cockpit-orchestrator/plugin-sdk"
 
 /**
  * Naming convention for npm-published Orchestrator plugins.
- * Packages matching this pattern are considered Paperclip plugins.
+ * Packages matching this pattern are considered Orchestrator plugins.
  *
  * @see PLUGIN_SPEC.md §10 — Package Contract
  */
-export const NPM_PLUGIN_PACKAGE_PREFIX = "paperclip-plugin-";
+export const NPM_PLUGIN_PACKAGE_PREFIX = "orchestrator-plugin-";
 
 /**
  * Default local plugin directory.  The loader scans this directory for
@@ -83,7 +83,7 @@ export const NPM_PLUGIN_PACKAGE_PREFIX = "paperclip-plugin-";
  */
 export const DEFAULT_LOCAL_PLUGIN_DIR = path.join(
   os.homedir(),
-  ".paperclip",
+  ".orchestrator",
   "plugins",
 );
 
@@ -167,8 +167,8 @@ export function buildPluginWorkerEnv(input: {
 }): Record<string, string> {
   const processEnv = input.processEnv ?? process.env;
   const env: Record<string, string> = {
-    PAPERCLIP_DEPLOYMENT_MODE: input.instanceInfo.deploymentMode ?? "",
-    PAPERCLIP_DEPLOYMENT_EXPOSURE: input.instanceInfo.deploymentExposure ?? "",
+    ORCHESTRATOR_DEPLOYMENT_MODE: input.instanceInfo.deploymentMode ?? "",
+    ORCHESTRATOR_DEPLOYMENT_EXPOSURE: input.instanceInfo.deploymentExposure ?? "",
   };
   for (const key of input.grantedEnvVars ?? []) {
     const value = processEnv[key];
@@ -228,8 +228,8 @@ export interface DiscoveredPlugin {
  * @see PLUGIN_SPEC.md §8.1 — On-Disk Layout
  */
 export type PluginSource =
-  | "local-filesystem"  // ~/.paperclip/plugins/ local directory
-  | "npm"               // npm packages matching paperclip-plugin-* convention
+  | "local-filesystem"  // ~/.orchestrator/plugins/ local directory
+  | "npm"               // npm packages matching orchestrator-plugin-* convention
   | "registry";         // future: remote plugin registry URL
 
 type ParsedSemver = {
@@ -292,7 +292,7 @@ export interface PluginLoaderOptions {
   }) => void;
   /**
    * Path to the local plugin directory to scan.
-   * Defaults to ~/.paperclip/plugins/
+   * Defaults to ~/.orchestrator/plugins/
    */
   localPluginDir?: string;
 
@@ -306,7 +306,7 @@ export interface PluginLoaderOptions {
   enableLocalFilesystem?: boolean;
 
   /**
-   * Whether to discover installed npm packages matching the paperclip-plugin-*
+   * Whether to discover installed npm packages matching the orchestrator-plugin-*
    * naming convention.
    * Defaults to true.
    */
@@ -329,7 +329,7 @@ export interface PluginLoaderOptions {
  */
 export interface PluginInstallOptions {
   /**
-   * npm package name to install (e.g. "paperclip-plugin-linear" or "@acme/plugin-linear").
+   * npm package name to install (e.g. "orchestrator-plugin-linear" or "@acme/plugin-linear").
    * Either packageName or localPath must be set.
    */
   packageName?: string;
@@ -505,7 +505,7 @@ export interface PluginLoader {
 
   /**
    * Discover Orchestrator plugins installed as npm packages in the current
-   * Node.js environment matching the "paperclip-plugin-*" naming convention.
+   * Node.js environment matching the "orchestrator-plugin-*" naming convention.
    *
    * Looks for packages in node_modules that match the naming convention.
    *
@@ -517,7 +517,7 @@ export interface PluginLoader {
    * Load and parse the plugin manifest from a package directory.
    *
    * Reads the package.json, finds the manifest entrypoint declared under
-   * the "paperclipPlugin.manifest" key, loads the manifest module, and
+   * the "orchestratorPlugin.manifest" key, loads the manifest module, and
    * validates it against the plugin manifest schema.
    *
    * Returns null if the package is not an Orchestrator plugin.
@@ -668,8 +668,8 @@ export interface PluginLoader {
 // ---------------------------------------------------------------------------
 
 /**
- * Check whether a package name matches the Paperclip plugin naming convention.
- * Accepts both the "paperclip-plugin-" prefix and scoped "@scope/plugin-" packages.
+ * Check whether a package name matches the Orchestrator plugin naming convention.
+ * Accepts both the "orchestrator-plugin-" prefix and scoped "@scope/plugin-" packages.
  *
  * @see PLUGIN_SPEC.md §10 — Package Contract
  */
@@ -745,7 +745,7 @@ export function resolveDeclaredPluginEntrypoints(
   packageRoot: string,
   pkgJson: Record<string, unknown>,
 ): PluginEntrypointPath[] {
-  const orchestratorPlugin = pkgJson["paperclipPlugin"];
+  const orchestratorPlugin = pkgJson["orchestratorPlugin"];
   if (
     orchestratorPlugin === null
     || typeof orchestratorPlugin !== "object"
@@ -804,8 +804,8 @@ function formatLocalPluginManualBuildHint(
   const manualBuildCommand = buildLocalPluginRecoveryCommand(packageRoot, pkgJson, { repoRoot: options.repoRoot });
   if (!manualBuildCommand) return "";
 
-  const autoBuildDisabled = (options.processEnv ?? process.env)["PAPERCLIP_DISABLE_PLUGIN_AUTOBUILD"] === "1"
-    ? " Auto-build is disabled by PAPERCLIP_DISABLE_PLUGIN_AUTOBUILD=1."
+  const autoBuildDisabled = (options.processEnv ?? process.env)["ORCHESTRATOR_DISABLE_PLUGIN_AUTOBUILD"] === "1"
+    ? " Auto-build is disabled by ORCHESTRATOR_DISABLE_PLUGIN_AUTOBUILD=1."
     : "";
 
   return `${autoBuildDisabled} Run \`${manualBuildCommand}\` from the repo root and retry.`;
@@ -899,7 +899,7 @@ export async function ensureLocalPluginBuilt(
   } = {},
 ): Promise<void> {
   const processEnv = options.processEnv ?? process.env;
-  if (processEnv["PAPERCLIP_DISABLE_PLUGIN_AUTOBUILD"] === "1") return;
+  if (processEnv["ORCHESTRATOR_DISABLE_PLUGIN_AUTOBUILD"] === "1") return;
   if (!isRepoBundledPluginPath(packageRoot, { repoRoot: options.repoRoot })) return;
 
   const missingEntrypoints = listMissingDeclaredPluginEntrypoints(packageRoot, pkgJson);
@@ -963,7 +963,7 @@ export async function ensureLocalPluginBuilt(
 /**
  * Resolve the manifest entrypoint from a package.json and package root.
  *
- * The spec defines a "paperclipPlugin" key in package.json with a "manifest"
+ * The spec defines a "orchestratorPlugin" key in package.json with a "manifest"
  * subkey pointing to the manifest module.  This helper resolves the path.
  *
  * @see PLUGIN_SPEC.md §10 — Package Contract
@@ -972,7 +972,7 @@ function resolveManifestPath(
   packageRoot: string,
   pkgJson: Record<string, unknown>,
 ): string | null {
-  const orchestratorPlugin = pkgJson["paperclipPlugin"];
+  const orchestratorPlugin = pkgJson["orchestratorPlugin"];
   if (
     orchestratorPlugin !== null &&
     typeof orchestratorPlugin === "object" &&
@@ -1067,7 +1067,7 @@ function compareSemver(left: string, right: string): number {
 }
 
 function getMinimumHostVersion(manifest: OrchestratorPluginManifestV1): string | undefined {
-  return manifest.minimumHostVersion ?? manifest.minimumPaperclipVersion;
+  return manifest.minimumHostVersion ?? manifest.minimumOrchestratorVersion;
 }
 
 /**
@@ -1122,7 +1122,7 @@ export function getPluginUiContributionMetadata(
  *
  * // Install a specific plugin
  * const discovered = await loader.installPlugin({
- *   packageName: "paperclip-plugin-linear",
+ *   packageName: "orchestrator-plugin-linear",
  *   version: "^1.0.0",
  * });
  * ```
@@ -1445,7 +1445,7 @@ export function pluginLoader(
     const version = typeof pkgJson["version"] === "string" ? pkgJson["version"] : "0.0.0";
 
     // Determine if this is a plugin package at all
-    const hasOrchestratorPlugin = "paperclipPlugin" in pkgJson;
+    const hasOrchestratorPlugin = "orchestratorPlugin" in pkgJson;
     const nameMatchesConvention = isPluginPackageName(packageName);
 
     if (!hasOrchestratorPlugin && !nameMatchesConvention) {
@@ -1724,7 +1724,7 @@ export function pluginLoader(
       const pkgJson = await readPackageJson(packagePath);
       if (!pkgJson) return null;
 
-      const hasOrchestratorPlugin = "paperclipPlugin" in pkgJson;
+      const hasOrchestratorPlugin = "orchestratorPlugin" in pkgJson;
       const packageName = typeof pkgJson["name"] === "string" ? pkgJson["name"] : "";
       const nameMatchesConvention = isPluginPackageName(packageName);
 

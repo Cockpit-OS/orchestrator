@@ -11,8 +11,8 @@ import { verifyReleaseProviderPack } from '../packages/orchestrator-runner/scrip
 
 export function validateReleaseRun(run, source) {
   if (!/^[a-f0-9]{40}$/.test(source) || !/^[a-f0-9]{40}$/.test(run.head_sha ?? '') || run.conclusion !== 'success'
-    || run.path !== '.github/workflows/release-smoke.yml' || run.repository?.full_name !== 'paperclipai/paperclip') {
-    throw Error('Image inputs require a successful repository-owned Release Smoke run in paperclipai/paperclip');
+    || run.path !== '.github/workflows/release-smoke.yml' || run.repository?.full_name !== 'Cockpit-OS/orchestrator') {
+    throw Error('Image inputs require a successful repository-owned Release Smoke run in Cockpit-OS/orchestrator');
   }
 }
 
@@ -34,8 +34,8 @@ export function selectReleaseArtifacts(artifacts, runId, attempt) {
 }
 
 export function validateReleaseImageBase(base) {
-  if (!/^ghcr\.io\/paperclipai\/paperclip-daytona-runner@sha256:[a-f0-9]{64}$/.test(base)) {
-    throw Error('Release image base must be an immutable Paperclip Daytona image');
+  if (!/^ghcr\.io\/cockpit-orchestrator\/orchestrator-daytona-runner@sha256:[a-f0-9]{64}$/.test(base)) {
+    throw Error('Release image base must be an immutable Orchestrator Daytona image');
   }
   return base;
 }
@@ -43,7 +43,7 @@ export function validateReleaseImageBase(base) {
 export function validateImageBindings({ source, pack, publicPack, receipt, release, daemonBytes }) {
   if (!isDeepStrictEqual(publicPack, pack)) throw Error('Image pack differs from public package authority');
   const sha256 = createHash('sha256').update(daemonBytes).digest('hex');
-  if (receipt.schema !== 'paperclip.runner.release-artifact.v1' || receipt.sourceRevision !== source || receipt.target !== 'linux-x64'
+  if (receipt.schema !== 'orchestrator.runner.release-artifact.v1' || receipt.sourceRevision !== source || receipt.target !== 'linux-x64'
     || receipt.sha256 !== `sha256:${sha256}` || release.sourceRevision !== source || release.platforms?.['linux-x64']?.sha256 !== `sha256:${sha256}`
     || daemonBytes.length < 64 || daemonBytes.subarray(0, 4).toString('hex') !== '7f454c46'
     || daemonBytes[4] !== 2 || daemonBytes[5] !== 1 || daemonBytes.readUInt16LE(18) !== 62) {
@@ -84,7 +84,7 @@ async function main() {
   validateReleaseImageBase(process.env.RELEASE_BASE_IMAGE);
   if (!/^[1-9][0-9]*$/.test(runId ?? '') || !token) throw Error('Release run ID and GitHub token required');
   const api = async endpoint => {
-    const response = await fetch(`https://api.github.com/repos/paperclipai/paperclip/${endpoint}`, {
+    const response = await fetch(`https://api.github.com/repos/Cockpit-OS/orchestrator/${endpoint}`, {
       headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' }, redirect: 'error',
       signal: AbortSignal.timeout(30_000),
     });
@@ -104,7 +104,7 @@ async function main() {
   await mkdir(output, { recursive: false });
   const dirs = [];
   for (const [index, artifact] of selected.entries()) {
-    const response = await fetch(`https://api.github.com/repos/paperclipai/paperclip/actions/artifacts/${artifact.id}/zip`, {
+    const response = await fetch(`https://api.github.com/repos/Cockpit-OS/orchestrator/actions/artifacts/${artifact.id}/zip`, {
       headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' }, redirect: 'manual',
       signal: AbortSignal.timeout(30_000),
     });
@@ -131,7 +131,7 @@ if kind<2:
  if set(names)!=expected[kind]: raise RuntimeError('Unexpected release artifact entries')
 else:
  import re
- if 'manifest.json' not in names or any(not re.fullmatch(r'(manifest.json|paperclipai-[a-z0-9.-]+\\.tgz)',n) for n in names): raise RuntimeError('Unexpected public package entries')
+ if 'manifest.json' not in names or any(not re.fullmatch(r'(manifest.json|cockpit-orchestrator-[a-z0-9.-]+\\.tgz)',n) for n in names): raise RuntimeError('Unexpected public package entries')
 if sum(e.file_size for e in entries)>4*1024**3 or any(stat.S_ISLNK(e.external_attr>>16) for e in entries): raise RuntimeError('Unsafe artifact extraction')
 z.extractall(dest)
 `, archive, dir, String(index)], { stdio: 'pipe' });
@@ -154,7 +154,7 @@ z.extractall(dest)
   const packages = JSON.parse(await readFile(join(dirs[2], 'manifest.json'), 'utf8'));
   if (packages.schema !== 'paperclip.runner.public-packages/v1' || packages.sourceRevision !== source) throw Error('Wrong public-package source');
   const server = packages.archives?.filter(a => a.name === '@cockpit-orchestrator/server');
-  if (server?.length !== 1 || !/^paperclipai-server-[a-z0-9.-]+\.tgz$/.test(server[0].file)
+  if (server?.length !== 1 || !/^cockpit-orchestrator-server-[a-z0-9.-]+\.tgz$/.test(server[0].file)
     || !/^[a-f0-9]{64}$/.test(server[0].sha256)) throw Error('Invalid server archive');
   const serverArchive = join(dirs[2], server[0].file);
   if (await digestFile(serverArchive) !== server[0].sha256) throw Error('Server archive digest mismatch');

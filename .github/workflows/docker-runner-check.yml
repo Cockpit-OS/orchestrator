@@ -20,7 +20,7 @@ on:
         type: string
         required: false
       release_base_image:
-        description: "Immutable Paperclip Daytona base image for the release-artifact consumer"
+        description: "Immutable Orchestrator Daytona base image for the release-artifact consumer"
         type: string
         required: false
       verify_source:
@@ -70,7 +70,7 @@ jobs:
       # Compile the real target, then change source in a disposable context.
       # A fresh builder must import dependencies and produce changed binary metadata.
       # The baseline build anonymously seeds from the public BuildKit cache at
-      # ghcr.io/paperclipai/paperclip:buildcache-{amd64,arm64}; the verification
+      # ghcr.io/Cockpit-OS/orchestrator:buildcache-{amd64,arm64}; the verification
       # build imports only this run's locally exported cache on a fresh builder.
       # No registry credentials or image publication.
       - name: Verify native build and dependency cache reuse
@@ -103,7 +103,7 @@ jobs:
           BUILD_EVAL_VIEWER: ${{ inputs.build_eval_viewer }}
         run: |
           set -euo pipefail
-          test "$REPOSITORY" = paperclipai/paperclip
+          test "$REPOSITORY" = Cockpit-OS/orchestrator
           test "$REPOSITORY_ID" = 1170821064
           jq -e 'type == "array" and length > 0 and all(.[]; type == "number")' <<< "$ALLOWED_IDS" >/dev/null
           triggering_id="$(gh api "users/$TRIGGERING_ACTOR" --jq .id)"
@@ -146,7 +146,7 @@ jobs:
           ALLOWED_IDS: ${{ vars.AWS_CI_TRUSTED_USER_IDS }}
         run: |
           set -euo pipefail
-          test "$REPOSITORY" = paperclipai/paperclip
+          test "$REPOSITORY" = Cockpit-OS/orchestrator
           test "$REPOSITORY_ID" = 1170821064
           jq -e 'type == "array" and length > 0 and all(.[]; type == "number")' <<< "$ALLOWED_IDS" >/dev/null
           triggering_id="$(gh api "users/$TRIGGERING_ACTOR" --jq .id)"
@@ -216,9 +216,9 @@ jobs:
           fi
           docker buildx build --platform linux/amd64 \
             --file docker/daytona-runner/Dockerfile \
-            --build-arg "PAPERCLIP_RUNNER_SOURCE_REVISION=$SOURCE_SHA" \
-            --build-arg "PAPERCLIP_RUNNER_CONTENT_ID=$content_id" \
-            --build-arg "PAPERCLIP_RUNNER_LOCK_SHA256=$lock_sha" \
+            --build-arg "ORCHESTRATOR_RUNNER_SOURCE_REVISION=$SOURCE_SHA" \
+            --build-arg "ORCHESTRATOR_RUNNER_CONTENT_ID=$content_id" \
+            --build-arg "ORCHESTRATOR_RUNNER_LOCK_SHA256=$lock_sha" \
             --cache-from type=registry,ref=ghcr.io/paperclipai/paperclip-daytona-runner:e2e-buildcache-amd64 \
             --tag "$image" --metadata-file remote-verification/image.json "${output_args[@]}" .
           digest="$(jq -r '."containerimage.digest"' remote-verification/image.json)"
@@ -257,7 +257,7 @@ jobs:
           digest="$(jq -r '."containerimage.digest"' remote-verification/image.json)"
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
           immutable="${image%:*}@$digest"
-          docker run --rm --entrypoint cat "$immutable" /opt/paperclip-runner/provider-pack/provider-pack.json \
+          docker run --rm --entrypoint cat "$immutable" /opt/orchestrator-runner/provider-pack/provider-pack.json \
             > remote-verification/image-provider-pack.json
           cmp remote-verification/release-context/provider-pack.json remote-verification/image-provider-pack.json
           test "$(docker run --rm --entrypoint id "$immutable" -un)" = daytona
@@ -299,7 +299,7 @@ jobs:
           pnpm install --resolution-only --ignore-scripts --no-frozen-lockfile > remote-verification/npm-setup.log 2>&1
           pnpm install --frozen-lockfile --ignore-scripts >> remote-verification/npm-setup.log 2>&1
           pnpm build > remote-verification/npm-build.log 2>&1
-          PAPERCLIP_RUNNER_QUALIFICATION_PACKAGES_DIR="$PWD/remote-verification/qualification-packages" \
+          ORCHESTRATOR_RUNNER_QUALIFICATION_PACKAGES_DIR="$PWD/remote-verification/qualification-packages" \
             node scripts/verify-grok-npm-install.mjs > remote-verification/public-npm-install.log 2>&1
       - name: Build canonical eval report viewer
         if: always() && (inputs.verify_source || inputs.build_eval_viewer)

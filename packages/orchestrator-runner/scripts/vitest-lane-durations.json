@@ -1,12 +1,12 @@
 {
-  "$comment": "Per-file Paperclip Runner package Vitest weights that packages/orchestrator-runner/scripts/run-pr-vitest-lane.mjs --package-lane=K/N uses to balance the PR package lanes. Same schema as scripts/general-server-shard-durations.json. Seeded from the test/hook durations of PR job 128144114326 (collection and setup excluded). Files missing here receive the partitioner's median weight. Timing changes only partition work; they never authorize skipping a test.",
+  "$comment": "Per-file Orchestrator Runner package Vitest weights that packages/orchestrator-runner/scripts/run-pr-vitest-lane.mjs --package-lane=K/N uses to balance the PR package lanes. Same schema as scripts/general-server-shard-durations.json. Seeded from the test/hook durations of PR job 128144114326 (collection and setup excluded). Files missing here receive the partitioner's median weight. Timing changes only partition work; they never authorize skipping a test.",
   "unit": "ms",
   "sources": [
     {
       "run": 42290920882,
       "attempt": 1,
       "sha": "d07c48a2bbe8ed5f5db73fd6d0707194183fd1eb",
-      "url": "https://github.com/paperclipai/paperclip/actions/runs/42290920882"
+      "url": "https://github.com/Cockpit-OS/orchestrator/actions/runs/42290920882"
     }
   ],
   "coverage": {

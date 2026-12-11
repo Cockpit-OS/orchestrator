@@ -69,7 +69,7 @@ actual parsed sidecar command handler and the Rust subprocess transport,
 including rejection of a 300 KiB payload before pending-tool admission.
 
 Historical source candidate (2026-10-01): **Copilot profile v10 was unqualified**.
-Admitted Orchestrator MCP calls append a bounded `paperclip.semantic_tool_receipt.v1`
+Admitted Orchestrator MCP calls append a bounded `orchestrator.semantic_tool_receipt.v1`
 text block after the original result blocks. It records the operation, call-ID
 hash, canonical argument hash, result hash and transport outcome. An invocation
 callback bound to the active turn emits matching durable evidence. Native tool
@@ -286,7 +286,7 @@ the failed empty-session attempt, stays in the private
 The prior Product question failure remains a model-behavior failure: the retained
 snapshot contains the exact requested marker in the task instructions, the
 answered Cobalt choice, and warm-session continuation. Copilot instead supplied
-`[terminal marker]` to `paperclip_finish`. Neither the grader nor the terminal
+`[terminal marker]` to `orchestrator_finish`. Neither the grader nor the terminal
 marker requirement changed. A final-runtime rerun remains required.
 
 ### Final v3 Product question attempt
@@ -707,7 +707,7 @@ builder/materializer, candidate-registry and probe-cleanup tests, all six Dayton
 image-content tests, and the runner
 TypeScript build including generated schema checks and verified sidecar bundles.
 The evidence update itself passed the four evidence cases again. The complete
-pack remains inspectable at `/tmp/paperclip-copilot-launch-boundary-pack-20260928`
+pack remains inspectable at `/tmp/orchestrator-copilot-launch-boundary-pack-20260928`
 on the build host; the sanitized tracked fixture provides the portable proof.
 The exact Docker resolution command, seeded from the tracked lockfile, produced
 `650e23d20e967bcfbfced888e131199b9a06e66a1ba4f64cfb68383b59def4a8`, matching

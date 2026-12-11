@@ -20,18 +20,18 @@ function writeBaseConfig(configPath: string) {
     },
     database: {
       mode: "embedded-postgres",
-      embeddedPostgresDataDir: "/tmp/paperclip-db",
+      embeddedPostgresDataDir: "/tmp/orchestrator-db",
       embeddedPostgresPort: 54329,
       backup: {
         enabled: true,
         intervalMinutes: 60,
         retentionDays: 30,
-        dir: "/tmp/paperclip-backups",
+        dir: "/tmp/orchestrator-backups",
       },
     },
     logging: {
       mode: "file",
-      logDir: "/tmp/paperclip-logs",
+      logDir: "/tmp/orchestrator-logs",
     },
     server: {
       deploymentMode: "local_trusted",
@@ -51,9 +51,9 @@ function writeBaseConfig(configPath: string) {
     },
     storage: {
       provider: "local_disk",
-      localDisk: { baseDir: "/tmp/paperclip-storage" },
+      localDisk: { baseDir: "/tmp/orchestrator-storage" },
       s3: {
-        bucket: "paperclip",
+        bucket: "orchestrator",
         region: "us-east-1",
         prefix: "",
         forcePathStyle: false,
@@ -62,7 +62,7 @@ function writeBaseConfig(configPath: string) {
     secrets: {
       provider: "local_encrypted",
       strictMode: false,
-      localEncrypted: { keyFilePath: "/tmp/paperclip-secrets/master.key" },
+      localEncrypted: { keyFilePath: "/tmp/orchestrator-secrets/master.key" },
     },
   };
   fs.mkdirSync(path.dirname(configPath), { recursive: true });

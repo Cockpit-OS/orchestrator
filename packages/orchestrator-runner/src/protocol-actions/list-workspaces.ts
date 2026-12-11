@@ -42,7 +42,7 @@ export const listWorkspacesAction = {
   "live": {
     "order": 81,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "list_workspaces",
       "version": 1,
       "title": "List available workspaces",

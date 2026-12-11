@@ -4,7 +4,7 @@ description: Optional company voice receptionist for greeting, intake, clarifica
 schema: agentcompanies/v1
 slug: speko-company-phone-agent
 category: communications
-key: paperclipai/optional/communications/speko-company-phone-agent
+key: cockpit-orchestrator/optional/communications/speko-company-phone-agent
 manager: agents/speko-company-phone-agent/AGENTS.md
 defaultInstall: false
 recommendedForCompanyTypes:

@@ -27,8 +27,8 @@ describe.skipIf(!support.supported)("legacy workspace publication ownership cont
     database = await startEmbeddedPostgresTestDatabase("workspace-import-order-");
     db = createDb(database.connectionString);
     root = await mkdtemp(path.join(os.tmpdir(), "workspace-import-order-"));
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "62".repeat(32));
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "true");
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "62".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "true");
   }, 60_000);
   afterAll(async () => {
     if (database) await closeRegisteredClients(database.connectionString);
@@ -47,7 +47,7 @@ describe.skipIf(!support.supported)("legacy workspace publication ownership cont
     await db.insert(executionWorkspaces).values({ id: workspaceId, companyId, sourceIssueId: issue.id,
       mode: "isolated_workspace", strategyType: "project_primary", providerType: "local_fs", name: "Legacy files", cwd, providerRef: cwd });
     await db.update(issues).set({ executionWorkspaceId: workspaceId }).where(eq(issues.id, issue.id));
-    const reference = { schema: "paperclip.native-workspace-sync/v3", state: "prepared", workspaceId,
+    const reference = { schema: "orchestrator.native-workspace-sync/v3", state: "prepared", workspaceId,
       leaseId: randomUUID(), providerLeaseId: randomUUID(), remoteCwd: "/workspaces/task",
       descriptorSha256: "12".repeat(32), baselineSha256: "34".repeat(32), finalHostSha256: null, resourceDisposition: "stop_and_retain" };
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId: agent.id, nativeIssueId: issue.id,

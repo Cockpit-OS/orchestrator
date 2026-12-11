@@ -64,7 +64,7 @@ vi.mock("../adapters/index.ts", async () => {
   };
 });
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_STALE_QUEUE_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_STALE_QUEUE_TEST_DATABASE_URL");
 const embeddedPostgresSupport = external ? { supported: true, reason: undefined } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
@@ -157,7 +157,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
     else tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-heartbeat-stale-queue-");
     db = createDb(external ?? tempDb!.connectionString);
     heartbeat = heartbeatService(db, {
-      runtimeEnv: { ...process.env, PAPERCLIP_IN_WORKTREE: "false" },
+      runtimeEnv: { ...process.env, ORCHESTRATOR_IN_WORKTREE: "false" },
       beforeResolvedInteractionContinuationDispatchCheck: async (input) => {
         await beforeContinuationDispatchCheck?.(input);
       },
@@ -201,7 +201,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
     const agentId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       defaultResponsibleUserId: "responsible-user",
       requireBoardApprovalForNewAgents: false,
@@ -257,7 +257,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
     }).returning();
     const [wake] = await db.insert(agentWakeupRequests).values({ companyId, agentId: recipient.id, source: "automation",
       reason: "issue_execution_deferred", status: "deferred_issue_execution", requestedByActorType: "agent", requestedByActorId: agentId,
-      payload: withQueuedCommentIdsInWakePayload({ issueId: issue.id, _paperclipWakeContext: {
+      payload: withQueuedCommentIdsInWakePayload({ issueId: issue.id, _orchestratorWakeContext: {
         issueId: issue.id, wakeReason: "issue_comment_mentioned", wakeSource: "automation",
       } }, [comment.id]),
     }).returning();
@@ -294,7 +294,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
     expect((await heartbeat.reconcileStrandedAssignedIssues()).escalated).toBe(0);
     expect((await db.select().from(issues).where(eq(issues.id, issue.id)))[0]).toMatchObject({ status: "todo", assigneeAgentId: agentId });
     await db.update(agents).set({ status: "idle", lifecycleState: "ready" }).where(eq(agents.id, agentId));
-    const recovered = heartbeatService(db, { runtimeEnv: { ...process.env, PAPERCLIP_IN_WORKTREE: "false" } });
+    const recovered = heartbeatService(db, { runtimeEnv: { ...process.env, ORCHESTRATOR_IN_WORKTREE: "false" } });
     await recovered.resumeQueuedRuns();
     await recovered.drainActiveRunExecutions();
     expect(countExecuteCallsForRun(run!.id)).toBe(1);
@@ -398,7 +398,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
         return row;
       } };
     });
-    const recovered = heartbeatService(db, { runtimeEnv: { ...process.env, PAPERCLIP_IN_WORKTREE: "false" } });
+    const recovered = heartbeatService(db, { runtimeEnv: { ...process.env, ORCHESTRATOR_IN_WORKTREE: "false" } });
     try {
       await recovered.resumeQueuedRuns();
       await entered.promise;
@@ -1356,9 +1356,9 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
     const [context] = mockAdapterExecute.mock.calls.find(([context]) => context?.runId === run!.id)!;
     expect(context.runtime.sessionId).toBe(rotate ? null : sessionId);
     if (rotate) {
-      expect(context.context.paperclipSessionRotationReason).toContain((inputTokens + (rawInputIncludesCached === false ? cachedInputTokens : 0)).toLocaleString("en-US"));
-      expect(context.context.paperclipSessionHandoffMarkdown).toContain("Continue from this completed turn");
-    } else expect(context.context.paperclipSessionRotationReason).toBeUndefined();
+      expect(context.context.orchestratorSessionRotationReason).toContain((inputTokens + (rawInputIncludesCached === false ? cachedInputTokens : 0)).toLocaleString("en-US"));
+      expect(context.context.orchestratorSessionHandoffMarkdown).toContain("Continue from this completed turn");
+    } else expect(context.context.orchestratorSessionRotationReason).toBeUndefined();
     const [finished] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, run!.id));
     expect(finished.usageJson).toMatchObject({ rawInputTokens: 1, rawCachedInputTokens: 2, rawInputIncludesCached: false });
   });
@@ -1687,7 +1687,7 @@ describeEmbeddedPostgres("heartbeat stale queued-run invalidation", () => {
       reason: "issue_execution_deferred",
       payload: {
         issueId,
-        _paperclipWakeContext: {
+        _orchestratorWakeContext: {
           issueId,
           wakeReason: "issue_mention",
         },

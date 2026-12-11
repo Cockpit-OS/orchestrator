@@ -2,8 +2,8 @@ import { resolveOrchestratorRunnerPiThinkingLevel } from "./orchestrator-runner-
 import { describe, expect, it } from "vitest";
 
 import {
-  PAPERCLIP_RUNNER_DEFAULT_MODELS,
-  PAPERCLIP_RUNNER_ACPX_PROFILES,
+  ORCHESTRATOR_RUNNER_DEFAULT_MODELS,
+  ORCHESTRATOR_RUNNER_ACPX_PROFILES,
   orchestratorRunnerTransitionConfig,
   isOrchestratorRunnerProvider,
   resolveOrchestratorRunnerModel,
@@ -13,13 +13,13 @@ import {
 
 describe("Orchestrator Runner permission defaults", () => {
   it("exposes qualified Kimi Code with an explicit runtime credential", () => {
-    expect(PAPERCLIP_RUNNER_ACPX_PROFILES.find(profile => profile.value === "kimi"))
+    expect(ORCHESTRATOR_RUNNER_ACPX_PROFILES.find(profile => profile.value === "kimi"))
       .toMatchObject({ qualified: true, credentialEnvironment: ["KIMI_API_KEY"] });
   });
   it("marks Pi and Copilot qualified with their provider credential bindings", () => {
-    expect(PAPERCLIP_RUNNER_ACPX_PROFILES.find(profile => profile.value === "pi"))
+    expect(ORCHESTRATOR_RUNNER_ACPX_PROFILES.find(profile => profile.value === "pi"))
       .toMatchObject({ qualified: true, credentialEnvironment: expect.arrayContaining(["OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY"]) });
-    expect(PAPERCLIP_RUNNER_ACPX_PROFILES.find(profile => profile.value === "copilot"))
+    expect(ORCHESTRATOR_RUNNER_ACPX_PROFILES.find(profile => profile.value === "copilot"))
       .toMatchObject({ qualified: true, credentialEnvironment: ["COPILOT_GITHUB_TOKEN"] });
   });
   it("defaults Codex to the only qualified non-interactive mode", () => {
@@ -39,7 +39,7 @@ describe("Orchestrator Runner permission defaults", () => {
     );
   });
 
-  it.each(["approve-paperclip", "approve-reads", "deny-all", "approve-all"])("preserves explicit Claude %s settings", (mode) => {
+  it.each(["approve-orchestrator", "approve-reads", "deny-all", "approve-all"])("preserves explicit Claude %s settings", (mode) => {
     expect(resolveOrchestratorRunnerPermissionMode("acpx", mode)).toBe(mode);
   });
 
@@ -93,10 +93,10 @@ describe("Orchestrator Runner permission defaults", () => {
 
   it("uses the Codex default for missing or blank models", () => {
     expect(resolveOrchestratorRunnerModel("codex", undefined)).toBe(
-      PAPERCLIP_RUNNER_DEFAULT_MODELS.codex,
+      ORCHESTRATOR_RUNNER_DEFAULT_MODELS.codex,
     );
     expect(resolveOrchestratorRunnerModel("codex", "   ")).toBe(
-      PAPERCLIP_RUNNER_DEFAULT_MODELS.codex,
+      ORCHESTRATOR_RUNNER_DEFAULT_MODELS.codex,
     );
   });
 

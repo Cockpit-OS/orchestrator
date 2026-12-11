@@ -669,7 +669,7 @@ function requiresOrchestratorAttachmentMetadata(
     typeof input.provider === "string"
       ? input.provider
       : (fallback?.provider ?? null);
-  return type === "artifact" && provider === "paperclip";
+  return type === "artifact" && provider === "orchestrator";
 }
 
 const attachmentArtifactMetadataInputSchema = z
@@ -2673,7 +2673,7 @@ async function queueResolvedInteractionContinuationWakeup(input: {
         ...(secretProposal ? { secretProposal } : {}),
         ...(itemVerdicts ? { itemVerdicts, newlyResolvedItemIds } : {}),
         ...(rejectionAgentMessage
-          ? { paperclipAgentMessage: rejectionAgentMessage }
+          ? { orchestratorAgentMessage: rejectionAgentMessage }
           : {}),
         ...(reviewPathContext ?? {}),
         mutation: "interaction",
@@ -2699,7 +2699,7 @@ async function queueResolvedInteractionContinuationWakeup(input: {
         ...(secretProposal ? { secretProposal } : {}),
         ...(itemVerdicts ? { itemVerdicts, newlyResolvedItemIds } : {}),
         ...(rejectionAgentMessage
-          ? { paperclipAgentMessage: rejectionAgentMessage }
+          ? { orchestratorAgentMessage: rejectionAgentMessage }
           : {}),
         ...(reviewPathContext ?? {}),
         wakeReason: "issue_commented",
@@ -3031,10 +3031,10 @@ export type IssueListPagination = {
   nextAfterId: string | null;
 };
 
-export const ISSUE_LIST_HAS_MORE_HEADER = "X-Paperclip-Has-More";
-export const ISSUE_LIST_LIMIT_HEADER = "X-Paperclip-Limit";
-export const ISSUE_LIST_NEXT_OFFSET_HEADER = "X-Paperclip-Next-Offset";
-export const ISSUE_LIST_NEXT_AFTER_ID_HEADER = "X-Paperclip-Next-After-Id";
+export const ISSUE_LIST_HAS_MORE_HEADER = "X-Orchestrator-Has-More";
+export const ISSUE_LIST_LIMIT_HEADER = "X-Orchestrator-Limit";
+export const ISSUE_LIST_NEXT_OFFSET_HEADER = "X-Orchestrator-Next-Offset";
+export const ISSUE_LIST_NEXT_AFTER_ID_HEADER = "X-Orchestrator-Next-After-Id";
 
 type IssueListPreparedResponse =
   | { kind: "inbox"; body: unknown }
@@ -3359,7 +3359,7 @@ async function coordinateIssueListGet(input: {
         identicalInFlightCount,
         windowMs: now - existing.startedAt,
         referer: safeRefererPath(input.req),
-        visibilityHint: input.req.header("x-paperclip-tab-visible") ?? null,
+        visibilityHint: input.req.header("x-orchestrator-tab-visible") ?? null,
       };
       logger.warn(event, "request_storm_detected");
       input.diagnostics?.onStormDetected?.(event);
@@ -3474,7 +3474,7 @@ function logIssueListRequest(input: {
         cacheStatus: input.cacheStatus,
         etagOutcome: input.etagOutcome,
         referer: safeRefererPath(input.req),
-        visibilityHint: input.req.header("x-paperclip-tab-visible") ?? null,
+        visibilityHint: input.req.header("x-orchestrator-tab-visible") ?? null,
       },
       "safe authenticated GET observed",
     );
@@ -7532,9 +7532,9 @@ export function issueRoutes(
           'executionWait', jsonb_build_object(
             'reason', ${agentWakeupRequests.payload}->'executionWait'->'reason',
             'message', ${agentWakeupRequests.payload}->'executionWait'->'message'),
-          '_paperclipWakeContext', jsonb_build_object(
-            'wakeCommentIds', ${agentWakeupRequests.payload}->'_paperclipWakeContext'->'wakeCommentIds',
-            'forceFreshSession', ${agentWakeupRequests.payload}->'_paperclipWakeContext'->'forceFreshSession')
+          '_orchestratorWakeContext', jsonb_build_object(
+            'wakeCommentIds', ${agentWakeupRequests.payload}->'_orchestratorWakeContext'->'wakeCommentIds',
+            'forceFreshSession', ${agentWakeupRequests.payload}->'_orchestratorWakeContext'->'forceFreshSession')
         )`,
       })
       .from(agentWakeupRequests)
@@ -8740,7 +8740,7 @@ export function issueRoutes(
       }),
     });
     res.setHeader("Cache-Control", "private, no-store");
-    res.setHeader("X-Paperclip-Request-Cache", coordinated.cacheStatus);
+    res.setHeader("X-Orchestrator-Request-Cache", coordinated.cacheStatus);
     if (!coordinated.response) {
       res.setHeader("Retry-After", String(coordinated.retryAfterSeconds ?? 1));
       res.status(429).json({ error: "Too many concurrent issue-list requests for this actor/client", retryAfterSeconds: coordinated.retryAfterSeconds ?? 1 });
@@ -9052,7 +9052,7 @@ export function issueRoutes(
       },
     });
 
-    res.setHeader("X-Paperclip-Request-Cache", coordinated.cacheStatus);
+    res.setHeader("X-Orchestrator-Request-Cache", coordinated.cacheStatus);
     if (!coordinated.response) {
       const body = {
         error: "Too many concurrent issue-list requests for this actor/client",
@@ -11970,7 +11970,7 @@ export function issueRoutes(
         });
       }
       const attachmentId =
-        createInput.type === "artifact" && createInput.provider === "paperclip"
+        createInput.type === "artifact" && createInput.provider === "orchestrator"
           ? (createInput.metadata as Record<string, unknown> | null)
               ?.attachmentId
           : null;
@@ -11984,7 +11984,7 @@ export function issueRoutes(
                   eq(issueWorkProducts.companyId, issue.companyId),
                   eq(issueWorkProducts.issueId, issue.id),
                   eq(issueWorkProducts.type, "artifact"),
-                  eq(issueWorkProducts.provider, "paperclip"),
+                  eq(issueWorkProducts.provider, "orchestrator"),
                   eq(issueWorkProducts.externalId, attachmentId),
                   eq(issueWorkProducts.createdByRunId, createdByRunId),
                 ),
@@ -12281,7 +12281,7 @@ export function issueRoutes(
             issueId: issue.id,
             projectId: issue.projectId ?? null,
             type: "artifact",
-            provider: "paperclip",
+            provider: "orchestrator",
             externalId: req.body.sourceArtifactId,
             title: req.body.title,
             status: "approved",
@@ -14324,10 +14324,10 @@ export function issueRoutes(
   }
 
   /**
-   * A native run reports its outcome through paperclip_finish/paperclip_block,
+   * A native run reports its outcome through orchestrator_finish/orchestrator_block,
    * and the status arbiter applies the task status. A status change sent here
    * by that same run (for example through call_api) releases the run's own
-   * execution lock. Every runner tool after that, paperclip_finish included,
+   * execution lock. Every runner tool after that, orchestrator_finish included,
    * is unauthorized, so the run can never settle and recovery blocks the task.
    * Reject the change before it commits, so the run can correct it in the same
    * turn. Handoffs and reassignments are a different path and are unaffected.
@@ -14354,7 +14354,7 @@ export function issueRoutes(
     if (!run || run.runtimeMode !== "native" || run.status !== "running"
       || run.agentId !== req.actor.agentId || run.companyId !== issue.companyId) return;
     // A blocker that the dependency rules reject anyway keeps its specific
-    // error; otherwise the run reports the block with paperclip_block.
+    // error; otherwise the run reports the block with orchestrator_block.
     if (Array.isArray(req.body.blockedByIssueIds) && req.body.blockedByIssueIds.length > 0) {
       await assertOnboardingFirstTaskDependenciesAllowed(db, {
         companyId: issue.companyId, actorAgentId: req.actor.agentId, actorRunId: runId,
@@ -14363,8 +14363,8 @@ export function issueRoutes(
     }
     throw conflict(
       "This run owns the task's execution, so it cannot change the task status directly; doing so would end its access to the task before it reports. " +
-        "Report the outcome with paperclip_finish instead: reportedWorkDisposition \"needs_review\" for review, \"done\" when complete, or \"yielded\" with continuation.kind \"monitor\" to wait on a scheduled monitor. " +
-        "Use paperclip_block for a blocker. Orchestrator sets the task status from that report.",
+        "Report the outcome with orchestrator_finish instead: reportedWorkDisposition \"needs_review\" for review, \"done\" when complete, or \"yielded\" with continuation.kind \"monitor\" to wait on a scheduled monitor. " +
+        "Use orchestrator_block for a blocker. Orchestrator sets the task status from that report.",
       { code: "native_run_status_reported_by_finish", requestedStatus },
     );
   }
@@ -20593,7 +20593,7 @@ export function issueRoutes(
           details: {
             workProductId: attachment.artifactWorkProductId,
             type: "artifact",
-            provider: "paperclip",
+            provider: "orchestrator",
             source: "run_attachment_upload",
           },
         });

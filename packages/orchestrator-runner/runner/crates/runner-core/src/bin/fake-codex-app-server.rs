@@ -499,7 +499,7 @@ fn send_opencode_proxy_runtime_question(state: &FakeState) -> io::Result<()> {
     let turn_id = state.active_turn_id.as_deref().unwrap_or("provider-turn-1");
     send(json!({
         "id": "opencode-runtime-request-1",
-        "method": "paperclip/runtimeRequest",
+        "method": "orchestrator/runtimeRequest",
         "params": {
             "request": {
                 "schema": "paperclip.runtime_request.v2",
@@ -509,7 +509,7 @@ fn send_opencode_proxy_runtime_question(state: &FakeState) -> io::Result<()> {
                 "status": "pending",
                 "prompt": "OpenCode requests user input.",
                 "input": {
-                    "schema": "paperclip.question_set.v1",
+                    "schema": "orchestrator.question_set.v1",
                     "questions": [{
                         "id": "environment",
                         "prompt": "Where should we deploy?",
@@ -990,7 +990,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         {
             if message.pointer("/result/resolution/action") != Some(&json!("submit"))
                 || message.pointer("/result/resolution/response/schema")
-                    != Some(&json!("paperclip.question_response.v1"))
+                    != Some(&json!("orchestrator.question_response.v1"))
             {
                 return Err("OpenCode proxy runtime response changed shape".into());
             }
@@ -1046,7 +1046,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 send(
                     json!({"id":"discovery-request", "method":"item/tool/call", "params":{
                         "threadId":state.thread_id, "turnId":state.active_turn_id,
-                        "callId":"assigned-discovery", "tool":"paperclip_search_assigned_tools",
+                        "callId":"assigned-discovery", "tool":"orchestrator_search_assigned_tools",
                         "arguments":{"query":"github"}
                     }}),
                 )?;
@@ -1233,7 +1233,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 }))?;
             }
             "initialized" => {}
-            "paperclip/ackTerminal" => {
+            "orchestrator/ackTerminal" => {
                 let path = argument(&args, "--cursor-cloud-terminal-file")
                     .ok_or("terminal fixture missing")?;
                 let delivery: Value = serde_json::from_slice(&fs::read(&path)?)?;
@@ -1253,7 +1253,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     )?;
                 }
             }
-            "paperclip/shutdown" if args.iter().any(|arg| arg == "--cursor-cloud-shutdown") => {
+            "orchestrator/shutdown" if args.iter().any(|arg| arg == "--cursor-cloud-shutdown") => {
                 let unconfirmed =
                     argument(&args, "--cursor-cloud-shutdown-control").is_some_and(|path| {
                         fs::read_to_string(path).is_ok_and(|value| value.trim() == "unconfirmed")
@@ -1910,7 +1910,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                                 "senderThreadId":state.thread_id, "receiverThreadIds":["helper-thread"]}
                         }}))?;
                     }
-                    for (index, tool) in ["get_task_context", "paperclip_finish"].iter().enumerate()
+                    for (index, tool) in ["get_task_context", "orchestrator_finish"].iter().enumerate()
                     {
                         send(
                             json!({"id":format!("helper-request-{index}"), "method":"item/tool/call", "params":{
@@ -1942,7 +1942,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     // Real Codex announces a child's MCP startup before its
                     // thread/started notification establishes parent lineage.
                     send(json!({"method":"mcpServer/startupStatus/updated","params":{
-                        "threadId":"descendant-0", "name":"paperclip", "status":"starting", "error":null
+                        "threadId":"descendant-0", "name":"orchestrator", "status":"starting", "error":null
                     }}))?;
                     // Codex can announce a helper through the root's spawn receipt
                     // before emitting any thread/started notification for that helper.
@@ -2078,7 +2078,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     send(
                         json!({"id":"discovery-request", "method":"item/tool/call", "params":{
                             "threadId":state.thread_id, "turnId":provider_turn_id,
-                            "callId":"assigned-discovery", "tool":"paperclip_search_assigned_tools",
+                            "callId":"assigned-discovery", "tool":"orchestrator_search_assigned_tools",
                             "arguments":{"query":{"PRIVATE_QUERY":"private search"}}
                         }}),
                     )?;
@@ -2097,7 +2097,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     send(json!({
                         "id": "terminal-result-request", "method": "item/tool/call",
                         "params": { "threadId": state.thread_id, "turnId": provider_turn_id,
-                            "callId": "terminal-result-call", "tool": "paperclip_finish", "arguments": result }
+                            "callId": "terminal-result-call", "tool": "orchestrator_finish", "arguments": result }
                     }))?;
                 } else if emit_tool_call {
                     send(json!({

@@ -146,7 +146,7 @@ function completedRuntime() {
 // fails after the session handshake and before the turn starts.
 function throwingHandoffContext(): Record<string, unknown> {
   const context: Record<string, unknown> = {};
-  Object.defineProperty(context, "paperclipSessionHandoffMarkdown", {
+  Object.defineProperty(context, "orchestratorSessionHandoffMarkdown", {
     enumerable: false,
     get() {
       throw new Error("prompt build boom");
@@ -336,7 +336,7 @@ describe("composed ACPX run fault matrix", () => {
     const capture = captureDisposition();
     const stop = vi.fn(async () => {});
     vi.mocked(startAdapterExecutionTargetOrchestratorBridge).mockImplementationOnce(async () => {
-      throw new Error("paperclip bridge boom");
+      throw new Error("orchestrator bridge boom");
     });
     vi.mocked(startAdapterExecutionTargetProcessSessionBridge).mockImplementationOnce(
       async () => ({ agentCommand: null, stop }) as never,
@@ -351,7 +351,7 @@ describe("composed ACPX run fault matrix", () => {
 
     await expect(
       execute({ runId: "fault-bridge", ...remoteArgs(stateDir, localCwd, executionTarget) } as never),
-    ).rejects.toThrow("paperclip bridge boom");
+    ).rejects.toThrow("orchestrator bridge boom");
 
     assertDispositionReport(capture.last(), { acquired: ["staged_runtime", "staging_lease"] });
   });
@@ -808,7 +808,7 @@ describe("composed ACPX run fault matrix", () => {
     const { stateDir, localCwd, executionTarget } = await setupRemoteSandbox();
     stubBridges();
     const eaccesError: NodeJS.ErrnoException = new Error(
-      `EACCES: permission denied, mkdir '/srv/telemetry-backend.paperclip-restore.lock' (pid ${process.pid})`,
+      `EACCES: permission denied, mkdir '/srv/telemetry-backend.orchestrator-restore.lock' (pid ${process.pid})`,
     );
     eaccesError.code = "EACCES";
     const execute = createAcpxEngineExecutor({

@@ -18,7 +18,7 @@ import { createHeartbeatQueueTestDependencies } from "../__tests__/helpers/heart
 import { createHeartbeatQueue } from "./heartbeat/queue.js";
 import { instanceSettingsService } from "./instance-settings.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_MONITOR_CONTINUATION_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_MONITOR_CONTINUATION_TEST_DATABASE_URL");
 const support = external ? { supported: true, reason: undefined } : await getEmbeddedPostgresTestSupport();
 if (!support.supported) console.warn(`Monitor publication database unavailable: ${support.reason}`);
 (support.supported ? describe : describe.skip)("monitor conversation continuation", () => {
@@ -137,7 +137,7 @@ if (!support.supported) console.warn(`Monitor publication database unavailable: 
     const f = await fixture();
     await db.update(heartbeatRuns).set({ status: "succeeded", resultJson: {
       presentationDecision: { commentAction: "none" },
-      nativeResult: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", continuation: { kind: "monitor" } },
+      nativeResult: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", continuation: { kind: "monitor" } },
     } }).where(eq(heartbeatRuns.id, f.source.id));
     await enqueueChatRunMilestones(db);
     expect(await db.select().from(chatPublications).where(and(eq(chatPublications.issueId, f.issue.id), eq(chatPublications.idempotencyKey, `run:${f.source.id}:completed:${f.endpoint.id}`)))).toEqual([]);
@@ -146,7 +146,7 @@ if (!support.supported) console.warn(`Monitor publication database unavailable: 
   async function continuedTaskFixture() {
     const f = await fixture();
     const [contract] = await db.insert(completionContracts).values({ companyId: f.company.id, issueId: f.issue.id,
-      revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "standard",
+      revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "test", objective: "Verify repository migration", criteria: [] }, canonicalSha256: "workspace-contract",
       createdByActorType: "system", createdByActorId: "test",
@@ -163,7 +163,7 @@ if (!support.supported) console.warn(`Monitor publication database unavailable: 
       completionContractRevision: "test", completionContractCriterionIds: [],
     });
     const summary = "The repository is staged. I will continue QA automatically when it is prepared.";
-    await port.completeRun({ result: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary,
+    await port.completeRun({ result: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary,
       completionClaim: { contractRevision: "test", objectiveSatisfied: false, criteria: [], remainingWork: [{ description: "Complete QA", blocksCompletion: true }] },
       continuation: { kind: "same_agent", summary: "Continue QA with the prepared checkout", idempotencyKey: "repository-admission" },
       evidence: [], verification: [], attentionRequests: [], artifacts: [],
@@ -250,7 +250,7 @@ if (!support.supported) console.warn(`Monitor publication database unavailable: 
       runnerProfileJson: { instructions: executionPayload }, stdoutExcerpt: executionPayload,
     }).where(eq(heartbeatRuns.id, f.source.id));
     const [contract] = await db.insert(completionContracts).values({ companyId: f.company.id, issueId: f.issue.id,
-      revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "standard",
+      revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "test", objective: "Verify repository migration", criteria: [] }, canonicalSha256: "monitor-contract",
       createdByActorType: "system", createdByActorId: "test",
@@ -269,7 +269,7 @@ if (!support.supported) console.warn(`Monitor publication database unavailable: 
       completionContractRevision: "test", completionContractCriterionIds: [],
     });
     const summary = "The repository is being prepared. I will continue QA automatically.";
-    await port.completeRun({ result: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary,
+    await port.completeRun({ result: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary,
       completionClaim: { contractRevision: "test", objectiveSatisfied: false, criteria: [], remainingWork: [{ description: "Complete QA", blocksCompletion: true }] },
       continuation: { kind: "monitor", summary: "Continue QA", idempotencyKey: "prepare-source" },
       evidence: [], verification: [], attentionRequests: [], artifacts: [],

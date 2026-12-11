@@ -12,13 +12,13 @@ import { kimiMetadataProbeNodeDigest, probeKimiMetadata, validateKimiMetadata } 
 const model = "selected-model";
 const apiKey = "selected-secret-canary";
 const target = `${process.platform}-${process.arch}` as keyof typeof KIMI_DISTRIBUTION_CLOSURE_SHA256;
-const admissionSource = () => ({ schema: "paperclip.acpx-candidate-admission.v1", companyId: "metadata-company", agent: "kimi", model,
+const admissionSource = () => ({ schema: "orchestrator.acpx-candidate-admission.v1", companyId: "metadata-company", agent: "kimi", model,
   profileDigest: QUALIFIED_ACPX_PROFILES.kimi.commandDigest,
   nativeClosureDigest: `sha256:${KIMI_DISTRIBUTION_CLOSURE_SHA256[target]}`,
   platform: process.platform, architecture: process.arch, expiresAt: Date.now() + 60_000 } as AcpxCandidateAdmission);
 const admission = () => QUALIFIED_ACPX_PROFILES.kimi.qualificationStatus === "pending"
   ? bindAcpxCandidateAdmission(admissionSource(), { runId: "metadata-operation", normalizedSessionId: "metadata-session" }) : undefined;
-const receipt = () => ({ schema: "paperclip.kimi.metadata.v1", status: "verified", version: KIMI_RUNTIME_VERSION,
+const receipt = () => ({ schema: "orchestrator.kimi.metadata.v1", status: "verified", version: KIMI_RUNTIME_VERSION,
   nodeVersion: KIMI_NODE_VERSION, profileDigest: QUALIFIED_ACPX_PROFILES.kimi.commandDigest, target,
   closureDigest: `sha256:${KIMI_DISTRIBUTION_CLOSURE_SHA256[target]}`, model, contextLength: 1048576, promptSent: false });
 
@@ -142,7 +142,7 @@ describe("untrusted Kimi metadata receipts", () => {
   });
 
   it.each([null, [], {}, { ...receipt(), promptSent: true }, { ...receipt(), injected: true },
-    { ...receipt(), schema: "other" }, { schema: "paperclip.kimi.metadata.v1", status: "failed", code: "invented", promptSent: false },
+    { ...receipt(), schema: "other" }, { schema: "orchestrator.kimi.metadata.v1", status: "failed", code: "invented", promptSent: false },
   ])("rejects malformed or open receipt contracts %#", value => {
     expect(validateKimiMetadata(value, model)).toMatchObject({ status: "failed", code: "KIMI_REQUEST_FAILED" });
   });
@@ -152,7 +152,7 @@ describe("untrusted Kimi metadata receipts", () => {
   });
 
   it("replaces remote failure messages with canonical text", () => {
-    const result = validateKimiMetadata({ schema: "paperclip.kimi.metadata.v1", status: "failed", code: "KIMI_AUTH_REJECTED", message: apiKey, promptSent: false }, model);
+    const result = validateKimiMetadata({ schema: "orchestrator.kimi.metadata.v1", status: "failed", code: "KIMI_AUTH_REJECTED", message: apiKey, promptSent: false }, model);
     expect(result).toMatchObject({ code: "KIMI_AUTH_REJECTED", promptSent: false });
     expect(JSON.stringify(result)).not.toContain(apiKey);
   });

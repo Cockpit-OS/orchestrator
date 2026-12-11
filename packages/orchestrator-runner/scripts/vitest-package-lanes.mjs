@@ -19,7 +19,7 @@ const toPosix = (value) => value.replaceAll("\\", "/");
 export function listPackageVitestFiles({ env = process.env } = {}) {
   const vitestBin = resolve(dirname(createRequire(resolve(packageRoot, "package.json")).resolve("vitest/package.json")), "vitest.mjs");
   // Listing must not register a CI profile invocation: it runs no tests.
-  const listEnv = { ...env, PAPERCLIP_CI_PROFILE: "" };
+  const listEnv = { ...env, ORCHESTRATOR_CI_PROFILE: "" };
   // `--json` takes an optional output path: keep it last so it prints to stdout.
   const result = spawnSync(process.execPath, [vitestBin, "list", "--filesOnly", "--json"], {
     cwd: packageRoot,

@@ -137,12 +137,12 @@ export async function startPluginDevServer(options: PluginDevServerOptions = {})
   const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     const url = req.url ?? "/";
 
-    if (url === "/__orchestrator__/health" || url === "/__paperclip__/health") {
+    if (url === "/__orchestrator__/health" || url === "/__orchestrator__/health") {
       sendJson(res, { ok: true, rootDir, uiDir });
       return;
     }
 
-    if (url === "/__orchestrator__/events" || url === "/__paperclip__/events") {
+    if (url === "/__orchestrator__/events" || url === "/__orchestrator__/events") {
       res.writeHead(200, {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache, no-transform",

@@ -288,10 +288,10 @@ describe("environmentRunOrchestrator — realizeForRun", () => {
     const environment = { ...makeEnvironment("sandbox"), id: randomUUID() };
     const lease = makeLease({ id: randomUUID(), environmentId: environment.id, provider: "daytona", providerLeaseId: "sandbox-allocation" });
     const workspace = makePersistedExecutionWorkspace({ id: randomUUID(), providerType: "cloud_sandbox", metadata: {
-      remoteWorkspace: { schema: "paperclip.remote-workspace.v1", epoch: 1, source: { kind: "empty" },
+      remoteWorkspace: { schema: "orchestrator.remote-workspace.v1", epoch: 1, source: { kind: "empty" },
         writerRunId: randomUUID(), dirty: false, snapshotId: null, location: null },
     } });
-    const remoteRoot = `/sandbox/.paperclip-workspaces/${workspace.id}`;
+    const remoteRoot = `/sandbox/.orchestrator-workspaces/${workspace.id}`;
     const savedLease = { ...lease, metadata: { remoteCwd: remoteRoot } };
     const target = { kind: "remote", transport: "sandbox", remoteCwd: "/sandbox", runner: { execute: vi.fn() } };
     mockResolveEnvironmentExecutionTarget.mockResolvedValue(target);

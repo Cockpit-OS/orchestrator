@@ -34,7 +34,7 @@ const args = process.argv.slice(2);
 fs.appendFileSync(process.env.CAPTURE_PATH, JSON.stringify({
   args,
   systemPrompt: process.env.HERMES_EPHEMERAL_SYSTEM_PROMPT ?? null,
-  runId: process.env.PAPERCLIP_RUN_ID,
+  runId: process.env.ORCHESTRATOR_RUN_ID,
 }) + "\\n");
 if (process.env.FIXTURE_STDOUT) console.log(process.env.FIXTURE_STDOUT);
 if (args.includes("missing-session")) {
@@ -67,8 +67,8 @@ console.log("Fixture completed\\nsession_id: ${SESSION_ID}");
       },
       context: {
         issueId: "task-synthetic",
-        paperclipTaskMarkdownAssignment: "Complete current synthetic task.",
-        paperclipTaskMarkdownCompact: "Current synthetic task.",
+        orchestratorTaskMarkdownAssignment: "Complete current synthetic task.",
+        orchestratorTaskMarkdownCompact: "Current synthetic task.",
         paperclipWake: {
           reason: "issue_commented",
           issue: { id: "task-synthetic", title: "Synthetic task", status: "in_progress" },
@@ -109,11 +109,11 @@ console.log("Fixture completed\\nsession_id: ${SESSION_ID}");
       expect(query(invocation)).toContain("Fresh human direction.");
       expect(query(invocation)).toContain(invocation.runId);
       expect(query(invocation)).toContain("company-synthetic");
-      expect(invocation.systemPrompt).toContain("$PAPERCLIP_API_KEY");
-      expect(invocation.systemPrompt).toContain('-H "X-Paperclip-Run-Id: $PAPERCLIP_RUN_ID"');
+      expect(invocation.systemPrompt).toContain("$ORCHESTRATOR_API_KEY");
+      expect(invocation.systemPrompt).toContain('-H "X-Orchestrator-Run-Id: $ORCHESTRATOR_RUN_ID"');
       expect(invocation.systemPrompt).toContain("body=$(cat <<'MD'");
       expect(invocation.systemPrompt).toContain("--data-binary @-");
-      expect(invocation.systemPrompt).toContain('$api/issues/$PAPERCLIP_TASK_ID');
+      expect(invocation.systemPrompt).toContain('$api/issues/$ORCHESTRATOR_TASK_ID');
       expect(invocation.systemPrompt).not.toContain(invocation.runId);
     }
   });

@@ -24,7 +24,7 @@ describe("durable task Retry admission", () => {
   let postgres: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    const externalUrl = process.env.PAPERCLIP_TASK_RETRY_TEST_DATABASE_URL;
+    const externalUrl = process.env.ORCHESTRATOR_TASK_RETRY_TEST_DATABASE_URL;
     if (externalUrl) {
       await applyPendingMigrations(externalUrl);
       db = createDb(externalUrl);
@@ -268,11 +268,11 @@ describe("durable task Retry admission", () => {
     const restore = { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [leaseId] };
     await db.insert(executionWorkspaces).values({ id: workspaceId, companyId: input.companyId,
       sourceIssueId: input.issueId, mode: "isolated_workspace", strategyType: "isolated_workspace", name: "Recovered work",
-      metadata: { remoteWorkspace: { schema: "paperclip.remote-workspace.v1", epoch: 1, snapshotId,
+      metadata: { remoteWorkspace: { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId,
         source: { kind: "empty" }, location: null, writerRunId: null, dirty: false } } });
     const [recoveredSource] = await db.update(heartbeatRuns).set({ errorCode: "process_lost",
       startedAt: source.createdAt, controllerBootId: randomUUID(), controllerLeaseExpiresAt: source.finishedAt,
-      runnerProfileJson: { ...source.runnerProfileJson, remoteWorkspace: { schema: "paperclip.remote-workspace-run.v1",
+      runnerProfileJson: { ...source.runnerProfileJson, remoteWorkspace: { schema: "orchestrator.remote-workspace-run.v1",
         workspaceId, leaseId, providerLeaseId, remoteCwd: "/fixture/saved-work", epoch: 1, state: "saved", snapshotId } },
       resultJson: { stopReason: "process_lost", executionRecovery: { kind: "bootstrap", providerWorkStarted: false },
         workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: restore },
@@ -297,7 +297,7 @@ describe("durable task Retry admission", () => {
       workspaceRestoreRecovery: restore, continuationDelivery: "invalidated",
       systemRecovery: { ...createSystemRecovery(source.id), state: "complete", phase: "reconcile_effects", attempts: 1,
         preservationOperationIds: [recoveryOperationId] },
-      workspaceRecovery: { schema: "paperclip.workspace-recovery.v1", runId: source.id, status: "recovered",
+      workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1", runId: source.id, status: "recovered",
         stage: "saving_receipts", attempt: 1, attemptLimit: 6, requestIds: [] } } }).where(eq(issueRecoveryActions.id, hold.id));
     let latest = refused;
     if (refusedCount === 2) [latest] = await db.insert(heartbeatRuns).values({ companyId: input.companyId,
@@ -493,17 +493,17 @@ describe("durable task Retry admission", () => {
       const metadata = { driver: "sandbox", pluginId, sandboxProviderPlugin: true, remoteCwd: "/work",
         ...(state === "missing_stop" ? {} : {
           remoteExecutionTermination: { ...identity, schema: "paperclip.remote-termination.v1", state: state === "destroyed" ? "destroyed" : "stopped" },
-          sandboxStopAndRetainReceipt: { ...identity, schema: "paperclip.sandbox-stop-and-retain-receipt.v1",
+          sandboxStopAndRetainReceipt: { ...identity, schema: "orchestrator.sandbox-stop-and-retain-receipt.v1",
             pluginId, method: "environmentStopLease", requestId: randomUUID() },
         }),
       };
       await db.update(environmentLeases).set({ metadata }).where(eq(environmentLeases.id, lease.id));
-      const reference = { schema: "paperclip.remote-workspace-run.v1", workspaceId, epoch: 3,
+      const reference = { schema: "orchestrator.remote-workspace-run.v1", workspaceId, epoch: 3,
         snapshotId: randomUUID(), leaseId: lease.id, providerLeaseId: lease.providerLeaseId, remoteCwd: "/work", state: "prepared" };
       await db.update(heartbeatRuns).set({ runnerProfileJson: { remoteWorkspace: {
         ...reference, ...(state === "changed_source" ? { providerLeaseId: randomUUID() } : {}),
       } } }).where(eq(heartbeatRuns.id, writerId));
-      const authority = { schema: "paperclip.remote-workspace.v1", epoch: state === "changed_workspace" ? 4 : 3,
+      const authority = { schema: "orchestrator.remote-workspace.v1", epoch: state === "changed_workspace" ? 4 : 3,
         snapshotId: reference.snapshotId, source: { kind: "empty" }, writerRunId: writerId, dirty: true,
         location: { environmentId: environment.id, leaseId: lease.id, providerLeaseId: lease.providerLeaseId, remoteCwd: "/work" } };
       await db.insert(executionWorkspaces).values({ id: workspaceId, companyId: input.companyId, sourceIssueId,
@@ -554,7 +554,7 @@ describe("durable task Retry admission", () => {
     }).returning();
     await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: input.issueId,
       nativePhase: "terminal_failure", errorCode: "execution_finalization_deadline_exceeded", runnerProfileJson: {
-        nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v3", state: "prepared",
+        nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v3", state: "prepared",
           descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
           workspaceId: input.observedRunId, leaseId: lease.id,
           providerLeaseId: state === "mismatched" ? randomUUID() : lease.providerLeaseId,
@@ -692,7 +692,7 @@ describe("durable task Retry admission", () => {
       ownerType: "board", cause: "native_workspace_sync_out_retry_exhausted", fingerprint: randomUUID(),
       nextAction: "Automatic recovery of saved work stopped after 1 attempts (last failure: allocation_ownership_ambiguous).",
       evidence: { runId: input.observedRunId, systemRecovery: previous,
-        workspaceRecovery: { schema: "paperclip.workspace-recovery.v1", runId: input.observedRunId, stage: "verifying_stop",
+        workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1", runId: input.observedRunId, stage: "verifying_stop",
           status: "blocked", attempt: 1, attemptLimit: 6, requestIds: [], retryable: true, message: "Retry recovery." },
         coordinatorAttempt: 1, originalFailureCode: "native_workspace_sync_out_failed",
         workspaceFinalizeAttempt: 3, previousWorkspaceRecovery: null },

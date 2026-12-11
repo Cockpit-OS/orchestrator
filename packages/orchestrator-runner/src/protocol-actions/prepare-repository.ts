@@ -40,7 +40,7 @@ export const prepareRepositoryAction = {
   "live": {
     "order": 83,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "prepare_repository",
       "version": 1,
       "title": "Prepare task repository",

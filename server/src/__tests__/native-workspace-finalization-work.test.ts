@@ -41,7 +41,7 @@ describe("workspace finalization scheduled lifecycle", () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), "workspace-finalization-work-"));
     process.env.WORKSPACE_OPERATION_LOG_BASE_PATH = join(root, "logs");
-    const external = resolveExternalTestDatabaseUrl("PAPERCLIP_WORKSPACE_FINALIZATION_WORK_TEST_DATABASE_URL");
+    const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_WORKSPACE_FINALIZATION_WORK_TEST_DATABASE_URL");
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("workspace-finalization-work-");
     db = createDb(external ?? temporary!.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Workspace finalization", issuePrefix: `WF${randomUUID().slice(0, 6)}` });
@@ -86,7 +86,7 @@ describe("workspace finalization scheduled lifecycle", () => {
     const runId = randomUUID(), issueId = randomUUID(), contractId = randomUUID(), sourceInstanceId = randomUUID();
     await db.insert(issues).values({ id: issueId, companyId, title: "Preserve completed work", status: "in_progress", assigneeAgentId: agentId });
     await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "workspace-worker-v1", risk: "standard",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "workspace-worker-v1", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "workspace-worker-v1", objective: "Finish", criteria: [{ id: "objective", requirement: "Complete the task" }] },
       canonicalSha256: contractId, createdByActorType: "system", createdByActorId: "test" });
@@ -135,8 +135,8 @@ describe("workspace finalization scheduled lifecycle", () => {
   });
   it.each(["restore", "worktree"])("honors %s suppression through the public heartbeat registration", async mode => {
     const binding = await seed(); await complete(binding);
-    const runtimeEnv = mode === "restore" ? { PAPERCLIP_DATABASE_RESTORE_IN_PROGRESS: "true" }
-      : { PAPERCLIP_IN_WORKTREE: "true", PAPERCLIP_INSTANCE_ID: "workspace-suppression-test" };
+    const runtimeEnv = mode === "restore" ? { ORCHESTRATOR_DATABASE_RESTORE_IN_PROGRESS: "true" }
+      : { ORCHESTRATOR_IN_WORKTREE: "true", ORCHESTRATOR_INSTANCE_ID: "workspace-suppression-test" };
     const settings = instanceSettingsService(db, { runtimeEnv });
     if (mode === "worktree") await settings.updateExperimental({ enableWorktreeRunExecution: false });
     const heartbeat = heartbeatService(db, { runtimeEnv });
@@ -374,7 +374,7 @@ describe("workspace finalization scheduled lifecycle", () => {
     const owner = { token: randomUUID(), hostname: "another-controller", pid: 1234, processStartedAt: new Date().toISOString(), worker: deployment };
     await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeWorkspaceFinalizationOwner: owner } }).where(eq(heartbeatRuns.id, binding.runId));
     const probe = vi.spyOn(platformProof, "requestWorkspaceWorkerStopProof").mockResolvedValueOnce({ status: "pending" })
-      .mockResolvedValue({ status: "verified", proof: { v: 1, iss: "paperclip-cloud", aud: "paperclip-workspace-worker-stop/v1",
+      .mockResolvedValue({ status: "verified", proof: { v: 1, iss: "orchestrator-cloud", aud: "orchestrator-workspace-worker-stop/v1",
         sub: "stack", runId: binding.runId, ownerToken: owner.token, worker: deployment, stopped: true, iat: 1, exp: 61 } });
     await start();
     expect(probe).toHaveBeenCalledOnce();
@@ -392,7 +392,7 @@ describe("workspace finalization scheduled lifecycle", () => {
     await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeWorkspaceFinalizationOwner: owner } }).where(eq(heartbeatRuns.id, binding.runId));
     await db.update(issues).set({ status: "done" }).where(eq(issues.id, binding.issueId));
     const probe = vi.spyOn(platformProof, "requestWorkspaceWorkerStopProof").mockResolvedValue({ status: "verified", proof: {
-      v: 1, iss: "paperclip-cloud", aud: "paperclip-workspace-worker-stop/v1", sub: "stack", runId: binding.runId,
+      v: 1, iss: "orchestrator-cloud", aud: "orchestrator-workspace-worker-stop/v1", sub: "stack", runId: binding.runId,
       ownerToken: owner.token, worker: deployment, stopped: true, iat: 1, exp: 61,
     } });
     await start(); await flush(); await quiet();

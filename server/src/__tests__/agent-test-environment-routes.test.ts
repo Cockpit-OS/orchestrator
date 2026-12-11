@@ -262,9 +262,9 @@ describe("agent test-environment route", () => {
         provider: "daytona",
         providerLeaseId: "provider-lease-1",
         metadata: {
-          remoteCwd: "/home/user/paperclip-workspace",
+          remoteCwd: "/home/user/orchestrator-workspace",
           sandboxId: "sandbox-1",
-          sandboxName: "paperclip-probe",
+          sandboxName: "orchestrator-probe",
           templateKind: "snapshot",
           templateRef: "snapshot-1",
         },
@@ -275,7 +275,7 @@ describe("agent test-environment route", () => {
       },
     });
     mockEnvironmentRuntime.realizeWorkspace.mockResolvedValue({
-      cwd: "/home/user/paperclip-workspace",
+      cwd: "/home/user/orchestrator-workspace",
     });
     mockResolveEnvironmentExecutionTarget.mockResolvedValue(null);
     testEnvironmentSpy.mockResolvedValue({
@@ -417,7 +417,7 @@ describe("agent test-environment route", () => {
       mockInstanceSettingsService.get.mockResolvedValue(settings);
       mockInstanceSettingsService.getExperimental.mockResolvedValue(settings.experimental);
       const response = await request(await createApp()).post("/api/companies/company-1/adapters/paperclip_runner/test-environment")
-        .send({ agentId: f.id, runner: "paperclip", environmentId: f.environmentId, adapterConfig: f.adapterConfig });
+        .send({ agentId: f.id, runner: "orchestrator", environmentId: f.environmentId, adapterConfig: f.adapterConfig });
       expect(response.status, JSON.stringify(response.body)).toBe(200);
       expect(probe).toHaveBeenCalledWith(expect.objectContaining({ executionTarget: null, environmentName: null,
         config: expect.objectContaining({ provider: "cursor_cloud" }) }));
@@ -429,8 +429,8 @@ describe("agent test-environment route", () => {
   });
 
   it.each([
-    { patch: { model: "" }, code: "paperclip_runner_cursor_cloud_model_required" },
-    { patch: { command: "untrusted" }, code: "paperclip_runner_cursor_cloud_config_invalid" },
+    { patch: { model: "" }, code: "orchestrator_runner_cursor_cloud_model_required" },
+    { patch: { command: "untrusted" }, code: "orchestrator_runner_cursor_cloud_config_invalid" },
   ])("returns a useful validation error before Computer or credential work for invalid native Cursor input ($code)", async ({ patch, code }) => {
     const app = await createApp();
     const response = await request(app).post("/api/companies/company-1/adapters/paperclip_runner/test-environment").send({
@@ -471,7 +471,7 @@ describe("agent test-environment route", () => {
   });
 
   it("accepts a managed Dot environment without allocating an idle sandbox", async () => {
-    vi.stubEnv("PAPERCLIP_PUBLIC_URL", "https://paperclip.example");
+    vi.stubEnv("ORCHESTRATOR_PUBLIC_URL", "https://orchestrator.example");
     mockInstanceSettingsService.getExperimental.mockResolvedValue({
       enableManagedSandboxOnly: false,
       enableOpenAiDot: true,
@@ -489,8 +489,8 @@ describe("agent test-environment route", () => {
   });
 
   it("fails the Cloud Dot check without a managed sandbox instead of probing the host", async () => {
-    vi.stubEnv("PAPERCLIP_PUBLIC_URL", "https://paperclip.example");
-    vi.stubEnv("PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN", "test-cloud");
+    vi.stubEnv("ORCHESTRATOR_PUBLIC_URL", "https://orchestrator.example");
+    vi.stubEnv("ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN", "test-cloud");
     mockInstanceSettingsService.getExperimental.mockResolvedValue({
       enableManagedSandboxOnly: false,
       enableOpenAiDot: true,
@@ -990,7 +990,7 @@ describe("agent test-environment route", () => {
     mockResolveEnvironmentExecutionTarget.mockResolvedValueOnce({
       kind: "remote",
       transport: "sandbox",
-      remoteCwd: "/home/user/paperclip-workspace",
+      remoteCwd: "/home/user/orchestrator-workspace",
       providerKey: "fake-plugin",
       runner: { execute: vi.fn() },
     });
@@ -1050,7 +1050,7 @@ describe("agent test-environment route", () => {
         code: "sandbox_test_identity",
         level: "info",
         message: 'Environment test identity for "Sandbox QA".',
-        detail: expect.stringContaining("paperclipLeaseId=lease-1"),
+        detail: expect.stringContaining("orchestratorLeaseId=lease-1"),
       }),
       expect.objectContaining({
         code: "external_test_hello_probe_passed",
@@ -1061,7 +1061,7 @@ describe("agent test-environment route", () => {
     expect(res.body.checks[0].detail).toContain("providerLeaseId=provider-lease-1");
     expect(res.body.checks[0].detail).toContain("provider=daytona");
     expect(res.body.checks[0].detail).toContain("sandboxId=sandbox-1");
-    expect(res.body.checks[0].detail).toContain("sandboxName=paperclip-probe");
+    expect(res.body.checks[0].detail).toContain("sandboxName=orchestrator-probe");
     expect(res.body.checks[0].detail).toContain("snapshotRef=snapshot-1");
     expect(mockReleaseRunLease).toHaveBeenCalledWith({
       environment: expect.objectContaining({ id: "11111111-1111-4111-8111-111111111111" }),
@@ -1107,7 +1107,7 @@ describe("agent test-environment route", () => {
     const sandboxExecutionTarget = {
       kind: "remote",
       transport: "sandbox",
-      remoteCwd: "/home/user/paperclip-workspace",
+      remoteCwd: "/home/user/orchestrator-workspace",
       providerKey: "fake-plugin",
       runner: { execute: vi.fn() },
     };
@@ -1122,7 +1122,7 @@ describe("agent test-environment route", () => {
         envVars: {
           CLAUDE_CODE_OAUTH_TOKEN: { type: "secret_ref", secretId: "secret-1" },
           FOO: { type: "plain", value: "env-foo" },
-          PAPERCLIP_API_KEY: { type: "plain", value: "must-not-flow" },
+          ORCHESTRATOR_API_KEY: { type: "plain", value: "must-not-flow" },
         },
       });
       mockResolveEnvironmentExecutionTarget.mockResolvedValueOnce(sandboxExecutionTarget);
@@ -1461,7 +1461,7 @@ describe("agent test-environment route", () => {
       mockResolveEnvironmentExecutionTarget.mockResolvedValueOnce({
         kind: "remote",
         transport: "sandbox",
-        remoteCwd: "/home/user/paperclip-workspace",
+        remoteCwd: "/home/user/orchestrator-workspace",
         providerKey: "fake-plugin",
         runner: { execute: vi.fn() },
       });

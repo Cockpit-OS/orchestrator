@@ -34,7 +34,7 @@ pub(crate) fn shutdown_receipt(
             return Err(invalid());
         }
         return Ok(json!({
-            "schema": "paperclip.cursor-cloud.stop-receipt.v1",
+            "schema": "orchestrator.cursor-cloud.stop-receipt.v1",
             "remoteStopped": true, "threadId": thread_id, "turnId": expected_turn_id,
             "remoteAgentId": remote_agent, "remoteRunId": Value::Null,
         }));
@@ -49,7 +49,7 @@ pub(crate) fn shutdown_receipt(
         return Err(invalid());
     }
     Ok(json!({
-        "schema": "paperclip.cursor-cloud.stop-receipt.v1",
+        "schema": "orchestrator.cursor-cloud.stop-receipt.v1",
         "remoteStopped": true, "threadId": thread_id, "turnId": expected_turn_id,
         "remoteAgentId": remote_agent, "remoteRunId": remote_run, "status": value["status"],
     }))
@@ -72,7 +72,7 @@ impl TerminalDelivery {
     pub(crate) fn parse(value: &Value, thread_id: &str) -> Result<Self, LocalRunnerError> {
         let invalid = || LocalRunnerError::invalid("Cursor Cloud terminal delivery is invalid");
         let delivery: Self = serde_json::from_value(value.clone()).map_err(|_| invalid())?;
-        if delivery.schema != "paperclip.cursor-cloud.terminal-delivery.v1"
+        if delivery.schema != "orchestrator.cursor-cloud.terminal-delivery.v1"
             || delivery.thread_id != thread_id
             || ![
                 &delivery.thread_id,

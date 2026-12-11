@@ -21,11 +21,11 @@ async function makeTempRoot(prefix: string): Promise<string> {
 }
 
 async function writeWorkspaceEnv(workspacePath: string, homeDir: string, instanceId: string): Promise<void> {
-  const envDir = path.join(workspacePath, ".paperclip");
+  const envDir = path.join(workspacePath, ".orchestrator");
   await fs.mkdir(envDir, { recursive: true });
   await fs.writeFile(
     path.join(envDir, ".env"),
-    `PAPERCLIP_HOME=${JSON.stringify(homeDir)}\nPAPERCLIP_INSTANCE_ID=${JSON.stringify(instanceId)}\n`,
+    `ORCHESTRATOR_HOME=${JSON.stringify(homeDir)}\nORCHESTRATOR_INSTANCE_ID=${JSON.stringify(instanceId)}\n`,
     "utf8",
   );
 }
@@ -82,7 +82,7 @@ afterEach(async () => {
 
 describe("worktree instance cleanup", () => {
   it("derives different instance IDs for distinct paths with the same normalized name", () => {
-    const parent = path.join(os.tmpdir(), "paperclip-instance-id-collision");
+    const parent = path.join(os.tmpdir(), "orchestrator-instance-id-collision");
     const plusPath = path.join(parent, "feature+cleanup");
     const dashPath = path.join(parent, "feature-cleanup");
 

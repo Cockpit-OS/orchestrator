@@ -62,8 +62,8 @@ describe.skipIf(!support.supported)("heartbeat runtime execution boundary", () =
   let home: string;
   beforeAll(async () => {
     home = await mkdtemp(join(tmpdir(), "orchestrator-runtime-execution-"));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    database = await startRecoveryPostgres("paperclip-runtime-execution");
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    database = await startRecoveryPostgres("orchestrator-runtime-execution");
     db = createDb(database.connectionString);
     await db.execute(sql`set client_min_messages = warning`);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
@@ -88,7 +88,7 @@ describe.skipIf(!support.supported)("heartbeat runtime execution boundary", () =
       taskPrompt: issue.title, workspace: { id: run.id, cwd: home, repoUrl: null, repoRef: null, branchName: null },
       normalizedSessionId: null, provider, runtimeContext: nativeRuntimeContextFixture(),
       dotBinding: { bindingId: randomUUID(), bindingGeneration: 1, companyId: company.id, agentId: agent.id, acceptByUnixMs: Date.now() + 60_000, expiresAtUnixMs: Date.now() + 120_000 },
-      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "paperclip.run-result.v1", contract: { revision: "1", objective: issue.title, criteria: [{ id: "output", requirement: issue.title }] } },
+      completionContract: { id: randomUUID(), sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "orchestrator.run-result.v1", contract: { revision: "1", objective: issue.title, criteria: [{ id: "output", requirement: issue.title }] } },
     }) : null;
     const input: HeartbeatRuntimeExecutionInput = {
       run, agent, options: {},
@@ -136,8 +136,8 @@ describe.skipIf(!support.supported)("heartbeat runtime execution boundary", () =
       const completion = buildNativeCompletionContract(issue, { revision: contract.revision });
       await db.insert(nativeRunFinalizations).values({ runId: run.id, companyId: run.companyId, issueId: issue.id, phase: "observed" });
       const execution: NativeExecutionInputV1 = {
-        schema: "paperclip.native-execution-input.v1", interactionResponses: [], credentialBindings: [], binding: { companyId: run.companyId, agentId: run.agentId, issueId: issue.id, runId: run.id, executionWorkspaceId: run.id },
-        completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1", contract: completion },
+        schema: "orchestrator.native-execution-input.v1", interactionResponses: [], credentialBindings: [], binding: { companyId: run.companyId, agentId: run.agentId, issueId: issue.id, runId: run.id, executionWorkspaceId: run.id },
+        completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1", contract: completion },
         provider: { kind: "codex", model: "test-model" },
         task: { identifier: issue.id, title: issue.title, description: null, prompt: "Local post-result fault", workMode: "standard" },
         workspace: { cwd: home, repoUrl: null, repoRef: null, branchName: null },
@@ -146,7 +146,7 @@ describe.skipIf(!support.supported)("heartbeat runtime execution boundary", () =
       input.runtime.nativeExecution = execution;
       input.runtime.nativeRunnerInstanceId = prepared.runnerInstanceId;
       input.workspace.nativeWorkspaceSync = { mode: "host_current", reference: {
-        schema: "paperclip.native-workspace-sync/v3", state: "prepared", descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
+        schema: "orchestrator.native-workspace-sync/v3", state: "prepared", descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
         workspaceId: run.id, leaseId: randomUUID(), providerLeaseId: "controlled-local", remoteCwd: home, resourceDisposition: null },
         restoreWorkspace: vi.fn(async () => {}), cleanup: vi.fn(async () => {}) };
       const diagnosticExpected = ["current", "stopped", "unknown-code", "permission", "io", "diagnostic-sink-failed"].includes(scenario);
@@ -298,8 +298,8 @@ describe.skipIf(!support.supported)("heartbeat runtime execution boundary", () =
     const completion = buildNativeCompletionContract(issue, { revision: contract.revision });
     await db.insert(nativeRunFinalizations).values({ runId: run.id, companyId: run.companyId, issueId: issue.id, phase: "observed" });
     input.runtime.nativeExecution = {
-      schema: "paperclip.native-execution-input.v1", interactionResponses: [], credentialBindings: [], binding: { companyId: run.companyId, agentId: run.agentId, issueId: issue.id, runId: run.id, executionWorkspaceId: run.id },
-      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1", contract: completion },
+      schema: "orchestrator.native-execution-input.v1", interactionResponses: [], credentialBindings: [], binding: { companyId: run.companyId, agentId: run.agentId, issueId: issue.id, runId: run.id, executionWorkspaceId: run.id },
+      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1", contract: completion },
       provider: { kind: "codex", model: "test-model" },
       task: { identifier: issue.id, title: issue.title, description: null, prompt: "Local runner settlement fault", workMode: "standard" },
       workspace: { cwd: home, repoUrl: null, repoRef: null, branchName: null },
@@ -372,8 +372,8 @@ describe.skipIf(!support.supported)("heartbeat runtime execution boundary", () =
     const completion = buildNativeCompletionContract(issue, { revision: contract.revision });
     await db.insert(nativeRunFinalizations).values({ runId: run.id, companyId: run.companyId, issueId: issue.id, phase: "observed" });
     input.runtime.nativeExecution = {
-      schema: "paperclip.native-execution-input.v1", interactionResponses: [], credentialBindings: [], binding: { companyId: run.companyId, agentId: run.agentId, issueId: issue.id, runId: run.id, executionWorkspaceId: run.id },
-      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1", contract: completion },
+      schema: "orchestrator.native-execution-input.v1", interactionResponses: [], credentialBindings: [], binding: { companyId: run.companyId, agentId: run.agentId, issueId: issue.id, runId: run.id, executionWorkspaceId: run.id },
+      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1", contract: completion },
       provider: { kind: "codex", model: "test-model" },
       task: { identifier: issue.id, title: issue.title, description: null, prompt: "Local post-result I/O fault", workMode: "standard" },
       workspace: { cwd: home, repoUrl: null, repoRef: null, branchName: null },
@@ -624,7 +624,7 @@ describe.skipIf(!support.supported)("heartbeat runtime execution boundary", () =
     });
     input.workspace.nativeWorkspaceSync = {
       mode: "host_current",
-      reference: { schema: "paperclip.native-workspace-sync/v3", state: "prepared",
+      reference: { schema: "orchestrator.native-workspace-sync/v3", state: "prepared",
         descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
         workspaceId: run.id, leaseId: randomUUID(), providerLeaseId: "sandbox", remoteCwd: "/workspace", resourceDisposition: null },
       restoreWorkspace: restore,
@@ -704,7 +704,7 @@ describe.skipIf(!support.supported)("heartbeat runtime execution boundary", () =
     const { input, run } = await fixture(true, provider);
     input.workspace.nativeWorkspaceSync = {
       mode: "host_current",
-      reference: { schema: "paperclip.native-workspace-sync/v3", state: "prepared",
+      reference: { schema: "orchestrator.native-workspace-sync/v3", state: "prepared",
         descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
         workspaceId: run.id, leaseId: randomUUID(), providerLeaseId: "sandbox", remoteCwd: "/workspace", resourceDisposition: "destroy" },
       restoreWorkspace: vi.fn(), cleanup: vi.fn(),

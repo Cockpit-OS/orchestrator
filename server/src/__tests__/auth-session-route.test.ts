@@ -37,11 +37,11 @@ function createDb() {
 }
 
 describe("actorMiddleware authenticated session profile", () => {
-  const originalCloudTenantToken = process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN;
+  const originalCloudTenantToken = process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN;
 
   afterEach(() => {
-    if (originalCloudTenantToken === undefined) delete process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN;
-    else process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN = originalCloudTenantToken;
+    if (originalCloudTenantToken === undefined) delete process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN;
+    else process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN = originalCloudTenantToken;
   });
 
   it("preserves the signed-in user name and email on the board actor", async () => {
@@ -79,7 +79,7 @@ describe("actorMiddleware authenticated session profile", () => {
   });
 
   it("trusts Cloud tenant identity headers and seeds board access", async () => {
-    process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN = "tenant-token";
+    process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN = "tenant-token";
     const inserts: Array<{ values: Record<string, unknown> }> = [];
     const db = {
       insert: vi.fn(() => {
@@ -121,14 +121,14 @@ describe("actorMiddleware authenticated session profile", () => {
 
     const res = await request(app)
       .get("/actor")
-      .set("x-paperclip-cloud-tenant-token", "tenant-token")
-      .set("x-paperclip-cloud-user-id", "global-user-1")
-      .set("x-paperclip-cloud-user-email", "owner@example.com")
-      .set("x-paperclip-cloud-user-name", "Stack Owner")
-      .set("x-paperclip-cloud-stack-id", "stack-alpha")
-      .set("x-paperclip-cloud-paperclip-company-id", "paperclip-stack-alpha")
-      .set("x-paperclip-cloud-paperclip-company-name", "Purple Rain")
-      .set("x-paperclip-cloud-stack-role", "owner");
+      .set("x-orchestrator-cloud-tenant-token", "tenant-token")
+      .set("x-orchestrator-cloud-user-id", "global-user-1")
+      .set("x-orchestrator-cloud-user-email", "owner@example.com")
+      .set("x-orchestrator-cloud-user-name", "Stack Owner")
+      .set("x-orchestrator-cloud-stack-id", "stack-alpha")
+      .set("x-orchestrator-cloud-orchestrator-company-id", "orchestrator-stack-alpha")
+      .set("x-orchestrator-cloud-orchestrator-company-name", "Purple Rain")
+      .set("x-orchestrator-cloud-stack-role", "owner");
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
@@ -155,7 +155,7 @@ describe("actorMiddleware authenticated session profile", () => {
   });
 
   it("lets the cloud tenant actor through assertCompanyAccess for a company it holds a membership row in", async () => {
-    process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN = "tenant-token";
+    process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN = "tenant-token";
     // A company created on the instance after provisioning (e.g. by a company
     // import) — the user has a real membership row, but it is not the stack's
     // seeded primary company.
@@ -211,11 +211,11 @@ describe("actorMiddleware authenticated session profile", () => {
     app.use(errorHandler);
 
     const cloudHeaders = {
-      "x-paperclip-cloud-tenant-token": "tenant-token",
-      "x-paperclip-cloud-user-id": "global-user-1",
-      "x-paperclip-cloud-user-email": "owner@example.com",
-      "x-paperclip-cloud-stack-id": "stack-alpha",
-      "x-paperclip-cloud-stack-role": "member",
+      "x-orchestrator-cloud-tenant-token": "tenant-token",
+      "x-orchestrator-cloud-user-id": "global-user-1",
+      "x-orchestrator-cloud-user-email": "owner@example.com",
+      "x-orchestrator-cloud-stack-id": "stack-alpha",
+      "x-orchestrator-cloud-stack-role": "member",
     };
 
     // Reads and writes both reach the imported company through the real
@@ -233,7 +233,7 @@ describe("actorMiddleware authenticated session profile", () => {
   });
 
   it("repairs a legacy machine company name from the trusted human-name header", async () => {
-    process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN = "tenant-token";
+    process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN = "tenant-token";
     const updates: Array<Record<string, unknown>> = [];
     const activities: Array<Record<string, unknown>> = [];
     const insertChain = {
@@ -257,7 +257,7 @@ describe("actorMiddleware authenticated session profile", () => {
     };
     const db = {
       select: vi.fn(() => createSelectChain(table => table === companies
-        ? [{ name: "paperclip-stack-purple-rain" }] : [])),
+        ? [{ name: "orchestrator-stack-purple-rain" }] : [])),
       insert: vi.fn((table: unknown) => {
         if (table !== activityLog) return insertChain;
         return {
@@ -291,16 +291,16 @@ describe("actorMiddleware authenticated session profile", () => {
 
     const res = await request(app)
       .get("/actor")
-      .set("x-paperclip-cloud-tenant-token", "tenant-token")
-      .set("x-paperclip-cloud-user-id", "global-user-1")
-      .set("x-paperclip-cloud-user-email", "owner@example.com")
-      .set("x-paperclip-cloud-stack-id", "stack-purple-rain")
+      .set("x-orchestrator-cloud-tenant-token", "tenant-token")
+      .set("x-orchestrator-cloud-user-id", "global-user-1")
+      .set("x-orchestrator-cloud-user-email", "owner@example.com")
+      .set("x-orchestrator-cloud-stack-id", "stack-purple-rain")
       .set(
-        "x-paperclip-cloud-paperclip-company-id",
-        "paperclip-stack-purple-rain",
+        "x-orchestrator-cloud-orchestrator-company-id",
+        "orchestrator-stack-purple-rain",
       )
-      .set("x-paperclip-cloud-paperclip-company-name", "Purple Rain")
-      .set("x-paperclip-cloud-stack-role", "owner");
+      .set("x-orchestrator-cloud-orchestrator-company-name", "Purple Rain")
+      .set("x-orchestrator-cloud-stack-role", "owner");
 
     expect(res.status).toBe(200);
     expect(updates).toHaveLength(1);
@@ -314,7 +314,7 @@ describe("actorMiddleware authenticated session profile", () => {
         entityType: "company",
         details: expect.objectContaining({
           reason: "legacy_machine_name_repair",
-          previousName: "paperclip-stack-purple-rain",
+          previousName: "orchestrator-stack-purple-rain",
           name: "Purple Rain",
         }),
       }),
@@ -322,7 +322,7 @@ describe("actorMiddleware authenticated session profile", () => {
   });
 
   it("purges a stale instance_admin row so the session path stops elevating the cloud-tenant user", async () => {
-    process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN = "tenant-token";
+    process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN = "tenant-token";
     // Simulates a deployment that previously ran the pre-hardening cloud_tenant
     // path: instance_user_roles still holds an instance_admin row for the
     // tenant user, who can also resolve a BetterAuth session for the same id.
@@ -377,11 +377,11 @@ describe("actorMiddleware authenticated session profile", () => {
     // One trusted-header authentication purges the stale grant.
     const cloud = await request(app)
       .get("/actor")
-      .set("x-paperclip-cloud-tenant-token", "tenant-token")
-      .set("x-paperclip-cloud-user-id", "global-user-1")
-      .set("x-paperclip-cloud-user-email", "owner@example.com")
-      .set("x-paperclip-cloud-stack-id", "stack-alpha")
-      .set("x-paperclip-cloud-stack-role", "owner");
+      .set("x-orchestrator-cloud-tenant-token", "tenant-token")
+      .set("x-orchestrator-cloud-user-id", "global-user-1")
+      .set("x-orchestrator-cloud-user-email", "owner@example.com")
+      .set("x-orchestrator-cloud-stack-id", "stack-alpha")
+      .set("x-orchestrator-cloud-stack-role", "owner");
     expect(cloud.body).toMatchObject({ source: "cloud_tenant", isInstanceAdmin: false });
     expect(state.staleInstanceAdminRow).toBe(false);
 
@@ -398,12 +398,12 @@ describe("actorMiddleware authenticated session profile", () => {
 describe("Cloud tenant company naming", () => {
   const ids = {
     companyId: "11111111-1111-4111-8111-111111111111",
-    paperclipCompanyId: "paperclip-stack-purple-rain",
+    orchestratorCompanyId: "orchestrator-stack-purple-rain",
   };
 
   it.each([
-    "paperclip-stack-purple-rain",
-    "stack-purple-rain Paperclip",
+    "orchestrator-stack-purple-rain",
+    "stack-purple-rain Orchestrator",
     ids.companyId,
   ])("repairs the known-bad machine name %s", (name) => {
     expect(isKnownBadCloudCompanyName(name, ids)).toBe(true);
@@ -411,15 +411,15 @@ describe("Cloud tenant company naming", () => {
 
   it.each([
     "Purple Rain",
-    "Paperclip Stack Purple Rain",
-    "The Purple Rain Paperclip",
+    "Orchestrator Stack Purple Rain",
+    "The Purple Rain Orchestrator",
   ])("preserves the genuine company name %s", (name) => {
     expect(isKnownBadCloudCompanyName(name, ids)).toBe(false);
   });
 
   it("humanizes the stack slug for old harnesses without a name header", () => {
     expect(humanizeCloudStackSlug("stack-purple-rain")).toBe("Purple Rain");
-    expect(humanizeCloudStackSlug("paperclip-stack-purple-rain")).toBe(
+    expect(humanizeCloudStackSlug("orchestrator-stack-purple-rain")).toBe(
       "Purple Rain",
     );
   });

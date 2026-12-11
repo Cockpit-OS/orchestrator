@@ -130,7 +130,7 @@ describe("shared Runner execution driver", () => {
     const prepare = vi.fn();
     const driver = createNativeRunnerExecutionDriver({
       target: ssh, binding, prepareRemote: prepare, runnerPublicUrl: "wss://core.example",
-      runnerCaBundlePath: "/nonexistent/paperclip-runner-test-ca.pem",
+      runnerCaBundlePath: "/nonexistent/orchestrator-runner-test-ca.pem",
     });
     await expect(driver.controlPlaneRegistration!(authority)).rejects.toThrow("runner_direct_wss_failed");
     expect(prepare).not.toHaveBeenCalled();

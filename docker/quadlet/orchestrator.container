@@ -1,0 +1,23 @@
+[Unit]
+Description=Orchestrator AI Agent Orchestrator
+Requires=orchestrator-db.service
+After=orchestrator-db.service
+
+[Container]
+Image=orchestrator-local
+ContainerName=orchestrator
+Pod=orchestrator.pod
+Volume=%h/.local/share/orchestrator:/orchestrator:Z
+Environment=HOST=0.0.0.0
+Environment=ORCHESTRATOR_HOME=/orchestrator
+Environment=ORCHESTRATOR_DEPLOYMENT_MODE=authenticated
+Environment=ORCHESTRATOR_DEPLOYMENT_EXPOSURE=private
+Environment=ORCHESTRATOR_PUBLIC_URL=http://localhost:3100
+EnvironmentFile=%h/.config/containers/systemd/orchestrator.env
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

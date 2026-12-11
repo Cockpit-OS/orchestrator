@@ -15,7 +15,7 @@ export function createRepositoryTrustFixture(acquisition: { managedAuth: Mock; m
   let db: ReturnType<typeof createDb>;
   let root: string;
   async function setup() {
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     database = await startEmbeddedPostgresTestDatabase("orchestrator-repository-trust-");
     db = createDb(database.connectionString);
     root = await mkdtemp(path.join(tmpdir(), "orchestrator-repository-trust-"));

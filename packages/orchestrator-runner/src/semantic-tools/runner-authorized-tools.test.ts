@@ -15,7 +15,7 @@ function definition(
     inputSchema: { type: "object" },
     outputSchema: { type: "object" },
     annotations: {
-      semanticContract: "paperclip.semantic-action.v1",
+      semanticContract: "orchestrator.semantic-action.v1",
       version: 1,
       placement: "always",
       effect: "read",
@@ -81,6 +81,6 @@ describe("runner authorized tool projection", () => {
         definition("get_task_context"),
         definition("get_task_context"),
       ]),
-    ).toThrow("paperclip_runner_authorized_tools_invalid");
+    ).toThrow("orchestrator_runner_authorized_tools_invalid");
   });
 });

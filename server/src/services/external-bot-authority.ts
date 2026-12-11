@@ -19,7 +19,7 @@ export async function authorizeExternalBotBinding(db: Db, principal: McpPrincipa
   requireReady?: boolean; allowPaused?: boolean; provider?: "openai_dot" | "grok_bot";
 } = {}) {
   const requireReady = options.requireReady ?? true;
-  if (principal.grant.purpose !== "agent" || !principal.grant.scopes.includes("paperclip:agent")) {
+  if (principal.grant.purpose !== "agent" || !principal.grant.scopes.includes("orchestrator:agent")) {
     throw new McpOAuthError("access_denied", "Use a dedicated external-agent connection.", 403);
   }
   const [binding] = await db.select().from(dotAgentBindings).where(and(eq(dotAgentBindings.grantId, principal.grant.id),

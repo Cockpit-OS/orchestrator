@@ -133,7 +133,7 @@ export async function readControllerRecoverySnapshot(db: Db, binding: RecoveryBi
 export async function createControllerRecoveryObserver(configPath: string, binding: RecoveryBinding) {
   const config = orchestratorConfigSchema.parse(JSON.parse(await readFile(configPath, "utf8")));
   const url = config.database.mode === "postgres" ? config.database.connectionString
-    : `postgres://paperclip:paperclip@127.0.0.1:${config.database.embeddedPostgresPort}/paperclip`;
+    : `postgres://orchestrator:orchestrator@127.0.0.1:${config.database.embeddedPostgresPort}/orchestrator`;
   if (!url) throw new Error("Qualification database is unavailable");
   const db = createDb(url);
   let before: RecoverySnapshot | undefined;

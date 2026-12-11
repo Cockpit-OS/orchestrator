@@ -53,7 +53,7 @@ vi.mock("../services/heartbeat/run-preparation.js", async (importOriginal) => {
   };
 });
 
-const externalTestDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL?.trim();
+const externalTestDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL?.trim();
 const embeddedPostgresSupport = externalTestDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 const ADAPTER = "tree_pause_resume_test";

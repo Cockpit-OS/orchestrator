@@ -88,7 +88,7 @@ fn input_resolution(option_id: &str) -> serde_json::Value {
     json!({
         "action":"submit",
         "response":{
-            "schema":"paperclip.question_response.v1",
+            "schema":"orchestrator.question_response.v1",
             "answers":{"target":{"selectedOptionIds":[option_id]}}
         }
     })

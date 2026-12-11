@@ -42,15 +42,15 @@ it.each(["confirmation", "checkbox"] as const)("ships a native %s recipe accepte
 if (!support.supported) console.warn(`Skipping first-task admission database tests: ${support.reason}`);
 describe.skipIf(!support.supported)("onboarding first-task execution admission", () => {
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
-  const originalSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
+  const originalSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
   beforeAll(async () => {
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID();
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID();
     server = await startRunnerApiTestServer({ humanSessions: true });
   }, 60_000);
   afterAll(async () => {
     await server?.close();
-    if (originalSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET;
-    else process.env.PAPERCLIP_AGENT_JWT_SECRET = originalSecret;
+    if (originalSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+    else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = originalSecret;
   });
 
   const fixture = async () => {
@@ -414,7 +414,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
     const { interaction } = await f.authority.execute({ tool: "request_human_input", callId: randomUUID(), arguments: {
       idempotencyKey: "first-task-proposal-1", interactionKind: "questions", title: "Approve child task",
       prompt: "I propose exactly one child task and will wait for approval.", continuationPolicy: "wake_assignee",
-      payload: { questionSet: { schema: "paperclip.question_set.v1", questions: [{ id: "approve_child_task",
+      payload: { questionSet: { schema: "orchestrator.question_set.v1", questions: [{ id: "approve_child_task",
         prompt: 'Approve exactly one child task named "Approved child"?', required: true, answerMode: "single_select",
         options: [{ id: "approve", label: "Approve" }, { id: "revise", label: "Revise" }] }] } },
     } }) as { interaction: { id: string; kind: string } };
@@ -470,7 +470,7 @@ describe.skipIf(!support.supported)("onboarding first-task execution admission",
     expect(wakes).toHaveLength(1);
     expect(wakes[0]).toMatchObject({ agentId: f.agentId, requestedByActorType: "user", requestedByActorId: f.responsibleUserId,
       payload: { issueId: f.issueId, interactionId: interaction.id, interactionStatus: "rejected",
-        paperclipAgentMessage: { text: "Please revise the proposed scope.", source: "interaction_rejection" } } });
+        orchestratorAgentMessage: { text: "Please revise the proposed scope.", source: "interaction_rejection" } } });
     // The fixture disables execution: observe the real durable wake, not a model call.
     expect((await server.db.select().from(heartbeatRuns).where(eq(heartbeatRuns.companyId, f.companyId))).map(run => run.id)).toEqual([f.runId]);
     await expect(create(f)).rejects.toThrow(/proposal.*accept/i);

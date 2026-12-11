@@ -102,7 +102,7 @@ function createContext(
       CURSOR_API_KEY: "cursor-secret",
       EXTRA_FLAG: "1",
     },
-    repoUrl: "https://github.com/paperclipai/paperclip.git",
+    repoUrl: "https://github.com/Cockpit-OS/orchestrator.git",
     repoStartingRef: "main",
     runtimeEnvType: "cloud",
     promptTemplate: "Do the work for {{agent.name}}",
@@ -120,7 +120,7 @@ function createContext(
     runtime,
     config,
     context,
-    authToken: "paperclip-run-jwt",
+    authToken: "orchestrator-run-jwt",
     onLog: async (stream, chunk) => {
       logs.push({ stream, chunk });
     },
@@ -153,7 +153,7 @@ describe("cursor_cloud execute", () => {
     ctx.context = {
       ...ctx.context,
       conversationMode: true,
-      paperclipTaskMarkdown: directive,
+      orchestratorTaskMarkdown: directive,
       paperclipWake: {
         reason: "issue_commented",
         issue: { id: "issue-1", workMode: "planning", status: "in_progress" },
@@ -191,14 +191,14 @@ describe("cursor_cloud execute", () => {
     createMock.mockResolvedValue(sdkAgent);
     const ctx = createContext();
     const description = "start " + "context ".repeat(25_000) + " end";
-    ctx.config.env = { CURSOR_API_KEY: "cursor-secret", PAPERCLIP_WAKE_PAYLOAD_JSON: description };
+    ctx.config.env = { CURSOR_API_KEY: "cursor-secret", ORCHESTRATOR_WAKE_PAYLOAD_JSON: description };
     ctx.context.paperclipWake = {
       reason: "issue_assigned",
       issue: { id: "issue-1", description },
     };
     const result = await execute(ctx);
     expect(result.exitCode).toBe(0);
-    expect(createMock.mock.calls[0]?.[0]?.cloud?.envVars).not.toHaveProperty("PAPERCLIP_WAKE_PAYLOAD_JSON");
+    expect(createMock.mock.calls[0]?.[0]?.cloud?.envVars).not.toHaveProperty("ORCHESTRATOR_WAKE_PAYLOAD_JSON");
     expect(sdkAgent.send.mock.calls[0]?.[0]).toContain(description);
   });
 
@@ -225,23 +225,23 @@ describe("cursor_cloud execute", () => {
     expect(getRunMock).not.toHaveBeenCalled();
     expect(createMock.mock.calls[0]?.[0]).toMatchObject({
       apiKey: "cursor-secret",
-      name: "Paperclip Cursor Cloud Agent",
+      name: "Orchestrator Cursor Cloud Agent",
       model: { id: "gpt-5.4" },
       cloud: {
         env: { type: "cloud" },
-        repos: [{ url: "https://github.com/paperclipai/paperclip.git", startingRef: "main" }],
+        repos: [{ url: "https://github.com/Cockpit-OS/orchestrator.git", startingRef: "main" }],
       },
     });
     expect(createMock.mock.calls[0]?.[0]?.cloud?.envVars).toMatchObject({
       EXTRA_FLAG: "1",
-      PAPERCLIP_RUN_ID: "run-heartbeat-1",
-      PAPERCLIP_TASK_ID: "issue-1",
-      PAPERCLIP_WAKE_REASON: "issue_commented",
-      PAPERCLIP_API_KEY: "paperclip-run-jwt",
+      ORCHESTRATOR_RUN_ID: "run-heartbeat-1",
+      ORCHESTRATOR_TASK_ID: "issue-1",
+      ORCHESTRATOR_WAKE_REASON: "issue_commented",
+      ORCHESTRATOR_API_KEY: "orchestrator-run-jwt",
     });
     // When a run JWT is present the callback URL is retained so the worker can
     // authenticate its Orchestrator API calls.
-    expect(createMock.mock.calls[0]?.[0]?.cloud?.envVars).toHaveProperty("PAPERCLIP_API_URL");
+    expect(createMock.mock.calls[0]?.[0]?.cloud?.envVars).toHaveProperty("ORCHESTRATOR_API_URL");
     expect(createMock.mock.calls[0]?.[0]?.cloud?.envVars).not.toHaveProperty("CURSOR_API_KEY");
 
     expect(result).toMatchObject({
@@ -255,7 +255,7 @@ describe("cursor_cloud execute", () => {
         latestRunId: "run-123",
         runtime: "cloud",
         envType: "cloud",
-        repos: [{ url: "https://github.com/paperclipai/paperclip.git", startingRef: "main" }],
+        repos: [{ url: "https://github.com/Cockpit-OS/orchestrator.git", startingRef: "main" }],
       },
     });
     expect(ctx.logs.map((entry) => entry.chunk)).toEqual(
@@ -279,23 +279,23 @@ describe("cursor_cloud execute", () => {
     const ctx = createContext({ agentIdentity: identity });
     ctx.config.env = {
       CURSOR_API_KEY: "cursor-secret",
-      PAPERCLIP_AGENT_KEY_ID: "configured-override",
-      PAPERCLIP_AGENT_PRIVATE_KEY: "configured-override",
-      paperclip_agent_private_key: "configured-override",
+      ORCHESTRATOR_AGENT_KEY_ID: "configured-override",
+      ORCHESTRATOR_AGENT_PRIVATE_KEY: "configured-override",
+      orchestrator_agent_private_key: "configured-override",
     };
 
     await execute(ctx);
 
     const env = createMock.mock.calls[0]?.[0]?.cloud?.envVars;
     expect(env).toMatchObject({
-      PAPERCLIP_AGENT_KEY_ID: identity.keyId,
-      PAPERCLIP_AGENT_PUBLIC_KEY: identity.publicKeyPem,
-      PAPERCLIP_AGENT_PRIVATE_KEY: identity.privateKeyPem,
+      ORCHESTRATOR_AGENT_KEY_ID: identity.keyId,
+      ORCHESTRATOR_AGENT_PUBLIC_KEY: identity.publicKeyPem,
+      ORCHESTRATOR_AGENT_PRIVATE_KEY: identity.privateKeyPem,
     });
-    expect(env).not.toHaveProperty("paperclip_agent_private_key");
+    expect(env).not.toHaveProperty("orchestrator_agent_private_key");
     const challenge = Buffer.from("managed cloud identity");
     expect(verify(null, challenge, identity.publicKeyPem,
-      sign(null, challenge, env.PAPERCLIP_AGENT_PRIVATE_KEY))).toBe(true);
+      sign(null, challenge, env.ORCHESTRATOR_AGENT_PRIVATE_KEY))).toBe(true);
     const privateBody = identity.privateKeyPem.split("\n")[1];
     expect(JSON.stringify([ctx.meta, ctx.logs, sdkAgent.send.mock.calls])).not.toContain(privateBody);
   });
@@ -351,14 +351,14 @@ describe("cursor_cloud execute", () => {
     await execute(ctx);
 
     const envVars = (createMock.mock.calls[0]?.[0]?.cloud?.envVars ?? {}) as Record<string, string>;
-    expect(envVars).not.toHaveProperty("PAPERCLIP_API_KEY");
-    expect(envVars).not.toHaveProperty("PAPERCLIP_API_URL");
-    expect(envVars).not.toHaveProperty("PAPERCLIP_API_BRIDGE_MODE");
+    expect(envVars).not.toHaveProperty("ORCHESTRATOR_API_KEY");
+    expect(envVars).not.toHaveProperty("ORCHESTRATOR_API_URL");
+    expect(envVars).not.toHaveProperty("ORCHESTRATOR_API_BRIDGE_MODE");
     // Informational Orchestrator env (non-credential) still flows through.
     expect(envVars).toMatchObject({
-      PAPERCLIP_RUN_ID: "run-heartbeat-1",
-      PAPERCLIP_AGENT_ID: "agent-1",
-      PAPERCLIP_COMPANY_ID: "company-1",
+      ORCHESTRATOR_RUN_ID: "run-heartbeat-1",
+      ORCHESTRATOR_AGENT_ID: "agent-1",
+      ORCHESTRATOR_COMPANY_ID: "company-1",
     });
   });
 
@@ -377,7 +377,7 @@ describe("cursor_cloud execute", () => {
           latestRunId: "run-previous",
           runtime: "cloud",
           envType: "cloud",
-          repos: [{ url: "https://github.com/paperclipai/paperclip.git", startingRef: "main" }],
+          repos: [{ url: "https://github.com/Cockpit-OS/orchestrator.git", startingRef: "main" }],
         },
       },
     });
@@ -437,7 +437,7 @@ describe("cursor_cloud execute", () => {
           latestRunId: "run-attached",
           runtime: "cloud",
           envType: "cloud",
-          repos: [{ url: "https://github.com/paperclipai/paperclip.git", startingRef: "main" }],
+          repos: [{ url: "https://github.com/Cockpit-OS/orchestrator.git", startingRef: "main" }],
         },
       },
     });
@@ -469,7 +469,7 @@ describe("cursor_cloud execute", () => {
     expect(ctx.meta[0]?.context).toMatchObject({
       cursorCloud: {
         canReuseSession: true,
-        repoUrl: "https://github.com/paperclipai/paperclip.git",
+        repoUrl: "https://github.com/Cockpit-OS/orchestrator.git",
       },
     });
   });
@@ -499,7 +499,7 @@ describe("cursor_cloud execute", () => {
     const result = await execute(createContext());
 
     expect(result.exitCode).toBe(1);
-    expect(result.errorMessage).toContain("Cursor's GitHub integration can access https://github.com/paperclipai/paperclip.git");
+    expect(result.errorMessage).toContain("Cursor's GitHub integration can access https://github.com/Cockpit-OS/orchestrator.git");
     expect(result.errorMessage).toContain("https://cursor.com/dashboard/cloud-agents");
     expect(sdkAgent.send).toHaveBeenCalledTimes(1);
   });

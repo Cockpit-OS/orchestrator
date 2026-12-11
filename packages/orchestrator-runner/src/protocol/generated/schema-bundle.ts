@@ -2,7 +2,7 @@
 
 export const authCredentialsSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/auth-credentials.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/auth-credentials.schema.json",
   "title": "PRP credential update notification",
   "description": "Content-free evidence of changed credentials for the harness-auth binding in this normalized session. Credential-store detection does not prove an OAuth refresh succeeded.",
   "type": "object",
@@ -15,7 +15,7 @@ export const authCredentialsSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.auth.credentials.updated.v1"
+      "const": "orchestrator.auth.credentials.updated.v1"
     },
     "provider": {
       "type": "string",
@@ -46,7 +46,7 @@ export const authCredentialsSchema = {
 
 export const identitySchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/identity.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/identity.schema.json",
   "title": "PRP identity graph",
   "type": "object",
   "required": [
@@ -101,7 +101,7 @@ export const identitySchema = {
 
 export const capabilitiesSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/capabilities.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/capabilities.schema.json",
   "title": "PRP negotiated capabilities",
   "type": "object",
   "required": [
@@ -282,7 +282,7 @@ export const capabilitiesSchema = {
 
 export const capabilitiesV2Schema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v2/capabilities.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v2/capabilities.schema.json",
   "title": "PRP v2 negotiated capabilities",
   "type": "object",
   "required": [
@@ -347,7 +347,7 @@ export const capabilitiesV2Schema = {
       "type": "boolean"
     },
     "sessionGoals": {
-      "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
+      "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
     },
     "unsupported": {
       "type": "array",
@@ -363,7 +363,7 @@ export const capabilitiesV2Schema = {
 
 export const capabilitiesV3Schema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v3/capabilities.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v3/capabilities.schema.json",
   "title": "PRP v3 negotiated capabilities",
   "type": "object",
   "required": [
@@ -428,7 +428,7 @@ export const capabilitiesV3Schema = {
       "type": "boolean"
     },
     "sessionGoals": {
-      "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
+      "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
     },
     "unsupported": {
       "type": "array",
@@ -447,7 +447,7 @@ export const capabilitiesV3Schema = {
 
 export const commandSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/command.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/command.schema.json",
   "title": "PRP runner command",
   "type": "object",
   "required": [
@@ -541,7 +541,7 @@ export const commandSchema = {
 
 export const commandV2Schema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v2/command.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v2/command.schema.json",
   "title": "PRP v2 runner command",
   "type": "object",
   "required": [
@@ -682,7 +682,7 @@ export const commandV2Schema = {
 
 export const commandV3Schema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v3/command.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v3/command.schema.json",
   "title": "PRP v3 runner command",
   "type": "object",
   "required": [
@@ -1137,7 +1137,7 @@ export const commandV3Schema = {
                     "maxLength": 240
                   },
                   "questionSet": {
-                    "$ref": "https://paperclip.dev/schemas/prp/v1/question-set.schema.json"
+                    "$ref": "https://orchestrator.dev/schemas/prp/v1/question-set.schema.json"
                   }
                 },
                 "required": [
@@ -1206,7 +1206,7 @@ export const commandV3Schema = {
 
 export const providerDescriptorSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/provider-descriptor.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/provider-descriptor.schema.json",
   "title": "PRP provider runtime descriptor",
   "type": "object",
   "required": [
@@ -1816,7 +1816,7 @@ export const providerDescriptorSchema = {
 
 export const providerEventSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json",
   "title": "Provider-neutral runner activity payload",
   "oneOf": [
     {
@@ -1907,7 +1907,7 @@ export const providerEventSchema = {
     },
     "plan": {
       "type": "object",
-      "description": "A complete provider-authored within-turn checklist snapshot. Consumers replace the prior snapshot with the same planId in PRP sourceSeq order; this is not Paperclip's durable Plan document.",
+      "description": "A complete provider-authored within-turn checklist snapshot. Consumers replace the prior snapshot with the same planId in PRP sourceSeq order; this is not Orchestrator's durable Plan document.",
       "required": [
         "schema",
         "planId",
@@ -1918,7 +1918,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.plan.updated.v1"
+          "const": "orchestrator.plan.updated.v1"
         },
         "planId": {
           "$ref": "#/$defs/id"
@@ -1985,7 +1985,7 @@ export const providerEventSchema = {
     },
     "planProposal": {
       "type": "object",
-      "description": "A provider-authored proposed plan document awaiting human approval (Codex plan item, Claude ExitPlanMode). Paperclip may synchronize a completed proposal into the issue's durable Plan document; it is distinct from the within-turn plan.updated checklist.",
+      "description": "A provider-authored proposed plan document awaiting human approval (Codex plan item, Claude ExitPlanMode). Orchestrator may synchronize a completed proposal into the issue's durable Plan document; it is distinct from the within-turn plan.updated checklist.",
       "required": [
         "schema",
         "proposalId",
@@ -1995,7 +1995,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.plan.proposed.v1"
+          "const": "orchestrator.plan.proposed.v1"
         },
         "proposalId": {
           "$ref": "#/$defs/id"
@@ -2034,7 +2034,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.tool.execution.v1"
+          "const": "orchestrator.tool.execution.v1"
         },
         "executionId": {
           "$ref": "#/$defs/id"
@@ -2213,7 +2213,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.research.v1"
+          "const": "orchestrator.research.v1"
         },
         "researchId": {
           "$ref": "#/$defs/id"
@@ -2285,7 +2285,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.delegation.v1"
+          "const": "orchestrator.delegation.v1"
         },
         "delegationId": {
           "$ref": "#/$defs/id"
@@ -2382,7 +2382,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.model.route_changed.v1"
+          "const": "orchestrator.model.route_changed.v1"
         },
         "routeId": {
           "$ref": "#/$defs/id"
@@ -2427,7 +2427,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.model.verification.v1"
+          "const": "orchestrator.model.verification.v1"
         },
         "verificationId": {
           "$ref": "#/$defs/id"
@@ -2468,7 +2468,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.context.compacted.v1"
+          "const": "orchestrator.context.compacted.v1"
         },
         "compactionId": {
           "$ref": "#/$defs/id"
@@ -2512,7 +2512,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.artifact.viewed.v1"
+          "const": "orchestrator.artifact.viewed.v1"
         },
         "artifactId": {
           "$ref": "#/$defs/id"
@@ -2546,7 +2546,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.artifact.generated.v1"
+          "const": "orchestrator.artifact.generated.v1"
         },
         "artifactId": {
           "$ref": "#/$defs/id"
@@ -2593,7 +2593,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.review.mode_changed.v1"
+          "const": "orchestrator.review.mode_changed.v1"
         },
         "reviewId": {
           "$ref": "#/$defs/id"
@@ -2624,7 +2624,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.hook.v1"
+          "const": "orchestrator.hook.v1"
         },
         "hookId": {
           "$ref": "#/$defs/id"
@@ -2705,7 +2705,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.memory.citation.v1"
+          "const": "orchestrator.memory.citation.v1"
         },
         "citationId": {
           "$ref": "#/$defs/id"
@@ -2741,7 +2741,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.safety.review.v1"
+          "const": "orchestrator.safety.review.v1"
         },
         "reviewId": {
           "$ref": "#/$defs/id"
@@ -2838,7 +2838,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.terminal.input_sent.v1"
+          "const": "orchestrator.terminal.input_sent.v1"
         },
         "executionId": {
           "$ref": "#/$defs/id"
@@ -2876,7 +2876,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.wait.v1"
+          "const": "orchestrator.wait.v1"
         },
         "waitId": {
           "$ref": "#/$defs/id"
@@ -2928,7 +2928,7 @@ export const providerEventSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.provider.notice.v1"
+          "const": "orchestrator.provider.notice.v1"
         },
         "noticeId": {
           "$ref": "#/$defs/id"
@@ -3029,8 +3029,8 @@ export const providerEventSchema = {
 
 export const workspaceDiffSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/workspace-diff.schema.json",
-  "title": "Paperclip workspace diff",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/workspace-diff.schema.json",
+  "title": "Orchestrator workspace diff",
   "type": "object",
   "required": [
     "schema",
@@ -3044,7 +3044,7 @@ export const workspaceDiffSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.workspace.diff.v1"
+      "const": "orchestrator.workspace.diff.v1"
     },
     "changeSetId": {
       "type": "string",
@@ -3181,8 +3181,8 @@ export const workspaceDiffSchema = {
 
 export const workspaceFileReferenceSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/workspace-file-reference.schema.json",
-  "title": "Paperclip workspace file reference",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/workspace-file-reference.schema.json",
+  "title": "Orchestrator workspace file reference",
   "type": "object",
   "required": [
     "schema",
@@ -3199,7 +3199,7 @@ export const workspaceFileReferenceSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.workspace.file_reference.v1"
+      "const": "orchestrator.workspace.file_reference.v1"
     },
     "referenceId": {
       "type": "string",
@@ -3272,7 +3272,7 @@ export const workspaceFileReferenceSchema = {
 
 export const semanticToolSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/semantic-tool.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/semantic-tool.schema.json",
   "title": "PRP provider-neutral semantic tool envelope",
   "type": "object",
   "required": [
@@ -3560,7 +3560,7 @@ export const semanticToolSchema = {
 
 export const usageSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/usage.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/usage.schema.json",
   "title": "PRP provider usage receipt",
   "type": "object",
   "required": [
@@ -3744,7 +3744,7 @@ export const usageSchema = {
 
 export const stopReasonSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/stop-reason.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/stop-reason.schema.json",
   "title": "PRP terminal stop reason receipt",
   "type": "object",
   "required": [
@@ -3850,7 +3850,7 @@ export const stopReasonSchema = {
 
 export const terminalSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/terminal.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/terminal.schema.json",
   "title": "PRP run terminal state",
   "type": "object",
   "required": [
@@ -3895,7 +3895,7 @@ export const terminalSchema = {
       "minLength": 1
     },
     "stopReason": {
-      "$ref": "https://paperclip.dev/schemas/prp/v1/stop-reason.schema.json"
+      "$ref": "https://orchestrator.dev/schemas/prp/v1/stop-reason.schema.json"
     }
   },
   "additionalProperties": true
@@ -3903,8 +3903,8 @@ export const terminalSchema = {
 
 export const questionSetSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/question-set.schema.json",
-  "title": "Paperclip question set",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/question-set.schema.json",
+  "title": "Orchestrator question set",
   "type": "object",
   "required": [
     "schema",
@@ -3912,7 +3912,7 @@ export const questionSetSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.question_set.v1"
+      "const": "orchestrator.question_set.v1"
     },
     "title": {
       "type": "string",
@@ -4138,8 +4138,8 @@ export const questionSetSchema = {
 
 export const questionResponseSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/question-response.schema.json",
-  "title": "Paperclip question response",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/question-response.schema.json",
+  "title": "Orchestrator question response",
   "type": "object",
   "required": [
     "schema",
@@ -4147,7 +4147,7 @@ export const questionResponseSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.question_response.v1"
+      "const": "orchestrator.question_response.v1"
     },
     "answers": {
       "type": "object",
@@ -4185,7 +4185,7 @@ export const questionResponseSchema = {
 
 export const questionAdapterFixtureSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/question-adapter-fixture.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/question-adapter-fixture.schema.json",
   "title": "Harness question adapter conformance fixture",
   "type": "object",
   "required": [
@@ -4198,7 +4198,7 @@ export const questionAdapterFixtureSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.question_adapter_fixture.v1"
+      "const": "orchestrator.question_adapter_fixture.v1"
     },
     "adapter": {
       "type": "string",
@@ -4207,10 +4207,10 @@ export const questionAdapterFixtureSchema = {
     },
     "nativeRequest": {},
     "canonicalQuestionSet": {
-      "$ref": "https://paperclip.dev/schemas/prp/v1/question-set.schema.json"
+      "$ref": "https://orchestrator.dev/schemas/prp/v1/question-set.schema.json"
     },
     "canonicalResponse": {
-      "$ref": "https://paperclip.dev/schemas/prp/v1/question-response.schema.json"
+      "$ref": "https://orchestrator.dev/schemas/prp/v1/question-response.schema.json"
     },
     "nativeResponse": {}
   },
@@ -4219,7 +4219,7 @@ export const questionAdapterFixtureSchema = {
 
 export const requestSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/request.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/request.schema.json",
   "title": "PRP request",
   "oneOf": [
     {
@@ -4437,7 +4437,7 @@ export const requestSchema = {
           "maxLength": 4000
         },
         "input": {
-          "$ref": "https://paperclip.dev/schemas/prp/v1/question-set.schema.json"
+          "$ref": "https://orchestrator.dev/schemas/prp/v1/question-set.schema.json"
         },
         "origin": {
           "type": "object",
@@ -4553,7 +4553,7 @@ export const requestSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.interaction_request.v1"
+          "const": "orchestrator.interaction_request.v1"
         },
         "requestKind": {
           "const": "issue_thread"
@@ -4587,7 +4587,7 @@ export const requestSchema = {
 
 export const resultSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/result.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/result.schema.json",
   "title": "PRP structured run result",
   "type": "object",
   "required": [
@@ -4602,7 +4602,7 @@ export const resultSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.run_result.v1"
+      "const": "orchestrator.run_result.v1"
     },
     "reportedWorkDisposition": {
       "enum": [
@@ -4930,7 +4930,7 @@ export const resultSchema = {
 
 export const eventSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/event.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/event.schema.json",
   "title": "PRP native event",
   "type": "object",
   "required": [
@@ -5171,7 +5171,7 @@ export const eventSchema = {
             "const": 0
           },
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/auth-credentials.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/auth-credentials.schema.json"
           }
         }
       }
@@ -5187,7 +5187,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/plan"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/plan"
           }
         }
       }
@@ -5203,7 +5203,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/planProposal"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/planProposal"
           }
         }
       }
@@ -5223,7 +5223,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/toolExecution"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/toolExecution"
           }
         }
       }
@@ -5243,7 +5243,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/research"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/research"
           }
         }
       }
@@ -5263,7 +5263,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/delegation"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/delegation"
           }
         }
       }
@@ -5279,7 +5279,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/modelRoute"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/modelRoute"
           }
         }
       }
@@ -5295,7 +5295,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/modelVerification"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/modelVerification"
           }
         }
       }
@@ -5311,7 +5311,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/contextCompacted"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/contextCompacted"
           }
         }
       }
@@ -5327,7 +5327,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/artifactViewed"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/artifactViewed"
           }
         }
       }
@@ -5343,7 +5343,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/artifactGenerated"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/artifactGenerated"
           }
         }
       }
@@ -5359,7 +5359,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/reviewMode"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/reviewMode"
           }
         }
       }
@@ -5378,7 +5378,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/hook"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/hook"
           }
         }
       }
@@ -5394,7 +5394,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/memoryCitation"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/memoryCitation"
           }
         }
       }
@@ -5413,7 +5413,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/safetyReview"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/safetyReview"
           }
         }
       }
@@ -5429,7 +5429,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/terminalInput"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/terminalInput"
           }
         }
       }
@@ -5448,7 +5448,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/wait"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/wait"
           }
         }
       }
@@ -5464,7 +5464,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json#/$defs/providerNotice"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json#/$defs/providerNotice"
           }
         }
       }
@@ -5480,7 +5480,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/workspace-file-reference.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/workspace-file-reference.schema.json"
           }
         }
       }
@@ -5499,7 +5499,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/workspace-diff.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/workspace-diff.schema.json"
           }
         }
       }
@@ -5517,7 +5517,7 @@ export const eventSchema = {
           "payload": {
             "allOf": [
               {
-                "$ref": "https://paperclip.dev/schemas/prp/v1/workspace-diff.schema.json"
+                "$ref": "https://orchestrator.dev/schemas/prp/v1/workspace-diff.schema.json"
               },
               {
                 "type": "object",
@@ -5551,7 +5551,7 @@ export const eventSchema = {
               "semantic_tool": {
                 "allOf": [
                   {
-                    "$ref": "https://paperclip.dev/schemas/prp/v1/semantic-tool.schema.json"
+                    "$ref": "https://orchestrator.dev/schemas/prp/v1/semantic-tool.schema.json"
                   },
                   {
                     "type": "object",
@@ -5588,7 +5588,7 @@ export const eventSchema = {
               "semantic_tool": {
                 "allOf": [
                   {
-                    "$ref": "https://paperclip.dev/schemas/prp/v1/semantic-tool.schema.json"
+                    "$ref": "https://orchestrator.dev/schemas/prp/v1/semantic-tool.schema.json"
                   },
                   {
                     "type": "object",
@@ -5622,7 +5622,7 @@ export const eventSchema = {
               "semantic_tool": {
                 "allOf": [
                   {
-                    "$ref": "https://paperclip.dev/schemas/prp/v1/semantic-tool.schema.json"
+                    "$ref": "https://orchestrator.dev/schemas/prp/v1/semantic-tool.schema.json"
                   },
                   {
                     "type": "object",
@@ -5651,7 +5651,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/terminal.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/terminal.schema.json"
           }
         }
       }
@@ -5667,7 +5667,7 @@ export const eventSchema = {
       "then": {
         "properties": {
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/result.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/result.schema.json"
           }
         }
       }
@@ -5719,7 +5719,7 @@ export const eventSchema = {
 
 export const eventV2Schema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v2/event.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v2/event.schema.json",
   "title": "PRP v2 native event",
   "type": "object",
   "required": [
@@ -5945,7 +5945,7 @@ export const eventV2Schema = {
             "const": 0
           },
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/auth-credentials.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/auth-credentials.schema.json"
           }
         }
       }
@@ -5972,7 +5972,7 @@ export const eventV2Schema = {
               "goal": {
                 "oneOf": [
                   {
-                    "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/snapshot"
+                    "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/snapshot"
                   },
                   {
                     "type": "null"
@@ -6002,10 +6002,10 @@ export const eventV2Schema = {
             ],
             "properties": {
               "sessionGoals": {
-                "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
+                "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
               },
               "turnControls": {
-                "$ref": "https://paperclip.dev/schemas/prp/v1/provider-descriptor.schema.json#/$defs/turnControls"
+                "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-descriptor.schema.json#/$defs/turnControls"
               }
             },
             "additionalProperties": true
@@ -6060,7 +6060,7 @@ export const eventV2Schema = {
 
 export const eventV3Schema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v3/event.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v3/event.schema.json",
   "title": "PRP v3 native event",
   "type": "object",
   "required": [
@@ -6295,7 +6295,7 @@ export const eventV3Schema = {
               "goal": {
                 "oneOf": [
                   {
-                    "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/snapshot"
+                    "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/snapshot"
                   },
                   {
                     "type": "null"
@@ -6327,10 +6327,10 @@ export const eventV3Schema = {
             ],
             "properties": {
               "sessionGoals": {
-                "$ref": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
+                "$ref": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json#/$defs/capability"
               },
               "turnControls": {
-                "$ref": "https://paperclip.dev/schemas/prp/v1/provider-descriptor.schema.json#/$defs/turnControls"
+                "$ref": "https://orchestrator.dev/schemas/prp/v1/provider-descriptor.schema.json#/$defs/turnControls"
               }
             },
             "additionalProperties": true
@@ -6720,7 +6720,7 @@ export const eventV3Schema = {
                 "pattern": "^sha256:[0-9a-f]{64}$"
               },
               "response": {
-                "$ref": "https://paperclip.dev/schemas/prp/v1/question-response.schema.json"
+                "$ref": "https://orchestrator.dev/schemas/prp/v1/question-response.schema.json"
               }
             },
             "required": [
@@ -6753,7 +6753,7 @@ export const eventV3Schema = {
             "const": 0
           },
           "payload": {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/auth-credentials.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/auth-credentials.schema.json"
           }
         }
       }
@@ -6805,7 +6805,7 @@ export const eventV3Schema = {
 
 export const sessionGoalSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json",
   "title": "PRP v2 session goal capability and snapshot",
   "$defs": {
     "capability": {
@@ -6968,7 +6968,7 @@ export const sessionGoalSchema = {
 
 export const fixtureSchema = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/fixture.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/fixture.schema.json",
   "title": "PRP scripted replay fixture",
   "type": "object",
   "required": [
@@ -7008,18 +7008,18 @@ export const fixtureSchema = {
       "maxLength": 1000
     },
     "identity": {
-      "$ref": "https://paperclip.dev/schemas/prp/v1/identity.schema.json"
+      "$ref": "https://orchestrator.dev/schemas/prp/v1/identity.schema.json"
     },
     "capabilities": {
       "oneOf": [
         {
-          "$ref": "https://paperclip.dev/schemas/prp/v1/capabilities.schema.json"
+          "$ref": "https://orchestrator.dev/schemas/prp/v1/capabilities.schema.json"
         },
         {
-          "$ref": "https://paperclip.dev/schemas/prp/v2/capabilities.schema.json"
+          "$ref": "https://orchestrator.dev/schemas/prp/v2/capabilities.schema.json"
         },
         {
-          "$ref": "https://paperclip.dev/schemas/prp/v3/capabilities.schema.json"
+          "$ref": "https://orchestrator.dev/schemas/prp/v3/capabilities.schema.json"
         }
       ]
     },
@@ -7028,13 +7028,13 @@ export const fixtureSchema = {
       "items": {
         "oneOf": [
           {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/command.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/command.schema.json"
           },
           {
-            "$ref": "https://paperclip.dev/schemas/prp/v2/command.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v2/command.schema.json"
           },
           {
-            "$ref": "https://paperclip.dev/schemas/prp/v3/command.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v3/command.schema.json"
           }
         ]
       }
@@ -7045,13 +7045,13 @@ export const fixtureSchema = {
       "items": {
         "oneOf": [
           {
-            "$ref": "https://paperclip.dev/schemas/prp/v1/event.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v1/event.schema.json"
           },
           {
-            "$ref": "https://paperclip.dev/schemas/prp/v2/event.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v2/event.schema.json"
           },
           {
-            "$ref": "https://paperclip.dev/schemas/prp/v3/event.schema.json"
+            "$ref": "https://orchestrator.dev/schemas/prp/v3/event.schema.json"
           }
         ]
       }
@@ -7059,11 +7059,11 @@ export const fixtureSchema = {
     "requests": {
       "type": "array",
       "items": {
-        "$ref": "https://paperclip.dev/schemas/prp/v1/request.schema.json"
+        "$ref": "https://orchestrator.dev/schemas/prp/v1/request.schema.json"
       }
     },
     "result": {
-      "$ref": "https://paperclip.dev/schemas/prp/v1/result.schema.json"
+      "$ref": "https://orchestrator.dev/schemas/prp/v1/result.schema.json"
     }
   },
   "additionalProperties": true

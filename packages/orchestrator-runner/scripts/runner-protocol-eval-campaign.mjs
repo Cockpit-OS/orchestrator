@@ -76,7 +76,7 @@ export function credentialForConfig(config, grokAuthenticationMode = "api_key") 
     if (config.acpxAgent === "copilot") return "COPILOT_GITHUB_TOKEN";
     if (config.acpxAgent === "grok") {
       return validateGrokAuthenticationMode(grokAuthenticationMode) === "subscription"
-        ? "PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET"
+        ? "ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET"
         : "XAI_API_KEY";
     }
     if (config.acpxAgent === "codex") return "OPENAI_API_KEY";
@@ -102,7 +102,7 @@ async function maintainedRosterSelection(programRoot) {
   const campaignPath = resolve(programRoot, "campaigns/live-direct-full.json");
   const campaign = await loadObject(campaignPath);
   if (
-    campaign.schema !== "paperclip-runner/live-campaign/v1" ||
+    campaign.schema !== "orchestrator-runner/live-campaign/v1" ||
     !Array.isArray(campaign.lanes)
   ) {
     throw new Error(`Unsupported live campaign schema in ${campaignPath}`);
@@ -142,7 +142,7 @@ export async function buildProtocolEvalCatalog({
   ) {
     throw new Error("maxParallel must be an integer from 2 through 100");
   }
-  const programRoot = resolve(evalsRoot, "evals/paperclip-runner");
+  const programRoot = resolve(evalsRoot, "evals/orchestrator-runner");
   const rosterRoot = resolve(programRoot, "rosters");
   const requested = parseRosterSelection(rosterSelection);
   const selected = requested ?? (await maintainedRosterSelection(programRoot));
@@ -163,7 +163,7 @@ export async function buildProtocolEvalCatalog({
     if (selected && !selected.has(rosterId) && !selected.has(rosterFile)) {
       continue;
     }
-    if (roster.schema !== "paperclip-runner/live-roster/v1") {
+    if (roster.schema !== "orchestrator-runner/live-roster/v1") {
       throw new Error(`Unsupported live roster schema in ${rosterFile}`);
     }
     if (!Array.isArray(roster.cases) || roster.cases.length === 0) {
@@ -321,7 +321,7 @@ function safeUsage(usage) {
 }
 
 async function syntheticAttempt({ evalsRoot, runsOut, cell, campaignId }) {
-  const programRoot = resolve(evalsRoot, "evals/paperclip-runner");
+  const programRoot = resolve(evalsRoot, "evals/orchestrator-runner");
   const roster = await loadObject(
     resolve(programRoot, "rosters", cell.rosterFile),
   );
@@ -343,7 +343,7 @@ async function syntheticAttempt({ evalsRoot, runsOut, cell, campaignId }) {
   await mkdir(directory, { recursive: false, mode: 0o700 });
   const createdAt = new Date().toISOString();
   const artifact = {
-    schema: "paperclip-runner/eval-session-artifact/v1",
+    schema: "orchestrator-runner/eval-session-artifact/v1",
     attemptId,
     createdAt,
     requestedModel: config.model,
@@ -369,7 +369,7 @@ async function syntheticAttempt({ evalsRoot, runsOut, cell, campaignId }) {
     },
   };
   const score = {
-    schema: "paperclip-runner/eval-score/v1",
+    schema: "orchestrator-runner/eval-score/v1",
     attemptId,
     caseId: cell.caseId,
     disposition: "infrastructure_failure",
@@ -398,7 +398,7 @@ export async function aggregateProtocolEvalCampaign({
   runsOut,
   campaignOut,
   source,
-  controllerArchiveCli = process.env.PAPERCLIP_RUNNER_EVAL_ARCHIVE_CLI,
+  controllerArchiveCli = process.env.ORCHESTRATOR_RUNNER_EVAL_ARCHIVE_CLI,
 }) {
   const controllerArchive = () => import(controllerArchiveCli ? pathToFileURL(resolve(controllerArchiveCli)).href : "./controlled-evals/archive.mjs");
   const catalog = await loadObject(catalogPath);
@@ -479,7 +479,7 @@ export async function aggregateProtocolEvalCampaign({
           });
           if (!allocationsMatchCatalog || bundle.manifest.campaignId !== catalog.campaignId || allocation.executionId !== cellId ||
               selectedExecutions.size !== expectedByCell.size || [...expectedByCell.keys()].some(id => !selectedExecutions.has(id)) ||
-              bundle.manifest.sourceRevision !== source.paperclip.sha || bundle.manifest.definitionsRevision !== source.evals.sha) {
+              bundle.manifest.sourceRevision !== source.orchestrator.sha || bundle.manifest.definitionsRevision !== source.evals.sha) {
             throw new Error(`Controller archive identity drifted for ${cellId}`);
           }
           controllerBundles.push(bundle);
@@ -569,7 +569,7 @@ export async function aggregateProtocolEvalCampaign({
     costs: sumAttemptCosts(attemptUsages),
     ...(controlledCosts ? { controlledCosts } : {}),
     source: {
-      paperclip: source.paperclip,
+      orchestrator: source.orchestrator,
       evals: source.evals,
       workflowRunUrl: source.workflowRunUrl,
     },
@@ -764,14 +764,14 @@ async function main() {
       argument(args, "--output", "runner-protocol-eval-catalog.json"),
     );
     const catalog = await buildProtocolEvalCatalog({
-      evalsRoot: resolve(argument(args, "--evals-root", ".paperclip-evals")),
+      evalsRoot: resolve(argument(args, "--evals-root", ".orchestrator-evals")),
       rosterSelection: argument(args, "--rosters", "all"),
       campaignId: argument(args, "--campaign-id", `local-${Date.now()}`),
       maxParallel: Number(argument(args, "--max-parallel", "100")),
       grokAuthenticationMode: argument(args, "--grok-authentication", "api_key"),
       source: {
-        paperclipSha: process.env.PAPERCLIP_PROTOCOL_EVAL_SOURCE_SHA ?? null,
-        evalsSha: process.env.PAPERCLIP_PROTOCOL_EVALS_SHA ?? null,
+        orchestratorSha: process.env.ORCHESTRATOR_PROTOCOL_EVAL_SOURCE_SHA ?? null,
+        evalsSha: process.env.ORCHESTRATOR_PROTOCOL_EVALS_SHA ?? null,
       },
     });
     await mkdir(dirname(output), { recursive: true });
@@ -800,15 +800,15 @@ async function main() {
       runsOut: resolve(argument(args, "--runs-out")),
       campaignOut: resolve(argument(args, "--campaign-out")),
       source: {
-        paperclip: {
-          sha: process.env.PAPERCLIP_PROTOCOL_EVAL_SOURCE_SHA,
-          ref: process.env.PAPERCLIP_PROTOCOL_EVAL_SOURCE_REF,
+        orchestrator: {
+          sha: process.env.ORCHESTRATOR_PROTOCOL_EVAL_SOURCE_SHA,
+          ref: process.env.ORCHESTRATOR_PROTOCOL_EVAL_SOURCE_REF,
         },
         evals: {
           repository: "paperclipai/paperclip-evals",
-          sha: process.env.PAPERCLIP_PROTOCOL_EVALS_SHA,
+          sha: process.env.ORCHESTRATOR_PROTOCOL_EVALS_SHA,
         },
-        workflowRunUrl: process.env.PAPERCLIP_PROTOCOL_EVAL_WORKFLOW_URL,
+        workflowRunUrl: process.env.ORCHESTRATOR_PROTOCOL_EVAL_WORKFLOW_URL,
       },
     });
     console.log(json(campaign.totals).trim());

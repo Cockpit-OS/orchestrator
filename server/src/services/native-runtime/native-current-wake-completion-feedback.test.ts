@@ -13,7 +13,7 @@ import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-auth
 
 const support = await getEmbeddedPostgresTestSupport();
 const report: PrpStructuredRunResult = {
-  schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Answered the accepted message.",
+  schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Answered the accepted message.",
   completionClaim: { contractRevision: "test", objectiveSatisfied: true, criteria: [], remainingWork: [] },
   evidence: [], verification: [], attentionRequests: [], artifacts: [],
 };
@@ -36,7 +36,7 @@ describe.skipIf(!support.supported)("current-wake completion feedback", () => {
     const commentIds = comments.map(comment => comment.id);
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, nativeIssueId: issueId,
       runtimeMode: "native", status: "running", resultJson: { existingEvidence: "keep" }, contextSnapshot: {
-        issueId, paperclipExternalChatExecutionBound: true, paperclipWake: {
+        issueId, orchestratorExternalChatExecutionBound: true, paperclipWake: {
           externalChatProvider: "github", checkedOutByHarness: false, externalChatExecutionBound: true,
           fallbackFetchNeeded, truncated: fallbackFetchNeeded, commentIds, latestCommentId: commentIds.at(-1),
           commentWindow: { requestedCount: commentIds.length, includedCount: commentIds.length, missingCount: 0 },
@@ -130,7 +130,7 @@ describe.skipIf(!support.supported)("current-wake completion feedback", () => {
       error => (error as Error).message,
     );
     expect(correction).toContain("If the reader reports that the snapshot changed, restart without a cursor");
-    await expect(value.read(second.nextCursor)).rejects.toThrow("paperclip_current_wake_comments_snapshot_changed");
+    await expect(value.read(second.nextCursor)).rejects.toThrow("orchestrator_current_wake_comments_snapshot_changed");
     const restarted = await value.read();
     expect(restarted).toMatchObject({ complete: true, nextCursor: null });
     expect(restarted.comments[0]?.bodyChunk).toBe("A revised request");
@@ -175,7 +175,7 @@ describe.skipIf(!support.supported)("current-wake completion feedback", () => {
     const order: string[] = [];
     const sessionId = randomUUID();
     const execution: NativeExecutionInput = {
-      schema: "paperclip.native-execution-input.v1",
+      schema: "orchestrator.native-execution-input.v1",
       binding: { companyId: value.companyId, issueId: value.issueId, runId: value.runId, agentId: value.agentId, executionWorkspaceId: randomUUID() },
       task: { identifier: "WF-1", title: "Read and answer the accepted message", description: null, prompt: "current-wake-completion-feedback", workMode: "standard" },
       workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },

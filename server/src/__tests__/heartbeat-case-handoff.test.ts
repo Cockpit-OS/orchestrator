@@ -199,7 +199,7 @@ describe("durable case handoff queue admission", () => {
       });
       const handlers = await output.begin(source);
       await handlers.onAdapterEvent({ eventType: "legacy.case_handoff_cleanup_verified", stream: "system", payload: {
-        schema: "paperclip.legacy-case-handoff-cleanup.v1", issueId: f.issueId, host: hostname(), controllerBootId,
+        schema: "orchestrator.legacy-case-handoff-cleanup.v1", issueId: f.issueId, host: hostname(), controllerBootId,
         processPid: processId, processGroupId: processId, processStartedAt: processStartedAt.toISOString(), scratch,
       } });
       expect(await db.select().from(heartbeatRunEvents).where(and(eq(heartbeatRunEvents.runId, sourceRunId),

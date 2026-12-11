@@ -45,12 +45,12 @@ describe("wave speed grade", () => {
     const recovered: BaselineRun = { runId: "r", adapter: "claude", environment: "local", phase: "cold",
       events: [{ eventType: "turn.started", createdAt: new Date(10_000 + 30_000).toISOString() }] };
     const speed = gradeWaveSpeed("local", [recovered], [{ kind: "K1", readyAt: 10_000, runIds: ["r"] }], 0);
-    // Nothing reloaded, so the whole latency is Paperclip's share and is judged.
+    // Nothing reloaded, so the whole latency is Orchestrator's share and is judged.
     expect(speed.rows.find(row => row.metric === "restart_recovery_control_plane")).toMatchObject({ adapter: "claude", breaches: ["p50", "p95"] });
     expect(speed.rows.find(row => row.metric === "restart_recovery")).toMatchObject({ budget: null, breaches: [], measured: { p50: 30_000 } });
   });
 
-  it("judges Paperclip's share of a recovery and only reports the provider's session load", () => {
+  it("judges Orchestrator's share of a recovery and only reports the provider's session load", () => {
     const loadEnd = 10_000 + 1_500 + 9_000;
     const recovered: BaselineRun = { runId: "r", adapter: "codex", environment: "local", phase: "cold", events: [
       { eventType: "run.performance.span", createdAt: new Date(100).toISOString(), payload: { span: "heartbeat.queue", startOffsetMs: 0, durationMs: 100 } },

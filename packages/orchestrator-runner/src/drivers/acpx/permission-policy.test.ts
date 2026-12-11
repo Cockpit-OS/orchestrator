@@ -8,35 +8,35 @@ import {
 } from "./permission-policy.js";
 
 describe("ACPX permission policy", () => {
-  it.each(["approve-reads", "approve-paperclip"] as const)("allows assigned canonical live reads, including approval lookup, in %s", mode => {
+  it.each(["approve-reads", "approve-orchestrator"] as const)("allows assigned canonical live reads, including approval lookup, in %s", mode => {
     const reads = capabilityCanonicalOperationsForSurface("live").filter(action => action.sideEffectClass === "read");
     expect(reads.some(action => action.operationId === "get_approval")).toBe(true);
     for (const action of reads) {
-      expect(claudeOrchestratorPermissionRules([{ name: action.operationId }], mode)).toEqual([`mcp__paperclip__${action.operationId}`]);
+      expect(claudeOrchestratorPermissionRules([{ name: action.operationId }], mode)).toEqual([`mcp__orchestrator__${action.operationId}`]);
     }
     expect(claudeOrchestratorPermissionRules([{ name: "get_approval" }], "deny-all")).toEqual([]);
   });
   it("uses only catalogued reads assigned to this run, regardless of tool hints", () => {
     const tools = [
-      "paperclip__get_task_context", "read_document", "write_document",
+      "orchestrator__get_task_context", "read_document", "write_document",
       "call_api", "request_approval", "unknown_read", "mcp__other__get_task_context",
     ].map((name) => ({ name, annotations: { readOnlyHint: true, effect: "read" } }));
     expect(claudeOrchestratorPermissionRules(tools, "approve-reads")).toEqual([
-      "mcp__paperclip__get_task_context", "mcp__paperclip__read_document",
+      "mcp__orchestrator__get_task_context", "mcp__orchestrator__read_document",
     ]);
     expect(claudeOrchestratorPermissionRules([], "approve-reads")).toEqual([]);
   });
 
-  it("allows assigned Paperclip mutations without admitting unknown or external tools", () => {
-    const tools = ["paperclip__write_document", "create_task", "reassign_task", "request_approval",
-      "write_document", "mcp__other__create_task", "Bash", "unknown_write", "mcp__paperclip__create_task",
+  it("allows assigned Orchestrator mutations without admitting unknown or external tools", () => {
+    const tools = ["orchestrator__write_document", "create_task", "reassign_task", "request_approval",
+      "write_document", "mcp__other__create_task", "Bash", "unknown_write", "mcp__orchestrator__create_task",
       "decide_approval", "control_workspace_service", "call_api", "create_skill", "schedule_wake"]
       .map(name => ({ name, annotations: { readOnlyHint: true } }));
-    expect(claudeOrchestratorPermissionRules(tools, "approve-paperclip")).toEqual([
-      "mcp__paperclip__create_task", "mcp__paperclip__reassign_task",
-      "mcp__paperclip__request_approval", "mcp__paperclip__write_document",
+    expect(claudeOrchestratorPermissionRules(tools, "approve-orchestrator")).toEqual([
+      "mcp__orchestrator__create_task", "mcp__orchestrator__reassign_task",
+      "mcp__orchestrator__request_approval", "mcp__orchestrator__write_document",
     ]);
-    expect(claudeOrchestratorPermissionRules([], "approve-paperclip")).toEqual([]);
+    expect(claudeOrchestratorPermissionRules([], "approve-orchestrator")).toEqual([]);
     expect(claudeOrchestratorPermissionRules(tools, "deny-all")).toEqual([]);
   });
 
@@ -47,19 +47,19 @@ describe("ACPX permission policy", () => {
     expect(acpxRuntimePermissionPolicy("deny-all")).toEqual({
       defaultAction: "deny",
     });
-    expect(acpxRuntimePermissionPolicy("approve-paperclip")).toEqual({ defaultAction: "escalate" });
+    expect(acpxRuntimePermissionPolicy("approve-orchestrator")).toEqual({ defaultAction: "escalate" });
     expect(acpxRuntimePermissionPolicy("approve-reads")).toEqual({
       defaultAction: "escalate",
     });
   });
 
-  it.each(["approve-reads", "approve-paperclip"] as const)("requires repository acquisition approval in %s", (mode) => {
-    const tools = ["prepare_repository", "paperclip__prepare_repository", "mcp__paperclip__prepare_repository"]
+  it.each(["approve-reads", "approve-orchestrator"] as const)("requires repository acquisition approval in %s", (mode) => {
+    const tools = ["prepare_repository", "orchestrator__prepare_repository", "mcp__orchestrator__prepare_repository"]
       .map(name => ({ name, annotations: { readOnlyHint: true, effect: "read" } }));
     expect(claudeOrchestratorPermissionRules(tools, mode)).toEqual([]);
     expect(decideAcpxPermission("claude", mode, {
       inferredKind: "read",
-      raw: { toolCall: { name: "mcp__paperclip__prepare_repository" } },
+      raw: { toolCall: { name: "mcp__orchestrator__prepare_repository" } },
     })).toBe("delegate");
   });
 
@@ -68,9 +68,9 @@ describe("ACPX permission policy", () => {
     ["approve-reads", "read", "delegate"],
     ["approve-reads", "search", "delegate"],
     ["approve-reads", "execute", "delegate"],
-    ["approve-paperclip", "read", "delegate"],
-    ["approve-paperclip", "write", "delegate"],
-    ["approve-paperclip", "execute", "delegate"],
+    ["approve-orchestrator", "read", "delegate"],
+    ["approve-orchestrator", "write", "delegate"],
+    ["approve-orchestrator", "execute", "delegate"],
     ["deny-all", "read", "reject_once"],
   ] as const)("%s maps %s to %s", (mode, inferredKind, expected) => {
     expect(
@@ -80,8 +80,8 @@ describe("ACPX permission policy", () => {
 
   it("keeps deny-all closed against provider-supplied semantic metadata", () => {
     for (const [agent, raw] of [
-      ["claude", { toolCall: { name: "mcp__paperclip__paperclip_finish" } }],
-      ["claude", { toolCall: { rawInput: { serverName: "paperclip" } } }],
+      ["claude", { toolCall: { name: "mcp__orchestrator__orchestrator_finish" } }],
+      ["claude", { toolCall: { rawInput: { serverName: "orchestrator" } } }],
       [
         "codex",
         {
@@ -101,7 +101,7 @@ describe("ACPX permission policy", () => {
     }
   });
 
-  it.each(["approve-reads", "approve-paperclip"] as const)("does not let provider metadata widen %s", (mode) => {
+  it.each(["approve-reads", "approve-orchestrator"] as const)("does not let provider metadata widen %s", (mode) => {
     for (const [agent, inferredKind, raw, options] of [
       [
         "codex",
@@ -115,13 +115,13 @@ describe("ACPX permission policy", () => {
       [
         "claude",
         "write",
-        { toolCall: { rawInput: { serverName: "paperclip" } } },
+        { toolCall: { rawInput: { serverName: "orchestrator" } } },
         {},
       ],
       [
         "claude",
         "execute",
-        { toolCall: { name: "mcp__paperclip__paperclip_finish" } },
+        { toolCall: { name: "mcp__orchestrator__orchestrator_finish" } },
         {},
       ],
       [
@@ -130,7 +130,7 @@ describe("ACPX permission policy", () => {
         {
           toolCall: {
             _meta: {
-              claudeCode: { toolName: "mcp.paperclip.get_task_context" },
+              claudeCode: { toolName: "mcp.orchestrator.get_task_context" },
             },
           },
         },
@@ -156,8 +156,8 @@ describe("ACPX permission policy", () => {
           raw: {
             _meta: { is_mcp_tool_approval: true },
             toolCall: {
-              name: "mcp__paperclip__get_task_context",
-              rawInput: { serverName: "paperclip" },
+              name: "mcp__orchestrator__get_task_context",
+              rawInput: { serverName: "orchestrator" },
             },
           },
         }),

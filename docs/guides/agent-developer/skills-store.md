@@ -37,14 +37,14 @@ The catalog splits skills into two **kinds**:
 
 - **`bundled`** — first-party Orchestrator skills (e.g. `issue-triage`, `task-planning`,
   `qa-acceptance`, `wireframe`, `github-pr-workflow`, `doc-maintenance`). These carry the
-  reserved `paperclipai/paperclip/...` key namespace.
+  reserved `Cockpit-OS/orchestrator/...` key namespace.
 - **`optional`** — additional curated skills you opt into (e.g. `agent-browser`,
   `design-critique`, `release-announcement`, `last30days`, `ramp`).
 
 Every catalog skill carries metadata used for discovery and safety:
 
 - **`category`** — grouping such as `software-development`, `quality`, `product`,
-  `research`, `content`, `browser`, `paperclip-operations`, `docs`.
+  `research`, `content`, `browser`, `orchestrator-operations`, `docs`.
 - **`recommendedForRoles`** — agent roles the skill suits (`engineer`, `qa`, `designer`,
   `product`, `researcher`, …), used to suggest skills when staffing a company.
 - **`trustLevel`** — see [Trust levels](#trust-levels-what-a-skill-is-allowed-to-carry).
@@ -185,7 +185,7 @@ repository. Source-access or download failures retain
 all previously installed versions. Changes to shared files create a new version
 for each selected entrypoint; pinned versions retain their original repository.
 
-Authors can optionally add `paperclip.skills.json` at the repository root:
+Authors can optionally add `orchestrator.skills.json` at the repository root:
 
 ```json
 {
@@ -202,7 +202,7 @@ declarative metadata: it never runs setup commands. Dependencies, credentials,
 subagent tools, and scheduled jobs still need to be configured in the agent's environment.
 
 At runtime, each selected skill contains a generated discovery `SKILL.md` that
-points to the untouched original in `.paperclip-repository/`. Relative references
+points to the untouched original in `.orchestrator-repository/`. Relative references
 resolve from that original directory. Original file bytes and executable flags
 are preserved; discovery policy in `agents/openai.yaml` is also copied beside the
 entrypoint. Existing adapters copy this self-contained package to their runtime.

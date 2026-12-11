@@ -109,7 +109,7 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner test:browser:sdk
 On a minimal Debian or Ubuntu machine without root access:
 
 ```sh
-cd packages/paperclip-runner
+cd packages/orchestrator-runner
 bash scripts/verify-rootless-linux.sh pnpm run test:browser:sdk
 ```
 
@@ -121,7 +121,7 @@ driver, viewport measurement, and screenshot checks.
 Use a machine where the local Codex CLI is already authenticated.
 
 ```sh
-cd packages/paperclip-runner
+cd packages/orchestrator-runner
 bash scripts/verify-rootless-linux.sh pnpm run record:sdk:codex
 ```
 

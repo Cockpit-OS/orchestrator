@@ -125,7 +125,7 @@ vi.mock("../adapters/index.js", () => ({
   runningProcesses: new Map(),
 }));
 
-const externalTestDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL?.trim();
+const externalTestDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL?.trim();
 const embeddedPostgresSupport = externalTestDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
@@ -152,8 +152,8 @@ async function createGitRepo() {
   // runtime persists resolved worktree paths, so unresolved fixtures never match.
   const repoRoot = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-branch-containment-repo-")));
   await runGit(repoRoot, ["init"]);
-  await runGit(repoRoot, ["config", "user.email", "paperclip-test@example.com"]);
-  await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
+  await runGit(repoRoot, ["config", "user.email", "orchestrator-test@example.com"]);
+  await runGit(repoRoot, ["config", "user.name", "Orchestrator Test"]);
   await writeFile(path.join(repoRoot, "README.md"), "branch containment\n", "utf8");
   await runGit(repoRoot, ["add", "README.md"]);
   await runGit(repoRoot, ["commit", "-m", "initial"]);
@@ -339,7 +339,7 @@ async function seedBranchContainmentRun(
   const otherSiblingIdentifier = `${issuePrefix}-3`;
   const expectedBranch = `${sourceIdentifier}-recorded`;
   const actualBranch = `${sourceIdentifier}-actual`;
-  const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+  const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
   const now = new Date("2026-07-07T00:00:00.000Z");
 
   await instanceSettingsService(db).updateExperimental({
@@ -449,12 +449,12 @@ async function seedBranchContainmentRun(
       strategyType: "git_worktree",
       name: "other-workspace",
       status: "active",
-      cwd: path.join(repoRoot, ".paperclip", "worktrees", "other-workspace"),
+      cwd: path.join(repoRoot, ".orchestrator", "worktrees", "other-workspace"),
       repoUrl: null,
       baseRef: "HEAD",
       branchName: "other-workspace",
       providerType: "git_worktree",
-      providerRef: path.join(repoRoot, ".paperclip", "worktrees", "other-workspace"),
+      providerRef: path.join(repoRoot, ".orchestrator", "worktrees", "other-workspace"),
       lastUsedAt: now,
       openedAt: now,
       createdAt: now,
@@ -957,7 +957,7 @@ describeEmbeddedPostgres("heartbeat workspace branch containment", () => {
   async function seedRetainedSourceRun(kind: "deleted" | "explicit_conflict" | "foreign_project" | "foreign_company" | "unproven") {
     const home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-retained-source-home-")));
     tempRoots.push(home);
-    vi.stubEnv("PAPERCLIP_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
     const original = await createGitRepo();
     const replacement = await createGitRepo();
     tempRoots.push(original, replacement);
@@ -972,7 +972,7 @@ describeEmbeddedPostgres("heartbeat workspace branch containment", () => {
       await runGit(original, ["clone", repoUrl, owner]);
     }
     const branch = "retained-task";
-    const worktree = path.join(owner, ".paperclip", "worktrees", branch);
+    const worktree = path.join(owner, ".orchestrator", "worktrees", branch);
     await runGit(owner, ["worktree", "add", "-b", branch, worktree]);
     await writeFile(path.join(worktree, "retained.txt"), "unexported original task edits\n");
     await writeFile(path.join(replacement, "replacement.txt"), "replacement source must stay untouched\n");
@@ -1078,7 +1078,7 @@ describeEmbeddedPostgres("heartbeat workspace branch containment", () => {
   );
 
   it.each(["git_worktree", "project_primary"] as const)("reuses a %s workspace when a private historical task worktree shares its Git root", async (strategyType) => {
-    vi.stubEnv("PAPERCLIP_SENTRY_RUN_FAILURES", "unexpected");
+    vi.stubEnv("ORCHESTRATOR_SENTRY_RUN_FAILURES", "unexpected");
     const seeded = await seedRetainedSourceRun("deleted");
     if (strategyType === "project_primary") {
       await db.update(projectWorkspaces).set({ cwd: seeded.owner, repoUrl: seeded.repoUrl }).where(eq(projectWorkspaces.id, seeded.newWorkspaceId));
@@ -1090,7 +1090,7 @@ describeEmbeddedPostgres("heartbeat workspace branch containment", () => {
     }
     const [privateIssue] = await db.insert(issues).values({ companyId: seeded.companyId, projectId: seeded.projectId,
       title: "Private work", visibility: "private" }).returning();
-    const privateCwd = path.join(seeded.owner, ".paperclip", "worktrees", "restricted-task");
+    const privateCwd = path.join(seeded.owner, ".orchestrator", "worktrees", "restricted-task");
     await runGit(seeded.owner, ["worktree", "add", "-b", "restricted-task", privateCwd]);
     const [privateWorkspace] = await db.insert(executionWorkspaces).values({ companyId: seeded.companyId, projectId: seeded.projectId,
       sourceIssueId: privateIssue.id, name: "Private workspace", mode: "isolated_workspace", strategyType: "git_worktree",

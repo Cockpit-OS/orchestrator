@@ -81,14 +81,14 @@ async function main(): Promise<void> {
         revision !== null && first.assistantText.includes(String(revision)),
       resumedResponseUsesTypedResult:
         revision !== null && second.assistantText.includes(String(revision)),
-      noRealPaperclipRequest: beforeShutdown.networkEvidence.realPaperclipRequests === 0,
-      noPaperclipAuthorityInChild:
-        beforeShutdown.networkEvidence.childPaperclipEnvironmentKeys.length === 0,
+      noRealOrchestratorRequest: beforeShutdown.networkEvidence.realOrchestratorRequests === 0,
+      noOrchestratorAuthorityInChild:
+        beforeShutdown.networkEvidence.childOrchestratorEnvironmentKeys.length === 0,
       authorityCleared: afterShutdown.authority.active === false,
       runnerExited: afterShutdown.process?.runnerExited === true,
     };
     const output = {
-      schema: "paperclip.capability.live-smoke.v1",
+      schema: "orchestrator.capability.live-smoke.v1",
       providerThreadId,
       firstTurnId: first.turnId,
       secondTurnId: second.turnId,

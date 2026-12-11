@@ -309,7 +309,7 @@ The comparable unit is:
 
 - instance-installed plugin package
 
-Orchestrator should not auto-load arbitrary code from a workspace repo like `.paperclip/plugins` or project directories.
+Orchestrator should not auto-load arbitrary code from a workspace repo like `.orchestrator/plugins` or project directories.
 
 ## 3. Arbitrary mutation hooks on core business decisions
 
@@ -483,7 +483,7 @@ Orchestrator should treat plugin installation as a global instance-level action.
 
 Examples:
 
-- install `@paperclip/plugin-linear` once
+- install `@orchestrator/plugin-linear` once
 - make it available everywhere immediately
 - optionally store mappings over Orchestrator objects if one company maps to a different Linear team than another
 
@@ -529,7 +529,7 @@ This is a natural fit — the plugin already has the SDK context, the external A
 
 ## 8. Support plugin-to-plugin events
 
-Plugins should be able to emit custom events that other plugins can subscribe to. For example, the git plugin detects a push and emits `plugin.@paperclip/plugin-git.push-detected`. The GitHub Issues plugin subscribes to that event and updates PR links.
+Plugins should be able to emit custom events that other plugins can subscribe to. For example, the git plugin detects a push and emits `plugin.@orchestrator/plugin-git.push-detected`. The GitHub Issues plugin subscribes to that event and updates PR links.
 
 This avoids plugins needing to coordinate through shared state or external channels. The host routes plugin events through the same event bus with the same delivery semantics as core events.
 
@@ -572,7 +572,7 @@ This is critical for operators. Without observability, debugging plugin issues r
 
 ## 13. Ship a test harness and starter template
 
-A `@paperclipai/plugin-test-harness` package should provide a mock host with in-memory stores, synthetic event emission, and `getData`/`performAction`/`executeTool` simulation. Plugin authors should be able to write unit tests without a running Orchestrator instance.
+A `@cockpit-orchestrator/plugin-test-harness` package should provide a mock host with in-memory stores, synthetic event emission, and `getData`/`performAction`/`executeTool` simulation. Plugin authors should be able to write unit tests without a running Orchestrator instance.
 
 A `create-orchestrator-plugin` CLI should scaffold a working plugin with manifest, worker, UI bundle, test file, and build config.
 
@@ -616,7 +616,7 @@ An intentionally narrow first pass could look like this:
 import { definePlugin, z } from "@cockpit-orchestrator/plugin-sdk";
 
 export default definePlugin({
-  id: "@paperclip/plugin-linear",
+  id: "@orchestrator/plugin-linear",
   version: "0.1.0",
   categories: ["connector", "ui"],
   capabilities: [
@@ -639,7 +639,7 @@ export default definePlugin({
   }),
   async register(ctx) {
     ctx.jobs.register("linear-pull", { cron: "*/5 * * * *" }, async (job) => {
-      // sync Linear issues into plugin-owned state or explicit Paperclip entities
+      // sync Linear issues into plugin-owned state or explicit Orchestrator entities
     });
 
     // subscribe with optional server-side filter
@@ -648,7 +648,7 @@ export default definePlugin({
     });
 
     // subscribe to events from another plugin
-    ctx.events.on("plugin.@paperclip/plugin-git.push-detected", async (event) => {
+    ctx.events.on("plugin.@orchestrator/plugin-git.push-detected", async (event) => {
       // react to the git plugin detecting a push
     });
 
@@ -806,7 +806,7 @@ If it needs mappings over specific Orchestrator objects, those are plugin data, 
 Plugin-originated mutations should flow through the same activity log mechanism, with a dedicated `plugin` actor type:
 
 - `actor_type = plugin`
-- `actor_id = <plugin-id>` (e.g. `@paperclip/plugin-linear`)
+- `actor_id = <plugin-id>` (e.g. `@orchestrator/plugin-linear`)
 
 ## 4. Health and failure reporting
 
@@ -1017,7 +1017,7 @@ This is a useful middle ground:
 
 ## Workspace File Browser
 
-Package idea: `@paperclip/plugin-workspace-files`
+Package idea: `@orchestrator/plugin-workspace-files`
 
 This plugin lets the board inspect project workspaces, agent workspaces, generated artifacts, and issue-related files without dropping to the shell. It is useful for:
 
@@ -1094,7 +1094,7 @@ Optional event subscriptions:
 
 ## Workspace Terminal
 
-Package idea: `@paperclip/plugin-terminal`
+Package idea: `@orchestrator/plugin-terminal`
 
 This plugin gives the board a controlled terminal UI for project workspaces and agent workspaces. It is useful for:
 
@@ -1165,7 +1165,7 @@ Optional event subscriptions:
 
 ## Git Workflow
 
-Package idea: `@paperclip/plugin-git`
+Package idea: `@orchestrator/plugin-git`
 
 This plugin adds repo-aware workflow tooling around issues and workspaces. It is useful for:
 
@@ -1232,7 +1232,7 @@ Recommended capabilities and extension points:
 - `projects.read`
 - `project.workspaces.read`
 - optional `agent.tools.register` (e.g. `create-branch`, `get-diff`, `get-status`)
-- optional `events.emit` (e.g. `plugin.@paperclip/plugin-git.push-detected`)
+- optional `events.emit` (e.g. `plugin.@orchestrator/plugin-git.push-detected`)
 - `activity.log.write`
 
 The plugin resolves workspace paths through `ctx.projects` and handles all git operations (status, diff, log, branch create, commit, worktree create, push) directly using git CLI or a git library.
@@ -1243,13 +1243,13 @@ Optional event subscriptions:
 - `events.subscribe(issue.updated)`
 - `events.subscribe(agent.run.finished)`
 
-The git plugin can emit `plugin.@paperclip/plugin-git.push-detected` events that other plugins (e.g. GitHub Issues) subscribe to for cross-plugin coordination.
+The git plugin can emit `plugin.@orchestrator/plugin-git.push-detected` events that other plugins (e.g. GitHub Issues) subscribe to for cross-plugin coordination.
 
 Note: GitHub/GitLab PR creation should likely live in a separate connector plugin rather than overloading the local git plugin.
 
 ## Linear Issue Tracking
 
-Package idea: `@paperclip/plugin-linear`
+Package idea: `@orchestrator/plugin-linear`
 
 This plugin syncs Orchestrator work with Linear. It is useful for:
 
@@ -1329,7 +1329,7 @@ Important constraint:
 
 ## GitHub Issue Tracking
 
-Package idea: `@paperclip/plugin-github-issues`
+Package idea: `@orchestrator/plugin-github-issues`
 
 This plugin syncs Orchestrator issues with GitHub Issues and optionally links PRs. It is useful for:
 
@@ -1387,7 +1387,7 @@ Recommended capabilities and extension points:
 - `events.subscribe(issue.created)`
 - `events.subscribe(issue.updated)`
 - `events.subscribe(issue.comment.created)`
-- `events.subscribe(plugin.@paperclip/plugin-git.push-detected)` (cross-plugin coordination)
+- `events.subscribe(plugin.@orchestrator/plugin-git.push-detected)` (cross-plugin coordination)
 - `jobs.schedule`
 - `webhooks.receive`
 - `http.outbound`
@@ -1405,7 +1405,7 @@ Important constraint:
 
 ## Grafana Metrics
 
-Package idea: `@paperclip/plugin-grafana`
+Package idea: `@orchestrator/plugin-grafana`
 
 This plugin surfaces external metrics and dashboards inside Orchestrator. It is useful for:
 
@@ -1476,7 +1476,7 @@ Important constraint:
 
 ## Child Process / Server Tracking
 
-Package idea: `@paperclip/plugin-runtime-processes`
+Package idea: `@orchestrator/plugin-runtime-processes`
 
 This plugin tracks long-lived local processes and dev servers started in project workspaces. It is useful for:
 
@@ -1549,7 +1549,7 @@ Optional event subscriptions:
 
 ## Stripe Revenue Tracking
 
-Package idea: `@paperclip/plugin-stripe`
+Package idea: `@orchestrator/plugin-stripe`
 
 This plugin pulls Stripe revenue and subscription data into Orchestrator. It is useful for:
 
@@ -1677,7 +1677,7 @@ Build:
 - graceful shutdown with configurable deadlines
 - plugin logging and health dashboard
 - uninstall with data retention grace period
-- `@paperclipai/plugin-test-harness` and `create-orchestrator-plugin` starter template
+- `@cockpit-orchestrator/plugin-test-harness` and `create-orchestrator-plugin` starter template
 - hot plugin lifecycle (install, uninstall, upgrade, config change without server restart)
 - SDK versioning with multi-version host support and deprecation policy
 
@@ -1732,7 +1732,7 @@ That gets the upside of `opencode`'s extensibility without importing the wrong t
 5. Add agent tool contributions — plugins register namespaced tools that agents can call during runs.
 6. Add plugin observability: structured logging via `ctx.logger`, health dashboard, internal health events.
 7. Add graceful shutdown policy and uninstall data lifecycle with retention grace period.
-8. Ship `@paperclipai/plugin-test-harness` and `create-orchestrator-plugin` starter template.
+8. Ship `@cockpit-orchestrator/plugin-test-harness` and `create-orchestrator-plugin` starter template.
 9. Implement hot plugin lifecycle — install, uninstall, upgrade, and config changes without server restart.
 10. Define SDK versioning policy — semver, multi-version host support, deprecation timeline, migration guides, published compatibility matrix.
 11. Build workspace plugins (file browser, terminal, git, process tracking) that resolve workspace paths from the host and handle OS-level operations directly.

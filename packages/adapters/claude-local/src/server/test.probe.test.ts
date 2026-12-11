@@ -38,7 +38,7 @@ const {
       };
     }),
     describeAdapterExecutionTarget: vi.fn(() => "Daytona"),
-    resolveAdapterExecutionTargetCwd: vi.fn(() => "/home/daytona/paperclip-workspace"),
+    resolveAdapterExecutionTargetCwd: vi.fn(() => "/home/daytona/orchestrator-workspace"),
   };
 });
 
@@ -63,7 +63,7 @@ const sandboxTarget: AdapterExecutionTarget = {
   kind: "remote",
   transport: "sandbox",
   providerKey: "daytona",
-  remoteCwd: "/home/daytona/paperclip-workspace",
+  remoteCwd: "/home/daytona/orchestrator-workspace",
   runner: {
     execute: async () => ({
       exitCode: 0,
@@ -78,7 +78,7 @@ const sandboxTarget: AdapterExecutionTarget = {
 };
 
 const initLine =
-  '{"type":"system","subtype":"init","cwd":"/home/daytona/paperclip-workspace","session_id":"abc","tools":["Bash","Read"]}';
+  '{"type":"system","subtype":"init","cwd":"/home/daytona/orchestrator-workspace","session_id":"abc","tools":["Bash","Read"]}';
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -586,7 +586,7 @@ describe("claude CLI local hello probe hardening", () => {
     }
     // The mocked cwd resolver returns a sandbox path; the local probe reads it
     // as the cwd, so no host directory is touched.
-    resolveAdapterExecutionTargetCwd.mockReturnValue("/home/daytona/paperclip-workspace");
+    resolveAdapterExecutionTargetCwd.mockReturnValue("/home/daytona/orchestrator-workspace");
   });
 
   afterEach(async () => {
@@ -690,6 +690,6 @@ describe("claude CLI local hello probe hardening", () => {
 
     const targetCheck = result.checks.find((check) => check.code === "claude_environment_target");
     expect(targetCheck).toBeTruthy();
-    expect(targetCheck?.message).toContain("Paperclip host");
+    expect(targetCheck?.message).toContain("Orchestrator host");
   });
 });

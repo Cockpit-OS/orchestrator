@@ -265,7 +265,7 @@ exit 7
         config: {
           command: "agent",
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: createPromptContextFixture(),
         authToken: "run-jwt-token",
@@ -281,7 +281,7 @@ exit 7
       const prompt = await fs.readFile(path.join(captureDir, "prompt.txt"), "utf8");
       expect(command).toBe(agentPath);
       expect(runtimePath.split(path.delimiter)).toContain(path.join(homeDir, ".local", "bin"));
-      expect(prompt).toContain("Follow the paperclip heartbeat.");
+      expect(prompt).toContain("Follow the orchestrator heartbeat.");
       expect(prompt).toContain("## Owned assignment");
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
@@ -485,7 +485,7 @@ printf '%s\\n' '{"type":"result","subtype":"success","session_id":"cursor-sessio
         runId: "run-cursor-resume-fallback",
         agent: { id: "agent-1", companyId: "company-1", name: "Cursor Coder", adapterType: "cursor", adapterConfig: {} },
         runtime: { sessionId: "cursor-session-old", sessionParams: null, sessionDisplayId: null, taskKey: null },
-        config: { command: commandPath, cwd: workspace, promptTemplate: "Follow the paperclip heartbeat." },
+        config: { command: commandPath, cwd: workspace, promptTemplate: "Follow the orchestrator heartbeat." },
         context: createPromptContextFixture(),
         authToken: "run-jwt-token",
         onLog: async () => {},

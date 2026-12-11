@@ -7,15 +7,15 @@ import { readStockInstructionVariant } from "./stock-harness-instruction-variant
 // constants. Otherwise a larger shipped manual could silently update the oracle.
 export const STOCK_HIRE_IDENTITY = "You are an agent in an Orchestrator company.\n";
 export const STOCK_TEMPLATE_IDENTITY = "You are agent";
-const SKILL_SOURCES = ["../../skills/paperclip/SKILL.md", "../../skills/paperclip/references/issue-documents.md",
-  "../../scripts/paperclip-issue-update.sh", "../../skills/paperclip/scripts/paperclip-issue-update.sh"];
+const SKILL_SOURCES = ["../../skills/orchestrator/SKILL.md", "../../skills/orchestrator/references/issue-documents.md",
+  "../../scripts/orchestrator-issue-update.sh", "../../skills/orchestrator/scripts/orchestrator-issue-update.sh"];
 export function stockHarnessSkillSources() {
   return SKILL_SOURCES.map(source => {
     try {
       return { path: source.replace(/^\.\.\/\.\.\//, ""), present: true,
         sha256: createHash("sha256").update(readFileSync(new URL(source, import.meta.url))).digest("hex") };
     } catch (error) {
-      if ((source.endsWith("/references/issue-documents.md") || source === "../../skills/paperclip/scripts/paperclip-issue-update.sh")
+      if ((source.endsWith("/references/issue-documents.md") || source === "../../skills/orchestrator/scripts/orchestrator-issue-update.sh")
         && (error as NodeJS.ErrnoException).code === "ENOENT")
         return { path: source.replace(/^\.\.\/\.\.\//, ""), present: false, sha256: null };
       throw error;
@@ -42,7 +42,7 @@ export function productionDefaultHireProfile(profile: RunnerProfileFixture): Run
 }
 
 export interface StockHarnessEvidence {
-  schema: "paperclip.stock-harness.v1";
+  schema: "orchestrator.stock-harness.v1";
   generation: "legacy" | "native";
   agentId: string;
   budgets: { companyMonthlyCents: unknown; agentMonthlyCents: unknown };
@@ -89,7 +89,7 @@ export function gradeStockHarness(evidence: StockHarnessEvidence, instructionVar
       check("historical-invocation-classification", prompts.length > 0 && classified,
         "Every invocation needs public run-scoped conversation mode and explicit template-delivery metrics.");
       check("historical-startup-contract", classified && fresh.length > 0 && fresh.every(row => row.conversationMode
-        ? String(row.prompt).includes("Continue your Paperclip conversation using the supplied chat mode directive.") &&
+        ? String(row.prompt).includes("Continue your Orchestrator conversation using the supplied chat mode directive.") &&
           String(row.prompt).includes("After 2 consecutive failures of the same control-plane write")
         : String(row.prompt).includes("Execution contract:") && String(row.prompt).includes("Final disposition checklist:")),
       `Check each of ${fresh.length} fresh invocations against its historical task or conversation template.`);
@@ -145,7 +145,7 @@ export async function captureStockHarness(input: {
     throw new Error("Stock invocation mode receipt is missing or bound to a different run/company/agent.");
   }
   return {
-    schema: "paperclip.stock-harness.v1", generation: input.generation,
+    schema: "orchestrator.stock-harness.v1", generation: input.generation,
     budgets: { companyMonthlyCents: company.budgetMonthlyCents, agentMonthlyCents: agent.budgetMonthlyCents },
     agentId: input.agentId, bundle: { entryFile: bundle.entryFile, files }, runIds: input.runIds,
     invocations: events.flatMap(({ runId, rows, run }) => rows.filter(row => row.eventType === "adapter.invoke")

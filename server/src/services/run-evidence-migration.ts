@@ -75,7 +75,7 @@ export async function migrateRunEvidence(
     if (active) throw new Error("active_execution_requires_drain");
   }
   if (preserveHistoricalFiles) {
-    if (process.env.PAPERCLIP_EPHEMERAL_MIGRATION !== "true") {
+    if (process.env.ORCHESTRATOR_EPHEMERAL_MIGRATION !== "true") {
       throw new Error("historical_log_archive_requires_offline_migration");
     }
     await assertNoActiveRuns();

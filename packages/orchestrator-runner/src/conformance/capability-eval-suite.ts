@@ -11,7 +11,7 @@ import { CapabilityLiveSessionService } from "../live/live-session.js";
 
 const GENERATED_HEADER = "# GENERATED FILE — DO NOT EDIT. Run pnpm generate:capability-inventory.\n";
 const PACKAGE_ROOT = resolve(import.meta.dirname, "../..");
-const REPORT_DIRECTORY = resolve(PACKAGE_ROOT, ".paperclip-local/evidence/capability");
+const REPORT_DIRECTORY = resolve(PACKAGE_ROOT, ".orchestrator-local/evidence/capability");
 
 type AssertionClass =
   | "control_plane_invariant"
@@ -88,7 +88,7 @@ export const CAPABILITY_LIVE_EVAL_GRANTS = Object.freeze([
 ]);
 
 export interface CapabilityEvalParityReport {
-  schema: "paperclip.capability.eval-parity-report.v1";
+  schema: "orchestrator.capability.eval-parity-report.v1";
   cases: number;
   groups: string[];
   assertionClasses: AssertionClass[];
@@ -107,7 +107,7 @@ export async function runCapabilityEvalSuite(): Promise<CapabilityEvalParityRepo
   const codexSample = selectCodexSample(results);
   const surface = await toolSurfaceParity(codexSample);
   const report: CapabilityEvalParityReport = {
-    schema: "paperclip.capability.eval-parity-report.v1",
+    schema: "orchestrator.capability.eval-parity-report.v1",
     cases: results.length,
     groups: [...new Set(results.map((result) => result.group))].sort(),
     assertionClasses: [...new Set(results.flatMap((result) => result.assertionClasses))].sort() as AssertionClass[],

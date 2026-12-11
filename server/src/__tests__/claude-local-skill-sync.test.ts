@@ -19,8 +19,8 @@ async function createSkillDir(root: string, name: string) {
 }
 
 describe("claude local skill sync", () => {
-  const orchestratorKey = "paperclipai/paperclip/paperclip";
-  const createAgentKey = "paperclipai/paperclip/paperclip-create-agent";
+  const orchestratorKey = "cockpit-os/orchestrator/orchestrator";
+  const createAgentKey = "cockpit-os/orchestrator/orchestrator-create-agent";
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -38,7 +38,7 @@ describe("claude local skill sync", () => {
 
     expect(snapshot.mode).toBe("ephemeral");
     expect(snapshot.supported).toBe(true);
-    expect(snapshot.desiredSkills).toEqual([orchestratorKey, "paperclipai/paperclip/complain", "paperclipai/paperclip/suggestion-box"]);
+    expect(snapshot.desiredSkills).toEqual([orchestratorKey, "cockpit-os/orchestrator/complain", "cockpit-os/orchestrator/suggestion-box"]);
     expect(snapshot.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("configured");
     expect(snapshot.entries.find((entry) => entry.key === createAgentKey)?.state).toBe("available");
   });
@@ -60,23 +60,23 @@ describe("claude local skill sync", () => {
     expect(snapshot.entries.find((entry) => entry.key === createAgentKey)?.state).toBe("available");
   });
 
-  it("normalizes legacy flat Paperclip skill refs to canonical keys", async () => {
+  it("normalizes legacy flat Orchestrator skill refs to canonical keys", async () => {
     const snapshot = await listClaudeSkills({
       agentId: "agent-3",
       companyId: "company-1",
       adapterType: "claude_local",
       config: {
         paperclipSkillSync: {
-          desiredSkills: ["paperclip"],
+          desiredSkills: ["orchestrator"],
         },
       },
     });
 
     expect(snapshot.warnings).toEqual([]);
     expect(snapshot.desiredSkills).toContain(orchestratorKey);
-    expect(snapshot.desiredSkills).not.toContain("paperclip");
+    expect(snapshot.desiredSkills).not.toContain("orchestrator");
     expect(snapshot.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("configured");
-    expect(snapshot.entries.find((entry) => entry.key === "paperclip")).toBeUndefined();
+    expect(snapshot.entries.find((entry) => entry.key === "orchestrator")).toBeUndefined();
   });
 
   it("shows host-level user-installed Claude skills as read-only external entries", async () => {

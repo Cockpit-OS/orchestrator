@@ -66,8 +66,8 @@ const create = (userId: string, name: string, ownership: "personal" | "shared" =
 
 beforeAll(async () => {
   home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-ai-tests-")));
-  vi.stubEnv("PAPERCLIP_HOME", home);
-  vi.stubEnv("PAPERCLIP_INSTANCE_ID", "ai-connection-fixture");
+  vi.stubEnv("ORCHESTRATOR_HOME", home);
+  vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "ai-connection-fixture");
   database = await startEmbeddedPostgresTestDatabase("orchestrator-ai-db-");
   db = createDb(database.connectionString);
   service = aiConnectionService(db);
@@ -1369,7 +1369,7 @@ describe("managed AI connections", () => {
       scope, entries: [{ name: "history.json", bytes: Buffer.from("previous-task-private-transcript").toString("base64") }],
     }) });
     await db.insert(agentTaskSessions).values({ companyId, agentId, adapterType: "grok_local", taskKey,
-      sessionParamsJson: { sessionId: "history", paperclipGrokHistory: { scope, material: retained.material } } });
+      sessionParamsJson: { sessionId: "history", orchestratorGrokHistory: { scope, material: retained.material } } });
     const resumed = await prepareManagedAiRuntime(db, runInput);
     const peer = await prepareManagedAiRuntime(db, { ...runInput, agentId: randomUUID() });
     try {
@@ -1445,7 +1445,7 @@ console.log(JSON.stringify({ type: "result", subtype: "success", result: "hello"
     const runtime = await prepareManagedAiRuntime(db, {
       companyId, agentId, responsibleUserId: "alice", adapterType: "gemini_local",
       binding: { provider: "google", method: "api_key", mode: "responsible_user" },
-      config: { engine: "cli", command, cwd: root, promptTemplate: "Say hello.", paperclipRuntimeSkills: [], env: { GEMINI_API_KEY: "ambient-google-key" } },
+      config: { engine: "cli", command, cwd: root, promptTemplate: "Say hello.", orchestratorRuntimeSkills: [], env: { GEMINI_API_KEY: "ambient-google-key" } },
     });
     try {
       expect(runtime.attribution.grantId).toBe(saved.grantId);
@@ -1630,7 +1630,7 @@ console.log(JSON.stringify({ type: "result", subtype: "success", result: "hello"
       const runtime = await prepareManagedAiRuntime(db, { companyId, agentId, responsibleUserId: "alice", binding: selected, adapterType, config: { provider: "codex", model: "openai/gpt-5.4", env: { OPENAI_API_KEY: "ambient" } } });
       try {
         expect(runtime.config.env.OPENAI_API_KEY).toBe("");
-        expect(runtime.config.env.PAPERCLIP_AI_PROVIDER_KEY).toBe("fixture-routed-credential");
+        expect(runtime.config.env.ORCHESTRATOR_AI_PROVIDER_KEY).toBe("fixture-routed-credential");
         const toml = await readFile(path.join(String(runtime.config.env.CODEX_HOME), "config.toml"), "utf8");
         expect(toml).toContain('base_url = "https://openrouter.ai/api/v1"');
         expect(toml).toContain('wire_api = "responses"');

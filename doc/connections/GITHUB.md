@@ -1,6 +1,6 @@
 # GitHub managed connection
 
-GitHub is a Paperclip Cloud-managed GitHub App connection with an advanced PAT
+GitHub is a Orchestrator Cloud-managed GitHub App connection with an advanced PAT
 compatibility method. Cloud owns the fixed public OAuth callback and signed
 webhook inbox; provider tokens are sealed to the enrolled instance and stored
 only in its existing encrypted secret system.
@@ -41,7 +41,7 @@ External contributors additionally need **Allow automatic runs for external cont
 Their restricted guest profile and sponsor requirements are unchanged.
 
 The passing-score number field accepts a whole number from 1 to 5, defaulting to 5.
-Orchestrator publishes a successful **Paperclip Review** check only after a complete
+Orchestrator publishes a successful **Orchestrator Review** check only after a complete
 assessment of the current commit meets the threshold; lower scores fail and
 incomplete assessments require action. To block merging, separately require this
 check from the dedicated App in GitHub branch protection or a ruleset. A new head
@@ -55,7 +55,7 @@ and inline-comment options have separate disclosures. The header shows the App
 identity, copyable mention, avatar download, and GitHub branding settings.
 
 Published review summaries use the GitHub bot's display name in their heading.
-The check name remains **Paperclip Review**. Multiple bots can review the same
+The check name remains **Orchestrator Review**. Multiple bots can review the same
 PR through separate GitHub Apps: each keeps its own task, summary, findings, and
 check. Check updates match both the App ID and the endpoint/PR/commit identity.
 Repository branch rules decide separately which App's check is required to merge.
@@ -66,7 +66,7 @@ The setup screen states the default access in one line, with **Change** for
 other choices. **Continue to GitHub** on that screen starts the provider
 handoff.
 
-A self-hosted instance needs one Paperclip Cloud approval before its first
+A self-hosted instance needs one Orchestrator Cloud approval before its first
 managed connection. After approval, setup returns to the connect screen and continues to
 GitHub without another instance approval or a service restart.
 
@@ -194,7 +194,7 @@ refresh instead of presenting a stale list. The page links to GitHub's
 installation management page. Selected repositories are recommended; all-
 repository access retains its warning.
 
-Fresh local test-drives use production Paperclip Cloud. Instance enrollment
+Fresh local test-drives use production Orchestrator Cloud. Instance enrollment
 and provider enablement are separate: enrollment alone does not enable GitHub
 OAuth. Production must advertise the `github.code` profile (see Cloud's
 `docs/github-connector-deploy-bootstrap.md`). If it is unavailable, setup
@@ -244,7 +244,7 @@ its normal lease and retention policy; this does not recover a lost old key.
 
 ## Webhooks
 
-For the shared GitHub account connector, Paperclip Cloud verifies
+For the shared GitHub account connector, Orchestrator Cloud verifies
 `X-Hub-Signature-256` against the exact bounded request
 body before parsing, deduplicates by `X-GitHub-Delivery`, and persists a minimal
 normalized event before returning `202`. Raw webhook payloads are discarded.
@@ -422,4 +422,4 @@ Tokens never appear in arguments, URLs, files, logs, events, or model context,
 and the projection never replaces `HOME`.
 
 Cloud deployment and exact GitHub App registration settings live in
-`paperclip-cloud/docs/github-connector-deploy-bootstrap.md`.
+`orchestrator-cloud/docs/github-connector-deploy-bootstrap.md`.

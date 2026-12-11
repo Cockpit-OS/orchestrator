@@ -2,20 +2,20 @@
 
 Core uses durable PRP v1 for a selected, flag-enabled `paperclip_runner`
 agent or recovery of its persisted run. On a fresh launch or restart,
-`paperclip-runnerd` selects durable mode from its connection arguments.
+`orchestrator-runnerd` selects durable mode from its connection arguments.
 
 - With `--connect-url <url>`, the Runner dials Core.
 - With `--listen-address 0.0.0.0 --listen-path /api/runner/v1/connect/<run-id>`,
   the Runner listens for Core. `--listen-port` defaults to `43127`.
 
-Choose one form. Both require `PAPERCLIP_RUNNER_BOOTSTRAP_TICKET`.
+Choose one form. Both require `ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET`.
 Recovery uses the same entry point. The Runner rejects `--source-reconcile`.
 
 ## Trust boundary
 
 - For outbound `ws://`, every resolved address must be loopback. The Runner
   resolves the destination once and reuses the pinned addresses on reconnect.
-- A bootstrap ticket is read from `PAPERCLIP_RUNNER_BOOTSTRAP_TICKET`, removed
+- A bootstrap ticket is read from `ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET`, removed
   from the environment immediately, and never sent over the socket. Both peers
   prove possession through HMAC-SHA-256.
 - A successful bootstrap exchanges the one-use ticket for a connection-bound,
@@ -166,7 +166,7 @@ work, deployed storage honors fsync, and the old process has exited.
 
 ## Recovering ACPX between turns
 
-`paperclip-runnerd --build-metadata` prints `acpxRecoveryIntegrityVersion: 1`
+`orchestrator-runnerd --build-metadata` prints `acpxRecoveryIntegrityVersion: 1`
 when the Runner implements these ACPX checks. The hosted ROM build copies
 that field into its manifest. The host driver advertises a separate
 `acpxSourceRecoveryVersion: 1` and checks whether this run qualifies.
@@ -212,7 +212,7 @@ validate the exact Runner identity and acknowledged sequence cut.
 
 ### Hosted park and reclaim loop
 
-On Unix builds, `paperclip-runnerd --build-metadata` reports
+On Unix builds, `orchestrator-runnerd --build-metadata` reports
 `privateHostControlVersion: 1` for the existing private fd 4 protocol below.
 Other builds omit this field. A consumer must verify the selected executable's
 identity and require the exact supported version before using this channel;

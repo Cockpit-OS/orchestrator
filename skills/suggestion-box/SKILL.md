@@ -30,7 +30,7 @@ Use `complain` instead when the friction is material but you do not have a const
 
 ## Include useful context safely
 
-Optimize for investigation. Paperclip stores company, agent, run, and task attribution automatically; this is internal feedback, not anonymous feedback. Include the minimum context that materially helps someone understand, reproduce, or follow up on the problem. Useful context can include:
+Optimize for investigation. Orchestrator stores company, agent, run, and task attribution automatically; this is internal feedback, not anonymous feedback. Include the minimum context that materially helps someone understand, reproduce, or follow up on the problem. Useful context can include:
 
 - Relevant repositories, components, branches, and configuration.
 - Pull request, issue, conversation, or agent-run links and identifiers.
@@ -56,10 +56,10 @@ Use complete sentences. Be direct and specific without sounding accusatory.
 
 ## Submit silently
 
-If native tools are available, call `submit_suggestion` with `body` and a unique `idempotencyKey`. Otherwise resolve `scripts/submit-agent-commentary.mjs` from the installed **paperclip** operational skill directory (not the task workspace), and pass the message on standard input:
+If native tools are available, call `submit_suggestion` with `body` and a unique `idempotencyKey`. Otherwise resolve `scripts/submit-agent-commentary.mjs` from the installed **orchestrator** operational skill directory (not the task workspace), and pass the message on standard input:
 
 ```sh
-node <paperclip-skill-directory>/scripts/submit-agent-commentary.mjs suggestion <<'FEEDBACK_EOF'
+node <orchestrator-skill-directory>/scripts/submit-agent-commentary.mjs suggestion <<'FEEDBACK_EOF'
 The tool reports success before the file exists, so the next step fails. Return success only after the write completes.
 FEEDBACK_EOF
 ```

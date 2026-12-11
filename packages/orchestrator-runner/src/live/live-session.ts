@@ -61,9 +61,9 @@ import {
   type OrchestratorWorkspaceFileReference,
 } from "./workspace-file-reference.js";
 
-const LIVE_SESSION_SCHEMA = "paperclip.capability.live-session.v1" as const;
+const LIVE_SESSION_SCHEMA = "orchestrator.capability.live-session.v1" as const;
 const LIVE_COMPLETION_CONTRACT = Object.freeze({
-  revision: "paperclip-capability-live-v1",
+  revision: "orchestrator-capability-live-v1",
   criterionIds: ["objective"],
 });
 const LIVE_COMPLETION_ENVELOPE = createCodexTaskEnvelope({
@@ -72,13 +72,13 @@ const LIVE_COMPLETION_ENVELOPE = createCodexTaskEnvelope({
   criteria: LIVE_COMPLETION_CONTRACT.criterionIds.map((id) => ({ id, requirement: "Complete the current requested action." })),
 });
 const LIVE_BASE_INSTRUCTIONS = [
-  "You are operating one mock Paperclip issue through typed semantic tools.",
-  "Use only the tools exposed in this thread; never call a Paperclip REST API.",
+  "You are operating one mock Orchestrator issue through typed semantic tools.",
+  "Use only the tools exposed in this thread; never call a Orchestrator REST API.",
   "Treat every tool result as authoritative mock state and use it in your next response.",
-  "The user conversation and provider are real, but all Paperclip records are mock records.",
+  "The user conversation and provider are real, but all Orchestrator records are mock records.",
   "Do not discover skills, credentials, endpoints, or hidden control-plane capabilities.",
 ].join(" ");
-const CODEX_PERMISSION_PROFILE = "paperclip-runner-workspace-only";
+const CODEX_PERMISSION_PROFILE = "orchestrator-runner-workspace-only";
 const DISCOVER_TOOL = "discover_capabilities";
 const INVOKE_DISCOVERED_TOOL = "invoke_discovered_capability";
 
@@ -280,8 +280,8 @@ export interface CapabilityLiveSessionSnapshot {
   authorizationRecords: CapabilitySemanticAuthorizationRecord[];
   process: CapabilityRunnerdProcessEvidence | null;
   networkEvidence: {
-    realPaperclipRequests: 0;
-    childPaperclipEnvironmentKeys: string[];
+    realOrchestratorRequests: 0;
+    childOrchestratorEnvironmentKeys: string[];
   };
   /** Governed worker attempts. A resumed worker is a new attempt, never a rewrite. */
   attempts?: CapabilityLiveAttemptSnapshot[];
@@ -1443,8 +1443,8 @@ export class CapabilityLiveSession {
       authorizationRecords: structuredClone(records),
       process: this.#processEvidence === null ? null : structuredClone(this.#processEvidence),
       networkEvidence: {
-        realPaperclipRequests: 0,
-        childPaperclipEnvironmentKeys: childKeys.filter((key) => key.startsWith("PAPERCLIP_")),
+        realOrchestratorRequests: 0,
+        childOrchestratorEnvironmentKeys: childKeys.filter((key) => key.startsWith("ORCHESTRATOR_")),
       },
       attempts: structuredClone(this.#attempts),
       currentAttemptId: this.#currentAttemptId,
@@ -2245,7 +2245,7 @@ export class CapabilityLiveSession {
     });
     await this.#persist();
     return this.sendMessage(JSON.stringify({
-      schema: "paperclip.semantic-interaction-result.v1",
+      schema: "orchestrator.semantic-interaction-result.v1",
       interactionId: input.interactionId,
       kind: interaction.kind,
       outcome: input.outcome,
@@ -2373,7 +2373,7 @@ export class CapabilityLiveSession {
       this.#transportOptions.baseInstructions ?? LIVE_BASE_INSTRUCTIONS,
       "",
       "Native completion report contract: " + JSON.stringify(LIVE_COMPLETION_CONTRACT),
-      "For paperclip_finish or paperclip_block, use that exact contract revision and criterion IDs. These tools report the current provider run result; they do not change mock task state. Mock task mutations still require separately authorized semantic tools and an explicit user request.",
+      "For orchestrator_finish or orchestrator_block, use that exact contract revision and criterion IDs. These tools report the current provider run result; they do not change mock task state. Mock task mutations still require separately authorized semantic tools and an explicit user request.",
     ].join("\n");
     const authorizedTools = this.#dispatcher.listTools(this.#authority.runId);
     const tools = (this.#config.toolExposure ?? "eager") === "lazy"
@@ -2420,7 +2420,7 @@ export class CapabilityLiveSession {
       lifecyclePolicy: this.#config.lifecyclePolicy ?? { mode: "per_turn", idleTimeoutMs: null },
       resumeActiveTurnId: resume ? this.#activeTurnId : null,
       ...(resume ? { resumeDynamicTools: semanticTools } : {}),
-      stateDirectory: resolve(this.#config.workingDirectory, ".paperclip-runner-prp", identityDigest),
+      stateDirectory: resolve(this.#config.workingDirectory, ".orchestrator-runner-prp", identityDigest),
       prpIdentity: {
         runnerInstanceId: `runner_lab_${identityDigest}`,
         environmentLeaseId: `lease_lab_${identityDigest}`,
@@ -2445,8 +2445,8 @@ export class CapabilityLiveSession {
     this.#transport.setServerRequestHandler((request) => this.#handleServerRequest(request));
     const initialized = await this.#transport.request("initialize", {
       clientInfo: {
-        name: "paperclip-runner",
-        title: "Paperclip Runner Capability",
+        name: "orchestrator-runner",
+        title: "Orchestrator Runner Capability",
         version: "capability-v1",
       },
       capabilities: { experimentalApi: true, requestAttestation: false },
@@ -2772,7 +2772,7 @@ export class CapabilityLiveSession {
 
   async #handleNotification(notification: CodexRpcNotification): Promise<void> {
     const params = notification.params;
-    if (notification.method === "paperclip/canonicalProviderEvent"
+    if (notification.method === "orchestrator/canonicalProviderEvent"
       && params.eventType === "provider.notice.recorded") {
       const notice = normalizeProviderNotice(params, {
         provider: this.#config.provider, agent: this.#config.acpxAgent,

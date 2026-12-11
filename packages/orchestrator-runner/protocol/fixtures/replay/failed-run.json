@@ -71,7 +71,7 @@
       "eventType": "run.result.proposed", "schemaVersion": 1, "priority": 0,
       "emittedAt": "2026-08-07T12:10:00.050Z",
       "payload": {
-        "schema": "paperclip.run_result.v1", "reportedWorkDisposition": "yielded",
+        "schema": "orchestrator.run_result.v1", "reportedWorkDisposition": "yielded",
         "summary": "The scripted command failed and needs a retry.",
         "completionClaim": { "contractRevision": "replay-contract-v1", "objectiveSatisfied": false, "criteria": [], "remainingWork": [{ "description": "Retry the failed command", "blocksCompletion": true }] },
         "evidence": [], "verification": [{ "commandOrCheck": "fake command", "status": "failed" }],
@@ -96,7 +96,7 @@
   ],
   "requests": [],
   "result": {
-    "schema": "paperclip.run_result.v1", "reportedWorkDisposition": "yielded",
+    "schema": "orchestrator.run_result.v1", "reportedWorkDisposition": "yielded",
     "summary": "The scripted command failed and needs a retry.",
     "completionClaim": { "contractRevision": "replay-contract-v1", "objectiveSatisfied": false, "criteria": [], "remainingWork": [{ "description": "Retry the failed command", "blocksCompletion": true }] },
     "evidence": [], "verification": [{ "commandOrCheck": "fake command", "status": "failed" }],

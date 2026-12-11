@@ -13,7 +13,7 @@ function fixture() {
   const command = join(root, "server");
   writeFileSync(command, "#!/bin/sh\nexit 0\n", { mode: 0o555 });
   const binding = { name: "assigned-desktop", command, args: ["mcp", "--socket", join(root, "cua.sock")], env: { DESKTOP_STATE_DIR: root }, sha256: `sha256:${createHash("sha256").update(readFileSync(command)).digest("hex")}`, serialResource: join(root, "cua.sock") };
-  const environment = { [STDIO_MCP_BINDINGS_ENV]: JSON.stringify([binding]), PAPERCLIP_NATIVE_MCP_PROXY: "/verified/runnerd" };
+  const environment = { [STDIO_MCP_BINDINGS_ENV]: JSON.stringify([binding]), ORCHESTRATOR_NATIVE_MCP_PROXY: "/verified/runnerd" };
   return { root, binding, environment };
 }
 
@@ -37,8 +37,8 @@ describe("assigned stdio MCP bindings", () => {
     ["relative command", (b: Record<string, unknown>) => { b.command = "cua-driver"; }],
     ["invalid arguments", (b: Record<string, unknown>) => { b.args = ["mcp", 1]; }],
     ["invalid environment", (b: Record<string, unknown>) => { b.env = { HOME: "bad\0value" }; }],
-    ["reserved task bridge", (b: Record<string, unknown>) => { b.name = "paperclip"; }],
-    ["reserved preconfigured bridge", (b: Record<string, unknown>) => { b.name = "paperclip_runner_forged"; }],
+    ["reserved task bridge", (b: Record<string, unknown>) => { b.name = "orchestrator"; }],
+    ["reserved preconfigured bridge", (b: Record<string, unknown>) => { b.name = "orchestrator_runner_forged"; }],
     ["unknown fields", (b: Record<string, unknown>) => { b.autoApprove = true; }],
   ])("rejects %s", (_name, mutate) => {
     const { binding, environment } = fixture();
@@ -59,6 +59,6 @@ describe("assigned stdio MCP bindings", () => {
   it("rejects duplicate names and collisions with the existing HTTP gateway", () => {
     const { binding, environment } = fixture();
     expect(() => stdioMcpLaunchBindings({ ...environment, [STDIO_MCP_BINDINGS_ENV]: JSON.stringify([binding, binding]) })).toThrow();
-    expect(() => stdioMcpLaunchBindings({ ...environment, PAPERCLIP_NATIVE_MCP_NAME: binding.name })).toThrow();
+    expect(() => stdioMcpLaunchBindings({ ...environment, ORCHESTRATOR_NATIVE_MCP_NAME: binding.name })).toThrow();
   });
 });

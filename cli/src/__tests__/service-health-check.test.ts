@@ -22,26 +22,26 @@ let previousOrchestratorHome: string | undefined;
 let previousServiceManaged: string | undefined;
 
 beforeEach(() => {
-  previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-  previousServiceManaged = process.env.PAPERCLIP_SERVICE_MANAGED;
-  process.env.PAPERCLIP_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-service-restart-"));
+  previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+  previousServiceManaged = process.env.ORCHESTRATOR_SERVICE_MANAGED;
+  process.env.ORCHESTRATOR_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-service-restart-"));
 });
 
 afterEach(() => {
-  if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-  else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-  if (previousServiceManaged === undefined) delete process.env.PAPERCLIP_SERVICE_MANAGED;
-  else process.env.PAPERCLIP_SERVICE_MANAGED = previousServiceManaged;
+  if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+  else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+  if (previousServiceManaged === undefined) delete process.env.ORCHESTRATOR_SERVICE_MANAGED;
+  else process.env.ORCHESTRATOR_SERVICE_MANAGED = previousServiceManaged;
 });
 
 function managerFixture(active = true) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-service-doctor-"));
-  const definitionPath = path.join(root, "paperclipai.service");
+  const definitionPath = path.join(root, "cockpit-orchestrator.service");
   fs.writeFileSync(definitionPath, "unit");
   return {
     platform: "systemd" as const,
     instanceId: "default",
-    serviceName: "paperclipai.service",
+    serviceName: "cockpit-orchestrator.service",
     definitionPath,
     renderDefinition: () => "unit",
     install: vi.fn(async () => ({ changed: false })),
@@ -51,7 +51,7 @@ function managerFixture(active = true) {
     restart: vi.fn(async () => undefined),
     status: vi.fn(async () => ({
       platform: "systemd" as const,
-      serviceName: "paperclipai.service",
+      serviceName: "cockpit-orchestrator.service",
       installed: true,
       active,
       enabled: true,
@@ -65,7 +65,7 @@ function managerFixture(active = true) {
 
 describe("service health doctor checks", () => {
   it("skips live service checks during the managed unit's own activation", async () => {
-    process.env.PAPERCLIP_SERVICE_MANAGED = "1";
+    process.env.ORCHESTRATOR_SERVICE_MANAGED = "1";
     const detect = vi.fn();
     const probe = vi.fn();
     await expect(serviceHealthChecks(config, { detect, probe })).resolves.toEqual([]);
@@ -102,7 +102,7 @@ describe("service health doctor checks", () => {
   });
 
   it("reclaims restart locks left by terminated processes", async () => {
-    const lockPath = path.join(process.env.PAPERCLIP_HOME!, "instances", "default", "hot-restart.lock");
+    const lockPath = path.join(process.env.ORCHESTRATOR_HOME!, "instances", "default", "hot-restart.lock");
     fs.mkdirSync(path.dirname(lockPath), { recursive: true });
     fs.writeFileSync(lockPath, "424242:stale-token\n");
     const callback = vi.fn(async () => "restarted");
@@ -170,7 +170,7 @@ describe("service runtime shim awareness", () => {
     return {
       platform: "launchd" as const,
       instanceId: "default",
-      serviceName: "ing.paperclip.paperclipai",
+      serviceName: "ing.orchestrator.cockpit-orchestrator",
       definitionPath: "/tmp/nonexistent-definition.plist",
       renderDefinition: () => "plist",
       install: vi.fn(async () => ({ changed: false })),
@@ -180,7 +180,7 @@ describe("service runtime shim awareness", () => {
       restart: vi.fn(async () => undefined),
       status: vi.fn(async () => ({
         platform: "launchd" as const,
-        serviceName: "ing.paperclip.paperclipai",
+        serviceName: "ing.orchestrator.cockpit-orchestrator",
         installed: true,
         active: false,
         enabled: true,
@@ -206,7 +206,7 @@ describe("service runtime shim awareness", () => {
 
   it("diagnoses against the executable recorded in the definition, not the current env", async () => {
     const manager = inactiveManager();
-    manager.installedExecutablePath = vi.fn(async () => "/custom/bin/paperclipai");
+    manager.installedExecutablePath = vi.fn(async () => "/custom/bin/cockpit-orchestrator");
     const shimPresent = vi.fn(async () => false);
     const results = await serviceHealthChecks({} as never, {
       detect: vi.fn(async () => ({ supported: true as const, manager: manager as never })),
@@ -214,10 +214,10 @@ describe("service runtime shim awareness", () => {
       shimPresent,
     });
     const runtime = results.find((r) => r.name === "Service runtime");
-    expect(shimPresent).toHaveBeenCalledWith("/custom/bin/paperclipai");
-    expect(runtime?.message).toContain("/custom/bin/paperclipai");
-    expect(runtime?.repairHint).toContain("/custom/bin/paperclipai");
-    expect(runtime?.repairHint).toContain("unset PAPERCLIP_SHIM_PATH");
+    expect(shimPresent).toHaveBeenCalledWith("/custom/bin/cockpit-orchestrator");
+    expect(runtime?.message).toContain("/custom/bin/cockpit-orchestrator");
+    expect(runtime?.repairHint).toContain("/custom/bin/cockpit-orchestrator");
+    expect(runtime?.repairHint).toContain("unset ORCHESTRATOR_SHIM_PATH");
     expect(runtime?.repairHint).toContain("`cockpit-orchestrator install` followed by `cockpit-orchestrator service install`");
   });
 
@@ -229,7 +229,7 @@ describe("service runtime shim awareness", () => {
     });
     const healthResult = results.find((r) => r.name === "Service health");
     expect(healthResult?.status).toBe("warn");
-    expect(healthResult?.message).toContain("but not from ing.paperclip.paperclipai");
+    expect(healthResult?.message).toContain("but not from ing.orchestrator.cockpit-orchestrator");
     const runtime = results.find((r) => r.name === "Service runtime");
     expect(runtime?.message).toContain("serving another Orchestrator process");
   });
@@ -237,19 +237,19 @@ describe("service runtime shim awareness", () => {
 
 describe("definition executable extraction", () => {
   it("round-trips through both renderers", () => {
-    const unit = renderSystemdUnit({ instanceId: "default", shimPath: "/custom/bin/paperclipai", homeDir: "/home/x/.paperclip" });
-    expect(extractExecutableFromSystemdUnit(unit)).toBe("/custom/bin/paperclipai");
-    const plist = renderLaunchdPlist({ instanceId: "default", shimPath: "/custom/bin/paperclipai", homeDir: "/home/x/.paperclip", stdoutPath: "/tmp/o.log", stderrPath: "/tmp/e.log" });
-    expect(extractExecutableFromLaunchdPlist(plist)).toBe("/custom/bin/paperclipai");
+    const unit = renderSystemdUnit({ instanceId: "default", shimPath: "/custom/bin/cockpit-orchestrator", homeDir: "/home/x/.orchestrator" });
+    expect(extractExecutableFromSystemdUnit(unit)).toBe("/custom/bin/cockpit-orchestrator");
+    const plist = renderLaunchdPlist({ instanceId: "default", shimPath: "/custom/bin/cockpit-orchestrator", homeDir: "/home/x/.orchestrator", stdoutPath: "/tmp/o.log", stderrPath: "/tmp/e.log" });
+    expect(extractExecutableFromLaunchdPlist(plist)).toBe("/custom/bin/cockpit-orchestrator");
     expect(extractExecutableFromSystemdUnit("garbage")).toBe(null);
     expect(extractExecutableFromLaunchdPlist("garbage")).toBe(null);
   });
 
   it("round-trips paths the renderers escape", () => {
-    const hostile = '/tmp/we"ird $pa%th & <x>/paperclipai';
-    const unit = renderSystemdUnit({ instanceId: "default", shimPath: hostile, homeDir: "/home/x/.paperclip" });
+    const hostile = '/tmp/we"ird $pa%th & <x>/cockpit-orchestrator';
+    const unit = renderSystemdUnit({ instanceId: "default", shimPath: hostile, homeDir: "/home/x/.orchestrator" });
     expect(extractExecutableFromSystemdUnit(unit)).toBe(hostile);
-    const plist = renderLaunchdPlist({ instanceId: "default", shimPath: hostile, homeDir: "/home/x/.paperclip", stdoutPath: "/tmp/o.log", stderrPath: "/tmp/e.log" });
+    const plist = renderLaunchdPlist({ instanceId: "default", shimPath: hostile, homeDir: "/home/x/.orchestrator", stdoutPath: "/tmp/o.log", stderrPath: "/tmp/e.log" });
     expect(extractExecutableFromLaunchdPlist(plist)).toBe(hostile);
   });
 });

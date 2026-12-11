@@ -70,7 +70,7 @@ function resetAdapterMocks() {
   mockAdapterPluginStore.addAdapterPlugin.mockResolvedValue(undefined);
   mockAdapterPluginStore.removeAdapterPlugin.mockReturnValue(false);
   mockAdapterPluginStore.getAdapterPluginByType.mockReturnValue(undefined);
-  mockAdapterPluginStore.getAdapterPluginsDir.mockReturnValue("/tmp/paperclip-adapter-routes-test");
+  mockAdapterPluginStore.getAdapterPluginsDir.mockReturnValue("/tmp/orchestrator-adapter-routes-test");
   mockAdapterPluginStore.getDisabledAdapterTypes.mockReturnValue([]);
   mockAdapterPluginStore.setAdapterDisabled.mockReturnValue(false);
   mockPluginLoader.buildExternalAdapters.mockResolvedValue([]);
@@ -223,13 +223,13 @@ describe("adapter routes", () => {
   });
 
   it.each<[RunnerTarget, string]>([
-    [{ driver: "ssh", platform: "linux", architecture: "x64" }, "paperclip"],
-    [{ driver: "ssh", platform: "darwin", architecture: "arm64" }, "paperclip"],
-    [{ driver: "ssh", platform: "darwin", architecture: "x64" }, "paperclip"],
-    [{ driver: "ssh", platform: "linux", architecture: "arm64" }, "paperclip"],
+    [{ driver: "ssh", platform: "linux", architecture: "x64" }, "orchestrator"],
+    [{ driver: "ssh", platform: "darwin", architecture: "arm64" }, "orchestrator"],
+    [{ driver: "ssh", platform: "darwin", architecture: "x64" }, "orchestrator"],
+    [{ driver: "ssh", platform: "linux", architecture: "arm64" }, "orchestrator"],
     [{ driver: "ssh", platform: "linux", architecture: "arm" }, "legacy"],
     [{ driver: "local", platform: "win32", architecture: "x64" }, "legacy"],
-    [{ driver: "sandbox", platform: "linux", architecture: "arm64", libc: "glibc", glibcVersion: "2.39" }, "paperclip"],
+    [{ driver: "sandbox", platform: "linux", architecture: "arm64", libc: "glibc", glibcVersion: "2.39" }, "orchestrator"],
   ])("projects the selected environment once for the whole adapter inventory (%s)", async (target, defaultRunner) => {
     const resolveRunnerTarget = vi.fn(async () => target);
     const response = await request(createApp({}, { resolveRunnerTarget })).get("/api/adapters?companyId=company-1&environmentId=selected");
@@ -266,7 +266,7 @@ describe("adapter routes", () => {
     const app = createApp({}, { resolveRunnerTarget: async () => { throw unavailable; } });
     const response = await request(app).get("/api/adapters?companyId=company-1");
     expect(response.status).toBe(200);
-    expect(response.body.find((adapter: any) => adapter.type === "cursor_cloud")).toMatchObject({ supportedRunners: ["paperclip"], defaultRunner: "paperclip" });
+    expect(response.body.find((adapter: any) => adapter.type === "cursor_cloud")).toMatchObject({ supportedRunners: ["orchestrator"], defaultRunner: "orchestrator" });
     expect(response.body.find((adapter: any) => adapter.type === "codex_local").supportedRunners).toEqual([]);
     const explicit = await request(app).get("/api/adapters?companyId=company-1&environmentId=selected");
     expect(explicit.status).toBe(422);

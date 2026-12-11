@@ -52,7 +52,7 @@ isolated migrated database. Never point that suite at a live test-drive database
 With a disposable database supplied, run the supplementary integration checks:
 
 ```sh
-PAPERCLIP_TEST_DATABASE_URL=<disposable-database-url> pnpm exec vitest run server/src/__tests__/chat-channels.integration.test.ts -t 'refreshes Slack tool guidance|provides assigned Slack tools|binds Slack tools to the admitted linked request'
+ORCHESTRATOR_TEST_DATABASE_URL=<disposable-database-url> pnpm exec vitest run server/src/__tests__/chat-channels.integration.test.ts -t 'refreshes Slack tool guidance|provides assigned Slack tools|binds Slack tools to the admitted linked request'
 ```
 
 The catalog records additional large-suite fixture locations for write,
@@ -93,6 +93,6 @@ results do not constitute a fully passing campaign.
 To automate these probes, extend the canonical
 [`tests/runner-e2e`](../../../../../../tests/runner-e2e/README.md) Product E2E
 catalog and evidence/grading path. Runner-only protocol cases belong in the
-separate `paperclip-evals` repository. Follow
+separate `orchestrator-evals` repository. Follow
 [`doc/evals.md`](../../../../../../doc/evals.md); no Slack model campaign is
 registered or launched by this folder.

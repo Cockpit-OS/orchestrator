@@ -70,7 +70,7 @@ effect occurred.
 An older session can retain its exact pack manifest while the current server
 image contains a different pack. When neither the staged nor the preinstalled
 pack verifies, the normal uploader resolves the selected historical code from
-`ghcr.io/paperclipai/paperclip`. It uses the manifest's recorded source revision
+`ghcr.io/Cockpit-OS/orchestrator`. It uses the manifest's recorded source revision
 and Linux architecture. The full source-SHA image tag is a lookup hint; a tag
 name alone does not prove the code identity.
 
@@ -171,7 +171,7 @@ The opt-in Linux qualification requires two locally cached Orchestrator images w
 full immutable image IDs and different OpenCode proxy hashes. Both images must
 have the same Linux architecture and the standard qualified provider pack. The
 new image must include the packaged Runner binary at
-`/app/server/dist/vendor/paperclip-runner/bin/paperclip-runnerd`.
+`/app/server/dist/vendor/orchestrator-runner/bin/orchestrator-runnerd`.
 Build the current checkout's Runner TypeScript SDK first. Use the local Docker
 context that has the cached images:
 

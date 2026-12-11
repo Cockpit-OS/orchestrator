@@ -66,7 +66,7 @@ vi.mock("@cockpit-orchestrator/adapter-utils/ssh", async (importOriginal) => ({
   }),
 }));
 
-const externalTestDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL?.trim();
+const externalTestDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL?.trim();
 const embeddedPostgresSupport = externalTestDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 const WORKSPACE_BUSY_TEST_ADAPTER = "workspace_busy_test";
@@ -270,7 +270,7 @@ describeEmbeddedPostgres("shared-workspace run serialization", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
       defaultResponsibleUserId: "responsible-user",
@@ -461,10 +461,10 @@ describeEmbeddedPostgres("shared-workspace run serialization", () => {
     const finishedRun = await waitForRunToLeaveActiveStates(run!.id);
     expect(finishedRun?.status).toBe("succeeded");
     expect(executedRunIds).toContain(run!.id);
-    expect(executedInputs.get(run!.id)?.context.paperclipTaskMarkdown).toContain(
+    expect(executedInputs.get(run!.id)?.context.orchestratorTaskMarkdown).toContain(
       `shared workspace is concurrently held by run ${fixture.holderRunId}`,
     );
-    expect(executedInputs.get(run!.id)?.context.paperclipTaskMarkdown).toContain(
+    expect(executedInputs.get(run!.id)?.context.orchestratorTaskMarkdown).toContain(
       "expect concurrent mutations, coordinate via commits",
     );
   });
@@ -518,7 +518,7 @@ describeEmbeddedPostgres("shared-workspace run serialization", () => {
 
   it.each(["any", "invalid"])("refuses local fallback when Kubernetes is required but bootstrap mode is %s", async (mode) => {
     const fixture = await seedWorkspaceFixture({ agentEnvironmentDriver: "local" });
-    vi.stubEnv("PAPERCLIP_EXECUTION_MODE", mode);
+    vi.stubEnv("ORCHESTRATOR_EXECUTION_MODE", mode);
     await instanceSettingsService(db).updateGeneral({ executionMode: "kubernetes" });
 
     const run = await heartbeat.invoke(fixture.agentId, "assignment", { issueId: fixture.issueId }, "system");
@@ -535,12 +535,12 @@ describeEmbeddedPostgres("shared-workspace run serialization", () => {
 
   it("lazily provisions the required Kubernetes environment before applying workspace contention", async () => {
     const fixture = await seedWorkspaceFixture({ agentEnvironmentDriver: "local" });
-    for (const key of Object.keys(process.env).filter(key => key.startsWith("PAPERCLIP_K8S_"))) {
+    for (const key of Object.keys(process.env).filter(key => key.startsWith("ORCHESTRATOR_K8S_"))) {
       vi.stubEnv(key, undefined);
     }
-    vi.stubEnv("PAPERCLIP_EXECUTION_MODE", "kubernetes");
-    vi.stubEnv("PAPERCLIP_K8S_IN_CLUSTER", "true");
-    vi.stubEnv("PAPERCLIP_K8S_BACKEND", "job");
+    vi.stubEnv("ORCHESTRATOR_EXECUTION_MODE", "kubernetes");
+    vi.stubEnv("ORCHESTRATOR_K8S_IN_CLUSTER", "true");
+    vi.stubEnv("ORCHESTRATOR_K8S_BACKEND", "job");
     await instanceSettingsService(db).updateGeneral({ executionMode: "kubernetes" });
 
     const run = await heartbeat.invoke(fixture.agentId, "assignment", { issueId: fixture.issueId }, "system");
@@ -626,7 +626,7 @@ describeEmbeddedPostgres("shared-workspace run serialization", () => {
     expect(finishedRun?.status).toBe("succeeded");
     expect(finishedRun?.errorCode).not.toBe(WORKSPACE_BUSY_ERROR_CODE);
     expect(executedRunIds).toContain(run!.id);
-    expect(executedInputs.get(run!.id)?.context.paperclipTaskMarkdown).toContain(
+    expect(executedInputs.get(run!.id)?.context.orchestratorTaskMarkdown).toContain(
       `shared workspace is concurrently held by run ${fixture.holderRunId}`,
     );
     expect((await heartbeat.getRun(fixture.holderRunId))?.status).toBe("running");

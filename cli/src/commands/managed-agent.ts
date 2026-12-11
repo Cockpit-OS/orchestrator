@@ -14,7 +14,7 @@ const ANTHROPIC_VERSION = "2023-06-01";
 export const CLAUDE_MANAGED_BETA_VERSION = "managed-agents-2026-04-01" as const;
 export const CLAUDE_MANAGED_QUALIFIED_MODEL = "claude-sonnet-5" as const;
 export const CLAUDE_MANAGED_SYSTEM_PROMPT =
-  "You are a Paperclip remote agent. Follow the current user turn and use only the custom tools supplied for that session. Paperclip tool authority, completion, blocking, review, and yielding are enforced by the runner. Never request or infer a Paperclip endpoint or credential.";
+  "You are a Orchestrator remote agent. Follow the current user turn and use only the custom tools supplied for that session. Orchestrator tool authority, completion, blocking, review, and yielding are enforced by the runner. Never request or infer a Orchestrator endpoint or credential.";
 
 export interface ManagedAgentSetupOptions extends BaseClientOptions {
   companyId?: string;
@@ -160,7 +160,7 @@ function resourceByProfile(
   const matches = resources.filter(
     (resource) =>
       typeof resource.id === "string"
-      && record(resource.metadata).paperclip_profile === profileKey,
+      && record(resource.metadata).orchestrator_profile === profileKey,
   );
   if (matches.length > 1) {
     throw new Error(
@@ -260,7 +260,7 @@ async function resolveEnvironment(
         pip: [],
       },
     },
-    metadata: { paperclip_profile: options.profileKey },
+    metadata: { orchestrator_profile: options.profileKey },
   });
   assertSafeManagedEnvironment(environment);
   return environment;
@@ -301,7 +301,7 @@ async function resolveAgent(
     tools: [],
     mcp_servers: [],
     skills: [],
-    metadata: { paperclip_profile: options.profileKey },
+    metadata: { orchestrator_profile: options.profileKey },
   });
   assertSafeManagedAgent(agent);
   assertManagedAgentModel(agent, options.model);

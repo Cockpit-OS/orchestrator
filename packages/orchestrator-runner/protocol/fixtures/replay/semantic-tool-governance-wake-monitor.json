@@ -63,7 +63,7 @@
       "sourceKind": "runner", "runId": "run_semantic_governance", "normalizedSessionId": "session_semantic_governance", "turnId": "turn_semantic_governance",
       "eventType": "run.result.proposed", "schemaVersion": 1, "priority": 0, "emittedAt": "2026-08-11T10:30:00.020Z",
       "payload": {
-        "schema": "paperclip.run_result.v1", "reportedWorkDisposition": "yielded", "summary": "The immutable decision target is waiting on a bounded monitor continuation.",
+        "schema": "orchestrator.run_result.v1", "reportedWorkDisposition": "yielded", "summary": "The immutable decision target is waiting on a bounded monitor continuation.",
         "completionClaim": { "contractRevision": "semantic-receipts-v1", "objectiveSatisfied": false, "criteria": [], "remainingWork": [{ "description": "Wait for the interaction response.", "blocksCompletion": true }] },
         "evidence": [{ "receiptId": "receipt_semantic_governance" }],
         "verification": [{ "commandOrCheck": "immutable target and causal chain", "status": "passed" }],
@@ -80,7 +80,7 @@
   ],
   "requests": [],
   "result": {
-    "schema": "paperclip.run_result.v1", "reportedWorkDisposition": "yielded", "summary": "The immutable decision target is waiting on a bounded monitor continuation.",
+    "schema": "orchestrator.run_result.v1", "reportedWorkDisposition": "yielded", "summary": "The immutable decision target is waiting on a bounded monitor continuation.",
     "completionClaim": { "contractRevision": "semantic-receipts-v1", "objectiveSatisfied": false, "criteria": [], "remainingWork": [{ "description": "Wait for the interaction response.", "blocksCompletion": true }] },
     "evidence": [{ "receiptId": "receipt_semantic_governance" }],
     "verification": [{ "commandOrCheck": "immutable target and causal chain", "status": "passed" }],

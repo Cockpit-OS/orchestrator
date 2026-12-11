@@ -58,7 +58,7 @@ import { issueService } from "../services/issues.js";
 import { heartbeatService } from "../services/heartbeat.js";
 import { LOW_TRUST_QUARANTINED_BODY } from "../services/source-trust.js";
 
-const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_LOW_TRUST_TEST_DATABASE_URL");
+const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_LOW_TRUST_TEST_DATABASE_URL");
 const embeddedPostgresSupport = await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = externalTestDatabaseUrl || embeddedPostgresSupport.supported
   ? describe
@@ -1034,13 +1034,13 @@ describeEmbeddedPostgres(
       expect([403, 404]).toContain((await request(worker).get(`/api/issues/${created.body.id}`)).status);
       const pluginRun = await heartbeatService(db).wakeup(fixture.agents.lowTrust.id, {
         source: "automation", reason: "issue_commented", requestedByActorType: "user", requestedByActorId: "board-user",
-        payload: { issueId: created.body.id, _paperclipWakeContext: { source: "issue.comment" } },
+        payload: { issueId: created.body.id, _orchestratorWakeContext: { source: "issue.comment" } },
         contextSnapshot: { issueId: created.body.id, source: "plugin:example" },
       });
       expect(pluginRun).toBeTruthy();
       const pluginWake = (await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.runId, pluginRun!.id)))
         .find(w => w.requestedByActorType === "user")!;
-      expect(pluginWake.payload?._paperclipWakeContext).toMatchObject({ source: "plugin:example" });
+      expect(pluginWake.payload?._orchestratorWakeContext).toMatchObject({ source: "plugin:example" });
       await db.update(heartbeatRuns).set({ status: "running" }).where(eq(heartbeatRuns.id, pluginRun!.id));
       const pluginWorker = createApp(db, { ...agentActor(fixture), runId: pluginRun!.id });
       expect([403, 404]).toContain((await request(pluginWorker).get(`/api/issues/${created.body.id}`)).status);
@@ -1978,18 +1978,18 @@ describeEmbeddedPostgres(
         .get(`/api/companies/${fixture.company.id}/issues`)
         .query(query);
       expect(board.status, JSON.stringify(board.body)).toBe(200);
-      expect(board.headers["x-paperclip-has-more"]).toBe("true");
-      expect(board.headers["x-paperclip-next-after-id"]).toBe(hiddenId);
+      expect(board.headers["x-orchestrator-has-more"]).toBe("true");
+      expect(board.headers["x-orchestrator-next-after-id"]).toBe(hiddenId);
 
       const lowTrust = await request(createApp(db, agentActor(fixture)))
         .get(`/api/companies/${fixture.company.id}/issues`)
         .query(query);
       expect(lowTrust.status, JSON.stringify(lowTrust.body)).toBe(200);
       expect(lowTrust.body).toEqual([]);
-      expect(lowTrust.headers["x-paperclip-has-more"]).toBeUndefined();
-      expect(lowTrust.headers["x-paperclip-limit"]).toBeUndefined();
-      expect(lowTrust.headers["x-paperclip-next-offset"]).toBeUndefined();
-      expect(lowTrust.headers["x-paperclip-next-after-id"]).toBeUndefined();
+      expect(lowTrust.headers["x-orchestrator-has-more"]).toBeUndefined();
+      expect(lowTrust.headers["x-orchestrator-limit"]).toBeUndefined();
+      expect(lowTrust.headers["x-orchestrator-next-offset"]).toBeUndefined();
+      expect(lowTrust.headers["x-orchestrator-next-after-id"]).toBeUndefined();
       expect(JSON.stringify(lowTrust.headers)).not.toContain(hiddenId);
     });
 
@@ -2004,9 +2004,9 @@ describeEmbeddedPostgres(
       const heartbeat = heartbeatService(db, {
         runtimeEnv: {
           ...process.env,
-          PAPERCLIP_IN_WORKTREE: "false",
-          PAPERCLIP_DATABASE_RESTORE_IN_PROGRESS: "false",
-          PAPERCLIP_RESTORE_IN_PROGRESS: "false",
+          ORCHESTRATOR_IN_WORKTREE: "false",
+          ORCHESTRATOR_DATABASE_RESTORE_IN_PROGRESS: "false",
+          ORCHESTRATOR_RESTORE_IN_PROGRESS: "false",
         },
       });
 
@@ -2172,8 +2172,8 @@ describeEmbeddedPostgres(
         await waitFor(() => gateway.getAgentPayloads().length === 1, 30_000);
         const payload = gateway.getAgentPayloads()[0] ?? {};
         // The gateway rejects unknown root params, so the wake context rides in the
-        // generated message rather than a top-level `paperclip` field.
-        expect(payload.paperclip).toBeUndefined();
+        // generated message rather than a top-level `orchestrator` field.
+        expect(payload.orchestrator).toBeUndefined();
         const wake = await readGatewayWakePayload(payload);
         // Security-critical: low-trust quarantined output is redacted to the sanitized
         // stub before it reaches the higher-trust wake/continuation context. The raw

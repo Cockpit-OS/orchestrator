@@ -139,7 +139,7 @@ export function createNativeRunnerExecutionDriver(input: NativeRunnerExecutionDr
             });
             await input.onLog?.(
               "stderr",
-              "[paperclip-runner] transport mode=local_loopback state=connecting\n",
+              "[orchestrator-runner] transport mode=local_loopback state=connecting\n",
             );
             const registration = await measureNativeRunnerSpan(
               input.trace,
@@ -216,14 +216,14 @@ export function createNativeRunnerExecutionDriver(input: NativeRunnerExecutionDr
               mode: transport.mode,
               connectionOwner:
                 transport.mode === "provider_ingress"
-                  ? "paperclip"
+                  ? "orchestrator"
                   : "runnerd",
             },
           });
 
           await input.onLog?.(
             "stderr",
-            `[paperclip-runner] transport mode=${transport.mode} state=connecting\n`,
+            `[orchestrator-runner] transport mode=${transport.mode} state=connecting\n`,
           );
 
           if (transport.mode === "direct_outbound") {
@@ -289,7 +289,7 @@ export function createNativeRunnerExecutionDriver(input: NativeRunnerExecutionDr
                     onStateChange: (state, failureCode) => {
                       void input.onLog?.(
                         "stderr",
-                        `[paperclip-runner] transport mode=provider_ingress state=${state}${failureCode ? ` failure=${failureCode}` : ""}\n`,
+                        `[orchestrator-runner] transport mode=provider_ingress state=${state}${failureCode ? ` failure=${failureCode}` : ""}\n`,
                       );
                     },
                   });

@@ -98,7 +98,7 @@ describeEmbeddedPostgres("subtasks never share an ancestor's execution workspace
     const parentIssueId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });

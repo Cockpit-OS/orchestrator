@@ -31,8 +31,8 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 export function connectionMethodFor(app: AppDefinition, methodKey?: string | null) {
   const normalizedMethodKey =
-    app.slug === "gmail" && methodKey === "paperclip-id-oauth"
-      ? "paperclip-draft"
+    app.slug === "gmail" && methodKey === "orchestrator-id-oauth"
+      ? "orchestrator-draft"
       : methodKey;
   // Stored managed connections must remain recognizable for callback, refresh,
   // and revoke even though static definitions omit instance availability. New

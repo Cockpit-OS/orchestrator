@@ -11,7 +11,7 @@ const canonical = value => Array.isArray(value) ? `[${value.map(canonical).join(
 export function verifyReleaseProviderPack(identity, sourceRevision, target = "linux-x64", expected = { profiles, distributions, kimiClosures }) {
   const { profiles: releaseProfiles, distributions: releaseDistributions } = expected;
   const payload = identity?.payload;
-  if (identity?.schema !== "paperclip-runner/remote-provider-pack/v1" || !payload
+  if (identity?.schema !== "orchestrator-runner/remote-provider-pack/v1" || !payload
     || !["linux-x64", "linux-arm64"].includes(target)
     || payload.target?.platform !== "linux" || `linux-${payload.target?.architecture}` !== target
     || payload.runnerSourceRevision !== sourceRevision) throw new Error(`Remote provider pack must match the release source and ${target === "linux-x64" ? "Linux x64" : target} target`);

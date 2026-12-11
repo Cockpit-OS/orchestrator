@@ -96,7 +96,7 @@ export function createTelegramCallbackNoticeAuthority(options: TelegramCallbackN
     const link = await tx
       .select({
         status: chatIdentityLinks.status,
-        userId: chatIdentityLinks.paperclipUserId,
+        userId: chatIdentityLinks.orchestratorUserId,
       })
       .from(chatIdentityLinks)
       .where(

@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import {
-  PAPERCLIP_AGENT_DIRECTORY_PROMPT,
-  PAPERCLIP_EDITABLE_INSTRUCTIONS_PROMPT,
-  PAPERCLIP_EXECUTION_PROMPT,
-  PAPERCLIP_INSTRUCTION_SIBLING_ROOT_PROMPT,
+  ORCHESTRATOR_AGENT_DIRECTORY_PROMPT,
+  ORCHESTRATOR_EDITABLE_INSTRUCTIONS_PROMPT,
+  ORCHESTRATOR_EXECUTION_PROMPT,
+  ORCHESTRATOR_INSTRUCTION_SIBLING_ROOT_PROMPT,
 } from "./runtime-context-prompts.js";
 import { GENERATED_RUNTIME_CONTEXT_FIELDS } from "./generated-runtime-context-contract.js";
 
-export { PAPERCLIP_EXECUTION_PROMPT, PAPERCLIP_EXECUTION_PROMPT_REVISION } from "./runtime-context-prompts.js";
+export { ORCHESTRATOR_EXECUTION_PROMPT, ORCHESTRATOR_EXECUTION_PROMPT_REVISION } from "./runtime-context-prompts.js";
 
-export const NATIVE_RUNTIME_ASSET_SCHEMA = "paperclip.runtime-asset.v1" as const;
+export const NATIVE_RUNTIME_ASSET_SCHEMA = "orchestrator.runtime-asset.v1" as const;
 
 export interface NativeRuntimeAssetReference {
   schema: typeof NATIVE_RUNTIME_ASSET_SCHEMA;
@@ -109,7 +109,7 @@ export function canonicalNativeRuntimeContextDigest(value: Omit<NativeRuntimeCon
   return sha256(JSON.stringify(aggregatePayload(value)));
 }
 
-export function nativeRuntimePromptDigest(): string { return sha256(PAPERCLIP_EXECUTION_PROMPT); }
+export function nativeRuntimePromptDigest(): string { return sha256(ORCHESTRATOR_EXECUTION_PROMPT); }
 
 export function parseNativeRuntimeContext(value: unknown): NativeRuntimeContextSnapshot {
   const context = object(value, "input.runtimeContext");
@@ -190,12 +190,12 @@ export function composeNativeSystemInstructions(context: NativeRuntimeContextSna
     entryContent.trim(),
     context.connectionInstructions?.text,
     context.instructions.workingCopy?.kind === "agent_files"
-      ? renderInstructionPaths(PAPERCLIP_AGENT_DIRECTORY_PROMPT, context.instructions.workingCopy)
+      ? renderInstructionPaths(ORCHESTRATOR_AGENT_DIRECTORY_PROMPT, context.instructions.workingCopy)
       : context.instructions.workingCopy
-      ? renderInstructionPaths(PAPERCLIP_EDITABLE_INSTRUCTIONS_PROMPT, context.instructions.workingCopy)
+      ? renderInstructionPaths(ORCHESTRATOR_EDITABLE_INSTRUCTIONS_PROMPT, context.instructions.workingCopy)
       : null,
     // Keep this canonical suffix intact for provider-specific asset remapping.
-    PAPERCLIP_INSTRUCTION_SIBLING_ROOT_PROMPT + context.instructions.bundle.rootPath,
+    ORCHESTRATOR_INSTRUCTION_SIBLING_ROOT_PROMPT + context.instructions.bundle.rootPath,
   ].filter(Boolean).join("\n\n");
 }
 

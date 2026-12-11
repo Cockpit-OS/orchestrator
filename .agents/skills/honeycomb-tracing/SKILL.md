@@ -47,8 +47,8 @@ Telemetry privacy review. Preserve the endpoint gate and no-operation behavior.
    and actual deployed revision. A task identifier is not a run UUID; one task
    can have several runs, and one run can have several execution attempts.
 2. Prefer existing Honeycomb tools when exposed and authorized. Otherwise use
-   the signed-in browser. The current project link targets team `paperclip`,
-   environment `test`, dataset `paperclip`, and `service.name = paperclip`.
+   the signed-in browser. The current project link targets team `orchestrator`,
+   environment `test`, dataset `orchestrator`, and `service.name = orchestrator`.
    These are defaults in `ui/src/lib/honeycomb-run-link.ts`, not proof of every
    deployment's destination. Verify the target before comparing data.
 3. Open **View in Honeycomb** on the run page when available. It requires
@@ -62,7 +62,7 @@ Telemetry privacy review. Preserve the endpoint gate and no-operation behavior.
    node -e 'console.log(require("node:crypto").createHash("sha256").update(process.argv[1]).digest("hex").slice(0, 12))' "$RUN_ID"
    ```
 
-   Filter `paperclip.task.run.run_id` to that 12-character lowercase hash and
+   Filter `orchestrator.task.run.run_id` to that 12-character lowercase hash and
    `service.name` to the observed service. Start with the run's absolute time
    window. The product link defaults to the last seven days; widen it for older
    runs. Group `COUNT` by `trace.trace_id` to discover matching traces.
@@ -113,7 +113,7 @@ Neither proves that the user saw the response. Choose the boundary the user aske
 to improve, then measure the whole path to that boundary.
 
 For slow issue pages, combine `issue.read.<phase>` with `Server-Timing`
-(`paperclip_issue`, `issue_<phase>`) and the browser's request waterfall and
+(`orchestrator_issue`, `issue_<phase>`) and the browser's request waterfall and
 `issue-detail:navigate→content-paint` measure. Concurrent reads overlap. Fast
 API completion does not establish fast conversation reveal or rendering.
 

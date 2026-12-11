@@ -84,7 +84,7 @@ fn restored_usage_snapshot(snapshot: Option<&Value>) -> Result<Value, LocalRunne
             "cacheWriteInputTokens": 0,
             "requestCount": 0,
             "estimatedCostUsd": 0.0,
-            "costSource": "paperclip_estimate"
+            "costSource": "orchestrator_estimate"
         }));
     };
     let object = snapshot.as_object().ok_or_else(|| {
@@ -112,7 +112,7 @@ fn restored_usage_snapshot(snapshot: Option<&Value>) -> Result<Value, LocalRunne
                 "AgentCore durable usage snapshot has invalid estimatedCostUsd",
             )
         })?;
-    if object.get("costSource").and_then(Value::as_str) != Some("paperclip_estimate") {
+    if object.get("costSource").and_then(Value::as_str) != Some("orchestrator_estimate") {
         return Err(LocalRunnerError::invalid(
             "AgentCore durable usage snapshot has invalid costSource",
         ));
@@ -255,7 +255,7 @@ impl NetworkWorker {
         let (event_tx, event_rx) = mpsc::sync_channel(256);
         let (ready_tx, ready_rx) = mpsc::channel();
         let join = thread::Builder::new()
-            .name("paperclip-aws-agentcore-network".to_owned())
+            .name("orchestrator-aws-agentcore-network".to_owned())
             .spawn(move || {
                 network_loop(config, session_id, actor_id, command_rx, event_tx, ready_tx)
             })
@@ -452,7 +452,7 @@ async fn upload_context_directory(
         {
             let metadata_digest = existing
                 .metadata()
-                .and_then(|metadata| metadata.get("paperclip-sha256"))
+                .and_then(|metadata| metadata.get("orchestrator-sha256"))
                 .map(String::as_str);
             if existing.content_length() != Some(bytes.len() as i64)
                 || metadata_digest != Some(content_digest.as_str())
@@ -473,7 +473,7 @@ async fn upload_context_directory(
             .key(&key)
             .server_side_encryption(aws_sdk_s3::types::ServerSideEncryption::AwsKms)
             .ssekms_key_id(&config.context_kms_key_arn)
-            .metadata("paperclip-sha256", content_digest)
+            .metadata("orchestrator-sha256", content_digest)
             .body(ByteStream::from(bytes))
             .send()
             .await
@@ -535,7 +535,7 @@ fn prepare_agentcore_runtime_context_assets(
     config: &AwsAgentCoreProviderConfig,
 ) -> Result<Vec<AgentCoreContextAsset>, String> {
     let context = config.runtime_context.as_ref().ok_or_else(|| {
-        "AgentCore requires paperclip.native-execution-input.v3 runtimeContext".to_owned()
+        "AgentCore requires orchestrator.native-execution-input.v3 runtimeContext".to_owned()
     })?;
     let instruction_digest = context_text(context, "/instructions/bundle/digest")?;
     let instruction_root = Path::new(context_text(context, "/instructions/bundle/rootPath")?);
@@ -646,7 +646,7 @@ fn network_loop(
             .await;
         let assumed = AssumeRoleProvider::builder(config.invocation_role_arn.clone())
             .session_name(format!(
-                "paperclip-{}",
+                "orchestrator-{}",
                 &session_id[session_id.len().saturating_sub(24)..]
             ))
             .configure(&base)
@@ -1279,7 +1279,7 @@ impl AwsAgentCoreHarnessProvider {
             "latencyMs": latency_ms,
             "estimatedCostUsd": estimate,
             "estimateScope": "bedrock_model_tokens_only",
-            "costSource": "paperclip_estimate",
+            "costSource": "orchestrator_estimate",
             "estimatedCeilingUsd": self.max_estimated_cost_usd,
         });
         if let Some(floor) = conservative_floor {
@@ -1293,7 +1293,7 @@ impl AwsAgentCoreHarnessProvider {
             self.invocation_budget_reached = true;
             self.queue.push_back(ProviderEvent::Notification {
                 method: "provider/budgetReached".to_owned(),
-                params: json!({ "turnId": self.current_turn_id, "status": "limit_reached", "stopReason": "estimated_session_cost", "estimatedCostUsd": estimate, "costSource": "paperclip_estimate" }),
+                params: json!({ "turnId": self.current_turn_id, "status": "limit_reached", "stopReason": "estimated_session_cost", "estimatedCostUsd": estimate, "costSource": "orchestrator_estimate" }),
             });
         }
         ProviderEvent::Notification {
@@ -1645,12 +1645,12 @@ impl Provider for AwsAgentCoreHarnessProvider {
             ));
         }
         self.max_estimated_cost_usd = value;
-        Ok(json!({ "maxEstimatedSessionCostUsd": value, "costSource": "paperclip_estimate" }))
+        Ok(json!({ "maxEstimatedSessionCostUsd": value, "costSource": "orchestrator_estimate" }))
     }
 
     fn destroy_session(&mut self) -> Result<(), LocalRunnerError> {
         self.worker.stop_runtime(format!(
-            "paperclip-delete-{}",
+            "orchestrator-delete-{}",
             sha_hex(&self.session_id, 32)
         ))?;
         self.worker.delete_memory()?;
@@ -1693,7 +1693,7 @@ impl Provider for AwsAgentCoreHarnessProvider {
             ));
         }
         self.worker.stop_runtime(format!(
-            "paperclip-interrupt-{}",
+            "orchestrator-interrupt-{}",
             sha_hex(&(self.session_id.clone() + turn_id), 32)
         ))?;
         let interrupted_invocation_id = self.active_invocation_id.clone();
@@ -1878,7 +1878,7 @@ impl Provider for AwsAgentCoreHarnessProvider {
                     | "timeout_exceeded"
                     | "model_context_window_exceeded" => Ok(Some(ProviderEvent::Notification {
                         method: "provider/budgetReached".to_owned(),
-                        params: json!({ "turnId": self.current_turn_id, "status": "limit_reached", "stopReason": reason, "costSource": "paperclip_estimate" }),
+                        params: json!({ "turnId": self.current_turn_id, "status": "limit_reached", "stopReason": reason, "costSource": "orchestrator_estimate" }),
                     })),
                     "content_filtered" => Err(LocalRunnerError::invalid(
                         "AgentCore model output was filtered",
@@ -1952,7 +1952,7 @@ impl Provider for AwsAgentCoreHarnessProvider {
 
     fn shutdown(&mut self) -> Result<(), LocalRunnerError> {
         self.worker.stop_runtime(format!(
-            "paperclip-suspend-{}",
+            "orchestrator-suspend-{}",
             sha_hex(&self.session_id, 32)
         ))?;
         self.worker.shutdown();
@@ -2117,7 +2117,7 @@ fn remote_tool_name(operation_id: &str) -> String {
     }
     slug = slug.trim_matches('_').to_owned();
     if slug.is_empty() {
-        slug = "paperclip_tool".to_owned();
+        slug = "orchestrator_tool".to_owned();
     }
     slug.truncate(48);
     format!("pc_{}_{}", slug, sha_hex(operation_id, 12))
@@ -2142,7 +2142,7 @@ fn runtime_actor_id(session_id: &str) -> String {
     let prefix = if uses_current_tool_names(session_id) {
         "orchestrator"
     } else {
-        "paperclip"
+        "orchestrator"
     };
     format!("{prefix}-{}", sha_hex(session_id, 32))
 }
@@ -2323,8 +2323,8 @@ mod tests {
                 .to_owned(),
             memory_arn: "arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/test".to_owned(),
             memory_id: "memory-test".to_owned(),
-            invocation_role_arn: "arn:aws:iam::123456789012:role/paperclip-agentcore".to_owned(),
-            context_bucket: "paperclip-context-test".to_owned(),
+            invocation_role_arn: "arn:aws:iam::123456789012:role/orchestrator-agentcore".to_owned(),
+            context_bucket: "orchestrator-context-test".to_owned(),
             context_prefix: "companies/company-test/profiles/profile-test".to_owned(),
             context_kms_key_arn: "arn:aws:kms:us-east-1:123456789012:key/test".to_owned(),
             qualification_revision: "aws-agentcore-harness-context-v2".to_owned(),
@@ -2437,8 +2437,8 @@ mod tests {
     fn provider_with_worker(worker: NetworkWorker, usage: Value) -> AwsAgentCoreHarnessProvider {
         AwsAgentCoreHarnessProvider {
             config: config(),
-            session_id: "paperclip-test-session".to_owned(),
-            actor_id: "paperclip-test-actor".to_owned(),
+            session_id: "orchestrator-test-session".to_owned(),
+            actor_id: "orchestrator-test-actor".to_owned(),
             worker,
             tools: Vec::new(),
             allowed_tools: Vec::new(),
@@ -2467,22 +2467,22 @@ mod tests {
         assert!(first.len() >= 33);
         assert_ne!(first, second);
         assert!(runtime_actor_id(&first).starts_with("orchestrator-"));
-        let legacy = "paperclip-test-session";
-        assert_eq!(runtime_actor_id(legacy), format!("paperclip-{}", sha_hex(legacy, 32)));
+        let legacy = "orchestrator-test-session";
+        assert_eq!(runtime_actor_id(legacy), format!("orchestrator-{}", sha_hex(legacy, 32)));
     }
 
     #[test]
     fn completion_tool_continuation_reuses_the_session_catalog_name() {
         let terminal = AuthorizedTool {
-            operation_id: "paperclip_finish".to_owned(),
+            operation_id: "orchestrator_finish".to_owned(),
             version: 1,
-            description: "Report work through paperclip_finish.".to_owned(),
+            description: "Report work through orchestrator_finish.".to_owned(),
             input_schema: json!({"type":"object"}),
             response_schema: json!({"type":"object"}),
         };
         for (session, expected) in [
             (new_runtime_session_id(), "orchestrator_finish".to_owned()),
-            ("paperclip-test-session".to_owned(), remote_tool_name(&terminal.operation_id)),
+            ("orchestrator-test-session".to_owned(), remote_tool_name(&terminal.operation_id)),
         ] {
             let (encoded, allowed, reverse, schemas) = encode_tools(
                 std::slice::from_ref(&terminal),
@@ -2512,7 +2512,7 @@ mod tests {
             "cacheWriteInputTokens": 8,
             "requestCount": 4,
             "estimatedCostUsd": 0.73,
-            "costSource": "paperclip_estimate",
+            "costSource": "orchestrator_estimate",
             "estimateScope": "bedrock_model_tokens_only"
         });
         assert_eq!(restored_usage_snapshot(Some(&usage)).unwrap(), usage);
@@ -2535,7 +2535,7 @@ mod tests {
             "cacheWriteInputTokens": 8,
             "requestCount": 4,
             "estimatedCostUsd": -1.0,
-            "costSource": "paperclip_estimate"
+            "costSource": "orchestrator_estimate"
         })))
         .is_err());
         assert!(restored_usage_snapshot(Some(&json!({
@@ -2545,7 +2545,7 @@ mod tests {
             "cacheWriteInputTokens": 8,
             "requestCount": 4,
             "estimatedCostUsd": 0.73,
-            "costSource": "paperclip_estimate",
+            "costSource": "orchestrator_estimate",
             "pendingEstimatedCeilingUsd": 1.0
         })))
         .is_err());
@@ -2556,7 +2556,7 @@ mod tests {
             "cacheWriteInputTokens": 8,
             "requestCount": 4,
             "estimatedCostUsd": 0.73,
-            "costSource": "paperclip_estimate",
+            "costSource": "orchestrator_estimate",
             "usageReconciliation": AGENTCORE_USAGE_RECONCILIATION_CONSERVATIVE,
             "conservativeCostFloorUsd": 0.74
         })))
@@ -2578,7 +2578,7 @@ mod tests {
             "cacheWriteInputTokens": 8,
             "requestCount": 4,
             "estimatedCostUsd": 0.73,
-            "costSource": "paperclip_estimate",
+            "costSource": "orchestrator_estimate",
             "usageReconciliation": "unexpected_state",
             "pendingInvocationId": "invocation-1"
         })))
@@ -3151,7 +3151,7 @@ mod tests {
             "cacheWriteInputTokens": 0,
             "requestCount": 2,
             "estimatedCostUsd": 1.0,
-            "costSource": "paperclip_estimate"
+            "costSource": "orchestrator_estimate"
         });
         let mut provider = provider_with_events(Vec::new(), usage);
         assert!(provider.invoke(Vec::new()).is_err());
@@ -3210,9 +3210,9 @@ mod tests {
     #[test]
     fn agentcore_system_replaces_the_local_instruction_path_with_the_harness_skill() {
         let mut config = config();
-        let local_root = "/paperclip/runtime/instructions";
+        let local_root = "/orchestrator/runtime/instructions";
         config.instructions = format!(
-            "paperclip prompt\n\nAGENTS entry\n\nRead-only instruction sibling root: {local_root}"
+            "orchestrator prompt\n\nAGENTS entry\n\nRead-only instruction sibling root: {local_root}"
         );
         config.runtime_context = Some(json!({
             "instructions": {
@@ -3223,7 +3223,7 @@ mod tests {
         }));
 
         let instructions = agentcore_system_instructions(&config).unwrap();
-        assert!(instructions.starts_with("paperclip prompt\n\nAGENTS entry\n\n"));
+        assert!(instructions.starts_with("orchestrator prompt\n\nAGENTS entry\n\n"));
         assert!(instructions.ends_with("attached Cockpit Orchestrator HarnessSkill under `instructions/`."));
         assert!(!instructions.contains(local_root));
     }
@@ -3231,7 +3231,7 @@ mod tests {
     #[test]
     fn agentcore_upload_plan_contains_instruction_siblings_and_complete_assigned_skill_trees() {
         let root = std::env::temp_dir().join(format!(
-            "paperclip-agentcore-context-{}",
+            "orchestrator-agentcore-context-{}",
             uuid::Uuid::new_v4()
         ));
         let instruction_root = root.join("instructions");
@@ -3350,7 +3350,7 @@ mod tests {
     #[test]
     fn agentcore_rejects_too_many_assigned_skills_before_reading_any_skill_root() {
         let root = std::env::temp_dir().join(format!(
-            "paperclip-agentcore-context-count-{}",
+            "orchestrator-agentcore-context-count-{}",
             uuid::Uuid::new_v4()
         ));
         fs::create_dir_all(&root).unwrap();
@@ -3413,7 +3413,7 @@ mod tests {
     }
 
     #[test]
-    fn tool_allowlist_is_confined_to_the_paperclip_inline_namespace() {
+    fn tool_allowlist_is_confined_to_the_orchestrator_inline_namespace() {
         let tool = AuthorizedTool {
             operation_id: "get_task_context".to_owned(),
             version: 1,

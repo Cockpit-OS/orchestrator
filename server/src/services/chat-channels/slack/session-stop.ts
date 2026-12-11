@@ -258,8 +258,8 @@ export function createSlackSessionStop(db: Db, options: SlackSessionStopOptions)
               or(
                 sql`${agentWakeupRequests.payload}->>'issueId' = ${issue.id}`,
                 sql`${agentWakeupRequests.payload}->>'taskId' = ${issue.id}`,
-                sql`${agentWakeupRequests.payload}->'_paperclipWakeContext'->>'issueId' = ${issue.id}`,
-                sql`${agentWakeupRequests.payload}->'_paperclipWakeContext'->>'taskId' = ${issue.id}`,
+                sql`${agentWakeupRequests.payload}->'_orchestratorWakeContext'->>'issueId' = ${issue.id}`,
+                sql`${agentWakeupRequests.payload}->'_orchestratorWakeContext'->>'taskId' = ${issue.id}`,
               ),
             ),
           )
@@ -573,8 +573,8 @@ export function createSlackSessionStop(db: Db, options: SlackSessionStopOptions)
               or(
                 sql`${agentWakeupRequests.payload}->>'issueId' = ${issue.id}`,
                 sql`${agentWakeupRequests.payload}->>'taskId' = ${issue.id}`,
-                sql`${agentWakeupRequests.payload}->'_paperclipWakeContext'->>'issueId' = ${issue.id}`,
-                sql`${agentWakeupRequests.payload}->'_paperclipWakeContext'->>'taskId' = ${issue.id}`,
+                sql`${agentWakeupRequests.payload}->'_orchestratorWakeContext'->>'issueId' = ${issue.id}`,
+                sql`${agentWakeupRequests.payload}->'_orchestratorWakeContext'->>'taskId' = ${issue.id}`,
               ),
             ),
           )

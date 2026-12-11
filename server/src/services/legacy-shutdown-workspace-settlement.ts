@@ -8,7 +8,7 @@ import { logger } from "../middleware/logger.js";
 import { currentControllerProcessStamp, readControllerProcess } from "./controller-process-identity.js";
 import { proveOwnerGone, type LocalOwnerStamp, type OwnerProof } from "./owner-proof.js";
 
-const SCHEMA = "paperclip.legacy-shutdown-workspace-settlement.v1";
+const SCHEMA = "orchestrator.legacy-shutdown-workspace-settlement.v1";
 type Lease = Pick<typeof environmentLeases.$inferSelect, "id" | "companyId" | "heartbeatRunId" | "metadata">;
 type Run = Pick<typeof heartbeatRuns.$inferSelect, "id" | "companyId">;
 const SETTLEMENT_RENEW_MS = 10_000;

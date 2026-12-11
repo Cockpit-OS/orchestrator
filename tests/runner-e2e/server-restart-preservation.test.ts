@@ -148,10 +148,10 @@ it.skipIf(process.platform === "win32")("final cleanup still retires the old run
 
 
 it("normalizes only the exact Linux comm truncation, never a nearby role name", () => {
-  expect(diagnosticProcessKind("/tmp/paperclip-runne", "linux")).toBe("orchestrator-runnerd");
+  expect(diagnosticProcessKind("/tmp/orchestrator-runne", "linux")).toBe("orchestrator-runnerd");
   expect(diagnosticProcessKind("/tmp/orchestrator-runnerd", "darwin")).toBe("orchestrator-runnerd");
-  expect(diagnosticProcessKind("paperclip-runne", "darwin")).toBe("other");
-  for (const name of ["paperclip-runn", "paperclip-runner", "paperclip-runneX", "orchestrator-runnerd-other"]) {
+  expect(diagnosticProcessKind("orchestrator-runne", "darwin")).toBe("other");
+  for (const name of ["orchestrator-runn", "orchestrator-runner", "orchestrator-runneX", "orchestrator-runnerd-other"]) {
     expect(diagnosticProcessKind(name, "linux")).toBe("other");
   }
 });

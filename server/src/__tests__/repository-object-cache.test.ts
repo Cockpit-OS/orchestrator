@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 async function fixture() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "repository-object-cache-")); roots.push(root);
-  vi.stubEnv("PAPERCLIP_HOME", path.join(root, "home"));
+  vi.stubEnv("ORCHESTRATOR_HOME", path.join(root, "home"));
   const source = path.join(root, "source"); await fs.mkdir(source);
   const git = async (cwd: string, ...args: string[]) => (await execFile("git", ["-C", cwd, ...args])).stdout.trim();
   await git(source, "init", "-b", "main");

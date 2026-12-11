@@ -68,7 +68,7 @@ function writeJson(file, value) {
 }
 
 function stateDirectory(root) {
-  return path.join(root, "node_modules", ".cache", "paperclip-agent-preflight");
+  return path.join(root, "node_modules", ".cache", "orchestrator-agent-preflight");
 }
 
 // --- install ---------------------------------------------------------------
@@ -227,7 +227,7 @@ function binaryState(file) {
 
 function debugBinsStep(root, cache, toolchain, bins) {
   const debug = path.join(targetDirectory(root), "debug");
-  const stampFile = path.join(debug, ".paperclip-agent-debug-bins.json");
+  const stampFile = path.join(debug, ".orchestrator-agent-debug-bins.json");
   const key = debugBinsKey(root, toolchain);
   const stamp = readJson(stampFile);
   const states = () => Object.fromEntries(bins.map(bin => [bin, binaryState(path.join(debug, bin))]));

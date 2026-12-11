@@ -23,8 +23,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 import {
   NATIVE_RUNTIME_ASSET_SCHEMA,
-  PAPERCLIP_EXECUTION_PROMPT,
-  PAPERCLIP_EXECUTION_PROMPT_REVISION,
+  ORCHESTRATOR_EXECUTION_PROMPT,
+  ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
   canonicalNativeRuntimeContextDigest,
   nativeRuntimePromptDigest,
   type NativeRuntimeContextSnapshot,
@@ -90,8 +90,8 @@ function runtimeContext(
   const digest = "0".repeat(64);
   const value = {
     prompt: {
-      revision: PAPERCLIP_EXECUTION_PROMPT_REVISION,
-      text: PAPERCLIP_EXECUTION_PROMPT,
+      revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
+      text: ORCHESTRATOR_EXECUTION_PROMPT,
       digest: nativeRuntimePromptDigest(),
     },
     instructions: {
@@ -197,11 +197,11 @@ describe("OpenCodeServerDriver", () => {
     const root = await mkdtemp(join(tmpdir(), "orchestrator-argument-diagnostics-")); roots.push(root);
     const calls: unknown[] = [];
     const driver = new OpenCodeServerDriver({ model: "openrouter/test-model", command: fixture, runtimeDirectory: root,
-      environment: { PATH: process.env.PATH, PAPERCLIP_OBSERVABILITY_OPENCODE: "1",
+      environment: { PATH: process.env.PATH, ORCHESTRATOR_OBSERVABILITY_OPENCODE: "1",
         OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: `http://127.0.0.1:${address.port}/v1/traces`,
         OTEL_LOG_TOOL_DETAILS: "1", OTEL_LOG_TOOL_CONTENT: capture },
       taskEnvelope: createCodexTaskEnvelope({ objective: "argument-diagnostics" }),
-      dynamicTools: [{ name: "paperclip_call_assigned_tool", inputSchema: { type: "object" } }],
+      dynamicTools: [{ name: "orchestrator_call_assigned_tool", inputSchema: { type: "object" } }],
       dynamicToolHandler: async call => {
         calls.push(call.arguments);
         if (typeof (call.arguments as { name?: unknown }).name !== "string") throw new Error("name must be a string");
@@ -228,19 +228,19 @@ describe("OpenCodeServerDriver", () => {
       for (const [index, body] of bodies.entries()) {
         const spans = body.resourceSpans[0].scopeSpans[0].spans;
         const attrs = (span: any) => Object.fromEntries(span.attributes.map((a: any) => [a.key, a.value.stringValue ?? a.value.boolValue]));
-        const tools = spans.filter((span: any) => span.name === "tool paperclip_call_assigned_tool");
+        const tools = spans.filter((span: any) => span.name === "tool orchestrator_call_assigned_tool");
         expect(tools).toHaveLength(3);
-        const native = spans.filter((span: any) => span.name === "opencode tool paperclip_call_assigned_tool");
+        const native = spans.filter((span: any) => span.name === "opencode tool orchestrator_call_assigned_tool");
         expect(native).toHaveLength(1);
-        expect(attrs(native[0])["paperclip.tool.source"]).toBe("provider");
+        expect(attrs(native[0])["orchestrator.tool.source"]).toBe("provider");
         expect(attrs(native[0])).not.toHaveProperty("braintrust.input");
-        expect(attrs(tools[0])["paperclip.tool.source"]).toBe("dispatch");
+        expect(attrs(tools[0])["orchestrator.tool.source"]).toBe("dispatch");
 
         expect(tools.map((span: any) => span.status.code)).toEqual([2, 2, 1]);
-        expect(attrs(tools[0])["paperclip.run.id"]).toBe(index === 0 ? "first" : "second");
+        expect(attrs(tools[0])["orchestrator.run.id"]).toBe(index === 0 ? "first" : "second");
         if (capture === "1") {
           expect(JSON.parse(attrs(tools[0])["braintrust.input"])).toMatchObject({ argumentType: "array", fields: {} });
-          expect(JSON.parse(attrs(tools[1])["braintrust.input"])).toMatchObject({ schema: "paperclip.opencode.tool-diagnostics.v1", method: "tools/call", argumentType: "object", fields: { name: "number", arguments: "object" } });
+          expect(JSON.parse(attrs(tools[1])["braintrust.input"])).toMatchObject({ schema: "orchestrator.opencode.tool-diagnostics.v1", method: "tools/call", argumentType: "object", fields: { name: "number", arguments: "object" } });
           expect(JSON.parse(attrs(tools[2])["braintrust.input"]).fields.name).toBe("string");
         } else for (const tool of tools) expect(attrs(tool)).not.toHaveProperty("braintrust.input");
       }
@@ -262,7 +262,7 @@ describe("OpenCodeServerDriver", () => {
       'import { writeFile } from "node:fs/promises";',
       'import { join } from "node:path";',
       'const lengths = execFileSync("/bin/sh", ["-c", \'printf "%s,%s" "${#PROBE_PLAIN}" "${#PROBE_SECRET}"\'], { encoding: "utf8" });',
-      'await writeFile(join(process.env.XDG_DATA_HOME, "shell-probe.json"), JSON.stringify({ lengths, keys: JSON.parse(process.env.PAPERCLIP_CONFIGURED_ENV_KEYS ?? "[]") }));',
+      'await writeFile(join(process.env.XDG_DATA_HOME, "shell-probe.json"), JSON.stringify({ lengths, keys: JSON.parse(process.env.ORCHESTRATOR_CONFIGURED_ENV_KEYS ?? "[]") }));',
       'process.stderr.write(`plain binding: ${process.env.PROBE_PLAIN}\\nresolved binding: ${process.env.PROBE_SECRET}\\n`);',
       `await import(${JSON.stringify(fixture)});`,
     ].join("\n"), { mode: 0o755 });
@@ -285,9 +285,9 @@ describe("OpenCodeServerDriver", () => {
           XDG_STATE_HOME: "/untrusted/state",
         }),
         DATABASE_URL: "unbound-host-database",
-        PAPERCLIP_API_KEY: "controller-key",
+        ORCHESTRATOR_API_KEY: "controller-key",
         NODE_OPTIONS: "--require=/untrusted/bootstrap.js",
-        PAPERCLIP_PROVIDER_TRACE_PATH: tracePath,
+        ORCHESTRATOR_PROVIDER_TRACE_PATH: tracePath,
       },
       onDiagnostic: message => diagnostics.push(message),
     });
@@ -298,7 +298,7 @@ describe("OpenCodeServerDriver", () => {
       expect(probe).toEqual({ lengths: `${bindings.PROBE_PLAIN.length},${bindings.PROBE_SECRET.length}`, keys: Object.keys(bindings).sort() });
       const child = JSON.parse(await readFile(join(root, "bindings", "data", "fake-environment.json"), "utf8"));
       expect(child.keys).toEqual(expect.arrayContaining(Object.keys(bindings)));
-      for (const key of ["DATABASE_URL", "PAPERCLIP_API_KEY", "NODE_OPTIONS", "OPENCODE_CONFIG",
+      for (const key of ["DATABASE_URL", "ORCHESTRATOR_API_KEY", "NODE_OPTIONS", "OPENCODE_CONFIG",
         "OPENCODE_CONFIG_CONTENT", "OPENCODE_CONFIG_DIR", "OPENCODE_PERMISSION", "XDG_STATE_HOME"]) {
         expect(child.keys).not.toContain(key);
       }
@@ -333,7 +333,7 @@ describe("OpenCodeServerDriver", () => {
     const tracePath = join(root, "provider-trace.ndjson");
     const driver = new OpenCodeServerDriver({
       model: "openrouter/test-model", command: fixture, runtimeDirectory: root,
-      environment: { PATH: process.env.PATH, PAPERCLIP_PROVIDER_TRACE_PATH: tracePath,
+      environment: { PATH: process.env.PATH, ORCHESTRATOR_PROVIDER_TRACE_PATH: tracePath,
         ...configuredEnvironmentProjection({ OPENCODE_CONFIG_CONTENT: "{}" }) },
     });
     const session = await driver.openSession({ runId: "empty", normalizedSessionId: "empty", workingDirectory: root });
@@ -381,7 +381,7 @@ describe("OpenCodeServerDriver", () => {
     const session = await driver.openSession({ runId: "budget", normalizedSessionId: "budget", workingDirectory: root });
     try {
       const config = JSON.parse(await readFile(join(root, "budget", "config", "opencode", "opencode.json"), "utf8"));
-      expect(config.mcp.paperclip.timeout).toBe(durableToolRequests ? 60 * 60 * 1_000 : 30_000);
+      expect(config.mcp.orchestrator.timeout).toBe(durableToolRequests ? 60 * 60 * 1_000 : 30_000);
     } finally {
       await session.close({ reason: "test" });
     }
@@ -400,10 +400,10 @@ describe("OpenCodeServerDriver", () => {
     if (!address || typeof address === "string") throw new Error("collector did not bind");
     const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-company-export-")); roots.push(root);
     const driver = new OpenCodeServerDriver({ model: "openrouter/test-model", command: fixture, runtimeDirectory: root,
-      environment: { PATH: process.env.PATH, PAPERCLIP_OBSERVABILITY_OPENCODE: "1",
+      environment: { PATH: process.env.PATH, ORCHESTRATOR_OBSERVABILITY_OPENCODE: "1",
         OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: `http://127.0.0.1:${address.port}/v1/traces`,
         OTEL_EXPORTER_OTLP_TRACES_HEADERS: "authorization=Bearer%20ingestion-canary",
-        OTEL_RESOURCE_ATTRIBUTES: "paperclip.company.id=fixture-company", OTEL_LOG_USER_PROMPTS: "1", OTEL_LOG_ASSISTANT_RESPONSES: "1" } });
+        OTEL_RESOURCE_ATTRIBUTES: "orchestrator.company.id=fixture-company", OTEL_LOG_USER_PROMPTS: "1", OTEL_LOG_ASSISTANT_RESPONSES: "1" } });
     let session: Awaited<ReturnType<typeof driver.openSession>> | undefined;
     try {
       session = await driver.openSession({ runId: "first", normalizedSessionId: "export", workingDirectory: root });
@@ -419,7 +419,7 @@ describe("OpenCodeServerDriver", () => {
       await session.close({ reason: "test" }); session = undefined;
       expect(bodies).toHaveLength(2);
       const roots = bodies.map(body => body.resourceSpans[0].scopeSpans[0].spans[0]);
-      expect(roots.map(span => span.attributes.find((a: any) => a.key === "paperclip.run.id").value.stringValue)).toEqual(["first", "second"]);
+      expect(roots.map(span => span.attributes.find((a: any) => a.key === "orchestrator.run.id").value.stringValue)).toEqual(["first", "second"]);
       expect(JSON.stringify(bodies)).not.toContain("ingestion-canary");
     } finally {
       await session?.close({ reason: "test" });
@@ -430,7 +430,7 @@ describe("OpenCodeServerDriver", () => {
   it("advertises within-turn plans as unsupported", async () => {
     const driver = new OpenCodeServerDriver({
       model: "openrouter/deepseek/deepseek-v4-flash-0731",
-      runtimeDirectory: "/tmp/paperclip-opencode-capabilities",
+      runtimeDirectory: "/tmp/orchestrator-opencode-capabilities",
       command: fixture,
     });
     const descriptor = await driver.descriptor();
@@ -684,7 +684,7 @@ describe("OpenCodeServerDriver", () => {
       environment: {
         PATH: process.env.PATH,
         OPENROUTER_API_KEY: "fixture-key",
-        PAPERCLIP_PROVIDER_TRACE_PATH: tracePath,
+        ORCHESTRATOR_PROVIDER_TRACE_PATH: tracePath,
       },
     });
     const session = await driver.openSession({
@@ -711,7 +711,7 @@ describe("OpenCodeServerDriver", () => {
       resolution: {
         action: "submit",
         response: {
-          schema: "paperclip.question_response.v1",
+          schema: "orchestrator.question_response.v1",
           answers: {
             "boundary-mode": { selectedOptionIds: ["lossless"] },
           },
@@ -785,7 +785,7 @@ describe("OpenCodeServerDriver", () => {
               method: profile.originMethod,
             },
             input: expect.objectContaining({
-              schema: "paperclip.question_set.v1",
+              schema: "orchestrator.question_set.v1",
               title: "Boundary mode",
               questions: [
                 expect.objectContaining({
@@ -917,23 +917,23 @@ describe("OpenCodeServerDriver", () => {
     const root = await mkdtemp(join(tmpdir(), "orchestrator-opencode-routing-"));
     roots.push(root);
     const driver = new OpenCodeServerDriver({
-      model: "paperclip/team/model-alias",
+      model: "orchestrator/team/model-alias",
       runtimeDirectory: root,
       command: fixture,
-      environment: { PATH: process.env.PATH, PAPERCLIP_AI_PROVIDER_URL: "https://gateway.example/v1", PAPERCLIP_AI_PROVIDER_KEY: "selected-gateway-key" },
+      environment: { PATH: process.env.PATH, ORCHESTRATOR_AI_PROVIDER_URL: "https://gateway.example/v1", ORCHESTRATOR_AI_PROVIDER_KEY: "selected-gateway-key" },
     });
     const session = await driver.openSession({ runId: "routing", normalizedSessionId: "routing", workingDirectory: root });
     try {
       const configPath = join(root, "routing", "config", "opencode", "opencode.json");
       expect(JSON.parse(await readFile(configPath, "utf8"))).toMatchObject({
-        model: "paperclip/team/model-alias", small_model: "paperclip/team/model-alias", plugin: [],
-        provider: { paperclip: { npm: "@ai-sdk/openai-compatible", options: { baseURL: expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/v1$/), apiKey: expect.any(String) }, models: { "team/model-alias": { name: "team/model-alias" } } } },
+        model: "orchestrator/team/model-alias", small_model: "orchestrator/team/model-alias", plugin: [],
+        provider: { orchestrator: { npm: "@ai-sdk/openai-compatible", options: { baseURL: expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/v1$/), apiKey: expect.any(String) }, models: { "team/model-alias": { name: "team/model-alias" } } } },
       });
       expect((await stat(configPath)).mode & 0o777).toBe(0o600);
       const shell = await promisify(execFile)("sh", ["-c", 'cat "$1"', "sh", configPath]);
       expect(shell.stdout).not.toContain("selected-gateway-key");
       const environment = JSON.parse(await readFile(join(root, "routing", "data", "fake-environment.json"), "utf8"));
-      expect(environment.keys).not.toContain("PAPERCLIP_AI_PROVIDER_KEY");
+      expect(environment.keys).not.toContain("ORCHESTRATOR_AI_PROVIDER_KEY");
     } finally {
       await session.close({ reason: "test" });
     }
@@ -960,12 +960,12 @@ describe("OpenCodeServerDriver", () => {
     let session: Awaited<ReturnType<OpenCodeServerDriver["openSession"]>> | undefined;
     try {
       const driver = new OpenCodeServerDriver({
-        model: "paperclip/team/model-alias", runtimeDirectory: root, command: fixture,
-        environment: { PATH: process.env.PATH, PAPERCLIP_AI_PROVIDER_URL: `http://127.0.0.1:${address.port}/custom/v1`, PAPERCLIP_AI_PROVIDER_KEY: key },
+        model: "orchestrator/team/model-alias", runtimeDirectory: root, command: fixture,
+        environment: { PATH: process.env.PATH, ORCHESTRATOR_AI_PROVIDER_URL: `http://127.0.0.1:${address.port}/custom/v1`, ORCHESTRATOR_AI_PROVIDER_KEY: key },
       });
       session = await driver.openSession({ runId: "proxy", normalizedSessionId: "proxy", workingDirectory: root });
       const config = JSON.parse(await readFile(join(root, "proxy", "config", "opencode", "opencode.json"), "utf8"));
-      const { baseURL, apiKey } = config.provider.paperclip.options;
+      const { baseURL, apiKey } = config.provider.orchestrator.options;
       expect(apiKey).not.toBe(key);
       const url = `${baseURL}/chat/completions`;
       const headers = { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" };
@@ -1085,12 +1085,12 @@ describe("OpenCodeServerDriver", () => {
     const trustEnvironment = trust === "file" ? { SSL_CERT_FILE: certificatePath } : { SSL_CERT_DIR: certificateDir };
     const headersAndUrl = async (sessionId: string, noProxy: string) => {
       const driver = new OpenCodeServerDriver({
-        model: "paperclip/team/model-alias", runtimeDirectory: root, command: fixture,
-        environment: { ...trustEnvironment, PATH: process.env.PATH, PAPERCLIP_AI_PROVIDER_URL: "http://gateway.invalid/v1", PAPERCLIP_AI_PROVIDER_KEY: "fixture-key", [proxySetting]: `http://127.0.0.1:${address.port}`, NO_PROXY: noProxy },
+        model: "orchestrator/team/model-alias", runtimeDirectory: root, command: fixture,
+        environment: { ...trustEnvironment, PATH: process.env.PATH, ORCHESTRATOR_AI_PROVIDER_URL: "http://gateway.invalid/v1", ORCHESTRATOR_AI_PROVIDER_KEY: "fixture-key", [proxySetting]: `http://127.0.0.1:${address.port}`, NO_PROXY: noProxy },
       });
       const session = await driver.openSession({ runId: sessionId, normalizedSessionId: sessionId, workingDirectory: root });
       const config = JSON.parse(await readFile(join(root, sessionId, "config", "opencode", "opencode.json"), "utf8"));
-      return { session, url: `${config.provider.paperclip.options.baseURL}/chat/completions`, headers: { Authorization: `Bearer ${config.provider.paperclip.options.apiKey}`, "Content-Type": "application/json" } };
+      return { session, url: `${config.provider.orchestrator.options.baseURL}/chat/completions`, headers: { Authorization: `Bearer ${config.provider.orchestrator.options.apiKey}`, "Content-Type": "application/json" } };
     };
     try {
       const proxied = await headersAndUrl("proxied", "");
@@ -1128,12 +1128,12 @@ describe("OpenCodeServerDriver", () => {
       environment: {
         PATH: process.env.PATH,
         OPENROUTER_API_KEY: "test-openrouter-key",
-        PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT: join(root, "runtime-notifications.json"),
-        PAPERCLIP_RUNTIME_NOTIFICATION_HELPER: join(root, "runnerd"),
-        PAPERCLIP_API_KEY: "must-not-leak",
+        ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT: join(root, "runtime-notifications.json"),
+        ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER: join(root, "runnerd"),
+        ORCHESTRATOR_API_KEY: "must-not-leak",
         UNRELATED_SECRET: "must-not-leak",
-        PAPERCLIP_PROVIDER_TRACE_PATH: tracePath,
-        PAPERCLIP_PROVIDER_TRACE_MAX_BYTES: String(64 * 1024 * 1024),
+        ORCHESTRATOR_PROVIDER_TRACE_PATH: tracePath,
+        ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES: String(64 * 1024 * 1024),
       },
       onSpawn: async (meta) => {
         spawns.push(meta);
@@ -1184,19 +1184,19 @@ describe("OpenCodeServerDriver", () => {
       events.find((event) => event.eventType === "workspace.change.updated")
         ?.payload,
     ).toMatchObject({
-      schema: "paperclip.workspace.diff.v1",
+      schema: "orchestrator.workspace.diff.v1",
       source: "harness_reported",
       totals: { files: 1 },
     });
     expect(
       events.find((event) => event.eventType === "workspace.diff.recorded")
         ?.payload,
-    ).toMatchObject({ schema: "paperclip.workspace.diff.v1", complete: true });
+    ).toMatchObject({ schema: "orchestrator.workspace.diff.v1", complete: true });
     expect(
       events.find((event) => event.eventType === "workspace.file.referenced")
         ?.payload,
     ).toMatchObject({
-      schema: "paperclip.workspace.file_reference.v1",
+      schema: "orchestrator.workspace.file_reference.v1",
       path: "guide.md",
     });
     expect(JSON.stringify(events)).not.toContain(
@@ -1276,14 +1276,14 @@ describe("OpenCodeServerDriver", () => {
     expect(environment.notificationContext).toBe(join(root, "runtime-notifications.json"));
     expect(environment.notificationHelper).toBe(join(root, "runnerd"));
     expect(environment.keys).not.toContain("OPENROUTER_API_KEY");
-    expect(environment.keys).not.toContain("PAPERCLIP_API_KEY");
+    expect(environment.keys).not.toContain("ORCHESTRATOR_API_KEY");
     expect(environment.keys).not.toContain("UNRELATED_SECRET");
-    expect(environment.keys).not.toContain("PAPERCLIP_PROVIDER_TRACE_PATH");
+    expect(environment.keys).not.toContain("ORCHESTRATOR_PROVIDER_TRACE_PATH");
     expect(environment.projectConfigDisabled).toBe("true");
     expect(environment.modelsFetchDisabled).toBe("true");
     expect(environment.defaultPluginsDisabled).toBe("true");
     expect(mcpEvidence.tools).toEqual(
-      expect.arrayContaining(["paperclip_finish", "paperclip_block"]),
+      expect.arrayContaining(["orchestrator_finish", "orchestrator_block"]),
     );
     expect(config).toContain("openrouter/deepseek/deepseek-v4-flash-0731");
     expect(config).toContain('"*": "allow"');
@@ -1828,7 +1828,7 @@ describe("OpenCodeServerDriver", () => {
       writeFile(join(instructionRoot, "AGENTS.md"), "Read sibling.md\n"),
       writeFile(join(instructionRoot, "sibling.md"), "instruction sibling\n"),
     ]);
-    const systemInstructions = `${PAPERCLIP_EXECUTION_PROMPT}\n\nRead sibling.md\n\nRead-only instruction sibling root: ${instructionRoot}`;
+    const systemInstructions = `${ORCHESTRATOR_EXECUTION_PROMPT}\n\nRead sibling.md\n\nRead-only instruction sibling root: ${instructionRoot}`;
     let submittedPrompt: Record<string, unknown> | null = null;
     let startupFailurePending = retryStartup;
     const driver = new OpenCodeServerDriver({
@@ -1840,9 +1840,9 @@ describe("OpenCodeServerDriver", () => {
       environment: {
         PATH: process.env.PATH,
         OPENROUTER_API_KEY: "fixture-key",
-        PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned",
-        PAPERCLIP_NATIVE_MCP_URL: "https://paperclip.example/mcp",
-        PAPERCLIP_NATIVE_MCP_TOKEN: "x".repeat(40),
+        ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned",
+        ORCHESTRATOR_NATIVE_MCP_URL: "https://orchestrator.example/mcp",
+        ORCHESTRATOR_NATIVE_MCP_TOKEN: "x".repeat(40),
       },
       fetch: async (input, init) => {
         if (startupFailurePending && String(input).endsWith("/session") && init?.method === "POST") {
@@ -1870,7 +1870,7 @@ describe("OpenCodeServerDriver", () => {
     // enabled in config without overwriting the allow/ask/deny or path policy.
     expect(submittedPrompt).not.toHaveProperty("tools");
     expect(JSON.stringify((submittedPrompt as Record<string, unknown> | null)?.parts ?? null)).not.toContain(
-      PAPERCLIP_EXECUTION_PROMPT,
+      ORCHESTRATOR_EXECUTION_PROMPT,
     );
     const sessionRoot = join(root, "context");
     const runtimeEnvironment = JSON.parse(
@@ -1907,9 +1907,9 @@ describe("OpenCodeServerDriver", () => {
         external_directory: { "*": "deny", [`${instructionRoot}/**`]: "allow" },
       },
       mcp: {
-        paperclip: { enabled: true },
-        "paperclip-assigned": {
-          url: "https://paperclip.example/mcp",
+        orchestrator: { enabled: true },
+        "orchestrator-assigned": {
+          url: "https://orchestrator.example/mcp",
           enabled: true,
         },
       },
@@ -2074,7 +2074,7 @@ describe("OpenCodeServerDriver", () => {
         requestKind: "runtime",
         type: "input",
         input: {
-          schema: "paperclip.question_set.v1",
+          schema: "orchestrator.question_set.v1",
           questions: [
             {
               id: "environment",
@@ -2095,7 +2095,7 @@ describe("OpenCodeServerDriver", () => {
       resolution: {
         action: "submit",
         response: {
-          schema: "paperclip.question_response.v1",
+          schema: "orchestrator.question_response.v1",
           answers: {
             environment: { customText: "Canary" },
             regions: { selectedOptionIds: ["option-1", "option-2"] },
@@ -2127,7 +2127,7 @@ describe("OpenCodeServerDriver", () => {
     expect(terminalQuestionEvents[0]?.payload).toMatchObject({
       action: "submit",
       response: {
-        schema: "paperclip.question_response.v1",
+        schema: "orchestrator.question_response.v1",
         answers: {
           environment: { customText: "Canary" },
           regions: { selectedOptionIds: ["option-1", "option-2"] },
@@ -2315,10 +2315,10 @@ describe("OpenCodeServerDriver", () => {
     async ({ style, action, reply }) => {
       await chmod(fixture, 0o755);
       const root = await mkdtemp(
-        join(tmpdir(), `paperclip-opencode-permission-${style}-`),
+        join(tmpdir(), `orchestrator-opencode-permission-${style}-`),
       );
       const workspace = await mkdtemp(
-        join(tmpdir(), `paperclip-opencode-permission-${style}-workspace-`),
+        join(tmpdir(), `orchestrator-opencode-permission-${style}-workspace-`),
       );
       roots.push(root, workspace);
       const driver = new OpenCodeServerDriver({
@@ -2387,10 +2387,10 @@ describe("OpenCodeServerDriver", () => {
     async (permissionMode) => {
       await chmod(fixture, 0o755);
       const root = await mkdtemp(
-        join(tmpdir(), `paperclip-opencode-mode-${permissionMode}-`),
+        join(tmpdir(), `orchestrator-opencode-mode-${permissionMode}-`),
       );
       const workspace = await mkdtemp(
-        join(tmpdir(), `paperclip-opencode-mode-${permissionMode}-workspace-`),
+        join(tmpdir(), `orchestrator-opencode-mode-${permissionMode}-workspace-`),
       );
       roots.push(root, workspace);
       const driver = new OpenCodeServerDriver({
@@ -2420,14 +2420,14 @@ describe("OpenCodeServerDriver", () => {
       });
       expect(config.autoupdate).toBe(false);
       expect(config.provider.openrouter.options.headers).toMatchObject({
-        "HTTP-Referer": "https://paperclip.ing", "X-Title": "Paperclip", "X-OpenRouter-Title": "Paperclip",
+        "HTTP-Referer": "https://paperclip.ing", "X-Title": "Orchestrator", "X-OpenRouter-Title": "Orchestrator",
       });
       expect(config.provider.openrouter.models).toHaveProperty(
         "deepseek/deepseek-v4-flash-0731",
       );
       expect(config.provider.openrouter.models["deepseek/deepseek-v4-flash-0731"].options).toBeUndefined();
-      expect(config.permission.paperclip_finish).toBeUndefined();
-      expect(config.permission["paperclip_*"]).toBe("allow");
+      expect(config.permission.orchestrator_finish).toBeUndefined();
+      expect(config.permission["orchestrator_*"]).toBe("allow");
       await session.close({ reason: "permission mode test complete" });
     },
   );
@@ -2593,7 +2593,7 @@ describe("OpenCodeServerDriver", () => {
     try {
       await session.startTurn({ message: { role: "user", text: "monitor-default" } });
       const events = await collectTurnEvents(session.events());
-      expect(diagnostics).toContainEqual(expect.stringContaining('"schema":"paperclip.opencode.finish-input-diagnostic/v1","stage":"offered"'));
+      expect(diagnostics).toContainEqual(expect.stringContaining('"schema":"orchestrator.opencode.finish-input-diagnostic/v1","stage":"offered"'));
       expect(reads).toEqual(["get_task_context"]);
       if (eligible) {
         expect(accepted).toMatchObject([{ reportedWorkDisposition: "yielded", continuation }]);
@@ -2614,7 +2614,7 @@ describe("OpenCodeServerDriver", () => {
     const workspace = await mkdtemp(join(tmpdir(), "orchestrator-opencode-workspace-"));
     roots.push(root, workspace);
     const calls: string[] = [];
-    const operation = "paperclip_search_assigned_tools";
+    const operation = "orchestrator_search_assigned_tools";
     const driver = new OpenCodeServerDriver({ model: "openrouter/deepseek/deepseek-v4.1-flash-1017", runtimeDirectory: root, command: fixture,
       environment: { PATH: process.env.PATH, OPENROUTER_API_KEY: "fixture-key" },
       dynamicTools: [{ name: operation, inputSchema: { type: "object" } }],
@@ -3273,20 +3273,20 @@ describe("OpenCodeServerDriver", () => {
     const exitingFixture = join(root, "exit-before-health.mjs");
     await writeFile(
       exitingFixture,
-      "#!/usr/bin/env node\nimport { readFileSync } from 'node:fs';\nconst config = JSON.parse(readFileSync(`${process.env.XDG_CONFIG_HOME}/opencode/opencode.json`, 'utf8'));\nprocess.stderr.write(`credential=${process.env.OPENROUTER_API_KEY}\\ngateway=${config.provider.paperclip.options.apiKey}\\nauthorization=super-secret-opencode-token\\n`);\nprocess.exit(17);\n",
+      "#!/usr/bin/env node\nimport { readFileSync } from 'node:fs';\nconst config = JSON.parse(readFileSync(`${process.env.XDG_CONFIG_HOME}/opencode/opencode.json`, 'utf8'));\nprocess.stderr.write(`credential=${process.env.OPENROUTER_API_KEY}\\ngateway=${config.provider.orchestrator.options.apiKey}\\nauthorization=super-secret-opencode-token\\n`);\nprocess.exit(17);\n",
       { mode: 0o755 },
     );
     const diagnostics: string[] = [];
     const driver = new OpenCodeServerDriver({
-      model: "paperclip/team/model-alias",
+      model: "orchestrator/team/model-alias",
       runtimeDirectory: root,
       command: exitingFixture,
       onDiagnostic: (message) => { diagnostics.push(message); },
       environment: {
         PATH: process.env.PATH,
         OPENROUTER_API_KEY: "fixture-key",
-        PAPERCLIP_AI_PROVIDER_KEY: "fixture-custom-gateway-key",
-        PAPERCLIP_AI_PROVIDER_URL: "https://gateway.example/v1",
+        ORCHESTRATOR_AI_PROVIDER_KEY: "fixture-custom-gateway-key",
+        ORCHESTRATOR_AI_PROVIDER_URL: "https://gateway.example/v1",
       },
     });
     const error = await driver
@@ -3317,13 +3317,13 @@ describe("OpenCodeServerDriver", () => {
     roots.push(root, workspace);
     const key = "fixture-custom-gateway-key";
     const driver = new OpenCodeServerDriver({
-      model: "paperclip/team/model-alias",
+      model: "orchestrator/team/model-alias",
       runtimeDirectory: root,
       command: fixture,
       environment: {
         PATH: process.env.PATH,
-        PAPERCLIP_AI_PROVIDER_KEY: key,
-        PAPERCLIP_AI_PROVIDER_URL: "https://gateway.example/v1",
+        ORCHESTRATOR_AI_PROVIDER_KEY: key,
+        ORCHESTRATOR_AI_PROVIDER_URL: "https://gateway.example/v1",
       },
       fetch: async (input, init) => {
         if (String(input).endsWith("/session") && init?.method === "POST") {

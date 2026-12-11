@@ -150,7 +150,7 @@ export class FakeCodexTransport implements CodexAppServerTransport {
     }
     if (method === "thread/start" || method === "thread/resume") {
       const planMode =
-        params.permissions === "paperclip-runner-workspace-read-only";
+        params.permissions === "orchestrator-runner-workspace-read-only";
       return {
         thread: {
           id: this.threadId,
@@ -163,8 +163,8 @@ export class FakeCodexTransport implements CodexAppServerTransport {
           turns: [],
           activePermissionProfile: {
             id: params.permissions ?? (planMode
-              ? "paperclip-runner-workspace-read-only"
-              : "paperclip-runner-workspace-only"),
+              ? "orchestrator-runner-workspace-read-only"
+              : "orchestrator-runner-workspace-only"),
           },
         },
         model: "gpt-test",
@@ -277,7 +277,7 @@ export class FakeCodexTransport implements CodexAppServerTransport {
     this.queue.push({
       method,
       params,
-      paperclipTrace: { sourceEventId, sourceEventType },
+      orchestratorTrace: { sourceEventId, sourceEventType },
     });
   }
 
@@ -299,7 +299,7 @@ export const liveConsoleFixturePath = fileURLToPath(
 );
 
 export const result: PrpStructuredRunResult = {
-  schema: "paperclip.run_result.v1",
+  schema: "orchestrator.run_result.v1",
   reportedWorkDisposition: "done",
   summary: "Created hello.txt.",
   completionClaim: {
@@ -328,7 +328,7 @@ export function makeDriver(
       HOME: "/isolated/home",
       CODEX_HOME: "/isolated/codex",
       LANG: "C.UTF-8",
-      PAPERCLIP_API_KEY: "must-not-pass",
+      ORCHESTRATOR_API_KEY: "must-not-pass",
       RANDOM_SKILL_PATH: "/skills/unrelated",
     },
     now: () => new Date("2026-08-08T12:00:00.000Z"),

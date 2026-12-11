@@ -66,7 +66,7 @@ test("usage prices declare turn or session scope without changing legacy cumulat
 });
 
 test("failed responses accept the bounded provider cause and reject extra diagnostic fields", () => {
-  const failure = { schema: "paperclip.provider-failure.v1", provider: "anthropic", phase: "startup",
+  const failure = { schema: "orchestrator.provider-failure.v1", provider: "anthropic", phase: "startup",
     category: "rate_limit", message: "Account rate limit reached.", httpStatus: 429, retryability: "unknown" };
   const response = { protocolVersion, id: 1, ok: false,
     error: { code: "ACPX_SESSION_ENSURE_FAILED", message: "Internal error", retryable: false } };
@@ -79,7 +79,7 @@ test("failed responses accept the bounded provider cause and reject extra diagno
 });
 
 test("candidate startup and sidecar admission share one strict identity-bound JSON record", () => {
-  const candidateAdmission = { schema: "paperclip.acpx-candidate-admission.v1", companyId: "company-1", agent: "antigravity", model: "gemini-3.8-flash-low",
+  const candidateAdmission = { schema: "orchestrator.acpx-candidate-admission.v1", companyId: "company-1", agent: "antigravity", model: "gemini-3.8-flash-low",
     profileDigest: `sha256:${"a".repeat(64)}`, nativeClosureDigest: `sha256:${"b".repeat(64)}`, platform: "darwin", architecture: "arm64",
     expiresAt: 1800000060000, runId: "run-1", normalizedSessionId: "session-1" };
   const startup = compileSidecarSchema({ ...schema, oneOf: undefined, $ref: "#/$defs/candidateAdmission" });
@@ -136,9 +136,9 @@ test("the runtime context schema closes every nested object", async () => {
   const runtimeSchema = JSON.parse(await readFile(new URL("../protocol/provider-schemas/runtime-context.schema.json", import.meta.url), "utf8"));
   const validateContext = new Ajv2020({ allErrors: true, strict: true }).compile(runtimeSchema);
   const hex = "a".repeat(64);
-  const asset = { schema: "paperclip.runtime-asset.v1", digest: hex, manifestDigest: hex, rootPath: "/bundle", fileCount: 1, totalBytes: 2 };
+  const asset = { schema: "orchestrator.runtime-asset.v1", digest: hex, manifestDigest: hex, rootPath: "/bundle", fileCount: 1, totalBytes: 2 };
   const context = {
-    prompt: { revision: "paperclip-execution.v8", text: "prompt", digest: hex },
+    prompt: { revision: "orchestrator-execution.v8", text: "prompt", digest: hex },
     instructions: { entryPath: "AGENTS.md", bundle: asset, workingCopy: { rootPath: "/work", entryPath: "AGENTS.md", kind: "agent_files" } },
     skills: [{ key: "skill", runtimeName: "skill", versionId: null, bundle: asset }],
     mcp: { assignmentSetId: "set", digest: hex, bindingId: null },
@@ -232,7 +232,7 @@ test("every ACPX sidecar message family uses the shared version", () => {
 test("the ACPX sidecar schema id carries the declared protocol version", () => {
   assert.equal(
     schema.$id,
-    `https://paperclip.dev/schemas/acpx-sidecar/v${protocolVersion}/message.schema.json`,
+    `https://orchestrator.dev/schemas/acpx-sidecar/v${protocolVersion}/message.schema.json`,
   );
 });
 

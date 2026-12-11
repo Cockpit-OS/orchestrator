@@ -159,7 +159,7 @@ readline.createInterface({input:process.stdin,crlfDelay:Infinity}).on("line", li
 `);
   try {
     const handle = await manager.startWorker(f.pluginId, { entrypointPath, manifest: { id: f.pluginId, apiVersion: 1, version: "1.0.0",
-      displayName: "Recovery fixture", description: "Recovery fixture", author: "Paperclip", categories: ["automation"], capabilities: [],
+      displayName: "Recovery fixture", description: "Recovery fixture", author: "Orchestrator", categories: ["automation"], capabilities: [],
       entrypoints: { worker: "worker.cjs" } }, config: {}, instanceInfo: { instanceId: "fixture", hostVersion: "1.0.0" }, apiVersion: 1,
       hostHandlers: {}, autoRestart: false });
     const call = handle.call.bind(handle);

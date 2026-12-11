@@ -13,7 +13,7 @@ import type { CanonicalProviderEvent } from "../provider-events.js";
  *   one window per event, utilization 0..1, status).
  */
 export const PROVIDER_RATE_LIMITS_CATEGORY = "provider.rate_limits";
-export const PROVIDER_RATE_LIMITS_SCHEMA = "paperclip.provider.rate_limits.v1";
+export const PROVIDER_RATE_LIMITS_SCHEMA = "orchestrator.provider.rate_limits.v1";
 export const PROVIDER_RATE_LIMITS_DETAIL = "rateLimits";
 
 export interface ProviderRateLimitWindow {
@@ -237,7 +237,7 @@ export function rateLimitNoticeEvent(snapshot: ProviderRateLimitSnapshot, itemId
     eventType: "provider.notice.recorded",
     itemId,
     payload: {
-      schema: "paperclip.provider.notice.v1",
+      schema: "orchestrator.provider.notice.v1",
       noticeId: itemId,
       severity: snapshot.limitReached ? "warning" : "info",
       category: PROVIDER_RATE_LIMITS_CATEGORY,

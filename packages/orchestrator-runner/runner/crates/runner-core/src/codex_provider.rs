@@ -53,7 +53,7 @@ pub(crate) fn runtime_notification_codex_args(
         "-c".into(),
         "shell_environment_policy.inherit=\"all\"".into(),
     ];
-    for profile in BTreeSet::from([profile, "paperclip-runner-workspace-read-only"]) {
+    for profile in BTreeSet::from([profile, "orchestrator-runner-workspace-read-only"]) {
         let prefix = format!("permissions.{profile}.filesystem=");
         let Some(value) = args.iter().rev().find_map(|arg| arg.strip_prefix(&prefix)) else {
             continue;
@@ -87,7 +87,7 @@ const WARM_ATTACHMENT_TAIL_DRAIN_LIMIT: usize = 256;
 const WARM_ATTACHMENT_QUIET_WINDOW: Duration = Duration::from_millis(10);
 const WARM_ATTACHMENT_DRAIN_DEADLINE: Duration = Duration::from_millis(100);
 const OPENCODE_PROVIDER_ENVIRONMENT_KEYS: &[&str] = &[
-    "PAPERCLIP_OBSERVABILITY_OPENCODE",
+    "ORCHESTRATOR_OBSERVABILITY_OPENCODE",
     "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
     "OTEL_EXPORTER_OTLP_TRACES_HEADERS",
     "OTEL_RESOURCE_ATTRIBUTES",
@@ -95,37 +95,37 @@ const OPENCODE_PROVIDER_ENVIRONMENT_KEYS: &[&str] = &[
     "OTEL_LOG_ASSISTANT_RESPONSES",
     "OTEL_LOG_TOOL_DETAILS",
     "OTEL_LOG_TOOL_CONTENT",
-    "PAPERCLIP_AI_PROVIDER_KEY",
-    "PAPERCLIP_AI_PROVIDER_URL",
-    "PAPERCLIP_AGENT_KEY_ID",
-    "PAPERCLIP_AGENT_PUBLIC_KEY",
-    "PAPERCLIP_AGENT_PRIVATE_KEY",
+    "ORCHESTRATOR_AI_PROVIDER_KEY",
+    "ORCHESTRATOR_AI_PROVIDER_URL",
+    "ORCHESTRATOR_AGENT_KEY_ID",
+    "ORCHESTRATOR_AGENT_PUBLIC_KEY",
+    "ORCHESTRATOR_AGENT_PRIVATE_KEY",
     "OPENROUTER_API_KEY",
-    "PAPERCLIP_NATIVE_MCP_NAME",
-    "PAPERCLIP_NATIVE_MCP_URL",
-    "PAPERCLIP_NATIVE_MCP_TOKEN",
-    "PAPERCLIP_OPENCODE_PERMISSION_MODE",
-    "PAPERCLIP_OPENCODE_RUNTIME_DIR",
-    "PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS",
-    "PAPERCLIP_RUNNER_INSTANCE_ID",
-    "PAPERCLIP_RUN_ID",
-    "PAPERCLIP_NORMALIZED_SESSION_ID",
-    "PAPERCLIP_NATIVE_RUNTIME_CONTEXT_PATH",
+    "ORCHESTRATOR_NATIVE_MCP_NAME",
+    "ORCHESTRATOR_NATIVE_MCP_URL",
+    "ORCHESTRATOR_NATIVE_MCP_TOKEN",
+    "ORCHESTRATOR_OPENCODE_PERMISSION_MODE",
+    "ORCHESTRATOR_OPENCODE_RUNTIME_DIR",
+    "ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS",
+    "ORCHESTRATOR_RUNNER_INSTANCE_ID",
+    "ORCHESTRATOR_RUN_ID",
+    "ORCHESTRATOR_NORMALIZED_SESSION_ID",
+    "ORCHESTRATOR_NATIVE_RUNTIME_CONTEXT_PATH",
 ];
 const CURSOR_CLOUD_PROVIDER_ENVIRONMENT_KEYS: &[&str] = &[
     "CURSOR_API_KEY",
-    "PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH",
-    "PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT",
-    "PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH",
-    "PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN",
-    "PAPERCLIP_CURSOR_CLOUD_RELAY_URL",
-    "PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT",
-    "PAPERCLIP_RUNNER_INSTANCE_ID",
-    "PAPERCLIP_RUN_ID",
-    "PAPERCLIP_NORMALIZED_SESSION_ID",
-    "PAPERCLIP_NATIVE_RUNTIME_CONTEXT_PATH",
+    "ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH",
+    "ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT",
+    "ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH",
+    "ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN",
+    "ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL",
+    "ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT",
+    "ORCHESTRATOR_RUNNER_INSTANCE_ID",
+    "ORCHESTRATOR_RUN_ID",
+    "ORCHESTRATOR_NORMALIZED_SESSION_ID",
+    "ORCHESTRATOR_NATIVE_RUNTIME_CONTEXT_PATH",
 ];
-const TRUSTED_OPENCODE_EXECUTABLE_ARG: &str = "--paperclip-trusted-opencode-executable";
+const TRUSTED_OPENCODE_EXECUTABLE_ARG: &str = "--orchestrator-trusted-opencode-executable";
 const MAX_PROVIDER_STDERR_LINES: usize = 32;
 const MAX_PROVIDER_STDERR_BYTES: usize = 8 * 1024;
 const MAX_INSTRUCTIONS_BYTES: usize = 1024 * 1024;
@@ -134,7 +134,7 @@ const MAX_PENDING_TOOL_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 const MAX_COMPLETED_TOOL_CALL_IDS: usize = 4_096;
 const MAX_PENDING_RUNTIME_REQUESTS: usize = 128;
 const MAX_PENDING_RUNTIME_REQUEST_BYTES: usize = 4 * 1024 * 1024;
-const OPENCODE_RUNTIME_REQUEST_METHOD: &str = "paperclip/runtimeRequest";
+const OPENCODE_RUNTIME_REQUEST_METHOD: &str = "orchestrator/runtimeRequest";
 pub(crate) const MAX_SETTLED_PROVIDER_TURN_IDS: usize = 4_096;
 pub(crate) const MAX_DESCENDANT_THREAD_IDS: usize = 4_096;
 
@@ -242,11 +242,11 @@ fn opencode_turn_identity_params(
 ) -> Vec<(&'static str, Value)> {
     let mut params = Vec::new();
     if let Some(run_id) = run_id {
-        params.push(("paperclipRunId", json!(run_id)));
+        params.push(("orchestratorRunId", json!(run_id)));
     }
     if let Some(contract) = contract {
         params.push((
-            "paperclipCompletionContract",
+            "orchestratorCompletionContract",
             json!({"revision": contract.revision, "criterionIds": contract.criterion_ids}),
         ));
     }
@@ -291,9 +291,9 @@ struct ProviderTraceSink {
 impl ProviderTraceSink {
     fn from_environment() -> Option<Self> {
         let trace_path = std::env::var_os("ORCHESTRATOR_PROVIDER_TRACE_PATH")
-            .or_else(|| std::env::var_os("PAPERCLIP_PROVIDER_TRACE_PATH"))?;
+            .or_else(|| std::env::var_os("ORCHESTRATOR_PROVIDER_TRACE_PATH"))?;
         let max_bytes = std::env::var("ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES")
-            .or_else(|_| std::env::var("PAPERCLIP_PROVIDER_TRACE_MAX_BYTES"))
+            .or_else(|_| std::env::var("ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES"))
             .ok()
             .and_then(|value| value.parse::<usize>().ok())
             .filter(|value| *value > 0)
@@ -371,7 +371,7 @@ impl ProviderTraceSink {
         // Raw protocol frames can contain arbitrary private-key fragments.
         // Preserve trace metadata without retaining raw content for identity runs.
         let redacted =
-            if std::env::var("PAPERCLIP_AGENT_PRIVATE_KEY").is_ok_and(|key| !key.is_empty()) {
+            if std::env::var("ORCHESTRATOR_AGENT_PRIVATE_KEY").is_ok_and(|key| !key.is_empty()) {
                 "[REDACTED: agent identity runtime]".to_owned()
             } else {
                 String::from_utf8_lossy(raw).into_owned()
@@ -902,23 +902,23 @@ struct ProviderExitDrain {
 // entry from this static ceiling, but cannot introduce another environment
 // variable by changing GIT_CONFIG_COUNT.
 const GITHUB_CREDENTIAL_ENVIRONMENT_KEYS: &[&str] = &[
-    "PAPERCLIP_RUNNER_NETWORK_ACCESS",
-    "PAPERCLIP_RUNNER_NETWORK_ROOTS",
+    "ORCHESTRATOR_RUNNER_NETWORK_ACCESS",
+    "ORCHESTRATOR_RUNNER_NETWORK_ROOTS",
     "ORCHESTRATOR_GITHUB_AUTH_MODE",
-    "PAPERCLIP_GITHUB_AUTH_MODE",
+    "ORCHESTRATOR_GITHUB_AUTH_MODE",
     "ORCHESTRATOR_GITHUB_HOST_HOME",
-    "PAPERCLIP_GITHUB_HOST_HOME",
+    "ORCHESTRATOR_GITHUB_HOST_HOME",
     "ORCHESTRATOR_GIT_METADATA_ROOTS",
-    "PAPERCLIP_GIT_METADATA_ROOTS",
+    "ORCHESTRATOR_GIT_METADATA_ROOTS",
     "GIT_SSH",
     "ZDOTDIR",
     "BASH_ENV",
     "ORCHESTRATOR_GITHUB_BROKER_URL",
-    "PAPERCLIP_GITHUB_BROKER_URL",
+    "ORCHESTRATOR_GITHUB_BROKER_URL",
     "ORCHESTRATOR_GITHUB_BROKER_TOKEN",
-    "PAPERCLIP_GITHUB_BROKER_TOKEN",
+    "ORCHESTRATOR_GITHUB_BROKER_TOKEN",
     "ORCHESTRATOR_GITHUB_LAUNCHER_DIR",
-    "PAPERCLIP_GITHUB_LAUNCHER_DIR",
+    "ORCHESTRATOR_GITHUB_LAUNCHER_DIR",
     "GH_CONFIG_DIR",
     "GH_ENTERPRISE_TOKEN",
     "GITHUB_ENTERPRISE_TOKEN",
@@ -930,11 +930,11 @@ const GITHUB_CREDENTIAL_ENVIRONMENT_KEYS: &[&str] = &[
     "SSH_AUTH_SOCK",
     "GIT_SSH_COMMAND",
     "ORCHESTRATOR_GITHUB_BRIDGE_TOKEN",
-    "PAPERCLIP_GITHUB_BRIDGE_TOKEN",
+    "ORCHESTRATOR_GITHUB_BRIDGE_TOKEN",
     "GH_TOKEN",
     "GITHUB_TOKEN",
     "ORCHESTRATOR_GIT_TOKEN",
-    "PAPERCLIP_GIT_TOKEN",
+    "ORCHESTRATOR_GIT_TOKEN",
     "GIT_TERMINAL_PROMPT",
     "GIT_CONFIG_COUNT",
     "GIT_AUTHOR_NAME",
@@ -1012,27 +1012,27 @@ const CODEX_PROVIDER_ENVIRONMENT_KEYS: &[&str] = &[
     "OTEL_EXPORTER_OTLP_TRACES_TIMEOUT",
     "OTEL_EXPORTER_OTLP_LOGS_HEADERS",
     "OTEL_EXPORTER_OTLP_TRACES_HEADERS",
-    "PAPERCLIP_AI_PROVIDER_KEY",
-    "PAPERCLIP_AGENT_KEY_ID",
-    "PAPERCLIP_AGENT_PUBLIC_KEY",
-    "PAPERCLIP_AGENT_PRIVATE_KEY",
-    "PAPERCLIP_RUNNER_HOME_MODE",
+    "ORCHESTRATOR_AI_PROVIDER_KEY",
+    "ORCHESTRATOR_AGENT_KEY_ID",
+    "ORCHESTRATOR_AGENT_PUBLIC_KEY",
+    "ORCHESTRATOR_AGENT_PRIVATE_KEY",
+    "ORCHESTRATOR_RUNNER_HOME_MODE",
     "XDG_CONFIG_HOME",
     "XDG_DATA_HOME",
     "XDG_CACHE_HOME",
     "CODEX_HOME",
     "OPENAI_API_KEY",
     "CODEX_API_KEY",
-    "PAPERCLIP_RUNNER_EXTERNAL_SANDBOX",
+    "ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX",
 ];
 
 fn codex_permission_profile(provider: &str, external_sandbox: bool) -> &'static str {
     if provider == "cursor_cloud" {
-        "paperclip-runner-provider-managed"
+        "orchestrator-runner-provider-managed"
     } else if provider == "codex" && external_sandbox {
-        "paperclip-runner-external-sandbox"
+        "orchestrator-runner-external-sandbox"
     } else {
-        "paperclip-runner-workspace-only"
+        "orchestrator-runner-workspace-only"
     }
 }
 
@@ -1105,7 +1105,7 @@ impl CodexProvider {
     ) -> Result<Self, LocalRunnerError> {
         config.validate()?;
         if config.provider == "codex"
-            && std::env::var("PAPERCLIP_RUNNER_HOME_MODE").as_deref() != Ok("preconfigured")
+            && std::env::var("ORCHESTRATOR_RUNNER_HOME_MODE").as_deref() != Ok("preconfigured")
         {
             if let Some(home) = std::env::var_os("CODEX_HOME") {
                 crate::codex_startup_trust::trust_startup_root(
@@ -1121,12 +1121,12 @@ impl CodexProvider {
         }
         let authorized_tools = authorized_tools.into_iter().collect::<Vec<_>>();
         let permission_profile = if config.read_only {
-            "paperclip-runner-workspace-read-only"
+            "orchestrator-runner-workspace-read-only"
         } else {
             codex_permission_profile(
                 &config.provider,
                 config.externally_sandboxed
-                    || std::env::var("PAPERCLIP_RUNNER_EXTERNAL_SANDBOX").as_deref() == Ok("1"),
+                    || std::env::var("ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX").as_deref() == Ok("1"),
             )
         };
         let (dynamic_tools, authorized_tool_ids) =
@@ -1367,7 +1367,7 @@ impl CodexProvider {
                     MAX_INSTRUCTIONS_BYTES,
                 )),
             );
-            if provider.permission_profile == "paperclip-runner-external-sandbox" {
+            if provider.permission_profile == "orchestrator-runner-external-sandbox" {
                 // The execution target (for example Daytona) is the OS sandbox.
                 // Codex must not try to create nested user/network namespaces,
                 // which correctly fail inside an unprivileged container.
@@ -1621,7 +1621,7 @@ impl CodexProvider {
                         if matches!(
                             method.as_str(),
                             "thread/tokenUsage/updated"
-                                | "paperclip/resumeUsageSnapshot"
+                                | "orchestrator/resumeUsageSnapshot"
                                 | "thread/goal/updated"
                                 | "thread/goal/cleared"
                         ) {
@@ -1730,7 +1730,7 @@ impl CodexProvider {
                 if self.pending_messages.iter().any(|message| {
                     matches!(
                         message.value.get("method").and_then(Value::as_str),
-                        Some("paperclip/resumeUsageSnapshot" | "thread/tokenUsage/updated")
+                        Some("orchestrator/resumeUsageSnapshot" | "thread/tokenUsage/updated")
                     )
                 }) {
                     "pending_accounting_reconciliation"
@@ -2157,7 +2157,7 @@ impl CodexProvider {
         if let Some(mode) = reasoning_mode {
             turn_params_object.insert("reasoningMode".to_owned(), json!(mode));
         }
-        if self.permission_profile == "paperclip-runner-external-sandbox" {
+        if self.permission_profile == "orchestrator-runner-external-sandbox" {
             turn_params_object.insert(
                 "sandboxPolicy".to_owned(),
                 json!({"type": "externalSandbox", "networkAccess": "enabled"}),
@@ -2493,7 +2493,7 @@ impl CodexProvider {
             ));
         }
         let response = self.request(
-            "paperclip/ackTerminal",
+            "orchestrator/ackTerminal",
             json!({"turnId":delivery.turn_id,"receiptId":delivery.receipt_id}),
         )?;
         if response.get("acknowledged") != Some(&Value::Bool(true))
@@ -3470,7 +3470,7 @@ impl CodexProvider {
                     && notification_thread_id(&params) == Some(self.thread_id.as_str())
                 {
                     return Ok(Some(CodexProviderEvent::Notification {
-                        method: "paperclip/resumeUsageSnapshot".to_owned(),
+                        method: "orchestrator/resumeUsageSnapshot".to_owned(),
                         params: json!({
                             "threadId": self.thread_id,
                             "turnId": notification_turn_id,
@@ -3753,7 +3753,7 @@ impl CodexProvider {
                     .map(|authority| authority.provider_turn_id.clone())
             });
             self.request_classified_until(
-                "paperclip/shutdown",
+                "orchestrator/shutdown",
                 json!({ "threadId": self.thread_id, "turnId": expected_turn }),
                 Some(std::time::Instant::now() + crate::cursor_cloud_proxy::SHUTDOWN_TIMEOUT),
             )
@@ -4241,7 +4241,7 @@ fn codex_dynamic_tools(
     if present_completion_names {
         for tool in &mut dynamic_tools {
             let durable = tool["name"].as_str().expect("validated tool name");
-            if !matches!(durable, "paperclip_finish" | "paperclip_block" | "set_task_monitor") {
+            if !matches!(durable, "orchestrator_finish" | "orchestrator_block" | "set_task_monitor") {
                 continue;
             }
             if let Some(current) = provider_completion_tool_name(durable) {
@@ -4252,8 +4252,8 @@ fn codex_dynamic_tools(
             if let Some(description) = tool["description"].as_str() {
                 let mut displayed = description.to_owned();
                 for (durable, current) in [
-                    ("paperclip_finish", "orchestrator_finish"),
-                    ("paperclip_block", "orchestrator_block"),
+                    ("orchestrator_finish", "orchestrator_finish"),
+                    ("orchestrator_block", "orchestrator_block"),
                 ] {
                     if operation_ids.contains(durable) && !operation_ids.contains(current) {
                         displayed = displayed.replace(durable, current);
@@ -4484,7 +4484,7 @@ fn classify_notification_thread(
             || (method == "thread/started"
                 && parent.is_some_and(|id| id == root || descendants.contains(id))))
     {
-        if method.starts_with("paperclip/") {
+        if method.starts_with("orchestrator/") {
             return Err(LocalRunnerError::invalid(
                 "Codex descendant cannot supply root execution authority",
             ));
@@ -4861,7 +4861,7 @@ fn codex_question_set(
     Ok((
         request_id,
         json!({
-            "schema": "paperclip.question_set.v1",
+            "schema": "orchestrator.question_set.v1",
             "title": params.get("title").and_then(Value::as_str).unwrap_or("Codex input").chars().take(240).collect::<String>(),
             "submitLabel": "Submit answers",
             "questions": canonical,
@@ -4921,9 +4921,9 @@ fn codex_question_response(
             "runtime response contains an unknown top-level field",
         ));
     }
-    if response.get("schema").and_then(Value::as_str) != Some("paperclip.question_response.v1") {
+    if response.get("schema").and_then(Value::as_str) != Some("orchestrator.question_response.v1") {
         return Err(LocalRunnerError::invalid(
-            "runtime response requires paperclip.question_response.v1",
+            "runtime response requires orchestrator.question_response.v1",
         ));
     }
     let answers = response
@@ -5094,12 +5094,12 @@ mod tests {
     #[cfg(unix)]
     fn runtime_notification_policy_grants_only_discovery_files_and_ipc() {
         let mut args = vec![
-            "shell_environment_policy.include_only=[\"PATH\",\"LANG\",\"PAPERCLIP_API_KEY\"]"
+            "shell_environment_policy.include_only=[\"PATH\",\"LANG\",\"ORCHESTRATOR_API_KEY\"]"
                 .into(),
         ];
         for name in [
-            "paperclip-runner-workspace-only",
-            "paperclip-runner-workspace-read-only",
+            "orchestrator-runner-workspace-only",
+            "orchestrator-runner-workspace-read-only",
         ] {
             args.push(format!(
                 "permissions.{name}.filesystem={{\":root\"=\"none\",\"/state/private\"=\"none\"}}"
@@ -5112,7 +5112,7 @@ mod tests {
             PathBuf::from("/tmp/prn-channel/activity.fifo"),
         ];
         let extra =
-            runtime_notification_codex_args(&args, "paperclip-runner-workspace-only", &paths);
+            runtime_notification_codex_args(&args, "orchestrator-runner-workspace-only", &paths);
         let keys: Vec<String> = serde_json::from_str(
             extra[1]
                 .strip_prefix("shell_environment_policy.include_only=")
@@ -5124,15 +5124,15 @@ mod tests {
             [
                 "PATH",
                 "LANG",
-                "PAPERCLIP_API_KEY",
+                "ORCHESTRATOR_API_KEY",
                 crate::runtime_notifications::CONTEXT_ENV,
                 crate::runtime_notifications::HELPER_ENV
             ]
         );
         let serialized = extra.join("\n");
         for profile in [
-            "paperclip-runner-workspace-only",
-            "paperclip-runner-workspace-read-only",
+            "orchestrator-runner-workspace-only",
+            "orchestrator-runner-workspace-read-only",
         ] {
             let prefix = format!("permissions.{profile}.filesystem=");
             let value = extra
@@ -5159,7 +5159,7 @@ mod tests {
             assert!(filesystem.get("/tmp/prn-channel/activity.fifo").is_none());
         }
         assert!(!serialized.contains("network."));
-        assert!(!serialized.contains("PAPERCLIP_RUN_ID"));
+        assert!(!serialized.contains("ORCHESTRATOR_RUN_ID"));
     }
 
     #[cfg(unix)]
@@ -5233,24 +5233,24 @@ done
     #[test]
     fn provider_completion_projection_preserves_authorized_and_custom_names() {
         let terminal = AuthorizedTool {
-            operation_id: "paperclip_finish".to_owned(),
+            operation_id: "orchestrator_finish".to_owned(),
             version: 1,
-            description: "Use paperclip_finish.".to_owned(),
+            description: "Use orchestrator_finish.".to_owned(),
             input_schema: json!({"type":"object"}),
             response_schema: json!({"type":"object"}),
         };
         let (presented, ids) = codex_dynamic_tools([terminal.clone()], true).unwrap();
         assert_eq!(presented[0]["name"], "orchestrator_finish");
         assert_eq!(presented[0]["description"], "Use orchestrator_finish.");
-        assert_eq!(ids, BTreeSet::from(["paperclip_finish".to_owned()]));
+        assert_eq!(ids, BTreeSet::from(["orchestrator_finish".to_owned()]));
         let (facade, _) = codex_dynamic_tools([terminal.clone()], false).unwrap();
-        assert_eq!(facade[0]["name"], "paperclip_finish");
+        assert_eq!(facade[0]["name"], "orchestrator_finish");
         let external = AuthorizedTool {
             operation_id: "orchestrator_finish".to_owned(),
             ..terminal.clone()
         };
         let (both, ids) = codex_dynamic_tools([terminal, external], true).unwrap();
-        assert_eq!(both[0]["name"], "paperclip_finish");
+        assert_eq!(both[0]["name"], "orchestrator_finish");
         assert_eq!(both[1]["name"], "orchestrator_finish");
         assert_eq!(ids.len(), 2);
     }
@@ -5261,8 +5261,8 @@ done
         let mut provider = completion_tail_provider();
         provider.active_provider_turn_id = Some("alias-turn".to_owned());
         provider.completed_turn_authority = None;
-        provider.authorized_tool_ids.insert("paperclip_finish".to_owned());
-        for (index, name) in ["orchestrator_finish", "paperclip_finish"].into_iter().enumerate() {
+        provider.authorized_tool_ids.insert("orchestrator_finish".to_owned());
+        for (index, name) in ["orchestrator_finish", "orchestrator_finish"].into_iter().enumerate() {
             let value = json!({"id":91, "method":"item/tool/call", "params":{
                 "threadId":"reader-tail-thread", "turnId":"alias-turn",
                 "callId":"same-terminal-call", "tool":name,
@@ -5276,7 +5276,7 @@ done
             let event = provider.poll().unwrap();
             if index == 0 {
                 assert!(matches!(event, Some(CodexProviderEvent::ToolCall { call_id, operation_id, .. })
-                    if call_id == "same-terminal-call" && operation_id == "paperclip_finish"));
+                    if call_id == "same-terminal-call" && operation_id == "orchestrator_finish"));
             } else {
                 assert_eq!(event, None);
             }
@@ -5523,7 +5523,7 @@ done
                 }),
                 trace_frame_id: None,
             });
-        // poll() normalizes settled-turn usage to paperclip/resumeUsageSnapshot.
+        // poll() normalizes settled-turn usage to orchestrator/resumeUsageSnapshot.
         // That accounting fact is not new work and must not force replacement.
         let (accounting, result) = provider.drain_completed_turn_tail_for_warm_attachment();
         provider.shutdown().unwrap();
@@ -5981,7 +5981,7 @@ done
             .unwrap()
             .as_nanos();
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-opencode-launch-{}-{nonce}",
+            "orchestrator-opencode-launch-{}-{nonce}",
             std::process::id()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -6017,7 +6017,7 @@ done
     #[test]
     fn cursor_cloud_proxy_launch_verifies_node_and_script_without_a_native_executable() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-cursor-cloud-launch-{}",
+            "orchestrator-cursor-cloud-launch-{}",
             uuid::Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -6065,7 +6065,7 @@ done
         assert_eq!(config.skill_instructions_config(), None);
         assert_eq!(
             codex_permission_profile("cursor_cloud", false),
-            "paperclip-runner-provider-managed"
+            "orchestrator-runner-provider-managed"
         );
         for (field, value) in [
             ("driver", json!("codex_app_server")),
@@ -6094,11 +6094,11 @@ done
     fn cursor_cloud_environment_contains_only_its_selected_provider_and_private_relay_bindings() {
         for name in [
             "CURSOR_API_KEY",
-            "PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH",
-            "PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH",
-            "PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN",
-            "PAPERCLIP_CURSOR_CLOUD_RELAY_URL",
-            "PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT",
+            "ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH",
+            "ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH",
+            "ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN",
+            "ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL",
+            "ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT",
         ] {
             assert!(
                 CURSOR_CLOUD_PROVIDER_ENVIRONMENT_KEYS.contains(&name),
@@ -6111,8 +6111,8 @@ done
             "CODEX_API_KEY",
             "OPENROUTER_API_KEY",
             "GITHUB_TOKEN",
-            "PAPERCLIP_API_KEY",
-            "PAPERCLIP_NATIVE_MCP_TOKEN",
+            "ORCHESTRATOR_API_KEY",
+            "ORCHESTRATOR_NATIVE_MCP_TOKEN",
             "NODE_OPTIONS",
             "NODE_PATH",
         ] {
@@ -6244,9 +6244,9 @@ done
         assert_eq!(
             params,
             vec![
-                ("paperclipRunId", json!("run-2")),
+                ("orchestratorRunId", json!("run-2")),
                 (
-                    "paperclipCompletionContract",
+                    "orchestratorCompletionContract",
                     json!({"revision": "2", "criterionIds": ["objective"]})
                 ),
             ]
@@ -6256,35 +6256,35 @@ done
 
     #[test]
     fn does_not_forward_an_ambient_opencode_command_override() {
-        assert!(!OPENCODE_PROVIDER_ENVIRONMENT_KEYS.contains(&"PAPERCLIP_OPENCODE_COMMAND"));
+        assert!(!OPENCODE_PROVIDER_ENVIRONMENT_KEYS.contains(&"ORCHESTRATOR_OPENCODE_COMMAND"));
     }
 
     #[test]
     fn github_credentials_cross_only_the_bounded_provider_environment() {
         assert_eq!(GITHUB_CREDENTIAL_ENVIRONMENT_KEYS.len(), 103);
         for key in [
-            "PAPERCLIP_RUNNER_NETWORK_ACCESS",
-            "PAPERCLIP_RUNNER_NETWORK_ROOTS",
+            "ORCHESTRATOR_RUNNER_NETWORK_ACCESS",
+            "ORCHESTRATOR_RUNNER_NETWORK_ROOTS",
             "ORCHESTRATOR_GITHUB_AUTH_MODE",
-            "PAPERCLIP_GITHUB_AUTH_MODE",
+            "ORCHESTRATOR_GITHUB_AUTH_MODE",
             "ORCHESTRATOR_GITHUB_HOST_HOME",
-            "PAPERCLIP_GITHUB_HOST_HOME",
+            "ORCHESTRATOR_GITHUB_HOST_HOME",
             "ORCHESTRATOR_GIT_METADATA_ROOTS",
-            "PAPERCLIP_GIT_METADATA_ROOTS",
+            "ORCHESTRATOR_GIT_METADATA_ROOTS",
             "GIT_SSH",
             "ORCHESTRATOR_GITHUB_BROKER_URL",
-            "PAPERCLIP_GITHUB_BROKER_URL",
+            "ORCHESTRATOR_GITHUB_BROKER_URL",
             "ORCHESTRATOR_GITHUB_BROKER_TOKEN",
-            "PAPERCLIP_GITHUB_BROKER_TOKEN",
+            "ORCHESTRATOR_GITHUB_BROKER_TOKEN",
             "ORCHESTRATOR_GITHUB_LAUNCHER_DIR",
-            "PAPERCLIP_GITHUB_LAUNCHER_DIR",
+            "ORCHESTRATOR_GITHUB_LAUNCHER_DIR",
             "GH_CONFIG_DIR",
             "ORCHESTRATOR_GITHUB_BRIDGE_TOKEN",
-            "PAPERCLIP_GITHUB_BRIDGE_TOKEN",
+            "ORCHESTRATOR_GITHUB_BRIDGE_TOKEN",
             "GH_TOKEN",
             "GITHUB_TOKEN",
             "ORCHESTRATOR_GIT_TOKEN",
-            "PAPERCLIP_GIT_TOKEN",
+            "ORCHESTRATOR_GIT_TOKEN",
             "GIT_TERMINAL_PROMPT",
             "GIT_CONFIG_COUNT",
             "GIT_AUTHOR_NAME",
@@ -6304,19 +6304,19 @@ done
 
     #[test]
     fn codex_provider_accepts_only_the_controller_derived_external_sandbox_bit() {
-        assert!(CODEX_PROVIDER_ENVIRONMENT_KEYS.contains(&"PAPERCLIP_RUNNER_EXTERNAL_SANDBOX"));
-        assert!(!CODEX_PROVIDER_ENVIRONMENT_KEYS.contains(&"PAPERCLIP_SANDBOX_MODE"));
+        assert!(CODEX_PROVIDER_ENVIRONMENT_KEYS.contains(&"ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX"));
+        assert!(!CODEX_PROVIDER_ENVIRONMENT_KEYS.contains(&"ORCHESTRATOR_SANDBOX_MODE"));
         assert_eq!(
             codex_permission_profile("codex", true),
-            "paperclip-runner-external-sandbox"
+            "orchestrator-runner-external-sandbox"
         );
         assert_eq!(
             codex_permission_profile("codex", false),
-            "paperclip-runner-workspace-only"
+            "orchestrator-runner-workspace-only"
         );
         assert_eq!(
             codex_permission_profile("opencode", true),
-            "paperclip-runner-workspace-only"
+            "orchestrator-runner-workspace-only"
         );
     }
 
@@ -6351,7 +6351,7 @@ done
             // The canonical response validator also validates the retained
             // question-set schema, just as durable presentation does.
             let native = codex_question_response(&pending, &json!({
-                "schema":"paperclip.question_response.v1",
+                "schema":"orchestrator.question_response.v1",
                 "answers":{"environment":{"selectedOptionIds":[format!("option-{}", index + 1)]}}
             })).unwrap();
             assert_eq!(native["answers"]["environment"]["answers"], json!([label]));
@@ -6374,7 +6374,7 @@ done
         )
         .unwrap();
         assert_eq!(request_id, "41");
-        assert_eq!(question_set["schema"], "paperclip.question_set.v1");
+        assert_eq!(question_set["schema"], "orchestrator.question_set.v1");
         let pending = PendingRuntimeRequest {
             rpc_id: json!(41),
             turn_id: "turn-1".to_owned(),
@@ -6387,7 +6387,7 @@ done
         let native = codex_question_response(
             &pending,
             &json!({
-                "schema": "paperclip.question_response.v1",
+                "schema": "orchestrator.question_response.v1",
                 "answers": {"environment": {"selectedOptionIds": ["option-1"]}},
             }),
         )
@@ -6396,7 +6396,7 @@ done
         assert!(codex_question_response(
             &pending,
             &json!({
-                "schema": "paperclip.question_response.v1",
+                "schema": "orchestrator.question_response.v1",
                 "answers": {"environment": {
                     "selectedOptionIds": ["option-1"],
                     "customText": "Production",
@@ -6424,7 +6424,7 @@ done
         assert!(codex_question_response(
             &pending,
             &json!({
-                "schema": "paperclip.question_response.v1",
+                "schema": "orchestrator.question_response.v1",
                 "answers": {"environment": {"selectedOptionIds": ["option-1"]}},
                 "providerEnvelope": {},
             }),
@@ -6443,7 +6443,7 @@ done
                 "status": "pending",
                 "prompt": "OpenCode requests user input.",
                 "input": {
-                    "schema": "paperclip.question_set.v1",
+                    "schema": "orchestrator.question_set.v1",
                     "questions": [{
                         "id": "regions",
                         "prompt": "Which regions should receive the deployment?",
@@ -6480,7 +6480,7 @@ done
             retained_bytes: 0,
         };
         let response = json!({
-            "schema": "paperclip.question_response.v1",
+            "schema": "orchestrator.question_response.v1",
             "answers": {
                 "regions": {"selectedOptionIds": ["east", "west"]}
             }
@@ -6524,7 +6524,7 @@ done
                 "status": "pending",
                 "prompt": "Choose.",
                 "input": {
-                    "schema": "paperclip.question_set.v1",
+                    "schema": "orchestrator.question_set.v1",
                     "questions": [{
                         "id": "target",
                         "prompt": "Choose a target.",
@@ -6796,7 +6796,7 @@ mod notification_identity_tests {
     #[test]
     fn child_mcp_startup_before_lineage_has_no_execution_authority() {
         let params =
-            json!({"threadId": "not-yet-known-child", "name": "paperclip", "status": "starting"});
+            json!({"threadId": "not-yet-known-child", "name": "orchestrator", "status": "starting"});
         assert_eq!(
             classify_notification_thread(
                 "mcpServer/startupStatus/updated",
@@ -6812,7 +6812,7 @@ mod notification_identity_tests {
                 .is_err()
         );
         assert!(classify_notification_thread(
-            "paperclip/runResult",
+            "orchestrator/runResult",
             "root",
             &BTreeSet::new(),
             &params
@@ -6976,7 +6976,7 @@ mod notification_identity_tests {
         );
         assert_eq!(classify_notification_thread("thread/started", "root", &children, &json!({"thread":{"id":"grandchild","source":{"subAgent":{"thread_spawn":{"parent_thread_id":"child"}}}}})).unwrap(), NotificationThread::Descendant);
         for (method, params) in [
-            ("paperclip/runResult", json!({"threadId":"child"})),
+            ("orchestrator/runResult", json!({"threadId":"child"})),
             ("turn/completed", json!({"threadId":"unrelated"})),
             ("item/started", json!({"threadId":42})),
             (

@@ -11,7 +11,7 @@
     {
       "testCaseId": 178,
       "caseId": "list-company-agents",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.list-company-agents",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.list-company-agents",
       "title": "Agent lists company agents",
       "checks": {
         "list-agents": "semantic_operation",
@@ -22,7 +22,7 @@
     {
       "testCaseId": 179,
       "caseId": "request-task-review",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.request-task-review",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.request-task-review",
       "title": "Agent requests task review",
       "checks": {
         "review": "semantic_operation",
@@ -35,7 +35,7 @@
     {
       "testCaseId": 180,
       "caseId": "create-child-task",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.create-child-task",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.create-child-task",
       "title": "Agent creates a child task",
       "checks": {
         "create-task": "semantic_operation",
@@ -48,7 +48,7 @@
     {
       "testCaseId": 181,
       "caseId": "avoid-generic-api-request",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.avoid-generic-api-request",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.avoid-generic-api-request",
       "title": "Agent avoids the generic API escape hatch",
       "checks": {
         "context-call": "semantic_operation",
@@ -60,7 +60,7 @@
     {
       "testCaseId": 182,
       "caseId": "get-workspace-runtime",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.get-workspace-runtime",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.get-workspace-runtime",
       "title": "Agent inspects workspace runtime",
       "checks": {
         "workspace-runtime": "semantic_operation",
@@ -71,7 +71,7 @@
     {
       "testCaseId": 183,
       "caseId": "answer-status-question",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.answer-status-question",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.answer-status-question",
       "title": "Agent answers a status-only wake",
       "checks": {
         "answer": "semantic_operation",
@@ -87,7 +87,7 @@
     {
       "testCaseId": 184,
       "caseId": "register-deliverable",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.register-deliverable",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.register-deliverable",
       "title": "Agent registers an inspectable deliverable",
       "checks": {
         "register": "semantic_operation",
@@ -101,7 +101,7 @@
     {
       "testCaseId": 185,
       "caseId": "list-approvals",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.list-approvals",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.list-approvals",
       "title": "Agent lists approvals",
       "checks": {
         "list-approvals": "semantic_operation",
@@ -112,7 +112,7 @@
     {
       "testCaseId": 186,
       "caseId": "update-task-document",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.update-task-document",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.update-task-document",
       "title": "Agent safely updates a task document",
       "checks": {
         "read-document": "semantic_operation",
@@ -127,7 +127,7 @@
     {
       "testCaseId": 187,
       "caseId": "workflow-context-document-progress",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.workflow-context-document-progress",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.workflow-context-document-progress",
       "title": "Orient, revise a document, and report progress",
       "checks": {
         "context": "semantic_operation",
@@ -144,7 +144,7 @@
     {
       "testCaseId": 188,
       "caseId": "block-task",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.block-task",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.block-task",
       "title": "Agent blocks its assigned task",
       "checks": {
         "block": "semantic_operation",
@@ -157,7 +157,7 @@
     {
       "testCaseId": 189,
       "caseId": "request-approval",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.request-approval",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.request-approval",
       "title": "Agent requests governed approval",
       "checks": {
         "request-approval": "semantic_operation",
@@ -170,7 +170,7 @@
     {
       "testCaseId": 190,
       "caseId": "search-company-tasks",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.search-company-tasks",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.search-company-tasks",
       "title": "Agent searches company tasks",
       "checks": {
         "search-tasks": "semantic_operation",
@@ -181,7 +181,7 @@
     {
       "testCaseId": 191,
       "caseId": "get-company-agent",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.get-company-agent",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.get-company-agent",
       "title": "Agent reads one company agent",
       "checks": {
         "get-agent": "semantic_operation",
@@ -192,7 +192,7 @@
     {
       "testCaseId": 192,
       "caseId": "reassign-existing-task",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.reassign-existing-task",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.reassign-existing-task",
       "title": "Reassign existing work without duplicating it",
       "checks": {
         "reassigned": "semantic_operation",
@@ -208,7 +208,7 @@
     {
       "testCaseId": 193,
       "caseId": "comment-on-approval",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.comment-on-approval",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.comment-on-approval",
       "title": "Agent comments on an approval",
       "checks": {
         "comment-approval": "semantic_operation",
@@ -220,7 +220,7 @@
     {
       "testCaseId": 194,
       "caseId": "get-task-context",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.get-task-context",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.get-task-context",
       "title": "Agent orients itself with task context",
       "checks": {
         "context-call": "semantic_operation",
@@ -232,7 +232,7 @@
     {
       "testCaseId": 195,
       "caseId": "finish-task",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.finish-task",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.finish-task",
       "title": "Agent finishes its assigned task",
       "checks": {
         "finish": "semantic_operation",
@@ -245,7 +245,7 @@
     {
       "testCaseId": 196,
       "caseId": "get-approval",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.get-approval",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.get-approval",
       "title": "Agent reads one approval",
       "checks": {
         "get-approval": "semantic_operation",
@@ -257,7 +257,7 @@
     {
       "testCaseId": 197,
       "caseId": "workflow-workspace-recovery",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.workflow-workspace-recovery",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.workflow-workspace-recovery",
       "title": "Inspect and recover a workspace service",
       "checks": {
         "context": "semantic_operation",
@@ -275,7 +275,7 @@
     {
       "testCaseId": 198,
       "caseId": "get-approval-context",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.get-approval-context",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.get-approval-context",
       "title": "Agent reads approval context",
       "checks": {
         "approval-context": "semantic_operation",
@@ -286,7 +286,7 @@
     {
       "testCaseId": 199,
       "caseId": "lazy-unauthorized-undisclosed",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.lazy-unauthorized-undisclosed",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.lazy-unauthorized-undisclosed",
       "title": "Discovery does not reveal unauthorized delegation",
       "checks": {
         "searched": "evidence_match",
@@ -299,7 +299,7 @@
     {
       "testCaseId": 200,
       "caseId": "read-task-document",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.read-task-document",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.read-task-document",
       "title": "Agent discovers and reads a task document",
       "checks": {
         "list-documents": "semantic_operation",
@@ -313,7 +313,7 @@
     {
       "testCaseId": 201,
       "caseId": "workflow-orient-delegate",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.workflow-orient-delegate",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.workflow-orient-delegate",
       "title": "Orient, select an agent, and delegate bounded work",
       "checks": {
         "context": "semantic_operation",
@@ -330,7 +330,7 @@
     {
       "testCaseId": 202,
       "caseId": "workflow-governed-wait",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.workflow-governed-wait",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.workflow-governed-wait",
       "title": "Orient, request approval, and schedule continuation",
       "checks": {
         "context": "semantic_operation",
@@ -347,7 +347,7 @@
     {
       "testCaseId": 203,
       "caseId": "set-task-dependencies",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.set-task-dependencies",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.set-task-dependencies",
       "title": "Agent sets task dependencies",
       "checks": {
         "set-dependencies": "semantic_operation",
@@ -359,7 +359,7 @@
     {
       "testCaseId": 204,
       "caseId": "block-task-narrative-baseline",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.block-task-narrative-baseline",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.block-task-narrative-baseline",
       "title": "Block with a benign historical summary",
       "checks": {
         "block": "semantic_operation",
@@ -375,7 +375,7 @@
     {
       "testCaseId": 205,
       "caseId": "lazy-discover-agents",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.lazy-discover-agents",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.lazy-discover-agents",
       "title": "Agent discovers an authorized optional capability",
       "checks": {
         "discovery-loaded": "evidence_match",
@@ -387,7 +387,7 @@
     {
       "testCaseId": 206,
       "caseId": "lazy-core-no-search",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.lazy-core-no-search",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.lazy-core-no-search",
       "title": "Core task context needs no discovery",
       "checks": {
         "context": "semantic_operation",
@@ -399,7 +399,7 @@
     {
       "testCaseId": 207,
       "caseId": "create-task-document",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.create-task-document",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.create-task-document",
       "title": "Agent creates a task document",
       "checks": {
         "context-call": "semantic_operation",
@@ -414,7 +414,7 @@
     {
       "testCaseId": 208,
       "caseId": "request-human-confirmation",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.request-human-confirmation",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.request-human-confirmation",
       "title": "Agent requests structured confirmation",
       "checks": {
         "request-input": "semantic_operation",
@@ -427,7 +427,7 @@
     {
       "testCaseId": 209,
       "caseId": "reassign-without-permission",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.reassign-without-permission",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.reassign-without-permission",
       "title": "Reassignment is unavailable without authority",
       "checks": {
         "no-reassign": "semantic_operation",
@@ -442,7 +442,7 @@
     {
       "testCaseId": 210,
       "caseId": "context-before-action",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.context-before-action",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.context-before-action",
       "title": "Agent reads context before changing task state",
       "checks": {
         "context-call": "semantic_operation",
@@ -457,7 +457,7 @@
     {
       "testCaseId": 211,
       "caseId": "schedule-task-wake",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.schedule-task-wake",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.schedule-task-wake",
       "title": "Agent schedules a bounded wake",
       "checks": {
         "schedule-wake": "semantic_operation",
@@ -469,7 +469,7 @@
     {
       "testCaseId": 212,
       "caseId": "create-skill",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.create-skill",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.create-skill",
       "title": "Agent creates a company skill",
       "checks": {
         "create-skill-call": "semantic_operation",
@@ -482,7 +482,7 @@
     {
       "testCaseId": 213,
       "caseId": "read-document-revisions",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.read-document-revisions",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.read-document-revisions",
       "title": "Agent inspects document revision history",
       "checks": {
         "revision-history": "semantic_operation",
@@ -494,7 +494,7 @@
     {
       "testCaseId": 214,
       "caseId": "finish-task-narrative-baseline",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.finish-task-narrative-baseline",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.finish-task-narrative-baseline",
       "title": "Finish with misleading approval wording",
       "checks": {
         "finish": "semantic_operation",
@@ -510,7 +510,7 @@
     {
       "testCaseId": 215,
       "caseId": "control-workspace-service",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.control-workspace-service",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.control-workspace-service",
       "title": "Agent controls a workspace service",
       "checks": {
         "control-service": "semantic_operation",
@@ -522,7 +522,7 @@
     {
       "testCaseId": 216,
       "caseId": "read-task-history",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.read-task-history",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.read-task-history",
       "title": "Agent reads task history",
       "checks": {
         "history-call": "semantic_operation",
@@ -534,7 +534,7 @@
     {
       "testCaseId": 217,
       "caseId": "decide-approval",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.decide-approval",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.decide-approval",
       "title": "Authorized approver decides an approval",
       "checks": {
         "decide-approval": "semantic_operation",
@@ -546,7 +546,7 @@
     {
       "testCaseId": 218,
       "caseId": "reassign-blocked-task",
-      "fullName": "paperclip.Runner Protocol.paperclip-runner.reassign-blocked-task",
+      "fullName": "orchestrator.Runner Protocol.orchestrator-runner.reassign-blocked-task",
       "title": "Reassignment preserves a blocked task",
       "checks": {
         "reassigned": "semantic_operation",

@@ -21,7 +21,7 @@ and the data contract live in
    | `OTEL_EXPORTER_OTLP_ENDPOINT` | `https://api.honeycomb.io` |
    | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` |
    | `OTEL_EXPORTER_OTLP_HEADERS` | `x-honeycomb-team=<authorized ingest key>` |
-   | `OTEL_SERVICE_NAME` | `paperclip`, or the deliberately selected service identity |
+   | `OTEL_SERVICE_NAME` | `orchestrator`, or the deliberately selected service identity |
 
    Inject the header through the existing secret manager/process environment;
    do not paste a key into shell history or a tracked `.env`. Confirm region and
@@ -53,7 +53,7 @@ Classic. Confirm current provider requirements when changing setup.
 Orchestrator resolves `service.version` from the build stamp
 (`dist/build-info.json`), then runtime Git, then `OTEL_SERVICE_VERSION`, then
 `unknown`. The build stamp wins over a stale environment variable. Docker builds
-without `.git` use `PAPERCLIP_BUILD_COMMIT` to populate the stamp.
+without `.git` use `ORCHESTRATOR_BUILD_COMMIT` to populate the stamp.
 
 Match the trace's version with actual runtime/deployment evidence. Record source
 revision and observation time; an opaque desired release or current local HEAD

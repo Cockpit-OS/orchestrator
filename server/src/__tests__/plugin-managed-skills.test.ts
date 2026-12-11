@@ -37,12 +37,12 @@ function issuePrefix(id: string) {
 
 function manifest(): OrchestratorPluginManifestV1 {
   return {
-    id: "paperclip.managed-skills-test",
+    id: "orchestrator.managed-skills-test",
     apiVersion: 1,
     version: "0.1.0",
     displayName: "Managed Skills Test",
     description: "Test plugin",
-    author: "Paperclip",
+    author: "Orchestrator",
     categories: ["automation"],
     capabilities: ["skills.managed"],
     entrypoints: { worker: "./dist/worker.js" },
@@ -90,7 +90,7 @@ describeEmbeddedPostgres("plugin-managed skills", () => {
     const pluginId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: issuePrefix(companyId),
     });
     await db.insert(plugins).values({
@@ -122,7 +122,7 @@ describeEmbeddedPostgres("plugin-managed skills", () => {
     expect(created.skill).toMatchObject({
       name: "plugin-managed-skills-test-wiki-maintainer",
       slug: "plugin-managed-skills-test-wiki-maintainer",
-      key: "plugin/paperclip-managed-skills-test/wiki-maintainer",
+      key: "plugin/orchestrator-managed-skills-test/wiki-maintainer",
       sourceType: "managed",
       sourceLocator: null,
       fileInventory: expect.arrayContaining([
@@ -152,7 +152,7 @@ describeEmbeddedPostgres("plugin-managed skills", () => {
     const original = await companySkillService(db).createLocalSkill(companyId, { name: "Wiki Maintainer Skill", markdown: "# User instructions\n" });
     const created = await services.skills.managedReconcile({ companyId, skillKey: "wiki-maintainer" });
     expect(created.skillId).not.toBe(original.id);
-    expect(created.skill!.key).toBe("plugin/paperclip-managed-skills-test/wiki-maintainer");
+    expect(created.skill!.key).toBe("plugin/orchestrator-managed-skills-test/wiki-maintainer");
     expect(created.skill!.slug).toBe("plugin-managed-skills-test-wiki-maintainer");
     expect(created.skill!.markdown).toContain('name: "plugin-managed-skills-test-wiki-maintainer"');
     await services.skills.managedReset({ companyId, skillKey: "wiki-maintainer" });
@@ -203,7 +203,7 @@ describeEmbeddedPostgres("plugin-managed skills", () => {
       name: "plugin-managed-skills-test-wiki-maintainer",
       description: "Use LLM Wiki tools to maintain company knowledge.",
     });
-    expect(reset.skill?.markdown).toContain("key: \"plugin/paperclip-managed-skills-test/wiki-maintainer\"");
+    expect(reset.skill?.markdown).toContain("key: \"plugin/orchestrator-managed-skills-test/wiki-maintainer\"");
   });
 
   it("does not rewrite managed skill bindings when defaults are unchanged", async () => {
@@ -317,9 +317,9 @@ describeEmbeddedPostgres("plugin-managed skills", () => {
 
     expect(created.status).toBe("created");
     expect(created.skill).toMatchObject({
-      key: "plugin/paperclip-managed-skills-test/markdown-skill",
+      key: "plugin/orchestrator-managed-skills-test/markdown-skill",
       name: "plugin-managed-skills-test-markdown-skill",
     });
-    expect(created.skill?.markdown).toContain('key: "plugin/paperclip-managed-skills-test/markdown-skill"');
+    expect(created.skill?.markdown).toContain('key: "plugin/orchestrator-managed-skills-test/markdown-skill"');
   });
 });

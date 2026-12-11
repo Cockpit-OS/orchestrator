@@ -197,7 +197,7 @@ export async function startPublishedCanary({
   signal = new AbortController().signal,
 }) {
   if (!version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) {
-    throw new Error("An exact published Paperclip version is required");
+    throw new Error("An exact published Orchestrator version is required");
   }
   let prefix;
   try {
@@ -234,7 +234,7 @@ export async function startPublishedCanary({
     signal.throwIfAborted();
     // Start the installed CLI exactly once. Its own failures must never trigger
     // another onboarding run or another dependency-install attempt.
-    const result = await run(path.join(prefix, "node_modules", ".bin", process.platform === "win32" ? "paperclipai.cmd" : "cockpit-orchestrator"),
+    const result = await run(path.join(prefix, "node_modules", ".bin", process.platform === "win32" ? "cockpit-orchestrator.cmd" : "cockpit-orchestrator"),
       ["onboard", "--yes", "--data-dir", dataDir], { env, signal });
     if (result.code !== 0) throw new Error(`Canary onboarding failed (exit ${result.code ?? result.signal})`);
   } finally {

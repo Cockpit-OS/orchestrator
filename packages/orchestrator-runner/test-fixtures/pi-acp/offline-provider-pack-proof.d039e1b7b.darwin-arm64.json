@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.pi-provider-pack-offline-proof.v1",
+  "schema": "orchestrator.pi-provider-pack-offline-proof.v1",
   "recordedAt": "2026-09-28T18:05:21.044Z",
   "classification": "offline_candidate_admission",
   "source": {
@@ -59,7 +59,7 @@
       "pendingRequestRecovery": "live-process-only"
     },
     "sessionNew": "rejected_authentication_missing",
-    "expectedError": "Bind the configured OpenRouter API credential to this Paperclip runtime.",
+    "expectedError": "Bind the configured OpenRouter API credential to this Orchestrator runtime.",
     "missingCredentialRejected": true,
     "capabilityProvenance": "Read and asserted in full from this pack launch.",
     "rpcMethods": [

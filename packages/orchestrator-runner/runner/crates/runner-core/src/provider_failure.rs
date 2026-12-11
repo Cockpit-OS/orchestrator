@@ -112,7 +112,7 @@ pub(crate) fn codex_startup_failure(error: &Value) -> Option<Value> {
             _ => "unknown",
         },
     };
-    let mut failure = json!({ "schema": "paperclip.provider-failure.v1", "provider": "openai", "phase": "startup",
+    let mut failure = json!({ "schema": "orchestrator.provider-failure.v1", "provider": "openai", "phase": "startup",
         "category": category, "message": sanitize(detail.get("message").and_then(Value::as_str).unwrap_or(original)),
         "retryability": match category { "quota_exhausted" | "authentication" | "permission" | "model_unavailable" | "invalid_request" => "requires_action",
             "overloaded" | "timeout" => "transient", _ => "unknown" } });

@@ -9,7 +9,7 @@ import type { AdapterExecutionTarget } from "@cockpit-orchestrator/adapter-utils
 vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", async importOriginal => ({
   ...await importOriginal<typeof import("@cockpit-orchestrator/adapter-utils/execution-target")>(),
   prepareAdapterExecutionTargetRuntime: async () => ({
-    workspaceRemoteDir: "/workspace", runtimeRootDir: "/workspace/.paperclip-runtime",
+    workspaceRemoteDir: "/workspace", runtimeRootDir: "/workspace/.orchestrator-runtime",
     assetDirs: {}, restoreWorkspace: async () => {},
   }),
 }));

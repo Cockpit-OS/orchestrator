@@ -36,7 +36,7 @@ interface CurrentLiveAuthority {
 }
 
 interface RunnerPrpUpgradeRequest extends IncomingMessage {
-  paperclipWebSocketHandled?: boolean;
+  orchestratorWebSocketHandled?: boolean;
 }
 
 const registrations = new Map<string, RegisteredAuthority>();
@@ -78,12 +78,12 @@ export function setupRunnerPrpWebSocketServer(
   server.on(
     "upgrade",
     (request: IncomingMessage, socket: Duplex, head: Buffer) => {
-      const url = new URL(request.url ?? "/", "http://paperclip.invalid");
+      const url = new URL(request.url ?? "/", "http://orchestrator.invalid");
       if (!url.pathname.startsWith(CONNECT_PATH_PREFIX)) return;
 
       const ownedRequest = request as RunnerPrpUpgradeRequest;
-      if (ownedRequest.paperclipWebSocketHandled) return;
-      ownedRequest.paperclipWebSocketHandled = true;
+      if (ownedRequest.orchestratorWebSocketHandled) return;
+      ownedRequest.orchestratorWebSocketHandled = true;
       socket.on("error", (error) => {
         logger.warn(
           { errorName: error.name },

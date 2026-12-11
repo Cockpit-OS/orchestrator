@@ -208,7 +208,7 @@ test("a draft survives background task refresh, reload, and one persisted reply"
   const draft = "This draft survives task refresh and is submitted exactly once.";
   await editor.fill(draft);
   await editor.evaluate((el) => { el.setAttribute("data-draft-mount-proof", "retained"); });
-  await expect.poll(() => page.evaluate((id) => localStorage.getItem(`paperclip:issue-comment-draft:${id}`), draftIssue.id)).toBe(draft);
+  await expect.poll(() => page.evaluate((id) => localStorage.getItem(`orchestrator:issue-comment-draft:${id}`), draftIssue.id)).toBe(draft);
 
   let release!: () => void;
   const held = new Promise<void>((resolve) => { release = resolve; });

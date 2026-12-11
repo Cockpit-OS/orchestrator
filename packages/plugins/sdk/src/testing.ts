@@ -486,7 +486,7 @@ function isInCompany<T extends { companyId: string | null | undefined }>(
  * Create an in-memory host harness for plugin worker tests.
  *
  * The harness enforces declared capabilities and simulates host APIs, so tests
- * can validate plugin behavior without spinning up the Paperclip server runtime.
+ * can validate plugin behavior without spinning up the Orchestrator server runtime.
  */
 export function createTestHarness(options: TestHarnessOptions): TestHarness {
   const manifest = options.manifest;
@@ -703,7 +703,7 @@ export function createTestHarness(options: TestHarnessOptions): TestHarness {
   }
 
   function isManagedAgent(agent: Agent, agentKey: string) {
-    const marker = agent.metadata?.paperclipManagedResource;
+    const marker = agent.metadata?.orchestratorManagedResource;
     return Boolean(
       marker
       && typeof marker === "object"
@@ -717,7 +717,7 @@ export function createTestHarness(options: TestHarnessOptions): TestHarness {
   function managedAgentMetadata(agentKey: string, existing?: Record<string, unknown> | null) {
     return {
       ...(existing ?? {}),
-      paperclipManagedResource: {
+      orchestratorManagedResource: {
         pluginKey: manifest.id,
         resourceKind: "agent",
         resourceKey: agentKey,

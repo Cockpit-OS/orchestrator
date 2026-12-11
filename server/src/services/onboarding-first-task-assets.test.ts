@@ -107,7 +107,7 @@ describe("first-task proposal mode policy", () => {
     expect(skill).toContain("`register_deliverable` is bound to its current task");
     expect(skill).toContain("preserve existing blocker IDs");
     expect(skill).toContain("`set_dependencies`");
-    expect(skill).toContain("`paperclip_block`");
+    expect(skill).toContain("`orchestrator_block`");
     expect(skill).toContain("`blockedByIssueIds`");
     expect(skill).toContain("End the turn so the child can execute");
     expect(skill).toContain("Do not poll for its result");

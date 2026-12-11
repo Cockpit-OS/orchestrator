@@ -59,7 +59,7 @@ async function runChild(input) {
 }
 
 export function controlledResultArtifact(artifact, report, attempt) {
-  return { ...(artifact ?? { schema: 'paperclip-runner/eval-session-artifact/v1', attemptId: attempt.attemptId,
+  return { ...(artifact ?? { schema: 'orchestrator-runner/eval-session-artifact/v1', attemptId: attempt.attemptId,
     requestedModel: attempt.model, infrastructureError: 'Controlled provider did not retain an artifact' }),
     ...(report.failure ? { accountingError: 'Controlled request accounting or cleanup is incomplete',
       accountingFailure: { class: 'provider_budget_coverage_unknown', category: 'provider_budget', retryable: false } } : {}),
@@ -109,7 +109,7 @@ export async function runControlledEval({ manifestPath, requestPath, outputPath,
   const deadlineAt = Math.min(Date.parse(manifest.deadlineAt), started + attempt.timeoutMs);
   const limits = { campaignId: manifest.campaignId, maxUsd: attempt.maxUsd, deadlineAt: new Date(deadlineAt).toISOString(),
     maxRequests: attempt.maxRequests, maxConcurrent: attempt.maxConcurrent, maxAttemptsPerExecution: 1 };
-  await atomicJson(join(root, 'admission.json'), { schema: 'paperclip.runner-eval.admission/v1', campaignId: manifest.campaignId,
+  await atomicJson(join(root, 'admission.json'), { schema: 'orchestrator.runner-eval.admission/v1', campaignId: manifest.campaignId,
     manifestSha256, attempt, limits, startedAt });
   const executables = join(root, 'executables');
   await mkdir(executables, { mode: 0o700 });
@@ -142,18 +142,18 @@ registerHooks({ resolve(specifier, context, nextResolve) {
       deadlineAt, transport, persist: receipt => atomicJson(join(root, 'receipts', `${receipt.requestId}.json`), receipt),
     });
     secrets.push(gateway.token);
-    const descriptor = { schema: 'paperclip.runner-eval.gateway/v1', provider, model: attempt.model, baseUrl: gateway.baseUrl,
+    const descriptor = { schema: 'orchestrator.runner-eval.gateway/v1', provider, model: attempt.model, baseUrl: gateway.baseUrl,
       campaignId: manifest.campaignId, executionId: attempt.executionId, attemptId: attempt.attemptId, upstreamRoute: manifest.route };
     const descriptorPath = join(root, 'gateway.json'), descriptorRaw = JSON.stringify(descriptor) + '\n';
     failureStage = 'gateway_descriptor_failed';
     await writeFile(descriptorPath, descriptorRaw, { flag: 'wx', mode: 0o600 });
     const childEnvironment = Object.fromEntries(['PATH', 'LANG', 'LANGUAGE', 'LC_ALL', 'TZ'].flatMap(name => environment[name] === undefined ? [] : [[name, environment[name]]]));
-    Object.assign(childEnvironment, { HOME: join(root, 'home'), TMPDIR: join(root, 'tmp'), TMP: join(root, 'tmp'), TEMP: join(root, 'tmp'), PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN: gateway.token });
+    Object.assign(childEnvironment, { HOME: join(root, 'home'), TMPDIR: join(root, 'tmp'), TMP: join(root, 'tmp'), TEMP: join(root, 'tmp'), ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN: gateway.token });
     if (manifest.observability) {
       failureStage = 'observability_start_failed';
       observability = await startControlledObservability({ manifest, attempt, request, root, apiKey: observabilityKey, deadlineAt, startedAt, transport: otlpTransport, signal });
       secrets.push(...observability.secrets);
-      childEnvironment.PAPERCLIP_RUNNER_EVAL_OTLP_TOKEN = observability.token;
+      childEnvironment.ORCHESTRATOR_RUNNER_EVAL_OTLP_TOKEN = observability.token;
     }
     const artifactPath = join(root, 'provider-artifact.json');
     failureStage = 'child_failed';
@@ -209,7 +209,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
       } catch { failure ??= 'observability_evidence_incomplete'; }
     }
     if (signal?.aborted) failure = 'controller_cancelled';
-    const report = { schema: 'paperclip.runner-eval.control-result/v1', campaignId: manifest.campaignId, manifestSha256,
+    const report = { schema: 'orchestrator.runner-eval.control-result/v1', campaignId: manifest.campaignId, manifestSha256,
       executionId: attempt.executionId, attemptId: attempt.attemptId, requestSha256: attempt.requestSha256,
       allocationUsd: attempt.maxUsd, limits, startedAt, finishedAt: new Date().toISOString(), status: failure ? 'incomplete' : 'closed', failure,
       child: child ? { code: child.code, signal: child.signal, stopped: child.stopped } : null,
@@ -230,10 +230,10 @@ if (await isEntrypoint(import.meta.url)) {
   process.once('SIGINT', cancel); process.once('SIGTERM', cancel);
   try {
     const { values } = parseArgs({ options: { request: { type: 'string' }, output: { type: 'string' }, 'expected-acpx-profile': { type: 'string' } } });
-    if (!values.request || !values.output || !process.env.PAPERCLIP_RUNNER_EVAL_CONTROL_MANIFEST) throw new Error('A controlled manifest, request and output are required');
+    if (!values.request || !values.output || !process.env.ORCHESTRATOR_RUNNER_EVAL_CONTROL_MANIFEST) throw new Error('A controlled manifest, request and output are required');
     const rawProfile = values['expected-acpx-profile'];
     if (rawProfile !== undefined && Buffer.byteLength(rawProfile) > 4096) throw new Error('Expected ACPX profile exceeds its 4096-byte bound');
-    const result = await runControlledEval({ manifestPath: process.env.PAPERCLIP_RUNNER_EVAL_CONTROL_MANIFEST,
+    const result = await runControlledEval({ manifestPath: process.env.ORCHESTRATOR_RUNNER_EVAL_CONTROL_MANIFEST,
       requestPath: values.request, outputPath: values.output, expectedAcpxProfile: rawProfile === undefined ? undefined : JSON.parse(rawProfile), signal: controller.signal });
     process.exitCode = result.code;
   } catch { process.stderr.write('Controlled Runner eval admission or retention failed; inspect retained controller evidence.\n'); process.exitCode = 2; }

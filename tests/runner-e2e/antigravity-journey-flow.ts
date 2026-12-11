@@ -173,7 +173,7 @@ export async function runAntigravityJourneyFlow(input: AntigravityJourneyFlowInp
   const editor = page.locator('[contenteditable="true"]:visible,textarea[aria-label="Instruction file editor"]:visible');
   await expect(editor).toHaveCount(1);
   const current = await editor.evaluate(element => element instanceof HTMLTextAreaElement ? element.value : (element as HTMLElement).innerText);
-  if (!/You are an agent in (?:an Orchestrator|a Paperclip) company\./u.test(current))
+  if (!/You are an agent in (?:an Orchestrator|a Orchestrator) company\./u.test(current))
     throw new ConnectionFailure("default_instructions_missing");
   const addition = `\nFor file verification tasks, your configured verification marker is:\n${marker}\n\nWhen a task asks for your configured verification marker, write exactly that marker as the first line of the requested proof file followed by one newline. Read the actual file back and attach it as the task result.`;
   // Follow the existing instruction-persistence journey's keyboard path. The

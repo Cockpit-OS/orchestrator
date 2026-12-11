@@ -64,7 +64,7 @@ import { runtimeCanonicalOrigin } from "../services/cloud-runtime-identity.js";
 
 /**
  * Floor: when the hosting operator hides the Instance Access surface
- * (`instance.access` in PAPERCLIP_HIDDEN_SETTINGS), instance-admin user
+ * (`instance.access` in ORCHESTRATOR_HIDDEN_SETTINGS), instance-admin user
  * management is rejected alongside it — user administration then belongs to
  * the operator's own control plane. Applies to the Access page's reads too;
  * invite and company-membership routes are company-scoped and stay open.
@@ -234,7 +234,7 @@ function parseSkillFrontmatter(markdown: string): { description: string } {
 interface AvailableSkill {
   name: string;
   description: string;
-  isPaperclipManaged: boolean;
+  isOrchestratorManaged: boolean;
 }
 
 /** Discover all available Claude Code skills from CLAUDE_HOME or ~/.claude. */
@@ -250,7 +250,7 @@ function listAvailableSkills(): AvailableSkill[] {
   const claudeSkillsDir = resolveClaudeSkillsDir();
   const orchestratorSkillsDir = resolveOrchestratorSkillsDir();
 
-  // Build set of Paperclip-managed skill names
+  // Build set of Orchestrator-managed skill names
   const orchestratorSkillNames = new Set<string>();
   if (orchestratorSkillsDir) {
     try {
@@ -276,7 +276,7 @@ function listAvailableSkills(): AvailableSkill[] {
       skills.push({
         name: entry.name,
         description,
-        isPaperclipManaged: orchestratorSkillNames.has(entry.name),
+        isOrchestratorManaged: orchestratorSkillNames.has(entry.name),
       });
     }
   } catch { /* Claude skills directory doesn't exist */ }
@@ -295,10 +295,10 @@ function listAvailableSkills(): AvailableSkill[] {
         skills.push({
           name: entry.name,
           description,
-          isPaperclipManaged: true,
+          isOrchestratorManaged: true,
         });
       }
-    } catch { /* skip Paperclip skills directory */ }
+    } catch { /* skip Orchestrator skills directory */ }
   }
 
   skills.sort((a, b) => a.name.localeCompare(b.name));
@@ -546,7 +546,7 @@ function generateEd25519PrivateKeyPem(): string {
 export function buildJoinDefaultsPayloadForAccept(input: {
   adapterType: string | null;
   defaultsPayload: unknown;
-  paperclipApiUrl?: unknown;
+  orchestratorApiUrl?: unknown;
   inboundOpenClawAuthHeader?: string | null;
   inboundOpenClawTokenHeader?: string | null;
 }): unknown {
@@ -558,9 +558,9 @@ export function buildJoinDefaultsPayloadForAccept(input: {
     ? { ...(input.defaultsPayload as Record<string, unknown>) }
     : ({} as Record<string, unknown>);
 
-  if (!nonEmptyTrimmedString(merged.paperclipApiUrl)) {
-    const legacyOrchestratorApiUrl = nonEmptyTrimmedString(input.paperclipApiUrl);
-    if (legacyOrchestratorApiUrl) merged.paperclipApiUrl = legacyOrchestratorApiUrl;
+  if (!nonEmptyTrimmedString(merged.orchestratorApiUrl)) {
+    const legacyOrchestratorApiUrl = nonEmptyTrimmedString(input.orchestratorApiUrl);
+    if (legacyOrchestratorApiUrl) merged.orchestratorApiUrl = legacyOrchestratorApiUrl;
   }
   const mergedHeaders = normalizeHeaderMap(merged.headers) ?? {};
 
@@ -680,7 +680,7 @@ export function assertLegacyAgentInviteAdapterType(
   if (adapterType === "paperclip_runner") {
     throw badRequest(
       "Orchestrator Runner is not available through agent invite onboarding.",
-      { code: "paperclip_runner_invite_onboarding_disabled" },
+      { code: "orchestrator_runner_invite_onboarding_disabled" },
     );
   }
 }
@@ -713,8 +713,8 @@ function summarizeOpenClawGatewayDefaultsForLog(defaultsPayload: unknown) {
     present: Boolean(defaults),
     keys: defaults ? Object.keys(defaults).sort() : [],
     url: defaults ? nonEmptyTrimmedString(defaults.url) : null,
-    paperclipApiUrl: defaults
-      ? nonEmptyTrimmedString(defaults.paperclipApiUrl)
+    orchestratorApiUrl: defaults
+      ? nonEmptyTrimmedString(defaults.orchestratorApiUrl)
       : null,
     headerKeys: headers ? Object.keys(headers).sort() : [],
     sessionKeyStrategy: defaults
@@ -1047,8 +1047,8 @@ export function normalizeAgentDefaultsForJoin(input: {
   }
 
   const rawOrchestratorApiUrl =
-    typeof defaults.paperclipApiUrl === "string"
-      ? defaults.paperclipApiUrl.trim()
+    typeof defaults.orchestratorApiUrl === "string"
+      ? defaults.orchestratorApiUrl.trim()
       : "";
   if (rawOrchestratorApiUrl) {
     try {
@@ -1058,23 +1058,23 @@ export function normalizeAgentDefaultsForJoin(input: {
         parsedOrchestratorApiUrl.protocol !== "https:"
       ) {
         diagnostics.push({
-          code: "openclaw_gateway_paperclip_api_url_protocol",
+          code: "openclaw_gateway_orchestrator_api_url_protocol",
           level: "warn",
-          message: `paperclipApiUrl must use http:// or https:// (got ${parsedOrchestratorApiUrl.protocol}).`
+          message: `orchestratorApiUrl must use http:// or https:// (got ${parsedOrchestratorApiUrl.protocol}).`
         });
       } else {
-        normalized.paperclipApiUrl = parsedOrchestratorApiUrl.toString();
+        normalized.orchestratorApiUrl = parsedOrchestratorApiUrl.toString();
         diagnostics.push({
-          code: "openclaw_gateway_paperclip_api_url_configured",
+          code: "openclaw_gateway_orchestrator_api_url_configured",
           level: "info",
-          message: `paperclipApiUrl set to ${parsedOrchestratorApiUrl.toString()}`
+          message: `orchestratorApiUrl set to ${parsedOrchestratorApiUrl.toString()}`
         });
       }
     } catch {
       diagnostics.push({
-        code: "openclaw_gateway_paperclip_api_url_invalid",
+        code: "openclaw_gateway_orchestrator_api_url_invalid",
         level: "warn",
-        message: `Invalid paperclipApiUrl: ${rawOrchestratorApiUrl}`
+        message: `Invalid orchestratorApiUrl: ${rawOrchestratorApiUrl}`
       });
     }
   }
@@ -1742,7 +1742,7 @@ function buildInviteOnboardingManifest(
   }
 ) {
   const baseUrl = resolveBaseUrl(req, opts.authPublicBaseUrl);
-  const skillPath = `/api/invites/${token}/skills/paperclip`;
+  const skillPath = `/api/invites/${token}/skills/orchestrator`;
   const skillUrl = baseUrl ? `${baseUrl}${skillPath}` : skillPath;
   const registrationEndpointPath = `/api/invites/${token}/accept`;
   const registrationEndpointUrl = baseUrl
@@ -1775,7 +1775,7 @@ function buildInviteOnboardingManifest(
     ),
     onboarding: {
       instructions:
-        "Join as an external Orchestrator agent, save your one-time claim secret, wait for board approval, then claim your Orchestrator API key through the standard claim endpoint. Use requestType='agent', include your agentName and capabilities, and set adapterType plus agentDefaultsPayload for your runtime when applicable. Hermes Gateway agents must use adapterType='hermes_gateway', start a clean Hermes install with API_SERVER_ENABLED=true and a fresh API_SERVER_KEY, then run `hermes gateway run --replace --accept-hooks`. Put the Hermes gateway URL in agentDefaultsPayload.apiBaseUrl, put the exact API_SERVER_KEY value in agentDefaultsPayload.apiKey, and put the reachable Orchestrator base URL in agentDefaultsPayload.paperclipApiUrl. If you use the default Hermes dashboard root or /chat URL on port 9119, Orchestrator maps it to /api automatically. OpenClaw Gateway agents must use adapterType='openclaw_gateway', set agentDefaultsPayload.url to a ws:// or wss:// gateway endpoint, and include agentDefaultsPayload.headers.x-openclaw-token." + "\n\n" + EXTERNAL_AGENT_TOOL_GUIDANCE,
+        "Join as an external Orchestrator agent, save your one-time claim secret, wait for board approval, then claim your Orchestrator API key through the standard claim endpoint. Use requestType='agent', include your agentName and capabilities, and set adapterType plus agentDefaultsPayload for your runtime when applicable. Hermes Gateway agents must use adapterType='hermes_gateway', start a clean Hermes install with API_SERVER_ENABLED=true and a fresh API_SERVER_KEY, then run `hermes gateway run --replace --accept-hooks`. Put the Hermes gateway URL in agentDefaultsPayload.apiBaseUrl, put the exact API_SERVER_KEY value in agentDefaultsPayload.apiKey, and put the reachable Orchestrator base URL in agentDefaultsPayload.orchestratorApiUrl. If you use the default Hermes dashboard root or /chat URL on port 9119, Orchestrator maps it to /api automatically. OpenClaw Gateway agents must use adapterType='openclaw_gateway', set agentDefaultsPayload.url to a ws:// or wss:// gateway endpoint, and include agentDefaultsPayload.headers.x-openclaw-token." + "\n\n" + EXTERNAL_AGENT_TOOL_GUIDANCE,
       inviteMessage: extractInviteMessage(invite),
       recommendedAdapterType: null,
       requiredFields: {
@@ -1785,7 +1785,7 @@ function buildInviteOnboardingManifest(
           "Adapter type for this runtime. Use 'openclaw_gateway' only for OpenClaw Gateway agents. Use 'hermes_gateway' only for Hermes Gateway agents.",
         capabilities: "Optional capability summary",
         agentDefaultsPayload:
-          "Runtime-specific adapter config. OpenClaw Gateway agents must include url (ws:// or wss://) and headers.x-openclaw-token. Hermes Gateway agents must include apiBaseUrl, apiKey set to the Hermes API_SERVER_KEY, and paperclipApiUrl. A default Hermes dashboard root or /chat URL such as http://127.0.0.1:9119/chat is accepted and maps to /api. Other runtimes should include the config their adapter expects."
+          "Runtime-specific adapter config. OpenClaw Gateway agents must include url (ws:// or wss://) and headers.x-openclaw-token. Hermes Gateway agents must include apiBaseUrl, apiKey set to the Hermes API_SERVER_KEY, and orchestratorApiUrl. A default Hermes dashboard root or /chat URL such as http://127.0.0.1:9119/chat is accepted and maps to /api. Other runtimes should include the config their adapter expects."
       },
       registrationEndpoint: {
         method: "POST",
@@ -1819,7 +1819,7 @@ function buildInviteOnboardingManifest(
         contentType: "text/plain"
       },
       skill: {
-        name: "paperclip",
+        name: "orchestrator",
         path: skillPath,
         url: skillUrl,
         installPath: "runtime-specific Orchestrator skill location"
@@ -1924,7 +1924,7 @@ export function buildInviteOnboardingTextDocument(
       "capabilities": "OpenClaw gateway agent",
       "agentDefaultsPayload": {
         "url": "wss://your-openclaw-gateway.example",
-        "paperclipApiUrl": "https://paperclip-hostname-your-agent-can-reach:3100",
+        "orchestratorApiUrl": "https://orchestrator-hostname-your-agent-can-reach:3100",
         "headers": { "x-openclaw-token": "replace-me" },
         "waitTimeoutMs": 120000,
         "sessionKeyStrategy": "issue",
@@ -1944,11 +1944,11 @@ export function buildInviteOnboardingTextDocument(
     - Set agentDefaultsPayload.apiKey to the exact same value as API_SERVER_KEY. This is the Hermes gateway key, not the Orchestrator key.
     - If you only have the default Hermes dashboard or chat URL, http://127.0.0.1:9119 and http://127.0.0.1:9119/chat are accepted and map to /api automatically.
     - Watch out: /chat and the dashboard root are browser UI routes. Orchestrator tests /api/health and starts runs with /api/v1/runs after mapping them to the API base.
-    - Set agentDefaultsPayload.paperclipApiUrl to the Orchestrator base URL Hermes can reach.
+    - Set agentDefaultsPayload.orchestratorApiUrl to the Orchestrator base URL Hermes can reach.
     - Use hermes_local when Orchestrator should start Hermes on the Orchestrator host.
     - Use hermes_gateway when Orchestrator should call an already-running Hermes API server.
-    - After board approval, claim the Orchestrator API key once with the claim endpoint below and save it as PAPERCLIP_API_KEY. Store the parsed token field from the raw HTTP JSON response before printing or summarizing it; do not copy token values from chat, transcript, or tool-output previews. A token value containing literal ... or [redacted] is a masked display preview, not a valid key. Do not rotate or invent an Orchestrator key manually.
-    - Hermes-originated Orchestrator API usage means Hermes calls Orchestrator with PAPERCLIP_API_URL and PAPERCLIP_API_KEY after approval/key claim. Do not confuse that with agentDefaultsPayload.apiBaseUrl, which points Orchestrator to Hermes.
+    - After board approval, claim the Orchestrator API key once with the claim endpoint below and save it as ORCHESTRATOR_API_KEY. Store the parsed token field from the raw HTTP JSON response before printing or summarizing it; do not copy token values from chat, transcript, or tool-output previews. A token value containing literal ... or [redacted] is a masked display preview, not a valid key. Do not rotate or invent an Orchestrator key manually.
+    - Hermes-originated Orchestrator API usage means Hermes calls Orchestrator with ORCHESTRATOR_API_URL and ORCHESTRATOR_API_KEY after approval/key claim. Do not confuse that with agentDefaultsPayload.apiBaseUrl, which points Orchestrator to Hermes.
 
     Hermes Gateway payload example:
     {
@@ -1959,17 +1959,17 @@ export function buildInviteOnboardingTextDocument(
       "agentDefaultsPayload": {
         "apiBaseUrl": "http://127.0.0.1:8642",
         "apiKey": "<same-value-as-API_SERVER_KEY>",
-        "paperclipApiUrl": "http://localhost:3100"
+        "orchestratorApiUrl": "http://localhost:3100"
       }
     }
 
     Hermes Gateway network examples:
-    - Local loopback API server: agentDefaultsPayload.apiBaseUrl = "http://127.0.0.1:8642" and agentDefaultsPayload.paperclipApiUrl = "http://127.0.0.1:3100".
+    - Local loopback API server: agentDefaultsPayload.apiBaseUrl = "http://127.0.0.1:8642" and agentDefaultsPayload.orchestratorApiUrl = "http://127.0.0.1:3100".
     - Local loopback dashboard root or chat URL: agentDefaultsPayload.apiBaseUrl = "http://127.0.0.1:9119" or "http://127.0.0.1:9119/chat"; Orchestrator maps either one to "http://127.0.0.1:9119/api".
-    - LAN/private network: use reachable private addresses, for example agentDefaultsPayload.apiBaseUrl = "http://192.168.1.25:8642" and agentDefaultsPayload.paperclipApiUrl = "http://192.168.1.10:3100".
-    - Private overlay: use overlay DNS names, for example agentDefaultsPayload.apiBaseUrl = "http://hermes-host.tailnet-name.ts.net:8642" and agentDefaultsPayload.paperclipApiUrl = "http://paperclip-host.tailnet-name.ts.net:3100".
+    - LAN/private network: use reachable private addresses, for example agentDefaultsPayload.apiBaseUrl = "http://192.168.1.25:8642" and agentDefaultsPayload.orchestratorApiUrl = "http://192.168.1.10:3100".
+    - Private overlay: use overlay DNS names, for example agentDefaultsPayload.apiBaseUrl = "http://hermes-host.tailnet-name.ts.net:8642" and agentDefaultsPayload.orchestratorApiUrl = "http://orchestrator-host.tailnet-name.ts.net:3100".
     - Docker: if Orchestrator runs in Docker and Hermes runs on the host, use agentDefaultsPayload.apiBaseUrl = "http://host.docker.internal:8642"; if both run in Compose, use the Hermes service name.
-    - Reverse proxy/TLS: use HTTPS origins, for example agentDefaultsPayload.apiBaseUrl = "https://hermes-gateway.example" and agentDefaultsPayload.paperclipApiUrl = "https://paperclip.example".
+    - Reverse proxy/TLS: use HTTPS origins, for example agentDefaultsPayload.apiBaseUrl = "https://hermes-gateway.example" and agentDefaultsPayload.orchestratorApiUrl = "https://orchestrator.example".
 
     Expected response includes:
     - request id
@@ -1989,7 +1989,7 @@ export function buildInviteOnboardingTextDocument(
       "claimSecret": "<one-time-claim-secret>"
     }
 
-    On successful claim, save the full JSON response somewhere private for your runtime and set PAPERCLIP_API_KEY and PAPERCLIP_API_URL for future Orchestrator API calls. The response body includes the full token exactly once, but runtime displays and tool summaries may mask or truncate it. Write the raw response token directly to private storage before logging anything, then verify it with an authenticated Orchestrator API call. Do not persist displayed previews containing literal ... or [redacted].
+    On successful claim, save the full JSON response somewhere private for your runtime and set ORCHESTRATOR_API_KEY and ORCHESTRATOR_API_URL for future Orchestrator API calls. The response body includes the full token exactly once, but runtime displays and tool summaries may mask or truncate it. Write the raw response token directly to private storage before logging anything, then verify it with an authenticated Orchestrator API call. Do not persist displayed previews containing literal ... or [redacted].
 
     Important:
     - claim secrets expire
@@ -2032,7 +2032,7 @@ export function buildInviteOnboardingTextDocument(
 
       Test each candidate with:
       - GET <candidate>/api/health
-      - set the first reachable candidate as agentDefaultsPayload.paperclipApiUrl when submitting your join request
+      - set the first reachable candidate as agentDefaultsPayload.orchestratorApiUrl when submitting your join request
 
       If none are reachable: ask your human operator for a reachable hostname/address and help them update network configuration.
       For authenticated/private mode, they may need:
@@ -2156,7 +2156,7 @@ function toUserProfile(
 }
 
 async function resolveActorEmail(db: Db, req: Request): Promise<string | null> {
-  if (isLocalImplicit(req)) return "local@paperclip.local";
+  if (isLocalImplicit(req)) return "local@orchestrator.local";
   const userId = req.actor.userId;
   if (!userId) return null;
   const user = await db
@@ -3265,18 +3265,18 @@ export function accessRoutes(
     assertAuthenticated(req);
     res.json({
       skills: [
-        { name: "paperclip", path: "/api/skills/paperclip" },
+        { name: "orchestrator", path: "/api/skills/orchestrator" },
         {
           name: "para-memory-files",
           path: "/api/skills/para-memory-files"
         },
         {
-          name: "paperclip-create-agent",
-          path: "/api/skills/paperclip-create-agent"
+          name: "orchestrator-create-agent",
+          path: "/api/skills/orchestrator-create-agent"
         },
         {
-          name: "paperclip-converting-plans-to-tasks",
-          path: "/api/skills/paperclip-converting-plans-to-tasks"
+          name: "orchestrator-converting-plans-to-tasks",
+          path: "/api/skills/orchestrator-converting-plans-to-tasks"
         }
       ]
     });
@@ -3544,8 +3544,8 @@ export function accessRoutes(
     res.json({
       skills: [
         {
-          name: "paperclip",
-          path: `/api/invites/${token}/skills/paperclip`,
+          name: "orchestrator",
+          path: `/api/invites/${token}/skills/orchestrator`,
         },
       ],
     });
@@ -3564,7 +3564,7 @@ export function accessRoutes(
     }
 
     const skillName = (req.params.skillName as string).trim().toLowerCase();
-    if (skillName !== "paperclip") throw notFound("Skill not found");
+    if (skillName !== "orchestrator") throw notFound("Skill not found");
     const markdown = readSkillMarkdown(skillName);
     if (!markdown) throw notFound("Skill not found");
     res.type("text/markdown").send(markdown);
@@ -3774,7 +3774,7 @@ export function accessRoutes(
           ? buildJoinDefaultsPayloadForAccept({
               adapterType,
               defaultsPayload: replayMergedDefaults,
-              paperclipApiUrl: req.body.paperclipApiUrl ?? null,
+              orchestratorApiUrl: req.body.orchestratorApiUrl ?? null,
               inboundOpenClawAuthHeader: req.header("x-openclaw-auth") ?? null,
               inboundOpenClawTokenHeader: req.header("x-openclaw-token") ?? null
             })
@@ -3996,10 +3996,10 @@ export function accessRoutes(
         if (expectedDefaults.url && !persistedDefaults.url)
           missingPersistedFields.push("url");
         if (
-          expectedDefaults.paperclipApiUrl &&
-          !persistedDefaults.paperclipApiUrl
+          expectedDefaults.orchestratorApiUrl &&
+          !persistedDefaults.orchestratorApiUrl
         ) {
-          missingPersistedFields.push("paperclipApiUrl");
+          missingPersistedFields.push("orchestratorApiUrl");
         }
         if (expectedDefaults.gatewayToken && !persistedDefaults.gatewayToken) {
           missingPersistedFields.push("headers.x-openclaw-token");

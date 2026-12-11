@@ -39,20 +39,20 @@ try {
   cliArgs = appliedOptions.forwardedArgs;
   dataDir = appliedOptions.dataDir;
 } catch (error) {
-  console.error(`[paperclip] ${error instanceof Error ? error.message : String(error)}`);
+  console.error(`[orchestrator] ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);
 }
 
 const worktreeEnvBootstrap = bootstrapDevRunnerWorktreeEnv(repoRoot, process.env);
 if (worktreeEnvBootstrap.missingEnv) {
   console.error(
-    `[paperclip] linked git worktree at ${repoRoot} is missing ${path.relative(repoRoot, worktreeEnvBootstrap.envPath)}. Run \`cockpit-orchestrator worktree init\` in this worktree before \`pnpm dev\`.`,
+    `[orchestrator] linked git worktree at ${repoRoot} is missing ${path.relative(repoRoot, worktreeEnvBootstrap.envPath)}. Run \`cockpit-orchestrator worktree init\` in this worktree before \`pnpm dev\`.`,
   );
   process.exit(1);
 }
 if (isWorktreeSeedPending(repoRoot)) {
   console.error(
-    "[paperclip] this worktree database is seed-pending. Run `pnpm cockpit-orchestrator worktree ensure-seeded` before `pnpm dev`.",
+    "[orchestrator] this worktree database is seed-pending. Run `pnpm cockpit-orchestrator worktree ensure-seeded` before `pnpm dev`.",
   );
   process.exit(1);
 }
@@ -61,10 +61,10 @@ const scanIntervalMs = 1500;
 const autoRestartPollIntervalMs = 2500;
 const gracefulShutdownTimeoutMs = 10_000;
 const changedPathSampleLimit = 5;
-const devServerStatusFilePath = path.join(repoRoot, ".paperclip", "dev-server-status.json");
-const devServerRestartRequestFilePath = path.join(repoRoot, ".paperclip", "dev-server-restart-request.json");
+const devServerStatusFilePath = path.join(repoRoot, ".orchestrator", "dev-server-status.json");
+const devServerRestartRequestFilePath = path.join(repoRoot, ".orchestrator", "dev-server-restart-request.json");
 const devServerStatusToken = mode === "dev" ? randomUUID() : null;
-const devServerStatusTokenHeader = "x-paperclip-dev-server-status-token";
+const devServerStatusTokenHeader = "x-orchestrator-dev-server-status-token";
 
 const watchedDirectories = [
   "cli",
@@ -98,8 +98,8 @@ const ignoredDirectoryNames = new Set([
 ]);
 
 const ignoredRelativePaths = new Set([
-  ".paperclip/dev-server-restart-request.json",
-  ".paperclip/dev-server-status.json",
+  ".orchestrator/dev-server-restart-request.json",
+  ".orchestrator/dev-server-status.json",
 ]);
 
 const tailscaleAuthFlagNames = new Set([
@@ -110,7 +110,7 @@ const tailscaleAuthFlagNames = new Set([
 let tailscaleAuth = false;
 let bindMode: BindMode | null = null;
 let bindHost: string | null = null;
-const managedRuntimeExposure = process.env.PAPERCLIP_MANAGED_RUNTIME_EXPOSURE === "tailscale_https";
+const managedRuntimeExposure = process.env.ORCHESTRATOR_MANAGED_RUNTIME_EXPOSURE === "tailscale_https";
 const forwardedArgs: string[] = [];
 
 for (let index = 0; index < cliArgs.length; index += 1) {
@@ -122,7 +122,7 @@ for (let index = 0; index < cliArgs.length; index += 1) {
   if (arg === "--bind") {
     const value = cliArgs[index + 1];
     if (!value || value.startsWith("--") || !BIND_MODES.includes(value as BindMode)) {
-      console.error(`[paperclip] invalid --bind value. Use one of: ${BIND_MODES.join(", ")}`);
+      console.error(`[orchestrator] invalid --bind value. Use one of: ${BIND_MODES.join(", ")}`);
       process.exit(1);
     }
     bindMode = value as BindMode;
@@ -132,7 +132,7 @@ for (let index = 0; index < cliArgs.length; index += 1) {
   if (arg === "--bind-host") {
     const value = cliArgs[index + 1];
     if (!value || value.startsWith("--")) {
-      console.error("[paperclip] --bind-host requires a value");
+      console.error("[orchestrator] --bind-host requires a value");
       process.exit(1);
     }
     bindHost = value;
@@ -159,58 +159,58 @@ if (managedRuntimeExposure) {
   bindHost = "127.0.0.1";
 }
 if (bindMode === "custom" && !bindHost) {
-  console.error("[paperclip] --bind custom requires --bind-host <host>");
+  console.error("[orchestrator] --bind custom requires --bind-host <host>");
   process.exit(1);
 }
 
 const env: NodeJS.ProcessEnv = {
   ...process.env,
 };
-const configuredRunnerBinary = env.PAPERCLIP_RUNNER_BINARY;
+const configuredRunnerBinary = env.ORCHESTRATOR_RUNNER_BINARY;
 
 if (mode === "dev") {
-  env.PAPERCLIP_DEV_SERVER_STATUS_FILE = devServerStatusFilePath;
-  env.PAPERCLIP_DEV_SERVER_STATUS_TOKEN = devServerStatusToken ?? "";
-  env.PAPERCLIP_MIGRATION_AUTO_APPLY ??= "true";
+  env.ORCHESTRATOR_DEV_SERVER_STATUS_FILE = devServerStatusFilePath;
+  env.ORCHESTRATOR_DEV_SERVER_STATUS_TOKEN = devServerStatusToken ?? "";
+  env.ORCHESTRATOR_MIGRATION_AUTO_APPLY ??= "true";
 }
 
 if (mode === "watch") {
-  delete env.PAPERCLIP_DEV_SERVER_STATUS_TOKEN;
-  env.PAPERCLIP_MIGRATION_PROMPT ??= "never";
-  env.PAPERCLIP_MIGRATION_AUTO_APPLY ??= "true";
+  delete env.ORCHESTRATOR_DEV_SERVER_STATUS_TOKEN;
+  env.ORCHESTRATOR_MIGRATION_PROMPT ??= "never";
+  env.ORCHESTRATOR_MIGRATION_AUTO_APPLY ??= "true";
 }
 
 if (tailscaleAuth || bindMode) {
   const effectiveBind = bindMode ?? "lan";
   if (tailscaleAuth) {
-    console.log("[paperclip] note: --tailscale-auth/--authenticated-private are legacy aliases for --bind lan");
+    console.log("[orchestrator] note: --tailscale-auth/--authenticated-private are legacy aliases for --bind lan");
   }
-  env.PAPERCLIP_BIND = effectiveBind;
+  env.ORCHESTRATOR_BIND = effectiveBind;
   if (bindHost) {
-    env.PAPERCLIP_BIND_HOST = bindHost;
+    env.ORCHESTRATOR_BIND_HOST = bindHost;
   } else {
-    delete env.PAPERCLIP_BIND_HOST;
+    delete env.ORCHESTRATOR_BIND_HOST;
   }
   if (effectiveBind === "loopback" && !tailscaleAuth) {
-    delete env.PAPERCLIP_DEPLOYMENT_MODE;
-    delete env.PAPERCLIP_DEPLOYMENT_EXPOSURE;
-    delete env.PAPERCLIP_AUTH_BASE_URL_MODE;
-    console.log("[paperclip] dev mode: local_trusted (bind=loopback)");
+    delete env.ORCHESTRATOR_DEPLOYMENT_MODE;
+    delete env.ORCHESTRATOR_DEPLOYMENT_EXPOSURE;
+    delete env.ORCHESTRATOR_AUTH_BASE_URL_MODE;
+    console.log("[orchestrator] dev mode: local_trusted (bind=loopback)");
   } else {
-    env.PAPERCLIP_DEPLOYMENT_MODE = "authenticated";
-    env.PAPERCLIP_DEPLOYMENT_EXPOSURE = "private";
-    env.PAPERCLIP_AUTH_BASE_URL_MODE = managedRuntimeExposure ? "explicit" : "auto";
+    env.ORCHESTRATOR_DEPLOYMENT_MODE = "authenticated";
+    env.ORCHESTRATOR_DEPLOYMENT_EXPOSURE = "private";
+    env.ORCHESTRATOR_AUTH_BASE_URL_MODE = managedRuntimeExposure ? "explicit" : "auto";
     console.log(
-      `[paperclip] dev mode: authenticated/private (bind=${effectiveBind}${bindHost ? `:${bindHost}` : ""})`,
+      `[orchestrator] dev mode: authenticated/private (bind=${effectiveBind}${bindHost ? `:${bindHost}` : ""})`,
     );
   }
 } else {
-  delete env.PAPERCLIP_BIND;
-  delete env.PAPERCLIP_BIND_HOST;
-  delete env.PAPERCLIP_DEPLOYMENT_MODE;
-  delete env.PAPERCLIP_DEPLOYMENT_EXPOSURE;
-  delete env.PAPERCLIP_AUTH_BASE_URL_MODE;
-  console.log("[paperclip] dev mode: local_trusted (default)");
+  delete env.ORCHESTRATOR_BIND;
+  delete env.ORCHESTRATOR_BIND_HOST;
+  delete env.ORCHESTRATOR_DEPLOYMENT_MODE;
+  delete env.ORCHESTRATOR_DEPLOYMENT_EXPOSURE;
+  delete env.ORCHESTRATOR_AUTH_BASE_URL_MODE;
+  console.log("[orchestrator] dev mode: local_trusted (default)");
 }
 
 const serverPort = Number.parseInt(env.PORT ?? process.env.PORT ?? "3100", 10) || 3100;
@@ -229,7 +229,7 @@ const existingRunner = await findAdoptableLocalService({
 });
 if (existingRunner) {
   console.log(
-    `[paperclip] ${devService.serviceName} already running (pid ${existingRunner.pid}${typeof existingRunner.metadata?.childPid === "number" ? `, child ${existingRunner.metadata.childPid}` : ""})`,
+    `[orchestrator] ${devService.serviceName} already running (pid ${existingRunner.pid}${typeof existingRunner.metadata?.childPid === "number" ? `, child ${existingRunner.metadata.childPid}` : ""})`,
   );
   process.exit(0);
 }
@@ -340,7 +340,7 @@ async function updateDevServiceRecord(extra?: Record<string, unknown>) {
   await writeLocalServiceRegistryRecord({
     version: 1,
     serviceKey: devService.serviceKey,
-    profileKind: "paperclip-dev",
+    profileKind: "orchestrator-dev",
     serviceName: devService.serviceName,
     command: "dev-runner.ts",
     cwd: repoRoot,
@@ -414,7 +414,7 @@ async function getMigrationStatusPayload() {
     process.stderr.write(
       status.stderr ||
         status.stdout ||
-        `[paperclip] Command failed with code ${status.code}: pnpm --filter @cockpit-orchestrator/db exec tsx src/migration-status.ts --json\n`,
+        `[orchestrator] Command failed with code ${status.code}: pnpm --filter @cockpit-orchestrator/db exec tsx src/migration-status.ts --json\n`,
     );
     process.exit(status.code);
   }
@@ -436,7 +436,7 @@ async function getMigrationStatusPayload() {
   process.stderr.write(
     status.stderr ||
       status.stdout ||
-      "[paperclip] migration-status returned invalid JSON payload\n",
+      "[orchestrator] migration-status returned invalid JSON payload\n",
   );
   throw new Error("Unable to parse migration-status JSON output");
 }
@@ -453,7 +453,7 @@ async function refreshPendingMigrations() {
 
 async function maybePreflightMigrations(options: { interactive?: boolean; autoApply?: boolean; exitOnDecline?: boolean } = {}) {
   const interactive = options.interactive ?? mode === "watch";
-  const autoApply = options.autoApply ?? env.PAPERCLIP_MIGRATION_AUTO_APPLY === "true";
+  const autoApply = options.autoApply ?? env.ORCHESTRATOR_MIGRATION_AUTO_APPLY === "true";
   const exitOnDecline = options.exitOnDecline ?? mode === "watch";
 
   const payload = await refreshPendingMigrations();
@@ -486,7 +486,7 @@ async function maybePreflightMigrations(options: { interactive?: boolean; autoAp
   if (!shouldApply) {
     if (exitOnDecline) {
       process.stderr.write(
-        `[paperclip] Pending migrations detected (${formatPendingMigrationSummary(pendingMigrations)}). Refusing to start watch mode against a stale schema.\n`,
+        `[orchestrator] Pending migrations detected (${formatPendingMigrationSummary(pendingMigrations)}). Refusing to start watch mode against a stale schema.\n`,
       );
       process.exit(1);
     }
@@ -510,7 +510,7 @@ async function maybePreflightMigrations(options: { interactive?: boolean; autoAp
 }
 
 async function buildPluginSdk() {
-  console.log("[paperclip] building plugin sdk...");
+  console.log("[orchestrator] building plugin sdk...");
   const result = await runPnpm(
     ["--filter", "@cockpit-orchestrator/plugin-sdk", "build"],
     { stdio: "inherit" },
@@ -520,7 +520,7 @@ async function buildPluginSdk() {
     return;
   }
   if (result.code !== 0) {
-    console.error("[paperclip] plugin sdk build failed");
+    console.error("[orchestrator] plugin sdk build failed");
     process.exit(result.code);
   }
 }
@@ -548,14 +548,14 @@ async function getNativeRunnerRequired(): Promise<boolean> {
   if (!requirement.valid) {
     const detail = status.stderr || status.stdout;
     process.stderr.write(
-      `[paperclip] unable to determine the native runner requirement; conservatively preparing the native runner${detail ? `\n${detail}` : "\n"}`,
+      `[orchestrator] unable to determine the native runner requirement; conservatively preparing the native runner${detail ? `\n${detail}` : "\n"}`,
     );
   }
   return requirement.nativeRunnerRequired;
 }
 
 async function buildOrchestratorRunner() {
-  console.log("[paperclip] building paperclip runner...");
+  console.log("[orchestrator] building orchestrator runner...");
   const typescriptResult = await runPnpm(
     ["--filter", "@cockpit-orchestrator/orchestrator-runner", "build:typescript"],
     { stdio: "inherit" },
@@ -565,7 +565,7 @@ async function buildOrchestratorRunner() {
     return;
   }
   if (typescriptResult.code !== 0) {
-    console.error("[paperclip] paperclip runner build failed");
+    console.error("[orchestrator] orchestrator runner build failed");
     process.exit(typescriptResult.code);
   }
 
@@ -577,7 +577,7 @@ async function buildOrchestratorRunner() {
       configuredBinary: configuredRunnerBinary,
     })
   ) {
-    console.log("[paperclip] building paperclip runner native binary...");
+    console.log("[orchestrator] building orchestrator runner native binary...");
     const binaryResult = await runPnpm(
       ["--filter", "@cockpit-orchestrator/orchestrator-runner", "build:binary"],
       { stdio: "inherit" },
@@ -587,14 +587,14 @@ async function buildOrchestratorRunner() {
       return;
     }
     if (binaryResult.code !== 0) {
-      console.error("[paperclip] paperclip runner native binary build failed");
+      console.error("[orchestrator] orchestrator runner native binary build failed");
       process.exit(binaryResult.code);
     }
   }
   if (!configuredRunnerBinary?.trim()) {
     const selected = nativeRunnerRequired ? resolveNativeRunnerDevBinary({ repoRoot }) : null;
-    if (selected?.sourceBuild) env.PAPERCLIP_RUNNER_BINARY = selected.binary;
-    else delete env.PAPERCLIP_RUNNER_BINARY;
+    if (selected?.sourceBuild) env.ORCHESTRATOR_RUNNER_BINARY = selected.binary;
+    else delete env.ORCHESTRATOR_RUNNER_BINARY;
   }
 }
 

@@ -20,7 +20,7 @@ import { createSystemRecovery, failSystemRecovery, readSystemRecovery, SystemRec
 import { requestTaskRetry } from "./task-retry.js";
 
 const execFile = promisify(execFileCallback);
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_RETRY_WORKSPACE_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_RETRY_WORKSPACE_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 
 /** R2: a Retry after recovery runs out must not drop the agent's work. */
@@ -184,7 +184,7 @@ describe.skipIf(!support.supported)("Retry workspace continuity after exhausted 
       if (unsafe === "corrupt_git") await writeFile(join(f.worktree, ".git"), "gitdir: /nonexistent/worktree\n");
       if (unsafe === "missing_directory") await rm(f.worktree, { recursive: true, force: true });
       if (unsafe === "remote_authority") await db.update(executionWorkspaces).set({ metadata: { remoteWorkspace: {
-        schema: "paperclip.remote-workspace.v1", epoch: 1, snapshotId: randomUUID(), source: { kind: "empty" },
+        schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId: randomUUID(), source: { kind: "empty" },
         location: null, writerRunId: null, dirty: false } } })
         .where(eq(executionWorkspaces.id, f.workspace.id));
       if (unsafe === "shared_workspace") await db.update(executionWorkspaces).set({ mode: "shared_workspace" })

@@ -107,7 +107,7 @@ type EnvironmentRow = typeof environments.$inferSelect;
 type EnvironmentLeaseRow = typeof environmentLeases.$inferSelect;
 const DEFAULT_LOCAL_ENVIRONMENT_NAME = "Local";
 const DEFAULT_LOCAL_ENVIRONMENT_DESCRIPTION =
-  "Default execution environment for Paperclip runs on this machine.";
+  "Default execution environment for Orchestrator runs on this machine.";
 
 const DEFAULT_KUBERNETES_ENVIRONMENT_NAME = "Kubernetes Sandbox";
 const DEFAULT_KUBERNETES_ENVIRONMENT_DESCRIPTION =
@@ -171,7 +171,7 @@ export interface ManagedSandboxEnvironmentInput {
   stockVersion?: string;
   /**
    * Asserts the caller's deployment gives no operator any path to hand-edit
-   * this row (currently only true for the PAPERCLIP_MANAGED_CONFIG applier,
+   * this row (currently only true for the ORCHESTRATOR_MANAGED_CONFIG applier,
    * where `enableManagedSandboxOnly` removes the tenant's own environment
    * choice entirely). When set, a plain content-hash mismatch against a real
    * prior binding is treated as ordinary stock drift instead of an operator
@@ -313,8 +313,8 @@ const MANAGED_ENVIRONMENT_BUNDLE_KEY = "managed-sandbox-environment";
 const MANAGED_ENVIRONMENT_RESOURCE_KIND = "environment";
 const MANAGED_ENVIRONMENT_RESOURCE_KEY = "managed-sandbox";
 const MANAGED_ENVIRONMENT_STOCK_VERSION = "managed-environment-v1";
-const MANAGED_ENVIRONMENT_ARCHIVE_TOKEN_METADATA_KEY = "_paperclipManagedArchiveToken";
-const MANAGED_ENVIRONMENT_ARCHIVE_TOKEN_DEFAULTS_KEY = "_paperclipManagedArchiveToken";
+const MANAGED_ENVIRONMENT_ARCHIVE_TOKEN_METADATA_KEY = "_orchestratorManagedArchiveToken";
+const MANAGED_ENVIRONMENT_ARCHIVE_TOKEN_DEFAULTS_KEY = "_orchestratorManagedArchiveToken";
 
 function managedEnvironmentBaselineDefaults(
   defaultsJson: Record<string, unknown>,
@@ -393,7 +393,7 @@ function preserveInvalidatedSnapshotProofs(replacement: SQL): SQL {
 
 export function environmentService(db: Db) {
   /**
-   * Idempotently ensure THE Paperclip-managed sandbox environment for this
+   * Idempotently ensure THE Orchestrator-managed sandbox environment for this
    * instance, configured for an arbitrary sandbox provider plugin. Mirrors
    * `ensureLocalEnvironment`; the partial unique index
    * `environments_managed_sandbox_idx` enforces at most one managed sandbox
@@ -637,7 +637,7 @@ export function environmentService(db: Db) {
         );
         if (operatorReaffirmedArchive) stockStatus = "operator_modified";
 
-        // `platformFullyManaged` callers (currently: the PAPERCLIP_MANAGED_CONFIG
+        // `platformFullyManaged` callers (currently: the ORCHESTRATOR_MANAGED_CONFIG
         // applier) assert that nothing in their deployment can hand-edit this
         // row — the product gives a cloud-harness tenant no path to it, unlike
         // the general self-hosted contract this function otherwise protects
@@ -651,7 +651,7 @@ export function environmentService(db: Db) {
         //
         // Two things the bypass must never touch:
         // - A row with NO matching binding. `row` can be a same-name sandbox
-        //   row that was never Paperclip-managed (the fallback lookup above).
+        //   row that was never Orchestrator-managed (the fallback lookup above).
         //   It also reads as `operator_modified`, but there is no prior
         //   platform pass to have drifted from — adopting it would overwrite
         //   a tenant-created environment and stamp it managed. Require a
@@ -826,7 +826,7 @@ export function environmentService(db: Db) {
   };
 
   /**
-   * Archive the Paperclip-managed sandbox row when its provider became
+   * Archive the Orchestrator-managed sandbox row when its provider became
    * unavailable (plugin missing, not ready, or its worker not running), so
    * run scheduling stops selecting an environment whose lease acquisition
    * cannot succeed (`resolveEnvironment` rejects non-active rows).
@@ -893,7 +893,7 @@ export function environmentService(db: Db) {
         .then((rows) => rows[0] ?? null);
       if (!archived) return null;
 
-      // Archival is a Paperclip-owned availability transition. Record only
+      // Archival is a Orchestrator-owned availability transition. Record only
       // that status change in each installed baseline. Deriving the new hash
       // from defaultsJson keeps operator-modified row fields out of stock.
       for (const binding of bindings) {

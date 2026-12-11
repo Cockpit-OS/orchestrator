@@ -20,18 +20,18 @@ describe("owner-chat instruction authority", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   let home: string;
-  const previousHome = process.env.PAPERCLIP_HOME;
+  const previousHome = process.env.ORCHESTRATOR_HOME;
   const initial = "# Ralph\nOriginal instructions\n";
 
   beforeAll(async () => {
     home = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "owner-chat-instructions-")));
-    process.env.PAPERCLIP_HOME = home;
+    process.env.ORCHESTRATOR_HOME = home;
     database = await startEmbeddedPostgresTestDatabase("owner-chat-instructions-db-");
     db = createDb(database.connectionString);
   }, 60_000);
   afterAll(async () => {
-    if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = previousHome;
+    if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = previousHome;
     await database?.cleanup();
     if (home) {
       const makeWritable = async (dir: string) => {
@@ -69,7 +69,7 @@ describe("owner-chat instruction authority", () => {
     const [wake] = await db.insert(agentWakeupRequests).values({ companyId, agentId, source: "on_demand", triggerDetail: "manual",
       idempotencyKey: `conversation-comment:${message.id}`,
       reason: "issue_commented", status: "claimed", requestedByActorType: "user", requestedByActorId: userId,
-      payload: { issueId: chat.id, commentId: message.id, _paperclipWakeContext: context } }).returning();
+      payload: { issueId: chat.id, commentId: message.id, _orchestratorWakeContext: context } }).returning();
     const [run] = await db.insert(heartbeatRuns).values({ companyId, agentId, status: "running", responsibleUserId: userId,
       wakeupRequestId: wake.id, invocationSource: "automation", contextSnapshot: context }).returning();
     await db.update(agentWakeupRequests).set({ runId: run.id }).where(eq(agentWakeupRequests.id, wake.id));
@@ -158,7 +158,7 @@ describe("owner-chat instruction authority", () => {
   it.each(["plugin", "connector", "slack board", "unknown channel", "wrong comment receipt", "missing client request", "agent", "missing receipt"])("rejects %s work attributed to the same owner", async (source) => {
     const f = await seed();
     if (source === "plugin") await db.update(agentWakeupRequests).set({ payload: { ...f.wake.payload,
-      _paperclipWakeContext: { ...f.run.contextSnapshot, source: "plugin:inbox" } } }).where(eq(agentWakeupRequests.id, f.wake.id));
+      _orchestratorWakeContext: { ...f.run.contextSnapshot, source: "plugin:inbox" } } }).where(eq(agentWakeupRequests.id, f.wake.id));
     if (source === "connector") await db.update(agentWakeupRequests).set({ idempotencyKey: `chat-inbound:${randomUUID()}` }).where(eq(agentWakeupRequests.id, f.wake.id));
     if (source === "slack board") await db.update(agentWakeupRequests).set({ source: "automation", triggerDetail: "system",
       idempotencyKey: `slack-board-comment:${randomUUID()}` }).where(eq(agentWakeupRequests.id, f.wake.id));
@@ -183,7 +183,7 @@ describe("owner-chat instruction authority", () => {
   it("accepts a coalesced owner message only when it is the active instruction", async () => {
     const f = await seed();
     await db.update(agentWakeupRequests).set({ status: "coalesced", payload: { issueId: f.chat.id,
-      _paperclipWakeContext: { source: "issue.comment", wakeCommentIds: [f.message.id] } } }).where(eq(agentWakeupRequests.id, f.wake.id));
+      _orchestratorWakeContext: { source: "issue.comment", wakeCommentIds: [f.message.id] } } }).where(eq(agentWakeupRequests.id, f.wake.id));
     await expect(authorize(f)).resolves.toMatchObject({ agentId: f.agentId });
   });
 

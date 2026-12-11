@@ -762,7 +762,7 @@ it("rebuilds a queued checkpoint after the preceding write fails", async () => {
   }
 });
 
-it.each(["get_task_context", "paperclip_finish", "paperclip_block"].flatMap(operationId =>
+it.each(["get_task_context", "orchestrator_finish", "orchestrator_block"].flatMap(operationId =>
   [false, true].map(callbacksConfigured => ({ operationId, callbacksConfigured })),
 ))(
   "retains unseen $operationId input without dispatch or reply (callbacks: $callbacksConfigured)",
@@ -1008,11 +1008,11 @@ it.each(["turn.completed", "run.result.proposed", "tool.execution.progressed", "
           payload.eventType = mode;
           payload.priority = mode === "tool.execution.progressed" ? 1 : 0;
           payload.payload = mode === "run.result.proposed" ? {
-            schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "complete",
+            schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "complete",
             completionClaim: { contractRevision: "test-v1", objectiveSatisfied: true, criteria: [], remainingWork: [] },
             evidence: [], verification: [], attentionRequests: [], artifacts: [],
           } : mode === "tool.execution.progressed" ? {
-            schema: "paperclip.tool.execution.v1", executionId: "publication-progress", transport: "process", operation: "execute",
+            schema: "orchestrator.tool.execution.v1", executionId: "publication-progress", transport: "process", operation: "execute",
             status: "running", output: "working", outputBytes: 7, outputTruncated: false, outputDigest: null,
           } : { status: "completed" };
           expect(validatePrpEvent(payload)).toMatchObject({ ok: true });
@@ -1094,7 +1094,7 @@ it.each(["event", "progress", "lifecycle", "lifecycle_priority_one", "usage", "c
         payload.payload = { delta: "output while the volume is slow" };
         if (mode === "progress") {
           payload.eventType = "tool.execution.progressed";
-          payload.payload = { schema: "paperclip.tool.execution.v1", executionId: "progress-1",
+          payload.payload = { schema: "orchestrator.tool.execution.v1", executionId: "progress-1",
             transport: "process", operation: "execute", status: "running", output: "working",
             outputBytes: 7, outputTruncated: false, outputDigest: null };
         } else if (mode === "lifecycle" || mode === "lifecycle_priority_one") {
@@ -1109,7 +1109,7 @@ it.each(["event", "progress", "lifecycle", "lifecycle_priority_one", "usage", "c
         } else if (mode === "credentials") {
           payload.eventType = "auth.credentials.updated";
           payload.priority = 0;
-          payload.payload = { schema: "paperclip.auth.credentials.updated.v1", provider: "codex",
+          payload.payload = { schema: "orchestrator.auth.credentials.updated.v1", provider: "codex",
             bindingId: "harness-auth", revision: 1, detection: "credential_store" };
         }
       }
@@ -1269,7 +1269,7 @@ it("commits credential updates before ACK and preserves replay identity", async 
     const event = frame.payload as Record<string, unknown>;
     event.sourceEventId = "credential-update-1";
     event.eventType = "auth.credentials.updated";
-    event.payload = { schema: "paperclip.auth.credentials.updated.v1", provider: "codex",
+    event.payload = { schema: "orchestrator.auth.credentials.updated.v1", provider: "codex",
       bindingId: "harness-auth", revision: 1, detection: "credential_store" };
     sendSecure(client, frame);
     await vi.waitFor(() => expect(commits).toHaveBeenCalledTimes(1));
@@ -1313,7 +1313,7 @@ it.each(["success", "integrity_failure"] as const)("ignores a replaced connectio
     const event = envelope.payload as Record<string, unknown>;
     event.sourceEventId = `credential-reconnect-${seq}`;
     event.eventType = "auth.credentials.updated";
-    event.payload = { schema: "paperclip.auth.credentials.updated.v1", provider: "codex",
+    event.payload = { schema: "orchestrator.auth.credentials.updated.v1", provider: "codex",
       bindingId: "harness-auth", revision: seq, detection: "credential_store" };
     return envelope;
   };
@@ -1428,7 +1428,7 @@ function credentialEvent(sourceSeq: number): Record<string, unknown> {
   const event = frame.payload as Record<string, unknown>;
   event.sourceEventId = `slow-commit-${sourceSeq}`;
   event.eventType = "auth.credentials.updated";
-  event.payload = { schema: "paperclip.auth.credentials.updated.v1", provider: "codex",
+  event.payload = { schema: "orchestrator.auth.credentials.updated.v1", provider: "codex",
     bindingId: "harness-auth", revision: sourceSeq, detection: "credential_store" };
   return frame;
 }
@@ -1501,7 +1501,7 @@ it("keeps a staged tool-progress write when a lease renewal lands mid-write", as
     const payload = event.payload as Record<string, unknown>;
     payload.eventType = "tool.execution.progressed";
     payload.priority = 2;
-    payload.payload = { schema: "paperclip.tool.execution.v1", executionId: "long-shell",
+    payload.payload = { schema: "orchestrator.tool.execution.v1", executionId: "long-shell",
       transport: "process", operation: "execute", status: "running", output: "",
       outputBytes: 0, outputTruncated: false, outputDigest: null };
     expect(validatePrpEvent(payload)).toMatchObject({ ok: true });
@@ -1754,7 +1754,7 @@ it("retains process birth identity published after an external launch returns", 
   const birth = "2026-10-26T12:00:00.000Z";
   const handle = spawnRunner({
     connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-    stateDirectory: "/tmp/paperclip-runner-deferred-identity", identity, ticket: "bootstrap-ticket",
+    stateDirectory: "/tmp/orchestrator-runner-deferred-identity", identity, ticket: "bootstrap-ticket",
     maxOutboxBytes: 256 * 1024, p0ReserveBytes: 64 * 1024,
     runnerVersion: expectedRunnerVersion, runnerDigest: expectedRunnerDigest,
     processLauncher: () => ({
@@ -1778,7 +1778,7 @@ it("does not release or replace a remote runner until its exit is confirmed", as
   }));
   const handle = spawnRunner({
     connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-    stateDirectory: "/tmp/paperclip-runner-exit-test", identity, ticket: "bootstrap-ticket",
+    stateDirectory: "/tmp/orchestrator-runner-exit-test", identity, ticket: "bootstrap-ticket",
     maxOutboxBytes: 256 * 1024, p0ReserveBytes: 64 * 1024,
     runnerVersion: expectedRunnerVersion, runnerDigest: expectedRunnerDigest,
     processLauncher: launch,
@@ -1796,7 +1796,7 @@ it("pins the ACPX launch profile in runner startup arguments and restarts", () =
   const launches: RunnerProcessLaunchSpec[] = [];
   const handle = spawnRunner({
     connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-    stateDirectory: "/tmp/paperclip-runner-test",
+    stateDirectory: "/tmp/orchestrator-runner-test",
     identity,
     ticket: "bootstrap-ticket",
     maxOutboxBytes: 256 * 1024,
@@ -1854,7 +1854,7 @@ it("pins the OpenCode launch profile in runner startup arguments and restarts", 
   };
   const handle = spawnRunner({
     connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-    stateDirectory: "/tmp/paperclip-runner-test",
+    stateDirectory: "/tmp/orchestrator-runner-test",
     identity,
     ticket: "bootstrap-ticket",
     maxOutboxBytes: 256 * 1024,
@@ -1907,7 +1907,7 @@ it("preserves an explicit OpenCode permission mode at the runner spawn boundary"
   const launches: RunnerProcessLaunchSpec[] = [];
   spawnRunner({
     connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-    stateDirectory: "/tmp/paperclip-runner-test",
+    stateDirectory: "/tmp/orchestrator-runner-test",
     identity,
     ticket: "bootstrap-ticket",
     maxOutboxBytes: 256 * 1024,
@@ -1916,19 +1916,19 @@ it("preserves an explicit OpenCode permission mode at the runner spawn boundary"
     runnerDigest: expectedRunnerDigest,
     environment: {
       PATH: "/bin",
-      PAPERCLIP_AGENT_KEY_ID: "sha256:identity",
-      PAPERCLIP_AGENT_PUBLIC_KEY: "public-pem",
-      PAPERCLIP_AGENT_PRIVATE_KEY: "private-pem",
+      ORCHESTRATOR_AGENT_KEY_ID: "sha256:identity",
+      ORCHESTRATOR_AGENT_PUBLIC_KEY: "public-pem",
+      ORCHESTRATOR_AGENT_PRIVATE_KEY: "private-pem",
       OPENROUTER_API_KEY: "provider-key",
-      PAPERCLIP_AI_PROVIDER_KEY: "managed-provider-key",
+      ORCHESTRATOR_AI_PROVIDER_KEY: "managed-provider-key",
       ANTHROPIC_AUTH_TOKEN: "managed-claude-key",
       ANTHROPIC_BASE_URL: "https://gateway.example",
-      PAPERCLIP_OPENCODE_PERMISSION_MODE: "deny",
-      PAPERCLIP_OPENCODE_RUNTIME_DIR: "/runner/opencode",
-      PAPERCLIP_NATIVE_MCP_STDIO: "[]",
-      PAPERCLIP_NATIVE_MCP_PROXY: "/runner/orchestrator-runnerd",
+      ORCHESTRATOR_OPENCODE_PERMISSION_MODE: "deny",
+      ORCHESTRATOR_OPENCODE_RUNTIME_DIR: "/runner/opencode",
+      ORCHESTRATOR_NATIVE_MCP_STDIO: "[]",
+      ORCHESTRATOR_NATIVE_MCP_PROXY: "/runner/orchestrator-runnerd",
       DATABASE_URL: "must-not-reach-runnerd",
-      PAPERCLIP_API_KEY: "must-not-reach-runnerd",
+      ORCHESTRATOR_API_KEY: "must-not-reach-runnerd",
       NODE_OPTIONS: "--require=/untrusted/bootstrap.cjs",
     },
     processLauncher: (spec) => {
@@ -1953,45 +1953,45 @@ it("preserves an explicit OpenCode permission mode at the runner spawn boundary"
   expect(launches).toHaveLength(1);
   expect(launches[0]!.environment).toMatchObject({
     PATH: "/bin",
-    PAPERCLIP_AGENT_KEY_ID: "sha256:identity",
-    PAPERCLIP_AGENT_PUBLIC_KEY: "public-pem",
-    PAPERCLIP_AGENT_PRIVATE_KEY: "private-pem",
+    ORCHESTRATOR_AGENT_KEY_ID: "sha256:identity",
+    ORCHESTRATOR_AGENT_PUBLIC_KEY: "public-pem",
+    ORCHESTRATOR_AGENT_PRIVATE_KEY: "private-pem",
     OPENROUTER_API_KEY: "provider-key",
-    PAPERCLIP_AI_PROVIDER_KEY: "managed-provider-key",
+    ORCHESTRATOR_AI_PROVIDER_KEY: "managed-provider-key",
     ANTHROPIC_AUTH_TOKEN: "managed-claude-key",
     ANTHROPIC_BASE_URL: "https://gateway.example",
-    PAPERCLIP_OPENCODE_PERMISSION_MODE: "deny",
-    PAPERCLIP_OPENCODE_RUNTIME_DIR: "/runner/opencode",
-    PAPERCLIP_NATIVE_MCP_STDIO: "[]",
-    PAPERCLIP_NATIVE_MCP_PROXY: "/runner/orchestrator-runnerd",
+    ORCHESTRATOR_OPENCODE_PERMISSION_MODE: "deny",
+    ORCHESTRATOR_OPENCODE_RUNTIME_DIR: "/runner/opencode",
+    ORCHESTRATOR_NATIVE_MCP_STDIO: "[]",
+    ORCHESTRATOR_NATIVE_MCP_PROXY: "/runner/orchestrator-runnerd",
   });
   expect(launches[0]!.environment.DATABASE_URL).toBeUndefined();
-  expect(launches[0]!.environment.PAPERCLIP_API_KEY).toBeUndefined();
+  expect(launches[0]!.environment.ORCHESTRATOR_API_KEY).toBeUndefined();
   expect(launches[0]!.environment.NODE_OPTIONS).toBeUndefined();
-  expect(launches[0]!.environment.PAPERCLIP_OPENCODE_COMMAND).toBeUndefined();
+  expect(launches[0]!.environment.ORCHESTRATOR_OPENCODE_COMMAND).toBeUndefined();
 });
 
 it.each([undefined, {}, {
   CURSOR_API_KEY: "explicit-cloud-key",
-  PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH: "/private/cloud/config.json",
-  PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT: "/private/cloud/artifacts",
-  PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH: "/private/cloud/mcp.sock",
-  PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN: "explicit-cloud-relay",
-  PAPERCLIP_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp/native-runs/run",
-  PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT: "2000000000000",
-  PAPERCLIP_CURSOR_CLOUD_UNRELATED: "must-not-cross",
+  ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH: "/private/cloud/config.json",
+  ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT: "/private/cloud/artifacts",
+  ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH: "/private/cloud/mcp.sock",
+  ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN: "explicit-cloud-relay",
+  ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp/native-runs/run",
+  ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT: "2000000000000",
+  ORCHESTRATOR_CURSOR_CLOUD_UNRELATED: "must-not-cross",
 }])("forwards only explicitly supplied Cloud launch bindings at the runner boundary (%j)", (environment: NodeJS.ProcessEnv | undefined) => {
   const names = [
-    "CURSOR_API_KEY", "PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH", "PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT",
-    "PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH", "PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN",
-    "PAPERCLIP_CURSOR_CLOUD_RELAY_URL", "PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT",
+    "CURSOR_API_KEY", "ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH", "ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT",
+    "ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH", "ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN",
+    "ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL", "ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT",
   ] as const;
   for (const name of names) vi.stubEnv(name, "ambient-must-not-cross");
   const launches: RunnerProcessLaunchSpec[] = [];
   try {
     spawnRunner({
       connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-      stateDirectory: "/tmp/paperclip-runner-test", identity, ticket: "bootstrap-ticket",
+      stateDirectory: "/tmp/orchestrator-runner-test", identity, ticket: "bootstrap-ticket",
       maxOutboxBytes: 256 * 1024, p0ReserveBytes: 64 * 1024,
       runnerVersion: expectedRunnerVersion, runnerDigest: expectedRunnerDigest, environment,
       processLauncher: spec => {
@@ -2002,7 +2002,7 @@ it.each([undefined, {}, {
     });
     expect(launches).toHaveLength(1);
     for (const name of names) expect(launches[0]!.environment[name]).toBe(environment?.[name]);
-    expect(launches[0]!.environment.PAPERCLIP_CURSOR_CLOUD_UNRELATED).toBeUndefined();
+    expect(launches[0]!.environment.ORCHESTRATOR_CURSOR_CLOUD_UNRELATED).toBeUndefined();
   } finally { vi.unstubAllEnvs(); }
 });
 
@@ -2010,7 +2010,7 @@ it("preserves only bounded GitHub credential projection at the runner spawn boun
   const launches: RunnerProcessLaunchSpec[] = [];
   spawnRunner({
     connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-    stateDirectory: "/tmp/paperclip-runner-test",
+    stateDirectory: "/tmp/orchestrator-runner-test",
     identity,
     ticket: "bootstrap-ticket",
     maxOutboxBytes: 256 * 1024,
@@ -2021,14 +2021,14 @@ it("preserves only bounded GitHub credential projection at the runner spawn boun
       PATH: "/bin",
       GH_TOKEN: "github-token",
       GITHUB_TOKEN: "github-token",
-      PAPERCLIP_GIT_TOKEN: "github-token",
+      ORCHESTRATOR_GIT_TOKEN: "github-token",
       GIT_TERMINAL_PROMPT: "0",
       GIT_CONFIG_COUNT: "1",
       GIT_CONFIG_KEY_0: "credential.https://github.com.helper",
       GIT_CONFIG_VALUE_0: "!trusted-helper",
       GIT_CONFIG_KEY_1: "must.not.cross",
       GIT_CONFIG_VALUE_1: "must-not-cross",
-      PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "1",
+      ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "1",
       DATABASE_URL: "must-not-cross",
     },
     processLauncher: (spec) => {
@@ -2054,12 +2054,12 @@ it("preserves only bounded GitHub credential projection at the runner spawn boun
   expect(launches[0]!.environment).toMatchObject({
     GH_TOKEN: "github-token",
     GITHUB_TOKEN: "github-token",
-    PAPERCLIP_GIT_TOKEN: "github-token",
+    ORCHESTRATOR_GIT_TOKEN: "github-token",
     GIT_TERMINAL_PROMPT: "0",
     GIT_CONFIG_COUNT: "1",
     GIT_CONFIG_KEY_0: "credential.https://github.com.helper",
     GIT_CONFIG_VALUE_0: "!trusted-helper",
-    PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "1",
+    ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "1",
   });
   expect(launches[0]!.environment.GIT_CONFIG_KEY_1).toBeUndefined();
   expect(launches[0]!.environment.GIT_CONFIG_VALUE_1).toBeUndefined();
@@ -2084,7 +2084,7 @@ it("preserves the controller-selected ACPX provider package root", () => {
   const launches: RunnerProcessLaunchSpec[] = [];
   spawnRunner({
     connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-    stateDirectory: "/tmp/paperclip-runner-test",
+    stateDirectory: "/tmp/orchestrator-runner-test",
     identity,
     ticket: "bootstrap-ticket",
     maxOutboxBytes: 256 * 1024,
@@ -2093,8 +2093,8 @@ it("preserves the controller-selected ACPX provider package root", () => {
     runnerDigest: expectedRunnerDigest,
     environment: {
       PATH: "/bin",
-      PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: "/verified/provider-pack",
-      PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST:
+      ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT: "/verified/provider-pack",
+      ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST:
         "/verified/provider-pack/package.json",
       NODE_PATH: "/untrusted/modules",
     },
@@ -2118,11 +2118,11 @@ it("preserves the controller-selected ACPX provider package root", () => {
   });
 
   expect(launches).toHaveLength(1);
-  expect(launches[0]!.environment.PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT).toBe(
+  expect(launches[0]!.environment.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT).toBe(
     "/verified/provider-pack",
   );
   expect(
-    launches[0]!.environment.PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST,
+    launches[0]!.environment.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST,
   ).toBe("/verified/provider-pack/package.json");
   expect(launches[0]!.environment.NODE_PATH).toBeUndefined();
 });
@@ -2150,7 +2150,7 @@ it.each([
       });
       const handle = spawnRunner({
         connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-        stateDirectory: "/tmp/paperclip-runner-test", identity,
+        stateDirectory: "/tmp/orchestrator-runner-test", identity,
         ticket: "bootstrap-ticket", maxOutboxBytes: 256 * 1024, p0ReserveBytes: 64 * 1024,
         runnerVersion: expectedRunnerVersion, runnerDigest: expectedRunnerDigest, environment,
         processLauncher: spec => {
@@ -2164,7 +2164,7 @@ it.each([
         expect(launch.environment[key]).toBe(explicit ? "explicit-fixture-credential" : undefined);
         const receipt = launch.environment[ACPX_CREDENTIAL_BINDING_ENV];
         expect(receipt).toBeDefined();
-        expect(JSON.parse(receipt!)).toEqual({ schema: "paperclip.acpx_credential_binding.v1", agent,
+        expect(JSON.parse(receipt!)).toEqual({ schema: "orchestrator.acpx_credential_binding.v1", agent,
           sessionId: identity.normalizedSessionId, names: explicit ? [...(key === "CUSTOM_PI_API_KEY" ? ["PAPERCLIP_PI_PROVIDERS"] : []), key] : [] });
         expect(receipt).not.toContain("fixture-credential");
         expect(launch.environment.DATABASE_URL).toBeUndefined();
@@ -2186,7 +2186,7 @@ it("preserves file-backed AWS workload identity at the runner spawn boundary", (
   const launches: RunnerProcessLaunchSpec[] = [];
   spawnRunner({
     connection: { mode: "connect", connectUrl: "ws://127.0.0.1:43127" },
-    stateDirectory: "/tmp/paperclip-runner-test",
+    stateDirectory: "/tmp/orchestrator-runner-test",
     identity,
     ticket: "bootstrap-ticket",
     maxOutboxBytes: 256 * 1024,
@@ -2497,13 +2497,13 @@ async function authenticate(
   const canonicalChallenge = canonicalJson(canonicalPayload);
   const expectedServerProof = domainHmac(
     material.authKey,
-    "paperclip-runner-server-proof-v1",
+    "orchestrator-runner-server-proof-v1",
     [Buffer.from(canonicalChallenge)],
   ).toString("hex");
   expect(serverProof).toBe(expectedServerProof);
   const clientProof = domainHmac(
     material.authKey,
-    "paperclip-runner-client-proof-v1",
+    "orchestrator-runner-client-proof-v1",
     [Buffer.from(canonicalChallenge), Buffer.from(serverProof)],
   ).toString("hex");
   sendMaskedJson(socket, {
@@ -2714,7 +2714,7 @@ function sendSecure(
   const binding = Buffer.from(client.sessionId.slice("sha256:".length), "hex");
   const key = domainHmac(
     client.authKey,
-    "paperclip-runner-client-to-core-key-v1",
+    "orchestrator-runner-client-to-core-key-v1",
     [binding],
   );
   const counter = client.sendCounter;
@@ -3078,7 +3078,7 @@ describe("DurablePrpControlPlane", () => {
     "retains unanswered semantic input across the bounded event window (%s)",
     async (mode) => {
       const root = mkdtempSync(
-        resolve(tmpdir(), "paperclip-prp-semantic-window-"),
+        resolve(tmpdir(), "orchestrator-prp-semantic-window-"),
       );
       const onCommittedEvent = vi.fn(async () => undefined);
       const onSemanticToolInput = vi.fn(
@@ -3227,7 +3227,7 @@ describe("DurablePrpControlPlane", () => {
     "promptly fails the real transport request and notification paths on authenticated bad semantic input (throwing observer: %s)",
     async (throwingObserver) => {
       const root = mkdtempSync(
-        resolve(tmpdir(), "paperclip-prp-transport-integrity-"),
+        resolve(tmpdir(), "orchestrator-prp-transport-integrity-"),
       );
       let authority: DurablePrpControlPlane | undefined;
       let launched = false;
@@ -3333,7 +3333,7 @@ describe("DurablePrpControlPlane", () => {
     async ({ input, digest, eventType }) => {
       // The JSON transport normalizes negative zero before the receiver sees it.
       const wireInput = JSON.parse(JSON.stringify(input)) as Record<string, unknown>;
-      const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-raw-input-"));
+      const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-raw-input-"));
       const onProtocolIntegrityError = vi.fn();
       const onSemanticToolInput = vi.fn(async () => ({ result: { ok: true } }));
       const core = new DurablePrpControlPlane({
@@ -3371,7 +3371,7 @@ describe("DurablePrpControlPlane", () => {
   ] as const)(
     "rejects invalid raw semantic integrity without commit, dispatch or ACK: %s",
     async (fault) => {
-      const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-raw-integrity-"));
+      const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-raw-integrity-"));
       const onProtocolIntegrityError = vi.fn();
       const onCommittedEvent = vi.fn(async () => undefined);
       const onSemanticToolInput = vi.fn(async () => ({ result: { ok: true } }));
@@ -3431,7 +3431,7 @@ describe("DurablePrpControlPlane", () => {
   it.each(["authentication", "envelope", "event", "correlation"] as const)(
     "rejects raw semantic input outside its exact authenticated scope: %s",
     async (boundary) => {
-      const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-raw-scope-"));
+      const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-raw-scope-"));
       const onProtocolIntegrityError = vi.fn();
       const onCommittedEvent = vi.fn(async () => undefined);
       const onSemanticToolInput = vi.fn(async () => ({ result: { ok: true } }));
@@ -3465,7 +3465,7 @@ describe("DurablePrpControlPlane", () => {
   );
 
   it.each(["dispatch", "retain_only"] as const)("latches an authenticated semantic integrity fault without ACK or dispatch and still permits suspension (%s)", async semanticInputMode => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-integrity-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-integrity-"));
     const onProtocolIntegrityError = vi.fn();
     const onCommittedEvent = vi.fn(async () => undefined);
     const onSemanticToolInput = vi.fn(async () => ({ result: { ok: true } }));
@@ -3554,7 +3554,7 @@ describe("DurablePrpControlPlane", () => {
     "preserves a typed integrity fault from the trusted commit boundary (%s)",
     async (reason) => {
       const root = mkdtempSync(
-        resolve(tmpdir(), "paperclip-prp-typed-commit-integrity-"),
+        resolve(tmpdir(), "orchestrator-prp-typed-commit-integrity-"),
       );
       const error = new NativeSessionProtocolIntegrityError(reason);
       const onProtocolIntegrityError = vi.fn();
@@ -3593,7 +3593,7 @@ describe("DurablePrpControlPlane", () => {
 
   it("latches an authenticated replay conflict against exactly committed bytes", async () => {
     const root = mkdtempSync(
-      resolve(tmpdir(), "paperclip-prp-replay-integrity-"),
+      resolve(tmpdir(), "orchestrator-prp-replay-integrity-"),
     );
     const onProtocolIntegrityError = vi.fn();
     const onCommittedEvent = vi.fn(async () => undefined);
@@ -3672,7 +3672,7 @@ describe("DurablePrpControlPlane", () => {
     "rejects %s malformed input without poisoning the legitimate owner",
     async (mismatch) => {
       const root = mkdtempSync(
-        resolve(tmpdir(), "paperclip-prp-unbound-integrity-"),
+        resolve(tmpdir(), "orchestrator-prp-unbound-integrity-"),
       );
       const onProtocolIntegrityError = vi.fn();
       const onCommittedEvent = vi.fn(async () => undefined);
@@ -3760,7 +3760,7 @@ describe("DurablePrpControlPlane", () => {
 
   it("does not dispatch an earlier in-flight commit after a replacement connection proves an integrity fault", async () => {
     const root = mkdtempSync(
-      resolve(tmpdir(), "paperclip-prp-integrity-commit-race-"),
+      resolve(tmpdir(), "orchestrator-prp-integrity-commit-race-"),
     );
     let releaseCommit!: () => void;
     const commitBarrier = new Promise<void>((resolveCommit) => {
@@ -3801,7 +3801,7 @@ describe("DurablePrpControlPlane", () => {
 
   it("does not turn a missing semantic handler into an integrity fault", async () => {
     const root = mkdtempSync(
-      resolve(tmpdir(), "paperclip-prp-integrity-no-handler-"),
+      resolve(tmpdir(), "orchestrator-prp-integrity-no-handler-"),
     );
     const onProtocolIntegrityError = vi.fn();
     const core = new DurablePrpControlPlane({
@@ -3833,7 +3833,7 @@ describe("DurablePrpControlPlane", () => {
     "keeps a non-typed commit failure retryable on the same authenticated authority (%s)",
     async (commitFailure) => {
       const root = mkdtempSync(
-        resolve(tmpdir(), "paperclip-prp-transient-commit-"),
+        resolve(tmpdir(), "orchestrator-prp-transient-commit-"),
       );
       const onProtocolIntegrityError = vi.fn();
       const onCommittedEvent = vi
@@ -3876,7 +3876,7 @@ describe("DurablePrpControlPlane", () => {
 
   it("requires a fresh bootstrap to replace a v1 lease with v2 on the same authority", async () => {
     const root = mkdtempSync(
-      resolve(tmpdir(), "paperclip-prp-version-bootstrap-"),
+      resolve(tmpdir(), "orchestrator-prp-version-bootstrap-"),
     );
     const core = new DurablePrpControlPlane({
       stateDirectory: root,
@@ -3938,7 +3938,7 @@ describe("DurablePrpControlPlane", () => {
     }
   });
   it("exchanges a one-use bootstrap for a run-bound reconnect lease", async () => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-auth-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-auth-"));
     const controlPlane = new DurablePrpControlPlane({
       stateDirectory: root,
       identity,
@@ -3998,7 +3998,7 @@ describe("DurablePrpControlPlane", () => {
   });
 
   it("delivers a large lossless result without copying its large input into the command", async () => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-large-tool-result-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-large-tool-result-"));
     const content = "日本語🦀".repeat(34_000) + "END";
     const args = { content };
     const handler = vi.fn(async () => ({ result: { content } }));
@@ -4037,7 +4037,7 @@ describe("DurablePrpControlPlane", () => {
   });
 
   it("reports an oversized semantic result without exposing its content or redispatching", async () => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-result-limit-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-result-limit-"));
     const handler = vi.fn(async () => ({ result: { privateContent: "x".repeat(600_000) } }));
     const core = new DurablePrpControlPlane({ stateDirectory: root, identity,
       expectedRunnerVersion, expectedRunnerDigest, onSemanticToolInput: handler });
@@ -4058,7 +4058,7 @@ describe("DurablePrpControlPlane", () => {
   });
 
   it.each(["before_dispatch", "during_effect"] as const)("settles only proven pre-dispatch cancellation (%s)", async (stage) => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-tool-dispatch-boundary-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-tool-dispatch-boundary-"));
     const handler = vi.fn(async () => {
       if (stage === "before_dispatch") throw new SemanticToolNotDispatchedError();
       throw new Error("connection lost after possibly committing a write");
@@ -4086,7 +4086,7 @@ describe("DurablePrpControlPlane", () => {
   });
 
   it("retains an uncertain semantic outcome without redispatching after a coordinator restart", async () => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-recovery-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-recovery-"));
     let firstCalls = 0;
     const first = new DurablePrpControlPlane({
       stateDirectory: root,
@@ -4162,7 +4162,7 @@ describe("DurablePrpControlPlane", () => {
   });
 
   it("does not acknowledge an event before the caller commits it", async () => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-commit-order-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-commit-order-"));
     const first = new DurablePrpControlPlane({
       stateDirectory: root,
       identity,
@@ -4213,7 +4213,7 @@ describe("DurablePrpControlPlane", () => {
   });
 
   it("keeps a recovered runner attached when it reports an indeterminate command", async () => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-indeterminate-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-indeterminate-"));
     const controlPlane = new DurablePrpControlPlane({
       stateDirectory: root,
       identity,
@@ -4308,7 +4308,7 @@ describe("DurablePrpControlPlane", () => {
 
   it("retains an old warm attach result replay lane when its result ACK is lost after core rotation", async () => {
     const root = mkdtempSync(
-      resolve(tmpdir(), "paperclip-prp-attach-result-ack-loss-"),
+      resolve(tmpdir(), "orchestrator-prp-attach-result-ack-loss-"),
     );
     const controlPlane = new DurablePrpControlPlane({
       stateDirectory: root,
@@ -4420,7 +4420,7 @@ describe("DurablePrpControlPlane", () => {
       return authenticate(...args);
     };
     const root = mkdtempSync(
-      resolve(tmpdir(), "paperclip-prp-attach-transition-"),
+      resolve(tmpdir(), "orchestrator-prp-attach-transition-"),
     );
     let externalCheckpoint: DurablePrpCheckpoint | undefined;
     let core = new DurablePrpControlPlane({
@@ -4926,7 +4926,7 @@ describe("DurablePrpControlPlane", () => {
 
   it("fails closed after a warm receipt rename when parent directory fsync fails", async () => {
     const root = mkdtempSync(
-      resolve(tmpdir(), "paperclip-prp-transition-fsync-"),
+      resolve(tmpdir(), "orchestrator-prp-transition-fsync-"),
     );
     const rootInode = nodeFs.statSync(root).ino;
     let core = new DurablePrpControlPlane({
@@ -5036,7 +5036,7 @@ describe("DurablePrpControlPlane", () => {
     "rejects a held old authentication proof after warm preparation (%s)",
     async (mode) => {
       const root = mkdtempSync(
-        resolve(tmpdir(), "paperclip-prp-transition-held-auth-"),
+        resolve(tmpdir(), "orchestrator-prp-transition-held-auth-"),
       );
       let release!: () => void;
       let entered!: () => void;
@@ -5133,7 +5133,7 @@ describe("DurablePrpControlPlane", () => {
   );
 
   it("delivers a fresh suspension after a rejected one on the same connection", async () => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-rejected-suspend-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-rejected-suspend-"));
     const controlPlane = new DurablePrpControlPlane({
       stateDirectory: root,
       identity,
@@ -5171,7 +5171,7 @@ describe("DurablePrpControlPlane", () => {
   });
 
   it("acknowledges terminal command results after persisting them", async () => {
-    const root = mkdtempSync(resolve(tmpdir(), "paperclip-prp-terminal-ack-"));
+    const root = mkdtempSync(resolve(tmpdir(), "orchestrator-prp-terminal-ack-"));
     const controlPlane = new DurablePrpControlPlane({
       stateDirectory: root,
       identity,

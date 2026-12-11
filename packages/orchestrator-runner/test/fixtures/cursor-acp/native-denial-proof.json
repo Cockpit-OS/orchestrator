@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.cursor-native-denial-proof/v1",
+  "schema": "orchestrator.cursor-native-denial-proof/v1",
   "id": "cursor-native-denial-20260928",
   "probeSourceRevision": "cb63ccd1d0b35f9bd230eafb849cf6750661f809",
   "probeSha256": "895cc154bfdb9ba88d4d1e202bb68db7eec413818d011b9b1a1cdf0ce8ffe395",

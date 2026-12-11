@@ -27,7 +27,7 @@ describe("Codex value and workspace boundaries", () => {
     try {
       const hostRoot = join(fixture, "host");
       const hostHome = join(hostRoot, "home");
-      const workspaceRoot = join(hostHome, ".paperclip", "workspaces");
+      const workspaceRoot = join(hostHome, ".orchestrator", "workspaces");
       const workspace = join(workspaceRoot, "run-1");
       const ordinaryHomeWorkspace = join(hostHome, "projects", "app");
       const outside = join(fixture, "outside");
@@ -48,7 +48,7 @@ describe("Codex value and workspace boundaries", () => {
         validateCodexWorkingDirectory(workspace, {
           HOME: hostHome,
           CODEX_HOME: codexHome,
-          PAPERCLIP_WORKSPACE_CWD: workspaceRoot,
+          ORCHESTRATOR_WORKSPACE_CWD: workspaceRoot,
         }),
       ).toBe(realpathSync.native(workspace));
       expect(() =>
@@ -61,7 +61,7 @@ describe("Codex value and workspace boundaries", () => {
         validateCodexWorkingDirectory(ordinaryHomeWorkspace, {
           HOME: hostHome,
           CODEX_HOME: codexHome,
-          PAPERCLIP_WORKSPACE_CWD: join(hostHome, "projects"),
+          ORCHESTRATOR_WORKSPACE_CWD: join(hostHome, "projects"),
         }),
       ).toBe(realpathSync.native(ordinaryHomeWorkspace));
       expect(() =>
@@ -72,7 +72,7 @@ describe("Codex value and workspace boundaries", () => {
       ).toThrow("cannot overlap sensitive host HOME state");
       expect(() =>
         validateCodexWorkingDirectory(join(workspaceRoot, "future-run"), {
-          PAPERCLIP_WORKSPACE_CWD: workspaceRoot,
+          ORCHESTRATOR_WORKSPACE_CWD: workspaceRoot,
         }),
       ).toThrow("must exist before provider admission");
 
@@ -88,12 +88,12 @@ describe("Codex value and workspace boundaries", () => {
       expect(() =>
         validateCodexWorkingDirectory(protectedHomeDirectory, {
           HOME: hostHome,
-          PAPERCLIP_WORKSPACE_CWD: workspaceRoot,
+          ORCHESTRATOR_WORKSPACE_CWD: workspaceRoot,
         }),
       ).toThrow("cannot overlap sensitive host HOME state");
       expect(() =>
         validateCodexWorkingDirectory(outside, {
-          PAPERCLIP_WORKSPACE_CWD: workspaceRoot,
+          ORCHESTRATOR_WORKSPACE_CWD: workspaceRoot,
         }),
       ).toThrow("outside the assigned workspace");
       expect(() =>
@@ -106,7 +106,7 @@ describe("Codex value and workspace boundaries", () => {
       symlinkSync(outside, escaped, "dir");
       expect(() =>
         validateCodexWorkingDirectory(escaped, {
-          PAPERCLIP_WORKSPACE_CWD: workspaceRoot,
+          ORCHESTRATOR_WORKSPACE_CWD: workspaceRoot,
         }),
       ).toThrow("outside the assigned workspace");
 
@@ -114,7 +114,7 @@ describe("Codex value and workspace boundaries", () => {
       writeFileSync(file, "not a directory");
       expect(() =>
         validateCodexWorkingDirectory(file, {
-          PAPERCLIP_WORKSPACE_CWD: workspaceRoot,
+          ORCHESTRATOR_WORKSPACE_CWD: workspaceRoot,
         }),
       ).toThrow("must be a directory");
     } finally {
@@ -123,11 +123,11 @@ describe("Codex value and workspace boundaries", () => {
   });
 
   it("defers provider-owned workspace existence without weakening its assignment", () => {
-    const remoteWorkspace = "/home/daytona/paperclip-workspace";
+    const remoteWorkspace = "/home/daytona/orchestrator-workspace";
     const remoteEnvironment = {
       HOME: remoteWorkspace,
       CODEX_HOME: `${remoteWorkspace}/.codex`,
-      PAPERCLIP_WORKSPACE_CWD: remoteWorkspace,
+      ORCHESTRATOR_WORKSPACE_CWD: remoteWorkspace,
     };
 
     expect(
@@ -157,7 +157,7 @@ describe("Codex value and workspace boundaries", () => {
     expect(() =>
       validateCodexWorkingDirectory(
         "/",
-        { PAPERCLIP_WORKSPACE_CWD: "/" },
+        { ORCHESTRATOR_WORKSPACE_CWD: "/" },
         "remote_runner",
       ),
     ).toThrow("filesystem root");
@@ -185,20 +185,20 @@ describe("Codex value and workspace boundaries", () => {
   });
 
   it("keeps completion and block dispositions distinct", () => {
-    expect(isCodexSemanticTool("paperclip_finish")).toBe(true);
-    expect(isCodexSemanticTool("paperclip_block")).toBe(true);
+    expect(isCodexSemanticTool("orchestrator_finish")).toBe(true);
+    expect(isCodexSemanticTool("orchestrator_block")).toBe(true);
     expect(isCodexSemanticTool("shell")).toBe(false);
-    expect(codexToolAcceptsDisposition("paperclip_finish", "done")).toBe(true);
-    expect(codexToolAcceptsDisposition("paperclip_finish", "yielded")).toBe(true);
-    expect(codexToolAcceptsDisposition("paperclip_finish", "blocked")).toBe(
+    expect(codexToolAcceptsDisposition("orchestrator_finish", "done")).toBe(true);
+    expect(codexToolAcceptsDisposition("orchestrator_finish", "yielded")).toBe(true);
+    expect(codexToolAcceptsDisposition("orchestrator_finish", "blocked")).toBe(
       false,
     );
-    expect(codexToolAcceptsDisposition("paperclip_block", "blocked")).toBe(
+    expect(codexToolAcceptsDisposition("orchestrator_block", "blocked")).toBe(
       true,
     );
     expect(codexToolAcceptsDisposition("unknown_tool", "done")).toBe(false);
-    expect(codexToolAcceptsResult("paperclip_finish", {
-      schema: "paperclip.run_result.v1",
+    expect(codexToolAcceptsResult("orchestrator_finish", {
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "yielded",
       summary: "Waiting for the next response.",
       completionClaim: {
@@ -217,8 +217,8 @@ describe("Codex value and workspace boundaries", () => {
         idempotencyKey: "response-wake-1",
       },
     })).toBe(true);
-    expect(codexToolAcceptsResult("paperclip_finish", {
-      schema: "paperclip.run_result.v1",
+    expect(codexToolAcceptsResult("orchestrator_finish", {
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "yielded",
       summary: "Continue immediately.",
       completionClaim: {

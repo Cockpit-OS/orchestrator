@@ -279,13 +279,13 @@ release_info ""
 release_info "==> Step 2/7: Building workspace artifacts..."
 cd "$REPO_ROOT"
 pnpm build
-if [ -n "${PAPERCLIP_RELEASE_RUNNER_ARTIFACTS_DIR:-}" ]; then
+if [ -n "${ORCHESTRATOR_RELEASE_RUNNER_ARTIFACTS_DIR:-}" ]; then
   pack_args=()
-  if [ -n "${PAPERCLIP_RELEASE_PROVIDER_PACK_ARTIFACTS_DIR:-}" ]; then
-    pack_args=("$PAPERCLIP_RELEASE_PROVIDER_PACK_ARTIFACTS_DIR")
+  if [ -n "${ORCHESTRATOR_RELEASE_PROVIDER_PACK_ARTIFACTS_DIR:-}" ]; then
+    pack_args=("$ORCHESTRATOR_RELEASE_PROVIDER_PACK_ARTIFACTS_DIR")
   fi
   node "$REPO_ROOT/packages/orchestrator-runner/scripts/stage-release-runner-binaries.mjs" \
-    assemble-daemons "$PAPERCLIP_RELEASE_RUNNER_ARTIFACTS_DIR" "$(git rev-parse HEAD)" "${pack_args[@]}"
+    assemble-daemons "$ORCHESTRATOR_RELEASE_RUNNER_ARTIFACTS_DIR" "$(git rev-parse HEAD)" "${pack_args[@]}"
   cp -R "$REPO_ROOT/packages/orchestrator-runner/dist/bin/." "$REPO_ROOT/server/dist/vendor/orchestrator-runner/bin/"
   if [ -d "$REPO_ROOT/packages/orchestrator-runner/dist/remote-provider-packs" ]; then
     cp -R "$REPO_ROOT/packages/orchestrator-runner/dist/remote-provider-packs" "$REPO_ROOT/server/dist/vendor/orchestrator-runner/"
@@ -326,7 +326,7 @@ if [ "$dry_run" = true ]; then
   # never touches npm), so run them concurrently in batches. Serial previews
   # took ~78s of every PR Canary Dry Run job (run 35036001734, 2026-09-15).
   # The real publish path below stays strictly serial.
-  preview_logs_dir="$(mktemp -d "${TMPDIR:-/tmp}/paperclip-release-previews.XXXXXX")"
+  preview_logs_dir="$(mktemp -d "${TMPDIR:-/tmp}/orchestrator-release-previews.XXXXXX")"
   preview_batch_size=8
   preview_pids=()
   preview_dirs=()
@@ -357,7 +357,7 @@ if [ "$dry_run" = true ]; then
       cd "$REPO_ROOT/$pkg_dir"
       publish_tool="$(package_publish_tool)"
       if [ "$publish_tool" = "npm" ]; then
-        publish_dir="$(mktemp -d "${TMPDIR:-/tmp}/paperclip-release-package.XXXXXX")"
+        publish_dir="$(mktemp -d "${TMPDIR:-/tmp}/orchestrator-release-package.XXXXXX")"
         node "$REPO_ROOT/scripts/prepare-bundled-package.mjs" "$REPO_ROOT/$pkg_dir" "$publish_dir"
         cd "$publish_dir"
         run_bundled_npm_pack pack --pack-destination "$publish_dir" 2>&1 | tail -3
@@ -392,7 +392,7 @@ else
     cd "$REPO_ROOT/$pkg_dir"
     publish_tool="$(package_publish_tool)"
     if [ "$publish_tool" = "npm" ]; then
-      publish_dir="$(mktemp -d "${TMPDIR:-/tmp}/paperclip-release-package.XXXXXX")"
+      publish_dir="$(mktemp -d "${TMPDIR:-/tmp}/orchestrator-release-package.XXXXXX")"
       node "$REPO_ROOT/scripts/prepare-bundled-package.mjs" "$REPO_ROOT/$pkg_dir" "$publish_dir"
       cd "$publish_dir"
     fi

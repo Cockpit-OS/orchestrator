@@ -607,8 +607,8 @@ function evaluatePolicyConditions(
     if (boolCondition(boundary.remoteHttpOnly) === true && ctx.providerType !== "mcp_remote_http") {
       return conditionGroupFail("trustBoundary", "Policy condition requires a remote HTTP MCP tool.");
     }
-    if (boolCondition(boundary.paperclipSelfOnly) === true && ctx.providerType !== "paperclip_self") {
-      return conditionGroupFail("trustBoundary", "Policy condition requires a Paperclip self tool.");
+    if (boolCondition(boundary.orchestratorSelfOnly) === true && ctx.providerType !== "orchestrator_self") {
+      return conditionGroupFail("trustBoundary", "Policy condition requires a Orchestrator self tool.");
     }
     matchedGroups.push("trustBoundary");
   }

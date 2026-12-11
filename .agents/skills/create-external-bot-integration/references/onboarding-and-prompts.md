@@ -115,7 +115,7 @@ Adapt the following to the provider's supported protocol and actual tool names.
 Do not send placeholder values, credentials, or a URL from an old environment.
 
 ```text
-Connect yourself to Paperclip as <agent> in <company>.
+Connect yourself to Orchestrator as <agent> in <company>.
 
 Add or reuse the private plugin for this exact server URL: <MCP_URL>.
 Use the supported OAuth flow. Reuse an existing definition only if its URL matches;
@@ -128,7 +128,7 @@ Verify an actual read-only call through this connection. If the installed plugin
 tools are absent in your runtime, refresh/attach it through the provider's supported
 flow and report any remaining blocker. Do not claim access from a settings listing.
 
-Enable the task-update subscription returned by Paperclip. Follow its event
+Enable the task-update subscription returned by Orchestrator. Follow its event
 instructions, drain the inbox from your saved cursor, and confirm the readiness
 challenge. Do not create a task just to confirm readiness.
 
@@ -138,12 +138,12 @@ work requested while idle, use the governed intake tool and poll the same reques
 if admission is pending; do not ask the human to create a placeholder task.
 
 Use your own relevant tools, apps, plugins, skills, and capabilities to complete
-the request, then return the result and deliverables to the Paperclip task.
-The Paperclip catalog describes Paperclip operations. It does not disable your
+the request, then return the result and deliverables to the Orchestrator task.
+The Orchestrator catalog describes Orchestrator operations. It does not disable your
 native tools or require those tools to appear in that catalog. Respect the tools'
-existing permissions and approvals. Keep Paperclip operations within the current
+existing permissions and approvals. Keep Orchestrator operations within the current
 connection's authorized company, agent, and task; do not use another identity to
-bypass a denied Paperclip operation.
+bypass a denied Orchestrator operation.
 
 Report which connection checks actually succeeded and any exact blocker.
 ```
@@ -176,8 +176,8 @@ to use its already-connected native Slack.
 Use a narrowly scoped qualification instruction:
 
 ```text
-For qualification task <CASE_ID> only, send Paperclip operations through
-<TEST_CONNECTION> for <TEST_COMPANY>. This selects the Paperclip destination;
+For qualification task <CASE_ID> only, send Orchestrator operations through
+<TEST_CONNECTION> for <TEST_COMPANY>. This selects the Orchestrator destination;
 it does not restrict your relevant native tools. Do not alter other connections.
 After this case, these test-only restrictions end. Return results to its task
 using the normal reporting and completion tools.

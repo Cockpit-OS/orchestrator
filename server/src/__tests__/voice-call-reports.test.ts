@@ -12,7 +12,7 @@ import { notifyVoiceReports } from "../services/voice/voice-report-notifications
 import { withVoiceSessionChange } from "../services/voice/voice-recovery-notifications.js";
 import type { InternalSetupState } from "../services/chat-channels/runtime-types.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_VOICE_REPORT_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_VOICE_REPORT_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("voice call-report lifecycle", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;

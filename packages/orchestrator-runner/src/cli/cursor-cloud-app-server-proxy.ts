@@ -64,28 +64,28 @@ export function startCursorCloudAppServerProxy(options: {
   }
   async function openSession(params: Record<string, unknown>, resume: boolean): Promise<unknown> {
     if (session) throw new Error("Cursor Cloud thread is already open");
-    const configPath = env.PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH?.trim();
-    if (!configPath) throw new Error("PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH is required");
+    const configPath = env.ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH?.trim();
+    if (!configPath) throw new Error("ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH is required");
     const raw = cursorCloudRecord(await privateJson(configPath, 65_536));
     const { binding: rawBinding, ...publicConfig } = raw;
     const binding = parseCursorCloudBinding(rawBinding);
     const config = parseNativeCursorCloudConfig(publicConfig);
-    if (binding.normalizedSessionId !== env.PAPERCLIP_NORMALIZED_SESSION_ID) throw new Error("Cursor Cloud normalized session binding mismatch");
-    const runtimeContextPath = env.PAPERCLIP_NATIVE_RUNTIME_CONTEXT_PATH?.trim();
+    if (binding.normalizedSessionId !== env.ORCHESTRATOR_NORMALIZED_SESSION_ID) throw new Error("Cursor Cloud normalized session binding mismatch");
+    const runtimeContextPath = env.ORCHESTRATOR_NATIVE_RUNTIME_CONTEXT_PATH?.trim();
     const runtimeContext = runtimeContextPath ? parseNativeRuntimeContext(await privateJson(runtimeContextPath, 1_048_576)) : null;
     cwd = resolve(text(params.cwd, process.cwd())); model = text(params.model);
-    const runId = env.PAPERCLIP_RUN_ID;
-    if (!runId) throw new Error("PAPERCLIP_RUN_ID is required");
-    const relayUrl = env.PAPERCLIP_CURSOR_CLOUD_RELAY_URL;
-    const relayToken = env.PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN;
-    const socketPath = env.PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH;
-    const relayExpiresAt = Number(env.PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT);
+    const runId = env.ORCHESTRATOR_RUN_ID;
+    if (!runId) throw new Error("ORCHESTRATOR_RUN_ID is required");
+    const relayUrl = env.ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL;
+    const relayToken = env.ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN;
+    const socketPath = env.ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH;
+    const relayExpiresAt = Number(env.ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT);
     if (!relayUrl || !relayToken || !socketPath || !Number.isSafeInteger(relayExpiresAt) || relayExpiresAt <= 0) throw new Error("Cursor Cloud semantic relay binding and expiry are required");
-    const driver = new CursorCloudDriver({ model, config, binding, runtimeDirectory: dirname(resolve(configPath)), artifactRoot: env.PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT, relay: { url: relayUrl, token: relayToken, socketPath, expiresAt: relayExpiresAt },
-      instructions: text(params.baseInstructions, "Complete only the supplied Orchestrator task. Use Orchestrator tools and finish with paperclip_finish or paperclip_block."), runtimeContext,
+    const driver = new CursorCloudDriver({ model, config, binding, runtimeDirectory: dirname(resolve(configPath)), artifactRoot: env.ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT, relay: { url: relayUrl, token: relayToken, socketPath, expiresAt: relayExpiresAt },
+      instructions: text(params.baseInstructions, "Complete only the supplied Orchestrator task. Use Orchestrator tools and finish with orchestrator_finish or orchestrator_block."), runtimeContext,
       dynamicTools: Array.isArray(params.dynamicTools) ? params.dynamicTools.map(value => cursorCloudRecord(value)) : [],
       dynamicToolHandler: async call => requestController({ ...call }), environment: env,
-      runnerInstanceId: env.PAPERCLIP_RUNNER_INSTANCE_ID ?? "cursor-cloud-sidecar" });
+      runnerInstanceId: env.ORCHESTRATOR_RUNNER_INSTANCE_ID ?? "cursor-cloud-sidecar" });
     if (resume) {
       const threadId = text(params.threadId);
       const snapshot: PersistedHarnessSession = { driverKind: CURSOR_CLOUD_DRIVER_KIND, driverSessionId: threadId, normalizedSessionId: binding.normalizedSessionId, runId, workingDirectory: cwd };
@@ -160,11 +160,11 @@ export function startCursorCloudAppServerProxy(options: {
         const activeTurnId = ["creating", "running", "stopping"].includes(String(state.phase)) && typeof state.turnId === "string" ? state.turnId : null;
         result = { cursorCloudTerminalDelivery: state.pendingTerminalDelivery, thread: { id: session.ids().driverSessionId, cwd, turns: activeTurnId ? [{ id: activeTurnId, status: "inProgress" }] : [] }, transcript: state }; break;
       }
-      case "paperclip/ackTerminal":
+      case "orchestrator/ackTerminal":
         if (!session || typeof params.turnId !== "string" || typeof params.receiptId !== "string") throw new Error("Cursor Cloud terminal receipt is missing");
         await session.acknowledgeTerminalDelivery({ turnId: params.turnId, receiptId: params.receiptId });
         result = { turnId: params.turnId, receiptId: params.receiptId, acknowledged: true }; break;
-      case "paperclip/shutdown": result = await stopReceipt(params); break;
+      case "orchestrator/shutdown": result = await stopReceipt(params); break;
       default: throw new Error("Unsupported Cursor Cloud proxy method");
     }
     send({ id: message.id, result });
@@ -183,7 +183,7 @@ export function startCursorCloudAppServerProxy(options: {
     if (closed) return;
     if (message.method === undefined && message.id !== undefined) { void handle(message); return; }
     commandQueue = enqueueSerialInput(commandQueue, async () => {
-      if (bootstrapFailed && message.method !== "paperclip/shutdown") throw new Error("Cursor Cloud bootstrap previously failed");
+      if (bootstrapFailed && message.method !== "orchestrator/shutdown") throw new Error("Cursor Cloud bootstrap previously failed");
       await handle(message);
     }, error => {
       if (["initialize", "thread/start", "thread/resume"].includes(message.method ?? "")) bootstrapFailed = true;

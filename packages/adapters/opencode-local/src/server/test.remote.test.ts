@@ -45,10 +45,10 @@ const {
     }),
     prepareAdapterExecutionTargetRuntime: vi.fn(async () => ({
       target: null,
-      workspaceRemoteDir: "/remote/workspace/.paperclip-runtime/runs/test/workspace",
-      runtimeRootDir: "/remote/workspace/.paperclip-runtime/runs/test/workspace/.paperclip-runtime/opencode",
+      workspaceRemoteDir: "/remote/workspace/.orchestrator-runtime/runs/test/workspace",
+      runtimeRootDir: "/remote/workspace/.orchestrator-runtime/runs/test/workspace/.orchestrator-runtime/opencode",
       assetDirs: {
-        xdgConfig: "/remote/workspace/.paperclip-runtime/runs/test/workspace/.paperclip-runtime/opencode/xdgConfig",
+        xdgConfig: "/remote/workspace/.orchestrator-runtime/runs/test/workspace/.orchestrator-runtime/opencode/xdgConfig",
       },
       restoreWorkspace,
     })),
@@ -114,7 +114,7 @@ describe("opencode remote environment diagnostics", () => {
       expect(result.status).toBe(outcome === "passed" ? "pass" : "warn");
       expect(result.checks).toContainEqual(expect.objectContaining({ code: `opencode_hello_probe_${outcome}` }));
       const call = runAdapterExecutionTargetProcess.mock.calls[0] as unknown as [unknown, unknown, unknown, unknown, { cwd: string }];
-      expect(path.basename(call[4].cwd)).toMatch(/^paperclip-opencode-native-probe-/);
+      expect(path.basename(call[4].cwd)).toMatch(/^orchestrator-opencode-native-probe-/);
       await expect(stat(call[4].cwd)).rejects.toMatchObject({ code: "ENOENT" });
     },
   );
@@ -130,7 +130,7 @@ describe("opencode remote environment diagnostics", () => {
       (call as unknown as [unknown, unknown, unknown, unknown, { env: Record<string, string> }])[4].env);
     expect(envs).toHaveLength(2);
     for (const env of envs) {
-      expect(path.basename(env.HOME)).toMatch(/^paperclip-opencode-native-probe-home-/);
+      expect(path.basename(env.HOME)).toMatch(/^orchestrator-opencode-native-probe-home-/);
       for (const key of ["XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"]) {
         expect(path.dirname(env[key])).toBe(env.HOME);
       }
@@ -233,14 +233,14 @@ describe("opencode remote environment diagnostics", () => {
     const probeCall = runAdapterExecutionTargetProcess.mock.calls[0] as unknown as
       | [string, AdapterExecutionTarget, string, string[], { cwd: string; env: Record<string, string> }]
       | undefined;
-    expect(probeCall?.[4].cwd).toBe("/remote/workspace/.paperclip-runtime/runs/test/workspace");
+    expect(probeCall?.[4].cwd).toBe("/remote/workspace/.orchestrator-runtime/runs/test/workspace");
     if (managed) {
-      expect(probeCall?.[4].env.HOME).toContain("/remote/workspace/.paperclip-runtime/runs/test/workspace/.paperclip-runtime/opencode/managed-auth/");
+      expect(probeCall?.[4].env.HOME).toContain("/remote/workspace/.orchestrator-runtime/runs/test/workspace/.orchestrator-runtime/opencode/managed-auth/");
       expect(probeCall?.[4].env.XDG_DATA_HOME).toBe(`${probeCall?.[4].env.HOME}/data`);
       expect(probeCall?.[4].env.XDG_CACHE_HOME).toBe(`${probeCall?.[4].env.HOME}/cache`);
     }
     expect(probeCall?.[4].env.XDG_CONFIG_HOME).toBe(
-      "/remote/workspace/.paperclip-runtime/runs/test/workspace/.paperclip-runtime/opencode/xdgConfig",
+      "/remote/workspace/.orchestrator-runtime/runs/test/workspace/.orchestrator-runtime/opencode/xdgConfig",
     );
   });
 });

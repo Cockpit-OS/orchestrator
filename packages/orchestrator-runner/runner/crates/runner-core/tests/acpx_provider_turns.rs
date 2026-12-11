@@ -96,7 +96,7 @@ fn starts_interrupts_and_settles_one_scoped_turn() {
             if event.event_type == "item.delta" && event.payload["text"] == "hello"
     ));
     session
-        .interrupt_turn("turn-1", "Paperclip interruption")
+        .interrupt_turn("turn-1", "Orchestrator interruption")
         .unwrap();
     assert_eq!(session.state().active_turn_id(), Some("turn-1"));
     let terminal = session.poll_event(Duration::from_secs(1)).unwrap().unwrap();
@@ -145,7 +145,7 @@ fn preserves_the_durable_turn_identity_boundary_through_the_sidecar() {
             if event.event_type == "item.delta" && event.payload["text"] == "hello"
     ));
     session
-        .interrupt_turn(&turn_id, "Paperclip interruption")
+        .interrupt_turn(&turn_id, "Orchestrator interruption")
         .unwrap();
     let terminal = session.poll_event(Duration::from_secs(1)).unwrap().unwrap();
     assert!(matches!(
@@ -308,7 +308,7 @@ fn rotates_settled_tool_receipts_between_reusable_turns() {
         assert!(matches!(
             &reserved_session.poll_event(Duration::from_secs(1)).unwrap().unwrap()[0],
             AcpxProviderStateEvent::ToolCall { operation_id, .. }
-                if operation_id == "paperclip_finish"
+                if operation_id == "orchestrator_finish"
         ));
         let result = reserved_session
             .poll_event(Duration::from_secs(1))
@@ -318,7 +318,7 @@ fn rotates_settled_tool_receipts_between_reusable_turns() {
             &result[0],
             AcpxProviderStateEvent::SemanticResult(result)
                 if result.call_id == "call-finish"
-                    && result.operation_id == "paperclip_finish"
+                    && result.operation_id == "orchestrator_finish"
         ));
         let terminal = reserved_session
             .poll_event(Duration::from_secs(1))
@@ -482,15 +482,15 @@ fn failed_semantic_results_preserve_error_status_and_release_pending_capacity() 
 #[test]
 fn reserved_terminal_results_require_an_authorized_correlated_invocation() {
     for (mode, operation_id, disposition) in [
-        ("turns-reserved-result-terminal", "paperclip_finish", "done"),
+        ("turns-reserved-result-terminal", "orchestrator_finish", "done"),
         (
             "turns-reserved-yielded-terminal",
-            "paperclip_finish",
+            "orchestrator_finish",
             "yielded",
         ),
         (
             "turns-reserved-block-terminal",
-            "paperclip_block",
+            "orchestrator_block",
             "blocked",
         ),
     ] {
@@ -503,7 +503,7 @@ fn reserved_terminal_results_require_an_authorized_correlated_invocation() {
         assert!(matches!(
             &invocation[0],
             AcpxProviderStateEvent::ToolCall { operation_id, .. }
-                if operation_id == "paperclip_finish" || operation_id == "paperclip_block"
+                if operation_id == "orchestrator_finish" || operation_id == "orchestrator_block"
         ));
         assert_eq!(
             session
@@ -546,13 +546,13 @@ fn reserved_completion_waits_for_feedback_and_allows_correction_in_same_turn() {
     assert!(matches!(
         &first[0],
         AcpxProviderStateEvent::ToolCall { call_id, operation_id, input }
-            if call_id == "call-finish" && operation_id == "paperclip_finish"
+            if call_id == "call-finish" && operation_id == "orchestrator_finish"
                 && input["reportedWorkDisposition"] == "needs_review"
     ));
     session
         .deliver_tool_result(&orchestrator_runner_core::provider_bridge::ToolResult {
             call_id: "call-finish".to_owned(),
-            operation_id: "paperclip_finish".to_owned(),
+            operation_id: "orchestrator_finish".to_owned(),
             result: json!({
                 "success":false,
                 "contentItems":[
@@ -567,15 +567,15 @@ fn reserved_completion_waits_for_feedback_and_allows_correction_in_same_turn() {
     assert!(matches!(
         &corrected[0],
         AcpxProviderStateEvent::ToolCall { call_id, operation_id, input }
-            if call_id == "call-finish-2" && operation_id == "paperclip_finish"
+            if call_id == "call-finish-2" && operation_id == "orchestrator_finish"
                 && input["reportedWorkDisposition"] == "done"
     ));
     session
         .deliver_tool_result(&orchestrator_runner_core::provider_bridge::ToolResult {
             call_id: "call-finish-2".to_owned(),
-            operation_id: "paperclip_finish".to_owned(),
+            operation_id: "orchestrator_finish".to_owned(),
             result: json!({
-                "schema":"paperclip.run_result.v1",
+                "schema":"orchestrator.run_result.v1",
                 "reportedWorkDisposition":"done",
                 "summary":"Corrected completion.",
                 "completionClaim":{"contractRevision":"acpx-provider-turns-v1","objectiveSatisfied":true,"criteria":[],"remainingWork":[]},
@@ -653,7 +653,7 @@ fn fails_closed_before_returning_a_mismatched_reserved_result() {
     assert!(matches!(
         &session.poll_event(Duration::from_secs(1)).unwrap().unwrap()[0],
         AcpxProviderStateEvent::ToolCall { operation_id, .. }
-            if operation_id == "paperclip_finish"
+            if operation_id == "orchestrator_finish"
     ));
 
     let error = session
@@ -988,7 +988,7 @@ fn an_interrupted_or_retired_turn_restarts_at_the_next_turn_start() {
     session.poll_event(Duration::from_secs(1)).unwrap().unwrap();
     assert!(!session.can_restart_after_turn());
     session
-        .interrupt_turn("turn-1", "Paperclip interruption")
+        .interrupt_turn("turn-1", "Orchestrator interruption")
         .unwrap();
     session.poll_event(Duration::from_secs(1)).unwrap().unwrap();
     let interrupted_pid = session.process_id();
@@ -1006,7 +1006,7 @@ fn an_interrupted_or_retired_turn_restarts_at_the_next_turn_start() {
         .start_turn("turn-1", "Please help", &std::env::temp_dir())
         .unwrap();
     retired
-        .interrupt_turn("turn-1", "Paperclip cancellation")
+        .interrupt_turn("turn-1", "Orchestrator cancellation")
         .unwrap();
     retired.poll_event(Duration::from_secs(1)).unwrap().unwrap();
     assert!(retired.state().active_turn_id().is_none());

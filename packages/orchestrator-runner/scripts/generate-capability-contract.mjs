@@ -76,7 +76,7 @@ async function readSkillHeadings(paths) {
 async function readLegacyTools() {
   const path = "packages/mcp-server/src/tools.ts";
   const contents = await readFile(resolve(repositoryRoot, path), "utf8");
-  return [...contents.matchAll(/makeTool\(\s*\n?\s*"(paperclip[A-Za-z0-9]+)"/g)].map((match) => ({
+  return [...contents.matchAll(/makeTool\(\s*\n?\s*"(orchestrator[A-Za-z0-9]+)"/g)].map((match) => ({
     name: match[1],
     sourceAnchor: sourceAnchor(path, contents.slice(0, match.index).split("\n").length, match[1]),
   }));
@@ -89,7 +89,7 @@ function parseCase(entry, group, contract) {
     id,
     title,
     group,
-    sourceAnchor: `paperclip-evals/paperclip-skill-optimization/${group}.yaml#${id}`,
+    sourceAnchor: `orchestrator-evals/orchestrator-skill-optimization/${group}.yaml#${id}`,
     primaryDisposition,
     fixtureProfile: `${group}-baseline`,
     dominantValidationKind: validationKind,
@@ -143,7 +143,7 @@ function renderHandoff() {
     "",
     "## Stable Inputs",
     "",
-    "- `capabilities.yaml`: every current Paperclip skill and reference heading, including its source anchor, disposition, semantic operation, and mock-state expectation.",
+    "- `capabilities.yaml`: every current Orchestrator skill and reference heading, including its source anchor, disposition, semantic operation, and mock-state expectation.",
     "- `mcp-tool-map.yaml`: the complete 42-tool legacy MCP replacement map.",
     "- `eval-traceability.yaml`: all 106 corpus cases in 16 groups, including fixtures, grants, operations, state projections, forbids, and browser evidence IDs.",
     "- `contract-schema.json`: required row fields and the closed disposition enum.",

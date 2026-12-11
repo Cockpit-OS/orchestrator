@@ -88,8 +88,8 @@ async function runGit(cwd: string, args: string[]) {
 async function createGitRepo() {
   const repoRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-finalize-branch-repo-"));
   await runGit(repoRoot, ["init"]);
-  await runGit(repoRoot, ["config", "user.email", "paperclip-test@example.com"]);
-  await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
+  await runGit(repoRoot, ["config", "user.email", "orchestrator-test@example.com"]);
+  await runGit(repoRoot, ["config", "user.name", "Orchestrator Test"]);
   await writeFile(path.join(repoRoot, "README.md"), "finalization branch guard\n", "utf8");
   await runGit(repoRoot, ["add", "README.md"]);
   await runGit(repoRoot, ["commit", "-m", "initial"]);

@@ -10,7 +10,7 @@ const manifest = await readJson("acpx-profiles.json");
 const distributions = await readJson("cursor-distributions.json");
 const antigravityDistributions = await readJson("antigravity-distributions.json");
 const pkg = await readJson("package.json");
-assert.equal(manifest.schema, "paperclip.acpx-profiles.v1");
+assert.equal(manifest.schema, "orchestrator.acpx-profiles.v1");
 assert.equal(manifest.acpxVersion, pkg.dependencies.acpx);
 // Every profile's commandDigest attests its upstream release, so it changes only
 // when that release changes. Installation verifies installed-command digests.

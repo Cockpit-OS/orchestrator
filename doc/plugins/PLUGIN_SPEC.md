@@ -134,7 +134,7 @@ The first plugin system must not:
 1. Allow arbitrary plugins to override core routes or core invariants.
 2. Allow arbitrary plugins to mutate approval, auth, issue checkout, or budget enforcement logic.
 3. Allow arbitrary third-party plugins to run free-form DB migrations.
-4. Depend on project-local plugin folders such as `.paperclip/plugins`.
+4. Depend on project-local plugin folders such as `.orchestrator/plugins`.
 5. Depend on automatic install-and-execute behavior at server startup from arbitrary config files.
 
 ## 5. Terminology
@@ -267,10 +267,10 @@ Plugins live under the Orchestrator instance directory.
 
 Suggested layout:
 
-- `~/.paperclip/instances/default/plugins/package.json`
-- `~/.paperclip/instances/default/plugins/node_modules/`
-- `~/.paperclip/instances/default/plugins/.cache/`
-- `~/.paperclip/instances/default/data/plugins/<plugin-id>/`
+- `~/.orchestrator/instances/default/plugins/package.json`
+- `~/.orchestrator/instances/default/plugins/node_modules/`
+- `~/.orchestrator/instances/default/plugins/.cache/`
+- `~/.orchestrator/instances/default/data/plugins/<plugin-id>/`
 
 The package install directory and the plugin data directory are separate.
 
@@ -280,11 +280,11 @@ This on-disk model is the reason the current implementation expects a persistent
 
 Orchestrator should add CLI commands:
 
-- `pnpm paperclipai plugin list`
-- `npx paperclipai plugin install <package[@version]>`
-- `npx paperclipai plugin uninstall <plugin-id>`
-- `npx paperclipai plugin upgrade <plugin-id> [version]`
-- `npx paperclipai plugin doctor <plugin-id>`
+- `pnpm cockpit-orchestrator plugin list`
+- `npx cockpit-orchestrator plugin install <package[@version]>`
+- `npx cockpit-orchestrator plugin uninstall <plugin-id>`
+- `npx cockpit-orchestrator plugin upgrade <plugin-id> [version]`
+- `npx cockpit-orchestrator plugin doctor <plugin-id>`
 
 These commands are instance-level operations.
 
@@ -317,7 +317,7 @@ Rules:
 
 - plugin contributions are additive by default
 - plugins may not override core routes or core actions by name collision
-- UI slot IDs are automatically namespaced by plugin ID (e.g. `@paperclip/plugin-linear:sync-health-widget`), so cross-plugin collisions are structurally impossible
+- UI slot IDs are automatically namespaced by plugin ID (e.g. `@orchestrator/plugin-linear:sync-health-widget`), so cross-plugin collisions are structurally impossible
 - if a single plugin declares duplicate slot IDs within its own manifest, the host must reject at install time
 
 ## 10. Package Contract
@@ -334,9 +334,9 @@ Suggested `package.json` keys:
 
 ```json
 {
-  "name": "@paperclip/plugin-linear",
+  "name": "@orchestrator/plugin-linear",
   "version": "0.1.0",
-  "paperclipPlugin": {
+  "orchestratorPlugin": {
     "manifest": "./dist/manifest.js",
     "worker": "./dist/worker.js",
     "ui": "./dist/ui/"
@@ -359,7 +359,7 @@ export interface OrchestratorPluginManifestV1 {
   categories: Array<"connector" | "workspace" | "automation" | "ui">;
   minimumHostVersion?: string;
   /** @deprecated Use `minimumHostVersion` instead. Retained for backwards compatibility. */
-  minimumPaperclipVersion?: string;
+  minimumOrchestratorVersion?: string;
   capabilities: string[];
   entrypoints: {
     worker: string;
@@ -429,7 +429,7 @@ Rules:
 - `id` must be globally unique
 - `id` should normally equal the npm package name
 - `apiVersion` must match the host-supported plugin API version
-- `minimumHostVersion` is preferred, with `minimumPaperclipVersion` retained for
+- `minimumHostVersion` is preferred, with `minimumOrchestratorVersion` retained for
   backwards compatibility
 - `capabilities` must be static and install-time visible
 - config schema must be JSON Schema compatible
@@ -777,7 +777,7 @@ Scoped API routes:
 
 ```ts
 /** Top-level helper for defining a plugin with type checking */
-export function definePlugin(definition: PluginDefinition): PaperclipPlugin;
+export function definePlugin(definition: PluginDefinition): OrchestratorPlugin;
 
 /** Re-exported from Zod for config schema definitions */
 export { z } from "zod";
@@ -1003,7 +1003,7 @@ Plugins may emit custom events using `ctx.events.emit(name, payload)`. Plugin-em
 Other plugins may subscribe to these events using the same `ctx.events.on()` API:
 
 ```ts
-ctx.events.on("plugin.@paperclip/plugin-git.push-detected", async (event) => {
+ctx.events.on("plugin.@orchestrator/plugin-git.push-detected", async (event) => {
   // react to the git plugin detecting a push
 });
 ```
@@ -1564,7 +1564,7 @@ When a plugin is uninstalled, the host must handle plugin-owned data explicitly.
 3. Plugin-owned data (`plugin_state`, `plugin_entities`, `plugin_jobs`, `plugin_job_runs`, `plugin_webhook_deliveries`, `plugin_config`) is retained for a configurable grace period (default: 30 days).
 4. During the grace period, the operator can reinstall the same plugin and recover its state.
 5. After the grace period, the host purges all plugin-owned data for the uninstalled plugin.
-6. The operator may force-purge immediately via CLI: `npx paperclipai plugin purge <plugin-id>`.
+6. The operator may force-purge immediately via CLI: `npx cockpit-orchestrator plugin purge <plugin-id>`.
 
 ### 25.2 Upgrade Data Considerations
 
@@ -1688,7 +1688,7 @@ These events can be consumed by other plugins (e.g. a notification plugin) or su
 
 ## 27. Plugin Development And Testing
 
-### 27.1 `@paperclipai/plugin-test-harness`
+### 27.1 `@cockpit-orchestrator/plugin-test-harness`
 
 The host should publish a test harness package that plugin authors use for local development and testing.
 
@@ -1705,7 +1705,7 @@ The test harness provides:
 Example usage:
 
 ```ts
-import { createTestHarness } from "@paperclipai/plugin-test-harness";
+import { createTestHarness } from "@cockpit-orchestrator/plugin-test-harness";
 import manifest from "../dist/manifest.js";
 import { register } from "../dist/worker.js";
 
@@ -1728,7 +1728,7 @@ expect(data.syncedCount).toBeGreaterThan(0);
 
 For developing a plugin against a running Orchestrator instance:
 
-- The operator installs the plugin from a local path: `npx paperclipai plugin install ./path/to/plugin`
+- The operator installs the plugin from a local path: `npx cockpit-orchestrator plugin install ./path/to/plugin`
 - The host watches the plugin directory for changes and restarts the worker on rebuild.
 - `devUiUrl` in plugin config can point to a local Vite dev server for UI hot-reload.
 - The plugin settings page shows real-time logs from the worker for debugging.
@@ -1737,7 +1737,7 @@ For developing a plugin against a running Orchestrator instance:
 
 The host should publish a starter template (`create-orchestrator-plugin`) that scaffolds:
 
-- `package.json` with correct `paperclipPlugin` keys
+- `package.json` with correct `orchestratorPlugin` keys
 - manifest with placeholder values
 - worker entry with SDK type imports and example event handler
 - UI entry with example `DashboardWidget` using bridge hooks
@@ -1749,14 +1749,14 @@ The host should publish a starter template (`create-orchestrator-plugin`) that s
 
 This spec directly supports the following plugin types:
 
-- `@paperclip/plugin-workspace-files`
-- `@paperclip/plugin-terminal`
-- `@paperclip/plugin-git`
-- `@paperclip/plugin-linear`
-- `@paperclip/plugin-github-issues`
-- `@paperclip/plugin-grafana`
-- `@paperclip/plugin-runtime-processes`
-- `@paperclip/plugin-stripe`
+- `@orchestrator/plugin-workspace-files`
+- `@orchestrator/plugin-terminal`
+- `@orchestrator/plugin-git`
+- `@orchestrator/plugin-linear`
+- `@orchestrator/plugin-github-issues`
+- `@orchestrator/plugin-grafana`
+- `@orchestrator/plugin-runtime-processes`
+- `@orchestrator/plugin-stripe`
 
 ## 29. Compatibility And Versioning
 
@@ -1840,7 +1840,7 @@ When a new SDK version is released:
 - event filtering
 - graceful shutdown with configurable deadlines
 - plugin logging and health dashboard
-- `@paperclipai/plugin-test-harness`
+- `@cockpit-orchestrator/plugin-test-harness`
 - `create-orchestrator-plugin` starter template
 - uninstall with data retention grace period
 - hot plugin lifecycle (install, uninstall, upgrade, config change without server restart)

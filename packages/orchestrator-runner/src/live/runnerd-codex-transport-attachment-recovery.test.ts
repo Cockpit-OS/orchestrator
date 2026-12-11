@@ -56,7 +56,7 @@ it.each<WarmAttachRecoveryCase>([
   ),
   ...[
     "attach-wait",
-    ...(process.env.PAPERCLIP_ATTACH_TRANSITION_LEGACY_RUNNER
+    ...(process.env.ORCHESTRATOR_ATTACH_TRANSITION_LEGACY_RUNNER
       ? ["attach-capability"]
       : []),
   ].map((recoveryFault) => ({
@@ -64,7 +64,7 @@ it.each<WarmAttachRecoveryCase>([
     routed: true,
     recoveryFault,
   })),
-  ...(process.env.PAPERCLIP_ATTACH_TRANSITION_LEGACY_RUNNER
+  ...(process.env.ORCHESTRATOR_ATTACH_TRANSITION_LEGACY_RUNNER
     ? [
         {
           lossPoint: "after-result",
@@ -340,8 +340,8 @@ it.each<WarmAttachRecoveryCase>([
     const options = {
       runnerBinary:
         recoveryFault === "attach-capability"
-          ? process.env.PAPERCLIP_ATTACH_TRANSITION_LEGACY_RUNNER!
-          : (process.env.PAPERCLIP_ATTACH_TRANSITION_RUNNER ??
+          ? process.env.ORCHESTRATOR_ATTACH_TRANSITION_LEGACY_RUNNER!
+          : (process.env.ORCHESTRATOR_ATTACH_TRANSITION_RUNNER ??
             defaultCapabilityRunnerdBinary()),
       codexCommand: fakeCodex,
       codexArgs: fakeCodexArgs(
@@ -358,7 +358,7 @@ it.each<WarmAttachRecoveryCase>([
         return {
           runnerInstanceId: randomUUID(),
           environmentLeaseId:
-            process.env.PAPERCLIP_ATTACH_TRANSITION_FIXTURE_SCOPE ===
+            process.env.ORCHESTRATOR_ATTACH_TRANSITION_FIXTURE_SCOPE ===
             "transient"
               ? runId
               : randomUUID(),
@@ -586,7 +586,7 @@ it.each<WarmAttachRecoveryCase>([
       );
       commitSpy.mockRestore();
       const fixtureOutput =
-        process.env.PAPERCLIP_ATTACH_TRANSITION_FIXTURE_DIRECTORY;
+        process.env.ORCHESTRATOR_ATTACH_TRANSITION_FIXTURE_DIRECTORY;
       if (fixtureOutput && recoveryFault === "none") {
         const retainedArtifact = join(fixtureOutput, "orchestrator-runnerd");
         await cp(options.runnerBinary, retainedArtifact, { force: false });
@@ -612,7 +612,7 @@ it.each<WarmAttachRecoveryCase>([
           join(retained, "transition-fixture-metadata.json"),
           JSON.stringify(
             {
-              schema: "paperclip.test.warm-transition-fixture.v1",
+              schema: "orchestrator.test.warm-transition-fixture.v1",
               oldIdentity,
               newIdentity: desired,
               lossPoint,
@@ -658,7 +658,7 @@ it.each<WarmAttachRecoveryCase>([
       ).toHaveLength(1);
       if (recoveryFault === "legacy-parser") {
         const legacyBinary =
-          process.env.PAPERCLIP_ATTACH_TRANSITION_LEGACY_RUNNER!;
+          process.env.ORCHESTRATOR_ATTACH_TRANSITION_LEGACY_RUNNER!;
         const legacyDigest = `sha256:${createHash("sha256")
           .update(await readFile(legacyBinary))
           .digest("hex")}`;

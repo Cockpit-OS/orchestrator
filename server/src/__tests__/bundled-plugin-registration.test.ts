@@ -23,7 +23,7 @@ import daytonaManifest from "../../../packages/plugins/sandbox-providers/daytona
 import { bundledImageFixture } from "./helpers/bundled-image-fixture.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 
-const externalDatabaseUrl = process.env.PAPERCLIP_BUNDLED_PLUGIN_TEST_DATABASE_URL?.trim();
+const externalDatabaseUrl = process.env.ORCHESTRATOR_BUNDLED_PLUGIN_TEST_DATABASE_URL?.trim();
 const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describePostgres = support.supported ? describe : describe.skip;
 
@@ -254,7 +254,7 @@ describePostgres("bundled image registration in PostgreSQL", () => {
   });
 
   it("retains registry-install provider credentials for an ordinary npm package", async () => {
-    const npmManifest = { ...daytonaManifest, id: "paperclip.image-npm-fixture" };
+    const npmManifest = { ...daytonaManifest, id: "orchestrator.image-npm-fixture" };
     const image = bundledImageFixture(npmManifest);
     roots.push(image.root);
     const localPluginDir = path.join(image.root, "npm-home");

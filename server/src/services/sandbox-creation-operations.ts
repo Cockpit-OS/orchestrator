@@ -204,7 +204,7 @@ export async function recoverSandboxCreations(db: Db,
       }
       if (existingCompany && recoverableTaskCreation(candidate)) throw new Error("Task creation identity is not available yet");
       const cleanup = observation?.creationCleanup ? readEnvironmentCreationCleanupError({ data: {
-        schema: "paperclip/environment-creation-cleanup/v1", cleanup: observation.creationCleanup,
+        schema: "orchestrator/environment-creation-cleanup/v1", cleanup: observation.creationCleanup,
       } }) : null;
       if (cleanup && (cleanup.companyId !== candidate.companyId || cleanup.environmentId !== candidate.originalEnvironmentId ||
         cleanup.runId !== candidate.runId || cleanup.attemptId !== candidate.id || cleanup.providerLeaseId !== observation!.providerLeaseId)) {

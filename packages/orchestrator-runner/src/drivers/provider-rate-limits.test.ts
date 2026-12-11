@@ -113,7 +113,7 @@ describe("rateLimitNoticeEvent", () => {
     const event = rateLimitNoticeEvent(snapshot, "codex-rate-limits:1");
     expect(event.eventType).toBe("provider.notice.recorded");
     expect(event.payload).toMatchObject({
-      schema: "paperclip.provider.notice.v1", category: PROVIDER_RATE_LIMITS_CATEGORY,
+      schema: "orchestrator.provider.notice.v1", category: PROVIDER_RATE_LIMITS_CATEGORY,
       scope: "account", severity: "info", summary: "Codex rate limits: 5-hour window 78%",
     });
     const details = event.payload.details as Array<{ name: string; value: string }>;

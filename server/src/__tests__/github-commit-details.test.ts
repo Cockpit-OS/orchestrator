@@ -11,10 +11,10 @@ describe("GitHub commit details", () => {
     ])).toEqual({
       host: "github.com",
       owner: "cockpit-orchestrator",
-      repo: "paperclip",
+      repo: "orchestrator",
       sha: "9c12ae7b41e5",
     });
-    expect(extractGitHubCommitReference(["paperclipai/paperclip@9c12ae7b41e5"])?.sha)
+    expect(extractGitHubCommitReference(["Cockpit-OS/orchestrator@9c12ae7b41e5"])?.sha)
       .toBe("9c12ae7b41e5");
   });
 

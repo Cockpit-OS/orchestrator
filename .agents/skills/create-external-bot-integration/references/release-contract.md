@@ -26,11 +26,11 @@ Provider / existing bot or newly created API agent:
 Ordinary entry point and target users:
 Release targets: self-hosted / Cloud / both:
 Transport outward / return channel / provider evidence:
-Paperclip acting identity and company/agent mapping:
-Paperclip-originated work acceptance journey:
+Orchestrator acting identity and company/agent mapping:
+Orchestrator-originated work acceptance journey:
 Bot-originated idle work acceptance journey:
 Native tools policy:
-Required Paperclip capabilities / explicitly deferred capabilities:
+Required Orchestrator capabilities / explicitly deferred capabilities:
 Workspace access and execution placement:
 Allowed human setup steps:
 Connection lifetime / revocation / subscription renewal:

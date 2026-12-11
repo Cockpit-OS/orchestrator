@@ -14,7 +14,7 @@ import { runOwnerFenceHeldSql } from "./remote-workspace-writer-hold.js";
  * process) before it can write. A run with none of those changed nothing.
  */
 export const UNCHANGED_BASELINE_KEY = "remoteWorkspaceUnchangedBaseline";
-export const UNCHANGED_BASELINE_SCHEMA = "paperclip.remote-workspace-unchanged-baseline.v1";
+export const UNCHANGED_BASELINE_SCHEMA = "orchestrator.remote-workspace-unchanged-baseline.v1";
 
 export type UnchangedBaseline = {
   schema: typeof UNCHANGED_BASELINE_SCHEMA; epoch: number; runId: string; snapshotId: string;

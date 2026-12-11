@@ -11,9 +11,9 @@ import {
 } from "../evals/model-pricing.js";
 
 export const EVAL_SESSION_REQUEST_SCHEMA =
-  "paperclip-runner/eval-session-request/v1" as const;
+  "orchestrator-runner/eval-session-request/v1" as const;
 export const EVAL_SESSION_ARTIFACT_SCHEMA =
-  "paperclip-runner/eval-session-artifact/v1" as const;
+  "orchestrator-runner/eval-session-artifact/v1" as const;
 
 export type EvalSessionProvider =
   | "codex"

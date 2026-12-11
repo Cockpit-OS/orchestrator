@@ -44,7 +44,7 @@ export const manageRoutineAction = {
       "ok": true,
       "operationId": "manage_routine",
       "result": {
-        "schema": "paperclip.capability.tool-result.v1",
+        "schema": "orchestrator.capability.tool-result.v1",
         "ok": true,
         "operationId": "example",
         "operationResultId": "example",
@@ -74,7 +74,7 @@ export const manageRoutineAction = {
           "schema": {
             "type": "string",
             "enum": [
-              "paperclip.capability.tool-result.v1"
+              "orchestrator.capability.tool-result.v1"
             ]
           },
           "ok": {

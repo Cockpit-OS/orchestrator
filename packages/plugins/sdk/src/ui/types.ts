@@ -1,5 +1,5 @@
 /**
- * Paperclip plugin UI SDK — types for plugin frontend components.
+ * Orchestrator plugin UI SDK — types for plugin frontend components.
  *
  * Plugin UI bundles import from `@cockpit-orchestrator/plugin-sdk/ui`.  This subpath
  * provides the bridge hooks, component prop interfaces, and error types that
@@ -142,7 +142,7 @@ export interface PluginRenderEnvironmentContext
 // ---------------------------------------------------------------------------
 
 /**
- * Options for host-managed Paperclip navigation from plugin UI.
+ * Options for host-managed Orchestrator navigation from plugin UI.
  */
 export interface HostNavigationOptions {
   /** Replace the current history entry instead of pushing a new one. */
@@ -196,7 +196,7 @@ export interface HostLocation {
  */
 export interface HostNavigation {
   /**
-   * Resolve a Paperclip-internal path using the active company prefix.
+   * Resolve a Orchestrator-internal path using the active company prefix.
    *
    * For example, in company `PAP`, `resolveHref("/wiki")` returns
    * `"/PAP/wiki"`, while `resolveHref("/PAP/wiki")` stays unchanged.

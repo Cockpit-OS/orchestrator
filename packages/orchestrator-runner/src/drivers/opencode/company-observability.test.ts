@@ -3,9 +3,9 @@ import type { PrpEvent } from "../../protocol/replay-contract.js";
 import { createOpenCodeCompanyObservability } from "./company-observability.js";
 
 const environment = {
-  PAPERCLIP_OBSERVABILITY_OPENCODE: "1", OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "https://collector.example/v1/traces",
+  ORCHESTRATOR_OBSERVABILITY_OPENCODE: "1", OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "https://collector.example/v1/traces",
   OTEL_EXPORTER_OTLP_TRACES_HEADERS: "authorization=Bearer%20secret-canary",
-  OTEL_RESOURCE_ATTRIBUTES: "paperclip.company.id=company,paperclip.agent.id=agent,private.extra=must-not-export",
+  OTEL_RESOURCE_ATTRIBUTES: "orchestrator.company.id=company,orchestrator.agent.id=agent,private.extra=must-not-export",
   OTEL_LOG_USER_PROMPTS: "1", OTEL_LOG_ASSISTANT_RESPONSES: "1", OTEL_LOG_TOOL_DETAILS: "1", OTEL_LOG_TOOL_CONTENT: "1",
 };
 const event = (eventType: PrpEvent["eventType"], payload: Record<string, unknown> = {}, runId = "run-one", itemId?: string): PrpEvent => ({
@@ -23,7 +23,7 @@ function setup(env = environment, response = new Response("{}")) {
   return { observer: observer!, bodies, transport, diagnostic };
 }
 it("requires an explicit controller opt-in even when ambient OTLP is configured", () => {
-  expect(setup({ ...environment, PAPERCLIP_OBSERVABILITY_OPENCODE: "0" }).observer).toBeUndefined();
+  expect(setup({ ...environment, ORCHESTRATOR_OBSERVABILITY_OPENCODE: "0" }).observer).toBeUndefined();
   expect(createOpenCodeCompanyObservability({ environment: undefined, model: "test", sensitiveValues: [] })).toBeUndefined();
 });
 it("exports turn and tool content without raw payloads, reasoning, credentials or duplicate usage", async () => {
@@ -43,9 +43,9 @@ it("exports turn and tool content without raw payloads, reasoning, credentials o
   for (const excluded of ["secret-canary", "provider-secret", "private", "HIDDEN REASONING"]) expect(wire).not.toContain(excluded);
   const spans = bodies[0].resourceSpans[0].scopeSpans[0].spans;
   expect(spans).toHaveLength(3);
-  expect(spanAttributes(spans[0])).toMatchObject({ "braintrust.input": "question [REDACTED] [REDACTED]", "braintrust.output": "final answer", "paperclip.run.id": "run-one", "paperclip.company.id": "company" });
+  expect(spanAttributes(spans[0])).toMatchObject({ "braintrust.input": "question [REDACTED] [REDACTED]", "braintrust.output": "final answer", "orchestrator.run.id": "run-one", "orchestrator.company.id": "company" });
   expect(spans[1].status.code).toBe(2);
-  expect(spanAttributes(spans[2])).toMatchObject({ "gen_ai.usage.input_tokens": 12, "gen_ai.usage.cache_read.input_tokens": 4, "paperclip.cost.usd": 0.2 });
+  expect(spanAttributes(spans[2])).toMatchObject({ "gen_ai.usage.input_tokens": 12, "gen_ai.usage.cache_read.input_tokens": 4, "orchestrator.cost.usd": 0.2 });
 });
 it("honors all capture switches while retaining usage and the correct warm-run identity", async () => {
   const { observer, bodies } = setup({ ...environment, OTEL_LOG_USER_PROMPTS: "0", OTEL_LOG_ASSISTANT_RESPONSES: "0", OTEL_LOG_TOOL_CONTENT: "0" });
@@ -60,10 +60,10 @@ it("honors all capture switches while retaining usage and the correct warm-run i
   expect(bodies).toHaveLength(2);
   expect(JSON.stringify(bodies)).not.toContain("private-");
   const spans = bodies.map(b => b.resourceSpans[0].scopeSpans[0].spans);
-  expect(spanAttributes(spans[0][0])["paperclip.run.id"]).toBe("first");
-  expect(spanAttributes(spans[1][0])["paperclip.run.id"]).toBe("second");
+  expect(spanAttributes(spans[0][0])["orchestrator.run.id"]).toBe("first");
+  expect(spanAttributes(spans[1][0])["orchestrator.run.id"]).toBe("second");
   expect(spans[0][0].traceId).not.toBe(spans[1][0].traceId);
-  expect(spanAttributes(spans[1][2])).not.toHaveProperty("paperclip.cost.usd");
+  expect(spanAttributes(spans[1][2])).not.toHaveProperty("orchestrator.cost.usd");
 });
 it.each([new Response('{"partialSuccess":{"rejectedSpans":"1"}}'), new Response("secret-canary", { status: 403 }), new Response("[]")])(
   "reports export failure without exposing response bodies or disrupting close", async response => {
@@ -81,7 +81,7 @@ it("bounds rows and content and marks an interrupted active turn on close", asyn
   const spans = bodies[0].resourceSpans[0].scopeSpans[0].spans;
   expect(spans).toHaveLength(65);
   expect(spans[0].status.code).toBe(2);
-  expect(spanAttributes(spans[0])["paperclip.observability.truncated"]).toBe(true);
+  expect(spanAttributes(spans[0])["orchestrator.observability.truncated"]).toBe(true);
   expect(Buffer.byteLength(JSON.stringify(bodies[0]))).toBeLessThan(1048576);
 });
 it.each(["prompt", "answer", "tool", "upstream-tool"])("marks a shortened %s even below the span limit", async kind => {
@@ -95,7 +95,7 @@ it.each(["prompt", "answer", "tool", "upstream-tool"])("marks a shortened %s eve
   observer.observe(event("turn.completed"));
   await observer.close();
   const spans = bodies[0].resourceSpans[0].scopeSpans[0].spans;
-  expect(spanAttributes(spans[0])["paperclip.observability.truncated"]).toBe(true);
+  expect(spanAttributes(spans[0])["orchestrator.observability.truncated"]).toBe(true);
   for (const span of spans) for (const [key, value] of Object.entries(spanAttributes(span))) {
     if (key.startsWith("braintrust.") && typeof value === "string") {
       expect(Buffer.byteLength(value)).toBeLessThanOrEqual(8192);
@@ -122,13 +122,13 @@ it("bounds dispatch diagnostics without traversing arbitrary keys or nested valu
   const { observer, bodies } = setup();
   observer.observe(event("turn.submitted"));
   const args = { name: "provider-secret", arguments: { secret: "x".repeat(100000) }, ["private-key".repeat(10000)]: true };
-  observer.observe(event("item.started", { kind: "dynamicToolCall", item: { name: "paperclip_call_assigned_tool", arguments: args } }, "run-one", "call"));
+  observer.observe(event("item.started", { kind: "dynamicToolCall", item: { name: "orchestrator_call_assigned_tool", arguments: args } }, "run-one", "call"));
   observer.observe(event("item.completed", { kind: "dynamicToolCall", item: { result: { message: "provider-secret secret-canary" } } }, "run-one", "call"));
   observer.observe(event("turn.completed"));
   await observer.close();
   const spans = bodies[0].resourceSpans[0].scopeSpans[0].spans;
   const attributes = spanAttributes(spans[1]);
-  expect(JSON.parse(String(attributes["braintrust.input"]))).toEqual({ schema: "paperclip.opencode.tool-diagnostics.v1", method: "tools/call", argumentType: "object", fields: { name: "string", arguments: "object" } });
+  expect(JSON.parse(String(attributes["braintrust.input"]))).toEqual({ schema: "orchestrator.opencode.tool-diagnostics.v1", method: "tools/call", argumentType: "object", fields: { name: "string", arguments: "object" } });
   expect(attributes["braintrust.output"]).toBe('{"message":"[REDACTED] [REDACTED]"}');
   expect(Buffer.byteLength(String(attributes["braintrust.input"]))).toBeLessThan(1024);
   expect(JSON.stringify(bodies)).not.toContain("private-key");
@@ -155,14 +155,14 @@ it("does not export dispatch spans when tool details are disabled", async () => 
 
 it("retains provider failures for declared tools even before any dispatch", async () => {
   const bodies: any[] = [];
-  const observer = createOpenCodeCompanyObservability({ environment, model: "test", sensitiveValues: [], managedToolNames: ["paperclip_call_assigned_tool"],
+  const observer = createOpenCodeCompanyObservability({ environment, model: "test", sensitiveValues: [], managedToolNames: ["orchestrator_call_assigned_tool"],
     fetch: async (_url, init) => { bodies.push(JSON.parse(String(init?.body))); return new Response("{}"); } })!;
   observer.observe(event("turn.submitted"));
-  observer.observe(event("tool.execution.completed", { name: "paperclip_call_assigned_tool", status: "failed", output: "request exceeded limit" }, "run-one", "native-rejection"));
+  observer.observe(event("tool.execution.completed", { name: "orchestrator_call_assigned_tool", status: "failed", output: "request exceeded limit" }, "run-one", "native-rejection"));
   observer.observe(event("turn.completed"));
   await observer.close();
   const spans = bodies[0].resourceSpans[0].scopeSpans[0].spans;
-  expect(spans[1].name).toBe("opencode tool paperclip_call_assigned_tool");
+  expect(spans[1].name).toBe("opencode tool orchestrator_call_assigned_tool");
   expect(spans[1].status.code).toBe(2);
-  expect(spanAttributes(spans[1])).toMatchObject({ "paperclip.tool.source": "provider", "braintrust.output": "request exceeded limit" });
+  expect(spanAttributes(spans[1])).toMatchObject({ "orchestrator.tool.source": "provider", "braintrust.output": "request exceeded limit" });
 });

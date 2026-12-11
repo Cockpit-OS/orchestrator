@@ -33,7 +33,7 @@ const envelope = createCodexTaskEnvelope({
 
 function completedResult(): PrpStructuredRunResult {
   return {
-    schema: "paperclip.run_result.v1",
+    schema: "orchestrator.run_result.v1",
     reportedWorkDisposition: "done",
     summary: "Created hello.txt.",
     completionClaim: {
@@ -115,8 +115,8 @@ class TraceConformanceDriver implements HarnessDriver {
       protocolVersion: CODEX_CODEX_PROTOCOL_VERSION,
       codexVersion: "trace-fixture",
       clientInfo: {
-        name: "paperclip-runner",
-        title: "Paperclip Runner",
+        name: "orchestrator-runner",
+        title: "Orchestrator Runner",
         version: "1.0.0",
       },
       model: "codex-fixture",
@@ -239,7 +239,7 @@ describe("Codex trace conformance", () => {
       import.meta.url,
     ));
     await expect(loadLiveConsoleConformanceFixture(fixturePath)).resolves.toMatchObject({
-      schema: "paperclip.runner.live-console.conformance.v1",
+      schema: "orchestrator.runner.live-console.conformance.v1",
       runtimeRequests: expect.arrayContaining([
         expect.objectContaining({ requestKind: "user_input" }),
       ]),

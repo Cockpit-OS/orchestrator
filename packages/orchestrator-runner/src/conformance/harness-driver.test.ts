@@ -17,7 +17,7 @@ describe("harness-driver conformance V1", () => {
       fixture,
     });
     expect(report).toMatchObject({
-      schema: "paperclip-runner/harness-driver-conformance-report/v1",
+      schema: "orchestrator-runner/harness-driver-conformance-report/v1",
       contractVersion: 1,
       eventCount: 7,
       semanticToolCallCount: 1,
@@ -85,7 +85,7 @@ describe("harness-driver conformance V1", () => {
       reason: "deterministic_active_turn_recovered_without_live_producer",
     });
     await expect(recovered.transcript?.()).resolves.toMatchObject({
-      schema: "paperclip-runner/harness-transcript/v1",
+      schema: "orchestrator-runner/harness-transcript/v1",
       complete: false,
       eventCount: 3,
       events: events.map((event) => expect.objectContaining({

@@ -32,7 +32,7 @@ import { OrchestratorRunnerToolAuthority } from "../services/native-runtime/orch
 import { finalizeNativeRun } from "../services/native-runtime/native-run-finalizer.js";
 import { idleWorkSnapshot } from "../services/task-admission.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_MILESTONE_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_MILESTONE_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("chat lifecycle milestone worker", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
@@ -204,7 +204,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const context = runValues().contextSnapshot;
     await db.insert(agentWakeupRequests).values({ id: wakeId, companyId: f.companyId, agentId: f.agentId,
       source: "on_demand", status: "queued",
-      payload: kind === "queued_comments" ? { _paperclipWakeContext: { wakeCommentIds: [f.commentId] } } : {},
+      payload: kind === "queued_comments" ? { _orchestratorWakeContext: { wakeCommentIds: [f.commentId] } } : {},
     });
     const seeded = await run(f, { status: "queued", runtimeMode: "legacy", wakeupRequestId: wakeId,
       contextSnapshot: kind === "ordinary" ? context : { ...context, wakeCommentIds: [f.commentId] },
@@ -286,7 +286,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const wakeId = randomUUID();
     await db.update(issueComments).set({ authorUserId: f.userId }).where(eq(issueComments.id, f.commentId));
     await db.insert(agentWakeupRequests).values({ id: wakeId, companyId: f.companyId, agentId: f.agentId,
-      source: "on_demand", status: "queued", payload: { issueId: f.issueId, _paperclipWakeContext: { wakeCommentIds: [f.commentId] } },
+      source: "on_demand", status: "queued", payload: { issueId: f.issueId, _orchestratorWakeContext: { wakeCommentIds: [f.commentId] } },
     });
     const seeded = await run(f, { status: "queued", runtimeMode: "legacy", wakeupRequestId: wakeId,
       contextSnapshot: { ...runValues().contextSnapshot, wakeCommentId: staleContext ? randomUUID() : f.commentId },
@@ -386,7 +386,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const contractId = randomUUID(), resultId = randomUUID();
     await db.insert(completionContracts).values({
       id: contractId, companyId: f.companyId, issueId: f.issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "phase6-v1", risk: "standard",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "phase6-v1", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { objective: "Respond to chat" }, canonicalSha256: "milestone-contract",
       createdByActorType: "system", createdByActorId: "test",

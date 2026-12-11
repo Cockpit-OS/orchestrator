@@ -28,7 +28,7 @@ const receipt = { provider: "acpx", providerDriver: "acpx_runtime", effectiveMod
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.admission.mockReturnValue(admission);
-  mocks.credentials.mockImplementation(async input => ({ environment: { ...input.environment, PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "fixture-managed-credential" }, home: "/selected/provider", credential: "fixture-managed-credential" }));
+  mocks.credentials.mockImplementation(async input => ({ environment: { ...input.environment, ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "fixture-managed-credential" }, home: "/selected/provider", credential: "fixture-managed-credential" }));
   mocks.turn.mockImplementation(() => ({ copyBack: mocks.copyBack, remove: mocks.remove }));
   mocks.probe.mockImplementation(async options => {
     roots.push(options.runtimeDirectory);
@@ -49,7 +49,7 @@ describe("Google Antigravity setup admission", () => {
       result: { code: "command_execution_failed", message: "failed to start ACPX provider: ACPX sidecar command session.open was rejected (retryable=false, classification=admission_installation)" } } });
     const result = antigravityConnectionProbeFailure("company-1", error);
     expect(result).toMatchObject({ status: "fail", checks: [{ code: "antigravity_installation_check_failed",
-      message: "Paperclip could not complete the local Google Antigravity installation check.", hint: expect.stringContaining("instance operator") }] });
+      message: "Orchestrator could not complete the local Google Antigravity installation check.", hint: expect.stringContaining("instance operator") }] });
     expect(mocks.warn).toHaveBeenCalledExactlyOnceWith({ companyId: "company-1", code: "antigravity_installation_check_failed",
       errorClass: "Error", commandCode: "command_execution_failed", classification: "admission_installation", retryable: false },
     "Antigravity installation check failed before account verification");
@@ -94,7 +94,7 @@ describe("Google Antigravity setup admission", () => {
       expect((await stat(root)).mode & 0o777).toBe(0o700);
       expect((await stat(options.transportOptions.acpxRuntimeDirectory)).mode & 0o777).toBe(0o700);
       expect(options).toMatchObject({ provider: "acpx", model, admissionOnly: true,
-        environment: { PATH: "/selected/bin", PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "fixture-managed-credential" },
+        environment: { PATH: "/selected/bin", ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "fixture-managed-credential" },
         transportOptions: { runnerBinary: "/owned/runnerd", acpxAgent: "antigravity", acpxCandidateAdmission: admission,
           acpxPermissionMode: "approve-reads", acpxPermissionModePinned: true } });
       expect(options.environment.GEMINI_API_KEY).toBeUndefined();
@@ -131,7 +131,7 @@ describe("Google Antigravity setup admission", () => {
     mocks.admission.mockReturnValue(undefined);
     await expect(testAntigravityConnection(context, model)).rejects.toThrow("not available for this company");
     await expect(testAntigravityConnection({ ...context, executionTarget: { kind: "remote" } as AdapterEnvironmentTestContext["executionTarget"] }, model))
-      .rejects.toThrow("requires the Paperclip host");
+      .rejects.toThrow("requires the Orchestrator host");
     expect(mocks.credentials).not.toHaveBeenCalled();
     expect(mocks.probe).not.toHaveBeenCalled();
   });

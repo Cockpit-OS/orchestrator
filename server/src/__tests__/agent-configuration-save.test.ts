@@ -34,8 +34,8 @@ describePostgres("agent configuration save latency", () => {
 
   beforeAll(async () => {
     home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-config-save-")));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "configuration-save-fixture");
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "configuration-save-fixture");
     database = await startEmbeddedPostgresTestDatabase("orchestrator-config-save-db-");
     db = createDb(database.connectionString);
   }, 90_000);
@@ -170,7 +170,7 @@ describePostgres("agent configuration save latency", () => {
   });
 
   it("profiles a save with controlled remote allocation latency", async () => {
-    const delayMs = Number(process.env.PAPERCLIP_CONFIG_SAVE_PROFILE_DELAY_MS ?? 50);
+    const delayMs = Number(process.env.ORCHESTRATOR_CONFIG_SAVE_PROFILE_DELAY_MS ?? 50);
     allocate.mockImplementation(async () => {
       await new Promise(resolve => setTimeout(resolve, delayMs));
       return { executionTarget: null, environmentName: "Delayed fixture computer", fallbackChecks: [], release };
@@ -178,7 +178,7 @@ describePostgres("agent configuration save latency", () => {
     const startedAt = performance.now();
     const response = await request(app).patch(`/api/agents/${agent.id}`).send({ runtimeConfig: { aiConnection: binding } });
     const elapsedMs = performance.now() - startedAt;
-    if (process.env.PAPERCLIP_CONFIG_SAVE_PROFILE_DELAY_MS) {
+    if (process.env.ORCHESTRATOR_CONFIG_SAVE_PROFILE_DELAY_MS) {
       process.stdout.write(`${JSON.stringify({ profile: "agent-configuration-save", remoteAllocationDelayMs: delayMs, elapsedMs,
         allocations: allocate.mock.calls.length, probes: probe.mock.calls.length, status: response.status })}\n`);
     }

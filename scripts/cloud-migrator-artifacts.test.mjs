@@ -121,7 +121,7 @@ test("real npm ci installs the new pair from pinned archives with an empty cache
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}`;
   for (const name of ["db", "shared"]) lock.packages[`node_modules/@cockpit-orchestrator/${name}`].resolved = `${base}/${name}.tgz`;
-  writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "paperclip-migrator-install-root", version: "0.0.0", private: true, dependencies: { "@cockpit-orchestrator/db": versionFor(sha) } }));
+  writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "orchestrator-migrator-install-root", version: "0.0.0", private: true, dependencies: { "@cockpit-orchestrator/db": versionFor(sha) } }));
   writeFileSync(path.join(dir, "package-lock.json"), JSON.stringify(lock));
   await promisify(execFile)("npm", ["ci", "--update-notifier=false", "--ignore-scripts", "--no-audit", "--no-fund", "--registry", base, "--cache", path.join(dir, "empty-cache")], { cwd: dir, timeout: 60_000 });
   assert.deepEqual(requests.sort(), ["/db.tgz", "/shared.tgz"]);
@@ -130,7 +130,7 @@ test("real npm ci installs the new pair from pinned archives with an empty cache
 
 test("AWS trust is master-only and publication policy cannot overwrite objects", () => {
   const read = (name) => JSON.parse(readFileSync(new URL(`../.github/cloud-migrator-deploy/${name}.json`, import.meta.url)));
-  assert.equal(read("trust-policy").Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"], "repo:paperclipai/paperclip:ref:refs/heads/master");
+  assert.equal(read("trust-policy").Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"], "repo:Cockpit-OS/orchestrator:ref:refs/heads/master");
   const policy = read("upload-policy").Statement;
   assert.deepEqual(policy.map((s) => s.Action), ["s3:PutObject", "s3:ListBucket"]);
   assert.equal(policy[0].Condition.StringEquals["s3:if-none-match"], "*");

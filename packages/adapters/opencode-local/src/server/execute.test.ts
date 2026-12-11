@@ -66,7 +66,7 @@ describe("OpenCode local skill injection", () => {
       },
       context: {
         conversationMode: true,
-        paperclipTaskMarkdown: directive,
+        orchestratorTaskMarkdown: directive,
         paperclipWake: {
           reason: "issue_commented", issue: { id: "chat-1", status: "in_progress", workMode: "planning" },
           interactionKind: "request_confirmation", interactionStatus: "accepted",
@@ -113,7 +113,7 @@ describe("OpenCode local skill injection", () => {
     const configuredHome = path.join(root, "configured-home");
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "opencode");
-    const skillSource = await createSkillDir(path.join(root, "runtime-skills"), "paperclip");
+    const skillSource = await createSkillDir(path.join(root, "runtime-skills"), "orchestrator");
     await fs.mkdir(workspace, { recursive: true });
     await fs.writeFile(commandPath, "#!/bin/sh\nexit 0\n", "utf8");
     await fs.chmod(commandPath, 0o755);
@@ -153,12 +153,12 @@ describe("OpenCode local skill injection", () => {
             HOME: configuredHome,
             OPENCODE_ALLOW_ALL_MODELS: "1",
           },
-          paperclipRuntimeSkills: [{
-            key: "paperclipai/paperclip/paperclip",
-            runtimeName: "paperclip",
+          orchestratorRuntimeSkills: [{
+            key: "cockpit-os/orchestrator/orchestrator",
+            runtimeName: "orchestrator",
             source: skillSource,
           }],
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -166,10 +166,10 @@ describe("OpenCode local skill injection", () => {
       });
 
       expect(result.exitCode).toBe(0);
-      const installedSkill = path.join(configuredHome, ".claude", "skills", "paperclip");
+      const installedSkill = path.join(configuredHome, ".claude", "skills", "orchestrator");
       expect((await fs.lstat(installedSkill)).isSymbolicLink()).toBe(true);
       expect(await fs.realpath(installedSkill)).toBe(await fs.realpath(skillSource));
-      await expect(fs.lstat(path.join(processHome, ".claude", "skills", "paperclip"))).rejects.toThrow();
+      await expect(fs.lstat(path.join(processHome, ".claude", "skills", "orchestrator"))).rejects.toThrow();
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;

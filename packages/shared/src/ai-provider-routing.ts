@@ -131,7 +131,7 @@ export function aiRoutingModel(
   model: string,
 ): string {
   if (!model || (harness !== "opencode_local" && !(harness === "pi_local" && route.kind === "openrouter"))) return model;
-  const prefix = route.kind === "openrouter" ? "openrouter" : "paperclip";
+  const prefix = route.kind === "openrouter" ? "openrouter" : "orchestrator";
   return model.startsWith(`${prefix}/`) ? model : `${prefix}/${model}`;
 }
 

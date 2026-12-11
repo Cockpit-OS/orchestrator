@@ -10,7 +10,7 @@ export async function seedBoundChatAuthorization(db: Db) {
     commentId = randomUUID(), deliveryId = randomUUID();
   const provider = "slack", userId = "prepared-chat-user";
   const binding = { companyId, agentId, issueId, runId };
-  const context = { source: "chat:slack", paperclipHarnessCheckedOut: true,
+  const context = { source: "chat:slack", orchestratorHarnessCheckedOut: true,
     wakeCommentIds: [commentId] };
   await db
     .insert(companies)
@@ -130,7 +130,7 @@ export async function seedBoundChatAuthorization(db: Db) {
       companyId,
       endpointId,
       principalId,
-      paperclipUserId: userId,
+      orchestratorUserId: userId,
       status: "linked",
     });
   await db

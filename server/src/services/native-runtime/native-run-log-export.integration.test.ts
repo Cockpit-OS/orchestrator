@@ -33,8 +33,8 @@ import { createHeartbeatRunOutput } from "../heartbeat/run-output.js";
 import { createAgentIdentityRedactor } from "../agent-identity-redaction.js";
 import { ObjectJournalConflictError } from "../object-byte-journal.js";
 
-const url = resolveExternalTestDatabaseUrl("PAPERCLIP_RUN_EVIDENCE_MIGRATION_DATABASE_URL");
-const endpoint = process.env.PAPERCLIP_LOG_TEST_S3_ENDPOINT;
+const url = resolveExternalTestDatabaseUrl("ORCHESTRATOR_RUN_EVIDENCE_MIGRATION_DATABASE_URL");
+const endpoint = process.env.ORCHESTRATOR_LOG_TEST_S3_ENDPOINT;
 describe.skipIf(!url || !endpoint)("native run log source recovery", () => {
   const schema = `native_log_${randomUUID().replaceAll("-", "")}`,
     bucket = `pc-native-log-${randomUUID()}`;
@@ -246,7 +246,7 @@ describe.skipIf(!url || !endpoint)("native run log source recovery", () => {
       priority: 0,
       eventType: "auth.credentials.updated",
       payload: {
-        schema: "paperclip.auth.credentials.updated.v1",
+        schema: "orchestrator.auth.credentials.updated.v1",
         provider: "codex",
         bindingId: "test-auth",
         revision: 1,
@@ -365,7 +365,7 @@ describe.skipIf(!url || !endpoint)("native run log source recovery", () => {
     expect((await b.read(h)).content.trim().split("\n")).toHaveLength(1);
   });
   it("redacts the existing agent identity and registered secrets before publishing recovered native output", async () => {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "e".repeat(64));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "e".repeat(64));
     const f = await fixture();
     const keys = generateKeyPairSync("ed25519"),
       privateKeyPem = keys.privateKey.export({ type: "pkcs8", format: "pem" }).toString();

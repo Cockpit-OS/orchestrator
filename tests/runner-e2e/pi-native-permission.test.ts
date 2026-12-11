@@ -8,7 +8,7 @@ function evidence(adapter = "acpx-runtime") {
   return [wrap("runtime_request.created", 1, { request: { requestId: "permission", turnId: "turn", type: "permission", status: "pending", details: { toolCallId: "pi-tool-1" },
     origin: { adapter, provider: "pi", method: "session/request_permission" }, choices: [{ key: "decline" }] } }),
   wrap("runtime_request.resolved", 2, { requestId: "permission", turnId: "turn", action: "decline" }),
-  wrap("tool.execution.completed", 3, { schema: "paperclip.tool.execution.v1", executionId: "pi-tool-1", transport: "builtin", operation: "edit", name: "write", status: "failed", target: identity.target, output: "Pi operation was denied or cancelled" })];
+  wrap("tool.execution.completed", 3, { schema: "orchestrator.tool.execution.v1", executionId: "pi-tool-1", transport: "builtin", operation: "edit", name: "write", status: "failed", target: identity.target, output: "Pi operation was denied or cancelled" })];
 }
 it("requires the actual correlated durable browser denial and native tool failure", () => {
   expect(piPermissionRequests(evidence(), "run")).toHaveLength(1);

@@ -50,7 +50,7 @@ describeEmbeddedPostgres("unread steered messages", () => {
     const agentId = randomUUID();
     const runId = randomUUID();
     const prefix = `S${companyId.replaceAll("-", "").slice(0, 6)}`;
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: prefix, requireBoardApprovalForNewAgents: false });
+    await db.insert(companies).values({ id: companyId, name: "Orchestrator", issuePrefix: prefix, requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({
       id: agentId, companyId, name: "Codex", role: "engineer", status: "running",
       adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {},

@@ -2,7 +2,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import type { ValidateFunction } from "ajv/dist/2020.js";
 
 import {
-  PAPERCLIP_SEMANTIC_ACTION_CATALOG,
+  ORCHESTRATOR_SEMANTIC_ACTION_CATALOG,
   orchestratorSemanticAction,
 } from "../catalog/semantic-action-catalog.js";
 import type {
@@ -109,7 +109,7 @@ export class OrchestratorSemanticDispatcher {
       allowUnionTypes: true,
       strict: true,
     });
-    for (const descriptor of PAPERCLIP_SEMANTIC_ACTION_CATALOG) {
+    for (const descriptor of ORCHESTRATOR_SEMANTIC_ACTION_CATALOG) {
       this.#inputValidators.set(
         descriptor.operationId,
         ajv.compile(descriptor.inputSchema),
@@ -525,7 +525,7 @@ export class OrchestratorSemanticDispatcher {
     context: OrchestratorSemanticRunContext,
     placement: OrchestratorSemanticActionDescriptor["placement"],
   ): void {
-    for (const descriptor of PAPERCLIP_SEMANTIC_ACTION_CATALOG) {
+    for (const descriptor of ORCHESTRATOR_SEMANTIC_ACTION_CATALOG) {
       if (
         descriptor.placement !== placement ||
         !this.#boundOperationIds.has(descriptor.operationId)
@@ -740,7 +740,7 @@ export class OrchestratorSemanticDispatcher {
     this.#recordSequence += 1;
     this.#authorizationRecords.push(
       deepFreeze({
-        schema: "paperclip.semantic-authorization-record.v1",
+        schema: "orchestrator.semantic-authorization-record.v1",
         id: `semantic_auth:${String(this.#recordSequence).padStart(8, "0")}`,
         runId: context.runId,
         companyId: context.companyId,

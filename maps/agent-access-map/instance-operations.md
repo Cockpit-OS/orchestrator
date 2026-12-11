@@ -140,7 +140,7 @@ It permits saved overrides of Cloud-disabled experimental defaults. Cloud-enable
 features remain true on every managed stack, including staging, and the settings
 service rejects attempts to disable them with 403 before saving.
 This exception requires a managed instance
-and a provisioner-supplied `*.staging.paperclip.app` primary hostname; request
+and a provisioner-supplied `*.staging.orchestrator.app` primary hostname; request
 headers do not establish staging. Ordinary board members and agents still cannot
 mutate instance settings. Only an explicit feature allowlist is editable on staging. Cloud
 owner-admin elevation and managed-sandbox execution policy remain managed, and
@@ -256,7 +256,7 @@ Verification: `not-run` — Inspect setup identity/path and repeat reuse on an o
 
 Gaps: Source-checkout setup, different platforms, remote Cursor, provider execution, and published-package acceptance remain separate scopes. Local fixture materialization does not establish remote model readiness.
 
-Antigravity addition (2026-10-28): `paperclipai runtime setup antigravity` stages
+Antigravity addition (2026-10-28): `cockpit-orchestrator runtime setup antigravity` stages
 the verified official and patched two-executable closures on macOS ARM64. The
 operator-only authority above is unchanged. The native profile remains pending
 at API, driver, sidecar and Rust admission; a company grant cannot enable it.

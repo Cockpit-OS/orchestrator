@@ -72,8 +72,8 @@ export function registerDeferredReceiptWork(
               eq(agentWakeupRequests.reason, "task_retry"),
               sql`${agentWakeupRequests.payload}->'queuedCommentInterrupt' is not null`,
               sql`${agentWakeupRequests.payload}->'executionWait' is not null`,
-              sql`jsonb_typeof(${agentWakeupRequests.payload}#>'{_paperclipWakeContext,wakeCommentIds}') = 'array'
-                and ${agentWakeupRequests.payload}#>'{_paperclipWakeContext,wakeCommentIds}' <> '[]'::jsonb`,
+              sql`jsonb_typeof(${agentWakeupRequests.payload}#>'{_orchestratorWakeContext,wakeCommentIds}') = 'array'
+                and ${agentWakeupRequests.payload}#>'{_orchestratorWakeContext,wakeCommentIds}' <> '[]'::jsonb`,
               sql`${agentWakeupRequests.payload}->>'mutation' = 'interaction'`,
               dependencyResolvedWakePayloadSql,
               sql`exists (select 1 from heartbeat_runs r where r.company_id = ${agentWakeupRequests.companyId}

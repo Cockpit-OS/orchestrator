@@ -72,7 +72,7 @@ export function prepareCursorCloudRuntime(input: {
     finally { rmSync(pending, { force: true }); }
   };
   savePrivate(capabilityPath, capability);
-  const socketRoot = `/tmp/paperclip-cloud-${createHash("sha256").update(input.root).digest("hex").slice(0, 24)}`;
+  const socketRoot = `/tmp/orchestrator-cloud-${createHash("sha256").update(input.root).digest("hex").slice(0, 24)}`;
   if (!existsSync(socketRoot)) mkdirSync(socketRoot, { mode: 0o700 });
   privateDirectory(socketRoot);
   const socketPath = join(socketRoot, "mcp.sock");
@@ -107,8 +107,8 @@ export function prepareCursorCloudRuntime(input: {
   };
   const unregister = () => { release?.(); release = undefined; };
   return { register, unregister, archiveCheckpoint, environment: { ...input.environment,
-    PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT: artifactRoot, PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH: configPath, PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath,
-    PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN: capability.token, PAPERCLIP_CURSOR_CLOUD_RELAY_URL: url,
-    PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(capability.expiresAt),
+    ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT: artifactRoot, ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH: configPath, ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath,
+    ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN: capability.token, ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL: url,
+    ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(capability.expiresAt),
   } };
 }

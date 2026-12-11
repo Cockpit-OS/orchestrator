@@ -43,10 +43,10 @@ async function request<T>(state: Pick<State, "apiBase">, method: string, path: s
   const response = await fetch(state.apiBase + "/api" + path, { method,
     headers: { Authorization: `Bearer ${credential.token}`, "Content-Type": "application/json", Accept: "application/json", Origin: state.apiBase },
     body: body === undefined ? undefined : JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(25_000) });
-  if (!response.ok) throw new Error(`Paperclip returned HTTP ${response.status}; the sample remains recorded`);
+  if (!response.ok) throw new Error(`Orchestrator returned HTTP ${response.status}; the sample remains recorded`);
   if (response.status === 204) return undefined as T;
-  if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("Paperclip did not return protocol JSON");
-  const reader = response.body?.getReader(); if (!reader) throw new Error("Empty Paperclip response");
+  if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("Orchestrator did not return protocol JSON");
+  const reader = response.body?.getReader(); if (!reader) throw new Error("Empty Orchestrator response");
   const chunks: Uint8Array[] = []; let bytes = 0;
   for (;;) {
     const { value, done } = await reader.read(); if (done) break;
@@ -154,7 +154,7 @@ async function tick(state: State, stop = false) {
   if (creating && !state.stopped && !expired && scheduledHour && creating.slot === hour && healthy) {
     const title = `Muse qualification sample ${creating.slot}`;
     const issue = await request<{ id: string; createdAt: string }>(state, "POST", `/companies/${state.companyId}/issues`, {
-      title, description: `Unattended personal Muse receiver qualification, sample ${creating.slot}. Save a short Markdown task document with key report explaining which sample arrived and that it was received through the installed Paperclip receiver. Use only Paperclip task tools; no external service or unrelated changes. Complete this task through the native runner after saving the document.`,
+      title, description: `Unattended personal Muse receiver qualification, sample ${creating.slot}. Save a short Markdown task document with key report explaining which sample arrived and that it was received through the installed Orchestrator receiver. Use only Orchestrator task tools; no external service or unrelated changes. Complete this task through the native runner after saving the document.`,
       status: "todo", assigneeAgentId: state.agentId, idempotencyKey: `muse-qualification:${state.qualificationId}:${creating.slot}`,
     });
     creating.issueId = issue.id; creating.queuedAt = issue.createdAt; await save(state);

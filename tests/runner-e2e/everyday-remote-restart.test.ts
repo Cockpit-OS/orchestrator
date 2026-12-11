@@ -35,7 +35,7 @@ function fixture() {
   const final = { observedAt: "2026-10-22T00:02:00.000Z", run: finished, events: projectRemoteRestartEvents(finished, finalRows),
     operations: [{ companyId: "company", heartbeatRunId: "run", issueId: "task", executionWorkspaceId: "workspace",
       phase: "workspace_finalize", status: "succeeded" }], scheduledRetry: null as unknown, recoveryActions: [] as Record<string, unknown>[] };
-  const outage: ControllerOutageReceipt = { schema: "paperclip.e2e.controller-outage/v1", requestId: "story-test",
+  const outage: ControllerOutageReceipt = { schema: "orchestrator.e2e.controller-outage/v1", requestId: "story-test",
     signal: "SIGKILL", holdMs: 1000, previousPid: 100, replacementPid: 200,
     startedAt: "2026-10-22T00:00:00.000Z", stoppedAfterMs: 100, cacheDiscarded: true,
     replacementStartedAfterMs: 1100, readyAfterMs: 4000,

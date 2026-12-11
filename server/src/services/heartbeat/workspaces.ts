@@ -99,13 +99,13 @@ import {
 
 const execFile = promisify(execFileCallback);
 
-const REPO_ONLY_CWD_SENTINEL = "/__paperclip_repo_only__";
+const REPO_ONLY_CWD_SENTINEL = "/__orchestrator_repo_only__";
 
 
 export const WORKSPACE_VALIDATION_FAILURE_CODE = "workspace_validation_failed";
 
 const GITHUB_PR_WORKFLOW_SKILL_KEY =
-  "paperclipai/bundled/software-development/github-pr-workflow";
+  "cockpit-orchestrator/bundled/software-development/github-pr-workflow";
 
 const GITHUB_PR_WORKFLOW_SKILL_SLUG = "github-pr-workflow";
 
@@ -566,7 +566,7 @@ export async function prepareProjectRepositoryWorkspaces(input: {
   const active = new Set(results.map((repo) => path.basename(repo.cwd)));
   for (const entry of await fs.readdir(root)) {
     if (active.has(entry) || entry.startsWith("task-repo-") || entry.includes(".clone-")) continue;
-    const retained = path.join(input.cwd, ".paperclip-runtime", "detached-repositories", randomUUID());
+    const retained = path.join(input.cwd, ".orchestrator-runtime", "detached-repositories", randomUUID());
     const linked = await readLinkedNestedCheckout(path.join(root, entry)).catch(() => null);
     await fs.mkdir(path.dirname(retained), { recursive: true });
     await fs.rename(path.join(root, entry), retained);
@@ -1427,7 +1427,7 @@ export function buildAnchorFallbackWorkspaceNotes(input: {
 
 /**
  * Build the plural workspace list that a run exposes to the agent through the
- * `PAPERCLIP_WORKSPACES_JSON` environment variable. The list joins the anchor
+ * `ORCHESTRATOR_WORKSPACES_JSON` environment variable. The list joins the anchor
  * project's alternative workspace rows with the read-only referenced (mentioned)
  * project workspaces, so every execution target receives the referenced project
  * paths through the same channel the run already uses for the anchor project.
@@ -1483,7 +1483,7 @@ export function prioritizeProjectWorkspaceCandidatesForRun<
  * the anchor project's workspace exactly as before — the referenced set is inert.
  */
 export const MULTI_PROJECT_WORKSPACE_SYNC_ENV =
-  "PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC";
+  "ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC";
 
 /**
  * True when an environment value explicitly turns a flag off. An unset value is
@@ -1536,7 +1536,7 @@ export function isRemoteExecutionEnvironmentDriver(
  * runs no referenced-project authorization or staging and reverts to the remote drop path.
  */
 export const MULTI_PROJECT_WORKSPACE_SYNC_REMOTE_ENV =
-  "PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE";
+  "ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE";
 
 export function isMultiProjectWorkspaceSyncRemoteEnabled(
   env: Record<string, string | undefined> = process.env,
@@ -2104,19 +2104,19 @@ export function resolveRuntimeSessionParamsForWorkspace(input: {
 
 const SESSION_AI_CREDENTIAL_IDENTITY_KEY = "paperclipAiCredentialIdentity";
 
-const SESSION_CONFIGURED_MODEL_KEY = "__paperclipConfiguredModel";
+const SESSION_CONFIGURED_MODEL_KEY = "__orchestratorConfiguredModel";
 
-const SESSION_CONFIG_FINGERPRINT_KEY = "__paperclipConfigFingerprint";
+const SESSION_CONFIG_FINGERPRINT_KEY = "__orchestratorConfigFingerprint";
 
 const SESSION_CONFIG_FINGERPRINT_VERSION_KEY =
-  "__paperclipConfigFingerprintVersion";
+  "__orchestratorConfigFingerprintVersion";
 
-const SESSION_CONFIG_CATEGORIES_KEY = "__paperclipConfigCategories";
+const SESSION_CONFIG_CATEGORIES_KEY = "__orchestratorConfigCategories";
 
 const SESSION_CONFIG_CATEGORY_FINGERPRINTS_KEY =
-  "__paperclipConfigCategoryFingerprints";
+  "__orchestratorConfigCategoryFingerprints";
 
-const PAPERCLIP_SESSION_METADATA_KEYS = new Set([
+const ORCHESTRATOR_SESSION_METADATA_KEYS = new Set([
   SESSION_AI_CREDENTIAL_IDENTITY_KEY,
   SESSION_CONFIGURED_MODEL_KEY,
   SESSION_CONFIG_FINGERPRINT_KEY,
@@ -2619,7 +2619,7 @@ export function buildWorkspaceConfigFreshnessOperation(
       previousWorkspaceId: input.previousWorkspaceId,
       activeWorkspaceId: input.activeWorkspaceId,
     },
-    system: `[paperclip] ${(input.workspaceReused && input.decision.action === "replace"
+    system: `[orchestrator] ${(input.workspaceReused && input.decision.action === "replace"
       ? "reused execution workspace" : workspaceConfigFreshnessActionLabel(input.decision.action))} after config freshness check${categorySummary}: ${reasonSummary}\n`,
   };
 }
@@ -2882,8 +2882,8 @@ export async function buildEffectiveRunSessionConfigMetadata(input: {
       ? { key: skill.key, runtimeName: skill.runtimeName, versionId: skill.versionId }
       : entry;
   }) : value;
-  if (effectiveAdapterConfig.paperclipRuntimeSkills !== undefined) {
-    effectiveAdapterConfig.paperclipRuntimeSkills = versionedSkills(effectiveAdapterConfig.paperclipRuntimeSkills);
+  if (effectiveAdapterConfig.orchestratorRuntimeSkills !== undefined) {
+    effectiveAdapterConfig.orchestratorRuntimeSkills = versionedSkills(effectiveAdapterConfig.orchestratorRuntimeSkills);
   }
   const categoryValues = buildSessionConfigCategoryValues({
     adapterType: input.adapterType,
@@ -3216,7 +3216,7 @@ export function stripOrchestratorSessionMetadataFromSessionParams(
 ) {
   if (!sessionParams) return null;
   const next = { ...sessionParams };
-  for (const key of PAPERCLIP_SESSION_METADATA_KEYS) {
+  for (const key of ORCHESTRATOR_SESSION_METADATA_KEYS) {
     delete next[key];
   }
   return next;

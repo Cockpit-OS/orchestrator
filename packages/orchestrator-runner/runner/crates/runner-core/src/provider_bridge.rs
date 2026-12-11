@@ -50,8 +50,8 @@ const TOOL_INPUT_SCHEMA_HINT: &str = "Invalid tool arguments. The tool was not e
 // This is a provider presentation table. Authorization, event receipts and
 // replay still use the persisted operation ids.
 const COMPLETION_TOOL_ALIASES: [(&str, &str); 2] = [
-    ("paperclip_finish", "orchestrator_finish"),
-    ("paperclip_block", "orchestrator_block"),
+    ("orchestrator_finish", "orchestrator_finish"),
+    ("orchestrator_block", "orchestrator_block"),
 ];
 
 pub(crate) fn provider_completion_tool_name(operation_id: &str) -> Option<&'static str> {
@@ -71,7 +71,7 @@ pub(crate) fn durable_completion_tool_name(provider_name: &str) -> Option<&'stat
 pub(crate) fn managed_instruction_skill_prefix(runtime_context: &Value) -> &'static str {
     match runtime_context.pointer("/prompt/revision").and_then(Value::as_str) {
         Some("orchestrator-execution.v10") => "orchestrator-instructions",
-        _ => "paperclip-instructions",
+        _ => "orchestrator-instructions",
     }
 }
 
@@ -96,8 +96,8 @@ impl AuthorizedTool {
             || self.operation_id == "set_task_monitor"
         {
             description
-                .replace("paperclip_finish", "the advertised completion tool")
-                .replace("paperclip_block", "the advertised blocker tool")
+                .replace("orchestrator_finish", "the advertised completion tool")
+                .replace("orchestrator_block", "the advertised blocker tool")
         } else {
             description
         }
@@ -296,8 +296,8 @@ impl ProviderBridgeError {
 
     fn input_schema_validation(operation_id: &str, input: &Value) -> Self {
         let safe_provider_message = match operation_id {
-            "paperclip_finish" => Some(COMPLETION_INPUT_SCHEMA_HINT),
-            "paperclip_block" => Some(BLOCK_INPUT_SCHEMA_HINT),
+            "orchestrator_finish" => Some(COMPLETION_INPUT_SCHEMA_HINT),
+            "orchestrator_block" => Some(BLOCK_INPUT_SCHEMA_HINT),
             "request_human_input" => {
                 Some(match input.get("interactionKind").and_then(Value::as_str) {
                     Some("confirmation" | "checkbox") => APPROVAL_INPUT_SCHEMA_HINT,
@@ -731,7 +731,7 @@ impl ProviderToolBridge {
         }
         if matches!(
             operation_id.as_str(),
-            "paperclip_finish" | "paperclip_block"
+            "orchestrator_finish" | "orchestrator_block"
         ) && input
             .get("summary")
             .and_then(Value::as_str)
@@ -887,7 +887,7 @@ impl ProviderToolBridge {
         })?;
         let response = semantic_response_value(&result)?;
         if !result.is_error {
-            // Paperclip semantic dispatchers return an authoritative envelope;
+            // Orchestrator semantic dispatchers return an authoritative envelope;
             // provider contracts describe the operation-specific value inside
             // `result`. Direct values remain valid for compatibility with v1
             // peers that do not wrap their semantic result.
@@ -1139,7 +1139,7 @@ fn validate_tool_result_contract(
     })?;
     let response = semantic_response_value(result)?;
     if !result.is_error {
-        // Paperclip semantic dispatchers return an authoritative envelope;
+        // Orchestrator semantic dispatchers return an authoritative envelope;
         // provider contracts describe the operation-specific value inside
         // `result`. Direct values remain valid for compatibility with v1
         // peers that do not wrap their semantic result.
@@ -1602,8 +1602,8 @@ mod tests {
                 "properties": {
                     "description": {
                         "description": "An Orchestrator search term",
-                        "const": "Paperclip",
-                        "default": { "description": "Paperclip" }
+                        "const": "Orchestrator",
+                        "default": { "description": "Orchestrator" }
                     }
                 }
             }),
@@ -1614,15 +1614,15 @@ mod tests {
         let schema = tool.provider_input_schema();
         let field = &schema["properties"]["description"];
         assert_eq!(field["description"], "An Orchestrator search term");
-        assert_eq!(field["const"], "Paperclip");
-        assert_eq!(field["default"]["description"], "Paperclip");
+        assert_eq!(field["const"], "Orchestrator");
+        assert_eq!(field["default"]["description"], "Orchestrator");
         assert_eq!(authorized_tool_catalog_digest(std::slice::from_ref(&tool)).unwrap(), digest);
         let external = AuthorizedTool {
             operation_id: "customer_tool".to_owned(),
-            description: "Paperclip AI is the customer name.".to_owned(),
+            description: "Orchestrator AI is the customer name.".to_owned(),
             ..tool
         };
-        assert_eq!(external.provider_description(), "Paperclip AI is the customer name.");
+        assert_eq!(external.provider_description(), "Orchestrator AI is the customer name.");
         assert_eq!(external.provider_input_schema(), external.input_schema);
     }
     use super::*;
@@ -1630,7 +1630,7 @@ mod tests {
 
     fn completion_bridge() -> ProviderToolBridge {
         let operation = AuthorizedTool {
-            operation_id: "paperclip_finish".to_owned(),
+            operation_id: "orchestrator_finish".to_owned(),
             version: 1,
             description: "Report the completed turn.".to_owned(),
             input_schema: json!({
@@ -1659,7 +1659,7 @@ mod tests {
         within_limit
             .begin_call(
                 "call-within-limit".to_owned(),
-                "paperclip_finish".to_owned(),
+                "orchestrator_finish".to_owned(),
                 json!({"summary": "🛰".repeat(MAX_COMPLETION_SUMMARY_CHARS)}),
             )
             .unwrap();
@@ -1668,7 +1668,7 @@ mod tests {
         let error = over_limit
             .begin_call(
                 "call-over-limit".to_owned(),
-                "paperclip_finish".to_owned(),
+                "orchestrator_finish".to_owned(),
                 json!({"summary": "🛰".repeat(MAX_COMPLETION_SUMMARY_CHARS + 1)}),
             )
             .expect_err("an over-limit completion summary must fail before durable emission");
@@ -1685,7 +1685,7 @@ mod tests {
         let error = bridge
             .begin_call(
                 "bad-summary".to_owned(),
-                "paperclip_finish".to_owned(),
+                "orchestrator_finish".to_owned(),
                 json!({"summary": {"PRIVATE_FIELD": "PRIVATE_VALUE"}}),
             )
             .unwrap_err();
@@ -1697,7 +1697,7 @@ mod tests {
         bridge
             .begin_call(
                 "corrected-summary".to_owned(),
-                "paperclip_finish".to_owned(),
+                "orchestrator_finish".to_owned(),
                 json!({"summary": "Saved the requested output."}),
             )
             .unwrap();
@@ -1709,7 +1709,7 @@ mod tests {
         let error = bridge
             .begin_call(
                 "missing-summary".to_owned(),
-                "paperclip_finish".to_owned(),
+                "orchestrator_finish".to_owned(),
                 json!({}),
             )
             .unwrap_err();
@@ -1723,7 +1723,7 @@ mod tests {
             "c": {"type": "string"}, "d": {"type": "string"},
         }});
         let validator = jsonschema::validator_for(&schema).unwrap();
-        let error = ProviderBridgeError::input_schema_validation("paperclip_finish", &json!({}))
+        let error = ProviderBridgeError::input_schema_validation("orchestrator_finish", &json!({}))
             .with_schema_locations(&validator, &json!({"a": 1, "b": 2, "c": 3, "d": 4}));
         assert_eq!(
             error
@@ -2284,7 +2284,7 @@ mod tests {
         bridge
             .begin_call(
                 "stuck-call".to_owned(),
-                "paperclip_finish".to_owned(),
+                "orchestrator_finish".to_owned(),
                 json!({"summary": "private summary text"}),
             )
             .unwrap();
@@ -2294,14 +2294,14 @@ mod tests {
             .expect_err("a pending call blocks the next turn")
             .to_string();
         assert!(message.contains("tool calls are active"));
-        assert!(message.contains("pending: 1 [paperclip_finish:stuck-call]"));
+        assert!(message.contains("pending: 1 [orchestrator_finish:stuck-call]"));
         assert!(message.contains("completed: 0"));
         assert!(!message.contains("private summary text"));
 
         bridge
             .apply_result(ToolResult {
                 call_id: "stuck-call".to_owned(),
-                operation_id: "paperclip_finish".to_owned(),
+                operation_id: "orchestrator_finish".to_owned(),
                 result: json!({"ok": true}),
                 is_error: false,
             })
@@ -2311,7 +2311,7 @@ mod tests {
             .expect_err("an unsettled completed call blocks the next turn")
             .to_string();
         assert!(message.contains("pending: 0;"));
-        assert!(message.contains("completed: 1 [paperclip_finish:stuck-call]"));
+        assert!(message.contains("completed: 1 [orchestrator_finish:stuck-call]"));
 
         bridge.settle_turn("provider_turn_terminated").unwrap();
         bridge

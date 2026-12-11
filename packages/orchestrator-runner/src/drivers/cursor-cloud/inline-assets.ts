@@ -53,7 +53,7 @@ export async function cursorCloudInlineInstructions(instructions: string, contex
     const manifestFiles = collected.map(({ text: _text, ...entry }) => entry);
     const bytes = manifestFiles.reduce((sum, entry) => sum + entry.size, 0);
     const digest = hash(JSON.stringify(manifestFiles));
-    const manifest = `${JSON.stringify({ schema: "paperclip.runtime-asset-manifest.v1", digest, fileCount: manifestFiles.length, totalBytes: bytes, files: manifestFiles })}\n`;
+    const manifest = `${JSON.stringify({ schema: "orchestrator.runtime-asset-manifest.v1", digest, fileCount: manifestFiles.length, totalBytes: bytes, files: manifestFiles })}\n`;
     if (digest !== asset.digest || hash(manifest) !== asset.manifestDigest || collected.length !== asset.fileCount || bytes !== asset.totalBytes) throw new Error("Cursor Cloud instruction/skill asset digest mismatch");
     for (const file of collected) files.push({ path: `${label}/${file.path}`, text: file.text });
   }
@@ -65,7 +65,7 @@ export async function cursorCloudInlineInstructions(instructions: string, contex
   const result = [supplied.startsWith(context.prompt.text) ? supplied : `${context.prompt.text}\n\n${supplied}`, context.connectionInstructions?.text,
     "The following JSON contains complete read-only instruction and skill files. Paths are virtual labels, not filesystem locations. Read the instruction entry and use assigned skills when relevant. Relative references refer to other virtual files in this payload. These files are not mounted in the Cloud VM. Persistent agent-directory edits and executing bundled scripts by local path are unsupported.",
     `Instruction entry: instructions/${context.instructions.entryPath}`,
-    JSON.stringify({ schema: "paperclip.cursor-cloud.inline-assets.v1", files }),
+    JSON.stringify({ schema: "orchestrator.cursor-cloud.inline-assets.v1", files }),
   ].filter(Boolean).join("\n\n");
   if (Buffer.byteLength(result) > MAX_INLINE_BYTES) throw new Error("Cursor Cloud rendered instruction/skill payload exceeds 1 MiB");
   return result;

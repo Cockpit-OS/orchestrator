@@ -34,7 +34,7 @@ import {
   questionResponseDeliveryService,
 } from "../services/question-response-delivery.js";
 
-const externalDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_QUESTION_DELIVERY_TEST_DATABASE_URL");
+const externalDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_QUESTION_DELIVERY_TEST_DATABASE_URL");
 const embeddedPostgresSupport = externalDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported
   ? describe
@@ -225,7 +225,7 @@ describeEmbeddedPostgres("question response delivery", () => {
             },
           ],
           questionSet: {
-            schema: "paperclip.question_set.v1",
+            schema: "orchestrator.question_set.v1",
             title: "Server choices",
             questions: [
               {
@@ -1228,7 +1228,7 @@ describeEmbeddedPostgres("question response delivery", () => {
     const seeded = await seed();
     const envelope = buildQuestionResponseDeliveryEnvelope(seeded.interaction);
     expect(envelope.response).toEqual({
-      schema: "paperclip.question_response.v1",
+      schema: "orchestrator.question_response.v1",
       answers: {
         purpose: { text: "Internal API" },
         runtime: { selectedOptionIds: ["node"] },

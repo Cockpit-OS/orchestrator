@@ -21,10 +21,10 @@ import {
 } from "./helpers/embedded-postgres.js";
 
 vi.hoisted(() => {
-  process.env.PAPERCLIP_HOME = "/tmp/paperclip-test-home";
-  process.env.PAPERCLIP_INSTANCE_ID = "vitest";
-  process.env.PAPERCLIP_LOG_DIR = "/tmp/paperclip-test-home/logs";
-  process.env.PAPERCLIP_IN_WORKTREE = "false";
+  process.env.ORCHESTRATOR_HOME = "/tmp/orchestrator-test-home";
+  process.env.ORCHESTRATOR_INSTANCE_ID = "vitest";
+  process.env.ORCHESTRATOR_LOG_DIR = "/tmp/orchestrator-test-home/logs";
+  process.env.ORCHESTRATOR_IN_WORKTREE = "false";
 });
 
 const embeddedPostgresSupport = await getEmbeddedPostgresTestSupport();
@@ -33,8 +33,8 @@ const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : 
 type Db = ReturnType<typeof createDb>;
 
 async function createApp(db: Db, companyId: string, userId: string) {
-  process.env.PAPERCLIP_LOG_DIR = "/tmp/paperclip-test-home/logs";
-  process.env.PAPERCLIP_IN_WORKTREE = "false";
+  process.env.ORCHESTRATOR_LOG_DIR = "/tmp/orchestrator-test-home/logs";
+  process.env.ORCHESTRATOR_IN_WORKTREE = "false";
   const { accessRoutes } = await import("../routes/access.js");
   const app = express();
   app.use(express.json());

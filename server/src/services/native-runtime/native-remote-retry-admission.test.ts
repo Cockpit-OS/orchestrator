@@ -58,7 +58,7 @@ describeEmbeddedPostgres("remote native retry execution admission", () => {
     await authority.flushCheckpoint();
     await authority.stop();
     const classic = remotePreparedWorkspace();
-    const remote = { schema: "paperclip.remote-workspace-run.v1", workspaceId: classic.workspaceId,
+    const remote = { schema: "orchestrator.remote-workspace-run.v1", workspaceId: classic.workspaceId,
       leaseId: classic.leaseId, providerLeaseId: classic.providerLeaseId, remoteCwd: classic.remoteCwd,
       epoch: 1, state: "prepared", snapshotId: null };
     const checkpoint = { backendKind: "acpx", driverKind: "acpx_runtime", sessionId: "provider-session",
@@ -421,14 +421,14 @@ describeEmbeddedPostgres("remote native retry execution admission", () => {
     const [issue] = await f.db.select().from(issues).where(eq(issues.id, f.issueId));
     const [contract] = await f.db.select().from(completionContracts).where(eq(completionContracts.issueId, f.issueId));
     const execution: NativeExecutionInputV1 = {
-      schema: "paperclip.native-execution-input.v1",
+      schema: "orchestrator.native-execution-input.v1",
       binding: { companyId: f.companyId, runId: f.runId, issueId: f.issueId, agentId: f.agentId, executionWorkspaceId: f.runId },
       provider: { kind: "codex", model: "gpt-5.6-luna" },
       task: { identifier: issue.identifier!, title: issue.title, description: null, prompt: "Continue retained work.", workMode: "standard" },
       workspace: { cwd: environment.current.runtimeRoot, repoUrl: null, repoRef: null, branchName: null },
       session: { normalizedSessionId: f.native.normalizedSessionId, driverKind: "codex_app_server", protocolVersion: 1,
         lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
-      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
         contract: buildNativeCompletionContract(issue, { revision: contract.revision }) },
       interactionResponses: [], credentialBindings: [],
     };

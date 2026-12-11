@@ -44,7 +44,7 @@ describe.skipIf(!support.supported)("sandbox provider schema reads", () => {
     try {
       const value = await operation();
       capture.flush();
-      const entries = events.filter(event => event.event === "paperclip.test_db_response_capture.entry.v1");
+      const entries = events.filter(event => event.event === "orchestrator.test_db_response_capture.entry.v1");
       return { value, bytes: entries.reduce((sum, entry) => sum + Number(entry.responseValueBytes), 0),
         calls: entries.reduce((sum, entry) => sum + Number(entry.calls), 0) };
     } finally { capture.flush(); }

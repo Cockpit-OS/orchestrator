@@ -237,7 +237,7 @@ describeEmbeddedPostgres("native Codex server vertical slice", () => {
       resultJson: {
         nativeRunner: {
           result: {
-            schema: "paperclip.run_result.v1",
+            schema: "orchestrator.run_result.v1",
             completionClaim: {
               contractRevision: "1",
               objectiveSatisfied: true,
@@ -251,7 +251,7 @@ describeEmbeddedPostgres("native Codex server vertical slice", () => {
         },
       },
     });
-    expect(logs.join("\n")).not.toContain("PAPERCLIP_RUNNER_BOOTSTRAP_TICKET");
+    expect(logs.join("\n")).not.toContain("ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET");
 
     const [persistedResult] = await db
       .select()

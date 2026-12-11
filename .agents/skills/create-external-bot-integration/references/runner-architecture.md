@@ -9,7 +9,7 @@
 - [Recovery needs identity evidence, not merely a reachable process](#recovery-needs-identity-evidence-not-merely-a-reachable-process)
 - [Revocation and native powers are different boundaries](#revocation-and-native-powers-are-different-boundaries)
 - [Files and commands are a separate capability decision](#files-and-commands-are-a-separate-capability-decision)
-- [Orchestrator implementation anchors](#paperclip-implementation-anchors)
+- [Orchestrator implementation anchors](#orchestrator-implementation-anchors)
 
 ## Separate the bot, connection, controller, and workspace
 
@@ -17,13 +17,13 @@
 External provider
   Bot: reasoning, native browser/computer/apps, private memory
            | authenticated tools / signed wake events
-Paperclip control plane
+Orchestrator control plane
   MCP + OAuth + pairing + durable mailbox + operation broker
            | authenticated Runner protocol
 Managed execution environment (Cloud)
   Rust Runner: assignment lifecycle, catalog validation, durable receipts
            | semantic tool requests / correlated results
-Paperclip authority services
+Orchestrator authority services
   Task/company permissions, mutations, app gateway, result finalization
 ```
 
@@ -189,7 +189,7 @@ workspace access. The first Dot Cloud release intentionally offered none.
 When the release includes workspace tools:
 
 - Resolve paths within the admitted workspace; reject traversal, absolute paths,
-  symlinks/escapes, and Orchestrator instance state such as `.paperclip`.
+  symlinks/escapes, and Orchestrator instance state such as `.orchestrator`.
 - Check reads, writes, API downloads, uploads, and artifact publication. A generic
   `call_api` path must not bypass attachment/workspace grants.
 - Serialize optimistic hash checks with writes. Two concurrent writes must not

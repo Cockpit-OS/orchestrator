@@ -49,7 +49,7 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
     const connects = record.endpoint.provider === "slack" ? await slackIdentityLinks.listConnects(record.endpoint) : [];
     const connectByPrincipal = new Map(connects.map((row) => [row.principalId, new Date(row.lastConnectAt).toISOString()]));
     const userIds = links.flatMap((link) =>
-      link.paperclipUserId ? [link.paperclipUserId] : [],
+      link.orchestratorUserId ? [link.orchestratorUserId] : [],
     );
     const users = userIds.length
       ? await db
@@ -68,8 +68,8 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
     const userById = new Map(users.map((user) => [user.id, user]));
     return principals.map((principal) => {
       const link = linkByPrincipal.get(principal.id);
-      const user = link?.paperclipUserId
-        ? userById.get(link.paperclipUserId)
+      const user = link?.orchestratorUserId
+        ? userById.get(link.orchestratorUserId)
         : null;
       return {
         id: link?.id ?? principal.id,
@@ -80,9 +80,9 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
         externalDetail: principal.handle
           ? `@${principal.handle.replace(/^@/, "")}`
           : principal.externalId,
-        paperclipUserId: link?.paperclipUserId ?? null,
-        paperclipUserLabel: user?.name ?? user?.email ?? null,
-        paperclipUserImage: user?.image ?? null,
+        orchestratorUserId: link?.orchestratorUserId ?? null,
+        orchestratorUserLabel: user?.name ?? user?.email ?? null,
+        orchestratorUserImage: user?.image ?? null,
         status: link?.status ?? "pending",
         lastConnectAt: connectByPrincipal.get(principal.id) ?? null,
       };
@@ -151,7 +151,7 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
         .onConflictDoUpdate({
           target: [chatIdentityLinks.endpointId, chatIdentityLinks.principalId],
           set: {
-            paperclipUserId: null,
+            orchestratorUserId: null,
             status: "pending",
             confirmationTokenHash: tokenHash,
             expiresAt,
@@ -230,7 +230,7 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
     };
   }
 
-  async function confirmIdentityLink(token: string, paperclipUserId: string) {
+  async function confirmIdentityLink(token: string, orchestratorUserId: string) {
     const tokenHash = createHash("sha256").update(token).digest("hex");
     const link = await db
       .select()
@@ -286,7 +286,7 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
           and(
             eq(companyMemberships.companyId, currentLink.companyId),
             eq(companyMemberships.principalType, "user"),
-            eq(companyMemberships.principalId, paperclipUserId),
+            eq(companyMemberships.principalId, orchestratorUserId),
           ),
         )
         .for("update")
@@ -299,7 +299,7 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
       const conflictingLink = await tx
         .select({
           id: chatIdentityLinks.id,
-          paperclipUserId: chatIdentityLinks.paperclipUserId,
+          orchestratorUserId: chatIdentityLinks.orchestratorUserId,
         })
         .from(chatIdentityLinks)
         .where(
@@ -307,7 +307,7 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
             eq(chatIdentityLinks.companyId, link.companyId),
             eq(chatIdentityLinks.principalId, link.principalId),
             eq(chatIdentityLinks.status, "linked"),
-            ne(chatIdentityLinks.paperclipUserId, paperclipUserId),
+            ne(chatIdentityLinks.orchestratorUserId, orchestratorUserId),
           ),
         )
         .limit(1)
@@ -324,7 +324,7 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
       const confirmedLink = await tx
         .update(chatIdentityLinks)
         .set({
-          paperclipUserId,
+          orchestratorUserId,
           status: "linked",
           confirmationTokenHash: null,
           confirmedAt: now,
@@ -378,7 +378,7 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
       return tx
         .update(chatIdentityLinks)
         .set({
-          paperclipUserId: null,
+          orchestratorUserId: null,
           status: "revoked",
           confirmationTokenHash: null,
           revokedAt: new Date(),

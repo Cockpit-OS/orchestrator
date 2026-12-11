@@ -39,8 +39,8 @@ function app(tenant = false) {
 }
 beforeEach(() => {
   vi.resetAllMocks(); resetCloudControlReplayFenceForTests();
-  vi.stubEnv("PAPERCLIP_CLOUD_STACK_ID", "stack-fixture");
-  vi.stubEnv("PAPERCLIP_CLOUD_RUNTIME_IDENTITY_JWKS", JSON.stringify({ keys: [jwk] }));
+  vi.stubEnv("ORCHESTRATOR_CLOUD_STACK_ID", "stack-fixture");
+  vi.stubEnv("ORCHESTRATOR_CLOUD_RUNTIME_IDENTITY_JWKS", JSON.stringify({ keys: [jwk] }));
   prepare.mockResolvedValue({ attemptId, enrollmentReady: false, decisionSigningSecret: "fixture-original-key" });
 });
 afterEach(() => vi.unstubAllEnvs());

@@ -43,7 +43,7 @@ export async function handleServerRequest(
       rejected = true;
       throw error;
     } finally {
-      const correlation = request.paperclipTrace;
+      const correlation = request.orchestratorTrace;
       if (correlation !== undefined) {
         const emittedEventIds: string[] = [];
         for (
@@ -217,8 +217,8 @@ async function handleServerRequestBody(
               type: "inputText",
               text:
                 tool === CODEX_BLOCK_TOOL_NAME
-                  ? "paperclip_block requires reportedWorkDisposition=blocked."
-                  : "paperclip_finish accepts done, needs_review, or yielded with a response, monitor, handoff, or server-resolved workspace continuation.",
+                  ? "orchestrator_block requires reportedWorkDisposition=blocked."
+                  : "orchestrator_finish accepts done, needs_review, or yielded with a response, monitor, handoff, or server-resolved workspace continuation.",
             },
           ],
         };

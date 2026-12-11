@@ -226,9 +226,9 @@ type SlackCallbackInspection = {
 function slackCallbackObservationUrl(request: Request): string | null {
   const directUrl = canonicalCallbackUrl(request.url);
   if (!directUrl || !runtimeCanonicalOrigin()) return directUrl;
-  const hasCloudEvidence = request.headers.has("x-paperclip-cloud-forwarded-host");
-  const host = request.headers.get(hasCloudEvidence ? "x-paperclip-cloud-forwarded-host" : "x-forwarded-host")?.trim();
-  const protocol = request.headers.get(hasCloudEvidence ? "x-paperclip-cloud-forwarded-proto" : "x-forwarded-proto")?.trim();
+  const hasCloudEvidence = request.headers.has("x-orchestrator-cloud-forwarded-host");
+  const host = request.headers.get(hasCloudEvidence ? "x-orchestrator-cloud-forwarded-host" : "x-forwarded-host")?.trim();
+  const protocol = request.headers.get(hasCloudEvidence ? "x-orchestrator-cloud-forwarded-proto" : "x-forwarded-proto")?.trim();
   if (!host || /[\s/@\\?#,]/.test(host) || (protocol !== "https" && protocol !== "http")) return directUrl;
   try {
     const origin = new URL(`${protocol}://${host}`);

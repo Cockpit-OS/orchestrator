@@ -17,9 +17,9 @@ import { retryNativeWorkspaceExport } from "./native-workspace-export-retry.js";
 import { recordNativeFinalizationFailure } from "./native-run-finalizer.js";
 import { classifyNativeWorkspaceFailure } from "./native-workspace-failure.js";
 
-const enabled = process.env.PAPERCLIP_LIVE_EXPORT_RESUME === "1";
+const enabled = process.env.ORCHESTRATOR_LIVE_EXPORT_RESUME === "1";
 const describeLive = enabled ? describe : describe.skip;
-const image = process.env.PAPERCLIP_LIVE_EXPORT_RESUME_IMAGE ?? "";
+const image = process.env.ORCHESTRATOR_LIVE_EXPORT_RESUME_IMAGE ?? "";
 const quote = (s: string) => `'${s.replaceAll("'", "'\\''")}'`;
 
 describeLive("live Daytona export-resume failure recovery", () => {
@@ -106,7 +106,7 @@ describeLive("live Daytona export-resume failure recovery", () => {
     await db.insert(plugins).values({ id: ids.plugin, pluginKey: manifest.id, packageName: "@cockpit-orchestrator/plugin-daytona", version: manifest.version,
       apiVersion: 1, categories: ["automation"], manifestJson: manifest, status: "ready", installOrder: 1 });
     await db.insert(issues).values({ id: ids.issue, companyId: ids.company, title: "Preserved accepted result", status: "blocked", assigneeAgentId: ids.agent });
-    await db.insert(completionContracts).values({ id: ids.contract, companyId: ids.company, issueId: ids.issue, revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "live-test", risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal", contractJson: { objective: "Preserve saved work" }, canonicalSha256: digest, createdByActorType: "system", createdByActorId: "live-test" });
+    await db.insert(completionContracts).values({ id: ids.contract, companyId: ids.company, issueId: ids.issue, revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "live-test", risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal", contractJson: { objective: "Preserve saved work" }, canonicalSha256: digest, createdByActorType: "system", createdByActorId: "live-test" });
     await db.insert(heartbeatRuns).values({ id: ids.run, companyId: ids.company, agentId: ids.agent, status: "failed", runtimeMode: "native", nativeIssueId: ids.issue, nativePhase: "terminal_failure", completionContractId: ids.contract });
     await db.insert(nativeRunResults).values({ id: ids.result, companyId: ids.company, issueId: ids.issue, runId: ids.run, completionContractId: ids.contract, serverFingerprint: digest, schemaStatus: "accepted", resultJson: { work: "preserve saved work" }, canonicalSha256: digest });
     await db.insert(nativeRunFinalizations).values({ runId: ids.run, companyId: ids.company, issueId: ids.issue, phase: "terminal_failure", resultId: ids.result, failureCode: "native_workspace_sync_out_retry_exhausted" });
@@ -131,7 +131,7 @@ describeLive("live Daytona export-resume failure recovery", () => {
       expect(receipt.state).toBe("stopped");
       await db.update(environmentLeases).set({ status: "released", cleanupStatus: "success", releasedAt: new Date(),
         metadata: { ...metadata, remoteExecutionTermination: remoteTerminationReceipt(lease, receipt) } }).where(eq(environmentLeases.id, ids.lease));
-      await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v1", state: "prepared", descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null, workspaceId: randomUUID(), leaseId: ids.lease, providerLeaseId: lease.providerLeaseId, remoteCwd: metadata.remoteCwd, resourceDisposition: "destroy" } } }).where(eq(heartbeatRuns.id, ids.run));
+      await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v1", state: "prepared", descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null, workspaceId: randomUUID(), leaseId: ids.lease, providerLeaseId: lease.providerLeaseId, remoteCwd: metadata.remoteCwd, resourceDisposition: "destroy" } } }).where(eq(heartbeatRuns.id, ids.run));
     } catch (error) {
       evidence.setupFailure = { phase: setupPhase, errorType: (error as Error).name };
       throw new Error(`Live fixture setup failed at ${setupPhase}; provider details withheld`);
@@ -140,14 +140,14 @@ describeLive("live Daytona export-resume failure recovery", () => {
   afterAll(async () => {
     try {
       if (sandbox) {
-        if (sandbox.labels?.["paperclip-company-id"] !== ids.company || sandbox.labels?.["paperclip-environment-id"] !== ids.environment || sandbox.labels?.["paperclip-run-id"] !== ids.run) throw new Error("Fixture cleanup ownership mismatch");
+        if (sandbox.labels?.["orchestrator-company-id"] !== ids.company || sandbox.labels?.["orchestrator-environment-id"] !== ids.environment || sandbox.labels?.["orchestrator-run-id"] !== ids.run) throw new Error("Fixture cleanup ownership mismatch");
         await sandbox.delete(60);
         evidence.cleanupPassed = true;
       }
     } catch { throw new Error("Exact live fixture cleanup failed; provider details withheld"); }
     finally {
       if (temporary) await temporary.cleanup();
-      if (process.env.PAPERCLIP_EXPORT_RESUME_EVIDENCE_PATH) await writeFile(process.env.PAPERCLIP_EXPORT_RESUME_EVIDENCE_PATH, JSON.stringify(evidence, null, 2), { mode: 0o600 });
+      if (process.env.ORCHESTRATOR_EXPORT_RESUME_EVIDENCE_PATH) await writeFile(process.env.ORCHESTRATOR_EXPORT_RESUME_EVIDENCE_PATH, JSON.stringify(evidence, null, 2), { mode: 0o600 });
     }
   }, 90_000);
   it("stops after a failed probe, and recovers a failed stop through a fresh runtime", async () => {

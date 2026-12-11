@@ -27,7 +27,7 @@ on the issue-thread surface and the live loop.
 - Node.js 20 or newer and pnpm 9 or newer. This tutorial was verified with Node
   22.22.2 and pnpm 9.15.4.
 - No Rust toolchain for the fake-mode steps (steps 1–4). The optional live steps
-  (step 5) build the `paperclip-runnerd` binary and need a Rust toolchain and a
+  (step 5) build the `orchestrator-runnerd` binary and need a Rust toolchain and a
   locally authenticated Codex.
 - No network access after `pnpm install`.
 
@@ -70,7 +70,7 @@ Expected final line:
 Capability eval conformance passed: 106 cases across 16 groups.
 ```
 
-The report is written to `.paperclip-local/evidence/capability/eval-parity-report.{json,md}`.
+The report is written to `.orchestrator-local/evidence/capability/eval-parity-report.{json,md}`.
 It is generated on demand and is not committed; delete it before running
 `docs:validate`, or run validation first.
 
@@ -103,7 +103,7 @@ Open <http://127.0.0.1:4184/#/issue/hb-baseline?shot=thread-baseline>.
 
 You are looking at an Orchestrator issue thread, not a dashboard. The header carries
 three identity chips that stay visible in every mode — `Fake agent`,
-`In-process runner`, and `Mock Paperclip` — plus the mock issue identifier
+`In-process runner`, and `Mock Orchestrator` — plus the mock issue identifier
 (reserved `MCK-` prefix), status, priority, and the Scenario / Replay / Reset /
 Stop controls. The main column is one readable work thread; the Evidence panel is
 collapsed on the right.
@@ -147,7 +147,7 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner check:capability:ui
 ```
 
 The first writes 24 images — the twelve slugs at 1440×900 and 390×844 — to
-`.paperclip-local/evidence/capability/ui/`. Every mobile capture asserts no horizontal
+`.orchestrator-local/evidence/capability/ui/`. Every mobile capture asserts no horizontal
 scroll before the shot. The second re-records and confirms all 24 reproduce
 byte-for-byte, which is the property that makes the fake-mode matrix a stable
 acceptance artifact. Both modes render fixture time only, so a fresh checkout
@@ -156,7 +156,7 @@ reproduces the committed images exactly.
 ## 5. Optional: drive a real Codex turn (live mode)
 
 Live mode needs a Rust toolchain and a locally authenticated Codex. It starts a
-real `paperclip-runnerd` process and a real Codex app-server session; the
+real `orchestrator-runnerd` process and a real Codex app-server session; the
 package server owns the process, the tool loop, and the provider credential, and
 the browser receives none of them. **Skip this section if you do not have Codex
 installed** — nothing above depends on it.
@@ -168,7 +168,7 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner smoke:capability:ui
 ```
 
 This creates a session, runs live turns, and asserts the identity reads
-`Real Codex` / `Real runnerd` / `Mock Paperclip`, that a real tool call was
+`Real Codex` / `Real runnerd` / `Mock Orchestrator`, that a real tool call was
 recorded with its authorization record, that the control-plane-owned list is
 withheld from the agent, and that no credential appears in the view.
 
@@ -178,7 +178,7 @@ Capture the live browser frames (a real browser driving a real Codex turn):
 # Recorded evidence generation is deferred from this release.
 ```
 
-The frames land in `.paperclip-local/evidence/capability/ui-live/`. They are intentionally
+The frames land in `.orchestrator-local/evidence/capability/ui-live/`. They are intentionally
 **not** byte-stable — a real provider turn varies — so they are excluded from the
 determinism gate and are the mode that satisfies the final live acceptance
 criteria. A scripted (`mode=fake`) frame cannot.
@@ -191,7 +191,7 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:live-runner -- --j
 
 This checks a real semantic-tool mutation, a typed result, a same-thread second
 turn, process ownership and cleanup (`runnerExited`, `authorityCleared`), and —
-critically — `noRealPaperclipRequest` and `noPaperclipAuthorityInChild`.
+critically — `noRealOrchestratorRequest` and `noOrchestratorAuthorityInChild`.
 
 ## Reset, stop, replay, and cleanup
 

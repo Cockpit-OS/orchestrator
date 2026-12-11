@@ -798,7 +798,7 @@ impl SecureChannel {
         );
         let client_to_server = hmac_domain(
             auth_key,
-            "paperclip-runner-client-to-core-key-v1",
+            "orchestrator-runner-client-to-core-key-v1",
             &[&session_binding],
         );
         let server_to_client = hmac_domain(
@@ -1097,13 +1097,13 @@ impl AuthenticatedTransport {
             let signing_bytes = challenge_signing_bytes(&challenge);
             verify_hmac_hex(
                 &credential.auth_key,
-                "paperclip-runner-server-proof-v1",
+                "orchestrator-runner-server-proof-v1",
                 &[&signing_bytes],
                 &challenge.server_proof,
             )?;
             let client_proof = hex_encode(&hmac_domain(
                 &credential.auth_key,
-                "paperclip-runner-client-proof-v1",
+                "orchestrator-runner-client-proof-v1",
                 &[&signing_bytes, challenge.server_proof.as_bytes()],
             ));
             send_auth_response_plain(
@@ -2038,7 +2038,7 @@ mod tests {
         let signing = challenge_signing_bytes(&challenge);
         challenge.server_proof = hex_encode(&hmac_domain(
             &credential.auth_key,
-            "paperclip-runner-server-proof-v1",
+            "orchestrator-runner-server-proof-v1",
             &[&signing],
         ));
         send_plain(
@@ -2080,7 +2080,7 @@ mod tests {
             .to_owned();
         verify_hmac_hex(
             &credential.auth_key,
-            "paperclip-runner-client-proof-v1",
+            "orchestrator-runner-client-proof-v1",
             &[&signing, challenge.server_proof.as_bytes()],
             &client_proof,
         )
@@ -2743,7 +2743,7 @@ mod tests {
             let signing = challenge_signing_bytes(&challenge);
             challenge.server_proof = hex_encode(&hmac_domain(
                 &credential.auth_key,
-                "paperclip-runner-server-proof-v1",
+                "orchestrator-runner-server-proof-v1",
                 &[&signing],
             ));
             send_plain(
@@ -2780,7 +2780,7 @@ mod tests {
             let client_proof = response["payload"]["clientProof"].as_str().unwrap();
             verify_hmac_hex(
                 &credential.auth_key,
-                "paperclip-runner-client-proof-v1",
+                "orchestrator-runner-client-proof-v1",
                 &[&signing, challenge.server_proof.as_bytes()],
                 client_proof,
             )
@@ -2899,7 +2899,7 @@ mod tests {
         let mut config = config(port);
         config.max_runtime = Duration::from_secs(5);
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-runner-reconnect-fault-{}-{renewal_reply_lost}",
+            "orchestrator-runner-reconnect-fault-{}-{renewal_reply_lost}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&directory);

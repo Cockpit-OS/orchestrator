@@ -15,12 +15,12 @@ export async function createCloudWarmStandby(
   db: Db,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<CloudWarmStandby> {
-  const stackId = env.PAPERCLIP_CLOUD_STACK_ID?.trim();
+  const stackId = env.ORCHESTRATOR_CLOUD_STACK_ID?.trim();
   if (
-    env.PAPERCLIP_CLOUD_WARM_STANDBY !== "1"
+    env.ORCHESTRATOR_CLOUD_WARM_STANDBY !== "1"
     || !isCloudManagedInstance(env)
     || !stackId
-    || !env.PAPERCLIP_CLOUD_RUNTIME_IDENTITY_JWKS?.trim()
+    || !env.ORCHESTRATOR_CLOUD_RUNTIME_IDENTITY_JWKS?.trim()
     || getCloudRuntimeIdentity()
   ) return () => false;
 

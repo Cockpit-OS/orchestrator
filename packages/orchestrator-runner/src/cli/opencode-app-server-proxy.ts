@@ -53,7 +53,7 @@ let eventPump: Promise<void> | null = null;
 let cwd = "";
 let activeModel = "";
 let activeTurnId: string | null = null;
-let activeRunId = process.env.PAPERCLIP_RUN_ID ?? "runnerd-run";
+let activeRunId = process.env.ORCHESTRATOR_RUN_ID ?? "runnerd-run";
 // The contract the open session checks finish claims against. The launch
 // environment and the launch parameters can belong to different runs: runnerd
 // restores a saved session with its saved contract while its environment
@@ -84,9 +84,9 @@ function text(value: unknown, fallback = ""): string {
 }
 
 function runtimeDirectory(): string {
-  const configured = process.env.PAPERCLIP_OPENCODE_RUNTIME_DIR?.trim();
+  const configured = process.env.ORCHESTRATOR_OPENCODE_RUNTIME_DIR?.trim();
   if (!configured)
-    throw new Error("PAPERCLIP_OPENCODE_RUNTIME_DIR is required");
+    throw new Error("ORCHESTRATOR_OPENCODE_RUNTIME_DIR is required");
   return resolve(configured);
 }
 
@@ -107,7 +107,7 @@ async function open(
     ? params.dynamicTools.map(record)
     : [];
   const runtimeContextPath =
-    process.env.PAPERCLIP_NATIVE_RUNTIME_CONTEXT_PATH?.trim();
+    process.env.ORCHESTRATOR_NATIVE_RUNTIME_CONTEXT_PATH?.trim();
   const runtimeContext = runtimeContextPath
     ? parseNativeRuntimeContext(
         JSON.parse(readFileSync(runtimeContextPath, "utf8")),
@@ -116,7 +116,7 @@ async function open(
   driver = new OpenCodeServerDriver({
     model,
     permissionMode: parseOpenCodeProxyPermissionMode(
-      process.env.PAPERCLIP_OPENCODE_PERMISSION_MODE,
+      process.env.ORCHESTRATOR_OPENCODE_PERMISSION_MODE,
     ),
     command: launchBinding.command,
     commandFd: launchBinding.commandFd,
@@ -124,7 +124,7 @@ async function open(
     runtimeDirectory: runtimeDirectory(),
     environment: withoutAmbientOpenCodeCommand(process.env),
     runnerInstanceId:
-      process.env.PAPERCLIP_RUNNER_INSTANCE_ID ?? "orchestrator-runnerd-opencode",
+      process.env.ORCHESTRATOR_RUNNER_INSTANCE_ID ?? "orchestrator-runnerd-opencode",
     taskEnvelope: openCodeProxyTaskEnvelope(params),
     conversationMode:
       params.conversationMode === "prepared" ? "prepared" : "task",
@@ -159,7 +159,7 @@ async function open(
       providerSessionId: threadId,
       runId: activeRunId,
       normalizedSessionId:
-        process.env.PAPERCLIP_NORMALIZED_SESSION_ID ?? threadId,
+        process.env.ORCHESTRATOR_NORMALIZED_SESSION_ID ?? threadId,
       activeTurnId: null,
       lastSourceSequence: 0,
     };
@@ -171,7 +171,7 @@ async function open(
     session = await driver.openSession({
       runId: activeRunId,
       normalizedSessionId:
-        process.env.PAPERCLIP_NORMALIZED_SESSION_ID ?? `runnerd-${Date.now()}`,
+        process.env.ORCHESTRATOR_NORMALIZED_SESSION_ID ?? `runnerd-${Date.now()}`,
       workingDirectory: cwd,
     });
   }
@@ -251,7 +251,7 @@ async function pumpEvents(opened: HarnessSession): Promise<void> {
       }
     } else if (event.eventType === "run.result.proposed") {
       send({
-        method: "paperclip/runResult",
+        method: "orchestrator/runResult",
         params: {
           threadId: opened.ids().driverSessionId,
           turnId: event.turnId,
@@ -274,7 +274,7 @@ async function pumpEvents(opened: HarnessSession): Promise<void> {
       // proxy and runnerd will expire the still-pending canonical request.
       void (async () => {
         const controllerResponse = record(
-          await requestController("paperclip/runtimeRequest", {
+          await requestController("orchestrator/runtimeRequest", {
             request,
           }),
         );
@@ -316,7 +316,7 @@ async function pumpEvents(opened: HarnessSession): Promise<void> {
       activeTurnId = null;
     } else if (event.eventType === "harness.diagnostic") {
       if (payload.code === PROVIDER_PERFORMANCE_DIAGNOSTIC) {
-        send({method: "paperclip/providerPerformance", params: {
+        send({method: "orchestrator/providerPerformance", params: {
           threadId: opened.ids().driverSessionId, turnId: event.turnId,
           spans: parseProviderPerformanceSpans(payload, Date.now()),
         }});
@@ -360,14 +360,14 @@ async function handle(message: RpcMessage): Promise<void> {
     case "turn/start": {
       if (!session) throw new Error("OpenCode thread is not open");
       assertOpenCodeProxyCollaborationMode(params);
-      if (params.paperclipRunId !== undefined) {
-        const runId = params.paperclipRunId;
+      if (params.orchestratorRunId !== undefined) {
+        const runId = params.orchestratorRunId;
         if (typeof runId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(runId))
           throw new Error("Invalid Cockpit Orchestrator run identity");
         // Runnerd sends the attached run's contract with its run identity;
         // the launch parameters may still name an earlier run's contract,
         // even when the launch environment already names this run.
-        const contract = openCodeProxyCompletionContract(params.paperclipCompletionContract);
+        const contract = openCodeProxyCompletionContract(params.orchestratorCompletionContract);
         if (runId !== activeRunId
           || (contract !== undefined && !sameOpenCodeProxyCompletionContract(contract, activeCompletionContract))) {
           if (!session.attachRun) throw new Error("OpenCode run attachment unavailable");

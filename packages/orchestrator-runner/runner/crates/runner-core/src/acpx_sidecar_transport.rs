@@ -127,7 +127,7 @@ fn pi_credential_environment_keys(binding: Option<&str>) -> Result<Vec<String>, 
         return Err(invalid());
     }
     let value: Binding = serde_json::from_str(raw).map_err(|_| invalid())?;
-    if value.schema != "paperclip.acpx_credential_binding.v1"
+    if value.schema != "orchestrator.acpx_credential_binding.v1"
         || value.agent != "pi"
         || !is_stable_id(&value.session_id, SHORT_STABLE_ID_CHARS)
         || value.names.len() > 128
@@ -143,7 +143,7 @@ fn pi_credential_environment_keys(binding: Option<&str>) -> Result<Vec<String>, 
                 .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == b'_');
         // Match pi-provider-config.ts: prefixes such as LD_API_KEY are valid
         // credentials; only the reserved process controls are rejected.
-        let protected_name = (name.starts_with("PAPERCLIP_") && name != "PAPERCLIP_PI_PROVIDERS")
+        let protected_name = (name.starts_with("ORCHESTRATOR_") && name != "PAPERCLIP_PI_PROVIDERS")
             || name.starts_with("NODE_")
             || name.starts_with("NPM_")
             || matches!(
@@ -220,16 +220,16 @@ impl AcpxSidecarTransport {
             "codex" => &[
                 "OPENAI_API_KEY",
                 "CODEX_API_KEY",
-                "PAPERCLIP_AI_PROVIDER_KEY",
+                "ORCHESTRATOR_AI_PROVIDER_KEY",
             ],
-            "grok" => &["XAI_API_KEY", "PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET"],
+            "grok" => &["XAI_API_KEY", "ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET"],
             "pi" => &[],
             "cursor" => &["CURSOR_API_KEY", "CURSOR_AUTH_TOKEN"],
             "copilot" => &["COPILOT_GITHUB_TOKEN"],
             "kimi" => &["KIMI_API_KEY"],
             "antigravity" => &[
                 "GEMINI_API_KEY",
-                "PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET",
+                "ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET",
             ],
             _ => {
                 return Err(LocalRunnerError::invalid(
@@ -238,9 +238,9 @@ impl AcpxSidecarTransport {
             }
         };
         let mut keys = vec![
-            "PAPERCLIP_AGENT_KEY_ID",
-            "PAPERCLIP_AGENT_PUBLIC_KEY",
-            "PAPERCLIP_AGENT_PRIVATE_KEY",
+            "ORCHESTRATOR_AGENT_KEY_ID",
+            "ORCHESTRATOR_AGENT_PUBLIC_KEY",
+            "ORCHESTRATOR_AGENT_PRIVATE_KEY",
             "LANGUAGE",
             "SSL_CERT_FILE",
             "SSL_CERT_DIR",
@@ -254,21 +254,21 @@ impl AcpxSidecarTransport {
             "no_proxy",
             "all_proxy",
             "RUST_BACKTRACE",
-            "PAPERCLIP_NATIVE_MCP_NAME",
-            "PAPERCLIP_NATIVE_MCP_URL",
+            "ORCHESTRATOR_NATIVE_MCP_NAME",
+            "ORCHESTRATOR_NATIVE_MCP_URL",
             // The qualified sidecar configures the runner-owned gateway. Keep
             // its credential with the name/URL; unrelated secrets stay excluded.
-            "PAPERCLIP_NATIVE_MCP_TOKEN",
-            "PAPERCLIP_NATIVE_MCP_STDIO",
-            "PAPERCLIP_NATIVE_MCP_PROXY",
-            "PAPERCLIP_ACPX_BUILTIN_ROOT",
-            "PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT",
-            "PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST",
+            "ORCHESTRATOR_NATIVE_MCP_TOKEN",
+            "ORCHESTRATOR_NATIVE_MCP_STDIO",
+            "ORCHESTRATOR_NATIVE_MCP_PROXY",
+            "ORCHESTRATOR_ACPX_BUILTIN_ROOT",
+            "ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT",
+            "ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST",
         ];
         if matches!(agent, "pi" | "cursor" | "copilot" | "kimi" | "antigravity") {
             // Credential values alone are not proof of an explicit task binding.
             // The sidecar checks this controller-minted provider/session marker.
-            keys.push("PAPERCLIP_ACPX_CREDENTIAL_BINDING");
+            keys.push("ORCHESTRATOR_ACPX_CREDENTIAL_BINDING");
         }
         if agent == "claude" {
             keys.extend_from_slice(&[
@@ -277,7 +277,7 @@ impl AcpxSidecarTransport {
                 "ZDOTDIR",
                 "GH_CONFIG_DIR",
                 "ORCHESTRATOR_GITHUB_LAUNCHER_DIR",
-                "PAPERCLIP_GITHUB_LAUNCHER_DIR",
+                "ORCHESTRATOR_GITHUB_LAUNCHER_DIR",
                 "ANTHROPIC_BASE_URL",
                 "CLAUDE_CODE_ENABLE_TELEMETRY",
                 "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA",
@@ -320,7 +320,7 @@ impl AcpxSidecarTransport {
         }
         if agent == "codex" {
             keys.extend_from_slice(&[
-                "PAPERCLIP_OBSERVABILITY_CODEX_CONFIG",
+                "ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG",
                 "OTEL_EXPORTER_OTLP_LOGS_TIMEOUT",
                 "OTEL_EXPORTER_OTLP_TRACES_TIMEOUT",
                 "OTEL_EXPORTER_OTLP_LOGS_HEADERS",
@@ -329,7 +329,7 @@ impl AcpxSidecarTransport {
         }
         let pi_keys = if agent == "pi" {
             pi_credential_environment_keys(
-                std::env::var("PAPERCLIP_ACPX_CREDENTIAL_BINDING")
+                std::env::var("ORCHESTRATOR_ACPX_CREDENTIAL_BINDING")
                     .ok()
                     .as_deref(),
             )?
@@ -337,9 +337,9 @@ impl AcpxSidecarTransport {
             Vec::new()
         };
         keys.extend(pi_keys.iter().map(String::as_str));
-        if std::env::var("PAPERCLIP_RUNNER_HOME_MODE").as_deref() == Ok("preconfigured") {
+        if std::env::var("ORCHESTRATOR_RUNNER_HOME_MODE").as_deref() == Ok("preconfigured") {
             keys.extend_from_slice(&[
-                "PAPERCLIP_RUNNER_HOME_MODE",
+                "ORCHESTRATOR_RUNNER_HOME_MODE",
                 "ACPX_CLAUDE_INCLUDE_USER_SETTINGS",
                 "CODEX_HOME",
                 "CLAUDE_CONFIG_DIR",
@@ -348,9 +348,9 @@ impl AcpxSidecarTransport {
                 "XDG_CACHE_HOME",
             ]);
         }
-        if agent == "claude" && std::env::var_os("PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME").is_some()
+        if agent == "claude" && std::env::var_os("ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME").is_some()
         {
-            keys.push("PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME");
+            keys.push("ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME");
         }
         keys.extend_from_slice(credential_keys);
         // Pi owns a native distribution copy, including a pending refresh at
@@ -1235,17 +1235,17 @@ mod tests {
             "HOME",
             "LD_PRELOAD",
             "DYLD_INSERT_LIBRARIES",
-            "PAPERCLIP_NATIVE_MCP_TOKEN",
+            "ORCHESTRATOR_NATIVE_MCP_TOKEN",
             "INVALID-NAME",
         ] {
-            let binding = json!({"schema":"paperclip.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":[name]});
+            let binding = json!({"schema":"orchestrator.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":[name]});
             assert!(pi_credential_environment_keys(Some(&binding.to_string())).is_err());
         }
         for binding in [
             json!({"schema":"other", "agent":"pi", "sessionId":"session-1", "names":[]}),
-            json!({"schema":"paperclip.acpx_credential_binding.v1", "agent":"cursor", "sessionId":"session-1", "names":[]}),
-            json!({"schema":"paperclip.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":["MY_PI_KEY", "MY_PI_KEY"]}),
-            json!({"schema":"paperclip.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":[], "extra":true}),
+            json!({"schema":"orchestrator.acpx_credential_binding.v1", "agent":"cursor", "sessionId":"session-1", "names":[]}),
+            json!({"schema":"orchestrator.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":["MY_PI_KEY", "MY_PI_KEY"]}),
+            json!({"schema":"orchestrator.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":[], "extra":true}),
         ] {
             assert!(pi_credential_environment_keys(Some(&binding.to_string())).is_err());
         }
@@ -1260,7 +1260,7 @@ mod tests {
         )))
         .unwrap();
         for name in names {
-            let binding = json!({"schema":"paperclip.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":[name]});
+            let binding = json!({"schema":"orchestrator.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":[name]});
             assert!(pi_credential_environment_keys(Some(&binding.to_string())).is_err());
         }
     }
@@ -1268,7 +1268,7 @@ mod tests {
     #[test]
     fn pi_custom_credential_names_follow_the_controller_contract() {
         let names = vec!["LD_API_KEY", "DYLD_API_KEY", "MY_PI_SERVICE_KEY"];
-        let binding = json!({"schema":"paperclip.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":names});
+        let binding = json!({"schema":"orchestrator.acpx_credential_binding.v1", "agent":"pi", "sessionId":"session-1", "names":names});
         assert_eq!(
             pi_credential_environment_keys(Some(&binding.to_string())).unwrap(),
             names
@@ -1294,7 +1294,7 @@ mod tests {
     #[test]
     #[cfg(unix)]
     fn managed_claude_helpers_reach_the_sidecar_without_host_credentials() {
-        const CHILD: &str = "PAPERCLIP_TEST_MANAGED_HELPER_CHILD";
+        const CHILD: &str = "ORCHESTRATOR_TEST_MANAGED_HELPER_CHILD";
         if std::env::var_os(CHILD).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "acpx_sidecar_transport::tests::managed_claude_helpers_reach_the_sidecar_without_host_credentials"])
@@ -1410,7 +1410,7 @@ mod tests {
             provider_failure,
         };
         let cause = |category: &str| {
-            json!({ "schema": "paperclip.provider-failure.v1", "provider": "anthropic", "phase": "startup",
+            json!({ "schema": "orchestrator.provider-failure.v1", "provider": "anthropic", "phase": "startup",
                 "category": category, "message": "private-token-canary", "retryability": "unknown" })
         };
         for (category, expected) in [

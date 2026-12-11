@@ -1,7 +1,7 @@
 ---
 name: ramp
 description: Fetch and follow Ramp's published agent playbooks inside Orchestrator, with mandatory approval gates for spend, incorporation, cards, account setup, and other financial actions.
-key: paperclipai/optional/finance/ramp
+key: cockpit-orchestrator/optional/finance/ramp
 recommendedForRoles:
   - finance
   - operations

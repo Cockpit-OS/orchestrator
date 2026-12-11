@@ -65,7 +65,7 @@ fn bounded_turn_timing(response: &Value, elapsed: Duration) -> Value {
 }
 
 fn is_reserved_terminal_operation_id(operation_id: &str) -> bool {
-    matches!(operation_id, "paperclip_finish" | "paperclip_block")
+    matches!(operation_id, "orchestrator_finish" | "orchestrator_block")
 }
 use crate::stable_identity::{is_stable_id, DURABLE_STABLE_ID_CHARS};
 
@@ -911,7 +911,7 @@ fn validate_pending_runtime_requests(
             })
             || (input
                 && request.pointer("/input/schema").and_then(Value::as_str)
-                    != Some("paperclip.question_set.v1"))
+                    != Some("orchestrator.question_set.v1"))
             || (!input && request.get("input").is_some())
             || serde_json::to_vec(request).map_or(true, |bytes| bytes.len() > 256 * 1024)
         {
@@ -1890,7 +1890,7 @@ impl AcpxCommandExecutor {
         mut projection: Value,
     ) -> Result<CommandExecution, DurableRunnerError> {
         if projection.get("schema").and_then(Value::as_str)
-            != Some("paperclip.session_goal.snapshot.v1")
+            != Some("orchestrator.session_goal.snapshot.v1")
         {
             return Err(DurableRunnerError::invalid(
                 "ACPX returned an invalid goal snapshot",
@@ -3239,7 +3239,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-acpx-backend-{label}-{}-{nonce}",
+            "orchestrator-acpx-backend-{label}-{}-{nonce}",
             std::process::id()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -3343,7 +3343,7 @@ mod tests {
 
     fn pending_input_request(id: &str) -> Value {
         json!({"schema":"paperclip.runtime_request.v2","requestId":id,"requestKind":"runtime","type":"input","status":"pending",
-            "turnId":"turn-1","itemId":"item-1","prompt":"Choose","input":{"schema":"paperclip.question_set.v1","questions":[{"id":"q","prompt":"Choose","answerMode":"text","required":true}]},
+            "turnId":"turn-1","itemId":"item-1","prompt":"Choose","input":{"schema":"orchestrator.question_set.v1","questions":[{"id":"q","prompt":"Choose","answerMode":"text","required":true}]},
             "origin":{"adapter":"acpx-runtime-sidecar","provider":"cursor","method":"cursor/ask_question"}})
     }
 
@@ -4182,7 +4182,7 @@ mod tests {
                         entry
                             .file_name()
                             .to_string_lossy()
-                            .starts_with(".paperclip-verified-executable-")
+                            .starts_with(".orchestrator-verified-executable-")
                     })
                     .count()
             }

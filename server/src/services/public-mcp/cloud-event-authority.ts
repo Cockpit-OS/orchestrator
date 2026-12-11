@@ -11,7 +11,7 @@ export const cloudEventAuthoritySchema=z.object({token:z.string().min(1).max(240
 export type CloudEventAuthority=z.infer<typeof cloudEventAuthoritySchema>;
 export function currentTenantEventOrigin(config:PublicMcpConfig){
   const identity=getCloudRuntimeIdentity();
-  if(!identity||config.origin!==identity.canonicalOrigin||config.resource!==identity.canonicalOrigin+"/mcp/paperclip"||config.authorizationOrigin&&config.authorizationOrigin!==identity.canonicalOrigin)throw new McpEventError(-32602,"The hosted subscription authority changed.");
+  if(!identity||config.origin!==identity.canonicalOrigin||config.resource!==identity.canonicalOrigin+"/mcp/orchestrator"||config.authorizationOrigin&&config.authorizationOrigin!==identity.canonicalOrigin)throw new McpEventError(-32602,"The hosted subscription authority changed.");
   return identity;
 }
 export async function cloudEventValidationOrigin(db:Db,config:PublicMcpConfig,centralOrigin:string|undefined,authority:CloudEventAuthority){

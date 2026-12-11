@@ -481,7 +481,7 @@ export function companyArtifactsService(db: Db, storage?: StorageService) {
         const workProductBaseConditions: SQL[] = [
           eq(issueWorkProducts.companyId, companyId),
           eq(issueWorkProducts.type, "artifact"),
-          eq(issueWorkProducts.provider, "paperclip"),
+          eq(issueWorkProducts.provider, "orchestrator"),
           ...issueConditions,
         ];
         const workProductConditions: SQL[] = [...workProductBaseConditions];

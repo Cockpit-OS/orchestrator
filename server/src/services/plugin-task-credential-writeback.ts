@@ -69,7 +69,7 @@ export async function settlePluginTaskCredentialHandoff(
     throw new Error("Plugin task credential process termination is unconfirmed");
   }
   const binding = handoff.binding;
-  const home = await mkdtemp(join(await realpath(tmpdir()), "paperclip-task-credential-"));
+  const home = await mkdtemp(join(await realpath(tmpdir()), "orchestrator-task-credential-"));
   try {
     // Revocation or an explicit account replacement intentionally discards an old refresh.
     const account = async (database: Db) => {

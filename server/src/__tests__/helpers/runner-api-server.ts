@@ -31,7 +31,7 @@ export async function startRunnerApiTestServer(options: {
   const root = await mkdtemp(join(tmpdir(), "orchestrator-api-eval-"));
   const temporary = options.databaseUrl
     ? { connectionString: options.databaseUrl, cleanup: () => closeRegisteredClients(options.databaseUrl!, { scope: "database" }) }
-    : await startRecoveryPostgres("paperclip-api-eval-db-");
+    : await startRecoveryPostgres("orchestrator-api-eval-db-");
   if (options.databaseUrl) await applyPendingMigrations(options.databaseUrl);
   const db = createDb(temporary.connectionString);
   const storage = createStorageService(createLocalDiskStorageProvider(join(root, "storage")));
@@ -212,7 +212,7 @@ export async function startRunnerApiTestServer(options: {
     },
     async close() {
       runnerPrpWebSocketInternals.resetForTests();
-      await app.locals.paperclipShutdown();
+      await app.locals.orchestratorShutdown();
       for (const socket of sockets) socket.destroy();
       http.closeAllConnections();
       await new Promise<void>((resolve) => http.close(() => resolve()));

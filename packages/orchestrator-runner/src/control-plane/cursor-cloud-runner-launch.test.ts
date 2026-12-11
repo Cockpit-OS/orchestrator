@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { expect, it, vi } from "vitest";
 import { createRunnerdNativeSessionBackend } from "../backends/codex-native-backend.js";
 import type { NativeExecutionInputV5 } from "../contracts/native-execution.js";
-import { canonicalNativeRuntimeContextDigest, NATIVE_RUNTIME_ASSET_SCHEMA, PAPERCLIP_EXECUTION_PROMPT, PAPERCLIP_EXECUTION_PROMPT_REVISION, nativeRuntimePromptDigest } from "../contracts/runtime-context.js";
+import { canonicalNativeRuntimeContextDigest, NATIVE_RUNTIME_ASSET_SCHEMA, ORCHESTRATOR_EXECUTION_PROMPT, ORCHESTRATOR_EXECUTION_PROMPT_REVISION, nativeRuntimePromptDigest } from "../contracts/runtime-context.js";
 import { executeNativeSession } from "../native-session-runtime.js";
 import type { PrpEvent, PrpStructuredRunResult } from "../protocol/replay-contract.js";
 import type { DurablePrpControlPlane } from "./durable-prp-control-plane.js";
@@ -92,13 +92,13 @@ it("settles a create rejected during real-facade Stop before cold recovery and t
   const built = await readFile(proxyPath), firstLine = built.indexOf(10) + 1;
   await writeFile(proxyPath, Buffer.concat([built.subarray(0, firstLine), prelude, built.subarray(firstLine)]), { mode: 0o600 });
   await mkdir(runtime, { mode: 0o700 });
-  const cursorCloud = { schema: "paperclip.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
+  const cursorCloud = { schema: "orchestrator.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
   await writeFile(configPath, JSON.stringify({ ...cursorCloud, binding: { companyId: "company", agentId: "agent", issueId: "issue", normalizedSessionId } }), { mode: 0o600 });
   const identity = { runnerInstanceId: "runner-cloud-rejected", environmentLeaseId: "lease-cloud-rejected", runId: "00000000-0000-4000-8000-000000000781", normalizedSessionId, turnId: "turn-rejected", itemId: "item-rejected" };
-  const environment = { PATH: process.env.PATH, CURSOR_API_KEY: "synthetic-key", PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH: configPath,
-    PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"), PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath,
-    PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN: "synthetic-token", PAPERCLIP_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp",
-    PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000) };
+  const environment = { PATH: process.env.PATH, CURSOR_API_KEY: "synthetic-key", ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH: configPath,
+    ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"), ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath,
+    ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN: "synthetic-token", ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp",
+    ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000) };
   const options = { provider: "cursor_cloud" as const, cursorCloud, stateDirectory, runnerBinary: defaultCapabilityRunnerdBinary(), providerNodeCommand,
     cursorCloudProxyPath: proxyPath, cursorCloudProxySha256: `sha256:${createHash("sha256").update(await readFile(proxyPath)).digest("hex")}`,
     lifecyclePolicy: { mode: "per_turn" as const, idleTimeoutMs: null }, environment };
@@ -161,7 +161,7 @@ it("opens and closes the real Cloud facade without a provider prompt", async () 
   await writeFile(proxyPath, Buffer.concat([builtProxy.subarray(0, firstLine), guard, builtProxy.subarray(firstLine)]), { mode: 0o600 });
   await mkdir(runtime, { mode: 0o700 });
   const normalizedSessionId = "cloud-launch-session";
-  const cursorCloud = { schema: "paperclip.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
+  const cursorCloud = { schema: "orchestrator.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
   await writeFile(configPath, JSON.stringify({ ...cursorCloud, binding: { companyId: "company", agentId: "agent", issueId: "issue", normalizedSessionId } }), { mode: 0o600 });
   const bundle = createRunnerdCodexTransport({
     provider: "cursor_cloud", cursorCloud,
@@ -175,12 +175,12 @@ it("opens and closes the real Cloud facade without a provider prompt", async () 
     environment: {
       PATH: process.env.PATH,
       CURSOR_API_KEY: "synthetic-cloud-launch-key",
-      PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH: configPath,
-      PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"),
-      PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath,
-      PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN: "synthetic-cloud-relay-token",
-      PAPERCLIP_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp/native-runs/00000000-0000-4000-8000-000000000761",
-      PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000),
+      ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH: configPath,
+      ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"),
+      ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath,
+      ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN: "synthetic-cloud-relay-token",
+      ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp/native-runs/00000000-0000-4000-8000-000000000761",
+      ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000),
     },
   });
   try {
@@ -242,7 +242,7 @@ it("preserves native Cloud tool identity and redacted output through the real Ru
   await writeFile(proxyPath, Buffer.concat([builtProxy.subarray(0, firstLine), fixture, builtProxy.subarray(firstLine)]), { mode: 0o600 });
   await mkdir(runtime, { mode: 0o700 });
   const normalizedSessionId = "cloud-tool-facade-session";
-  const cursorCloud = { schema: "paperclip.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
+  const cursorCloud = { schema: "orchestrator.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
   await writeFile(configPath, JSON.stringify({ ...cursorCloud, binding: { companyId: "company", agentId: "agent", issueId: "issue", normalizedSessionId } }), { mode: 0o600 });
   let authority: DurablePrpControlPlane | undefined;
   const bundle = createRunnerdCodexTransport({
@@ -254,9 +254,9 @@ it("preserves native Cloud tool identity and redacted output through the real Ru
       runId: "00000000-0000-4000-8000-000000000762", normalizedSessionId, turnId: "turn-cloud-tool", itemId: "item-cloud-tool" },
     environment: {
       PATH: process.env.PATH, CURSOR_API_KEY: "synthetic-cloud-launch-key",
-      PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH: configPath, PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"),
-      PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath, PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN: "synthetic-cloud-relay-token",
-      PAPERCLIP_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp", PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000),
+      ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH: configPath, ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"),
+      ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath, ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN: "synthetic-cloud-relay-token",
+      ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp", ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000),
     },
     controlPlaneRegistration: async core => { authority = core; await core.start(); return { release: () => undefined }; },
   });
@@ -313,7 +313,7 @@ async function cloudQuestionHandoff(terminalDelayMs: number, governed: boolean, 
         if (${planning}) {
           const body = JSON.parse(String(init.body));
           assert.equal(body.mode, 'agent');
-          const envelope = JSON.parse(body.prompt.text.split('\\n\\nPaperclip task:\\n').at(-1));
+          const envelope = JSON.parse(body.prompt.text.split('\\n\\nOrchestrator task:\\n').at(-1));
           assert.equal(envelope.executionMode, 'plan');
           assert.equal(envelope.task.workMode, 'planning');
           assert.equal(envelope.planningContext.baseRevisionId, 'plan-revision-3');
@@ -336,7 +336,7 @@ async function cloudQuestionHandoff(terminalDelayMs: number, governed: boolean, 
   await writeFile(proxyPath, Buffer.concat([builtProxy.subarray(0, firstLine), fixture, builtProxy.subarray(firstLine)]), { mode: 0o600 });
   await mkdir(runtime, { mode: 0o700 });
   const normalizedSessionId = "cloud-question-session";
-  const cursorCloud = { schema: "paperclip.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
+  const cursorCloud = { schema: "orchestrator.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
   await writeFile(configPath, JSON.stringify({ ...cursorCloud, binding: { companyId: "company", agentId: "agent", issueId: "issue", normalizedSessionId } }), { mode: 0o600 });
   let authority: DurablePrpControlPlane | undefined;
   const bundle = createRunnerdCodexTransport({
@@ -348,9 +348,9 @@ async function cloudQuestionHandoff(terminalDelayMs: number, governed: boolean, 
       runId: "00000000-0000-4000-8000-000000000763", normalizedSessionId, turnId: "turn-cloud-question", itemId: "item-cloud-question" },
     environment: {
       PATH: process.env.PATH, CURSOR_API_KEY: "synthetic-cloud-launch-key",
-      PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH: configPath, PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"),
-      PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath, PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN: "synthetic-cloud-relay-token",
-      PAPERCLIP_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp", PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000),
+      ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH: configPath, ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"),
+      ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath, ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN: "synthetic-cloud-relay-token",
+      ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL: "https://relay.example.test/mcp", ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000),
     },
     controlPlaneRegistration: async core => { authority = core; await core.start(); return { release: () => undefined }; },
   });
@@ -373,12 +373,12 @@ async function cloudQuestionHandoff(terminalDelayMs: number, governed: boolean, 
       await writeFile(join(root, "AGENTS.md"), "Keep assigned instructions.");
       const digest = "0".repeat(64);
       const context = {
-        prompt: { revision: PAPERCLIP_EXECUTION_PROMPT_REVISION, text: PAPERCLIP_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
+        prompt: { revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION, text: ORCHESTRATOR_EXECUTION_PROMPT, digest: nativeRuntimePromptDigest() },
         instructions: { entryPath: "AGENTS.md", bundle: { schema: NATIVE_RUNTIME_ASSET_SCHEMA, digest, manifestDigest: digest, rootPath: root, fileCount: 1, totalBytes: 27 } },
         skills: [], mcp: { assignmentSetId: "none", digest, bindingId: null },
       };
       const input: NativeExecutionInputV5 = {
-        schema: "paperclip.native-execution-input.v5", executionMode: planning ? "plan" : "default",
+        schema: "orchestrator.native-execution-input.v5", executionMode: planning ? "plan" : "default",
         planningContext: planning ? { documentId: "plan-document", baseRevisionId: "plan-revision-3", baseRevisionNumber: 3,
           markdown: "# Pinned canonical plan", sha256: createHash("sha256").update("# Pinned canonical plan").digest("hex"), reviewContext: { feedback: "Keep the requested scope" } } : null,
         binding: { companyId: "company", agentId: "agent", issueId: "issue", runId: "00000000-0000-4000-8000-000000000763", executionWorkspaceId: "workspace" },
@@ -387,11 +387,11 @@ async function cloudQuestionHandoff(terminalDelayMs: number, governed: boolean, 
         session: { normalizedSessionId, driverKind: "cursor_cloud_api", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
         provider: { kind: "cursor_cloud", model: "explicit-model", cursorCloud },
         runtimeContext: { ...context, aggregateDigest: canonicalNativeRuntimeContextDigest(context) },
-        completionContract: { id: "contract", sha256: digest, schemaVersion: "paperclip.completion-contract.v1", contract: { revision: "1", objective: "Ask before proceeding.", criteria: [{ id: "question", requirement: "Request the response." }] } },
+        completionContract: { id: "contract", sha256: digest, schemaVersion: "orchestrator.completion-contract.v1", contract: { revision: "1", objective: "Ask before proceeding.", criteria: [{ id: "question", requirement: "Request the response." }] } },
         interactionResponses: [], credentialBindings: [],
       };
       const yielded: PrpStructuredRunResult = {
-        schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary: "Waiting for the requested response.",
+        schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary: "Waiting for the requested response.",
         completionClaim: { contractRevision: "1", objectiveSatisfied: false, criteria: [{ criterionId: "question", status: "unknown", evidenceRefs: ["interaction:pending"] }], remainingWork: [{ description: "Resume after the response.", blocksCompletion: true }] },
         evidence: [{ ref: "interaction:pending" }], verification: [], attentionRequests: [], artifacts: [{ kind: "issue_thread_interaction", ref: "interaction:pending" }],
         continuation: { kind: "response_wake", summary: "Resume from the answer.", idempotencyKey: "interaction-response:pending" },
@@ -509,15 +509,15 @@ async function cloudColdAuthorityRotation(instructions: string, validShutdown = 
   await writeFile(proxyPath, Buffer.concat([builtProxy.subarray(0, firstLine), fixture, builtProxy.subarray(firstLine)]), { mode: 0o600 });
   await mkdir(runtime, { mode: 0o700 });
   const normalizedSessionId = "cloud-cold-session";
-  const cursorCloud = { schema: "paperclip.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
+  const cursorCloud = { schema: "orchestrator.cursor-cloud.config.v1" as const, repos: [{ url: "https://github.com/example/repo" }] };
   await writeFile(configPath, JSON.stringify({ ...cursorCloud, binding: { companyId: "company", agentId: "agent", issueId: "issue", normalizedSessionId } }), { mode: 0o600 });
   const identity = { runnerInstanceId: "runner-cloud-cold", environmentLeaseId: "lease-cloud-cold", runId: "00000000-0000-4000-8000-000000000771", normalizedSessionId, turnId: "turn-first", itemId: "item-first" };
   const nextIdentity = { ...identity, runId: "00000000-0000-4000-8000-000000000772", turnId: "turn-second", itemId: "item-second" };
   const tool = (name: string) => ({ name, description: name, inputSchema: { type: "object", properties: {}, additionalProperties: false } });
   const environment = (token: string, runId: string) => ({ PATH: process.env.PATH, CURSOR_API_KEY: "synthetic-key",
-    PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH: configPath, PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"),
-    PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath, PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN: token,
-    PAPERCLIP_CURSOR_CLOUD_RELAY_URL: `https://relay.example.test/mcp/native-runs/${runId}`, PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000) });
+    ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH: configPath, ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT: join(runtime, "artifacts"),
+    ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH: socketPath, ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN: token,
+    ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL: `https://relay.example.test/mcp/native-runs/${runId}`, ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT: String(Date.now() + 60_000) });
   const options = { provider: "cursor_cloud" as const, cursorCloud, stateDirectory, runnerBinary: defaultCapabilityRunnerdBinary(), providerNodeCommand,
     cursorCloudProxyPath: proxyPath, cursorCloudProxySha256: `sha256:${createHash("sha256").update(await readFile(proxyPath)).digest("hex")}`,
     lifecyclePolicy: { mode: "per_turn" as const, idleTimeoutMs: null } };
@@ -626,7 +626,7 @@ async function cloudColdAuthorityRotation(instructions: string, validShutdown = 
     expect((secondAuthority!.store.state.runAttachTemplate!.provider as Record<string, unknown>).instructions).toBe(instructions);
     expect(JSON.parse(await readFile(join(stateDirectory, "runner", "codex-provider-state.json"), "utf8")).config.instructions).toBe(instructions);
     expect(creates[1].body.prompt.text).not.toContain("FIRST instruction grant");
-    expect(creates[1].body.mcpServers).toEqual([{ name: "paperclip", type: "http", url: `https://relay.example.test/mcp/native-runs/${nextIdentity.runId}`, headers: { Authorization: "Bearer token-second", [RUNNER_TOOL_SCOPE_TOKEN_HEADER]: await currentCloudScopeHeader(runtime, normalizedSessionId) } }]);
+    expect(creates[1].body.mcpServers).toEqual([{ name: "orchestrator", type: "http", url: `https://relay.example.test/mcp/native-runs/${nextIdentity.runId}`, headers: { Authorization: "Bearer token-second", [RUNNER_TOOL_SCOPE_TOKEN_HEADER]: await currentCloudScopeHeader(runtime, normalizedSessionId) } }]);
     const remote = JSON.parse(await readFile(remoteStatePath, "utf8"));
     expect(new Set(remote.runs.map((run: { id: string }) => run.id)).size).toBe(2);
     expect(remote.runs.every((run: { status: string }) => run.status === "FINISHED")).toBe(true);

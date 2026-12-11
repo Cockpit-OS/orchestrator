@@ -18,16 +18,16 @@ import { recoveryPostgresSupport as support } from "./helpers/recovery-postgres.
 
 (support.supported ? describe : describe.skip)("proactive agent chat messages", () => {
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
-  const originalSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
+  const originalSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
   beforeAll(async () => {
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID();
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID();
     server = await startRunnerApiTestServer({ humanSessions: true });
     await instanceSettingsService(server.db).updateExperimental({ enableAgentChat: true });
   }, 60_000);
   afterAll(async () => {
     await server?.close();
-    if (originalSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET;
-    else process.env.PAPERCLIP_AGENT_JWT_SECRET = originalSecret;
+    if (originalSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+    else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = originalSecret;
   });
   const fixture = () => server.fixture({ connectionScenario: "fresh", apiToolsEnabled: false, disableWakeOnDemand: true });
   type Fixture = Awaited<ReturnType<typeof fixture>>;
@@ -44,7 +44,7 @@ import { recoveryPostgresSupport as support } from "./helpers/recovery-postgres.
     return { ...key, token };
   };
   const keySend = (f: Fixture, token: string, value: unknown = input) => fetch(`${server.apiUrl}/api/agents/me/chat/messages`, {
-    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, "x-paperclip-run-id": f.runId },
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, "x-orchestrator-run-id": f.runId },
     body: JSON.stringify(value),
   });
   const spendInfluence = (f: Fixture, count: number) => server.db.insert(activityLog).values(Array.from({ length: count }, (_, index) => ({
@@ -123,8 +123,8 @@ import { recoveryPostgresSupport as support } from "./helpers/recovery-postgres.
 
   it.each(["admitted", "legacy", "saved-task"])("retains a persisted %s skill-test run boundary after task mode changes", async kind => {
     const f = await fixture();
-    const contextSnapshot = kind === "admitted" ? { paperclipAgentJwtScope: { kind: "skill_test", issueId: f.issueId } }
-      : kind === "legacy" ? { paperclipSkillTest: { id: randomUUID() } }
+    const contextSnapshot = kind === "admitted" ? { orchestratorAgentJwtScope: { kind: "skill_test", issueId: f.issueId } }
+      : kind === "legacy" ? { orchestratorSkillTest: { id: randomUUID() } }
       : { paperclipIssue: { id: f.issueId, workMode: "skill_test" } };
     await server.db.update(heartbeatRuns).set({ contextSnapshot }).where(eq(heartbeatRuns.id, f.runId));
     await server.db.update(issues).set({ workMode: "skill_test" }).where(eq(issues.id, f.issueId));

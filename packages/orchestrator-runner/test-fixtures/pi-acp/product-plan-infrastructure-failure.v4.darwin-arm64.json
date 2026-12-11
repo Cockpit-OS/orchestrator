@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.pi-product-infrastructure-failure/v1",
+  "schema": "orchestrator.pi-product-infrastructure-failure/v1",
   "attemptId": "pi-product-plan-03",
   "sourceRevision": "92bcd6f07ae9a3905333dbaa2542b1401945f5fa",
   "runtimeSourceRevision": "f556110d588a9de9fefe676a9a62bf09e98afb85",
@@ -10,7 +10,7 @@
   "model": "openrouter/deepseek/deepseek-v4-flash-0731",
   "case": "extended-harnesses.runner-acpx-pi.local.plan-approve-complete",
   "result": {
-    "schema": "paperclip.runner-e2e.result/v2",
+    "schema": "orchestrator.runner-e2e.result/v2",
     "executionId": "extended-harnesses.runner-acpx-pi.local.plan-approve-complete",
     "suiteId": "extended-harnesses",
     "suiteDefinitionHash": "e75cb2222d2f52ec3a2a425211d195d36b95882de2cb9ed0ad93231b7c42768a",
@@ -68,7 +68,7 @@
       "initdbSha256": "5a6ad92c2ce915b1a13aa2f8f2b2199996daf0cbe6b9f1d0044a387303b368ec",
       "arguments": [
         "--pgdata=<private disposable directory>",
-        "--username=paperclip_fixture",
+        "--username=orchestrator_fixture",
         "--auth=trust",
         "--encoding=UTF8",
         "--locale=C",

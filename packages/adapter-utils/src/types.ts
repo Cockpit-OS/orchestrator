@@ -378,7 +378,7 @@ export interface AdapterEnvironmentTestContext {
   /**
    * Optional execution target the adapter should run probes against.
    *
-   * If omitted (or `kind === "local"`), the adapter tests on the Paperclip
+   * If omitted (or `kind === "local"`), the adapter tests on the Orchestrator
    * host. For SSH/sandbox targets the adapter should run command/auth probes
    * inside the remote environment so the result reflects what an agent run
    * would actually see at execution time.
@@ -583,7 +583,7 @@ export interface ServerAdapterModule {
   /**
    * Adapter needs runtime skill entries materialized (written to disk)
    * before being passed via config. Used by adapters that scan a directory
-   * rather than reading config.paperclipRuntimeSkills.
+   * rather than reading config.orchestratorRuntimeSkills.
    */
   requiresMaterializedRuntimeSkills?: boolean;
   /**
@@ -684,7 +684,7 @@ export interface OrchestratorQuestion {
 }
 
 export interface OrchestratorQuestionSet {
-  schema: "paperclip.question_set.v1";
+  schema: "orchestrator.question_set.v1";
   title?: string;
   description?: string;
   submitLabel?: string;
@@ -692,12 +692,12 @@ export interface OrchestratorQuestionSet {
 }
 
 export interface OrchestratorQuestionResponse {
-  schema: "paperclip.question_response.v1";
+  schema: "orchestrator.question_response.v1";
   answers: Record<string, { selectedOptionIds?: string[]; text?: string; customText?: string }>;
 }
 
 /**
- * Canonical facts about one tool execution (from `paperclip.tool.execution.v1`).
+ * Canonical facts about one tool execution (from `orchestrator.tool.execution.v1`).
  * When present on a `tool_call`, it is authoritative and replaces earlier
  * values for the same `toolUseId`; a later lifecycle event may refine it.
  */
@@ -748,13 +748,13 @@ export interface CLIAdapterModule {
 // ---------------------------------------------------------------------------
 
 export interface CreateConfigValues {
-  runner?: "auto" | "paperclip" | "legacy";
-  resolvedRunner?: "paperclip" | "legacy";
+  runner?: "auto" | "orchestrator" | "legacy";
+  resolvedRunner?: "orchestrator" | "legacy";
   adapterType: string;
   codexPermissionMode?: "never" | "on-request" | "untrusted";
   codexLegacySandboxBypass?: boolean;
-  paperclipRunnerLifecycleMode?: "per_turn" | "warm";
-  paperclipRunnerIdleTimeoutMs?: number;
+  orchestratorRunnerLifecycleMode?: "per_turn" | "warm";
+  orchestratorRunnerIdleTimeoutMs?: number;
   cwd: string;
   instructionsFilePath?: string;
   promptTemplate: string;
@@ -829,7 +829,7 @@ export interface CreateConfigValues {
   devicePrivateKeyPem?: string;
   role?: string;
   scopes?: string;
-  paperclipApiUrl?: string;
+  orchestratorApiUrl?: string;
   headersJson?: string;
   password?: string;
 }

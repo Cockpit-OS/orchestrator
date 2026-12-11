@@ -47,12 +47,12 @@ const RUST_RESTORE_STEP = "Restore Runner Rust dependencies (read only)";
 // one runs cargo through. The crate must be restored and marked before it.
 const READERS = [
   ["typecheck_release_registry", "run: pnpm run typecheck:build-gaps"],
-  ["verify_paperclip_runner", "run: pnpm --filter @cockpit-orchestrator/orchestrator-runner ${{ matrix.command }}"],
+  ["verify_orchestrator_runner", "run: pnpm --filter @cockpit-orchestrator/orchestrator-runner ${{ matrix.command }}"],
   ["build", "run: pnpm build"],
   ["canary_dry_run", "- name: Release canary dry run via release.sh internal build"],
 ];
 
-const WRITER_GATE = "matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha";
+const WRITER_GATE = "matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha";
 
 const expectedPathBlock = `          path: |\n${CACHED_PATHS.map((entry) => `            ${entry}\n`).join("")}`;
 const expectedKey = `key: runner-release-crate-v1-\${{ steps.runner_release_crate_key.outputs.scope }}-\${{ hashFiles(${HASHED_INPUTS.map((entry) => `'${entry}'`).join(", ")}) }}`;
@@ -73,12 +73,12 @@ test("the script's path list and key inputs cover what the release build of the 
     `${RELEASE_DIR}/.fingerprint/orchestrator-runner-core-*`,
     `${RELEASE_DIR}/deps/liborchestrator_runner_core-*`,
     `${RELEASE_DIR}/deps/orchestrator_runner_core-*.d`,
-    `${RELEASE_DIR}/deps/paperclip_runnerd-*`,
+    `${RELEASE_DIR}/deps/orchestrator_runnerd-*`,
     `${RELEASE_DIR}/orchestrator-runnerd`,
     `${RELEASE_DIR}/orchestrator-runnerd.d`,
-    `${RELEASE_DIR}/.fingerprint/paperclip-process-table-*`,
-    `${RELEASE_DIR}/deps/libpaperclip_process_table-*`,
-    `${RELEASE_DIR}/deps/paperclip_process_table-*.d`,
+    `${RELEASE_DIR}/.fingerprint/orchestrator-process-table-*`,
+    `${RELEASE_DIR}/deps/liborchestrator_process_table-*`,
+    `${RELEASE_DIR}/deps/orchestrator_process_table-*.d`,
   ]);
   assert.deepEqual(HASHED_INPUTS, [
     `${RUNNER_PACKAGE}/rust-toolchain.toml`,
@@ -357,10 +357,10 @@ test("every PR reader restores the crate after the dependency cache and marks it
   assert.doesNotMatch(prWorkflow, /actions\/cache\/save@/);
 });
 
-test("the Verify Paperclip Runner job restores the crate only in the lanes that build it", () => {
-  const body = job(prWorkflow, "verify_paperclip_runner");
+test("the Verify Orchestrator Runner job restores the crate only in the lanes that build it", () => {
+  const body = job(prWorkflow, "verify_orchestrator_runner");
   const lanes = JSON.parse(readFileSync(path.join(repoRoot, ".github/ci-task-matrix.json"), "utf8"))
-    .verify_paperclip_runner.map((entry) => [entry.lane_label, entry.release_crate === true]);
+    .verify_orchestrator_runner.map((entry) => [entry.lane_label, entry.release_crate === true]);
   assert.deepEqual(lanes, [
     ["static checks", false],
     ["rust", true],
@@ -375,7 +375,7 @@ test("the Verify Paperclip Runner job restores the crate only in the lanes that 
   // A lane that skipped the restore has no cache-hit output, so the mark
   // step's own condition is enough there.
   assert.match(step(body, MARK_STEP), /if: \$\{\{ steps\.runner_release_crate\.outputs\.cache-hit == 'true' \}\}/);
-  for (const [name] of READERS.filter(([name]) => name !== "verify_paperclip_runner")) {
+  for (const [name] of READERS.filter(([name]) => name !== "verify_orchestrator_runner")) {
     for (const stepName of [KEY_STEP, RESTORE_STEP]) {
       assert.doesNotMatch(step(job(prWorkflow, name), stepName), /^\s+if:/m, `${name}: ${stepName} is unconditional`);
     }
@@ -383,8 +383,8 @@ test("the Verify Paperclip Runner job restores the crate only in the lanes that 
 });
 
 test("only the master Rust lane writes the crate, after a lookup, with the readers' exact path list and key", () => {
-  const body = job(releaseWorkflow, "verify_paperclip_runner");
-  const positions = ["Verify Paperclip Runner", "Warm debug dependencies for the shared Runner cache", KEY_STEP, LOOKUP_STEP, BUILD_STEP, SAVE_STEP].map((stepName) => body.indexOf(`      - name: ${stepName}\n`));
+  const body = job(releaseWorkflow, "verify_orchestrator_runner");
+  const positions = ["Verify Orchestrator Runner", "Warm debug dependencies for the shared Runner cache", KEY_STEP, LOOKUP_STEP, BUILD_STEP, SAVE_STEP].map((stepName) => body.indexOf(`      - name: ${stepName}\n`));
   assert.ok(positions.every((position) => position >= 0), "a writer step is missing");
   assert.deepEqual([...positions].sort((a, b) => a - b), positions, "the writer steps must follow the checks and the debug warm-up, in order");
 
@@ -408,7 +408,7 @@ test("only the master Rust lane writes the crate, after a lookup, with the reade
   // The saved artifacts come from the readers' exact command, on a crate
   // cleaned of the test-profile variants the lane's checks built.
   const build = step(body, BUILD_STEP);
-  assert.match(build, /working-directory: packages\/paperclip-runner\n/);
+  assert.match(build, /working-directory: packages\/orchestrator-runner\n/);
   assert.match(build, /set -euo pipefail\n\s+cargo clean --release --manifest-path runner\/Cargo\.toml -p orchestrator-runner-core\n\s+pnpm build:binary\n/);
   const runnerScripts = JSON.parse(readFileSync(path.join(repoRoot, RUNNER_PACKAGE, "package.json"), "utf8")).scripts;
   assert.match(runnerScripts["build:binary"], /^cargo build --release --manifest-path runner\/Cargo\.toml --locked -p orchestrator-runner-core --bin orchestrator-runnerd && /);
@@ -423,12 +423,12 @@ test("only the master Rust lane writes the crate, after a lookup, with the reade
 });
 
 test("the scope names the platform, the compiler and the checkout root, and survives a missing rustc", () => {
-  const a = computeScope({ workspace: "/home/runner/_work/paperclip/paperclip", rustcVersion: "1.97.1-abcdef123-x86_64-unknown-linux-gnu" });
-  const b = computeScope({ workspace: "/home/runner/work/paperclip/paperclip", rustcVersion: "1.97.1-abcdef123-x86_64-unknown-linux-gnu" });
-  const c = computeScope({ workspace: "/home/runner/_work/paperclip/paperclip", rustcVersion: "1.97.2-0123456ab-x86_64-unknown-linux-gnu" });
+  const a = computeScope({ workspace: "/home/runner/_work/orchestrator/orchestrator", rustcVersion: "1.97.1-abcdef123-x86_64-unknown-linux-gnu" });
+  const b = computeScope({ workspace: "/home/runner/work/orchestrator/orchestrator", rustcVersion: "1.97.1-abcdef123-x86_64-unknown-linux-gnu" });
+  const c = computeScope({ workspace: "/home/runner/_work/orchestrator/orchestrator", rustcVersion: "1.97.2-0123456ab-x86_64-unknown-linux-gnu" });
   assert.notEqual(a, b, "a different checkout root must select a different entry");
   assert.notEqual(a, c, "a different compiler must select a different entry");
-  assert.equal(a, computeScope({ workspace: "/home/runner/_work/paperclip/paperclip/", rustcVersion: "1.97.1-abcdef123-x86_64-unknown-linux-gnu" }));
+  assert.equal(a, computeScope({ workspace: "/home/runner/_work/orchestrator/orchestrator/", rustcVersion: "1.97.1-abcdef123-x86_64-unknown-linux-gnu" }));
   assert.match(a, new RegExp(`^${os.platform()}-${os.arch()}-1\\.97\\.1-abcdef123-x86_64-unknown-linux-gnu-[0-9a-f]{12}$`));
   assert.doesNotMatch(computeScope({ rustcVersion: "weird version/with spaces" }), /[^A-Za-z0-9._-]/);
 
@@ -439,9 +439,9 @@ test("the scope names the platform, the compiler and the checkout root, and surv
     const stub = path.join(bin, "rustc");
     writeFileSync(stub, '#!/bin/sh\nprintf "rustc 1.97.1 (8bab26f4f 2026-06-30)\\nbinary: rustc\\ncommit-hash: 8bab26f4f0123456789abcdef\\ncommit-date: 2026-06-30\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.97.1\\nLLVM version: 21.1.2\\n"\n');
     chmodSync(stub, 0o755);
-    const withStub = execFileSync(process.execPath, [script, "scope"], { encoding: "utf8", env: { ...process.env, PATH: bin, GITHUB_WORKSPACE: "/home/runner/_work/paperclip/paperclip" } }).trim();
-    assert.equal(withStub, computeScope({ workspace: "/home/runner/_work/paperclip/paperclip", rustcVersion: "1.97.1-8bab26f4f-x86_64-unknown-linux-gnu" }));
-    const without = execFileSync(process.execPath, [script, "scope"], { encoding: "utf8", env: { ...process.env, PATH: mkdtempSync(path.join(os.tmpdir(), "empty-path-")), GITHUB_WORKSPACE: "/home/runner/_work/paperclip/paperclip" } }).trim();
+    const withStub = execFileSync(process.execPath, [script, "scope"], { encoding: "utf8", env: { ...process.env, PATH: bin, GITHUB_WORKSPACE: "/home/runner/_work/orchestrator/orchestrator" } }).trim();
+    assert.equal(withStub, computeScope({ workspace: "/home/runner/_work/orchestrator/orchestrator", rustcVersion: "1.97.1-8bab26f4f-x86_64-unknown-linux-gnu" }));
+    const without = execFileSync(process.execPath, [script, "scope"], { encoding: "utf8", env: { ...process.env, PATH: mkdtempSync(path.join(os.tmpdir(), "empty-path-")), GITHUB_WORKSPACE: "/home/runner/_work/orchestrator/orchestrator" } }).trim();
     assert.match(without, /-no-rustc-/);
   } finally {
     rmSync(bin, { recursive: true, force: true });
@@ -454,7 +454,7 @@ function layRestoredCrate(root) {
   const release = path.join(root, RELEASE_DIR);
   const lib = path.join(release, ".fingerprint/orchestrator-runner-core-0b6c4654c2710743");
   const bin = path.join(release, ".fingerprint/orchestrator-runner-core-46cce78dbc4840c2");
-  const table = path.join(release, ".fingerprint/paperclip-process-table-5a1b2c3d4e5f6071");
+  const table = path.join(release, ".fingerprint/orchestrator-process-table-5a1b2c3d4e5f6071");
   mkdirSync(path.join(release, "deps"), { recursive: true });
   mkdirSync(lib, { recursive: true });
   mkdirSync(bin, { recursive: true });
@@ -470,16 +470,16 @@ function layRestoredCrate(root) {
     [path.join(release, "deps/liborchestrator_runner_core-0b6c4654c2710743.rlib")]: "rlib",
     [path.join(release, "deps/liborchestrator_runner_core-0b6c4654c2710743.rmeta")]: "rmeta",
     [path.join(release, "deps/orchestrator_runner_core-0b6c4654c2710743.d")]: "d",
-    [path.join(release, "deps/paperclip_runnerd-46cce78dbc4840c2")]: "ELF",
-    [path.join(release, "deps/paperclip_runnerd-46cce78dbc4840c2.d")]: "d",
+    [path.join(release, "deps/orchestrator_runnerd-46cce78dbc4840c2")]: "ELF",
+    [path.join(release, "deps/orchestrator_runnerd-46cce78dbc4840c2.d")]: "d",
     [path.join(release, "orchestrator-runnerd")]: "ELF",
     [path.join(release, "orchestrator-runnerd.d")]: "d",
     // The process-table workspace library's lib unit.
-    [path.join(table, "lib-paperclip_process_table")]: "1111222233334444",
-    [path.join(table, "dep-lib-paperclip_process_table")]: "dep",
-    [path.join(release, "deps/libpaperclip_process_table-5a1b2c3d4e5f6071.rlib")]: "rlib",
-    [path.join(release, "deps/libpaperclip_process_table-5a1b2c3d4e5f6071.rmeta")]: "rmeta",
-    [path.join(release, "deps/paperclip_process_table-5a1b2c3d4e5f6071.d")]: "d",
+    [path.join(table, "lib-orchestrator_process_table")]: "1111222233334444",
+    [path.join(table, "dep-lib-orchestrator_process_table")]: "dep",
+    [path.join(release, "deps/liborchestrator_process_table-5a1b2c3d4e5f6071.rlib")]: "rlib",
+    [path.join(release, "deps/liborchestrator_process_table-5a1b2c3d4e5f6071.rmeta")]: "rmeta",
+    [path.join(release, "deps/orchestrator_process_table-5a1b2c3d4e5f6071.d")]: "d",
     // A dependency's artifacts sit beside the crate's and must not be touched.
     [path.join(release, "deps/libserde-1234567890abcdef.rlib")]: "dep rlib",
   };
@@ -518,7 +518,7 @@ test("mark-current makes every restored artifact newer than the checkout and lea
 
     // The CLI prints the same result as one line of JSON for the job log.
     const printed = JSON.parse(execFileSync(process.execPath, [script, "mark-current"], { encoding: "utf8", env: { ...process.env, GITHUB_WORKSPACE: root } }));
-    assert.equal(printed.schema, "paperclip.runner-release-crate.v1");
+    assert.equal(printed.schema, "orchestrator.runner-release-crate.v1");
     assert.equal(printed.action, "marked");
     assert.equal(printed.files, 19);
   } finally {
@@ -538,21 +538,21 @@ const REQUIRED_FILES = {
   "the lib rmeta": "deps/liborchestrator_runner_core-0b6c4654c2710743.rmeta",
   "the bin fingerprint hash": ".fingerprint/orchestrator-runner-core-46cce78dbc4840c2/bin-orchestrator-runnerd",
   "the bin dep-info": ".fingerprint/orchestrator-runner-core-46cce78dbc4840c2/dep-bin-orchestrator-runnerd",
-  "the bin under deps": "deps/paperclip_runnerd-46cce78dbc4840c2",
-  "the process-table lib fingerprint hash": ".fingerprint/paperclip-process-table-5a1b2c3d4e5f6071/lib-paperclip_process_table",
-  "the process-table lib dep-info": ".fingerprint/paperclip-process-table-5a1b2c3d4e5f6071/dep-lib-paperclip_process_table",
-  "the process-table lib rlib": "deps/libpaperclip_process_table-5a1b2c3d4e5f6071.rlib",
-  "the process-table lib rmeta": "deps/libpaperclip_process_table-5a1b2c3d4e5f6071.rmeta",
+  "the bin under deps": "deps/orchestrator_runnerd-46cce78dbc4840c2",
+  "the process-table lib fingerprint hash": ".fingerprint/orchestrator-process-table-5a1b2c3d4e5f6071/lib-orchestrator_process_table",
+  "the process-table lib dep-info": ".fingerprint/orchestrator-process-table-5a1b2c3d4e5f6071/dep-lib-orchestrator_process_table",
+  "the process-table lib rlib": "deps/liborchestrator_process_table-5a1b2c3d4e5f6071.rlib",
+  "the process-table lib rmeta": "deps/liborchestrator_process_table-5a1b2c3d4e5f6071.rmeta",
 };
 const NOT_NEEDED = [
   ".fingerprint/orchestrator-runner-core-0b6c4654c2710743/lib-orchestrator_runner_core.json",
   ".fingerprint/orchestrator-runner-core-0b6c4654c2710743/invoked.timestamp",
   ".fingerprint/orchestrator-runner-core-46cce78dbc4840c2/bin-orchestrator-runnerd.json",
   "deps/orchestrator_runner_core-0b6c4654c2710743.d",
-  "deps/paperclip_runnerd-46cce78dbc4840c2.d",
+  "deps/orchestrator_runnerd-46cce78dbc4840c2.d",
   "orchestrator-runnerd",
   "orchestrator-runnerd.d",
-  "deps/paperclip_process_table-5a1b2c3d4e5f6071.d",
+  "deps/orchestrator_process_table-5a1b2c3d4e5f6071.d",
 ];
 
 test("mark-current discards a restore that lacks any file cargo needs for either unit, naming the file, so cargo sees a plain miss", () => {
@@ -579,8 +579,8 @@ test("mark-current discards a restore that lacks any file cargo needs for either
   const root = mkdtempSync(path.join(os.tmpdir(), "runner-release-crate-"));
   try {
     const { release } = layRestoredCrate(root);
-    rmSync(path.join(release, "deps/paperclip_runnerd-46cce78dbc4840c2"));
-    assert.ok(statSync(path.join(release, "deps/paperclip_runnerd-46cce78dbc4840c2.d")).isFile());
+    rmSync(path.join(release, "deps/orchestrator_runnerd-46cce78dbc4840c2"));
+    assert.ok(statSync(path.join(release, "deps/orchestrator_runnerd-46cce78dbc4840c2.d")).isFile());
     assert.equal(markCurrent({ root }).reason, "incomplete: the bin under deps is missing");
   } finally {
     rmSync(root, { recursive: true, force: true });

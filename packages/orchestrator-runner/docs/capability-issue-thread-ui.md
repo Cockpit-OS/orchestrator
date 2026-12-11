@@ -15,7 +15,7 @@ non-live mode.
 ## Authority boundary
 
 ```text
-browser  ->  package server  ->  CapabilityLiveSession  ->  paperclip-runnerd -> codex
+browser  ->  package server  ->  CapabilityLiveSession  ->  orchestrator-runnerd -> codex
              (projection)        CapabilitySemanticDispatcher -> ControlPlanePort mock
 ```
 
@@ -89,8 +89,8 @@ there would make two tabs of one surface revoke each other on every load while
 protecting nothing: one browser is one principal, and cross-browser denial rests
 on the binding rather than on how often the value changes.
 
-The two surfaces use separate cookie names (`paperclip_capability_issue`,
-`paperclip_capability_chat`) because they are separate pages of one origin: a single
+The two surfaces use separate cookie names (`orchestrator_capability_issue`,
+`orchestrator_capability_chat`) because they are separate pages of one origin: a single
 name would make opening the explorer revoke the clean room. A script that drives
 these routes has to behave like one browser — `scripts/capability-cookie-jar.mjs` is
 what the smoke scripts use for that.
@@ -98,7 +98,7 @@ what the smoke scripts use for that.
 ## Surfaces
 
 - **Header** — three identity chips (`Real Codex` / `Fake agent` / `Replay`,
-  `Real runnerd` / `In-process runner`, and `Mock Paperclip` in every mode),
+  `Real runnerd` / `In-process runner`, and `Mock Orchestrator` in every mode),
   status, priority, run state, and the Scenario/Replay/Reset/Stop controls.
   `data-session-mode` carries the mode as data, never as styling.
 - **Thread** — turn groups binding the contract's T1–T11 item types: user
@@ -170,13 +170,13 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner smoke:capability:ui
 
 Hosts without the Playwright chromium system libraries can either run
 `pnpm --filter @cockpit-orchestrator/orchestrator-runner verify:rootless` or set
-`PAPERCLIP_RUNNER_CHROMIUM_PATH` to a preinstalled Chromium.
+`ORCHESTRATOR_RUNNER_CHROMIUM_PATH` to a preinstalled Chromium.
 
 The committed PNGs are pinned to the Chromium build listed in
-`.paperclip-local/evidence/capability/ui/index.md`, so `check:capability:ui` needs that same
-browser. Point `PAPERCLIP_RUNNER_CHROMIUM_PATH` at the recorded browser before
+`.orchestrator-local/evidence/capability/ui/index.md`, so `check:capability:ui` needs that same
+browser. Point `ORCHESTRATOR_RUNNER_CHROMIUM_PATH` at the recorded browser before
 comparing — and when that path is the agent-browser wrapper, also set
-`PAPERCLIP_CHROMIUM_BIN` to the exact binary, because the wrapper otherwise
+`ORCHESTRATOR_CHROMIUM_BIN` to the exact binary, because the wrapper otherwise
 picks the newest installed Playwright Chromium. The issue-thread bundle
 self-hosts its Latin Inter and DejaVu Sans Mono WOFF2 faces plus tiny status-glyph
 subsets, so host fontconfig directories do not participate in capture. The recorder probes the
@@ -219,6 +219,6 @@ One deviation is recorded against the Capability contract:
 Fake-mode fixtures render from authored data with a fixed clock, so two captures
 of a slug from a clean checkout are byte-identical. Live sessions are not
 byte-stable — a real model writes their prose — so live evidence lives in
-`.paperclip-local/evidence/capability/ui-live/` and is excluded from the determinism gate.
+`.orchestrator-local/evidence/capability/ui-live/` and is excluded from the determinism gate.
 Durable comments in live mode carry the mock control plane's own deterministic
 clock rather than wall time, because that is the timestamp on the mock record.

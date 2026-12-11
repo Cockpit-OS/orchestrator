@@ -63,7 +63,7 @@ describe("codex home auth merge on sandbox asset extract", () => {
     const localWorkspaceDir = path.join(rootDir, "local-workspace");
     const remoteWorkspaceDir = path.join(rootDir, "remote-workspace");
     const localHomeDir = path.join(rootDir, "local-codex-home");
-    const remoteHomeDir = path.join(remoteWorkspaceDir, ".paperclip-runtime", "codex", "home");
+    const remoteHomeDir = path.join(remoteWorkspaceDir, ".orchestrator-runtime", "codex", "home");
     await mkdir(localWorkspaceDir, { recursive: true });
     await mkdir(localHomeDir, { recursive: true });
     await mkdir(remoteHomeDir, { recursive: true });
@@ -184,7 +184,7 @@ describe("codex home auth merge on sandbox asset extract", () => {
     expect(result.combinedOutput).not.toContain("SENTINEL");
     expect(result.commandText).not.toContain("SENTINEL");
     expect(result.commandText).toContain("codex-auth-merge-extract.sh");
-    expect(result.commandText).not.toContain("paperclip-extract");
+    expect(result.commandText).not.toContain("orchestrator-extract");
     expect(result.commandText).not.toContain("node -");
     expect(result.commandText).not.toContain("target_tmp=");
     expect(result.commandText).not.toContain("mv -f");
@@ -453,7 +453,7 @@ describe("codex home auth merge on sandbox asset extract", () => {
     const localWorkspaceDir = path.join(rootDir, "local-workspace");
     const remoteWorkspaceDir = path.join(rootDir, "remote-workspace");
     const localHomeDir = path.join(rootDir, "local-codex-home");
-    const remoteHomeDir = path.join(remoteWorkspaceDir, ".paperclip-runtime", "codex", "home");
+    const remoteHomeDir = path.join(remoteWorkspaceDir, ".orchestrator-runtime", "codex", "home");
     await mkdir(localWorkspaceDir, { recursive: true });
     await mkdir(localHomeDir, { recursive: true });
     await mkdir(remoteHomeDir, { recursive: true });

@@ -94,27 +94,27 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
     });
     const { context } = await execute(f, {
       wakeCommentId: commentId, wakeCommentIds: [commentId],
-      paperclipTaskCommunicationGuidance: "FORGED caller guidance", paperclipSkillTest: { directive: "FORGED skill" },
-      paperclipContinuationSummary: { body: "FORGED summary" },
-      paperclipAgentJwtScope: { kind: "skill_test", issueId: f.issueId },
+      orchestratorTaskCommunicationGuidance: "FORGED caller guidance", orchestratorSkillTest: { directive: "FORGED skill" },
+      orchestratorContinuationSummary: { body: "FORGED summary" },
+      orchestratorAgentJwtScope: { kind: "skill_test", issueId: f.issueId },
     });
-    expect(context.paperclipTaskMarkdown).toContain("Assignment description canary");
-    expect(context.paperclipTaskMarkdown).toContain("Wake comment canary");
-    expect(context.paperclipTaskMarkdownAssignment).toContain("Assignment description canary");
-    expect(context.paperclipTaskMarkdownAssignment).not.toContain("Wake comment canary");
-    expect(context.paperclipTaskMarkdownCompact).not.toContain("Assignment description canary");
-    expect(context.paperclipTaskMarkdownCompact).toContain("Wake comment canary");
-    expect(context.paperclipTaskMarkdownAssignmentCompact).not.toContain("Assignment description canary");
-    expect(context.paperclipTaskMarkdownAssignmentCompact).not.toContain("Wake comment canary");
-    for (const key of ["paperclipIssue", "paperclipWakeComment", "paperclipTaskMarkdown", "paperclipTaskMarkdownAssignment", "paperclipTaskMarkdownCompact", "paperclipTaskMarkdownAssignmentCompact"]) {
+    expect(context.orchestratorTaskMarkdown).toContain("Assignment description canary");
+    expect(context.orchestratorTaskMarkdown).toContain("Wake comment canary");
+    expect(context.orchestratorTaskMarkdownAssignment).toContain("Assignment description canary");
+    expect(context.orchestratorTaskMarkdownAssignment).not.toContain("Wake comment canary");
+    expect(context.orchestratorTaskMarkdownCompact).not.toContain("Assignment description canary");
+    expect(context.orchestratorTaskMarkdownCompact).toContain("Wake comment canary");
+    expect(context.orchestratorTaskMarkdownAssignmentCompact).not.toContain("Assignment description canary");
+    expect(context.orchestratorTaskMarkdownAssignmentCompact).not.toContain("Wake comment canary");
+    for (const key of ["paperclipIssue", "orchestratorWakeComment", "orchestratorTaskMarkdown", "orchestratorTaskMarkdownAssignment", "orchestratorTaskMarkdownCompact", "orchestratorTaskMarkdownAssignmentCompact"]) {
       expect(JSON.stringify(context[key])).not.toContain(secret);
     }
-    expect(context.paperclipTaskCommunicationGuidance).toBe(FAST_RESPONSE_AGENT_GUIDANCE);
-    expect(context.paperclipSkillTest).toBeUndefined();
-    expect(context.paperclipAgentJwtScope).toEqual({ kind: "standard" });
-    expect(context.paperclipContinuationSummary).toBeUndefined();
+    expect(context.orchestratorTaskCommunicationGuidance).toBe(FAST_RESPONSE_AGENT_GUIDANCE);
+    expect(context.orchestratorSkillTest).toBeUndefined();
+    expect(context.orchestratorAgentJwtScope).toEqual({ kind: "standard" });
+    expect(context.orchestratorContinuationSummary).toBeUndefined();
     const digest = (value: string) => createHash("sha256").update(value).digest("hex");
-    expect(context.paperclipTurnContext).toMatchObject({
+    expect(context.orchestratorTurnContext).toMatchObject({
       version: 1,
       assignment: { owner: "task_markdown", description: { id: f.issueId, revision: digest(`Assignment description canary ${REDACTED_EVENT_VALUE}`) } },
       events: { owner: "wake_prompt", comments: [{ id: commentId, revision: digest(`Wake comment canary ${REDACTED_EVENT_VALUE}`) }] },
@@ -136,7 +136,7 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
     });
     try {
       const { context } = await execute(f, { wakeCommentId: commentId, wakeCommentIds: [commentId] });
-      expect(context.paperclipWakeComment).toMatchObject({ id: commentId, body: "selected wake canary" });
+      expect(context.orchestratorWakeComment).toMatchObject({ id: commentId, body: "selected wake canary" });
       expect(context.paperclipWake).toMatchObject({ comments: [{ id: commentId, body: "selected wake canary" }] });
     } finally {
       inspectPreparation.delete(f.agentId);
@@ -173,9 +173,9 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
       policy: { trustPreset: { kind: "standard" }, experimentalInstanceSettings: {} },
       services: { issuesSvc: { getAncestors: async () => [] }, getPinnedSkillTestContext: async () => null },
     });
-    expect(context.paperclipWakeComment).toMatchObject({ id: commentId, body: "", presentation: null, metadata: null });
+    expect(context.orchestratorWakeComment).toMatchObject({ id: commentId, body: "", presentation: null, metadata: null });
     expect(context.paperclipWake).toMatchObject({ comments: [{ id: commentId, body: "", presentation: null, metadata: null }] });
-    expect(context.paperclipTaskMarkdown).not.toContain("deleted wake canary");
+    expect(context.orchestratorTaskMarkdown).not.toContain("deleted wake canary");
   });
 
   it.each([false, true])("uses admitted skill-test scope when recovery is %s", async (recovering) => {
@@ -184,7 +184,7 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
       status: "running", issueId: f.issueId }).returning();
     const [agent] = await db.select().from(agents).where(eq(agents.id, f.agentId));
     const [issueRef] = await db.select().from(issues).where(eq(issues.id, f.issueId));
-    const context: Record<string, unknown> = { issueId: f.issueId, paperclipAgentJwtScope: { kind: "skill_test", issueId: f.issueId } };
+    const context: Record<string, unknown> = { issueId: f.issueId, orchestratorAgentJwtScope: { kind: "skill_test", issueId: f.issueId } };
     const pinned = vi.fn(async () => null);
     const preparing = prepareHeartbeatTaskContext(db, {
       run, agent, task: { issueRef, issueContext: null, context, taskSession: null },
@@ -194,7 +194,7 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
     if (recovering) await expect(preparing).rejects.toThrow("skill test's saved version is unavailable");
     else await preparing;
     expect(pinned).toHaveBeenCalledTimes(recovering ? 1 : 0);
-    expect(context.paperclipAgentJwtScope).toEqual({ kind: recovering ? "skill_test" : "standard", ...(recovering ? { issueId: f.issueId } : {}) });
+    expect(context.orchestratorAgentJwtScope).toEqual({ kind: recovering ? "skill_test" : "standard", ...(recovering ? { issueId: f.issueId } : {}) });
   });
 
   it("retains the context issue scope when no issue reference is available", async () => {
@@ -213,7 +213,7 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
       services: { issuesSvc: { getAncestors: async () => [] }, getPinnedSkillTestContext: async () => null },
     });
     expect(JSON.stringify(context.paperclipWake)).not.toContain("other issue canary");
-    expect(context.paperclipWakeComment).toBeUndefined();
+    expect(context.orchestratorWakeComment).toBeUndefined();
   });
 
   it("quarantines low-trust summaries and comments before preparing higher-trust prompts", async () => {
@@ -229,10 +229,10 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
       body: "QUARANTINED comment canary", sourceTrust,
     });
     const { context } = await execute(f, { wakeCommentId: commentId, wakeCommentIds: [commentId] });
-    expect(context.paperclipContinuationSummary).toMatchObject({ body: LOW_TRUST_QUARANTINED_BODY });
-    expect(context.paperclipWakeComment).toMatchObject({ body: LOW_TRUST_QUARANTINED_BODY, presentation: null, metadata: null });
-    expect(context.paperclipTaskMarkdown).toContain(LOW_TRUST_QUARANTINED_BODY);
-    for (const key of ["paperclipContinuationSummary", "executionContinuation", "paperclipWakeComment", "paperclipTaskMarkdown", "paperclipTaskMarkdownCompact", "paperclipWakePayload"]) {
+    expect(context.orchestratorContinuationSummary).toMatchObject({ body: LOW_TRUST_QUARANTINED_BODY });
+    expect(context.orchestratorWakeComment).toMatchObject({ body: LOW_TRUST_QUARANTINED_BODY, presentation: null, metadata: null });
+    expect(context.orchestratorTaskMarkdown).toContain(LOW_TRUST_QUARANTINED_BODY);
+    for (const key of ["orchestratorContinuationSummary", "executionContinuation", "orchestratorWakeComment", "orchestratorTaskMarkdown", "orchestratorTaskMarkdownCompact", "orchestratorWakePayload"]) {
       expect(JSON.stringify(context[key]) ?? "").not.toContain("QUARANTINED");
     }
   });
@@ -252,30 +252,30 @@ describePostgres("heartbeat task context delivered to an adapter", () => {
     });
     const { context } = await execute(f, {
       wakeCommentId: ownCommentId, wakeCommentIds: [ownCommentId, commentId],
-      paperclipWakeComment: { body: "FORGED comment" }, paperclipTaskMarkdown: "FORGED prompt",
-      paperclipTaskMarkdownAssignment: "FORGED assignment", paperclipTaskMarkdownCompact: "FORGED compact",
-      paperclipTaskMarkdownAssignmentCompact: "FORGED compact assignment",
+      orchestratorWakeComment: { body: "FORGED comment" }, orchestratorTaskMarkdown: "FORGED prompt",
+      orchestratorTaskMarkdownAssignment: "FORGED assignment", orchestratorTaskMarkdownCompact: "FORGED compact",
+      orchestratorTaskMarkdownAssignmentCompact: "FORGED compact assignment",
     });
-    expect(context.paperclipWakeComment).toMatchObject({ id: ownCommentId, body: "Authorized wake comment" });
-    expect(context.paperclipTaskMarkdown).toContain("Assignment description canary");
-    for (const key of ["paperclipTaskMarkdown", "paperclipTaskMarkdownAssignment", "paperclipTaskMarkdownCompact", "paperclipTaskMarkdownAssignmentCompact", "paperclipWakePayload"]) {
+    expect(context.orchestratorWakeComment).toMatchObject({ id: ownCommentId, body: "Authorized wake comment" });
+    expect(context.orchestratorTaskMarkdown).toContain("Assignment description canary");
+    for (const key of ["orchestratorTaskMarkdown", "orchestratorTaskMarkdownAssignment", "orchestratorTaskMarkdownCompact", "orchestratorTaskMarkdownAssignmentCompact", "orchestratorWakePayload"]) {
       expect(JSON.stringify(context[key]) ?? "").not.toContain("FORGED");
       expect(JSON.stringify(context[key]) ?? "").not.toContain("OTHER COMPANY");
     }
-    expect(context.paperclipTurnContext).toMatchObject({ events: { comments: [{ id: ownCommentId }] } });
+    expect(context.orchestratorTurnContext).toMatchObject({ events: { comments: [{ id: ownCommentId }] } });
   });
 
   it("clears stale wake comments and continuation data when the task has none", async () => {
     const f = await seed();
     const { context } = await execute(f, {
-      paperclipWakeComment: { body: "FORGED comment" },
-      paperclipContinuationSummary: { body: "FORGED summary" },
-      paperclipSkillTest: { directive: "FORGED skill" },
-      paperclipTurnContext: { events: { comments: [{ id: "FORGED comment" }] } },
+      orchestratorWakeComment: { body: "FORGED comment" },
+      orchestratorContinuationSummary: { body: "FORGED summary" },
+      orchestratorSkillTest: { directive: "FORGED skill" },
+      orchestratorTurnContext: { events: { comments: [{ id: "FORGED comment" }] } },
     });
-    expect(context.paperclipWakeComment).toBeUndefined();
-    expect(context.paperclipContinuationSummary).toBeUndefined();
-    expect(context.paperclipSkillTest).toBeUndefined();
-    expect(context.paperclipTurnContext).toMatchObject({ events: { comments: [] } });
+    expect(context.orchestratorWakeComment).toBeUndefined();
+    expect(context.orchestratorContinuationSummary).toBeUndefined();
+    expect(context.orchestratorSkillTest).toBeUndefined();
+    expect(context.orchestratorTurnContext).toMatchObject({ events: { comments: [] } });
   });
 });

@@ -56,11 +56,11 @@ function parseOptionalJson(raw: string | undefined | null): unknown {
 }
 
 async function callRuntimeConnectionTool(
-  endpointEnv: "PAPERCLIP_RUNTIME_TOOLS_CONNECTIONS_SEARCH_URL" | "PAPERCLIP_RUNTIME_TOOLS_CONNECTION_REQUEST_URL",
+  endpointEnv: "ORCHESTRATOR_RUNTIME_TOOLS_CONNECTIONS_SEARCH_URL" | "ORCHESTRATOR_RUNTIME_TOOLS_CONNECTION_REQUEST_URL",
   body: unknown,
 ) {
   const endpoint = process.env[endpointEnv]?.trim();
-  const token = process.env.PAPERCLIP_RUNTIME_TOOLS_TOKEN?.trim();
+  const token = process.env.ORCHESTRATOR_RUNTIME_TOOLS_TOKEN?.trim();
   if (!endpoint || !token) {
     throw new Error("Connection intent tools are available only inside an active Orchestrator heartbeat run");
   }
@@ -274,7 +274,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       CONNECTIONS_SEARCH_TOOL_DESCRIPTION,
       connectionsSearchInputSchema,
       async (input) => callRuntimeConnectionTool(
-        "PAPERCLIP_RUNTIME_TOOLS_CONNECTIONS_SEARCH_URL",
+        "ORCHESTRATOR_RUNTIME_TOOLS_CONNECTIONS_SEARCH_URL",
         input,
       ),
     ),
@@ -283,36 +283,36 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       CONNECTION_REQUEST_TOOL_DESCRIPTION,
       connectionRequestInputSchema,
       async (input) => callRuntimeConnectionTool(
-        "PAPERCLIP_RUNTIME_TOOLS_CONNECTION_REQUEST_URL",
+        "ORCHESTRATOR_RUNTIME_TOOLS_CONNECTION_REQUEST_URL",
         input,
       ),
     ),
     makeTool(
-      "paperclipMe",
+      "orchestratorMe",
       "Get the current authenticated Orchestrator actor details",
       z.object({}),
       async () => client.requestJson("GET", "/agents/me"),
     ),
     makeTool(
-      "paperclipInboxLite",
+      "orchestratorInboxLite",
       "Get the current authenticated agent inbox-lite assignment list",
       z.object({}),
       async () => client.requestJson("GET", "/agents/me/inbox-lite"),
     ),
     makeTool(
-      "paperclipListAgents",
+      "orchestratorListAgents",
       "List agents in a company",
       z.object({ companyId: companyIdOptional }),
       async ({ companyId }) => client.requestJson("GET", `/companies/${client.resolveCompanyId(companyId)}/agents`),
     ),
     makeTool(
-      "paperclipListSkills",
+      "orchestratorListSkills",
       "List the company skill library (all installed skills, independent of which agents have them enabled)",
       z.object({ companyId: companyIdOptional }),
       async ({ companyId }) => client.requestJson("GET", `/companies/${client.resolveCompanyId(companyId)}/skills`),
     ),
     makeTool(
-      "paperclipGetAgent",
+      "orchestratorGetAgent",
       "Get a single agent by id",
       z.object({ agentId: z.string().min(1), companyId: companyIdOptional }),
       async ({ agentId, companyId }) => {
@@ -321,7 +321,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       },
     ),
     makeTool(
-      "paperclipListIssues",
+      "orchestratorListIssues",
       "List issues for a company with optional filters",
       listIssuesSchema,
       async (input) => {
@@ -336,13 +336,13 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       },
     ),
     makeTool(
-      "paperclipGetIssue",
+      "orchestratorGetIssue",
       "Get a single issue by UUID or identifier",
       z.object({ issueId: issueIdSchema }),
       async ({ issueId }) => client.requestJson("GET", `/issues/${encodeURIComponent(issueId)}`),
     ),
     makeTool(
-      "paperclipGetHeartbeatContext",
+      "orchestratorGetHeartbeatContext",
       "Get compact heartbeat context for an issue",
       z.object({ issueId: issueIdSchema, wakeCommentId: z.string().guid().optional() }),
       async ({ issueId, wakeCommentId }) => {
@@ -351,7 +351,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       },
     ),
     makeTool(
-      "paperclipListComments",
+      "orchestratorListComments",
       "List issue comments with incremental options",
       listCommentsSchema,
       async ({ issueId, after, order, limit }) => {
@@ -364,33 +364,33 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       },
     ),
     makeTool(
-      "paperclipGetComment",
+      "orchestratorGetComment",
       "Get a specific issue comment by id",
       z.object({ issueId: issueIdSchema, commentId: z.string().guid() }),
       async ({ issueId, commentId }) =>
         client.requestJson("GET", `/issues/${encodeURIComponent(issueId)}/comments/${encodeURIComponent(commentId)}`),
     ),
     makeTool(
-      "paperclipListIssueApprovals",
+      "orchestratorListIssueApprovals",
       "List approvals linked to an issue",
       z.object({ issueId: issueIdSchema }),
       async ({ issueId }) => client.requestJson("GET", `/issues/${encodeURIComponent(issueId)}/approvals`),
     ),
     makeTool(
-      "paperclipListDocuments",
+      "orchestratorListDocuments",
       "List issue documents",
       z.object({ issueId: issueIdSchema }),
       async ({ issueId }) => client.requestJson("GET", `/issues/${encodeURIComponent(issueId)}/documents`),
     ),
     makeTool(
-      "paperclipGetDocument",
+      "orchestratorGetDocument",
       "Get one issue document by key",
       z.object({ issueId: issueIdSchema, key: documentKeySchema }),
       async ({ issueId, key }) =>
         client.requestJson("GET", `/issues/${encodeURIComponent(issueId)}/documents/${encodeURIComponent(key)}`),
     ),
     makeTool(
-      "paperclipListDocumentRevisions",
+      "orchestratorListDocumentRevisions",
       "List revisions for an issue document",
       z.object({ issueId: issueIdSchema, key: documentKeySchema }),
       async ({ issueId, key }) =>
@@ -400,13 +400,13 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         ),
     ),
     makeTool(
-      "paperclipListProjects",
+      "orchestratorListProjects",
       "List projects in a company",
       z.object({ companyId: companyIdOptional }),
       async ({ companyId }) => client.requestJson("GET", `/companies/${client.resolveCompanyId(companyId)}/projects`),
     ),
     makeTool(
-      "paperclipGetProject",
+      "orchestratorGetProject",
       "Get a project by id or company-scoped short reference",
       z.object({ projectId: projectIdSchema, companyId: companyIdOptional }),
       async ({ projectId, companyId }) => {
@@ -415,13 +415,13 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       },
     ),
     makeTool(
-      "paperclipGetIssueWorkspaceRuntime",
+      "orchestratorGetIssueWorkspaceRuntime",
       "Get the current execution workspace and runtime services for an issue, including service URLs",
       z.object({ issueId: issueIdSchema }),
       async ({ issueId }) => getIssueWorkspaceRuntime(client, issueId),
     ),
     makeTool(
-      "paperclipControlIssueWorkspaceServices",
+      "orchestratorControlIssueWorkspaceServices",
       "Start, stop, or restart the current issue execution workspace runtime services",
       issueWorkspaceRuntimeControlSchema,
       async ({ issueId, action, ...target }) => {
@@ -438,7 +438,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       },
     ),
     makeTool(
-      "paperclipWaitForIssueWorkspaceService",
+      "orchestratorWaitForIssueWorkspaceService",
       "Wait until an issue execution workspace runtime service is running and has a URL when one is exposed",
       waitForIssueWorkspaceServiceSchema,
       async ({ issueId, runtimeServiceId, serviceName, timeoutSeconds }) => {
@@ -464,19 +464,19 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       },
     ),
     makeTool(
-      "paperclipListGoals",
+      "orchestratorListGoals",
       "List goals in a company",
       z.object({ companyId: companyIdOptional }),
       async ({ companyId }) => client.requestJson("GET", `/companies/${client.resolveCompanyId(companyId)}/goals`),
     ),
     makeTool(
-      "paperclipGetGoal",
+      "orchestratorGetGoal",
       "Get a goal by id",
       z.object({ goalId: goalIdSchema }),
       async ({ goalId }) => client.requestJson("GET", `/goals/${encodeURIComponent(goalId)}`),
     ),
     makeTool(
-      "paperclipListApprovals",
+      "orchestratorListApprovals",
       "List approvals in a company",
       z.object({ companyId: companyIdOptional, status: z.string().optional() }),
       async ({ companyId, status }) => {
@@ -485,7 +485,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       },
     ),
     makeTool(
-      "paperclipCreateApproval",
+      "orchestratorCreateApproval",
       "Create a board approval request, optionally linked to one or more issues",
       createApprovalToolSchema,
       async ({ companyId, ...body }) =>
@@ -494,39 +494,39 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         }),
     ),
     makeTool(
-      "paperclipGetApproval",
+      "orchestratorGetApproval",
       "Get an approval by id",
       z.object({ approvalId: approvalIdSchema }),
       async ({ approvalId }) => client.requestJson("GET", `/approvals/${encodeURIComponent(approvalId)}`),
     ),
     makeTool(
-      "paperclipGetApprovalIssues",
+      "orchestratorGetApprovalIssues",
       "List issues linked to an approval",
       z.object({ approvalId: approvalIdSchema }),
       async ({ approvalId }) => client.requestJson("GET", `/approvals/${encodeURIComponent(approvalId)}/issues`),
     ),
     makeTool(
-      "paperclipListApprovalComments",
+      "orchestratorListApprovalComments",
       "List comments for an approval",
       z.object({ approvalId: approvalIdSchema }),
       async ({ approvalId }) => client.requestJson("GET", `/approvals/${encodeURIComponent(approvalId)}/comments`),
     ),
     makeTool(
-      "paperclipCreateIssue",
+      "orchestratorCreateIssue",
       "Create a new issue",
       createIssueToolSchema,
       async ({ companyId, ...body }) =>
         client.requestJson("POST", `/companies/${client.resolveCompanyId(companyId)}/issues`, { body }),
     ),
     makeTool(
-      "paperclipUpdateIssue",
+      "orchestratorUpdateIssue",
       "Patch an issue, optionally including a comment; include resume=true when intentionally requesting follow-up on resumable closed work",
       updateIssueToolSchema,
       async ({ issueId, ...body }) =>
         client.requestJson("PATCH", `/issues/${encodeURIComponent(issueId)}`, { body }),
     ),
     makeTool(
-      "paperclipCheckoutIssue",
+      "orchestratorCheckoutIssue",
       "Checkout an issue for an agent",
       checkoutIssueToolSchema,
       async ({ issueId, agentId, expectedStatuses }) =>
@@ -538,20 +538,20 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         }),
     ),
     makeTool(
-      "paperclipReleaseIssue",
+      "orchestratorReleaseIssue",
       "Release an issue checkout",
       z.object({ issueId: issueIdSchema }),
       async ({ issueId }) => client.requestJson("POST", `/issues/${encodeURIComponent(issueId)}/release`, { body: {} }),
     ),
     makeTool(
-      "paperclipAddComment",
+      "orchestratorAddComment",
       "Add a comment to an issue; include resume=true when intentionally requesting follow-up on resumable closed work",
       addCommentToolSchema,
       async ({ issueId, ...body }) =>
         client.requestJson("POST", `/issues/${encodeURIComponent(issueId)}/comments`, { body }),
     ),
     makeTool(
-      "paperclipSuggestTasks",
+      "orchestratorSuggestTasks",
       "Create a suggest_tasks interaction on an issue",
       createSuggestTasksToolSchema,
       async ({ issueId, ...body }) =>
@@ -563,7 +563,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         }),
     ),
     makeTool(
-      "paperclipAskUserQuestions",
+      "orchestratorAskUserQuestions",
       "Create an ask_user_questions interaction on an issue. Ask independent questions together in one interaction instead of one per card.",
       createAskUserQuestionsToolSchema,
       async ({ issueId, ...body }) =>
@@ -575,7 +575,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         }),
     ),
     makeTool(
-      "paperclipRequestConfirmation",
+      "orchestratorRequestConfirmation",
       "Create a request_confirmation interaction on an issue",
       createRequestConfirmationToolSchema,
       async ({ issueId, ...body }) =>
@@ -587,7 +587,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         }),
     ),
     makeTool(
-      "paperclipRequestCheckboxConfirmation",
+      "orchestratorRequestCheckboxConfirmation",
       "Create a request_checkbox_confirmation interaction on an issue",
       createRequestCheckboxConfirmationToolSchema,
       async ({ issueId, ...body }) =>
@@ -599,7 +599,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         }),
     ),
     makeTool(
-      "paperclipUpsertIssueDocument",
+      "orchestratorUpsertIssueDocument",
       "Create or update an issue document",
       upsertDocumentToolSchema,
       async ({ issueId, key, ...body }) =>
@@ -610,7 +610,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         ),
     ),
     makeTool(
-      "paperclipRestoreIssueDocumentRevision",
+      "orchestratorRestoreIssueDocumentRevision",
       "Restore a prior revision of an issue document",
       z.object({
         issueId: issueIdSchema,
@@ -625,7 +625,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         ),
     ),
     makeTool(
-      "paperclipLinkIssueApproval",
+      "orchestratorLinkIssueApproval",
       "Link an approval to an issue",
       z.object({ issueId: issueIdSchema }).merge(linkIssueApprovalSchema),
       async ({ issueId, approvalId }) =>
@@ -634,7 +634,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         }),
     ),
     makeTool(
-      "paperclipUnlinkIssueApproval",
+      "orchestratorUnlinkIssueApproval",
       "Unlink an approval from an issue",
       z.object({ issueId: issueIdSchema, approvalId: approvalIdSchema }),
       async ({ issueId, approvalId }) =>
@@ -644,7 +644,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         ),
     ),
     makeTool(
-      "paperclipApprovalDecision",
+      "orchestratorApprovalDecision",
       "Approve, reject, request revision, or resubmit an approval",
       approvalDecisionSchema,
       async ({ approvalId, action, decisionNote, payloadJson }) => {
@@ -666,7 +666,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
       },
     ),
     makeTool(
-      "paperclipAddApprovalComment",
+      "orchestratorAddApprovalComment",
       "Add a comment to an approval",
       z.object({ approvalId: approvalIdSchema, body: z.string().min(1) }),
       async ({ approvalId, body }) =>
@@ -675,7 +675,7 @@ export function createToolDefinitions(client: OrchestratorApiClient): ToolDefini
         }),
     ),
     makeTool(
-      "paperclipApiRequest",
+      "orchestratorApiRequest",
       "Make a JSON request to an existing Orchestrator /api endpoint for unsupported operations",
       apiRequestSchema,
       async ({ method, path, jsonBody }) => {

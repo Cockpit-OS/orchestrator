@@ -25,7 +25,7 @@ export const getAgentAction = {
     "prpEvidence": "read projection surfaced via a tool-result item event; no control-plane state diff",
     "prpBindingStatus": "audit_pending",
     "legacyAliases": [
-      "mcp:paperclipGetAgent"
+      "mcp:orchestratorGetAgent"
     ],
     "note": "Live-only single-actor read; the scenario suite covers actor discovery through list_agents."
   },
@@ -50,7 +50,7 @@ export const getAgentAction = {
   "live": {
     "order": 14,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "get_agent",
       "version": 1,
       "title": "Get company agent",

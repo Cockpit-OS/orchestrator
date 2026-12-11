@@ -41,7 +41,7 @@
   ],
   "requests": [],
   "proposedResult": {
-    "schema": "paperclip.run_result.v1",
+    "schema": "orchestrator.run_result.v1",
     "reportedWorkDisposition": "done",
     "summary": "The scripted run completed successfully.",
     "completionClaim": {

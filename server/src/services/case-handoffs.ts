@@ -452,7 +452,7 @@ export function caseHandoffService(db: Db) {
         if (!caseRow) {
           const create = "create" in input.case ? input.case.create : null;
           if (!create) throw notFound("Case not found");
-          await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`paperclip:cases:${companyId}`}))`);
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`orchestrator:cases:${companyId}`}))`);
           const [company] = await tx.select({ prefix: companies.issuePrefix }).from(companies).where(eq(companies.id, companyId));
           if (!company) throw notFound("Company not found");
           const [max] = await tx.select({ number: sql<number>`coalesce(max(${cases.caseNumber}), 0)` }).from(cases).where(eq(cases.companyId, companyId));

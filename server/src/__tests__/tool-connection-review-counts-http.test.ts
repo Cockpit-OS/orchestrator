@@ -9,10 +9,10 @@ import { createLocalAgentJwt } from "../agent-auth-jwt.js";
 describe("review-counts through assembled authenticated HTTP routes", () => {
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
   beforeAll(async () => {
-    vi.stubEnv("PAPERCLIP_AGENT_JWT_SECRET", randomUUID());
-    vi.stubEnv("PAPERCLIP_RESPONSIBLE_USER_AUTHZ_MODE", "shadow");
-    vi.stubEnv("PAPERCLIP_AUTH_RATE_LIMIT_ENABLED", "false");
-    server = await startRunnerApiTestServer({ authPublicBaseUrl: "https://paperclip.fixture.invalid", humanSessions: true });
+    vi.stubEnv("ORCHESTRATOR_AGENT_JWT_SECRET", randomUUID());
+    vi.stubEnv("ORCHESTRATOR_RESPONSIBLE_USER_AUTHZ_MODE", "shadow");
+    vi.stubEnv("ORCHESTRATOR_AUTH_RATE_LIMIT_ENABLED", "false");
+    server = await startRunnerApiTestServer({ authPublicBaseUrl: "https://orchestrator.fixture.invalid", humanSessions: true });
   }, 90_000);
   afterAll(async () => { await server?.close(); vi.unstubAllEnvs(); });
   it("uses current company, personal and private authority for board and actual agent identities", async () => {

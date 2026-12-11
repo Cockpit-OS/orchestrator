@@ -17,8 +17,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   NATIVE_RUNTIME_ASSET_SCHEMA,
-  PAPERCLIP_EXECUTION_PROMPT,
-  PAPERCLIP_EXECUTION_PROMPT_REVISION,
+  ORCHESTRATOR_EXECUTION_PROMPT,
+  ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
   canonicalNativeRuntimeContextDigest,
   nativeRuntimePromptDigest,
   parseNativeRuntimeContext,
@@ -61,8 +61,8 @@ function context(
   const digest = "0".repeat(64);
   const value = {
     prompt: {
-      revision: PAPERCLIP_EXECUTION_PROMPT_REVISION,
-      text: PAPERCLIP_EXECUTION_PROMPT,
+      revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
+      text: ORCHESTRATOR_EXECUTION_PROMPT,
       digest: nativeRuntimePromptDigest(),
     },
     instructions: {
@@ -109,14 +109,14 @@ describe("runtime context materialization", () => {
   it("validates native MCP launch bindings before they reach Codex", () => {
     expect(nativeMcpLaunchBinding({})).toBeNull();
     expect(() => nativeMcpLaunchBinding({
-      PAPERCLIP_NATIVE_MCP_NAME: "paperclip",
-      PAPERCLIP_NATIVE_MCP_URL: "http://paperclip.example/mcp",
-      PAPERCLIP_NATIVE_MCP_TOKEN: "x".repeat(40),
+      ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator",
+      ORCHESTRATOR_NATIVE_MCP_URL: "http://orchestrator.example/mcp",
+      ORCHESTRATOR_NATIVE_MCP_TOKEN: "x".repeat(40),
     })).toThrow("requires HTTPS or loopback HTTP");
     expect(() => nativeMcpLaunchBinding({
-      PAPERCLIP_NATIVE_MCP_NAME: "paperclip",
-      PAPERCLIP_NATIVE_MCP_URL: "https://user:pass@paperclip.example/mcp#secret",
-      PAPERCLIP_NATIVE_MCP_TOKEN: "x".repeat(40),
+      ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator",
+      ORCHESTRATOR_NATIVE_MCP_URL: "https://user:pass@orchestrator.example/mcp#secret",
+      ORCHESTRATOR_NATIVE_MCP_TOKEN: "x".repeat(40),
     })).toThrow("contains forbidden URL data");
   });
 
@@ -145,9 +145,9 @@ describe("runtime context materialization", () => {
       codexHome,
       sourceCodexHome: join(root, "host-home"),
       nativeMcp: nativeMcpLaunchBinding({
-        PAPERCLIP_NATIVE_MCP_NAME: "paperclip-assigned",
-        PAPERCLIP_NATIVE_MCP_URL: "https://paperclip.example/mcp",
-        PAPERCLIP_NATIVE_MCP_TOKEN: "x".repeat(40),
+        ORCHESTRATOR_NATIVE_MCP_NAME: "orchestrator-assigned",
+        ORCHESTRATOR_NATIVE_MCP_URL: "https://orchestrator.example/mcp",
+        ORCHESTRATOR_NATIVE_MCP_TOKEN: "x".repeat(40),
       }),
     });
 
@@ -162,7 +162,7 @@ describe("runtime context materialization", () => {
     ).toBe(0);
     const config = await readFile(join(codexHome, "config.toml"), "utf8");
     expect(config).toContain("shell_snapshot = false");
-    expect(config).toContain("paperclip-assigned");
+    expect(config).toContain("orchestrator-assigned");
     expect(config).toContain('default_tools_approval_mode = "approve"');
     expect(config).toContain("Bearer ");
     expect(config).not.toContain("unassigned");
@@ -175,13 +175,13 @@ describe("runtime context materialization", () => {
     const target = join(root, "isolated");
     await mkdir(source);
     await writeFile(join(source, "auth.json"), '{"OPENAI_API_KEY":"unrelated-key"}');
-    await writeFile(join(source, "config.toml"), `model_provider = "paperclip"
-[model_providers.paperclip]
+    await writeFile(join(source, "config.toml"), `model_provider = "orchestrator"
+[model_providers.orchestrator]
 name = "Selected connection"
 base_url = "https://openrouter.ai/api/v1"
 wire_api = "responses"
 requires_openai_auth = false
-env_key = "PAPERCLIP_AI_PROVIDER_KEY"
+env_key = "ORCHESTRATOR_AI_PROVIDER_KEY"
 [features]
 shell_snapshot = true
 [mcp_servers.unassigned]
@@ -189,11 +189,11 @@ command = "untrusted-command"
 `);
     await prepareIsolatedCodexHome({ context: null, codexHome: target, sourceCodexHome: source, apiKey: "also-unrelated" });
     const config = await readFile(join(target, "config.toml"), "utf8");
-    expect(config).toContain('model_provider = "paperclip"');
+    expect(config).toContain('model_provider = "orchestrator"');
     expect(config).toContain('base_url = "https://openrouter.ai/api/v1"');
-    expect(config).toContain('env_key = "PAPERCLIP_AI_PROVIDER_KEY"');
+    expect(config).toContain('env_key = "ORCHESTRATOR_AI_PROVIDER_KEY"');
     expect(config).toContain('"HTTP-Referer" = "https://paperclip.ing"');
-    expect(config).toContain('"X-OpenRouter-Title" = "Paperclip"');
+    expect(config).toContain('"X-OpenRouter-Title" = "Orchestrator"');
     expect(config).toContain("shell_snapshot = false");
     expect(config).not.toMatch(/unrelated|untrusted|unassigned/);
     await expect(stat(join(target, "auth.json"))).rejects.toThrow();
@@ -369,7 +369,7 @@ command = "untrusted-command"
     await expect(stat(join(skillsHome, "replacement"))).rejects.toThrow();
     expect(
       (await readdir(dirname(skillsHome))).filter((entry) =>
-        entry.startsWith(".paperclip-skills-"),
+        entry.startsWith(".orchestrator-skills-"),
       ),
     ).toEqual([]);
   });
@@ -400,7 +400,7 @@ command = "untrusted-command"
     await expect(stat(skillsHome)).rejects.toThrow();
     expect(
       (await readdir(dirname(skillsHome))).filter((entry) =>
-        entry.startsWith(".paperclip-skills-staging-"),
+        entry.startsWith(".orchestrator-skills-staging-"),
       ),
     ).toEqual([]);
   });
@@ -524,14 +524,14 @@ command = "untrusted-command"
       if (mode === "symlink") await symlink(filename, join(sourceCodexHome, "auth.json"));
       else await writeFile(join(sourceCodexHome, "auth.json"), selectedAuth, { mode: 0o600 });
     }
-    if (mode === "routing") await writeFile(join(sourceCodexHome, "config.toml"), `model_provider = "paperclip"
-[model_providers.paperclip]
+    if (mode === "routing") await writeFile(join(sourceCodexHome, "config.toml"), `model_provider = "orchestrator"
+[model_providers.orchestrator]
 base_url = "https://example.com/v1"
 wire_api = "responses"
 requires_openai_auth = false
 `);
     const nativeMcp = mode === "selected"
-      ? { name: "assigned", url: "https://paperclip.example/mcp/current", token: "current-assigned-gateway-credential" }
+      ? { name: "assigned", url: "https://orchestrator.example/mcp/current", token: "current-assigned-gateway-credential" }
       : null;
     await prepareIsolatedCodexRecoveryHome({ codexHome, sourceCodexHome, nativeMcp });
     const restoredConfig = await readFile(join(codexHome, "config.toml"), "utf8");

@@ -94,17 +94,17 @@ function discoveryFixture() {
 test("candidate discovery deduplicates mentions, drops closed PRs, and excludes community authors by default", async () => {
   const fixture = discoveryFixture();
   const result = await findCandidates({
-    repo: "paperclipai/paperclip",
-    api_url: "http://paperclip.test",
+    repo: "Cockpit-OS/orchestrator",
+    api_url: "http://orchestrator.test",
     api_key: "test-key",
     company_id: "company-1",
     now: "2026-07-20T00:00:00Z",
-    paperclip_get: fixture.orchestratorGet,
+    orchestrator_get: fixture.orchestratorGet,
     gh_json: fixture.ghJson,
   });
   assert.deepEqual(result.candidates.map((candidate) => candidate.number), [1]);
   assert.equal(result.candidates[0].author, "cryppadotta");
-  const query = new URL(`http://paperclip.test${fixture.extractPath()}`).searchParams;
+  const query = new URL(`http://orchestrator.test${fixture.extractPath()}`).searchParams;
   assert.equal(query.get("matchesPerIssue"), "200");
   assert.equal(query.get("updatedWithin"), "14d");
   assert.deepEqual(result.query.authors, ["cryppadotta"]);
@@ -126,12 +126,12 @@ test("capped match sets are recorded instead of aborting discovery", async () =>
     return { ...page, results: page.results.map((issue) => ({ ...issue, matchesTruncated: true })) };
   };
   const result = await findCandidates({
-    repo: "paperclipai/paperclip",
-    api_url: "http://paperclip.test",
+    repo: "Cockpit-OS/orchestrator",
+    api_url: "http://orchestrator.test",
     api_key: "test-key",
     company_id: "company-1",
     now: "2026-07-20T00:00:00Z",
-    paperclip_get: orchestratorGet,
+    orchestrator_get: orchestratorGet,
     gh_json: fixture.ghJson,
   });
   assert.deepEqual(result.candidates.map((candidate) => candidate.number), [1]);
@@ -142,13 +142,13 @@ test("capped match sets are recorded instead of aborting discovery", async () =>
 test("--include-community disables the author filter", async () => {
   const fixture = discoveryFixture();
   const result = await findCandidates({
-    repo: "paperclipai/paperclip",
-    api_url: "http://paperclip.test",
+    repo: "Cockpit-OS/orchestrator",
+    api_url: "http://orchestrator.test",
     api_key: "test-key",
     company_id: "company-1",
     include_community: true,
     now: "2026-07-20T00:00:00Z",
-    paperclip_get: fixture.orchestratorGet,
+    orchestrator_get: fixture.orchestratorGet,
     gh_json: fixture.ghJson,
   });
   assert.deepEqual(result.candidates.map((candidate) => candidate.number), [1, 4]);
@@ -159,12 +159,12 @@ test("--include-community disables the author filter", async () => {
 test("open PRs with no activity inside the window are dropped as stale", async () => {
   const fixture = discoveryFixture();
   const result = await findCandidates({
-    repo: "paperclipai/paperclip",
-    api_url: "http://paperclip.test",
+    repo: "Cockpit-OS/orchestrator",
+    api_url: "http://orchestrator.test",
     api_key: "test-key",
     company_id: "company-1",
     now: "2026-09-01T00:00:00Z",
-    paperclip_get: fixture.orchestratorGet,
+    orchestrator_get: fixture.orchestratorGet,
     gh_json: fixture.ghJson,
   });
   assert.deepEqual(result.candidates, []);
@@ -188,8 +188,8 @@ test("summarizes PR bodies into a one-line purpose", () => {
     "Fixes the flaky retry loop so wakes stop duplicating.",
   );
   assert.equal(
-    summarizePullRequestBody("> - Paperclip is the control plane.\n> - Blocker edges gate work."),
-    "Paperclip is the control plane. Blocker edges gate work.",
+    summarizePullRequestBody("> - Orchestrator is the control plane.\n> - Blocker edges gate work."),
+    "Orchestrator is the control plane. Blocker edges gate work.",
   );
   assert.equal(summarizePullRequestBody(""), null);
   assert.equal(summarizePullRequestBody(null), null);
@@ -256,14 +256,14 @@ test("renders scope, purpose, confidence groups, and immutable guardrail", () =>
   };
   assert.equal(confidenceFor(entry), "high");
   const report = renderReport({
-    repository: "paperclipai/paperclip",
+    repository: "Cockpit-OS/orchestrator",
     windowDays: 14,
     authors: ["cryppadotta"],
     generatedAt: "2026-07-13T00:00:00Z",
     summary: { ready: 1, needsGardening: 0, reportOnly: 0 },
     pullRequests: [entry],
   });
-  assert.match(report, /Scope: PRs authored by `cryppadotta` \(this Paperclip instance\) referenced by issues active in the last 14 day\(s\)/);
+  assert.match(report, /Scope: PRs authored by `cryppadotta` \(this Orchestrator instance\) referenced by issues active in the last 14 day\(s\)/);
   assert.match(report, /- Purpose: Fixes the retry loop\./);
   assert.match(report, /- Author: `cryppadotta`/);
   assert.match(report, /## High Confidence/);
@@ -272,7 +272,7 @@ test("renders scope, purpose, confidence groups, and immutable guardrail", () =>
 
 test("escapes contributor-controlled Markdown in report titles and purposes", () => {
   const report = renderReport({
-    repository: "paperclipai/paperclip",
+    repository: "Cockpit-OS/orchestrator",
     windowDays: 14,
     authors: null,
     generatedAt: "2026-07-27T00:00:00Z",

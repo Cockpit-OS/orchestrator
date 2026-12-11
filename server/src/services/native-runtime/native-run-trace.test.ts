@@ -264,7 +264,7 @@ describe("native runner performance trace", () => {
         durationMs: 50,
         startOffsetMs: attemptStartedAtMs - 900,
       });
-      expect(recordedSpans[0]?.attributes["paperclip.task.run.wall_ms"]).toBe(
+      expect(recordedSpans[0]?.attributes["orchestrator.task.run.wall_ms"]).toBe(
         attemptStartedAtMs + 100 - 900,
       );
     },
@@ -296,7 +296,7 @@ describe("native runner performance trace", () => {
       eventType: NATIVE_RUN_SPAN_EVENT_TYPE,
       stream: "system",
       payload: {
-        schema: "paperclip.run-performance-span.v1",
+        schema: "orchestrator.run-performance-span.v1",
         traceSchemaVersion: NATIVE_RUN_TRACE_SCHEMA_VERSION,
         span: "runner.transport.selected",
         parentSpan: "task.provider_session",

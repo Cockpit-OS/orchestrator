@@ -21,7 +21,7 @@ test("Grok subscription credentials require explicit catalog selection and obser
   const paid = workflow.slice(workflow.indexOf("    steps: &direct_eval_steps"), workflow.indexOf("  eval_shard_1:"));
   assert.match(workflow, /grok_authentication:\n[\s\S]*?type: choice\n[\s\S]*?default: api_key/u);
   assert.match(workflow, /--grok-authentication "\$GROK_AUTHENTICATION"/u);
-  assert.ok(paid.includes("PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET: ${{ matrix.credentialName == 'PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET' && secrets.GROK_AUTH_JSON || '' }}"));
+  assert.ok(paid.includes("ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET: ${{ matrix.credentialName == 'ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET' && secrets.GROK_AUTH_JSON || '' }}"));
   assert.ok(paid.includes("XAI_API_KEY: ${{ matrix.credentialName == 'XAI_API_KEY' && secrets.XAI_API_KEY || '' }}"));
   assert.match(paid, /--summary-path cell-output\/roster-summary\.json/u);
   assert.match(paid, /JSON\.parse\(readFileSync\("cell-output\/roster-summary\.json", "utf8"\)\)\.authenticationMode/u);
@@ -71,7 +71,7 @@ test("pull request CI builds the canonical Evalbook viewer", async () => {
 
   assert.match(
     buildJob,
-    /name: Build Runner Evalbook viewer[\s\S]*pnpm --filter @cockpit-orchestrator\/paperclip-runner build:issue-thread/u,
+    /name: Build Runner Evalbook viewer[\s\S]*pnpm --filter @cockpit-orchestrator\/orchestrator-runner build:issue-thread/u,
   );
 });
 
@@ -98,10 +98,10 @@ test("resolves both repositories immutably and bounds total matrix concurrency",
   assert.match(authorize, /\^\[0-9a-f\]\{40\}\$/u);
   assert.match(
     authorize,
-    /repos\/paperclipai\/paperclip-evals\/commits\/\$EVALS_SHA/u,
+    /repos\/cockpit-orchestrator\/orchestrator-evals\/commits\/\$EVALS_SHA/u,
   );
   assert.match(authorize, /COMMITPERCLIP_KEY/u);
-  assert.match(authorize, /GH_REPO: cockpit-orchestrator\/paperclip-evals/u);
+  assert.match(authorize, /GH_REPO: cockpit-orchestrator\/orchestrator-evals/u);
   assert.match(
     authorize,
     /GH_TOKEN: \$\{\{ steps\.evals_token\.outputs\.value \}\}/u,
@@ -119,7 +119,7 @@ test("resolves both repositories immutably and bounds total matrix concurrency",
   assert.match(catalog, /max_parallel_per_shard/u);
   const privateCheckouts = [
     ...workflow.matchAll(
-      /repository: cockpit-orchestrator\/paperclip-evals[\s\S]*?persist-credentials: false/gmu,
+      /repository: cockpit-orchestrator\/orchestrator-evals[\s\S]*?persist-credentials: false/gmu,
     ),
   ];
   assert.equal(privateCheckouts.length, 4);
@@ -132,7 +132,7 @@ test("resolves both repositories immutably and bounds total matrix concurrency",
   for (const tokenStep of privateTokenSteps) {
     assert.match(
       tokenStep.groups.body,
-      /^ {10}GH_REPO: cockpit-orchestrator\/paperclip-evals$/mu,
+      /^ {10}GH_REPO: cockpit-orchestrator\/orchestrator-evals$/mu,
       "every private-eval token must be minted from the eval repository installation",
     );
   }
@@ -146,7 +146,7 @@ test("resolves both repositories immutably and bounds total matrix concurrency",
   assert.match(workflow, /matrix_1/u);
   assert.match(
     workflow,
-    /pnpm --filter @cockpit-orchestrator\/paperclip-runner deploy --prod/u,
+    /pnpm --filter @cockpit-orchestrator\/orchestrator-runner deploy --prod/u,
   );
   assert.match(
     workflow,
@@ -196,11 +196,11 @@ test("publishes only the separately sanitized Evalbook through trusted OIDC code
   assert.match(publisher, /publish-runner-protocol-eval-history\.mjs/u);
   assert.match(publisher, /runner-protocol-evals/u);
   assert.match(publisher, /runner-protocol-viewer-/u);
-  assert.match(publisher, /PAPERCLIP_RUNNER_PROTOCOL_EVAL_VIEWER_DIR/u);
+  assert.match(publisher, /ORCHESTRATOR_RUNNER_PROTOCOL_EVAL_VIEWER_DIR/u);
   assert.match(publisher, /url: \$\{\{ steps\.publish\.outputs\.report_url \}\}/u);
   assert.match(publisher, /Publish versioned report and refresh the root index\n\s+id: publish/u);
   assert.doesNotMatch(publisher, /(?:OPENAI|ANTHROPIC|OPENROUTER)_API_KEY/u);
-  assert.doesNotMatch(publisher, /paperclipai\/paperclip-evals/u);
+  assert.doesNotMatch(publisher, /cockpit-orchestrator\/orchestrator-evals/u);
   assert.doesNotMatch(publisher, /downloaded-runner-protocol-evals/u);
 });
 
@@ -275,7 +275,7 @@ test("authentication failures retain cell metadata without leaking malformed sum
       else await writeFile(summary, content);
       const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
         cwd: root, encoding: "utf8",
-        env: { CREDENTIAL_NAME: "PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET", CELL_ID: "cell-1", CASE_ID: "context", ROSTER_FILE: "grok.json", CELL_EXIT_CODE: "7" },
+        env: { CREDENTIAL_NAME: "ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET", CELL_ID: "cell-1", CASE_ID: "context", ROSTER_FILE: "grok.json", CELL_EXIT_CODE: "7" },
       });
       assert.equal(result.status, expectedFailure ? 1 : 0);
       const retained = await readFile(resolve(root, "cell-output/cell.json"), "utf8");
@@ -308,12 +308,12 @@ test('controlled admission rejects automatic retries and job reruns without a ha
     // The retired policy variable is ignored whether it is absent or still set.
     for (const [mode, event, attempt, retries, policy, status] of [
       ['controlled', 'workflow_dispatch', '1', '0', '', 0],
-      ['controlled', 'workflow_dispatch', '2', '0', JSON.stringify({schema:'paperclip.runner-eval.hosted-policy/v1',controllerLockSha256:'e'.repeat(64)}), 1],
+      ['controlled', 'workflow_dispatch', '2', '0', JSON.stringify({schema:'orchestrator.runner-eval.hosted-policy/v1',controllerLockSha256:'e'.repeat(64)}), 1],
       ['controlled', 'workflow_dispatch', '1', '1', '', 1],
       // Schedules are forced to controlled mode with zero retries, so requested legacy retries cannot apply.
       ['legacy', 'schedule', '1', '1', '', 0],
       ['controlled', 'schedule', '2', '0', '', 1],
-      ['controlled', 'workflow_dispatch', '1', '0', JSON.stringify({schema:'paperclip.runner-eval.hosted-policy/v1',controllerLockSha256:'e'.repeat(64)}), 0],
+      ['controlled', 'workflow_dispatch', '1', '0', JSON.stringify({schema:'orchestrator.runner-eval.hosted-policy/v1',controllerLockSha256:'e'.repeat(64)}), 0],
       ['controlled', 'workflow_dispatch', '1', '0', 'not json', 0],
       ['legacy', 'workflow_dispatch', '1', '1', '', 0],
     ]) {
@@ -331,7 +331,7 @@ test('controlled workers keep the required GitHub-hosted origin even when the le
   const root = await mkdtemp(resolve(tmpdir(), 'runner-controlled-origin-'));
   try {
     for (const [mode, aws, runner] of [['controlled', 'true', 'ubuntu-latest'], ['controlled', 'false', 'ubuntu-latest'],
-      ['legacy', 'true', 'runs-on/fleet=paperclip-public-pr-x64/env=public-ci'], ['legacy', 'false', 'ubuntu-latest']]) {
+      ['legacy', 'true', 'runs-on/fleet=orchestrator-public-pr-x64/env=public-ci'], ['legacy', 'false', 'ubuntu-latest']]) {
       const output = resolve(root, `${mode}-${aws}`);
       const result = spawnSync('bash', ['-euc', script], { encoding: 'utf8', env: { PATH: process.env.PATH,
         ACCOUNTING_MODE: mode, AWS_PAID_RUNNER_ENABLED: aws, GITHUB_OUTPUT: output } });
@@ -364,7 +364,7 @@ test('the provider uses an owned same-byte Node before credentials without chang
   assert.ok(staging < paid.indexOf('Prepare short-lived AgentCore web identity'));
   assert.ok(staging < paid.indexOf('Run one immutable direct protocol cell'));
   const command = workflowShell(paid, 'Stage an owned provider Node before credentials');
-  assert.match(command, /node packages\/paperclip-runner\/scripts\/stage-runner-provider-node\.mjs/u);
+  assert.match(command, /node packages\/orchestrator-runner\/scripts\/stage-runner-provider-node\.mjs/u);
   assert.match(command, /"\$RUNNER_TEMP\/runner-protocol-provider-node"/u);
   assert.match(command, /portable\/dist\/cli\/acpx-runtime-sidecar\.cjs/u);
   assert.match(command, /cell-output\/provider-node-receipt\.json/u);
@@ -388,7 +388,7 @@ test('TestOps admission preserves the selected mode gates, current source and de
       const result = spawnSync('bash', ['-c', script], { encoding: 'utf8', env: { PATH: process.env.PATH,
         ACCOUNTING_MODE: mode, EVENT_NAME: 'workflow_dispatch', GITHUB_RUN_ATTEMPT: '1', RETRIES: retries,
         TESTOPS_REQUESTED: 'true', REQUESTED_ROSTERS: roster,
-        CONTROLLER_POLICY_JSON: policy ? JSON.stringify({schema:'paperclip.runner-eval.hosted-policy/v1',controllerLockSha256:'e'.repeat(64)}) : '',
+        CONTROLLER_POLICY_JSON: policy ? JSON.stringify({schema:'orchestrator.runner-eval.hosted-policy/v1',controllerLockSha256:'e'.repeat(64)}) : '',
         TARGET_SHA: source.repeat(40), GITHUB_SHA: 'a'.repeat(40), GITHUB_OUTPUT: resolve(root, 'output') } });
       assert.equal(result.status, expected, `${mode}/${source}/${roster}: ${result.stderr}`);
     }
@@ -471,7 +471,7 @@ test('controlled evidence uses private storage and cloud credentials stay out of
   assert.match(workflow, /upload protocol-control/u);
   assert.match(workflow, /upload "protocol-cell-\$CELL_ID"/u);
   assert.match(workflow, /upload protocol-report/u);
-  assert.match(workflow, /--controller-manifest "\$PAPERCLIP_RUNNER_EVAL_CONTROL_MANIFEST"/u);
+  assert.match(workflow, /--controller-manifest "\$ORCHESTRATOR_RUNNER_EVAL_CONTROL_MANIFEST"/u);
 });
 
 test('Braintrust-controlled workers do not require an unused direct provider credential', async () => {
@@ -497,7 +497,7 @@ test('private archive jobs consume verified controller code without resolving de
   assert.doesNotMatch(builder, /target_lock|RESOLVED_LOCK_SHA256|runner-controller-lock/u);
   assert.match(builder, /git diff --quiet HEAD -- pnpm-lock\.yaml/u);
   assert.match(preparer, /committed="\$\(sha256sum pnpm-lock\.yaml/u);
-  assert.match(preparer, /PAPERCLIP_RUNNER_EVAL_CONTROLLER_LOCK_SHA256: \$\{\{ steps\.controller_lock\.outputs\.sha256 \}\}/u);
+  assert.match(preparer, /ORCHESTRATOR_RUNNER_EVAL_CONTROLLER_LOCK_SHA256: \$\{\{ steps\.controller_lock\.outputs\.sha256 \}\}/u);
   // Defaults come from the verified controller runtime, not the workspace that evals code can modify.
   assert.doesNotMatch(preparer, /hosted-defaults\.json/u);
   assert.doesNotMatch(workflow, /RUNNER_PROTOCOL_EVAL_CONTROLLER_POLICY_JSON/u);

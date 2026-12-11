@@ -16,11 +16,11 @@ it("writes backups with the configured app key even after its file disappears", 
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "prestage-key-")); roots.push(root);
   const keyFile = path.join(root, "custom-secrets.key"), key = randomBytes(32).toString("hex");
   await fs.writeFile(keyFile, key, { mode: 0o600 });
-  vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", ""); vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY_FILE", "");
+  vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", ""); vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY_FILE", "");
   await initializeNativeHarnessPrestageKey(keyFile);
   await fs.unlink(keyFile);
   const prepared = createLocalEncryptedCipher("write").encrypt("saved harness key");
-  vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "");
+  vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "");
   await fs.writeFile(keyFile, key, { mode: 0o600 });
   expect(createLocalEncryptedCipher("read").decrypt(prepared)).toBe("saved harness key");
 });
@@ -40,9 +40,9 @@ it("keeps explicit environment key and file precedence", async () => {
   const keyFile = path.join(root, "override.key"), configured = path.join(root, "configured.key");
   const key = randomBytes(32).toString("base64");
   await fs.writeFile(keyFile, key, { mode: 0o600 });
-  const env = { PAPERCLIP_SECRETS_MASTER_KEY_FILE: keyFile };
+  const env = { ORCHESTRATOR_SECRETS_MASTER_KEY_FILE: keyFile };
   await initializeNativeHarnessPrestageKey(configured, env);
-  expect(env).toMatchObject({ PAPERCLIP_SECRETS_MASTER_KEY: key, PAPERCLIP_SECRETS_MASTER_KEY_FILE: keyFile });
+  expect(env).toMatchObject({ ORCHESTRATOR_SECRETS_MASTER_KEY: key, ORCHESTRATOR_SECRETS_MASTER_KEY_FILE: keyFile });
   await fs.unlink(keyFile);
   await initializeNativeHarnessPrestageKey(configured, env);
   expect(await fs.stat(configured).catch(() => null)).toBeNull();

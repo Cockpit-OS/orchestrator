@@ -235,7 +235,7 @@ function buildConnectionErrorMessage(input: {
     "Try:",
     "- Start Orchestrator with `pnpm dev` (from a source checkout) or `npx cockpit-orchestrator run`.",
     `- Verify the server is reachable with \`curl ${healthUrl}\`.`,
-    `- If Orchestrator is running elsewhere, pass \`--api-base ${input.apiBase.replace(/\/+$/, "")}\` or set \`PAPERCLIP_API_URL\`.`,
+    `- If Orchestrator is running elsewhere, pass \`--api-base ${input.apiBase.replace(/\/+$/, "")}\` or set \`ORCHESTRATOR_API_URL\`.`,
   );
   return lines.join("\n");
 }

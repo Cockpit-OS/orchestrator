@@ -21,12 +21,12 @@ function artifact() {
     providerSessionId: "private-session-canary",
     snapshot: {
       networkEvidence: {
-        realPaperclipRequests: 0,
-        childPaperclipEnvironmentKeys: [],
+        realOrchestratorRequests: 0,
+        childOrchestratorEnvironmentKeys: [],
       },
     },
     issueThread: {
-      schema: "paperclip.capability.issue-thread-view.v1",
+      schema: "orchestrator.capability.issue-thread-view.v1",
       issue: { status: "blocked" },
       turns: [
         {
@@ -91,10 +91,10 @@ test("projects only isolated recorded messages and bounded tool facts", () => {
   validatePublicChatPayload(payload());
   for (const networkEvidence of [
     undefined,
-    { realPaperclipRequests: 1, childPaperclipEnvironmentKeys: [] },
+    { realOrchestratorRequests: 1, childOrchestratorEnvironmentKeys: [] },
     {
-      realPaperclipRequests: 0,
-      childPaperclipEnvironmentKeys: ["PAPERCLIP_API_KEY"],
+      realOrchestratorRequests: 0,
+      childOrchestratorEnvironmentKeys: ["ORCHESTRATOR_API_KEY"],
     },
   ]) {
     const source = artifact();

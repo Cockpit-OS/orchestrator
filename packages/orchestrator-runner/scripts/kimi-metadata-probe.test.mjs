@@ -41,10 +41,10 @@ test("Kimi metadata CLI is self-contained and rejects incomplete assets without 
   await writeFile(preload, `
     const assert = require("node:assert/strict");
     process.nextTick(() => {
-      for (const name of ["KIMI_API_KEY", "PAPERCLIP_KIMI_PROBE_MODEL", "KIMI_MODEL_DEFAULT", "HOME", "HTTPS_PROXY", "NODE_OPTIONS", "NODE_PATH", "ANTHROPIC_API_KEY", "PAPERCLIP_ACPX_CANDIDATE_ADMISSION"]) {
+      for (const name of ["KIMI_API_KEY", "ORCHESTRATOR_KIMI_PROBE_MODEL", "KIMI_MODEL_DEFAULT", "HOME", "HTTPS_PROXY", "NODE_OPTIONS", "NODE_PATH", "ANTHROPIC_API_KEY", "ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION"]) {
         assert.equal(process.env[name], undefined, name);
       }
-      assert.equal(process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT, ${JSON.stringify(root)});
+      assert.equal(process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT, ${JSON.stringify(root)});
     });
     const fail = () => { throw Error("UNEXPECTED_NETWORK_OR_CHILD"); };
     globalThis.fetch = fail;
@@ -59,14 +59,14 @@ test("Kimi metadata CLI is self-contained and rejects incomplete assets without 
   const node = await stat(pinnedNode).then(() => pinnedNode, () => process.execPath);
   const profile = JSON.parse(await readFile(join(packageRoot, "acpx-profiles.json"), "utf8")).profiles.kimi;
   const { KIMI_DISTRIBUTION_CLOSURE_SHA256 } = await import(new URL("../src/drivers/acpx/kimi-closure-pins.ts", import.meta.url));
-  const admission = { schema: "paperclip.acpx-candidate-admission.v1", companyId: "metadata-cli-company", agent: "kimi", model: "selected-model",
+  const admission = { schema: "orchestrator.acpx-candidate-admission.v1", companyId: "metadata-cli-company", agent: "kimi", model: "selected-model",
     profileDigest: profile.commandDigest, nativeClosureDigest: `sha256:${KIMI_DISTRIBUTION_CLOSURE_SHA256[`${process.platform}-${process.arch}`]}`,
     platform: process.platform, architecture: process.arch, expiresAt: Date.now() + 60_000,
     runId: "metadata-operation", normalizedSessionId: "metadata-session" };
   const child = spawnSync(node, ["--require", preload, entry], {
-    env: { KIMI_API_KEY: "selected-secret-canary", PAPERCLIP_KIMI_PROBE_MODEL: "selected-model",
-      ...(profile.qualificationStatus === "pending" ? { PAPERCLIP_ACPX_CANDIDATE_ADMISSION: JSON.stringify(admission) } : {}),
-      PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: root, PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST: manifest,
+    env: { KIMI_API_KEY: "selected-secret-canary", ORCHESTRATOR_KIMI_PROBE_MODEL: "selected-model",
+      ...(profile.qualificationStatus === "pending" ? { ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION: JSON.stringify(admission) } : {}),
+      ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT: root, ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST: manifest,
       KIMI_MODEL_DEFAULT: "unselected-model", HOME: "/private/unselected-home", HTTPS_PROXY: "http://127.0.0.1:9",
       ANTHROPIC_API_KEY: "unselected-secret-canary", NODE_OPTIONS: "", NODE_PATH: "/unselected-module-path" },
     encoding: "utf8", timeout: 10_000,
@@ -75,14 +75,14 @@ test("Kimi metadata CLI is self-contained and rejects incomplete assets without 
   assert.equal(child.status, 1);
   assert.equal(child.signal, null);
   assert.doesNotMatch(child.stdout + child.stderr, /UNEXPECTED_NETWORK_OR_CHILD|selected-secret-canary|unselected-secret-canary/);
-  assert.deepEqual(JSON.parse(child.stdout), { schema: "paperclip.kimi.metadata.v1", status: "failed",
+  assert.deepEqual(JSON.parse(child.stdout), { schema: "orchestrator.kimi.metadata.v1", status: "failed",
     code: "KIMI_INSTALLATION_INVALID", message: process.versions.node === "24.21.0" || node === pinnedNode
       ? "Install the current verified Kimi Code runtime in this execution environment."
       : "Kimi metadata verification requires the pinned Node runtime.", promptSent: false });
 
   const withoutAdmission = spawnSync(node, ["--require", preload, entry], {
-    env: { KIMI_API_KEY: "selected-secret-canary", PAPERCLIP_KIMI_PROBE_MODEL: "selected-model",
-      PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: root, PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST: manifest },
+    env: { KIMI_API_KEY: "selected-secret-canary", ORCHESTRATOR_KIMI_PROBE_MODEL: "selected-model",
+      ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT: root, ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST: manifest },
     encoding: "utf8", timeout: 10_000,
   });
   assert.ifError(withoutAdmission.error); assert.equal(withoutAdmission.status, 1);
@@ -94,14 +94,14 @@ test("Kimi metadata CLI is self-contained and rejects incomplete assets without 
 
   if (profile.qualificationStatus !== "pending") {
     const formerAdmission = spawnSync(node, ["--require", preload, entry], {
-      env: { KIMI_API_KEY: "selected-secret-canary", PAPERCLIP_KIMI_PROBE_MODEL: "selected-model",
-        PAPERCLIP_ACPX_CANDIDATE_ADMISSION: JSON.stringify(admission),
-        PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: root, PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST: manifest,
+      env: { KIMI_API_KEY: "selected-secret-canary", ORCHESTRATOR_KIMI_PROBE_MODEL: "selected-model",
+        ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION: JSON.stringify(admission),
+        ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT: root, ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST: manifest,
         HOME: "/private/unselected-home", HTTPS_PROXY: "http://127.0.0.1:9", ANTHROPIC_API_KEY: "unselected-secret-canary" },
       encoding: "utf8", timeout: 10_000,
     });
     assert.ifError(formerAdmission.error); assert.equal(formerAdmission.status, 1); assert.equal(formerAdmission.signal, null);
-    assert.deepEqual(JSON.parse(formerAdmission.stdout), { schema: "paperclip.kimi.metadata.v1", status: "failed",
+    assert.deepEqual(JSON.parse(formerAdmission.stdout), { schema: "orchestrator.kimi.metadata.v1", status: "failed",
       code: "KIMI_REQUEST_FAILED", message: "Kimi Code metadata verification failed.", promptSent: false });
     assert.doesNotMatch(formerAdmission.stdout + formerAdmission.stderr, /UNEXPECTED_NETWORK_OR_CHILD|selected-secret-canary|unselected-secret-canary/);
   }

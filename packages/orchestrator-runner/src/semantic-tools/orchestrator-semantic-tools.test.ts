@@ -11,7 +11,7 @@ import type {
   OrchestratorSemanticStoredOutcome,
   OrchestratorSemanticToolCall,
 } from "./types.js";
-import { PAPERCLIP_SEMANTIC_REDACTED, redactOrchestratorSemanticValue } from "./redaction.js";
+import { ORCHESTRATOR_SEMANTIC_REDACTED, redactOrchestratorSemanticValue } from "./redaction.js";
 import {
   validatePrpEvent,
   type PrpEvent,
@@ -28,7 +28,7 @@ const correlation = {
 describe("run-scoped semantic tool authority", () => {
   it("masks qualified credential fields and standalone opaque bearer values in audit copies", () => {
     expect(redactOrchestratorSemanticValue({ authorizationHeader: "abcdefghijkl", apiKeyProduction: "sensitivevalue", body: "Bearer abcdefghijkl" }))
-      .toEqual({ authorizationHeader: PAPERCLIP_SEMANTIC_REDACTED, apiKeyProduction: PAPERCLIP_SEMANTIC_REDACTED, body: PAPERCLIP_SEMANTIC_REDACTED });
+      .toEqual({ authorizationHeader: ORCHESTRATOR_SEMANTIC_REDACTED, apiKeyProduction: ORCHESTRATOR_SEMANTIC_REDACTED, body: ORCHESTRATOR_SEMANTIC_REDACTED });
   });
   it("preserves credential-related prose and metadata in diagnostic copies", () => {
     const value = {
@@ -37,8 +37,8 @@ describe("run-scoped semantic tool authority", () => {
     };
     expect(redactOrchestratorSemanticValue(value)).toEqual(value);
     expect(redactOrchestratorSemanticValue({ credentials: { provider: "opaque-value" }, passwordValue: "opaque-value" }))
-      .toEqual({ credentials: PAPERCLIP_SEMANTIC_REDACTED, passwordValue: PAPERCLIP_SEMANTIC_REDACTED });
-    expect(redactOrchestratorSemanticValue({ body: "Bearer opaque-credential-value" })).toEqual({ body: PAPERCLIP_SEMANTIC_REDACTED });
+      .toEqual({ credentials: ORCHESTRATOR_SEMANTIC_REDACTED, passwordValue: ORCHESTRATOR_SEMANTIC_REDACTED });
+    expect(redactOrchestratorSemanticValue({ body: "Bearer opaque-credential-value" })).toEqual({ body: ORCHESTRATOR_SEMANTIC_REDACTED });
   });
 
   it("projects only bound and currently authorized actions", async () => {
@@ -187,7 +187,7 @@ describe("run-scoped semantic tool authority", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      value: { accessToken: PAPERCLIP_SEMANTIC_REDACTED },
+      value: { accessToken: ORCHESTRATOR_SEMANTIC_REDACTED },
       duplicate: false,
     });
     expect(JSON.stringify(result)).not.toContain("sk_should-never-cross");

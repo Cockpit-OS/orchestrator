@@ -42,7 +42,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     vi.unstubAllEnvs();
   });
   async function fixture(provider = "codex") {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "51".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "51".repeat(32));
     const f = await environment.seedRun(randomUUID());
     const { companyId, runtimeRoot, successor } = environment.current;
     await f.db.update(nativeRunFinalizations).set({ controllerBootId: successor.bootId, controllerGeneration: 1,
@@ -55,7 +55,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     const identity = { normalizedSessionId: randomUUID(), providerSessionId: randomUUID(), provider };
     await writeFile(join(root, provider, "sessions", "history.json"), JSON.stringify(identity), { mode: 0o600 });
     await writeFile(join(root, "runner", "runner-state.json"), JSON.stringify({ runId: f.runId, lifecycle: "suspended" }), { mode: 0o600 });
-    const manifest = JSON.stringify({ schema: "paperclip.native-harness-backup.v1", ...identity, directories: [provider, "runner"] });
+    const manifest = JSON.stringify({ schema: "orchestrator.native-harness-backup.v1", ...identity, directories: [provider, "runner"] });
     await writeFile(join(root, "manifest.json"), manifest, { mode: 0o600 });
     await chmod(join(root, provider, "sessions"), 0o500);
     const sessionScopeId = randomUUID(), scopeDigest = createHash("sha256").update(sessionScopeId).digest("hex");
@@ -84,7 +84,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
   }
   async function offlineFixtures(count: number) {
     const base = join(environment.current.runtimeRoot, randomUUID()); ownedHomes.push(base); await mkdir(base);
-    vi.stubEnv("PAPERCLIP_RUNNER_STATE_DIR", base);
+    vi.stubEnv("ORCHESTRATOR_RUNNER_STATE_DIR", base);
     const fixtures = [];
     for (let i = 0; i < count; i++) fixtures.push(await offlineFixture(base));
     const runs = await fixtures[0].db.select({ id: heartbeatRuns.id, issueId: heartbeatRuns.nativeIssueId }).from(heartbeatRuns)
@@ -127,7 +127,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
       await new Promise<void>(resolve => setImmediate(resolve)); expect(settled).toBe(false);
     } finally { peerEntered.resolve(); release.resolve(); await completed; }
     await expect(migration).rejects.toThrow("storage unavailable"); expect(active).toBe(0); spy.mockRestore();
-    for (const source of fixtures) expect(await readFile(join(source.root, "manifest.json"), "utf8")).toContain("paperclip.native-harness-backup.v1");
+    for (const source of fixtures) expect(await readFile(join(source.root, "manifest.json"), "utf8")).toContain("orchestrator.native-harness-backup.v1");
     expect(await migrateNativeHarnessBackups(f.db, { storage: f.storage, writersStopped: true, signal: AbortSignal.timeout(15_000) })).toBe(2);
     for (const source of fixtures) {
       const rows = await f.db.select().from(nativeHarnessBackups).where(eq(nativeHarnessBackups.scopeDigest, source.scopeDigest));
@@ -184,13 +184,13 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     })));
     const payload = { runnerSourceRevision: "a".repeat(40), target: { platform: "linux", architecture: "x64" },
       pins: { opencode: "1.18.34" }, artifacts: { ...artifacts, opencodeCommand: artifacts.opencodeExecutable } };
-    const manifest = { schema: "paperclip-runner/remote-provider-pack/v1", payload,
+    const manifest = { schema: "orchestrator-runner/remote-provider-pack/v1", payload,
       digest: `sha256:${createHash("sha256").update(canonicalProviderPackJson(payload)).digest("hex")}` };
-    const launchRoot = `/home/daytona/.paperclip-runtime/paperclip-runner/provider-artifacts/${manifest.digest.slice(7)}`;
+    const launchRoot = `/home/daytona/.orchestrator-runtime/orchestrator-runner/provider-artifacts/${manifest.digest.slice(7)}`;
     await f.db.update(heartbeatRuns).set({ nativeSessionId: f.identity.normalizedSessionId, driverKind: "opencode_server",
       runnerProfileJson: { ...f.preparedProfile, nativeProviderPackAdmissionState: {
-        schema: "paperclip.native-provider-pack-admission-state.v1", state: "verified", admissionEpoch: randomUUID() },
-      nativeProviderPackAdmission: { schema: "paperclip.native-provider-pack-admission.v1", stage: "session_admitted",
+        schema: "orchestrator.native-provider-pack-admission-state.v1", state: "verified", admissionEpoch: randomUUID() },
+      nativeProviderPackAdmission: { schema: "orchestrator.native-provider-pack-admission.v1", stage: "session_admitted",
         authority: "core_verified_selection", companyId: f.companyId, agentId: environment.current.agentId,
         runId: f.runId, sessionId: f.identity.normalizedSessionId, runnerInstanceId: "artifact-fixture-runner",
         runnerEnvironmentLeaseId: "artifact-fixture-lease", providerPackDigest: manifest.digest,
@@ -407,7 +407,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     await f.db.delete(agentTaskSessions).where(eq(agentTaskSessions.id, earlier.id));
     expect((await retention.tickCheckpoints()).failed).toBe(1);
     const [retired] = await f.db.select().from(nativeRunnerCheckpoints).where(eq(nativeRunnerCheckpoints.runId, f.runId));
-    expect(retired.material).toMatchObject({ schema: "paperclip.native-runner-checkpoint-retirement.v1", companyId: f.companyId,
+    expect(retired.material).toMatchObject({ schema: "orchestrator.native-runner-checkpoint-retirement.v1", companyId: f.companyId,
       runIds: [f.runId], sessionId: f.identity.normalizedSessionId });
     expect(await f.db.select().from(nativeProviderArtifactReferences).where(eq(nativeProviderArtifactReferences.artifactId, artifact.id))).toHaveLength(1);
     await f.db.insert(agentTaskSessions).values({ companyId: f.companyId, agentId: environment.current.agentId,
@@ -660,7 +660,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     const rows = await f.db.select().from(nativeHarnessBackups).where(eq(nativeHarnessBackups.scopeDigest, f.scopeDigest));
     expect(rows.filter(row => row.status === "current").map(row => row.id)).toEqual([before.id]);
     expect(rows.filter(row => row.status === "pending")).toHaveLength(1);
-    expect(await readFile(join(f.root, "manifest.json"), "utf8")).toContain("paperclip.native-harness-backup.v1");
+    expect(await readFile(join(f.root, "manifest.json"), "utf8")).toContain("orchestrator.native-harness-backup.v1");
   });
   it("publishes with the captured provider owner while an accepted result is still saving its workspace", async () => {
     const f = await fixture();
@@ -853,7 +853,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     const base = join(environment.current.runtimeRoot, randomUUID()); ownedHomes.push(base); await mkdir(base);
     await rename(f.home, join(base, f.scopeDigest));
     const root = join(base, f.scopeDigest, "failover-backups", "current");
-    vi.stubEnv("PAPERCLIP_RUNNER_STATE_DIR", base);
+    vi.stubEnv("ORCHESTRATOR_RUNNER_STATE_DIR", base);
     const runnerInstanceId = randomUUID(), providerLeaseId = randomUUID();
     const execution = { provider: { kind: "codex" }, binding: { companyId: f.companyId, issueId: f.issueId,
       runId: f.runId, agentId: environment.current.agentId, executionWorkspaceId: randomUUID() },
@@ -911,7 +911,7 @@ describeEmbeddedPostgres("durable native provider backups", () => {
     const f = await fixture();
     const base = join(environment.current.runtimeRoot, randomUUID()); ownedHomes.push(base); await mkdir(base);
     await rename(f.home, join(base, f.scopeDigest));
-    vi.stubEnv("PAPERCLIP_RUNNER_STATE_DIR", base);
+    vi.stubEnv("ORCHESTRATOR_RUNNER_STATE_DIR", base);
     const root = join(base, f.scopeDigest, "failover-backups", "current");
     const orphan = JSON.stringify({ runId: randomUUID(), lifecycle: "suspended" });
     await writeFile(join(root, "runner", "runner-state.json"), orphan);

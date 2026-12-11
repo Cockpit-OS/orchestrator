@@ -26,7 +26,7 @@ import type { SettledControllerArchiveOwner } from "./native-controller-archive-
 import type { SettledNativeHarnessBackupOwner } from "./native-harness-preservation-source.js";
 import { logActivity, publishActivity, type ActivityPublication } from "../activity-log.js";
 
-const SCHEMA = "paperclip.native-harness-object.v1";
+const SCHEMA = "orchestrator.native-harness-object.v1";
 type Binding = { companyId: string; scopeDigest: string; id: string };
 type Reference = Binding & {
   schema: typeof SCHEMA; objectKey: string; sha256: string; byteSize: number;
@@ -45,7 +45,7 @@ const scope = (binding: Pick<Binding, "companyId" | "scopeDigest">) => and(
 
 export function durableNativeHarnessStorage(): StorageService | null {
   if (loadConfig().storageProvider === "s3") return getStorageService();
-  if (process.env.PAPERCLIP_EPHEMERAL_SERVER === "true") fail("durable_storage_required");
+  if (process.env.ORCHESTRATOR_EPHEMERAL_SERVER === "true") fail("durable_storage_required");
   return null;
 }
 
@@ -58,7 +58,7 @@ export async function verifyRecoverableNativeHarnessBackup(input: {
   if (!storage) return verifyNativeHarnessBackupStamp(stamp, input.providerLeaseId);
   const durable = await verifyDurableNativeHarnessBackup({ db: input.db, storage, companyId: input.companyId,
     scopeDigest: stamp.sessionScopeSha256, manifestSha256: stamp.manifestSha256, downloadIdleTimeoutMs: NATIVE_HARNESS_DOWNLOAD_IDLE_TIMEOUT_MS });
-  return durable || process.env.PAPERCLIP_EPHEMERAL_SERVER !== "true" && verifyNativeHarnessBackupStamp(stamp, input.providerLeaseId);
+  return durable || process.env.ORCHESTRATOR_EPHEMERAL_SERVER !== "true" && verifyNativeHarnessBackupStamp(stamp, input.providerLeaseId);
 }
 function reference(row: Row): Reference {
   const ref = row.reference as Reference;

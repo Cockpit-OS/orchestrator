@@ -195,7 +195,7 @@ jobs:
           toolchain=$(rustup show active-toolchain | awk '{print $1}')
           echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
           rustup toolchain list | awk '{print $1}' | grep -vx "$toolchain" | xargs -r -n1 rustup toolchain uninstall || true
-          pinned="$HOME/paperclip-runner-rust"
+          pinned="$HOME/orchestrator-runner-rust"
           ln -s "$GITHUB_WORKSPACE/packages/orchestrator-runner/runner" "$pinned"
           echo "path=$pinned" >> "$GITHUB_OUTPUT"
       - name: Qualify the dependency cache
@@ -240,7 +240,7 @@ jobs:
           toolchain=$(rustup show active-toolchain | awk '{print $1}')
           echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
           rustup toolchain list | awk '{print $1}' | grep -vx "$toolchain" | xargs -r -n1 rustup toolchain uninstall || true
-          pinned="$HOME/paperclip-runner-rust"
+          pinned="$HOME/orchestrator-runner-rust"
           ln -s "$GITHUB_WORKSPACE/packages/orchestrator-runner/runner" "$pinned"
           echo "path=$pinned" >> "$GITHUB_OUTPUT"
       - name: Qualify the dependency cache

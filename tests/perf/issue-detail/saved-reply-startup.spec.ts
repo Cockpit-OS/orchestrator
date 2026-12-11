@@ -4,13 +4,13 @@ import { expect, test } from "@playwright/test";
 
 test.use({ serviceWorkers: "block" });
 test.setTimeout(60_000);
-test.skip(!process.env.PAPERCLIP_ISSUE_PERF_DATABASE_URL, "The native saved-reply fixture requires a disposable PostgreSQL database");
+test.skip(!process.env.ORCHESTRATOR_ISSUE_PERF_DATABASE_URL, "The native saved-reply fixture requires a disposable PostgreSQL database");
 
 let fixture: { prefix: string; identifier: string; runId: string; lastCommentId: string };
 
 test.beforeAll(async ({ request }) => {
-  const databaseUrl = process.env.PAPERCLIP_ISSUE_PERF_DATABASE_URL;
-  if (!databaseUrl) throw new Error("Set PAPERCLIP_ISSUE_PERF_DATABASE_URL for a disposable local database");
+  const databaseUrl = process.env.ORCHESTRATOR_ISSUE_PERF_DATABASE_URL;
+  if (!databaseUrl) throw new Error("Set ORCHESTRATOR_ISSUE_PERF_DATABASE_URL for a disposable local database");
   const target = new URL(databaseUrl);
   if (!["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) || !target.pathname.endsWith("_test")) {
     throw new Error("The saved-reply fixture requires a disposable loopback database ending in _test");

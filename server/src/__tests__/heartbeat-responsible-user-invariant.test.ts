@@ -137,7 +137,7 @@ describeEmbeddedPostgres("heartbeat responsible-user invariant", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `R${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       defaultResponsibleUserId: ownerUserId,
     });
@@ -203,7 +203,7 @@ describeEmbeddedPostgres("heartbeat responsible-user invariant", () => {
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId, agentId,
       source: "automation", status: "deferred_issue_execution", requestedByActorType: "system",
       payload: { issueId, commentId, queuedCommentInterrupt: { actorId: operatorId, requestedAt: new Date().toISOString() },
-        _paperclipWakeContext: { wakeCommentIds: [commentId], responsibleUserId: ownerUserId,
+        _orchestratorWakeContext: { wakeCommentIds: [commentId], responsibleUserId: ownerUserId,
           retryOfRunId: randomUUID(), originIdentityContextId: randomUUID() } },
     });
     await heartbeat.resumeQueuedCommentInterrupt(companyId, queueId);
@@ -238,7 +238,7 @@ describeEmbeddedPostgres("heartbeat responsible-user invariant", () => {
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId, agentId,
       source: "automation", reason: "issue_commented", status: "deferred_issue_execution",
       requestedByActorType: "user", requestedByActorId: ownerUserId,
-      payload: { issueId, commentId, _paperclipWakeContext: { wakeCommentIds: [commentId] },
+      payload: { issueId, commentId, _orchestratorWakeContext: { wakeCommentIds: [commentId] },
         ...(explicitSend ? { queuedCommentInterrupt: { actorId: ownerUserId, requestedAt: new Date().toISOString() } } : {}) },
     });
     if (paused) {
@@ -267,7 +267,7 @@ describeEmbeddedPostgres("heartbeat responsible-user invariant", () => {
     await db.insert(issueComments).values({ id: commentId, companyId, issueId, authorUserId: ownerUserId, body: "Pending work" });
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId, agentId,
       source: "automation", reason: "issue_commented", status: "deferred_issue_execution", requestedByActorType: "user", requestedByActorId: ownerUserId,
-      payload: { issueId, commentId, _paperclipWakeContext: { wakeCommentIds: [commentId] } },
+      payload: { issueId, commentId, _orchestratorWakeContext: { wakeCommentIds: [commentId] } },
     });
     const run = await heartbeat.wakeup(agentId, { manualUserWake: true, source: "on_demand", triggerDetail: "manual",
       payload: { issueId }, requestedByActorType: "user", requestedByActorId: operatorId,
@@ -305,7 +305,7 @@ describeEmbeddedPostgres("heartbeat responsible-user invariant", () => {
       await db.insert(agentWakeupRequests).values({ id: queueId, companyId, agentId,
         source: "automation", reason: "issue_commented", status: "deferred_issue_execution",
         requestedByActorType: "user", requestedByActorId: ownerUserId,
-        payload: { issueId, commentId, _paperclipWakeContext: { wakeCommentIds: [commentId] } },
+        payload: { issueId, commentId, _orchestratorWakeContext: { wakeCommentIds: [commentId] } },
       });
       expect(await heartbeat.wakeup(agentId, { manualUserWake: true, source: "on_demand", triggerDetail: "manual",
         payload: { issueId }, requestedByActorType: "user", requestedByActorId: operatorId,

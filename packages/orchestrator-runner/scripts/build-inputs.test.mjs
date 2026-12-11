@@ -327,7 +327,7 @@ test("a build that did not begin, or that left a required output missing, cannot
     assert.throws(
       () => recordRunnerBuild({ repoRoot, packageRoot }),
       new RegExp(
-        `no pending build inputs for build ${process.ppid} or ${process.pid} under .*paperclip-runner-build-inputs\\.pending: ` +
+        `no pending build inputs for build ${process.ppid} or ${process.pid} under .*orchestrator-runner-build-inputs\\.pending: ` +
           "the Runner build must start with `node scripts/record-build-inputs\\.mjs --begin`",
       ),
     );
@@ -372,7 +372,7 @@ test("record-build-inputs.mjs brackets the build for the package it is pointed a
     const finish = await run("--finish");
     assert.match(
       finish.stdout,
-      new RegExp(`^${BUILD_INPUTS_SCHEMA} recorded: digest=${short} files=${INPUT_FILE_COUNT} bytes=\\d+ outputs=${OUTPUT_FILE_COUNT} stamp=node_modules/.cache/paperclip-runner-build-inputs.json\n$`),
+      new RegExp(`^${BUILD_INPUTS_SCHEMA} recorded: digest=${short} files=${INPUT_FILE_COUNT} bytes=\\d+ outputs=${OUTPUT_FILE_COUNT} stamp=node_modules/.cache/orchestrator-runner-build-inputs.json\n$`),
     );
     const stamp = readBuildInputsStamp(buildInputsStampPath(packageRoot));
     assert.equal(stamp.digest, expected.digest);
@@ -386,7 +386,7 @@ test("record-build-inputs.mjs brackets the build for the package it is pointed a
     await run("--begin");
     await writeFile(path.join(packageRoot, "src", "index.ts"), "export const one = 2;\n");
     const moved = await run("--finish");
-    assert.match(moved.stdout, /^paperclip\.runner-build-inputs not recorded: inputs changed while the build ran /);
+    assert.match(moved.stdout, /^orchestrator\.runner-build-inputs not recorded: inputs changed while the build ran /);
     assert.equal(readBuildInputsStamp(buildInputsStampPath(packageRoot)), null);
 
     await assert.rejects(run(), /one of --begin or --finish is required/);

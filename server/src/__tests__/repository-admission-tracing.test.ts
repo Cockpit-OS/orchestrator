@@ -42,9 +42,9 @@ const support = await getEmbeddedPostgresTestSupport();
 
   beforeEach(async () => {
     vi.stubEnv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://collector.test");
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
-    vi.stubEnv("PAPERCLIP_HOME", path.join(directory, "home"));
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "admission-tracing");
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
+    vi.stubEnv("ORCHESTRATOR_HOME", path.join(directory, "home"));
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "admission-tracing");
     catalog.list.mockClear();
     started = [];
     lifecycle = [];
@@ -122,7 +122,7 @@ const support = await getEmbeddedPostgresTestSupport();
 
   function expectPrivateFieldsAbsent(spans: ReadableSpan[]) {
     for (const span of spans) {
-      expect(Object.keys(span.attributes)).toEqual(["paperclip.task.run.run_id"]);
+      expect(Object.keys(span.attributes)).toEqual(["orchestrator.task.run.run_id"]);
       expect(span.events).toEqual([]);
       expect(span.status.message).toBeUndefined();
     }
@@ -230,7 +230,7 @@ const support = await getEmbeddedPostgresTestSupport();
 
   it("preserves receipt repair and releases the publication lock after a real integrity failure", async () => {
     const repository = await addReadyWorkspaceHistoryRepository(db, fixture);
-    const markerPath = path.join(repository.checkout, ".git", "paperclip-workspace-owner.json");
+    const markerPath = path.join(repository.checkout, ".git", "orchestrator-workspace-owner.json");
     const invalidMarker = JSON.stringify({ version: 1, repositoryId: repository.row.id, pinnedCommit: "1".repeat(40) });
     await fs.writeFile(markerPath, invalidMarker);
     await expect(admit()).rejects.toMatchObject({ status: 409,

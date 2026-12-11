@@ -19,7 +19,7 @@ import type { OrchestratorWorkspaceFileReference } from "../live/workspace-file-
 export type { CapabilityJsonValue } from "../mock-core/capability-control-plane-types.js";
 import type { CapabilitySemanticOperationId } from "../semantic-tools/types.js";
 
-export const CAPABILITY_ISSUE_THREAD_VIEW_SCHEMA = "paperclip.capability.issue-thread-view.v1" as const;
+export const CAPABILITY_ISSUE_THREAD_VIEW_SCHEMA = "orchestrator.capability.issue-thread-view.v1" as const;
 
 /** Contract §0: a surface never shows an unlabeled mode. */
 export type CapabilityThreadMode = "live" | "fake" | "replay";
@@ -43,7 +43,7 @@ export interface CapabilityThreadIdentity {
   runnerLabel: string;
   /** Pulse while a runnerd session is attached; static when detached. */
   runnerAttached: boolean;
-  /** Always `Mock Paperclip`. */
+  /** Always `Mock Orchestrator`. */
   controlPlaneLabel: string;
   controlPlaneTooltip: string;
   /** Present in replay mode so replay evidence can never satisfy a live criterion. */
@@ -93,7 +93,7 @@ export type CapabilityThreadInteractionState =
 
 export interface CapabilityThreadLink {
   label: string;
-  /** In-explorer route only. Real Paperclip URLs never appear (§11). */
+  /** In-explorer route only. Real Orchestrator URLs never appear (§11). */
   href: string;
 }
 

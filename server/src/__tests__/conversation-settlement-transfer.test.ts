@@ -56,7 +56,7 @@ const support = await getEmbeddedPostgresTestSupport();
     installDatabaseResponseCapture(db, { heartbeatRuns, issues, issueComments }, capture);
     try { expect(await settleConversationTurnForRun(db, input.companyId, input.runId)).toBe(true); }
     finally { capture.flush(); }
-    const reads = events.filter(event => event.event === "paperclip.test_db_response_capture.entry.v1"
+    const reads = events.filter(event => event.event === "orchestrator.test_db_response_capture.entry.v1"
       && ["heartbeat_runs", "issues", "issue_comments"].includes(String(event.table))
       && (event.operation === "select" || event.operation === "execute"));
     expect(reads.reduce((sum, event) => sum + Number(event.calls), 0)).toBeGreaterThanOrEqual(4);

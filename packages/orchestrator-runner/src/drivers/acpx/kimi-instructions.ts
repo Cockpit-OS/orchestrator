@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-const SCHEMA = "paperclip.kimi.instructions.v1";
+const SCHEMA = "orchestrator.kimi.instructions.v1";
 const MAX_BYTES = 32 * 1024;
 
 export function kimiInstructionBinding(content: string) {
@@ -52,7 +52,7 @@ export function createKimiInstructionAdmission(content: string) {
           pending.delete(message.id);
           if (message.error !== undefined) return;
           const result = record(message.result);
-          const ack = record(record(result._meta).paperclipKimiInstructions);
+          const ack = record(record(result._meta).orchestratorKimiInstructions);
           const sessionId = request.method === "session/new" ? result.sessionId : request.sessionId;
           if (ack.schema !== SCHEMA || ack.digest !== expected.digest || ack.byteLength !== expected.byteLength
             || typeof sessionId !== "string" || !sessionId.trim() || ack.sessionId !== sessionId

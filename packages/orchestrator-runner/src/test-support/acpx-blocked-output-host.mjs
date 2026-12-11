@@ -8,7 +8,7 @@ export class AcpxRuntimeHost {
   static async open(options) {
     const host = new AcpxRuntimeHost(options);
     await once(host.provider, "message");
-    writeFileSync(join(process.env.PAPERCLIP_TEST_OUTPUT_ROOT, "provider-pid"), String(host.provider.pid));
+    writeFileSync(join(process.env.ORCHESTRATOR_TEST_OUTPUT_ROOT, "provider-pid"), String(host.provider.pid));
     return host;
   }
 
@@ -61,7 +61,7 @@ export class AcpxRuntimeHost {
     this.provider.kill("SIGTERM");
     const [code, signal] = await exited;
     this.settle({ status: "cancelled" });
-    writeFileSync(join(process.env.PAPERCLIP_TEST_OUTPUT_ROOT, "provider-cleanup.json"),
+    writeFileSync(join(process.env.ORCHESTRATOR_TEST_OUTPUT_ROOT, "provider-cleanup.json"),
       JSON.stringify({ reason, bufferedBytes, closeCount: this.closeCount, pid: this.provider.pid, code, signal }));
   }
 }

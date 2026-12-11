@@ -1,7 +1,7 @@
 // The retained-settlement maintenance suite below moved out of
 // runnerd-codex-transport.test.ts. Vitest schedules whole files onto
 // workers, so that single 8.9k-line file serialized ~400s of tests and was
-// the wall-clock critical path of the PR "Verify Paperclip Runner (vitest)"
+// the wall-clock critical path of the PR "Verify Orchestrator Runner (vitest)"
 // lane; this family alone accounts for ~160s of it. Keeping it in its own
 // file lets the worker pool and --shard run it alongside the rest of the
 // transport suite instead of after it. Every case provisions its own
@@ -51,7 +51,7 @@ import {
 
 // Explicit private-artifact test lane; production/default dist is never changed.
 const defaultCapabilityRunnerdBinary = () =>
-  process.env.PAPERCLIP_ATTACH_TRANSITION_RUNNER ??
+  process.env.ORCHESTRATOR_ATTACH_TRANSITION_RUNNER ??
   qualifiedCapabilityRunnerdBinary();
 
 function maintenanceFixtureBackendName(fixtureId: string): string {
@@ -446,7 +446,7 @@ it.each([
         openSession: async () => session,
       };
       const nativeInput: NativeExecutionInputV1 = {
-        schema: "paperclip.native-execution-input.v1",
+        schema: "orchestrator.native-execution-input.v1",
         binding: {
           companyId: input.binding.companyId,
           issueId: input.binding.issueId,
@@ -477,7 +477,7 @@ it.each([
         completionContract: {
           id: "contract-maintenance",
           sha256: "contract-maintenance-sha",
-          schemaVersion: "paperclip.completion-contract.v1",
+          schemaVersion: "orchestrator.completion-contract.v1",
           contract: {
             revision: "1",
             objective: "Fixture",
@@ -774,7 +774,7 @@ it.each([
               ...(fact === intent ? ["beforeSpawn"] : []),
             ].sort());
             expect(fact).toMatchObject({
-              schema: "paperclip.provider_startup.v1",
+              schema: "orchestrator.provider_startup.v1",
               launchId: intent!.launchId,
               trigger: "restore",
               attemptedProcessGeneration: providerBefore.providerProcessGeneration + 1,
@@ -1160,7 +1160,7 @@ it.each([
         expect(
           JSON.parse(failedBytes[2]!.toString("utf8")).startupAttempt,
         ).toMatchObject({
-          schema: "paperclip.provider_startup.v1",
+          schema: "orchestrator.provider_startup.v1",
           phase: "initialization_failed",
           failedStage: "spawn",
           requestedThreadId: thread.thread.id,

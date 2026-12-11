@@ -40,7 +40,7 @@ const MAX_MANAGED_SKILL_ATTACHMENTS: usize = 500;
 const MAX_SKILL_UPLOAD_FILES: usize = 10_000;
 const MAX_SKILL_UPLOAD_BYTES: usize = 32 * 1024 * 1024;
 const MAX_SKILL_RECONCILIATION_PAGES: usize = 100;
-const SESSION_OWNERSHIP_METADATA_KEY: &str = "paperclip_ownership";
+const SESSION_OWNERSHIP_METADATA_KEY: &str = "orchestrator_ownership";
 
 #[derive(Clone, Debug)]
 pub struct ClaudeManagedProviderStartError {
@@ -196,7 +196,7 @@ impl NetworkWorker {
         let beta = beta.to_owned();
         let origin = origin.trim_end_matches('/').to_owned();
         let join = thread::Builder::new()
-            .name("paperclip-claude-managed-network".to_owned())
+            .name("orchestrator-claude-managed-network".to_owned())
             .spawn(move || {
                 network_loop(
                     api_key,
@@ -670,7 +670,7 @@ fn upload_managed_skill(
     }
     files.sort_by(|left, right| left.0.cmp(&right.0));
     let mut content_identity = Sha256::new();
-    content_identity.update(b"paperclip-managed-skill-v1\0");
+    content_identity.update(b"orchestrator-managed-skill-v1\0");
     content_identity.update(title.as_bytes());
     content_identity.update([0]);
     content_identity.update(top_level.as_bytes());
@@ -699,7 +699,7 @@ fn upload_managed_skill(
         return Ok(existing);
     }
     let upload_nonce = Uuid::new_v4().simple().to_string();
-    let boundary = format!("paperclip-{}-{upload_nonce}", &content_identity[..24]);
+    let boundary = format!("orchestrator-{}-{upload_nonce}", &content_identity[..24]);
     let mut body = Vec::new();
     multipart_field(&mut body, &boundary, "display_name", &display_name);
     for (path, bytes) in files {
@@ -2387,7 +2387,7 @@ fn verify_remote_session(
 }
 
 fn session_ownership_marker(ownership_scope: &str) -> String {
-    format!("paperclip-{:x}", Sha256::digest(ownership_scope.as_bytes()))
+    format!("orchestrator-{:x}", Sha256::digest(ownership_scope.as_bytes()))
 }
 
 fn session_matches_ownership(
@@ -2831,7 +2831,7 @@ pub(crate) mod tests {
                 || body
                     .pointer(&format!("/metadata/{SESSION_OWNERSHIP_METADATA_KEY}"))
                     .and_then(Value::as_str)
-                    .is_none_or(|marker| !marker.starts_with("paperclip-"))
+                    .is_none_or(|marker| !marker.starts_with("orchestrator-"))
             {
                 return send_json_response(
                     socket,
@@ -2939,7 +2939,7 @@ pub(crate) mod tests {
 
     fn runtime_config_with_one_skill() -> (PathBuf, ClaudeManagedProviderConfig) {
         let root = std::env::temp_dir().join(format!(
-            "paperclip-claude-managed-failure-test-{}",
+            "orchestrator-claude-managed-failure-test-{}",
             Uuid::new_v4()
         ));
         let instruction_root = root.join("instructions");
@@ -3064,8 +3064,8 @@ pub(crate) mod tests {
     #[test]
     fn completion_catalog_exposes_current_names_and_resolves_retained_pending_calls() {
         let terminal = AuthorizedTool {
-            operation_id: "paperclip_block".to_owned(),
-            description: "Use paperclip_finish if work can continue.".to_owned(),
+            operation_id: "orchestrator_block".to_owned(),
+            description: "Use orchestrator_finish if work can continue.".to_owned(),
             ..tool()
         };
         let (payload, reverse, schemas) = encode_tools(std::slice::from_ref(&terminal)).unwrap();
@@ -3076,7 +3076,7 @@ pub(crate) mod tests {
             "Use the advertised completion tool if work can continue."
         );
         assert_eq!(reverse["orchestrator_block"], terminal.operation_id);
-        assert_eq!(reverse[&remote_tool_name("paperclip_block")], terminal.operation_id);
+        assert_eq!(reverse[&remote_tool_name("orchestrator_block")], terminal.operation_id);
         assert_eq!(schemas[&terminal.operation_id], terminal.input_schema);
         assert!(!reverse.contains_key("orchestrator_finish"));
     }
@@ -3112,7 +3112,7 @@ pub(crate) mod tests {
         assert_eq!(overrides.get("mcp_servers"), Some(&json!([])));
         assert!(!serde_json::to_string(&overrides)
             .unwrap()
-            .contains("paperclip_capability"));
+            .contains("orchestrator_capability"));
         assert!(overrides
             .get("tools")
             .and_then(Value::as_array)
@@ -3121,16 +3121,16 @@ pub(crate) mod tests {
                 .any(|tool| tool.get("type") == Some(&json!("agent_toolset_20260401")))));
         assert!(serde_json::to_string(&config())
             .unwrap()
-            .find("paperclip_capability")
+            .find("orchestrator_capability")
             .is_none());
     }
 
     #[test]
     fn managed_system_replaces_the_local_instruction_path_with_the_companion_skill() {
         let mut config = config();
-        let local_root = "/paperclip/runtime/instructions";
+        let local_root = "/orchestrator/runtime/instructions";
         config.instructions = format!(
-            "paperclip prompt\n\nAGENTS entry\n\nRead-only instruction sibling root: {local_root}"
+            "orchestrator prompt\n\nAGENTS entry\n\nRead-only instruction sibling root: {local_root}"
         );
         config.runtime_context = Some(json!({
             "instructions": {
@@ -3141,22 +3141,22 @@ pub(crate) mod tests {
         }));
 
         let instructions = managed_system_instructions(&config).unwrap();
-        assert!(instructions.starts_with("paperclip prompt\n\nAGENTS entry\n\n"));
-        assert!(instructions.contains("attached `paperclip-instructions-"));
+        assert!(instructions.starts_with("orchestrator prompt\n\nAGENTS entry\n\n"));
+        assert!(instructions.contains("attached `orchestrator-instructions-"));
         assert!(instructions.ends_with("skill under `instructions/`."));
         assert!(!instructions.contains(local_root));
         config.runtime_context.as_mut().unwrap()["prompt"] =
             json!({"revision":"orchestrator-execution.v10"});
         let current = managed_system_instructions(&config).unwrap();
         assert!(current.contains("attached `orchestrator-instructions-"));
-        assert!(current.starts_with("paperclip prompt\n\nAGENTS entry\n\n"));
+        assert!(current.starts_with("orchestrator prompt\n\nAGENTS entry\n\n"));
     }
 
     #[test]
     fn managed_skill_uploads_include_instruction_siblings_and_complete_assigned_skill_trees() {
         let service = FakeAnthropicService::start(vec![], vec![]);
         let root = std::env::temp_dir().join(format!(
-            "paperclip-claude-managed-context-{}",
+            "orchestrator-claude-managed-context-{}",
             uuid::Uuid::new_v4()
         ));
         let instruction_root = root.join("instructions");
@@ -3311,7 +3311,7 @@ pub(crate) mod tests {
     fn managed_skill_count_is_rejected_before_any_remote_upload() {
         let service = FakeAnthropicService::start(vec![], vec![]);
         let root = std::env::temp_dir().join(format!(
-            "paperclip-claude-managed-context-count-{}",
+            "orchestrator-claude-managed-context-count-{}",
             uuid::Uuid::new_v4()
         ));
         fs::create_dir_all(&root).unwrap();
@@ -3721,7 +3721,7 @@ pub(crate) mod tests {
     fn managed_skills_upload_once_reuse_on_cold_recovery_and_delete_with_session() {
         let create_service = FakeAnthropicService::start(vec![], vec![]);
         let root = std::env::temp_dir().join(format!(
-            "paperclip-claude-managed-lifecycle-{}",
+            "orchestrator-claude-managed-lifecycle-{}",
             uuid::Uuid::new_v4()
         ));
         let instruction_root = root.join("instructions");
@@ -4023,7 +4023,7 @@ pub(crate) mod tests {
         )
         .unwrap();
         assert!(!serialized.contains("anthropic-test-secret"));
-        assert!(!serialized.contains("PAPERCLIP_API_KEY"));
+        assert!(!serialized.contains("ORCHESTRATOR_API_KEY"));
         let result_post = requests
             .iter()
             .filter(|request| request.body.contains("user.custom_tool_result"))
@@ -4293,7 +4293,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn malformed_tool_arguments_fail_closed_before_paperclip_execution() {
+    fn malformed_tool_arguments_fail_closed_before_orchestrator_execution() {
         let service = FakeAnthropicService::start(
             vec![json!({
                 "type": "agent.custom_tool_use",

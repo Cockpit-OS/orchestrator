@@ -104,7 +104,7 @@ interface DescriptorInput {
 
 function descriptor(input: DescriptorInput): OrchestratorSemanticActionDescriptor {
   return {
-    schema: "paperclip.semantic-action.v1",
+    schema: "orchestrator.semantic-action.v1",
     operationId: input.operationId,
     version: 1,
     title: input.title,
@@ -662,7 +662,7 @@ if (byId.size !== descriptors.length)
  * Canonical declarations only. Consumers must not treat membership as
  * permission to expose or invoke an action.
  */
-export const PAPERCLIP_SEMANTIC_ACTION_CATALOG = Object.freeze([
+export const ORCHESTRATOR_SEMANTIC_ACTION_CATALOG = Object.freeze([
   ...byId.values(),
 ]);
 
@@ -673,7 +673,7 @@ export function orchestratorSemanticAction(
 }
 
 export function canonicalOrchestratorSemanticActionCatalog(): string {
-  return `${JSON.stringify(sortKeys(PAPERCLIP_SEMANTIC_ACTION_CATALOG), null, 2)}\n`;
+  return `${JSON.stringify(sortKeys(ORCHESTRATOR_SEMANTIC_ACTION_CATALOG), null, 2)}\n`;
 }
 
 function deepFreeze<T>(value: T): T {

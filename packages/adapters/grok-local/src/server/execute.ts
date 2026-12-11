@@ -42,8 +42,8 @@ import {
   isOrchestratorRecoveryWakePayload,
   resolveLegacyOrchestratorDesiredSkillNames,
   refreshOrchestratorWorkspaceEnvForExecution,
-  DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE,
-  DEFAULT_PAPERCLIP_CONVERSATION_PROMPT_TEMPLATE,
+  DEFAULT_ORCHESTRATOR_AGENT_PROMPT_TEMPLATE,
+  DEFAULT_ORCHESTRATOR_CONVERSATION_PROMPT_TEMPLATE,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { DEFAULT_GROK_LOCAL_MODEL } from "../index.js";
 import { copyBackGrokAuth } from "./grok-auth-copyback.js";
@@ -68,12 +68,12 @@ function hasNonEmptyEnvValue(env: Record<string, string | undefined>, key: strin
 
 function renderOrchestratorEnvNote(env: Record<string, string>): string {
   const orchestratorKeys = Object.keys(env)
-    .filter((key) => key.startsWith("PAPERCLIP_"))
+    .filter((key) => key.startsWith("ORCHESTRATOR_"))
     .sort();
   if (orchestratorKeys.length === 0) return "";
   return [
     "Orchestrator runtime note:",
-    `The following PAPERCLIP_* environment variables are available in this run: ${orchestratorKeys.join(", ")}`,
+    `The following ORCHESTRATOR_* environment variables are available in this run: ${orchestratorKeys.join(", ")}`,
     "Do not assume these variables are missing without checking your shell environment.",
     "",
     "",
@@ -81,11 +81,11 @@ function renderOrchestratorEnvNote(env: Record<string, string>): string {
 }
 
 function renderApiAccessNote(env: Record<string, string>): string {
-  if (!hasNonEmptyEnvValue(env, "PAPERCLIP_API_URL") || !hasNonEmptyEnvValue(env, "PAPERCLIP_API_KEY")) return "";
+  if (!hasNonEmptyEnvValue(env, "ORCHESTRATOR_API_URL") || !hasNonEmptyEnvValue(env, "ORCHESTRATOR_API_KEY")) return "";
   return [
     "Orchestrator API access note:",
     "Use shell commands with curl to make Orchestrator API requests when needed.",
-    "Include X-Paperclip-Run-Id on mutating requests.",
+    "Include X-Orchestrator-Run-Id on mutating requests.",
     "",
     "",
   ].join("\n");
@@ -136,7 +136,7 @@ async function stageGrokProjectAssets(input: {
       rulesFilePath = input.instructionsFilePath;
       await input.onLog(
         "stdout",
-        `[paperclip] Grok workspace already contains ${instructionsTarget}; using --rules @${input.instructionsFilePath} instead of overwriting it.\n`,
+        `[orchestrator] Grok workspace already contains ${instructionsTarget}; using --rules @${input.instructionsFilePath} instead of overwriting it.\n`,
       );
     }
   } else {
@@ -167,7 +167,7 @@ async function stageGrokProjectAssets(input: {
       if (await pathExists(target)) {
         await input.onLog(
           "stdout",
-          `[paperclip] Grok skill target already exists at ${target}; leaving it unchanged.\n`,
+          `[orchestrator] Grok skill target already exists at ${target}; leaving it unchanged.\n`,
         );
         continue;
       }
@@ -258,8 +258,8 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
   const promptTemplate = asString(
     config.promptTemplate,
     context.conversationMode === true
-      ? DEFAULT_PAPERCLIP_CONVERSATION_PROMPT_TEMPLATE
-      : DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE,
+      ? DEFAULT_ORCHESTRATOR_CONVERSATION_PROMPT_TEMPLATE
+      : DEFAULT_ORCHESTRATOR_AGENT_PROMPT_TEMPLATE,
   );
   const command = asString(config.command, "grok");
   const model = asString(config.model, DEFAULT_GROK_LOCAL_MODEL).trim();
@@ -280,8 +280,8 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
   const workspaceRepoUrl = asString(workspaceContext.repoUrl, "");
   const workspaceRepoRef = asString(workspaceContext.repoRef, "");
   const agentHome = asString(workspaceContext.agentHome, "");
-  const workspaceHints = Array.isArray(context.paperclipWorkspaces)
-    ? context.paperclipWorkspaces.filter(
+  const workspaceHints = Array.isArray(context.orchestratorWorkspaces)
+    ? context.orchestratorWorkspaces.filter(
         (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null,
       )
     : [];
@@ -314,7 +314,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       ...buildOrchestratorEnv(agent, ctx.agentIdentity),
       ...buildRuntimeToolsEnv(ctx.runtimeTools),
     };
-    env.PAPERCLIP_RUN_ID = runId;
+    env.ORCHESTRATOR_RUN_ID = runId;
     const wakeTaskId =
       (typeof context.taskId === "string" && context.taskId.trim().length > 0 && context.taskId.trim()) ||
       (typeof context.issueId === "string" && context.issueId.trim().length > 0 && context.issueId.trim()) ||
@@ -339,13 +339,13 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       ? context.issueIds.filter((value: unknown): value is string => typeof value === "string" && value.trim().length > 0)
       : [];
     const issueWorkMode = readOrchestratorIssueWorkModeFromContext(context);
-    if (wakeTaskId) env.PAPERCLIP_TASK_ID = wakeTaskId;
-    if (issueWorkMode) env.PAPERCLIP_ISSUE_WORK_MODE = issueWorkMode;
-    if (wakeReason) env.PAPERCLIP_WAKE_REASON = wakeReason;
-    if (wakeCommentId) env.PAPERCLIP_WAKE_COMMENT_ID = wakeCommentId;
-    if (approvalId) env.PAPERCLIP_APPROVAL_ID = approvalId;
-    if (approvalStatus) env.PAPERCLIP_APPROVAL_STATUS = approvalStatus;
-    if (linkedIssueIds.length > 0) env.PAPERCLIP_LINKED_ISSUE_IDS = linkedIssueIds.join(",");
+    if (wakeTaskId) env.ORCHESTRATOR_TASK_ID = wakeTaskId;
+    if (issueWorkMode) env.ORCHESTRATOR_ISSUE_WORK_MODE = issueWorkMode;
+    if (wakeReason) env.ORCHESTRATOR_WAKE_REASON = wakeReason;
+    if (wakeCommentId) env.ORCHESTRATOR_WAKE_COMMENT_ID = wakeCommentId;
+    if (approvalId) env.ORCHESTRATOR_APPROVAL_ID = approvalId;
+    if (approvalStatus) env.ORCHESTRATOR_APPROVAL_STATUS = approvalStatus;
+    if (linkedIssueIds.length > 0) env.ORCHESTRATOR_LINKED_ISSUE_IDS = linkedIssueIds.join(",");
     refreshOrchestratorWorkspaceEnvForExecution({
       env,
       envConfig,
@@ -360,7 +360,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       executionCwd: effectiveExecutionCwd,
     });
     if (authToken) {
-      env.PAPERCLIP_API_KEY = authToken;
+      env.ORCHESTRATOR_API_KEY = authToken;
     }
     // Held before the remote block below, so the remote lane can stage this
     // same host home into the sandbox without re-resolving it.
@@ -407,7 +407,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
     if (executionTargetIsRemote) {
       await onLog(
         "stdout",
-        `[paperclip] Syncing Grok workspace to ${describeAdapterExecutionTarget(executionTarget)}.\n`,
+        `[orchestrator] Syncing Grok workspace to ${describeAdapterExecutionTarget(executionTarget)}.\n`,
       );
       // Stage only the credential file the remote lane needs into a curated
       // temp dir and ship THAT as the `home` asset, the same curated-snapshot
@@ -474,7 +474,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       if (isGrokSubscriptionMode) {
         env.GROK_HOME =
           preparedExecutionTargetRuntime.assetDirs.home ??
-          path.posix.join(effectiveExecutionCwd, ".paperclip-runtime", "grok", "home");
+          path.posix.join(effectiveExecutionCwd, ".orchestrator-runtime", "grok", "home");
       }
     }
 
@@ -510,16 +510,16 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       adapterExecutionTargetSessionMatches(runtimeRemoteExecution, runtimeExecutionTarget);
     const sessionId = canResumeSession ? runtimeSessionId : null;
     if (missingManagedSession) {
-      await onLog("stdout", "[paperclip] Selected Grok session history is unavailable. Starting a fresh session with the task handoff instead of remote subscription recovery.\n");
+      await onLog("stdout", "[orchestrator] Selected Grok session history is unavailable. Starting a fresh session with the task handoff instead of remote subscription recovery.\n");
     } else if (executionTargetIsRemote && runtimeSessionId && !canResumeSession) {
       await onLog(
         "stdout",
-        `[paperclip] Grok session "${runtimeSessionId}" does not match the current remote execution identity and will not be resumed in "${effectiveExecutionCwd}". Starting a fresh remote session.\n`,
+        `[orchestrator] Grok session "${runtimeSessionId}" does not match the current remote execution identity and will not be resumed in "${effectiveExecutionCwd}". Starting a fresh remote session.\n`,
       );
     } else if (runtimeSessionId && !canResumeSession) {
       await onLog(
         "stdout",
-        `[paperclip] Grok session "${runtimeSessionId}" was saved for cwd "${runtimeSessionCwd}" and will not be resumed in "${effectiveExecutionCwd}".\n`,
+        `[orchestrator] Grok session "${runtimeSessionId}" was saved for cwd "${runtimeSessionCwd}" and will not be resumed in "${effectiveExecutionCwd}".\n`,
       );
     }
 
@@ -533,7 +533,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
         notes.push(`Applied fallback instructions via --rules @${stagedAssets.rulesFilePath}.`);
       }
       if (stagedAssets.stagedSkillsCount > 0) {
-        notes.push(`Staged ${stagedAssets.stagedSkillsCount} Paperclip skill(s) into .claude/skills for native Grok discovery.`);
+        notes.push(`Staged ${stagedAssets.stagedSkillsCount} Orchestrator skill(s) into .claude/skills for native Grok discovery.`);
       }
       return notes;
     })();
@@ -547,7 +547,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       run: { id: runId, source: "on_demand" },
       context,
     };
-    const sessionHandoffNote = asString(context.paperclipSessionHandoffMarkdown, "").trim();
+    const sessionHandoffNote = asString(context.orchestratorSessionHandoffMarkdown, "").trim();
     const orchestratorEnvNote = renderOrchestratorEnvNote(env);
     const apiAccessNote = renderApiAccessNote(env);
 
@@ -721,7 +721,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
     ) {
       await onLog(
         "stdout",
-        `[paperclip] Grok resume session "${sessionId}" is unavailable; retrying with a fresh session.\n`,
+        `[orchestrator] Grok resume session "${sessionId}" is unavailable; retrying with a fresh session.\n`,
       );
       const retry = await runAttempt(null);
       return toResult(retry, true, true);
@@ -743,7 +743,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
             await providerStop.collectBeforeRestore();
           } catch {
             collectionFailed = true;
-            await onLog("stderr", `[paperclip] ${collectionFailureMessage}\n`).catch(() => undefined);
+            await onLog("stderr", `[orchestrator] ${collectionFailureMessage}\n`).catch(() => undefined);
           }
         }
         if (!collectionFailed) return result;
@@ -764,7 +764,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       await fs.rm(stagedGrokHomeDir, { recursive: true, force: true }).catch(async (error) => {
         await onLog(
           "stderr",
-          `[paperclip] Failed to remove staged Grok home "${stagedGrokHomeDir}": ${
+          `[orchestrator] Failed to remove staged Grok home "${stagedGrokHomeDir}": ${
             error instanceof Error ? error.message : String(error)
           }\n`,
         );

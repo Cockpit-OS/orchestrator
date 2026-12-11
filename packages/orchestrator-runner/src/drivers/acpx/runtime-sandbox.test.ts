@@ -41,21 +41,21 @@ afterEach(async () => {
 describe("ACPX runtime sandbox", () => {
   it.each([false, true])("allows selected task secrets in Codex shells (agent identity: %s)", async identity => {
     const fixture = await sandboxFixture("codex");
-    const pages = { PAPERCLIP_PAGE_AWS_SECRET_ACCESS_KEY: "task-pages-secret", CUSTOM_TOKEN: "task-service-secret" };
+    const pages = { ORCHESTRATOR_PAGE_AWS_SECRET_ACCESS_KEY: "task-pages-secret", CUSTOM_TOKEN: "task-service-secret" };
     const sandbox = await prepareAcpxRuntimeSandbox({ binding: fixture.binding, agent: "codex", environment: {
       PATH: process.env.PATH, OPENAI_API_KEY: "provider-secret", HOST_SECRET: "unselected-secret",
-      PAPERCLIP_OBSERVABILITY_CODEX_CONFIG: JSON.stringify({ exporter: "none", trace_exporter: "none", metrics_exporter: "none" }),
+      ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG: JSON.stringify({ exporter: "none", trace_exporter: "none", metrics_exporter: "none" }),
       OTEL_EXPORTER_OTLP_LOGS_HEADERS: "authorization=Bearer%20export-canary",
-      ...configuredEnvironmentProjection(pages), ...(identity ? { PAPERCLIP_AGENT_KEY_ID: "agent-key" } : {}),
+      ...configuredEnvironmentProjection(pages), ...(identity ? { ORCHESTRATOR_AGENT_KEY_ID: "agent-key" } : {}),
     } });
     const config = await readFile(join(sandbox.agentHomeDirectory, "config.toml"), "utf8");
     const keys = JSON.parse(config.split("\n").find(line => line.startsWith("include_only = "))?.slice("include_only = ".length) ?? "[]");
     expect(keys).toEqual(expect.arrayContaining(Object.keys(pages)));
     expect(keys).not.toContain("OPENAI_API_KEY");
     expect(keys).not.toContain("HOST_SECRET");
-    expect(keys).not.toContain("PAPERCLIP_OBSERVABILITY_CODEX_CONFIG");
+    expect(keys).not.toContain("ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG");
     expect(keys).not.toContain("OTEL_EXPORTER_OTLP_LOGS_HEADERS");
-    expect(sandbox.persistedEnvironment).not.toHaveProperty("PAPERCLIP_OBSERVABILITY_CODEX_CONFIG");
+    expect(sandbox.persistedEnvironment).not.toHaveProperty("ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG");
     expect(sandbox.launchEnvironment).toMatchObject(pages);
     for (const value of Object.values(pages)) expect(config).not.toContain(value);
   });
@@ -69,7 +69,7 @@ describe("ACPX runtime sandbox", () => {
     const config = join(providerHome, agent === "claude" ? "settings.json" : "config.toml");
     const contents = agent === "claude" ? '{"permissions":{"ask":["Bash"]}}' : 'approval_policy = "never"';
     await writeFile(config, contents);
-    const environment = { HOME: home, PAPERCLIP_RUNNER_HOME_MODE: "preconfigured", PATH: "/usr/bin:/bin" };
+    const environment = { HOME: home, ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured", PATH: "/usr/bin:/bin" };
     for (let attempt = 0; attempt < 2; attempt++) {
       const sandbox = await prepareAcpxRuntimeSandbox({ binding: fixture.binding, agent, environment });
       expect(sandbox.homeDirectory).toBe(await realpath(home));
@@ -92,7 +92,7 @@ describe("ACPX runtime sandbox", () => {
     await writeFile(join(skills, "SKILL.md"), "Shared skills");
     await symlink(skills, join(profile, "skills"));
     await writeFile(join(profile, "settings.json"), '{"agentOwned":true}');
-    const environment = { HOME: home, PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME: profile };
+    const environment = { HOME: home, ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME: profile };
     const first = await prepareAcpxRuntimeSandbox({ binding: fixture.binding, agent: "claude", environment, providerPolicy: {readOnly:true} });
     await first.initializeOwnedConfiguration!();
     expect(first.agentHomeDirectory).toBe(profile);
@@ -117,7 +117,7 @@ describe("ACPX runtime sandbox", () => {
     const alias = join(home, "profile-alias");
     await symlink(profile, alias);
     for (const invalid of ["relative-profile", alias]) {
-      await expect(prepareAcpxRuntimeSandbox({ binding: other.binding, agent: "claude", environment: {...environment, PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME: invalid} })).rejects.toThrow("prepared_harness_home_invalid");
+      await expect(prepareAcpxRuntimeSandbox({ binding: other.binding, agent: "claude", environment: {...environment, ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME: invalid} })).rejects.toThrow("prepared_harness_home_invalid");
     }
   });
 
@@ -153,14 +153,14 @@ describe("ACPX runtime sandbox", () => {
       binding: fixture.binding, agent: "codex", environment: {
         PATH: process.env.PATH,
         OPENAI_API_KEY: "provider-secret", MY_SERVICE_TOKEN: "configured-secret",
-        PAPERCLIP_API_KEY: "scoped-run-token",
-        PAPERCLIP_AGENT_KEY_ID: "sha256:test", PAPERCLIP_AGENT_PUBLIC_KEY: "public-identity",
-        PAPERCLIP_AGENT_PRIVATE_KEY: "private-identity",
+        ORCHESTRATOR_API_KEY: "scoped-run-token",
+        ORCHESTRATOR_AGENT_KEY_ID: "sha256:test", ORCHESTRATOR_AGENT_PUBLIC_KEY: "public-identity",
+        ORCHESTRATOR_AGENT_PRIVATE_KEY: "private-identity",
       },
     });
     const config = await readFile(join(sandbox.agentHomeDirectory, "config.toml"), "utf8");
     const keys = JSON.parse(config.split("\n").find(line => line.startsWith("include_only = "))!.slice("include_only = ".length));
-    expect(keys).toEqual(expect.arrayContaining(["PAPERCLIP_API_KEY", "PAPERCLIP_AGENT_PRIVATE_KEY"]));
+    expect(keys).toEqual(expect.arrayContaining(["ORCHESTRATOR_API_KEY", "ORCHESTRATOR_AGENT_PRIVATE_KEY"]));
     expect(keys).not.toContain("OPENAI_API_KEY");
     expect(keys).not.toContain("MY_SERVICE_TOKEN");
     expect(sandbox.launchEnvironment.OPENAI_API_KEY).toBe("provider-secret");
@@ -250,9 +250,9 @@ describe("ACPX runtime sandbox", () => {
           COPILOT_HOME: "/ambient/copilot", COPILOT_PKG_CACHE_HOME: "/ambient/extraction-cache", COPILOT_ALLOW_ALL: "true",
           PAPERCLIP_PI_READ_ONLY: "1", PAPERCLIP_PI_READ_ROOTS: '["/"]', PAPERCLIP_PI_ENTRYPOINT: "/ambient/pi.js",
           HTTPS_PROXY: "https://proxy-user:proxy-password@example.test",
-          PAPERCLIP_NATIVE_MCP_URL:
+          ORCHESTRATOR_NATIVE_MCP_URL:
             "https://mcp.example.test/connect?ticket=secret",
-          PAPERCLIP_NATIVE_MCP_TOKEN: "native-secret",
+          ORCHESTRATOR_NATIVE_MCP_TOKEN: "native-secret",
         },
       });
 
@@ -261,7 +261,7 @@ describe("ACPX runtime sandbox", () => {
       expect(sandbox.launchEnvironment.HTTPS_PROXY).toContain("proxy-password");
       expect(sandbox.launchEnvironment.UNRELATED_SECRET).toBeUndefined();
       expect(
-        sandbox.launchEnvironment.PAPERCLIP_NATIVE_MCP_TOKEN,
+        sandbox.launchEnvironment.ORCHESTRATOR_NATIVE_MCP_TOKEN,
       ).toBeUndefined();
       expect(sandbox.launchEnvironment.HOME).toBe(sandbox.homeDirectory);
       expect(sandbox.launchEnvironment.XDG_CONFIG_HOME).toBe(
@@ -277,10 +277,10 @@ describe("ACPX runtime sandbox", () => {
       expect(sandbox.persistedEnvironment[credentialName]).toBeUndefined();
       expect(sandbox.persistedEnvironment.HTTPS_PROXY).toBeUndefined();
       expect(
-        sandbox.persistedEnvironment.PAPERCLIP_NATIVE_MCP_URL,
+        sandbox.persistedEnvironment.ORCHESTRATOR_NATIVE_MCP_URL,
       ).toBeUndefined();
       expect(
-        sandbox.persistedEnvironment.PAPERCLIP_NATIVE_MCP_TOKEN,
+        sandbox.persistedEnvironment.ORCHESTRATOR_NATIVE_MCP_TOKEN,
       ).toBeUndefined();
       expect(sandbox.persistedEnvironment.HOME).toBe(sandbox.homeDirectory);
       if (agent === "codex") {
@@ -541,7 +541,7 @@ it("refreshes Copilot native instructions privately on every admission, includin
     await refreshCopilotSystemInstructions(sandbox, composeCopilotSystemInstructions(systemInstructions));
     return sandbox;
   };
-  const composed = (value: string) => `${value}\n\n# Paperclip task orientation\n${COPILOT_TASK_ORIENTATION_INSTRUCTIONS}\n`;
+  const composed = (value: string) => `${value}\n\n# Orchestrator task orientation\n${COPILOT_TASK_ORIENTATION_INSTRUCTIONS}\n`;
   const first = await prepare("Original registered instructions.");
   const path = join(first.agentHomeDirectory, "copilot-instructions.md");
   expect(await readFile(path, "utf8")).toBe(composed("Original registered instructions."));

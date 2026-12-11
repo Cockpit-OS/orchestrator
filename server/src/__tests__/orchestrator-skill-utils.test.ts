@@ -16,7 +16,7 @@ async function makeTempDir(prefix: string): Promise<string> {
 
 const execFileAsync = promisify(execFile);
 const artifactHelperPath = path.resolve(
-  "skills/paperclip/scripts/paperclip-upload-artifact.sh",
+  "skills/orchestrator/scripts/orchestrator-upload-artifact.sh",
 );
 
 async function makeArtifactHelperHarness(
@@ -78,7 +78,7 @@ respond() {
 }
 
 attachment_json() {
-  originating_run_id="$PAPERCLIP_RUN_ID"
+  originating_run_id="$ORCHESTRATOR_RUN_ID"
   if [[ -f "$FAKE_CURL_STATE_DIR/originating-run-id" ]]; then
     originating_run_id="$(<"$FAKE_CURL_STATE_DIR/originating-run-id")"
   fi
@@ -103,11 +103,11 @@ if [[ "$method" == "GET" && "$url" == */work-products ]]; then
   if [[ -f "$FAKE_CURL_STATE_DIR/upload-committed" ]]; then
     work_product_json="$(
       jq -nc \
-        --arg runId "$PAPERCLIP_RUN_ID" \
+        --arg runId "$ORCHESTRATOR_RUN_ID" \
         '{
           id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
           type: "artifact",
-          provider: "paperclip",
+          provider: "orchestrator",
           createdByRunId: $runId,
           externalId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
           metadata: { attachmentId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }
@@ -139,7 +139,7 @@ if [[ "$method" == "POST" && "$url" == */attachments ]]; then
     (
       sleep "$FAKE_CURL_COMMIT_AFTER_DROP_DELAY"
       : >"$FAKE_CURL_STATE_DIR/upload-committed"
-      printf '%s' "$PAPERCLIP_RUN_ID" >"$FAKE_CURL_STATE_DIR/originating-run-id"
+      printf '%s' "$ORCHESTRATOR_RUN_ID" >"$FAKE_CURL_STATE_DIR/originating-run-id"
     ) >/dev/null 2>&1 &
     exit 56
   fi
@@ -148,7 +148,7 @@ if [[ "$method" == "POST" && "$url" == */attachments ]]; then
     exit 56
   fi
   : >"$FAKE_CURL_STATE_DIR/upload-committed"
-  printf '%s' "$PAPERCLIP_RUN_ID" >"$FAKE_CURL_STATE_DIR/originating-run-id"
+  printf '%s' "$ORCHESTRATOR_RUN_ID" >"$FAKE_CURL_STATE_DIR/originating-run-id"
   if [[ -n "\${FAKE_CURL_AMBIGUOUS_STATUS:-}" && ! -f "$FAKE_CURL_STATE_DIR/upload-status-used" ]]; then
     : >"$FAKE_CURL_STATE_DIR/upload-status-used"
     respond '{"error":"ambiguous upstream response","outcome":"indeterminate","retryable":false}' "$FAKE_CURL_AMBIGUOUS_STATUS"
@@ -171,7 +171,7 @@ if [[ "$method" == "POST" && "$url" == */attachments ]]; then
 fi
 
 if [[ "$method" == "POST" && "$url" == */work-products ]]; then
-  respond "$(jq -nc --arg runId "$PAPERCLIP_RUN_ID" '{ id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", createdByRunId: $runId }')" 201
+  respond "$(jq -nc --arg runId "$ORCHESTRATOR_RUN_ID" '{ id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", createdByRunId: $runId }')" 201
   exit 0
 fi
 
@@ -189,12 +189,12 @@ exit 2
   const env = {
     ...process.env,
     PATH: `${binDir}:${process.env.PATH ?? ""}`,
-    PAPERCLIP_API_KEY: "test-run-key",
-    PAPERCLIP_API_URL: options.apiUrl ?? "http://paperclip.invalid",
-    PAPERCLIP_COMPANY_ID: "company-1",
-    PAPERCLIP_HELPER_STATE_DIR: lockDir,
-    PAPERCLIP_RUN_ID: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
-    PAPERCLIP_TASK_ID: "issue-1",
+    ORCHESTRATOR_API_KEY: "test-run-key",
+    ORCHESTRATOR_API_URL: options.apiUrl ?? "http://orchestrator.invalid",
+    ORCHESTRATOR_COMPANY_ID: "company-1",
+    ORCHESTRATOR_HELPER_STATE_DIR: lockDir,
+    ORCHESTRATOR_RUN_ID: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    ORCHESTRATOR_TASK_ID: "issue-1",
     FAKE_ATTACHMENT_SHA: sha256,
     FAKE_CURL_AMBIGUOUS_STATUS:
       options.ambiguousHttpStatusAfterCommit ?? "",
@@ -243,41 +243,41 @@ describe("orchestrator skill utils", () => {
 
     const moduleDir = path.join(root, "a", "b", "c", "d", "e");
     await fs.mkdir(moduleDir, { recursive: true });
-    await fs.mkdir(path.join(root, "skills", "paperclip"), { recursive: true });
-    await fs.mkdir(path.join(root, "skills", "paperclip-create-agent"), { recursive: true });
+    await fs.mkdir(path.join(root, "skills", "orchestrator"), { recursive: true });
+    await fs.mkdir(path.join(root, "skills", "orchestrator-create-agent"), { recursive: true });
     await fs.mkdir(path.join(root, ".agents", "skills", "diagnose-why-work-stopped"), { recursive: true });
-    await fs.mkdir(path.join(root, ".agents", "skills", "paperclip-create-plugin"), { recursive: true });
+    await fs.mkdir(path.join(root, ".agents", "skills", "orchestrator-create-plugin"), { recursive: true });
     await fs.mkdir(path.join(root, ".agents", "skills", "release"), { recursive: true });
     await fs.mkdir(path.join(root, ".agents", "skills", "terminal-bench-loop"), { recursive: true });
 
     const entries = await listOrchestratorSkillEntries(moduleDir);
 
     expect(entries.map((entry) => entry.key)).toEqual([
-      "paperclipai/paperclip/paperclip",
-      "paperclipai/paperclip/paperclip-create-agent",
+      "cockpit-os/orchestrator/orchestrator",
+      "cockpit-os/orchestrator/orchestrator-create-agent",
     ]);
     expect(entries.map((entry) => entry.runtimeName)).toEqual([
-      "paperclip",
-      "paperclip-create-agent",
+      "orchestrator",
+      "orchestrator-create-agent",
     ]);
-    expect(entries[0]?.source).toBe(path.join(root, "skills", "paperclip"));
-    expect(entries[1]?.source).toBe(path.join(root, "skills", "paperclip-create-agent"));
+    expect(entries[0]?.source).toBe(path.join(root, "skills", "orchestrator"));
+    expect(entries[1]?.source).toBe(path.join(root, "skills", "orchestrator-create-agent"));
   });
 
   it("documents artifact uploads in the installed Orchestrator skill", async () => {
-    const skillBody = await fs.readFile(path.resolve("skills/paperclip/SKILL.md"), "utf8");
-    const referenceBody = await fs.readFile(path.resolve("skills/paperclip/references/artifacts.md"), "utf8");
-    const helperBody = await fs.readFile(path.resolve("skills/paperclip/scripts/paperclip-upload-artifact.sh"), "utf8");
+    const skillBody = await fs.readFile(path.resolve("skills/orchestrator/SKILL.md"), "utf8");
+    const referenceBody = await fs.readFile(path.resolve("skills/orchestrator/references/artifacts.md"), "utf8");
+    const helperBody = await fs.readFile(path.resolve("skills/orchestrator/scripts/orchestrator-upload-artifact.sh"), "utf8");
     const normalizedReferenceBody = referenceBody.replace(/\s+/g, " ");
 
     expect(skillBody).toContain("Generated Artifacts and Work Products");
     expect(skillBody).toContain("references/artifacts.md");
-    expect(skillBody).not.toContain("/api/companies/$PAPERCLIP_COMPANY_ID/issues/$PAPERCLIP_TASK_ID/attachments");
+    expect(skillBody).not.toContain("/api/companies/$ORCHESTRATOR_COMPANY_ID/issues/$ORCHESTRATOR_TASK_ID/attachments");
     expect(referenceBody).toContain("Generated Artifacts and Work Products");
-    expect(referenceBody).toContain("scripts/paperclip-upload-artifact.sh");
+    expect(referenceBody).toContain("scripts/orchestrator-upload-artifact.sh");
     expect(referenceBody).toContain("POST");
-    expect(referenceBody).toContain("/api/companies/$PAPERCLIP_COMPANY_ID/issues/$PAPERCLIP_TASK_ID/attachments");
-    expect(referenceBody).toContain("/api/issues/$PAPERCLIP_TASK_ID/work-products");
+    expect(referenceBody).toContain("/api/companies/$ORCHESTRATOR_COMPANY_ID/issues/$ORCHESTRATOR_TASK_ID/attachments");
+    expect(referenceBody).toContain("/api/issues/$ORCHESTRATOR_TASK_ID/work-products");
     expect(referenceBody).toContain('--chat-comment "Here is the requested image."');
     expect(referenceBody).toContain("not proof of external");
     expect(referenceBody).toContain("--retry-unknown-upload");
@@ -289,14 +289,14 @@ describe("orchestrator skill utils", () => {
     expect(helperBody).toContain('"$api_base/issues/$issue_id/comments"');
     expect(helperBody).toContain("attachmentIds: [$attachmentId]");
     await expect(
-      fs.access(path.resolve("skills/paperclip/scripts/paperclip-upload-artifact.sh")),
+      fs.access(path.resolve("skills/orchestrator/scripts/orchestrator-upload-artifact.sh")),
     ).resolves.toBeUndefined();
-    await expect(fs.access(path.resolve("scripts/paperclip-upload-artifact.sh"))).rejects.toThrow();
+    await expect(fs.access(path.resolve("scripts/orchestrator-upload-artifact.sh"))).rejects.toThrow();
   });
 
   it("tells agents to batch independent human-input questions into one card", async () => {
-    const skillBody = (await fs.readFile(path.resolve("skills/paperclip/SKILL.md"), "utf8")).replace(/\s+/g, " ");
-    const referenceBody = (await fs.readFile(path.resolve("skills/paperclip/references/api-reference.md"), "utf8"))
+    const skillBody = (await fs.readFile(path.resolve("skills/orchestrator/SKILL.md"), "utf8")).replace(/\s+/g, " ");
+    const referenceBody = (await fs.readFile(path.resolve("skills/orchestrator/references/api-reference.md"), "utf8"))
       .replace(/\s+/g, " ");
     const humanInput = skillBody.split("**Human input questions.**")[1]?.split("When a saved interaction is answered")[0];
 
@@ -309,7 +309,7 @@ describe("orchestrator skill utils", () => {
   });
 
   it("honors only the current scoped runtime claim without removing legacy disposition", async () => {
-    const body = await fs.readFile(path.resolve("skills/paperclip/SKILL.md"), "utf8");
+    const body = await fs.readFile(path.resolve("skills/orchestrator/SKILL.md"), "utf8");
     const checkout = body.split("**Step 5 — Checkout.**")[1]?.split("**Step 6")[0];
     expect(checkout).toContain("runtime's **Orchestrator Wake Payload** or **Orchestrator Resume Delta**");
     expect(checkout).toContain("only to that issue in that run");
@@ -322,7 +322,7 @@ describe("orchestrator skill utils", () => {
   });
 
   it("keeps the external-chat shortcut behind the server-verified harness boundary", async () => {
-    const skillBody = await fs.readFile(path.resolve("skills/paperclip/SKILL.md"), "utf8");
+    const skillBody = await fs.readFile(path.resolve("skills/orchestrator/SKILL.md"), "utf8");
     const shortcut = skillBody.match(
       /## Server-Verified External Chat Turns(?<body>[\s\S]*?)\n## The Heartbeat Procedure/,
     )?.groups?.body;
@@ -338,7 +338,7 @@ describe("orchestrator skill utils", () => {
     expect(normalizedShortcut).toContain("native `register_deliverable` tool, use that tool");
     expect(normalizedShortcut).toContain("native runs do not have the legacy API key or upload helper");
     expect(normalizedShortcut).toContain(
-      "For non-native adapters, invoke `bash scripts/paperclip-upload-artifact.sh`",
+      "For non-native adapters, invoke `bash scripts/orchestrator-upload-artifact.sh`",
     );
     expect(normalizedShortcut).toContain("fails or has an ambiguous result");
     expect(normalizedShortcut).toContain("use the full heartbeat procedure below");
@@ -475,7 +475,7 @@ describe("orchestrator skill utils", () => {
       uploadDelaySeconds: "0.2",
     });
     const operationIdentity = [
-      "http://paperclip.invalid/api",
+      "http://orchestrator.invalid/api",
       "company-1",
       "issue-1",
       "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
@@ -502,9 +502,9 @@ describe("orchestrator skill utils", () => {
     await expect(fs.lstat(staleLockPath)).rejects.toThrow();
   });
 
-  it("accepts PAPERCLIP_API_URL with an existing trailing API path", async () => {
+  it("accepts ORCHESTRATOR_API_URL with an existing trailing API path", async () => {
     const harness = await makeArtifactHelperHarness(cleanupDirs, {
-      apiUrl: "http://paperclip.invalid/api/",
+      apiUrl: "http://orchestrator.invalid/api/",
     });
 
     await harness.run();
@@ -514,7 +514,7 @@ describe("orchestrator skill utils", () => {
       "utf8",
     );
     expect(requestLog).toContain(
-      "GET http://paperclip.invalid/api/issues/issue-1/attachments",
+      "GET http://orchestrator.invalid/api/issues/issue-1/attachments",
     );
     expect(requestLog).not.toContain("/api/api/");
   });
@@ -530,7 +530,7 @@ describe("orchestrator skill utils", () => {
   });
 
   it("documents governed agent interaction resolution invariants", async () => {
-    const apiReference = await fs.readFile(path.resolve("skills/paperclip/references/api-reference.md"), "utf8");
+    const apiReference = await fs.readFile(path.resolve("skills/orchestrator/references/api-reference.md"), "utf8");
     const issueDocs = await fs.readFile(path.resolve("docs/api/issues.md"), "utf8");
     for (const body of [apiReference, issueDocs]) {
       expect(body).toContain('resolverPolicy: "anyone" | "not_creator" | "human_only"');
@@ -546,7 +546,7 @@ describe("orchestrator skill utils", () => {
   });
 
   it("uses the authoritative PATCH response to confirm monitor scheduling", async () => {
-    const skillBody = await fs.readFile(path.resolve("skills/paperclip/SKILL.md"), "utf8");
+    const skillBody = await fs.readFile(path.resolve("skills/orchestrator/SKILL.md"), "utf8");
 
     expect(skillBody).toContain("Use that request's default full response");
     expect(skillBody).toContain("do not issue a confirming GET");
@@ -556,15 +556,15 @@ describe("orchestrator skill utils", () => {
   });
 
   it("requires issue-update writes to be verified, not inferred", async () => {
-    const skillBody = await fs.readFile(path.resolve("skills/paperclip/SKILL.md"), "utf8");
+    const skillBody = await fs.readFile(path.resolve("skills/orchestrator/SKILL.md"), "utf8");
 
     expect(skillBody).toContain("Verify writes — never infer them");
     expect(skillBody).toContain("An empty response body means the write FAILED");
     expect(skillBody).toContain("Never pipe a disposition write through `head`/`tail`");
     expect(skillBody).toContain("resolved relative to this installed `SKILL.md`, not the task workspace");
     expect(skillBody).toContain("do not search the filesystem for it");
-    expect(skillBody).toContain('bash "$paperclip_skill_dir/scripts/paperclip-issue-update.sh"');
-    expect(skillBody).not.toMatch(/^scripts\/paperclip-issue-update\.sh/m);
+    expect(skillBody).toContain('bash "$orchestrator_skill_dir/scripts/orchestrator-issue-update.sh"');
+    expect(skillBody).not.toMatch(/^scripts\/orchestrator-issue-update\.sh/m);
     // The helper's verification behavior (HTTP status parsing, retry
     // classification, attempt bound, exit codes) is exercised end-to-end in
     // orchestrator-issue-update-helper.test.ts against a live local server.
@@ -593,7 +593,7 @@ describe("orchestrator skill utils", () => {
     cleanupDirs.add(root);
 
     const skillsHome = path.join(root, "skills-home");
-    const runtimeSkill = path.join(root, "skills", "paperclip");
+    const runtimeSkill = path.join(root, "skills", "orchestrator");
     const customSkill = path.join(root, "custom", "release-notes");
     const staleMaintainerSkill = path.join(root, ".agents", "skills", "release");
 
@@ -601,15 +601,15 @@ describe("orchestrator skill utils", () => {
     await fs.mkdir(runtimeSkill, { recursive: true });
     await fs.mkdir(customSkill, { recursive: true });
 
-    await fs.symlink(runtimeSkill, path.join(skillsHome, "paperclip"));
+    await fs.symlink(runtimeSkill, path.join(skillsHome, "orchestrator"));
     await fs.symlink(customSkill, path.join(skillsHome, "release-notes"));
     await fs.symlink(staleMaintainerSkill, path.join(skillsHome, "release"));
 
-    const removed = await removeMaintainerOnlySkillSymlinks(skillsHome, ["paperclip"]);
+    const removed = await removeMaintainerOnlySkillSymlinks(skillsHome, ["orchestrator"]);
 
     expect(removed).toEqual(["release"]);
     await expect(fs.lstat(path.join(skillsHome, "release"))).rejects.toThrow();
-    expect((await fs.lstat(path.join(skillsHome, "paperclip"))).isSymbolicLink()).toBe(true);
+    expect((await fs.lstat(path.join(skillsHome, "orchestrator"))).isSymbolicLink()).toBe(true);
     expect((await fs.lstat(path.join(skillsHome, "release-notes"))).isSymbolicLink()).toBe(true);
   });
 });

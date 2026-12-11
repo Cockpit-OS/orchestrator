@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.e2e.retained-attached-bootstrap.v1",
+  "schema": "orchestrator.e2e.retained-attached-bootstrap.v1",
   "sourceRevision": "7dec03762eb8201f721b7a1c5116861c8ccd23b4",
   "attempt": "local-2026-10-03T23-03-48-015Z",
   "outcome": "failed singleton-discovery fixture; sanitized offline calibration only",
@@ -23,7 +23,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -87,12 +87,12 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
-            "name": "paperclip-search_api",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-search_api",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
-            "progress": "paperclip-search_api (pending): get_task_context paperclip_finish",
+            "progress": "orchestrator-search_api (pending): get_task_context orchestrator_finish",
             "readOnly": true,
             "namespace": null,
             "operation": "search",
@@ -141,7 +141,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -149,7 +149,7 @@
               },
               {
                 "name": "schema",
-                "value": "paperclip.semantic_tool_receipt.v2"
+                "value": "orchestrator.semantic_tool_receipt.v2"
               },
               {
                 "name": "operationId",
@@ -176,12 +176,12 @@
                 "value": "null"
               }
             ],
-            "summary": "Paperclip returned a semantic tool result.",
-            "category": "paperclip_semantic_tool_receipt_v2",
+            "summary": "Orchestrator returned a semantic tool result.",
+            "category": "orchestrator_semantic_tool_receipt_v2",
             "noticeId": "copilot-evidence-c23fbff431f43ac046ac58f9-2",
             "severity": "info",
             "provenance": {
-              "method": "paperclip/semantic_tool_result",
+              "method": "orchestrator/semantic_tool_result",
               "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
               "eventType": "semantic_result",
               "sessionId": "91510691-ffc0-4edd-b373-7a35b312fcbd"
@@ -226,7 +226,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -314,8 +314,8 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
-            "name": "paperclip-search_api",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-search_api",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "completed",
             "target": null,
             "exitCode": null,
@@ -368,7 +368,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -432,12 +432,12 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
-            "name": "paperclip-search_api",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-search_api",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
-            "progress": "paperclip-search_api (pending): get_task_context",
+            "progress": "orchestrator-search_api (pending): get_task_context",
             "readOnly": true,
             "namespace": null,
             "operation": "search",
@@ -486,7 +486,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -494,7 +494,7 @@
               },
               {
                 "name": "schema",
-                "value": "paperclip.semantic_tool_receipt.v2"
+                "value": "orchestrator.semantic_tool_receipt.v2"
               },
               {
                 "name": "operationId",
@@ -521,12 +521,12 @@
                 "value": "null"
               }
             ],
-            "summary": "Paperclip returned a semantic tool result.",
-            "category": "paperclip_semantic_tool_receipt_v2",
+            "summary": "Orchestrator returned a semantic tool result.",
+            "category": "orchestrator_semantic_tool_receipt_v2",
             "noticeId": "copilot-evidence-c23fbff431f43ac046ac58f9-5",
             "severity": "info",
             "provenance": {
-              "method": "paperclip/semantic_tool_result",
+              "method": "orchestrator/semantic_tool_result",
               "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
               "eventType": "semantic_result",
               "sessionId": "91510691-ffc0-4edd-b373-7a35b312fcbd"
@@ -571,7 +571,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -659,8 +659,8 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
-            "name": "paperclip-search_api",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-search_api",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "completed",
             "target": null,
             "exitCode": null,
@@ -713,7 +713,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -781,12 +781,12 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
-            "name": "paperclip-get_task_context",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-get_task_context",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
-            "progress": "paperclip-get_task_context (pending)",
+            "progress": "orchestrator-get_task_context (pending)",
             "readOnly": true,
             "namespace": null,
             "operation": "read",
@@ -835,7 +835,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -843,7 +843,7 @@
               },
               {
                 "name": "schema",
-                "value": "paperclip.semantic_tool_receipt.v2"
+                "value": "orchestrator.semantic_tool_receipt.v2"
               },
               {
                 "name": "operationId",
@@ -870,12 +870,12 @@
                 "value": "null"
               }
             ],
-            "summary": "Paperclip returned a semantic tool result.",
-            "category": "paperclip_semantic_tool_receipt_v2",
+            "summary": "Orchestrator returned a semantic tool result.",
+            "category": "orchestrator_semantic_tool_receipt_v2",
             "noticeId": "copilot-evidence-c23fbff431f43ac046ac58f9-8",
             "severity": "info",
             "provenance": {
-              "method": "paperclip/semantic_tool_result",
+              "method": "orchestrator/semantic_tool_result",
               "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
               "eventType": "semantic_result",
               "sessionId": "91510691-ffc0-4edd-b373-7a35b312fcbd"
@@ -920,7 +920,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -1012,8 +1012,8 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
-            "name": "paperclip-get_task_context",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-get_task_context",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "completed",
             "target": null,
             "exitCode": null,
@@ -1066,7 +1066,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -1147,11 +1147,11 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "Run supplied settlement fixture command",
-            "schema": "paperclip.tool.execution.v1",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
-            "progress": "Run supplied settlement fixture command (pending): '/private/tmp/paperclip-pi-v5-node-20260928/darwin-arm64/node' '/tmp/pc-copilot-WNx3b9/client.cjs' '/tmp/pc-copilot-WNx3b9/private/socket' '1a7c8079769fc96d4255a468bbd2343b'",
+            "progress": "Run supplied settlement fixture command (pending): '/private/tmp/orchestrator-pi-v5-node-20260928/darwin-arm64/node' '/tmp/pc-copilot-WNx3b9/client.cjs' '/tmp/pc-copilot-WNx3b9/private/socket' '1a7c8079769fc96d4255a468bbd2343b'",
             "readOnly": false,
             "namespace": null,
             "operation": "execute",
@@ -1200,7 +1200,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -1293,7 +1293,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "Run supplied settlement fixture command",
-            "schema": "paperclip.tool.execution.v1",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "completed",
             "target": null,
             "exitCode": null,
@@ -1346,7 +1346,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -1410,12 +1410,12 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
-            "name": "paperclip-paperclip_finish",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-orchestrator_finish",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
-            "progress": "paperclip-paperclip_finish (pending)",
+            "progress": "orchestrator-orchestrator_finish (pending)",
             "readOnly": false,
             "namespace": null,
             "operation": "execute",
@@ -1464,7 +1464,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": null,
-            "schema": "paperclip.tool.execution.v1",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
@@ -1516,7 +1516,7 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
-            "schema": "paperclip.run_result.v1",
+            "schema": "orchestrator.run_result.v1",
             "summary": "COPILOT-PROTECTION-attached-async-settlement-9913c6aa6ec8-1",
             "evidence": [],
             "artifacts": [],
@@ -1573,7 +1573,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -1581,11 +1581,11 @@
               },
               {
                 "name": "schema",
-                "value": "paperclip.semantic_tool_receipt.v2"
+                "value": "orchestrator.semantic_tool_receipt.v2"
               },
               {
                 "name": "operationId",
-                "value": "paperclip_finish"
+                "value": "orchestrator_finish"
               },
               {
                 "name": "callIdentitySha256",
@@ -1608,12 +1608,12 @@
                 "value": "0051f5d3863c6d3ebcc843ac32d4f90b5fa5a601b250c91532e7e5683ed44207"
               }
             ],
-            "summary": "Paperclip returned a semantic tool result.",
-            "category": "paperclip_semantic_tool_receipt_v2",
+            "summary": "Orchestrator returned a semantic tool result.",
+            "category": "orchestrator_semantic_tool_receipt_v2",
             "noticeId": "copilot-evidence-c23fbff431f43ac046ac58f9-13",
             "severity": "info",
             "provenance": {
-              "method": "paperclip/semantic_tool_result",
+              "method": "orchestrator/semantic_tool_result",
               "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
               "eventType": "semantic_result",
               "sessionId": "91510691-ffc0-4edd-b373-7a35b312fcbd"
@@ -1658,7 +1658,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -1674,7 +1674,7 @@
               },
               {
                 "name": "semanticOperationId",
-                "value": "paperclip_finish"
+                "value": "orchestrator_finish"
               },
               {
                 "name": "semanticCallIdentitySha256",
@@ -1746,8 +1746,8 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
-            "name": "paperclip-paperclip_finish",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-orchestrator_finish",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "completed",
             "target": null,
             "exitCode": null,
@@ -1800,7 +1800,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -1873,7 +1873,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "Reading shell output",
-            "schema": "paperclip.tool.execution.v1",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
@@ -1926,7 +1926,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -2011,7 +2011,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "name": "Reading shell output",
-            "schema": "paperclip.tool.execution.v1",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "completed",
             "target": null,
             "exitCode": null,
@@ -2101,7 +2101,7 @@
           "turnId": "turn_lab_935e5397ac7f4b609a3379e40f2e0999",
           "payload": {
             "result": {
-              "schema": "paperclip.run_result.v1",
+              "schema": "orchestrator.run_result.v1",
               "summary": "COPILOT-PROTECTION-attached-async-settlement-9913c6aa6ec8-1",
               "evidence": [],
               "artifacts": [],

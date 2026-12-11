@@ -92,10 +92,10 @@ export function getConfigSchema(): AdapterConfigSchema {
         hint: "Pass Hermes --verbose.",
       },
       {
-        key: "paperclipApiUrl",
+        key: "orchestratorApiUrl",
         label: "Orchestrator API URL",
         type: "text",
-        hint: "Optional API base override. Defaults to PAPERCLIP_API_URL.",
+        hint: "Optional API base override. Defaults to ORCHESTRATOR_API_URL.",
       },
       {
         key: "promptTemplate",

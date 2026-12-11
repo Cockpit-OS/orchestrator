@@ -115,11 +115,11 @@ export type {
   LoginRunnerRaceResult,
 } from "./login-runner-lifecycle.js";
 export {
-  PAPERCLIP_RUNNER_IDLE_TIMEOUT_DEFAULT_MS,
-  PAPERCLIP_RUNNER_IDLE_TIMEOUT_MAX_MS,
-  PAPERCLIP_RUNNER_DEFAULT_MODELS,
-  PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES,
-  PAPERCLIP_RUNNER_ACPX_PROFILES,
+  ORCHESTRATOR_RUNNER_IDLE_TIMEOUT_DEFAULT_MS,
+  ORCHESTRATOR_RUNNER_IDLE_TIMEOUT_MAX_MS,
+  ORCHESTRATOR_RUNNER_DEFAULT_MODELS,
+  ORCHESTRATOR_RUNNER_PERMISSION_CAPABILITIES,
+  ORCHESTRATOR_RUNNER_ACPX_PROFILES,
   isOrchestratorRunnerProvider,
   resolveOrchestratorRunnerIdleTimeoutMs,
   resolveOrchestratorRunnerModel,
@@ -131,8 +131,8 @@ export {
   resolveOrchestratorRunnerPiThinkingLevel,
 } from "./orchestrator-runner-permissions.js";
 export {
-  PAPERCLIP_RUNNER_INGRESS_PORT,
-  PAPERCLIP_RUNNER_CONNECT_PATH_PREFIX,
+  ORCHESTRATOR_RUNNER_INGRESS_PORT,
+  ORCHESTRATOR_RUNNER_CONNECT_PATH_PREFIX,
   OrchestratorRunnerTransportError,
   buildDirectRunnerConnectUrl,
   resolveOrchestratorRunnerTransport,

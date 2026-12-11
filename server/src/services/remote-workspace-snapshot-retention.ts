@@ -38,7 +38,7 @@ async function pinned(db: ReadDb, row: Snapshot) {
       // until the final save retires it.
       sql`(${workspaceOperations.status} = 'failed' and ${workspaceOperations.metadata} ? 'lastFailure'
         and ${workspaceOperations.metadata}->'retiredSave' is null)`,
-      sql`(${workspaceOperations.metadata}->'saveWork'->>'schema' = 'paperclip.remote-workspace-save-work.v1'
+      sql`(${workspaceOperations.metadata}->'saveWork'->>'schema' = 'orchestrator.remote-workspace-save-work.v1'
         and (${workspaceOperations.metadata}#>'{saveWork,unknown}' is distinct from 'false'::jsonb
           or case when jsonb_typeof(${workspaceOperations.metadata}#>'{saveWork,activeIds}') = 'array'
             then jsonb_array_length(${workspaceOperations.metadata}#>'{saveWork,activeIds}') <> 0 else true end))`),

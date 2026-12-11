@@ -114,22 +114,22 @@ export function validatePackageName(packageName) {
 export function buildPlaceholderFiles(packageName) {
   const deprecationNote =
     `${packageName}@${PLACEHOLDER_VERSION} is a placeholder that reserves the package name ` +
-    "for Paperclip's release pipeline. It contains no functionality; the first real release " +
-    "supersedes it. See https://github.com/paperclipai/paperclip";
+    "for Orchestrator's release pipeline. It contains no functionality; the first real release " +
+    "supersedes it. See https://github.com/Cockpit-OS/orchestrator";
 
   const packageJson = {
     name: packageName,
     version: PLACEHOLDER_VERSION,
     description:
-      "Placeholder publish reserving this name for Paperclip's release pipeline. Do not install this version.",
+      "Placeholder publish reserving this name for Orchestrator's release pipeline. Do not install this version.",
     license: "MIT",
     main: "index.js",
     files: ["index.js"],
     repository: {
       type: "git",
-      url: "git+https://github.com/paperclipai/paperclip.git",
+      url: "git+https://github.com/Cockpit-OS/orchestrator.git",
     },
-    homepage: "https://github.com/paperclipai/paperclip",
+    homepage: "https://github.com/Cockpit-OS/orchestrator",
     publishConfig: {
       access: "public",
     },
@@ -141,11 +141,11 @@ export function buildPlaceholderFiles(packageName) {
     `# ${packageName}`,
     "",
     `Version ${PLACEHOLDER_VERSION} is a **placeholder publish**. It reserves this package name so`,
-    "Paperclip's release-bootstrap CI gate can pass before the package's first real",
+    "Orchestrator's release-bootstrap CI gate can pass before the package's first real",
     "release ships from CI. It intentionally contains no functionality.",
     "",
     "Real versions are published by the release workflow of",
-    "[paperclipai/paperclip](https://github.com/paperclipai/paperclip).",
+    "[Cockpit-OS/orchestrator](https://github.com/Cockpit-OS/orchestrator).",
     "",
   ].join("\n");
 
@@ -329,7 +329,7 @@ function printNextSteps(packageName) {
       "Next:",
       `1. Open https://www.npmjs.com/package/${packageName}`,
       "2. Go to Settings -> Trusted publishing",
-      "3. Add repository paperclipai/paperclip",
+      "3. Add repository Cockpit-OS/orchestrator",
       "4. Set workflow filename to release.yml",
       "5. Optionally enable Settings -> Publishing access -> Require two-factor authentication and disallow tokens",
       `6. Only then flip the package to "publishFromCi": true in scripts/release-package-manifest.json`,
@@ -340,7 +340,7 @@ function printNextSteps(packageName) {
 
 async function stageAndPublish(packageName, { publish }) {
   const files = buildPlaceholderFiles(packageName);
-  const stageDir = mkdtempSync(join(tmpdir(), "paperclip-npm-placeholder-"));
+  const stageDir = mkdtempSync(join(tmpdir(), "orchestrator-npm-placeholder-"));
 
   try {
     for (const fileName of ["package.json", "index.js", "README.md"]) {

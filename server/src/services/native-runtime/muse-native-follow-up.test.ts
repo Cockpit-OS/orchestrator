@@ -16,7 +16,7 @@ describe("Muse native comment follow-up", () => {
   beforeAll(async () => {
     temporary = await startEmbeddedPostgresTestDatabase("muse-native-follow-up-");
     db = createDb(temporary.connectionString);
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
     await instanceSettingsService(db).updateExperimental({ enableNativeRunner: true, enableMuse: true });
   }, 30000);
   afterAll(async () => { await temporary?.cleanup(); vi.unstubAllEnvs(); });

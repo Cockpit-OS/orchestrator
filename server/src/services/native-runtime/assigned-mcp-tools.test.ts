@@ -16,8 +16,8 @@ function fixture(tools: ToolGatewayDescriptor[]) {
 }
 
 describe("assigned MCP runner tools", () => {
-  const searchName = "paperclip_search_assigned_tools";
-  const callName = "paperclip_call_assigned_tool";
+  const searchName = "orchestrator_search_assigned_tools";
+  const callName = "orchestrator_call_assigned_tool";
 
   it.each(["", " \t\n"])("discovers and calls assigned tools through MCP with a blank schema reference %j", async schemaTool => {
     const github = descriptor("github_bot:read_pull_request");
@@ -175,8 +175,8 @@ describe("assigned MCP runner tools", () => {
     expect(new Set(page.tools.map(tool => tool.name)).size).toBe(2);
     const writeAlias = page.tools.find(tool => tool.description.includes(write.name))!.name;
     const call = { tool: callName, arguments: { name: writeAlias, arguments: {} } };
-    await expect(assigned.execute(call, "planning")).rejects.toThrow("paperclip_runner_tool_mode_denied");
-    await expect(assigned.execute(call, "ask")).rejects.toThrow("paperclip_runner_tool_mode_denied");
+    await expect(assigned.execute(call, "planning")).rejects.toThrow("orchestrator_runner_tool_mode_denied");
+    await expect(assigned.execute(call, "ask")).rejects.toThrow("orchestrator_runner_tool_mode_denied");
     expect(f.executeTool).not.toHaveBeenCalled();
     const denied = new ToolGatewayHttpError(403, "Approval required", "approval_required");
     f.executeTool.mockRejectedValueOnce(denied);
@@ -310,8 +310,8 @@ describe("assigned MCP runner tools", () => {
     const assigned = await createAssignedMcpTools(f);
     const restricted = await createAssignedMcpTools({ ...f, workMode: mode });
     const call = { tool: callName, arguments: { name: assigned.definitions()[1]!.name, arguments: {} } };
-    await expect(assigned.execute(call, mode)).rejects.toThrow("paperclip_runner_tool_mode_denied");
-    await expect(restricted.execute(call, "standard")).rejects.toThrow("paperclip_runner_tool_mode_denied");
+    await expect(assigned.execute(call, mode)).rejects.toThrow("orchestrator_runner_tool_mode_denied");
+    await expect(restricted.execute(call, "standard")).rejects.toThrow("orchestrator_runner_tool_mode_denied");
     expect(f.executeTool).not.toHaveBeenCalled();
     const discovery = await restricted.execute({ tool: searchName, arguments: { query: "" } }, "standard");
     expect(discovery).toEqual({ tools: [assigned.definitions()[0]], nextOffset: null });
@@ -452,7 +452,7 @@ describe("assigned MCP runner tools", () => {
     const restricted = await createAssignedMcpTools({ ...f, workMode });
     expect(restricted.definitions()).toEqual([standard.definitions()[0]]);
     for (const tool of standard.definitions().slice(1)) {
-      await expect(restricted.execute({ tool: tool.name as string, arguments: {} })).rejects.toThrow("paperclip_runner_tool_mode_denied");
+      await expect(restricted.execute({ tool: tool.name as string, arguments: {} })).rejects.toThrow("orchestrator_runner_tool_mode_denied");
     }
     expect(f.executeTool).not.toHaveBeenCalled();
     await restricted.execute({ tool: restricted.definitions()[0]!.name as string, arguments: {} });
@@ -472,8 +472,8 @@ describe("assigned MCP runner tools", () => {
     const standard = await createAssignedMcpTools(f);
     const restricted = await createAssignedMcpTools({ ...f, workMode: currentMode });
     const write = { tool: standard.definitions()[1]!.name as string, arguments: {} };
-    await expect(standard.execute(write, currentMode)).rejects.toThrow("paperclip_runner_tool_mode_denied");
-    await expect(restricted.execute(write, "standard")).rejects.toThrow("paperclip_runner_tool_mode_denied");
+    await expect(standard.execute(write, currentMode)).rejects.toThrow("orchestrator_runner_tool_mode_denied");
+    await expect(restricted.execute(write, "standard")).rejects.toThrow("orchestrator_runner_tool_mode_denied");
     expect(f.executeTool).not.toHaveBeenCalled();
     await standard.execute({ tool: standard.definitions()[0]!.name as string, arguments: {} }, currentMode);
     expect(f.executeTool).toHaveBeenCalledOnce();

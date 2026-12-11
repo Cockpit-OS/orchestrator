@@ -18,7 +18,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let db: ReturnType<typeof createDb>;
   let root: string;
   beforeAll(async () => {
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     database = await startEmbeddedPostgresTestDatabase("orchestrator-configured-provenance-");
     db = createDb(database.connectionString);
     root = await mkdtemp(path.join(tmpdir(), "orchestrator-configured-provenance-"));

@@ -11,11 +11,11 @@ import { createHeartbeatRunState } from "../services/heartbeat/run-state.js";
 import { activityService } from "../services/activity.js";
 import { documentService } from "../services/documents.js";
 
-const externalDatabase = process.env.PAPERCLIP_TASK_COLD_OPEN_DATABASE_URL;
+const externalDatabase = process.env.ORCHESTRATOR_TASK_COLD_OPEN_DATABASE_URL;
 if (externalDatabase) {
   const target = new URL(externalDatabase);
   if (!["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) || !target.pathname.endsWith("_test"))
-    throw new Error("PAPERCLIP_TASK_COLD_OPEN_DATABASE_URL must name a disposable loopback database ending in _test");
+    throw new Error("ORCHESTRATOR_TASK_COLD_OPEN_DATABASE_URL must name a disposable loopback database ending in _test");
 }
 const support = externalDatabase ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("task cold-open reads", () => {
@@ -167,9 +167,9 @@ const support = externalDatabase ? { supported: true } : await getEmbeddedPostgr
       event(6, "runtime_request.resolved", { requestId: "request" }),
       event(7, "item.completed", { kind: "assistant_message", text: "Final answer" }),
       event(8, "turn.completed", {}),
-      event(9, "provider.notice.recorded", { schema: "paperclip.provider.notice.v1", category: "mcp_server_startup_failed",
+      event(9, "provider.notice.recorded", { schema: "orchestrator.provider.notice.v1", category: "mcp_server_startup_failed",
         summary: "github MCP server failed to start: No such file or directory (os error 2)" }),
-      event(10, "provider.notice.recorded", { schema: "paperclip.provider.notice.v1", category: "configWarning", summary: "diagnostic" }),
+      event(10, "provider.notice.recorded", { schema: "orchestrator.provider.notice.v1", category: "configWarning", summary: "diagnostic" }),
     ]);
     const service = createHeartbeatRunState(db);
     const first = await service.listEvents(runId, 0, 2, true);

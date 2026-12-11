@@ -32,7 +32,7 @@ function wrapperPlan(args, envOverrides = {}) {
 // inventory and the lanes' substring filters follow vitest.config.ts exactly.
 function vitestListFiles(filters = []) {
   const listed = spawnSync(process.execPath, [path.join(runnerRoot, "node_modules/vitest/vitest.mjs"), "list", "--filesOnly", ...filters], {
-    cwd: runnerRoot, encoding: "utf8", env: { ...process.env, PAPERCLIP_CI_PROFILE: "" }, maxBuffer: 16 * 1024 * 1024,
+    cwd: runnerRoot, encoding: "utf8", env: { ...process.env, ORCHESTRATOR_CI_PROFILE: "" }, maxBuffer: 16 * 1024 * 1024,
   });
   assert.equal(listed.status, 0, listed.stderr);
   return listed.stdout.split("\n").map((line) => line.trim().replaceAll("\\", "/"))

@@ -35,7 +35,7 @@ export function antigravityConnectionProbeFailure(companyId: string, error: unkn
     message: installation ? "Orchestrator could not complete the local Google Antigravity installation check."
       : "Google Antigravity could not complete its runtime check.",
     hint: installation ? "The instance operator needs to repair this runtime before Test can verify your Google connection."
-      : "Retry Test. If it still fails, ask your Paperclip operator to inspect the runtime check.",
+      : "Retry Test. If it still fails, ask your Orchestrator operator to inspect the runtime check.",
   }] };
 }
 
@@ -52,7 +52,7 @@ export async function testAntigravityConnection(context: AdapterEnvironmentTestC
   ]);
   const credentials = await prepareAntigravityRunnerCredentials({ environment, remote: false,
     managedHome: context.managedAiCredentialHome, lifecycleMode: "per_turn" });
-  const runtimeDirectory = await realpath(await mkdtemp(join(tmpdir(), "paperclip-antigravity-setup-")));
+  const runtimeDirectory = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-antigravity-setup-")));
   const acpxRuntimeDirectory = join(runtimeDirectory, "acpx");
   const nonce = randomUUID(), normalizedSessionId = `setup-${nonce}`;
   let nativeHome: string, runnerBinary: string;

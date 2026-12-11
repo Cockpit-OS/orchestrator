@@ -16,25 +16,25 @@ export { ephemeralServerEnabled };
 /** Validate before consumers can generate a replacement local identity. Error
  * messages name settings only, never credential values or connection URLs. */
 export function assertEphemeralServerConfig(config: Pick<Config, "databaseUrl" | "storageProvider">, env = process.env): string | null {
-  if (env.PAPERCLIP_EPHEMERAL_SERVER !== "true") return null;
+  if (env.ORCHESTRATOR_EPHEMERAL_SERVER !== "true") return null;
   const refuse = (reason: string): never => { throw new Error(`Volume-free server configuration: ${reason}`); };
-  if (config.storageProvider !== "s3" || env.PAPERCLIP_DURABLE_AGENT_FILES !== "true" || env.PAPERCLIP_SHARED_UI_ASSETS !== "true") {
+  if (config.storageProvider !== "s3" || env.ORCHESTRATOR_DURABLE_AGENT_FILES !== "true" || env.ORCHESTRATOR_SHARED_UI_ASSETS !== "true") {
     refuse("shared S3 storage, durable agent files and shared UI assets are required");
   }
-  if (!env.PAPERCLIP_SECRETS_MASTER_KEY || !isValidLocalEncryptedMasterKey(env.PAPERCLIP_SECRETS_MASTER_KEY)) {
-    refuse("a stable PAPERCLIP_SECRETS_MASTER_KEY is required");
+  if (!env.ORCHESTRATOR_SECRETS_MASTER_KEY || !isValidLocalEncryptedMasterKey(env.ORCHESTRATOR_SECRETS_MASTER_KEY)) {
+    refuse("a stable ORCHESTRATOR_SECRETS_MASTER_KEY is required");
   }
-  if ((env.PAPERCLIP_DECISION_SIGNING_SECRET?.trim().length ?? 0) < 32) {
-    refuse("a stable PAPERCLIP_DECISION_SIGNING_SECRET of at least 32 characters is required; preserve the existing decision key during migration");
+  if ((env.ORCHESTRATOR_DECISION_SIGNING_SECRET?.trim().length ?? 0) < 32) {
+    refuse("a stable ORCHESTRATOR_DECISION_SIGNING_SECRET of at least 32 characters is required; preserve the existing decision key during migration");
   }
   let runtime: URL, listener: URL;
-  try { runtime = new URL(config.databaseUrl ?? ""); listener = new URL(env.PAPERCLIP_DATABASE_LISTEN_URL ?? ""); }
-  catch { return refuse("external DATABASE_URL and PAPERCLIP_DATABASE_LISTEN_URL are required"); }
+  try { runtime = new URL(config.databaseUrl ?? ""); listener = new URL(env.ORCHESTRATOR_DATABASE_LISTEN_URL ?? ""); }
+  catch { return refuse("external DATABASE_URL and ORCHESTRATOR_DATABASE_LISTEN_URL are required"); }
   if (![runtime, listener].every(url => ["postgres:", "postgresql:"].includes(url.protocol))
     || runtime.username !== listener.username || runtime.password !== listener.password || runtime.pathname !== listener.pathname
     || runtime.hostname.replace(/-pooler(?=\.)/, "") !== listener.hostname
     || /pooler|pgbouncer/i.test(listener.hostname)) {
-    refuse("PAPERCLIP_DATABASE_LISTEN_URL must be a direct connection to the same database using the runtime role");
+    refuse("ORCHESTRATOR_DATABASE_LISTEN_URL must be a direct connection to the same database using the runtime role");
   }
   return listener.href;
 }
@@ -60,7 +60,7 @@ export async function readEphemeralServerDataEligibility(db: Db, options: { purp
   if (configured.some(agent => agentInstructionsBundleMode(agent) === "external")) blockers.push("external_agent_instructions");
   const [localWorkspace] = await db.select({ id: executionWorkspaces.id }).from(executionWorkspaces).where(and(
     isNotNull(executionWorkspaces.cwd), sql`${executionWorkspaces.providerType} <> 'plugin'`,
-    sql`coalesce(${executionWorkspaces.metadata}->'remoteWorkspace'->>'schema', '') <> 'paperclip.remote-workspace.v1'`,
+    sql`coalesce(${executionWorkspaces.metadata}->'remoteWorkspace'->>'schema', '') <> 'orchestrator.remote-workspace.v1'`,
   )).limit(1);
   if (localWorkspace) blockers.push("workspaces_require_migration");
   const [localLog] = await db.select({ id: heartbeatRuns.id }).from(heartbeatRuns).where(and(

@@ -120,7 +120,7 @@ class FakeCapabilityCodexTransport implements CodexAppServerTransport {
     if (method === "thread/start") {
       expect(Array.isArray(params.dynamicTools)).toBe(true);
       expect(params.completionContract).toEqual({
-        revision: "paperclip-capability-live-v1",
+        revision: "orchestrator-capability-live-v1",
         criterionIds: ["objective"],
       });
       return {
@@ -260,7 +260,7 @@ class FakeCapabilityCodexTransport implements CodexAppServerTransport {
             interactionKind: "questions",
             title: "Choose the mock path",
             prompt: "Which path should the mock agent take?",
-            payload: { version: 1, questionSet: { schema: "paperclip.question_set.v1", questions: [{ id: "path", prompt: "Which path?", required: true, answerMode: "single_select", options: [{ id: "safe", label: "Safe path" }, { id: "fast", label: "Fast path" }] }] } },
+            payload: { version: 1, questionSet: { schema: "orchestrator.question_set.v1", questions: [{ id: "path", prompt: "Which path?", required: true, answerMode: "single_select", options: [{ id: "safe", label: "Safe path" }, { id: "fast", label: "Fast path" }] }] } },
             continuationPolicy: "wake_assignee",
           },
         },
@@ -777,7 +777,7 @@ describe("Capability live runnerd and Codex session", () => {
     const result = await session.sendMessage("reference file");
     expect(result.snapshot.workspaceFileReferences).toHaveLength(1);
     expect(result.snapshot.workspaceFileReferences?.[0]?.reference).toMatchObject({
-      schema: "paperclip.workspace.file_reference.v1",
+      schema: "orchestrator.workspace.file_reference.v1",
       source: "runner_verified",
       path: "guide.md",
       preview: null,
@@ -810,7 +810,7 @@ describe("Capability live runnerd and Codex session", () => {
       expect(result.snapshot.workspaceDiffs?.[0]).toMatchObject({
         turnId: "turn-1",
         diff: {
-          schema: "paperclip.workspace.diff.v1",
+          schema: "orchestrator.workspace.diff.v1",
           source: "runner_verified",
           complete: true,
           totals: { files: 2 },
@@ -946,18 +946,18 @@ describe("Capability live runnerd and Codex session", () => {
     const first = await firstService.create();
     const opened = state.transports[0]!.requests.find((request) => request.method === "thread/start")!;
     const names = (opened.params.dynamicTools as Array<{ name: string }>).map((tool) => tool.name);
-    expect(names.filter((name) => name === "paperclip_finish")).toHaveLength(1);
-    expect(names.filter((name) => name === "paperclip_block")).toHaveLength(1);
+    expect(names.filter((name) => name === "orchestrator_finish")).toHaveLength(1);
+    expect(names.filter((name) => name === "orchestrator_block")).toHaveLength(1);
     expect(names).not.toContain("create_task");
     expect(opened.params).not.toHaveProperty("baseInstructions");
-    expect(opened.params.developerInstructions).toContain('"revision":"paperclip-capability-live-v1"');
+    expect(opened.params.developerInstructions).toContain('"revision":"orchestrator-capability-live-v1"');
     expect(opened.params.developerInstructions).toContain('"criterionIds":["objective"]');
     await first.suspend();
     const restoredService = new CapabilityLiveSessionService({ store, transportFactory: factory });
     const restored = await restoredService.restore(first.id);
     // The facade appends native completion schemas to this admitted semantic list.
     expect(authority[1]?.resumeDynamicTools?.map((tool) => tool.name)).toEqual(
-      names.filter((name) => name !== "paperclip_finish" && name !== "paperclip_block"),
+      names.filter((name) => name !== "orchestrator_finish" && name !== "orchestrator_block"),
     );
     const resumed = state.transports[1]!.requests.find((request) => request.method === "thread/resume")!;
     expect(resumed.params).not.toHaveProperty("baseInstructions");
@@ -972,8 +972,8 @@ describe("Capability live runnerd and Codex session", () => {
     const session = await service.create();
     const before = session.mockState();
     const result = {
-      schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Orientation complete",
-      completionClaim: { contractRevision: "paperclip-capability-live-v1", objectiveSatisfied: true,
+      schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Orientation complete",
+      completionClaim: { contractRevision: "orchestrator-capability-live-v1", objectiveSatisfied: true,
         criteria: [{ criterionId: "objective", status: "satisfied", evidenceRefs: [] }], remainingWork: [] },
       evidence: [], verification: [],
     };
@@ -985,18 +985,18 @@ describe("Capability live runnerd and Codex session", () => {
         id: `call-${outcomes.length}`, method: "item/tool/call",
         params: { threadId: state.threadId, turnId: overrideTurn, callId: `call-${outcomes.length}`, tool, arguments: arguments_ },
       });
-      outcomes.push(await call("paperclip_finish", { ...result, completionClaim: { ...result.completionClaim, contractRevision: "stale" } }));
-      outcomes.push(await call("paperclip_finish", result, "wrong-turn"));
-      outcomes.push(await call("paperclip_block", result));
-      outcomes.push(await call("paperclip_finish", result));
-      outcomes.push(await call("paperclip_finish", { ...result, summary: "Conflicting report" }));
+      outcomes.push(await call("orchestrator_finish", { ...result, completionClaim: { ...result.completionClaim, contractRevision: "stale" } }));
+      outcomes.push(await call("orchestrator_finish", result, "wrong-turn"));
+      outcomes.push(await call("orchestrator_block", result));
+      outcomes.push(await call("orchestrator_finish", result));
+      outcomes.push(await call("orchestrator_finish", { ...result, summary: "Conflicting report" }));
       outcomes.push(await call("create_task", { title: "Unauthorized task", idempotencyKey: "unauthorized-task" }));
       expect(session.snapshot().terminalTurns).toHaveLength(0);
     };
     await session.sendMessage("Orient to the assigned task.");
     expect(outcomes.map((outcome) => outcome.success)).toEqual([false, false, false, true, false, false]);
     expect(session.snapshot().semanticResult).toMatchObject(result);
-    const completionEvidence = session.snapshot().evidence.filter((entry) => entry.data.operationId === "paperclip_finish");
+    const completionEvidence = session.snapshot().evidence.filter((entry) => entry.data.operationId === "orchestrator_finish");
     expect(completionEvidence.map((entry) => entry.kind)).toEqual(["tool_call", "tool_result"]);
     expect(completionEvidence[1]?.data.beforeRevision).toBe(completionEvidence[1]?.data.afterRevision);
     expect(session.mockState().tasks).toEqual(before.tasks);
@@ -1027,7 +1027,7 @@ describe("Capability live runnerd and Codex session", () => {
       "Native instructions\n\nRead-only instruction sibling root: /runtime/instructions",
     );
     expect(state.transports[0]?.requests.find((request) => request.method === "thread/start")?.params.developerInstructions)
-      .toContain('Native completion report contract: {"revision":"paperclip-capability-live-v1","criterionIds":["objective"]}');
+      .toContain('Native completion report contract: {"revision":"orchestrator-capability-live-v1","criterionIds":["objective"]}');
     await service.shutdown(session.id);
   });
 
@@ -1156,7 +1156,7 @@ describe("Capability live runnerd and Codex session", () => {
     await service.shutdown(session.id);
   });
 
-  it("returns typed mock results to the same multi-turn Codex thread without Paperclip network calls", async () => {
+  it("returns typed mock results to the same multi-turn Codex thread without Orchestrator network calls", async () => {
     const state = providerState();
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     const service = new CapabilityLiveSessionService({ transportFactory: fakeTransportFactory(state) });
@@ -1189,8 +1189,8 @@ describe("Capability live runnerd and Codex session", () => {
     expect(first.snapshot.evidence.some((entry) => entry.kind === "tool_call")).toBe(true);
     expect(first.snapshot.evidence.some((entry) => entry.kind === "tool_result")).toBe(true);
     expect(first.snapshot.networkEvidence).toEqual({
-      realPaperclipRequests: 0,
-      childPaperclipEnvironmentKeys: [],
+      realOrchestratorRequests: 0,
+      childOrchestratorEnvironmentKeys: [],
     });
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
@@ -1202,7 +1202,7 @@ describe("Capability live runnerd and Codex session", () => {
       const canonical = persistedCursorUsageNotice({ promptMessageIds: [] }, {
         lastRequestId: "request-1", promptMessageIds: ["prompt-1"], cursorPromptUsage: {
           request_id: "request-1", prompt_message_id: "prompt-1", receipt: {
-            schema: "paperclip.cursor.native-usage.v1", source: "native_turn_ended",
+            schema: "orchestrator.cursor.native-usage.v1", source: "native_turn_ended",
             promptId: "12345678-1234-1234-1234-123456789abc", completeness: "partial",
             reasons: ["native_counter_semantics_unverified", "child_run_attribution_unverified"],
             observations: [
@@ -1215,7 +1215,7 @@ describe("Capability live runnerd and Codex session", () => {
       }, "request-1", "cursor", `${turnId}:cursor-native-usage`)!;
       // Rust keeps payload.noticeId but replaces the display wrapper itemId
       // with its durable authority item (durable/state.rs, runnerd transport).
-      return { method: "paperclip/canonicalProviderEvent", params: { threadId, turnId, ...canonical, itemId: "item_lab_fixture" } };
+      return { method: "orchestrator/canonicalProviderEvent", params: { threadId, turnId, ...canonical, itemId: "item_lab_fixture" } };
     }
     const retained = (snapshot: CapabilityLiveSessionSnapshot) => snapshot.evidence.filter(entry =>
       entry.kind === "provider_event" && entry.data.canonical === true && entry.data.event === "provider.notice.recorded");

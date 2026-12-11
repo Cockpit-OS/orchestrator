@@ -129,8 +129,8 @@ const databaseUrl = (name: string) => {
   value.pathname = "/" + name;
   return value.toString();
 };
-process.env.PAPERCLIP_HOME = root + "/home";
-process.env.PAPERCLIP_SECRETS_MASTER_KEY = randomBytes(32).toString("hex");
+process.env.ORCHESTRATOR_HOME = root + "/home";
+process.env.ORCHESTRATOR_SECRETS_MASTER_KEY = randomBytes(32).toString("hex");
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const summary = (a: number[]) => {
   const b = [...a].sort((x, y) => x - y);
@@ -923,7 +923,7 @@ try {
     const result = [];
     for (const [variant, n] of profile) result.push(await run(variant, n, result.length + 1, 65000));
     const report = {
-      schema: "paperclip.normal-recovery-load/v1",
+      schema: "orchestrator.normal-recovery-load/v1",
       ...provenance,
       scope:
         "Paired baseline/candidate, including real OrchestratorControlPlanePort snapshot persistence on every control checkpoint. Database/control-plane component stress; real production checkpoint writer and natural remote lease timers. Same synthetic DB request load. Not full HTTP, harness or hosted capacity qualification.",

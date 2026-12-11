@@ -10,7 +10,7 @@ import { issueThreadInteractionService } from "../services/issue-thread-interact
 import { describeEmbeddedPostgres, resetCompanyIssueFixtures, routeApp, seedCompanyWithBoardAccess, useEmbeddedPostgres } from "./helpers/route-test-harness.js";
 
 describeEmbeddedPostgres("issue creation visibility", () => {
-  const ctx = useEmbeddedPostgres("paperclip-creation-visibility-", {
+  const ctx = useEmbeddedPostgres("orchestrator-creation-visibility-", {
     resetEach: async (db) => {
       await db.delete(activityLog);
       await db.delete(chatMessageLinks);
@@ -184,7 +184,7 @@ describeEmbeddedPostgres("issue creation visibility", () => {
     await svc.markRead(companyId, issue!.id, userId, new Date("2026-01-02"));
     const interaction = await issueThreadInteractionService(ctx.db).create(issue!, {
       kind: "ask_user_questions", addresseeUserId: userId, resolverPolicy: "human_only",
-      payload: { version: 1, questionSet: { schema: "paperclip.question_set.v1", questions: [{ id: "answer", prompt: "What result do you need?", answerMode: "text", required: true }] } },
+      payload: { version: 1, questionSet: { schema: "orchestrator.question_set.v1", questions: [{ id: "answer", prompt: "What result do you need?", answerMode: "text", required: true }] } },
     }, { agentId: agent!.id });
     const [updated] = await ctx.db.select().from(issues).where(eq(issues.id, issue!.id));
     expect(updated!.updatedAt.getTime()).toBeGreaterThanOrEqual(new Date(interaction.createdAt).getTime());
@@ -262,7 +262,7 @@ describeEmbeddedPostgres("issue creation visibility", () => {
       companyId, issueId: ids[name]!, kind: "ask_user_questions", addresseeUserId: userId,
       effectiveResolverPolicy: "human_only" as const, createdAt: new Date("2026-01-02"),
       payload: { version: 1 as const, questions: [], ...(name === "authorization" ? { connectionAuthorization: {} } : {}),
-        questionSet: { schema: "paperclip.question_set.v1" as const, questions: [{ id: "answer", prompt: "What result do you need?", answerMode: "text" as const, required: true }] } },
+        questionSet: { schema: "orchestrator.question_set.v1" as const, questions: [{ id: "answer", prompt: "What result do you need?", answerMode: "text" as const, required: true }] } },
     })));
     await ctx.db.insert(issueComments).values(["historical", "authorization"].map((name) => ({
       companyId, issueId: ids[name]!, authorUserId: "another-human", body: "The request has changed.", createdAt: new Date("2026-01-03"),

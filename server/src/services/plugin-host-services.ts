@@ -3110,7 +3110,7 @@ export function buildHostServices(
           payload: { prompt: params.prompt },
           contextSnapshot: {
             wakeReason: params.reason ?? null,
-            paperclipAgentMessage: {
+            orchestratorAgentMessage: {
               text: params.prompt,
               source: "plugin_invoke",
               pluginKey,
@@ -3597,7 +3597,7 @@ export function buildHostServices(
             wakeReason: params.reason ?? null,
             wakeSource: "automation",
             wakeTriggerDetail: "system",
-            paperclipAgentMessage: {
+            orchestratorAgentMessage: {
               text: params.prompt,
               source: "plugin_session",
               pluginKey,

@@ -65,7 +65,7 @@ workspace file, copy the file to that task directory and retry with a relative
 Use Bash to run the helper bundled with the Orchestrator skill from the repo root; installed skill files may not retain executable permissions:
 
 ```sh
-bash skills/paperclip/scripts/paperclip-upload-artifact.sh path/to/output.webm \
+bash skills/orchestrator/scripts/orchestrator-upload-artifact.sh path/to/output.webm \
   --title "Walkthrough render" \
   --summary "Rendered walkthrough for review"
 ```
@@ -73,11 +73,11 @@ bash skills/paperclip/scripts/paperclip-upload-artifact.sh path/to/output.webm \
 The helper uses the authenticated Orchestrator API from the current heartbeat
 environment:
 
-- `PAPERCLIP_API_URL`
-- `PAPERCLIP_API_KEY`
-- `PAPERCLIP_COMPANY_ID`
-- `PAPERCLIP_TASK_ID`
-- `PAPERCLIP_RUN_ID`
+- `ORCHESTRATOR_API_URL`
+- `ORCHESTRATOR_API_KEY`
+- `ORCHESTRATOR_COMPANY_ID`
+- `ORCHESTRATOR_TASK_ID`
+- `ORCHESTRATOR_RUN_ID`
 
 It uploads the file to
 `POST /api/companies/{companyId}/issues/{issueId}/attachments` and creates an
@@ -100,7 +100,7 @@ unregistered user input attachments remain in the conversation.
 Use uploaded artifacts for deliverables: videos, PDFs, screenshots, archives,
 reports, rendered HTML, or any file the board should inspect without needing the
 agent's checkout. Attachment-backed artifact work products set `type` to
-`artifact` and `provider` to `paperclip`, with metadata canonicalized from the
+`artifact` and `provider` to `orchestrator`, with metadata canonicalized from the
 uploaded `attachmentId`.
 
 Use `workspace_file` metadata only for important files that intentionally remain
@@ -141,14 +141,14 @@ paths, or relative paths that escape the selected workspace.
 When a task produces a user-inspectable deliverable file:
 
 1. Generate and verify the file locally.
-2. Upload it with `skills/paperclip/scripts/paperclip-upload-artifact.sh`.
+2. Upload it with `skills/orchestrator/scripts/orchestrator-upload-artifact.sh`.
 3. Keep the artifact work product unless the file is incidental; pass
    `--no-work-product` only for supporting files that should not be promoted.
 4. Link the printed attachment URL in the final issue comment.
 5. Then set the final issue status.
 
 For a response that is explicitly intended for an external chat conversation,
-also pass each intended file with `paperclipai issue comment --attachment-id
+also pass each intended file with `cockpit-orchestrator issue comment --attachment-id
 <id>`. Orchestrator binds only those exact uploaded files to that comment; other
 task attachments remain internal.
 
@@ -164,7 +164,7 @@ available, not the preferred way to deliver files to users.
 Upload an `.mp4` render:
 
 ```sh
-bash skills/paperclip/scripts/paperclip-upload-artifact.sh dist/demo.mp4 \
+bash skills/orchestrator/scripts/orchestrator-upload-artifact.sh dist/demo.mp4 \
   --title "Demo video render" \
   --summary "MP4 render for board review"
 ```
@@ -172,7 +172,7 @@ bash skills/paperclip/scripts/paperclip-upload-artifact.sh dist/demo.mp4 \
 Upload a `.webm` render:
 
 ```sh
-bash skills/paperclip/scripts/paperclip-upload-artifact.sh out/walkthrough.webm \
+bash skills/orchestrator/scripts/orchestrator-upload-artifact.sh out/walkthrough.webm \
   --title "Walkthrough video" \
   --summary "WebM walkthrough render"
 ```
@@ -181,7 +181,7 @@ The helper detects `.mp4`, `.webm`, and `.mov` content types. If a renderer uses
 an unusual extension, pass the MIME type explicitly:
 
 ```sh
-bash skills/paperclip/scripts/paperclip-upload-artifact.sh render.bin \
+bash skills/orchestrator/scripts/orchestrator-upload-artifact.sh render.bin \
   --title "Demo video render" \
   --content-type video/mp4
 ```
@@ -192,9 +192,9 @@ If the helper is unavailable, use the same API shape:
 
 ```sh
 curl -sS -X POST \
-  "$PAPERCLIP_API_URL/api/companies/$PAPERCLIP_COMPANY_ID/issues/$PAPERCLIP_TASK_ID/attachments" \
-  -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
-  -H "X-Paperclip-Run-Id: $PAPERCLIP_RUN_ID" \
+  "$ORCHESTRATOR_API_URL/api/companies/$ORCHESTRATOR_COMPANY_ID/issues/$ORCHESTRATOR_TASK_ID/attachments" \
+  -H "Authorization: Bearer $ORCHESTRATOR_API_KEY" \
+  -H "X-Orchestrator-Run-Id: $ORCHESTRATOR_RUN_ID" \
   -F 'file=@"dist/demo.mp4";type=video/mp4'
 ```
 
@@ -202,14 +202,14 @@ Then create a work product when the uploaded file is the deliverable:
 
 ```sh
 curl -sS -X POST \
-  "$PAPERCLIP_API_URL/api/issues/$PAPERCLIP_TASK_ID/work-products" \
-  -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
-  -H "X-Paperclip-Run-Id: $PAPERCLIP_RUN_ID" \
+  "$ORCHESTRATOR_API_URL/api/issues/$ORCHESTRATOR_TASK_ID/work-products" \
+  -H "Authorization: Bearer $ORCHESTRATOR_API_KEY" \
+  -H "X-Orchestrator-Run-Id: $ORCHESTRATOR_RUN_ID" \
   -H "Content-Type: application/json" \
   --data-binary @artifact-work-product.json
 ```
 
-Use `type: "artifact"`, `provider: "paperclip"`, and metadata containing the
+Use `type: "artifact"`, `provider: "orchestrator"`, and metadata containing the
 uploaded `attachmentId`. The server canonicalizes `contentType`, `byteSize`,
 `contentPath`, `openPath`, `downloadPath`, and `originalFilename`.
 
@@ -235,7 +235,7 @@ To run the same suite on disposable Daytona sandboxes, install the standalone
 Daytona plugin's dependencies and set `DAYTONA_API_KEY` in the test process:
 
 ```sh
-PAPERCLIP_FILE_DELIVERY_DAYTONA=1 pnpm exec vitest run server/src/__tests__/file-delivery-bridges.test.ts
+ORCHESTRATOR_FILE_DELIVERY_DAYTONA=1 pnpm exec vitest run server/src/__tests__/file-delivery-bridges.test.ts
 ```
 
 The live fixture deletes each sandbox before checking that its attachments

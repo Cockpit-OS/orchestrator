@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import type { OrchestratorJsonSchema } from "../catalog/semantic-action-types.js";
 import type { OrchestratorSemanticToolDefinition } from "./types.js";
 
-export const PAPERCLIP_RUNNER_AUTHORIZED_TOOLS_SCHEMA =
+export const ORCHESTRATOR_RUNNER_AUTHORIZED_TOOLS_SCHEMA =
   "paperclip.runner.authorized-tools.v1" as const;
 
 export interface OrchestratorRunnerAuthorizedTool {
@@ -15,7 +15,7 @@ export interface OrchestratorRunnerAuthorizedTool {
 }
 
 export interface OrchestratorRunnerAuthorizedToolSet {
-  readonly schema: typeof PAPERCLIP_RUNNER_AUTHORIZED_TOOLS_SCHEMA;
+  readonly schema: typeof ORCHESTRATOR_RUNNER_AUTHORIZED_TOOLS_SCHEMA;
   readonly schemaVersion: 1;
   readonly catalogDigest: string;
   readonly operations: readonly OrchestratorRunnerAuthorizedTool[];
@@ -28,7 +28,7 @@ export function createOrchestratorRunnerAuthorizedToolSet(
   const operations = definitions
     .map((definition): OrchestratorRunnerAuthorizedTool => {
       if (definition.annotations.version !== 1 || names.has(definition.name)) {
-        throw new Error("paperclip_runner_authorized_tools_invalid");
+        throw new Error("orchestrator_runner_authorized_tools_invalid");
       }
       names.add(definition.name);
       return {
@@ -47,7 +47,7 @@ export function createOrchestratorRunnerAuthorizedToolSet(
           : 0,
     );
   return deepFreeze({
-    schema: PAPERCLIP_RUNNER_AUTHORIZED_TOOLS_SCHEMA,
+    schema: ORCHESTRATOR_RUNNER_AUTHORIZED_TOOLS_SCHEMA,
     schemaVersion: 1,
     catalogDigest: digestOperations(operations),
     operations,
@@ -75,7 +75,7 @@ function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== "object") {
     const encoded = JSON.stringify(value);
     if (encoded === undefined) {
-      throw new Error("paperclip_runner_authorized_tools_invalid");
+      throw new Error("orchestrator_runner_authorized_tools_invalid");
     }
     return encoded;
   }

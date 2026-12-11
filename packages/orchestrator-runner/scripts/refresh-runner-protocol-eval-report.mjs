@@ -28,7 +28,7 @@ export async function refreshProtocolEvalReport({
     throw new Error("Expected an original Actions campaign");
   const program = join(
     evalsRoot,
-    "evals/paperclip-runner/tools/eval_program.py",
+    "evals/orchestrator-runner/tools/eval_program.py",
   );
   const rendererDigest = createHash("sha256")
     .update(await readFile(program))
@@ -53,9 +53,9 @@ export async function refreshProtocolEvalReport({
       viewerRoot,
       "--public-viewer",
       "--inventory",
-      join(evalsRoot, "evals/paperclip-runner/inventory.json"),
+      join(evalsRoot, "evals/orchestrator-runner/inventory.json"),
       "--coverage-matrix",
-      join(evalsRoot, "evals/paperclip-runner/coverage-matrix.json"),
+      join(evalsRoot, "evals/orchestrator-runner/coverage-matrix.json"),
     ],
     { stdio: "inherit" },
   );

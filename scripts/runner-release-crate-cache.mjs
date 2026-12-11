@@ -40,15 +40,15 @@ export const CACHED_PATHS = [
   `${RELEASE_DIR}/.fingerprint/orchestrator-runner-core-*`,
   `${RELEASE_DIR}/deps/liborchestrator_runner_core-*`,
   `${RELEASE_DIR}/deps/orchestrator_runner_core-*.d`,
-  `${RELEASE_DIR}/deps/paperclip_runnerd-*`,
+  `${RELEASE_DIR}/deps/orchestrator_runnerd-*`,
   `${RELEASE_DIR}/orchestrator-runnerd`,
   `${RELEASE_DIR}/orchestrator-runnerd.d`,
   // The process-table library is the crate's one workspace dependency. Cargo
   // rebuilds a dependent whose workspace dependency is newer than it, so the
   // library's lib unit is cached and marked current with the crate.
-  `${RELEASE_DIR}/.fingerprint/paperclip-process-table-*`,
-  `${RELEASE_DIR}/deps/libpaperclip_process_table-*`,
-  `${RELEASE_DIR}/deps/paperclip_process_table-*.d`,
+  `${RELEASE_DIR}/.fingerprint/orchestrator-process-table-*`,
+  `${RELEASE_DIR}/deps/liborchestrator_process_table-*`,
+  `${RELEASE_DIR}/deps/orchestrator_process_table-*.d`,
 ];
 
 // Every file the release build of the crate reads, as hashFiles() patterns:
@@ -86,22 +86,22 @@ export const REQUIRED = [
   { label: "the lib rmeta", glob: `${RELEASE_DIR}/deps/liborchestrator_runner_core-*.rmeta` },
   { label: "the bin fingerprint hash", glob: `${RELEASE_DIR}/.fingerprint/orchestrator-runner-core-*/bin-orchestrator-runnerd` },
   { label: "the bin dep-info", glob: `${RELEASE_DIR}/.fingerprint/orchestrator-runner-core-*/dep-bin-orchestrator-runnerd` },
-  { label: "the bin under deps", glob: `${RELEASE_DIR}/deps/paperclip_runnerd-*`, exclude: /\.d$/ },
+  { label: "the bin under deps", glob: `${RELEASE_DIR}/deps/orchestrator_runnerd-*`, exclude: /\.d$/ },
   ...processTableRequired(RELEASE_DIR),
 ];
 
 /** The lib unit of the process-table workspace dependency, in `directory`. */
 export function processTableRequired(directory) {
-  const fingerprint = `${directory}/.fingerprint/paperclip-process-table-*`;
+  const fingerprint = `${directory}/.fingerprint/orchestrator-process-table-*`;
   return [
-    { label: "the process-table lib fingerprint hash", glob: `${fingerprint}/lib-paperclip_process_table` },
-    { label: "the process-table lib dep-info", glob: `${fingerprint}/dep-lib-paperclip_process_table` },
-    { label: "the process-table lib rlib", glob: `${directory}/deps/libpaperclip_process_table-*.rlib` },
-    { label: "the process-table lib rmeta", glob: `${directory}/deps/libpaperclip_process_table-*.rmeta` },
+    { label: "the process-table lib fingerprint hash", glob: `${fingerprint}/lib-orchestrator_process_table` },
+    { label: "the process-table lib dep-info", glob: `${fingerprint}/dep-lib-orchestrator_process_table` },
+    { label: "the process-table lib rlib", glob: `${directory}/deps/liborchestrator_process_table-*.rlib` },
+    { label: "the process-table lib rmeta", glob: `${directory}/deps/liborchestrator_process_table-*.rmeta` },
   ];
 }
 
-const SCHEMA = "paperclip.runner-release-crate.v1";
+const SCHEMA = "orchestrator.runner-release-crate.v1";
 
 function keySafe(value) {
   return String(value).replace(/[^A-Za-z0-9._-]+/g, "_");

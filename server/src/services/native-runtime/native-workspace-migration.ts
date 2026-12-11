@@ -5,7 +5,7 @@ import { parseNativeExecutionInput } from "../../vendor/orchestrator-runner/inde
 import { findNativeSessionResumeRun } from "./native-session-resume.js";
 import { readNativeWorkspaceSyncReference } from "./native-workspace-sync.js";
 
-const SCHEMA = "paperclip.native-workspace-migration.v1";
+const SCHEMA = "orchestrator.native-workspace-migration.v1";
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const absolute = (value: unknown): value is string => typeof value === "string" && value !== "/"
   && !value.includes("\0") && path.posix.isAbsolute(value) && path.posix.normalize(value) === value;
@@ -55,7 +55,7 @@ export async function readNativeWorkspaceMigration(db: Pick<Db, "select">, works
     )).where(and(eq(executionWorkspaces.companyId, workspace.companyId), eq(executionWorkspaces.id, workspace.id)));
   if (!row?.workspaceMetadata?.nativeWorkspaceMigration) return null;
   const migration = object(row.metadata?.nativeSessionContinuity);
-  if (object(row.workspaceMetadata.nativeWorkspaceMigration).schema !== SCHEMA || !row.operationId || row.metadata?.schema !== "paperclip.remote-workspace-migration.v1" || !uuid(row.metadata.snapshotId)
+  if (object(row.workspaceMetadata.nativeWorkspaceMigration).schema !== SCHEMA || !row.operationId || row.metadata?.schema !== "orchestrator.remote-workspace-migration.v1" || !uuid(row.metadata.snapshotId)
     || migration.schema !== SCHEMA || !absolute(migration.remoteCwd) || !Array.isArray(migration.sessions)
     || !migration.sessions.length || migration.sessions.length > 1000
     || !migration.sessions.every(value => {

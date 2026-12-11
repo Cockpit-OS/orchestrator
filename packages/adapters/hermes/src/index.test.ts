@@ -68,7 +68,7 @@ test("Hermes adapter exposes bundled Orchestrator task bridge skill", async () =
 test("Hermes keeps the operational Orchestrator skill linked after an empty replacement", async () => {
   const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-hermes-core-skill-"));
   try {
-    const source = path.join(home, "runtime-skills", "paperclip");
+    const source = path.join(home, "runtime-skills", "orchestrator");
     await fs.mkdir(source, { recursive: true });
     await fs.writeFile(path.join(source, "SKILL.md"), "# Orchestrator\n", "utf8");
     const adapter = createServerAdapter();
@@ -78,17 +78,17 @@ test("Hermes keeps the operational Orchestrator skill linked after an empty repl
       companyId: "22222222-2222-4222-8222-222222222222",
       config: {
         env: { HOME: home },
-        paperclipRuntimeSkills: [{
-          key: "paperclipai/paperclip/paperclip",
-          runtimeName: "paperclip",
+        orchestratorRuntimeSkills: [{
+          key: "cockpit-os/orchestrator/orchestrator",
+          runtimeName: "orchestrator",
           source,
         }],
         paperclipSkillSync: { desiredSkills: [] },
       },
     }, []);
 
-    expect(snapshot?.desiredSkills).toContain("paperclipai/paperclip/paperclip");
-    expect((await fs.lstat(path.join(home, ".hermes", "skills", "paperclip"))).isSymbolicLink()).toBe(true);
+    expect(snapshot?.desiredSkills).toContain("cockpit-os/orchestrator/orchestrator");
+    expect((await fs.lstat(path.join(home, ".hermes", "skills", "orchestrator"))).isSymbolicLink()).toBe(true);
   } finally {
     await fs.rm(home, { recursive: true, force: true });
   }
@@ -97,8 +97,8 @@ test("Hermes keeps the operational Orchestrator skill linked after an empty repl
 test("Hermes rejects a conflicting operational skill target", async () => {
   const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-hermes-core-conflict-"));
   try {
-    const source = path.join(home, "runtime-skills", "paperclip");
-    const target = path.join(home, ".hermes", "skills", "paperclip");
+    const source = path.join(home, "runtime-skills", "orchestrator");
+    const target = path.join(home, ".hermes", "skills", "orchestrator");
     await fs.mkdir(source, { recursive: true });
     await fs.writeFile(path.join(source, "SKILL.md"), "# Orchestrator\n", "utf8");
     await fs.mkdir(target, { recursive: true });
@@ -111,9 +111,9 @@ test("Hermes rejects a conflicting operational skill target", async () => {
       companyId: "22222222-2222-4222-8222-222222222222",
       config: {
         env: { HOME: home },
-        paperclipRuntimeSkills: [{
-          key: "paperclipai/paperclip/paperclip",
-          runtimeName: "paperclip",
+        orchestratorRuntimeSkills: [{
+          key: "cockpit-os/orchestrator/orchestrator",
+          runtimeName: "orchestrator",
           source,
         }],
       },
@@ -126,9 +126,9 @@ test("Hermes rejects a conflicting operational skill target", async () => {
 test("Hermes rejects a live symlink owned by another operational skill", async () => {
   const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-hermes-core-link-conflict-"));
   try {
-    const source = path.join(home, "runtime-skills", "paperclip");
-    const conflictingSource = path.join(home, "external-skills", "paperclip");
-    const target = path.join(home, ".hermes", "skills", "paperclip");
+    const source = path.join(home, "runtime-skills", "orchestrator");
+    const conflictingSource = path.join(home, "external-skills", "orchestrator");
+    const target = path.join(home, ".hermes", "skills", "orchestrator");
     await fs.mkdir(source, { recursive: true });
     await fs.writeFile(path.join(source, "SKILL.md"), "# Orchestrator\n", "utf8");
     await fs.mkdir(conflictingSource, { recursive: true });
@@ -143,9 +143,9 @@ test("Hermes rejects a live symlink owned by another operational skill", async (
       companyId: "22222222-2222-4222-8222-222222222222",
       config: {
         env: { HOME: home },
-        paperclipRuntimeSkills: [{
-          key: "paperclipai/paperclip/paperclip",
-          runtimeName: "paperclip",
+        orchestratorRuntimeSkills: [{
+          key: "cockpit-os/orchestrator/orchestrator",
+          runtimeName: "orchestrator",
           source,
         }],
       },

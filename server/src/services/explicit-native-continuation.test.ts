@@ -34,7 +34,7 @@ import { heartbeatService, persistHeartbeatRunProcessMetadata, type HeartbeatEnv
 import { getExecutionBlocker } from "./execution-blocker.js";
 import { createDurableChatWakeupRequest } from "./durable-chat-wakeup.js";
 import { recordNativeFinalizationFailure } from "./native-runtime/native-run-finalizer.js";
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_CONTINUATION_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_CONTINUATION_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("explicit native conversation continuation", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
@@ -184,7 +184,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
         source: "assignment", triggerDetail: "system", reason: "issue_assigned", status: "deferred_issue_execution",
         requestedByActorType: "user", requestedByActorId: f.actorId, payload: {
           issueId: f.issueId, commentId: f.commentId, executionWait: { reason: "execution_recovery" },
-          _paperclipWakeContext: { source: "issue.update", issueId: f.issueId, wakeReason: "issue_assigned",
+          _orchestratorWakeContext: { source: "issue.update", issueId: f.issueId, wakeReason: "issue_assigned",
             wakeCommentId: f.commentId, wakeCommentIds: [f.commentId] },
         },
       });
@@ -243,7 +243,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     const [wake] = await db.insert(agentWakeupRequests).values({
       companyId: f.companyId, agentId: f.agentId, source: "on_demand", reason: "issue_commented",
       requestedByActorType: "user", requestedByActorId: "board", status: "deferred_issue_execution",
-      payload: { issueId: f.issueId, commentId: f.commentId, _paperclipWakeContext: {
+      payload: { issueId: f.issueId, commentId: f.commentId, _orchestratorWakeContext: {
         issueId: f.issueId, wakeReason: "issue_commented", wakeCommentId: f.commentId, wakeCommentIds: [f.commentId],
       } },
     }).returning();
@@ -274,7 +274,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "automation", reason: "issue_execution_deferred", status: "deferred_issue_execution",
       requestedByActorType: "user", requestedByActorId: "board", idempotencyKey: kind === "chat" ? "chat-inbound:handoff-test" : null,
-      payload: { issueId: f.issueId, commentId: secondId, _paperclipWakeContext: { issueId: f.issueId,
+      payload: { issueId: f.issueId, commentId: secondId, _orchestratorWakeContext: { issueId: f.issueId,
         wakeReason: kind === "mention" ? "issue_comment_mentioned" : "issue_commented", wakeCommentIds: [f.commentId, secondId],
         ...(kind === "interaction" ? { interactionId: randomUUID(), wakeReason: "connection_intent.resolved" } : {}),
       } },
@@ -303,7 +303,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     const [source] = await db.update(heartbeatRuns).set({ status: "cancelled",
       processPid: gate === "process_running" ? process.pid : gate === "identity_missing" ? null : 999999999, resultJson: {
       cancelledByActorType: "user", cancelledByUserId: "board", nativeCancellation: {
-        schema: "paperclip.native-cancellation.v1", runId: f.sourceRunId, companyId: f.companyId,
+        schema: "orchestrator.native-cancellation.v1", runId: f.sourceRunId, companyId: f.companyId,
         issueId: f.issueId, scope: "run", reasonCode: "cancellation_run_only", dispatched: true,
         dispatchState: gate === "unacknowledged" ? "requested" : "acknowledged",
         intentAuditId: randomUUID(), acknowledgementAuditId: randomUUID(),
@@ -333,7 +333,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "automation", triggerDetail: "system", reason: "issue_execution_deferred", status: "deferred_issue_execution",
       requestedByActorType: "user", requestedByActorId: "board", payload: {
-        issueId: f.issueId, commentId: queuedIds.at(-1), _paperclipWakeContext: { issueId: f.issueId, wakeReason: "issue_commented", wakeCommentId: queuedIds.at(-1), wakeCommentIds: queuedIds },
+        issueId: f.issueId, commentId: queuedIds.at(-1), _orchestratorWakeContext: { issueId: f.issueId, wakeReason: "issue_commented", wakeCommentId: queuedIds.at(-1), wakeCommentIds: queuedIds },
       },
     });
     if (gate.startsWith("remote_")) {
@@ -358,7 +358,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     queuedIds = [...queuedIds, resumeId];
     expectedIds = [...expectedIds, resumeId];
     await db.update(agentWakeupRequests).set({ payload: {
-      issueId: f.issueId, commentId: resumeId, _paperclipWakeContext: { issueId: f.issueId, wakeReason: "issue_commented",
+      issueId: f.issueId, commentId: resumeId, _orchestratorWakeContext: { issueId: f.issueId, wakeReason: "issue_commented",
         wakeCommentId: resumeId, wakeCommentIds: queuedIds },
     } }).where(eq(agentWakeupRequests.id, queueId));
     await heartbeat.resumeRemoteStopComments(source);
@@ -388,7 +388,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "automation", reason: "issue_commented", status: "deferred_issue_execution",
       requestedByActorType: "system", payload: { issueId: f.issueId, commentId: f.commentId,
-        _paperclipWakeContext: { wakeCommentIds: [f.commentId] },
+        _orchestratorWakeContext: { wakeCommentIds: [f.commentId] },
         queuedCommentInterrupt: { actorId: "board", requestedAt: new Date().toISOString() } },
     });
     const identities = [f, other].map(fixture => ({ id: randomUUID(), companyId: fixture.companyId,
@@ -440,7 +440,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "automation", reason: "issue_execution_deferred", status: "deferred_issue_execution",
       requestedByActorType: "system", requestedByActorId: "heartbeat",
-      payload: { issueId: f.issueId, _paperclipWakeContext: { wakeCommentIds: [f.commentId] },
+      payload: { issueId: f.issueId, _orchestratorWakeContext: { wakeCommentIds: [f.commentId] },
         ...(kind === "no_click" ? {} : { queuedCommentInterrupt: {
           actorId: kind === "wrong_actor" ? "someone-else" : "board",
           requestedAt: kind === "malformed" ? "invalid" : kind === "predates_stop" ? "2026-09-11T09:30:00Z" : "2026-09-11T11:00:00Z",
@@ -466,7 +466,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(environmentLeases).values({ ...lease, status: kind === "pending" ? "pending_cleanup" : "released", releasedAt: new Date(),
       cleanupStatus: kind === "pending" ? "failed" : "success", metadata: { remoteExecutionTermination: remoteTerminationReceipt(lease, { providerLeaseId: lease.providerLeaseId, state: "destroyed" }) } });
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId, source: "on_demand", reason: "issue_commented",
-      status: "deferred_issue_execution", payload: { issueId: f.issueId, _paperclipWakeContext: { wakeCommentIds: [f.commentId] },
+      status: "deferred_issue_execution", payload: { issueId: f.issueId, _orchestratorWakeContext: { wakeCommentIds: [f.commentId] },
         queuedCommentInterrupt: { actorId: "board", requestedAt: "2026-09-11T11:30:00Z" } } });
     const result = await db.transaction(tx => admitExplicitNativeContinuation({ ...f, db: tx as unknown as typeof db, queuedCommentInterruptId: queueId, dryRun: true }));
     if (kind === "clean") expect(result).toMatchObject({ previousRunId: latestId });
@@ -491,7 +491,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       } });
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "on_demand", reason: "issue_commented", status: "deferred_issue_execution",
-      payload: { issueId: f.issueId, _paperclipWakeContext: { wakeCommentIds: [f.commentId] },
+      payload: { issueId: f.issueId, _orchestratorWakeContext: { wakeCommentIds: [f.commentId] },
         queuedCommentInterrupt: { actorId: "board", requestedAt: "2026-09-11T11:30:00Z" } },
     });
     const blocked: string[] = [];
@@ -512,7 +512,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "on_demand", reason: "issue_commented", status: "deferred_issue_execution",
       requestedByActorType: "user", requestedByActorId: "board",
-      payload: { issueId: f.issueId, _paperclipWakeContext: { wakeCommentIds: [f.commentId] },
+      payload: { issueId: f.issueId, _orchestratorWakeContext: { wakeCommentIds: [f.commentId] },
         queuedCommentInterrupt: { actorId: "board", requestedAt: new Date().toISOString() } },
     });
     await heartbeatService(db).resumeQueuedCommentInterrupt(f.companyId, queueId);
@@ -591,7 +591,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       payload: { issueId: f.issueId,
         ...(kind === "comment" ? { commentId: f.commentId } : {
           mutation: "interaction", interactionId: interaction!.id, interactionStatus: "accepted" }),
-        _paperclipWakeContext: kind === "comment" ? { wakeCommentIds: [f.commentId] }
+        _orchestratorWakeContext: kind === "comment" ? { wakeCommentIds: [f.commentId] }
           : { forceFreshSession: kind !== "ordinary_response" },
         queuedCommentInterrupt: { actorId: "board", requestedAt: "2026-09-11T09:30:00Z",
           targetRunId: kind === "wrong_target" ? randomUUID() : f.sourceRunId },
@@ -642,7 +642,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "on_demand", reason: "issue_commented", status: "deferred_issue_execution",
       requestedByActorType: "user", requestedByActorId: "original-author",
-      payload: { issueId: f.issueId, _paperclipWakeContext: { wakeCommentIds: [f.commentId] },
+      payload: { issueId: f.issueId, _orchestratorWakeContext: { wakeCommentIds: [f.commentId] },
         queuedCommentInterrupt: { actorId: "board", requestedAt: new Date().toISOString() } },
     });
     const attempt = (queue = queueId) => db.transaction(async tx => {
@@ -674,7 +674,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "automation", reason: "issue_commented", status: "deferred_issue_execution",
       requestedByActorType: "system", payload: { issueId: f.issueId, commentId: f.commentId,
-        _paperclipWakeContext: { wakeCommentIds: [f.commentId] },
+        _orchestratorWakeContext: { wakeCommentIds: [f.commentId] },
         queuedCommentInterrupt: { actorId: "board", requestedAt: new Date().toISOString() } },
     });
     await heartbeatService(db).resumeQueuedCommentInterrupt(f.companyId, queueId);
@@ -693,7 +693,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       { status: "cancelled" }, { runId: f.sourceRunId },
       { payload: { ...receipt.payload, issueId: randomUUID() } },
       { payload: { ...receipt.payload, queuedCommentInterrupt: { actorId: "someone-else" } } },
-      { payload: { ...receipt.payload, _paperclipWakeContext: { wakeCommentIds: [] }, commentId: undefined } },
+      { payload: { ...receipt.payload, _orchestratorWakeContext: { wakeCommentIds: [] }, commentId: undefined } },
     ]) {
       await db.update(agentWakeupRequests).set(patch).where(eq(agentWakeupRequests.id, queueId));
       await expect(dispatch()).rejects.toThrow("continuation_user_authorization_missing");
@@ -720,7 +720,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: f.agentId,
       status: "running", contextSnapshot: { issueId: randomUUID() } });
     const queueId = randomUUID();
-    const payload = { issueId: f.issueId, _paperclipWakeContext: { wakeCommentIds: [f.commentId] },
+    const payload = { issueId: f.issueId, _orchestratorWakeContext: { wakeCommentIds: [f.commentId] },
       queuedCommentInterrupt: { actorId: "board", requestedAt: new Date().toISOString() } };
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "automation", reason: "issue_commented", status: "deferred_issue_execution",
@@ -769,7 +769,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
       source: "automation", reason: "issue_commented", status: kind === "consumed" ? "coalesced" : "deferred_issue_execution",
       requestedByActorType: "system", payload: { issueId: kind === "foreign_queue" ? randomUUID() : f.issueId,
-        _paperclipWakeContext: { wakeCommentIds: [f.commentId] } },
+        _orchestratorWakeContext: { wakeCommentIds: [f.commentId] } },
     });
     if (kind.startsWith("unstarted_cancelled")) {
       await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: f.agentId,
@@ -785,7 +785,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       await db.update(heartbeatRuns).set({ contextSnapshot: { issueId: f.issueId, wakeCommentIds: [earlierId] } })
         .where(eq(heartbeatRuns.id, f.sourceRunId));
       await db.update(agentWakeupRequests).set({ payload: { issueId: f.issueId,
-        _paperclipWakeContext: { wakeCommentIds: [earlierId, f.commentId] } } })
+        _orchestratorWakeContext: { wakeCommentIds: [earlierId, f.commentId] } } })
         .where(eq(agentWakeupRequests.id, queueId));
     }
     const result = await db.transaction(async tx => {
@@ -852,7 +852,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId,
         source: "automation", reason: "issue_execution_deferred", status: "deferred_issue_execution",
         requestedByActorType: "user", requestedByActorId: gate === "wrong_actor" ? "other-user" : "board",
-        payload: { issueId: f.issueId, commentId: f.commentId, _paperclipWakeContext: {
+        payload: { issueId: f.issueId, commentId: f.commentId, _orchestratorWakeContext: {
           issueId: f.issueId, wakeReason: "issue_commented", wakeCommentId: f.commentId, wakeCommentIds: [f.commentId] } },
       });
       const result = await db.transaction(async tx => {
@@ -1106,7 +1106,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       source: "automation", reason: "issue_commented", status: "deferred_issue_execution",
       requestedByActorType: "user", requestedByActorId: f.actorId, updatedAt: new Date(0),
       payload: { issueId: f.issueId, commentId: f.commentId, executionWait: { reason: "execution_recovery" },
-        _paperclipWakeContext: { issueId: f.issueId, wakeReason: "issue_commented", wakeCommentIds: [f.commentId], wakeCommentId: f.commentId } },
+        _orchestratorWakeContext: { issueId: f.issueId, wakeReason: "issue_commented", wakeCommentIds: [f.commentId], wakeCommentId: f.commentId } },
     });
     expect(await getExecutionBlocker(db, f.companyId, f.issueId)).toMatchObject({ savedMessageCount: 1, canContinue: true });
     await Promise.all([heartbeatService(db).resumeExecutionWaitComments(), heartbeatService(db).resumeExecutionWaitComments()]);
@@ -1127,7 +1127,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       await db.update(heartbeatRuns).set({ errorCode: "native_session_cleanup_quarantined" }).where(eq(heartbeatRuns.id, f.sourceRunId));
       const retire = vi.fn(() => mode !== "changed");
       const verify = vi.spyOn(nativeExecutor, "verifyStoppedNativeSessionForContinuation").mockResolvedValue(
-        mode === "unproven" ? null : { evidence: { runId: f.sourceRunId, schema: "paperclip.stopped_native_conversation.v1" }, retire });
+        mode === "unproven" ? null : { evidence: { runId: f.sourceRunId, schema: "orchestrator.stopped_native_conversation.v1" }, retire });
       try {
         const result = mode === "retry"
           ? await db.transaction(tx => admitExplicitNativeContinuation({ ...f, db: tx as unknown as typeof db,
@@ -1153,18 +1153,18 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       // before recording its process identity, so there is no PID to verify.
       const f = await seed();
       const stateBase = await mkdtemp(join(tmpdir(), "unidentified-runner-"));
-      const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
+      const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
       let child: ReturnType<typeof spawn> | undefined;
       try {
         const nativeSessionId = randomUUID();
         const execution = {
-          schema: "paperclip.native-execution-input.v1", provider: { kind: "codex", model: null },
+          schema: "orchestrator.native-execution-input.v1", provider: { kind: "codex", model: null },
           binding: { companyId: f.companyId, issueId: f.issueId, agentId: f.agentId, runId: f.sourceRunId, executionWorkspaceId: "workspace" },
           task: { identifier: "TEST", title: "Continue", description: null, prompt: "Continue", workMode: "standard" },
           workspace: { cwd: stateBase, repoUrl: null, repoRef: null, branchName: null },
           session: { normalizedSessionId: nativeSessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
-          completionContract: { id: "contract", sha256: "sha", schemaVersion: "paperclip.completion-contract.v1",
+          completionContract: { id: "contract", sha256: "sha", schemaVersion: "orchestrator.completion-contract.v1",
             contract: { revision: "1", objective: "Continue", criteria: [{ id: "objective", requirement: "Continue" }] } },
           interactionResponses: [], credentialBindings: [],
         };
@@ -1182,7 +1182,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
             ? `{${Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, entry]) => `${JSON.stringify(key)}:${canonical(entry)}`).join(",")}}`
             : JSON.stringify(value);
           const root = join(stateBase, createHash("sha256").update(canonical({
-            schema: "paperclip.native-session-scope.v2", companyId: f.companyId, agentId: f.agentId,
+            schema: "orchestrator.native-session-scope.v2", companyId: f.companyId, agentId: f.agentId,
             workspace: { kind: "managed", executionWorkspaceId: "workspace" },
             provider: { driverKind: "codex_app_server", identity: { kind: "codex" } }, normalizedSessionId: nativeSessionId,
           })).digest("hex"));
@@ -1197,8 +1197,8 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
         expect(await hasNativeLocalProcessStop(db, f.companyId, f.sourceRunId)).toBe(kind === "absent");
       } finally {
         if (child) { const exited = once(child, "exit"); child.kill("SIGKILL"); await exited; }
-        if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-        else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+        if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+        else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
         await rm(stateBase, { recursive: true, force: true });
       }
     },
@@ -1208,17 +1208,17 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     "recovers a historical run without process metadata only from exact suspended state (%s)", async kind => {
       const f = await seed();
       const stateBase = await mkdtemp(join(tmpdir(), "historical-native-followup-"));
-      const previous = process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
+      const previous = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
       try {
         const nativeSessionId = randomUUID(), runnerInstanceId = randomUUID();
         const execution = {
-          schema: "paperclip.native-execution-input.v1", provider: { kind: "codex", model: null },
+          schema: "orchestrator.native-execution-input.v1", provider: { kind: "codex", model: null },
           binding: { companyId: f.companyId, issueId: f.issueId, agentId: f.agentId, runId: f.sourceRunId, executionWorkspaceId: "workspace" },
           task: { identifier: "TEST", title: "Continue", description: null, prompt: "Continue", workMode: "standard" },
           workspace: { cwd: stateBase, repoUrl: null, repoRef: null, branchName: null },
           session: { normalizedSessionId: nativeSessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
-          completionContract: { id: "contract", sha256: "sha", schemaVersion: "paperclip.completion-contract.v1",
+          completionContract: { id: "contract", sha256: "sha", schemaVersion: "orchestrator.completion-contract.v1",
             contract: { revision: "1", objective: "Continue", criteria: [{ id: "objective", requirement: "Continue" }] } },
           interactionResponses: [], credentialBindings: [],
         };
@@ -1230,7 +1230,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
           ? `{${Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, entry]) => `${JSON.stringify(key)}:${canonical(entry)}`).join(",")}}`
           : JSON.stringify(value);
         const root = join(stateBase, createHash("sha256").update(canonical({
-          schema: "paperclip.native-session-scope.v2", companyId: f.companyId, agentId: f.agentId,
+          schema: "orchestrator.native-session-scope.v2", companyId: f.companyId, agentId: f.agentId,
           workspace: { kind: "managed", executionWorkspaceId: "workspace" },
           provider: { driverKind: "codex_app_server", identity: { kind: "codex" } }, normalizedSessionId: nativeSessionId,
         })).digest("hex"));
@@ -1276,8 +1276,8 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
         expect(action.evidence.automaticRecovery).toMatchObject({ actionOutcome: "unknown", replay: "explicit_user_continuation" });
         expect(await hasNativeLocalProcessStop(db, f.companyId, f.sourceRunId)).toBe(false);
       } finally {
-        if (previous === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-        else process.env.PAPERCLIP_RUNNER_STATE_DIR = previous;
+        if (previous === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+        else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previous;
         await rm(stateBase, { recursive: true, force: true });
       }
     },
@@ -1435,7 +1435,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       source: "on_demand", reason: "issue_commented", requestedByActorType: "user", requestedByActorId: "board",
       status: "deferred_issue_execution", updatedAt: new Date(0), payload: { issueId: f.issueId, commentId: f.commentId,
         executionWait: { reason: "execution_recovery" },
-        _paperclipWakeContext: { issueId: f.issueId, wakeCommentId: f.commentId, wakeCommentIds: [f.commentId] } },
+        _orchestratorWakeContext: { issueId: f.issueId, wakeCommentId: f.commentId, wakeCommentIds: [f.commentId] } },
     }).returning();
     const heartbeat = heartbeatService(db);
     await Promise.all([heartbeat.resumeExecutionWaitComments(), heartbeat.resumeExecutionWaitComments()]);
@@ -1510,7 +1510,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       source: "on_demand", reason: "issue_commented", requestedByActorType: "user", requestedByActorId: "board",
       status: "deferred_issue_execution", updatedAt: new Date(0), payload: { issueId: f.issueId, commentId: f.commentId,
         executionWait: { reason: "execution_recovery" },
-        _paperclipWakeContext: { issueId: f.issueId, wakeCommentId: f.commentId, wakeCommentIds: [f.commentId] } },
+        _orchestratorWakeContext: { issueId: f.issueId, wakeCommentId: f.commentId, wakeCommentIds: [f.commentId] } },
     }).returning();
     const heartbeat = heartbeatService(db);
     await Promise.all([heartbeat.resumeExecutionWaitComments(), heartbeat.resumeExecutionWaitComments()]);
@@ -1690,7 +1690,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
         startedAt: new Date("2026-09-11T12:00:00Z"), finishedAt: new Date("2026-09-11T12:01:00Z"),
         contextSnapshot: { issueId: f.issueId, wakeCommentIds: [deliveredId] } });
       await db.update(agentWakeupRequests).set({ payload: { ...waiting.payload,
-        _paperclipWakeContext: { wakeCommentIds: kind === "earlier_delivered" ? [deliveredId, f.commentId] : [f.commentId, deliveredId] } },
+        _orchestratorWakeContext: { wakeCommentIds: kind === "earlier_delivered" ? [deliveredId, f.commentId] : [f.commentId, deliveredId] } },
       }).where(eq(agentWakeupRequests.id, waiting.id));
     }
     await db.update(heartbeatRuns).set({ controllerLeaseExpiresAt: new Date(0) })
@@ -2251,7 +2251,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       source: "automation", status: "deferred_issue_execution", reason: "issue_commented",
       requestedByActorType: "user", requestedByActorId: "board", updatedAt: new Date(0),
       payload: { issueId: f.issueId, commentId: queuedIds.at(-1), executionWait: { reason: "execution_recovery" },
-        _paperclipWakeContext: { issueId: f.issueId, wakeReason: "issue_commented", wakeCommentIds: queuedIds, wakeCommentId: queuedIds.at(-1) } },
+        _orchestratorWakeContext: { issueId: f.issueId, wakeReason: "issue_commented", wakeCommentIds: queuedIds, wakeCommentId: queuedIds.at(-1) } },
     });
     const service = heartbeatService(db);
     await service.resumeExecutionWaitComments();
@@ -2294,7 +2294,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     "requires a fully committed failed result and verified stop for a new turn (%s)", async scenario => {
       const f = await seed(), contractId = randomUUID(), resultId = randomUUID();
       await db.insert(completionContracts).values({ id: contractId, companyId: f.companyId, issueId: f.issueId,
-        revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test",
+        revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test",
         risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
         contractJson: {}, canonicalSha256: contractId, createdByActorType: "system", createdByActorId: "test" });
       await db.update(heartbeatRuns).set({ completionContractId: contractId,
@@ -2323,7 +2323,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
   async function seedResultBeforeTerminalFailure(f: Fixture) {
     const contractId = randomUUID(), resultId = randomUUID();
     await db.insert(completionContracts).values({ id: contractId, companyId: f.companyId, issueId: f.issueId,
-      revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test",
+      revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test",
       risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: {}, canonicalSha256: contractId, createdByActorType: "system", createdByActorId: "test" });
     await db.update(heartbeatRuns).set({ completionContractId: contractId, errorCode: "provider_transport_failed" })
@@ -2400,7 +2400,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
           source: "on_demand", triggerDetail: "manual", reason: "issue_commented", status: "deferred_issue_execution",
           requestedByActorType: "user", requestedByActorId: "board", payload: {
             issueId: f.issueId, commentId: nextCommentId,
-            _paperclipWakeContext: { source: "issue.comment", issueId: f.issueId, wakeCommentId: nextCommentId, wakeReason: "issue_commented" },
+            _orchestratorWakeContext: { source: "issue.comment", issueId: f.issueId, wakeCommentId: nextCommentId, wakeReason: "issue_commented" },
           },
         });
       }
@@ -2459,14 +2459,14 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     const [action] = await db.select().from(issueRecoveryActions).where(eq(issueRecoveryActions.sourceIssueId, f.issueId));
     const lease = { id: randomUUID(), companyId: f.companyId, heartbeatRunId: f.sourceRunId,
       provider: "daytona", providerLeaseId: randomUUID() };
-    const reference = { schema: "paperclip.native-workspace-sync/v3", state: "finalized", workspaceId: randomUUID(),
+    const reference = { schema: "orchestrator.native-workspace-sync/v3", state: "finalized", workspaceId: randomUUID(),
       leaseId: lease.id, providerLeaseId: lease.providerLeaseId, remoteCwd: "/workspaces/task",
       descriptorSha256: "12".repeat(32), baselineSha256: "34".repeat(32), finalHostSha256: "56".repeat(32),
       resourceDisposition: "destroy" };
     const recovery = { ...createSystemRecovery(f.sourceRunId, origin === "task_retry" ? requestId : null),
       state: "complete" as const, preservationOperationIds: [operationId] };
     await db.update(issueRecoveryActions).set({ status: "cancelled", cause: "native_workspace_sync_out_retry_exhausted",
-      evidence: { runId: f.sourceRunId, workspaceRecovery: { schema: "paperclip.workspace-recovery.v1",
+      evidence: { runId: f.sourceRunId, workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1",
         runId: f.sourceRunId, status: "recovered", stage: "saving_receipts", attempt: 1, requestIds: [] },
         systemRecovery: recovery, automaticRecovery: { replay: "blocked", actionOutcome: "unknown" } },
     }).where(eq(issueRecoveryActions.id, action.id));
@@ -2488,10 +2488,10 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     if (origin !== "message") await db.insert(agentWakeupRequests).values({ id: requestId, companyId: f.companyId, agentId: f.agentId,
       source: "on_demand", triggerDetail: "manual", status: "deferred_issue_execution",
       reason: origin === "task_retry" ? "task_retry" : "issue_commented", requestedByActorType: "user", requestedByActorId: f.actorId,
-      payload: { issueId: f.issueId, ...(origin === "task_retry" ? { taskRetry: { schema: "paperclip.task-retry.v1",
+      payload: { issueId: f.issueId, ...(origin === "task_retry" ? { taskRetry: { schema: "orchestrator.task-retry.v1",
         generationId: requestId, sourceRunId: f.sourceRunId, actorId: f.actorId, actorSource: "session", strategy: "evaluate" } }
         : { commentId: f.commentId, executionWait: { reason: "finalizing_saved_result" },
-          _paperclipWakeContext: { source: "issue.comment", issueId: f.issueId, wakeReason: "issue_commented",
+          _orchestratorWakeContext: { source: "issue.comment", issueId: f.issueId, wakeReason: "issue_commented",
             wakeCommentId: f.commentId, wakeCommentIds: [f.commentId] } }) },
     });
     return { ...f, resultId, action, lease, reference, operationId, requestId, recovery,
@@ -2681,7 +2681,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     }
     if (fault === "unfinished") await db.update(workspaceOperations).set({ status: "running" }).where(eq(workspaceOperations.id, f.operationId));
     if (fault === "unrecovered") await db.update(issueRecoveryActions).set({ evidence: { ...f.action.evidence,
-      runId: f.sourceRunId, systemRecovery: f.recovery, workspaceRecovery: { schema: "paperclip.workspace-recovery.v1",
+      runId: f.sourceRunId, systemRecovery: f.recovery, workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1",
         runId: f.sourceRunId, status: "blocked", stage: "restoring_files", attempt: 1, requestIds: [] },
     } }).where(eq(issueRecoveryActions.id, f.action.id));
     if (fault === "committing") await db.update(nativeRunFinalizations).set({ phase: "result_accepted" })
@@ -2798,7 +2798,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       const f = await seed(), settings = instanceSettingsService(db), previous = await settings.getExperimental();
       const retire = vi.fn(() => true);
       const verify = vi.spyOn(nativeExecutor, "verifyStoppedNativeSessionForContinuation").mockResolvedValue(
-        scenario === "verified" ? { evidence: { runId: f.sourceRunId, schema: "paperclip.stopped_native_conversation.v1" }, retire } : null);
+        scenario === "verified" ? { evidence: { runId: f.sourceRunId, schema: "orchestrator.stopped_native_conversation.v1" }, retire } : null);
       try {
         await settings.updateExperimental({ enableAgentChat: true });
         const boundaryId = randomUUID();
@@ -2838,7 +2838,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.update(issues).set({ conversationAgentId: f.agentId, conversationUserId: "board", conversationState: "active", conversationBoundaryCommentId: boundaryId }).where(eq(issues.id, f.issueId));
     await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: f.agentId, issueId: f.issueId, runtimeMode: "legacy", status: "succeeded", createdAt: new Date("2026-09-11T10:30:01Z"), finishedAt: new Date("2026-09-11T10:30:02Z"), contextSnapshot: { issueId: f.issueId, wakeCommentId: boundaryId } });
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId, source: "on_demand", reason: "issue_commented", status: "deferred_issue_execution",
-      payload: { issueId: f.issueId, _paperclipWakeContext: { wakeCommentIds: [f.commentId] }, queuedCommentInterrupt: { actorId: "board", requestedAt: "2026-09-11T11:30:00Z" } } });
+      payload: { issueId: f.issueId, _orchestratorWakeContext: { wakeCommentIds: [f.commentId] }, queuedCommentInterrupt: { actorId: "board", requestedAt: "2026-09-11T11:30:00Z" } } });
     const blocked: string[] = [];
     const continuation = await db.transaction(tx => admitExplicitNativeContinuation({ ...f, db: tx as unknown as typeof db, queuedCommentInterruptId: queueId, onBlocked: reason => blocked.push(reason) }));
     if (state === "live") { expect(continuation).toBeNull(); expect(blocked).toEqual(["process_running"]); }
@@ -2851,7 +2851,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.update(nativeRunResults).set({ resultJson: { terminal: { runTerminalState: "failed" } } }).where(eq(nativeRunResults.id, resultId));
     await db.update(nativeRunFinalizations).set({ phase: "committed", failureDetail: null, leaseOwner: null }).where(eq(nativeRunFinalizations.runId, f.sourceRunId));
     await db.insert(agentWakeupRequests).values({ id: queueId, companyId: f.companyId, agentId: f.agentId, source: "on_demand", reason: "issue_commented", status: "deferred_issue_execution",
-      payload: { issueId: f.issueId, _paperclipWakeContext: { wakeCommentIds: [f.commentId] }, queuedCommentInterrupt: { actorId: "board", requestedAt: "2026-09-11T11:30:00Z" } } });
+      payload: { issueId: f.issueId, _orchestratorWakeContext: { wakeCommentIds: [f.commentId] }, queuedCommentInterrupt: { actorId: "board", requestedAt: "2026-09-11T11:30:00Z" } } });
     const continuation = await db.transaction(tx => admitExplicitNativeContinuation({ ...f, db: tx as unknown as typeof db, queuedCommentInterruptId: queueId }));
     expect(continuation).toMatchObject({ previousRunId: f.sourceRunId });
     const context = { issueId: f.issueId, previousRunId: f.sourceRunId, wakeCommentId: f.commentId, wakeCommentIds: [f.commentId], explicitUserContinuation: continuation };
@@ -2874,7 +2874,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     await db.insert(environmentLeases).values({ ...lease, status: "active", leasePolicy: "ephemeral" });
     const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.sourceRunId));
     await db.update(heartbeatRuns).set({ runnerProfileJson: { ...run.runnerProfileJson,
-      nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v1", state: "prepared",
+      nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v1", state: "prepared",
         descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
         workspaceId: randomUUID(), leaseId: lease.id, providerLeaseId: lease.providerLeaseId,
         remoteCwd: "/work", resourceDisposition: "destroy" },

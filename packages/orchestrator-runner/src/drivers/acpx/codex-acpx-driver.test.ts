@@ -81,17 +81,17 @@ describe("Codex ACPX harness driver", () => {
     oldCallback?.(bound.receipt);
     fixture.finishTurn({ status: "completed" });
     const firstEvents = await collectUntil(session.events(), "turn.completed");
-    const receipts = firstEvents.filter(e => e.eventType === "provider.notice.recorded" && e.payload.category === "paperclip_semantic_tool_receipt_v2");
+    const receipts = firstEvents.filter(e => e.eventType === "provider.notice.recorded" && e.payload.category === "orchestrator_semantic_tool_receipt_v2");
     expect(receipts).toHaveLength(agent === "copilot" ? 1 : 0);
     if (agent === "copilot") expect(receipts[0]).toMatchObject({ runId: "run-receipt", turnId: first.turnId, payload: { provenance: { sessionId: "backend-1", turnId: first.turnId } } });
     const transcript = JSON.parse(JSON.stringify(await session.transcript!()));
     for (const event of transcript.events) validatePrpEvent(event);
-    expect(transcript.events.filter((e: PrpEvent) => e.payload.category === "paperclip_semantic_tool_receipt_v2")).toEqual(receipts);
+    expect(transcript.events.filter((e: PrpEvent) => e.payload.category === "orchestrator_semantic_tool_receipt_v2")).toEqual(receipts);
     await session.startTurn({ message: { role: "user", text: "Second" } });
     oldCallback?.(bound.receipt);
     fixture.finishTurn({ status: "completed" });
     const secondEvents = await collectUntil(session.events(), "turn.completed");
-    expect(secondEvents.filter(e => e.payload.category === "paperclip_semantic_tool_receipt_v2")).toEqual([]);
+    expect(secondEvents.filter(e => e.payload.category === "orchestrator_semantic_tool_receipt_v2")).toEqual([]);
     await session.close({ reason: "receipt turn scope verified" });
   });
 
@@ -101,7 +101,7 @@ describe("Codex ACPX harness driver", () => {
     const before = { promptMessageIds: [], requestTokenUsage: {} };
     const after = { lastRequestId: "provider-turn-1", promptMessageIds: ["prompt-1"], requestTokenUsage: {}, cursorPromptUsage: {
       request_id: "provider-turn-1", prompt_message_id: "prompt-1", receipt: {
-        schema: "paperclip.cursor.native-usage.v1", source: "native_turn_ended", promptId: "12345678-1234-1234-1234-123456789abc", completeness: "partial",
+        schema: "orchestrator.cursor.native-usage.v1", source: "native_turn_ended", promptId: "12345678-1234-1234-1234-123456789abc", completeness: "partial",
         reasons: ["native_counter_semantics_unverified"], observations: [{ invocationId: "invocation-1", role: "parent", nativeRun: 1, sequence: 1, counters: { inputTokens: 7 } }],
         limits: { maxObservations: 64, maxInvocations: 64, maxBytes: 16384 }, truncated: false,
       },
@@ -2005,7 +2005,7 @@ describe("Codex ACPX harness driver", () => {
           requestKind: "runtime",
           type: "input",
           status: "pending",
-          input: { schema: "paperclip.question_set.v1" },
+          input: { schema: "orchestrator.question_set.v1" },
           origin: { adapter: "acpx-runtime", provider: "codex" },
         },
       },
@@ -2021,7 +2021,7 @@ describe("Codex ACPX harness driver", () => {
       resolution: {
         action: "submit",
         response: {
-          schema: "paperclip.question_response.v1",
+          schema: "orchestrator.question_response.v1",
           answers: {
             [question.id]: {
               selectedOptionIds: [question.options![1]!.id],
@@ -3223,7 +3223,7 @@ function fakeHost(createTurn: () => AcpxRuntimeTurn, onClose: () => void) {
       requestedModel: "gpt-5.6-sol",
       effectiveModel: "gpt-5.6-sol",
       permissionMode: "approve-reads" as const,
-      profileSessionKey: "paperclip-session",
+      profileSessionKey: "orchestrator-session",
     }),
     status: vi.fn(async () => ({
       agentSessionId: "agent-1",
@@ -3257,7 +3257,7 @@ async function collectUntil(
 
 function completedResult() {
   return {
-    schema: "paperclip.run_result.v1" as const,
+    schema: "orchestrator.run_result.v1" as const,
     reportedWorkDisposition: "done" as const,
     summary: "The task is complete.",
     completionClaim: {

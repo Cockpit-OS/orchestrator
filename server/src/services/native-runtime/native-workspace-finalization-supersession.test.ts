@@ -36,7 +36,7 @@ describe("superseded native workspace finalization attempts", () => {
     workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-finalize-supersession-"));
     priorLogRoot = process.env.WORKSPACE_OPERATION_LOG_BASE_PATH;
     process.env.WORKSPACE_OPERATION_LOG_BASE_PATH = path.join(workspaceRoot, "operation-logs");
-    const external = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_WORKSPACE_FINALIZER_TEST_DATABASE_URL");
+    const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_NATIVE_WORKSPACE_FINALIZER_TEST_DATABASE_URL");
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-finalize-supersession-");
     db = createDb(external ?? temporary!.connectionString, { maxConnections: 6 });
     await db.insert(companies).values({ id: companyId, name: "Finalize supersession", issuePrefix: "FSS" });
@@ -63,7 +63,7 @@ describe("superseded native workspace finalization attempts", () => {
     await db.insert(issues).values({ id: issueId, companyId, title: "Crash-loop finalize", status: "in_progress",
       workMode: "standard", assigneeAgentId: agentId });
     await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "finalize-supersession-test-v1",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "finalize-supersession-test-v1",
       risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { objective: "finalize" }, canonicalSha256: `contract-${contractId}`,
       createdByActorType: "system", createdByActorId: "test" });

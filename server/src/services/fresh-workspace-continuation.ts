@@ -265,7 +265,7 @@ async function stoppedNativeContinuationWorkspace(db: Db, source: typeof heartbe
     sql`${heartbeatRunEvents.payload}->>'taskRetryRequestId' = ${input.retryIntentId}`,
   )).limit(1);
   if (!proof) return null;
-  const parsed = z.object({ schema: z.literal("paperclip.stopped_native_conversation.v1"),
+  const parsed = z.object({ schema: z.literal("orchestrator.stopped_native_conversation.v1"),
     runId: z.literal(source.id), nativeSessionId: z.literal(source.nativeSessionId), runnerInstanceId: z.literal(source.runnerInstanceId),
     executionWorkspaceId: z.string().uuid(), workspaceCwd: z.string().min(1),
   }).safeParse(proof.payload);

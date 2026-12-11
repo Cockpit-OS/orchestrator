@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { fixture, success } from './controller-fixture.mjs';
 import { canonical, sha256, units, validateManifest } from './manifest.mjs';
-const runtime = process.env.PAPERCLIP_CONTROLLER_TEST_RUNTIME ? pathToFileURL(resolve(process.env.PAPERCLIP_CONTROLLER_TEST_RUNTIME) + '/') : import.meta.url;
+const runtime = process.env.ORCHESTRATOR_CONTROLLER_TEST_RUNTIME ? pathToFileURL(resolve(process.env.ORCHESTRATOR_CONTROLLER_TEST_RUNTIME) + '/') : import.meta.url;
 const { hostedPaths, hostedPolicy, prepareHostedManifest, verifyHostedCell, hostedAdmissionDiagnostic } = await import(new URL('./hosted.mjs', runtime));
 const { packControlledAttempt, summarizeControlledManifest } = await import(new URL('./archive.mjs', runtime));
 
@@ -17,29 +17,29 @@ async function campaign(t) {
   t.after(() => rm(paths.root, { recursive: true, force: true }));
   await mkdir(join(paths.runner, 'portable/dist/cli'), { recursive: true });
   const artifacts = {};
-  for (const [name, relative] of [['runnerCli', 'portable/dist/cli/eval-session.js'], ['runnerPackage', 'paperclip-runner.tgz'], ['runnerd', 'orchestrator-runnerd']]) {
+  for (const [name, relative] of [['runnerCli', 'portable/dist/cli/eval-session.js'], ['runnerPackage', 'orchestrator-runner.tgz'], ['runnerd', 'orchestrator-runnerd']]) {
     artifacts[name] = { ...f.manifest[name], path: join(paths.runner, relative) };
     await cp(f.manifest[name].path, artifacts[name].path);
   }
   const cells = f.requests.map(({ request }, index) => ({ cellId: `execution-${index}`, provider: request.provider, driver: 'codex_app_server', model: request.model }));
   const catalog = { schema: 'paperclip.runner-protocol-eval.catalog/v1', campaignId: `gha-${runId}-1`,
-    source: { paperclipSha: f.manifest.sourceRevision, evalsSha: f.manifest.definitionsRevision },
+    source: { orchestratorSha: f.manifest.sourceRevision, evalsSha: f.manifest.definitionsRevision },
     cells, matrices: cells.map(cell => ({ include: [cell] })) };
   const catalogSha256 = sha256(canonical(catalog));
   for (const item of f.requests) { item.request.runnerd = { ...artifacts.runnerd, sha256: `sha256:${artifacts.runnerd.sha256}` }; item.request.acpxAgent = null; item.request.driver = 'codex_app_server'; await writeFile(item.requestPath, JSON.stringify(item.request)); }
-  const prepared = { schema: 'paperclip.runner-eval.prepared-requests/v1', campaignId: catalog.campaignId, githubRunId: runId, githubRunAttempt: 1,
+  const prepared = { schema: 'orchestrator.runner-eval.prepared-requests/v1', campaignId: catalog.campaignId, githubRunId: runId, githubRunAttempt: 1,
     sourceRevision: f.manifest.sourceRevision, definitionsRevision: f.manifest.definitionsRevision, catalogSha256, runnerd: f.requests[0].request.runnerd,
     cells: cells.map((cell, index) => ({ cellId: cell.cellId, runId: `${catalog.campaignId}-${cell.cellId}`, request: f.requests[index].request })) };
   const { projectId, capture, nativeLimits } = f.manifest.observability;
   const { executionId, attemptId, requestSha256, ...allocation } = f.manifest.attempts[0];
   const { verifiedAt, expiresAt, components, ...overhead } = f.manifest.overhead;
   // Committed defaults carry no cell count, review window, lock pin or self-hashed bounds.
-  const defaults = { schema: 'paperclip.runner-eval.hosted-defaults/v1', maxUsd: f.manifest.maxUsd, durationMs: 60000, route: 'direct',
+  const defaults = { schema: 'orchestrator.runner-eval.hosted-defaults/v1', maxUsd: f.manifest.maxUsd, durationMs: 60000, route: 'direct',
     models: f.manifest.models.map(({ provisionalBound, ...model }) => model), allocations: [allocation],
     overhead: { ...overhead, accountingReadiness: 'model_requests', components: components.map(({ provisionalBound, ...component }) => component) },
     observability: { capture, nativeLimits } };
-  const environment = { ...f.environment, GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'paperclipai/paperclip', GITHUB_RUN_ID: runId,
-    GITHUB_RUN_ATTEMPT: '1', GITHUB_SHA: f.manifest.sourceRevision, PAPERCLIP_PROTOCOL_EVAL_SOURCE_SHA: prepared.sourceRevision, PAPERCLIP_PROTOCOL_EVALS_SHA: prepared.definitionsRevision };
+  const environment = { ...f.environment, GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'Cockpit-OS/orchestrator', GITHUB_RUN_ID: runId,
+    GITHUB_RUN_ATTEMPT: '1', GITHUB_SHA: f.manifest.sourceRevision, ORCHESTRATOR_PROTOCOL_EVAL_SOURCE_SHA: prepared.sourceRevision, ORCHESTRATOR_PROTOCOL_EVALS_SHA: prepared.definitionsRevision };
   const input = { catalog, catalogSha256, prepared, defaults, projectId, controllerLockSha256: 'e'.repeat(64), artifacts, environment };
   const build = () => prepareHostedManifest(input);
   return { f, input, paths, environment, build };
@@ -51,13 +51,13 @@ test('one prepared manifest binds disjoint workers and retains partial or entire
   const empty = await summarizeControlledManifest(result.manifest, []);
   assert.equal(empty.incompleteAttempts, 2); assert.equal(empty.heldUsd, '0.024000000');
   assert.equal(empty.costStatus, 'incomplete');
-  Object.assign(c.f.environment, c.environment, { PAPERCLIP_RUNNER_EVAL_EXECUTION_ID: 'execution-0' });
+  Object.assign(c.f.environment, c.environment, { ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID: 'execution-0' });
   assert.equal((await c.f.run(0, () => success())).code, 0);
   const bundle = await packControlledAttempt({ manifest: result.manifest, attemptId: 'attempt-0', environment: c.f.environment });
   const partial = await summarizeControlledManifest(result.manifest, [bundle, bundle]);
   assert.equal(partial.incompleteAttempts, 1); assert.equal(partial.knownUsd, '0.000136000');
   assert.equal(partial.heldUsd, '0.014000000'); assert.equal(partial.operatingHeldUsd, '0.004000000');
-  Object.assign(c.f.environment, { PAPERCLIP_RUNNER_EVAL_EXECUTION_ID: 'execution-1' });
+  Object.assign(c.f.environment, { ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID: 'execution-1' });
   assert.equal((await c.f.run(1, () => success())).code, 0);
   const second = await packControlledAttempt({ manifest: result.manifest, attemptId: 'attempt-1', environment: c.f.environment });
   const complete = await summarizeControlledManifest(result.manifest, [bundle, second]);
@@ -87,7 +87,7 @@ test('hosted preparation rejects selection drift, unsupported cells and unreview
     input => { delete input.controllerLockSha256; },
     input => { input.controllerLockSha256 = 'not-a-digest'; },
     input => { input.defaults.durationMs = 5 * 3_600_000; },
-    input => { input.defaults.schema = 'paperclip.runner-eval.hosted-policy/v1'; },
+    input => { input.defaults.schema = 'orchestrator.runner-eval.hosted-policy/v1'; },
   ];
   for (const change of changes) {
     const input = structuredClone(c.input); change(input);
@@ -107,7 +107,7 @@ test('hosted admission rejects local and fleet origins while preserving retained
     assert.equal(validateManifest(retained, Date.now(), { admission: false }).manifest.overhead.runner, runner);
     await writeFile(c.paths.manifest, canonical(retained));
     await assert.rejects(verifyHostedCell({ manifestPath: c.paths.manifest, manifestSha256: sha256(canonical(retained)),
-      cellId: 'execution-0', environment: { ...c.environment, PAPERCLIP_RUNNER_EVAL_EXECUTION_ID: 'execution-0' } }), /GitHub-hosted operating origin/);
+      cellId: 'execution-0', environment: { ...c.environment, ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID: 'execution-0' } }), /GitHub-hosted operating origin/);
   }
   const local = structuredClone(original); delete local.hosted; local.overhead.runner = 'local';
   assert.equal(validateManifest(local).manifest.overhead.runner, 'local');
@@ -117,7 +117,7 @@ test('worker preflight verifies identical manifest bytes and current cell/run be
   const c = await campaign(t), { manifest, manifestSha256 } = c.build();
   await writeFile(c.paths.manifest, canonical(manifest));
   const input = { manifestPath: c.paths.manifest, manifestSha256, cellId: 'execution-0',
-    environment: { ...c.environment, PAPERCLIP_RUNNER_EVAL_EXECUTION_ID: 'execution-0' } };
+    environment: { ...c.environment, ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID: 'execution-0' } };
   assert.equal((await verifyHostedCell(input)).attempt.attemptId, 'attempt-0');
   await assert.rejects(verifyHostedCell({ ...input, cellId: 'another-cell' }), /outside/);
   await assert.rejects(verifyHostedCell({ ...input, environment: { ...input.environment, GITHUB_RUN_ATTEMPT: '2' } }), /first-attempt/);
@@ -147,10 +147,10 @@ test('model-readiness policy retains operating holds without requiring vendor co
   const missing = await summarizeControlledManifest(result.manifest, []);
   assert.equal(missing.incompleteAttempts, 2);
   assert.equal(missing.operatingHeldUsd, '0.004000000');
-  Object.assign(c.f.environment, c.environment, { PAPERCLIP_RUNNER_EVAL_EXECUTION_ID: 'execution-0' });
+  Object.assign(c.f.environment, c.environment, { ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID: 'execution-0' });
   assert.equal((await c.f.run(0, () => success())).code, 0);
   const first = await packControlledAttempt({ manifest: result.manifest, attemptId: 'attempt-0', environment: c.f.environment });
-  Object.assign(c.f.environment, { PAPERCLIP_RUNNER_EVAL_EXECUTION_ID: 'execution-1' });
+  Object.assign(c.f.environment, { ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID: 'execution-1' });
   assert.equal((await c.f.run(1, () => success())).code, 0);
   const second = await packControlledAttempt({ manifest: result.manifest, attemptId: 'attempt-1', environment: c.f.environment });
   const complete = await summarizeControlledManifest(result.manifest, [first, second]);
@@ -166,7 +166,7 @@ test('model-readiness policy retains operating holds without requiring vendor co
 test('the campaign policy is derived from the selection and committed defaults', async t => {
   const c = await campaign(t), now = Date.now(), result = c.build();
   assert.equal(result.policy.maxCells, 2);
-  assert.equal(result.policy.schema, 'paperclip.runner-eval.hosted-policy/v2');
+  assert.equal(result.policy.schema, 'orchestrator.runner-eval.hosted-policy/v2');
   assert.equal(result.manifest.hosted.controllerLockSha256, 'e'.repeat(64));
   assert.equal(result.manifest.models[0].provisionalBound, undefined);
   // The validity window covers this campaign only; the committed table itself never expires.
@@ -189,7 +189,7 @@ test('the committed defaults admit the full 41-case Claude plan within their spe
     const policy = hostedPolicy(defaults, { cellCount: cells, now, projectId, controllerLockSha256: 'e'.repeat(64) });
     const attempts = Array.from({ length: cells }, (_, index) => ({ ...policy.allocations[0],
       executionId: `protocol-live-testops-claude--case-${index}`, attemptId: `attempt-${index}`, requestSha256: 'a'.repeat(64) }));
-    return { schema: 'paperclip.runner-eval.controller/v1', campaignId: 'gha-1-1', maxUsd: policy.maxUsd,
+    return { schema: 'orchestrator.runner-eval.controller/v1', campaignId: 'gha-1-1', maxUsd: policy.maxUsd,
       deadlineAt: new Date(now + policy.durationMs).toISOString(), pricingVerifiedAt: policy.pricingVerifiedAt, pricingExpiresAt: policy.pricingExpiresAt,
       route: policy.route, projectId: policy.projectId, models: policy.models, overhead: policy.overhead, observability: policy.observability,
       sourceRevision: 'b'.repeat(40), definitionsRevision: 'c'.repeat(40),

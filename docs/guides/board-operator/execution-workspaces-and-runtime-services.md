@@ -69,17 +69,17 @@ Heartbeat resolves a workspace for the run (code location and session continuity
 
 A managed service that runs Orchestrator itself needs one canonical origin for Better Auth and tool OAuth callbacks. Orchestrator resolves that origin in this order:
 
-1. Explicit service/runtime configuration such as `PAPERCLIP_PUBLIC_URL` or `BETTER_AUTH_URL`.
+1. Explicit service/runtime configuration such as `ORCHESTRATOR_PUBLIC_URL` or `BETTER_AUTH_URL`.
 2. An explicit instance auth public base URL.
 3. The managed service's rendered `expose.urlTemplate`, injected as a low-priority runtime fallback.
 
-The exposed URL must describe the route the operator's browser actually uses. Non-loopback callbacks require HTTPS. Loopback HTTP such as `http://127.0.0.1:45439` is supported for local browser QA. A non-loopback hostname rendered from workspace data must remain inside the stable domain suffix configured by `expose.urlTemplate`; branch names cannot replace that domain. Bind addresses, internal-only single-label names such as `paperclip-dev`, reserved/non-resolving names, and non-loopback HTTP origins fail service startup with configuration guidance instead of silently producing an unusable redirect URI.
+The exposed URL must describe the route the operator's browser actually uses. Non-loopback callbacks require HTTPS. Loopback HTTP such as `http://127.0.0.1:45439` is supported for local browser QA. A non-loopback hostname rendered from workspace data must remain inside the stable domain suffix configured by `expose.urlTemplate`; branch names cannot replace that domain. Bind addresses, internal-only single-label names such as `orchestrator-dev`, reserved/non-resolving names, and non-loopback HTTP origins fail service startup with configuration guidance instead of silently producing an unusable redirect URI.
 
 Keep readiness and browser exposure separate when a proxy or tailnet route fronts the process:
 
 ```json
 {
-  "name": "paperclip-dev",
+  "name": "orchestrator-dev",
   "command": "pnpm dev --bind lan",
   "port": { "type": "auto" },
   "readiness": {
@@ -116,7 +116,7 @@ worktree. Both operations run on the server, outside any agent process — so ag
 credential env bindings do not apply to them.
 
 For **private GitHub repositories**, store a token as a **company secret** named one of
-`GITHUB_TOKEN`, `GH_TOKEN`, or `PAPERCLIP_GITHUB_TOKEN` (checked in that order; Settings →
+`GITHUB_TOKEN`, `GH_TOKEN`, or `ORCHESTRATOR_GITHUB_TOKEN` (checked in that order; Settings →
 Secrets). The server resolves it per run and authenticates managed clones and base-ref
 fetches with it. Details and caveats:
 
@@ -138,7 +138,7 @@ fetches with it. Details and caveats:
 Code state moves between runs through the local execution-workspace cwd alone — not through a git remote.
 
 - Each run's prepare step bundles the local worktree to the run's remote dir over ssh, with no `git remote` configured.
-- Other project repositories under `.paperclip-repositories/` make the same round trip. Each one is bundled and restored as its own Git checkout.
+- Other project repositories under `.orchestrator-repositories/` make the same round trip. Each one is bundled and restored as its own Git checkout.
 - The adapter's restore step at the end of the run writes any new remote commits back into the local worktree directly.
 - Adapters must never `git push` from runtime code, and must never assume a remote exists.
 - A failed restore is a run-level error and records `workspace_finalize=failed` on the execution workspace, which gates dependent issue wakes until the next successful finalize.

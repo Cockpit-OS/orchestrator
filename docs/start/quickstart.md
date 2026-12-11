@@ -8,20 +8,20 @@ Get Orchestrator running locally in under 5 minutes.
 ## Quick Start (Recommended)
 
 ```sh
-npx paperclipai onboard --yes
+npx cockpit-orchestrator onboard --yes
 ```
 
 This walks you through setup, configures your environment, and gets Orchestrator running.
 
-If you already have an Orchestrator install, rerunning `onboard` keeps your current config and data paths intact. Use `paperclipai configure` if you want to edit settings.
+If you already have an Orchestrator install, rerunning `onboard` keeps your current config and data paths intact. Use `cockpit-orchestrator configure` if you want to edit settings.
 
 To start Orchestrator again later:
 
 ```sh
-npx paperclipai run
+npx cockpit-orchestrator run
 ```
 
-> **Note:** If you used `npx` for setup, always use `npx paperclipai` to run commands. The `pnpm paperclipai` form only works inside a cloned copy of the Orchestrator repository (see Local Development below).
+> **Note:** If you used `npx` for setup, always use `npx cockpit-orchestrator` to run commands. The `pnpm cockpit-orchestrator` form only works inside a cloned copy of the Orchestrator repository (see Local Development below).
 
 ## Local Development
 
@@ -41,7 +41,7 @@ No external database required — Orchestrator uses an embedded PostgreSQL insta
 When working from the cloned repo, you can also use:
 
 ```sh
-pnpm paperclipai run
+pnpm cockpit-orchestrator run
 ```
 
 This auto-onboards if config is missing, runs health checks with auto-repair, and starts the server.

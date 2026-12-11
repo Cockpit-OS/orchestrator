@@ -79,7 +79,7 @@ describe("login cleanup lifecycle", () => {
   });
 });
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_LOGIN_CLEANUP_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_LOGIN_CLEANUP_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 describe.skipIf(!support.supported)("durable login cleanup", () => {
   let db: ReturnType<typeof createDb>, observed: typeof db;

@@ -41,21 +41,21 @@ import type { Routine, RoutineTrigger, RoutineVariable } from "./routine.js";
  * A JSON Schema object used for plugin config schemas and tool parameter schemas.
  * Plugins provide these as plain JSON Schema compatible objects.
  *
- * The Paperclip extension keywords below are recognised by the Paperclip UI
+ * The Orchestrator extension keywords below are recognised by the Orchestrator UI
  * but are otherwise ignored by standard JSON Schema validators.
  */
 export type JsonSchema = {
   /**
-   * When true, the Paperclip config UI hides this property behind an
+   * When true, the Orchestrator config UI hides this property behind an
    * "Advanced options" disclosure. Defaults to false (always visible).
    */
-  "x-paperclip-advanced"?: boolean;
+  "x-orchestrator-advanced"?: boolean;
   /**
    * Optional sub-section heading used to group advanced properties inside
    * the disclosure (e.g. "SSH access", "VM resources"). Ignored when
-   * `x-paperclip-advanced` is not true.
+   * `x-orchestrator-advanced` is not true.
    */
-  "x-paperclip-group"?: string;
+  "x-orchestrator-group"?: string;
   [key: string]: unknown;
 };
 
@@ -244,7 +244,7 @@ export interface PluginEnvironmentDriverDeclaration {
   /** Kind of template reference returned by the provider's capture hook. */
   templateRefKind?: "snapshot" | "image" | "provider_template" | "unknown" | (string & {});
   /**
-   * How Paperclip should apply a captured template ref back into this provider's
+   * How Orchestrator should apply a captured template ref back into this provider's
    * runtime config. Omit to use the standard key for `templateRefKind`.
    */
   templateConfigBinding?: PluginEnvironmentTemplateConfigBinding;
@@ -278,7 +278,7 @@ export interface PluginEnvironmentDriverDeclaration {
 }
 
 /**
- * Declares a normal Paperclip agent that a plugin can provision and later
+ * Declares a normal Orchestrator agent that a plugin can provision and later
  * resolve by stable key within each company.
  */
 export interface PluginManagedAgentDeclaration {
@@ -304,7 +304,7 @@ export interface PluginManagedAgentDeclaration {
   adapterPreference?: Array<AgentAdapterType | string>;
   /** Suggested adapter configuration. */
   adapterConfig?: Record<string, unknown>;
-  /** Suggested Paperclip runtime configuration. */
+  /** Suggested Orchestrator runtime configuration. */
   runtimeConfig?: Record<string, unknown>;
   /** Suggested permissions object. Normalized by the host on create/reset. */
   permissions?: Record<string, unknown>;
@@ -343,7 +343,7 @@ export interface PluginLocalFolderDeclaration {
 }
 
 /**
- * Declares a normal Paperclip project that a plugin can provision and later
+ * Declares a normal Orchestrator project that a plugin can provision and later
  * resolve by stable key within each company.
  */
 export interface PluginManagedProjectDeclaration {
@@ -594,7 +594,7 @@ export interface PluginLauncherDeclaration {
 }
 
 /**
- * Lower-bound semver requirement for the Paperclip host.
+ * Lower-bound semver requirement for the Orchestrator host.
  *
  * The host should reject installation when its running version is lower than
  * the declared minimum.
@@ -710,7 +710,7 @@ export interface OrchestratorPluginManifestV1 {
    * Legacy alias for `minimumHostVersion`.
    * Kept for backwards compatibility with existing manifests and docs.
    */
-  minimumPaperclipVersion?: PluginMinimumHostVersion;
+  minimumOrchestratorVersion?: PluginMinimumHostVersion;
   /** Capabilities this plugin requires from the host. Enforced at runtime. */
   capabilities: PluginCapability[];
   /** Required participant in agent preparation, stop, resume, and cleanup. */

@@ -57,7 +57,7 @@ export const MUSE_PUBLIC_ROUTES = [
 
 export const MUSE_RESOURCE_PATH = "/api/muse/v1" as const;
 export const MUSE_OAUTH_PATH = "/api/muse/v1/oauth" as const;
-export const MUSE_OAUTH_SCOPES = ["paperclip:agent", "offline_access"] as const;
+export const MUSE_OAUTH_SCOPES = ["orchestrator:agent", "offline_access"] as const;
 /** Dedicated machine identity, never a board actor or Dot grant. */
 interface MuseSubjectIdentity {
   provider: "muse";

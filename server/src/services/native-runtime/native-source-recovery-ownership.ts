@@ -15,7 +15,7 @@ export async function readNativeSourceConsumers(tx: Transaction, companyId: stri
   const retired = exists(tx.select({ runId: nativeRunnerCheckpoints.runId }).from(nativeRunnerCheckpoints).where(and(
     eq(nativeRunnerCheckpoints.companyId, companyId), eq(nativeRunnerCheckpoints.runId, runId),
     eq(nativeRunnerCheckpoints.part, "header"),
-    sql`${nativeRunnerCheckpoints.material}->>'schema' like 'paperclip.native-runner-checkpoint-retirement.%'`)));
+    sql`${nativeRunnerCheckpoints.material}->>'schema' like 'orchestrator.native-runner-checkpoint-retirement.%'`)));
   return tx.select({ id: environmentLeases.id, metadata: environmentLeases.metadata, retired }).from(environmentLeases).where(and(
     eq(environmentLeases.companyId, companyId), eq(environmentLeases.heartbeatRunId, runId),
     sql`${environmentLeases.metadata}->'runnerTaskSourceConsumer' is not null`));

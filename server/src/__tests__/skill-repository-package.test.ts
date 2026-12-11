@@ -28,12 +28,12 @@ describe('repository skill delivery', () => {
       await fs.rm(source, { recursive: true });
       const entrypoint = await fs.readFile(path.join(sandbox, 'SKILL.md'), 'utf8');
       expect(entrypoint).toContain('disable-model-invocation: true');
-      expect(entrypoint).toContain('.paperclip-repository/skills/main/SKILL.md');
-      const canonical = path.join(sandbox, '.paperclip-repository/skills/main');
+      expect(entrypoint).toContain('.orchestrator-repository/skills/main/SKILL.md');
+      const canonical = path.join(sandbox, '.orchestrator-repository/skills/main');
       expect(await fs.readFile(path.join(canonical, 'SKILL.md'), 'utf8')).toBe(md);
       expect(await fs.readFile(path.join(canonical, '../runtime/SKILL.md'), 'utf8')).toBe('Runtime instructions');
       expect(await fs.readFile(path.join(canonical, '../../agents/worker.md'), 'utf8')).toBe('Worker instructions');
-      for (const file of files) expect(await fs.readFile(path.join(sandbox, '.paperclip-repository', file.path))).toEqual(skillFileBytes(file));
+      for (const file of files) expect(await fs.readFile(path.join(sandbox, '.orchestrator-repository', file.path))).toEqual(skillFileBytes(file));
       expect((await fs.stat(path.join(canonical, '../../shared/run.sh'))).mode & 0o111).toBeTruthy();
       expect(await fs.readFile(path.join(sandbox, 'agents/openai.yaml'), 'utf8')).toContain('allow_implicit_invocation: false');
     } finally { await fs.rm(root, { recursive: true, force: true }); }

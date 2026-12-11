@@ -25,11 +25,11 @@ describe("Pi caller-selected providers and models", () => {
   it("forwards only explicitly bound Pi credentials, including custom-provider references", () => {
     const environment = { OPENAI_API_KEY: "openai-fixture", ANTHROPIC_API_KEY: "anthropic-fixture", CUSTOM_MODEL_KEY: "custom-fixture",
       PAPERCLIP_PI_PROVIDERS: JSON.stringify({ custom: { baseUrl: "https://models.example/v1", api: "openai-completions", apiKey: "CUSTOM_MODEL_KEY", models: [{ id: "new-model" }] } }),
-      PAPERCLIP_API_KEY: "control-plane-fixture", NODE_OPTIONS: "--inspect" };
+      ORCHESTRATOR_API_KEY: "control-plane-fixture", NODE_OPTIONS: "--inspect" };
     const binding = createAcpxCredentialBinding(environment, "pi", "session-1");
     const bound = createAcpxSidecarHostEnvironment({ ...environment, [ACPX_CREDENTIAL_BINDING_ENV]: binding }, "pi", "session-1");
     expect(createSanitizedAcpxSpawnInput(bound, "pi").env).toMatchObject({ OPENAI_API_KEY: "openai-fixture", ANTHROPIC_API_KEY: "anthropic-fixture", CUSTOM_MODEL_KEY: "custom-fixture" });
-    expect(createSanitizedAcpxSpawnInput(bound, "pi").env).not.toHaveProperty("PAPERCLIP_API_KEY");
+    expect(createSanitizedAcpxSpawnInput(bound, "pi").env).not.toHaveProperty("ORCHESTRATOR_API_KEY");
     expect(createSanitizedAcpxSpawnInput(bound, "pi").env).not.toHaveProperty("NODE_OPTIONS");
     expect(() => createAcpxSidecarHostEnvironment({ ...environment, [ACPX_CREDENTIAL_BINDING_ENV]: binding }, "pi", "another-session")).toThrow();
     expect(() => createAcpxSidecarHostEnvironment(environment, "pi", "session-1")).toThrow();
@@ -38,7 +38,7 @@ describe("Pi caller-selected providers and models", () => {
     finally { vi.unstubAllEnvs(); }
   });
 
-  it.each(["!cat /private/key", "PAPERCLIP_API_KEY", "NODE_OPTIONS", "PATH", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"])("rejects unsafe custom-provider credential reference %s", apiKey => {
+  it.each(["!cat /private/key", "ORCHESTRATOR_API_KEY", "NODE_OPTIONS", "PATH", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"])("rejects unsafe custom-provider credential reference %s", apiKey => {
     expect(() => piProviderConfiguration({ PAPERCLIP_PI_PROVIDERS: JSON.stringify({ custom: { apiKey } }) })).toThrow();
   });
 
@@ -82,7 +82,7 @@ it("attributes Pi's default and custom OpenRouter providers including model over
   }) })!.json);
   expect(custom.providers.openrouter.headers).toMatchObject({ "HTTP-Referer": "https://paperclip.ing", Authorization: "Bearer fixture" });
   expect(custom.providers.openrouter.headers).not.toHaveProperty("http-referer");
-  expect(custom.providers.openrouter.models[0].headers["X-Title"]).toBe("Paperclip");
+  expect(custom.providers.openrouter.models[0].headers["X-Title"]).toBe("Orchestrator");
   expect(custom.providers.openrouter.modelOverrides.other.headers).toMatchObject({ "HTTP-Referer": "https://paperclip.ing", "X-Route": "chosen" });
   expect(custom.providers.openrouter.modelOverrides.other.headers).not.toHaveProperty("http-referer");
   expect(custom.providers.alias.headers["HTTP-Referer"]).toBe("https://paperclip.ing");

@@ -40,7 +40,7 @@ settings and preserve them unless the requested maintenance needs an authorized
 change. Keep maintenance-specific instructions in the routine, not by replacing
 an existing agent's role.
 
-Read [references/paperclip-api.md](references/paperclip-api.md) for authentication,
+Read [references/orchestrator-api.md](references/orchestrator-api.md) for authentication,
 discovery, connection binding, hiring, and exact provisioning calls. If the API
 is unavailable or not working and browser access is available, use the selected
 instance's Orchestrator UI to perform the same setup. Verify the instance and

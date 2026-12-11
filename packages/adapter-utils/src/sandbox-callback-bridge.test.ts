@@ -119,8 +119,8 @@ describe("sandbox callback bridge", () => {
           (args[0] === "-c" || args[0] === "-lc") &&
           typeof args[1] === "string"
         ) {
-          env.PAPERCLIP_TEST_STDIN = input.stdin;
-          args[1] = `printf '%s' \"$PAPERCLIP_TEST_STDIN\" | (${args[1]})`;
+          env.ORCHESTRATOR_TEST_STDIN = input.stdin;
+          args[1] = `printf '%s' \"$ORCHESTRATOR_TEST_STDIN\" | (${args[1]})`;
         }
         try {
           const result = await execFile(command, args, {
@@ -207,7 +207,7 @@ describe("sandbox callback bridge", () => {
 
     const prepared = await prepareCommandManagedRuntime(queueRuntimeInput(runner, remoteWorkspaceDir, localWorkspaceDir, bridgeAsset));
 
-    const queueDir = path.posix.join(prepared.runtimeRootDir, "paperclip-bridge");
+    const queueDir = path.posix.join(prepared.runtimeRootDir, "orchestrator-bridge");
     const directories = sandboxCallbackBridgeDirectories(queueDir);
     const bridgeToken = createSandboxCallbackBridgeToken();
     const seenRequests: Array<{
@@ -269,7 +269,7 @@ describe("sandbox callback bridge", () => {
         authorization: `Bearer ${bridgeToken}`,
         accept: "application/json",
         "if-none-match": '"client-cache-key"',
-        "x-paperclip-run-id": "run-bridge-1",
+        "x-orchestrator-run-id": "run-bridge-1",
         "x-bridge-debug": "drop-me",
       },
     });
@@ -318,7 +318,7 @@ describe("sandbox callback bridge", () => {
       },
     });
     expect(seenRequests[0]?.headers.authorization).toBeUndefined();
-    expect(seenRequests[0]?.headers["x-paperclip-run-id"]).toBeUndefined();
+    expect(seenRequests[0]?.headers["x-orchestrator-run-id"]).toBeUndefined();
 
     // The public Orchestrator API documents the "X-API-Key" header, so an agent in
     // the sandbox sends that header before it sends "Authorization: Bearer".
@@ -361,7 +361,7 @@ describe("sandbox callback bridge", () => {
       headers: {
         authorization: `Bearer ${bridgeToken}`,
         "content-type": "application/json",
-        "x-paperclip-github-capability": "test-run-scoped-capability",
+        "x-orchestrator-github-capability": "test-run-scoped-capability",
       },
       body: "{}",
     });
@@ -369,7 +369,7 @@ describe("sandbox callback bridge", () => {
     await githubResponse.arrayBuffer();
     expect(seenRequests[2]).toMatchObject({
       method: "POST", path: "/runtime-tools/github/credentials", body: "{}",
-      headers: { "x-paperclip-github-capability": "test-run-scoped-capability" },
+      headers: { "x-orchestrator-github-capability": "test-run-scoped-capability" },
     });
     expect(seenRequests[2]?.headers.authorization).toBeUndefined();
 
@@ -680,7 +680,7 @@ describe("sandbox callback bridge", () => {
           makeDirs: async () => {},
           listJsonFiles: async () => {
             throw new Error(
-              "list /remote/.paperclip-runtime/gemini/paperclip-bridge/queue/requests failed with exit code 255: kex_exchange_identification: read: Connection reset by peer",
+              "list /remote/.orchestrator-runtime/gemini/orchestrator-bridge/queue/requests failed with exit code 255: kex_exchange_identification: read: Connection reset by peer",
             );
           },
           readTextFile: async () => {
@@ -772,7 +772,7 @@ describe("sandbox callback bridge", () => {
   });
 
   it("keeps the queue-directory setup on the startup step but resets the poll loop store", async () => {
-    // The worker starts inside the measured `bridge.paperclip` step. Its awaited
+    // The worker starts inside the measured `bridge.orchestrator` step. Its awaited
     // queue-directory setup is startup work, so a `makeDir` `sandbox.exec` span
     // must keep the active step and its `criticalPath` flag. The long-lived poll
     // loop runs run-time execs for the whole run, so a loop `sandbox.exec` span
@@ -792,7 +792,7 @@ describe("sandbox callback bridge", () => {
     const worker = await measureStartupStep(
       {},
       () => 0,
-      "bridge.paperclip",
+      "bridge.orchestrator",
       () =>
         startSandboxCallbackBridgeWorker({
           client: {
@@ -838,8 +838,8 @@ describe("sandbox callback bridge", () => {
     expect(loopStep).toBeNull();
   });
 
-  it("test_paperclip_loop_exec_parents_to_run_context", async () => {
-    // The worker starts inside the measured `bridge.paperclip` step. Its awaited
+  it("test_orchestrator_loop_exec_parents_to_run_context", async () => {
+    // The worker starts inside the measured `bridge.orchestrator` step. Its awaited
     // queue-directory setup is startup work and keeps the active step. The poll
     // loop shell stays outside that store. But a per-request unit of work is
     // run-time work, so the worker runs each request under the current-run
@@ -863,7 +863,7 @@ describe("sandbox callback bridge", () => {
     const worker = await measureStartupStep(
       {},
       () => 0,
-      "bridge.paperclip",
+      "bridge.orchestrator",
       () =>
         startSandboxCallbackBridgeWorker({
           client: {
@@ -958,7 +958,7 @@ describe("sandbox callback bridge", () => {
     expect(wrapped).toContain("sandbox.callbackBridge.relayRequest");
   });
 
-  it("test_paperclip_loop_exec_stays_unparented_without_getter", async () => {
+  it("test_orchestrator_loop_exec_stays_unparented_without_getter", async () => {
     // With no `getRuntimeParentContext`, a request runs with an empty active
     // step store, exactly like the earlier `runWithoutActiveStep` behavior. So a
     // request `sandbox.exec` span opens unparented with no stale startup flag.
@@ -976,7 +976,7 @@ describe("sandbox callback bridge", () => {
     const worker = await measureStartupStep(
       {},
       () => 0,
-      "bridge.paperclip",
+      "bridge.orchestrator",
       () =>
         startSandboxCallbackBridgeWorker({
           client: {
@@ -1022,7 +1022,7 @@ describe("sandbox callback bridge", () => {
     cleanupFns.push(bridgeAsset.cleanup);
     const prepared = await prepareCommandManagedRuntime(queueRuntimeInput(runner, remoteWorkspaceDir, localWorkspaceDir, bridgeAsset));
 
-    const queueDir = path.posix.join(prepared.runtimeRootDir, "paperclip-bridge");
+    const queueDir = path.posix.join(prepared.runtimeRootDir, "orchestrator-bridge");
     const directories = sandboxCallbackBridgeDirectories(queueDir);
     const bridgeToken = createSandboxCallbackBridgeToken();
     const seenRequestIds: string[] = [];
@@ -1085,7 +1085,7 @@ describe("sandbox callback bridge", () => {
     await expect(readdir(directories.responsesDir)).resolves.toEqual([]);
     await expect(
       readdir(directories.responsesDir).then((entries) =>
-        entries.filter((entry) => entry.endsWith(".tmp") || entry.includes(".paperclip-write.lock")),
+        entries.filter((entry) => entry.endsWith(".tmp") || entry.includes(".orchestrator-write.lock")),
       ),
     ).resolves.toEqual([]);
   });
@@ -1106,7 +1106,7 @@ describe("sandbox callback bridge", () => {
     cleanupFns.push(bridgeAsset.cleanup);
     const prepared = await prepareCommandManagedRuntime(queueRuntimeInput(runner, remoteWorkspaceDir, localWorkspaceDir, bridgeAsset));
 
-    const queueDir = path.posix.join(prepared.runtimeRootDir, "paperclip-bridge");
+    const queueDir = path.posix.join(prepared.runtimeRootDir, "orchestrator-bridge");
     const directories = sandboxCallbackBridgeDirectories(queueDir);
     const bridgeToken = createSandboxCallbackBridgeToken();
 
@@ -1195,7 +1195,7 @@ describe("sandbox callback bridge", () => {
     cleanupFns.push(bridgeAsset.cleanup);
     const prepared = await prepareCommandManagedRuntime(queueRuntimeInput(runner, remoteWorkspaceDir, localWorkspaceDir, bridgeAsset));
 
-    const queueDir = path.posix.join(prepared.runtimeRootDir, "paperclip-bridge");
+    const queueDir = path.posix.join(prepared.runtimeRootDir, "orchestrator-bridge");
     const bridgeToken = createSandboxCallbackBridgeToken();
     const bridge = await startSandboxCallbackBridgeServer({
       runner,
@@ -1238,7 +1238,7 @@ describe("sandbox callback bridge", () => {
     cleanupFns.push(bridgeAsset.cleanup);
     const prepared = await prepareCommandManagedRuntime(queueRuntimeInput(runner, remoteWorkspaceDir, localWorkspaceDir, bridgeAsset));
 
-    const queueDir = path.posix.join(prepared.runtimeRootDir, "paperclip-bridge");
+    const queueDir = path.posix.join(prepared.runtimeRootDir, "orchestrator-bridge");
     const directories = sandboxCallbackBridgeDirectories(queueDir);
     const bridgeToken = createSandboxCallbackBridgeToken();
     const bridge = await startSandboxCallbackBridgeServer({
@@ -1286,9 +1286,9 @@ describe("sandbox callback bridge", () => {
     const remoteWorkspaceDir = path.join(rootDir, "remote-workspace");
     const remoteAssetDir = path.posix.join(
       remoteWorkspaceDir,
-      ".paperclip-runtime",
+      ".orchestrator-runtime",
       "codex",
-      "paperclip-bridge",
+      "orchestrator-bridge",
       "server",
     );
     await mkdir(remoteWorkspaceDir, { recursive: true });
@@ -1318,14 +1318,14 @@ describe("sandbox callback bridge", () => {
 
     expect(first.uploaded).toBe(true);
     expect(second.uploaded).toBe(false);
-    await expect(readFile(path.posix.join(remoteAssetDir, "paperclip-bridge-server.mjs"), "utf8")).resolves.toBe(expandedSource);
+    await expect(readFile(path.posix.join(remoteAssetDir, "orchestrator-bridge-server.mjs"), "utf8")).resolves.toBe(expandedSource);
     await expect(
       readdir(remoteAssetDir).then((entries) =>
         entries.filter(
           (entry) =>
-            entry.endsWith(".paperclip-upload.b64") ||
+            entry.endsWith(".orchestrator-upload.b64") ||
             entry.endsWith(".partial") ||
-            entry === ".paperclip-bridge-upload.lock",
+            entry === ".orchestrator-bridge-upload.lock",
         ),
       ),
     ).resolves.toEqual([]);
@@ -1338,9 +1338,9 @@ describe("sandbox callback bridge", () => {
     const remoteWorkspaceDir = path.join(rootDir, "remote-workspace");
     const remoteAssetDir = path.posix.join(
       remoteWorkspaceDir,
-      ".paperclip-runtime",
+      ".orchestrator-runtime",
       "codex",
-      "paperclip-bridge",
+      "orchestrator-bridge",
       "server",
     );
     await mkdir(remoteWorkspaceDir, { recursive: true });
@@ -1372,20 +1372,20 @@ describe("sandbox callback bridge", () => {
       }),
     ).rejects.toThrow(/sha mismatch/i);
 
-    await expect(readFile(path.posix.join(remoteAssetDir, "paperclip-bridge-server.mjs"), "utf8")).rejects.toThrow();
+    await expect(readFile(path.posix.join(remoteAssetDir, "orchestrator-bridge-server.mjs"), "utf8")).rejects.toThrow();
     await expect(
       readdir(remoteAssetDir).then((entries) =>
         entries.filter(
           (entry) =>
-            entry.endsWith(".paperclip-upload.b64") ||
+            entry.endsWith(".orchestrator-upload.b64") ||
             entry.endsWith(".partial") ||
-            entry === ".paperclip-bridge-upload.lock",
+            entry === ".orchestrator-bridge-upload.lock",
         ),
       ),
     ).resolves.toEqual([]);
   });
 
-  // The process-session remote script is a static, Paperclip-authored `.mjs`
+  // The process-session remote script is a static, Orchestrator-authored `.mjs`
   // written into the sandbox on every bridge start. `syncRemoteTextFileWithHashSkip`
   // (which now backs that write, mirroring the bridge-entrypoint sha256 gate)
   // content-hash-skips it so a warm start where the remote script already matches
@@ -1395,8 +1395,8 @@ describe("sandbox callback bridge", () => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-hashskip-warm-"));
     cleanupDirs.push(rootDir);
     const remoteDir = path.join(rootDir, "runtime", "codex", "process-sessions");
-    const remotePath = path.posix.join(remoteDir, "paperclip-process-session-remote.mjs");
-    const lockDir = path.posix.join(remoteDir, ".paperclip-process-session-script.lock");
+    const remotePath = path.posix.join(remoteDir, "orchestrator-process-session-remote.mjs");
+    const lockDir = path.posix.join(remoteDir, ".orchestrator-process-session-script.lock");
     const body = "console.log('process session remote script v1');\n";
 
     let execCount = 0;
@@ -1438,9 +1438,9 @@ describe("sandbox callback bridge", () => {
       readdir(remoteDir).then((entries) =>
         entries.filter(
           (entry) =>
-            entry.endsWith(".paperclip-upload.b64") ||
+            entry.endsWith(".orchestrator-upload.b64") ||
             entry.endsWith(".partial") ||
-            entry === ".paperclip-process-session-script.lock",
+            entry === ".orchestrator-process-session-script.lock",
         ),
       ),
     ).resolves.toEqual([]);
@@ -1450,8 +1450,8 @@ describe("sandbox callback bridge", () => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-hashskip-cold-"));
     cleanupDirs.push(rootDir);
     const remoteDir = path.join(rootDir, "runtime", "codex", "process-sessions");
-    const remotePath = path.posix.join(remoteDir, "paperclip-process-session-remote.mjs");
-    const lockDir = path.posix.join(remoteDir, ".paperclip-process-session-script.lock");
+    const remotePath = path.posix.join(remoteDir, "orchestrator-process-session-remote.mjs");
+    const lockDir = path.posix.join(remoteDir, ".orchestrator-process-session-script.lock");
     const body = "console.log('process session remote script v2');\n";
 
     // Pre-seed the remote with a DIFFERENT script (a prior/stale build).
@@ -1478,8 +1478,8 @@ describe("sandbox callback bridge", () => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-hashskip-fail-"));
     cleanupDirs.push(rootDir);
     const remoteDir = path.join(rootDir, "runtime", "codex", "process-sessions");
-    const remotePath = path.posix.join(remoteDir, "paperclip-process-session-remote.mjs");
-    const lockDir = path.posix.join(remoteDir, ".paperclip-process-session-script.lock");
+    const remotePath = path.posix.join(remoteDir, "orchestrator-process-session-remote.mjs");
+    const lockDir = path.posix.join(remoteDir, ".orchestrator-process-session-script.lock");
 
     // A runner whose exec fails: the hash-gate cannot be evaluated. The write
     // must surface the failure, never swallow it and re-upload behind a green
@@ -1575,7 +1575,7 @@ describe("sandbox callback bridge", () => {
       { method: "GET", path: "/api/companies/co-1/email/tasks/issue-1" },
       { method: "GET", path: "/api/companies/co-1/email/deliveries/send-1" },
       { method: "POST", path: "/api/companies/co-1/email/send" },
-      // Hire skill (paperclip-create-agent): discovery + submit + issue linking
+      // Hire skill (orchestrator-create-agent): discovery + submit + issue linking
       { method: "GET", path: "/llms/agent-configuration.txt" },
       { method: "GET", path: "/llms/agent-configuration/claude_local.txt" },
       { method: "GET", path: "/llms/agent-icons.txt" },
@@ -1773,7 +1773,7 @@ describe("sandbox callback bridge", () => {
       const scripts = runner.execute.mock.calls.map(([input]) => input.args?.[1] ?? "");
       expect(scripts.filter((script) => script.startsWith("printf"))).toHaveLength(1);
       expect(scripts.some((script) => script.startsWith("base64 -d"))).toBe(false);
-      expect(scripts.at(-1)).toMatch(/^rm -f .*paperclip-upload/);
+      expect(scripts.at(-1)).toMatch(/^rm -f .*orchestrator-upload/);
       expect(vi.getTimerCount()).toBe(0);
     } finally {
       vi.useRealTimers();
@@ -1806,8 +1806,8 @@ describe("sandbox callback bridge", () => {
       expect(error).toEqual(new Error("Sandbox bridge control command timed out after 30000ms."));
       await operation;
       expect(runner.execute.mock.calls[0]?.[0].env).toMatchObject({
-        PAPERCLIP_BRIDGE_TOKEN: "private-bridge-token",
-        PAPERCLIP_SANDBOX_EXEC_CHANNEL: "bridge",
+        ORCHESTRATOR_BRIDGE_TOKEN: "private-bridge-token",
+        ORCHESTRATOR_SANDBOX_EXEC_CHANNEL: "bridge",
       });
       expect(runner.execute).toHaveBeenLastCalledWith(expect.objectContaining({ timeoutMs: 30_000 }));
       expect(vi.getTimerCount()).toBe(0);
@@ -1835,11 +1835,11 @@ describe("sandbox callback bridge", () => {
       timeoutMs: 30_000,
     });
 
-    await client.makeDir("/workspace/.paperclip-runtime/codex/paperclip-bridge/queue");
+    await client.makeDir("/workspace/.orchestrator-runtime/codex/orchestrator-bridge/queue");
 
     expect(runner.execute).toHaveBeenCalledWith(expect.objectContaining({
       env: {
-        PAPERCLIP_SANDBOX_EXEC_CHANNEL: "bridge",
+        ORCHESTRATOR_SANDBOX_EXEC_CHANNEL: "bridge",
       },
     }));
   });
@@ -2265,7 +2265,7 @@ describe("sandbox callback bridge", () => {
     const responseBody = JSON.parse(parsed.body);
     expect(responseBody.outcome).toBe("indeterminate");
     expect(responseBody.retryable).toBe(false);
-    expect(parsed.headers?.["x-paperclip-bridge-outcome"]).toBe("indeterminate");
+    expect(parsed.headers?.["x-orchestrator-bridge-outcome"]).toBe("indeterminate");
     expect(responseWrites.some((write) => write.status === 503)).toBe(false);
     expect(responseWrites.some((write) => write.status === 502)).toBe(false);
     // The backstop removed the request file, so it does not strand in the queue.
@@ -2350,7 +2350,7 @@ describe("sandbox callback bridge", () => {
     const responseBody = JSON.parse(parsed.body);
     expect(responseBody.outcome).toBe("indeterminate");
     expect(responseBody.retryable).toBe(false);
-    expect(parsed.headers?.["x-paperclip-bridge-outcome"]).toBe("indeterminate");
+    expect(parsed.headers?.["x-orchestrator-bridge-outcome"]).toBe("indeterminate");
 
     expect(requestRemovals).toContain(requestPath);
 
@@ -2568,7 +2568,7 @@ describe("sandbox callback bridge", () => {
     const responseBody = JSON.parse(parsed.body);
     expect(responseBody.outcome).toBe("indeterminate");
     expect(responseBody.retryable).toBe(false);
-    expect(parsed.headers?.["x-paperclip-bridge-outcome"]).toBe("indeterminate");
+    expect(parsed.headers?.["x-orchestrator-bridge-outcome"]).toBe("indeterminate");
     // The finalize writes failed before the backstop wrote, so it took a later
     // attempt.
     expect(writeAttempts).toBeGreaterThanOrEqual(4);
@@ -2925,7 +2925,7 @@ describe("sandbox callback bridge", () => {
     const bridgeAsset = await createSandboxCallbackBridgeAsset();
     cleanupFns.push(bridgeAsset.cleanup);
     const prepared = await prepareCommandManagedRuntime(queueRuntimeInput(runner, remoteWorkspaceDir, localWorkspaceDir, bridgeAsset));
-    const queueDir = path.posix.join(prepared.runtimeRootDir, "paperclip-bridge");
+    const queueDir = path.posix.join(prepared.runtimeRootDir, "orchestrator-bridge");
     return {
       runner,
       remoteWorkspaceDir,
@@ -2937,7 +2937,7 @@ describe("sandbox callback bridge", () => {
   }
 
   it("cleans up a timed-out request file and keeps serving after the host recovers", async () => {
-    const fixture = await prepareGatewayFixture("paperclip-bridge-timeout-clean-");
+    const fixture = await prepareGatewayFixture("orchestrator-bridge-timeout-clean-");
 
     const bridge = await startSandboxCallbackBridgeServer({
       runner: fixture.runner,
@@ -2993,7 +2993,7 @@ describe("sandbox callback bridge", () => {
   }, 30_000);
 
   it("sweeps stale request files before rejecting at the queue-depth cap", async () => {
-    const fixture = await prepareGatewayFixture("paperclip-bridge-stale-sweep-");
+    const fixture = await prepareGatewayFixture("orchestrator-bridge-stale-sweep-");
 
     const bridge = await startSandboxCallbackBridgeServer({
       runner: fixture.runner,
@@ -3100,7 +3100,7 @@ describe("sandbox callback bridge", () => {
     // leave an un-ready zombie while the host waits out its readiness poll.
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-bridge-bind-fail-"));
     cleanupDirs.push(rootDir);
-    const entrypoint = path.join(rootDir, "paperclip-bridge-server.mjs");
+    const entrypoint = path.join(rootDir, "orchestrator-bridge-server.mjs");
     await writeFile(entrypoint, getSandboxCallbackBridgeServerSource(), "utf8");
     const queueDir = path.join(rootDir, "queue");
     await mkdir(queueDir, { recursive: true });
@@ -3120,9 +3120,9 @@ describe("sandbox callback bridge", () => {
     const child = spawn(process.execPath, [entrypoint], {
       env: {
         ...process.env,
-        PAPERCLIP_BRIDGE_QUEUE_DIR: queueDir,
-        PAPERCLIP_BRIDGE_TOKEN: "test-token",
-        PAPERCLIP_BRIDGE_PORT: String(blockedPort),
+        ORCHESTRATOR_BRIDGE_QUEUE_DIR: queueDir,
+        ORCHESTRATOR_BRIDGE_TOKEN: "test-token",
+        ORCHESTRATOR_BRIDGE_PORT: String(blockedPort),
       },
       stdio: ["ignore", "ignore", "pipe"],
     });
@@ -3135,7 +3135,7 @@ describe("sandbox callback bridge", () => {
     });
 
     expect(exitCode).toBe(1);
-    expect(stderr).toContain("[paperclip-bridge] server error");
+    expect(stderr).toContain("[orchestrator-bridge] server error");
     expect(stderr).toContain("EADDRINUSE");
   }, 15_000);
 
@@ -3145,7 +3145,7 @@ describe("sandbox callback bridge", () => {
     // of silently falling through to the queue gateway.
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-bridge-mode-duplex-"));
     cleanupDirs.push(rootDir);
-    const entrypoint = path.join(rootDir, "paperclip-bridge-server.mjs");
+    const entrypoint = path.join(rootDir, "orchestrator-bridge-server.mjs");
     await writeFile(entrypoint, getSandboxCallbackBridgeServerSource(), "utf8");
     const queueDir = path.join(rootDir, "queue");
     await mkdir(queueDir, { recursive: true });
@@ -3153,10 +3153,10 @@ describe("sandbox callback bridge", () => {
     const child = spawn(process.execPath, [entrypoint], {
       env: {
         ...process.env,
-        PAPERCLIP_API_BRIDGE_MODE: "duplex_v1",
-        PAPERCLIP_BRIDGE_QUEUE_DIR: queueDir,
-        PAPERCLIP_BRIDGE_TOKEN: "test-token",
-        PAPERCLIP_BRIDGE_PORT: "0",
+        ORCHESTRATOR_API_BRIDGE_MODE: "duplex_v1",
+        ORCHESTRATOR_BRIDGE_QUEUE_DIR: queueDir,
+        ORCHESTRATOR_BRIDGE_TOKEN: "test-token",
+        ORCHESTRATOR_BRIDGE_PORT: "0",
       },
       stdio: ["ignore", "ignore", "pipe"],
     });
@@ -3169,7 +3169,7 @@ describe("sandbox callback bridge", () => {
     });
 
     expect(exitCode).not.toBe(0);
-    expect(stderr).toContain("Unsupported PAPERCLIP_API_BRIDGE_MODE: duplex_v1");
+    expect(stderr).toContain("Unsupported ORCHESTRATOR_API_BRIDGE_MODE: duplex_v1");
   }, 15_000);
 
   it("exits nonzero for an unknown bridge mode instead of starting the queue gateway", async () => {
@@ -3177,7 +3177,7 @@ describe("sandbox callback bridge", () => {
     // only the retired duplex transport.
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-bridge-mode-unknown-"));
     cleanupDirs.push(rootDir);
-    const entrypoint = path.join(rootDir, "paperclip-bridge-server.mjs");
+    const entrypoint = path.join(rootDir, "orchestrator-bridge-server.mjs");
     await writeFile(entrypoint, getSandboxCallbackBridgeServerSource(), "utf8");
     const queueDir = path.join(rootDir, "queue");
     await mkdir(queueDir, { recursive: true });
@@ -3185,10 +3185,10 @@ describe("sandbox callback bridge", () => {
     const child = spawn(process.execPath, [entrypoint], {
       env: {
         ...process.env,
-        PAPERCLIP_API_BRIDGE_MODE: "totally_unknown_mode",
-        PAPERCLIP_BRIDGE_QUEUE_DIR: queueDir,
-        PAPERCLIP_BRIDGE_TOKEN: "test-token",
-        PAPERCLIP_BRIDGE_PORT: "0",
+        ORCHESTRATOR_API_BRIDGE_MODE: "totally_unknown_mode",
+        ORCHESTRATOR_BRIDGE_QUEUE_DIR: queueDir,
+        ORCHESTRATOR_BRIDGE_TOKEN: "test-token",
+        ORCHESTRATOR_BRIDGE_PORT: "0",
       },
       stdio: ["ignore", "ignore", "pipe"],
     });
@@ -3201,7 +3201,7 @@ describe("sandbox callback bridge", () => {
     });
 
     expect(exitCode).not.toBe(0);
-    expect(stderr).toContain("Unsupported PAPERCLIP_API_BRIDGE_MODE: totally_unknown_mode");
+    expect(stderr).toContain("Unsupported ORCHESTRATOR_API_BRIDGE_MODE: totally_unknown_mode");
   }, 15_000);
 
   it("test_http2_gateway_writes_no_frame_between_ready_and_the_preface", async () => {
@@ -3213,7 +3213,7 @@ describe("sandbox callback bridge", () => {
     // heartbeat timer and writes no envelope frame on this path.
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-bridge-http2-gateway-"));
     cleanupDirs.push(rootDir);
-    const entrypoint = path.join(rootDir, "paperclip-bridge-server.mjs");
+    const entrypoint = path.join(rootDir, "orchestrator-bridge-server.mjs");
     await writeFile(entrypoint, getSandboxCallbackBridgeServerSource(), "utf8");
 
     const probe = createServer();
@@ -3233,10 +3233,10 @@ describe("sandbox callback bridge", () => {
     const child = spawn(process.execPath, [entrypoint], {
       env: {
         ...process.env,
-        PAPERCLIP_API_BRIDGE_MODE: "http2_v1",
-        PAPERCLIP_BRIDGE_TOKEN: "test-token",
-        PAPERCLIP_BRIDGE_PORT: String(assignedPort),
-        PAPERCLIP_BRIDGE_NONCE: nonce,
+        ORCHESTRATOR_API_BRIDGE_MODE: "http2_v1",
+        ORCHESTRATOR_BRIDGE_TOKEN: "test-token",
+        ORCHESTRATOR_BRIDGE_PORT: String(assignedPort),
+        ORCHESTRATOR_BRIDGE_NONCE: nonce,
       },
       stdio: ["pipe", "pipe", "pipe"],
     });
@@ -3302,7 +3302,7 @@ describe("sandbox callback bridge", () => {
   }, attempt = 0): Promise<{ baseUrl: string; stop: () => Promise<void> }> {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-bridge-http2-test-"));
     cleanupDirs.push(rootDir);
-    const entrypoint = path.join(rootDir, "paperclip-bridge-server.mjs");
+    const entrypoint = path.join(rootDir, "orchestrator-bridge-server.mjs");
     await writeFile(entrypoint, getSandboxCallbackBridgeServerSource(), "utf8");
 
     const probe = createServer();
@@ -3326,12 +3326,12 @@ describe("sandbox callback bridge", () => {
     const child = spawn(process.execPath, [entrypoint], {
       env: {
         ...process.env,
-        PAPERCLIP_API_BRIDGE_MODE: "http2_v1",
-        PAPERCLIP_BRIDGE_TOKEN: options.bridgeToken,
-        PAPERCLIP_BRIDGE_PORT: String(assignedPort),
-        PAPERCLIP_BRIDGE_NONCE: "test-nonce",
+        ORCHESTRATOR_API_BRIDGE_MODE: "http2_v1",
+        ORCHESTRATOR_BRIDGE_TOKEN: options.bridgeToken,
+        ORCHESTRATOR_BRIDGE_PORT: String(assignedPort),
+        ORCHESTRATOR_BRIDGE_NONCE: "test-nonce",
         ...(options.maxBodyBytes != null
-          ? { PAPERCLIP_BRIDGE_MAX_BODY_BYTES: String(options.maxBodyBytes) }
+          ? { ORCHESTRATOR_BRIDGE_MAX_BODY_BYTES: String(options.maxBodyBytes) }
           : {}),
       },
       stdio: ["pipe", "pipe", "pipe"],
@@ -3632,7 +3632,7 @@ describe("sandbox callback bridge", () => {
       bridgeToken,
       forwardRequest: async () => ({
         status: 504,
-        headers: { "content-type": "application/json", "x-paperclip-bridge-outcome": "indeterminate" },
+        headers: { "content-type": "application/json", "x-orchestrator-bridge-outcome": "indeterminate" },
         body: Buffer.from(indeterminateBody, "utf8"),
       }),
     });
@@ -3645,7 +3645,7 @@ describe("sandbox callback bridge", () => {
 
     expect(response.status).toBe(409);
     expect(response.status).toBeLessThan(500);
-    expect(response.headers.get("x-paperclip-bridge-outcome")).toBe("indeterminate");
+    expect(response.headers.get("x-orchestrator-bridge-outcome")).toBe("indeterminate");
     const responseBytes = Buffer.from(await response.arrayBuffer());
     expect(responseBytes.toString("utf8")).toBe(indeterminateBody);
   }, 15_000);
@@ -3670,7 +3670,7 @@ describe("sandbox callback bridge", () => {
     });
 
     expect(response.status).toBe(503);
-    expect(response.headers.get("x-paperclip-bridge-outcome")).toBeNull();
+    expect(response.headers.get("x-orchestrator-bridge-outcome")).toBeNull();
   }, 15_000);
 
   async function startQueueGatewayForFileTest(options: {
@@ -3745,7 +3745,7 @@ describe("sandbox callback bridge", () => {
       method: "POST", headers: { authorization: `Bearer ${gateway.bridgeToken}`, "content-type": "multipart/form-data; boundary=boundary" }, body: Buffer.from([0xff]),
     });
     expect(response.status).toBe(409);
-    expect(response.headers.get("x-paperclip-bridge-outcome")).toBe("indeterminate");
+    expect(response.headers.get("x-orchestrator-bridge-outcome")).toBe("indeterminate");
     await expect(response.json()).resolves.toMatchObject({ retryable: false, outcome: "indeterminate" });
     expect(handled).toHaveBeenCalledTimes(1);
   });
@@ -3764,7 +3764,7 @@ describe("sandbox callback bridge", () => {
     cleanupFns.push(bridgeAsset.cleanup);
     const prepared = await prepareCommandManagedRuntime(queueRuntimeInput(runner, remoteWorkspaceDir, localWorkspaceDir, bridgeAsset));
 
-    const queueDir = path.posix.join(prepared.runtimeRootDir, "paperclip-bridge");
+    const queueDir = path.posix.join(prepared.runtimeRootDir, "orchestrator-bridge");
     const directories = sandboxCallbackBridgeDirectories(queueDir);
     const bridgeToken = createSandboxCallbackBridgeToken();
     const maxBodyBytes = 32;
@@ -3814,7 +3814,7 @@ describe("sandbox callback bridge", () => {
     cleanupFns.push(bridgeAsset.cleanup);
     const prepared = await prepareCommandManagedRuntime(queueRuntimeInput(runner, remoteWorkspaceDir, localWorkspaceDir, bridgeAsset));
 
-    const queueDir = path.posix.join(prepared.runtimeRootDir, "paperclip-bridge");
+    const queueDir = path.posix.join(prepared.runtimeRootDir, "orchestrator-bridge");
     const bridgeToken = createSandboxCallbackBridgeToken();
     const requestBodyText = JSON.stringify({ note: "café" });
 
@@ -3864,7 +3864,7 @@ describe("sandbox callback bridge", () => {
       bridgeToken: "",
       holdProbeOpen: () => { attempts++; return false; },
       forwardRequest: async () => { throw new Error("Unexpected request to an unstarted gateway"); },
-    })).rejects.toThrow("PAPERCLIP_BRIDGE_TOKEN");
+    })).rejects.toThrow("ORCHESTRATOR_BRIDGE_TOKEN");
     expect(attempts).toBe(1);
   });
 

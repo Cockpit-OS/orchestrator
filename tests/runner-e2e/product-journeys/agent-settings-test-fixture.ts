@@ -6,7 +6,7 @@ export function settingsEvidenceFixture(reference = "1a2b3c4d5e6f", original = "
   const saved = settingsInstructionContent(original, scope.reference);
   const run = { id: "run", companyId: scope.companyId, agentId: scope.agentId, nativeIssueId: "task", status: "succeeded",
     runtimeMode: "native", nativePhase: "committed", resultJson: { finalizationPhase: "committed" },
-    contextSnapshot: { issueId: "task", paperclipEnvironment: { id: scope.environmentId } },
+    contextSnapshot: { issueId: "task", orchestratorEnvironment: { id: scope.environmentId } },
     runnerProfileJson: { nativeExecutionInput: { provider: { kind: scope.provider, model: scope.model } } } };
   const snapshot = (content: string, runs: any[] = [], activity: any[] = []) => {
     const hash = instructionDigest(content);

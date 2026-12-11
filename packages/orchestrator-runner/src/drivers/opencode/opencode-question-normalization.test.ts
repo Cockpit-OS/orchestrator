@@ -4,7 +4,7 @@ import { normalizeOpenCodeQuestionSet } from "./opencode-server-driver.js";
 
 const question = { id: "reference", header: "Reference", question: "Which reference should appear in the note?",
   options: [{ label: "No reference", description: "Do not include a reference" }] };
-const response = { schema: "paperclip.question_response.v1", answers: { reference: { customText: "Use AMBERexact." } } };
+const response = { schema: "orchestrator.question_response.v1", answers: { reference: { customText: "Use AMBERexact." } } };
 
 describe("OpenCode native written-answer defaults", () => {
   it.each([

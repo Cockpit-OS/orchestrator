@@ -1,0 +1,14 @@
+{
+  "name": "orchestrator",
+  "version": "0.1.0",
+  "description": "Review your team, delegate work and retrieve durable results in Orchestrator.",
+  "author": {
+    "name": "Orchestrator",
+    "url": "https://paperclip.ing"
+  },
+  "homepage": "https://paperclip.ing",
+  "repository": "https://github.com/Cockpit-OS/orchestrator",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

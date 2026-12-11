@@ -22,12 +22,12 @@ async function writeFakeCursorCommand(commandPath: string): Promise<void> {
   const script = `#!/usr/bin/env node
 const fs = require("node:fs");
 
-const capturePath = process.env.PAPERCLIP_TEST_CAPTURE_PATH;
+const capturePath = process.env.ORCHESTRATOR_TEST_CAPTURE_PATH;
 const payload = {
   argv: process.argv.slice(2),
   prompt: fs.readFileSync(0, "utf8"),
-  paperclipEnvKeys: Object.keys(process.env)
-    .filter((key) => key.startsWith("PAPERCLIP_"))
+  orchestratorEnvKeys: Object.keys(process.env)
+    .filter((key) => key.startsWith("ORCHESTRATOR_"))
     .sort(),
 };
 if (capturePath) {
@@ -124,7 +124,7 @@ function createLocalSandboxRunner() {
 type CapturePayload = {
   argv: string[];
   prompt: string;
-  paperclipEnvKeys: string[];
+  orchestratorEnvKeys: string[];
 };
 
 async function createSkillDir(root: string, name: string) {
@@ -135,7 +135,7 @@ async function createSkillDir(root: string, name: string) {
 }
 
 describe("cursor execute", () => {
-  it("injects paperclip env vars and prompt note by default", async () => {
+  it("injects orchestrator env vars and prompt note by default", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-cursor-execute-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "agent");
@@ -168,9 +168,9 @@ describe("cursor execute", () => {
           cwd: workspace,
           model: "auto",
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -184,22 +184,22 @@ describe("cursor execute", () => {
       expect(result.errorMessage).toBeNull();
 
       const capture = JSON.parse(await fs.readFile(capturePath, "utf8")) as CapturePayload;
-      expect(capture.argv).not.toContain("Follow the paperclip heartbeat.");
+      expect(capture.argv).not.toContain("Follow the orchestrator heartbeat.");
       expect(capture.argv).not.toContain("--mode");
       expect(capture.argv).not.toContain("ask");
-      expect(capture.paperclipEnvKeys).toEqual(
+      expect(capture.orchestratorEnvKeys).toEqual(
         expect.arrayContaining([
-          "PAPERCLIP_AGENT_ID",
-          "PAPERCLIP_API_KEY",
-          "PAPERCLIP_API_URL",
-          "PAPERCLIP_COMPANY_ID",
-          "PAPERCLIP_RUN_ID",
+          "ORCHESTRATOR_AGENT_ID",
+          "ORCHESTRATOR_API_KEY",
+          "ORCHESTRATOR_API_URL",
+          "ORCHESTRATOR_COMPANY_ID",
+          "ORCHESTRATOR_RUN_ID",
         ]),
       );
       expect(capture.prompt).toContain("Orchestrator runtime note:");
-      expect(capture.prompt).toContain("PAPERCLIP_API_KEY");
+      expect(capture.prompt).toContain("ORCHESTRATOR_API_KEY");
       expect(invocationPrompt).toContain("Orchestrator runtime note:");
-      expect(invocationPrompt).toContain("PAPERCLIP_API_URL");
+      expect(invocationPrompt).toContain("ORCHESTRATOR_API_URL");
     } finally {
       if (previousHome === undefined) {
         delete process.env.HOME;
@@ -243,9 +243,9 @@ describe("cursor execute", () => {
           model: "auto",
           mode: "ask",
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -278,7 +278,7 @@ describe("cursor execute", () => {
     await fs.mkdir(workspace, { recursive: true });
     await writeFakeCursorCommand(commandPath);
 
-    const orchestratorDir = await createSkillDir(runtimeSkillsRoot, "paperclip");
+    const orchestratorDir = await createSkillDir(runtimeSkillsRoot, "orchestrator");
     const asciiHeartDir = await createSkillDir(runtimeSkillsRoot, "ascii-heart");
 
     const previousHome = process.env.HOME;
@@ -305,9 +305,9 @@ describe("cursor execute", () => {
           cwd: workspace,
           model: "auto",
           env: { HOME: configuredHome },
-          paperclipRuntimeSkills: [
+          orchestratorRuntimeSkills: [
             {
-              name: "paperclip",
+              name: "orchestrator",
               source: orchestratorDir,
             },
             {
@@ -318,7 +318,7 @@ describe("cursor execute", () => {
           paperclipSkillSync: {
             desiredSkills: ["ascii-heart"],
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -384,7 +384,7 @@ describe("cursor execute", () => {
         config: {
           command: "agent",
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -400,7 +400,7 @@ describe("cursor execute", () => {
       };
       expect(capture.command).toBe(cursorAgentPath);
       expect(capture.path.split(":")[0]).toBe(path.join(homeDir, ".local", "bin"));
-      expect(capture.prompt).toContain("Follow the paperclip heartbeat.");
+      expect(capture.prompt).toContain("Follow the orchestrator heartbeat.");
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
@@ -450,7 +450,7 @@ describe("cursor execute", () => {
         config: {
           command: customCommandPath,
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",

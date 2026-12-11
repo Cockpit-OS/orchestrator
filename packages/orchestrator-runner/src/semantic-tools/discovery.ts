@@ -10,7 +10,7 @@ import type {
 export type CapabilityToolExposureMode = "eager" | "lazy";
 
 export interface CapabilityDiscoveryResult {
-  readonly schema: "paperclip.capability-discovery.v1";
+  readonly schema: "orchestrator.capability-discovery.v1";
   readonly query: string;
   readonly namespace: string | null;
   readonly operations: readonly CapabilitySemanticToolDefinition[];
@@ -61,7 +61,7 @@ export const CAPABILITY_DISCOVERY_NAMESPACES = Object.freeze([
 export const CAPABILITY_DISCOVERY_GATEWAY_DEFINITIONS = Object.freeze([{
   name: "discover_capabilities",
   title: "Discover optional capabilities",
-  description: `Search authorized optional Paperclip capabilities. Namespaces: ${CAPABILITY_DISCOVERY_NAMESPACES.map((item) => `${item.name} (${item.description})`).join("; ")}`,
+  description: `Search authorized optional Orchestrator capabilities. Namespaces: ${CAPABILITY_DISCOVERY_NAMESPACES.map((item) => `${item.name} (${item.description})`).join("; ")}`,
   inputSchema: {
     type: "object", properties: {
       query: { type: "string", minLength: 1, maxLength: 500 },
@@ -71,7 +71,7 @@ export const CAPABILITY_DISCOVERY_GATEWAY_DEFINITIONS = Object.freeze([{
   },
   outputSchema: {
     type: "object", properties: {
-      schema: { const: "paperclip.capability-discovery.v1" },
+      schema: { const: "orchestrator.capability-discovery.v1" },
       query: { type: "string" }, namespace: { type: ["string", "null"] },
       operations: { type: "array", items: { type: "object", additionalProperties: true } },
       truncated: { type: "boolean" },
@@ -80,7 +80,7 @@ export const CAPABILITY_DISCOVERY_GATEWAY_DEFINITIONS = Object.freeze([{
 }, {
   name: "invoke_discovered_capability",
   title: "Invoke a discovered capability",
-  description: "Invoke one optional Paperclip operation returned by discover_capabilities. Authority is rechecked at invocation.",
+  description: "Invoke one optional Orchestrator operation returned by discover_capabilities. Authority is rechecked at invocation.",
   inputSchema: {
     type: "object", properties: {
       operationId: { type: "string" }, input: { type: "object", additionalProperties: true },
@@ -125,7 +125,7 @@ export function discoverCapabilityDefinitions(
     .filter((candidate) => candidate.score > 0)
     .sort((left, right) => right.score - left.score || left.descriptor.operationId.localeCompare(right.descriptor.operationId));
   return Object.freeze({
-    schema: "paperclip.capability-discovery.v1",
+    schema: "orchestrator.capability-discovery.v1",
     query,
     namespace: options.namespace ?? null,
     operations: Object.freeze(permitted.slice(0, limit).map(({ descriptor }) => toDefinition(descriptor))),

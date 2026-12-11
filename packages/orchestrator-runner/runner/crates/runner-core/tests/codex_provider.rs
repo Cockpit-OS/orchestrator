@@ -91,7 +91,7 @@ fn restart_relaunches_a_provider_whose_runner_died_before_admitting_it() {
     let pid = exited_provider_process_group();
     let generation = state["providerProcessGeneration"].as_u64().unwrap() + 1;
     state["startupAttempt"] = json!({
-        "schema": "paperclip.provider_startup.v1",
+        "schema": "orchestrator.provider_startup.v1",
         "launchId": "afd87635-67c2-4b18-8ce1-9a97da4be2f4",
         "phase": "spawned",
         "trigger": "restore",
@@ -136,7 +136,7 @@ fn restart_relaunches_a_provider_whose_runner_died_before_admitting_it() {
 
 fn temporary_directory(label: &str) -> PathBuf {
     let directory = std::env::temp_dir().join(format!(
-        "paperclip-runner-codex-{label}-{}-{}",
+        "orchestrator-runner-codex-{label}-{}-{}",
         std::process::id(),
         NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed)
     ));
@@ -514,7 +514,7 @@ fn provider_receives_the_isolated_codex_auth_home() {
         .arg("--exact")
         .arg("--ignored")
         .arg("--nocapture")
-        .env("PAPERCLIP_CODEX_AUTH_TEST_HOME", &directory)
+        .env("ORCHESTRATOR_CODEX_AUTH_TEST_HOME", &directory)
         .env("HOME", &directory)
         .env("CODEX_HOME", &directory)
         .env(
@@ -539,7 +539,7 @@ fn provider_receives_the_isolated_codex_auth_home() {
 #[test]
 #[ignore = "subprocess helper for provider_receives_the_isolated_codex_auth_home"]
 fn provider_receives_isolated_codex_auth_home_subprocess() {
-    let Some(directory) = std::env::var_os("PAPERCLIP_CODEX_AUTH_TEST_HOME").map(PathBuf::from)
+    let Some(directory) = std::env::var_os("ORCHESTRATOR_CODEX_AUTH_TEST_HOME").map(PathBuf::from)
     else {
         return;
     };
@@ -730,7 +730,7 @@ fn hosted_park_rejects_reconciled_finish_without_a_live_completion() {
         .unwrap(),
     )
     .unwrap();
-    let input = json!({"schema":"paperclip.run_result.v1", "reportedWorkDisposition":"done", "summary":"Completed once",
+    let input = json!({"schema":"orchestrator.run_result.v1", "reportedWorkDisposition":"done", "summary":"Completed once",
         "completionClaim":{"contractRevision":"contract-1", "objectiveSatisfied":true,
             "criteria":[{"criterionId":"output", "status":"satisfied", "evidenceRefs":[]}], "remainingWork":[]},
         "evidence":[], "verification":[], "attentionRequests":[], "artifacts":[]});
@@ -746,7 +746,7 @@ fn hosted_park_rejects_reconciled_finish_without_a_live_completion() {
         ],
     );
     let operation = AuthorizedTool {
-        operation_id: "paperclip_finish".to_owned(),
+        operation_id: "orchestrator_finish".to_owned(),
         version: 1,
         description: "Report completed work.".to_owned(),
         input_schema: result_schema,
@@ -787,7 +787,7 @@ fn hosted_park_rejects_reconciled_finish_without_a_live_completion() {
             4,
             "semantic_tool.result",
             json!({"callId":"terminal-result-call",
-        "operationId":"paperclip_finish", "result":{"accepted":true}, "isError":false}),
+        "operationId":"orchestrator_finish", "result":{"accepted":true}, "isError":false}),
         ))
         .unwrap();
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -997,7 +997,7 @@ fn failed_provider_startup_is_persistently_fenced_before_another_process_can_res
             "--exact",
             "--ignored",
         ])
-        .env("PAPERCLIP_STARTUP_FENCE_TEST_DIR", &directory)
+        .env("ORCHESTRATOR_STARTUP_FENCE_TEST_DIR", &directory)
         .status()
         .unwrap();
     assert!(status.success());
@@ -1138,7 +1138,7 @@ fn failed_autonomous_restore_and_rollover_keep_their_exact_startup_origin() {
 #[test]
 #[ignore = "isolated process checks persisted failed-startup admission"]
 fn failed_provider_startup_new_process_subprocess() {
-    let directory = std::env::var_os("PAPERCLIP_STARTUP_FENCE_TEST_DIR")
+    let directory = std::env::var_os("ORCHESTRATOR_STARTUP_FENCE_TEST_DIR")
         .map(PathBuf::from)
         .expect("this helper requires its parent fixture");
     let mut executor =
@@ -1843,7 +1843,7 @@ fn codex_completion_cancels_pending_tool_request_before_releasing_capacity() {
     assert_eq!(
         call_count(&directory, "tool-response:failure"),
         1,
-        "Paperclip explicitly resolves the provider RPC as cancelled",
+        "Orchestrator explicitly resolves the provider RPC as cancelled",
     );
     assert!(provider
         .deliver_tool_result(&ToolResult {
@@ -2209,7 +2209,7 @@ fn durable_backend_closes_when_identity_rollover_resumes_unowned_work() {
         .as_u64()
         .expect("attached provider generation is persisted");
 
-    // Race the provider's idle snapshot with work Paperclip never dispatched.
+    // Race the provider's idle snapshot with work Orchestrator never dispatched.
     // The replacement process observes this turn during thread/resume and must
     // close the durable run instead of leaving a quarantined session open.
     fs::write(directory.join("resume-unowned-turn"), b"armed")
@@ -2246,7 +2246,7 @@ fn durable_backend_closes_when_identity_rollover_resumes_unowned_work() {
     assert!(events.iter().any(|event| {
         event.event_type == "harness.diagnostic"
             && event.payload["code"] == "provider_turn_identity_invalid"
-            && event.payload["paperclipAccepted"] == false
+            && event.payload["orchestratorAccepted"] == false
             && event.payload["providerAccepted"] == true
     }));
 
@@ -3848,7 +3848,7 @@ fn codex_rejects_a_runtime_response_after_its_turn_terminates() {
         .resolve_runtime_request(
             &request_id,
             &json!({
-                "schema": "paperclip.question_response.v1",
+                "schema": "orchestrator.question_response.v1",
                 "answers": {"environment": {"selectedOptionIds": ["option-1"]}}
             }),
         )
@@ -3875,7 +3875,7 @@ fn reused_provider_question_ids_get_unique_controller_identities() {
         })
         .expect("observe first runtime request");
     let response = json!({
-        "schema": "paperclip.question_response.v1",
+        "schema": "orchestrator.question_response.v1",
         "answers": {"environment": {"selectedOptionIds": ["option-1"]}}
     });
     provider
@@ -3920,15 +3920,15 @@ fn codex_facade_bridges_opencode_native_questions_instead_of_rejecting_the_metho
                 _ => None,
             },
         )
-        .expect("the provider-native paperclip/runtimeRequest reaches runnerd");
-    assert_eq!(question_set["schema"], "paperclip.question_set.v1");
+        .expect("the provider-native orchestrator/runtimeRequest reaches runnerd");
+    assert_eq!(question_set["schema"], "orchestrator.question_set.v1");
     assert_eq!(question_set["questions"][0]["id"], "environment");
 
     provider
         .resolve_runtime_request(
             &request_id,
             &json!({
-                "schema": "paperclip.question_response.v1",
+                "schema": "orchestrator.question_response.v1",
                 "answers": {
                     "environment": {"selectedOptionIds": ["staging"]}
                 }
@@ -4388,7 +4388,7 @@ fn restart_lost_turn_preserves_rejected_completion_without_changing_ordinary_rec
             &["--durable-turn-ids", "--linger-after-turn-start"],
         );
         let operation = AuthorizedTool {
-            operation_id: "paperclip_finish".to_owned(),
+            operation_id: "orchestrator_finish".to_owned(),
             version: 1,
             description: "Report completed work.".to_owned(),
             input_schema: json!({"type": "object"}),
@@ -7298,7 +7298,7 @@ fn durable_backend_rejects_a_runtime_response_after_terminal_settlement() {
             json!({
                 "requestId": request_id,
                 "response": {
-                    "schema": "paperclip.question_response.v1",
+                    "schema": "orchestrator.question_response.v1",
                     "answers": {"environment": {"selectedOptionIds": ["option-1"]}}
                 }
             }),
@@ -7365,7 +7365,7 @@ fn structured_question_round_trips_through_the_normalized_backend() {
     let question_set = question_set.expect("normalized question set is emitted");
     let request_id = request_id.expect("normalized request id is emitted");
     assert_eq!(provider_started_events, 1);
-    assert_eq!(question_set["schema"], "paperclip.question_set.v1");
+    assert_eq!(question_set["schema"], "orchestrator.question_set.v1");
     assert_eq!(
         question_set["questions"][0]["options"][0]["label"],
         "Staging"
@@ -7403,7 +7403,7 @@ fn structured_question_round_trips_through_the_normalized_backend() {
             json!({
                 "requestId": request_id,
                 "response": {
-                    "schema": "paperclip.question_response.v1",
+                    "schema": "orchestrator.question_response.v1",
                     "answers": {"environment": {"selectedOptionIds": ["option-1"]}}
                 }
             }),
@@ -7504,7 +7504,7 @@ fn rejected_declared_completion_stays_failed_when_the_provider_completes() {
             .unwrap();
     let registry = jsonschema::Registry::new()
         .add(
-            "https://paperclip.dev/schemas/prp/v1/stop-reason.schema.json",
+            "https://orchestrator.dev/schemas/prp/v1/stop-reason.schema.json",
             stop_reason_schema,
         )
         .unwrap()
@@ -7520,7 +7520,7 @@ fn rejected_declared_completion_stays_failed_when_the_provider_completes() {
             json!({})
         } else {
             json!({
-                "schema": "paperclip.run_result.v1",
+                "schema": "orchestrator.run_result.v1",
                 "reportedWorkDisposition": "done",
                 "summary": if scenario == "summary" { "x".repeat(12_001) } else { "Requested work is ready.".to_owned() },
                 "completionClaim": { "contractRevision": "contract-1", "objectiveSatisfied": true,
@@ -7543,7 +7543,7 @@ fn rejected_declared_completion_stays_failed_when_the_provider_completes() {
             input_path.to_string_lossy().into_owned(),
         ]);
         let operation = AuthorizedTool {
-            operation_id: "paperclip_finish".to_owned(),
+            operation_id: "orchestrator_finish".to_owned(),
             version: 1,
             description: "Report completed work.".to_owned(),
             input_schema: result_schema.clone(),
@@ -7581,7 +7581,7 @@ fn rejected_declared_completion_stays_failed_when_the_provider_completes() {
                     input_calls += 1;
                     assert!(scenario.starts_with("controller"));
                     executor.execute(&command("reject", 4, "semantic_tool.result", json!({
-                        "callId": "terminal-result-call", "operationId": "paperclip_finish", "isError": true,
+                        "callId": "terminal-result-call", "operationId": "orchestrator_finish", "isError": true,
                         "result": {"error": {"code": "deliverable_missing"}} }))).unwrap();
                 }
             }

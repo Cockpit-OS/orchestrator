@@ -1,10 +1,10 @@
 # AWS Secrets Manager Provider
 
-Operational contract for the hosted `aws_secrets_manager` secret provider used by Paperclip Cloud.
+Operational contract for the hosted `aws_secrets_manager` secret provider used by Orchestrator Cloud.
 
 ## Scope
 
-- Hosted provider for Orchestrator-managed company and user-scoped secrets when Paperclip Cloud runs on AWS.
+- Hosted provider for Orchestrator-managed company and user-scoped secrets when Orchestrator Cloud runs on AWS.
 - Source of truth for secret values is AWS Secrets Manager, not Postgres.
 - Orchestrator stores only metadata needed for ownership, bindings, version selection, audit, and runtime resolution.
 - AWS provider bootstrap credentials are deployment/runtime credentials, not Orchestrator-managed company secrets.
@@ -39,9 +39,9 @@ Do not ask operators to paste AWS root credentials or long-lived IAM user access
 keys into the Orchestrator board UI. Do not store those bootstrap keys in
 `company_secrets`.
 
-## Paperclip Cloud Bootstrap
+## Orchestrator Cloud Bootstrap
 
-Paperclip Cloud must provision the AWS backing resources before any board user
+Orchestrator Cloud must provision the AWS backing resources before any board user
 can create AWS-backed company secrets:
 
 1. Create or select the deployment KMS key.
@@ -50,7 +50,7 @@ can create AWS-backed company secrets:
    and the configured KMS key.
 4. Configure the server runtime with the non-secret provider environment
    variables below.
-5. Run `paperclipai doctor` or the provider health endpoint from the deployed
+5. Run `cockpit-orchestrator doctor` or the provider health endpoint from the deployed
    runtime and confirm that the provider reports the expected region, prefix,
    deployment id, KMS setting, and AWS SDK credential source.
 
@@ -70,55 +70,55 @@ chain. Preferred sources are role-based:
 Local development can use:
 
 ```sh
-aws sso login --profile paperclip-dev
-AWS_PROFILE=paperclip-dev \
-PAPERCLIP_SECRETS_PROVIDER=aws_secrets_manager \
-PAPERCLIP_SECRETS_AWS_REGION=us-east-1 \
-PAPERCLIP_SECRETS_AWS_DEPLOYMENT_ID=dev-local \
-PAPERCLIP_SECRETS_AWS_KMS_KEY_ID=arn:aws:kms:us-east-1:123456789012:key/abcd-... \
+aws sso login --profile orchestrator-dev
+AWS_PROFILE=orchestrator-dev \
+ORCHESTRATOR_SECRETS_PROVIDER=aws_secrets_manager \
+ORCHESTRATOR_SECRETS_AWS_REGION=us-east-1 \
+ORCHESTRATOR_SECRETS_AWS_DEPLOYMENT_ID=dev-local \
+ORCHESTRATOR_SECRETS_AWS_KMS_KEY_ID=arn:aws:kms:us-east-1:123456789012:key/abcd-... \
 pnpm dev
 ```
 
 Temporary `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` environment credentials
 are acceptable only as a local break-glass or short-lived test source. They
 should not be written to Orchestrator config, committed to `.env` files, stored in
-`company_secrets`, or used as the default Paperclip Cloud bootstrap path.
+`company_secrets`, or used as the default Orchestrator Cloud bootstrap path.
 
 ## Deployment Config
 
 Required environment variables:
 
 ```sh
-PAPERCLIP_SECRETS_PROVIDER=aws_secrets_manager
-PAPERCLIP_SECRETS_AWS_REGION=us-east-1
-PAPERCLIP_SECRETS_AWS_DEPLOYMENT_ID=prod-us-1
-PAPERCLIP_SECRETS_AWS_KMS_KEY_ID=arn:aws:kms:us-east-1:123456789012:key/abcd-...
+ORCHESTRATOR_SECRETS_PROVIDER=aws_secrets_manager
+ORCHESTRATOR_SECRETS_AWS_REGION=us-east-1
+ORCHESTRATOR_SECRETS_AWS_DEPLOYMENT_ID=prod-us-1
+ORCHESTRATOR_SECRETS_AWS_KMS_KEY_ID=arn:aws:kms:us-east-1:123456789012:key/abcd-...
 ```
 
 Optional environment variables:
 
 ```sh
-PAPERCLIP_SECRETS_AWS_PREFIX=paperclip
-PAPERCLIP_SECRETS_AWS_ENVIRONMENT=production
-PAPERCLIP_SECRETS_AWS_PROVIDER_OWNER=paperclip
-PAPERCLIP_SECRETS_AWS_ENDPOINT=
-PAPERCLIP_SECRETS_AWS_DELETE_RECOVERY_DAYS=30
+ORCHESTRATOR_SECRETS_AWS_PREFIX=orchestrator
+ORCHESTRATOR_SECRETS_AWS_ENVIRONMENT=production
+ORCHESTRATOR_SECRETS_AWS_PROVIDER_OWNER=orchestrator
+ORCHESTRATOR_SECRETS_AWS_ENDPOINT=
+ORCHESTRATOR_SECRETS_AWS_DELETE_RECOVERY_DAYS=30
 ```
 
 Naming convention for Orchestrator-managed secrets:
 
 ```text
-paperclip/{deploymentId}/{companyId}/{secretKey}
+orchestrator/{deploymentId}/{companyId}/{secretKey}
 ```
 
 Tag set for Orchestrator-managed secrets:
 
-- `paperclip:managed-by=paperclip`
-- `paperclip:provider-owner=<owner tag>`
-- `paperclip:deployment-id=<deployment id>`
-- `paperclip:company-id=<company id>`
-- `paperclip:secret-key=<secret key>`
-- `paperclip:environment=<environment tag>`
+- `orchestrator:managed-by=orchestrator`
+- `orchestrator:provider-owner=<owner tag>`
+- `orchestrator:deployment-id=<deployment id>`
+- `orchestrator:company-id=<company id>`
+- `orchestrator:secret-key=<secret key>`
+- `orchestrator:environment=<environment tag>`
 
 When the user-secret service creates Orchestrator-managed AWS values, keep them
 under the same deployment/company namespace. The secret-key segment should be
@@ -131,7 +131,7 @@ For operator-owned external references, prefer a separate approved prefix such
 as:
 
 ```text
-paperclip-ext/<environment>/<company-id>/user-secrets/<definition-key>/<opaque-owner-id>
+orchestrator-ext/<environment>/<company-id>/user-secrets/<definition-key>/<opaque-owner-id>
 ```
 
 Orchestrator stores the external ref and provider version as metadata. Treat those
@@ -153,7 +153,7 @@ Minimum IAM boundary:
 - Scope resources to the deployment prefix:
 
 ```text
-arn:aws:secretsmanager:<region>:<account-id>:secret:paperclip/<deployment-id>/*
+arn:aws:secretsmanager:<region>:<account-id>:secret:orchestrator/<deployment-id>/*
 ```
 
 - Allow `kms:Encrypt`, `kms:Decrypt`, `kms:GenerateDataKey`, and `kms:DescribeKey` for the configured deployment CMK.
@@ -167,7 +167,7 @@ Example minimum policy shape:
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "PaperclipDeploymentSecrets",
+      "Sid": "OrchestratorDeploymentSecrets",
       "Effect": "Allow",
       "Action": [
         "secretsmanager:CreateSecret",
@@ -175,10 +175,10 @@ Example minimum policy shape:
         "secretsmanager:GetSecretValue",
         "secretsmanager:DeleteSecret"
       ],
-      "Resource": "arn:aws:secretsmanager:<region>:<account-id>:secret:paperclip/<deployment-id>/*"
+      "Resource": "arn:aws:secretsmanager:<region>:<account-id>:secret:orchestrator/<deployment-id>/*"
     },
     {
-      "Sid": "PaperclipDeploymentKms",
+      "Sid": "OrchestratorDeploymentKms",
       "Effect": "Allow",
       "Action": [
         "kms:Encrypt",
@@ -203,7 +203,7 @@ Remote import preview needs one additional AWS permission:
 
 ```json
 {
-  "Sid": "PaperclipRemoteSecretInventory",
+  "Sid": "OrchestratorRemoteSecretInventory",
   "Effect": "Allow",
   "Action": "secretsmanager:ListSecrets",
   "Resource": "*"
@@ -228,7 +228,7 @@ operator-approved external prefixes that Orchestrator is allowed to consume:
 
 ```json
 {
-  "Sid": "PaperclipResolveImportedExternalReferences",
+  "Sid": "OrchestratorResolveImportedExternalReferences",
   "Effect": "Allow",
   "Action": "secretsmanager:GetSecretValue",
   "Resource": [
@@ -239,7 +239,7 @@ operator-approved external prefixes that Orchestrator is allowed to consume:
 
 If selected external secrets use customer-managed KMS keys, also grant
 `kms:Decrypt` and `kms:DescribeKey` on those keys. Keep managed write/delete
-permissions scoped to `paperclip/<deployment-id>/*`; do not broaden them for
+permissions scoped to `orchestrator/<deployment-id>/*`; do not broaden them for
 remote import.
 
 The same rule applies to user-scoped external refs. Orchestrator derives the
@@ -261,7 +261,7 @@ Safe scoping guidance:
 
 Orchestrator also blocks importing refs under its own managed namespace as
 external references. Use the Orchestrator-managed flow for
-`paperclip/{deploymentId}/{companyId}/{secretKey}` resources.
+`orchestrator/{deploymentId}/{companyId}/{secretKey}` resources.
 
 ## Existing AWS Secrets
 
@@ -272,14 +272,14 @@ Use the Orchestrator-managed flow when Orchestrator should create and rotate the
 secret name is derived from deployment and company scope:
 
 ```text
-paperclip/{deploymentId}/{companyId}/{secretKey}
+orchestrator/{deploymentId}/{companyId}/{secretKey}
 ```
 
 Use the external-reference flow when the secret already exists at an operator-owned path such
 as:
 
 ```text
-/paperclip-bench/anthropic_api_key
+/orchestrator-bench/anthropic_api_key
 ```
 
 In that mode Orchestrator stores only the path or ARN, resolves it at runtime, and records
@@ -330,7 +330,7 @@ Restore checklist:
 4. Confirm the Orchestrator runtime role can call `GetSecretValue` on the restored
    managed prefix and approved external prefixes.
 5. Confirm the role still has decrypt access to the CMKs referenced by
-   `PAPERCLIP_SECRETS_AWS_KMS_KEY_ID` and by any external user-secret values.
+   `ORCHESTRATOR_SECRETS_AWS_KMS_KEY_ID` and by any external user-secret values.
 6. Run the live smoke below or a targeted runtime secret resolution test for
    both a company secret and a user-secret value.
 
@@ -393,13 +393,13 @@ This is safe to skip locally. Run it only against a dedicated AWS test namespace
 Prerequisites:
 
 - AWS credentials or workload identity with the deployment-scoped IAM permissions above.
-- `PAPERCLIP_SECRETS_PROVIDER=aws_secrets_manager`
-- The required `PAPERCLIP_SECRETS_AWS_*` environment variables set.
+- `ORCHESTRATOR_SECRETS_PROVIDER=aws_secrets_manager`
+- The required `ORCHESTRATOR_SECRETS_AWS_*` environment variables set.
 
 Suggested smoke:
 
 1. Create a test secret through the Orchestrator board or API under a throwaway company.
-2. Confirm the resulting AWS secret name matches `paperclip/{deploymentId}/{companyId}/{secretKey}`.
+2. Confirm the resulting AWS secret name matches `orchestrator/{deploymentId}/{companyId}/{secretKey}`.
 3. Rotate the secret once and confirm a new `providerVersionRef` appears in Orchestrator metadata.
 4. Resolve the secret through a bound runtime path, not by adding a general-purpose reveal endpoint.
 5. Delete the throwaway secret and confirm AWS schedules deletion with the configured recovery window.

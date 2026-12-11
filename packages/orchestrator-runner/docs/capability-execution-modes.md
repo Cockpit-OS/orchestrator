@@ -10,10 +10,10 @@ another.
 | Actor | What it is in Capability | What it is **not** |
 | --- | --- | --- |
 | **Real Codex** | A real Codex app-server session driving the turn loop. The agent has no Orchestrator skill; it sees only the semantic tools the scenario exposes. | Not a scripted stand-in, and not an Orchestrator-aware agent. |
-| **Real runnerd** | The real package-local `paperclip-runnerd` binary. It owns the Codex child process group and proxies newline-delimited JSON-RPC over stdio. | Not an in-process fake and not the production Orchestrator runtime. |
+| **Real runnerd** | The real package-local `orchestrator-runnerd` binary. It owns the Codex child process group and proxies newline-delimited JSON-RPC over stdio. | Not an in-process fake and not the production Orchestrator runtime. |
 | **Mock Orchestrator** | The deterministic in-process `ControlPlanePort` adapter. It holds every issue, comment, document, interaction, approval, and audit record as mock state. | Not the Orchestrator control plane, database, or API. No request leaves the process for an Orchestrator service. |
 
-The live surface renders a `Real Codex`, `Real runnerd`, and `Mock Paperclip`
+The live surface renders a `Real Codex`, `Real runnerd`, and `Mock Orchestrator`
 marker at all times. Mock records carry an `MCK-` identifier prefix so a mock
 issue is never confused with a real `PAP-` issue.
 
@@ -35,7 +35,7 @@ live acceptance criterion** — it proves the contract, not a real provider turn
 
 ### Codex (bounded) — live mode
 
-Live mode starts a real `paperclip-runnerd` process and a real Codex
+Live mode starts a real `orchestrator-runnerd` process and a real Codex
 app-server session. The package server — never the browser — owns the Codex
 process, the session, the tool loop, and provider authentication. The browser
 receives no provider, runner, mock-control-plane, or real-control-plane

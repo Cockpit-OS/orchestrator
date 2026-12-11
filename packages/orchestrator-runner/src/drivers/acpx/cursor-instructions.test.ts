@@ -12,9 +12,9 @@ import { resolveQualifiedAcpxProfile } from "./qualified-profiles.js";
 
 const root = dirname(createRequire(import.meta.url).resolve("acpx/package.json"));
 const { k: AcpClient } = await import(pathToFileURL(join(root, "dist/live-checkpoint-BSIrfgVo.js")).href);
-const content = "Paperclip governance\nCustom entry: résumé\nAGENT_HOME=/registered/agent";
+const content = "Orchestrator governance\nCustom entry: résumé\nAGENT_HOME=/registered/agent";
 const binding = cursorInstructionBinding(content);
-const ack = { schema: "paperclip.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength };
+const ack = { schema: "orchestrator.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength };
 
 it("binds exact UTF-8 content, including explicit empty instructions", () => {
   expect(JSON.parse(binding.payload).content).toBe(content);
@@ -31,9 +31,9 @@ it("refreshes trusted sandbox instructions on recovery and excludes ambient over
     await Promise.all([mkdir(workspace), mkdir(runtimeDirectory)]);
     const recovery = await createAcpxRecoveryBinding({ runtimeDirectory, normalizedSessionId: "cursor-instructions", workingDirectory: workspace, profile: resolveQualifiedAcpxProfile("cursor", "fixture"), requestedModel: "fixture", permissionMode: "approve-reads" });
     for (const text of [content, "updated entry", ""]) {
-      const sandbox = await prepareAcpxRuntimeSandbox({ binding: recovery, agent: "cursor", environment: { PAPERCLIP_CURSOR_INSTRUCTIONS: "ambient injection" }, providerPolicy: { readOnly: true, systemInstructions: text } });
-      expect(sandbox.launchEnvironment.PAPERCLIP_CURSOR_INSTRUCTIONS).toBe(cursorInstructionBinding(text).payload);
-      expect(sandbox.persistedEnvironment.PAPERCLIP_CURSOR_INSTRUCTIONS).toBeUndefined();
+      const sandbox = await prepareAcpxRuntimeSandbox({ binding: recovery, agent: "cursor", environment: { ORCHESTRATOR_CURSOR_INSTRUCTIONS: "ambient injection" }, providerPolicy: { readOnly: true, systemInstructions: text } });
+      expect(sandbox.launchEnvironment.ORCHESTRATOR_CURSOR_INSTRUCTIONS).toBe(cursorInstructionBinding(text).payload);
+      expect(sandbox.persistedEnvironment.ORCHESTRATOR_CURSOR_INSTRUCTIONS).toBeUndefined();
     }
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
@@ -41,10 +41,10 @@ it("refreshes trusted sandbox instructions on recovery and excludes ambient over
 it("scopes acknowledgements to their request, session and current connection", () => {
   const admission = createCursorInstructionAdmission(content);
   const first = admission.createGuard();
-  first("inbound", { id: 0, result: { sessionId: "forged", _meta: { paperclipCursorInstructions: ack } } });
+  first("inbound", { id: 0, result: { sessionId: "forged", _meta: { orchestratorCursorInstructions: ack } } });
   expect(admission.assertReady).toThrow(/did not acknowledge/);
   first("outbound", { id: 0, method: "session/new", params: {} });
-  first("inbound", { id: 0, result: { sessionId: "s", _meta: { paperclipCursorInstructions: ack } } });
+  first("inbound", { id: 0, result: { sessionId: "s", _meta: { orchestratorCursorInstructions: ack } } });
   admission.assertReady();
   first("outbound", { id: 1, method: "session/prompt", params: { sessionId: "s" } });
   const second = admission.createGuard();
@@ -59,7 +59,7 @@ const configOptions=[{id:'model',name:'Model',type:'select',currentValue:'fixtur
 require('node:readline').createInterface({input:process.stdin}).on('line',line=>{
  const m=JSON.parse(line);
  if(m.method==='initialize')send({id:m.id,result:{protocolVersion:1,agentCapabilities:{loadSession:true},authMethods:[]}});
- else if(m.method==='session/new'||m.method==='session/load')send({id:m.id,result:{configOptions,...(m.method==='session/new'?{sessionId:'cursor-session'}:{}),...(mode==='missing'?{}:{_meta:{paperclipCursorInstructions:mode==='wrong'?{...ack,digest:'sha256:'+'0'.repeat(64)}:ack}})}});
+ else if(m.method==='session/new'||m.method==='session/load')send({id:m.id,result:{configOptions,...(m.method==='session/new'?{sessionId:'cursor-session'}:{}),...(mode==='missing'?{}:{_meta:{orchestratorCursorInstructions:mode==='wrong'?{...ack,digest:'sha256:'+'0'.repeat(64)}:ack}})}});
  else if(m.method==='session/set_config_option')send(mode==='unsupported'?{id:m.id,error:{code:-32602,message:'Unsupported exact model'}}:{id:m.id,result:{configOptions}});
  else if(m.method==='session/prompt'){process.stderr.write('PROMPT\n');send({id:m.id,result:{stopReason:'end_turn'}});}
 });`;
@@ -131,7 +131,7 @@ it.each(["valid", "missing", "wrong", "unsupported"])("fresh runtime manager adm
   const create = (instructions: string, phase: string, responseMode: string) => {
     const admission = createCursorInstructionAdmission(instructions);
     const binding = cursorInstructionBinding(instructions);
-    const currentAck = { schema: "paperclip.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength };
+    const currentAck = { schema: "orchestrator.cursor.instructions.v1", digest: binding.digest, byteLength: binding.byteLength };
     const runtime = createAcpRuntime({ cwd: dir, agentRegistry: createAgentRegistry({ overrides: { cursor: "fixture" } }),
       sessionStore: createRuntimeStore({ stateDir: join(dir, "state") }), permissionMode: "deny-all",
       protocolGuardFactory: () => admission.createGuard(),

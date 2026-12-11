@@ -19,7 +19,7 @@ function launchSpec(): RunnerProcessLaunchSpec {
 }
 
 const requirements: RunnerProviderLaunchRequirements = {
-  schema: "paperclip.runner.launch-requirements.v1", identity: launchSpec().nativeRunner!.identity,
+  schema: "orchestrator.runner.launch-requirements.v1", identity: launchSpec().nativeRunner!.identity,
   provider: "codex", model: "fixture", instructions: "Core policy", runtimeContext: null,
   settings: {}, approvalPolicy: "never", readOnly: false, preparedConversation: false,
   includeCollaborationModeInstructions: false,

@@ -11,14 +11,14 @@ import { materializePublishManifest, prepareBundledPackage } from './prepare-bun
 import { GROK_PUBLIC_INSTALL_LIFECYCLE, GROK_PUBLIC_INSTALL_IMAGE } from './grok-public-install-sandbox.mjs';
 import { cursorConsumerDockerArgs, prepareCursorInstallAccount } from './cursor-public-install-sandbox.mjs';
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const root = mkdtempSync(join(tmpdir(), 'paperclip-cursor-public-install-'));
+const root = mkdtempSync(join(tmpdir(), 'orchestrator-cursor-public-install-'));
 console.log(`Verification evidence: ${root}`);
 const env = { ...process.env, NODE_PATH: '', npm_config_ignore_scripts: 'false', npm_config_audit: 'false', npm_config_fund: 'false' };
 for (const key of Object.keys(env)) if (/^(OPENAI|ANTHROPIC|OPENROUTER|DAYTONA|XAI|GROK|CURSOR|COPILOT|GITHUB|GH)(_|$)/.test(key) || /CANDIDATE/.test(key)) delete env[key];
 const run = (command, args, cwd = root) => execFileSync(command, args, { cwd, env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
 const sourceRevision = run('git', ['rev-parse', 'HEAD'], repo).toString().trim();
 const releaseBinaries = JSON.parse(readFileSync(join(repo, 'server/dist/vendor/orchestrator-runner/bin/release-manifest.json'), 'utf8'));
-assert.equal(releaseBinaries.schema, 'paperclip.runner.release-binaries.v1');
+assert.equal(releaseBinaries.schema, 'orchestrator.runner.release-binaries.v1');
 assert.match(releaseBinaries.sourceRevision, /^[a-f0-9]{40}$/);
 run('git', ['merge-base', '--is-ancestor', releaseBinaries.sourceRevision, sourceRevision], repo);
 // Controller and TypeScript admission may follow a frozen daemon. Keep its
@@ -62,13 +62,13 @@ for (const [index, name] of [...needed].entries()) {
  console.log(`Packed ${name}`);
 }
 const sentinelSource = join(root,'lifecycle-sentinel'); mkdirSync(sentinelSource);
-writeFileSync(join(sentinelSource,'package.json'), JSON.stringify({name:'paperclip-verification-lifecycle-sentinel',version:'1.0.0',private:true,scripts:{postinstall:'node -e "require(\'node:fs\').writeFileSync(\'lifecycle-ran\', \'ok\')"'}}));
+writeFileSync(join(sentinelSource,'package.json'), JSON.stringify({name:'orchestrator-verification-lifecycle-sentinel',version:'1.0.0',private:true,scripts:{postinstall:'node -e "require(\'node:fs\').writeFileSync(\'lifecycle-ran\', \'ok\')"'}}));
 run('npm',['pack','--ignore-scripts','--pack-destination',assets],sentinelSource);
 for (const file of readdirSync(assets)) chmodSync(join(assets,file),0o644);
 const account = prepareCursorInstallAccount(root, process.getuid(), process.getgid());
 const isolated = (command, options={}) => run('docker',cursorConsumerDockerArgs({assets,consumer,cache,account,uid:process.getuid(),gid:process.getgid(),command,...options}));
 isolated(['npm','install','--ignore-scripts','--omit=dev',...readdirSync(assets).filter(f=>f.endsWith('.tgz')).map(f=>`/packages/${f}`)],{download:true});
-const sentinel = join(consumer,'node_modules/paperclip-verification-lifecycle-sentinel/lifecycle-ran');
+const sentinel = join(consumer,'node_modules/orchestrator-verification-lifecycle-sentinel/lifecycle-ran');
 assert.equal(existsSync(sentinel),false);
 const lock = readFileSync(join(consumer,'package-lock.json'),'utf8');
 // Ordinary npm hooks may fetch platform dependency assets (e.g. esbuild).
@@ -77,10 +77,10 @@ isolated(GROK_PUBLIC_INSTALL_LIFECYCLE, { download: true });
 assert.equal(readFileSync(sentinel,'utf8'),'ok'); assert.equal(readFileSync(join(consumer,'package-lock.json'),'utf8'),lock);
 const installedRunner = join(consumer,'node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner');
 assert.equal(existsSync(join(installedRunner,'provider-assets/cursor')),false,'npm must never download Cursor');
-assert.equal(existsSync(join(account.home,'.paperclip/runtimes/cursor')),false,'npm must not provision the account runtime cache');
-const setupOutput = isolated(['node','node_modules/paperclipai/dist/index.js','runtime','setup','cursor'],{download:true,readOnlyConsumer:true}).toString();
+assert.equal(existsSync(join(account.home,'.orchestrator/runtimes/cursor')),false,'npm must not provision the account runtime cache');
+const setupOutput = isolated(['node','node_modules/cockpit-orchestrator/dist/index.js','runtime','setup','cursor'],{download:true,readOnlyConsumer:true}).toString();
 console.log(setupOutput.trim());
-assert.match(setupOutput,/Verified Cursor 2026\.09\.26-dd393fe \(linux-x64\), paperclip-cursor-usage-v4/);
+assert.match(setupOutput,/Verified Cursor 2026\.09\.26-dd393fe \(linux-x64\), orchestrator-cursor-usage-v4/);
 const probe = `import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -97,8 +97,8 @@ import { resolveQualifiedAcpxProfile } from '/consumer/node_modules/@cockpit-orc
 import { CURSOR_DISTRIBUTION_PINS } from '/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/drivers/acpx/generated-profiles.js';
 const profile = resolveQualifiedAcpxProfile('cursor', 'gpt-5.6-luna[context=272k,reasoning=medium,fast=false]');
 const installation = await verifyAcpxProfileInstallation(profile);
-assert.equal(userInfo().homedir, '/home/paperclip');
-assert.equal(installation.agentServerPackageJsonPath,join(userInfo().homedir,'.paperclip/runtimes/cursor/linux-x64',CURSOR_DISTRIBUTION_PINS['linux-x64'].closureSha256,'.paperclip-cursor-closure.json'));
+assert.equal(userInfo().homedir, '/home/orchestrator');
+assert.equal(installation.agentServerPackageJsonPath,join(userInfo().homedir,'.orchestrator/runtimes/cursor/linux-x64',CURSOR_DISTRIBUTION_PINS['linux-x64'].closureSha256,'.orchestrator-cursor-closure.json'));
 assert.equal(installation.agentRuntimePackageJsonPath,null);
 assert.equal(installation.commandDigest,profile.commandDigest);
 await (await installation.openCommand()).close();
@@ -107,7 +107,7 @@ assert.equal(readiness.status, 'pass', JSON.stringify(readiness));
 assert.equal(readiness.checks[0]?.code, 'acpx_runtime_ready');
 const binaryRoot = '/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/bin';
 const manifest = JSON.parse(readFileSync(binaryRoot + '/release-manifest.json', 'utf8'));
-assert.equal(manifest.schema, 'paperclip.runner.release-binaries.v1');
+assert.equal(manifest.schema, 'orchestrator.runner.release-binaries.v1');
 assert.deepEqual(Object.keys(manifest.platforms).sort(), ['darwin-arm64', 'darwin-x64', 'linux-x64']);
 for (const [target, artifact] of Object.entries(manifest.platforms)) {
   assert.equal(artifact.path, target + '/orchestrator-runnerd');
@@ -131,5 +131,5 @@ writeFileSync(join(assets,'probe.mjs'),probe,{mode:0o644});
 console.log(isolated(['node','/packages/probe.mjs'],{readOnlyConsumer:true}).toString().trim());
 assert.equal(existsSync(join(installedRunner,'provider-assets/cursor')),false,'explicit setup must leave the read-only npm package unchanged');
 for (const name of needed) assert.equal(JSON.parse(readFileSync(join(consumer,'node_modules',name,'package.json'))).version,releaseVersion);
-const report = {schema:'paperclip.cursor.public-npm-install.v1',sourceRevision,releaseVersion,consumerImage:GROK_PUBLIC_INSTALL_IMAGE,packageCount:needed.size,sourceCliManifestPreserved:readFileSync(cliManifestPath).equals(original),lifecycleScriptsEnabled:true,lifecycleSentinelVerified:true,lifecycleNetwork:'bridge',consumerLockPreserved:true,npmProvisionedCursor:false,publicSetupCommand:true,readOnlyConsumer:true,accountCacheVerified:true,pinnedClosureVerified:true,packagedDaemonTargetsVerified:['darwin-arm64','darwin-x64','linux-x64'],releaseBinaries,ordinaryInstalledDaemonLaunched:true,providerCalls:0};
+const report = {schema:'orchestrator.cursor.public-npm-install.v1',sourceRevision,releaseVersion,consumerImage:GROK_PUBLIC_INSTALL_IMAGE,packageCount:needed.size,sourceCliManifestPreserved:readFileSync(cliManifestPath).equals(original),lifecycleScriptsEnabled:true,lifecycleSentinelVerified:true,lifecycleNetwork:'bridge',consumerLockPreserved:true,npmProvisionedCursor:false,publicSetupCommand:true,readOnlyConsumer:true,accountCacheVerified:true,pinnedClosureVerified:true,packagedDaemonTargetsVerified:['darwin-arm64','darwin-x64','linux-x64'],releaseBinaries,ordinaryInstalledDaemonLaunched:true,providerCalls:0};
 writeFileSync(join(root,'report.json'),JSON.stringify(report,null,2)+'\n'); console.log(JSON.stringify(report));

@@ -533,7 +533,7 @@ export function instanceSettingsRoutes(
     // endpoint is recorded as themselves, exactly like an in-product
     // unarchive.
     const actor = req.actor.source === "cloud_control"
-      ? { actorType: "system" as const, actorId: "paperclip-cloud", agentId: null, runId: null }
+      ? { actorType: "system" as const, actorId: "orchestrator-cloud", agentId: null, runId: null }
       : (() => {
           const info = getActorInfo(req);
           return {

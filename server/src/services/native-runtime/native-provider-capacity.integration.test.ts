@@ -131,7 +131,7 @@ describe("native provider capacity failure persistence", () => {
         .where(eq(heartbeatRuns.id, runId));
 
       const execution: NativeExecutionInputV1 = {
-        schema: "paperclip.native-execution-input.v1",
+        schema: "orchestrator.native-execution-input.v1",
         binding: {
           companyId,
           runId,
@@ -162,7 +162,7 @@ describe("native provider capacity failure persistence", () => {
         completionContract: {
           id: contract.id,
           sha256: contract.canonicalSha256,
-          schemaVersion: "paperclip.completion-contract.v1",
+          schemaVersion: "orchestrator.completion-contract.v1",
           contract: completionInput,
         },
         interactionResponses: [],

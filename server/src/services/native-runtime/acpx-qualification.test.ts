@@ -21,7 +21,7 @@ describe("host ACPX qualification admission", () => {
     expect(resolveOrchestratorRunnerNativeProviderInput({ companyId: "candidate-company", backend: "acpx_runtime", adapterConfig: config }))
       .toMatchObject({ ...config, acpxPermissionMode: "approve-all" });
     expect(() => resolveOrchestratorRunnerProviderProfile({ ...config, model: "" }))
-      .toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_model_required" }));
+      .toThrow(expect.objectContaining({ code: "orchestrator_runner_acpx_model_required" }));
   });
 
   it.each([undefined, "malformed", JSON.stringify([{ agent: "antigravity", model: "exact-model" }])])(
@@ -31,7 +31,7 @@ describe("host ACPX qualification admission", () => {
         env: { [ACPX_QUALIFICATION_ENV]: JSON.stringify([{ agent: "antigravity", model: "exact-model" }]) } };
       for (const resolve of [() => resolveOrchestratorRunnerProviderProfile(config),
         () => resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config })]) {
-        expect(resolve).toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_agent_unavailable" }));
+        expect(resolve).toThrow(expect.objectContaining({ code: "orchestrator_runner_acpx_agent_unavailable" }));
         expect(resolve).toThrow("Google Antigravity is awaiting native Runner acceptance");
       }
     },
@@ -42,13 +42,13 @@ describe("host ACPX qualification admission", () => {
     for (const authorization of [undefined, "malformed unrelated candidate authorization"]) {
       vi.stubEnv(ACPX_QUALIFICATION_ENV, authorization);
       expect(resolveOrchestratorRunnerProviderProfile(config)).toMatchObject(config);
-      for (const acpxPermissionMode of [undefined, "approve-all", "approve-paperclip", "approve-reads", "deny-all"]) {
+      for (const acpxPermissionMode of [undefined, "approve-all", "approve-orchestrator", "approve-reads", "deny-all"]) {
         expect(resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: { ...config, acpxPermissionMode } }))
           .toMatchObject({ ...config, acpxPermissionMode: acpxPermissionMode ?? "approve-all" });
       }
       for (const model of [undefined, ""]) {
         expect(() => resolveOrchestratorRunnerProviderProfile({ ...config, model }))
-          .toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_model_required" }));
+          .toThrow(expect.objectContaining({ code: "orchestrator_runner_acpx_model_required" }));
       }
     }
   });
@@ -65,7 +65,7 @@ describe("host ACPX qualification admission", () => {
     expect(resolveOrchestratorRunnerProviderProfile(config)).toMatchObject({ acpxAgent: "cursor", model: config.model });
     expect(resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config })).toMatchObject({ acpxAgent: "cursor", model: config.model });
     expect(resolveAcpxQualification({ ...provider, agent: "cursor" } as typeof provider, authorize([]))).toBeUndefined();
-    expect(() => resolveOrchestratorRunnerProviderProfile({ ...config, model: "" })).toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_model_required" }));
+    expect(() => resolveOrchestratorRunnerProviderProfile({ ...config, model: "" })).toThrow(expect.objectContaining({ code: "orchestrator_runner_acpx_model_required" }));
   });
   it.each([undefined, "malformed", JSON.stringify([{agent:"pi",model:"pi-model"}])])("admits ordinary Copilot without host overrides (%s)", host => {
     vi.stubEnv(ACPX_QUALIFICATION_ENV,host);
@@ -75,7 +75,7 @@ describe("host ACPX qualification admission", () => {
     expect(resolveAcpxQualification({...provider,model:config.model},{})).toBe("copilot");
   });
   it.each(["", " ", "auto", "default"])("refuses implicit Copilot model %s",model=>{
-    expect(()=>resolveOrchestratorRunnerProviderProfile({provider:"acpx",acpxAgent:"copilot",model})).toThrow(expect.objectContaining({code:"paperclip_runner_acpx_model_required"}));
+    expect(()=>resolveOrchestratorRunnerProviderProfile({provider:"acpx",acpxAgent:"copilot",model})).toThrow(expect.objectContaining({code:"orchestrator_runner_acpx_model_required"}));
     expect(()=>resolveAcpxQualification({...provider,model},{})).toThrow("explicit available model");
   });
   it("does not alter existing qualified providers", () => {
@@ -91,7 +91,7 @@ describe("host ACPX qualification admission", () => {
   it("requires an explicit Codex ACP selection", () => {
     for (const model of [undefined, "", " "]) {
       expect(() => resolveOrchestratorRunnerProviderProfile({ provider: "acpx", acpxAgent: "codex", model }))
-        .toThrow(expect.objectContaining({ code: "paperclip_runner_acpx_model_unqualified" }));
+        .toThrow(expect.objectContaining({ code: "orchestrator_runner_acpx_model_unqualified" }));
     }
   });
   it("preserves product defaults separately from qualification examples", () => {
@@ -110,11 +110,11 @@ describe("host ACPX qualification admission", () => {
 it.each([undefined, "off", "low", "high", "max"] as const)("validates saved Pi thinking %s and projects it explicitly", piThinkingLevel => {
   const adapterConfig = { provider: "acpx", acpxAgent: "pi", model: "openrouter/deepseek/deepseek-v4-flash-0731", piThinkingLevel };
   expect(resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig })).toMatchObject({ piThinkingLevel: piThinkingLevel ?? "low" });
-  for (const alias of ["medium", "minimal", "xhigh"]) expect(() => resolveOrchestratorRunnerProviderProfile({ ...adapterConfig, piThinkingLevel: alias })).toThrow(expect.objectContaining({ code: "paperclip_runner_pi_thinking_invalid" }));
+  for (const alias of ["medium", "minimal", "xhigh"]) expect(() => resolveOrchestratorRunnerProviderProfile({ ...adapterConfig, piThinkingLevel: alias })).toThrow(expect.objectContaining({ code: "orchestrator_runner_pi_thinking_invalid" }));
 });
 
 function kimiAdmission(platform: "darwin" | "linux", architecture: "arm64" | "x64") {
-  return { schema: "paperclip.acpx-candidate-admission.v1", companyId: "candidate-company", agent: "kimi", model: "kimi-for-coding",
+  return { schema: "orchestrator.acpx-candidate-admission.v1", companyId: "candidate-company", agent: "kimi", model: "kimi-for-coding",
     platform, architecture, expiresAt: Date.now() + 60_000, profileDigest: QUALIFIED_ACPX_PROFILES.kimi.commandDigest,
     nativeClosureDigest: `sha256:${KIMI_DISTRIBUTION_CLOSURE_SHA256[`${platform}-${architecture}` as "darwin-arm64" | "linux-x64"]}` };
 }

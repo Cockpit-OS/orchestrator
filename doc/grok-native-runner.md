@@ -51,7 +51,7 @@ identity, cancellation, recovery and the authenticated Orchestrator MCP bridge.
 ACP permission requests are approved by the runner under the default full-auto
 policy. It does not add `--always-approve`: permission decisions remain under
 the selected ACPX policy. Grok's ACP metadata cannot independently establish
-Orchestrator tool authority, so explicitly selecting `approve-paperclip` or
+Orchestrator tool authority, so explicitly selecting `approve-orchestrator` or
 `approve-reads` returns the approval-required outcome; `deny-all` rejects requests.
 Full auto does not bypass Orchestrator's company permissions, governed approvals,
 or execution-environment boundaries. Isolated ask
@@ -78,11 +78,11 @@ but they do not authorize a fresh launch. After changing the launcher, run
 `check:acpx-profiles` build gate refuses a stale digest.
 
 Provision Grok Build 1.0.13 at
-`/opt/paperclip/providers/grok/1.0.13/grok` in the selected execution environment.
+`/opt/orchestrator/providers/grok/1.0.13/grok` in the selected execution environment.
 The sandbox provisioning helper is explicit and is never run by npm:
 
 ```sh
-sudo node packages/orchestrator-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok
+sudo node packages/orchestrator-runner/scripts/provision-grok.mjs /opt/orchestrator/providers/grok/1.0.13/grok
 ```
 
 The standard Daytona image provisions it separately from the provider pack.
@@ -122,7 +122,7 @@ to Grok.
 
 ## Evaluation
 
-The private `paperclip-evals` repository maintains `live-acpx-grok-4.7.json` and
+The private `orchestrator-evals` repository maintains `live-acpx-grok-4.7.json` and
 `rosters/live-acpx-grok.json`. The roster covers all 39 protocol cases. Its campaign
 lane remains disabled pending complete live qualification.
 
@@ -173,10 +173,10 @@ positive probe mounts that binary read-only at the canonical sandbox path.
 
 
 The Cloud application image also carries the controller-owned provider pack and
-sets `PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH`. Remote ACPX execution verifies
+sets `ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH`. Remote ACPX execution verifies
 the sandbox against that pack before using it, or stages the matching pack when
 needed. The Cloud controller image does not install the native Grok executable;
 the selected sandbox image must provide the prerequisite above.
-Cloud builds must supply the full source SHA through `PAPERCLIP_BUILD_COMMIT`
+Cloud builds must supply the full source SHA through `ORCHESTRATOR_BUILD_COMMIT`
 to produce that verified pack. Unstamped local Cloud builds still work for other
 features, but omit the pack and cannot start remote ACPX sessions.

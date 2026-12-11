@@ -25,13 +25,13 @@ describe("chat file preparation delivery contract", () => {
       const delivery = orchestratorChatFilePreparationDelivery(provider);
       expect(delivery).toMatchObject({
         provider,
-        mode: "paperclip_task_only",
+        mode: "orchestrator_task_only",
         preparationState: "prepared",
         providerDeliveryConfirmed: false,
       });
       expect(delivery.guidance).toContain("cannot upload file bytes");
       expect(delivery.guidance).toContain(
-        "must be opened there with Paperclip access",
+        "must be opened there with Orchestrator access",
       );
       expect(delivery.guidance).toContain("do not say it is attached");
       expect(delivery.guidance).toContain(

@@ -72,7 +72,7 @@ stored credentials. Legacy manual connections without recorded ownership link
 to the App settings list instead of assuming an owner.
 
 Local instances receive public callbacks and signed events through an enrolled
-Paperclip Cloud connector, using outbound requests instead of a public tunnel.
+Orchestrator Cloud connector, using outbound requests instead of a public tunnel.
 Your localhost instance does not need HTTPS or a tunnel for this flow. Setup
 asks you to connect Cloud only if the instance is not already enrolled.
 The Cloud gateway capability must be deployed before localhost onboarding.
@@ -85,7 +85,7 @@ provider software to the Cloud server image. Codex with managed MCP tools and
 the native Runner Codex backend do not require a server-side remote provider
 pack. Remote native ACPX (including Claude) and OpenCode currently require an
 operator-supplied, build-owned provider pack configured through
-`PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH`; the standard Cloud server image
+`ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH`; the standard Cloud server image
 does not supply one. A pack installed in the sandbox alone does not satisfy
 that existing runtime requirement. Treat that provider setup as a separate
 Runner prerequisite, not an automatic connector installation step.
@@ -197,7 +197,7 @@ The execution records the configuration revision and event context used.
 
 The agent reads through task-bound bot tools, explicitly begins an assessment,
 and submits the reviewed commit, findings, rationale, and coverage. Orchestrator
-validates the result and computes the **Paperclip Review** check. The default
+validates the result and computes the **Orchestrator Review** check. The default
 threshold is 5/5; choose 1–5 or report-only as needed.
 
 Finding categories come from the repository's review policy. Both manual and
@@ -217,7 +217,7 @@ must not copy these generated sections from an earlier published comment into
 either text field. This contract is included in new bots' tool schemas and in
 the review instructions generated for existing bots. Publication also removes
 leading copied score headings for the current bot, with a plain or Markdown-escaped
-name, or the legacy **Paperclip Review** name. Other review sections and the saved
+name, or the legacy **Orchestrator Review** name. Other review sections and the saved
 assessment remain intact.
 
 | Score | Assessment rubric |
@@ -251,7 +251,7 @@ these off leaves scores, comments, and checks available while making formal
 review decisions opt-in. The controls include contextual tooltips.
 
 To enforce the rating at merge time, configure GitHub branch protection or a
-ruleset to require **Paperclip Review**, selecting this bot App as the source
+ruleset to require **Orchestrator Review**, selecting this bot App as the source
 where supported. Orchestrator does not change repository rules. GitHub account and
 repository plan restrictions may limit required-check enforcement. If automatic
 execution is disallowed, a gated head requests an authorized manual review.

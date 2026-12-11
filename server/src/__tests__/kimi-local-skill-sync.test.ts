@@ -12,7 +12,7 @@ async function makeTempDir(prefix: string): Promise<string> {
 }
 
 describe("kimi local skill sync", () => {
-  const orchestratorKey = "paperclipai/paperclip/paperclip";
+  const orchestratorKey = "cockpit-os/orchestrator/orchestrator";
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -43,6 +43,6 @@ describe("kimi local skill sync", () => {
 
     const after = await syncKimiSkills(ctx, [orchestratorKey]);
     expect(after.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("installed");
-    expect((await fs.lstat(path.join(kimiCodeHome, "skills", "paperclip"))).isSymbolicLink()).toBe(true);
+    expect((await fs.lstat(path.join(kimiCodeHome, "skills", "orchestrator"))).isSymbolicLink()).toBe(true);
   });
 });

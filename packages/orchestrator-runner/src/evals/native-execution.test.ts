@@ -14,10 +14,10 @@ import {
   orchestratorNativeExecutionSchemaUrl,
   parseOrchestratorNativeExecution,
 } from "./native-execution.js";
-import { PAPERCLIP_RUNNER_BUILD_METADATA } from "./build-metadata.js";
+import { ORCHESTRATOR_RUNNER_BUILD_METADATA } from "./build-metadata.js";
 import { serializeCapabilityGeneratedSemanticContracts } from "../semantic-tools/provider-neutral.js";
 
-describe("paperclip-runner/native-execution/v1", () => {
+describe("orchestrator-runner/native-execution/v1", () => {
   it("refreshes a stale seeded catalog and its manifest with one semantic generator invocation", async () => {
     const root = await mkdtemp(join(tmpdir(), "orchestrator-semantic-generator-"));
     const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -37,7 +37,7 @@ describe("paperclip-runner/native-execution/v1", () => {
       await writeFile(join(root, "dist/semantic-tools/provider-neutral.js"),
         `export const serializeCapabilityGeneratedSemanticContracts = () => ${JSON.stringify(serializeCapabilityGeneratedSemanticContracts())};`);
       await writeFile(join(root, "dist/evals/build-metadata.js"),
-        `export const PAPERCLIP_RUNNER_BUILD_METADATA = ${JSON.stringify(PAPERCLIP_RUNNER_BUILD_METADATA)};`);
+        `export const ORCHESTRATOR_RUNNER_BUILD_METADATA = ${JSON.stringify(ORCHESTRATOR_RUNNER_BUILD_METADATA)};`);
       const fixturePath = join(root, "protocol/fixtures/evals/native-execution-seeded.json");
       const fixture = JSON.parse(await readFile(fixturePath, "utf8"));
       fixture.runner.catalogSha256 = `sha256:${"0".repeat(64)}`;
@@ -48,7 +48,7 @@ describe("paperclip-runner/native-execution/v1", () => {
       await expect(run(process.execPath, [generator, "--check"])).rejects.toThrow();
       await run(process.execPath, [generator]);
       expect(JSON.parse(await readFile(fixturePath, "utf8")).runner.catalogSha256)
-        .toBe(PAPERCLIP_RUNNER_BUILD_METADATA.semanticCatalog.sha256);
+        .toBe(ORCHESTRATOR_RUNNER_BUILD_METADATA.semanticCatalog.sha256);
       await run(process.execPath, [generator, "--check"]);
       await run(process.execPath, [join(root, "scripts/generate-protocol-manifest.mjs"), "--check"]);
     } finally {
@@ -79,9 +79,9 @@ describe("paperclip-runner/native-execution/v1", () => {
     expect(bundle.semanticTools.denials).toHaveLength(1);
     expect(bundle.transcript).toMatchObject({ complete: true, eventCount: 4 });
     expect(bundle.usage.cost).toEqual({ currency: "USD", amountMicros: 0 });
-    expect(bundle.runner.package).toEqual(PAPERCLIP_RUNNER_BUILD_METADATA.package);
+    expect(bundle.runner.package).toEqual(ORCHESTRATOR_RUNNER_BUILD_METADATA.package);
     expect(bundle.runner.catalogSha256).toBe(
-      PAPERCLIP_RUNNER_BUILD_METADATA.semanticCatalog.sha256,
+      ORCHESTRATOR_RUNNER_BUILD_METADATA.semanticCatalog.sha256,
     );
     expect(bundle.x_fixturePurpose).toContain("additive field preservation");
 
@@ -110,7 +110,7 @@ describe("paperclip-runner/native-execution/v1", () => {
 
   it("rejects unknown native schema versions", async () => {
     const bundle = await loadOrchestratorNativeExecutionFixture();
-    expect(() => parseOrchestratorNativeExecution({ ...bundle, schema: "paperclip-runner/native-execution/v2" }))
+    expect(() => parseOrchestratorNativeExecution({ ...bundle, schema: "orchestrator-runner/native-execution/v2" }))
       .toThrow(/unsupported schema/);
   });
 

@@ -147,7 +147,7 @@ export function codexHookPayload(method: string, runValue: unknown, turnId = "")
             ? firstEntry(entries, ["context"])
             : firstEntry(entries, ["warning"]);
   return {
-    schema: "paperclip.hook.v1",
+    schema: "orchestrator.hook.v1",
     hookId: codexHookRunId(run, turnId),
     event: clip(text(run.eventName) || "unknown", NAME_LIMIT),
     scope: clip(text(run.scope) || "provider", NAME_LIMIT),
@@ -231,7 +231,7 @@ export function codexSafetyReviewPayload(method: string, paramsValue: unknown): 
   const userAuthorization = text(review.userAuthorization);
   const target = text(params.targetItemId);
   return {
-    schema: "paperclip.safety.review.v1",
+    schema: "orchestrator.safety.review.v1",
     reviewId: safeGovernanceId(text(params.reviewId), "safety-review"),
     targetExecutionId: target ? safeGovernanceId(target, "execution") : null,
     status: started || decision === "pending" ? "running" : "completed",
@@ -339,7 +339,7 @@ export function claudeHookPayload(hookValue: unknown): { started: boolean; paylo
   return {
     started,
     payload: {
-      schema: "paperclip.hook.v1",
+      schema: "orchestrator.hook.v1",
       hookId: safeGovernanceId(text(hook.hookId), "hook"),
       event: clip(eventName, NAME_LIMIT),
       scope: "turn",

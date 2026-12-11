@@ -42,7 +42,7 @@ describe("native status wake context provenance", () => {
     source: "chat:telegram",
     wakeReason: "External chat message received",
     wakeCommentIds: ["comment-1"],
-    paperclipExternalChatExecutionBound: true,
+    orchestratorExternalChatExecutionBound: true,
     paperclipWake: {
       issue: { id: "issue-1", status: "in_review" },
       commentIds: ["comment-1"],
@@ -66,14 +66,14 @@ describe("native status wake context provenance", () => {
     expect(merged).toMatchObject(reviewedContext);
     expect(merged.statusDecisionSource).toBe("native_status_decision");
     expect(merged.paperclipWake).toBe(reviewedContext.paperclipWake);
-    expect(merged.paperclipHarnessCheckedOut).toBeUndefined();
+    expect(merged.orchestratorHarnessCheckedOut).toBeUndefined();
   });
 
   it("also retains the exact legacy checked-out chat wake for pure status control", () => {
     const checkedOut = {
       ...reviewedContext,
-      paperclipExternalChatExecutionBound: false,
-      paperclipHarnessCheckedOut: true,
+      orchestratorExternalChatExecutionBound: false,
+      orchestratorHarnessCheckedOut: true,
       paperclipWake: {
         ...reviewedContext.paperclipWake,
         checkedOutByHarness: true,
@@ -82,7 +82,7 @@ describe("native status wake context provenance", () => {
     };
     const merged = mergeCoalescedContextSnapshot(checkedOut, statusControl);
     expect(merged.paperclipWake).toBe(checkedOut.paperclipWake);
-    expect(merged.paperclipExternalChatExecutionBound).toBeUndefined();
+    expect(merged.orchestratorExternalChatExecutionBound).toBeUndefined();
   });
 
   it.each([
@@ -94,7 +94,7 @@ describe("native status wake context provenance", () => {
     "invalidates prior review binding when coalescence changes admitted scope: %j",
     (incoming) => {
       const merged = mergeCoalescedContextSnapshot(reviewedContext, incoming);
-      expect(merged.paperclipExternalChatExecutionBound).toBeUndefined();
+      expect(merged.orchestratorExternalChatExecutionBound).toBeUndefined();
       expect(merged.paperclipWake).toBeUndefined();
     },
   );
@@ -109,14 +109,14 @@ describe("native status wake context provenance", () => {
         { ...reviewedContext, paperclipWake: orchestratorWake },
         statusControl,
       );
-      expect(merged.paperclipExternalChatExecutionBound).toBeUndefined();
+      expect(merged.orchestratorExternalChatExecutionBound).toBeUndefined();
       expect(merged.paperclipWake).toBeUndefined();
     }
   });
 
   it("never adopts an attestation supplied only by an incoming wake", () => {
     const merged = mergeCoalescedContextSnapshot({}, reviewedContext);
-    expect(merged.paperclipExternalChatExecutionBound).toBeUndefined();
+    expect(merged.orchestratorExternalChatExecutionBound).toBeUndefined();
     expect(merged.paperclipWake).toBeUndefined();
   });
 });

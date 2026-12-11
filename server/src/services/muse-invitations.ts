@@ -38,7 +38,7 @@ export function museInvitationService(db: Db) {
     async create(companyId: string, operatorId: string, input: { name: string; role: string }) {
       if (!await museRunnerBroker(db).enabled()) throw unprocessable("Enable Muse and Orchestrator Runner in experimental settings.");
       const database = db;
-      const lockKey = `paperclip:muse-invitation:${companyId}:${operatorId}`;
+      const lockKey = `orchestrator:muse-invitation:${companyId}:${operatorId}`;
       return withDedicatedDbConnection(db, lockDb => lockDb.transaction(async lock => {
         await lock.execute(sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`);
         // SQL locking also serializes retries on different control-plane replicas.

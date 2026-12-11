@@ -33,7 +33,7 @@ vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", async importOrig
 // Real database, migration, object storage, queue claim, workspace restoration,
 // instruction materialization and result settlement. Only the sandbox transport
 // and provider session are scripted; neither can read the deleted predecessor.
-describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("queued turn after preserving offline enrollment", () => {
+describe.skipIf(!process.env.ORCHESTRATOR_TEST_S3_ENDPOINT)("queued turn after preserving offline enrollment", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>, root: string, bucket: string, s3: S3Client;
   let home: ReturnType<typeof createIsolatedTestHome>;
@@ -43,19 +43,19 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("queued turn after pres
     db = createDb(database.connectionString);
     home = createIsolatedTestHome(); root = await fs.realpath(home.home);
     bucket = `queued-enrollment-${randomUUID()}`;
-    s3 = new S3Client({ endpoint: process.env.PAPERCLIP_TEST_S3_ENDPOINT, region: "us-east-1", forcePathStyle: true });
+    s3 = new S3Client({ endpoint: process.env.ORCHESTRATOR_TEST_S3_ENDPOINT, region: "us-east-1", forcePathStyle: true });
     await s3.send(new CreateBucketCommand({ Bucket: bucket }));
     vi.stubEnv("DATABASE_URL", database.connectionString);
-    vi.stubEnv("PAPERCLIP_HOME", path.join(root, "predecessor"));
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "74".repeat(32));
-    vi.stubEnv("PAPERCLIP_DURABLE_AGENT_FILES", "true");
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "true");
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "false");
-    vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "s3");
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_BUCKET", bucket);
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_REGION", "us-east-1");
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_ENDPOINT", process.env.PAPERCLIP_TEST_S3_ENDPOINT!);
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_FORCE_PATH_STYLE", "true");
+    vi.stubEnv("ORCHESTRATOR_HOME", path.join(root, "predecessor"));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "74".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_DURABLE_AGENT_FILES", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "false");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "s3");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_BUCKET", bucket);
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_REGION", "us-east-1");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_ENDPOINT", process.env.ORCHESTRATOR_TEST_S3_ENDPOINT!);
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_FORCE_PATH_STYLE", "true");
   }, 90_000);
   afterAll(async () => {
     stopTaskDrain();
@@ -94,12 +94,12 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("queued turn after pres
     await db.insert(issues).values({ id: issueId, companyId, title: "Continue saved work", issueNumber: 1, identifier: "QEM-1",
       status: "todo", assigneeAgentId: agentId, responsibleUserId: userId, executionWorkspacePreference: "reuse_existing",
       executionWorkspaceSettings: { mode: "isolated_workspace" } });
-    const oldHome = process.env.PAPERCLIP_HOME!, cwd = path.join(oldHome, "task");
+    const oldHome = process.env.ORCHESTRATOR_HOME!, cwd = path.join(oldHome, "task");
     await fs.mkdir(cwd, { recursive: true }); await fs.writeFile(path.join(cwd, "saved.txt"), "unfinished work before migration");
     const [workspace] = await db.insert(executionWorkspaces).values({ companyId, sourceIssueId: issueId, name: "Saved task",
       mode: "isolated_workspace", strategyType: "project_primary", providerType: "local_fs", cwd }).returning();
     await db.update(issues).set({ executionWorkspaceId: workspace.id }).where(eq(issues.id, issueId));
-    await db.insert(issueWorkProducts).values({ id: workProductId, companyId, issueId, type: "artifact", provider: "paperclip",
+    await db.insert(issueWorkProducts).values({ id: workProductId, companyId, issueId, type: "artifact", provider: "orchestrator",
       title: "Migration fixture evidence", status: "ready_for_review", reviewState: "approved" });
     const predecessor = heartbeatService(db);
     startTaskDrain({});
@@ -116,8 +116,8 @@ describe.skipIf(!process.env.PAPERCLIP_TEST_S3_ENDPOINT)("queued turn after pres
     expect((await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.id, wake.id)))[0]).toEqual(wake);
     await fs.rm(oldHome, { recursive: true });
     await expect(fs.stat(oldHome)).rejects.toMatchObject({ code: "ENOENT" });
-    vi.stubEnv("PAPERCLIP_HOME", path.join(root, "replacement"));
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "false");
+    vi.stubEnv("ORCHESTRATOR_HOME", path.join(root, "replacement"));
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "false");
 
     const remoteCwd = path.join(root, "independent-sandbox"); await fs.mkdir(remoteCwd);
     const exec = promisify(execFile);

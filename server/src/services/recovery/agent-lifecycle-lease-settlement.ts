@@ -30,7 +30,7 @@ export async function settleAgentLifecycleLease(db: Db, record: InProgressRecord
       companyId: agent.companyId, actorType: "system", actorId: "ownership-reconciler",
       action: "agent.lifecycle_lease_reconciled", entityType: "agent", entityId: agent.id, agentId: agent.id,
       details: {
-        schema: "paperclip.agent-lifecycle-lease-settlement.v1", phase: agent.lifecycleState,
+        schema: "orchestrator.agent-lifecycle-lease-settlement.v1", phase: agent.lifecycleState,
         operationId: agent.lifecycleOperation?.id ?? null, proof: context.proof.reason, previousLeaseUntil: released.leaseUntil,
         reconciledAt: context.now.toISOString(),
       },

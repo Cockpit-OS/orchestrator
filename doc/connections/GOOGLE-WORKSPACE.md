@@ -61,7 +61,7 @@ not the user's Google OAuth identity.
 Google's hosted Workspace MCP servers are Developer Preview services. The app
 endpoints remain separate. Orchestrator namespaces actions by service and routes them
 to a closed endpoint registry using the combined grant. It does not create child
-connections or send provider tokens through Paperclip ID.
+connections or send provider tokens through Orchestrator ID.
 
 The catalog reuses the existing reviewed Google mark (`google-people.svg`),
 registered under its own `google-workspace` brand identity. No new artwork is
@@ -162,9 +162,9 @@ available, it uses Orchestrator by default. A small **Use your own Google OAuth 
 link reveals the custom client fields; **Use Orchestrator instead** returns to the
 managed method. The available authentication methods are:
 
-- **Connect with Orchestrator** uses the Paperclip Cloud broker when that exact
+- **Connect with Orchestrator** uses the Orchestrator Cloud broker when that exact
   profile is returned for this enrolled instance by the signed
-  `POST https://my.paperclip.app/v1/connector/instance-status` request. The
+  `POST https://my.orchestrator.app/v1/connector/instance-status` request. The
   anonymous capabilities document is global discovery only and never enables
   an internal-pilot method locally.
 - **Use your own Google OAuth app** uses customer-supplied OAuth credentials and
@@ -216,11 +216,11 @@ whose provider, profile, or exact scope set does not match its closed registry.
 All Orchestrator-managed Google methods use the existing enrolled-instance keys:
 
 ```dotenv
-PAPERCLIP_CLOUD_CONNECTOR_BASE_URL=https://my.paperclip.app
-PAPERCLIP_CLOUD_CONNECTOR_ENVIRONMENT=production
-PAPERCLIP_CLOUD_CONNECTOR_INSTANCE_ID=inst_example
-PAPERCLIP_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY=...
-PAPERCLIP_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY=...
+ORCHESTRATOR_CLOUD_CONNECTOR_BASE_URL=https://my.orchestrator.app
+ORCHESTRATOR_CLOUD_CONNECTOR_ENVIRONMENT=production
+ORCHESTRATOR_CLOUD_CONNECTOR_INSTANCE_ID=inst_example
+ORCHESTRATOR_CLOUD_CONNECTOR_SIGN_PRIVATE_KEY=...
+ORCHESTRATOR_CLOUD_CONNECTOR_SEAL_PRIVATE_KEY=...
 ```
 
 No per-app client secret is stored on the Orchestrator instance for the managed
@@ -233,9 +233,9 @@ delivery path. A self-hosted instance creates its keys during enrollment and
 stores them with owner-only permissions in the instance's ignored secret
 directory. The setup page supplies its authenticated same-origin HTTPS address
 to enrollment, so a normal Tailscale-hosted self-hoster does not need to edit
-`config.json` or set `PAPERCLIP_PUBLIC_URL`; the enrolled origin becomes the
-durable callback binding. The former `PAPERCLIP_ID_CONNECTOR_*` values use an incompatible
-Paperclip ID protocol and are not read aliases. Enroll with Paperclip Cloud and
+`config.json` or set `ORCHESTRATOR_PUBLIC_URL`; the enrolled origin becomes the
+durable callback binding. The former `ORCHESTRATOR_ID_CONNECTOR_*` values use an incompatible
+Orchestrator ID protocol and are not read aliases. Enroll with Orchestrator Cloud and
 reconnect legacy grants before their old access tokens expire.
 
 The gallery requests the broker capability document with a short cache. A

@@ -20,7 +20,7 @@ import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } fro
 
 const catalog = vi.hoisted(() => ({ available: true }));
 vi.mock("../services/tool-access.js", () => ({ toolAccessService: () => ({ listProjectRepositories: async () => ({ repositories: catalog.available ? [{ id: "123", fullName: "team/source", url: "https://github.com/team/source", connections: [] }] : [] }) }) }));
-const externalDatabaseUrl = process.env.PAPERCLIP_TASK_REPOSITORIES_TEST_DATABASE_URL;
+const externalDatabaseUrl = process.env.ORCHESTRATOR_TASK_REPOSITORIES_TEST_DATABASE_URL;
 if (externalDatabaseUrl && new URL(externalDatabaseUrl).pathname !== "/remote_workspace_repositories_test") {
   throw new Error("Remote repository tests require the disposable remote_workspace_repositories_test database");
 }
@@ -31,7 +31,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
   let companyId: string, issueId: string, workspaceId: string, agentId: string, cwd: string;
   const actor = { type: "board" as const, source: "local_implicit" as const, userId: "local-board" };
   beforeAll(async () => {
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     if (externalDatabaseUrl) await applyPendingMigrations(externalDatabaseUrl);
     temporary = externalDatabaseUrl ? { connectionString: externalDatabaseUrl,
       cleanup: () => closeRegisteredClients(externalDatabaseUrl) }
@@ -58,7 +58,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     await db.insert(issues).values({ id: taskId, companyId, title: "Remote repositories" });
     await db.insert(executionWorkspaces).values({ id: remoteWorkspaceId, companyId, sourceIssueId: taskId,
       name: "Remote task", cwd: remoteCwd, mode: "isolated_workspace", strategyType: "project_primary", providerType: "cloud_sandbox",
-      metadata: { remoteWorkspace: { schema: "paperclip.remote-workspace.v1", epoch: 1, snapshotId: null,
+      metadata: { remoteWorkspace: { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId: null,
         source: { kind: "empty" }, writerRunId: runId, dirty: true,
         location: { leaseId, environmentId, providerLeaseId: "remote-allocation", remoteCwd } } } });
     await db.update(issues).set({ executionWorkspaceId: remoteWorkspaceId }).where(eq(issues.id, taskId));
@@ -147,11 +147,11 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
         const snapshots = await readManagedWorkspaceRepositories(taskRoot);
         try { expect(snapshots.map(repo => repo.path)).toEqual([readyIntent.repository.relativePath]); }
         finally { await Promise.all(snapshots.map(repo => disposeGitWorkspaceSnapshot(repo.snapshot))); }
-        expect((await readdir(path.join(taskRoot, ".paperclip-runtime", "repository-staging"))).filter(name => name.includes(".clone-")).length).toBe(1);
+        expect((await readdir(path.join(taskRoot, ".orchestrator-runtime", "repository-staging"))).filter(name => name.includes(".clone-")).length).toBe(1);
         expect((await exec(realGit, ["-C", taskRoot, "status", "--porcelain", "--untracked-files=all"])).stdout.trim()).toBe("?? report.txt");
         await exec(realGit, ["-C", taskRoot, "add", "."]);
         expect((await exec(realGit, ["-C", taskRoot, "diff", "--cached", "--name-only"])).stdout.trim()).toBe("report.txt");
-        const baseline = await captureDirectorySnapshot(taskRoot, { exclude: [".paperclip-runtime"] });
+        const baseline = await captureDirectorySnapshot(taskRoot, { exclude: [".orchestrator-runtime"] });
         try { expect([...baseline.entries].some(([entry]) => entry.includes("repository-staging") || entry.includes(".clone-"))).toBe(false); }
         finally { await disposeDirectorySnapshot(baseline); }
       } finally {
@@ -161,7 +161,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
       }
       for (const prepared of results) expect(prepared).toEqual([expect.objectContaining({ id: intent.operationId, pinnedCommit: pin })]);
       expect(await readFile(path.join(checkout, "source.txt"), "utf8")).toBe("original source\n");
-      expect(JSON.parse(await readFile(path.join(checkout, ".git", "paperclip-workspace-owner.json"), "utf8")))
+      expect(JSON.parse(await readFile(path.join(checkout, ".git", "orchestrator-workspace-owner.json"), "utf8")))
         .toMatchObject({ repositoryId: intent.operationId, pinnedCommit: pin });
       expect((await db.select().from(executionWorkspaceRepositories).where(eq(executionWorkspaceRepositories.id, intent.operationId)))[0])
         .toMatchObject({ state: "ready", pinnedCommit: pin, failureCode: null });
@@ -218,7 +218,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
       await expect(service.request({ companyId, issueId: task.id, actor, request: { repository, ref: "main", requestKey: "missing-ref" } }))
         .resolves.toMatchObject({ operationId: intent.operationId });
       // An admission that listed the receipt before the correction must use the corrected ref.
-      const stagingIgnore = path.join(taskRoot, ".paperclip-runtime", "repository-staging", ".gitignore");
+      const stagingIgnore = path.join(taskRoot, ".orchestrator-runtime", "repository-staging", ".gitignore");
       await rm(stagingIgnore, { force: true });
       let releaseLock!: () => void;
       const lockHeld = new Promise<void>(resolve => { releaseLock = resolve; });
@@ -275,9 +275,9 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     try {
       const taskRoot = path.join(root, "task"), outside = path.join(root, "outside");
       await mkdir(taskRoot); await mkdir(outside);
-      if (unsafeEntry === "parent") await symlink(outside, path.join(taskRoot, ".paperclip-runtime"));
+      if (unsafeEntry === "parent") await symlink(outside, path.join(taskRoot, ".orchestrator-runtime"));
       else {
-        const staging = path.join(taskRoot, ".paperclip-runtime", "repository-staging");
+        const staging = path.join(taskRoot, ".orchestrator-runtime", "repository-staging");
         await mkdir(staging, { recursive: true });
         await symlink(outside, path.join(staging, ".gitignore"));
       }
@@ -335,7 +335,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     expect(prepared[0].pinnedCommit).toBe(commit);
     expect(await readFile(path.join(checkout, "source.txt"), "utf8")).toBe("uncommitted work\n");
     if (process.platform !== "win32") {
-      const receiptPath = path.join(checkout, ".git", "paperclip-workspace-owner.json");
+      const receiptPath = path.join(checkout, ".git", "orchestrator-workspace-owner.json");
       await rm(receiptPath, { force: true });
       await promisify(execFileCallback)("mkfifo", [receiptPath]);
       let deadline: ReturnType<typeof setTimeout> | undefined;
@@ -360,12 +360,12 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     const intent = await service.request({ companyId, issueId: secondIssue.id, actor, request: { repository: { kind: "catalog", id: "123" }, requestKey: "shared-second" } });
     const admission = { companyId, issueId: secondIssue.id, workspaceId: secondWorkspace.id, cwd, agentId: secondAgent.id, runId: randomUUID(), responsibleUserId: null };
     const [original] = await db.select().from(executionWorkspaceRepositories).where(eq(executionWorkspaceRepositories.executionWorkspaceId, workspaceId));
-    await writeFile(path.join(cwd, original.relativePath, ".git", "paperclip-workspace-owner.json"),
+    await writeFile(path.join(cwd, original.relativePath, ".git", "orchestrator-workspace-owner.json"),
       JSON.stringify({ version: 1, repositoryId: original.id, pinnedCommit: original.pinnedCommit }));
     const prepared = await prepareForAdmission(admission);
     expect(prepared[0]).toMatchObject({ id: intent.operationId, cwd: path.join(await realpath(cwd), original.relativePath), pinnedCommit: original.pinnedCommit });
     expect(await readFile(path.join(prepared[0].cwd, "source.txt"), "utf8")).toBe("uncommitted work\n");
-    expect(JSON.parse(await readFile(path.join(prepared[0].cwd, ".git", "paperclip-workspace-owner.json"), "utf8")))
+    expect(JSON.parse(await readFile(path.join(prepared[0].cwd, ".git", "orchestrator-workspace-owner.json"), "utf8")))
       .toMatchObject({ repositoryId: intent.operationId, pinnedCommit: original.pinnedCommit });
     const [differentRefWorkspace] = await db.insert(executionWorkspaces).values({ companyId, name: "Conflicting ref", cwd, mode: "shared_workspace", strategyType: "operator_directory" }).returning();
     const [differentRefIssue] = await db.insert(issues).values({ companyId, title: "Different ref", executionWorkspaceId: differentRefWorkspace.id }).returning();

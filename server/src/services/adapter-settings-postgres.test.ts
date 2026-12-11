@@ -30,14 +30,14 @@ import { errorHandler } from "../middleware/error-handler.js";
 import { resolveNewAgentRunnerForCompany } from "./agent-runner-selection.js";
 import * as activities from "./activity-log.js";
 
-const externalDatabaseUrl = process.env.PAPERCLIP_ADAPTER_SETTINGS_TEST_DATABASE_URL;
+const externalDatabaseUrl = process.env.ORCHESTRATOR_ADAPTER_SETTINGS_TEST_DATABASE_URL;
 const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("durable managed adapter settings", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: Db;
   let peer: Db;
   let directory: string;
-  const managed = { runtimeEnv: { PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN: "synthetic-test-token" } };
+  const managed = { runtimeEnv: { ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN: "synthetic-test-token" } };
   const service = () => adapterSettingsService(db, managed);
 
   beforeAll(async () => {
@@ -59,7 +59,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     legacy.extraTypes = [];
     legacy.get.mockClear();
     legacy.set.mockClear();
-    vi.stubEnv("PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN", "synthetic-test-token");
+    vi.stubEnv("ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN", "synthetic-test-token");
   });
   afterEach(async () => {
     vi.restoreAllMocks();
@@ -121,7 +121,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
   });
 
   it("imports legacy choices once before admission and ignores stale files after the DB record exists", async () => {
-    const runtimeEnv = { ...managed.runtimeEnv, PAPERCLIP_HOME: directory };
+    const runtimeEnv = { ...managed.runtimeEnv, ORCHESTRATOR_HOME: directory };
     const file = path.join(directory, "adapter-settings.json");
     await fs.writeFile(file, JSON.stringify({ disabledTypes: ["codex_local", "future_adapter"] }));
     const results = await Promise.all([
@@ -137,7 +137,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
   });
 
   it("uses defaults only for an absent legacy file and rejects malformed or oversized input", async () => {
-    const runtimeEnv = { ...managed.runtimeEnv, PAPERCLIP_HOME: directory };
+    const runtimeEnv = { ...managed.runtimeEnv, ORCHESTRATOR_HOME: directory };
     const file = path.join(directory, "adapter-settings.json");
     await fs.writeFile(file, JSON.stringify({ disabledTypes: [42] }));
     await expect(initializeAdapterSettings(db, { runtimeEnv })).rejects.toThrow("Persisted adapter settings are invalid");
@@ -169,7 +169,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
 
   it("applies operator restrictions without rewriting saved choices", async () => {
     await service().setDisabled("codex_local", true);
-    const env = { ...managed.runtimeEnv, PAPERCLIP_ADAPTERS: JSON.stringify([{ adapterType: "codex_local", enabled: true }]) };
+    const env = { ...managed.runtimeEnv, ORCHESTRATOR_ADAPTERS: JSON.stringify([{ adapterType: "codex_local", enabled: true }]) };
     const overlay = adapterSettingsService(peer, { runtimeEnv: env });
     expect(await overlay.getDisabledTypes()).toEqual(["claude_local", "paperclip_runner"]);
     expect(await overlay.inspectStored()).toEqual(await service().inspectStored());
@@ -216,7 +216,7 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     }
     await adapterSettingsService(peer, managed).setDisabled("cursor_cloud", true);
     const stored = await service().inspectStored();
-    vi.stubEnv("PAPERCLIP_ADAPTERS", JSON.stringify([
+    vi.stubEnv("ORCHESTRATOR_ADAPTERS", JSON.stringify([
       { adapterType: "cursor_cloud", enabled: true }, { adapterType: "paperclip_runner", enabled: true },
     ]));
     await admitted(); // Operator allowlist supersedes, rather than unions, saved disables.
@@ -228,13 +228,13 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
       [{ adapterType: "cursor_cloud", enabled: false }, { adapterType: "paperclip_runner", enabled: true }],
       [{ adapterType: "cursor_cloud", enabled: true }, { adapterType: "paperclip_runner", enabled: false }],
     ]) {
-      vi.stubEnv("PAPERCLIP_ADAPTERS", JSON.stringify(declaration));
+      vi.stubEnv("ORCHESTRATOR_ADAPTERS", JSON.stringify(declaration));
       await denied();
       await denied(saved);
     }
-    vi.stubEnv("PAPERCLIP_ADAPTERS", "invalid operator declaration");
+    vi.stubEnv("ORCHESTRATOR_ADAPTERS", "invalid operator declaration");
     await expect(resolveNewAgentRunnerForCompany(db, "company", draft)).rejects.toThrow();
-    vi.stubEnv("PAPERCLIP_ADAPTERS", undefined);
+    vi.stubEnv("ORCHESTRATOR_ADAPTERS", undefined);
     await denied(); // Removing the overlay restores the saved choice.
     expect(await service().inspectStored()).toEqual(stored);
     expect(legacy.get).not.toHaveBeenCalled();

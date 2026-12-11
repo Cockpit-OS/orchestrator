@@ -81,17 +81,17 @@ async function sweep() {
 describe("native run that failed before its first coordinator claim", () => {
   useWorkspaceRecoveryFixture(targets);
   // A published remote workspace: the shape staging persists and restores.
-  const priorEnv = { databaseUrl: process.env.DATABASE_URL, masterKey: process.env.PAPERCLIP_SECRETS_MASTER_KEY };
+  const priorEnv = { databaseUrl: process.env.DATABASE_URL, masterKey: process.env.ORCHESTRATOR_SECRETS_MASTER_KEY };
   beforeEach(() => {
     const local = storageBackend.getStorageService();
     vi.spyOn(storageBackend, "getStorageService").mockReturnValue({ ...local, provider: "s3" });
-    process.env.DATABASE_URL = connectionString; process.env.PAPERCLIP_SECRETS_MASTER_KEY = "63".repeat(32);
+    process.env.DATABASE_URL = connectionString; process.env.ORCHESTRATOR_SECRETS_MASTER_KEY = "63".repeat(32);
   });
   afterEach(() => {
     vi.restoreAllMocks();
     if (priorEnv.databaseUrl === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = priorEnv.databaseUrl;
-    if (priorEnv.masterKey === undefined) delete process.env.PAPERCLIP_SECRETS_MASTER_KEY;
-    else process.env.PAPERCLIP_SECRETS_MASTER_KEY = priorEnv.masterKey;
+    if (priorEnv.masterKey === undefined) delete process.env.ORCHESTRATOR_SECRETS_MASTER_KEY;
+    else process.env.ORCHESTRATOR_SECRETS_MASTER_KEY = priorEnv.masterKey;
   });
 
   it("continues automatically exactly once after its saved work is recovered", async () => {
@@ -147,7 +147,7 @@ describe("native run that failed before its first coordinator claim", () => {
         agentId: f.agentId, eventType: "turn.started", stream: "system", level: "info", payload: {} });
       if (gate === "tool_call") await appendHeartbeatRunEvent(db, { companyId: f.companyId, runId: f.runId,
         agentId: f.agentId, eventType: "tool.execution.started", stream: "system", level: "info",
-        payload: { name: "paperclip_create_issue", executionId: randomUUID() } });
+        payload: { name: "orchestrator_create_issue", executionId: randomUUID() } });
       if (gate === "uncertain_side_effect") {
         const current = await run(f.runId);
         await db.update(heartbeatRuns).set({ resultJson: { ...current.resultJson,

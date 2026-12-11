@@ -16,10 +16,10 @@ async function asset(files: Record<string, string | Buffer>): Promise<NativeRunt
     manifestFiles.push({ path, sha256: hash(content), mode: 0o444, size: Buffer.byteLength(content) });
   }
   const totalBytes = manifestFiles.reduce((sum, file) => sum + file.size, 0); const digest = hash(JSON.stringify(manifestFiles));
-  return { schema: "paperclip.runtime-asset.v1", rootPath: root, digest, manifestDigest: hash(`${JSON.stringify({ schema: "paperclip.runtime-asset-manifest.v1", digest, fileCount: manifestFiles.length, totalBytes, files: manifestFiles })}\n`), fileCount: manifestFiles.length, totalBytes };
+  return { schema: "orchestrator.runtime-asset.v1", rootPath: root, digest, manifestDigest: hash(`${JSON.stringify({ schema: "orchestrator.runtime-asset-manifest.v1", digest, fileCount: manifestFiles.length, totalBytes, files: manifestFiles })}\n`), fileCount: manifestFiles.length, totalBytes };
 }
 function context(bundle: NativeRuntimeAssetReference, skills: NativeRuntimeContextSnapshot["skills"] = []): NativeRuntimeContextSnapshot {
-  return { prompt: { revision: "test", text: "Paperclip policy.", digest: hash("Paperclip policy.") }, instructions: { entryPath: "AGENTS.md", bundle }, skills, mcp: { assignmentSetId: "set", digest: hash("set"), bindingId: "binding" }, aggregateDigest: hash("context") };
+  return { prompt: { revision: "test", text: "Orchestrator policy.", digest: hash("Orchestrator policy.") }, instructions: { entryPath: "AGENTS.md", bundle }, skills, mcp: { assignmentSetId: "set", digest: hash("set"), bindingId: "binding" }, aggregateDigest: hash("context") };
 }
 
 describe("Cursor Cloud immutable inline assets", () => {

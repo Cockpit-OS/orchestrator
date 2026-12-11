@@ -85,7 +85,7 @@ export function projectRoutes(db: Db) {
   const externalObjectsSvc = externalObjectService(db, {
     enabled: async () => (await instanceSettings.getExperimental()).enableExternalObjects === true,
   });
-  const strictSecretsMode = process.env.PAPERCLIP_SECRETS_STRICT_MODE === "true";
+  const strictSecretsMode = process.env.ORCHESTRATOR_SECRETS_STRICT_MODE === "true";
   const environmentsSvc = environmentService(db);
 
   /**
@@ -384,7 +384,7 @@ export function projectRoutes(db: Db) {
     };
 
     const { workspace, repositoryIds, repositoryUrls, idempotencyKey, ...projectData } = req.body as CreateProjectPayload & { idempotencyKey?: string; repositoryUrls?: string[] };
-    const receiptOnly = req.get("X-Paperclip-Receipt-Only") === "true";
+    const receiptOnly = req.get("X-Orchestrator-Receipt-Only") === "true";
     if (receiptOnly && !idempotencyKey) throw unprocessable("Project receipt recovery requires an idempotency key");
     projectData.privacyOwnerUserId = req.actor.type === "board" ? req.actor.userId ?? null : req.actor.type === "agent" ? req.actor.onBehalfOfUserId ?? null : null;
     const runContext = req.actor.type === "agent" && req.actor.source === "agent_jwt" && req.actor.runId
@@ -429,7 +429,7 @@ export function projectRoutes(db: Db) {
           try {
             const execution = parseNativeExecutionInput(current.run.runnerProfileJson?.nativeExecutionInput);
             const broker = museExternalAgents(db);
-            if (current.run.runtimeMode !== "native" || execution.schema !== "paperclip.native-execution-input.v8"
+            if (current.run.runtimeMode !== "native" || execution.schema !== "orchestrator.native-execution-input.v8"
               || execution.binding.companyId !== actorCompanyId || execution.binding.agentId !== agentId
               || execution.binding.runId !== runId || execution.binding.issueId !== current.issue.id
               || await broker.authorizingUserIdForBinding(execution.provider.binding) !== authorizingUserId) {

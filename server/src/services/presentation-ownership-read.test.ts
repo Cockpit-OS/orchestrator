@@ -14,7 +14,7 @@ import { createDeliveryWorkCoordinator } from "./delivery-work-coordinator.js";
 
 import { resolveExternalTestDatabaseUrl } from "../__tests__/helpers/external-test-database.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_PRESENTATION_READ_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_PRESENTATION_READ_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 describe.skipIf(!support.supported)("presentation and ownership PostgreSQL read projections", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
@@ -146,7 +146,7 @@ describe.skipIf(!support.supported)("presentation and ownership PostgreSQL read 
     const f = await fixture({ id, runtimeMode: "native", status: "running", finishedAt: null,
       contextSnapshot: { source: "internal", prompt: payload, paperclipWake: { prompt: payload } } }, identity);
     const [contract] = await db.insert(completionContracts).values({ companyId: f.companyId, issueId: f.issueId,
-      revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "standard",
+      revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "test", objective: "Finish the fixture task", criteria: [] },
       canonicalSha256: "read-fixture-contract", createdByActorType: "system", createdByActorId: "test" }).returning();
@@ -162,7 +162,7 @@ describe.skipIf(!support.supported)("presentation and ownership PostgreSQL read 
     await db.insert(heartbeatRunEvents).values({ companyId: f.companyId, runId: f.run.id, agentId: f.agentId,
       seq: 1_000_000, eventType: "item.completed", payload: { prpEvent: { turnId: "reply-turn", sourceEventId: "fixture-final-answer",
         payload: { kind: "agentMessage", channel: "final", text: reply } } } });
-    await port.completeRun({ result: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "done",
+    await port.completeRun({ result: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done",
       summary: "The accepted summary differs from its final answer.", completionClaim: { contractRevision: "test",
         objectiveSatisfied: true, criteria: [], remainingWork: [] }, evidence: [], verification: [], attentionRequests: [], artifacts: [] },
       terminal: { schema: "paperclip.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed", reportedWorkDisposition: "done" },
@@ -273,7 +273,7 @@ describe.skipIf(!support.supported)("presentation and ownership PostgreSQL read 
       expect(roots).toHaveLength(lane === "discovery and worker" ? 2 : 1);
       for (const root of roots) {
         expect(root.parentSpanContext).toBeUndefined();
-        expect(root.attributes).toEqual({ "paperclip.task.run.run_id": createHash("sha256").update(f.run.id).digest("hex").slice(0, 12) });
+        expect(root.attributes).toEqual({ "orchestrator.task.run.run_id": createHash("sha256").update(f.run.id).digest("hex").slice(0, 12) });
       }
       const root = roots.at(-1)!;
       for (const name of ["response.transaction", "response.transaction.entry"]) {

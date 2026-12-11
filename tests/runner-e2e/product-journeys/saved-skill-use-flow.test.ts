@@ -71,7 +71,7 @@ async function setup(change: (kind: string, row: any) => any = (_kind, row) => r
       if (route === "/api/heartbeat-runs/run") return change("run", { id: "run", companyId: "company", agentId: "agent", issueId: "issue",
         status: "succeeded", runtimeMode: "native", nativePhase: "committed", resultJson: null,
         runnerInstanceId: "instance", nativeSessionId: "session",
-        contextSnapshot: { paperclipEnvironment: { id: "environment" }, skillSelectionSnapshot: true, skillVersions: { [skill.key]: "version" } },
+        contextSnapshot: { orchestratorEnvironment: { id: "environment" }, skillSelectionSnapshot: true, skillVersions: { [skill.key]: "version" } },
         runnerProfileJson: { nativeExecutionInput: { provider: { kind: "opencode", model: "model" },
           runtimeContext: { skills: [{ key: skill.key, versionId: "version", runtimeName: `${fixture.slug}--0123456789` }] } } } });
       if (route.startsWith("/api/heartbeat-runs/run/events?")) {
@@ -107,7 +107,7 @@ async function setup(change: (kind: string, row: any) => any = (_kind, row) => r
             const result = { skill: skill.key, versionId: skill.currentVersionId, path: "SKILL.md", text: fixture.markdown,
               sha256: createHash("sha256").update(fixture.markdown).digest("hex"), byteSize: Buffer.byteLength(fixture.markdown), nextOffset: null };
             const output = JSON.stringify({ type: "inputText", text: JSON.stringify(change("assigned-read", result)) });
-            Object.assign(p.payload, { name: "paperclip_read_assigned_skill", operation: "unknown", readOnly: true, target: null,
+            Object.assign(p.payload, { name: "orchestrator_read_assigned_skill", operation: "unknown", readOnly: true, target: null,
               output: status === "completed" ? output : "", outputBytes: status === "completed" ? Buffer.byteLength(output) : 0 });
           }
           return change("event", { runId: "run", companyId: "company", agentId: "agent", seq: i + 1, eventType: p.eventType,

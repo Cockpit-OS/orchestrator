@@ -86,8 +86,8 @@ async function createGitRepo() {
   const repoRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-accepted-plan-repo-"));
   await runGit(repoRoot, ["init"]);
   await runGit(repoRoot, ["checkout", "-B", "master"]);
-  await runGit(repoRoot, ["config", "user.email", "paperclip-test@example.com"]);
-  await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
+  await runGit(repoRoot, ["config", "user.email", "orchestrator-test@example.com"]);
+  await runGit(repoRoot, ["config", "user.name", "Orchestrator Test"]);
   await writeFile(path.join(repoRoot, "README.md"), "accepted plan workspace refresh\n");
   await runGit(repoRoot, ["add", "README.md"]);
   await runGit(repoRoot, ["commit", "-m", "initial"]);
@@ -862,8 +862,8 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
       otherActiveClaimIssueId: otherPlanningIssueId,
       otherActiveClaimIdentifier: "PAP-9302",
     }));
-    expect(adapterInput.context.paperclipTaskMarkdown).toContain("Make the plan only.");
-    expect(adapterInput.context.paperclipTaskMarkdown).not.toContain("Create child issues from the approved plan only");
+    expect(adapterInput.context.orchestratorTaskMarkdown).toContain("Make the plan only.");
+    expect(adapterInput.context.orchestratorTaskMarkdown).not.toContain("Create child issues from the approved plan only");
   }, 20_000);
 
   it("guards cross-issue accepted-plan retries even when the waking issue is standard work mode", async () => {
@@ -1024,8 +1024,8 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
       otherActiveClaimIssueId: otherPlanningIssueId,
       otherActiveClaimIdentifier: "PAP-9402",
     }));
-    expect(adapterInput.context.paperclipTaskMarkdown).toContain("Issue: \"PAP-9401\"");
-    expect(adapterInput.context.paperclipTaskMarkdown).not.toContain("Create child issues from the approved plan only");
+    expect(adapterInput.context.orchestratorTaskMarkdown).toContain("Issue: \"PAP-9401\"");
+    expect(adapterInput.context.orchestratorTaskMarkdown).not.toContain("Create child issues from the approved plan only");
   }, 20_000);
 
   it("preserves accepted-plan instructions but replaces a pre-identity session when the wake issue owns the in-flight claim", async () => {
@@ -1162,7 +1162,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
     // The old process predates identity injection and must be replaced.
     expect(adapterInput.runtime.sessionId).toBeNull();
     expect(adapterInput.context.acceptedPlanWakeRouting).toBeUndefined();
-    expect(adapterInput.context.paperclipTaskMarkdown).toContain(
+    expect(adapterInput.context.orchestratorTaskMarkdown).toContain(
       "Implement the accepted plan on this issue when the work is small and cohesive.",
     );
   }, 20_000);

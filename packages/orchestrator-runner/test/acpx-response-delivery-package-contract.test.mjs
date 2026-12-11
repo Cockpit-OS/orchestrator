@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
-const acpxRoot = process.env.PAPERCLIP_TEST_ACPX_PACKAGE_ROOT ?? dirname(require.resolve("acpx/package.json"));
+const acpxRoot = process.env.ORCHESTRATOR_TEST_ACPX_PACKAGE_ROOT ?? dirname(require.resolve("acpx/package.json"));
 const { k: AcpClient } = await import(pathToFileURL(join(acpxRoot, "dist/live-checkpoint-BSIrfgVo.js")));
 const deferred = () => Promise.withResolvers();
 const nextTick = () => new Promise(resolve => setImmediate(resolve));
@@ -93,7 +93,7 @@ for (const mode of ["extension", "permission", "elicitation"]) {
     });
     try {
       await client.start(); await client.createSession();
-      const result = await client.prompt("session", mode, undefined, async (_params, context) => { remember(context); return { action: "accept", content: { name: "Paperclip" } }; });
+      const result = await client.prompt("session", mode, undefined, async (_params, context) => { remember(context); return { action: "accept", content: { name: "Orchestrator" } }; });
       assert.equal(result.stopReason, "end_turn"); assert.equal(seen, 1); await delivery;
     } finally { await client.close(); await rm(cwd, { recursive: true, force: true }); }
   });

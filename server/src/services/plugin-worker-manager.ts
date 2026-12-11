@@ -599,7 +599,7 @@ export interface LoginPtyOpenInput {
   loginCommandKey: LoginCommandKey;
   /**
    * The server-controlled, validated session home. The shape is exact:
-   * `/tmp/paperclip-adapter-login/<uuid>`.
+   * `/tmp/orchestrator-adapter-login/<uuid>`.
    */
   sessionHome: string;
 }
@@ -1077,7 +1077,7 @@ export function createPluginWorkerHandle(
   // A proactive plugin (e.g. the chat gateway) does company-scoped work from
   // its own timers/loops — not inside a host-issued top-level invocation
   // (onEvent/performAction/executeTool/configChanged). Those worker→host calls
-  // carry no `paperclipInvocationId`, so the governed-access gate
+  // carry no `orchestratorInvocationId`, so the governed-access gate
   // (host-client-factory.ts) rejects any company-scoped request with
   // "company context is required" (regression class from #9557). The host
   // authorizes a bounded set of companies — the plugin's configured companies,
@@ -1394,7 +1394,7 @@ export function createPluginWorkerHandle(
   // Complete mediation: the host and the worker share one stdio pipe, and the
   // worker process sees every active invocation id. So the host cannot prove
   // which concurrent invocation produced a notification, and it must NOT treat
-  // the worker-supplied `paperclipInvocationId` alone as proof of origin. The
+  // the worker-supplied `orchestratorInvocationId` alone as proof of origin. The
   // host validates the exact company scope instead: it delivers only while every
   // active execute route on this worker belongs to ONE company. When a second
   // company's execute overlaps, the host fails closed — it latches the active
@@ -1404,7 +1404,7 @@ export function createPluginWorkerHandle(
   // stream pauses while two companies overlap.
   function routeExecuteLogNotification(notification: JsonRpcNotification): void {
     const invocationId = readNonEmptyString(
-      (notification as { paperclipInvocationId?: unknown }).paperclipInvocationId,
+      (notification as { orchestratorInvocationId?: unknown }).orchestratorInvocationId,
     );
     const params = isRecord(notification.params) ? notification.params : {};
     const stream = params.stream;
@@ -2829,7 +2829,7 @@ export function createPluginWorkerHandle(
 
   function contextForWorkerMessage(message: JsonRpcRequest | JsonRpcNotification): WorkerHostCallContext {
     const invocationId = readNonEmptyString(
-      (message as { paperclipInvocationId?: unknown }).paperclipInvocationId,
+      (message as { orchestratorInvocationId?: unknown }).orchestratorInvocationId,
     );
     if (!invocationId) {
       // No host-issued invocation is being echoed. This is a genuinely
@@ -2861,7 +2861,7 @@ export function createPluginWorkerHandle(
   async function handleWorkerRequest(request: JsonRpcRequest): Promise<void> {
     const done = beginIdleTrackedWork();
     activeHostHandlers++;
-    const invocationId = readNonEmptyString((request as { paperclipInvocationId?: unknown }).paperclipInvocationId);
+    const invocationId = readNonEmptyString((request as { orchestratorInvocationId?: unknown }).orchestratorInvocationId);
     const startupId = invocationId ? activeInvocations.get(invocationId)?.startupContextId : undefined;
     let complete = () => {}, pending: Promise<void> | undefined;
     if (startupId) {
@@ -3071,7 +3071,7 @@ export function createPluginWorkerHandle(
       ...options.env,
       PATH: process.env.PATH ?? "",
       NODE_PATH: process.env.NODE_PATH ?? "",
-      PAPERCLIP_PLUGIN_ID: pluginId,
+      ORCHESTRATOR_PLUGIN_ID: pluginId,
       NODE_ENV: process.env.NODE_ENV ?? "production",
       TZ: process.env.TZ ?? "UTC",
     };
@@ -3709,7 +3709,7 @@ export function createPluginWorkerHandle(
       try {
         const request = {
           ...createRequest(method, params, id),
-          ...(invocation ? { paperclipInvocation: invocation } : {}),
+          ...(invocation ? { orchestratorInvocation: invocation } : {}),
         };
         sendMessage(request);
       } catch (err) {
@@ -3883,7 +3883,7 @@ export function createPluginWorkerHandle(
           jsonrpc: JSONRPC_VERSION,
           method,
           params,
-          ...(invocation ? { paperclipInvocation: invocation } : {}),
+          ...(invocation ? { orchestratorInvocation: invocation } : {}),
         });
       } catch {
         clearInvocation(invocation);

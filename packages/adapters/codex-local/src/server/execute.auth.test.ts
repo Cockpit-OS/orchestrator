@@ -28,7 +28,7 @@ describe("codex managed-home auth fail-fast", () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-failfast-"));
     cleanupDirs.push(root);
 
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const emptySharedHome = path.join(root, "shared-codex-home");
     const workspaceDir = path.join(root, "workspace");
     // A managed per-agent home with no credentials seeded into it.
@@ -46,8 +46,8 @@ describe("codex managed-home auth fail-fast", () => {
     await fs.mkdir(workspaceDir, { recursive: true });
 
     // Source home has no auth.json, so nothing is symlinked into the managed home.
-    vi.stubEnv("PAPERCLIP_HOME", orchestratorHome);
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
+    vi.stubEnv("ORCHESTRATOR_HOME", orchestratorHome);
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "default");
     vi.stubEnv("CODEX_HOME", emptySharedHome);
 
     await expect(
@@ -100,7 +100,7 @@ describe("codex sandbox-target credential gate", () => {
   async function makeCredentiallessManagedHome() {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-sandbox-gate-"));
     cleanupDirs.push(root);
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const emptySharedHome = path.join(root, "shared-codex-home");
     await fs.mkdir(emptySharedHome, { recursive: true });
     const managedAgentHome = path.join(
@@ -114,8 +114,8 @@ describe("codex sandbox-target credential gate", () => {
       "codex-home",
     );
     const env = {
-      PAPERCLIP_HOME: orchestratorHome,
-      PAPERCLIP_INSTANCE_ID: "default",
+      ORCHESTRATOR_HOME: orchestratorHome,
+      ORCHESTRATOR_INSTANCE_ID: "default",
       CODEX_HOME: emptySharedHome,
     } as NodeJS.ProcessEnv;
     return { env, managedAgentHome };

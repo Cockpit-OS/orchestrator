@@ -37,7 +37,7 @@ describe.skipIf(!support.supported)("external skill packages", () => {
   let db: ReturnType<typeof createDb>;
   let home: string;
   let storage: storageModule.StorageService;
-  const previousHome = process.env.PAPERCLIP_HOME;
+  const previousHome = process.env.ORCHESTRATOR_HOME;
   const files: CompanySkillVersionFileInventoryEntry[] = [
     { path: "skills/one/SKILL.md", kind: "skill", content: "---\nname: one\ndescription: Test one\n---\nUse ../../shared/run.sh\n" },
     { path: "skills/two/SKILL.md", kind: "skill", content: "---\nname: two\ndescription: Test two\n---\nUse ../../shared/run.sh\n" },
@@ -49,13 +49,13 @@ describe.skipIf(!support.supported)("external skill packages", () => {
     database = await startEmbeddedPostgresTestDatabase("skill-packages-");
     db = createDb(database.connectionString, { maxConnections: 1 });
     home = await fs.mkdtemp(path.join(os.tmpdir(), "skill-packages-"));
-    process.env.PAPERCLIP_HOME = home;
+    process.env.ORCHESTRATOR_HOME = home;
     storage = createStorageService(createLocalDiskStorageProvider(path.join(home, "objects")));
   });
   afterEach(() => vi.restoreAllMocks());
   afterAll(async () => {
-    if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = previousHome;
+    if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = previousHome;
     await db?.$client.end({ timeout: 1 });
     await database?.cleanup();
     if (home) await fs.rm(home, { recursive: true, force: true });
@@ -165,7 +165,7 @@ describe.skipIf(!support.supported)("external skill packages", () => {
     publishing = false;
     const saved = await f.service.getVersion(f.companyId, fork.id, fork.currentVersionId!);
     expect(saved!.fileInventory).toEqual(expect.arrayContaining([
-      expect.objectContaining({ path: ".paperclip-repository/shared/run.sh", content: files[2]!.content }),
+      expect.objectContaining({ path: ".orchestrator-repository/shared/run.sh", content: files[2]!.content }),
     ]));
   }, 15_000);
 
@@ -564,7 +564,7 @@ describe.skipIf(!support.supported)("external skill packages", () => {
   it("repairs a same-size cached edit and restores old versions without upstream access", async () => {
     const f = await fixture();
     const entries = await f.resolve();
-    const target = path.join(entries[0]!.source, ".paperclip-repository/shared/run.sh");
+    const target = path.join(entries[0]!.source, ".orchestrator-repository/shared/run.sh");
     const stat = await fs.stat(target);
     await fs.chmod(target, 0o755);
     await fs.writeFile(target, "#!/bin/sh\necho modified\n");

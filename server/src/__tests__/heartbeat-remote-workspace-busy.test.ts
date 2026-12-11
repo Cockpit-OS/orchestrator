@@ -24,11 +24,11 @@ describe.skipIf(!support.supported)("inherited remote workspace heartbeat wait",
     home = await mkdtemp(join(tmpdir(), "heartbeat-remote-workspace-busy-"));
     database = await startEmbeddedPostgresTestDatabase("heartbeat-remote-workspace-busy-");
     db = createDb(database.connectionString);
-    vi.stubEnv("PAPERCLIP_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
     vi.stubEnv("DATABASE_URL", database.connectionString);
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "71".repeat(32));
-    vi.stubEnv("PAPERCLIP_STORAGE_PROVIDER", "s3");
-    vi.stubEnv("PAPERCLIP_STORAGE_S3_BUCKET", "unused-reservation-fixture");
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "71".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_STORAGE_PROVIDER", "s3");
+    vi.stubEnv("ORCHESTRATOR_STORAGE_S3_BUCKET", "unused-reservation-fixture");
     await instanceSettingsService(db).updateExperimental({ enableIsolatedWorkspaces: true });
     heartbeat = heartbeatService(db);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
@@ -62,7 +62,7 @@ describe.skipIf(!support.supported)("inherited remote workspace heartbeat wait",
       status: "in_progress", assigneeAgentId: agent.id, responsibleUserId: userId }).returning();
     const [writer] = await db.insert(heartbeatRuns).values({ companyId: company.id, agentId: agent.id,
       nativeIssueId: parent.id, runtimeMode: "native", status: "running", startedAt: new Date(), lastOutputAt: new Date() }).returning();
-    const authority = { schema: "paperclip.remote-workspace.v1" as const, epoch: 3, snapshotId: randomUUID(),
+    const authority = { schema: "orchestrator.remote-workspace.v1" as const, epoch: 3, snapshotId: randomUUID(),
       source: { kind: "empty" as const }, location: null, writerRunId: writer.id, dirty: true };
     const [workspace] = await db.insert(executionWorkspaces).values({ companyId: company.id, sourceIssueId: parent.id,
       name: "Inherited remote workspace", mode, strategyType: "project_primary", providerType: "cloud_sandbox",
@@ -136,7 +136,7 @@ describe.skipIf(!support.supported)("inherited remote workspace heartbeat wait",
       nativeIssueId: issue.id, runtimeMode: "native", status: "failed", errorCode: "provider_transport_failed",
       startedAt: new Date(finishedAt.getTime() - 60_000), lastOutputAt: new Date(finishedAt.getTime() - 30_000),
       finishedAt }).returning();
-    const authority = { schema: "paperclip.remote-workspace.v1" as const, epoch: 5, snapshotId: randomUUID(),
+    const authority = { schema: "orchestrator.remote-workspace.v1" as const, epoch: 5, snapshotId: randomUUID(),
       source: { kind: "empty" as const }, location: null, writerRunId: writer.id, dirty: true };
     const [workspace] = await db.insert(executionWorkspaces).values({ companyId: company.id, sourceIssueId: issue.id,
       name: "Task workspace", mode: "isolated_workspace", strategyType: "project_primary", providerType: "cloud_sandbox",

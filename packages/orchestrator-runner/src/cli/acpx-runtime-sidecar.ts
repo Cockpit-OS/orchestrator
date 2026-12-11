@@ -137,8 +137,8 @@ function reportRetainedAcpxCleanupFailure(
       errorName,
     }),
     {
-      code: "PAPERCLIP_ACPX_RETAINED_CLEANUP_FAILURE",
-      type: "PaperclipRunnerCleanupWarning",
+      code: "ORCHESTRATOR_ACPX_RETAINED_CLEANUP_FAILURE",
+      type: "OrchestratorRunnerCleanupWarning",
     },
   );
 }
@@ -300,7 +300,7 @@ async function dispatch(
         exactModelVerification: true,
         permissions: "runner_policy",
         semanticTools: "runner_bridge",
-        structuredInput: "paperclip.question_set.v1",
+        structuredInput: "orchestrator.question_set.v1",
       },
     };
   }
@@ -740,9 +740,9 @@ async function pumpTurn(
             _meta: boundedAcpMeta((event as { _meta?: unknown })._meta),
           })
         : null;
-      if (lineage?.paperclipParentToolCallId) sanitized.parentToolCallId = lineage.paperclipParentToolCallId;
+      if (lineage?.orchestratorParentToolCallId) sanitized.parentToolCallId = lineage.orchestratorParentToolCallId;
       emit("runtime.event", sanitized, currentTurnId);
-      if (lineage?.paperclipSubagent) {
+      if (lineage?.orchestratorSubagent) {
         // Rust names the tool call (and each child's parentItemId) with
         // acpx_opaque_item_id; the delegation must use the same identity.
         const delegationId = acpxOpaqueToolItemId(String(sanitized.toolCallId));
@@ -1103,10 +1103,10 @@ function rejectTurnWaiters(terminalTurnId: string, message: string): void {
 }
 
 type BoundedRuntimeToolEvent = AcpRuntimeEvent & {
-  paperclipBoundedTool: true;
+  orchestratorBoundedTool: true;
   inputUpdated: boolean;
-  paperclipOutput: Record<string, unknown>;
-  paperclipFileChanges: ToolFileChange[] | null;
+  orchestratorOutput: Record<string, unknown>;
+  orchestratorFileChanges: ToolFileChange[] | null;
 };
 
 /**
@@ -1124,7 +1124,7 @@ function withSidecarToolDetail(raw: AcpRuntimeEvent, bounded: AcpRuntimeEvent): 
   return {
     ...bounded,
     ...(locations?.length ? { locations } : {}),
-    paperclipToolDetail: detail,
+    orchestratorToolDetail: detail,
   } as AcpRuntimeEvent;
 }
 
@@ -1133,7 +1133,7 @@ function withDelegationIdentity(
   event: ReturnType<typeof canonicalProviderEventsFromAcpxRuntimeEvent>[number],
   id: string,
 ): ReturnType<typeof canonicalProviderEventsFromAcpxRuntimeEvent>[number] {
-  if (event.payload.schema !== "paperclip.delegation.v1") return event;
+  if (event.payload.schema !== "orchestrator.delegation.v1") return event;
   const children = Array.isArray(event.payload.children)
     ? event.payload.children.map((child) => ({ ...(child as Record<string, unknown>), childId: id }))
     : [];
@@ -1175,11 +1175,11 @@ function boundRuntimeEventForNormalization(
     tag: boundedOptionalText(event.tag, "", 160),
     // Keep only whether this update carried input; rawInput is intentionally dropped.
     inputUpdated: Object.prototype.hasOwnProperty.call(event, "rawInput") && event.rawInput !== undefined,
-    paperclipBoundedTool: true,
-    paperclipOutput: safeOutput(event.rawOutput),
+    orchestratorBoundedTool: true,
+    orchestratorOutput: safeOutput(event.rawOutput),
     // ACP `diff` content (Claude Edit/Write) as bounded workspace-relative
     // patches; runner-core re-validates them before the canonical event.
-    paperclipFileChanges: toolFileChangesFromAcpContent(
+    orchestratorFileChanges: toolFileChangesFromAcpContent(
       event.content,
       event.locations,
       sidecarWorkspaceRoots(),
@@ -1268,7 +1268,7 @@ function sanitizeRuntimeEvent(event: PiProjectedMessageEvent<AcpRuntimeEvent> & 
       title: toolTitle,
       text: boundedOptionalText(event.text, "", 4_000) || null,
       // Preserve only the presence bit; rawInput itself never crosses the sidecar boundary.
-      inputUpdated: boundedTool.paperclipBoundedTool === true
+      inputUpdated: boundedTool.orchestratorBoundedTool === true
         ? boundedTool.inputUpdated
         : Object.prototype.hasOwnProperty.call(event, "rawInput") && event.rawInput !== undefined,
       ...toolClassification,
@@ -1277,7 +1277,7 @@ function sanitizeRuntimeEvent(event: PiProjectedMessageEvent<AcpRuntimeEvent> & 
       {
         ...toolCallIdentity,
         locations:
-          boundedTool.paperclipBoundedTool === true
+          boundedTool.orchestratorBoundedTool === true
             ? (event.locations ?? [])
             : safeAcpxLocations(
                 event.locations,
@@ -1285,12 +1285,12 @@ function sanitizeRuntimeEvent(event: PiProjectedMessageEvent<AcpRuntimeEvent> & 
                 event.kind,
                 toolTitle,
               ),
-        ...(boundedTool.paperclipBoundedTool === true
-          ? boundedTool.paperclipOutput
+        ...(boundedTool.orchestratorBoundedTool === true
+          ? boundedTool.orchestratorOutput
           : safeOutput(event.rawOutput)),
-        ...sidecarToolDetail(record(event).paperclipToolDetail),
-        ...(boundedTool.paperclipBoundedTool === true && boundedTool.paperclipFileChanges
-          ? { fileChanges: boundedTool.paperclipFileChanges }
+        ...sidecarToolDetail(record(event).orchestratorToolDetail),
+        ...(boundedTool.orchestratorBoundedTool === true && boundedTool.orchestratorFileChanges
+          ? { fileChanges: boundedTool.orchestratorFileChanges }
           : {}),
       },
       128 * 1024,
@@ -1606,14 +1606,14 @@ function requiredPermissionMode(
 ): AcpxSidecarOpenParams["permissionMode"] {
   if (
     value === "approve-all" ||
-    value === "approve-paperclip" ||
+    value === "approve-orchestrator" ||
     value === "approve-reads" ||
     value === "deny-all"
   ) {
     return value;
   }
   throw new Error(
-    "permissionMode must be approve-all, approve-paperclip, approve-reads, or deny-all",
+    "permissionMode must be approve-all, approve-orchestrator, approve-reads, or deny-all",
   );
 }
 
@@ -1757,7 +1757,7 @@ function stableProviderIdentity(value: string, kind: string): string {
     return value;
   }
   const digest = createHash("sha256")
-    .update("paperclip.acpx.provider-identity.v1\0")
+    .update("orchestrator.acpx.provider-identity.v1\0")
     .update(kind)
     .update("\0")
     .update(value)

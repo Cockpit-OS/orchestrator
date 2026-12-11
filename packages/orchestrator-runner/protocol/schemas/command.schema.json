@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://paperclip.dev/schemas/prp/v1/command.schema.json",
+  "$id": "https://orchestrator.dev/schemas/prp/v1/command.schema.json",
   "title": "PRP runner command",
   "type": "object",
   "required": ["schema", "commandId", "controllerSeq", "type", "issuedAt", "payload"],

@@ -235,7 +235,7 @@ class FakeCleanRoomTransport implements CodexAppServerTransport {
         interactionKind: "questions",
         title: "Which way should I take this?",
         prompt: "Pick a direction for the clean-room issue.",
-        payload: { version: 1, questionSet: { schema: "paperclip.question_set.v1", questions: [{ id: "path", prompt: "Which path?", required: true, answerMode: "single_select", options: [{ id: "a", label: "Path A" }, { id: "b", label: "Path B" }] }] } },
+        payload: { version: 1, questionSet: { schema: "orchestrator.question_set.v1", questions: [{ id: "path", prompt: "Which path?", required: true, answerMode: "single_select", options: [{ id: "a", label: "Path A" }, { id: "b", label: "Path B" }] }] } },
         continuationPolicy: "wake_assignee",
       });
     }
@@ -279,7 +279,7 @@ class FakeCleanRoomTransport implements CodexAppServerTransport {
       },
     });
     this.state.diagnostic?.(
-      `codex app-server: PAPERCLIP_API_KEY=${CANARIES.environment} ${CANARIES.diagnostic}`,
+      `codex app-server: ORCHESTRATOR_API_KEY=${CANARIES.environment} ${CANARIES.diagnostic}`,
     );
     const reply = await this.#call(turnId, "report_progress", {
       idempotencyKey: `canary-${turnId}`,
@@ -654,7 +654,7 @@ describe("Capability clean-room chat server", () => {
     })).toThrow("requires exact model claude-sonnet-5");
 
     const keys = [
-      "PAPERCLIP_CLAUDE_MANAGED_PROFILE_ID",
+      "ORCHESTRATOR_CLAUDE_MANAGED_PROFILE_ID",
       "ANTHROPIC_API_KEY",
       "ANTHROPIC_MANAGED_AGENT_ID",
       "ANTHROPIC_MANAGED_AGENT_VERSION",
@@ -662,7 +662,7 @@ describe("Capability clean-room chat server", () => {
     ] as const;
     const prior = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
     try {
-      process.env.PAPERCLIP_CLAUDE_MANAGED_PROFILE_ID = "managed-qualified";
+      process.env.ORCHESTRATOR_CLAUDE_MANAGED_PROFILE_ID = "managed-qualified";
       process.env.ANTHROPIC_API_KEY = "test-only-key";
       process.env.ANTHROPIC_MANAGED_AGENT_ID = "agent-qualified";
       process.env.ANTHROPIC_MANAGED_ENVIRONMENT_ID = "environment-qualified";
@@ -704,7 +704,7 @@ describe("Capability clean-room chat server", () => {
     expect(opened.view.mode).toBe("live");
     expect(opened.view.identity.agentLabel).toBe("Real Codex");
     expect(opened.view.identity.runnerLabel).toBe("Real runnerd");
-    expect(opened.view.identity.controlPlaneLabel).toBe("Mock Paperclip");
+    expect(opened.view.identity.controlPlaneLabel).toBe("Mock Orchestrator");
     expect(opened.view.identity.replaySource).toBeNull();
     expect(opened.view.replay).toBeNull();
     expect(opened.view.composer.state).toBe("ready");
@@ -753,9 +753,9 @@ describe("Capability clean-room chat server", () => {
       record.id.startsWith("network-guard-"),
     );
 
-    expect(guard?.outcome).toBe("no_real_paperclip_request");
+    expect(guard?.outcome).toBe("no_real_orchestrator_request");
     expect(guard?.reason).toContain("Real Orchestrator API requests: 0");
-    expect(guard?.reason).toContain("Child PAPERCLIP_* environment keys: none");
+    expect(guard?.reason).toContain("Child ORCHESTRATOR_* environment keys: none");
     // Every request this test made went to its own loopback server.
     expect(requestedUrls.every((url) => url.startsWith(origin))).toBe(true);
   });
@@ -774,7 +774,7 @@ describe("Capability clean-room chat server", () => {
       // `sk-`, and an unanchored probe reads that as a provider key.
       /(?<![A-Za-z0-9])sk-[a-z0-9]{8,}/i,
       /"api[_-]?key"\s*:/i,
-      /PAPERCLIP_API_KEY/,
+      /ORCHESTRATOR_API_KEY/,
       /OPENAI_API_KEY/,
     ]) {
       expect(pattern.test(serialized), String(pattern)).toBe(false);
@@ -860,7 +860,7 @@ describe("Capability clean-room chat server", () => {
       schema: string;
       revisions: Array<{ revision: number; operationId: string; state: Record<string, unknown> }>;
     };
-    expect(inspected.schema).toBe("paperclip.capability.devtools.v1");
+    expect(inspected.schema).toBe("orchestrator.capability.devtools.v1");
     expect(inspected.revisions[0]?.operationId).toBe("fixture.seed");
     expect(inspected.revisions.at(-1)?.state).toEqual(expect.objectContaining({
       company: expect.any(Object),
@@ -1161,7 +1161,7 @@ describe("Capability clean-room chat server", () => {
       process.stderr.write = stderr;
     }
 
-    const capability = jar.value("paperclip_capability_chat");
+    const capability = jar.value("orchestrator_capability_chat");
     expect(capability).toMatch(/^[A-Za-z0-9_-]{40,}$/);
     // The turn really did run: without a settled reply the sweep below would
     // pass on an empty transcript.
@@ -1229,7 +1229,7 @@ describe("Capability clean-room chat server", () => {
     const aliceIssue = await call("/api/capability/ui/session?scenario=hb-baseline", undefined, undefined, alice);
 
     expect(aliceRoom.sessionId).not.toBe(malloryRoom.sessionId);
-    expect(alice.value("paperclip_capability_chat")).not.toBe(mallory.value("paperclip_capability_chat"));
+    expect(alice.value("orchestrator_capability_chat")).not.toBe(mallory.value("orchestrator_capability_chat"));
 
     // Reciprocal read denial: neither browser can name the other's session.
     for (const [reader, target] of [
@@ -1268,26 +1268,26 @@ describe("Capability clean-room chat server", () => {
   it("keeps the capability stable when reset and new chat archive resumable sessions", async () => {
     const alice = new Jar();
     const opened = await call("/api/capability/ui/cleanroom/session", undefined, undefined, alice);
-    const first = alice.value("paperclip_capability_chat");
+    const first = alice.value("orchestrator_capability_chat");
 
     const stale = new Jar();
     stale.capture(new Response(null, {
-      headers: { "set-cookie": `paperclip_capability_chat=${first}` },
+      headers: { "set-cookie": `orchestrator_capability_chat=${first}` },
     }));
 
     const afterReset = await call("/api/capability/ui/reset", { sessionId: opened.sessionId }, undefined, alice);
-    const second = alice.value("paperclip_capability_chat");
+    const second = alice.value("orchestrator_capability_chat");
     expect(second).toBe(first);
     expect(afterReset.sessionId).not.toBe(opened.sessionId);
     expect(await status(`/api/capability/ui/cleanroom/session?sessionId=${opened.sessionId}`, undefined, stale)).toBe(200);
     expect(await status(`/api/capability/ui/cleanroom/session?sessionId=${afterReset.sessionId}`, undefined, stale)).toBe(200);
 
     const afterNewChat = await call("/api/capability/ui/cleanroom/session", { sessionId: afterReset.sessionId }, undefined, alice);
-    const third = alice.value("paperclip_capability_chat");
+    const third = alice.value("orchestrator_capability_chat");
     expect(third).toBe(second);
     const previous = new Jar();
     previous.capture(new Response(null, {
-      headers: { "set-cookie": `paperclip_capability_chat=${second}` },
+      headers: { "set-cookie": `orchestrator_capability_chat=${second}` },
     }));
     expect(await status(`/api/capability/ui/cleanroom/session?sessionId=${afterNewChat.sessionId}`, undefined, previous)).toBe(200);
     expect(await status(`/api/capability/ui/cleanroom/session?sessionId=${afterNewChat.sessionId}`, undefined, alice)).toBe(200);
@@ -1298,11 +1298,11 @@ describe("Capability clean-room chat server", () => {
     // rotate the capability, or two tabs would revoke each other on every load.
     const browser = new Jar();
     const tabA = await call("/api/capability/ui/cleanroom/session", undefined, undefined, browser);
-    const capability = browser.value("paperclip_capability_chat");
+    const capability = browser.value("orchestrator_capability_chat");
     const tabB = await call("/api/capability/ui/cleanroom/session", undefined, undefined, browser);
 
     expect(tabB.sessionId).not.toBe(tabA.sessionId);
-    expect(browser.value("paperclip_capability_chat")).toBe(capability);
+    expect(browser.value("orchestrator_capability_chat")).toBe(capability);
     for (const sessionId of [tabA.sessionId, tabB.sessionId]) {
       expect(
         await status(`/api/capability/ui/cleanroom/session?sessionId=${sessionId}`, undefined, browser),
@@ -1320,14 +1320,14 @@ describe("Capability clean-room chat server", () => {
   it("keeps the issue-surface capability stable so reset archives remain resumable", async () => {
     const alice = new Jar();
     const opened = await call("/api/capability/ui/session?scenario=hb-baseline", undefined, undefined, alice);
-    const first = alice.value("paperclip_capability_issue");
+    const first = alice.value("orchestrator_capability_issue");
     const stale = new Jar();
     stale.capture(new Response(null, {
-      headers: { "set-cookie": `paperclip_capability_issue=${first}` },
+      headers: { "set-cookie": `orchestrator_capability_issue=${first}` },
     }));
 
     const reset = await call("/api/capability/ui/reset", { sessionId: opened.sessionId }, undefined, alice);
-    expect(alice.value("paperclip_capability_issue")).toBe(first);
+    expect(alice.value("orchestrator_capability_issue")).toBe(first);
     expect(await status(`/api/capability/ui/session?sessionId=${opened.sessionId}`, undefined, stale)).toBe(200);
     expect(await status(`/api/capability/ui/session?sessionId=${reset.sessionId}`, undefined, stale)).toBe(200);
     expect(await status(`/api/capability/ui/session?sessionId=${reset.sessionId}`, undefined, alice)).toBe(200);

@@ -59,7 +59,7 @@ describeEmbeddedPostgres("native finalization recovery state", () => {
     await db.insert(issues).values({ id: issueId, companyId, title: "Native recovery state fixture",
       status: "in_progress", assigneeAgentId: agentId, workMode: "standard" });
     await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "recovery-state-v1", risk: "standard",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "recovery-state-v1", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "recovery-state-v1", objective: "Finish", criteria: [{ id: "objective", requirement: "Complete the task" }] },
       canonicalSha256: contractSha256, createdByActorType: "system", createdByActorId: "test" });

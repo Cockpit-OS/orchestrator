@@ -56,7 +56,7 @@ try {
     mkdirSync(join(bin, target));
     cpSync(join(releasePath, "orchestrator-runnerd"), join(bin, path));
     writeJson(join(bin, "release-manifest.json"), {
-      schema: "paperclip.runner.release-binaries.v1",
+      schema: "orchestrator.runner.release-binaries.v1",
       sourceRevision: revision,
       platforms: { [target]: { path, sha256: hash(join(bin, path)) } },
     });

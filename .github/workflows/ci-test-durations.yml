@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master'
+    if: github.repository == 'Cockpit-OS/orchestrator' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -34,7 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          count="$(gh pr list --repo paperclipai/paperclip --state open --search 'in:title "refresh measured test durations"' --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("codex/refresh-ci-durations-"))] | length')"
+          count="$(gh pr list --repo Cockpit-OS/orchestrator --state open --search 'in:title "refresh measured test durations"' --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("codex/refresh-ci-durations-"))] | length')"
           echo "count=$count" >> "$GITHUB_OUTPUT"
       - name: Refresh from successful protected-master and merged-PR runs
         if: steps.pending.outputs.count == '0'
@@ -68,8 +68,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for file in $manifests; do [ ! -e "$file" ] || git add -- "$file"; done
-          git commit -m 'chore(ci): refresh measured test durations' -m 'Co-Authored-By: Paperclip <noreply@paperclip.ing>'
+          git commit -m 'chore(ci): refresh measured test durations' -m 'Co-Authored-By: Orchestrator <noreply@paperclip.ing>'
           gh auth setup-git
           git push origin "$branch"
-          gh pr create --repo paperclipai/paperclip --base master --head "$branch" \
+          gh pr create --repo Cockpit-OS/orchestrator --base master --head "$branch" \
             --title 'chore(ci): refresh measured test durations' --body-file "$RUNNER_TEMP/ci-duration-pr.md"

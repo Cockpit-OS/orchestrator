@@ -263,7 +263,7 @@ async function buildCatalogTeam(
   validateSlug("slug", candidate.slug, prefix, errors);
 
   const id = `cockpit-orchestrator:${candidate.kind}:${candidate.category}:${candidate.slug}`;
-  const key = `paperclipai/${candidate.kind}/${candidate.category}/${candidate.slug}`;
+  const key = `cockpit-orchestrator/${candidate.kind}/${candidate.category}/${candidate.slug}`;
   const teamMarkdownPath = path.join(candidate.absolutePath, TEAM_ENTRYPOINT);
   const parsed = parseFrontmatterMarkdown(await fs.readFile(teamMarkdownPath, "utf8"));
 
@@ -833,7 +833,7 @@ function classifyCatalogFile(relativePath: string): CatalogTeamFileKind {
   if (relativePath.endsWith("/PROJECT.md") || relativePath === "PROJECT.md") return "project";
   if (relativePath.endsWith("/TASK.md") || relativePath === "TASK.md") return "task";
   if (relativePath.endsWith("/SKILL.md") || relativePath === "SKILL.md") return "skill";
-  if (relativePath === ".paperclip.yaml") return "extension";
+  if (relativePath === ".orchestrator.yaml") return "extension";
   if (relativePath === "README.md") return "readme";
   if (relativePath.startsWith("references/")) return "reference";
   if (relativePath.startsWith("scripts/")) return "script";
@@ -866,7 +866,7 @@ function collectUniquenessErrors(teams: CatalogTeam[], errors: string[]) {
 function collectCandidateUniquenessErrors(candidates: TeamCandidate[], errors: string[]) {
   const projected = candidates.map((candidate) => ({
     id: `cockpit-orchestrator:${candidate.kind}:${candidate.category}:${candidate.slug}`,
-    key: `paperclipai/${candidate.kind}/${candidate.category}/${candidate.slug}`,
+    key: `cockpit-orchestrator/${candidate.kind}/${candidate.category}/${candidate.slug}`,
     slug: candidate.slug,
     path: toPosixPath(path.join("catalog", candidate.kind, candidate.category, candidate.slug)),
   })) as CatalogTeam[];

@@ -28,7 +28,7 @@ function snapshot(): CapabilityLiveSessionSnapshot {
     createdAt: "2026-08-09T00:00:01.000Z",
   });
   return {
-    schema: "paperclip.capability.live-session.v1",
+    schema: "orchestrator.capability.live-session.v1",
     sessionId: "session-1",
     revision: 1,
     status: "running",
@@ -70,7 +70,7 @@ function snapshot(): CapabilityLiveSessionSnapshot {
     mockState: JSON.stringify(current),
     authorizationRecords: [],
     process: null,
-    networkEvidence: { realPaperclipRequests: 0, childPaperclipEnvironmentKeys: [] },
+    networkEvidence: { realOrchestratorRequests: 0, childOrchestratorEnvironmentKeys: [] },
     createdAt: "2026-08-09T00:00:00.000Z",
     updatedAt: "2026-08-09T00:00:01.000Z",
     stateHistory: [{

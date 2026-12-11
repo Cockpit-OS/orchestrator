@@ -8,7 +8,7 @@ import { createToolGatewayService } from "../services/tool-gateway.js";
 import { DAYTONA_API_URL, DAYTONA_TOOLS, daytonaClient, executeDaytonaTool } from "../services/daytona.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 
-const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
+const external = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const actor = { actorType: "user" as const, actorId: "daytona-reviewer" };
 const credential = "daytona-fixture-secret";

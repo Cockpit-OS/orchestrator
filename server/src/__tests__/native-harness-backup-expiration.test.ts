@@ -36,7 +36,7 @@ import { nativeHarnessBackupExpirationService } from "../services/native-runtime
 import { createDeliveryWorkCoordinator } from "../services/delivery-work-coordinator.js";
 import { logger } from "../middleware/logger.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_RETENTION_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_NATIVE_RETENTION_TEST_DATABASE_URL");
 const describeEmbeddedPostgres = external || embeddedPostgresSupport.supported ? describe : describe.skip;
 
 if (!external && !embeddedPostgresSupport.supported) {
@@ -58,7 +58,7 @@ describeEmbeddedPostgres("native harness backup expiration", () => {
   const now = new Date();
 
   beforeAll(async () => {
-    if (!external) tempDb = await startRecoveryPostgres("paperclip-native-backup-expiration-");
+    if (!external) tempDb = await startRecoveryPostgres("orchestrator-native-backup-expiration-");
     if (external) await applyPendingMigrations(external);
     db = createDb(external ?? tempDb!.connectionString);
   }, 20_000);
@@ -431,7 +431,7 @@ describeEmbeddedPostgres("native harness backup expiration", () => {
   it("retains incomplete native snapshot publications even after the issue closes", async () => {
     const session = await seedSession({ finalization: { phase: "committed" } });
     await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeControllerRecovery: {
-      schema: "paperclip.native-controller-recovery.v1", checkpoint: null,
+      schema: "orchestrator.native-controller-recovery.v1", checkpoint: null,
     } } }).where(eq(heartbeatRuns.id, session.runId));
     expect(await service().tick()).toMatchObject({ expired: 0, skipped: { native_recovery_incomplete: 1 } });
     expect(await exists(session.current)).toBe(true);

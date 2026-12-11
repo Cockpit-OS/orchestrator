@@ -166,9 +166,9 @@ type ToolAccessServiceOptions = {
   /** Smaller reviewed catalog for deterministic discovery fixtures. */
   composioAppToolkits?: readonly string[];
   /** Test seam for the centrally registered Gmail OAuth broker. */
-  paperclipCloudConnector?: OrchestratorCloudConnector | null;
-  /** @deprecated Use paperclipCloudConnector. */
-  paperclipIdGmailConnector?: OrchestratorCloudConnector | null;
+  orchestratorCloudConnector?: OrchestratorCloudConnector | null;
+  /** @deprecated Use orchestratorCloudConnector. */
+  orchestratorIdGmailConnector?: OrchestratorCloudConnector | null;
   /** Test seam for Vercel Connect without live vendor traffic. */
   vercelConnectClient?: VercelConnectClient | null;
 };
@@ -243,8 +243,8 @@ const APPROVED_STDIO_TEMPLATES: Record<
     tools: McpToolDescriptor[];
   }
 > = {
-  "paperclip.echo-calculator-time": {
-    name: "Paperclip Echo / Calculator / Time fixture",
+  "orchestrator.echo-calculator-time": {
+    name: "Orchestrator Echo / Calculator / Time fixture",
     tools: [
       {
         name: "echo",
@@ -284,8 +284,8 @@ const APPROVED_STDIO_TEMPLATES: Record<
       },
     ],
   },
-  "paperclip.synthetic-todo-kv": {
-    name: "Paperclip Synthetic Todo / KV fixture",
+  "orchestrator.synthetic-todo-kv": {
+    name: "Orchestrator Synthetic Todo / KV fixture",
     tools: [
       {
         name: "list_items",
@@ -319,8 +319,8 @@ const APPROVED_STDIO_TEMPLATES: Record<
       },
     ],
   },
-  "paperclip.cognee-cloud": COGNEE_STDIO_TEMPLATE,
-  "paperclip.google-sheets": {
+  "orchestrator.cognee-cloud": COGNEE_STDIO_TEMPLATE,
+  "orchestrator.google-sheets": {
     name: "Google Sheets",
     command: "orchestrator-google-sheets-mcp-server",
     args: [],
@@ -424,7 +424,7 @@ const APPROVED_STDIO_TEMPLATES: Record<
 };
 
 const GOOGLE_SHEETS_GALLERY_KEY = "google-sheets";
-const GOOGLE_SHEETS_TEMPLATE_ID = "paperclip.google-sheets";
+const GOOGLE_SHEETS_TEMPLATE_ID = "orchestrator.google-sheets";
 const GOOGLE_SHEETS_ALLOWED_SPREADSHEET_IDS_ENV =
   "GOOGLE_SHEETS_ALLOWED_SPREADSHEET_IDS";
 
@@ -448,16 +448,16 @@ const TOOL_EXAMPLES: ToolExampleDefinition[] = [
     title: "Safe read-only Todo / KV fixture",
     description:
       "Installs a deterministic local MCP fixture and grants only its read-only catalog entries.",
-    applicationKey: "paperclip.examples.safe-read-only-todo-kv",
-    applicationName: "Paperclip example: Safe read-only Todo / KV",
+    applicationKey: "orchestrator.examples.safe-read-only-todo-kv",
+    applicationName: "Orchestrator example: Safe read-only Todo / KV",
     applicationDescription:
       "Deterministic MCP fixture for first-run tool governance checks.",
-    connectionName: "Paperclip example: Safe read-only Todo / KV",
-    templateId: "paperclip.synthetic-todo-kv",
-    profileKey: "paperclip.examples.safe-read-only-todo-kv.profile",
+    connectionName: "Orchestrator example: Safe read-only Todo / KV",
+    templateId: "orchestrator.synthetic-todo-kv",
+    profileKey: "orchestrator.examples.safe-read-only-todo-kv.profile",
     profileName: "Example safe read-only tools",
     profileDescription:
-      "Allows only the read-only tools from the Paperclip Todo / KV example fixture.",
+      "Allows only the read-only tools from the Orchestrator Todo / KV example fixture.",
   },
 ];
 
@@ -754,10 +754,10 @@ export function toolAccessService(
   const profileDetails = profileService.getProfile;
   const profileResolver = createToolProfileResolver(db, { assertOptionalAgent, resolveInstalledConnectionsForAgent, toCatalogEntry });
   const configuredCloudConnector =
-    options.paperclipCloudConnector ?? options.paperclipIdGmailConnector;
+    options.orchestratorCloudConnector ?? options.orchestratorIdGmailConnector;
   const connectorWasProvided =
-    options.paperclipCloudConnector !== undefined ||
-    options.paperclipIdGmailConnector !== undefined;
+    options.orchestratorCloudConnector !== undefined ||
+    options.orchestratorIdGmailConnector !== undefined;
   let cachedCloudConnector = configuredCloudConnector ?? null;
   const currentCloudConnector = (): OrchestratorCloudConnector | null => {
     if (cachedCloudConnector || connectorWasProvided)
@@ -824,8 +824,8 @@ export function toolAccessService(
   function trustedRuntimeHost() {
     return (
       options.trustedLocalStdioRuntimeHost ??
-      process.env.PAPERCLIP_TRUSTED_MCP_RUNTIME_HOST ??
-      process.env.PAPERCLIP_TOOL_RUNTIME_TRUSTED_HOST ??
+      process.env.ORCHESTRATOR_TRUSTED_MCP_RUNTIME_HOST ??
+      process.env.ORCHESTRATOR_TOOL_RUNTIME_TRUSTED_HOST ??
       null
     );
   }
@@ -835,7 +835,7 @@ export function toolAccessService(
     enabled: boolean,
     config: Record<string, unknown> = {},
   ) {
-    if (config.templateId === "paperclip.cognee-cloud") return;
+    if (config.templateId === "orchestrator.cognee-cloud") return;
     if (
       transport === "local_stdio" &&
       enabled &&
@@ -1220,7 +1220,7 @@ export function toolAccessService(
   ) {
     const metadata = {
       ...(existing?.metadata ?? {}),
-      source: "paperclip_example",
+      source: "orchestrator_example",
       exampleId: definition.id,
       safeDefault: true,
     };
@@ -1308,7 +1308,7 @@ export function toolAccessService(
           applicationId,
           name: definition.connectionName,
           uid: connectionUid(
-            "paperclip",
+            "orchestrator",
             definition.connectionName,
             connectionId,
           ),
@@ -1338,7 +1338,7 @@ export function toolAccessService(
   ) {
     const metadata = {
       ...(existing?.metadata ?? {}),
-      source: "paperclip_example",
+      source: "orchestrator_example",
       exampleId: definition.id,
       safeDefault: true,
     };
@@ -1402,7 +1402,7 @@ export function toolAccessService(
           catalogEntryId: entry.id,
           toolName: entry.toolName,
           riskLevel: entry.riskLevel,
-          conditions: { source: "paperclip_example" },
+          conditions: { source: "orchestrator_example" },
         })),
       )
       .returning();
@@ -1417,7 +1417,7 @@ export function toolAccessService(
   ): Promise<ToolProfileBinding> {
     const metadata = {
       ...(existing?.metadata ?? {}),
-      source: "paperclip_example",
+      source: "orchestrator_example",
       safeDefault: true,
     };
     if (existing) {
@@ -1470,7 +1470,7 @@ export function toolAccessService(
 
   function sampleArguments(toolName: string): Record<string, unknown> {
     if (toolName === "get_value") return { key: "project" };
-    if (toolName === "set_value") return { key: "project", value: "paperclip" };
+    if (toolName === "set_value") return { key: "project", value: "orchestrator" };
     if (toolName === "create_item") return { title: "Smoke test item" };
     if (toolName === "mark_done" || toolName === "delete_item")
       return { id: "todo-1" };
@@ -2002,7 +2002,7 @@ export function toolAccessService(
       const integration = vercelConnectIntegrationStatus();
       if (!integration.enabled || !integration.configured || !vercelConnect) {
         throw unprocessable(
-          "Vercel Connect setup is not available on this Paperclip instance",
+          "Vercel Connect setup is not available on this Orchestrator instance",
           {
             code: "vercel_connect_unavailable",
           },
@@ -2080,7 +2080,7 @@ export function toolAccessService(
           .limit(1);
         if (connectorInUse) {
           throw conflict(
-            "App-subject Vercel connectors are dedicated to one Paperclip connection. Create or attach a separate connector in Vercel.",
+            "App-subject Vercel connectors are dedicated to one Orchestrator connection. Create or attach a separate connector in Vercel.",
             {
               code: "vercel_connect_app_connector_in_use",
             },
@@ -2485,7 +2485,7 @@ export function toolAccessService(
         }
         if (!applicationRow) {
           throw conflict(
-            "Paperclip could not allocate a unique connection name",
+            "Orchestrator could not allocate a unique connection name",
             {
               code: "tool_access_name_allocation_exhausted",
             },
@@ -2806,7 +2806,7 @@ export function toolAccessService(
             .where(eq(toolConnections.id, connectionRow.id));
           const endpoints = await discoverOAuthEndpoints(oauthConnection).catch(
             (discoveryError: unknown) => {
-              // "This server advertised an address Paperclip refuses to open" is a
+              // "This server advertised an address Orchestrator refuses to open" is a
               // refusal, not a failed discovery: keep it instead of collapsing it
               // into the generic sign-in-required error.
               if (isOAuthEndpointRejection(discoveryError))
@@ -3609,7 +3609,7 @@ export function toolAccessService(
       throw conflict("Archived app connections cannot be reconnected");
     if (connection.credentialSource === "vercel_connect") {
       throw conflict(
-        "Manage this connector in Vercel Connect, then run a Paperclip health check to verify it.",
+        "Manage this connector in Vercel Connect, then run a Orchestrator health check to verify it.",
         {
           code: "vercel_connect_managed_externally",
           manageUrl: vercelConnectIntegrationStatus().manageUrl,
@@ -4822,7 +4822,7 @@ export function toolAccessService(
             .sort()
             .map((key) => {
               warnings.push(
-                `Header ${key} will be stored as a Paperclip secret before activation.`,
+                `Header ${key} will be stored as a Orchestrator secret before activation.`,
               );
               return {
                 configPath: `headers.${key}`,
@@ -4845,7 +4845,7 @@ export function toolAccessService(
         }
         if (typeof server.command === "string") {
           warnings.push(
-            "Imported stdio commands stay draft-only unless mapped to an approved Paperclip template.",
+            "Imported stdio commands stay draft-only unless mapped to an approved Orchestrator template.",
           );
           return {
             name,

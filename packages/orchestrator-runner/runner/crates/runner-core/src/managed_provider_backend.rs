@@ -474,7 +474,7 @@ fn valid_agentcore_usage_snapshot(value: &Value) -> bool {
         && conservative_floor
             .zip(estimated_cost)
             .is_none_or(|(floor, estimated)| estimated >= floor)
-        && object.get("costSource").and_then(Value::as_str) == Some("paperclip_estimate")
+        && object.get("costSource").and_then(Value::as_str) == Some("orchestrator_estimate")
 }
 
 fn valid_claude_managed_skill_ref(value: &ClaudeManagedSkillRef) -> bool {
@@ -1156,7 +1156,7 @@ impl ManagedProviderCommandExecutor {
                 state.lifecycle = "session_opening".to_owned();
                 if kind == ManagedProviderKind::AwsAgentcore {
                     state.provider_session_id =
-                        Some(format!("paperclip-{}-{}", Uuid::new_v4(), Uuid::new_v4()));
+                        Some(format!("orchestrator-{}-{}", Uuid::new_v4(), Uuid::new_v4()));
                 }
                 self.save_state()?;
             } else if !matches!(
@@ -1622,7 +1622,7 @@ impl ManagedProviderCommandExecutor {
                         event_type: "provider.notice.recorded".to_owned(),
                         priority: EventPriority::P0,
                         payload: json!({
-                            "schema": "paperclip.provider.notice.v1",
+                            "schema": "orchestrator.provider.notice.v1",
                             "noticeId": format!("{}-budget-limit", state.descriptor.provider_label()),
                             "severity": "error",
                             "category": "provider_limit",
@@ -1659,7 +1659,7 @@ impl ManagedProviderCommandExecutor {
                         event_type: "provider.notice.recorded".to_owned(),
                         priority: EventPriority::P1,
                         payload: json!({
-                            "schema": "paperclip.provider.notice.v1",
+                            "schema": "orchestrator.provider.notice.v1",
                             "noticeId": format!("{}-reconnecting", state.descriptor.provider_label()),
                             "severity": "warning",
                             "category": "reconnecting",
@@ -1983,7 +1983,7 @@ fn terminal_events(state: &ManagedDurableState, event_type: &str) -> Vec<Normali
         })
         .collect::<Vec<_>>();
     let result = json!({
-        "schema": "paperclip.run_result.v1",
+        "schema": "orchestrator.run_result.v1",
         "reportedWorkDisposition": disposition,
         "summary": summary,
         "completionClaim": {
@@ -2196,7 +2196,7 @@ fn managed_usage_event(
             "cumulative": measurement,
             "runDeltaAvailable": false,
             "runDelta": Value::Null,
-            "costSource": if descriptor.kind() == ManagedProviderKind::AwsAgentcore { "paperclip_estimate" } else { "provider_reported" },
+            "costSource": if descriptor.kind() == ManagedProviderKind::AwsAgentcore { "orchestrator_estimate" } else { "provider_reported" },
         }),
     }
 }
@@ -2701,7 +2701,7 @@ mod tests {
     #[test]
     fn disconnected_managed_executor_does_not_restore_or_reconcile_remote_streams() {
         let directory =
-            std::env::temp_dir().join(format!("paperclip-managed-disconnected-{}", Uuid::new_v4()));
+            std::env::temp_dir().join(format!("orchestrator-managed-disconnected-{}", Uuid::new_v4()));
         let config = test_config(&directory);
         let mut executor = ManagedProviderCommandExecutor::with_runner_config(&directory, &config);
         let mut payload = claude_prepare_payload();
@@ -2765,7 +2765,7 @@ mod tests {
     #[test]
     fn attach_refreshes_tools_in_the_same_session_and_preserves_profile_fences() {
         let directory =
-            std::env::temp_dir().join(format!("paperclip-managed-refresh-{}", Uuid::new_v4()));
+            std::env::temp_dir().join(format!("orchestrator-managed-refresh-{}", Uuid::new_v4()));
         fs::create_dir_all(&directory).unwrap();
         #[cfg(unix)]
         fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).unwrap();
@@ -2920,7 +2920,7 @@ mod tests {
 
     fn managed_failure_event_types(recovery: bool) -> Vec<String> {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-managed-terminal-test-{}",
+            "orchestrator-managed-terminal-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -2945,7 +2945,7 @@ mod tests {
             "cacheWriteInputTokens": 0,
             "requestCount": 1,
             "estimatedCostUsd": 0.0,
-            "costSource": "paperclip_estimate",
+            "costSource": "orchestrator_estimate",
         }));
         state.pending_events.clear();
         if recovery {
@@ -3285,7 +3285,7 @@ mod tests {
             "cacheWriteInputTokens": 5,
             "requestCount": 2,
             "estimatedCostUsd": 0.75,
-            "costSource": "paperclip_estimate"
+            "costSource": "orchestrator_estimate"
         });
         assert!(valid_agentcore_usage_snapshot(&usage));
 
@@ -3338,7 +3338,7 @@ mod tests {
     #[test]
     fn durable_pending_agentcore_usage_is_charged_once_before_turn_admission() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-managed-provider-test-{}",
+            "orchestrator-managed-provider-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -3352,7 +3352,7 @@ mod tests {
             "cacheWriteInputTokens": 5,
             "requestCount": 2,
             "estimatedCostUsd": 0.75,
-            "costSource": "paperclip_estimate",
+            "costSource": "orchestrator_estimate",
             "usageReconciliation": AGENTCORE_USAGE_RECONCILIATION_PENDING,
             "pendingInvocationId": "invocation-before-restart",
             "pendingEstimatedCeilingUsd": 1.0
@@ -3494,7 +3494,7 @@ mod tests {
     #[test]
     fn durable_claude_skill_ownership_is_reused_on_cold_recovery() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-managed-provider-test-{}",
+            "orchestrator-managed-provider-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -3562,7 +3562,7 @@ mod tests {
     #[test]
     fn failed_fresh_bootstrap_checkpoints_session_and_skills_before_recovery() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-managed-provider-test-{}",
+            "orchestrator-managed-provider-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -3627,7 +3627,7 @@ mod tests {
     #[test]
     fn ambiguous_fresh_create_checkpoints_skills_before_metadata_reconciliation() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-managed-provider-test-{}",
+            "orchestrator-managed-provider-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -3682,7 +3682,7 @@ mod tests {
     #[test]
     fn claude_skill_ids_cannot_be_supplied_by_the_prepare_caller() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-managed-provider-test-{}",
+            "orchestrator-managed-provider-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).unwrap();
@@ -3701,8 +3701,8 @@ mod tests {
         );
         let mut payload = claude_prepare_payload();
         payload["provider"]["claudeManagedSkills"] = json!([{
-            "skillId": "skill_not_owned_by_paperclip",
-            "version": "skver_not_owned_by_paperclip"
+            "skillId": "skill_not_owned_by_orchestrator",
+            "version": "skver_not_owned_by_orchestrator"
         }]);
         let error = executor
             .execute(&test_command(1, "run.prepare", payload))
@@ -3716,7 +3716,7 @@ mod tests {
     #[test]
     fn claude_destroy_reports_closed_only_after_all_owned_resources_are_deleted() {
         let directory = std::env::temp_dir().join(format!(
-            "paperclip-managed-provider-test-{}",
+            "orchestrator-managed-provider-test-{}",
             Uuid::new_v4()
         ));
         fs::create_dir_all(&directory).unwrap();

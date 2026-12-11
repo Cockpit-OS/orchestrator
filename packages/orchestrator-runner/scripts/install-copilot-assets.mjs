@@ -39,10 +39,10 @@ export async function installCopilotAssets() {
     }
   }
   const destination = join(assets, target);
-  const originalRoot = process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT;
-  const originalManifest = process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST;
-  process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT = packageRoot;
-  process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST = join(packageRoot, "package.json");
+  const originalRoot = process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT;
+  const originalManifest = process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST;
+  process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT = packageRoot;
+  process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST = join(packageRoot, "package.json");
   try {
     const { COPILOT_CLOSURE_SHA256, verifyCopilotInstallation } = await import(pathToFileURL(join(runtimeRoot, "drivers/acpx/copilot-installation.js")));
     const { QUALIFIED_ACPX_PROFILES } = await import(pathToFileURL(join(runtimeRoot, "drivers/acpx/qualified-profiles.js")));
@@ -80,7 +80,7 @@ export async function installCopilotAssets() {
       throw error;
     }
   } finally {
-    for (const [key, value] of [["PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", originalRoot], ["PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", originalManifest]]) {
+    for (const [key, value] of [["ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", originalRoot], ["ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", originalManifest]]) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }

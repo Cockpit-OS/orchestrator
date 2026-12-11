@@ -69,7 +69,7 @@ import {
     let agentId: string;
     beforeAll(async () => {
       database = await startRecoveryPostgres(
-        "paperclip-agent-conversations-",
+        "orchestrator-agent-conversations-",
       );
       db = createDb(database.connectionString);
       companyId = randomUUID();
@@ -79,7 +79,7 @@ import {
         .values({
           id: "local-board",
           name: "Local Board",
-          email: "local@paperclip.test",
+          email: "local@orchestrator.test",
           createdAt: new Date(),
           updatedAt: new Date(),
         })
@@ -631,7 +631,7 @@ import {
       await new Promise<void>((resolve) => listener.once("listening", resolve));
       const address = listener.address() as { port: number };
       const cwd = await mkdtemp(join(tmpdir(), "chat-runtime-"));
-      const script = `fetch("http://127.0.0.1:${address.port}/respond", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({runId:process.env.PAPERCLIP_RUN_ID})}).then(async r=>{if(!r.ok){console.error(r.status,await r.text());process.exitCode=1}})`;
+      const script = `fetch("http://127.0.0.1:${address.port}/respond", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({runId:process.env.ORCHESTRATOR_RUN_ID})}).then(async r=>{if(!r.ok){console.error(r.status,await r.text());process.exitCode=1}})`;
       await db
         .insert(agents)
         .values({
@@ -714,7 +714,7 @@ import {
             source: "on_demand", reason: "issue_execution_deferred", status: "deferred_issue_execution",
             requestedByActorType: "user", requestedByActorId: "local-board",
             payload: { issueId: chat.id, commentId: pending.id,
-              _paperclipWakeContext: { issueId: chat.id, wakeReason: "issue_commented", wakeCommentId: pending.id, wakeCommentIds: [pending.id] } },
+              _orchestratorWakeContext: { issueId: chat.id, wakeReason: "issue_commented", wakeCommentId: pending.id, wakeCommentIds: [pending.id] } },
           }).returning();
           stoppedQueuedWakeId = stoppedQueuedWake.id;
         }
@@ -787,8 +787,8 @@ import {
       const run = await runFor(chat.id, message.id);
       await prepareConversationTurn(db, run);
       await db.update(heartbeatRuns).set({ status: "cancelled" }).where(eq(heartbeatRuns.id, run.id));
-      const previousSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
-      process.env.PAPERCLIP_AGENT_JWT_SECRET = "test-conversation-cancellation-secret";
+      const previousSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+      process.env.ORCHESTRATOR_AGENT_JWT_SECRET = "test-conversation-cancellation-secret";
       try {
         const app = express();
         app.use(actorMiddleware(db, { deploymentMode: "local_trusted" }));
@@ -796,8 +796,8 @@ import {
         const token = createLocalAgentJwt(agentId, companyId, "process", run.id)!;
         expect((await request(app).post("/mutate").set("Authorization", `Bearer ${token}`)).status).toBe(403);
       } finally {
-        if (previousSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET;
-        else process.env.PAPERCLIP_AGENT_JWT_SECRET = previousSecret;
+        if (previousSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+        else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = previousSecret;
       }
       await expect(issueService(db).addComment(chat.id, "Late old reply", { agentId, runId: run.id }))
         .rejects.toThrow(/cancelled/);
@@ -1074,7 +1074,7 @@ describe("chat prompt policy", () => {
   it("gives chat replies a usable route for both task and approval sources", () => {
     expect(AGENT_CHAT_DIRECTIVE).toContain("/<prefix>/issues/<identifier>");
     expect(AGENT_CHAT_DIRECTIVE).toContain("For approval links, use /<prefix>/approvals/<approvalId>");
-    expect(AGENT_CHAT_DIRECTIVE).toContain("Never invent a hostname for a Paperclip link.");
+    expect(AGENT_CHAT_DIRECTIVE).toContain("Never invent a hostname for a Orchestrator link.");
     expect(AGENT_CHAT_DIRECTIVE).toContain("Write every company link as a Markdown link");
     expect(AGENT_CHAT_DIRECTIVE).toContain("a bare path or a path in inline code is not clickable");
     expect(AGENT_CHAT_DIRECTIVE).toContain("Start each link target with exactly one slash");

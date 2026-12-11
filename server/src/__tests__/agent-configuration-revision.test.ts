@@ -18,20 +18,20 @@ describe("agent configuration revisions and redactions", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("keys revisions with the private instance secret while detecting hidden credential edits", () => {
-    vi.stubEnv("PAPERCLIP_DECISION_SIGNING_SECRET", "a".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_DECISION_SIGNING_SECRET", "a".repeat(32));
     const original = agentConfigurationRevision(agent);
     expect(agentConfigurationRevision({ ...agent, adapterConfig: { ...agent.adapterConfig, apiKey: "changed-hidden-secret" } }))
       .not.toBe(original);
-    vi.stubEnv("PAPERCLIP_DECISION_SIGNING_SECRET", "b".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_DECISION_SIGNING_SECRET", "b".repeat(32));
     expect(agentConfigurationRevision(agent)).not.toBe(original);
-    vi.stubEnv("PAPERCLIP_DECISION_SIGNING_SECRET", "a".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_DECISION_SIGNING_SECRET", "a".repeat(32));
     expect(agentConfigurationRevision(agent)).toBe(original);
   });
 
   it("uses a signing key rotated in place without restarting the process", () => {
     const home = mkdtempSync(path.join(os.tmpdir(), "agent-yaml-signing-"));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_DECISION_SIGNING_SECRET", "");
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_DECISION_SIGNING_SECRET", "");
     try {
       const original = agentConfigurationRevision(agent);
       const keyPath = path.join(path.dirname(resolveDefaultSecretsKeyFilePath()), "decision-signing.key");

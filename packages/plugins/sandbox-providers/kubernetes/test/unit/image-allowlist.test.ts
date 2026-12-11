@@ -12,8 +12,8 @@ describe("globMatch", () => {
   });
 
   it("matches multi-character wildcard", () => {
-    expect(globMatch("ghcr.io/paperclipai/*:v1", "ghcr.io/paperclipai/agent-runtime-claude:v1")).toBe(true);
-    expect(globMatch("ghcr.io/paperclipai/*:v1", "docker.io/other/img:v1")).toBe(false);
+    expect(globMatch("ghcr.io/cockpit-orchestrator/*:v1", "ghcr.io/paperclipai/agent-runtime-claude:v1")).toBe(true);
+    expect(globMatch("ghcr.io/cockpit-orchestrator/*:v1", "docker.io/other/img:v1")).toBe(false);
   });
 
   it("does not allow wildcard to span slashes by default", () => {
@@ -35,9 +35,9 @@ describe("resolveImage", () => {
       resolveImage(
         { imageOverride: null },
         defaults,
-        { imageAllowList: [], imageRegistry: "registry.example.com/paperclip" },
+        { imageAllowList: [], imageRegistry: "registry.example.com/orchestrator" },
       ),
-    ).toBe("registry.example.com/paperclip/agent-runtime-claude:v1");
+    ).toBe("registry.example.com/orchestrator/agent-runtime-claude:v1");
   });
 
   it("accepts imageOverride when in allowlist", () => {

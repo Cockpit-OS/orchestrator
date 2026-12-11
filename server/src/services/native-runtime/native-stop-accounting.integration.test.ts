@@ -39,7 +39,7 @@ describe("native Stop accounting after the last usage receipt", () => {
   let home: ReturnType<typeof createIsolatedTestHome>;
   beforeAll(async () => {
     home = createIsolatedTestHome();
-    vi.stubEnv("PAPERCLIP_HOME", home.home);
+    vi.stubEnv("ORCHESTRATOR_HOME", home.home);
     temporary = await startEmbeddedPostgresTestDatabase("native-stop-accounting-");
     db = createDb(temporary.connectionString);
     await db.insert(authUsers).values({ id: "test-board", name: "Test Board", email: "board@example.test", emailVerified: true, createdAt: new Date(), updatedAt: new Date() });
@@ -59,13 +59,13 @@ describe("native Stop accounting after the last usage receipt", () => {
     const [contract] = await db.select().from(completionContracts).where(eq(completionContracts.issueId, issueId));
     await db.insert(nativeRunFinalizations).values({ runId, companyId, issueId, phase: "observed" });
     const execution: NativeExecutionInputV1 = {
-      schema: "paperclip.native-execution-input.v1", binding: { companyId, runId, issueId, agentId, executionWorkspaceId: runId },
+      schema: "orchestrator.native-execution-input.v1", binding: { companyId, runId, issueId, agentId, executionWorkspaceId: runId },
       provider: { kind: "codex", model: "test-model" },
       task: { identifier: issueId, title: issue.title, description: null, prompt: "Keep the task context.", workMode: "standard" },
       workspace: { cwd: home.home, repoUrl: null, repoRef: null, branchName: null },
       session: { normalizedSessionId: native.normalizedSessionId, driverKind: "codex_app_server", protocolVersion: 1,
         lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
-      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
         contract: buildNativeCompletionContract(issue, { revision: contract.revision }) },
       interactionResponses: [], credentialBindings: [],
     };
@@ -92,7 +92,7 @@ describe("native Stop accounting after the last usage receipt", () => {
       await options.controlPlane.appendEvent(event("turn.started", 1, {}));
       await db.update(heartbeatRuns).set({ status: "cancelled", finishedAt: new Date(), resultJson: {
         cancelledByActorType: "user", cancelledByUserId: "local-board", nativeCancellation: {
-          schema: "paperclip.native-cancellation.v1", companyId, issueId, runId, scope: "run", reasonCode: "cancellation_run_only",
+          schema: "orchestrator.native-cancellation.v1", companyId, issueId, runId, scope: "run", reasonCode: "cancellation_run_only",
           dispatched: true, dispatchState: "acknowledged", intentAuditId: randomUUID(), acknowledgementAuditId: randomUUID(),
         },
       } }).where(eq(heartbeatRuns.id, runId));
@@ -171,7 +171,7 @@ describe("native Stop accounting after the last usage receipt", () => {
       try { await registerNativeRunnerCheckpoint({ db, binding: { companyId, issueId, runId }, bootId: controller.bootId, authority }); }
       finally { await authority.stop(); }
       await db.update(heartbeatRuns).set({ runnerProfileJson: sql`${heartbeatRuns.runnerProfileJson} || ${JSON.stringify({
-        nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v1", state: "prepared", descriptorSha256: "a".repeat(64),
+        nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v1", state: "prepared", descriptorSha256: "a".repeat(64),
           baselineSha256: "b".repeat(64), workspaceId: runId, leaseId: native.environmentLeaseId,
           providerLeaseId: "existing-sandbox", remoteCwd: "/workspace" },
         sessionCheckpoint: { backendKind: "mock", sessionId: native.normalizedSessionId,
@@ -185,7 +185,7 @@ describe("native Stop accounting after the last usage receipt", () => {
       cancellation: requestedRunCancellation({ cancelledByActorType: actorType }, "Operator requested Stop"),
       startupCancellation: { beforeNativeSelection: false, errorCode: "cancelled", requestedAt },
       executionCancellation: { state: "requested", requestedAt },
-      nativeCancellation: { schema: "paperclip.native-cancellation.v1", companyId, issueId, runId, scope: "run",
+      nativeCancellation: { schema: "orchestrator.native-cancellation.v1", companyId, issueId, runId, scope: "run",
         reasonCode: "cancellation_run_only", intentId: `native-cancellation:${randomUUID()}`, intentAuditId, dispatchState: "pending", dispatched: false,
         effects: ["release_run_resources"] },
     }, usageJson: { accountingReceiptReady: false, accountingReceiptSequence: 0 } }).where(eq(heartbeatRuns.id, runId));
@@ -224,8 +224,8 @@ describe("native Stop accounting after the last usage receipt", () => {
       const target = vi.spyOn(executionTargets, "resolveEnvironmentExecutionTarget").mockResolvedValue({
         kind: "remote", transport: "sandbox", providerKey: "daytona", remoteCwd: "/workspace", leaseId: native.environmentLeaseId,
         sandboxLeaseAcquisition: { outcome: "resumed", providerLeaseId: "existing-sandbox" }, runner: { execute: async request => ({
-          exitCode: 0, signal: null, pid: 123, startedAt: new Date().toISOString(), timedOut: false, stderr: "", stdout: request.args?.includes("paperclip-git-context")
-            ? "\0PAPERCLIP_GIT_CONTEXT_V1\0\0PAPERCLIP_GIT_CONTEXT_END\0"
+          exitCode: 0, signal: null, pid: 123, startedAt: new Date().toISOString(), timedOut: false, stderr: "", stdout: request.args?.includes("orchestrator-git-context")
+            ? "\0ORCHESTRATOR_GIT_CONTEXT_V1\0\0ORCHESTRATOR_GIT_CONTEXT_END\0"
             : request.args?.[1]?.includes("base64") ? Buffer.from(JSON.stringify({ ...remoteIdentity, lifecycle: "running" })).toString("base64")
             : request.args?.[1]?.includes("cat --") ? `nonce\n123\n2026-09-19T10:00:00.000Z\n${native.runnerInstanceId}\nlinux:abcd-1234:100\n` : "",
         }) },

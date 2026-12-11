@@ -227,13 +227,13 @@ describe("cli auth routes", () => {
     const skillApp = await createApp({ type: "none", source: "none" });
 
     const indexRes = await request(indexApp).get("/api/skills/index");
-    const skillRes = await request(skillApp).get("/api/skills/paperclip");
+    const skillRes = await request(skillApp).get("/api/skills/orchestrator");
 
     expect(indexRes.status, JSON.stringify(indexRes.body)).toBe(401);
     expect(skillRes.status, skillRes.text || JSON.stringify(skillRes.body)).toBe(401);
   });
 
-  it("serves the invite-scoped paperclip skill anonymously for active invites", async () => {
+  it("serves the invite-scoped orchestrator skill anonymously for active invites", async () => {
     const invite = {
       id: "invite-1",
       companyId: "company-1",
@@ -257,11 +257,11 @@ describe("cli auth routes", () => {
     };
 
     const app = await createApp({ type: "none", source: "none" }, db);
-    const res = await request(app).get("/api/invites/token-123/skills/paperclip");
+    const res = await request(app).get("/api/invites/token-123/skills/orchestrator");
 
     expect(res.status).toBe(200);
     expect(res.headers["content-type"]).toContain("text/markdown");
-    expect(res.text).toContain("# Paperclip Skill");
+    expect(res.text).toContain("# Orchestrator Skill");
   });
 
   it("marks challenge status as requiring sign-in for anonymous viewers", async () => {

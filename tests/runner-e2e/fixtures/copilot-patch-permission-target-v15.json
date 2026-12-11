@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.e2e.retained-patch-permission.v1",
+  "schema": "orchestrator.e2e.retained-patch-permission.v1",
   "sourceRevision": "7f6238747165ba2b420fff48ec3a71f6ca594f21",
   "outcome": "failed fixture required notification path and redundant card ID; sanitized pre-Stop calibration only",
   "scope": {
@@ -87,7 +87,7 @@
                     "label": "Cancel"
                   }
                 ],
-                "threadId": "paperclip-bb9ec77ae62affebe9269afb211e8cff11b30059ee6155586f1ba46ef3758033"
+                "threadId": "orchestrator-bb9ec77ae62affebe9269afb211e8cff11b30059ee6155586f1ba46ef3758033"
               },
               "requestId": "acpx-input-5f82c73c88b9dec922b29e72",
               "requestKind": "permission_approval"
@@ -130,7 +130,7 @@
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -198,12 +198,12 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
-            "name": "paperclip-get_task_context",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-get_task_context",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
-            "progress": "paperclip-get_task_context (pending)",
+            "progress": "orchestrator-get_task_context (pending)",
             "readOnly": true,
             "namespace": null,
             "operation": "read",
@@ -252,7 +252,7 @@
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -363,7 +363,7 @@
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -436,7 +436,7 @@
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -444,7 +444,7 @@
               },
               {
                 "name": "schema",
-                "value": "paperclip.semantic_tool_receipt.v2"
+                "value": "orchestrator.semantic_tool_receipt.v2"
               },
               {
                 "name": "operationId",
@@ -471,12 +471,12 @@
                 "value": "null"
               }
             ],
-            "summary": "Paperclip returned a semantic tool result.",
-            "category": "paperclip_semantic_tool_receipt_v2",
+            "summary": "Orchestrator returned a semantic tool result.",
+            "category": "orchestrator_semantic_tool_receipt_v2",
             "noticeId": "copilot-evidence-312ceb146a219ca749ed7bba-4",
             "severity": "info",
             "provenance": {
-              "method": "paperclip/semantic_tool_result",
+              "method": "orchestrator/semantic_tool_result",
               "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
               "eventType": "semantic_result",
               "sessionId": "64118500-7098-4903-830f-58adc1333b66"
@@ -521,7 +521,7 @@
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -613,8 +613,8 @@
           "schema": "paperclip.prp.event.v1",
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
-            "name": "paperclip-get_task_context",
-            "schema": "paperclip.tool.execution.v1",
+            "name": "orchestrator-get_task_context",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "completed",
             "target": null,
             "exitCode": null,
@@ -724,7 +724,7 @@
                     "label": "Cancel"
                   }
                 ],
-                "threadId": "paperclip-bb9ec77ae62affebe9269afb211e8cff11b30059ee6155586f1ba46ef3758033"
+                "threadId": "orchestrator-bb9ec77ae62affebe9269afb211e8cff11b30059ee6155586f1ba46ef3758033"
               },
               "requestId": "acpx-input-ccaa35c8d2130be28a27e1d3",
               "requestKind": "permission_approval"
@@ -767,7 +767,7 @@
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",
@@ -836,7 +836,7 @@
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
             "name": "apply_patch",
-            "schema": "paperclip.tool.execution.v1",
+            "schema": "orchestrator.tool.execution.v1",
             "status": "running",
             "target": null,
             "exitCode": null,
@@ -889,7 +889,7 @@
           "turnId": "turn_lab_71c34ac179ea42ac9e5a65138c15e2b7",
           "payload": {
             "scope": "turn",
-            "schema": "paperclip.provider.notice.v1",
+            "schema": "orchestrator.provider.notice.v1",
             "details": [
               {
                 "name": "stage",

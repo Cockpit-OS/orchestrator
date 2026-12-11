@@ -233,7 +233,7 @@ local harness installation, credential validity, and model availability are
 intentionally checked only when the agent first runs.
 
 When invoked inside a linked Git worktree, the command ignores inherited
-`PAPERCLIP_IN_WORKTREE` state, launches in worktree mode, and verifies **Run
+`ORCHESTRATOR_IN_WORKTREE` state, launches in worktree mode, and verifies **Run
 tasks in this worktree** is armed for the current instance before opening the
 browser. In a primary checkout or non-Git directory it launches without
 worktree mode and does not alter the setting. On reuse, if any company already
@@ -246,7 +246,7 @@ opening it.
 
 ## Install, Update, And Uninstall
 
-Managed installs keep CLI payloads under `~/.paperclip/cli`, expose a stable
+Managed installs keep CLI payloads under `~/.orchestrator/cli`, expose a stable
 `~/.local/bin/cockpit-orchestrator` shim, switch versions atomically, and retain two
 previous payloads for rollback.
 
@@ -263,7 +263,7 @@ cockpit-orchestrator uninstall
 ```
 
 `upgrade` aliases `update`. `uninstall` removes managed code and the shim but
-preserves instance data under `~/.paperclip/instances/`. See
+preserves instance data under `~/.orchestrator/instances/`. See
 `doc/INSTALLING.md` for installation methods, security notes, PATH setup, and
 the complete update and rollback behavior.
 
@@ -307,7 +307,7 @@ Current CLI behavior:
 - `cockpit-orchestrator onboard` and `cockpit-orchestrator configure --section server` set deployment mode in config
 - server onboarding/configure ask for reachability intent and write `server.bind`
 - `cockpit-orchestrator run --bind <loopback|lan|tailnet>` passes a quickstart bind preset into first-run onboarding when config is missing
-- runtime can override mode with `PAPERCLIP_DEPLOYMENT_MODE`
+- runtime can override mode with `ORCHESTRATOR_DEPLOYMENT_MODE`
 - `cockpit-orchestrator run` and `cockpit-orchestrator doctor` still do not expose a direct low-level `--mode` flag
 
 Canonical behavior is documented in `doc/DEPLOYMENT-MODES.md`.
@@ -341,7 +341,7 @@ Company-scoped commands also support `--company-id <id>`.
 API base resolution order:
 
 1. `--api-base <url>`
-2. `PAPERCLIP_API_URL`
+2. `ORCHESTRATOR_API_URL`
 3. selected context profile `apiBase`
 4. local Orchestrator config server port
 5. `http://localhost:3100`
@@ -361,20 +361,20 @@ pnpm cockpit-orchestrator connect
 
 Profiles store token env-var names, not plaintext tokens. The wizard prints shell exports for the newly created token.
 
-Use `--data-dir` on any CLI command to isolate all default local state (config/context/db/logs/storage/secrets) away from `~/.paperclip`:
+Use `--data-dir` on any CLI command to isolate all default local state (config/context/db/logs/storage/secrets) away from `~/.orchestrator`:
 
 ```sh
-npx cockpit-orchestrator run --data-dir ./tmp/paperclip-dev
-npx cockpit-orchestrator issue list --data-dir ./tmp/paperclip-dev
+npx cockpit-orchestrator run --data-dir ./tmp/orchestrator-dev
+npx cockpit-orchestrator issue list --data-dir ./tmp/orchestrator-dev
 ```
 
 ## Context Profiles
 
-Store local defaults in `~/.paperclip/context.json`:
+Store local defaults in `~/.orchestrator/context.json`:
 
 ```sh
 npx cockpit-orchestrator context set --api-base http://localhost:3100 --company-id <company-id>
-npx cockpit-orchestrator context set --persona agent --agent-id <agent-id> --api-key-env-var-name PAPERCLIP_API_KEY
+npx cockpit-orchestrator context set --persona agent --agent-id <agent-id> --api-key-env-var-name ORCHESTRATOR_API_KEY
 pnpm cockpit-orchestrator context show
 pnpm cockpit-orchestrator context list
 npx cockpit-orchestrator context use default
@@ -383,8 +383,8 @@ npx cockpit-orchestrator context use default
 To avoid storing secrets in context, set `apiKeyEnvVarName` and keep the key in env:
 
 ```sh
-npx cockpit-orchestrator context set --api-key-env-var-name PAPERCLIP_API_KEY
-export PAPERCLIP_API_KEY=...
+npx cockpit-orchestrator context set --api-key-env-var-name ORCHESTRATOR_API_KEY
+export ORCHESTRATOR_API_KEY=...
 ```
 
 ## Organization Commands
@@ -418,12 +418,12 @@ Notes:
 
 - With agent authentication, `company list` and `company current` are
   agent-safe company selectors. `company list` first tries the board-wide list;
-  if that is forbidden, it uses `--company-id`, `PAPERCLIP_COMPANY_ID`, context,
+  if that is forbidden, it uses `--company-id`, `ORCHESTRATOR_COMPANY_ID`, context,
   or `/api/agents/me` and then reads only that scoped company.
 - `company create` requires board/instance-admin authentication because it is
   an instance-wide setup command.
-- Deletion is server-gated by `PAPERCLIP_ENABLE_COMPANY_DELETION`.
-- With agent authentication, company deletion is company-scoped. Use the current company ID/prefix (for example via `--company-id` or `PAPERCLIP_COMPANY_ID`), not another company.
+- Deletion is server-gated by `ORCHESTRATOR_ENABLE_COMPANY_DELETION`.
+- With agent authentication, company deletion is company-scoped. Use the current company ID/prefix (for example via `--company-id` or `ORCHESTRATOR_COMPANY_ID`), not another company.
 
 ## Issue Commands
 
@@ -566,7 +566,7 @@ npx cockpit-orchestrator agent runtime-state <agent-id>
 npx cockpit-orchestrator agent runtime-state:reset-session <agent-id> [--task-key <key>]
 npx cockpit-orchestrator agent task-sessions <agent-id>
 npx cockpit-orchestrator agent skills <agent-id>
-npx cockpit-orchestrator agent skills:sync <agent-id> --desired-skills paperclip,github --mode add
+npx cockpit-orchestrator agent skills:sync <agent-id> --desired-skills orchestrator,github --mode add
 npx cockpit-orchestrator agent instructions-path:update <agent-id> --payload-json '{"path":"/path/to/AGENTS.md"}'
 npx cockpit-orchestrator agent instructions-bundle <agent-id>
 npx cockpit-orchestrator agent instructions-bundle:update <agent-id> --payload-json '{"mode":"managed"}'
@@ -581,7 +581,7 @@ Agent config, instructions, skills, project env, environment, secret, and worksp
 
 - creates a new long-lived agent API key
 - installs missing Orchestrator skills into `~/.codex/skills` and `~/.claude/skills`
-- prints `export ...` lines for `PAPERCLIP_API_URL`, `PAPERCLIP_COMPANY_ID`, `PAPERCLIP_AGENT_ID`, and `PAPERCLIP_API_KEY`
+- prints `export ...` lines for `ORCHESTRATOR_API_URL`, `ORCHESTRATOR_COMPANY_ID`, `ORCHESTRATOR_AGENT_ID`, and `ORCHESTRATOR_API_KEY`
 
 Example for shortname-based local setup:
 
@@ -652,7 +652,7 @@ Prompt handoff creates Orchestrator work. It does not create a chat session.
 
 ```sh
 npx cockpit-orchestrator agent-prompt <agent-name-or-id> <agent-api-key> "Prompt here"
-npx cockpit-orchestrator agent prompt --agent <agent-name-or-id> --api-key-env PAPERCLIP_API_KEY "Prompt here"
+npx cockpit-orchestrator agent prompt --agent <agent-name-or-id> --api-key-env ORCHESTRATOR_API_KEY "Prompt here"
 npx cockpit-orchestrator agent prompt --profile my-agent "Prompt here"
 npx cockpit-orchestrator board prompt --company-id <company-id> --agent <agent-name-or-id> "Prompt here"
 ```
@@ -701,7 +701,7 @@ Catalog semantics:
 
 - **Bundled** skills live in `packages/skills-catalog/catalog/bundled/<category>/<slug>`
   and are recommended defaults for most companies. They use canonical key
-  `paperclipai/bundled/<category>/<slug>`.
+  `cockpit-orchestrator/bundled/<category>/<slug>`.
 - **Optional** skills live in `packages/skills-catalog/catalog/optional/<category>/<slug>`
   and are role-specific or domain-specific (browser, AWS ops, etc.). Same key
   shape with `optional` in place of `bundled`.
@@ -805,7 +805,7 @@ npx cockpit-orchestrator teams install <catalog-id-or-key-or-slug> --company-id 
 Preview/install options:
 
 - Under agent authentication, use `cockpit-orchestrator company list --json`,
-  `cockpit-orchestrator company current --json`, or `PAPERCLIP_COMPANY_ID` to select the
+  `cockpit-orchestrator company current --json`, or `ORCHESTRATOR_COMPANY_ID` to select the
   target company. `company list` falls back to the scoped current company when
   board-wide listing is forbidden. `teams install` creates agents and therefore
   requires board authentication, an `agents:create` grant, or an agent with the
@@ -815,7 +815,7 @@ Preview/install options:
 - `--request-approval-on-forbidden` turns a 403 install denial into a linked
   board approval request instead of a raw failed command; use
   `--approval-issue-id <id>` to attach it to a specific issue. During Orchestrator
-  task runs with `PAPERCLIP_TASK_ID` set, this fallback is automatic so
+  task runs with `ORCHESTRATOR_TASK_ID` set, this fallback is automatic so
   agent-run walkthroughs leave a pending approval path instead of a raw 403.
 - `--target-manager-agent-id <id>` or `--target-manager-slug <slug>` reparents
   catalog root agents under an existing manager.
@@ -932,9 +932,9 @@ CLI auth challenge endpoints are also exposed for tooling that needs the raw cha
 
 ```sh
 npx cockpit-orchestrator auth challenge create --payload-json '{...}'
-PAPERCLIP_CHALLENGE_SECRET=<challenge-secret> npx cockpit-orchestrator auth challenge get <challenge-id> --token-env PAPERCLIP_CHALLENGE_SECRET
-PAPERCLIP_CHALLENGE_SECRET=<challenge-secret> npx cockpit-orchestrator auth challenge approve <challenge-id> --token-env PAPERCLIP_CHALLENGE_SECRET
-PAPERCLIP_CHALLENGE_SECRET=<challenge-secret> npx cockpit-orchestrator auth challenge cancel <challenge-id> --token-env PAPERCLIP_CHALLENGE_SECRET
+ORCHESTRATOR_CHALLENGE_SECRET=<challenge-secret> npx cockpit-orchestrator auth challenge get <challenge-id> --token-env ORCHESTRATOR_CHALLENGE_SECRET
+ORCHESTRATOR_CHALLENGE_SECRET=<challenge-secret> npx cockpit-orchestrator auth challenge approve <challenge-id> --token-env ORCHESTRATOR_CHALLENGE_SECRET
+ORCHESTRATOR_CHALLENGE_SECRET=<challenge-secret> npx cockpit-orchestrator auth challenge cancel <challenge-id> --token-env ORCHESTRATOR_CHALLENGE_SECRET
 npx cockpit-orchestrator auth revoke-current
 ```
 
@@ -1131,12 +1131,12 @@ npx cockpit-orchestrator heartbeat run --agent-id <agent-id> [--api-base http://
 
 ## Local Storage Defaults
 
-Local Orchestrator data lives under the selected instance root. `PAPERCLIP_HOME` chooses the home directory and `PAPERCLIP_INSTANCE_ID` chooses the instance.
+Local Orchestrator data lives under the selected instance root. `ORCHESTRATOR_HOME` chooses the home directory and `ORCHESTRATOR_INSTANCE_ID` chooses the instance.
 
 ```text
-~/.paperclip/                                     # PAPERCLIP_HOME
+~/.orchestrator/                                     # ORCHESTRATOR_HOME
 └── instances/
-    └── default/                                  # instance root (PAPERCLIP_INSTANCE_ID)
+    └── default/                                  # instance root (ORCHESTRATOR_INSTANCE_ID)
         ├── config.json                           # runtime config
         ├── .env                                  # instance env file
         ├── db/                                   # embedded PostgreSQL data
@@ -1154,16 +1154,16 @@ Local Orchestrator data lives under the selected instance root. `PAPERCLIP_HOME`
 
 Default paths for the canonical install:
 
-- config: `~/.paperclip/instances/default/config.json`
-- embedded db: `~/.paperclip/instances/default/db`
-- logs: `~/.paperclip/instances/default/logs`
-- storage: `~/.paperclip/instances/default/data/storage`
-- secrets key: `~/.paperclip/instances/default/secrets/master.key`
+- config: `~/.orchestrator/instances/default/config.json`
+- embedded db: `~/.orchestrator/instances/default/db`
+- logs: `~/.orchestrator/instances/default/logs`
+- storage: `~/.orchestrator/instances/default/data/storage`
+- secrets key: `~/.orchestrator/instances/default/secrets/master.key`
 
 Override base home or instance with env vars:
 
 ```sh
-PAPERCLIP_HOME=/custom/home PAPERCLIP_INSTANCE_ID=dev cockpit-orchestrator run
+ORCHESTRATOR_HOME=/custom/home ORCHESTRATOR_INSTANCE_ID=dev cockpit-orchestrator run
 ```
 
 ## Storage Configuration

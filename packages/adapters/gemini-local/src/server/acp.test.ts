@@ -223,7 +223,7 @@ function buildContext(root: string, overrides: Partial<AdapterExecutionContext> 
     },
     context: {
       issueId: "issue-1",
-      paperclipTaskMarkdown: "Task context",
+      orchestratorTaskMarkdown: "Task context",
       paperclipWorkspace: {
         cwd: root,
         source: "project_workspace",
@@ -464,7 +464,7 @@ describe("gemini_local ACP lane", () => {
         },
         context: {
           issueId: "issue-1",
-          paperclipTaskMarkdown: "Task context",
+          orchestratorTaskMarkdown: "Task context",
           paperclipWorkspace: { cwd: localCwd, source: "project_workspace", workspaceId: "workspace-1" },
         },
         executionTarget: {
@@ -523,7 +523,7 @@ describe("gemini_local ACP lane", () => {
           // skills off the real ~/.gemini, and deliver the key via config env.
           env: { HOME: hostHome, GEMINI_API_KEY: SECRET_KEY },
           promptTemplate: "Do the assigned work.",
-          paperclipRuntimeSkills: [{ key: "company/review", runtimeName: "review", source: skillSource }],
+          orchestratorRuntimeSkills: [{ key: "company/review", runtimeName: "review", source: skillSource }],
           paperclipSkillSync: { desiredSkills: ["company/review"] },
         },
         context: {
@@ -549,7 +549,7 @@ describe("gemini_local ACP lane", () => {
     // C2 — HOME repointed onto the in-sandbox managed runtime root, distinct from
     // the host home.
     expect(remappedHome).not.toBe(hostHome);
-    expect(remappedHome).toContain(".paperclip-runtime");
+    expect(remappedHome).toContain(".orchestrator-runtime");
     // Seeded: skills copied into $HOME/.gemini/skills (local runner = host FS).
     await expect(
       fs.readFile(path.join(remappedHome, ".gemini", "skills", "review", "SKILL.md"), "utf8"),
@@ -674,8 +674,8 @@ describe("gemini_local ACP lane", () => {
     expect(result.exitCode).toBe(0);
     expect(mockCreateWorkspaceRestoreTeardown).toHaveBeenCalledWith(
       expect.objectContaining({
-        startMessage: "[paperclip] Restoring workspace changes from the sandbox.\n",
-        failurePrefix: "[paperclip] Gemini ACP teardown workspace restore failed",
+        startMessage: "[orchestrator] Restoring workspace changes from the sandbox.\n",
+        failurePrefix: "[orchestrator] Gemini ACP teardown workspace restore failed",
       }),
     );
   });
@@ -735,7 +735,7 @@ describe("gemini_local ACP lane", () => {
 
     expect(result.exitCode).toBe(0);
     const remappedHome = String(meta[0]?.env?.HOME ?? "");
-    expect(remappedHome).toContain(".paperclip-runtime");
+    expect(remappedHome).toContain(".orchestrator-runtime");
     // No settings.json auth selector is written, because a host-only key is not a
     // reliable in-sandbox credential signal.
     await expect(

@@ -47,12 +47,12 @@ function issuePrefix(id: string) {
 
 function manifest(): OrchestratorPluginManifestV1 {
   return {
-    id: "paperclip.managed-routines-test",
+    id: "orchestrator.managed-routines-test",
     apiVersion: 1,
     version: "0.1.0",
     displayName: "Managed Routines Test",
     description: "Test plugin",
-    author: "Paperclip",
+    author: "Orchestrator",
     categories: ["automation"],
     capabilities: ["agents.managed", "projects.managed", "routines.managed"],
     entrypoints: { worker: "./dist/worker.js" },
@@ -141,7 +141,7 @@ describeEmbeddedPostgres("plugin-managed routines", () => {
     const pluginId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: issuePrefix(companyId),
       defaultResponsibleUserId: "responsible-user",
     });
@@ -177,7 +177,7 @@ describeEmbeddedPostgres("plugin-managed routines", () => {
       activityGatePolicy: "require_external_activity",
       activityGateScope: "project",
       managedByPlugin: expect.objectContaining({
-        pluginKey: "paperclip.managed-routines-test",
+        pluginKey: "orchestrator.managed-routines-test",
         resourceKind: "routine",
         resourceKey: "nightly-lint",
       }),
@@ -252,7 +252,7 @@ describeEmbeddedPostgres("plugin-managed routines", () => {
     expect(run.status).toBe("issue_created");
     const [issue] = await db.select().from(issues).where(eq(issues.id, run.linkedIssueId!));
     expect(issue).toMatchObject({
-      originKind: "plugin:paperclip.managed-routines-test:operation",
+      originKind: "plugin:orchestrator.managed-routines-test:operation",
       originId: "operation:nightly-lint",
       billingCode: "plugin-test:nightly-lint",
       projectId: project.projectId,

@@ -6,7 +6,7 @@ API connection. Hosted MCP supplies project creation, database migrations and
 other provider tools. These are distinct connection methods and credentials are
 never forwarded from MCP OAuth into the Management API.
 
-Neither Paperclip ID nor Orchestrator Connect participates. OAuth discovery,
+Neither Orchestrator ID nor Orchestrator Connect participates. OAuth discovery,
 registration, credentials and callbacks are instance-local. Cloud and self-hosted
 instances use the same path and the normal connection vault, grants, policies,
 run gateway and audit.
@@ -84,27 +84,27 @@ entitlements and cost handling.
 ```mermaid
 sequenceDiagram
     participant User
-    participant Paperclip
+    participant Orchestrator
     participant Vault
     participant Supabase
-    User->>Paperclip: Select Supabase method and agent access
+    User->>Orchestrator: Select Supabase method and agent access
     alt Hosted MCP browser sign-in
-        Paperclip->>Supabase: Read protected resource and issuer metadata
-        Paperclip->>Supabase: Register instance OAuth client
-        Paperclip->>User: Open authorization URL
+        Orchestrator->>Supabase: Read protected resource and issuer metadata
+        Orchestrator->>Supabase: Register instance OAuth client
+        Orchestrator->>User: Open authorization URL
         User->>Supabase: Choose organization and consent
-        Supabase->>Paperclip: Instance callback with authorization code
-        Paperclip->>Supabase: Exchange code with PKCE
+        Supabase->>Orchestrator: Instance callback with authorization code
+        Orchestrator->>Supabase: Exchange code with PKCE
     else Personal access token
-        User->>Paperclip: Enter token and optional or required project reference
+        User->>Orchestrator: Enter token and optional or required project reference
     end
-    Paperclip->>Vault: Store selected grant credential
-    Paperclip->>Supabase: MCP discovery or native project probe
-    User->>Paperclip: Set action permissions
-    Paperclip->>Paperclip: Authorize agent run and selected grant
-    Paperclip->>Vault: Resolve selected invocation credential
-    Paperclip->>Supabase: Invoke permitted action
-    Paperclip->>Paperclip: Record bounded result and audit
+    Orchestrator->>Vault: Store selected grant credential
+    Orchestrator->>Supabase: MCP discovery or native project probe
+    User->>Orchestrator: Set action permissions
+    Orchestrator->>Orchestrator: Authorize agent run and selected grant
+    Orchestrator->>Vault: Resolve selected invocation credential
+    Orchestrator->>Supabase: Invoke permitted action
+    Orchestrator->>Orchestrator: Record bounded result and audit
 ```
 
 The editable diagram is also in [supabase-flow.mmd](./supabase-flow.mmd).
@@ -242,7 +242,7 @@ approval payloads with the instance tool-action signing secret. Approval summari
 and audit still use redacted values. Existing signed approval records remain
 readable and are not rewritten. Sensitive request identities also use this key
 to distinguish secret replacements without storing guessable secret hashes.
-The configured `PAPERCLIP_TOOL_ACTION_SIGNING_SECRET` takes precedence. When unset,
+The configured `ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET` takes precedence. When unset,
 Orchestrator derives a separate signing key from its persisted secrets master key,
 using the configured master-key environment value or durable key file. Key rotation
 can invalidate retry matching; back up the configured signing key or master key

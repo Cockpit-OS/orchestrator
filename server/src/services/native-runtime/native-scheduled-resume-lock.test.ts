@@ -15,7 +15,7 @@ import { claimNativeRestartRecoveries } from "./native-restart-recovery.js";
 import { DurablePrpControlPlane } from "../../vendor/orchestrator-runner/index.js";
 import { nativeRunnerCheckpointWriter } from "./native-runner-checkpoint.js";
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 
 // A remote per-turn run fails while restoring its provider session. The
@@ -35,7 +35,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       db = createDb(temporary.connectionString);
     }
     runtimeRoot = await mkdtemp(resolve(tmpdir(), "scheduled-resume-authority-"));
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "83".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "83".repeat(32));
   }, 30_000);
   afterAll(async () => {
     await db?.$client.end(); await temporary?.cleanup();
@@ -65,7 +65,7 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
     }).returning();
     await db.update(heartbeatRuns).set({ runnerProfileJson: {
       nativeWorkspaceSync: {
-        schema: "paperclip.native-workspace-sync/v3", state: "prepared", descriptorSha256: "a".repeat(64),
+        schema: "orchestrator.native-workspace-sync/v3", state: "prepared", descriptorSha256: "a".repeat(64),
         baselineSha256: "b".repeat(64), finalHostSha256: null, workspaceId: runId,
         leaseId: lease.id, providerLeaseId: lease.providerLeaseId, remoteCwd: "/work", resourceDisposition: "destroy",
       },

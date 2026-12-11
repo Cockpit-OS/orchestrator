@@ -60,7 +60,7 @@ function layer(digest: string, entries: Entry[]): LayerSource {
 }
 
 const RUNNERD = "usr/local/bin/orchestrator-runnerd";
-const PACK = "opt/paperclip-runner/provider-pack";
+const PACK = "opt/orchestrator-runner/provider-pack";
 const directories: string[] = [];
 async function outDir() { const directory = await mkdtemp(path.join(os.tmpdir(), "chaos-layers-")); directories.push(directory); return directory; }
 afterEach(async () => { await Promise.all(directories.splice(0).map(directory => rm(directory, { recursive: true, force: true }))); });
@@ -178,8 +178,8 @@ describe("extractFromLayers", () => {
     const out = await outDir();
     await expect(extractFromLayers([
       layer("base", [{ path: RUNNERD, type: "file", content: "r" }, { path: `${PACK}/provider-pack.json`, type: "file", content: "{}" }]),
-      layer("top", [{ path: "opt/paperclip-runner", type: "symlink", target: "/elsewhere" }]),
-    ], [RUNNERD, PACK], out)).rejects.toThrow(/replaces parent directory \/opt\/paperclip-runner/);
+      layer("top", [{ path: "opt/orchestrator-runner", type: "symlink", target: "/elsewhere" }]),
+    ], [RUNNERD, PACK], out)).rejects.toThrow(/replaces parent directory \/opt\/orchestrator-runner/);
   });
 });
 
@@ -257,7 +257,7 @@ describe("prepareDaytonaImageArtifacts with a shared cache", () => {
     const source = path.join(root, "image");
     await mkdir(source, { recursive: true });
     const elf = Buffer.alloc(64); elf.writeUInt32BE(0x7f454c46, 0); elf[4] = 2; elf[5] = 1; elf.writeUInt16LE(62, 18);
-    const pack = JSON.stringify({ schema: "paperclip-runner/remote-provider-pack/v1", digest: `sha256:${"b".repeat(64)}`,
+    const pack = JSON.stringify({ schema: "orchestrator-runner/remote-provider-pack/v1", digest: `sha256:${"b".repeat(64)}`,
       payload: { runnerSourceRevision: revision } });
     const layerBytes = tar([
       { path: RUNNERD, type: "file", content: elf.toString("latin1"), mode: 0o755 },

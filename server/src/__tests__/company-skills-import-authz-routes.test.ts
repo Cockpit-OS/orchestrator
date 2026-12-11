@@ -37,17 +37,17 @@ if (!embeddedPostgresSupport.supported) {
 describeEmbeddedPostgres("company skill import authorization routes", () => {
   let db!: ReturnType<typeof createDb>;
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
-  let paperclipHome: string | null = null;
+  let orchestratorHome: string | null = null;
   const cleanupDirs = new Set<string>();
-  const previousAgentJwtSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
-  const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-  const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+  const previousAgentJwtSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+  const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+  const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
 
   beforeAll(async () => {
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = "company-skills-import-authz-test-secret";
-    paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-company-skills-import-authz-home-"));
-    process.env.PAPERCLIP_HOME = paperclipHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "default";
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = "company-skills-import-authz-test-secret";
+    orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-company-skills-import-authz-home-"));
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "default";
     tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-company-skills-import-authz-");
     db = createDb(tempDb.connectionString);
   }, 20_000);
@@ -67,15 +67,15 @@ describeEmbeddedPostgres("company skill import authorization routes", () => {
 
   afterAll(async () => {
     await tempDb?.cleanup();
-    if (paperclipHome) {
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+    if (orchestratorHome) {
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
     }
-    if (previousAgentJwtSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET;
-    else process.env.PAPERCLIP_AGENT_JWT_SECRET = previousAgentJwtSecret;
-    if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-    if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-    else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
+    if (previousAgentJwtSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+    else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = previousAgentJwtSecret;
+    if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+    if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
   });
 
   function authenticatedApp() {
@@ -88,11 +88,11 @@ describeEmbeddedPostgres("company skill import authorization routes", () => {
   }
 
   async function writeSkillFixture(companyId: string) {
-    if (!paperclipHome) throw new Error("Expected Paperclip test home");
+    if (!orchestratorHome) throw new Error("Expected Orchestrator test home");
     // Local imports must originate from an approved root (managed-skill
     // directory or a configured workspace); a bare tmpdir is rejected with
     // skill_workspace_boundary_denied.
-    const managedRoot = path.join(paperclipHome, "instances", "default", "skills", companyId);
+    const managedRoot = path.join(orchestratorHome, "instances", "default", "skills", companyId);
     await fs.mkdir(managedRoot, { recursive: true });
     const skillDir = await fs.mkdtemp(path.join(managedRoot, "orchestrator-import-authz-skill-"));
     cleanupDirs.add(skillDir);
@@ -186,7 +186,7 @@ describeEmbeddedPostgres("company skill import authorization routes", () => {
     const res = await request(authenticatedApp())
       .post(`/api/companies/${companyId}/skills/import`)
       .set("Authorization", `Bearer ${token}`)
-      .set("X-Paperclip-Run-Id", runId)
+      .set("X-Orchestrator-Run-Id", runId)
       .send({ source: skillDir });
 
     expect(res.status, JSON.stringify(res.body)).toBe(201);

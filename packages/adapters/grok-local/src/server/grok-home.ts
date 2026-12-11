@@ -119,8 +119,8 @@ export function resolveManagedGrokHomeDir(
   companyId?: string,
 ): string {
   const instanceRoot = resolveOrchestratorInstanceRootForAdapter({
-    homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
-    instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
+    homeDir: nonEmpty(env.ORCHESTRATOR_HOME) ?? undefined,
+    instanceId: nonEmpty(env.ORCHESTRATOR_INSTANCE_ID) ?? undefined,
     env,
   });
   return companyId
@@ -170,7 +170,7 @@ export async function stageGrokHomeForSync(
 ): Promise<string> {
   const runIdPart = nonEmpty(options.runId ?? undefined);
   const stagedHome = await fs.mkdtemp(
-    path.join(os.tmpdir(), `paperclip-grok-home-sync-${runIdPart ? `${runIdPart}-` : ""}`),
+    path.join(os.tmpdir(), `orchestrator-grok-home-sync-${runIdPart ? `${runIdPart}-` : ""}`),
   );
   try {
     for (const entry of GROK_SYNC_ALLOWLIST) {

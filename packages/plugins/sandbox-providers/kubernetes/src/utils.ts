@@ -2,7 +2,7 @@ import { createHash, randomInt } from "node:crypto";
 
 const ULID_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz";
 
-// Namespace names are capped at 63 chars (RFC 1123). The default "paperclip-"
+// Namespace names are capped at 63 chars (RFC 1123). The default "orchestrator-"
 // prefix leaves 53 for the slug, which fits a full 36-char UUID untruncated.
 const MAX_SLUG_LENGTH = 53;
 
@@ -52,10 +52,10 @@ export interface LabelsInput {
 
 export function orchestratorLabels(input: LabelsInput): Record<string, string> {
   return {
-    "paperclip.io/run-id": input.runId,
-    "paperclip.io/agent-id": input.agentId,
-    "paperclip.io/company-id": input.companyId,
-    "paperclip.io/adapter": input.adapterType,
-    "paperclip.io/managed-by": "paperclip-k8s-plugin",
+    "orchestrator.io/run-id": input.runId,
+    "orchestrator.io/agent-id": input.agentId,
+    "orchestrator.io/company-id": input.companyId,
+    "orchestrator.io/adapter": input.adapterType,
+    "orchestrator.io/managed-by": "orchestrator-k8s-plugin",
   };
 }

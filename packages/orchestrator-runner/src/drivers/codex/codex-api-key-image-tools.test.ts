@@ -16,7 +16,7 @@ import { WORKSPACE } from "./codex-app-server-driver.test-support.js";
  * reads the tool list from the first model request.
  */
 describe("Codex API-key image tools (pinned binary)", () => {
-  it("hides Codex's built-in image_gen under API-key auth, so Paperclip's generate_image is the image path", async () => {
+  it("hides Codex's built-in image_gen under API-key auth, so Orchestrator's generate_image is the image path", async () => {
     const requests: string[] = [];
     const server = createServer((req: IncomingMessage, res) => {
       const chunks: Buffer[] = [];
@@ -37,7 +37,7 @@ describe("Codex API-key image tools (pinned binary)", () => {
     // Linux hosts run Codex inside an outer runner sandbox (the server sets
     // this launch mode), and CI containers cannot create bwrap namespaces.
     const source: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: codexHome, CODEX_HOME: codexHome,
-      ...(process.platform === "linux" ? { PAPERCLIP_RUNNER_EXTERNAL_SANDBOX: "1" } : {}) };
+      ...(process.platform === "linux" ? { ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "1" } : {}) };
     const launch = createIsolatedCodexAppServerArgs(source);
     const child = spawn(resolvePinnedCodexCommand(), [...launch.slice(0, -1),
       "-c", `openai_base_url="http://127.0.0.1:${port}/v1"`, "-c", `chatgpt_base_url="http://127.0.0.1:${port}/backend-api"`, launch.at(-1)!], {
@@ -57,7 +57,7 @@ describe("Codex API-key image tools (pinned binary)", () => {
         pending.set(id, done);
         child.stdin!.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`);
       });
-      await call("initialize", { clientInfo: { name: "paperclip-runner", title: "Paperclip Runner", version: "test" }, capabilities: { experimentalApi: true } });
+      await call("initialize", { clientInfo: { name: "orchestrator-runner", title: "Orchestrator Runner", version: "test" }, capabilities: { experimentalApi: true } });
       child.stdin!.write(`${JSON.stringify({ jsonrpc: "2.0", method: "initialized" })}\n`);
       const thread = await call("thread/start", {
         ...createSecuredCodexThreadParams(WORKSPACE, "default", true, false, source),
@@ -84,7 +84,7 @@ describe("Codex API-key image tools (pinned binary)", () => {
       }
       // Codex gates image_gen on ChatGPT/Codex-backend auth, so an API key never gets it.
       expect(names.some(name => /image_gen|imagegen|image_generation/.test(name))).toBe(false);
-      // Paperclip's server-side tool does reach the model on this path.
+      // Orchestrator's server-side tool does reach the model on this path.
       expect(JSON.stringify(body)).toContain("generate_image");
     } finally {
       const exited = child.exitCode !== null || child.signalCode !== null ? Promise.resolve() : new Promise(done => child.once("exit", done));

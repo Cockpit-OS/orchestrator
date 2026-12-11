@@ -20,18 +20,18 @@ export const AGENT_OBSERVABILITY_ENV_KEYS = [
   "OTEL_EXPORTER_OTLP_LOGS_TIMEOUT", "OTEL_EXPORTER_OTLP_TRACES_TIMEOUT",
   "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT", "OTEL_EXPORTER_OTLP_METRICS_HEADERS", "OTEL_EXPORTER_OTLP_METRICS_PROTOCOL",
   "OTEL_LOG_USER_PROMPTS", "OTEL_LOG_ASSISTANT_RESPONSES", "OTEL_LOG_TOOL_DETAILS", "OTEL_LOG_TOOL_CONTENT", "OTEL_LOG_RAW_API_BODIES",
-  "PAPERCLIP_OBSERVABILITY_CODEX_CONFIG", "PAPERCLIP_OBSERVABILITY_OPENCODE",
+  "ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG", "ORCHESTRATOR_OBSERVABILITY_OPENCODE",
 ] as const;
 
 export function providerObservabilityEnvironment(source: NodeJS.ProcessEnv | undefined, agent: string): NodeJS.ProcessEnv {
   if (!source || !["codex", "claude"].includes(agent)) return {};
   const result: NodeJS.ProcessEnv = {};
-  const names: readonly string[] = agent === "claude" ? AGENT_OBSERVABILITY_ENV_KEYS.filter(key => key !== "PAPERCLIP_OBSERVABILITY_CODEX_CONFIG")
-    : ["OTEL_EXPORTER_OTLP_LOGS_TIMEOUT", "OTEL_EXPORTER_OTLP_TRACES_TIMEOUT", "OTEL_EXPORTER_OTLP_LOGS_HEADERS", "OTEL_EXPORTER_OTLP_TRACES_HEADERS", "PAPERCLIP_OBSERVABILITY_CODEX_CONFIG"];
+  const names: readonly string[] = agent === "claude" ? AGENT_OBSERVABILITY_ENV_KEYS.filter(key => key !== "ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG")
+    : ["OTEL_EXPORTER_OTLP_LOGS_TIMEOUT", "OTEL_EXPORTER_OTLP_TRACES_TIMEOUT", "OTEL_EXPORTER_OTLP_LOGS_HEADERS", "OTEL_EXPORTER_OTLP_TRACES_HEADERS", "ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG"];
   for (const key of names) if (source[key] !== undefined) {
     // Codex carries two percent-encoded header maps. A valid 16-KiB company
     // header set can exceed 64 KiB after encoding and duplication.
-    const maxBytes = key === "PAPERCLIP_OBSERVABILITY_CODEX_CONFIG" ? 128 * 1024 : 65536;
+    const maxBytes = key === "ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG" ? 128 * 1024 : 65536;
     if (source[key]!.includes("\0") || Buffer.byteLength(source[key]!) > maxBytes) throw new Error("Invalid observability launch environment");
     result[key] = source[key];
   }
@@ -43,7 +43,7 @@ export function applyProviderObservabilityEnvironment(environment: NodeJS.Proces
   const result = { ...environment };
   for (const key of AGENT_OBSERVABILITY_ENV_KEYS) delete result[key];
   Object.assign(result, launch.environment);
-  if (acpx && launch.kind === "codex" && launch.otelConfig) result.PAPERCLIP_OBSERVABILITY_CODEX_CONFIG = JSON.stringify(launch.otelConfig);
+  if (acpx && launch.kind === "codex" && launch.otelConfig) result.ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG = JSON.stringify(launch.otelConfig);
   return result;
 }
 
@@ -78,7 +78,7 @@ export function redactObservabilityDiagnostic(message: string, environment: Node
       try { values.add(decodeURIComponent(encoded)); } catch { values.add(encoded); }
     }
   }
-  const codex = config ?? (() => { try { return JSON.parse(environment?.PAPERCLIP_OBSERVABILITY_CODEX_CONFIG ?? "null"); } catch { return null; } })();
+  const codex = config ?? (() => { try { return JSON.parse(environment?.ORCHESTRATOR_OBSERVABILITY_CODEX_CONFIG ?? "null"); } catch { return null; } })();
   for (const exporter of [codex?.exporter, codex?.trace_exporter]) {
     const headers = (exporter as { "otlp-http"?: { headers?: Record<string, string> } } | undefined)?.["otlp-http"]?.headers;
     for (const value of Object.values(headers ?? {})) {

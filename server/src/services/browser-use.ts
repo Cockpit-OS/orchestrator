@@ -75,7 +75,7 @@ const argsSchema = z
   .strict();
 const terminalSessions = ["closed", "failed"];
 const liveSessions = ["starting", "running", "idle", "stopping"];
-const requestMarker = (invocationId: string) => `\n\n[Paperclip request: ${invocationId}]`;
+const requestMarker = (invocationId: string) => `\n\n[Orchestrator request: ${invocationId}]`;
 type BrowserBudgetHold = { invocationId: string; amountCents: string; projectId: string | null;
   state: "held" | "released" | "settled"; uncapped?: boolean;
   dispatchCommittedAt?: string; accountedCentsExact?: string; billingUnknown?: boolean;
@@ -95,7 +95,7 @@ const browserHoldSchema = z.object({ invocationId: z.string(), amountCents: exac
   uncapped: z.boolean().optional(), dispatchCommittedAt: z.string().optional(), accountedCentsExact: exactNonnegativeCents.optional(),
   billingUnknown: z.boolean().optional(), receipt: browserReceiptSchema.optional() });
 function budgetHold(value: unknown): BrowserBudgetHold | undefined {
-  const raw = resultObject(value).paperclipBudgetHold;
+  const raw = resultObject(value).orchestratorBudgetHold;
   if (raw === undefined) return undefined;
   const parsed = browserHoldSchema.safeParse(raw);
   if (!parsed.success) throw conflict("Browser accounting evidence is invalid.");
@@ -103,7 +103,7 @@ function budgetHold(value: unknown): BrowserBudgetHold | undefined {
 }
 function publicResult(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
-  const { paperclipBudgetHold: _internal, ...visible } = resultObject(value);
+  const { orchestratorBudgetHold: _internal, ...visible } = resultObject(value);
   return Object.keys(visible).length ? visible : null;
 }
 
@@ -229,7 +229,7 @@ export function browserUseService(
   async function assertBinding(binding: Binding, approved = false) {
     if (!binding.issueId || !binding.agentId || !binding.runId)
       throw forbidden(
-        "Browser tasks require an active Paperclip task and agent run. Use browser_profiles for a connection test.",
+        "Browser tasks require an active Orchestrator task and agent run. Use browser_profiles for a connection test.",
       );
     const [issue] = await db
       .select()
@@ -585,7 +585,7 @@ export function browserUseService(
       const hold: BrowserBudgetHold = { invocationId, amountCents: check.amountCents!, projectId: check.projectId!,
         state: "held", uncapped: check.maxCostUsd === undefined };
       await tx.insert(runs).values({
-        result: { paperclipBudgetHold: hold },
+        result: { orchestratorBudgetHold: hold },
         companyId: binding.companyId,
         sessionId: row.id,
         heartbeatRunId: binding.runId!,
@@ -635,7 +635,7 @@ export function browserUseService(
             return "Browser provider dispatch no longer owns this invocation.";
           const check = await admissionCheck(tx, publications, hold);
           if (check.reason) return check.reason;
-          await tx.update(runs).set({ result: { ...resultObject(current.result), paperclipBudgetHold: { ...hold, dispatchCommittedAt: new Date().toISOString() } } }).where(eq(runs.id, current.id));
+          await tx.update(runs).set({ result: { ...resultObject(current.result), orchestratorBudgetHold: { ...hold, dispatchCommittedAt: new Date().toISOString() } } }).where(eq(runs.id, current.id));
           await budgetServiceInTransaction(tx, publications).evaluateAffectedScopes(binding.companyId, binding.agentId, hold.projectId);
           return null;
         });
@@ -671,7 +671,7 @@ export function browserUseService(
       // A lost create response can mean paid work exists. Never submit it again.
       const rejected = !providerAttempted || (error instanceof BrowserUseError && error.requestRejected);
       const message = rejected ? (error instanceof Error ? error.message : "Browser dispatch was rejected.") :
-        "Browser run creation could not be confirmed. Paperclip is locating and stopping possible provider work. Do not start another run yet.";
+        "Browser run creation could not be confirmed. Orchestrator is locating and stopping possible provider work. Do not start another run yet.";
       await withOperationAccountingTransaction(db, binding.companyId, async (tx, publications) => {
         const [currentRun] = await tx.select().from(runs).where(and(eq(runs.invocationId, invocationId),
           eq(runs.companyId, binding.companyId))).for("update");
@@ -679,10 +679,10 @@ export function browserUseService(
         if (!currentRun || !current || currentRun.providerRunId || currentRun.eventsDrained || budgetHold(currentRun.result)?.state === "settled") return;
         await notifyDeliveryWork(tx, DELIVERY_QUEUES.browser);
         if (rejected) {
-          await tx.update(runs).set({ result: sql`jsonb_set(${runs.result}, '{paperclipBudgetHold,state}', '"released"'::jsonb)` }).where(eq(runs.invocationId, invocationId));
+          await tx.update(runs).set({ result: sql`jsonb_set(${runs.result}, '{orchestratorBudgetHold,state}', '"released"'::jsonb)` }).where(eq(runs.invocationId, invocationId));
           await budgetServiceInTransaction(tx, publications).evaluateAffectedScopes(binding.companyId, binding.agentId, admitted.hold!.projectId);
         } else {
-          await tx.update(runs).set({ result: sql`jsonb_set(${runs.result}, '{paperclipBudgetHold,billingUnknown}', 'true'::jsonb)` }).where(eq(runs.invocationId, invocationId));
+          await tx.update(runs).set({ result: sql`jsonb_set(${runs.result}, '{orchestratorBudgetHold,billingUnknown}', 'true'::jsonb)` }).where(eq(runs.invocationId, invocationId));
           await budgetServiceInTransaction(tx, publications).evaluateAffectedScopes(binding.companyId, binding.agentId, admitted.hold!.projectId);
         }
         // A restart must not leave a drained rejection attached to a starting
@@ -1124,7 +1124,7 @@ export function browserUseService(
           totalCentsExact: unitsToCents(candidate.amount), model: candidate.model, occurredAt: new Date().toISOString() };
         const remaining = candidate.amount > previous ? candidate.amount - previous : 0n;
         const held = hold?.state === "held" ? centsToUnits(hold.amountCents) : 0n;
-        await tx.update(runs).set({ eventsDrained: 0, result: { ...candidate.result, paperclipBudgetHold: {
+        await tx.update(runs).set({ eventsDrained: 0, result: { ...candidate.result, orchestratorBudgetHold: {
           ...(hold ?? { invocationId: current.invocationId, projectId }), state: "held",
           amountCents: unitsToCents(held > remaining ? held : remaining), accountedCentsExact: unitsToCents(previous), receipt: captured,
         } } }).where(eq(runs.id, current.id));
@@ -1147,7 +1147,7 @@ export function browserUseService(
         const settled: BrowserBudgetHold = { ...hold, state: "settled", billingUnknown: false,
           accountedCentsExact: unitsToCents(total) };
         await tx.update(runs).set({
-          result: { ...resultObject(current.result), paperclipBudgetHold: settled }, eventsDrained: 1,
+          result: { ...resultObject(current.result), orchestratorBudgetHold: settled }, eventsDrained: 1,
           accountedCents: Math.min(2_147_483_647, Math.round(Number(unitsToCents(total)))),
         }).where(eq(runs.id, current.id));
         if (amount <= previous) {
@@ -1247,7 +1247,7 @@ export function browserUseService(
             if (!session) return null;
             await notifyDeliveryWork(tx, DELIVERY_QUEUES.browser);
             await tx.update(runs).set({ status: "failed", eventsDrained: 1,
-              result: { ...resultObject(current.result), paperclipBudgetHold: { ...hold, state: "released" } } }).where(runLeaseFence(s, run.id));
+              result: { ...resultObject(current.result), orchestratorBudgetHold: { ...hold, state: "released" } } }).where(runLeaseFence(s, run.id));
             const stopping = session.stopRequested === "end";
             const [updated] = await tx.update(sessions).set({
               status: stopping ? "stopping" : session.providerSessionId ? "idle" : "failed",
@@ -1398,7 +1398,7 @@ export function browserUseService(
         if (confirmed.status !== "stopped")
           throw new BrowserUseError(
             502,
-            "Browser shutdown is not confirmed. Paperclip will retry.",
+            "Browser shutdown is not confirmed. Orchestrator will retry.",
           );
         await db
           .update(browsers)
@@ -1509,8 +1509,8 @@ export function browserUseService(
           .set({
             error:
               s.stopRequested === "end"
-                ? "Browser shutdown is not confirmed. Paperclip will retry."
-                : "Browser synchronization failed. Paperclip will retry.",
+                ? "Browser shutdown is not confirmed. Orchestrator will retry."
+                : "Browser synchronization failed. Orchestrator will retry.",
           })
           .where(sessionLeaseFence(s));
       } finally {
@@ -1578,7 +1578,7 @@ export function browserUseService(
         .limit(1);
       if (pending)
         throw conflict(
-          "Browser access is disabled. Shutdown is still pending; retry removal after the browsers stop. Paperclip retains the key only for cleanup until then.",
+          "Browser access is disabled. Shutdown is still pending; retry removal after the browsers stop. Orchestrator retains the key only for cleanup until then.",
         );
     },
     async availableProfiles(

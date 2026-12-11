@@ -29,7 +29,7 @@ suite("sandbox_creation_intent on the shared ownership path", () => {
     temporary = await startEmbeddedPostgresTestDatabase("orchestrator-sandbox-creation-intent-ownership-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "SCI",
+    await db.insert(companies).values({ id: companyId, name: "Orchestrator", issuePrefix: "SCI",
       requireBoardApprovalForNewAgents: false });
   }, 30_000);
 

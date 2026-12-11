@@ -27,15 +27,15 @@ if (values.auth === 'api') {
   const serverRequire=createRequire(new URL('../../../server/package.json',import.meta.url));
   const { tsImport } = await import(serverRequire.resolve('tsx/esm/api'));
   ({ copyBackGrokAuth } = await tsImport('../../adapters/grok-local/src/server/grok-auth-copyback.ts', import.meta.url));
-  environment.PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET = await readFile(values['auth-file'], 'utf8');
+  environment.ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET = await readFile(values['auth-file'], 'utf8');
 }
-const report = { schema: 'paperclip.grok-native-smoke.v1', auth: values.auth, sourceRevision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sourceDirty: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).length > 0, profile: QUALIFIED_ACPX_PROFILES.grok, platform: `${process.platform}-${process.arch}`, startedAt: new Date().toISOString(), attempts: [] };
-const binary = await readFile('/opt/paperclip/providers/grok/1.0.13/grok');
+const report = { schema: 'orchestrator.grok-native-smoke.v1', auth: values.auth, sourceRevision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sourceDirty: execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).length > 0, profile: QUALIFIED_ACPX_PROFILES.grok, platform: `${process.platform}-${process.arch}`, startedAt: new Date().toISOString(), attempts: [] };
+const binary = await readFile('/opt/orchestrator/providers/grok/1.0.13/grok');
 report.binaryDigest = `sha256:${createHash('sha256').update(binary).digest('hex')}`;
 async function persist() { await writeFile(resolve(values.output), JSON.stringify(report, null, 2)+'\n', { mode: 0o600 }); }
 await persist();
 for (let repetition=1; repetition<=repetitions; repetition++) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), 'paperclip-grok-smoke-')));
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'orchestrator-grok-smoke-')));
   await mkdir(join(root,'runtime'), { mode:0o700 }); await mkdir(join(root,'workspace'), { mode:0o700 });
   const nonce=randomUUID(); let calls=0; let host;
   const attempt = { repetition, startedAt: new Date().toISOString(), status: 'running', checks: {}, usage: null, cost: null };
@@ -49,7 +49,7 @@ for (let repetition=1; repetition<=repetitions; repetition++) {
     await host.close({reason});
     if(copyBackGrokAuth) {
       await copyBackGrokAuth({hostHomeDir:dirname(resolve(values['auth-file'])),readSandboxAuth:()=>readFile(join(runtimeRoot,'grok-home','auth-refresh.json')),log:()=>{}});
-      environment.PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET=await readFile(values['auth-file'],'utf8');
+      environment.ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET=await readFile(values['auth-file'],'utf8');
     }
     host=null;
   }

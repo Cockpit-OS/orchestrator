@@ -136,7 +136,7 @@ function createMuseBroker(db:Db, publicOrigin?:string) {
     assertSubjectCredential:async(tx,s)=>{await assertMuseSubjectCredential(tx,s,s.credentialSource==="oauth"?connectionResource():undefined);},
     authorize:async(s,id,settled)=>{const {b,a}=await authorizeAssignment(s,id,settled);return {binding:b,assignment:a};}});
   const operation=nativeBroker.operation;
-  const detectorHook=(b:typeof bindings.$inferSelect)=>`~/hooks/scripts/paperclip-muse-${b.id}.sh`;
+  const detectorHook=(b:typeof bindings.$inferSelect)=>`~/hooks/scripts/orchestrator-muse-${b.id}.sh`;
   async function detectorEvidence(database:Db|ExternalAdmissionTransaction,b:typeof bindings.$inferSelect):Promise<MuseDetectorCleanupEvidence|null> {
     if(!b.detectorRemovedAt)return null;
     const rows=await database.select().from(activityLog).where(and(eq(activityLog.companyId,b.companyId),eq(activityLog.entityType,"agent"),eq(activityLog.entityId,b.agentId),eq(activityLog.agentId,b.agentId),

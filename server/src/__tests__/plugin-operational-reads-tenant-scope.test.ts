@@ -123,13 +123,13 @@ describeEmbeddedPostgres("plugin operational reads are company-scoped", () => {
 
     await db.insert(plugins).values({
       id: pluginId,
-      pluginKey: "paperclip.operational-reads-test",
+      pluginKey: "orchestrator.operational-reads-test",
       packageName: "@cockpit-orchestrator/plugin-operational-reads-test",
       version: "0.0.1",
       apiVersion: 1,
       categories: ["automation"],
       manifestJson: {
-        id: "paperclip.operational-reads-test",
+        id: "orchestrator.operational-reads-test",
         apiVersion: 1,
         name: "Operational reads test",
         version: "0.0.1",

@@ -98,7 +98,7 @@ describe.skipIf(!support.supported)("execution blocker PostgreSQL read projectio
       workspaceRestoreFailure: "restore_unsafe_archive",
       workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [] },
     });
-    const input = { schema: "paperclip.native-execution-input.v6",
+    const input = { schema: "orchestrator.native-execution-input.v6",
       binding: { runId: f.run.id, companyId: f.companyId, agentId: f.agentId, issueId: f.issueId },
       provider: { kind: "grok_bot" }, workspace: { access: "none", ...(hasCwd ? { cwd: null } : {}) },
       task: { description: randomBytes(128 * 1024).toString("base64") },
@@ -118,7 +118,7 @@ describe.skipIf(!support.supported)("execution blocker PostgreSQL read projectio
         workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [] },
       });
       const input: Record<string, unknown> = {
-        schema: "paperclip.native-execution-input.v6",
+        schema: "orchestrator.native-execution-input.v6",
         binding: { runId: f.run.id, companyId: f.companyId, agentId: f.agentId, issueId: f.issueId },
         provider: { kind: "grok_bot" }, workspace: { access: "none", cwd: null },
         task: { description: randomBytes(128 * 1024).toString("base64") },

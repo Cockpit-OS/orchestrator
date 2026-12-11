@@ -52,7 +52,7 @@ describeEmbeddedPostgres("Vercel Connect credential-source migration", () => {
     await sql`
       UPDATE "tool_connections" SET
         "credential_source" = 'vercel_connect',
-        "external_credential" = ${sql.json({ provider: "vercel_connect", connectorUid: "posthog-paperclip" })},
+        "external_credential" = ${sql.json({ provider: "vercel_connect", connectorUid: "posthog-orchestrator" })},
         "credential_refs" = '[]'::jsonb,
         "credential_secret_refs" = '[]'::jsonb
       WHERE "id" = ${connectionId}

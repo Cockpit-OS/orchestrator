@@ -28,7 +28,7 @@ import {
 import { environmentService } from "../services/environments.ts";
 import { attachOrchestratorSessionMetadataToSessionParams, buildEffectiveRunSessionConfigMetadata, resolveTaskSessionConfigFreshness } from "../services/heartbeat/workspaces.js";
 
-const externalTestDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
+const externalTestDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
 if (externalTestDatabaseUrl && !new URL(externalTestDatabaseUrl).pathname.endsWith("_test")) {
   throw new Error("Environment service tests require an isolated database ending in _test");
 }
@@ -113,7 +113,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
         host: "fixture.example.test",
         port: 22,
         username: "fixture",
-        remoteWorkspacePath: "/srv/paperclip",
+        remoteWorkspacePath: "/srv/orchestrator",
       },
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -155,7 +155,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
       const staleProof = { v: 1, marker: "old" };
       const freshProof = { v: 1, marker: "new" };
       const created = await svc.create({ name: "Concurrent metadata", driver: "sandbox", status: "active", envVars: {}, config,
-        metadata: { userNote: "old", _paperclipManagedArchiveToken: "old-archive-token",
+        metadata: { userNote: "old", _orchestratorManagedArchiveToken: "old-archive-token",
           [SANDBOX_PLATFORM_PROBE_METADATA_KEY]: { [companyId]: staleProof } } });
       const patches: Record<typeof operation, UpdateEnvironment> = {
         clear: { metadata: null },
@@ -196,7 +196,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
       }
       if (operation === "clear") expect(saved?.metadata).toEqual({ [SANDBOX_PLATFORM_PROBE_METADATA_KEY]: { [companyId]: freshProof } });
       else expect(saved?.metadata?.userNote).toBe(operation === "replace" ? "replacement" : "old");
-      if (operation !== "unrelated") expect(saved?.metadata).not.toHaveProperty("_paperclipManagedArchiveToken");
+      if (operation !== "unrelated") expect(saved?.metadata).not.toHaveProperty("_orchestratorManagedArchiveToken");
     },
   );
 
@@ -314,7 +314,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
           host: "fixture.example.test",
           port: 22,
           username: "fixture",
-          remoteWorkspacePath: "/srv/paperclip",
+          remoteWorkspacePath: "/srv/orchestrator",
         },
         createdAt: now,
         updatedAt: now,
@@ -328,7 +328,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
           host: "other.example.test",
           port: 22,
           username: "fixture",
-          remoteWorkspacePath: "/srv/paperclip",
+          remoteWorkspacePath: "/srv/orchestrator",
         },
         createdAt: now,
         updatedAt: now,
@@ -534,7 +534,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
           host: "default.example.test",
           port: 22,
           username: "fixture",
-          remoteWorkspacePath: "/srv/paperclip",
+          remoteWorkspacePath: "/srv/orchestrator",
         },
         createdAt: now,
         updatedAt: now,
@@ -548,7 +548,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
           host: "delete.example.test",
           port: 22,
           username: "fixture",
-          remoteWorkspacePath: "/srv/paperclip",
+          remoteWorkspacePath: "/srv/orchestrator",
         },
         createdAt: now,
         updatedAt: now,
@@ -603,7 +603,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
         host: "pending.example.test",
         port: 22,
         username: "fixture",
-        remoteWorkspacePath: "/srv/paperclip",
+        remoteWorkspacePath: "/srv/orchestrator",
       },
       createdAt: now,
       updatedAt: now,
@@ -802,7 +802,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
         host: "resolved.example.test",
         port: 22,
         username: "fixture",
-        remoteWorkspacePath: "/srv/paperclip",
+        remoteWorkspacePath: "/srv/orchestrator",
       },
       createdAt: now,
       updatedAt: now,
@@ -853,7 +853,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
         host: "deleted.example.test",
         port: 22,
         username: "fixture",
-        remoteWorkspacePath: "/srv/paperclip",
+        remoteWorkspacePath: "/srv/orchestrator",
       },
       createdAt: now,
       updatedAt: now,
@@ -912,7 +912,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
         host: "race.example.test",
         port: 22,
         username: "fixture",
-        remoteWorkspacePath: "/srv/paperclip",
+        remoteWorkspacePath: "/srv/orchestrator",
       },
       createdAt: now,
       updatedAt: now,
@@ -1091,7 +1091,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
       })
       .returning();
 
-    process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN = "test-server-token";
+    process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN = "test-server-token";
     try {
       const adopted = await svc.ensureLocalEnvironment(companyId);
 
@@ -1114,7 +1114,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
         .then((rows) => rows[0]);
       expect(reusedRow?.updatedAt.toISOString()).toBe(adoptedRow?.updatedAt.toISOString());
     } finally {
-      delete process.env.PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN;
+      delete process.env.ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN;
     }
   });
 
@@ -1246,7 +1246,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
     const companyId = await seedCompany();
     const input = {
       companyId,
-      name: "Paperclip Computer",
+      name: "Orchestrator Computer",
       description: "Managed execution environment.",
       provider: "daytona",
       config: { snapshot: "managed-snapshot", cpu: 4, memory: 4 },
@@ -1273,11 +1273,11 @@ describeEmbeddedPostgres("environmentService leases", () => {
       providerLeaseId: "retained-sandbox-lease",
     }).returning();
 
-    const renamed = await svc.ensureManagedSandboxEnvironment({ ...input, name: "Paperclip Sandbox" });
+    const renamed = await svc.ensureManagedSandboxEnvironment({ ...input, name: "Orchestrator Sandbox" });
     expect(renamed.action).toBe("updated");
     expect(renamed.environment).toMatchObject({
       id: created.id,
-      name: "Paperclip Sandbox",
+      name: "Orchestrator Sandbox",
       description: input.description,
       config: created.config,
       envVars,
@@ -1289,7 +1289,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
     expect(settings?.defaultEnvironmentId).toBe(created.id);
     expect(savedLease).toEqual(lease);
     expect(await db.select().from(environments)).toHaveLength(1);
-    expect((await svc.ensureManagedSandboxEnvironment({ ...input, name: "Paperclip Sandbox" })).action).toBe("unchanged");
+    expect((await svc.ensureManagedSandboxEnvironment({ ...input, name: "Orchestrator Sandbox" })).action).toBe("unchanged");
   });
 
   it("preserves task sessions across cosmetic managed sandbox reconciliation", async () => {
@@ -1905,7 +1905,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
         host: "fixture.example.test",
         port: 22,
         username: "fixture",
-        remoteWorkspacePath: "/srv/paperclip",
+        remoteWorkspacePath: "/srv/orchestrator",
       },
     });
     const kubernetes = await svc.ensureKubernetesEnvironment(companyId, { inCluster: true });
@@ -1935,7 +1935,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
         host: "fixture.example.test",
         port: 22,
         username: "fixture",
-        remoteWorkspacePath: "/srv/paperclip",
+        remoteWorkspacePath: "/srv/orchestrator",
       },
     });
 

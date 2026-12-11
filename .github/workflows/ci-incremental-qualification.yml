@@ -41,7 +41,7 @@ jobs:
       - uses: ./.github/actions/setup-ci-dependencies
       - name: Prove conservative graphs, exact partitions, manifests and failure fallbacks
         run: node --test scripts/ci/test-selection*.test.mjs scripts/ci/vitest-impact-report.integration.test.mjs
-      - name: Qualify selection against the real Paperclip workspace
+      - name: Qualify selection against the real Orchestrator workspace
         env:
           NODE_ENV: test
           VITEST: 'true'
@@ -86,7 +86,7 @@ jobs:
         run: node --test .github/scripts/tests/ci-plan.test.mjs .github/scripts/tests/ci-routing.test.mjs
       - name: Prove real cache reuse and invalidation
         env:
-          PAPERCLIP_CI_TEST_TURBO: ${{ runner.temp }}/ci-tools/node_modules/.bin/turbo
+          ORCHESTRATOR_CI_TEST_TURBO: ${{ runner.temp }}/ci-tools/node_modules/.bin/turbo
         run: PATH="$RUNNER_TEMP/ci-tools/node_modules/.bin:$PATH" node --test scripts/ci/cache.integration.test.mjs
       - name: Check the real repository task graph
         env:

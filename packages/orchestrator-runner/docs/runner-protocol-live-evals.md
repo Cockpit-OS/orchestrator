@@ -18,7 +18,7 @@ colors and typography come from the Runner Lab token layer.
 Missing recordings show a notice in the same viewer; missing viewer builds
 fail generation. Build with
 `pnpm --filter @cockpit-orchestrator/orchestrator-runner build:issue-thread` and provide
-`--viewer-root` or `PAPERCLIP_EVAL_VIEWER_ROOT` to the canonical Python renderer.
+`--viewer-root` or `ORCHESTRATOR_EVAL_VIEWER_ROOT` to the canonical Python renderer.
 
 Legacy manual runs place full evidence in Actions artifacts. These artifacts
 are readable by authenticated public GitHub users. Controlled runs keep full
@@ -33,7 +33,7 @@ Public attempts use inert JSON and one shared viewer asset directory. The
 publisher verifies each shell and asset against the exact same-run viewer build,
 checks the public payload contract and local links, and rejects other scripts.
 The CSP prohibits network calls, forms and external resources. Supply
-`PAPERCLIP_RUNNER_PROTOCOL_EVAL_VIEWER_DIR` to the publisher. The workflow sends
+`ORCHESTRATOR_RUNNER_PROTOCOL_EVAL_VIEWER_DIR` to the publisher. The workflow sends
 a viewer-only artifact to that job; raw attempts and provider secrets stay out.
 After publication succeeds, the publishing job writes **Open this run's
 Evalbook** and **All eval runs** links to the Actions summary. Its deployment
@@ -67,7 +67,7 @@ Download the aggregate Actions artifact, then:
 ```sh
 node packages/orchestrator-runner/scripts/refresh-runner-protocol-eval-report.mjs \
   --source /path/to/downloaded-aggregate \
-  --evals-root /path/to/paperclip-evals \
+  --evals-root /path/to/orchestrator-evals \
   --viewer-root packages/orchestrator-runner/dist-issue-thread \
   --output /path/to/new-refresh-directory \
   --revision chat-v1
@@ -87,13 +87,13 @@ Refreshes also recover retry-inclusive estimated and provider-list costs from th
 retained attempt records. They never add another model-cost measurement.
 
 This is the provider-backed, one-turn protocol qualification layer in
-`paperclipai/paperclip-evals/evals/paperclip-runner`. It is intentionally
+`paperclipai/paperclip-evals/evals/orchestrator-runner`. It is intentionally
 separate from both the browser full-stack model E2E and the stress-derived
 workflow schedule in `runner-workflow-evals.md`.
 
 The canonical unit of work is one live roster plus one authored case. A full
 campaign selects every enabled lane declared by
-`campaigns/live-direct-full.json` at one immutable `paperclip-evals` commit.
+`campaigns/live-direct-full.json` at one immutable `orchestrator-evals` commit.
 That includes the complete 35-case provider rosters and the smaller ACPX Codex
 control roster. A disabled roster remains available for an explicit diagnostic
 selection, but is never inferred into a paid `all` run from the files present
@@ -117,7 +117,7 @@ The descriptor must bind the exact model and attempt ID from `request.json`:
 
 ```json
 {
-  "schema": "paperclip.runner-eval.gateway/v1",
+  "schema": "orchestrator.runner-eval.gateway/v1",
   "provider": "openai",
   "model": "gpt-5.4-mini",
   "baseUrl": "http://127.0.0.1:4567",
@@ -132,7 +132,7 @@ Use `anthropic` for ACPX Claude. `upstreamRoute` is the controller's declaration
 `direct` or `braintrust`. It is not an independent verification of the upstream.
 The base URL must be the proxy's explicit IPv4 loopback address and port, with
 no path, query, fragment, or embedded credential. The controller supplies its
-32-byte hexadecimal token through `PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN`.
+32-byte hexadecimal token through `ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN`.
 Do not put provider or Braintrust credentials in this child environment or file.
 
 ```sh
@@ -178,13 +178,13 @@ or provider-usage rules. It requires the workspace's installed `tsx` runtime.
 It is not a published Runner package entry point.
 
 The controller accepts the existing `--request` and `--output` contract. Set
-`PAPERCLIP_RUNNER_EVAL_CONTROL_MANIFEST` to an explicit reviewed manifest and
+`ORCHESTRATOR_RUNNER_EVAL_CONTROL_MANIFEST` to an explicit reviewed manifest and
 supply the selected upstream credential only to this trusted controller. For
 Runner Evals, pass this controller path as `eval_program.py run --runner-cli`;
 the manifest identifies the actual built `eval-session.js`. The provider child
 receives only its temporary proxy credential and private home.
 
-The manifest schema is `paperclip.runner-eval.controller/v1`. It contains:
+The manifest schema is `orchestrator.runner-eval.controller/v1`. It contains:
 
 - `campaignId`, `maxUsd`, `deadlineAt`, `pricingVerifiedAt`, and
   `pricingExpiresAt`; admission must fit a current four-hour window.
@@ -249,7 +249,7 @@ The same CLI accepts `--observability-config /absolute/path/observability.json`
 only with `--gateway-config`. This opt-in route supports native Codex and ACPX
 Claude. Without that argument, the gateway route exports no native traces.
 
-The descriptor uses schema `paperclip.runner-eval.observability/v1`. It contains
+The descriptor uses schema `orchestrator.runner-eval.observability/v1`. It contains
 `campaignId`, `executionId`, and `attemptId` matching the gateway and request;
 `projectId` (UUID), `traceId` (32 lowercase hex characters), and `spanId` (16
 lowercase hex characters); `baseUrl` in the form
@@ -263,7 +263,7 @@ Build the launch with `/v1/logs` and `/v1/traces` under that base URL, a timeout
 of at most 3 seconds, and only the `x-bt-parent` header from
 `exportBraintrustAttemptParent` for those project/trace/span IDs. Do not include
 upstream authorization in the file. Supply the attempt's separate 32-byte
-hexadecimal relay credential through `PAPERCLIP_RUNNER_EVAL_OTLP_TOKEN`. The CLI
+hexadecimal relay credential through `ORCHESTRATOR_RUNNER_EVAL_OTLP_TOKEN`. The CLI
 adds authorization to the provider environment and redacts it from diagnostics
 and artifacts. Codex configuration is written only into the disposable gateway
 home; the existing model route is preserved. The descriptor must be a regular
@@ -293,13 +293,13 @@ or provider-usage rules. It requires the workspace's installed `tsx` runtime.
 It is not a published Runner package entry point.
 
 The controller accepts the existing `--request` and `--output` contract. Set
-`PAPERCLIP_RUNNER_EVAL_CONTROL_MANIFEST` to an explicit reviewed manifest and
+`ORCHESTRATOR_RUNNER_EVAL_CONTROL_MANIFEST` to an explicit reviewed manifest and
 supply the selected upstream credential only to this trusted controller. For
 Runner Evals, pass this controller path as `eval_program.py run --runner-cli`;
 the manifest identifies the actual built `eval-session.js`. The provider child
 receives only its temporary proxy credential and private home.
 
-The manifest schema is `paperclip.runner-eval.controller/v1`. It contains:
+The manifest schema is `orchestrator.runner-eval.controller/v1`. It contains:
 
 - `campaignId`, `maxUsd`, `deadlineAt`, `pricingVerifiedAt`, and
   `pricingExpiresAt`; admission must fit a current four-hour window.
@@ -328,7 +328,7 @@ For GitHub workers, the manifest must also contain `hosted` with `repository`,
 an admission record, reading provider credentials, or starting a proxy, both
 `archive.mjs verify` and `run.mjs` compare this identity with the current
 `GITHUB_ACTIONS`, `GITHUB_REPOSITORY`, `GITHUB_RUN_ID`, `GITHUB_RUN_ATTEMPT` and
-`GITHUB_SHA`. Set `PAPERCLIP_RUNNER_EVAL_EXECUTION_ID` from the worker's selected
+`GITHUB_SHA`. Set `ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID` from the worker's selected
 cell. It must equal the bound allocation's `executionId`. A reused preparation
 job cannot authorize a later GitHub run attempt. Local manifests remain usable
 outside a GitHub context. A hosted manifest cannot execute with missing context.
@@ -367,7 +367,7 @@ outcome and usage. Retain the durable controller directory as private evidence:
 its admission, request, gateway descriptor, request receipts, ledger, original
 provider artifact, and final result are required for reconciliation. The
 private `controller-evidence.json` bundle can travel with the immutable attempt.
-Set `PAPERCLIP_RUNNER_EVAL_ARCHIVE_CLI` to the sibling `archive.mjs` when using a
+Set `ORCHESTRATOR_RUNNER_EVAL_ARCHIVE_CLI` to the sibling `archive.mjs` when using a
 private eval program with controller retention support. That program validates
 the request before launch, captures the bundle before finalizing the attempt,
 and marks missing or incomplete capture as a non-retryable accounting failure.
@@ -477,7 +477,7 @@ Verification assumes a worker-owned directory that no other process can mutate
 between verification and execution.
 
 Use the copied `controlled-evals/run.mjs` as `--runner-cli` and its sibling
-`archive.mjs` as `PAPERCLIP_RUNNER_EVAL_ARCHIVE_CLI`. The existing reviewed campaign
+`archive.mjs` as `ORCHESTRATOR_RUNNER_EVAL_ARCHIVE_CLI`. The existing reviewed campaign
 manifest is still required. Its executable paths and digests bind the actual
 Runner build, not this controller wrapper. The artifact does not authorize paid
 work, coordinate worker allocations, or prevent a workflow rerun by itself.
@@ -617,7 +617,7 @@ retained profile as evidence, but cannot replace this pre-launch check.
 
 The direct eval CLI also materializes a minimal immutable native runtime
 context in each isolated attempt workspace. This keeps the direct layer on the
-same `paperclip.native-execution-input.v3` contract as production, including
+same `orchestrator.native-execution-input.v3` contract as production, including
 the AgentCore HarnessSkill upload path, without borrowing any browser E2E
 setup.
 
@@ -637,7 +637,7 @@ delivery short during parallel fleet startup. Other providers retain their
 existing admission timeout.
 
 The runtime instructions distinguish the fixture's `finish_task`/`block_task`
-state changes from native `paperclip_finish`/`paperclip_block` run-result
+state changes from native `orchestrator_finish`/`orchestrator_block` run-result
 reporting. This layer has no production server to apply a reported run result
 to a task. Its completion cases still require the actual semantic operation
 and durable mock-state change; reporting success alone does not pass them.
@@ -700,17 +700,17 @@ The paid jobs read only the credential selected for each roster:
 - short-lived GitHub OIDC workload identity for AWS AgentCore.
 
 Claude Managed also requires the four nonsecret
-`PAPERCLIP_CLAUDE_MANAGED_*` profile variables. AgentCore requires the
-nonsecret `PAPERCLIP_AWS_AGENTCORE_*` profile variables, including
-`PAPERCLIP_AWS_AGENTCORE_EXECUTION_ROLE_ARN` and the immutable
-`PAPERCLIP_AWS_AGENTCORE_QUALIFICATION_REVISION`; the eval fails closed when
+`ORCHESTRATOR_CLAUDE_MANAGED_*` profile variables. AgentCore requires the
+nonsecret `ORCHESTRATOR_AWS_AGENTCORE_*` profile variables, including
+`ORCHESTRATOR_AWS_AGENTCORE_EXECUTION_ROLE_ARN` and the immutable
+`ORCHESTRATOR_AWS_AGENTCORE_QUALIFICATION_REVISION`; the eval fails closed when
 that deployed revision differs from the pinned roster config. The currently
 qualified context-aware harness revision is
 `aws-agentcore-harness-context-v2`. The workflow
 writes the GitHub OIDC token to a mode-`0600` file and never forwards long-lived
 AWS access keys.
 Provision the AgentCore stack with `--github-oidc-provider-arn` so that scoped
-role admits only the `paperclipai/paperclip` repository's protected
+role admits only the `Cockpit-OS/orchestrator` repository's protected
 `runner-e2e-paid` environment as its web-identity subject.
 Scheduled runs additionally require `RUNNER_PROTOCOL_EVAL_NIGHTLY_ENABLED=true`
 and the pinned `RUNNER_PROTOCOL_EVALS_SHA` repository variable.
@@ -797,7 +797,7 @@ evals checkout:
 ```sh
 pnpm --filter @cockpit-orchestrator/orchestrator-runner \
   report:runner-protocol-eval:catalog -- \
-  --evals-root /path/to/paperclip-evals \
+  --evals-root /path/to/orchestrator-evals \
   --campaign-id gha-1-1 \
   --output /tmp/runner-protocol-eval-catalog.json
 ```
@@ -924,7 +924,7 @@ GitHub artifact distributes it; workers verify its separate receipt digest and
 workflow revision. Manifest and policy bytes use private S3 instead. Workers
 check the manifest's separate preparer digest before model credentials are used.
 Controlled aggregation and Python reporting both use the archive module from
-that verified runtime through `PAPERCLIP_RUNNER_EVAL_ARCHIVE_CLI`. They need no
+that verified runtime through `ORCHESTRATOR_RUNNER_EVAL_ARCHIVE_CLI`. They need no
 source checkout dependencies or `tsx`. Model children receive proxy/relay
 credentials, never the provider, Braintrust or AWS archive credentials.
 The catalog and preparer require `codex_app_server` for native Codex and

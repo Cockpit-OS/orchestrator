@@ -152,7 +152,7 @@ From a clean verified npm installation, provide its unmodified `dist/main.mjs`
 to the package contract cell:
 
 ```sh
-PAPERCLIP_KIMI_VENDOR_MAIN=/absolute/path/to/dist/main.mjs \
+ORCHESTRATOR_KIMI_VENDOR_MAIN=/absolute/path/to/dist/main.mjs \
   node --test packages/orchestrator-runner/scripts/patch-kimi-runtime.test.mjs
 ```
 
@@ -172,7 +172,7 @@ pinned Kimi command through the real ACPX manager against a loopback-only,
 scripted OpenAI-compatible service and MCP receiver:
 
 ```sh
-PAPERCLIP_TEST_KIMI_MODEL_PEER=1 \
+ORCHESTRATOR_TEST_KIMI_MODEL_PEER=1 \
   node --test packages/orchestrator-runner/scripts/patch-kimi-runtime.test.mjs
 ```
 
@@ -227,7 +227,7 @@ the verified macOS closure was
 Enable the additional pending-work lifecycle checks with:
 
 ```sh
-PAPERCLIP_TEST_KIMI_MODEL_PEER=1 PAPERCLIP_TEST_KIMI_LIFECYCLE_PEER=1 \
+ORCHESTRATOR_TEST_KIMI_MODEL_PEER=1 ORCHESTRATOR_TEST_KIMI_LIFECYCLE_PEER=1 \
   node --test --test-name-pattern='simulated local model service' \
   packages/orchestrator-runner/scripts/patch-kimi-runtime.test.mjs
 ```

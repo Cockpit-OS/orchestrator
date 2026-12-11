@@ -34,7 +34,7 @@
 // the clones share disk blocks with the entry. Elsewhere the copy falls back
 // to `cp --reflink=auto` or a plain copy.
 //
-// PAPERCLIP_AGENT_CACHE_DIR moves the cache; PAPERCLIP_AGENT_CACHE=0 turns it
+// ORCHESTRATOR_AGENT_CACHE_DIR moves the cache; ORCHESTRATOR_AGENT_CACHE=0 turns it
 // off. Keep the cache on the same volume as the worktrees so clones work.
 
 import { execFileSync } from "node:child_process";
@@ -44,7 +44,7 @@ import { existsSync, globSync, lstatSync, mkdirSync, readdirSync, readFileSync, 
 import os from "node:os";
 import path from "node:path";
 
-export const CACHE_SCHEMA = "paperclip.agent-build-cache.v1";
+export const CACHE_SCHEMA = "orchestrator.agent-build-cache.v1";
 export const RUNNER_PACKAGE = "packages/orchestrator-runner";
 export const EVAL_KERNEL_PACKAGE = "packages/orchestrator-eval-kernel";
 // Entries are touched on every hit, so these keep the most recently used ones.
@@ -54,9 +54,9 @@ const KEEP_ENTRIES = { "cargo-seed": 2, "runner-dist": 12, "runner-debug-bins": 
 const IN_USE_MS = 30 * 60 * 1000;
 
 export function cacheRoot(env = process.env) {
-  if (env.PAPERCLIP_AGENT_CACHE === "0") return null;
-  if (env.PAPERCLIP_AGENT_CACHE_DIR) return path.resolve(env.PAPERCLIP_AGENT_CACHE_DIR);
-  return path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "paperclip", "agent-build");
+  if (env.ORCHESTRATOR_AGENT_CACHE === "0") return null;
+  if (env.ORCHESTRATOR_AGENT_CACHE_DIR) return path.resolve(env.ORCHESTRATOR_AGENT_CACHE_DIR);
+  return path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "orchestrator", "agent-build");
 }
 
 function run(command, args, options = {}) {

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 // Optional test-only package location permits the isolated Pi branch to test
 // before the integration owner updates package.json and the shared lockfile.
-const packageJson = process.env.PAPERCLIP_TEST_PI_ACP_PACKAGE
+const packageJson = process.env.ORCHESTRATOR_TEST_PI_ACP_PACKAGE
   ?? createRequire(import.meta.url).resolve("pi-acp/package.json");
 const packageRoot = dirname(packageJson);
 const packageMetadata = JSON.parse(await readFile(packageJson, "utf8"));
@@ -29,7 +29,7 @@ test("Pi patch embeds the reviewed helper and pins exact upstream version", () =
 });
 
 async function fixture(t, extra = {}) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), "paperclip-pi-acp-contract-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-pi-acp-contract-")));
   await mkdir(join(root, "workspace")); await mkdir(join(root, "agent"));
   await writeFile(join(root, "extension.js"), "export default function() {}\n");
   const fakePi = fileURLToPath(new URL("../test-fixtures/pi-acp/fake-pi.mjs", import.meta.url));
@@ -47,7 +47,7 @@ async function fixture(t, extra = {}) {
   const pending = new Map(); const notifications = []; const requests = [];
   let id = 0; let answer = async (request) => request.method === "session/request_permission"
     ? { outcome: { outcome: "selected", optionId: "allow_once" } }
-    : { action: "accept", content: { answer: "Paperclip" } };
+    : { action: "accept", content: { answer: "Orchestrator" } };
   const send = (value) => child.stdin.write(JSON.stringify(value) + "\n");
   const receive = (line) => {
     const message = JSON.parse(line);

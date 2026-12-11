@@ -81,7 +81,7 @@ function claudeFixture(t) {
   });
   writeFileSync(join(producer, "claude"), "producer native fixture, never executed");
   const profiles = [{ agent: "claude", ...profileData.profiles.claude }];
-  const publish = { name: "paperclip-claude-pack-fixture", version: "1.0.0", dependencies: { "@agentclientprotocol/claude-agent-acp": "0.73.0" }, bundleDependencies: ["@agentclientprotocol/claude-agent-acp"] };
+  const publish = { name: "orchestrator-claude-pack-fixture", version: "1.0.0", dependencies: { "@agentclientprotocol/claude-agent-acp": "0.73.0" }, bundleDependencies: ["@agentclientprotocol/claude-agent-acp"] };
   return { directory, graph, bridge, runtime, producer, profiles, publish, writePackage };
 }
 function codexFixture(t) {
@@ -101,7 +101,7 @@ function codexFixture(t) {
   const nested = writePackage(join(bridge, "node_modules/@openai/codex-darwin-arm64"), { name: "@openai/codex", version: "0.160.0-darwin-arm64", os: ["darwin"], cpu: ["arm64"] });
   writePackage(join(graph, "unrelated-linux-x64"), { name: "unrelated-linux-x64", version: "1.0.0" });
   const profiles = [{ agent: "codex", ...profileData.profiles.codex }];
-  const publish = { name: "paperclip-codex-pack-fixture", version: "1.0.0", dependencies: { "@agentclientprotocol/codex-acp": "1.6.2" }, bundleDependencies: ["@agentclientprotocol/codex-acp"] };
+  const publish = { name: "orchestrator-codex-pack-fixture", version: "1.0.0", dependencies: { "@agentclientprotocol/codex-acp": "1.6.2" }, bundleDependencies: ["@agentclientprotocol/codex-acp"] };
   return { directory, graph, bridge, runtime, producer, nested, profiles, publish, writePackage };
 }
 const adapterUtilsPackage = JSON.parse(
@@ -300,7 +300,7 @@ test("Codex bundles retain pinned JavaScript and delegate official consumer plat
   const staged = stageBundledProviderOptionalDependencies(directory, publish, profiles);
   assert.deepEqual(staged.optionalDependencies, codexOptional);
   assert.deepEqual(staged.bundleDependencies, publish.bundleDependencies);
-  assert.equal(staged.paperclipProviderArtifacts, undefined);
+  assert.equal(staged.orchestratorProviderArtifacts, undefined);
   assert.equal(existsSync(producer), false);
   assert.equal(existsSync(nested), false, "Transitive producer platform packages must also be removed");
   assert.equal(existsSync(join(runtime, "vendor")), false, "Wrapper fallback native payload must be removed");
@@ -412,7 +412,7 @@ test("bundled esbuild cannot follow a platform payload or package namespace outs
   assert.throws(() => stageBundledEsbuildOptionalDependencies(directory, publish), /escapes its producer graph/);
 });
 
-test("Paperclip Runner pins the qualified ACPX host callbacks", () => {
+test("Orchestrator Runner pins the qualified ACPX host callbacks", () => {
   assert.equal(rootPackage.pnpm.patchedDependencies["acpx@0.13.1"], "patches/acpx@0.13.1.patch");
   assert.equal(
     rootPackage.pnpm.patchedDependencies["@agentclientprotocol/claude-agent-acp@0.73.0"],
@@ -689,7 +689,7 @@ printf 'patched spawnEnvironment runtime\\n' > "$target/dist/runtime.js"
     assert.equal(stagedManifest.bundleDependencies.includes(name), false);
   }
   assert.equal(existsSync(join(destinationDir, "node_modules/@openai/codex/vendor")), false);
-  assert.equal(stagedManifest.paperclipProviderArtifacts, undefined);
+  assert.equal(stagedManifest.orchestratorProviderArtifacts, undefined);
   assert.equal(JSON.parse(readFileSync(join(destinationDir, "node_modules/@openai/codex/package.json"), "utf8")).optionalDependencies, undefined);
   assert.equal(stagedManifest.optionalDependencies["@esbuild/darwin-arm64"], "0.28.2");
   assert.equal(stagedManifest.optionalDependencies["@esbuild/darwin-x64"], "0.28.2");

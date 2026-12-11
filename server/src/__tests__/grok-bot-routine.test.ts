@@ -30,11 +30,11 @@ import { environmentRuntimeService } from "../services/environment-runtime.js";
 let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
 let db: ReturnType<typeof createDb>;
 beforeAll(async () => {
-  const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_GROK_ROUTINE_TEST_DATABASE_URL");
+  const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_GROK_ROUTINE_TEST_DATABASE_URL");
   if (!externalUrl) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-grok-routine-");
   db = createDb(externalUrl ?? temporary!.connectionString);
-  vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
-  vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
+  vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
+  vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
   await instanceSettingsService(db).updateExperimental({ enablePublicMcp: true, enableNativeRunner: true, enableGrokBot: true, enableOpenAiDot: true });
 }, 120000);
 afterAll(async () => { try { await db?.$client.end({ timeout: 1 }); await temporary?.cleanup(); } finally { vi.unstubAllEnvs(); } });
@@ -152,10 +152,10 @@ describe("durable Grok routine qualification", () => {
     const list = await invoke("tools/list", {});
     expect(list.status).toBe(200);
     const names = list.body.result.tools.map((tool: {name: string}) => tool.name);
-    expect(names).toContain("paperclip_grok_ack_wake");
-    expect(names).not.toContain("paperclip_dot_confirm_event");
-    expect(names).not.toContain("paperclip_call_api");
-    const reply = await invoke("tools/call", { name: "paperclip_grok_ack_wake", arguments: acknowledgement(row) });
+    expect(names).toContain("orchestrator_grok_ack_wake");
+    expect(names).not.toContain("orchestrator_dot_confirm_event");
+    expect(names).not.toContain("orchestrator_call_api");
+    const reply = await invoke("tools/call", { name: "orchestrator_grok_ack_wake", arguments: acknowledgement(row) });
     expect(reply.status).toBe(200);
     expect(reply.body.result.structuredContent).toMatchObject({ outcome: "completed", result: { status: "acknowledged" } });
     expect(await f.service.state(f.company.id, f.agent.id, row.bindingId)).toMatchObject({ verified: true });
@@ -328,7 +328,7 @@ describe("durable Grok routine qualification", () => {
       expect(await dotRunnerBroker(db).operationStatus(f.principal, work.id, requestId)).toEqual({ status: "completed", result: { recorded: true } });
       expect((await db.select().from(dotRunnerOperations).where(eq(dotRunnerOperations.requestId, requestId)))[0]?.observedAt).not.toBeNull();
     }
-    expect((await dotRunnerBroker(db).read(f.principal, work.id)).toolUsageInstructions).toContain("paperclip_grok_operation_status");
+    expect((await dotRunnerBroker(db).read(f.principal, work.id)).toolUsageInstructions).toContain("orchestrator_grok_operation_status");
   });
 
   it.each(["new offer", "prepared before restart"] as const)("does not echo delayed Bot-initiated work: %s", async scenario => {
@@ -541,10 +541,10 @@ describe("Grok inspection of historical workspace-less Stop", () => {
     fileHold.workspaceRestoreRecovery.leaseIds.push(lease!.id);
     await db.update(heartbeatRuns).set({ status: "cancelled", driverKind: "grok_bot_mcp", finishedAt,
       nativeIssueId: task.id, issueId: task.id, contextSnapshot: { issueId: task.id },
-      runnerProfileJson: { nativeExecutionInput: { schema: "paperclip.native-execution-input.v6",
+      runnerProfileJson: { nativeExecutionInput: { schema: "orchestrator.native-execution-input.v6",
         binding: { runId: run.id, companyId: f.company.id, agentId: f.agent.id, issueId: task.id },
         provider: { kind: "grok_bot" }, workspace: { access: "none", cwd: null } } },
-      resultJson: { ...fileHold, cancellation: { source: "user", reason: "Paperclip work stopped" } },
+      resultJson: { ...fileHold, cancellation: { source: "user", reason: "Orchestrator work stopped" } },
     }).where(eq(heartbeatRuns.id, run.id));
     await db.update(issues).set({ status: "blocked", executionRunId: null, checkoutRunId: null }).where(eq(issues.id, task.id));
     await db.update(nativeRunFinalizations).set({ phase: "terminal_failure", leaseOwner: null,
@@ -607,7 +607,7 @@ describe("Grok inspection of historical workspace-less Stop", () => {
       status: "running", invocationSource: "assignment", triggerDetail: "system" }).returning();
     await db.insert(dotRunnerAssignments).values({ ...f.work, id: randomUUID(), runId: other!.id,
       normalizedSessionId: randomUUID(), turnId: randomUUID(), status: "accepted" });
-    await expect(f.service.recover(f.company.id, f.agent.id, f.principal.grant.userId)).rejects.toThrow("current Paperclip work session");
+    await expect(f.service.recover(f.company.id, f.agent.id, f.principal.grant.userId)).rejects.toThrow("current Orchestrator work session");
     const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.run.id));
     expect(hasRequiredWorkspaceRecovery(run!.resultJson)).toBe(true);
     expect(await f.service.recoveryNeeded(f.company.id, f.agent.id)).toBe(true);

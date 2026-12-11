@@ -8,7 +8,7 @@ import { captureRunIdentity } from "../services/run-identity.js";
 import { projectToolContext } from "../services/project-tool-context.js";
 import { boundRunIssueId } from "../services/run-task-binding.js";
 
-const externalDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
+const externalDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
 const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const scopes = ["identity", "task_authorization", "token_broker"] as const;
 (support.supported ? describe : describe.skip)("operation identity read projections", () => {
@@ -44,12 +44,12 @@ const scopes = ["identity", "task_authorization", "token_broker"] as const;
   it("preserves task binding types and legacy non-object contexts", async () => {
     const f = await seedIdentityProjection(db);
     for (const snapshot of [null, false, 42, "text", [], ["value"], {}, ...[null, false, 42, " 3 ", [], {}, { nested: true }]
-      .map(value => ({ issueId: f.issueId, conversationSessionGeneration: value, paperclipSkillTest: value }))]) {
+      .map(value => ({ issueId: f.issueId, conversationSessionGeneration: value, orchestratorSkillTest: value }))]) {
       await db.$client.unsafe("UPDATE heartbeat_runs SET context_snapshot = $1::jsonb WHERE id = $2", [JSON.stringify(snapshot), f.runId]);
       const full = await captureRunIdentity(db, f), narrow = await captureRunIdentity(db, f, { readScope: "task_authorization" });
       expect(boundRunIssueId(narrow.run)).toBe(boundRunIssueId(full.run));
       expect(Number(narrow.run.contextSnapshot?.conversationSessionGeneration ?? 0)).toBe(Number(full.run.contextSnapshot?.conversationSessionGeneration ?? 0));
-      expect(Boolean(narrow.run.contextSnapshot?.paperclipSkillTest)).toBe(Boolean(full.run.contextSnapshot?.paperclipSkillTest));
+      expect(Boolean(narrow.run.contextSnapshot?.orchestratorSkillTest)).toBe(Boolean(full.run.contextSnapshot?.orchestratorSkillTest));
     }
     for (const issueId of [true, 123, [], {}, "malformed"]) {
       await db.$client.unsafe("UPDATE heartbeat_runs SET context_snapshot = $1::jsonb WHERE id = $2", [JSON.stringify({ issueId }), f.runId]);

@@ -38,12 +38,12 @@ suite("case handoff through the assembled native runner", () => {
   let restoreCodex: (() => void) | undefined;
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), "case-native-integration-"));
-    for (const key of ["PAPERCLIP_AGENT_JWT_SECRET", "PAPERCLIP_API_URL", "PAPERCLIP_HOME", "PAPERCLIP_INSTANCE_ID", "PAPERCLIP_RUNNER_STATE_DIR"]) restore.set(key, process.env[key]);
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = "case-native-integration-secret";
-    process.env.PAPERCLIP_HOME = join(root, "paperclip-home");
-    process.env.PAPERCLIP_INSTANCE_ID = "case-native-integration";
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = join(root, "runner-state");
-    await mkdir(process.env.PAPERCLIP_HOME, { recursive: true });
+    for (const key of ["ORCHESTRATOR_AGENT_JWT_SECRET", "ORCHESTRATOR_API_URL", "ORCHESTRATOR_HOME", "ORCHESTRATOR_INSTANCE_ID", "ORCHESTRATOR_RUNNER_STATE_DIR"]) restore.set(key, process.env[key]);
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = "case-native-integration-secret";
+    process.env.ORCHESTRATOR_HOME = join(root, "orchestrator-home");
+    process.env.ORCHESTRATOR_INSTANCE_ID = "case-native-integration";
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = join(root, "runner-state");
+    await mkdir(process.env.ORCHESTRATOR_HOME, { recursive: true });
     temporary = await startEmbeddedPostgresTestDatabase("case-native-integration-db-");
     db = createDb(temporary.connectionString);
     await instanceSettingsService(db).updateExperimental({ enableCases: true });
@@ -56,7 +56,7 @@ suite("case handoff through the assembled native runner", () => {
     server = createServer(app);
     await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
     const apiUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    process.env.PAPERCLIP_API_URL = apiUrl;
+    process.env.ORCHESTRATOR_API_URL = apiUrl;
     setupRunnerPrpWebSocketServer(server, { apiUrl });
   }, 30_000);
   afterAll(async () => {
@@ -145,7 +145,7 @@ for await (const line of createInterface({input:process.stdin})) {
     else if(finishing&&step===2) {
       writeFileSync(config.terminal,JSON.stringify(value));
       if(!contract) throw new Error('fixture did not receive the current completion contract');
-      call('paperclip_finish',{reportedWorkDisposition:'done',summary:'Saved the native handoff observation document and completed this same task.',completionClaim:{contractRevision:contract.revision,objectiveSatisfied:true,criteria:contract.criteria.map(c=>({criterionId:c.id,status:'satisfied',evidenceRefs:[]})),remainingWork:[]},evidence:[],verification:[],attentionRequests:[],artifacts:[]});
+      call('orchestrator_finish',{reportedWorkDisposition:'done',summary:'Saved the native handoff observation document and completed this same task.',completionClaim:{contractRevision:contract.revision,objectiveSatisfied:true,criteria:contract.criteria.map(c=>({criterionId:c.id,status:'satisfied',evidenceRefs:[]})),remainingWork:[]},evidence:[],verification:[],attentionRequests:[],artifacts:[]});
     } else if(returning) {active=false;send({method:'turn/completed',params:{threadId:thread,turn:{id:turn,status:'completed'}}});}
     else if(step===2) {
       const response=value.result??value;
@@ -226,7 +226,7 @@ for await (const line of createInterface({input:process.stdin})) {
       nativeResult: { reportedWorkDisposition: "yielded", continuation: { kind: "case_handoff", handoffId: receipt.handoffId } } });
     const [sourceSession] = await db.select().from(agentTaskSessions).where(and(eq(agentTaskSessions.agentId, triage), eq(agentTaskSessions.taskKey, initial.taskId)));
     expect(sourceSession).toMatchObject({ lastRunId: source!.id, sessionParamsJson: {
-      __paperclipConfigFingerprint: expect.any(String), __paperclipConfigFingerprintVersion: expect.any(Number),
+      __orchestratorConfigFingerprint: expect.any(String), __orchestratorConfigFingerprintVersion: expect.any(Number),
     } });
     expect(sourceSession!.sessionDisplayId).toBeTruthy();
     expect(() => process.kill(accepted.pid, 0)).toThrow();
@@ -238,7 +238,7 @@ for await (const line of createInterface({input:process.stdin})) {
     expect(observed).toMatchObject({ actorId: engineer, taskId: initial.taskId });
     const [successor] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.agentId, engineer));
     expect(successor).toMatchObject({ runtimeMode: "native", nativeIssueId: initial.taskId });
-    expect(successor!.contextSnapshot?.paperclipCase).toMatchObject({ phase: "implementation", handoffVersion: 2, taskId: initial.taskId,
+    expect(successor!.contextSnapshot?.orchestratorCase).toMatchObject({ phase: "implementation", handoffVersion: 2, taskId: initial.taskId,
       incomingHandoff: { instructions: expect.stringContaining("Implement the persisted native specification canary") } });
     const [document] = await db.select({ body: documents.latestBody }).from(issueDocuments)
       .innerJoin(documents, eq(documents.id, issueDocuments.documentId))
@@ -258,14 +258,14 @@ for await (const line of createInterface({input:process.stdin})) {
     expect(returned.prompt.split("Verify the saved native handoff observation and finish this case")).toHaveLength(2);
     expect(returned.prompt).toContain("verification");
     const returningEnvelope = JSON.parse(JSON.parse(returned.prompt).input.find((item: { type: string }) => item.type === "text").text);
-    expect(returningEnvelope.schema).toBe("paperclip.native-continuation.v1");
+    expect(returningEnvelope.schema).toBe("orchestrator.native-continuation.v1");
     await heartbeat.drainActiveRunExecutions();
     await delivery.sweepPending();
     await wait(async () => existsSync(config.finalTurn), "verified native agent did not resume the unchanged case");
     const finalTurn = JSON.parse(await readFile(config.finalTurn, "utf8"));
     expect(finalTurn.threadMethod).toBe("thread/resume");
     const finalEnvelope = JSON.parse(JSON.parse(finalTurn.prompt).input.find((item: { type: string }) => item.type === "text").text);
-    expect(finalEnvelope.schema).toBe("paperclip.native-continuation.v1");
+    expect(finalEnvelope.schema).toBe("orchestrator.native-continuation.v1");
     const finalEvents = JSON.parse(finalEnvelope.events);
     expect(finalEvents.workflowCase).toMatchObject({ phase: "finalization", factsUnchanged: true,
       incomingHandoff: { instructions: "Handoff to finalization\n\nFinish the verified native handoff case" } });

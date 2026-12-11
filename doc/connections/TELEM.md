@@ -20,7 +20,7 @@ from **Connect your own MCP server** with the same URL and header. See
 
 ## Service involvement
 
-Telem.AI hosts the MCP resource. Paperclip ID and Orchestrator Connect do not
+Telem.AI hosts the MCP resource. Orchestrator ID and Orchestrator Connect do not
 take part. Cloud and self-hosted instances use the same path. There is no
 OAuth flow and no Orchestrator callback.
 
@@ -34,7 +34,7 @@ sequenceDiagram
     P->>P: Store the key as a company secret
     P->>T: tools/list with Authorization Bearer and X-Telem headers
     T-->>P: Telem tool catalog
-    Note over P,T: Each agent tool call goes through the Paperclip gateway
+    Note over P,T: Each agent tool call goes through the Orchestrator gateway
     P->>T: tools/call with the same headers
     T-->>P: Tool result
 ```

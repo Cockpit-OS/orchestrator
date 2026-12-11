@@ -32,7 +32,7 @@ export async function provisionKimiPackageRoot(entrypoint) {
 }
 
 async function verifyInstallation(root, manifest) {
-  const keys = ["PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", "PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST"], previous = keys.map(key => process.env[key]);
+  const keys = ["ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", "ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST"], previous = keys.map(key => process.env[key]);
   process.env[keys[0]] = root; process.env[keys[1]] = manifest;
   try {
     const installation = await verifyKimiInstallation(QUALIFIED_ACPX_PROFILES.kimi);

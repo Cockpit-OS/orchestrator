@@ -567,7 +567,7 @@ async function recordRetryableFailure(input: {
             eq(nativeRunResults.id, input.coordinator.resultId), eq(nativeRunResults.schemaStatus, "accepted"),
             eq(nativeRunResults.completionContractId, input.run.completionContractId))).limit(1);
         if (accepted) workspaceFinalizationBlock = {
-          schema: "paperclip.native-workspace-finalization-block.v1",
+          schema: "orchestrator.native-workspace-finalization-block.v1",
           companyId: input.run.companyId, issueId: input.coordinator.issueId,
           runId: input.run.id, agentId: input.run.agentId, resultId: accepted.id, resultSha256: accepted.sha256,
           contractId: input.run.completionContractId, contractSha256: input.run.completionContractSha256,
@@ -968,7 +968,7 @@ async function recoverCommittedNativeChatResponseInScope(
       if (
         !accepted ||
         !decision ||
-        result.schema !== "paperclip.run_result.v1" ||
+        result.schema !== "orchestrator.run_result.v1" ||
         !(await acceptedResponseDigestMatches(tx, run, accepted))
       )
         return false;
@@ -1157,7 +1157,7 @@ async function recoverCommittedNativeChatResponseInScope(
             {
               presentationDecision,
               nativeCommittedChatResponse: {
-                schema: "paperclip.native_committed_chat_response.v1",
+                schema: "orchestrator.native_committed_chat_response.v1",
                 resultId: accepted.id,
                 canonicalSha256: accepted.canonicalSha256,
                 decisionId: decision.id,

@@ -19,9 +19,9 @@ const support = await getEmbeddedPostgresTestSupport();
   it("authenticates a scoped read-only key, redacts reads, denies writes, and rechecks revocation", async () => {
     const database = await startEmbeddedPostgresTestDatabase("agent-config-read-access-");
     const db = createDb(database.connectionString);
-    const previousHome = process.env.PAPERCLIP_HOME;
+    const previousHome = process.env.ORCHESTRATOR_HOME;
     const home = await fs.mkdtemp(path.join(os.tmpdir(), "agent-config-read-home-"));
-    process.env.PAPERCLIP_HOME = home;
+    process.env.ORCHESTRATOR_HOME = home;
     try {
       const companyId = randomUUID(), foreignCompanyId = randomUUID(), actorId = randomUUID(), targetId = randomUUID(), otherId = randomUUID(), foreignId = randomUUID(), userId = randomUUID();
       const plaintext = "config-read-secret-must-not-leak";
@@ -90,8 +90,8 @@ const support = await getEmbeddedPostgresTestSupport();
       expect(humanRevoked.body.code).toBe("RESPONSIBLE_USER_UNAUTHORIZED");
       expect(await fs.readFile(path.join(root, "AGENTS.md"), "utf8")).toBe("Peer operating instructions");
     } finally {
-      if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousHome;
+      if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousHome;
       await database.cleanup();
       await fs.rm(home, { recursive: true, force: true });
     }

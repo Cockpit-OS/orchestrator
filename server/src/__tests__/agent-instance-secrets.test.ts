@@ -24,7 +24,7 @@ const support = await getEmbeddedPostgresTestSupport();
   let pluginId: string;
   const runtime = JSON.stringify({ url: "https://runtime.example.test", token: "e".repeat(64) });
   beforeAll(async () => {
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
     database = await startEmbeddedPostgresTestDatabase("orchestrator-instance-secrets-");
     db = createDb(database.connectionString);
     companyId = randomUUID(); pluginId = randomUUID();
@@ -231,9 +231,9 @@ const support = await getEmbeddedPostgresTestSupport();
 
   it("can clean up after a lost master key without decrypting credentials", async () => {
     const f = await fixture(); await f.service.apply(f.request, pluginId, { runtime });
-    const masterKey = process.env.PAPERCLIP_SECRETS_MASTER_KEY!;
+    const masterKey = process.env.ORCHESTRATOR_SECRETS_MASTER_KEY!;
     try {
-      vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
+      vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", randomBytes(32).toString("base64"));
       await expect(f.service.read(f.scope)).rejects.toThrow("Agent instance secret unavailable");
       await db.update(agents).set({ lifecycleState: "cleaning_up", lifecycleVersion: 2 }).where(eq(agents.id, f.agent.id));
       const call = vi.fn(async (_id, _method, input) => ({ operationId: input.operationId, version: input.version, status: "complete", instanceSecrets: { runtime: null } }));
@@ -242,7 +242,7 @@ const support = await getEmbeddedPostgresTestSupport();
       expect(await driver.runPlugin(snapshot, pluginId)).toBe("complete");
       expect(call.mock.calls[0][2].instanceSecrets).toEqual({});
       expect(await f.service.read(f.scope)).toEqual({});
-    } finally { vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", masterKey); }
+    } finally { vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", masterKey); }
   });
 
   it("allows company vault imports with the same name and key as an instance secret", async () => {

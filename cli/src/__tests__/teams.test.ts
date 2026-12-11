@@ -29,7 +29,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 function catalogTeam(overrides: Record<string, unknown> = {}) {
   return {
     id: "cockpit-orchestrator:bundled:software-development:product-engineering",
-    key: "paperclipai/bundled/software-development/product-engineering",
+    key: "cockpit-orchestrator/bundled/software-development/product-engineering",
     kind: "bundled",
     category: "software-development",
     slug: "product-engineering",
@@ -59,7 +59,7 @@ function catalogTeam(overrides: Record<string, unknown> = {}) {
 function installedCatalogTeam(overrides: Record<string, unknown> = {}) {
   return {
     catalogId: "cockpit-orchestrator:bundled:software-development:product-engineering",
-    catalogKey: "paperclipai/bundled/software-development/product-engineering",
+    catalogKey: "cockpit-orchestrator/bundled/software-development/product-engineering",
     present: true,
     currentContentHash: "sha256:catalog-team",
     installedOriginHashes: ["sha256:catalog-team"],
@@ -76,9 +76,9 @@ describe("teams CLI commands", () => {
 
   beforeEach(() => {
     process.env = { ...ORIGINAL_ENV };
-    delete process.env.PAPERCLIP_API_URL;
-    delete process.env.PAPERCLIP_API_KEY;
-    delete process.env.PAPERCLIP_COMPANY_ID;
+    delete process.env.ORCHESTRATOR_API_URL;
+    delete process.env.ORCHESTRATOR_API_KEY;
+    delete process.env.ORCHESTRATOR_COMPANY_ID;
     fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     logSpy = vi.spyOn(console, "log").mockImplementation(() => undefined);
@@ -105,13 +105,13 @@ describe("teams CLI commands", () => {
       "--query",
       "engineering",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
     ]);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://paperclip.test/api/teams/catalog?kind=bundled&category=software-development&q=engineering",
+      "http://orchestrator.test/api/teams/catalog?kind=bundled&category=software-development&q=engineering",
       expect.objectContaining({ method: "GET" }),
     );
     const rendered = logSpy.mock.calls.map((call: unknown[]) => String(call[0])).join("\n");
@@ -130,14 +130,14 @@ describe("teams CLI commands", () => {
       "--kind",
       "bundled",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
       "--json",
     ]);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://paperclip.test/api/teams/catalog?kind=bundled&q=engineering",
+      "http://orchestrator.test/api/teams/catalog?kind=bundled&q=engineering",
       expect.objectContaining({ method: "GET" }),
     );
     expect(JSON.parse(String(logSpy.mock.calls[0]?.[0]))).toEqual(rows);
@@ -149,7 +149,7 @@ describe("teams CLI commands", () => {
         catalogTeam(),
         catalogTeam({
           id: "cockpit-orchestrator:optional:content:content-machine",
-          key: "paperclipai/optional/content/content-machine",
+          key: "cockpit-orchestrator/optional/content/content-machine",
           kind: "optional",
           category: "content",
           slug: "content-machine",
@@ -173,19 +173,19 @@ describe("teams CLI commands", () => {
       "--company-id",
       "company-1",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
     ]);
 
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,
-      "http://paperclip.test/api/teams/catalog?kind=bundled",
+      "http://orchestrator.test/api/teams/catalog?kind=bundled",
       expect.objectContaining({ method: "GET" }),
     );
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
-      "http://paperclip.test/api/companies/company-1/teams/catalog/installed",
+      "http://orchestrator.test/api/companies/company-1/teams/catalog/installed",
       expect.objectContaining({ method: "GET" }),
     );
     const rendered = logSpy.mock.calls.map((call: unknown[]) => String(call[0])).join("\n");
@@ -201,7 +201,7 @@ describe("teams CLI commands", () => {
         installedCatalogTeam(),
         installedCatalogTeam({
           catalogId: "cockpit-orchestrator:removed:team",
-          catalogKey: "paperclipai/removed/team",
+          catalogKey: "cockpit-orchestrator/removed/team",
           present: false,
           currentContentHash: null,
           installedOriginHashes: ["sha256:removed"],
@@ -215,7 +215,7 @@ describe("teams CLI commands", () => {
       "--company-id",
       "company-1",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
       "--json",
@@ -225,14 +225,14 @@ describe("teams CLI commands", () => {
     expect(rows).toMatchObject([
       {
         catalogId: "cockpit-orchestrator:bundled:software-development:product-engineering",
-        catalogKey: "paperclipai/bundled/software-development/product-engineering",
+        catalogKey: "cockpit-orchestrator/bundled/software-development/product-engineering",
         installedStatus: "installed",
         installedAgentCount: 3,
         outOfDate: false,
       },
       {
         catalogId: "cockpit-orchestrator:removed:team",
-        catalogKey: "paperclipai/removed/team",
+        catalogKey: "cockpit-orchestrator/removed/team",
         installedStatus: "installed_missing",
         installedAgentCount: 2,
         present: false,
@@ -247,16 +247,16 @@ describe("teams CLI commands", () => {
     await runCommand([
       "teams",
       "inspect",
-      "paperclipai/bundled/software-development/product-engineering",
+      "cockpit-orchestrator/bundled/software-development/product-engineering",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
       "--json",
     ]);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://paperclip.test/api/teams/catalog/ref?ref=cockpit-orchestrator%2Fbundled%2Fsoftware-development%2Fproduct-engineering",
+      "http://orchestrator.test/api/teams/catalog/ref?ref=cockpit-orchestrator%2Fbundled%2Fsoftware-development%2Fproduct-engineering",
       expect.objectContaining({ method: "GET" }),
     );
     expect(JSON.parse(String(logSpy.mock.calls[0]?.[0]))).toEqual(detail);
@@ -286,14 +286,14 @@ describe("teams CLI commands", () => {
       "--company-id",
       "company-1",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
       "--json",
     ]);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://paperclip.test/api/companies/company-1/teams/catalog/ref/preview?ref=product-engineering",
+      "http://orchestrator.test/api/companies/company-1/teams/catalog/ref/preview?ref=product-engineering",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({
@@ -309,7 +309,7 @@ describe("teams CLI commands", () => {
     const result = {
       team: catalogTeam(),
       portabilityImport: {
-        company: { id: "company-1", name: "Paperclip", action: "unchanged" },
+        company: { id: "company-1", name: "Orchestrator", action: "unchanged" },
         agents: [],
         projects: [],
         envInputs: [],
@@ -337,14 +337,14 @@ describe("teams CLI commands", () => {
       "--company-id",
       "company/1",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
       "--json",
     ]);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://paperclip.test/api/companies/company%2F1/teams/catalog/ref/install?ref=product-engineering",
+      "http://orchestrator.test/api/companies/company%2F1/teams/catalog/ref/install?ref=product-engineering",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({
@@ -394,7 +394,7 @@ describe("teams CLI commands", () => {
       "--approval-issue-id",
       "11111111-1111-4111-8111-111111111111",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
       "--json",
@@ -402,7 +402,7 @@ describe("teams CLI commands", () => {
 
     expect(fetchMock).toHaveBeenNthCalledWith(
       1,
-      "http://paperclip.test/api/companies/company-1/teams/catalog/ref/install?ref=product-engineering",
+      "http://orchestrator.test/api/companies/company-1/teams/catalog/ref/install?ref=product-engineering",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({
@@ -415,7 +415,7 @@ describe("teams CLI commands", () => {
 
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
-      "http://paperclip.test/api/companies/company-1/approvals",
+      "http://orchestrator.test/api/companies/company-1/approvals",
       expect.objectContaining({
         method: "POST",
         body: expect.any(String),
@@ -459,7 +459,7 @@ describe("teams CLI commands", () => {
   });
 
   it("auto-requests board approval for forbidden installs inside an Orchestrator task run", async () => {
-    process.env.PAPERCLIP_TASK_ID = "11111111-1111-4111-8111-111111111111";
+    process.env.ORCHESTRATOR_TASK_ID = "11111111-1111-4111-8111-111111111111";
     const approval = {
       id: "approval-2",
       companyId: "company-1",
@@ -485,7 +485,7 @@ describe("teams CLI commands", () => {
       "--company-id",
       "company-1",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
       "--json",
@@ -493,7 +493,7 @@ describe("teams CLI commands", () => {
 
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
-      "http://paperclip.test/api/companies/company-1/approvals",
+      "http://orchestrator.test/api/companies/company-1/approvals",
       expect.objectContaining({
         method: "POST",
         body: expect.any(String),
@@ -532,14 +532,14 @@ describe("teams CLI commands", () => {
       "company-1",
       "--request-approval-on-forbidden",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
     ])).rejects.toThrow("exit:1");
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://paperclip.test/api/companies/company-1/teams/catalog/ref/install?ref=product-engineering",
+      "http://orchestrator.test/api/companies/company-1/teams/catalog/ref/install?ref=product-engineering",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({}),
@@ -563,13 +563,13 @@ describe("teams CLI commands", () => {
       "--company-id",
       "company-1",
       "--api-base",
-      "http://paperclip.test",
+      "http://orchestrator.test",
       "--api-key",
       "token",
     ])).rejects.toThrow("exit:1");
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://paperclip.test/api/companies/company-1/teams/catalog/ref/install?ref=unsafe-local-team",
+      "http://orchestrator.test/api/companies/company-1/teams/catalog/ref/install?ref=unsafe-local-team",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({}),

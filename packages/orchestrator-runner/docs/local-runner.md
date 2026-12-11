@@ -12,8 +12,8 @@ harness are all inside `packages/orchestrator-runner/`.
 |---|---|---|---|
 | Mock core → runner | stdin JSONL | `paperclip.prp.command.v1` | — |
 | Runner → mock core | stdout JSONL | — | `paperclip.runner.stream.v1` |
-| Runner → fake harness | stdin JSONL | `paperclip.fake_harness.command.v1` | — |
-| Fake harness → runner | stdout JSONL | — | `paperclip.fake_harness.message.v1` |
+| Runner → fake harness | stdin JSONL | `orchestrator.fake_harness.command.v1` | — |
+| Fake harness → runner | stdout JSONL | — | `orchestrator.fake_harness.message.v1` |
 | Mock core → browser | local HTTP + NDJSON | start/actions | validated events and final trace |
 
 Stderr is diagnostic input. It never becomes a command or canonical event.

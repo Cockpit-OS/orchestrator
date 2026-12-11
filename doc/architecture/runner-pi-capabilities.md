@@ -223,7 +223,7 @@ add capabilities which must not be confused with wrapper support:
 | Priority | Native Pi 1 capability | Runner status and reason |
 | --- | --- | --- |
 | P1 | Codemode, nested calls (`parentToolCallId`, `nestedCalls`), deferred tool search, exposure/annotations/output schema | Available upstream; built-in extensions remain disabled until nested provenance, permission checks, and output projection are qualified. Assigned semantic MCP tools retain direct exposure. |
-| P1 | Native MCP OAuth, provider-auth HTTP MCP, OAuth issuer/scope hardening | Available upstream; arbitrary MCP/auth discovery is outside the closed assigned bridge. Paperclip owns credential and company scope. |
+| P1 | Native MCP OAuth, provider-auth HTTP MCP, OAuth issuer/scope hardening | Available upstream; arbitrary MCP/auth discovery is outside the closed assigned bridge. Orchestrator owns credential and company scope. |
 | P1 | Image generation and classifier calls through `ModelRuntime`/codemode | Available upstream; not exposed because separate model calls need budget attribution and artifact admission. Text/image tool-result transport remains supported. |
 | P1 | `clear_queue`, per-input queued/handled disposition | Disposition is checked now. Queue clearing still needs a durable Runner cancellation contract; Stop continues to abort the owned active process/turn. |
 | P2 | Append-only context edits, actionable `turn_end`/`agent_before_settle`, `context_with_system` | Available upstream; only existing observation hooks are installed. Host-directed edits need durable recovery semantics before exposure. |
@@ -242,12 +242,12 @@ Its host Pi installation is not a Linux provider pack. The operator imports a
 release companion once, before launching agents:
 
 ```sh
-paperclipai runtime import-remote /path/to/release/linux-x64 --sha256 MANIFEST_SHA256
+cockpit-orchestrator runtime import-remote /path/to/release/linux-x64 --sha256 MANIFEST_SHA256
 ```
 
 Obtain `MANIFEST_SHA256` from the trusted release channel, separately from the
 copied directory. The directory contains `companion.json`,
-`bin/paperclip-runnerd`, and the complete `provider-pack/`. Import verifies the
+`bin/orchestrator-runnerd`, and the complete `provider-pack/`. Import verifies the
 installed server's exact build commit, qualified Pi profile, Linux x64 ELF,
 manifest digest, and every file, mode, directory and contained symbolic link.
 External hardlinks, escaping links, extra or modified files, and unsafe modes
@@ -281,7 +281,7 @@ For release maintainers, assemble the Linux daemon and default provider pack
 for the **same final commit** as the public server/CLI packages. A reused daemon
 requires complete native source/config/protocol input equality and retains its
 original compiler/build provenance; the manifest does not claim recompilation. In a fresh
-release directory place those outputs at `bin/paperclip-runnerd` and
+release directory place those outputs at `bin/orchestrator-runnerd` and
 `provider-pack/`, preserving the pack's relative links and modes. Then run the
 source-owned manifest generator after building the matching server:
 
@@ -399,8 +399,8 @@ cache and load; these are admission diagnostics, not authenticated qualification
 No timeout or provider-closure identity changes in this repair.
 
 The opt-in regression is `node --test test/pi-closed-startup.test.mjs` from the
-Runner package, with `PAPERCLIP_TEST_PI_STARTUP_PACKAGE_ROOT` pointing at a built
-Runner package containing Pi assets and `PAPERCLIP_TEST_PI_STARTUP_RUNNER_BINARY`
+Runner package, with `ORCHESTRATOR_TEST_PI_STARTUP_PACKAGE_ROOT` pointing at a built
+Runner package containing Pi assets and `ORCHESTRATOR_TEST_PI_STARTUP_RUNNER_BINARY`
 pointing at its compatible daemon. It spawns a clean environment, submits no
 prompt, asserts terminal admission rejection within the unchanged 30-second
 deadline, and verifies the daemon closes. It does not inherit provider credentials.
@@ -658,7 +658,7 @@ against a deterministic RPC fixture. It proves initialization, streaming,
 terminal usage, question versus permission routing, explicit steering, provider
 exit, required sentinel, and typed failure settlement. It requires the exact
 installed pinned package; an absent or unpatched dependency is a failure.
-`PAPERCLIP_TEST_PI_ACP_PACKAGE` can select a separately installed pinned fixture.
+`ORCHESTRATOR_TEST_PI_ACP_PACKAGE` can select a separately installed pinned fixture.
 These fixtures invoke no model or paid API.
 
 At source `f58cfa1cbf4503b93a0be4480f51b492d8203b7c`, all 30 tests in those
@@ -880,11 +880,11 @@ every field in Pi's native event stream. These are explicit follow-ups:
   retry success/failure/unknown and compaction usage; adapter tests cover bounded
   metadata and redaction. Extend field-by-field wrapper/canonical/browser parity
   without giving notices terminal authority or treating deterministic tests as
-  paid qualification. See the [wrapper patch](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/patches/pi-acp%400.0.33.patch#L381),
-  [notice adapter](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/packages/orchestrator-runner/src/drivers/acpx/pi-extension-adapter.ts#L22),
-  [package regressions](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/packages/orchestrator-runner/test/pi-acp-package-contract.test.mjs#L225),
-  [adapter regressions](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/packages/orchestrator-runner/src/drivers/acpx/pi-extension-adapter.test.ts#L5),
-  and [UI details](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/ui/src/components/task-chat/TaskChatProtocolActivityRow.tsx#L283).
+  paid qualification. See the [wrapper patch](https://github.com/Cockpit-OS/orchestrator/blob/41503eb38f03c436b1569f9f0204625bb4d58782/patches/pi-acp%400.0.33.patch#L381),
+  [notice adapter](https://github.com/Cockpit-OS/orchestrator/blob/41503eb38f03c436b1569f9f0204625bb4d58782/packages/orchestrator-runner/src/drivers/acpx/pi-extension-adapter.ts#L22),
+  [package regressions](https://github.com/Cockpit-OS/orchestrator/blob/41503eb38f03c436b1569f9f0204625bb4d58782/packages/orchestrator-runner/test/pi-acp-package-contract.test.mjs#L225),
+  [adapter regressions](https://github.com/Cockpit-OS/orchestrator/blob/41503eb38f03c436b1569f9f0204625bb4d58782/packages/orchestrator-runner/src/drivers/acpx/pi-extension-adapter.test.ts#L5),
+  and [UI details](https://github.com/Cockpit-OS/orchestrator/blob/41503eb38f03c436b1569f9f0204625bb4d58782/ui/src/components/task-chat/TaskChatProtocolActivityRow.tsx#L283).
 - **P1 — native queue state.** `queue_update` contains steering and follow-up queues. Extension calls
   acknowledge RPC acceptance, but the wrapper does not project that event into
   durable queued/delivered state. Do not treat `{accepted: true}` as proof that
@@ -1010,7 +1010,7 @@ passed and the measured key billing delta remained zero. It produced no terminal
 usage receipt or matcher success.
 
 The canonical live-eval completion contract had a separate defect: fresh sessions
-omitted native `paperclip_finish`/`paperclip_block` schemas, their callback rejected
+omitted native `orchestrator_finish`/`orchestrator_block` schemas, their callback rejected
 otherwise valid native reports, and ACP model instructions lacked the literal
 contract revision. Shared commits `dc58afb28` and `aa4b88b16` expose and validate
 those advisory reports and send the exact contract on fresh/resumed sessions.
@@ -1054,7 +1054,7 @@ without changing the provider timeout, canonical oracle or evidence scanner.
 The explicit [hello06 Product proof](../../packages/orchestrator-runner/test-fixtures/pi-acp/product-hello-proof.darwin-arm64.json)
 passes all six canonical matchers, including the exact response once, task `done`,
 run `succeeded`, native runtime and local environment. Pi executes
-`mcp__paperclip__paperclip_finish`, then reports a completed turn and succeeded run.
+`mcp__orchestrator__orchestrator_finish`, then reports a completed turn and succeeded run.
 The case took 32.668 seconds; cleanup and evidence inspection passed. Its receipt
 contains 26,867 input tokens, 283 output tokens and zero cached input tokens.
 The catalog notice estimates $0.00384062; measured key billing is $0.000654767.
@@ -1093,7 +1093,7 @@ spend receipt checks pass.
 ## Version 3: retain failed tool validation and Bash results
 
 The version 2 file-edit Product attempt exposed an owned bridge defect: five
-`paperclip_finish` calls returned failed MCP results, but the extension replaced
+`orchestrator_finish` calls returned failed MCP results, but the extension replaced
 all authenticated validation text with a generic rejection. Version 3 keeps
 valid text and structured error details within an 8 KiB UTF-8 bound, redacts
 bound credentials and labelled secrets, and still raises a failed tool result.
@@ -1151,7 +1151,7 @@ The [plan failure](../../packages/orchestrator-runner/test-fixtures/pi-acp/produ
 retains a complete two-step Plan at revision 1 and an unanswered confirmation
 bound to that exact revision. The provider run succeeds and the task remains in
 review. The real browser trace shows `task-chat-plan-preview-fallback` inside a
-settled turn. Rust had retained `mcp__paperclip__write_document` as a builtin tool
+settled turn. Rust had retained `mcp__orchestrator__write_document` as a builtin tool
 with no namespace, so the UI could not embed the Plan at its `write_document`
 boundary. The meaningful canonical matcher remains unchanged. No approval was
 submitted, terminal usage is unavailable, and the measured key delta is
@@ -1196,7 +1196,7 @@ passes. Restart and refreshed hello are held until this defect is repaired.
 
 ## Explicit host installation
 
-For a published local Orchestrator installation, run `paperclipai runtime setup pi`
+For a published local Orchestrator installation, run `cockpit-orchestrator runtime setup pi`
 with the same installed CLI and account that owns the server package. This is an
 explicit download and verification step; npm installation and agent launch never
 perform it automatically. It installs only this host's supported platform
@@ -1212,7 +1212,7 @@ provider credentials, user npm configuration, `HOME`, `NODE_OPTIONS` and
 `NODE_PATH` are excluded; TLS certificate validation stays enabled.
 
 The public server carries a self-contained setup tool and small pinned inputs in
-`dist/vendor/paperclip-runner/cli`; the installed host closure lives in that
+`dist/vendor/orchestrator-runner/cli`; the installed host closure lives in that
 server package's `provider-assets/pi/<platform>`. Setup validates an existing
 closure again before accepting it. A corrupt existing installation is left
 untouched and rejected; reinstall the same Orchestrator release into a clean package

@@ -21,7 +21,7 @@ test('findExistingComment: paginates until it finds the commitperclip comment', 
       }];
     }
     return [];
-  }, 'token', 'paperclipai/paperclip', 6469);
+  }, 'token', 'Cockpit-OS/orchestrator', 6469);
 
   assert.equal(comment.id, 200);
   assert.deepEqual(seenPaths, [
@@ -37,7 +37,7 @@ test('findExistingComment: returns null when no signed comment exists', async ()
       user: { login: 'commitperclip[bot]' },
       body: 'Unsigned status update',
     },
-  ]), 'token', 'paperclipai/paperclip', 6469);
+  ]), 'token', 'Cockpit-OS/orchestrator', 6469);
 
   assert.equal(comment, null);
 });

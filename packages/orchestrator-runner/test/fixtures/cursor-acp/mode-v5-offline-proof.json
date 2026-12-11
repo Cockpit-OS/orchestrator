@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.cursor.native-mode-offline-proof.v1",
+  "schema": "orchestrator.cursor.native-mode-offline-proof.v1",
   "sourceSha256": "c01657c111f65153d7a40a923f01a5a86d393d1cd6893eaa03f71b9604d2af0c",
   "rows": [
     {

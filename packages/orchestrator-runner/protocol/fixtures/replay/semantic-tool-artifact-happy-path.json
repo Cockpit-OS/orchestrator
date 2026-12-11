@@ -139,7 +139,7 @@
       "priority": 0,
       "emittedAt": "2026-08-11T10:00:00.020Z",
       "payload": {
-        "schema": "paperclip.run_result.v1",
+        "schema": "orchestrator.run_result.v1",
         "reportedWorkDisposition": "done",
         "summary": "The artifact was registered through the semantic tool receipt.",
         "completionClaim": { "contractRevision": "semantic-receipts-v1", "objectiveSatisfied": true, "criteria": [], "remainingWork": [] },
@@ -174,7 +174,7 @@
   ],
   "requests": [],
   "result": {
-    "schema": "paperclip.run_result.v1",
+    "schema": "orchestrator.run_result.v1",
     "reportedWorkDisposition": "done",
     "summary": "The artifact was registered through the semantic tool receipt.",
     "completionClaim": { "contractRevision": "semantic-receipts-v1", "objectiveSatisfied": true, "criteria": [], "remainingWork": [] },

@@ -23,7 +23,7 @@ afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
 const MiB = 1_048_576;
-const schema = "paperclip.cursor-cloud.artifact-budget.v1";
+const schema = "orchestrator.cursor-cloud.artifact-budget.v1";
 
 function deferred() {
   let resolve!: () => void;

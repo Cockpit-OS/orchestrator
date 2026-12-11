@@ -12,8 +12,8 @@ const roots: string[] = [];
 afterEach(async () => { await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true }))); });
 async function environment() {
   const root = await realpath(await mkdtemp(path.join(tmpdir(), "codex-fixture-"))); roots.push(root);
-  const home = path.join(root, "paperclip-home"); await mkdir(home);
-  return { PAPERCLIP_RUNNER_E2E_TEMP_ROOT: root, PAPERCLIP_HOME: home, PAPERCLIP_INSTANCE_ID: "runner-e2e-test" };
+  const home = path.join(root, "orchestrator-home"); await mkdir(home);
+  return { ORCHESTRATOR_RUNNER_E2E_TEMP_ROOT: root, ORCHESTRATOR_HOME: home, ORCHESTRATOR_INSTANCE_ID: "runner-e2e-test" };
 }
 it("seeds only explicit subscription auth into a new disposable production company home", async () => {
   const env = await environment(), home = resolveManagedCodexHomeDir(env, companyId);

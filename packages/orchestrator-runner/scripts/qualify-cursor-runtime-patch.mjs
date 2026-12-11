@@ -51,9 +51,9 @@ export async function qualifyCursorRuntimePatch(vendorRoot) {
     const ambient = { get mcpLease() { return trap(); } };
     assert.deepEqual(Object.keys((await make({}, ambient, { mcpServers: [] }, "/workspace")).value.value), []);
     assert.deepEqual(Object.keys((await make({}, ambient, { mcpServers: [{ valid: false }] }, "/workspace")).value.value), []);
-    const owned = (await make({}, ambient, { mcpServers: [{ name: "paperclip", config: "old" }, { name: "paperclip", config: "owned" }] }, "/workspace")).value.value;
-    assert.equal(owned.paperclip.serverConfig, "owned");
-    assert.deepEqual(Object.keys(owned), ["paperclip"]);
+    const owned = (await make({}, ambient, { mcpServers: [{ name: "orchestrator", config: "old" }, { name: "orchestrator", config: "owned" }] }, "/workspace")).value.value;
+    assert.equal(owned.orchestrator.serverConfig, "owned");
+    assert.deepEqual(Object.keys(owned), ["orchestrator"]);
     // The remote team fetch and local config read are never evaluated, even
     // after a caller mutates their simulated config during this active session.
     const localHooks = segment(source, "let ue={errors:[],configDirs:{}};", "const he=");
@@ -68,9 +68,9 @@ export async function qualifyCursorRuntimePatch(vendorRoot) {
     class ActionRequired extends Error { constructor(action) { super("private provider detail"); this.action = action; } }
     class ConnectError extends Error { constructor() { super("private auth detail"); this.code = 16; } }
     class ResponseError extends Error { constructor(code, message, data) { super(message); this.code = code; this.data = data; } }
-    const binding = segment(source, "const paperclipCursorResponseError=", ";var s=");
-    assert.equal(runInNewContext(`${binding};paperclipCursorResponseError`, { n: () => ({ GI: ResponseError }) }), ResponseError);
-    const evaluate = error => runInNewContext(`(function(){${errors}})()`, { e: error, r: { ao: ActionRequired }, g: { T: ConnectError }, m: { C: { Unauthenticated: 16 } }, f: { C: { Unauthenticated: 16 } }, n: 123, paperclipCursorResponseError: ResponseError });
+    const binding = segment(source, "const orchestratorCursorResponseError=", ";var s=");
+    assert.equal(runInNewContext(`${binding};orchestratorCursorResponseError`, { n: () => ({ GI: ResponseError }) }), ResponseError);
+    const evaluate = error => runInNewContext(`(function(){${errors}})()`, { e: error, r: { ao: ActionRequired }, g: { T: ConnectError }, m: { C: { Unauthenticated: 16 } }, f: { C: { Unauthenticated: 16 } }, n: 123, orchestratorCursorResponseError: ResponseError });
     for (const action of ["login", "upgrade", "payment", "config", "other"]) {
       assert.throws(() => evaluate(new ActionRequired(action)), error => error instanceof ResponseError
         && error.code === (action === "login" ? -32000 : -32603)
@@ -81,7 +81,7 @@ export async function qualifyCursorRuntimePatch(vendorRoot) {
     evaluate(new Error("Upgrade your plan to continue"));
     platforms.push({ instructions: await qualifyCursorInstructions(source, platform, vendorRoot), platform, file: pin.file, sourceSha256: pin.before, patchedSha256: pin.after, driftRejected: true, fullChunkCompiles: true, ambientMcpAccesses: 0, ownedMcpPreserved: true, hookConfigReads: 0, remoteTeamHookFetches: 0, typedActionErrors: true, assistantProseIgnored: true });
   }
-  return { schema: "paperclip.cursor.runtime-patch-proof.v1", patchVersion: CURSOR_RUNTIME_PATCH_VERSION, providerCalls: 0, qualification: "offline-only", platforms };
+  return { schema: "orchestrator.cursor.runtime-patch-proof.v1", patchVersion: CURSOR_RUNTIME_PATCH_VERSION, providerCalls: 0, qualification: "offline-only", platforms };
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   assert.equal(process.argv.length, 3, `Usage: node ${fileURLToPath(import.meta.url)} <vendor-archive-root>`);

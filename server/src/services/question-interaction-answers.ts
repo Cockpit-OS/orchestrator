@@ -9,7 +9,7 @@ function prepareQuestionInteractionAnswers(
 ) {
   const answerByQuestionId = new Map(answers.map((answer) => [answer.questionId, answer]));
   const response: OrchestratorQuestionResponse = {
-    schema: "paperclip.question_response.v1",
+    schema: "orchestrator.question_response.v1",
     answers: {},
   };
   for (const question of questionSet.questions) {

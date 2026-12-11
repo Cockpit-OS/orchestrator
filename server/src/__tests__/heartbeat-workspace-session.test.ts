@@ -389,7 +389,7 @@ describe("assertGitSensitiveAdapterWorkspaceValid", () => {
     const actualBranch = "PAP-1-push-pr-head";
     try {
       await runGit(repoRoot, ["config", "user.email", "test@example.com"]);
-      await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
+      await runGit(repoRoot, ["config", "user.name", "Orchestrator Test"]);
       await fs.writeFile(path.join(repoRoot, "README.md"), "initial\n", "utf8");
       await runGit(repoRoot, ["add", "README.md"]);
       await runGit(repoRoot, ["commit", "-m", "Initial commit"]);
@@ -428,7 +428,7 @@ describe("assertGitSensitiveAdapterWorkspaceValid", () => {
 
   it("rejects a workspace-linked issue when adapter cwd has no git metadata", async () => {
     const input = buildWorkspaceValidationInput();
-    const cwd = "/tmp/paperclip-workspace-without-git-metadata";
+    const cwd = "/tmp/orchestrator-workspace-without-git-metadata";
 
     await expectWorkspaceValidationFailure(
       buildWorkspaceValidationInput({
@@ -953,7 +953,7 @@ describe("assertGitWorktreeBaseWorkspaceReady", () => {
 describe("buildAnchorFallbackWorkspaceNotes", () => {
   it("reports materialization failures ahead of the generic no-cwd note", () => {
     expect(buildAnchorFallbackWorkspaceNotes({
-      fallbackCwd: "/paperclip/workspaces/agent-1",
+      fallbackCwd: "/orchestrator/workspaces/agent-1",
       preferredWorkspaceWarning: null,
       materializationFailures: [{
         projectWorkspaceId: "workspace-1",
@@ -963,7 +963,7 @@ describe("buildAnchorFallbackWorkspaceNotes", () => {
       missingProjectCwds: [],
       hasConfiguredProjectCwd: false,
     })).toEqual([
-      'Failed to prepare the project workspace checkout: fatal: could not read Username. Using fallback workspace "/paperclip/workspaces/agent-1" for this run.',
+      'Failed to prepare the project workspace checkout: fatal: could not read Username. Using fallback workspace "/orchestrator/workspaces/agent-1" for this run.',
     ]);
   });
 
@@ -1073,7 +1073,7 @@ describe("requiresPushCapabilityPreflight", () => {
     expect(requiresPushCapabilityPreflight({
       adapterType: "codex_local",
       issueId: "issue-1",
-      explicitRunScopedSkillKeys: ["paperclipai/bundled/software-development/github-pr-workflow"],
+      explicitRunScopedSkillKeys: ["cockpit-orchestrator/bundled/software-development/github-pr-workflow"],
     })).toBe(true);
 
     expect(requiresPushCapabilityPreflight({
@@ -1085,7 +1085,7 @@ describe("requiresPushCapabilityPreflight", () => {
     expect(requiresPushCapabilityPreflight({
       adapterType: "cursor-cloud",
       issueId: "issue-1",
-      explicitRunScopedSkillKeys: ["paperclipai/bundled/software-development/github-pr-workflow"],
+      explicitRunScopedSkillKeys: ["cockpit-orchestrator/bundled/software-development/github-pr-workflow"],
     })).toBe(false);
   });
 });
@@ -1526,7 +1526,7 @@ function buildWorkspaceConfigMetadata(
       type: "git_worktree",
       baseRef: "origin/main",
       branchTemplate: "{{issue.identifier}}-{{slug}}",
-      worktreeParentDir: ".paperclip/worktrees",
+      worktreeParentDir: ".orchestrator/worktrees",
     },
     repoUrl: "https://github.com/example/repo.git",
     repoRef: "origin/main",
@@ -1662,7 +1662,7 @@ describe("effective run execution workspace config freshness", () => {
           type: "git_worktree",
           baseRef: "origin/main",
           branchTemplate: "custom-{{issue.identifier}}",
-          worktreeParentDir: ".paperclip/worktrees",
+          worktreeParentDir: ".orchestrator/worktrees",
         },
       }),
     },
@@ -1680,7 +1680,7 @@ describe("effective run execution workspace config freshness", () => {
           type: "git_worktree",
           baseRef: "origin/release",
           branchTemplate: "{{issue.identifier}}-{{slug}}",
-          worktreeParentDir: ".paperclip/worktrees",
+          worktreeParentDir: ".orchestrator/worktrees",
         },
       }),
     },
@@ -1721,7 +1721,7 @@ describe("effective run execution workspace config freshness", () => {
         type: "git_worktree",
         baseRef: "origin/release",
         branchTemplate: "{{issue.identifier}}-{{slug}}",
-        worktreeParentDir: ".paperclip/worktrees",
+        worktreeParentDir: ".orchestrator/worktrees",
       },
       configSnapshot: {
         provisionCommand: "pnpm install --frozen-lockfile",
@@ -1785,7 +1785,7 @@ describe("effective run execution workspace config freshness", () => {
         type: "git_worktree",
         baseRef: "origin/release",
         branchTemplate: "{{issue.identifier}}-{{slug}}",
-        worktreeParentDir: ".paperclip/worktrees",
+        worktreeParentDir: ".orchestrator/worktrees",
       },
     });
     const decision = resolveExecutionWorkspaceConfigFreshness({
@@ -2185,7 +2185,7 @@ describe("shouldResetTaskSessionForModelChange", () => {
         configuredModel: "gpt-5.4-mini",
         taskSessionParams: {
           sessionId: "thread-1",
-          __paperclipConfiguredModel: "opencode/mimo-v2-pro-free",
+          __orchestratorConfiguredModel: "opencode/mimo-v2-pro-free",
         },
       }),
     ).toBe(true);
@@ -2197,7 +2197,7 @@ describe("shouldResetTaskSessionForModelChange", () => {
         configuredModel: "gpt-5.4-mini",
         taskSessionParams: {
           sessionId: "thread-1",
-        __paperclipConfiguredModel: "gpt-5.4-mini",
+        __orchestratorConfiguredModel: "gpt-5.4-mini",
         },
       }),
     ).toBe(false);
@@ -2220,7 +2220,7 @@ describe("shouldResetTaskSessionForModelChange", () => {
         configuredModel: null,
         taskSessionParams: {
           sessionId: "thread-1",
-          __paperclipConfiguredModel: "gpt-5.4-mini",
+          __orchestratorConfiguredModel: "gpt-5.4-mini",
         },
       }),
     ).toBe(false);
@@ -2292,9 +2292,9 @@ async function buildSessionConfigMetadata(
     ],
     runtimeSkills: [
       {
-        key: "paperclip",
-        runtimeName: "paperclip",
-        source: "/tmp/paperclip/runtime-skills/paperclip",
+        key: "orchestrator",
+        runtimeName: "orchestrator",
+        source: "/tmp/orchestrator/runtime-skills/orchestrator",
         versionId: null,
         currentVersionId: "skill-version-1",
         sourceStatus: "available",
@@ -2316,19 +2316,19 @@ function sessionParamsWithConfigMetadata(
 ) {
   return {
     sessionId: "thread-1",
-    __paperclipConfiguredModel: configuredModel,
-    __paperclipConfigFingerprint: metadata.fingerprint,
-    __paperclipConfigFingerprintVersion: metadata.version,
-    __paperclipConfigCategories: metadata.categories,
-    __paperclipConfigCategoryFingerprints: metadata.categoryFingerprints,
+    __orchestratorConfiguredModel: configuredModel,
+    __orchestratorConfigFingerprint: metadata.fingerprint,
+    __orchestratorConfigFingerprintVersion: metadata.version,
+    __orchestratorConfigCategories: metadata.categories,
+    __orchestratorConfigCategoryFingerprints: metadata.categoryFingerprints,
   };
 }
 
 describe("effective run session config freshness", () => {
   it("resets legacy sessions after connection instructions change or disappear", async () => {
-    const first = await buildSessionConfigMetadata({ effectiveAdapterConfig: { paperclipConnectionInstructions: { text: "Use the handbook.", digest: "before" } } });
+    const first = await buildSessionConfigMetadata({ effectiveAdapterConfig: { orchestratorConnectionInstructions: { text: "Use the handbook.", digest: "before" } } });
     for (const instructions of [null, { text: "Use the updated handbook.", digest: "after" }]) {
-      const next = await buildSessionConfigMetadata({ effectiveAdapterConfig: { paperclipConnectionInstructions: instructions } });
+      const next = await buildSessionConfigMetadata({ effectiveAdapterConfig: { orchestratorConnectionInstructions: instructions } });
       expect(resolveTaskSessionConfigFreshness({ hasTaskSession: true, configuredModel: "gpt-5.4-mini", taskSessionParams: sessionParamsWithConfigMetadata(first), configMetadata: next }).reset).toBe(true);
     }
   });
@@ -2564,7 +2564,7 @@ describe("effective run session config freshness", () => {
       configuredModel: "gpt-5.4-mini",
       taskSessionParams: {
         sessionId: "thread-1",
-        __paperclipConfiguredModel: "gpt-5.4-mini",
+        __orchestratorConfiguredModel: "gpt-5.4-mini",
       },
       configMetadata: metadata,
     });
@@ -2597,7 +2597,7 @@ describe("effective run session config freshness", () => {
       configuredModel: "gpt-5.4-mini",
       taskSessionParams: {
         sessionId: "thread-1",
-        __paperclipConfiguredModel: "gpt-5.4-mini",
+        __orchestratorConfiguredModel: "gpt-5.4-mini",
       },
       configMetadata: metadata,
       preserveLegacySessionWithoutConfigMetadata: true,
@@ -2660,9 +2660,9 @@ describe("effective run session config freshness", () => {
         metadata: await buildSessionConfigMetadata({
           runtimeSkills: [
             {
-              key: "paperclip",
-              runtimeName: "paperclip",
-              source: "/tmp/paperclip/runtime-skills/paperclip",
+              key: "orchestrator",
+              runtimeName: "orchestrator",
+              source: "/tmp/orchestrator/runtime-skills/orchestrator",
               versionId: null,
               currentVersionId: "skill-version-2",
               sourceStatus: "available",
@@ -2726,13 +2726,13 @@ describe("effective run session config freshness", () => {
 
   it("retains a session across relocated durable instruction and versioned skill caches", async () => {
     const metadata = (home: string, contentHash = "sha256:entry-v1", versionId = "skill-version-1") => {
-      const runtimeSkills = [{ key: "paperclip", runtimeName: "paperclip", versionId,
+      const runtimeSkills = [{ key: "orchestrator", runtimeName: "orchestrator", versionId,
         currentVersionId: versionId, source: `${home}/packages/skill`, sourceStatus: "available" }];
       return buildSessionConfigMetadata({
         adapterType: "paperclip_runner",
         effectiveAdapterConfig: { model: "gpt-5.4-mini", instructionsBundleMode: "managed",
           instructionsRootPath: `${home}/instructions`, instructionsFilePath: `${home}/instructions/AGENTS.md`,
-          instructionsEntryFile: "AGENTS.md", paperclipRuntimeSkills: runtimeSkills },
+          instructionsEntryFile: "AGENTS.md", orchestratorRuntimeSkills: runtimeSkills },
         managedInstructions: { entryFile: "AGENTS.md", contentHash },
         runtimeSkills,
       });
@@ -2808,7 +2808,7 @@ describe("stripConfiguredModelFromSessionParams", () => {
     expect(
       stripConfiguredModelFromSessionParams({
         sessionId: "thread-1",
-        __paperclipConfiguredModel: "gpt-5.4-mini",
+        __orchestratorConfiguredModel: "gpt-5.4-mini",
       }),
     ).toEqual({ sessionId: "thread-1" });
   });
@@ -2819,15 +2819,15 @@ describe("stripConfiguredModelFromSessionParams", () => {
   });
 
   it("returns a copy without mutating the input", () => {
-    const input = { sessionId: "thread-1", __paperclipConfiguredModel: "gpt-5.4-mini" };
+    const input = { sessionId: "thread-1", __orchestratorConfiguredModel: "gpt-5.4-mini" };
     const result = stripConfiguredModelFromSessionParams(input);
     expect(result).not.toBe(input);
-    expect(input.__paperclipConfiguredModel).toBe("gpt-5.4-mini");
+    expect(input.__orchestratorConfiguredModel).toBe("gpt-5.4-mini");
   });
 
   it("returns an empty object when only the internal model key is present (caller must normalize)", () => {
     const stripped = stripConfiguredModelFromSessionParams({
-      __paperclipConfiguredModel: "gpt-5.4-mini",
+      __orchestratorConfiguredModel: "gpt-5.4-mini",
     });
     expect(stripped).toEqual({});
     // Callers that forward params to adapters must normalize {} back to null so
@@ -2843,11 +2843,11 @@ describe("stripOrchestratorSessionMetadataFromSessionParams", () => {
         sessionId: "thread-1",
         cwd: "/tmp/project",
         paperclipAiCredentialIdentity: "grant:user:generation",
-        __paperclipConfiguredModel: "gpt-5.4-mini",
-        __paperclipConfigFingerprint: "v1:sha256:abc",
-        __paperclipConfigFingerprintVersion: 1,
-        __paperclipConfigCategories: ["adapterConfig"],
-        __paperclipConfigCategoryFingerprints: { adapterConfig: "v1:sha256:def" },
+        __orchestratorConfiguredModel: "gpt-5.4-mini",
+        __orchestratorConfigFingerprint: "v1:sha256:abc",
+        __orchestratorConfigFingerprintVersion: 1,
+        __orchestratorConfigCategories: ["adapterConfig"],
+        __orchestratorConfigCategoryFingerprints: { adapterConfig: "v1:sha256:def" },
       }),
     ).toEqual({
       sessionId: "thread-1",
@@ -3287,7 +3287,7 @@ describe("formatRuntimeWorkspaceWarningLog", () => {
   it("emits informational workspace warnings on stdout", () => {
     expect(formatRuntimeWorkspaceWarningLog("Using fallback workspace")).toEqual({
       stream: "stdout",
-      chunk: "[paperclip] Using fallback workspace\n",
+      chunk: "[orchestrator] Using fallback workspace\n",
     });
   });
 });
@@ -3329,7 +3329,7 @@ describe("prioritizeProjectWorkspaceCandidatesForRun", () => {
 });
 
 describe("parseSessionCompactionPolicy", () => {
-  it("disables Paperclip-managed rotation by default for codex and claude local", () => {
+  it("disables Orchestrator-managed rotation by default for codex and claude local", () => {
     expect(parseSessionCompactionPolicy(buildAgent("codex_local"))).toEqual({
       enabled: true,
       maxSessionRuns: 0,

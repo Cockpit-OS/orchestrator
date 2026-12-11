@@ -20,9 +20,9 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
     database = await startEmbeddedPostgresTestDatabase("remote-project-reference-");
     db = createDb(database.connectionString);
     home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-task-anchor-")));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC", "true");
-    vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "true");
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC", "true");
+    vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "true");
   }, 60_000);
   afterAll(async () => { await db?.$client.end(); await database?.cleanup(); if (home) await rm(home, { recursive: true, force: true }); vi.unstubAllEnvs(); });
 
@@ -127,7 +127,7 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
 
   it.each(["true", "false"])("keeps a metadata-only project mention without a folder when the remote-source flag is %s", async (remoteEnabled) => {
     const f = await fixture(false);
-    vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", remoteEnabled);
+    vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", remoteEnabled);
     try {
       const result = await resolveRemoteWorkspaceSource(db, { ...f, responsibleUserId: null,
         projectId: null, projectWorkspaceId: null, taskDirectory: true });
@@ -137,7 +137,7 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
       expect(result.authority === "remote" && result.warnings?.length).toBe(1);
       expect(await db.select().from(executionWorkspaces).where(eq(executionWorkspaces.companyId, f.companyId))).toEqual([]);
     } finally {
-      vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "true");
+      vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "true");
     }
   });
 
@@ -155,7 +155,7 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
     expect(result.source.repositories).toHaveLength(2);
     for (const repository of result.source.repositories!) {
       expect(repository.readOnly).not.toBe(true);
-      expect(repository.relativePath).toMatch(/^\.paperclip-repositories\/[^/]+$/);
+      expect(repository.relativePath).toMatch(/^\.orchestrator-repositories\/[^/]+$/);
       expect(repository.projectWorkspaceId).toBe(repository.id);
     }
     expect(new Set(result.source.repositories!.map(repository => repository.relativePath)).size).toBe(2);
@@ -199,7 +199,7 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
 
   it("preserves the disabled remote-source gate for a configured repository", async () => {
     const f = await fixture(true);
-    vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "false");
+    vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "false");
     try {
       await expect(resolveRemoteWorkspaceSource(db, { ...f, responsibleUserId: null,
         projectId: null, projectWorkspaceId: null, taskDirectory: true })).rejects.toMatchObject({
@@ -207,7 +207,7 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
       });
       expect(await db.select().from(executionWorkspaces).where(eq(executionWorkspaces.companyId, f.companyId))).toEqual([]);
     } finally {
-      vi.stubEnv("PAPERCLIP_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "true");
+      vi.stubEnv("ORCHESTRATOR_MULTI_PROJECT_WORKSPACE_SYNC_REMOTE", "true");
     }
   });
 
@@ -267,7 +267,7 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
     const [workspace] = await db.insert(executionWorkspaces).values({ companyId: f.companyId,
       sourceIssueId: f.issueId, mode: "shared_workspace", strategyType: "project_primary",
       name: "Saved task workspace", providerType: "cloud_sandbox", cwd: "/workspaces/saved",
-      metadata: { remoteWorkspace: { schema: "paperclip.remote-workspace.v1", epoch: 3, snapshotId,
+      metadata: { remoteWorkspace: { schema: "orchestrator.remote-workspace.v1", epoch: 3, snapshotId,
         source, location: null, writerRunId: null, dirty: false } },
     }).returning();
     await db.update(issues).set({ executionWorkspaceId: workspace.id }).where(eq(issues.id, f.issueId));
@@ -285,13 +285,13 @@ describe.skipIf(!support.supported)("remote referenced project sources", () => {
     const f = await fixture(true);
     const [repository] = await db.select().from(projectWorkspaces).where(eq(projectWorkspaces.projectId, f.projectId));
     const savedRepository = { id: repository.id, projectWorkspaceId: repository.id, projectId: f.projectId,
-      relativePath: ".paperclip-repositories/saved-skills", repoUrl: repository.repoUrl!, ref: "saved-branch",
+      relativePath: ".orchestrator-repositories/saved-skills", repoUrl: repository.repoUrl!, ref: "saved-branch",
       pinnedCommit: "a".repeat(40), ...(scenario === "read-only" ? { readOnly: true } : {}) };
     const source = { kind: "empty" as const, repositories: [savedRepository] };
     const [workspace] = await db.insert(executionWorkspaces).values({ companyId: f.companyId,
       sourceIssueId: f.issueId, mode: "isolated_workspace", strategyType: "project_primary",
       name: "Saved task copies", providerType: "cloud_sandbox", cwd: "/workspaces/saved",
-      metadata: { remoteWorkspace: { schema: "paperclip.remote-workspace.v1", epoch: 2, snapshotId: randomUUID(),
+      metadata: { remoteWorkspace: { schema: "orchestrator.remote-workspace.v1", epoch: 2, snapshotId: randomUUID(),
         source, location: null, writerRunId: null, dirty: false } },
     }).returning();
     await db.update(issues).set({ executionWorkspaceId: workspace.id }).where(eq(issues.id, f.issueId));

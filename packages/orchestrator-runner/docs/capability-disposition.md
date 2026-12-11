@@ -15,7 +15,7 @@ Only two sources are normative:
    `references/*.md`), contributing **153 headings**.
 2. The Orchestrator Evals corpus, contributing **106 cases across 16 groups**.
 
-Together these produce **259 normative rows**. The legacy Paperclip MCP tool
+Together these produce **259 normative rows**. The legacy Orchestrator MCP tool
 surface (**41 tools**) is not a production capability surface; each MCP name is
 folded one-to-one into a normative eval row as a traceability alias and inherits
 that row's disposition. The contract prints the alias index only so the
@@ -56,12 +56,12 @@ The contract has three parts:
 
 Generation reads the live in-repo skill/reference sources, the legacy MCP tool
 source, and the Orchestrator Evals corpus, so it **requires** the external eval
-repository (via `PAPERCLIP_EVALS_ROOT` or a known local path) and is not part of
+repository (via `ORCHESTRATOR_EVALS_ROOT` or a known local path) and is not part of
 the offline path. Checking and testing read only the checked-in derivatives
 under `spec/capability/` and need no external repository.
 
 ```sh
-# Rewrite every generated file. Requires the external Paperclip Evals corpus.
+# Rewrite every generated file. Requires the external Orchestrator Evals corpus.
 pnpm --filter @cockpit-orchestrator/orchestrator-runner generate:capability-inventory
 
 # Validate counts, uniqueness, normative dispositions, one-to-one MCP folds,

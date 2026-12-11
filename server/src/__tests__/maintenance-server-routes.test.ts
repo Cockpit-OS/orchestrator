@@ -14,7 +14,7 @@ import { CLOUD_RUNTIME_IDENTITY_AUDIENCE, CLOUD_RUNTIME_IDENTITY_ISSUER, CLOUD_R
 import { prepareMaintenanceRuntime } from "./helpers/maintenance/runtime-build.js";
 import { startMaintenanceServer, withMaintenanceProvider } from "./helpers/maintenance/server-harness.js";
 
-const externalDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_MAINTENANCE_BOOT_TEST_DATABASE_URL");
+const externalDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_MAINTENANCE_BOOT_TEST_DATABASE_URL");
 const databaseSupport = await maintenanceDatabaseSupport(externalDatabaseUrl);
 const describeDatabase = databaseSupport.supported ? describe : describe.skip;
 if (!databaseSupport.supported) console.warn(`Skipping maintenance PostgreSQL tests: ${databaseSupport.reason ?? "unsupported environment"}`);
@@ -639,7 +639,7 @@ describeDatabase("assembled maintenance server production wiring", () => {
         const [run] = await fixture.insert(heartbeatRuns).values({ companyId: company.id, agentId: agent!.id,
           status: "running", responsibleUserId: userId, contextSnapshot: { issueId: generationIssueId } }).returning();
         await fixture.$client`update issues set checkout_run_id=${run!.id} where id=${generationIssueId}`;
-        const headers = { authorization: `Bearer ${token}`, "x-paperclip-run-id": run!.id };
+        const headers = { authorization: `Bearer ${token}`, "x-orchestrator-run-id": run!.id };
         if (compile) await server.api("PUT", `/status-cards/${card.id}/query`, { queries: [{ scope: "issues", status: ["blocked"] }],
           title: "Blocked tasks", changeSummary: "Controlled compilation", generationIssueId }, headers);
         await server.api("PUT", `/status-cards/${card.id}/summary`, { markdown: "Controlled current blockers",
@@ -861,7 +861,7 @@ describeDatabase("assembled maintenance server production wiring", () => {
         await writeFile(path.join(server.directory, "routine-measurement.json"), JSON.stringify({
           phase: "ordinary-routine-service-completion-during-drain", completionBoundary: "actual issueService.update with runtime-owned DB; excludes redundant route projection hook", companyId, routineId: routine.id, runId: run.id,
           before, drained, projected, restoredRun, cancelled, restored, cancelHold, executions: executions!.count, storageRequests,
-          suppression: "PAPERCLIP_IN_WORKTREE; actual production policy", frames: server.proxy.frames,
+          suppression: "ORCHESTRATOR_IN_WORKTREE; actual production policy", frames: server.proxy.frames,
         }, null, 2));
       } finally {
         await fixture.$client.unsafe("drop trigger if exists maintenance_hold_completion on issues").catch(() => {});
@@ -893,11 +893,11 @@ describeDatabase("assembled maintenance server production wiring", () => {
         const now = Math.floor((await server.snapshot()).now / 1000);
         const header = Buffer.from(JSON.stringify({ alg: "EdDSA", typ: CLOUD_RUNTIME_IDENTITY_JWS_TYPE, kid: publicJwk.kid })).toString("base64url");
         const payload = Buffer.from(JSON.stringify({ v: 1, iss: CLOUD_RUNTIME_IDENTITY_ISSUER, aud: CLOUD_RUNTIME_IDENTITY_AUDIENCE,
-          sub: "maintenance-stack", claimId: "maintenance-claim", previousOrigin: "https://pool-maintenance.staging.paperclip.app",
-          canonicalOrigin: "https://claimed-maintenance.staging.paperclip.app", stackSlug: "claimed-maintenance", iat: now, exp: now + 300 })).toString("base64url");
+          sub: "maintenance-stack", claimId: "maintenance-claim", previousOrigin: "https://pool-maintenance.staging.orchestrator.app",
+          canonicalOrigin: "https://claimed-maintenance.staging.orchestrator.app", stackSlug: "claimed-maintenance", iat: now, exp: now + 300 })).toString("base64url");
         const assertion = `${header}.${payload}.${sign(null, Buffer.from(`${header}.${payload}`, "ascii"), pair.privateKey).toString("base64url")}`;
         const claimed = await fetch(`http://127.0.0.1:${server.port}/api/health`, {
-          headers: { "x-paperclip-cloud-runtime-identity": assertion }, signal: AbortSignal.timeout(10_000),
+          headers: { "x-orchestrator-cloud-runtime-identity": assertion }, signal: AbortSignal.timeout(10_000),
         });
         expect(claimed.status).toBe(200); expect((await claimed.json()).warmStandby).toBeUndefined();
         await server.advance(30_000); const afterClaim = await server.settled();
@@ -908,7 +908,7 @@ describeDatabase("assembled maintenance server production wiring", () => {
           const [transfers] = await fixture.$client`select count(*)::integer as count from company_transfer_runs`;
           expect(transfers!.count).toBe(0);
           const [identity] = await fixture.$client`select general from instance_settings where singleton_key='cloud-runtime-identity/v1'`;
-          expect(identity!.general).toMatchObject({ stackId: "maintenance-stack", claimId: "maintenance-claim", canonicalOrigin: "https://claimed-maintenance.staging.paperclip.app" });
+          expect(identity!.general).toMatchObject({ stackId: "maintenance-stack", claimId: "maintenance-claim", canonicalOrigin: "https://claimed-maintenance.staging.orchestrator.app" });
         } finally { await fixture.$client.end(); }
         await writeFile(path.join(server.directory, "standby-measurement.json"), JSON.stringify({ phase: "real-cloud-standby-signed-claim",
           cloudBoundary: "actual managed configuration, local S3 HTTP guard, generated Ed25519 trust root; no production Cloud claim",

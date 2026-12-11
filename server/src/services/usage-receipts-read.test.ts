@@ -24,7 +24,7 @@ describe.skipIf(!support.supported)("usage receipt PostgreSQL reads", () => {
       resultJson: { stdout: payload }, stdoutExcerpt: payload, stderrExcerpt: payload };
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, status: "running", ...evidence,
       usageJson: { accountingReceiptSourceId: sourceId, accountingReceiptSequence: 0, preserved: "receipt metadata" } });
-    const receipt = (sequence: number): UsageReceiptEnvelope => ({ schema: "paperclip/accounting-receipt/v1",
+    const receipt = (sequence: number): UsageReceiptEnvelope => ({ schema: "orchestrator/accounting-receipt/v1",
       id: randomUUID(), companyId, runId, sourceId, sequence, receivedAt: new Date().toISOString(), adapterType: "process",
       receipt: { complete: false, usageBasis: "per_run", costUsd: sequence / 100, billingType: "metered_api" } });
     return { companyId, runId, evidence, receipt };

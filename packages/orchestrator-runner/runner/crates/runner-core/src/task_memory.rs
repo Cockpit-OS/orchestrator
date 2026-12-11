@@ -188,7 +188,7 @@ impl TaskMemoryMonitor {
             "provider.notice.recorded",
             EventPriority::P1,
             json!({
-                "schema": "paperclip.provider.notice.v1",
+                "schema": "orchestrator.provider.notice.v1",
                 "noticeId": format!("task-memory-kill-{total}"),
                 "severity": "warning",
                 "category": "task_out_of_memory_kill",
@@ -378,7 +378,7 @@ mod tests {
         poll_for_notices(&mut monitor, &config, &mut state, &store, 2);
 
         let notices = notices(&state);
-        assert_eq!(notices[0]["schema"], "paperclip.provider.notice.v1");
+        assert_eq!(notices[0]["schema"], "orchestrator.provider.notice.v1");
         assert_eq!(notices[0]["noticeId"], "task-memory-kill-1");
         assert_eq!(notices[0]["severity"], "warning");
         assert_eq!(notices[0]["scope"], "environment");

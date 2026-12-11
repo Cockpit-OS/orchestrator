@@ -7,7 +7,7 @@ use crate::generated_acpx_profiles::{acpx_release_profile, kimi_native_closure};
 use crate::local_runner::LocalRunnerError;
 use crate::stable_identity::{is_stable_id, DURABLE_STABLE_ID_CHARS, SHORT_STABLE_ID_CHARS};
 
-const SCHEMA: &str = "paperclip.acpx-candidate-admission.v1";
+const SCHEMA: &str = "orchestrator.acpx-candidate-admission.v1";
 const MAX_LIFETIME_MS: u64 = 24 * 60 * 60 * 1_000;
 const MAX_JSON_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 const DISTRIBUTIONS: &str = include_str!("../../../../antigravity-distributions.json");

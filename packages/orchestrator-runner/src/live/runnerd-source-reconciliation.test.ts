@@ -22,7 +22,7 @@ async function sourceFixture(registration?: CapabilityRunnerdCodexTransportOptio
   const root = await mkdtemp(join(tmpdir(), "runner-source-reconciliation-"));
   const home = join(root, "empty-codex-home"); await mkdir(home);
   const report = join(root, "completion.json");
-  if (nativeSource) await writeFile(report, JSON.stringify({ schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Completed fake work",
+  if (nativeSource) await writeFile(report, JSON.stringify({ schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Completed fake work",
     completionClaim: { contractRevision: "1", objectiveSatisfied: true, criteria: [{ criterionId: "objective", status: "satisfied", evidenceRefs: [] }], remainingWork: [] },
     evidence: [], verification: [], attentionRequests: [], artifacts: [] }));
   const identity = { runnerInstanceId: "runner-source", environmentLeaseId: "lease-source", runId: "run-source", normalizedSessionId: "session-source", turnId: "turn-source", itemId: "item-source" };
@@ -56,21 +56,21 @@ async function sourceFixture(registration?: CapabilityRunnerdCodexTransportOptio
     await rm(root, { recursive: true, force: true });
   };
   const nativeIdentity = { companyId: "company", agentId: "agent", issueId: "issue", runId: identity.runId, sessionId: identity.normalizedSessionId };
-  const execution: NativeExecutionInput = { schema: "paperclip.native-execution-input.v1",
+  const execution: NativeExecutionInput = { schema: "orchestrator.native-execution-input.v1",
     binding: { companyId: nativeIdentity.companyId, agentId: nativeIdentity.agentId, issueId: nativeIdentity.issueId,
       runId: identity.runId, executionWorkspaceId: "workspace" },
     task: { identifier: "TASK-1", title: "Complete fake work", description: null, prompt: "Complete fake work", workMode: "standard" },
     workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },
     session: { normalizedSessionId: identity.normalizedSessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     provider: { kind: "codex", model: null, approvalPolicy: "never" },
-    completionContract: { id: "contract", sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "paperclip.completion-contract.v1",
+    completionContract: { id: "contract", sha256: `sha256:${"a".repeat(64)}`, schemaVersion: "orchestrator.completion-contract.v1",
       contract: { revision: "1", objective: "Complete fake work", criteria: [{ id: "objective", requirement: "Complete fake work" }] } }, interactionResponses: [], credentialBindings: [] };
   try {
     let nativeSnapshot: PersistedNativeSession | undefined;
     let thread: { id: string; sessionId: string };
     if (nativeSource) {
       const session = await createNativeSessionBackend(execution, { codexTransportFactory: () => first.transport,
-        environment: { PAPERCLIP_WORKSPACE_CWD: root }, dynamicTools: [] }).openSession({ identity: nativeIdentity, workingDirectory: root });
+        environment: { ORCHESTRATOR_WORKSPACE_CWD: root }, dynamicTools: [] }).openSession({ identity: nativeIdentity, workingDirectory: root });
       await session.startTurn({ message: { role: "user", text: "Complete before abrupt loss." } });
       for await (const event of session.events()) if (event.eventType === "turn.completed") break;
       nativeSnapshot = await session.snapshot();
@@ -104,10 +104,10 @@ it.each(["isolated", "preconfigured"] as const)("recovers the real native backen
     await expect(f.recover({ codexSourceRecoveryVersion: undefined, acpxSourceRecoveryVersion: 1 })
       .transport.request("thread/read", {})).rejects.toThrow("recovery_integrity_unsupported");
     let owner = "run-target";
-    const source = f.recover({ ...(homeMode === "isolated" ? { environment: { ...process.env, PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" } } : {}), get authorityRunId() { return owner; } });
+    const source = f.recover({ ...(homeMode === "isolated" ? { environment: { ...process.env, ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" } } : {}), get authorityRunId() { return owner; } });
     await expect(source.transport.request("thread/read", { threadId: "foreign-thread" })).rejects.toThrow("history_identity_mismatch");
     const recovered = await createNativeSessionBackend(f.execution, { codexTransportFactory: () => source.transport,
-      environment: { PAPERCLIP_WORKSPACE_CWD: f.root }, dynamicTools: [] }).recoverSession!(f.nativeSnapshot!, { signal: new AbortController().signal });
+      environment: { ORCHESTRATOR_WORKSPACE_CWD: f.root }, dynamicTools: [] }).recoverSession!(f.nativeSnapshot!, { signal: new AbortController().signal });
     expect(recovered.recovered).toBe(true);
     expect(await f.calls("turn/start")).toBe(1); expect(await f.calls("thread/resume")).toBe(1);
     const before = source.evidence();
@@ -190,10 +190,10 @@ it.each([["launch", "default"], ["adopt", "default"], ["adopt-denied", "default"
     await writeFile(fixture.coreFile, JSON.stringify(before));
     const requirements = runnerProviderLaunchRequirements(fixture.options, fixture.identity, {
       model: provider.model, approvalPolicy: provider.approvalPolicy,
-      permissions: provider.readOnly ? "paperclip-runner-workspace-read-only" : "paperclip-runner-workspace-only",
+      permissions: provider.readOnly ? "orchestrator-runner-workspace-read-only" : "orchestrator-runner-workspace-only",
       conversationMode: provider.conversationMode,
       config: { include_collaboration_mode_instructions: provider.includeCollaborationModeInstructions !== false },
-    }, null, "You are a Paperclip agent.");
+    }, null, "You are a Orchestrator agent.");
     const prepare = vi.fn(async (input: RunnerProviderLaunchRequirements) => ({ configurationId: input.identity.runId === fixture.identity.runId ? "new-source-incarnation" : "target-configuration", requirementsDigest: runnerLaunchRequirementsDigest(input),
       provider: createRunnerProviderLaunch(input, { options: fixture.options, root: fixture.root, cwd: provider.cwd,
         codexHome: join(fixture.root, "codex-home"), codexCommand: fakeCodex, providerNodeCommand: "", opencodeProxyPath: "", acpxSidecarPath: "" }) }));

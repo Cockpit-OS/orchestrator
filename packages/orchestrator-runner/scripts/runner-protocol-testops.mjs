@@ -12,8 +12,8 @@ const fail = code => { throw new Error(`runner_testops_${code}`); };
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const sha = value => typeof value === "string" && /^[a-f0-9]{40}$/.test(value);
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
-const workflowUrl = "https://github.com/paperclipai/paperclip/actions/workflows/runner-protocol-live-evals.yml";
-const runUrl = runId => `https://github.com/paperclipai/paperclip/actions/runs/${runId}`;
+const workflowUrl = "https://github.com/Cockpit-OS/orchestrator/actions/workflows/runner-protocol-live-evals.yml";
+const runUrl = runId => `https://github.com/Cockpit-OS/orchestrator/actions/runs/${runId}`;
 const officialExec = promisify(execFile);
 
 export function parseOfficialJobRunContext(stdout) {
@@ -32,7 +32,7 @@ export function parseOfficialJobRunContext(stdout) {
 }
 
 export async function captureManualJobRunContext(env, exec = officialExec) {
-  if (env.RUNNER_TESTOPS_REQUESTED_JOB_RUN_ID !== "" || env.ALLURE_ENDPOINT !== "https://paperclip.testops.cloud"
+  if (env.RUNNER_TESTOPS_REQUESTED_JOB_RUN_ID !== "" || env.ALLURE_ENDPOINT !== "https://orchestrator.testops.cloud"
     || env.ALLURE_PROJECT_ID !== String(contract.projectId)) fail("bootstrap_context");
   let stdout;
   try {
@@ -84,7 +84,7 @@ export async function inspectSelection(api, env, manualPlan) {
   if (!positive(jobRunId)) fail("jobrun_missing");
   if (manualPlan ? env.RUNNER_TESTOPS_REQUESTED_JOB_RUN_ID !== "" : env.RUNNER_TESTOPS_REQUESTED_JOB_RUN_ID !== String(jobRunId)) fail("selection_mode");
   const run = await api(`/api/jobrun/${jobRunId}`);
-  const acceptedUrls = [workflowUrl, `https://github.com/paperclipai/paperclip/actions/workflows/${contract.workflowId}`, "https://github.com/paperclipai/paperclip/blob/master/.github/workflows/runner-protocol-live-evals.yml"];
+  const acceptedUrls = [workflowUrl, `https://github.com/Cockpit-OS/orchestrator/actions/workflows/${contract.workflowId}`, "https://github.com/Cockpit-OS/orchestrator/blob/master/.github/workflows/runner-protocol-live-evals.yml"];
   if (run.id !== jobRunId || !positive(run.job?.id) || run.job.type !== undefined && run.job.type !== "github"
     || run.job.url !== undefined && !acceptedUrls.includes(run.job.url) || run.url !== runUrl(env.GITHUB_RUN_ID)
     || manualPlan && Number(env.RUNNER_TESTOPS_EXPECTED_LAUNCH_ID) !== run.launchId
@@ -99,8 +99,8 @@ export async function inspectSelection(api, env, manualPlan) {
     || plan.id !== contract.planId || plan.projectId !== contract.projectId || plan.name !== contract.planName
     || plan.testCasesCount !== contract.cases.length) fail("plan_binding");
   const selected = selectCases(planned, { runId: env.GITHUB_RUN_ID, workflowSha: env.GITHUB_SHA,
-    sourceSha: env.PAPERCLIP_PROTOCOL_EVAL_SOURCE_SHA, evalsSha: env.PAPERCLIP_PROTOCOL_EVALS_SHA,
-    allureJobRunId: String(jobRunId), launchId: launch.id, jobId: run.job.id, accountingMode: env.PAPERCLIP_PROTOCOL_ACCOUNTING_MODE });
+    sourceSha: env.ORCHESTRATOR_PROTOCOL_EVAL_SOURCE_SHA, evalsSha: env.ORCHESTRATOR_PROTOCOL_EVALS_SHA,
+    allureJobRunId: String(jobRunId), launchId: launch.id, jobId: run.job.id, accountingMode: env.ORCHESTRATOR_PROTOCOL_ACCOUNTING_MODE });
   if (!manualPlan) return selected;
   const bootstrap = selected.cases.find(row => row.testCaseId === 194 && row.caseId === "get-task-context");
   if (!bootstrap) fail("bootstrap_case");
@@ -123,7 +123,7 @@ function publicUsage(usage) {
 export function filterCatalog(catalog, selection) {
   selection = validateSelection(selection);
   if (catalog.schema !== "paperclip.runner-protocol-eval.catalog/v1" || catalog.rosters?.length !== 1
-    || catalog.source?.paperclipSha !== selection.sourceSha || catalog.source?.evalsSha !== selection.evalsSha) fail("catalog_binding");
+    || catalog.source?.orchestratorSha !== selection.sourceSha || catalog.source?.evalsSha !== selection.evalsSha) fail("catalog_binding");
   const roster = catalog.rosters[0];
   if (roster.rosterId !== contract.rosterId || roster.model !== contract.model || roster.provider !== contract.provider
     || roster.driver !== contract.driver || roster.cases.length !== contract.cases.length
@@ -140,7 +140,7 @@ export function filterCatalog(catalog, selection) {
 }
 
 export function payloadFromSanitizedRun(score, artifact, cell) {
-  if (score?.schema !== "paperclip-runner/eval-score/v1" || artifact?.schema !== "paperclip-runner/eval-session-artifact/v1"
+  if (score?.schema !== "orchestrator-runner/eval-score/v1" || artifact?.schema !== "orchestrator-runner/eval-session-artifact/v1"
     || score.attemptId !== cell.finalAttemptId || artifact.attemptId !== cell.finalAttemptId || score.caseId !== cell.caseId
     || typeof score.passed !== "boolean" || artifact.publication?.schema !== "paperclip.runner-protocol-eval.public-chat/v1"
     || artifact.requestedModel !== contract.model || artifact.provider !== contract.provider || artifact.driver !== contract.driver) fail("sanitized_payload_binding");
@@ -152,7 +152,7 @@ export function projectResults({ selection, campaign, payloads = new Map() }) {
   validateSelection(selection);
   const campaignUrl = runUrl(selection.runId);
   if (campaign && (campaign.schema !== "paperclip.runner-protocol-eval.campaign/v1"
-    || campaign.source?.paperclip?.sha !== selection.sourceSha || campaign.source?.evals?.sha !== selection.evalsSha
+    || campaign.source?.orchestrator?.sha !== selection.sourceSha || campaign.source?.evals?.sha !== selection.evalsSha
     || campaign.source?.workflowRunUrl !== campaignUrl || !Array.isArray(campaign.results)
     || new Set(campaign.results.map(row => row.caseId)).size !== campaign.results.length
     || campaign.results.some(row => row.rosterId !== contract.rosterId || row.model !== contract.model
@@ -188,7 +188,7 @@ export function projectResults({ selection, campaign, payloads = new Map() }) {
           : status === "broken" ? "Protocol infrastructure failed; retained diagnostics remain in the workflow artifact."
           : "The completed protocol attempt did not satisfy its behavioral checks." } } : {}),
         labels: [{ name: "AS_ID", value: String(expected.testCaseId) }, { name: "parentSuite", value: "Runner Protocol" },
-          { name: "suite", value: "paperclip-runner" }, { name: "framework", value: "paperclip-runner" }],
+          { name: "suite", value: "orchestrator-runner" }, { name: "framework", value: "orchestrator-runner" }],
         parameters: [{ name: "model", value: contract.model }, { name: "profile", value: contract.rosterId },
           { name: "accountingMode", value: selection.accountingMode }, { name: "source.sha", value: selection.sourceSha },
           { name: "evals.sha", value: selection.evalsSha }],
@@ -270,7 +270,7 @@ async function main() {
             await readJson(join(directory, "artifact.json")), row));
         } else {
           const html = await readFile(join(args[1], "attempts", row.finalAttemptId, "index.html"), "utf8");
-          const match = /<script type="application\/json" id="paperclip-eval-report">([^<]*)<\/script>/.exec(html);
+          const match = /<script type="application\/json" id="orchestrator-eval-report">([^<]*)<\/script>/.exec(html);
           if (!match) fail("public_payload_missing");
           payloads.set(row.finalAttemptId, JSON.parse(match[1]));
         }

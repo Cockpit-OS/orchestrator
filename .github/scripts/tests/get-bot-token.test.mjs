@@ -7,16 +7,16 @@ test('resolveInstallationId: uses the repo installation endpoint when repo conte
   const installationId = await resolveInstallationId(async (path) => {
     seenPaths.push(path);
     return { id: 42 };
-  }, 'jwt', 'paperclipai/paperclip', 'cockpit-orchestrator');
+  }, 'jwt', 'Cockpit-OS/orchestrator', 'cockpit-orchestrator');
 
   assert.equal(installationId, 42);
-  assert.deepEqual(seenPaths, ['/repos/paperclipai/paperclip/installation']);
+  assert.deepEqual(seenPaths, ['/repos/Cockpit-OS/orchestrator/installation']);
 });
 
 test('resolveInstallationId: falls back to the matching owner installation', async () => {
   const installationId = await resolveInstallationId(async () => ([
     { id: 1, account: { login: 'someone-else' } },
-    { id: 7, account: { login: 'PaperclipAI' } },
+    { id: 7, account: { login: 'Orchestrator' } },
   ]), 'jwt', undefined, 'cockpit-orchestrator');
 
   assert.equal(installationId, 7);

@@ -34,8 +34,8 @@ export function createOAuthEndpointPolicy(allowPrivateRemoteEndpoints: () => boo
    */
   function firstPartyOrigins(candidate?: string | null): string[] {
     const configured =
-      process.env.PAPERCLIP_PUBLIC_URL?.trim() ||
-      process.env.PAPERCLIP_AUTH_PUBLIC_BASE_URL?.trim() ||
+      process.env.ORCHESTRATOR_PUBLIC_URL?.trim() ||
+      process.env.ORCHESTRATOR_AUTH_PUBLIC_BASE_URL?.trim() ||
       process.env.BETTER_AUTH_URL?.trim() ||
       process.env.BETTER_AUTH_BASE_URL?.trim() ||
       null;

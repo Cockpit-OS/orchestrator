@@ -77,9 +77,9 @@ describe("Cursor Cloud v1 HTTP client", () => {
     });
     const client = new CursorCloudClient({ apiKey: API_KEY, baseUrl });
     const model = { id: "future-model/exact", params: [{ id: "thinking", value: "high" }] };
-    const mcpServers = [{ name: "paperclip", type: "http" as const, url: "https://tools.example.test/mcp", headers: { Authorization: "Bearer run-secret" } }];
+    const mcpServers = [{ name: "orchestrator", type: "http" as const, url: "https://tools.example.test/mcp", headers: { Authorization: "Bearer run-secret" } }];
     expect(await client.createAgent({ prompt: { text: "Create the proof" }, model, repos: [], mcpServers }, { idempotencyKey: "initial-receipt" })).toEqual({ agent, run });
-    await client.createRun(AGENT, { prompt: { text: "Continue" }, model, envVars: { PAPERCLIP_RUN_ID: "new-run" }, mcpServers }, { idempotencyKey: "followup-receipt" });
+    await client.createRun(AGENT, { prompt: { text: "Continue" }, model, envVars: { ORCHESTRATOR_RUN_ID: "new-run" }, mcpServers }, { idempotencyKey: "followup-receipt" });
     expect((await client.getRun(AGENT, RUN)).status).toBe("WAITING_FOR_BACKGROUND_WORK");
     expect(await client.getAgent(AGENT)).toEqual(agent);
     expect(await client.cancelRun(AGENT, RUN)).toEqual({ id: RUN });
@@ -88,7 +88,7 @@ describe("Cursor Cloud v1 HTTP client", () => {
     expect(await client.deleteAgent(AGENT)).toEqual({ id: AGENT });
     expect(requests.every(entry => entry.authorization === `Bearer ${API_KEY}`)).toBe(true);
     expect(requests[0]).toMatchObject({ path: "/v1/agents", method: "POST", key: "initial-receipt", body: { prompt: { text: "Create the proof" }, model, repos: [], mcpServers } });
-    expect(requests[1]).toMatchObject({ path: `/v1/agents/${AGENT}/runs`, key: "followup-receipt", body: { envVars: { PAPERCLIP_RUN_ID: "new-run" }, model, mcpServers } });
+    expect(requests[1]).toMatchObject({ path: `/v1/agents/${AGENT}/runs`, key: "followup-receipt", body: { envVars: { ORCHESTRATOR_RUN_ID: "new-run" }, model, mcpServers } });
     expect(isCursorCloudRunActive("WAITING_FOR_BACKGROUND_WORK")).toBe(true);
     expect(isCursorCloudRunActive("EXPIRED")).toBe(false);
   });

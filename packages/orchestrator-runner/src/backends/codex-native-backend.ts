@@ -138,7 +138,7 @@ function createTransportBackedNativeSessionBackend(
     input.provider.approvalPolicy !== "never"
   ) {
     throw new Error(
-      "paperclip_runner_codex_permission_mode_unqualified: set codexPermissionMode to never before starting or recovering this native run",
+      "orchestrator_runner_codex_permission_mode_unqualified: set codexPermissionMode to never before starting or recovering this native run",
     );
   }
 
@@ -199,7 +199,7 @@ function createTransportBackedNativeSessionBackend(
       }),
       conversationMode: preparedContext ? "prepared" : "task",
       runnerInstanceId:
-        options.runnerInstanceId ?? `paperclip-native-${input.binding.runId}`,
+        options.runnerInstanceId ?? `orchestrator-native-${input.binding.runId}`,
       onSpawn: options.onSpawn,
       transportFactory: transportFactory
         ? (context) => transportFactory({ ...context, baseInstructions })
@@ -240,9 +240,9 @@ function createTransportBackedNativeSessionBackend(
 export function describeRunnerdNativeSessionBackend(
   input: NativeExecutionInput,
 ): Promise<NativeSessionBackendDescriptor> {
-  if (input.schema === "paperclip.native-execution-input.v6" || input.schema === "paperclip.native-execution-input.v8") {
+  if (input.schema === "orchestrator.native-execution-input.v6" || input.schema === "orchestrator.native-execution-input.v8") {
     // External bots use the shared Rust bridge and retain their provider identity.
-    const descriptor = input.schema === "paperclip.native-execution-input.v8"
+    const descriptor = input.schema === "orchestrator.native-execution-input.v8"
       ? describeRunnerdMuseDriver() : describeRunnerdExternalBotDriver(input.provider.kind);
     return Promise.resolve({
       kind: "runner",

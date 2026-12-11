@@ -117,7 +117,7 @@ export function githubChatManagementService(db: Db, fetchImpl = fetch) {
           and(
             eq(chatIdentityLinks.companyId, bot.companyId),
             eq(chatIdentityLinks.endpointId, endpointId),
-            eq(chatIdentityLinks.paperclipUserId, person.userId),
+            eq(chatIdentityLinks.orchestratorUserId, person.userId),
             eq(chatIdentityLinks.status, "linked"),
             eq(chatExternalPrincipals.externalId, person.githubUserId),
           ),
@@ -302,9 +302,9 @@ export function githubChatManagementService(db: Db, fetchImpl = fetch) {
           ),
         )
         .for("update");
-      if (prior?.status === "linked" && prior.paperclipUserId !== userId)
+      if (prior?.status === "linked" && prior.orchestratorUserId !== userId)
         throw conflict(
-          "This GitHub account is already linked to another Paperclip member",
+          "This GitHub account is already linked to another Orchestrator member",
         );
       if (verified.grantId) {
       const [grant] = await tx
@@ -326,7 +326,7 @@ export function githubChatManagementService(db: Db, fetchImpl = fetch) {
         companyId: bot.companyId,
         endpointId,
         principalId: principal!.id,
-        paperclipUserId: userId,
+        orchestratorUserId: userId,
         status: "linked" as const,
         confirmedAt: new Date(),
         revokedAt: null,
@@ -508,7 +508,7 @@ export function githubChatManagementService(db: Db, fetchImpl = fetch) {
           !!agent &&
           ["paperclip_runner", "codex_local"].includes(agent.adapterType),
         detail:
-          "Use Paperclip Runner or Codex with managed MCP tools. Low-trust execution also requires a valid scoped boundary and isolated sandbox; the test task proves runtime execution.",
+          "Use Orchestrator Runner or Codex with managed MCP tools. Low-trust execution also requires a valid scoped boundary and isolated sandbox; the test task proves runtime execution.",
       });
       const [savedConfig] = await db
         .select()
@@ -593,7 +593,7 @@ export function githubChatManagementService(db: Db, fetchImpl = fetch) {
             applicationKey: "github-chat",
             connectionId: bot.connectionId,
             catalogEntryId: entry.id,
-            providerType: "paperclip_github_chat",
+            providerType: "orchestrator_github_chat",
             upstreamToolName: entry.toolName,
             riskLevel: entry.riskLevel,
             arguments: {},

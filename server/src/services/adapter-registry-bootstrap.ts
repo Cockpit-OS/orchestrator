@@ -14,7 +14,7 @@ export function reconcileAdapterAvailability(
   const missing = [...declared.keys()].filter((t) => !knownTypes.has(t));
   if (missing.length > 0) {
     throw new Error(
-      `PAPERCLIP_ADAPTERS declares adapter type(s) with no installed adapter: ${missing.join(", ")}`,
+      `ORCHESTRATOR_ADAPTERS declares adapter type(s) with no installed adapter: ${missing.join(", ")}`,
     );
   }
 
@@ -26,6 +26,6 @@ export function reconcileAdapterAvailability(
     (shouldEnable ? enabled : disabled).push(type);
   }
 
-  logger.info({ enabled, disabled }, "validated adapter availability from PAPERCLIP_ADAPTERS");
+  logger.info({ enabled, disabled }, "validated adapter availability from ORCHESTRATOR_ADAPTERS");
   return { enabled, disabled };
 }

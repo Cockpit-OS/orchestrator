@@ -18,7 +18,7 @@ export async function verifyPiPackagedDaemon(server, daemon, target, runnerBinar
   if (manifest !== undefined) {
     assert.ok(manifest && typeof manifest === 'object' && !Array.isArray(manifest), 'Release manifest must be an object');
     assert.equal(await realpath(manifestPath), manifestPath, 'Release manifest must remain inside the installed package');
-    assert.equal(manifest.schema, 'paperclip.runner.release-binaries.v1');
+    assert.equal(manifest.schema, 'orchestrator.runner.release-binaries.v1');
     assert.match(manifest.sourceRevision, /^[a-f0-9]{40}$/);
     const build = JSON.parse(await readFile(join(server, 'dist/build-info.json'), 'utf8'));
     assert.equal(manifest.sourceRevision, build.commit, 'Packaged daemon source must match the installed server build');
@@ -44,7 +44,7 @@ assert.ok(serverDirectory && extra.length === 0, 'Usage: pi-public-install-probe
 for (const key of Object.keys(process.env)) {
   assert.ok(!/(?:API_KEY|TOKEN|SECRET|PASSWORD)$/.test(key), `Unexpected credential variable: ${key}`);
 }
-assert.equal(process.env.PAPERCLIP_RUNNER_BINARY, undefined);
+assert.equal(process.env.ORCHESTRATOR_RUNNER_BINARY, undefined);
 assert.equal(process.env.NODE_OPTIONS, undefined);
 assert.equal(process.env.NODE_PATH, undefined);
 const server = await realpath(serverDirectory);
@@ -80,14 +80,14 @@ try {
     await bundle.transport.request('thread/start', {
       cwd: workspace, model: 'openrouter/deepseek/deepseek-v4-flash-0731',
       baseInstructions: 'Credential-free admission probe. No prompt is submitted.',
-      permissions: 'paperclip-runner-workspace-read-only', dynamicTools: [],
+      permissions: 'orchestrator-runner-workspace-read-only', dynamicTools: [],
     });
   } catch (error) { failure = String(error); commandFailure = error.runnerCommandResult; }
   settledMs = Math.round(performance.now() - started);
   await bundle.transport.close();
   assert.match(failure ?? '', /session\.open failed/);
   assert.match(commandFailure?.result?.message ?? '', /retryable=false, classification=provider_authentication/);
-  assert.equal(commandFailure?.result?.providerFailure?.schema, 'paperclip.provider-failure.v1');
+  assert.equal(commandFailure?.result?.providerFailure?.schema, 'orchestrator.provider-failure.v1');
   assert.equal(commandFailure.result.providerFailure.provider, 'pi');
   assert.equal(commandFailure.result.providerFailure.phase, 'startup');
   assert.equal(commandFailure.result.providerFailure.category, 'authentication');
@@ -102,7 +102,7 @@ try {
   assert.equal(state.activeTurnId, null);
   assert.equal(state.identity, null);
   assert.equal(state.providerExitUnconfirmed, false);
-  console.log(JSON.stringify({ schema: 'paperclip.pi.public-npm-install.v1', target: `${process.platform}-${process.arch}`, normalPackagedDaemon: true, exactPiProfile: QUALIFIED_ACPX_PROFILES.pi.agentProfileVersion, runtime: '1.0.0', credentials: 'none', promptCalls: 0, settledMs, cleanRunnerExit: true }));
+  console.log(JSON.stringify({ schema: 'orchestrator.pi.public-npm-install.v1', target: `${process.platform}-${process.arch}`, normalPackagedDaemon: true, exactPiProfile: QUALIFIED_ACPX_PROFILES.pi.agentProfileVersion, runtime: '1.0.0', credentials: 'none', promptCalls: 0, settledMs, cleanRunnerExit: true }));
 } finally {
   try { await bundle?.transport.close(); }
   finally { clearTimeout(watchdog); await rm(root, { recursive: true, force: true }); }

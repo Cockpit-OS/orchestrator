@@ -933,7 +933,7 @@ export function createChatFailedRunRetry(db: Db, options: ChatFailedRunRetryOpti
             accepted.canonicalSha256) ||
         (input.committedResponse.decisionId !== undefined &&
           input.committedResponse.decisionId !== coordinator.decisionId) ||
-        result?.schema !== "paperclip.run_result.v1" ||
+        result?.schema !== "orchestrator.run_result.v1" ||
         result.reportedWorkDisposition !== "yielded" ||
         !Array.isArray(result.attentionRequests) ||
         result.attentionRequests.length !== 0 ||

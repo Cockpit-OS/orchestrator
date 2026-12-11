@@ -96,8 +96,8 @@ export async function readIdleQuotaSchedule(tx: Pick<Db, "select">, now: number,
         SELECT 1 FROM ${bindings} WHERE terminal_scope.company_id = ${agentWakeupRequests.companyId}
           AND (terminal_scope.issue_id::text = ${agentWakeupRequests.payload}->>'issueId'
             OR terminal_scope.issue_id::text = ${agentWakeupRequests.payload}->>'taskId'
-            OR terminal_scope.issue_id::text = ${agentWakeupRequests.payload}->'_paperclipWakeContext'->>'issueId'
-            OR terminal_scope.issue_id::text = ${agentWakeupRequests.payload}->'_paperclipWakeContext'->>'taskId'
+            OR terminal_scope.issue_id::text = ${agentWakeupRequests.payload}->'_orchestratorWakeContext'->>'issueId'
+            OR terminal_scope.issue_id::text = ${agentWakeupRequests.payload}->'_orchestratorWakeContext'->>'taskId'
             OR ${agentWakeupRequests.runId} IN (SELECT r.id FROM heartbeat_runs r
               WHERE r.company_id = ${agentWakeupRequests.companyId}
                 AND (r.issue_id = terminal_scope.issue_id OR r.native_issue_id = terminal_scope.issue_id

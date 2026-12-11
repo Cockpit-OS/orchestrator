@@ -233,7 +233,7 @@ describe("prepareRunnerVendor", () => {
     expect(readBuildInputsStamp(buildInputsStampPath(packageRoot))).toBeNull();
   });
 
-  it("rebuilds a current build when PAPERCLIP_RUNNER_VENDOR_REBUILD=1", () => {
+  it("rebuilds a current build when ORCHESTRATOR_RUNNER_VENDOR_REBUILD=1", () => {
     const { repoRoot, packageRoot } = makeRepo();
     recordCurrentBuild({ repoRoot, packageRoot });
     let runs = 0;

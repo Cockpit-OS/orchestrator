@@ -20,7 +20,7 @@ let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | un
 let db: Db | undefined;
 let baselineDir: string | undefined;
 try {
-  const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_CONTINUATION_HISTORY_BENCHMARK_DATABASE_URL");
+  const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_CONTINUATION_HISTORY_BENCHMARK_DATABASE_URL");
   if (externalUrl) {
     await applyPendingMigrations(externalUrl);
     database = { connectionString: externalUrl, cleanup: async () => {} };

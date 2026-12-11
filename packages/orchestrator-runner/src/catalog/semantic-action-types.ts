@@ -94,7 +94,7 @@ export interface OrchestratorJsonSchema {
  * or invocation authority; a run-scoped authorization layer must do that.
  */
 export interface OrchestratorSemanticActionDescriptor {
-  readonly schema: "paperclip.semantic-action.v1";
+  readonly schema: "orchestrator.semantic-action.v1";
   readonly operationId: OrchestratorSemanticActionId;
   readonly version: 1;
   readonly title: string;

@@ -24,7 +24,7 @@ export const reportProgressAction = {
     "prpEvidence": "semantic-operation item event plus active-task state diff, work-assessment, and issue-status-decision events",
     "prpBindingStatus": "audit_pending",
     "legacyAliases": [
-      "mcp:paperclipAddComment"
+      "mcp:orchestratorAddComment"
     ]
   },
   "documentation": {
@@ -66,7 +66,7 @@ export const reportProgressAction = {
   "live": {
     "order": 5,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "report_progress",
       "version": 1,
       "title": "Report durable progress",
@@ -155,7 +155,7 @@ export const reportProgressAction = {
   "scenario": {
     "order": 5,
     "successExample": {
-      "schema": "paperclip.capability.tool-result.v1",
+      "schema": "orchestrator.capability.tool-result.v1",
       "ok": true,
       "operationId": "report_progress",
       "operationResultId": "example-result",
@@ -193,7 +193,7 @@ export const reportProgressAction = {
           "schema": {
             "type": "string",
             "enum": [
-              "paperclip.capability.tool-result.v1"
+              "orchestrator.capability.tool-result.v1"
             ]
           },
           "ok": {

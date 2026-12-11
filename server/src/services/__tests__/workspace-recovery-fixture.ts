@@ -57,11 +57,11 @@ export function useWorkspaceRecoveryFixture(executionTargets: Map<string, Adapte
   targets = executionTargets;
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
   let externalLock: ReturnType<typeof createDb> | undefined;
-  const priorHome = process.env.PAPERCLIP_HOME, priorInstance = process.env.PAPERCLIP_INSTANCE_ID;
-  const external = resolveExternalTestDatabaseUrl("PAPERCLIP_WORKSPACE_RECOVERY_TEST_DATABASE_URL");
+  const priorHome = process.env.ORCHESTRATOR_HOME, priorInstance = process.env.ORCHESTRATOR_INSTANCE_ID;
+  const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_WORKSPACE_RECOVERY_TEST_DATABASE_URL");
   beforeAll(async () => {
     root = await mkdtemp(path.join(os.tmpdir(), "workspace-recovery-"));
-    process.env.PAPERCLIP_HOME = path.join(root, "home"); process.env.PAPERCLIP_INSTANCE_ID = "recovery";
+    process.env.ORCHESTRATOR_HOME = path.join(root, "home"); process.env.ORCHESTRATOR_INSTANCE_ID = "recovery";
     if (external) {
       externalLock = await lockWorkspaceRecoveryTestDatabase(external);
       await applyPendingMigrations(external);
@@ -83,8 +83,8 @@ export function useWorkspaceRecoveryFixture(executionTargets: Map<string, Adapte
       }
     };
     await makeWritable(root); await rm(root, { recursive: true, force: true });
-    if (priorHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = priorHome;
-    if (priorInstance === undefined) delete process.env.PAPERCLIP_INSTANCE_ID; else process.env.PAPERCLIP_INSTANCE_ID = priorInstance;
+    if (priorHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = priorHome;
+    if (priorInstance === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID; else process.env.ORCHESTRATOR_INSTANCE_ID = priorInstance;
   });
   afterEach(async () => {
     // Discovery is intentionally global and bounded. An unresolved source from
@@ -195,12 +195,12 @@ export async function failedWarmSource(exportOnly = false, hops = 0) {
   const failed = failSystemRecovery(reserveSystemRecoveryAttempt(createSystemRecovery(f.runId, retry.requestId!))!,
     new SystemRecoveryFailure("source_binding_invalid", "service_required"), { now: Date.now() - 86_400_000 });
   await db.update(issueRecoveryActions).set({ evidence: { ...(await action(f.actionId)).evidence, systemRecovery: failed,
-    workspaceRecovery: { schema: "paperclip.workspace-recovery.v1", runId: f.runId, status: "blocked", stage: "verifying_stop",
+    workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1", runId: f.runId, status: "blocked", stage: "verifying_stop",
       attempt: 1, attemptLimit: 6, requestIds: [retry.requestId!] } } }).where(eq(issueRecoveryActions.id, f.actionId));
   if (exportOnly) {
     const contractId = randomUUID(), resultId = randomUUID();
     await db.insert(completionContracts).values({ id: contractId, companyId: f.companyId, issueId: f.issueId,
-      revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "standard",
+      revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal", contractJson: {},
       canonicalSha256: contractId, createdByActorType: "system", createdByActorId: "test" });
     await db.update(heartbeatRuns).set({ completionContractId: contractId, resultJson: {} }).where(eq(heartbeatRuns.id, f.runId));
@@ -269,7 +269,7 @@ export async function acceptedRemoteExport(sourceLayout: RecoverySourceLayout = 
     await db.update(issues).set({ status: issue.status, executionRunId: issue.executionRunId,
       executionLockedAt: issue.executionLockedAt }).where(eq(issues.id, f.issueId));
   } else if (sourceLayout === "retained") {
-    const publishedRoot = path.join(path.dirname(f.remote), ".paperclip-workspaces", workspaceId);
+    const publishedRoot = path.join(path.dirname(f.remote), ".orchestrator-workspaces", workspaceId);
     await mkdir(path.dirname(publishedRoot), { recursive: true });
     await rename(f.remote, publishedRoot);
     f.remote = publishedRoot;
@@ -283,7 +283,7 @@ export async function acceptedRemoteExport(sourceLayout: RecoverySourceLayout = 
   const commit = await git(["rev-parse", "HEAD"]);
   targets.get(f.lease.id)!.remoteCwd = remoteCwd;
   f.runtime.resumeRunLease.mockImplementation(async () => ({ providerLeaseId: f.providerLeaseId, metadata: { remoteCwd } }));
-  const authority = { schema: "paperclip.remote-workspace.v1", epoch: 1, snapshotId: null,
+  const authority = { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId: null,
     source: { kind: "empty" }, writerRunId: f.runId, dirty: true,
     location: { environmentId: f.lease.environmentId!, leaseId: f.lease.id, providerLeaseId: f.providerLeaseId, remoteCwd } };
   if (sourceLayout !== "published") await db.insert(executionWorkspaces).values({ id: workspaceId, companyId: f.companyId, sourceIssueId: f.issueId,
@@ -295,14 +295,14 @@ export async function acceptedRemoteExport(sourceLayout: RecoverySourceLayout = 
     metadata: { ...lease.metadata, remoteCwd, agentId: source.agentId } }).where(eq(environmentLeases.id, lease.id));
   const contractId = randomUUID(), resultId = randomUUID();
   await db.insert(completionContracts).values({ id: contractId, companyId: f.companyId, issueId: f.issueId,
-    revision: 1, schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "low",
+    revision: 1, schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "low",
     completionAuthority: "agent_claim_policy", incompleteCriteriaPolicy: "preserve_non_terminal",
     contractJson: { revision: CONTROL_PLANE_CONFORMANCE_RESULT.completionClaim.contractRevision,
       objective: "Complete the work", criteria: [{ id: "objective", requirement: "Complete the task" }] },
     canonicalSha256: "contract", createdByActorType: "system", createdByActorId: "test" });
   await db.update(heartbeatRuns).set({ completionContractId: contractId, resultJson: {}, runnerProfileJson: {
     adapterDispatch: { adapterType: "paperclip_runner" },
-    remoteWorkspace: preparedReference ?? { schema: "paperclip.remote-workspace-run.v1", workspaceId, leaseId: lease.id,
+    remoteWorkspace: preparedReference ?? { schema: "orchestrator.remote-workspace-run.v1", workspaceId, leaseId: lease.id,
       providerLeaseId: f.providerLeaseId, remoteCwd, epoch: 1, state: "prepared", snapshotId: null },
   } }).where(eq(heartbeatRuns.id, f.runId));
   await db.insert(nativeRunResults).values({ id: resultId, companyId: f.companyId, issueId: f.issueId, runId: f.runId,
@@ -385,7 +385,7 @@ export async function stoppedWorkspaceWorker(f: { runId: string }) {
   const deploymentWorker = { provider: "railway" as const, projectId: randomUUID(), environmentId: randomUUID(), serviceId: randomUUID(), deploymentId: randomUUID() };
   const owner = { token: randomUUID(), hostname: "previous-controller", pid: 123,
     processStartedAt: new Date().toISOString(), worker: deploymentWorker };
-  const stopProof = { v: 1 as const, iss: "paperclip-cloud" as const, aud: "paperclip-workspace-worker-stop/v1" as const,
+  const stopProof = { v: 1 as const, iss: "orchestrator-cloud" as const, aud: "orchestrator-workspace-worker-stop/v1" as const,
     sub: "test-stack", stopped: true as const, iat: Math.floor(Date.now() / 1000),
     exp: Math.floor(Date.now() / 1000) + 30, runId: f.runId, ownerToken: owner.token, worker: deploymentWorker };
   const proof = vi.spyOn(workerProof, "requestWorkspaceWorkerStopProof").mockResolvedValue({ status: "verified", proof: stopProof });

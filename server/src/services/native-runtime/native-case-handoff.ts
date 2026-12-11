@@ -12,7 +12,7 @@ export async function nativeCaseHandoffResult(db: Db, input: {
   if (!handoff || handoff.issueId !== input.issueId) return null;
   const ref = `case-handoff:${handoff.id}`;
   return {
-    schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary: "Work handed off.",
+    schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary: "Work handed off.",
     completionClaim: { contractRevision: input.completionContract.revision, objectiveSatisfied: false,
       criteria: input.completionContract.criteria.map(criterion => ({ criterionId: criterion.id, status: "unknown", evidenceRefs: [ref] })),
       remainingWork: [{ description: "The next agent continues the same task.", blocksCompletion: true }] },

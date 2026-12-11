@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 
 import {
-  PAPERCLIP_RUNNERD_BUILD_METADATA_SCHEMA,
-  PAPERCLIP_RUNNER_BUILD_METADATA,
+  ORCHESTRATOR_RUNNERD_BUILD_METADATA_SCHEMA,
+  ORCHESTRATOR_RUNNER_BUILD_METADATA,
 } from "./build-metadata.js";
 
 const execFileAsync = promisify(execFile);
@@ -39,7 +39,7 @@ async function readVerifiedBuildMetadata(
 }
 
 export interface OrchestratorRunnerdBuildMetadata {
-  schema: typeof PAPERCLIP_RUNNERD_BUILD_METADATA_SCHEMA;
+  schema: typeof ORCHESTRATOR_RUNNERD_BUILD_METADATA_SCHEMA;
   binaryName: "orchestrator-runnerd";
   packageName: "@cockpit-orchestrator/orchestrator-runner";
   packageVersion: string;
@@ -61,7 +61,7 @@ export interface OrchestratorRunnerdArtifact {
 }
 
 export class OrchestratorRunnerdArtifactError extends Error {
-  readonly code = "paperclip_runnerd_artifact_invalid" as const;
+  readonly code = "orchestrator_runnerd_artifact_invalid" as const;
 
   constructor(
     message: string,
@@ -103,9 +103,9 @@ export function parseOrchestratorRunnerdBuildMetadata(
   value: unknown,
 ): OrchestratorRunnerdBuildMetadata {
   const metadata = record(value, "runnerd build metadata");
-  if (metadata.schema !== PAPERCLIP_RUNNERD_BUILD_METADATA_SCHEMA) {
+  if (metadata.schema !== ORCHESTRATOR_RUNNERD_BUILD_METADATA_SCHEMA) {
     throw new OrchestratorRunnerdArtifactError(
-      `runnerd metadata schema ${String(metadata.schema)} is unsupported; expected ${PAPERCLIP_RUNNERD_BUILD_METADATA_SCHEMA}`,
+      `runnerd metadata schema ${String(metadata.schema)} is unsupported; expected ${ORCHESTRATOR_RUNNERD_BUILD_METADATA_SCHEMA}`,
       "metadata_invalid",
     );
   }
@@ -115,7 +115,7 @@ export function parseOrchestratorRunnerdBuildMetadata(
       "metadata_invalid",
     );
   }
-  if (metadata.packageName !== PAPERCLIP_RUNNER_BUILD_METADATA.package.name) {
+  if (metadata.packageName !== ORCHESTRATOR_RUNNER_BUILD_METADATA.package.name) {
     throw new OrchestratorRunnerdArtifactError(
       `runnerd metadata names unexpected package ${String(metadata.packageName)}`,
       "metadata_invalid",
@@ -137,9 +137,9 @@ export function parseOrchestratorRunnerdBuildMetadata(
     );
   }
   return {
-    schema: PAPERCLIP_RUNNERD_BUILD_METADATA_SCHEMA,
+    schema: ORCHESTRATOR_RUNNERD_BUILD_METADATA_SCHEMA,
     binaryName: "orchestrator-runnerd",
-    packageName: PAPERCLIP_RUNNER_BUILD_METADATA.package.name,
+    packageName: ORCHESTRATOR_RUNNER_BUILD_METADATA.package.name,
     packageVersion: text(metadata.packageVersion, "runnerd build metadata.packageVersion"),
     binaryContractVersion: version(
       metadata.binaryContractVersion,

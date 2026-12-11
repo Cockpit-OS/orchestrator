@@ -170,7 +170,7 @@ describe("CapabilityMockControlPlaneAdapter", () => {
     const right = await runScenario();
     expect(left.adapter.serialize()).toBe(right.adapter.serialize());
     expect(left.snapshot).toMatchObject({
-      schema: "paperclip.capability.mock-state.v1",
+      schema: "orchestrator.capability.mock-state.v1",
       comments: [{ body: "Fixture work started." }],
       documents: [{ key: "plan", revisions: [{ revision: 1 }] }],
       interactions: [{ kind: "confirmation", status: "pending" }],
@@ -403,7 +403,7 @@ describe("CapabilityMockControlPlaneAdapter", () => {
       reportedWorkDisposition: "done" as const,
     };
     const result = {
-      schema: "paperclip.run_result.v1" as const,
+      schema: "orchestrator.run_result.v1" as const,
       reportedWorkDisposition: "done" as const,
       summary: "Blocking work completed.",
       completionClaim: {
@@ -1595,7 +1595,7 @@ describe("CapabilityMockControlPlaneAdapter", () => {
     });
   });
 
-  it("performs complete mock operations without any Paperclip network request", async () => {
+  it("performs complete mock operations without any Orchestrator network request", async () => {
     const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(
       new Error("network access is forbidden in the mock control plane"),
     );

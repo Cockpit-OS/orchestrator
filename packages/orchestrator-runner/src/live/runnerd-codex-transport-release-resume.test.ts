@@ -323,7 +323,7 @@ it.skipIf(process.platform === "win32").each(["cached", "lost claim reply", "cac
         const request = vi.spyOn(bundle.transport, "request");
         const driver = new CodexAppServerDriver({ conversationMode: "direct",
           taskEnvelope: createCodexTaskEnvelope({ objective: "Complete the fixture turn", contractRevision: "fixture", criteria: [] }),
-          transportFactory: () => bundle.transport, workingDirectoryAuthority: "remote_runner", environment: { PAPERCLIP_WORKSPACE_CWD: root },
+          transportFactory: () => bundle.transport, workingDirectoryAuthority: "remote_runner", environment: { ORCHESTRATOR_WORKSPACE_CWD: root },
           ...(acpx ? { capabilities: { goals: false, threadLineage: false }, driverIdentity: { kind: "acpx_runtime", displayName: "Claude via ACPX", version: "fixture" } } : {}) });
         const original = opened.thread as { sessionId: string; providerIdentity?: PersistedHarnessSession["providerIdentity"] };
         const recovered = await driver.recoverSession({ driverKind: acpx ? "acpx_runtime" : "codex_app_server",

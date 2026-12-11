@@ -75,7 +75,7 @@ describe("failed native run owner release", () => {
       errorCode: input.errorCode ?? null, error: input.error ?? null,
       runnerProfileJson: {
         mode: "native",
-        nativeExecutionInput: { schema: "paperclip.native-execution-input.v1", binding: { runId } },
+        nativeExecutionInput: { schema: "orchestrator.native-execution-input.v1", binding: { runId } },
         sessionCheckpoint: { backendKind: "codex_app_server", sessionId: "persisted-session", identity: { runId },
           providerSessionId: "provider-session", activeTurnId: "active-turn" },
       },

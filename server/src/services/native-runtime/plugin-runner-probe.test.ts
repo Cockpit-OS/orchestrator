@@ -219,10 +219,10 @@ describe("plugin Runner setup", () => {
         const context = (bindingId: string): NativeRuntimeContextSnapshot => {
           const digest = "0".repeat(64);
           const value = { prompt: { revision: "fixture", text: "Task policy", digest: createHash("sha256").update("Task policy").digest("hex") },
-            instructions: { entryPath: "AGENTS.md", bundle: { schema: "paperclip.runtime-asset.v1" as const,
+            instructions: { entryPath: "AGENTS.md", bundle: { schema: "orchestrator.runtime-asset.v1" as const,
               rootPath: "/controller-only/instructions", digest, manifestDigest: digest, fileCount: 1, totalBytes: 1 } },
             skills: [{ key: "company/assigned", runtimeName: "assigned", versionId: "version-1",
-              bundle: { schema: "paperclip.runtime-asset.v1" as const, rootPath: "/controller-only/skills", digest,
+              bundle: { schema: "orchestrator.runtime-asset.v1" as const, rootPath: "/controller-only/skills", digest,
                 manifestDigest: digest, fileCount: 1, totalBytes: 1 } }], mcp: { assignmentSetId: "fixture", digest, bindingId } };
           return { ...value, aggregateDigest: canonicalNativeRuntimeContextDigest(value) };
         };

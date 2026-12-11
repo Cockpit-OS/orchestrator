@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
-const runtime = process.env.PAPERCLIP_CONTROLLER_TEST_RUNTIME
-  ? pathToFileURL(resolve(process.env.PAPERCLIP_CONTROLLER_TEST_RUNTIME) + '/') : import.meta.url;
+const runtime = process.env.ORCHESTRATOR_CONTROLLER_TEST_RUNTIME
+  ? pathToFileURL(resolve(process.env.ORCHESTRATOR_CONTROLLER_TEST_RUNTIME) + '/') : import.meta.url;
 const { canonical, costRuntime, observabilityBoundConfiguration, requestBindingSha256, sha256, validateManifest } = await import(new URL('./manifest.mjs', runtime));
 const { attemptDirectory, runControlledEval } = await import(new URL('./run.mjs', runtime));
 const { summarizeControlledCampaign } = await import(new URL('./report.mjs', runtime));
@@ -38,7 +38,7 @@ test('expected ACPX profile reaches the child through function and command-line 
       try {
         await promisify(execFile)(process.execPath, [fileURLToPath(new URL('./run.mjs', runtime)), '--request', f.requests[0].requestPath,
           '--output', f.requests[0].outputPath, '--expected-acpx-profile', JSON.stringify(expectedAcpxProfile)], {
-          env: { PATH: process.env.PATH, ANTHROPIC_API_KEY: f.environment.ANTHROPIC_API_KEY, PAPERCLIP_RUNNER_EVAL_CONTROL_MANIFEST: f.manifestPath }, timeout: 15000,
+          env: { PATH: process.env.PATH, ANTHROPIC_API_KEY: f.environment.ANTHROPIC_API_KEY, ORCHESTRATOR_RUNNER_EVAL_CONTROL_MANIFEST: f.manifestPath }, timeout: 15000,
         });
       } catch (error) { if (typeof error.code !== 'number') throw error; code = error.code; }
       result = { code, report: JSON.parse(await readFile(f.requests[0].outputPath, 'utf8')).controllerAccounting };
@@ -392,10 +392,10 @@ test('durable reports bound every evidence file and retain full holds for invali
   assert.equal((await summarizeControlledCampaign(f.manifest)).incompleteAttempts, 0);
 });
 
-for (const name of ['PAPERCLIP_AGENT_PRIVATE_KEY', 'PAPERCLIP_AI_PROVIDER_KEY', 'AWS_SECRET_ACCESS_KEY', 'OPENCODE_CONFIG_CONTENT']) {
+for (const name of ['ORCHESTRATOR_AGENT_PRIVATE_KEY', 'ORCHESTRATOR_AI_PROVIDER_KEY', 'AWS_SECRET_ACCESS_KEY', 'OPENCODE_CONFIG_CONTENT']) {
   test(`archive excludes configured ${name} before and after encoding`, async t => {
     const f = await fixture(t); await f.run();
-    const secret = name === 'PAPERCLIP_AGENT_PRIVATE_KEY' ? '-----BEGIN PRIVATE KEY-----\nsynthetic-private-material\n-----END PRIVATE KEY-----' : 'synthetic-extra-credential';
+    const secret = name === 'ORCHESTRATOR_AGENT_PRIVATE_KEY' ? '-----BEGIN PRIVATE KEY-----\nsynthetic-private-material\n-----END PRIVATE KEY-----' : 'synthetic-extra-credential';
     const environment = { [name]: name === 'OPENCODE_CONFIG_CONTENT' ? JSON.stringify({ provider: { apiKey: secret } }) : secret };
     const root = attemptDirectory(f.manifest, 'attempt-0');
     await writeFile(join(root, 'stderr.log'), JSON.stringify({ retained: secret }));
@@ -438,7 +438,7 @@ test('campaign collection retains and audits private archives, while public proj
   })) await writeFile(join(attempt, name), JSON.stringify(value));
   const cell = { cellId: 'execution-0', caseId: evalCase.id, rosterFile: 'roster.json', rosterId: 'roster-0', ...config };
   const missingCell = { ...cell, cellId: 'execution-1', caseId: 'case-1' };
-  const program = join(f.root, 'evals/paperclip-runner');
+  const program = join(f.root, 'evals/orchestrator-runner');
   for (const folder of ['rosters', 'cases', 'configs']) await mkdir(join(program, folder), { recursive: true });
   await writeFile(join(program, 'rosters/roster.json'), JSON.stringify({ config: '../configs/config.json' }));
   await writeFile(join(program, 'cases/case-1.json'), JSON.stringify({ ...evalCase, id: 'case-1' }));
@@ -450,8 +450,8 @@ test('campaign collection retains and audits private archives, while public proj
   await rm(f.manifest.outputDirectory, { recursive: true });
   const input = { catalogPath, downloadsRoot: join(f.root, 'downloads'), evalsRoot: f.root,
     runsOut: join(f.root, 'collected'), campaignOut: join(f.root, 'campaign.json'),
-    source: { paperclip: { sha: f.manifest.sourceRevision }, evals: { sha: f.manifest.definitionsRevision } },
-    controllerArchiveCli: process.env.PAPERCLIP_CONTROLLER_TEST_RUNTIME ? join(process.env.PAPERCLIP_CONTROLLER_TEST_RUNTIME, 'archive.mjs') : undefined };
+    source: { orchestrator: { sha: f.manifest.sourceRevision }, evals: { sha: f.manifest.definitionsRevision } },
+    controllerArchiveCli: process.env.ORCHESTRATOR_CONTROLLER_TEST_RUNTIME ? join(process.env.ORCHESTRATOR_CONTROLLER_TEST_RUNTIME, 'archive.mjs') : undefined };
   const result = await aggregateProtocolEvalCampaign(input);
   assert.equal(result.controlledCosts.knownUsd, '0.000068000');
   assert.equal(result.controlledCosts.costStatus, 'incomplete');
@@ -471,7 +471,7 @@ test('campaign collection retains and audits private archives, while public proj
     const result=await aggregateProtocolEvalCampaign(JSON.parse(await readFile(${JSON.stringify(isolatedInput)},'utf8')));
     console.log(JSON.stringify(result.controlledCosts));
   `], { cwd: isolated, env: { PATH: process.env.PATH,
-    PAPERCLIP_RUNNER_EVAL_ARCHIVE_CLI: input.controllerArchiveCli ?? fileURLToPath(new URL('./archive.mjs', import.meta.url)) }, timeout: 20000 });
+    ORCHESTRATOR_RUNNER_EVAL_ARCHIVE_CLI: input.controllerArchiveCli ?? fileURLToPath(new URL('./archive.mjs', import.meta.url)) }, timeout: 20000 });
   assert.equal(JSON.parse(isolatedResult.stdout).knownUsd, result.controlledCosts.knownUsd);
   assert.equal(JSON.parse(isolatedResult.stdout).heldUsd, result.controlledCosts.heldUsd);
   const publicRoot = join(f.root, 'public');
@@ -534,7 +534,7 @@ for (const providerProfile of ['codex', 'claude']) test(`controller owns native 
   assert.equal(received[2].headers.get('x-bt-parent'), `project_id:${f.manifest.observability.projectId}`);
   const root = received[2].body.resourceSpans[0].scopeSpans[0].spans[0];
   assert.equal(root.traceId, evidence.traceId); assert.equal(root.spanId, evidence.spanId);
-  assert(root.attributes.some(item => item.key === 'paperclip.eval.request_sha256' && item.value.stringValue === f.manifest.attempts[0].requestSha256));
+  assert(root.attributes.some(item => item.key === 'orchestrator.eval.request_sha256' && item.value.stringValue === f.manifest.attempts[0].requestSha256));
   assert(!JSON.stringify(root).includes('synthetic-native-content'));
   const archive = await packControlledAttempt({ manifest: f.manifest, attemptId: 'attempt-0', environment: f.environment });
   assert(!JSON.stringify(archive).includes('other-braintrust'));
@@ -629,7 +629,7 @@ for (const nativeFault of ['partial', 'quota']) test(`root includes ${nativeFaul
   const result = await f.run();
   assert.equal(result.code, 2); assert.equal(result.report.observability.traceFailure, 'native_export_incomplete');
   const attributes = rootPayload.resourceSpans[0].scopeSpans[0].spans[0].attributes;
-  assert(attributes.some(item => item.key === 'paperclip.eval.controller_status_before_root_export' && item.value.stringValue === 'incomplete'));
+  assert(attributes.some(item => item.key === 'orchestrator.eval.controller_status_before_root_export' && item.value.stringValue === 'incomplete'));
 });
 
 test('cancellation during root export stops forwarding and cannot close the attempt successfully', async t => {
@@ -653,10 +653,10 @@ test('cancellation during root export stops forwarding and cannot close the atte
 test('hosted workers reject reruns and identity drift before requests, while retained evidence replays offline', async t => {
   const f = await fixture(t);
   f.manifest.campaignId = 'gha-12345-1';
-  f.manifest.hosted = { repository: 'paperclipai/paperclip', runId: '12345', runAttempt: 1, workflowRevision: 'c'.repeat(40) };
+  f.manifest.hosted = { repository: 'Cockpit-OS/orchestrator', runId: '12345', runAttempt: 1, workflowRevision: 'c'.repeat(40) };
   await f.save();
-  const context = { GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'paperclipai/paperclip', GITHUB_RUN_ID: '12345',
-    GITHUB_RUN_ATTEMPT: '1', GITHUB_SHA: 'c'.repeat(40), PAPERCLIP_RUNNER_EVAL_EXECUTION_ID: 'execution-0' };
+  const context = { GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'Cockpit-OS/orchestrator', GITHUB_RUN_ID: '12345',
+    GITHUB_RUN_ATTEMPT: '1', GITHUB_SHA: 'c'.repeat(40), ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID: 'execution-0' };
   let calls = 0;
   const transport = async () => { calls++; return success(); };
   for (const [key, value] of Object.entries(context)) {
@@ -693,9 +693,9 @@ test('hosted context requires a manifest identity and rejects invalid or later-a
     await assert.rejects(f.run(0, transport), /requires a hosted controller identity/);
     delete f.environment[key];
   }
-  const hosted = { repository: 'paperclipai/paperclip', runId: '12345', runAttempt: 1, workflowRevision: 'c'.repeat(40) };
+  const hosted = { repository: 'Cockpit-OS/orchestrator', runId: '12345', runAttempt: 1, workflowRevision: 'c'.repeat(40) };
   f.manifest.campaignId = 'gha-12345-1';
-  for (const change of [{ repository: '' }, { repository: 'paperclip' }, { runId: 12345 }, { runId: '012345' },
+  for (const change of [{ repository: '' }, { repository: 'orchestrator' }, { runId: 12345 }, { runId: '012345' },
     { runAttempt: 2 }, { workflowRevision: 'master' }, { workflowRevision: ['c'.repeat(40)] }, { unexpected: true }]) {
     f.manifest.hosted = { ...hosted, ...change };
     assert.throws(() => validateManifest(f.manifest), /hosted controller identity|controller fields/);

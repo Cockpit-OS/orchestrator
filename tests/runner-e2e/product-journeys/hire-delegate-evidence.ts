@@ -182,7 +182,7 @@ export function assertHireRuns(scope: HireScope, hiredId: string | undefined, ta
     }
     if (!["queued", "running", "succeeded"].includes(run.status)) throw new JourneyError("failed", "hire_native_run_failed");
     if (run.status === "succeeded" && (run.runtimeMode !== "native" || provider?.kind !== scope.provider || provider?.model !== scope.model
-      || run.contextSnapshot?.paperclipEnvironment?.id !== scope.environmentId)) throw new JourneyError("failed", "hire_run_runtime_mismatch");
+      || run.contextSnapshot?.orchestratorEnvironment?.id !== scope.environmentId)) throw new JourneyError("failed", "hire_run_runtime_mismatch");
     if (run.status === "succeeded" && scope.connectionChoice) {
       const actual = run.contextSnapshot?.aiConnection, expected = scope.connectionChoice;
       if (actual?.connectionId !== expected.connectionId || actual.grantId !== expected.grantId

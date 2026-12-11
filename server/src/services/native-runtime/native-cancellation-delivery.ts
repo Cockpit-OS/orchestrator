@@ -13,7 +13,7 @@ export const notifyNativeCancellation = (tx: object) => notifyDeliveryWork(tx, D
  * Expiry/release authorizes recovery, not a no-op acknowledgement: the remote
  * execution can still be alive while its next controller is attaching. */
 export async function nativeCancellationHasUnsettledOwner(db: Db, runId: string): Promise<boolean> {
-  if (process.env.PAPERCLIP_EPHEMERAL_SERVER !== "true") return false;
+  if (process.env.ORCHESTRATOR_EPHEMERAL_SERVER !== "true") return false;
   const [owner] = await db.select({ runId: nativeRunFinalizations.runId }).from(nativeRunFinalizations)
     .innerJoin(heartbeatRuns, and(eq(heartbeatRuns.id, nativeRunFinalizations.runId),
       eq(heartbeatRuns.companyId, nativeRunFinalizations.companyId)))
@@ -77,7 +77,7 @@ export function registerNativeCancellationDelivery(db: Db, coordinator: ReturnTy
         signal.throwIfAborted();
         if (!activeNativeExecutionRunIds.has(row.id)) continue;
         const intent = object(row.result?.nativeCancellation), startup = object(row.result?.startupCancellation);
-        if (intent.schema !== "paperclip.native-cancellation.v1" || !["run", "issue", "turn"].includes(String(intent.scope))) continue;
+        if (intent.schema !== "orchestrator.native-cancellation.v1" || !["run", "issue", "turn"].includes(String(intent.scope))) continue;
         const { cancelNativeSession } = await import("./native-session-executor.js");
         await cancelNativeSession(row.id, typeof intent.reason === "string" ? intent.reason : "Operator requested Stop", {
           db, scope: intent.scope as "run" | "issue" | "turn",

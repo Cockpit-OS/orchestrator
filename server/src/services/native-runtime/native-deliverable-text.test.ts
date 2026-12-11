@@ -32,7 +32,7 @@ describe("native deliverable text", () => {
 
   it("accepts an accepted result summary without any streamed text", () => {
     const observe = createNativeDeliverableTextObservation();
-    const result = { schema: "paperclip.run_result.v1", summary: "Done" };
+    const result = { schema: "orchestrator.run_result.v1", summary: "Done" };
     expect(observe(event("run.result.proposed", result))).toBeNull();
     expect(observe(event("run.result.accepted", { result }))).toBe("agentMessage");
   });
@@ -48,7 +48,7 @@ describe("native deliverable text", () => {
     event("tool.execution.started", { executionId: "tool", text: "tool" }),
     event("turn.started", { kind: "agentMessage", text: "metadata" }),
     event("run.result.accepted", { result: { schema: "other", summary: "wrong schema" } }),
-    event("run.result.accepted", { result: { schema: "paperclip.run_result.v1", summary: " " } }),
+    event("run.result.accepted", { result: { schema: "orchestrator.run_result.v1", summary: " " } }),
     event("turn.completed", { outputTails: [{ payload: { kind: "agentMessage", text: "no identity" } }] }),
   ])("ignores text that the task transcript cannot show: %j", (candidate) => {
     expect(createNativeDeliverableTextObservation()(candidate)).toBeNull();

@@ -33,7 +33,7 @@
   ],
   "scripts": {
     "dev": "tsx src/index.ts",
-    "dev:watch": "cross-env PAPERCLIP_MIGRATION_PROMPT=never PAPERCLIP_MIGRATION_AUTO_APPLY=true tsx ./scripts/dev-watch.ts",
+    "dev:watch": "cross-env ORCHESTRATOR_MIGRATION_PROMPT=never ORCHESTRATOR_MIGRATION_AUTO_APPLY=true tsx ./scripts/dev-watch.ts",
     "build": "pnpm run prepare:runner-vendor && pnpm run build:backend",
     "clean": "rm -rf dist",
     "build:runtime": "node scripts/bundle-runtime.mjs",

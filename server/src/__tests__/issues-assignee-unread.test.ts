@@ -12,7 +12,7 @@ import { describeEmbeddedPostgres, resetCompanyIssueFixtures, routeApp, seedComp
 type IssueRowForUser = Awaited<ReturnType<ReturnType<typeof issueService>["list"]>>[number] & ReturnType<typeof deriveIssueUserContext>;
 
 describeEmbeddedPostgres("human assignee unread comments", () => {
-  const ctx = useEmbeddedPostgres("paperclip-assignee-unread-", {
+  const ctx = useEmbeddedPostgres("orchestrator-assignee-unread-", {
     resetEach: async db => {
       await db.delete(activityLog);
       await db.delete(issues);

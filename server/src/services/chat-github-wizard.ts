@@ -270,12 +270,12 @@ export function githubChatWizardService(
         endpointId: id,
         state: "enrollment",
         message:
-          "Use Paperclip Cloud to receive GitHub events for this local instance.",
+          "Use Orchestrator Cloud to receive GitHub events for this local instance.",
       } satisfies GitHubAppWizardState;
     }
     if (!(await cloud.githubAppsAvailable()))
       throw conflict(
-        "GitHub App setup is not enabled on your Paperclip Cloud connector yet.",
+        "GitHub App setup is not enabled on your Orchestrator Cloud connector yet.",
       );
     const trustedOrigin = origin();
     const session = await db.transaction(async (tx) => {
@@ -330,7 +330,7 @@ export function githubChatWizardService(
           endpointId: id,
           registrationId: created!.id,
           ownerType: input.ownerType,
-          transport: "paperclip_cloud",
+          transport: "orchestrator_cloud",
         },
       });
       return created!;
@@ -421,7 +421,7 @@ export function githubChatWizardService(
   ) {
     const cloud = connector();
     if (!cloud || !session.handoff)
-      throw conflict("Restore Paperclip Cloud enrollment");
+      throw conflict("Restore Orchestrator Cloud enrollment");
     const material = await cloud.claimGitHubApp({
       subject: session.userId,
       companyId: session.companyId,
@@ -520,7 +520,7 @@ export function githubChatWizardService(
     await managementContext?.reauthorize();
     const bot = await endpoint(id, userId);
     const cloud = connector();
-    if (!cloud) throw conflict("Restore Paperclip Cloud enrollment before continuing");
+    if (!cloud) throw conflict("Restore Orchestrator Cloud enrollment before continuing");
     const trustedOrigin = origin();
     const created = await db.transaction(async (tx) => {
       const [locked] = await tx.select().from(chatEndpoints)
@@ -608,7 +608,7 @@ export function githubChatWizardService(
       throw forbidden("The configuring member must recover this registration");
     if (!cloud)
       throw conflict(
-        "Restore Paperclip Cloud enrollment before reconnecting this App",
+        "Restore Orchestrator Cloud enrollment before reconnecting this App",
       );
     const binding = { subject: userId, companyId: bot.companyId };
     const state = await cloud.githubApp({
@@ -733,7 +733,7 @@ export function githubChatWizardService(
           endpointId: id,
           state: "enrollment",
           message:
-            "Restore this instance's Paperclip Cloud enrollment to resume.",
+            "Restore this instance's Orchestrator Cloud enrollment to resume.",
         };
       const [connection] = await db
         .select({ refs: toolConnections.credentialSecretRefs })
@@ -993,7 +993,7 @@ export function githubChatWizardService(
         .where(
           and(
             eq(chatIdentityLinks.companyId, bot.companyId),
-            eq(chatIdentityLinks.paperclipUserId, userId),
+            eq(chatIdentityLinks.orchestratorUserId, userId),
             eq(chatIdentityLinks.status, "linked"),
             eq(chatExternalPrincipals.provider, "github"),
           ),
@@ -1050,7 +1050,7 @@ export function githubChatWizardService(
         and(
           eq(chatIdentityLinks.companyId, bot.companyId),
           eq(chatIdentityLinks.endpointId, bot.id),
-          eq(chatIdentityLinks.paperclipUserId, userId),
+          eq(chatIdentityLinks.orchestratorUserId, userId),
           eq(chatIdentityLinks.status, "linked"),
         ),
       )
@@ -1187,7 +1187,7 @@ export function githubChatWizardService(
     const challenge = createHash("sha256").update(verifier).digest("base64url");
     if (session.handoff?.cloudId) {
       const cloud = connector();
-      if (!cloud) throw conflict("Restore Paperclip Cloud enrollment");
+      if (!cloud) throw conflict("Restore Orchestrator Cloud enrollment");
       const result = await cloud.githubApp({
         subject: userId,
         companyId: bot.companyId,
@@ -1392,7 +1392,7 @@ export function githubChatWizardService(
       throw forbidden("GitHub return did not match this instance");
     const managementContext = await authorizeBrowserReturn(session, actor, session.handoff.identityStateHash === hash(state));
     const cloud = connector();
-    if (!cloud) throw conflict("Restore Paperclip Cloud enrollment");
+    if (!cloud) throw conflict("Restore Orchestrator Cloud enrollment");
     const opened = await cloud.claimGitHubApp({
       subject: session.userId,
       companyId: session.companyId,

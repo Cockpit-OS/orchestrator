@@ -149,7 +149,7 @@ describe("kimi_local execute", () => {
       context: fixture,
     }));
 
-    expect(deliveredPrompt).toContain(fixture.paperclipTaskMarkdownAssignment);
+    expect(deliveredPrompt).toContain(fixture.orchestratorTaskMarkdownAssignment);
     expect(deliveredPrompt.indexOf("Append the same ledger entry.")).toBeLessThan(
       deliveredPrompt.lastIndexOf("Append the same ledger entry."),
     );
@@ -290,7 +290,7 @@ describe("kimi_local execute", () => {
     expect(runProcessMock).toHaveBeenCalledTimes(2);
     expect(seenArgLists[0]).toContain("-r");
     expect(seenArgLists[1]).not.toContain("-r");
-    expect(seenArgLists[1].at(-1)).toContain(fixture.paperclipTaskMarkdownAssignment);
+    expect(seenArgLists[1].at(-1)).toContain(fixture.orchestratorTaskMarkdownAssignment);
     expect(seenArgLists[1].at(-1)).toContain("BOOTSTRAP run-1");
     expect(seenArgLists[1].at(-1)).toContain("comment-first");
     expect(result).toMatchObject({ exitCode: 0, sessionId: "session_abc-123" });
@@ -450,6 +450,6 @@ describe("kimi_local execute", () => {
     await execute(makeContext(root, { config: { cwd: root, model: "kimi-code/k3" } }));
 
     expect(seenArgs).toContain("--skills-dir");
-    expect(seenArgs[seenArgs.indexOf("--skills-dir") + 1]).toContain("paperclip-kimi-skills-");
+    expect(seenArgs[seenArgs.indexOf("--skills-dir") + 1]).toContain("orchestrator-kimi-skills-");
   });
 });

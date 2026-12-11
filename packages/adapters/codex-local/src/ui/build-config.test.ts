@@ -84,7 +84,7 @@ describe("buildCodexLocalConfig", () => {
     });
   });
 
-  it.each([undefined, "approve-all", "approve-paperclip", "approve-reads", "deny-all"])(
+  it.each([undefined, "approve-all", "approve-orchestrator", "approve-reads", "deny-all"])(
     "defaults Grok to full auto while preserving an explicit %s permission mode",
     (acpxPermissionMode) => {
       const config = buildOrchestratorRunnerConfig(makeValues({
@@ -104,13 +104,13 @@ describe("buildCodexLocalConfig", () => {
   it.each(["", "grok-4.7-custom"])("retains the Grok harness and its model when normalizing runner fields (%s)", (model) => {
     const values = makeValues({
       model,
-      adapterSchemaValues: { provider: "acpx", acpxAgent: "grok", acpxPermissionMode: "approve-paperclip" },
+      adapterSchemaValues: { provider: "acpx", acpxAgent: "grok", acpxPermissionMode: "approve-orchestrator" },
     });
     expect(buildOrchestratorRunnerConfig(values)).toMatchObject({
       provider: "acpx",
       acpxAgent: "grok",
       model: model || "grok-4.7",
-      acpxPermissionMode: "approve-paperclip",
+      acpxPermissionMode: "approve-orchestrator",
     });
     expect(values.adapterSchemaValues?.acpxAgent).toBe("grok");
   });
@@ -222,8 +222,8 @@ describe("buildOrchestratorRunnerConfig", () => {
     const config = buildOrchestratorRunnerConfig(makeValues({
       adapterType: "paperclip_runner",
       codexPermissionMode: "never",
-      paperclipRunnerLifecycleMode: "warm",
-      paperclipRunnerIdleTimeoutMs: 45_000,
+      orchestratorRunnerLifecycleMode: "warm",
+      orchestratorRunnerIdleTimeoutMs: 45_000,
     }));
 
     expect(config).toMatchObject({
@@ -385,8 +385,8 @@ describe("buildOrchestratorRunnerConfig", () => {
 
   it("bounds warm lifecycle values to the shared safe default", () => {
     expect(buildOrchestratorRunnerConfig(makeValues({
-      paperclipRunnerLifecycleMode: "warm",
-      paperclipRunnerIdleTimeoutMs: 86_400_001,
+      orchestratorRunnerLifecycleMode: "warm",
+      orchestratorRunnerIdleTimeoutMs: 86_400_001,
     }))).toMatchObject({
       lifecycleMode: "warm",
       idleTimeoutMs: 300_000,
@@ -395,8 +395,8 @@ describe("buildOrchestratorRunnerConfig", () => {
 
   it("omits an idle timeout for turn-by-turn sessions", () => {
     const config = buildOrchestratorRunnerConfig(makeValues({
-      paperclipRunnerLifecycleMode: "per_turn",
-      paperclipRunnerIdleTimeoutMs: 45_000,
+      orchestratorRunnerLifecycleMode: "per_turn",
+      orchestratorRunnerIdleTimeoutMs: 45_000,
     }));
 
     expect(config).not.toHaveProperty("idleTimeoutMs");

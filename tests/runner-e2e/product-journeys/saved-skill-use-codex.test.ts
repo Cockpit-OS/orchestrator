@@ -35,7 +35,7 @@ async function observedRead(text = fixture.markdown, rawInput?: Row) {
   try {
     const files = [{ path: "SKILL.md", sha256: hash(text), mode: 0o444, size: Buffer.byteLength(text) }];
     const digest = hash(JSON.stringify(files)), rootPath = path.join(directory, "bundles", digest);
-    const manifest = `${JSON.stringify({ schema: "paperclip.runtime-asset-manifest.v1", digest,
+    const manifest = `${JSON.stringify({ schema: "orchestrator.runtime-asset-manifest.v1", digest,
       fileCount: 1, totalBytes: Buffer.byteLength(text), files })}\n`;
     await mkdir(rootPath, { recursive: true });
     await mkdir(path.join(directory, "manifests"));
@@ -106,7 +106,7 @@ describe("saved-skill Codex native authority", () => {
     const value = await observations();
     value.events = [value.events[0]!, value.events[3]!];
     for (const row of value.events) Object.assign(row.payload.prpEvent.payload,
-      { name: "paperclip_read_assigned_skill", readOnly: true, namespace: "paperclip",
+      { name: "orchestrator_read_assigned_skill", readOnly: true, namespace: "orchestrator",
         output: JSON.stringify({ type: "inputText", text: JSON.stringify(value.result) }), outputTruncated: false });
     const p = value.events[1]!.payload.prpEvent.payload; p.outputBytes = Buffer.byteLength(p.output);
     expect(read(value)).toEqual([]);
@@ -133,7 +133,7 @@ describe("saved-skill Codex native authority", () => {
     ["foreign turn", (v: any) => { semantic(v, 2).correlation.turnId = "foreign"; }],
     ["foreign item", (v: any) => { semantic(v, 2).correlation.itemId = "foreign"; }],
     ["foreign source", (v: any) => { v.events[2].sourceInstanceId = v.events[2].payload.prpEvent.sourceInstanceId = "foreign"; }],
-    ["foreign operation", (v: any) => { for (const i of [1, 2]) semantic(v, i).operationId = "paperclip_read_assigned_skill"; }],
+    ["foreign operation", (v: any) => { for (const i of [1, 2]) semantic(v, i).operationId = "orchestrator_read_assigned_skill"; }],
     ["MCP carriers", (v: any) => { for (const i of [1, 2]) v.events[i].eventType = v.events[i].payload.prpEvent.eventType = i === 1 ? "mcp_app.tool_input" : "mcp_app.tool_result"; }],
     ["failed result", (v: any) => { semantic(v, 2).outcome = "failed"; }],
     ["wrong boundary", (v: any) => { semantic(v, 2).authorizationBoundary = "company"; }],

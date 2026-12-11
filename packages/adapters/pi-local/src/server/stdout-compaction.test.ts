@@ -300,7 +300,7 @@ describe("compact mode", () => {
 });
 
 describe("tool_execution_update liveness", () => {
-  it("compact emits schema-distinct Paperclip progress at 0/5000ms boundaries", () => {
+  it("compact emits schema-distinct Orchestrator progress at 0/5000ms boundaries", () => {
     let now = 0;
     const compact = createPiStdoutCompactor("compact", { now: () => now });
     const line = toolExecutionUpdate("tc-1", "a".repeat(50_000));
@@ -315,7 +315,7 @@ describe("tool_execution_update liveness", () => {
     expect(beforeBoundary).toBeNull();
     expect(atBoundary).not.toBeNull();
     expect(JSON.parse(first!)).toEqual({
-      type: "paperclip_progress",
+      type: "orchestrator_progress",
       sourceEventType: "tool_execution_update",
       toolCallId: "tc-1",
     });
@@ -350,7 +350,7 @@ describe("replay through Orchestrator parsers", () => {
 
   it("Orchestrator progress events stay out of the UI transcript", () => {
     const event = {
-      type: "paperclip_progress",
+      type: "orchestrator_progress",
       sourceEventType: "tool_execution_update",
       toolCallId: "tc-1",
     };

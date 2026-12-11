@@ -27,7 +27,7 @@ const fixturePayloads = [
   ...Array.from({ length: 6 }, (_, index) => ({
     eventType: "tool.execution.started" as const,
     payload: {
-      schema: "paperclip.tool.execution.v1", executionId: `fixture-tool-${index + 1}`,
+      schema: "orchestrator.tool.execution.v1", executionId: `fixture-tool-${index + 1}`,
       transport: "builtin", operation: "execute", name: "synthetic-tool", target: null,
       namespace: null, readOnly: true, status: "running", durationMs: null, exitCode: null,
       progress: null, output: null, outputBytes: 0, outputTruncated: false, outputDigest: null,
@@ -68,7 +68,7 @@ describe("native event replay observation evidence", () => {
       completionContractId, completionContractSha256: "observer-replay-contract" };
     await db.insert(issues).values({ id: issueId, companyId, title: "Synthetic replay", status: "in_progress", assigneeAgentId: agentId });
     await db.insert(completionContracts).values({ id: completionContractId, companyId, issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "fixture-v1", risk: "standard",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "fixture-v1", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "fixture-v1", objective: "Synthetic replay", criteria: [{ id: "objective", requirement: "Replay" }] },
       canonicalSha256: binding.completionContractSha256, createdByActorType: "system", createdByActorId: "test" });
@@ -301,7 +301,7 @@ describe("native event replay observation evidence", () => {
     churn.observers.activeSubscribers.min = 0;
     expect(compareObserverReplays(first, churn, "observation_load").status).toBe("unmatched");
     process.stdout.write(`OBSERVER_REPLAY ${JSON.stringify({
-      schema: "paperclip.observer_replay.v1",
+      schema: "orchestrator.observer_replay.v1",
       sourceRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
       node: process.version, platform: process.platform,
       queryScope: "Drizzle statement attempts during ingestion, duplicate replay, and viewer/poll drain, including separately counted delivery-time visibility proofs; excludes seed, handshake, post-interval proof reads, and driver-internal SQL",

@@ -4,7 +4,7 @@ import { QUALIFIED_ACPX_PROFILES, assertAcpxProfileReleased, type QualifiedAcpxP
 
 /** Operator authority travels only through trusted Runner startup, never agent configuration. */
 export interface AcpxCandidateAdmission {
-  schema: "paperclip.acpx-candidate-admission.v1";
+  schema: "orchestrator.acpx-candidate-admission.v1";
   companyId: string;
   agent: "antigravity" | "kimi";
   model: string;
@@ -40,7 +40,7 @@ export function parseAcpxCandidateAdmission(
     : entry.agent === "kimi" && (target === "darwin-arm64" || target === "linux-x64")
       ? KIMI_DISTRIBUTION_CLOSURE_SHA256[target] : undefined;
   if (!Number.isSafeInteger(now) || now < 0 || Object.keys(entry).length !== BASE_FIELDS.length || Object.keys(entry).some(key => !BASE_FIELDS.includes(key))
-    || entry.schema !== "paperclip.acpx-candidate-admission.v1"
+    || entry.schema !== "orchestrator.acpx-candidate-admission.v1"
     || !stableId(entry.companyId) || entry.companyId !== expected.companyId
     || !profile || entry.agent !== expected.agent
     || entry.agent === "kimi" && profile.qualificationStatus !== "pending"

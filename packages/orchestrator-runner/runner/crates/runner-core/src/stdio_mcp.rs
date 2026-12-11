@@ -17,8 +17,8 @@ use crate::local_runner::LocalRunnerError;
 use crate::process_supervisor::{VerifiedProcessArgument, VerifiedProcessLaunch};
 use crate::qualified_launch::verify_executable_launch_artifact;
 
-pub const BINDINGS_ENV: &str = "PAPERCLIP_NATIVE_MCP_STDIO";
-pub const PROXY_ENV: &str = "PAPERCLIP_NATIVE_MCP_PROXY";
+pub const BINDINGS_ENV: &str = "ORCHESTRATOR_NATIVE_MCP_STDIO";
+pub const PROXY_ENV: &str = "ORCHESTRATOR_NATIVE_MCP_PROXY";
 const MAX_FRAME: usize = 64 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -43,8 +43,8 @@ impl StdioMcpBinding {
     pub fn validate(&self) -> McpResult<()> {
         if self.name.is_empty()
             || self.name.len() > 128
-            || self.name == "paperclip"
-            || self.name.starts_with("paperclip_runner_")
+            || self.name == "orchestrator"
+            || self.name.starts_with("orchestrator_runner_")
             || !self
                 .name
                 .bytes()
@@ -95,7 +95,7 @@ pub fn assigned_bindings() -> McpResult<Vec<StdioMcpBinding>> {
         return Err(invalid("too many stdio MCP bindings"));
     }
     let mut names = BTreeSet::new();
-    if let Ok(gateway) = std::env::var("PAPERCLIP_NATIVE_MCP_NAME") {
+    if let Ok(gateway) = std::env::var("ORCHESTRATOR_NATIVE_MCP_NAME") {
         names.insert(gateway);
     }
     for binding in &bindings {
@@ -119,7 +119,7 @@ impl StdioMcpSession {
             return Ok(None);
         }
         let directory =
-            std::env::temp_dir().join(format!("paperclip-mcp-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("orchestrator-mcp-{}", uuid::Uuid::new_v4()));
         fs::DirBuilder::new().mode(0o700).create(&directory)?;
         let mut session = Self {
             directory,
@@ -202,7 +202,7 @@ fn resource_lock(resource: &Path) -> McpResult<(File, (u64, u64))> {
         metadata.ino()
     );
     let digest = format!("{:x}", Sha256::digest(identity));
-    let path = parent.join(format!(".paperclip-mcp-{digest}.lock"));
+    let path = parent.join(format!(".orchestrator-mcp-{digest}.lock"));
     let file = OpenOptions::new()
         .read(true)
         .write(true)

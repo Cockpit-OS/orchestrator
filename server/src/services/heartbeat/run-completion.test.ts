@@ -145,14 +145,14 @@ it("constructs completion handlers without querying or starting work", () => {
 });
 
 const support = await getEmbeddedPostgresTestSupport();
-describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)("heartbeat run completion boundary", () => {
+describe.skipIf(!support.supported && !process.env.ORCHESTRATOR_TEST_DATABASE_URL)("heartbeat run completion boundary", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
   let db: Db;
   beforeAll(async () => {
     // Keep the accounting transaction real without reading provider receipt files.
     vi.spyOn(usageReceipts, "indexPendingUsageReceipts").mockResolvedValue(new Map());
     vi.spyOn(usageReceipts, "recoverPendingRunUsageReceipts").mockResolvedValue([]);
-    const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
+    const external = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
     if (external) db = createDb(external);
     else {
       database = await startEmbeddedPostgresTestDatabase("orchestrator-heartbeat-completion");
@@ -285,7 +285,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
     await handlers.onLog("stdout", "accepted output for this exact run\n");
     const { execution, issue } = await admitNativeExecution(f);
     await db.update(issues).set({ assigneeAgentId: f.run.agentId, executionRunId: f.run.id, status: "in_progress" }).where(eq(issues.id, issue.id));
-    vi.stubEnv("PAPERCLIP_HOME", join(workspace, "synthetic-controller-home"));
+    vi.stubEnv("ORCHESTRATOR_HOME", join(workspace, "synthetic-controller-home"));
     onTestFinished(() => { vi.unstubAllEnvs(); });
     execution.workspace.cwd = workspace;
     await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeExecutionInput: execution } }).where(eq(heartbeatRuns.id, f.run.id));
@@ -418,13 +418,13 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
     const native = await prepareNativeHeartbeatRun({ db, run: f.run, issue, environmentLeaseId: randomUUID() });
     const [contract] = await db.select().from(completionContracts).where(eq(completionContracts.issueId, issue.id));
     const binding = { companyId: f.run.companyId, runId: f.run.id, issueId: issue.id, agentId: f.agent.id, executionWorkspaceId: f.run.id };
-    const execution = { schema: "paperclip.native-execution-input.v1", binding,
+    const execution = { schema: "orchestrator.native-execution-input.v1", binding,
       provider: { kind: "codex", model: "test-model" },
       task: { identifier: issue.id, title: issue.title, description: null, prompt: "Complete the task.", workMode: "standard" },
       workspace: { cwd: "/workspace", repoUrl: null, repoRef: null, branchName: null },
       session: { normalizedSessionId: native.normalizedSessionId, driverKind: "codex_app_server", protocolVersion: 1,
         lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
-      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+      completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
         contract: buildNativeCompletionContract(issue, { revision: contract.revision }) },
       interactionResponses: [], credentialBindings: [] };
     await db.update(heartbeatRuns).set({ runnerProfileJson: { nativeExecutionInput: execution } }).where(eq(heartbeatRuns.id, f.run.id));
@@ -507,7 +507,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
     f.input.issueContext = await createHeartbeatRunPreparation(db).getIssueExecutionContext(f.run.companyId, issue.id);
     // The finalizer's saved shape, unchanged from the previous release.
     f.input.adapterResult.resultJson = {
-      nativeResult: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded",
+      nativeResult: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded",
         summary: "Waiting for the approval decision.",
         continuation: { kind: "response_wake", summary: "Wait for the decision.", idempotencyKey: "hire-wait" } },
       finalizationPhase: "committed", finalizationReasonCode: reasonCode,
@@ -686,7 +686,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
     f.input.adapterResult.sessionId = nativeSessionId;
     delete f.input.adapterResult.sessionParams;
     f.input.adapterResult.sessionDisplayId = providerSessionId;
-    f.input.adapterResult.nativeFinalization = { schema: "paperclip.native-finalization.v1", runtimeMode: "native", runId: f.run.id, companyId: f.run.companyId, issueId: "unused", result: {}, terminal: { schema: "paperclip.prp.terminal.v1", turnTerminalState: "completed", runTerminalState: "succeeded", reportedWorkDisposition: "done" }, turnId: null, sourceInstanceId: "test", normalizedSessionId: nativeSessionId, providerSessionId, driverKind: "test", driverVersion: "1", nativeEventCount: 1, highestContiguousSourceSeq: 1, workspaceFinalizeStatus: "succeeded" };
+    f.input.adapterResult.nativeFinalization = { schema: "orchestrator.native-finalization.v1", runtimeMode: "native", runId: f.run.id, companyId: f.run.companyId, issueId: "unused", result: {}, terminal: { schema: "paperclip.prp.terminal.v1", turnTerminalState: "completed", runTerminalState: "succeeded", reportedWorkDisposition: "done" }, turnId: null, sourceInstanceId: "test", normalizedSessionId: nativeSessionId, providerSessionId, driverKind: "test", driverVersion: "1", nativeEventCount: 1, highestContiguousSourceSeq: 1, workspaceFinalizeStatus: "succeeded" };
     await f.completion.completeRun(f.input);
     expect(await read(f.run.id)).toMatchObject({ status: "succeeded", finishedAt, sessionIdAfter: providerSessionId, resultJson: { durable: "accepted" }, usageJson: { durableReceipt: "native", inputTokens: 20 } });
     expect(f.deps.updateRuntimeState).toHaveBeenCalledOnce();
@@ -751,7 +751,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
 
   it.each(["execution", "setup"] as const)("retains a provider startup cause at the outer %s settlement boundary", async phase => {
     const f = await fixture();
-    const providerFailure = { schema: "paperclip.provider-failure.v1", provider: "anthropic", phase: "startup",
+    const providerFailure = { schema: "orchestrator.provider-failure.v1", provider: "anthropic", phase: "startup",
       category: "rate_limit", message: "This request would exceed your account's rate limit.", httpStatus: 429, retryability: "unknown" };
     const error = Object.assign(new Error("PRP command session.open failed"), {
       runnerCommandResult: { result: { code: "command_execution_failed", providerFailure } },
@@ -890,7 +890,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
     const intentAuditId = randomUUID();
     await db.insert(activityLog).values({ id: intentAuditId, companyId: f.run.companyId, actorType: "user", actorId: "test-board",
       action: "native.cancellation_intent_recorded", entityType: "heartbeat_run", entityId: f.run.id, runId: f.run.id, agentId: f.agent.id });
-    const nativeCancellation = { schema: "paperclip.native-cancellation.v1", ...binding, scope: "run", reasonCode: "cancellation_run_only",
+    const nativeCancellation = { schema: "orchestrator.native-cancellation.v1", ...binding, scope: "run", reasonCode: "cancellation_run_only",
       intentId: `native-cancellation:${randomUUID()}`, intentAuditId, dispatchState: "pending", dispatched: false, effects: ["release_run_resources"] };
     await db.insert(nativeRunFinalizations).values({ runId: f.run.id, companyId: f.run.companyId, issueId: issue.id, phase: "observed", attempt: 1 });
     await reserveRunBudget(db, f.run.companyId, f.run.id, null);
@@ -973,7 +973,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
   it.each(["run", "company", "issue", "task_scope"] as const)("does not preserve a foreign or task-scoped cancellation projection (%s)", async mismatch => {
     const f = await fixture({ runtimeMode: "native" });
     const [issue] = await db.insert(issues).values({ companyId: f.run.companyId, title: "Scoped metadata" }).returning();
-    const nativeCancellation = { schema: "paperclip.native-cancellation.v1", scope: mismatch === "task_scope" ? "issue" : "run",
+    const nativeCancellation = { schema: "orchestrator.native-cancellation.v1", scope: mismatch === "task_scope" ? "issue" : "run",
       reasonCode: "cancellation_run_only", runId: mismatch === "run" ? randomUUID() : f.run.id,
       companyId: mismatch === "company" ? randomUUID() : f.run.companyId, issueId: mismatch === "issue" ? randomUUID() : issue.id,
       dispatchState: "pending", dispatched: false };
@@ -986,7 +986,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
 
   it("keeps ordinary adapter pre-provider receipts outside setup-history checks", async () => {
     const f = await fixture({ runtimeMode: "native", costAccountingPending: true,
-      runnerProfileJson: { nativeExecutionInput: { schema: "paperclip.native-execution-input.v1" } } });
+      runnerProfileJson: { nativeExecutionInput: { schema: "orchestrator.native-execution-input.v1" } } });
     await reserveRunBudget(db, f.run.companyId, f.run.id, null);
     await f.completion.completeRun({ ...f.input, adapterResult: { exitCode: 1, signal: null, timedOut: false,
       errorCode: "provider_not_started", executionRecovery: { kind: "bootstrap", providerWorkStarted: false } } });
@@ -1071,7 +1071,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
       { id: acknowledgementAuditId, companyId: f.run.companyId, actorType: "system", actorId: "native-session-cancellation",
         action: "native.cancellation_dispatch_acknowledged", entityType: "heartbeat_run", entityId: f.run.id, runId: f.run.id, agentId: f.agent.id },
     ]);
-    const nativeCancellation = { schema: "paperclip.native-cancellation.v1", companyId: f.run.companyId, runId: f.run.id, issueId: issue.id,
+    const nativeCancellation = { schema: "orchestrator.native-cancellation.v1", companyId: f.run.companyId, runId: f.run.id, issueId: issue.id,
       scope: "run", reasonCode: "cancellation_run_only", intentAuditId, acknowledgementAuditId, dispatched: true, dispatchState: "acknowledged" };
     const startupCancellation = { requestedAt: new Date().toISOString(), beforeNativeSelection: false,
       budgetEnforcement: { companyId: f.run.companyId, scopeType: "agent", scopeId: f.agent.id, policyId: randomUUID(), version: 1 } };
@@ -1119,7 +1119,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
     const resume = new ReusableSandboxResumeError({ provider: "daytona", providerLeaseId: "lease-1", cause: providerError });
     // The orchestrator wraps the runtime error, exactly as staging recorded it.
     const wrapped = new EnvironmentRunError("lease_acquire_failed",
-      `Failed to acquire lease for environment "Paperclip Sandbox" (sandbox): ${resume.message}`, { cause: resume });
+      `Failed to acquire lease for environment "Orchestrator Sandbox" (sandbox): ${resume.message}`, { cause: resume });
     const error = scenario === "untrusted" ? new Error(wrapped.message) : wrapped;
     f.deps.scheduleBoundedRetryForRun.mockResolvedValueOnce({ outcome: "not_scheduled", reason: "Fixture scheduler boundary", issueId: null });
     await f.completion.failRunSetup(f.setup(error, scenario === "started"));
@@ -1154,15 +1154,15 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
   // provisional allocation could not be confirmed. The orchestrator wraps the
   // worker refusal exactly as staging recorded it.
   const daytonaCreate502 = (withEnvelope = true) => new JsonRpcCallError({ code: -32000,
-    message: "Daytona sandbox creation failed (HTTP 502); cleanup could not be confirmed for paperclip-create-05f81d77",
-    data: withEnvelope ? { schema: "paperclip/environment-creation-cleanup/v1", providerDiagnostic: { httpStatus: 502 },
-      cleanup: { providerLeaseId: "paperclip-create-05f81d77", companyId: "company", environmentId: "environment",
+    message: "Daytona sandbox creation failed (HTTP 502); cleanup could not be confirmed for orchestrator-create-05f81d77",
+    data: withEnvelope ? { schema: "orchestrator/environment-creation-cleanup/v1", providerDiagnostic: { httpStatus: 502 },
+      cleanup: { providerLeaseId: "orchestrator-create-05f81d77", companyId: "company", environmentId: "environment",
         attemptId: "05f81d77", accountFingerprint: "a".repeat(64), labels: {} } } : undefined });
   const acquireThroughOrchestrator = async (refusal: unknown) => {
     const orchestrator = environmentRunOrchestrator(db, { environmentRuntime: {
       acquireRunLease: async () => { throw refusal; },
     } as never });
-    return orchestrator.acquireLease({ companyId: randomUUID(), environment: { id: randomUUID(), name: "Paperclip Sandbox", driver: "sandbox" } as never,
+    return orchestrator.acquireLease({ companyId: randomUUID(), environment: { id: randomUUID(), name: "Orchestrator Sandbox", driver: "sandbox" } as never,
       issueId: null, agentId: randomUUID(), heartbeatRunId: randomUUID(), persistedExecutionWorkspace: null,
       executionWorkspaceSettings: null, adapterType: null }).then(() => { throw new Error("expected a refusal"); }, (error: unknown) => error);
   };
@@ -1171,7 +1171,7 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
     const f = await fixture({ runtimeMode: scenario === "retained" ? "native" : "legacy" });
     const refusal = scenario === "message_only" ? daytonaCreate502(false)
       : scenario === "permanent" ? new JsonRpcCallError({ code: -32000, message: "Daytona sandbox creation failed (HTTP 400)",
-        data: { schema: "paperclip/environment-acquire-error/v1", providerDiagnostic: { httpStatus: 400 } } })
+        data: { schema: "orchestrator/environment-acquire-error/v1", providerDiagnostic: { httpStatus: 400 } } })
       : daytonaCreate502();
     const error = await acquireThroughOrchestrator(refusal);
     f.deps.scheduleBoundedRetryForRun.mockResolvedValueOnce({ outcome: "not_scheduled", reason: "Fixture scheduler boundary", issueId: null });
@@ -1363,9 +1363,9 @@ describe.skipIf(!support.supported && !process.env.PAPERCLIP_TEST_DATABASE_URL)(
   it("routes a lease acquisition refused by a stopped provider worker through bounded bootstrap recovery", async () => {
     const f = await fixture();
     const refusal = new PluginWorkerUnavailableError({ pluginId: "plugin-1", workerStatus: null,
-      message: 'Sandbox provider "daytona" is installed via plugin "paperclip.daytona-sandbox-provider", but its worker is not running.' });
+      message: 'Sandbox provider "daytona" is installed via plugin "orchestrator.daytona-sandbox-provider", but its worker is not running.' });
     const wrapped = new EnvironmentRunError("lease_acquire_failed",
-      `Failed to acquire lease for environment "Paperclip Sandbox" (sandbox): ${refusal.message}`, { cause: refusal });
+      `Failed to acquire lease for environment "Orchestrator Sandbox" (sandbox): ${refusal.message}`, { cause: refusal });
     f.deps.scheduleBoundedRetryForRun.mockResolvedValueOnce({ outcome: "not_scheduled", reason: "Fixture scheduler boundary", issueId: null });
     await f.completion.failRunSetup(f.setup(wrapped));
     expect(await read(f.run.id)).toMatchObject({ status: "failed", errorCode: "plugin_worker_unavailable",

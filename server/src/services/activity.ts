@@ -104,11 +104,11 @@ export function activityService(db: Db) {
             then ${heartbeatRuns.resultJson} #>> '{executionCancellation,state}' else 'unknown' end) end,
         'nativeCancellation', case
           when jsonb_typeof(${heartbeatRuns.resultJson} -> 'nativeCancellation') = 'object'
-            and ${heartbeatRuns.resultJson} #>> '{nativeCancellation,schema}' = 'paperclip.native-cancellation.v1'
+            and ${heartbeatRuns.resultJson} #>> '{nativeCancellation,schema}' = 'orchestrator.native-cancellation.v1'
             and ${heartbeatRuns.resultJson} #>> '{nativeCancellation,runId}' = ${heartbeatRuns.id}::text
             and ${heartbeatRuns.resultJson} #>> '{nativeCancellation,companyId}' = ${heartbeatRuns.companyId}::text
             and ${heartbeatRuns.resultJson} #>> '{nativeCancellation,dispatchState}' in ('pending', 'acknowledged')
-          then jsonb_build_object('schema', 'paperclip.native-cancellation.v1',
+          then jsonb_build_object('schema', 'orchestrator.native-cancellation.v1',
             'runId', ${heartbeatRuns.id}, 'companyId', ${heartbeatRuns.companyId},
             'dispatchState', ${heartbeatRuns.resultJson} #>> '{nativeCancellation,dispatchState}') end,
         'configurationIncomplete', case

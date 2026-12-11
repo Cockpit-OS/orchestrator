@@ -16,7 +16,7 @@ export async function withDiscoveryWorkspace(install, callback, filesystem = { m
   const lease = await install.openCommand();
   let root;
   try {
-    root = await filesystem.mkdtemp("/tmp/paperclip-copilot-auth-discovery-");
+    root = await filesystem.mkdtemp("/tmp/orchestrator-copilot-auth-discovery-");
     return await callback(lease, root);
   } finally {
     try { await lease.close(); }
@@ -78,8 +78,8 @@ export async function discoverCopilot(packInput, output, model, token) {
   assert.ok(typeof token === "string" && token.trim() && !token.includes("\0"), "explicit Copilot token required");
   const pack = await realpath(packInput);
   const manifest = JSON.parse(await readFile(join(pack, "provider-pack.json"), "utf8"));
-  process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT = pack;
-  process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST = join(pack, "package.json");
+  process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT = pack;
+  process.env.ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST = join(pack, "package.json");
   const { verifyAcpxProfileInstallation, assertAcpxProfileEnvironment } = await import(pathToFileURL(join(pack, "dist/drivers/acpx/profile-installation.js")));
   const { resolveQualifiedAcpxProfile } = await import(pathToFileURL(join(pack, "dist/drivers/acpx/qualified-profiles.js")));
   const { COPILOT_ACP_CLIENT_CAPABILITIES } = await import(pathToFileURL(join(pack, "dist/drivers/acpx/copilot-events.js")));
@@ -96,9 +96,9 @@ export async function discoverCopilot(packInput, output, model, token) {
       child = lease.spawn([], { cwd: root, env, stdio: "pipe" });
       exitPromise = new Promise(resolve => child.once("close", (code, signal) => resolve({ code, signal })));
       rpc = createDiscoveryRpc(child);
-      const initialized = await rpc.request("initialize", { protocolVersion: 1, clientInfo: { name: "paperclip-authenticated-model-discovery", version: "1" }, clientCapabilities: COPILOT_ACP_CLIENT_CAPABILITIES });
+      const initialized = await rpc.request("initialize", { protocolVersion: 1, clientInfo: { name: "orchestrator-authenticated-model-discovery", version: "1" }, clientCapabilities: COPILOT_ACP_CLIENT_CAPABILITIES });
       const opened = await rpc.request("session/new", { cwd: root, mcpServers: [] });
-      const safe = { schema: "paperclip.copilot-authenticated-discovery/v1", observedAt: new Date().toISOString(), harnessVersion: initialized.agentInfo?.version,
+      const safe = { schema: "orchestrator.copilot-authenticated-discovery/v1", observedAt: new Date().toISOString(), harnessVersion: initialized.agentInfo?.version,
         sourceRevision: manifest.payload.runnerSourceRevision, providerPackDigest: manifest.digest, profileDigest: install.commandDigest,
         agentCapabilities: initialized.agentCapabilities, models: opened.models ?? null, configOptions: opened.configOptions ?? [], promptSent: false,
         promptRequestsSent: 0, inferenceVerified: false, qualification: "pending; metadata discovery only", observedMethods: rpc.observedMethods };

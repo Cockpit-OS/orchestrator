@@ -553,7 +553,7 @@ export function verifyRetainedMaintenanceNoLaunch(
           row.protocolSchemaVersion === 1,
       );
       const receipt = {
-        schema: "paperclip.native_cleanup_event.v1",
+        schema: "orchestrator.native_cleanup_event.v1",
         requestId,
         rawSourceInstanceId: identity.runnerInstanceId,
         rawSourceEventId: raw.sourceEventId,

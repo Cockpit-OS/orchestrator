@@ -33,7 +33,7 @@ import {
   buildRuntimeToolsEnv,
   renderTemplate,
   ensureAbsoluteDirectory,
-  DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE,
+  DEFAULT_ORCHESTRATOR_AGENT_PROMPT_TEMPLATE,
   joinPromptSections,
   selectOrchestratorPromptSections,
   stringifyOrchestratorWakePayload,
@@ -96,7 +96,7 @@ const HERMES_RUNTIME_IDENTITY_TEMPLATE = [
   "- Agent ID: {{agent.id}}",
   "- Company ID: {{agent.companyId}}",
   "- Run ID: {{run.id}}",
-  "- API base: {{paperclipApiUrl}}",
+  "- API base: {{orchestratorApiUrl}}",
 ].join("\n");
 
 // Hermes applies this overlay at each API call, including after compaction,
@@ -104,15 +104,15 @@ const HERMES_RUNTIME_IDENTITY_TEMPLATE = [
 const HERMES_SYSTEM_PROMPT_TEMPLATE = [
   "Orchestrator API guidance:",
   "- Use `curl` from the terminal for Orchestrator API calls; browser/web extraction tools may not reach localhost.",
-  "- Use `$PAPERCLIP_API_URL`, `$PAPERCLIP_API_KEY`, and `$PAPERCLIP_RUN_ID`; do not hard-code local ports or copy secrets into comments.",
+  "- Use `$ORCHESTRATOR_API_URL`, `$ORCHESTRATOR_API_KEY`, and `$ORCHESTRATOR_RUN_ID`; do not hard-code local ports or copy secrets into comments.",
   "- Displayed command logs may redact secrets; rely on environment variables instead of printed token values.",
-  "- Include `-H \"Authorization: Bearer $PAPERCLIP_API_KEY\"` on API requests.",
-  "- Include `-H \"X-Paperclip-Run-Id: $PAPERCLIP_RUN_ID\"` on mutating issue requests.",
+  "- Include `-H \"Authorization: Bearer $ORCHESTRATOR_API_KEY\"` on API requests.",
+  "- Include `-H \"X-Orchestrator-Run-Id: $ORCHESTRATOR_RUN_ID\"` on mutating issue requests.",
   "- For multiline comments or status updates, preserve newlines with `jq --arg` or a heredoc-fed helper rather than hand-escaping JSON.",
   "",
   "Safe multiline update pattern:",
   "```bash",
-  "api=\"${PAPERCLIP_API_URL%/}\"",
+  "api=\"${ORCHESTRATOR_API_URL%/}\"",
   "case \"$api\" in */api) ;; *) api=\"$api/api\" ;; esac",
   "",
   "body=$(cat <<'MD'",
@@ -123,14 +123,14 @@ const HERMES_SYSTEM_PROMPT_TEMPLATE = [
   "MD",
   ")",
   "jq -n --arg status done --arg comment \"$body\" '{status:$status, comment:$comment}' | \\",
-  "  curl -sS -X PATCH \"$api/issues/$PAPERCLIP_TASK_ID\" \\",
-  "    -H \"Authorization: Bearer $PAPERCLIP_API_KEY\" \\",
-  "    -H \"X-Paperclip-Run-Id: $PAPERCLIP_RUN_ID\" \\",
+  "  curl -sS -X PATCH \"$api/issues/$ORCHESTRATOR_TASK_ID\" \\",
+  "    -H \"Authorization: Bearer $ORCHESTRATOR_API_KEY\" \\",
+  "    -H \"X-Orchestrator-Run-Id: $ORCHESTRATOR_RUN_ID\" \\",
   "    -H \"Content-Type: application/json\" \\",
   "    --data-binary @-",
   "```",
   "",
-  DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE,
+  DEFAULT_ORCHESTRATOR_AGENT_PROMPT_TEMPLATE,
 ].join("\n");
 
 function renderConditionalSections(template: string, vars: Record<string, unknown>): string {
@@ -163,13 +163,13 @@ export function buildPrompt(
   const projectName = cfgString(context.projectName) || cfgString(ctx.config?.projectName) || "";
 
   // Build API URL — ensure it has the /api path
-  let paperclipApiUrl =
-    cfgString(config.paperclipApiUrl) ||
-    process.env.PAPERCLIP_API_URL ||
+  let orchestratorApiUrl =
+    cfgString(config.orchestratorApiUrl) ||
+    process.env.ORCHESTRATOR_API_URL ||
     "http://127.0.0.1:3100/api";
   // Ensure /api suffix
-  if (!paperclipApiUrl.endsWith("/api")) {
-    paperclipApiUrl = paperclipApiUrl.replace(/\/+$/, "") + "/api";
+  if (!orchestratorApiUrl.endsWith("/api")) {
+    orchestratorApiUrl = orchestratorApiUrl.replace(/\/+$/, "") + "/api";
   }
 
   const { taskContextNote: taskContextMarkdown, wakePrompt } = selectOrchestratorPromptSections(context, {
@@ -178,8 +178,8 @@ export function buildPrompt(
   });
   // Keep the historical variable available to custom templates. Automatic
   // assembly uses the ownership-aware assignment variant below.
-  const orchestratorTaskMarkdown = cfgString(context.paperclipTaskMarkdown)?.trim() || "";
-  const sessionHandoffMarkdown = cfgString(context.paperclipSessionHandoffMarkdown)?.trim() || "";
+  const orchestratorTaskMarkdown = cfgString(context.orchestratorTaskMarkdown)?.trim() || "";
+  const sessionHandoffMarkdown = cfgString(context.orchestratorSessionHandoffMarkdown)?.trim() || "";
   const wakePayloadJson = stringifyOrchestratorWakePayload(context.paperclipWake) || "";
 
   const vars: Record<string, unknown> = {
@@ -198,15 +198,15 @@ export function buildPrompt(
     commentId,
     wakeReason,
     projectName,
-    paperclipApiUrl,
-    paperclipWakePrompt: wakePrompt,
-    paperclipTaskMarkdown: orchestratorTaskMarkdown,
+    orchestratorApiUrl,
+    orchestratorWakePrompt: wakePrompt,
+    orchestratorTaskMarkdown: orchestratorTaskMarkdown,
     taskContext: orchestratorTaskMarkdown,
     taskContextMarkdown,
-    paperclipWakeJson: wakePayloadJson,
+    orchestratorWakeJson: wakePayloadJson,
     wakePayloadJson,
-    paperclipApiKeyEnv: "PAPERCLIP_API_KEY",
-    paperclipRunIdEnv: "PAPERCLIP_RUN_ID",
+    orchestratorApiKeyEnv: "ORCHESTRATOR_API_KEY",
+    orchestratorRunIdEnv: "ORCHESTRATOR_RUN_ID",
   };
 
   const rendered = template && !isOrchestratorRecoveryWakePayload(context.paperclipWake)
@@ -257,7 +257,7 @@ function cleanResponse(raw: string): string {
     .filter((line) => {
       const t = line.trim();
       if (!t) return true; // keep blank lines for paragraph separation
-      if (t.startsWith("[tool]") || t.startsWith("[hermes]") || t.startsWith("[paperclip]")) return false;
+      if (t.startsWith("[tool]") || t.startsWith("[hermes]") || t.startsWith("[orchestrator]")) return false;
       if (t.startsWith("session_id:")) return false;
       if (/^\[\d{4}-\d{2}-\d{2}T/.test(t)) return false;
       if (/^\[done\]\s*┊/.test(t)) return false;
@@ -365,7 +365,7 @@ export async function execute(
   // The server adds this runtime inventory at the run boundary. Requiring the
   // marker avoids touching a developer's real Hermes home in direct unit or
   // library calls that did not opt into Orchestrator runtime skills.
-  if (Object.prototype.hasOwnProperty.call(config, "paperclipRuntimeSkills")) {
+  if (Object.prototype.hasOwnProperty.call(config, "orchestratorRuntimeSkills")) {
     try {
       const selectedSkills = await reconcileHermesOrchestratorSkills(config);
       if (selectedSkills.length > 0) {
@@ -442,10 +442,10 @@ export async function execute(
   // ── Build prompt ───────────────────────────────────────────────────────
   const userEnvForPrompt = config.env as Record<string, unknown> | undefined;
   const promptConfig: Record<string, unknown> = { ...config };
-  if (!cfgString(promptConfig.paperclipApiUrl) && userEnvForPrompt && typeof userEnvForPrompt === "object") {
-    const configuredOrchestratorApiUrl = cfgEnvString(userEnvForPrompt.PAPERCLIP_API_URL);
+  if (!cfgString(promptConfig.orchestratorApiUrl) && userEnvForPrompt && typeof userEnvForPrompt === "object") {
+    const configuredOrchestratorApiUrl = cfgEnvString(userEnvForPrompt.ORCHESTRATOR_API_URL);
     if (configuredOrchestratorApiUrl) {
-      promptConfig.paperclipApiUrl = configuredOrchestratorApiUrl;
+      promptConfig.orchestratorApiUrl = configuredOrchestratorApiUrl;
     }
   }
 
@@ -515,23 +515,23 @@ export async function execute(
     }),
   ]);
 
-  if (ctx.runId) env.PAPERCLIP_RUN_ID = ctx.runId;
+  if (ctx.runId) env.ORCHESTRATOR_RUN_ID = ctx.runId;
 
-  // PAPERCLIP_API_KEY is never accepted from config — the harness-minted run
+  // ORCHESTRATOR_API_KEY is never accepted from config — the harness-minted run
   // token is the only source of Orchestrator API identity.
-  delete env.PAPERCLIP_API_KEY;
+  delete env.ORCHESTRATOR_API_KEY;
   // Wake context travels in the prompt; drop both inherited and configured copies.
-  delete env.PAPERCLIP_WAKE_PAYLOAD_JSON;
-  if ((ctx as any).authToken) env.PAPERCLIP_API_KEY = (ctx as any).authToken;
+  delete env.ORCHESTRATOR_WAKE_PAYLOAD_JSON;
+  if ((ctx as any).authToken) env.ORCHESTRATOR_API_KEY = (ctx as any).authToken;
 
   // BUG FIX: Read task context from ctx.context (wake context), not ctx.config (adapter config)
   const ctxContext = (ctx as any).context || {};
   const envTaskId = cfgString(ctxContext.taskId) || cfgString(ctxContext.issueId) || cfgString(ctx.config?.taskId);
-  if (envTaskId) env.PAPERCLIP_TASK_ID = envTaskId;
+  if (envTaskId) env.ORCHESTRATOR_TASK_ID = envTaskId;
   const envWakeReason = cfgString(ctxContext.wakeReason) || cfgString(ctx.config?.wakeReason);
-  if (envWakeReason) env.PAPERCLIP_WAKE_REASON = envWakeReason;
+  if (envWakeReason) env.ORCHESTRATOR_WAKE_REASON = envWakeReason;
   const envCommentId = cfgString(ctxContext.commentId) || cfgString(ctxContext.wakeCommentId) || cfgString(ctx.config?.commentId);
-  if (envCommentId) env.PAPERCLIP_WAKE_COMMENT_ID = envCommentId;
+  if (envCommentId) env.ORCHESTRATOR_WAKE_COMMENT_ID = envCommentId;
 
   // ── Resolve working directory ──────────────────────────────────────────
   const workspace = ctx.context?.paperclipWorkspace;

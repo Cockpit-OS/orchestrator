@@ -47,7 +47,7 @@ export async function settleSupersededNativeWorkspaceFinalizations(db: Db, input
     if (metadata.uncertain === true || metadata.uncertain === "true" || metadata.saveWork != null) continue;
     const now = new Date();
     const provenance = {
-      schema: "paperclip.native-workspace-finalization-supersession.v1",
+      schema: "orchestrator.native-workspace-finalization-supersession.v1",
       reason: SUPERSEDED_NATIVE_FINALIZATION_REASON,
       proof: "native_workspace_finalization_ownership",
       previousStatus: candidate.status,

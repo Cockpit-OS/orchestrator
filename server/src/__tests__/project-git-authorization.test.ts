@@ -22,7 +22,7 @@ vi.mock("../services/github-fetch.js", async importOriginal => ({
   ...await importOriginal<typeof import("../services/github-fetch.js")>(),
   ghFetch: vi.fn(async () => new Response(null, { status: 404 })),
 }));
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_PROJECT_GIT_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_PROJECT_GIT_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("explicit project Git authorization", () => {
   let db: ReturnType<typeof createDb>, database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
@@ -133,11 +133,11 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     it("rechecks current Cloud owner elevation for consent on another user's private project", async () => {
       const f = await projectAuthorizationFixture();
       await db.update(projects).set({ visibility: "private", privacyOwnerUserId: "B" }).where(eq(projects.id, f.project.id));
-      vi.stubEnv("PAPERCLIP_CLOUD_TENANT_SERVER_TOKEN", "fixture-tenant-token");
-      vi.stubEnv("PAPERCLIP_CLOUD_API_ORIGIN", "https://cloud.example.invalid");
-      vi.stubEnv("PAPERCLIP_CLOUD_STACK_ID", "fixture-stack");
-      vi.stubEnv("PAPERCLIP_STACK_SLUG", "fixture-stack");
-      const managed = (enabled: boolean) => vi.stubEnv("PAPERCLIP_MANAGED_CONFIG", JSON.stringify({
+      vi.stubEnv("ORCHESTRATOR_CLOUD_TENANT_SERVER_TOKEN", "fixture-tenant-token");
+      vi.stubEnv("ORCHESTRATOR_CLOUD_API_ORIGIN", "https://cloud.example.invalid");
+      vi.stubEnv("ORCHESTRATOR_CLOUD_STACK_ID", "fixture-stack");
+      vi.stubEnv("ORCHESTRATOR_STACK_SLUG", "fixture-stack");
+      const managed = (enabled: boolean) => vi.stubEnv("ORCHESTRATOR_MANAGED_CONFIG", JSON.stringify({
         v: 1, mode: "cloud", catalogVersion: "test", features: { enableOwnerInstanceAdmin: enabled }, plugins: { autoInstall: [] },
       }));
       const portfolio = (role = "owner", stackSlug = "fixture-stack") => Response.json({ stacks: [{ stackSlug, role, isCurrent: true }] });
@@ -153,7 +153,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
         const cleanup = { ...f.scope, workspaceId: f.workspace.id, operation: "remove" as const };
         expect(await f.service.resolve(f.request, cleanup)).toBe("test-token-A");
         expect(fetch).toHaveBeenCalledWith(new URL("https://cloud.example.invalid/v1/tenant/portfolio"), expect.objectContaining({
-          headers: expect.objectContaining({ "x-paperclip-cloud-user-id": "A", "x-paperclip-cloud-stack-id": "fixture-stack" }),
+          headers: expect.objectContaining({ "x-orchestrator-cloud-user-id": "A", "x-orchestrator-cloud-stack-id": "fixture-stack" }),
         }));
         // Stale local roles must never replace current Cloud authority.
         await db.insert(instanceUserRoles).values({ userId: "A", role: "instance_admin" });
@@ -342,7 +342,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
       await db.update(projects).set({ visibility: "private" })
         .where(eq(projects.id, privateProject === "task" ? taskProject.id : f.project.id));
       vault.resolveUserSecretValue.mockClear();
-      vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+      vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
       try {
         await expect(f.service.resolve(f.request, { ...f.scope, runId: f.input.runId, agentId: f.input.agentId })).rejects.toThrow();
         expect(vault.resolveUserSecretValue).not.toHaveBeenCalled();

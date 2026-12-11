@@ -13,7 +13,7 @@ export async function notifyEnvironmentCleanup(transaction: object, scope?: Envi
   if (scope && (scope.runId || scope.leaseId) && typeof (transaction as Db).select === "function") {
     // A stopped/released allocation can still owe shutdown workspace preservation.
     // Its peer's owning release must reactivate that exact marker as well.
-    const pendingShutdown = sql<boolean>`${environmentLeases.metadata}#>>'{legacyShutdownWorkspaceSettlement,schema}' = 'paperclip.legacy-shutdown-workspace-settlement.v1'
+    const pendingShutdown = sql<boolean>`${environmentLeases.metadata}#>>'{legacyShutdownWorkspaceSettlement,schema}' = 'orchestrator.legacy-shutdown-workspace-settlement.v1'
       and ${environmentLeases.metadata}#>>'{legacyShutdownWorkspaceSettlement,state}' = 'pending'
       and ${environmentLeases.metadata}#>>'{legacyShutdownWorkspaceSettlement,runId}' = ${environmentLeases.heartbeatRunId}::text`;
     const peers = await (transaction as Db).select({ id: environmentLeases.id, companyId: environmentLeases.companyId,

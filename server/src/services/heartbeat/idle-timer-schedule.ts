@@ -8,8 +8,8 @@ import { idleDeadlineRowLimit, isFutureIdleDeadline, type IdleDeadlineSnapshot }
 
 export async function readIdleAgentTimerSchedule(tx: Pick<Db, "select">, now: number,
   env: Record<string, string | undefined> = process.env, checkBudget: () => void = () => {}): Promise<IdleDeadlineSnapshot> {
-  const flags = [env.HEARTBEAT_SCHEDULER_ENABLED, env.PAPERCLIP_IN_WORKTREE,
-    env.PAPERCLIP_DATABASE_RESTORE_IN_PROGRESS, env.PAPERCLIP_RESTORE_IN_PROGRESS];
+  const flags = [env.HEARTBEAT_SCHEDULER_ENABLED, env.ORCHESTRATOR_IN_WORKTREE,
+    env.ORCHESTRATOR_DATABASE_RESTORE_IN_PROGRESS, env.ORCHESTRATOR_RESTORE_IN_PROGRESS];
   const state: unknown[] = [flags];
   const blocked = () => ({ blocked: true, state, deadlines: [] });
   if (flags[0] === "false" || flags.slice(1).some(v => ["true", "1", "yes", "on"].includes(v ?? ""))) return blocked();

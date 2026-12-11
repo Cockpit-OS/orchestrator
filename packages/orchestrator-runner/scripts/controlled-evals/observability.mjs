@@ -18,16 +18,16 @@ const policyFor = (manifest, attempt, identity, deadlineAt, native) => ({ projec
   expectedParent: native ? costRuntime.exportBraintrustAttemptParent(identity) : `project_id:${identity.projectId}` });
 function rootTrace(manifest, attempt, identity, startedAt, finishedAt, cleanupVerified, failure) {
   const attributes = {
-    'paperclip.eval.family': 'runner_protocol', 'paperclip.eval.campaign_id': manifest.campaignId,
-    'paperclip.eval.execution_id': attempt.executionId, 'paperclip.eval.attempt_id': attempt.attemptId,
-    'paperclip.eval.source_revision': manifest.sourceRevision, 'paperclip.eval.definitions_revision': manifest.definitionsRevision,
-    'paperclip.eval.request_sha256': attempt.requestSha256, 'paperclip.eval.provider': attempt.provider,
-    'paperclip.eval.profile': attempt.acpxAgent ?? attempt.provider, 'paperclip.eval.model': attempt.model,
-    'paperclip.eval.controller_status_before_root_export': failure ? 'incomplete' : 'closed',
-    'paperclip.eval.cleanup_verified': String(cleanupVerified), 'paperclip.eval.feedback_persistence': 'unavailable_mock_control_plane',
-    'paperclip.eval.grading': 'retained_artifact_separate',
+    'orchestrator.eval.family': 'runner_protocol', 'orchestrator.eval.campaign_id': manifest.campaignId,
+    'orchestrator.eval.execution_id': attempt.executionId, 'orchestrator.eval.attempt_id': attempt.attemptId,
+    'orchestrator.eval.source_revision': manifest.sourceRevision, 'orchestrator.eval.definitions_revision': manifest.definitionsRevision,
+    'orchestrator.eval.request_sha256': attempt.requestSha256, 'orchestrator.eval.provider': attempt.provider,
+    'orchestrator.eval.profile': attempt.acpxAgent ?? attempt.provider, 'orchestrator.eval.model': attempt.model,
+    'orchestrator.eval.controller_status_before_root_export': failure ? 'incomplete' : 'closed',
+    'orchestrator.eval.cleanup_verified': String(cleanupVerified), 'orchestrator.eval.feedback_persistence': 'unavailable_mock_control_plane',
+    'orchestrator.eval.grading': 'retained_artifact_separate',
   };
-  return { resourceSpans: [{ resource: { attributes: [{ key: 'service.name', value: { stringValue: 'paperclip-runner-evals' } }] },
+  return { resourceSpans: [{ resource: { attributes: [{ key: 'service.name', value: { stringValue: 'orchestrator-runner-evals' } }] },
     scopeSpans: [{ scope: { name: 'paperclip.runner-eval-controller', version: '1' }, spans: [{ traceId: identity.traceId, spanId: identity.spanId,
       name: 'paperclip.runner.eval.attempt', kind: 1, startTimeUnixNano: String(BigInt(Date.parse(startedAt)) * 1_000_000n),
       endTimeUnixNano: String(BigInt(Date.parse(finishedAt)) * 1_000_000n),
@@ -52,7 +52,7 @@ export async function startControlledObservability({ manifest, attempt, request,
       receiptPath: join(root, 'otlp-controller.jsonl'), transport });
     signal?.addEventListener('abort', onAbort, { once: true });
     signal?.throwIfAborted();
-    const descriptor = { schema: 'paperclip.runner-eval.observability/v1', campaignId: manifest.campaignId, executionId: attempt.executionId,
+    const descriptor = { schema: 'orchestrator.runner-eval.observability/v1', campaignId: manifest.campaignId, executionId: attempt.executionId,
       attemptId: attempt.attemptId, ...identity, baseUrl: native.baseUrl, launch: launchFor(manifest, request, identity, native.baseUrl) };
     const raw = JSON.stringify(descriptor) + '\n';
     const descriptorPath = join(root, 'observability.json');
@@ -92,7 +92,7 @@ export async function inspectControlledObservability({ manifest, attempt, reques
   const identity = { projectId: descriptor.projectId, traceId: descriptor.traceId, spanId: descriptor.spanId };
   if (!/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}\/otel$/.test(descriptor.baseUrl) || Number(new URL(descriptor.baseUrl).port) > 65535
       || descriptor.projectId !== manifest.observability.projectId || canonical(descriptor) !== canonical({
-        schema: 'paperclip.runner-eval.observability/v1', campaignId: manifest.campaignId, executionId: attempt.executionId, attemptId: attempt.attemptId,
+        schema: 'orchestrator.runner-eval.observability/v1', campaignId: manifest.campaignId, executionId: attempt.executionId, attemptId: attempt.attemptId,
         ...identity, baseUrl: descriptor.baseUrl, launch: launchFor(manifest, request, identity, descriptor.baseUrl) })
       || canonical(artifact?.nativeObservability) !== canonical(nativeEvidence(identity, sha256(descriptorBytes)))) throw new Error('Native observability identity or configuration mismatch');
   const bytes = { native: await readEvidence('otlp-native.jsonl'), controller: await readEvidence('otlp-controller.jsonl'), root: await readEvidence('otlp-root.json') };

@@ -356,7 +356,7 @@ promotion remains held until twenty distinct cases and physical resource and key
 closure are verified.
 Afterward build the normal four-platform daemon and eighteen-package distribution,
 verify ordinary installed local setup, and deploy the exact qualified revision
-only to `kimi.test.paperclip.app` for normal configuration, assigned-skill, CSV
+only to `kimi.test.orchestrator.app` for normal configuration, assigned-skill, CSV
 download and persistence checks. Those installation and hosted journeys remain
 required. Production, fleet defaults, stable publication and GitHub merge remain
 outside this handoff.
@@ -494,7 +494,7 @@ pass independent audit before the remaining nine remote and ten local cells.
 After all twenty cells pass, promote ordinary admission in a separate reviewable
 qualification PR, build the normal four-platform daemon/public-package set, and
 verify the installed local UI. Then deploy the exact qualified revision only to
-the user-approved isolated `kimi.test.paperclip.app` test workspace and drive the
+the user-approved isolated `kimi.test.orchestrator.app` test workspace and drive the
 ordinary hosted configuration, assigned-skill, artifact and persistence journey.
 Production, fleet defaults, stable publication and GitHub merge remain outside
 this handoff.
@@ -701,7 +701,7 @@ content identity is `4560ebf62a9640e43aff893b1a6dd497746eeb2787732818b62acd911cd
 Create/load instruction acknowledgments and bounded EOF passed without prompts or
 credentials. Local collection verified the full archive, source, profile,
 closure, pack and daemon hashes. Its published immutable reference is
-`public.ecr.aws/q2k8x0v0/paperclip/kimi-qualification-eed3@sha256:bad9994dadf1a55743dabed3cd3f785210131938d4407c8b0ca92a30a922c177`.
+`public.ecr.aws/q2k8x0v0/orchestrator/kimi-qualification-eed3@sha256:bad9994dadf1a55743dabed3cd3f785210131938d4407c8b0ca92a30a922c177`.
 A real credential-free Daytona import/native smoke passed in 122.4 seconds on
 Linux x64 with 4 CPU, 4 GiB memory and 10 GiB disk, then its exact sandbox was
 deleted and checked404. It verified native create/load/model/instruction/EOF
@@ -710,7 +710,7 @@ build failures are retained; the rejected IAM expansion
 was never applied and no operator/provider token was sent to CodeBuild.
 
 The user additionally requested hosted verification and confirmed an isolated
-workspace at `https://kimi.test.paperclip.app`. It was created through the normal
+workspace at `https://kimi.test.orchestrator.app`. It was created through the normal
 Cloud UI under the existing authorized owner; the shared QA identity lease was
 left untouched. It is active and empty on verified Core
 `f8484a9f8d1f68e9534fee4f29e00e716dc680f4`, distribution `cloud-40777791731-1`,
@@ -767,7 +767,7 @@ it is not applied and does not count as qualification.
   subscribed. Those failures remain failures; no cost counters were available.
 - The first entitled turn completed native execution and called the exact MCP
   echo with the instruction-only nonce. Its smoke observer incorrectly expected
-  `paperclip_echo` at a handler that receives canonical `echo`. Native arguments,
+  `orchestrator_echo` at a handler that receives canonical `echo`. Native arguments,
   MCP receiver error, and terminal completion establish a grading/observer failure,
   not a successful tool round trip. The corrected observer then passed a real
   authenticated semantic echo, native terminal completion, and physical cleanup.
@@ -942,7 +942,7 @@ the operation without retaining SDK text. Canonical focused verification passed
 223 tests with one existing Linux-only skip on Mac, plus the full fixture
 TypeScript check. Native runtime bytes and model/callback limits were unchanged.
 Profile 17 public-package installation and the actual hosted walkthrough on
-`kimi.test.paperclip.app` remain separate delivery gates; this section does not
+`kimi.test.orchestrator.app` remain separate delivery gates; this section does not
 claim either has passed.
 
 The cleanup fixture now uses one absolute Kimi deadline at the original test

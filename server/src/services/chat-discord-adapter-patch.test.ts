@@ -1125,7 +1125,7 @@ describe("Orchestrator Discord adapter patch", () => {
       files: [
         {
           data: Buffer.from(source, "utf8"),
-          filename: "paperclip-response.md",
+          filename: "orchestrator-response.md",
           mimeType: "text/markdown; charset=utf-8",
         },
       ],
@@ -1139,7 +1139,7 @@ describe("Orchestrator Discord adapter patch", () => {
     ).toEqual({ content: "Complete response attached." });
     const file = capturedBody!.get("files[0]");
     expect(file).toBeInstanceOf(File);
-    expect((file as File).name).toBe("paperclip-response.md");
+    expect((file as File).name).toBe("orchestrator-response.md");
     expect(await (file as File).text()).toBe(source);
   });
 
@@ -1243,7 +1243,7 @@ describe("Orchestrator Discord adapter patch", () => {
     );
   });
 
-  it("does not acknowledge an action that Paperclip durably rejects", async () => {
+  it("does not acknowledge an action that Orchestrator durably rejects", async () => {
     const { adapter, chat, client, handlers, logger } = harness();
     chat.handleActionEvent.mockRejectedValueOnce(
       Object.assign(new Error("action rejected"), {

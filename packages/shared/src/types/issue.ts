@@ -1369,7 +1369,7 @@ export interface AskUserQuestionsQuestion {
 /**
  * Provider-neutral presentation retained when a live harness question has to
  * fall back to the durable issue interaction lifecycle. This intentionally
- * mirrors `paperclip.question_set.v1` without making the shared package depend
+ * mirrors `orchestrator.question_set.v1` without making the shared package depend
  * on a particular runner implementation.
  */
 export interface OrchestratorQuestionSetOption {
@@ -1405,7 +1405,7 @@ export interface OrchestratorQuestionSetQuestion {
 }
 
 export interface OrchestratorQuestionSetPayload {
-  schema: "paperclip.question_set.v1";
+  schema: "orchestrator.question_set.v1";
   title?: string;
   description?: string;
   submitLabel?: string;

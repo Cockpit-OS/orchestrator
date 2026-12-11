@@ -34,9 +34,9 @@ it.each([false, true])("commits idle account switches and close refreshes before
     onCredentialsUpdated,
   });
   const driver = new CodexAppServerDriver({
-    taskEnvelope: { schema: "paperclip.skillless_task.v1", objective: "Observe credential delivery.",
+    taskEnvelope: { schema: "orchestrator.skillless_task.v1", objective: "Observe credential delivery.",
       completionContract: { revision: "test-v1", criteria: [{ id: "done", requirement: "Done." }] },
-      constraints: [], expectedResultSchema: "paperclip.run_result.v1" },
+      constraints: [], expectedResultSchema: "orchestrator.run_result.v1" },
     approvalPolicy: "never", includeCollaborationModeInstructions: false,
     transportFactory: () => bundle.transport,
   });

@@ -16,13 +16,13 @@ Usage:
   orchestrator-task.mjs update-status --issue <id|identifier> --status <status> [--comment <text>|--comment-file <path|->]
 
 Environment:
-  PAPERCLIP_API_URL    Orchestrator base URL, with or without /api.
-  PAPERCLIP_BRIDGE_API_KEY
+  ORCHESTRATOR_API_URL    Orchestrator base URL, with or without /api.
+  ORCHESTRATOR_BRIDGE_API_KEY
                        Task-bridge Orchestrator API key with kind=task_bridge scope.
-  PAPERCLIP_API_KEY    Fallback bridge key env var. Do not use a full agent key.
-  PAPERCLIP_COMPANY_ID Optional company id override.
-  PAPERCLIP_AGENT_ID   Optional agent id override.
-  PAPERCLIP_RUN_ID     Optional run id for X-Orchestrator-Run-Id on mutations.
+  ORCHESTRATOR_API_KEY    Fallback bridge key env var. Do not use a full agent key.
+  ORCHESTRATOR_COMPANY_ID Optional company id override.
+  ORCHESTRATOR_AGENT_ID   Optional agent id override.
+  ORCHESTRATOR_RUN_ID     Optional run id for X-Orchestrator-Run-Id on mutations.
 
 create-task options:
   --assignee-agent-id <uuid|self>  Assign to an agent. Defaults to self.
@@ -96,21 +96,21 @@ function boolFlag(args, name) {
 
 function normalizeApiBaseUrl(raw) {
   if (!raw || typeof raw !== "string" || raw.trim().length === 0) {
-    throw new UsageError("PAPERCLIP_API_URL is required");
+    throw new UsageError("ORCHESTRATOR_API_URL is required");
   }
   const trimmed = raw.trim().replace(/\/+$/, "");
   return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
 }
 
 function getConfig() {
-  const apiKey = process.env.PAPERCLIP_BRIDGE_API_KEY?.trim() || process.env.PAPERCLIP_API_KEY?.trim();
-  if (!apiKey) throw new UsageError("PAPERCLIP_BRIDGE_API_KEY is required");
+  const apiKey = process.env.ORCHESTRATOR_BRIDGE_API_KEY?.trim() || process.env.ORCHESTRATOR_API_KEY?.trim();
+  if (!apiKey) throw new UsageError("ORCHESTRATOR_BRIDGE_API_KEY is required");
   return {
-    apiBaseUrl: normalizeApiBaseUrl(process.env.PAPERCLIP_API_URL),
+    apiBaseUrl: normalizeApiBaseUrl(process.env.ORCHESTRATOR_API_URL),
     apiKey,
-    runId: process.env.PAPERCLIP_RUN_ID?.trim() || null,
-    companyId: process.env.PAPERCLIP_COMPANY_ID?.trim() || null,
-    agentId: process.env.PAPERCLIP_AGENT_ID?.trim() || null,
+    runId: process.env.ORCHESTRATOR_RUN_ID?.trim() || null,
+    companyId: process.env.ORCHESTRATOR_COMPANY_ID?.trim() || null,
+    agentId: process.env.ORCHESTRATOR_AGENT_ID?.trim() || null,
   };
 }
 

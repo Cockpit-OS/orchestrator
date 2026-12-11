@@ -72,7 +72,7 @@ import { commitNativeStatusDecision } from "./status-decision-committer.js";
 import { NATIVE_STATUS_ARBITER_POLICY_VERSION, type NativeStatusDecision } from "./status-arbiter.js";
 import { DELIVERY_QUEUES, subscribeDeliveryWork } from "../delivery-work-notifications.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_FINALIZER_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_NATIVE_FINALIZER_TEST_DATABASE_URL");
 const embeddedPostgresSupport = external ? { supported: true, reason: undefined } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
@@ -130,7 +130,7 @@ describeEmbeddedPostgres("native run finalizer / status decision committer — a
       companyId,
       issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "telemetry-v1",
       risk: "standard",
       completionAuthority: "server_arbiter",
@@ -327,7 +327,7 @@ describeEmbeddedPostgres("native run finalizer / status decision committer — a
       runnerProfileJson: { sessionCheckpoint: { retainedEvidence: "keep" } },
       resultJson: {
         recoveredExecutionFailure: {
-          schema: "paperclip.recovered_execution_failure.v1",
+          schema: "orchestrator.recovered_execution_failure.v1",
           errorCode: "adapter_failed",
           error: "provider_transport_failed: retained cleanup evidence",
         },
@@ -990,7 +990,7 @@ describeEmbeddedPostgres("native run finalizer / status decision committer — a
     const originalResults = await db.select().from(nativeRunResults).where(eq(nativeRunResults.runId, fixture.runId));
     await db.update(nativeRunFinalizations).set({ phase: "terminal_failure", failureCode: "native_workspace_sync_out_unsafe_archive" }).where(eq(nativeRunFinalizations.runId, fixture.runId));
     await db.update(heartbeatRuns).set({ status: "failed", nativePhase: "terminal_failure", errorCode: "native_workspace_sync_out_unsafe_archive",
-      runnerProfileJson: { nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v1", state: "prepared",
+      runnerProfileJson: { nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v1", state: "prepared",
         descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
         workspaceId: randomUUID(), leaseId: randomUUID(), providerLeaseId: "missing-old-sandbox", remoteCwd: "/work", resourceDisposition: "destroy" } },
     }).where(eq(heartbeatRuns.id, fixture.runId));

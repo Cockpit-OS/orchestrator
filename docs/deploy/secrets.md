@@ -49,10 +49,10 @@ can be human-readable; the binding key is what the agent process receives.
 
 Project env applies to every issue run in that project. When a project env key
 matches an agent env key, the project value wins before Orchestrator injects its
-own `PAPERCLIP_*` runtime variables.
+own `ORCHESTRATOR_*` runtime variables.
 
 Separately from env bindings, the **server itself** consumes a company secret
-named `GITHUB_TOKEN`, `GH_TOKEN`, or `PAPERCLIP_GITHUB_TOKEN` (by name, no
+named `GITHUB_TOKEN`, `GH_TOKEN`, or `ORCHESTRATOR_GITHUB_TOKEN` (by name, no
 binding needed) to authenticate server-side git operations — cloning private
 GitHub repos for repo-only project workspaces and refreshing worktree base
 refs. See
@@ -129,7 +129,7 @@ plaintext secret values.
 Recommended external ref shape for operator-owned AWS paths:
 
 ```text
-paperclip-ext/{environment}/{company-id}/user-secrets/{definition-key}/{opaque-owner-id}
+orchestrator-ext/{environment}/{company-id}/user-secrets/{definition-key}/{opaque-owner-id}
 ```
 
 Guidance:
@@ -171,12 +171,12 @@ what IAM allows if another code path is introduced outside Orchestrator.
 Secrets are encrypted with a local master key stored at:
 
 ```
-~/.paperclip/instances/default/secrets/master.key
+~/.orchestrator/instances/default/secrets/master.key
 ```
 
 This key is auto-created during onboarding. The key never leaves your machine.
 Orchestrator best-effort enforces `0600` permissions when it creates or loads the
-key file. `paperclipai doctor` and the provider health API warn when the file is
+key file. `cockpit-orchestrator doctor` and the provider health API warn when the file is
 readable by group or other users.
 
 Back up the key file together with database backups. A database backup without
@@ -190,42 +190,42 @@ metadata is not enough to restore named secret versions.
 Onboarding writes default secrets config:
 
 ```sh
-pnpm paperclipai onboard
+pnpm cockpit-orchestrator onboard
 ```
 
 Update secrets settings:
 
 ```sh
-pnpm paperclipai configure --section secrets
+pnpm cockpit-orchestrator configure --section secrets
 ```
 
 Validate secrets config:
 
 ```sh
-pnpm paperclipai doctor
-npx paperclipai secrets doctor --company-id <company-id>
+pnpm cockpit-orchestrator doctor
+npx cockpit-orchestrator secrets doctor --company-id <company-id>
 ```
 
 ### Environment Overrides
 
 | Variable | Description |
 |----------|-------------|
-| `PAPERCLIP_SECRETS_MASTER_KEY` | 32-byte key as base64, hex, or raw string |
-| `PAPERCLIP_SECRETS_MASTER_KEY_FILE` | Custom key file path |
-| `PAPERCLIP_SECRETS_STRICT_MODE` | Set to `true` to enforce secret refs |
+| `ORCHESTRATOR_SECRETS_MASTER_KEY` | 32-byte key as base64, hex, or raw string |
+| `ORCHESTRATOR_SECRETS_MASTER_KEY_FILE` | Custom key file path |
+| `ORCHESTRATOR_SECRETS_STRICT_MODE` | Set to `true` to enforce secret refs |
 
 ## Strict Mode
 
 When strict mode is enabled, sensitive env keys (matching `*_API_KEY`, `*_TOKEN`, `*_SECRET`) must use secret references instead of inline plain values.
 
 ```sh
-PAPERCLIP_SECRETS_STRICT_MODE=true
+ORCHESTRATOR_SECRETS_STRICT_MODE=true
 ```
 
 Recommended for any deployment beyond local trusted.
 
 Authenticated deployments default strict mode on unless explicitly overridden by
-configuration or `PAPERCLIP_SECRETS_STRICT_MODE=false`.
+configuration or `ORCHESTRATOR_SECRETS_STRICT_MODE=false`.
 
 ## External References
 
@@ -239,7 +239,7 @@ reference metadata, but runtime resolution requires provider configuration in th
 deployment. Their provider health check reports this as a warning until
 configured.
 
-For hosted Paperclip Cloud on AWS, see the AWS Secrets Manager operational
+For hosted Orchestrator Cloud on AWS, see the AWS Secrets Manager operational
 contract — required env vars, IAM/KMS scoping, naming and tag conventions, and
 backup/rotation/incident runbooks — in `doc/SECRETS-AWS-PROVIDER.md`.
 
@@ -352,7 +352,7 @@ key file is backed up alongside the database.
 **AWS Secrets Manager vaults** read the per-vault `region`, `namespace`,
 `secretNamePrefix`, `kmsKeyId`, `ownerTag`, and `environmentTag` to route
 managed writes and external-reference reads. The vault config supplements (and
-can override) the deployment-level `PAPERCLIP_SECRETS_AWS_*` env. Bootstrap
+can override) the deployment-level `ORCHESTRATOR_SECRETS_AWS_*` env. Bootstrap
 credentials still come from the AWS SDK default credential chain — see
 `doc/SECRETS-AWS-PROVIDER.md` for the full IAM and KMS contract.
 
@@ -458,8 +458,8 @@ The AWS Secrets Manager provider cannot bootstrap itself from Orchestrator
 create or resolve AWS-backed company secrets, regardless of whether you use the
 deployment-level default or a per-company vault.
 
-For Paperclip Cloud, provision the server runtime IAM role/workload identity,
-KMS key, deployment prefix, and non-secret `PAPERCLIP_SECRETS_AWS_*` environment
+For Orchestrator Cloud, provision the server runtime IAM role/workload identity,
+KMS key, deployment prefix, and non-secret `ORCHESTRATOR_SECRETS_AWS_*` environment
 configuration before enabling AWS-backed secrets in the board UI. For
 self-hosted and local runs, use the AWS SDK default credential chain: instance
 profile, ECS task role, EKS IRSA/OIDC web identity, AWS SSO/shared config via
@@ -475,8 +475,8 @@ store.
 If you have existing agents with inline API keys in their config, migrate them to encrypted secret refs:
 
 ```sh
-npx paperclipai secrets migrate-inline-env --company-id <company-id>
-npx paperclipai secrets migrate-inline-env --company-id <company-id> --apply
+npx cockpit-orchestrator secrets migrate-inline-env --company-id <company-id>
+npx cockpit-orchestrator secrets migrate-inline-env --company-id <company-id> --apply
 
 # low-level script for direct database maintenance
 pnpm secrets:migrate-inline-env         # dry run
@@ -493,7 +493,7 @@ Company exports include only environment declarations. They do not include
 secret IDs, provider references, encrypted material, or plaintext values.
 
 ```sh
-npx paperclipai secrets declarations --company-id <company-id> --kind secret
+npx cockpit-orchestrator secrets declarations --company-id <company-id> --kind secret
 ```
 
 Before importing a package into another instance, use those declarations to

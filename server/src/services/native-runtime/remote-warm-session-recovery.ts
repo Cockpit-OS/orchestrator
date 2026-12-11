@@ -102,7 +102,7 @@ export function describeOwnFailedAttachment(recoveryHistory: unknown): string {
   return `runner_state_identity_mismatch: prior_attach_failed: ${typeof cause === "string" && cause ? cause : "unknown"}`;
 }
 
-const SETTLEMENT_DOC = "https://github.com/paperclipai/paperclip/blob/master/doc/execution-semantics.md#session-settlement-after-a-run";
+const SETTLEMENT_DOC = "https://github.com/Cockpit-OS/orchestrator/blob/master/doc/execution-semantics.md#session-settlement-after-a-run";
 
 /** Points whoever diagnoses a failed attachment at reviewed docs. The stored
  * failure is already redacted and bounded; other failures produce no pointer. */

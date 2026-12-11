@@ -9,7 +9,7 @@ export function installedReleaseLaunch(cliPath: string) {
   const manifest = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
   if (path.basename(cli) !== "index.js" || path.basename(path.dirname(cli)) !== "dist" ||
       manifest.name !== "cockpit-orchestrator" || typeof manifest.version !== "string") {
-    throw new Error("Installed release must use paperclipai/dist/index.js from its public package");
+    throw new Error("Installed release must use cockpit-orchestrator/dist/index.js from its public package");
   }
   return { cli, cwd: root, args: [cli, "onboard", "--yes", "--run"], version: manifest.version };
 }
@@ -21,8 +21,8 @@ export function installedReleaseDaytonaPlugin(cliPath: string, installedPluginPa
   const plugin = realpathSync(installedPluginPath ?? path.join(path.dirname(cli.cwd), "@cockpit-orchestrator/plugin-daytona"));
   const manifest = JSON.parse(readFileSync(path.join(plugin, "package.json"), "utf8"));
   if (manifest.name !== "@cockpit-orchestrator/plugin-daytona" ||
-      manifest.paperclipPlugin?.manifest !== "./dist/manifest.js" ||
-      manifest.paperclipPlugin?.worker !== "./dist/worker.js" ||
+      manifest.orchestratorPlugin?.manifest !== "./dist/manifest.js" ||
+      manifest.orchestratorPlugin?.worker !== "./dist/worker.js" ||
       manifest.exports?.["."]?.import !== "./dist/index.js") {
     throw new Error("Installed release requires the public compiled Daytona plugin package");
   }
@@ -38,11 +38,11 @@ export function installedReleaseDaytonaPlugin(cliPath: string, installedPluginPa
 
 /** Qualification assets must never make a public installed product smoke pass. */
 export function installedReleaseEnvironment(source: NodeJS.ProcessEnv, repositoryRoot: string, providerBin: string): NodeJS.ProcessEnv {
-  if (source.PAPERCLIP_RUNNER_ACPX_QUALIFICATION) throw new Error("Installed release smoke requires production admission without qualification overrides");
+  if (source.ORCHESTRATOR_RUNNER_ACPX_QUALIFICATION) throw new Error("Installed release smoke requires production admission without qualification overrides");
   const result = { ...source };
   for (const key of Object.keys(result)) {
-    if ((key.startsWith("PAPERCLIP_RUNNER_") && !key.startsWith("PAPERCLIP_RUNNER_E2E_")) ||
-        key.startsWith("PAPERCLIP_ACPX_") || key.startsWith("PAPERCLIP_NATIVE_") ||
+    if ((key.startsWith("ORCHESTRATOR_RUNNER_") && !key.startsWith("ORCHESTRATOR_RUNNER_E2E_")) ||
+        key.startsWith("ORCHESTRATOR_ACPX_") || key.startsWith("ORCHESTRATOR_NATIVE_") ||
         key === "NODE_PATH" || key === "NODE_OPTIONS") delete result[key];
   }
   result.PATH = source.PATH?.split(path.delimiter).filter(entry =>

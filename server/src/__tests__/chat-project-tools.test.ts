@@ -15,9 +15,9 @@ import { recoveryPostgresSupport as support } from "./helpers/recovery-postgres.
 
 (support.supported ? describe : describe.skip)("chat project tool handoff", () => {
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
-  const originalSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
-  beforeAll(async () => { process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID(); server = await startRunnerApiTestServer(); }, 60_000);
-  afterAll(async () => { await server?.close(); if (originalSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET; else process.env.PAPERCLIP_AGENT_JWT_SECRET = originalSecret; });
+  const originalSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+  beforeAll(async () => { process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID(); server = await startRunnerApiTestServer(); }, 60_000);
+  afterAll(async () => { await server?.close(); if (originalSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET; else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = originalSecret; });
   const call = (fixture: Awaited<ReturnType<typeof server.fixture>>, tool: string, args: Record<string, unknown>) => fixture.authority.execute({ tool, arguments: args, callId: randomUUID() });
 
   it("pages only visible projects and prefilters low-trust agent and run scopes", async () => {
@@ -459,12 +459,12 @@ import { recoveryPostgresSupport as support } from "./helpers/recovery-postgres.
     expect(await f.authority.recover(request)).toBeNull();
     const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.responsibleUserId)!;
     const response = await fetch(`${server.apiUrl}/api/companies/${f.companyId}/projects`, {
-      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Paperclip-Receipt-Only": "true" },
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Orchestrator-Receipt-Only": "true" },
       body: JSON.stringify(request.arguments),
     });
     expect(response.status).toBe(204);
     const missingKey = await fetch(`${server.apiUrl}/api/companies/${f.companyId}/projects`, {
-      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Paperclip-Receipt-Only": "true" },
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Orchestrator-Receipt-Only": "true" },
       body: JSON.stringify({ name: "Missing receipt key" }),
     });
     expect(missingKey.status).toBe(422);

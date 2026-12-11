@@ -39,8 +39,8 @@ describePostgres("saved harness account preflight", () => {
 
   beforeAll(async () => {
     home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-harness-preflight-")));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "harness-preflight-fixture");
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "harness-preflight-fixture");
     database = await startEmbeddedPostgresTestDatabase("orchestrator-harness-preflight-db-");
     db = createDb(database.connectionString);
   }, 90_000);
@@ -132,7 +132,7 @@ describePostgres("saved harness account preflight", () => {
     const pluginId = randomUUID(), pluginKey = `test.runner-tasks.${pluginId}`;
     await db.insert(plugins).values({ id: pluginId, pluginKey, packageName: "@test/runner-tasks", version: "1.0.0", apiVersion: 1,
       categories: ["automation"], status: "ready", manifestJson: { id: pluginKey, apiVersion: 1, version: "1.0.0",
-        displayName: "Runner tasks", description: "Runner task fixture", author: "Paperclip", categories: ["automation"],
+        displayName: "Runner tasks", description: "Runner task fixture", author: "Orchestrator", categories: ["automation"],
         capabilities: ["environment.drivers.register"], entrypoints: { worker: "worker.js" },
         environmentDrivers: [{ driverKey: "tasks", displayName: "Tasks", supportsTasks: true, configSchema: { type: "object" } }] } } as any);
     const [environment] = await db.insert(environments).values({ name: `Runner tasks ${pluginId}`, driver: "plugin", status: "active",
@@ -188,7 +188,7 @@ describePostgres("saved harness account preflight", () => {
     // session fingerprint ignores (cwd) and literal credentials.
     const model = "openrouter/anthropic/claude-sonnet-4.5";
     let calls = 1;
-    for (const adapterConfig of [{ model: "openrouter/openai/gpt-5.1" }, { model, cwd: "/tmp/paperclip-missing-directory" },
+    for (const adapterConfig of [{ model: "openrouter/openai/gpt-5.1" }, { model, cwd: "/tmp/orchestrator-missing-directory" },
       { model, env: { FIXTURE_TOKEN: "first-literal" } }, { model, env: { FIXTURE_TOKEN: "second-literal" } }]) {
       await db.update(agents).set({ adapterConfig }).where(eq(agents.id, agent.id));
       await expect(verify()).resolves.toBe("complete");

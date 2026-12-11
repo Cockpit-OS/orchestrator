@@ -24,8 +24,8 @@ describe("resolveNativeRuntimeMode", () => {
   it("requires experimental opt-in and a local controller for Cursor Cloud while retaining its backend on recovery", () => {
     const adapterConfig = { provider: "cursor_cloud", model: "caller-model", repoUrl: "https://github.com/acme/repo" };
     expect(resolveNativeRuntimeMode({ ...eligible, adapterConfig })).toMatchObject({ kind: "native", profile: { backend: "cursor_cloud_api" } });
-    expect(() => resolveNativeRuntimeMode({ ...eligible, enabled: false, adapterConfig })).toThrow(expect.objectContaining({ code: "paperclip_runner_rollout_disabled" }));
-    expect(() => resolveNativeRuntimeMode({ ...eligible, adapterConfig, target: { kind: "remote" } })).toThrow(expect.objectContaining({ code: "paperclip_runner_cursor_cloud_local_controller_required" }));
+    expect(() => resolveNativeRuntimeMode({ ...eligible, enabled: false, adapterConfig })).toThrow(expect.objectContaining({ code: "orchestrator_runner_rollout_disabled" }));
+    expect(() => resolveNativeRuntimeMode({ ...eligible, adapterConfig, target: { kind: "remote" } })).toThrow(expect.objectContaining({ code: "orchestrator_runner_cursor_cloud_local_controller_required" }));
     expect(resolveHeartbeatNativeRuntimeMode({ ...eligible, enabled: false, adapterConfig, persisted: { runtimeMode: "native", runtimeModeReason: "eligible_opt_in", runtimeModeResolvedAt: new Date(), driverKind: "cursor_cloud_api" } })).toMatchObject({ kind: "native", profile: { backend: "cursor_cloud_api" } });
   });
   it("keeps every direct built-in adapter outside native arbitration", () => {
@@ -64,7 +64,7 @@ describe("resolveNativeRuntimeMode", () => {
     for (const acpxAgent of ["grok", "cursor", "codex"]) {
       expect(() => resolveNativeRuntimeMode({ ...eligible, enabled: false,
         adapterConfig: { provider: "acpx", acpxAgent, model: "gpt-5.6-luna" },
-      })).toThrow(expect.objectContaining({ code: "paperclip_runner_rollout_disabled" }));
+      })).toThrow(expect.objectContaining({ code: "orchestrator_runner_rollout_disabled" }));
     }
   });
 
@@ -82,7 +82,7 @@ describe("resolveNativeRuntimeMode", () => {
         externalBindingId: "00000000-0000-4000-8000-000000000001",
         allowUnmeteredProvider: true,
       },
-    })).toThrow(expect.objectContaining({ code: "paperclip_runner_grok_disabled" }));
+    })).toThrow(expect.objectContaining({ code: "orchestrator_runner_grok_disabled" }));
   });
 
   it("admits a bound Grok Bot when its existing experimental gates are enabled", () => {
@@ -109,7 +109,7 @@ describe("resolveNativeRuntimeMode", () => {
       enabled: false,
       adapterConfig: { provider: "acpx", acpxAgent: "grok", model: "openrouter/deepseek/deepseek-v4-flash-0731" },
     })).toThrow(expect.objectContaining({
-      code: "paperclip_runner_rollout_disabled",
+      code: "orchestrator_runner_rollout_disabled",
     }));
   });
 
@@ -119,14 +119,14 @@ describe("resolveNativeRuntimeMode", () => {
     })).toMatchObject({ kind: "native", profile: { backend: "acpx_runtime" } });
   });
 
-  it("rejects unknown Paperclip Runner providers", () => {
+  it("rejects unknown Orchestrator Runner providers", () => {
     expect(() => resolveNativeRuntimeMode({
       ...eligible,
       runtimeConfig: {},
       adapterConfig: { provider: "claude" },
       agent: { ...eligible.agent, adapterType: "paperclip_runner" },
     })).toThrow(expect.objectContaining({
-      code: "paperclip_runner_provider_unsupported",
+      code: "orchestrator_runner_provider_unsupported",
     }));
   });
 
@@ -188,14 +188,14 @@ describe("resolveNativeRuntimeMode", () => {
       ...eligible,
       adapterConfig: { provider: "opencode", model: "gpt-5.6-sol" },
     })).toThrow(expect.objectContaining({
-      code: "paperclip_runner_opencode_model_invalid",
+      code: "orchestrator_runner_opencode_model_invalid",
     }));
     for (const acpxAgent of ["unregistered-acpx-agent"]) {
       expect(() => resolveNativeRuntimeMode({
         ...eligible,
         adapterConfig: { provider: "acpx", acpxAgent, model: "explicit-provider-model" },
       })).toThrow(expect.objectContaining({
-        code: "paperclip_runner_acpx_agent_unavailable",
+        code: "orchestrator_runner_acpx_agent_unavailable",
       }));
     }
     expect(() => resolveNativeRuntimeMode({
@@ -212,7 +212,7 @@ describe("resolveNativeRuntimeMode", () => {
         managedProfileId: "managed-primary",
       },
     })).toThrow(expect.objectContaining({
-      code: "paperclip_runner_claude_managed_retention_required",
+      code: "orchestrator_runner_claude_managed_retention_required",
     }));
     expect(() => resolveNativeRuntimeMode({
       ...eligible,
@@ -221,7 +221,7 @@ describe("resolveNativeRuntimeMode", () => {
         agentCoreRetentionAcknowledged: true,
       },
     })).toThrow(expect.objectContaining({
-      code: "paperclip_runner_aws_agentcore_profile_required",
+      code: "orchestrator_runner_aws_agentcore_profile_required",
     }));
   });
 
@@ -282,7 +282,7 @@ describe("resolveNativeRuntimeMode", () => {
       ...disabled,
       persisted: { runtimeMode: null, runtimeModeReason: null, runtimeModeResolvedAt: null },
     })).toThrow(expect.objectContaining({
-      code: "paperclip_runner_rollout_disabled",
+      code: "orchestrator_runner_rollout_disabled",
     }));
   });
 
@@ -334,7 +334,7 @@ describe("resolveNativeRuntimeMode", () => {
           driverKind: "codex_app_server",
         },
       })).toThrow(expect.objectContaining({
-        code: "paperclip_runner_agent_ineligible",
+        code: "orchestrator_runner_agent_ineligible",
       }));
     },
   );
@@ -350,7 +350,7 @@ describe("resolveNativeRuntimeMode", () => {
         driverKind: "unknown_driver",
       },
     })).toThrow(expect.objectContaining({
-      code: "paperclip_runner_driver_unsupported",
+      code: "orchestrator_runner_driver_unsupported",
     }));
   });
 
@@ -366,7 +366,7 @@ describe("resolveNativeRuntimeMode", () => {
         driverKind: "codex_app_server",
       },
     })).toThrow(expect.objectContaining({
-      code: "paperclip_runner_adapter_binding_mismatch",
+      code: "orchestrator_runner_adapter_binding_mismatch",
     }));
   });
 
@@ -510,7 +510,7 @@ describe("resolveHeartbeatRuntimeMode compatibility", () => {
         adapterType,
       })).toEqual({
         kind: "legacy",
-        resolverVersion: "paperclip-runner-v1",
+        resolverVersion: "orchestrator-runner-v1",
         reason: "direct_adapter",
       });
     }
@@ -522,8 +522,8 @@ describe("resolveHeartbeatRuntimeMode compatibility", () => {
       adapterType: "paperclip_runner",
     })).toEqual({
       kind: "native",
-      resolverVersion: "paperclip-runner-v1",
-      reason: "explicit_paperclip_runner",
+      resolverVersion: "orchestrator-runner-v1",
+      reason: "explicit_orchestrator_runner",
       provider: "codex",
     });
     expect(resolveHeartbeatRuntimeMode({
@@ -533,7 +533,7 @@ describe("resolveHeartbeatRuntimeMode compatibility", () => {
       persisted: { runtimeMode: "native", runtimeModeResolvedAt: new Date() },
     })).toEqual({
       kind: "native",
-      resolverVersion: "paperclip-runner-v1",
+      resolverVersion: "orchestrator-runner-v1",
       reason: "persisted_native_selection",
       provider: "codex",
     });
@@ -546,7 +546,7 @@ describe("resolveHeartbeatRuntimeMode compatibility", () => {
   });
   it("admits native Claude without enabling other ACPX providers", () => {
     expect(resolveNativeRuntimeMode({ ...eligible, enabled: false, adapterConfig: { provider: "acpx", acpxAgent: "claude" } })).toMatchObject({ kind: "native", profile: { backend: "acpx_runtime" } });
-    expect(() => resolveNativeRuntimeMode({ ...eligible, enabled: false, adapterConfig: { provider: "acpx", acpxAgent: "grok" } })).toThrow(expect.objectContaining({ code: "paperclip_runner_rollout_disabled" }));
+    expect(() => resolveNativeRuntimeMode({ ...eligible, enabled: false, adapterConfig: { provider: "acpx", acpxAgent: "grok" } })).toThrow(expect.objectContaining({ code: "orchestrator_runner_rollout_disabled" }));
   });
 });
 

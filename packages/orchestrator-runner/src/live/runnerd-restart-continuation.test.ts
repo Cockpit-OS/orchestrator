@@ -14,13 +14,13 @@ it.each(["none", "before-start", "after-start"] as const)("completes after the r
   const root = await mkdtemp(join(tmpdir(), "runner-restart-continuation-"));
   const identity = { runId: "run-restart", sessionId: "session-restart", companyId: "company-restart", issueId: "issue-restart", agentId: "agent-restart" };
   const execution: NativeExecutionInputV1 = {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: { runId: identity.runId, companyId: identity.companyId, issueId: identity.issueId, agentId: identity.agentId, executionWorkspaceId: "workspace-restart" },
     session: { normalizedSessionId: identity.sessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     task: { identifier: "TEST-1", title: "Finish checks", description: null, prompt: "Watch the already running checks and finish the request.", workMode: "standard" },
     workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },
     provider: { kind: "codex", model: null },
-    completionContract: { id: "contract-restart", sha256: "digest", schemaVersion: "paperclip.completion-contract.v1", contract: {
+    completionContract: { id: "contract-restart", sha256: "digest", schemaVersion: "orchestrator.completion-contract.v1", contract: {
       revision: "1", objective: "Finish checks", criteria: [{ id: "checks", requirement: "Check the outcome" }],
     } },
     interactionResponses: [], credentialBindings: [],
@@ -132,13 +132,13 @@ it("starts a new turn when the restored runner reports a lost turn the checkpoin
   const root = await mkdtemp(join(tmpdir(), "runner-restart-unbound-"));
   const identity = { runId: "run-unbound", sessionId: "session-unbound", companyId: "company-unbound", issueId: "issue-unbound", agentId: "agent-unbound" };
   const execution: NativeExecutionInputV1 = {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: { runId: identity.runId, companyId: identity.companyId, issueId: identity.issueId, agentId: identity.agentId, executionWorkspaceId: "workspace-unbound" },
     session: { normalizedSessionId: identity.sessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     task: { identifier: "TEST-2", title: "Finish checks", description: null, prompt: "Watch the already running checks and finish the request.", workMode: "standard" },
     workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },
     provider: { kind: "codex", model: null },
-    completionContract: { id: "contract-unbound", sha256: "digest", schemaVersion: "paperclip.completion-contract.v1", contract: {
+    completionContract: { id: "contract-unbound", sha256: "digest", schemaVersion: "orchestrator.completion-contract.v1", contract: {
       revision: "1", objective: "Finish checks", criteria: [{ id: "checks", requirement: "Check the outcome" }],
     } },
     interactionResponses: [], credentialBindings: [],
@@ -211,25 +211,25 @@ it("starts a new turn when the restored runner reports a lost turn the checkpoin
 }, 40_000);
 
 it("finalizes the durable proposed result when the runner and provider die before the turn terminal", async () => {
-  // The provider proposed a complete result and Paperclip durably recorded it.
+  // The provider proposed a complete result and Orchestrator durably recorded it.
   // Both processes were then killed before the provider turn ended. The
   // restored runner recovers that turn's authoritative result: recovery must
   // finalize it instead of failing reconciliation or re-running the task.
   const root = await mkdtemp(join(tmpdir(), "runner-restart-proposed-"));
   const identity = { runId: "run-proposed", sessionId: "session-proposed", companyId: "company-proposed", issueId: "issue-proposed", agentId: "agent-proposed" };
   const execution: NativeExecutionInputV1 = {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: { runId: identity.runId, companyId: identity.companyId, issueId: identity.issueId, agentId: identity.agentId, executionWorkspaceId: "workspace-proposed" },
     session: { normalizedSessionId: identity.sessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     task: { identifier: "TEST-3", title: "Finish checks", description: null, prompt: "Run the checks and report the result.", workMode: "standard" },
     workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },
     provider: { kind: "codex", model: null },
-    completionContract: { id: "contract-proposed", sha256: "digest", schemaVersion: "paperclip.completion-contract.v1", contract: {
+    completionContract: { id: "contract-proposed", sha256: "digest", schemaVersion: "orchestrator.completion-contract.v1", contract: {
       revision: "1", objective: "Finish checks", criteria: [{ id: "checks", requirement: "Check the outcome" }],
     } },
     interactionResponses: [], credentialBindings: [],
   };
-  const report = { schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "The checks pass.",
+  const report = { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "The checks pass.",
     completionClaim: { contractRevision: "1", objectiveSatisfied: true, criteria: [{ criterionId: "checks", status: "satisfied", evidenceRefs: [] }], remainingWork: [] },
     evidence: [], verification: [], attentionRequests: [], artifacts: [] };
   await writeFile(join(root, "report.json"), JSON.stringify(report));
@@ -320,13 +320,13 @@ it.each(["unread", "read"] as const)("delivers a steered message the restart los
   const root = await mkdtemp(join(tmpdir(), "runner-restart-steer-"));
   const identity = { runId: "run-steer", sessionId: "session-steer", companyId: "company-steer", issueId: "issue-steer", agentId: "agent-steer" };
   const execution: NativeExecutionInputV1 = {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: { runId: identity.runId, companyId: identity.companyId, issueId: identity.issueId, agentId: identity.agentId, executionWorkspaceId: "workspace-steer" },
     session: { normalizedSessionId: identity.sessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     task: { identifier: "TEST-4", title: "Finish checks", description: null, prompt: "Watch the already running checks and finish the request.", workMode: "standard" },
     workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },
     provider: { kind: "codex", model: null },
-    completionContract: { id: "contract-steer", sha256: "digest", schemaVersion: "paperclip.completion-contract.v1", contract: {
+    completionContract: { id: "contract-steer", sha256: "digest", schemaVersion: "orchestrator.completion-contract.v1", contract: {
       revision: "1", objective: "Finish checks", criteria: [{ id: "checks", requirement: "Check the outcome" }],
     } },
     interactionResponses: [], credentialBindings: [],
@@ -431,13 +431,13 @@ it("adopts the in-flight turn when a restart lands just after turn.start (t77)",
   const root = await mkdtemp(join(tmpdir(), "runner-restart-indeterminate-"));
   const identity = { runId: "run-indeterminate", sessionId: "session-indeterminate", companyId: "company-indeterminate", issueId: "issue-indeterminate", agentId: "agent-indeterminate" };
   const execution: NativeExecutionInputV1 = {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: { runId: identity.runId, companyId: identity.companyId, issueId: identity.issueId, agentId: identity.agentId, executionWorkspaceId: "workspace-indeterminate" },
     session: { normalizedSessionId: identity.sessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     task: { identifier: "TEST-4", title: "Finish checks", description: null, prompt: "Watch the already running checks and finish the request.", workMode: "standard" },
     workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },
     provider: { kind: "codex", model: null },
-    completionContract: { id: "contract-indeterminate", sha256: "digest", schemaVersion: "paperclip.completion-contract.v1", contract: {
+    completionContract: { id: "contract-indeterminate", sha256: "digest", schemaVersion: "orchestrator.completion-contract.v1", contract: {
       revision: "1", objective: "Finish checks", criteria: [{ id: "checks", requirement: "Check the outcome" }],
     } },
     interactionResponses: [], credentialBindings: [],
@@ -510,13 +510,13 @@ it("starts a new turn when the lost turn's start reached the runner only after t
   const root = await mkdtemp(join(tmpdir(), "runner-restart-late-start-"));
   const identity = { runId: "run-late-start", sessionId: "session-late-start", companyId: "company-late-start", issueId: "issue-late-start", agentId: "agent-late-start" };
   const execution: NativeExecutionInputV1 = {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: { runId: identity.runId, companyId: identity.companyId, issueId: identity.issueId, agentId: identity.agentId, executionWorkspaceId: "workspace-late-start" },
     session: { normalizedSessionId: identity.sessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     task: { identifier: "TEST-5", title: "Finish checks", description: null, prompt: "Watch the already running checks and finish the request.", workMode: "standard" },
     workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },
     provider: { kind: "codex", model: null },
-    completionContract: { id: "contract-late-start", sha256: "digest", schemaVersion: "paperclip.completion-contract.v1", contract: {
+    completionContract: { id: "contract-late-start", sha256: "digest", schemaVersion: "orchestrator.completion-contract.v1", contract: {
       revision: "1", objective: "Finish checks", criteria: [{ id: "checks", requirement: "Check the outcome" }],
     } },
     interactionResponses: [], credentialBindings: [],
@@ -602,13 +602,13 @@ it("starts a new turn when the checkpoint names an accepted turn whose start was
   const root = await mkdtemp(join(tmpdir(), "runner-restart-uncommitted-start-"));
   const identity = { runId: "run-uncommitted-start", sessionId: "session-uncommitted-start", companyId: "company-uncommitted-start", issueId: "issue-uncommitted-start", agentId: "agent-uncommitted-start" };
   const execution: NativeExecutionInputV1 = {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: { runId: identity.runId, companyId: identity.companyId, issueId: identity.issueId, agentId: identity.agentId, executionWorkspaceId: "workspace-uncommitted-start" },
     session: { normalizedSessionId: identity.sessionId, driverKind: "codex_app_server", protocolVersion: 1, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null } },
     task: { identifier: "TEST-6", title: "Finish checks", description: null, prompt: "Watch the already running checks and finish the request.", workMode: "standard" },
     workspace: { cwd: root, repoUrl: null, repoRef: null, branchName: null },
     provider: { kind: "codex", model: null },
-    completionContract: { id: "contract-uncommitted-start", sha256: "digest", schemaVersion: "paperclip.completion-contract.v1", contract: {
+    completionContract: { id: "contract-uncommitted-start", sha256: "digest", schemaVersion: "orchestrator.completion-contract.v1", contract: {
       revision: "1", objective: "Finish checks", criteria: [{ id: "checks", requirement: "Check the outcome" }],
     } },
     interactionResponses: [], credentialBindings: [],

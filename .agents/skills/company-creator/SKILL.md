@@ -116,20 +116,20 @@ Create the directory structure and all files. Follow the spec's conventions exac
 │   └── <slug>/TASK.md        (if tasks are needed)
 ├── skills/
 │   └── <slug>/SKILL.md       (if custom skills are needed)
-└── .paperclip.yaml            (Paperclip vendor extension)
+└── .orchestrator.yaml            (Orchestrator vendor extension)
 ```
 
 **Rules:**
 
 - Slugs must be URL-safe, lowercase, hyphenated
 - COMPANY.md gets `schema: agentcompanies/v1` - other files inherit it
-- Agent instructions go in the AGENTS.md body, not in .paperclip.yaml
+- Agent instructions go in the AGENTS.md body, not in .orchestrator.yaml
 - Skills referenced by shortname in AGENTS.md resolve to `skills/<shortname>/SKILL.md`
 - For external skills, use `sources` with `usage: referenced` (see spec section 12)
 - Do not export secrets, machine-local paths, or database IDs
 - Omit empty/default fields
 - For companies generated from a repo, add a references footer at the bottom of COMPANY.md body:
-  `Generated from [repo-name](repo-url) with the company-creator skill from [Paperclip](https://github.com/paperclipai/paperclip)`
+  `Generated from [repo-name](repo-url) with the company-creator skill from [Orchestrator](https://github.com/Cockpit-OS/orchestrator)`
 
 **Reporting structure:**
 
@@ -172,8 +172,8 @@ Ask the user where to write the package. Common options:
 - The workflow / how the company operates
 - Org chart as a markdown list or table showing agents, titles, reporting structure, and skills
 - Brief description of each agent's role
-- Citations and references: link to the source repo (if from-repo), link to the Agent Companies spec (https://agentcompanies.io/specification), and link to Orchestrator (https://github.com/paperclipai/paperclip)
-- A "Getting Started" section explaining how to import: `paperclipai company import --from <path>`
+- Citations and references: link to the source repo (if from-repo), link to the Agent Companies spec (https://agentcompanies.io/specification), and link to Orchestrator (https://github.com/Cockpit-OS/orchestrator)
+- A "Getting Started" section explaining how to import: `cockpit-orchestrator company import --from <path>`
 
 **LICENSE** — include a LICENSE file. The copyright holder is the user creating the company, not the upstream repo author (they made the skills, the user is making the company). Use the same license type as the source repo (if from-repo) or ask the user (if from-scratch). Default to MIT if unclear.
 
@@ -187,9 +187,9 @@ Write all files, then give a brief summary:
 - Projects and tasks if any
 - The output path
 
-## .paperclip.yaml Guidelines
+## .orchestrator.yaml Guidelines
 
-The `.paperclip.yaml` file is the Orchestrator vendor extension. It configures adapters and env inputs per agent.
+The `.orchestrator.yaml` file is the Orchestrator vendor extension. It configures adapters and env inputs per agent.
 
 ### Adapter Rules
 
@@ -244,7 +244,7 @@ agents:
           requirement: optional
 ```
 
-In this example, only `release-engineer` appears because it needs `GH_TOKEN`. The other agents (ceo, cto, etc.) have no overrides, so they are omitted entirely from `.paperclip.yaml`.
+In this example, only `release-engineer` appears because it needs `GH_TOKEN`. The other agents (ceo, cto, etc.) have no overrides, so they are omitted entirely from `.orchestrator.yaml`.
 
 ## External Skill References
 

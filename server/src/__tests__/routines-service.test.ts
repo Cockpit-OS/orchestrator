@@ -45,11 +45,11 @@ import { readTaskCreationProvenance } from "../services/task-creation-provenance
 import { createSentryRunLinkResolver } from "../services/sentry-run-links.js";
 import { addSentryRunLinks, setSentryRunLinkResolver } from "../sentry-links.js";
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_ROUTINES_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_ROUTINES_TEST_DATABASE_URL");
 const embeddedPostgresSupport = externalUrl ? { supported: true, reason: undefined } : await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
-const originalSecretsProviderEnv = process.env.PAPERCLIP_SECRETS_PROVIDER;
-const originalOrchestratorApiUrlEnv = process.env.PAPERCLIP_API_URL;
+const originalSecretsProviderEnv = process.env.ORCHESTRATOR_SECRETS_PROVIDER;
+const originalOrchestratorApiUrlEnv = process.env.ORCHESTRATOR_API_URL;
 
 if (!embeddedPostgresSupport.supported) {
   console.warn(
@@ -73,7 +73,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   let tempDb: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | null = null;
 
   beforeAll(async () => {
-    process.env.PAPERCLIP_API_URL = "http://localhost:3100";
+    process.env.ORCHESTRATOR_API_URL = "http://localhost:3100";
     if (!externalUrl) tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-routines-service-");
     db = createDb(externalUrl ?? tempDb!.connectionString);
   }, 20_000);
@@ -82,9 +82,9 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
     vi.unstubAllEnvs();
     setSentryRunLinkResolver(null);
     if (originalSecretsProviderEnv === undefined) {
-      delete process.env.PAPERCLIP_SECRETS_PROVIDER;
+      delete process.env.ORCHESTRATOR_SECRETS_PROVIDER;
     } else {
-      process.env.PAPERCLIP_SECRETS_PROVIDER = originalSecretsProviderEnv;
+      process.env.ORCHESTRATOR_SECRETS_PROVIDER = originalSecretsProviderEnv;
     }
     await db.delete(activityLog);
     await db.delete(issueInboxArchives);
@@ -113,9 +113,9 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   afterAll(async () => {
     await tempDb?.cleanup();
     if (originalOrchestratorApiUrlEnv === undefined) {
-      delete process.env.PAPERCLIP_API_URL;
+      delete process.env.ORCHESTRATOR_API_URL;
     } else {
-      process.env.PAPERCLIP_API_URL = originalOrchestratorApiUrlEnv;
+      process.env.ORCHESTRATOR_API_URL = originalOrchestratorApiUrlEnv;
     }
   });
 
@@ -154,7 +154,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix,
       defaultResponsibleUserId,
       requireBoardApprovalForNewAgents: false,
@@ -240,7 +240,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   }
 
   it("preserves creation ancestry through regular webhooks, child tasks, and standalone follow-ups", async () => {
-    vi.stubEnv("PAPERCLIP_AGENT_JWT_SECRET", randomUUID().repeat(2));
+    vi.stubEnv("ORCHESTRATOR_AGENT_JWT_SECRET", randomUUID().repeat(2));
     const f = await seedFixture();
     const a = await f.svc.createTrigger(f.routine.id, { kind: "webhook", enabled: true, signingMode: "app_webhook", replayWindowSec: 300 }, {});
     const first = await f.svc.firePublicTrigger(a.trigger.publicId!, {
@@ -278,7 +278,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
     const event = await addSentryRunLinks({ tags: { event_kind: "run_failure", failure_source: "task_interruption",
       company_id: f.companyId, agent_id: f.agentId, run_id: secondTask!.executionRunId! } });
     expect(event.tags).toMatchObject({ automation_origin_status: "complete", automation_routine_ids: expectedIds.join(","), task_shareable: "true" });
-    expect(event).toHaveProperty("contexts.paperclip_creation.routineIds", expectedIds);
+    expect(event).toHaveProperty("contexts.orchestrator_creation.routineIds", expectedIds);
     const manual = await f.svc.runRoutine(secondRoutine.id, { source: "manual", payload: { event: "internal.call" } },
       { agentId: f.agentId, runId: caller!.id });
     expect(await readTaskCreationProvenance(db, f.companyId, manual.linkedIssueId!))
@@ -319,8 +319,8 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   });
 
   it("rejects forged, foreign, and stopped caller tokens before creating work", async () => {
-    vi.stubEnv("PAPERCLIP_AGENT_JWT_SECRET", randomUUID().repeat(2));
-    vi.stubEnv("PAPERCLIP_AGENT_JWT_TTL_SECONDS", "3600");
+    vi.stubEnv("ORCHESTRATOR_AGENT_JWT_SECRET", randomUUID().repeat(2));
+    vi.stubEnv("ORCHESTRATOR_AGENT_JWT_TTL_SECONDS", "3600");
     const f = await seedFixture(), other = await seedFixture();
     const configured = await f.svc.createTrigger(f.routine.id, { kind: "webhook", enabled: true, signingMode: "app_webhook", replayWindowSec: 300 }, {});
     const [foreign] = await db.insert(heartbeatRuns).values({ companyId: other.companyId, agentId: other.agentId, status: "running" }).returning();
@@ -394,7 +394,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   });
 
   it("preserves the original database error and permits retry after a provenance lookup outage", async () => {
-    vi.stubEnv("PAPERCLIP_AGENT_JWT_SECRET", randomUUID().repeat(2));
+    vi.stubEnv("ORCHESTRATOR_AGENT_JWT_SECRET", randomUUID().repeat(2));
     const f = await seedFixture();
     const configured = await f.svc.createTrigger(f.routine.id, { kind: "webhook", enabled: true, signingMode: "app_webhook", replayWindowSec: 300 }, {});
     const source = await f.issueSvc.create(f.companyId, { title: "Caller source" });
@@ -468,7 +468,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   });
 
   it("shares routine-scoped suppressed receipts across triggers without enqueuing work", async () => {
-    const f = await seedFixture({ runtimeEnv: { PAPERCLIP_IN_WORKTREE: "yes", PAPERCLIP_INSTANCE_ID: "worktree-routines-test" } });
+    const f = await seedFixture({ runtimeEnv: { ORCHESTRATOR_IN_WORKTREE: "yes", ORCHESTRATOR_INSTANCE_ID: "worktree-routines-test" } });
     const a = await f.svc.createTrigger(f.routine.id, { kind: "webhook", enabled: true, signingMode: "none", replayWindowSec: 300 }, {});
     const b = await f.svc.createTrigger(f.routine.id, { kind: "webhook", enabled: true, signingMode: "none", replayWindowSec: 300 }, {});
     const first = dispatchedRun(await f.svc.firePublicTrigger(a.trigger.publicId!, { idempotencyScope: "routine", idempotencyKey: "occurrence" }));
@@ -2095,7 +2095,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
 
     const run = await svc.runRoutine(variableRoutine.id, {
       source: "manual",
-      variables: { repo: "paperclip" },
+      variables: { repo: "orchestrator" },
     });
 
     const storedIssue = await db
@@ -2109,11 +2109,11 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
       .where(eq(routineRuns.id, run.id))
       .then((rows) => rows[0] ?? null);
 
-    expect(storedIssue?.title).toBe("repo triage for paperclip");
-    expect(storedIssue?.description).toBe("Review paperclip for high bugs");
+    expect(storedIssue?.title).toBe("repo triage for orchestrator");
+    expect(storedIssue?.description).toBe("Review orchestrator for high bugs");
     expect(storedRun?.triggerPayload).toEqual({
       variables: {
-        repo: "paperclip",
+        repo: "orchestrator",
         priority: "high",
       },
     });
@@ -2692,7 +2692,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   });
 
   it("rejects an HMAC webhook replay when automatic execution is suppressed", async () => {
-    const runtimeEnv = { PAPERCLIP_IN_WORKTREE: "yes", PAPERCLIP_INSTANCE_ID: "worktree-routines-test" };
+    const runtimeEnv = { ORCHESTRATOR_IN_WORKTREE: "yes", ORCHESTRATOR_INSTANCE_ID: "worktree-routines-test" };
     const { routine, svc } = await seedFixture({ runtimeEnv });
     const { trigger, secretMaterial } = await svc.createTrigger(
       routine.id,
@@ -2730,7 +2730,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   });
 
   it("uses the configured provider for generated webhook trigger secrets", async () => {
-    process.env.PAPERCLIP_SECRETS_PROVIDER = "aws_secrets_manager";
+    process.env.ORCHESTRATOR_SECRETS_PROVIDER = "aws_secrets_manager";
     const originalGetSecretProvider = providerRegistry.getSecretProvider;
     const getSecretProviderSpy = vi.spyOn(providerRegistry, "getSecretProvider").mockImplementation((provider) => {
       if (provider !== "aws_secrets_manager") {
@@ -3016,7 +3016,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   });
 
   it("records suppressed automatic runs when worktree execution is disabled while allowing manual runs", async () => {
-    const runtimeEnv = { PAPERCLIP_IN_WORKTREE: "yes", PAPERCLIP_INSTANCE_ID: "worktree-routines-test" };
+    const runtimeEnv = { ORCHESTRATOR_IN_WORKTREE: "yes", ORCHESTRATOR_INSTANCE_ID: "worktree-routines-test" };
     const { companyId, routine, svc } = await seedFixture({ runtimeEnv });
     const { trigger: scheduleTrigger } = await svc.createTrigger(
       routine.id,
@@ -3047,7 +3047,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   });
 
   it("dispatches only post-cutoff scheduled routines in an armed worktree", async () => {
-    const runtimeEnv = { PAPERCLIP_IN_WORKTREE: "true", PAPERCLIP_INSTANCE_ID: "worktree-routines-test" };
+    const runtimeEnv = { ORCHESTRATOR_IN_WORKTREE: "true", ORCHESTRATOR_INSTANCE_ID: "worktree-routines-test" };
     const { companyId, agentId, projectId, routine: oldRoutine, svc } = await seedFixture({ runtimeEnv });
     const cutoff = new Date("2025-01-01T00:00:00.000Z");
     await armWorktreeExecution(cutoff);
@@ -3192,7 +3192,7 @@ describeEmbeddedPostgres("routine service live-execution coalescing", () => {
   });
 
   it("applies the armed cutoff to webhook dispatch but not manual API runs", async () => {
-    const runtimeEnv = { PAPERCLIP_IN_WORKTREE: "true", PAPERCLIP_INSTANCE_ID: "worktree-routines-test" };
+    const runtimeEnv = { ORCHESTRATOR_IN_WORKTREE: "true", ORCHESTRATOR_INSTANCE_ID: "worktree-routines-test" };
     const { routine, svc } = await seedFixture({ runtimeEnv });
     await armWorktreeExecution(new Date("2025-01-01T00:00:00.000Z"));
     await db.update(routines).set({ createdAt: new Date("2024-12-31T23:59:59.000Z") }).where(eq(routines.id, routine.id));

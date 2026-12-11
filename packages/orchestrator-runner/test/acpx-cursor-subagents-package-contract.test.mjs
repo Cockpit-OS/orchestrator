@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
-const acpxRoot = process.env.PAPERCLIP_TEST_ACPX_PACKAGE_ROOT ?? dirname(require.resolve("acpx/package.json"));
+const acpxRoot = process.env.ORCHESTRATOR_TEST_ACPX_PACKAGE_ROOT ?? dirname(require.resolve("acpx/package.json"));
 const { k: AcpClient } = await import(pathToFileURL(join(acpxRoot, "dist/live-checkpoint-BSIrfgVo.js")));
 const fixture = String.raw`
 const readline=require('node:readline');
@@ -39,9 +39,9 @@ readline.createInterface({input:process.stdin}).on('line',line=>{
 `;
 
 async function withClient(options, run) {
-  const cwd = await mkdtemp(join(tmpdir(), "paperclip-cursor-child-"));
+  const cwd = await mkdtemp(join(tmpdir(), "orchestrator-cursor-child-"));
   const client = new AcpClient({
-    agentCommand: "paperclip-verified-cursor-fixture", cwd,
+    agentCommand: "orchestrator-verified-cursor-fixture", cwd,
     permissionMode: "approve-all", fs: false, terminal: false, authPolicy: "skip",
     suppressSdkConsoleErrors: true,
     extensionMethods: ["cursor/subagent_update"], clientCapabilities: { _meta: { subagents: true } },

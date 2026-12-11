@@ -21,7 +21,7 @@ permissions:
 jobs:
   gate:
     name: Select trusted runner
-    runs-on: ${{ vars.AWS_CI_ENABLED == 'true' && vars.AWS_CI_ROUTING_USER_IDS_SOURCE != '' && vars.AWS_CI_TRUSTED_USER_IDS == vars.AWS_CI_ROUTING_USER_IDS_SOURCE && github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && ((github.event_name == 'pull_request' && contains(vars.AWS_CI_ROUTING_USER_IDS, format('|{0}|', github.event.pull_request.user.id)) && contains(vars.AWS_CI_ROUTING_USER_IDS, format('|{0}|', github.event.sender.id))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && contains(vars.AWS_CI_ROUTING_USER_IDS, format('|{0}|', github.actor_id)))) && 'runs-on/fleet=paperclip-ci-routing-x64/env=public-ci' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.AWS_CI_ENABLED == 'true' && vars.AWS_CI_ROUTING_USER_IDS_SOURCE != '' && vars.AWS_CI_TRUSTED_USER_IDS == vars.AWS_CI_ROUTING_USER_IDS_SOURCE && github.repository == 'Cockpit-OS/orchestrator' && github.repository_id == '1170821064' && ((github.event_name == 'pull_request' && contains(vars.AWS_CI_ROUTING_USER_IDS, format('|{0}|', github.event.pull_request.user.id)) && contains(vars.AWS_CI_ROUTING_USER_IDS, format('|{0}|', github.event.sender.id))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && contains(vars.AWS_CI_ROUTING_USER_IDS, format('|{0}|', github.actor_id)))) && 'runs-on/fleet=orchestrator-ci-routing-x64/env=public-ci' || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
@@ -56,7 +56,7 @@ jobs:
           set -u
 
           github_runner='ubuntu-latest'
-          aws_runner='runs-on/fleet=paperclip-public-pr-x64/env=public-ci'
+          aws_runner='runs-on/fleet=orchestrator-public-pr-x64/env=public-ci'
 
           fail_closed() {
             echo "runner=$github_runner" >> "$GITHUB_OUTPUT"
@@ -81,7 +81,7 @@ jobs:
 
           [[ "$AWS_CI_ENABLED" == 'true' ]] || fail_closed 'AWS_CI_ENABLED is not true'
           [[ "$EVENT_NAME" == 'pull_request' ]] || fail_closed 'event is not pull_request'
-          [[ "$EVENT_REPOSITORY" == 'paperclipai/paperclip' ]] || fail_closed 'unexpected repository'
+          [[ "$EVENT_REPOSITORY" == 'Cockpit-OS/orchestrator' ]] || fail_closed 'unexpected repository'
           [[ "$EVENT_REPOSITORY_ID" == '1170821064' ]] || fail_closed 'unexpected repository ID'
           [[ "$EVENT_BASE_REPOSITORY_ID" == '1170821064' ]] || fail_closed 'unexpected base repository ID'
           [[ -n "$EVENT_BASE_REF" ]] || fail_closed 'missing base branch'
@@ -98,11 +98,11 @@ jobs:
 
           # Both the resolver and CODEOWNERS come from the same protected master
           # revision. Never use the PR's CODEOWNERS or execute its source here.
-          trusted_sha="$(gh api /repos/paperclipai/paperclip/git/ref/heads/master --jq .object.sha)" \
+          trusted_sha="$(gh api /repos/Cockpit-OS/orchestrator/git/ref/heads/master --jq .object.sha)" \
             || fail_closed 'could not resolve trusted CODEOWNERS revision'
           is_commit_sha "$trusted_sha" || fail_closed 'invalid trusted CODEOWNERS revision'
           owner_helper="$RUNNER_TEMP/aws-ci-owners.mjs"
-          if ! gh api "/repos/paperclipai/paperclip/contents/scripts/ci-profile/authorize.mjs?ref=$trusted_sha" \
+          if ! gh api "/repos/Cockpit-OS/orchestrator/contents/scripts/ci-profile/authorize.mjs?ref=$trusted_sha" \
               --jq '.content' > "$owner_helper.base64" ||
              ! base64 --decode < "$owner_helper.base64" > "$owner_helper"; then
             fail_closed 'could not load trusted CODEOWNERS resolver'
@@ -126,7 +126,7 @@ jobs:
           pr_json="$(gh api \
             -H 'Accept: application/vnd.github+json' \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
-            "/repos/paperclipai/paperclip/pulls/$EVENT_PR_NUMBER" 2>/dev/null)" \
+            "/repos/Cockpit-OS/orchestrator/pulls/$EVENT_PR_NUMBER" 2>/dev/null)" \
             || fail_closed 'could not refresh pull request state'
 
           jq -e \
@@ -146,7 +146,7 @@ jobs:
           base_ref_json="$(gh api \
             -H 'Accept: application/vnd.github+json' \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
-            "/repos/paperclipai/paperclip/git/ref/heads/$EVENT_BASE_REF" 2>/dev/null)" \
+            "/repos/Cockpit-OS/orchestrator/git/ref/heads/$EVENT_BASE_REF" 2>/dev/null)" \
             || fail_closed 'could not inspect the current base branch'
           live_base_ref_sha="$(jq -r '.object.sha // empty' <<< "$base_ref_json")"
           is_commit_sha "$live_base_ref_sha" || fail_closed 'current base branch has no valid commit SHA'
@@ -154,7 +154,7 @@ jobs:
           base_comparison="$(gh api \
             -H 'Accept: application/vnd.github+json' \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
-            "/repos/paperclipai/paperclip/compare/$EVENT_BASE_SHA...$live_base_ref_sha" 2>/dev/null)" \
+            "/repos/Cockpit-OS/orchestrator/compare/$EVENT_BASE_SHA...$live_base_ref_sha" 2>/dev/null)" \
             || fail_closed 'could not compare the triggering and current base branches'
           jq -e \
             --arg event_base_sha "$EVENT_BASE_SHA" '
@@ -166,7 +166,7 @@ jobs:
           event_merge_json="$(gh api \
             -H 'Accept: application/vnd.github+json' \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
-            "/repos/paperclipai/paperclip/git/commits/$EVENT_MERGE_SHA" 2>/dev/null)" \
+            "/repos/Cockpit-OS/orchestrator/git/commits/$EVENT_MERGE_SHA" 2>/dev/null)" \
             || fail_closed 'could not inspect the event merge commit'
 
           validate_merge_commit() {
@@ -190,12 +190,12 @@ jobs:
             local snapshot_sha="$1"
             local comparison
             [[ "$snapshot_sha" == "$EVENT_BASE_SHA" || "$snapshot_sha" == "$live_base_ref_sha" ]] && return 0
-            comparison="$(gh api "/repos/paperclipai/paperclip/compare/$EVENT_BASE_SHA...$snapshot_sha" 2>/dev/null)" || return 1
+            comparison="$(gh api "/repos/Cockpit-OS/orchestrator/compare/$EVENT_BASE_SHA...$snapshot_sha" 2>/dev/null)" || return 1
             jq -e --arg base "$EVENT_BASE_SHA" '
               .merge_base_commit.sha == $base and
               (.status == "ahead" or .status == "identical")
             ' <<< "$comparison" >/dev/null 2>&1 || return 1
-            comparison="$(gh api "/repos/paperclipai/paperclip/compare/$snapshot_sha...$live_base_ref_sha" 2>/dev/null)" || return 1
+            comparison="$(gh api "/repos/Cockpit-OS/orchestrator/compare/$snapshot_sha...$live_base_ref_sha" 2>/dev/null)" || return 1
             jq -e --arg base "$snapshot_sha" '
               .merge_base_commit.sha == $base and
               (.status == "ahead" or .status == "identical")
@@ -207,7 +207,7 @@ jobs:
             base_merge_json="$(gh api \
               -H 'Accept: application/vnd.github+json' \
               -H 'X-GitHub-Api-Version: 2022-11-28' \
-              "/repos/paperclipai/paperclip/git/commits/$event_merge_parent" 2>/dev/null)" \
+              "/repos/Cockpit-OS/orchestrator/git/commits/$event_merge_parent" 2>/dev/null)" \
               || fail_closed 'could not inspect the stacked base merge commit'
             jq -e \
               --arg expected_sha "$event_merge_parent" '
@@ -233,7 +233,7 @@ jobs:
           run_json="$(gh api \
             -H 'Accept: application/vnd.github+json' \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
-            "/repos/paperclipai/paperclip/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT" 2>/dev/null)" \
+            "/repos/Cockpit-OS/orchestrator/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT" 2>/dev/null)" \
             || fail_closed 'could not refresh workflow run state'
 
           triggering_actor_id="$(jq -r '.triggering_actor.id // empty' <<< "$run_json")"
@@ -267,10 +267,10 @@ jobs:
           fi
           # Fetch only from canonical master, never the PR ref. Pin both the
           # authorization program and CODEOWNERS to the same trusted revision.
-          if ! TRUSTED_PROFILE_SHA="$(gh api /repos/paperclipai/paperclip/git/ref/heads/master --jq .object.sha)" ||
+          if ! TRUSTED_PROFILE_SHA="$(gh api /repos/Cockpit-OS/orchestrator/git/ref/heads/master --jq .object.sha)" ||
              [[ ! "$TRUSTED_PROFILE_SHA" =~ ^[0-9a-f]{40}$ ]] ||
              ! gh api -H 'Accept: application/vnd.github.raw+json' \
-               "/repos/paperclipai/paperclip/contents/scripts/ci-profile/authorize.mjs?ref=$TRUSTED_PROFILE_SHA" \
+               "/repos/Cockpit-OS/orchestrator/contents/scripts/ci-profile/authorize.mjs?ref=$TRUSTED_PROFILE_SHA" \
                > "$RUNNER_TEMP/ci-profile-authorize.mjs"; then
             echo 'profile_ci=false' >> "$GITHUB_OUTPUT"
             exit 0
@@ -314,7 +314,7 @@ jobs:
             comparison="$(gh api \
               -H 'Accept: application/vnd.github+json' \
               -H 'X-GitHub-Api-Version: 2022-11-28' \
-              "/repos/paperclipai/paperclip/compare/$EVENT_BASE_SHA...$EVENT_HEAD_SHA" 2>/dev/null)" \
+              "/repos/Cockpit-OS/orchestrator/compare/$EVENT_BASE_SHA...$EVENT_HEAD_SHA" 2>/dev/null)" \
               || return 1
 
             # The compare API lists at most 300 files, so a full page may be
@@ -385,20 +385,20 @@ jobs:
           fallback() { echo 'plan=' >> "$GITHUB_OUTPUT"; exit 0; }
           [[ "$FULL_CI" == 'true' ]] || fallback
           [[ "$EVENT_HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$EVENT_MERGE_SHA" =~ ^[0-9a-f]{40}$ ]] || fallback
-          trusted="$(gh api /repos/paperclipai/paperclip/git/ref/heads/master --jq .object.sha)" || fallback
+          trusted="$(gh api /repos/Cockpit-OS/orchestrator/git/ref/heads/master --jq .object.sha)" || fallback
           [[ "$trusted" =~ ^[0-9a-f]{40}$ ]] || fallback
           directory="$(mktemp -d)"
           trap 'rm -rf "$directory"' EXIT
           for file in .github/scripts/ci-plan.mjs .github/scripts/ci-inputs.mjs .github/scripts/ci-diff.mjs .github/ci-task-matrix.json turbo.json; do
             gh api -H 'Accept: application/vnd.github.raw+json' \
-              "/repos/paperclipai/paperclip/contents/$file?ref=$trusted" \
+              "/repos/Cockpit-OS/orchestrator/contents/$file?ref=$trusted" \
               > "$directory/${file##*/}" || fallback
           done
           # Read the exact tested merge and both parents. The event's base SHA can
           # lag behind its actual first parent. A bare tree diff has no API file cap.
           git init --bare "$directory/repository.git" >/dev/null || fallback
           git -C "$directory/repository.git" fetch --quiet --no-tags --filter=blob:none --depth=2 \
-            https://github.com/paperclipai/paperclip.git "$EVENT_MERGE_SHA" || fallback
+            https://github.com/Cockpit-OS/orchestrator.git "$EVENT_MERGE_SHA" || fallback
           if [[ "$PROFILE_CI" == 'true' || "$FORCE_FULL_CI" == 'true' ]]; then
             export CI_FORCE_REASON='Full suite requested by label'
           elif [[ "$STACK_JSON" != 'null' && -n "$STACK_JSON" ]]; then

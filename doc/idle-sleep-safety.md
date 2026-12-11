@@ -408,7 +408,7 @@ create external alarm coverage or exempt other persisted work from this report.
 
 ### Backup checkpoints for idle instances
 
-`PAPERCLIP_DB_BACKUP_IDLE_CHECKPOINT_ENABLED=1` opts an instance with automatic
+`ORCHESTRATOR_DB_BACKUP_IDLE_CHECKPOINT_ENABLED=1` opts an instance with automatic
 backups enabled into this mode. Keep its database and persistent backup volume
 attached across sleep. All writers must use the instance's admission protocol;
 this mode cannot cover independent writers to the same database.
@@ -453,11 +453,11 @@ command does not create, drop, or migrate databases. It creates a small fixture
 schema in the source. It refuses an existing fixture and any nonempty restore
 target. The restore engine uses `--clean`, so never use a DB that holds work.
 
-Set `PAPERCLIP_BACKUP_CHECKPOINT_SOURCE_TEST_DATABASE_URL` and
-`PAPERCLIP_BACKUP_CHECKPOINT_RESTORE_TEST_DATABASE_URL`. The command rejects
+Set `ORCHESTRATOR_BACKUP_CHECKPOINT_SOURCE_TEST_DATABASE_URL` and
+`ORCHESTRATOR_BACKUP_CHECKPOINT_RESTORE_TEST_DATABASE_URL`. The command rejects
 partial configuration, unsafe database names, URL database overrides, and the
 same actual server/database even through different host names. Set
-`PAPERCLIP_PG_DUMP_PATH` and `PAPERCLIP_PSQL_PATH` when the matching PostgreSQL
+`ORCHESTRATOR_PG_DUMP_PATH` and `ORCHESTRATOR_PSQL_PATH` when the matching PostgreSQL
 binaries are outside `PATH`.
 
 ```sh
@@ -487,7 +487,7 @@ also tests the production backup owner under slow dumps, changed drain ownership
 lease expiry, changed work generation, interrupted checkpoint creation, failed
 wake backup, and successful marker recovery. The filesystem and scheduling
 suites separately verify sync ordering, integrity failure, retry, drain/resume,
-and the normal interval after wake. Set `PAPERCLIP_BACKUP_QUALIFICATION_RECEIPT`
+and the normal interval after wake. Set `ORCHESTRATOR_BACKUP_QUALIFICATION_RECEIPT`
 to retain its JSON evidence and temporary archives.
 
 These results prove a local logical backup and restore. A writable directory and

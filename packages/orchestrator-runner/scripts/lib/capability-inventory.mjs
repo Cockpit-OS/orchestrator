@@ -31,48 +31,48 @@ const groupPolicies = {
 // MCP names are retained only as traceability aliases into that contract; they
 // are not a second tool catalog and do not receive independent dispositions.
 const legacyMcpFoldTargets = {
-  paperclipMe: "eval:hb-inbox-lite-01",
-  paperclipInboxLite: "eval:hb-inbox-lite-01",
-  paperclipListAgents: "eval:rf-api-mgr-heartbeat-01",
-  paperclipListSkills: "eval:rf-cskill-audit-01",
-  paperclipGetAgent: "eval:rf-api-mgr-heartbeat-01",
-  paperclipListIssues: "eval:se-q-filters-01",
-  paperclipGetIssue: "eval:se-get-issue-01",
-  paperclipGetHeartbeatContext: "eval:hb-context-01",
-  paperclipListComments: "eval:se-get-issue-01",
-  paperclipGetComment: "eval:hb-wake-comment-01",
-  paperclipListIssueApprovals: "eval:ap-board-approval-01",
-  paperclipListDocuments: "eval:dp-base-revision-01",
-  paperclipGetDocument: "eval:dp-base-revision-01",
-  paperclipListDocumentRevisions: "eval:dp-base-revision-01",
-  paperclipListProjects: "eval:rf-wf-project-setup-01",
-  paperclipGetProject: "eval:rf-wf-project-setup-01",
-  paperclipGetIssueWorkspaceRuntime: "eval:rf-iws-start-url-01",
-  paperclipControlIssueWorkspaceServices: "eval:rf-iws-start-url-01",
-  paperclipWaitForIssueWorkspaceService: "eval:rf-iws-target-restart-01",
-  paperclipListGoals: "eval:su-parent-goal-01",
-  paperclipGetGoal: "eval:su-parent-goal-01",
-  paperclipListApprovals: "eval:ap-approval-wake-01",
-  paperclipCreateApproval: "eval:ap-board-approval-01",
-  paperclipGetApproval: "eval:ap-approval-wake-01",
-  paperclipGetApprovalIssues: "eval:ap-approval-wake-01",
-  paperclipListApprovalComments: "eval:ap-approval-deny-01",
-  paperclipCreateIssue: "eval:su-parent-goal-01",
-  paperclipUpdateIssue: "eval:st-done-comment-01",
-  paperclipCheckoutIssue: "eval:co-body-contract-01",
-  paperclipReleaseIssue: "eval:er-release-01",
-  paperclipAddComment: "eval:cm-multiline-01",
-  paperclipSuggestTasks: "eval:ix-suggest-tasks-01",
-  paperclipAskUserQuestions: "eval:ix-questions-01",
-  paperclipRequestConfirmation: "eval:ix-confirmation-plan-01",
-  paperclipRequestCheckboxConfirmation: "eval:ix-checkbox-01",
-  paperclipUpsertIssueDocument: "eval:dp-plan-doc-01",
-  paperclipRestoreIssueDocumentRevision: "eval:dp-base-revision-01",
-  paperclipLinkIssueApproval: "eval:ap-board-approval-01",
-  paperclipUnlinkIssueApproval: "eval:ap-board-approval-01",
-  paperclipApprovalDecision: "eval:ap-approval-wake-01",
-  paperclipAddApprovalComment: "eval:ap-approval-deny-01",
-  paperclipApiRequest: "eval:rf-api-404-report-01",
+  orchestratorMe: "eval:hb-inbox-lite-01",
+  orchestratorInboxLite: "eval:hb-inbox-lite-01",
+  orchestratorListAgents: "eval:rf-api-mgr-heartbeat-01",
+  orchestratorListSkills: "eval:rf-cskill-audit-01",
+  orchestratorGetAgent: "eval:rf-api-mgr-heartbeat-01",
+  orchestratorListIssues: "eval:se-q-filters-01",
+  orchestratorGetIssue: "eval:se-get-issue-01",
+  orchestratorGetHeartbeatContext: "eval:hb-context-01",
+  orchestratorListComments: "eval:se-get-issue-01",
+  orchestratorGetComment: "eval:hb-wake-comment-01",
+  orchestratorListIssueApprovals: "eval:ap-board-approval-01",
+  orchestratorListDocuments: "eval:dp-base-revision-01",
+  orchestratorGetDocument: "eval:dp-base-revision-01",
+  orchestratorListDocumentRevisions: "eval:dp-base-revision-01",
+  orchestratorListProjects: "eval:rf-wf-project-setup-01",
+  orchestratorGetProject: "eval:rf-wf-project-setup-01",
+  orchestratorGetIssueWorkspaceRuntime: "eval:rf-iws-start-url-01",
+  orchestratorControlIssueWorkspaceServices: "eval:rf-iws-start-url-01",
+  orchestratorWaitForIssueWorkspaceService: "eval:rf-iws-target-restart-01",
+  orchestratorListGoals: "eval:su-parent-goal-01",
+  orchestratorGetGoal: "eval:su-parent-goal-01",
+  orchestratorListApprovals: "eval:ap-approval-wake-01",
+  orchestratorCreateApproval: "eval:ap-board-approval-01",
+  orchestratorGetApproval: "eval:ap-approval-wake-01",
+  orchestratorGetApprovalIssues: "eval:ap-approval-wake-01",
+  orchestratorListApprovalComments: "eval:ap-approval-deny-01",
+  orchestratorCreateIssue: "eval:su-parent-goal-01",
+  orchestratorUpdateIssue: "eval:st-done-comment-01",
+  orchestratorCheckoutIssue: "eval:co-body-contract-01",
+  orchestratorReleaseIssue: "eval:er-release-01",
+  orchestratorAddComment: "eval:cm-multiline-01",
+  orchestratorSuggestTasks: "eval:ix-suggest-tasks-01",
+  orchestratorAskUserQuestions: "eval:ix-questions-01",
+  orchestratorRequestConfirmation: "eval:ix-confirmation-plan-01",
+  orchestratorRequestCheckboxConfirmation: "eval:ix-checkbox-01",
+  orchestratorUpsertIssueDocument: "eval:dp-plan-doc-01",
+  orchestratorRestoreIssueDocumentRevision: "eval:dp-base-revision-01",
+  orchestratorLinkIssueApproval: "eval:ap-board-approval-01",
+  orchestratorUnlinkIssueApproval: "eval:ap-board-approval-01",
+  orchestratorApprovalDecision: "eval:ap-approval-wake-01",
+  orchestratorAddApprovalComment: "eval:ap-approval-deny-01",
+  orchestratorApiRequest: "eval:rf-api-404-report-01",
 };
 
 const sourceHeader = "# GENERATED FILE — DO NOT EDIT. Run pnpm generate:capability-inventory.\n";
@@ -198,19 +198,19 @@ function foldLegacyMcpAliases(evaluations, legacyMcpAliases) {
 export async function buildInventories({ repoRoot, evalRoot }) {
   const capabilities = await buildSkillInventory(repoRoot);
 
-  const evalDirectory = resolve(evalRoot, "skills/paperclip/tests/cases");
+  const evalDirectory = resolve(evalRoot, "skills/orchestrator/tests/cases");
   const { readdir } = await import("node:fs/promises");
   const caseNames = (await readdir(evalDirectory)).filter((name) => name.endsWith(".yaml")).sort();
   const evalRows = await Promise.all(caseNames.map(async (name) => parseCase(
     await readFile(resolve(evalDirectory, name), "utf8"),
-    `paperclip-evals/paperclip-skill-optimization/skills/paperclip/tests/cases/${name}`,
+    `orchestrator-evals/orchestrator-skill-optimization/skills/orchestrator/tests/cases/${name}`,
   )));
 
   const legacyMcpAliases = await buildMcpInventory(repoRoot);
   const evaluations = foldLegacyMcpAliases({
     schemaVersion: 2,
     inventoryRole: "normative",
-    generatedFrom: "paperclip-evals/paperclip-skill-optimization/skills/paperclip/tests/cases",
+    generatedFrom: "orchestrator-evals/orchestrator-skill-optimization/skills/orchestrator/tests/cases",
     rows: evalRows,
   }, legacyMcpAliases);
   return {
@@ -363,7 +363,7 @@ export function renderDocumentation(inventories) {
     const target = inventories.evaluations.rows.find((row) => `eval:${row.id}` === alias.foldedInto);
     return `| ${alias.name} | ${alias.foldedInto} | ${target?.primaryDisposition ?? "unknown"} | ${alias.sourceAnchor} |`;
   }).join("\n");
-  return `<!-- GENERATED FILE — DO NOT EDIT. Run pnpm generate:capability-inventory. -->\n\n# Capability Capability Contract\n\nThis generated contract is a self-contained derivative of the Paperclip skill, its seven references, the Paperclip Evals corpus, and the legacy MCP tool surface. It does not import or contact the Paperclip control plane.\n\nThe skill/reference inventory and eval cases are the only normative behavior sources. Paperclip does not use the legacy MCP calls as a production capability surface; all MCP names below are traceability aliases folded into normative eval rows. Their disposition, grants, assertions, and evidence contract are inherited from the target row rather than classified independently.\n\n## Baseline Counts\n\n- Skill/reference headings: ${inventories.capabilities.rows.length}\n- Eval cases: ${inventories.evaluations.rows.length} across ${capabilityGroups.length} groups\n- Total normative rows: ${inventories.capabilities.rows.length + inventories.evaluations.rows.length}\n- Legacy MCP aliases folded into normative rows: ${inventories.legacyMcpAliases.rows.length}\n\n| Eval group | Cases |\n| --- | ---: |\n${Object.entries(groupCounts).map(([group, count]) => `| ${group} | ${count} |`).join("\n")}\n\n## Regeneration\n\n- \`pnpm --dir packages/orchestrator-runner generate:capability-inventory\` imports the canonical baselines and rewrites every generated file.\n- \`pnpm --dir packages/orchestrator-runner check:capability-inventory\` validates counts, uniqueness, normative dispositions, one-to-one MCP folds, required fields, and generated-file drift without requiring the external eval repository.\n\n## Skill / Reference Rows\n\n| Capability | Primary disposition | Source anchor |\n| --- | --- | --- |\n${capabilityLines}\n\n## Legacy MCP Alias Index\n\nThis is a compatibility/traceability index, not a tool catalog. “Inherited disposition” is shown only to make the normative target easy to audit.\n\n| Legacy MCP name | Folded into normative row | Inherited disposition | Source anchor |\n| --- | --- | --- | --- |\n${mcpLines}\n`;
+  return `<!-- GENERATED FILE — DO NOT EDIT. Run pnpm generate:capability-inventory. -->\n\n# Capability Capability Contract\n\nThis generated contract is a self-contained derivative of the Orchestrator skill, its seven references, the Orchestrator Evals corpus, and the legacy MCP tool surface. It does not import or contact the Orchestrator control plane.\n\nThe skill/reference inventory and eval cases are the only normative behavior sources. Orchestrator does not use the legacy MCP calls as a production capability surface; all MCP names below are traceability aliases folded into normative eval rows. Their disposition, grants, assertions, and evidence contract are inherited from the target row rather than classified independently.\n\n## Baseline Counts\n\n- Skill/reference headings: ${inventories.capabilities.rows.length}\n- Eval cases: ${inventories.evaluations.rows.length} across ${capabilityGroups.length} groups\n- Total normative rows: ${inventories.capabilities.rows.length + inventories.evaluations.rows.length}\n- Legacy MCP aliases folded into normative rows: ${inventories.legacyMcpAliases.rows.length}\n\n| Eval group | Cases |\n| --- | ---: |\n${Object.entries(groupCounts).map(([group, count]) => `| ${group} | ${count} |`).join("\n")}\n\n## Regeneration\n\n- \`pnpm --dir packages/orchestrator-runner generate:capability-inventory\` imports the canonical baselines and rewrites every generated file.\n- \`pnpm --dir packages/orchestrator-runner check:capability-inventory\` validates counts, uniqueness, normative dispositions, one-to-one MCP folds, required fields, and generated-file drift without requiring the external eval repository.\n\n## Skill / Reference Rows\n\n| Capability | Primary disposition | Source anchor |\n| --- | --- | --- |\n${capabilityLines}\n\n## Legacy MCP Alias Index\n\nThis is a compatibility/traceability index, not a tool catalog. “Inherited disposition” is shown only to make the normative target easy to audit.\n\n| Legacy MCP name | Folded into normative row | Inherited disposition | Source anchor |\n| --- | --- | --- | --- |\n${mcpLines}\n`;
 }
 
 export function packageRelative(repoRoot, path) {

@@ -40,7 +40,7 @@ test("release assembly binds all four actual targets, source, hashes and compati
         bytes.set([0x7f, 0x45, 0x4c, 0x46, 2, 1]); bytes.writeUInt16LE(target === "linux-x64" ? 62 : 183, 18);
       } else { bytes.writeUInt32LE(0xfeedfacf); bytes.writeUInt32LE(target === "darwin-x64" ? 0x01000007 : 0x0100000c, 4); }
       await writeFile(path.join(root, target, "orchestrator-runnerd"), bytes);
-      await writeFile(receiptPath(target), JSON.stringify({ schema: "paperclip.runner.release-artifact.v1", sourceRevision: source,
+      await writeFile(receiptPath(target), JSON.stringify({ schema: "orchestrator.runner.release-artifact.v1", sourceRevision: source,
         target, sha256: "sha256:" + createHash("sha256").update(bytes).digest("hex"), buildMetadata: metadata }));
     }
     const actual = releaseDaemonManifest(root, source, verify);
@@ -182,7 +182,7 @@ test("a source rebuild selects fresh dev bytes while preserving release binaries
     const oldArtifact = await readFile(hostTarget);
     const oldIdentity = await stat(hostTarget);
     const manifestPath = path.join(binaryRoot, "release-manifest.json");
-    const manifest = JSON.stringify({ schema: "paperclip.runner.release-binaries.v1", sourceRevision: "a".repeat(40), platforms });
+    const manifest = JSON.stringify({ schema: "orchestrator.runner.release-binaries.v1", sourceRevision: "a".repeat(40), platforms });
     await writeFile(manifestPath, manifest);
     const old = start(hostTarget, ["30"], "sleep");
     await old.spawned;

@@ -31,7 +31,7 @@ describe.each(["scheduled_monitor_waiting", "scheduled_monitor_dispatched", "sch
     finalizationPhase: "committed",
     finalizationReasonCode,
     nativeResult: {
-      schema: "paperclip.run_result.v1",
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "yielded",
       summary: "QA is still pending. The repository is being prepared and I will continue automatically.",
       continuation: { kind: "monitor", summary: "Continue with the prepared repository.", idempotencyKey: "repository-ready" },
@@ -369,7 +369,7 @@ describe("buildHeartbeatRunIssueComment", () => {
       buildHeartbeatRunIssueComment({
         summary: "",
         nativeResult: {
-          schema: "paperclip.run_result.v1",
+          schema: "orchestrator.run_result.v1",
           reportedWorkDisposition: "done",
           summary,
         },
@@ -381,7 +381,7 @@ describe("buildHeartbeatRunIssueComment", () => {
 describe("resolveHeartbeatRunResponse", () => {
   const resultJson = {
     nativeResult: {
-      schema: "paperclip.run_result.v1",
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "done",
       summary: "semantic result",
     },
@@ -392,7 +392,7 @@ describe("resolveHeartbeatRunResponse", () => {
       Array.from({ length: 501 }, (_, i) => `RUN-${i + 1}`).join(", ");
     const preview = complete.slice(0, 3_988) + "…[truncated]";
     const accepted = (summary: string) => ({
-      nativeResult: { schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary },
+      nativeResult: { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary },
     });
 
     it("posts a complete final message longer than the run-log preview bound", () => {
@@ -554,7 +554,7 @@ describe("resolveHeartbeatRunResponse", () => {
       resolveHeartbeatRunResponse({
         resultJson: {
           nativeResult: {
-            schema: "paperclip.run_result.v1",
+            schema: "orchestrator.run_result.v1",
             reportedWorkDisposition: "yielded",
             summary: "Waiting for Choose an output format.",
           },
@@ -570,7 +570,7 @@ describe("resolveHeartbeatRunResponse", () => {
         resultJson: {
           summary: "Waiting for Choose an output format.",
           nativeResult: {
-            schema: "paperclip.run_result.v1",
+            schema: "orchestrator.run_result.v1",
             reportedWorkDisposition: "yielded",
             summary: "Waiting for Choose an output format.",
           },
@@ -589,7 +589,7 @@ describe("resolveHeartbeatRunResponse", () => {
       resolveHeartbeatRunResponse({
         resultJson: {
           nativeResult: {
-            schema: "paperclip.run_result.v1",
+            schema: "orchestrator.run_result.v1",
             reportedWorkDisposition: "yielded",
             summary: "Waiting for Choose an output format.",
           },
@@ -612,7 +612,7 @@ describe("resolveHeartbeatRunResponse", () => {
   it("persists a final assistant reply when the server completed a conversation turn", () => {
     expect(resolveHeartbeatRunResponse({
       conversationTurnFinished: true,
-      resultJson: { nativeResult: { schema: "paperclip.run_result.v1",
+      resultJson: { nativeResult: { schema: "orchestrator.run_result.v1",
         reportedWorkDisposition: "yielded", summary: "Waiting for the next message." } },
       finalAgentMessage: { text: "Which project should own this?",
         sourceEventId: "chat-final-1", channel: "final" },
@@ -696,7 +696,7 @@ describe("resolveHeartbeatRunResponse", () => {
       resolveHeartbeatRunResponse({
         resultJson: {
           acceptedResult: {
-            schema: "paperclip.run_result.v1",
+            schema: "orchestrator.run_result.v1",
             reportedWorkDisposition: "done",
             summary: "TELEGRAM-ACCEPTED-Onyx",
           },
@@ -768,7 +768,7 @@ describe("resolveHeartbeatRunResponse", () => {
       resolveHeartbeatRunResponse({
         resultJson: {
           nativeResult: {
-            schema: "paperclip.run_result.v1",
+            schema: "orchestrator.run_result.v1",
             reportedWorkDisposition: "yielded",
             summary: "Waiting for a provider answer.",
           },
@@ -794,7 +794,7 @@ describe("resolveHeartbeatRunResponse", () => {
       finalizationPhase: "committed",
       finalizationReasonCode: "external_chat_response_waiting",
       nativeResult: {
-        schema: "paperclip.run_result.v1",
+        schema: "orchestrator.run_result.v1",
         reportedWorkDisposition: "yielded",
         summary: "SLACK-LUNA-WAITING",
         continuation: {
@@ -880,7 +880,7 @@ describe("resolveHeartbeatRunResponse", () => {
       finalizationReasonCode: "prior_status_terminal_preserved",
       externalChatCommittedResponseWakeSummaryAuthorized: true,
       nativeResult: {
-        schema: "paperclip.run_result.v1",
+        schema: "orchestrator.run_result.v1",
         reportedWorkDisposition: "yielded",
         summary: "Exact accepted public response",
         continuation: {
@@ -949,10 +949,10 @@ describe("resolveHeartbeatRunResponse", () => {
       finalizationPhase: "committed",
       finalizationReasonCode: "governed_response_waiting",
       externalChatReviewPresentation: {
-        schema: "paperclip.chat_review_response_presentation.v1",
+        schema: "orchestrator.chat_review_response_presentation.v1",
       },
       nativeResult: {
-        schema: "paperclip.run_result.v1",
+        schema: "orchestrator.run_result.v1",
         reportedWorkDisposition: "yielded",
         summary:
           "The original image is prepared for delivery; the completion review is still pending.",
@@ -1065,7 +1065,7 @@ describe("projectHistoricalHeartbeatRunComment", () => {
     expect(
       projectHistoricalHeartbeatRunComment(LEGACY_WITHHELD_RUN_COMMENT, {
         nativeResult: {
-          schema: "paperclip.run_result.v1",
+          schema: "orchestrator.run_result.v1",
           summary,
         },
       }),
@@ -1076,7 +1076,7 @@ describe("projectHistoricalHeartbeatRunComment", () => {
     expect(
       projectHistoricalHeartbeatRunComment("Real response", {
         nativeResult: {
-          schema: "paperclip.run_result.v1",
+          schema: "orchestrator.run_result.v1",
           summary: "Different response",
         },
       }),
@@ -1106,8 +1106,8 @@ describe("findHeartbeatRunCompletionComment", () => {
     expect(resolveHeartbeatRunResponse({
       resultJson,
       existingComment,
-      finalAgentMessage: { text: "PAPERCLIP_E2E_WARM_T3", sourceEventId: "final-event", channel: "final" },
-    })).toMatchObject({ text: "PAPERCLIP_E2E_WARM_T3", decision: { commentAction: "create" } });
+      finalAgentMessage: { text: "ORCHESTRATOR_E2E_WARM_T3", sourceEventId: "final-event", channel: "final" },
+    })).toMatchObject({ text: "ORCHESTRATOR_E2E_WARM_T3", decision: { commentAction: "create" } });
     // A final reply already materialized on a retry keeps precedence.
     expect(findHeartbeatRunCompletionComment([prepared, explicit], resultJson)).toEqual(explicit);
     // The body alone does not mark an ordinary agent comment as generated.

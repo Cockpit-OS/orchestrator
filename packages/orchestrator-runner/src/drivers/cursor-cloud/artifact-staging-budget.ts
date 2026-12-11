@@ -6,7 +6,7 @@ import { CursorCloudCheckpointStore } from "./checkpoint.js";
 export const CURSOR_CLOUD_STAGING_MAX_BYTES = 268_435_456;
 export const CURSOR_CLOUD_STAGING_MAX_ALLOCATIONS = 256;
 const queues = new Map<string, Promise<void>>();
-type Budget = { schema: "paperclip.cursor-cloud.artifact-budget.v1"; allocations: number; reservedBytes: number };
+type Budget = { schema: "orchestrator.cursor-cloud.artifact-budget.v1"; allocations: number; reservedBytes: number };
 const denied = () => new Error("Cursor Cloud artifact staging budget is exhausted or cannot be verified");
 const same = (a: Stats, b: Stats) => a.dev === b.dev && a.ino === b.ino;
 const privateEntry = (value: Stats) => (value.mode & 0o077) === 0 && (!process.getuid || value.uid === process.getuid());
@@ -19,7 +19,7 @@ async function privateDirectory(path: string): Promise<Stats> {
   return value;
 }
 async function seedBudget(artifactRoot: string): Promise<Budget> {
-  const result: Budget = { schema: "paperclip.cursor-cloud.artifact-budget.v1", allocations: 0, reservedBytes: 0 };
+  const result: Budget = { schema: "orchestrator.cursor-cloud.artifact-budget.v1", allocations: 0, reservedBytes: 0 };
   const root = await present(artifactRoot);
   if (!root) return result;
   await privateDirectory(artifactRoot);
@@ -51,7 +51,7 @@ async function readBudget(path: string, artifactRoot: string): Promise<{ budget:
     const value = JSON.parse(await handle.readFile("utf8")) as Budget;
     const after = await lstat(path);
     if (!same(before, after) || !after.isFile() || !privateEntry(after) || after.nlink !== 1
-      || value?.schema !== "paperclip.cursor-cloud.artifact-budget.v1"
+      || value?.schema !== "orchestrator.cursor-cloud.artifact-budget.v1"
       || Object.keys(value).sort().join(",") !== "allocations,reservedBytes,schema"
       || !Number.isSafeInteger(value.allocations) || value.allocations < 0 || value.allocations > CURSOR_CLOUD_STAGING_MAX_ALLOCATIONS
       || !Number.isSafeInteger(value.reservedBytes) || value.reservedBytes < 0 || value.reservedBytes > CURSOR_CLOUD_STAGING_MAX_BYTES) throw denied();

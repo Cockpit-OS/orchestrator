@@ -20,10 +20,10 @@ afterEach(() => vi.unstubAllEnvs());
   const database = await startRecoveryPostgres("controller-observer-");
   const db = createDb(database.connectionString);
   const home = createIsolatedTestHome();
-  vi.stubEnv("PAPERCLIP_HOME", home.home);
-  vi.stubEnv("PAPERCLIP_INSTANCE_ID", "observer-fixture");
-  vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", undefined);
-  vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY_FILE", undefined);
+  vi.stubEnv("ORCHESTRATOR_HOME", home.home);
+  vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "observer-fixture");
+  vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", undefined);
+  vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY_FILE", undefined);
   const binding = { companyId: randomUUID(), issueId: randomUUID(), runId: randomUUID() };
   const agentId = randomUUID(), runnerInstanceId = randomUUID(), normalizedSessionId = randomUUID();
   const authority = new DurablePrpControlPlane({ stateDirectory: path.join(home.home, "authority"),
@@ -63,8 +63,8 @@ afterEach(() => vi.unstubAllEnvs());
       try { console.log(JSON.stringify(await readControllerRecoverySnapshot(db, ${JSON.stringify(binding)}))); }
       finally { await db.$client.end(); }
     `, { mode: 0o600 });
-    for (const override of [{ PAPERCLIP_SECRETS_MASTER_KEY: "a".repeat(64) },
-      { PAPERCLIP_SECRETS_MASTER_KEY_FILE: wrongKeyFile }]) {
+    for (const override of [{ ORCHESTRATOR_SECRETS_MASTER_KEY: "a".repeat(64) },
+      { ORCHESTRATOR_SECRETS_MASTER_KEY_FILE: wrongKeyFile }]) {
       const { stdout } = await promisify(execFile)(process.execPath,
         runnerE2ETypeScriptProcessArgs(repositoryRoot, childScript), {
           env: buildRunnerE2EProcessEnvironment({ ...process.env, ...override,

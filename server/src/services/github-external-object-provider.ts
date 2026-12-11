@@ -500,7 +500,7 @@ export function createGitHubExternalObjectProvider(
         const companyScoped = credential?.source !== "server_env";
         const headers: Record<string, string> = {
           accept: "application/vnd.github+json",
-          "user-agent": "paperclip-external-object-resolver",
+          "user-agent": "orchestrator-external-object-resolver",
           "x-github-api-version": "2022-11-28",
         };
         if (token) headers.authorization = `Bearer ${token}`;

@@ -1,3 +1,3 @@
-module github.com/paperclipai/paperclip/tools/agent-shim
+module github.com/Cockpit-OS/orchestrator/tools/agent-shim
 
 go 1.22

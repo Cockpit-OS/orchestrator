@@ -5,7 +5,7 @@ import type { Socket } from "node:net";
 import { observeMaintenanceIncomingHttp } from "./incoming-http-observation.js";
 
 const realTimeout = globalThis.setTimeout, realInterval = globalThis.setInterval, clearRealInterval = globalThis.clearInterval, realNow = Date.now;
-const fakeClock = process.env.PAPERCLIP_MAINTENANCE_FAKE_CLOCK === "true";
+const fakeClock = process.env.ORCHESTRATOR_MAINTENANCE_FAKE_CLOCK === "true";
 let bootClock: ReturnType<typeof setInterval> | undefined;
 function runClock() {
   if (bootClock) clearRealInterval(bootClock);
@@ -17,12 +17,12 @@ if (fakeClock) {
   runClock();
 }
 
-if (process.env.PAPERCLIP_MAINTENANCE_GITHUB_ORIGIN) {
+if (process.env.ORCHESTRATOR_MAINTENANCE_GITHUB_ORIGIN) {
   const fetch = globalThis.fetch;
   globalThis.fetch = (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input.toString());
     return fetch(url.origin === "https://api.github.com"
-      ? new URL(url.pathname + url.search, process.env.PAPERCLIP_MAINTENANCE_GITHUB_ORIGIN) : input, init);
+      ? new URL(url.pathname + url.search, process.env.ORCHESTRATOR_MAINTENANCE_GITHUB_ORIGIN) : input, init);
   };
 }
 
@@ -46,17 +46,17 @@ let databaseCapture: ReturnType<typeof import('@cockpit-orchestrator/db/response
 let incomingHttp: ReturnType<typeof observeMaintenanceIncomingHttp> | undefined;
 try {
   // Must precede the announcement wrapper's first import of the real app graph.
-  if (process.env.PAPERCLIP_MAINTENANCE_IDLE_WORK_CAPTURE === '1') {
+  if (process.env.ORCHESTRATOR_MAINTENANCE_IDLE_WORK_CAPTURE === '1') {
     workCapture = await (await import('./idle-work-capture.js')).installMaintenanceIdleWorkCapture();
   }
-  const announcement = process.env.PAPERCLIP_MAINTENANCE_ANNOUNCEMENT_FIXTURE === '1'
+  const announcement = process.env.ORCHESTRATOR_MAINTENANCE_ANNOUNCEMENT_FIXTURE === '1'
     ? await (await import('./announcement-boundary.js')).installMaintenanceAnnouncementBoundary() : undefined;
   const { startServer } = await import("../../../index.js");
   const { idleWorkSnapshot, startTaskDrain, stopTaskDrain } = await import("../../../services/task-admission.js");
   const { getStartupRecoveryState } = await import("../../../startup-recovery-state.js");
   const server = await startServer();
   if (workCapture) databaseCapture = (await import('@cockpit-orchestrator/db/response-capture')).databaseResponseCaptureFromEnv();
-  const managedObservation = process.env.PAPERCLIP_MAINTENANCE_MANAGED_TENANT === '1' ? await (async () => {
+  const managedObservation = process.env.ORCHESTRATOR_MAINTENANCE_MANAGED_TENANT === '1' ? await (async () => {
     const { loadConfig } = await import('../../../config.js');
     const { isCloudManagedInstance } = await import('../../../services/cloud-instance.js');
     const { idleApiActivity } = await import('../../../services/idle-api-activity.js');
@@ -64,7 +64,7 @@ try {
     return () => ({ isCloudManaged: isCloudManagedInstance(), deploymentMode: config.deploymentMode,
       storageProvider: config.storageProvider, apiActivityActive: idleApiActivity.active() });
   })() : undefined;
-  const app = server.server.listeners("request")[0] as unknown as { locals: { paperclipDb: Db } };
+  const app = server.server.listeners("request")[0] as unknown as { locals: { orchestratorDb: Db } };
   try { incomingHttp = observeMaintenanceIncomingHttp(server.server); }
   catch (error) {
     try { await server.shutdown(); }
@@ -94,15 +94,15 @@ try {
         const input = message.github;
         if (!input) throw new Error("Missing GitHub fixture identity");
         const result = message.command === "prepareGitHub"
-          ? await prepareGitHubConfiguration(app.locals.paperclipDb, input.companyId!)
-          : await settleGitHubConfiguration(app.locals.paperclipDb, { connectionId: input.connectionId!, grantId: input.grantId! });
+          ? await prepareGitHubConfiguration(app.locals.orchestratorDb, input.companyId!)
+          : await settleGitHubConfiguration(app.locals.orchestratorDb, { connectionId: input.connectionId!, grantId: input.grantId! });
         process.send?.({ id: message.id, kind: "githubConfiguration", result });
       } else if (message.command === "produceChatHistory") {
         const { produceChatHistory } = await import("./chat-history-producer.js");
-        process.send?.({ id: message.id, kind: "chatHistory", result: await produceChatHistory(app.locals.paperclipDb) });
+        process.send?.({ id: message.id, kind: "chatHistory", result: await produceChatHistory(app.locals.orchestratorDb) });
       } else if (message.command === "trace") {
         const { getStartupTracer } = await import("../../../instrumentation.js");
-        const span = getStartupTracer("paperclip.sleep-qualification").startSpan("sleep-qualification-stimulus");
+        const span = getStartupTracer("orchestrator.sleep-qualification").startSpan("sleep-qualification-stimulus");
         span.end();
         process.send?.({ id: message.id, kind: "traceEnded" });
       } else if (message.command === "createOrphanLease") {
@@ -111,7 +111,7 @@ try {
         const { writeEnvironmentCleanup } = await import("../../../services/environment-cleanup-notifications.js");
         const old = new Date(Date.now() - 6 * 60_000);
         const companyId = message.orphanLease.companyId;
-        const [lease] = await writeEnvironmentCleanup(app.locals.paperclipDb, tx => tx.insert(environmentLeases).values({
+        const [lease] = await writeEnvironmentCleanup(app.locals.orchestratorDb, tx => tx.insert(environmentLeases).values({
           companyId, provider: "local", providerLeaseId: null, status: "active", leasePolicy: "ephemeral", metadata: { driver: "local" },
           acquiredAt: old, lastUsedAt: old, createdAt: old, updatedAt: old,
         }).returning(), { companyId });
@@ -119,12 +119,12 @@ try {
       } else if (message.command === "updateIssue") {
         if (!message.issueUpdate) throw new Error("Missing issue update");
         const { issueService } = await import("../../../services/issues.js");
-        await issueService(app.locals.paperclipDb).update(message.issueUpdate.id, { status: message.issueUpdate.status });
+        await issueService(app.locals.orchestratorDb).update(message.issueUpdate.id, { status: message.issueUpdate.status });
         process.send?.({ id: message.id, kind: "updated" });
       } else if (message.command === "publishBackup") {
         if (!message.publication) throw new Error("Missing backup publication");
         const { publishNativeHarnessBackup } = await import("../../../services/native-runtime/native-harness-backup-publication.js");
-        await publishNativeHarnessBackup({ db: app.locals.paperclipDb, ...message.publication });
+        await publishNativeHarnessBackup({ db: app.locals.orchestratorDb, ...message.publication });
         process.send?.({ id: message.id, kind: "published" });
       } else if (message.command === "shutdown") {
         if (fakeClock) runClock();
@@ -136,7 +136,7 @@ try {
           // A passive flush failure must not replace the original shutdown error.
           try { databaseCapture?.flush(); } catch (error) { failures.push(error); }
           try {
-            await (await import('node:fs/promises')).writeFile((await import('node:path')).join(process.env.PAPERCLIP_HOME!, 'idle-work-capture-cleanup.json'), JSON.stringify({ before, after: workCapture.summary() }, null, 2));
+            await (await import('node:fs/promises')).writeFile((await import('node:path')).join(process.env.ORCHESTRATOR_HOME!, 'idle-work-capture-cleanup.json'), JSON.stringify({ before, after: workCapture.summary() }, null, 2));
           } catch (error) { failures.push(error); }
           finally { try { workCapture.dispose(); } catch (error) { failures.push(error); } }
           if (failures.length > 1) throw new AggregateError(failures, 'Owned shutdown and passive evidence failed');
@@ -157,7 +157,7 @@ try {
       // Existing bounded DB capture performs no SQL while flushing metadata.
       databaseCapture ??= (await import('@cockpit-orchestrator/db/response-capture')).databaseResponseCaptureFromEnv();
       databaseCapture?.flush();
-      await (await import('node:fs/promises')).writeFile((await import('node:path')).join(process.env.PAPERCLIP_HOME!, 'idle-work-capture-startup-failure.json'), JSON.stringify(workCapture.summary(), null, 2));
+      await (await import('node:fs/promises')).writeFile((await import('node:path')).join(process.env.ORCHESTRATOR_HOME!, 'idle-work-capture-startup-failure.json'), JSON.stringify(workCapture.summary(), null, 2));
     } catch { console.warn('Passive startup evidence could not be persisted; original error preserved'); }
     finally { try { workCapture.dispose(); } catch { console.warn('Passive capture cleanup failed; original startup error preserved'); } }
   }

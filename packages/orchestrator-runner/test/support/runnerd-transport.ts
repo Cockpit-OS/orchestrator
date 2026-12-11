@@ -2,8 +2,8 @@ import { join, resolve } from "node:path";
 import { expect } from "vitest";
 import {
   NATIVE_RUNTIME_ASSET_SCHEMA,
-  PAPERCLIP_EXECUTION_PROMPT,
-  PAPERCLIP_EXECUTION_PROMPT_REVISION,
+  ORCHESTRATOR_EXECUTION_PROMPT,
+  ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
   canonicalNativeRuntimeContextDigest,
   nativeRuntimePromptDigest,
   type NativeRuntimeContextSnapshot,
@@ -12,7 +12,7 @@ import type { DurablePrpControlPlane, DurablePrpControlPlaneStore } from "../../
 import { defaultCapabilityRunnerdBinary as qualifiedCapabilityRunnerdBinary } from "../../src/live/runnerd-codex-transport.js";
 
 export const defaultCapabilityRunnerdBinary = () =>
-  process.env.PAPERCLIP_ATTACH_TRANSITION_RUNNER ??
+  process.env.ORCHESTRATOR_ATTACH_TRANSITION_RUNNER ??
   qualifiedCapabilityRunnerdBinary();
 
 export async function expectTurnStarted(
@@ -23,7 +23,7 @@ export async function expectTurnStarted(
     expect(next.done).not.toBe(true);
     if (next.value.method === "turn/started") return;
     // Startup ownership and capability facts can precede the active turn.
-    expect(next.value.method).toBe("paperclip/canonicalProviderEvent");
+    expect(next.value.method).toBe("orchestrator/canonicalProviderEvent");
   }
   throw new Error(
     "provider turn did not start within the bounded notification prefix",
@@ -50,8 +50,8 @@ export function assignedRuntimeContext(
   const digest = "0".repeat(64);
   const value = {
     prompt: {
-      revision: PAPERCLIP_EXECUTION_PROMPT_REVISION,
-      text: PAPERCLIP_EXECUTION_PROMPT,
+      revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
+      text: ORCHESTRATOR_EXECUTION_PROMPT,
       digest: nativeRuntimePromptDigest(),
     },
     instructions: {

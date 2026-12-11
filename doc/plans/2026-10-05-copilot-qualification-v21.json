@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.copilot.qualification-progress/v1",
+  "schema": "orchestrator.copilot.qualification-progress/v1",
   "status": "Historical v21 evidence; superseded by the unfrozen v22 master integration; production remains gated",
   "updatedAt": "2026-10-05T19:03:10.191470+00:00",
   "productionAdmission": "gated",
@@ -391,7 +391,7 @@
         "server/src/__tests__/workspace-runtime-exposure-reservation.test.ts",
         "server/src/__tests__/photon/photon.test.ts",
         "server/src/__tests__/photon/channel.integration.test.ts",
-        "server/src/__tests__/paperclip-skill-utils.test.ts"
+        "server/src/__tests__/orchestrator-skill-utils.test.ts"
       ],
       "status": "failed",
       "exitCode": 1,

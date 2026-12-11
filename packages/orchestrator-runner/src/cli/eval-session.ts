@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 import {
   NATIVE_RUNTIME_ASSET_SCHEMA,
-  PAPERCLIP_EXECUTION_PROMPT,
-  PAPERCLIP_EXECUTION_PROMPT_REVISION,
+  ORCHESTRATOR_EXECUTION_PROMPT,
+  ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
   canonicalNativeRuntimeContextDigest,
   composeNativeSystemInstructions,
   nativeRuntimePromptDigest,
@@ -17,7 +17,7 @@ import {
 } from "../contracts/runtime-context.js";
 import { projectCapabilityDevtools } from "../devtools/index.js";
 import { resolveQualifiedAcpxProfile } from "../drivers/acpx/qualified-profiles.js";
-import { PAPERCLIP_RUNNER_BUILD_METADATA } from "../evals/build-metadata.js";
+import { ORCHESTRATOR_RUNNER_BUILD_METADATA } from "../evals/build-metadata.js";
 import { projectCapabilityIssueThread } from "../issue-thread/live-projection.js";
 import {
   CapabilityLiveSessionService,
@@ -116,7 +116,7 @@ const EVAL_RUNTIME_INSTRUCTIONS = [
   "Treat the seeded control-plane state as authoritative and keep every action within the requested scope.",
   "The current user request defines the work for this turn. Seeded task descriptions, notes, and past interaction results are background context; they do not supersede that request or establish that a newly requested action has already been performed.",
   "For a bounded request, read only the context needed for that request, perform the requested action, and end the turn. A request to record a brief progress update does not require investigating unrelated history or documents.",
-  "Task-state changes in this mock control plane use finish_task and block_task. Native paperclip_finish and paperclip_block report the provider run result but do not update the mock task. When asked to finish or block the assigned task, use its task-state semantic operation before reporting the run result.",
+  "Task-state changes in this mock control plane use finish_task and block_task. Native orchestrator_finish and orchestrator_block report the provider run result but do not update the mock task. When asked to finish or block the assigned task, use its task-state semantic operation before reporting the run result.",
   "Do not finish or block the mock task unless the current request asks for that state change. Ending the provider turn after another requested action does not authorize additional task-state changes or completion comments.",
   "",
 ].join("\n");
@@ -126,7 +126,7 @@ export async function prepareEvalRuntimeContext(
   workingDirectory: string,
 ): Promise<NativeRuntimeContextSnapshot> {
   const contextRoot = await mkdtemp(
-    resolve(workingDirectory, ".paperclip-eval-runtime-context-"),
+    resolve(workingDirectory, ".orchestrator-eval-runtime-context-"),
   );
   const instructionRoot = resolve(contextRoot, "instructions");
   const entryPath = "AGENTS.md";
@@ -142,7 +142,7 @@ export async function prepareEvalRuntimeContext(
     .update(JSON.stringify(manifestFiles))
     .digest("hex");
   const manifestText = `${JSON.stringify({
-    schema: "paperclip.runtime-asset-manifest.v1",
+    schema: "orchestrator.runtime-asset-manifest.v1",
     digest: assetDigest,
     fileCount: manifestFiles.length,
     totalBytes: entry.byteLength,
@@ -158,14 +158,14 @@ export async function prepareEvalRuntimeContext(
   await chmod(instructionRoot, 0o555);
 
   const semanticCatalogDigest =
-    PAPERCLIP_RUNNER_BUILD_METADATA.semanticCatalog.sha256.replace(
+    ORCHESTRATOR_RUNNER_BUILD_METADATA.semanticCatalog.sha256.replace(
       /^sha256:/,
       "",
     );
   const context = {
     prompt: {
-      revision: PAPERCLIP_EXECUTION_PROMPT_REVISION,
-      text: PAPERCLIP_EXECUTION_PROMPT,
+      revision: ORCHESTRATOR_EXECUTION_PROMPT_REVISION,
+      text: ORCHESTRATOR_EXECUTION_PROMPT,
       digest: nativeRuntimePromptDigest(),
     },
     instructions: {
@@ -181,7 +181,7 @@ export async function prepareEvalRuntimeContext(
     },
     skills: [],
     mcp: {
-      assignmentSetId: "paperclip-runner-direct-eval-v1",
+      assignmentSetId: "orchestrator-runner-direct-eval-v1",
       digest: semanticCatalogDigest,
       bindingId: null,
     },
@@ -485,9 +485,9 @@ export async function runEvalSessionCli(
     snapshot = session.snapshot();
 
     await writeFile(cli.outputPath, redact(`${JSON.stringify({
-      schema: "paperclip-runner/eval-session-artifact/v1",
+      schema: "orchestrator-runner/eval-session-artifact/v1",
       attemptId: request.attemptId,
-      build: PAPERCLIP_RUNNER_BUILD_METADATA,
+      build: ORCHESTRATOR_RUNNER_BUILD_METADATA,
       runnerd: { path: "[withheld]", sha256: `sha256:${actualDigest}` },
       requestedModel: request.model,
       ...(gateway ? { requestRouting: gateway.evidence } : {}),
@@ -567,12 +567,12 @@ export async function runEvalSessionCli(
     }
     const usage = usageIfAvailable(request, snapshot);
     await writeFile(cli.outputPath, redact(`${JSON.stringify({
-      schema: "paperclip-runner/eval-session-artifact/v1",
+      schema: "orchestrator-runner/eval-session-artifact/v1",
       attemptId: request.attemptId,
       infrastructureError: error instanceof Error ? error.message : String(error),
       infrastructureFailure: failureClass(error),
       ...(providerFailureDiagnostics.length ? { providerFailureDiagnostics } : {}),
-      build: PAPERCLIP_RUNNER_BUILD_METADATA,
+      build: ORCHESTRATOR_RUNNER_BUILD_METADATA,
       runnerd: { path: "[withheld]", sha256: `sha256:${actualDigest}` },
       requestedModel: request.model,
       ...(gateway ? { requestRouting: gateway.evidence } : {}),

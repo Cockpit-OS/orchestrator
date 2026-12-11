@@ -32,8 +32,8 @@ const backgroundFeature = defineDecisionFeature("test.background", { background:
 const outcome: DecisionProviderOutcome = { answers: { billing: { type: "boolean", probability: 0.9 } }, receipt: decisionReceipt("openai", { usage: { inputTokens: 100, outputTokens: 0 } }) };
 beforeAll(async () => {
   home = await realpath(await mkdtemp(path.join(os.tmpdir(), "orchestrator-decisions-")));
-  vi.stubEnv("PAPERCLIP_HOME", home);
-  vi.stubEnv("PAPERCLIP_INSTANCE_ID", "decisions-fixture");
+  vi.stubEnv("ORCHESTRATOR_HOME", home);
+  vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "decisions-fixture");
   database = await startEmbeddedPostgresTestDatabase("orchestrator-decisions-db-");
   db = createDb(database.connectionString);
 }, 90000);
@@ -482,7 +482,7 @@ describe("company decision service", () => {
   });
   it("recovers an interrupted dispatch once without paying for a retry", async () => {
     const f = await fixture();
-    const [invocation] = await db.insert(decisionInvocations).values({ companyId: f.companyId, feature: "test.background", actorType: "system", actorId: "paperclip-decisions",
+    const [invocation] = await db.insert(decisionInvocations).values({ companyId: f.companyId, feature: "test.background", actorType: "system", actorId: "orchestrator-decisions",
       ...f.binding, provider: "openai", model: "gpt-6-luna", questionTypes: ["boolean"], startedAt: new Date(Date.now() - 180_000) }).returning();
     await db.insert(budgetReservations).values({ companyId: f.companyId, decisionInvocationId: invocation.id, amountCents: "0.01", providerStartedAt: invocation.startedAt });
     await Promise.all([f.service.recoverInterrupted(), f.service.recoverInterrupted()]);

@@ -137,9 +137,9 @@ describeEmbeddedPostgres("native runner restart recovery: checkpoint-cost", () =
         }
       }
     }
-    const report = { schema: "paperclip.checkpoint-cost/v1", samples,
+    const report = { schema: "orchestrator.checkpoint-cost/v1", samples,
       scope: "isolated Postgres; control operations included; WAL is diagnostic; no production capacity claim" };
-    if (process.env.PAPERCLIP_TEST_CHECKPOINT_COST_REPORT) await writeFile(process.env.PAPERCLIP_TEST_CHECKPOINT_COST_REPORT,
+    if (process.env.ORCHESTRATOR_TEST_CHECKPOINT_COST_REPORT) await writeFile(process.env.ORCHESTRATOR_TEST_CHECKPOINT_COST_REPORT,
       `${JSON.stringify(report, null, 2)}\n`, { flag: "wx", mode: 0o600 });
     // Each stream size was checked independently; total setup counts remain
     // diagnostic because control-message batching is scheduling-dependent.

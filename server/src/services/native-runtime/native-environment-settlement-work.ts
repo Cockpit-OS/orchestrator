@@ -56,7 +56,7 @@ export function nativeEnvironmentSettlementWork(db: Db, settle: (input: Settleme
           and(eq(heartbeatRuns.status, "failed"), eq(nativeRunFinalizations.phase, "observed"),
             isNull(nativeRunFinalizations.resultId), isNotNull(nativeRunFinalizations.leaseOwner),
             lte(nativeRunFinalizations.leaseExpiresAt, new Date()),
-            sql`${heartbeatRuns.runnerProfileJson}#>>'{remoteWorkspace,schema}' = 'paperclip.remote-workspace-run.v1'`,
+            sql`${heartbeatRuns.runnerProfileJson}#>>'{remoteWorkspace,schema}' = 'orchestrator.remote-workspace-run.v1'`,
             sql`${heartbeatRuns.runnerProfileJson}#>>'{remoteWorkspace,state}' = 'prepared'`)),
         scope ? eq(heartbeatRuns.companyId, scope.companyId) : undefined,
         scope?.issueId ? eq(nativeRunFinalizations.issueId, scope.issueId) : undefined,

@@ -56,13 +56,13 @@ export async function captureRemoteNativeProviderArtifacts<T>(
   },
   publish: (source: NativeProviderArtifactSource) => Promise<T>,
 ): Promise<T> {
-  const root = await mkdtemp(join(tmpdir(), "paperclip-provider-launch-"));
+  const root = await mkdtemp(join(tmpdir(), "orchestrator-provider-launch-"));
   let ownedByOperation = false;
   try {
     const exportParent = posix.join(
       input.remoteCwd,
-      ".paperclip-runtime",
-      "paperclip-runner",
+      ".orchestrator-runtime",
+      "orchestrator-runner",
       "provider-artifact-export",
     );
     const exportRoot = posix.join(exportParent, randomUUID());

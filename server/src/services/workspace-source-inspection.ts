@@ -7,7 +7,7 @@ import { SystemRecoveryFailure, workspaceSourceVerificationFailureSchema } from 
 export const MAX_INSPECTED_WORKSPACE_SOURCES = 8;
 
 export async function inspectWorkspaceSource(db: Db, input: WorkspaceRecoverySourceIdentity): Promise<WorkspaceSourceInspection> {
-  const base = { schema: "paperclip.workspace-source-inspection.v1" as const, actionId: input.actionId,
+  const base = { schema: "orchestrator.workspace-source-inspection.v1" as const, actionId: input.actionId,
     runId: input.runId, observedAt: new Date().toISOString(), scope: "recorded_source_identity" as const };
   try {
     await inspectWorkspaceRecoverySource(db, input, { maximumSources: MAX_INSPECTED_WORKSPACE_SOURCES });

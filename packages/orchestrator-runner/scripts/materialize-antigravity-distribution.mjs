@@ -11,7 +11,7 @@ const MANIFEST_PATH = fileURLToPath(new URL("../antigravity-distributions.json",
 const ADMISSION_SOURCE_PATH = fileURLToPath(new URL("./patch-antigravity-runtime.admission.py", import.meta.url));
 const MAX_ARCHIVE_BYTES = 256 * 1024 * 1024;
 const MAX_TREE_BYTES = 1024 * 1024 * 1024;
-export const ANTIGRAVITY_TREE_MANIFEST = ".paperclip-antigravity-closure.json";
+export const ANTIGRAVITY_TREE_MANIFEST = ".orchestrator-antigravity-closure.json";
 const RUNTIME_FILES = ["agy_acp_server.par", "localharness_external"];
 const SHA256 = /^[a-f0-9]{64}$/;
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -112,7 +112,7 @@ async function ownedDestination(destination) {
 export async function antigravityDistribution(platform = process.platform, architecture = process.arch) {
   const manifest = JSON.parse((await readOwnedFile(MANIFEST_PATH, 64 * 1024)).toString("utf8"));
   const item = manifest.platforms?.[`${platform}-${architecture}`];
-  if (manifest.schema !== "paperclip.antigravity_distribution.v1" || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error("Invalid Antigravity distribution declaration");
+  if (manifest.schema !== "orchestrator.antigravity_distribution.v1" || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error("Invalid Antigravity distribution declaration");
   if (!item) throw new Error(`Antigravity has no pinned distribution for ${platform}/${architecture}`);
   if (item.provisioning !== "verified-closure") throw new Error(`Antigravity ${platform}/${architecture} is inventory-only; its complete runtime closure is not verified`);
   const url = new URL(item.url);
@@ -170,7 +170,7 @@ export async function verifyAntigravityDistribution(directory, distribution) {
 }
 
 function closureRecord(distribution, closure) {
-  return { schema: "paperclip.antigravity_closure.v1", version: distribution.version, patchVersion: distribution.patchVersion, admissionSourceSha256: distribution.admissionSourceSha256,
+  return { schema: "orchestrator.antigravity_closure.v1", version: distribution.version, patchVersion: distribution.patchVersion, admissionSourceSha256: distribution.admissionSourceSha256,
     archiveSha256: distribution.archiveSha256, vendorClosureSha256: distribution.vendorClosureSha256, closureSha256: distribution.closureSha256, entries: closure.entries };
 }
 

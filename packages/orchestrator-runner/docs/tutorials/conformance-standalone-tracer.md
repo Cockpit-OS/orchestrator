@@ -38,7 +38,7 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner build
 ```
 
 Expected result: TypeScript writes package-local `dist/` files and Cargo builds
-the `paperclip-runner-core` crate under `runner/target/`.
+the `orchestrator-runner-core` crate under `runner/target/`.
 
 ## 3. Run the behavior and boundary tests
 
@@ -69,7 +69,7 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:conformance
 Expected final line:
 
 ```json
-{"schemaVersion":"paperclip.runner.conformance.output.v1","runIdentity":{"runId":"run_conformance_0001","sessionId":"session_conformance_0001"},"result":{"status":"succeeded","summary":"Standalone Conformance fixture accepted."}}
+{"schemaVersion":"orchestrator.runner.conformance.output.v1","runIdentity":{"runId":"run_conformance_0001","sessionId":"session_conformance_0001"},"result":{"status":"succeeded","summary":"Standalone Conformance fixture accepted."}}
 ```
 
 The command exits successfully after the mock core stops. No service remains

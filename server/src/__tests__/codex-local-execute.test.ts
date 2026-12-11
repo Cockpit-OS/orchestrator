@@ -11,7 +11,7 @@ async function writeFakeCodexCommand(commandPath: string): Promise<void> {
   const script = `#!/usr/bin/env node
 const fs = require("node:fs");
 
-const capturePath = process.env.PAPERCLIP_TEST_CAPTURE_PATH;
+const capturePath = process.env.ORCHESTRATOR_TEST_CAPTURE_PATH;
 const payload = {
   argv: process.argv.slice(2),
   prompt: fs.readFileSync(0, "utf8"),
@@ -19,12 +19,12 @@ const payload = {
   codexConfigContents: process.env.CODEX_HOME && fs.existsSync(process.env.CODEX_HOME + "/config.toml")
     ? fs.readFileSync(process.env.CODEX_HOME + "/config.toml", "utf8")
     : null,
-  paperclipWakePayloadJson: process.env.PAPERCLIP_WAKE_PAYLOAD_JSON || null,
-  paperclipApiUrl: process.env.PAPERCLIP_API_URL || null,
-  paperclipApiKey: process.env.PAPERCLIP_API_KEY || null,
-  paperclipApiBridgeMode: process.env.PAPERCLIP_API_BRIDGE_MODE || null,
-  paperclipEnvKeys: Object.keys(process.env)
-    .filter((key) => key.startsWith("PAPERCLIP_"))
+  orchestratorWakePayloadJson: process.env.ORCHESTRATOR_WAKE_PAYLOAD_JSON || null,
+  orchestratorApiUrl: process.env.ORCHESTRATOR_API_URL || null,
+  orchestratorApiKey: process.env.ORCHESTRATOR_API_KEY || null,
+  orchestratorApiBridgeMode: process.env.ORCHESTRATOR_API_BRIDGE_MODE || null,
+  orchestratorEnvKeys: Object.keys(process.env)
+    .filter((key) => key.startsWith("ORCHESTRATOR_"))
     .sort(),
 };
 if (capturePath) {
@@ -52,11 +52,11 @@ type CapturePayload = {
   prompt: string;
   codexHome: string | null;
   codexConfigContents?: string | null;
-  paperclipWakePayloadJson: string | null;
-  paperclipApiUrl?: string | null;
-  paperclipApiKey?: string | null;
-  paperclipApiBridgeMode?: string | null;
-  paperclipEnvKeys: string[];
+  orchestratorWakePayloadJson: string | null;
+  orchestratorApiUrl?: string | null;
+  orchestratorApiKey?: string | null;
+  orchestratorApiBridgeMode?: string | null;
+  orchestratorEnvKeys: string[];
 };
 
 type LogEntry = {
@@ -119,13 +119,13 @@ function createLocalSandboxRunner() {
 }
 
 describe("codex execute", () => {
-  it("uses a Paperclip-managed CODEX_HOME outside worktree mode while preserving shared auth and config", async () => {
+  it("uses a Orchestrator-managed CODEX_HOME outside worktree mode while preserving shared auth and config", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-codex-execute-default-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "codex");
     const capturePath = path.join(root, "capture.json");
     const sharedCodexHome = path.join(root, "shared-codex-home");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const managedCodexHome = path.join(
       orchestratorHome,
       "instances",
@@ -141,14 +141,14 @@ describe("codex execute", () => {
     await writeFakeCodexCommand(commandPath);
 
     const previousHome = process.env.HOME;
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    const previousOrchestratorInWorktree = process.env.PAPERCLIP_IN_WORKTREE;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    const previousOrchestratorInWorktree = process.env.ORCHESTRATOR_IN_WORKTREE;
     const previousCodexHome = process.env.CODEX_HOME;
     process.env.HOME = root;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
-    delete process.env.PAPERCLIP_IN_WORKTREE;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    delete process.env.ORCHESTRATOR_IN_WORKTREE;
     process.env.CODEX_HOME = sharedCodexHome;
 
     try {
@@ -173,9 +173,9 @@ describe("codex execute", () => {
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -203,18 +203,18 @@ describe("codex execute", () => {
       expect(logs).toContainEqual(
         expect.objectContaining({
           stream: "stdout",
-          chunk: expect.stringContaining("Using Paperclip-managed Codex home"),
+          chunk: expect.stringContaining("Using Orchestrator-managed Codex home"),
         }),
       );
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
-      if (previousOrchestratorInWorktree === undefined) delete process.env.PAPERCLIP_IN_WORKTREE;
-      else process.env.PAPERCLIP_IN_WORKTREE = previousOrchestratorInWorktree;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
+      if (previousOrchestratorInWorktree === undefined) delete process.env.ORCHESTRATOR_IN_WORKTREE;
+      else process.env.ORCHESTRATOR_IN_WORKTREE = previousOrchestratorInWorktree;
       if (previousCodexHome === undefined) delete process.env.CODEX_HOME;
       else process.env.CODEX_HOME = previousCodexHome;
       await fs.rm(root, { recursive: true, force: true });
@@ -227,7 +227,7 @@ describe("codex execute", () => {
     const commandPath = path.join(root, "codex");
     const capturePath = path.join(root, "capture.json");
     const sharedCodexHome = path.join(root, "shared-codex-home");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const managedCodexHome = path.join(
       orchestratorHome,
       "instances",
@@ -253,14 +253,14 @@ describe("codex execute", () => {
     await writeFakeCodexCommand(commandPath);
 
     const previousHome = process.env.HOME;
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorApiUrl = process.env.PAPERCLIP_API_URL;
-    const previousOrchestratorRuntimeApiUrl = process.env.PAPERCLIP_RUNTIME_API_URL;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorApiUrl = process.env.ORCHESTRATOR_API_URL;
+    const previousOrchestratorRuntimeApiUrl = process.env.ORCHESTRATOR_RUNTIME_API_URL;
     const previousCodexHome = process.env.CODEX_HOME;
     process.env.HOME = root;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_API_URL = "http://paperclip.local:3100";
-    process.env.PAPERCLIP_RUNTIME_API_URL = "http://paperclip.local:3100";
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_API_URL = "http://orchestrator.local:3100";
+    process.env.ORCHESTRATOR_RUNTIME_API_URL = "http://orchestrator.local:3100";
     process.env.CODEX_HOME = sharedCodexHome;
 
     try {
@@ -285,15 +285,15 @@ describe("codex execute", () => {
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         runtimeMcp: {
           getServers: () => [
             {
               name: "github",
-              url: "http://paperclip.local:3100/api/tool-gateway/gateways/gateway-1/mcp",
+              url: "http://orchestrator.local:3100/api/tool-gateway/gateways/gateway-1/mcp",
               token: "pcgw_secret-managed-token",
               connectionId: "connection-github",
             },
@@ -311,14 +311,14 @@ describe("codex execute", () => {
       const capture = JSON.parse(await fs.readFile(capturePath, "utf8")) as CapturePayload;
       const configText = capture.codexConfigContents ?? "";
       expect(configText).toContain("[mcp_servers.github]");
-      expect(configText).toContain("[mcp_servers.\"paperclip-github\"]");
-      expect(configText).toContain('url = "http://paperclip.local:3100/api/tool-gateway/gateways/gateway-1/mcp"');
+      expect(configText).toContain("[mcp_servers.\"orchestrator-github\"]");
+      expect(configText).toContain('url = "http://orchestrator.local:3100/api/tool-gateway/gateways/gateway-1/mcp"');
       expect(configText).toContain('Authorization = "Bearer pcgw_secret-managed-token"');
       expect(logs).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             stream: "stderr",
-            chunk: expect.stringContaining("Paperclip cannot enforce policies for that direct entry"),
+            chunk: expect.stringContaining("Orchestrator cannot enforce policies for that direct entry"),
           }),
         ]),
       );
@@ -326,12 +326,12 @@ describe("codex execute", () => {
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorApiUrl === undefined) delete process.env.PAPERCLIP_API_URL;
-      else process.env.PAPERCLIP_API_URL = previousOrchestratorApiUrl;
-      if (previousOrchestratorRuntimeApiUrl === undefined) delete process.env.PAPERCLIP_RUNTIME_API_URL;
-      else process.env.PAPERCLIP_RUNTIME_API_URL = previousOrchestratorRuntimeApiUrl;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorApiUrl === undefined) delete process.env.ORCHESTRATOR_API_URL;
+      else process.env.ORCHESTRATOR_API_URL = previousOrchestratorApiUrl;
+      if (previousOrchestratorRuntimeApiUrl === undefined) delete process.env.ORCHESTRATOR_RUNTIME_API_URL;
+      else process.env.ORCHESTRATOR_RUNTIME_API_URL = previousOrchestratorRuntimeApiUrl;
       if (previousCodexHome === undefined) delete process.env.CODEX_HOME;
       else process.env.CODEX_HOME = previousCodexHome;
       await fs.rm(root, { recursive: true, force: true });
@@ -372,9 +372,9 @@ describe("codex execute", () => {
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -387,7 +387,7 @@ describe("codex execute", () => {
       expect(result.exitCode).toBe(0);
       expect(result.errorMessage).toBeNull();
       expect(commandNotes).toContain(
-        "Codex exec automatically applies repo-scoped AGENTS.md instructions from the current workspace; Paperclip does not currently suppress that discovery.",
+        "Codex exec automatically applies repo-scoped AGENTS.md instructions from the current workspace; Orchestrator does not currently suppress that discovery.",
       );
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
@@ -435,9 +435,9 @@ describe("codex execute", () => {
           command: "codex",
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -452,7 +452,7 @@ describe("codex execute", () => {
       expect(result.errorMessage).toBeNull();
       expect(loggedCommand).toBe(commandPath);
       expect(loggedEnv.HOME).toBe(root);
-      expect(loggedEnv.PAPERCLIP_RESOLVED_COMMAND).toBe(commandPath);
+      expect(loggedEnv.ORCHESTRATOR_RESOLVED_COMMAND).toBe(commandPath);
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
@@ -502,9 +502,9 @@ describe("codex execute", () => {
           command: commandPath,
           cwd: localWorkspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         executionTarget: {
@@ -525,10 +525,10 @@ describe("codex execute", () => {
       expect(result.errorMessage).toBeNull();
 
       const capture = JSON.parse(await fs.readFile(capturePath, "utf8")) as CapturePayload;
-      expect(capture.codexHome).toBe(path.join(remoteWorkspace, ".paperclip-runtime", "codex", "home"));
-      expect(capture.paperclipApiUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
-      expect(capture.paperclipApiKey).not.toBe("run-jwt-token");
-      expect(capture.paperclipApiBridgeMode).toBe("queue_v1");
+      expect(capture.codexHome).toBe(path.join(remoteWorkspace, ".orchestrator-runtime", "codex", "home"));
+      expect(capture.orchestratorApiUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+      expect(capture.orchestratorApiKey).not.toBe("run-jwt-token");
+      expect(capture.orchestratorApiBridgeMode).toBe("queue_v1");
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
@@ -573,10 +573,10 @@ describe("codex execute", () => {
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
-            PAPERCLIP_WAKE_PAYLOAD_JSON: description,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_WAKE_PAYLOAD_JSON: description,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {
           issueId: "issue-1",
@@ -640,8 +640,8 @@ describe("codex execute", () => {
       expect(result.errorMessage).toBeNull();
 
       const capture = JSON.parse(await fs.readFile(capturePath, "utf8")) as CapturePayload;
-      expect(capture.paperclipEnvKeys).not.toContain("PAPERCLIP_WAKE_PAYLOAD_JSON");
-      expect(capture.paperclipWakePayloadJson).toBeNull();
+      expect(capture.orchestratorEnvKeys).not.toContain("ORCHESTRATOR_WAKE_PAYLOAD_JSON");
+      expect(capture.orchestratorWakePayloadJson).toBeNull();
       expect(capture.prompt).toContain(description);
       expect(capture.prompt).toContain("- reason: issue_commented");
       expect(capture.prompt).toContain("## Orchestrator Wake Payload");
@@ -688,13 +688,13 @@ describe("codex execute", () => {
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
         config: {
           engine: "cli", command: commandPath, cwd: workspace,
-          env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath },
-          promptTemplate: "Custom template keeps {{paperclipTaskMarkdown}} and {{paperclipWakePrompt}}.",
+          env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath },
+          promptTemplate: "Custom template keeps {{orchestratorTaskMarkdown}} and {{orchestratorWakePrompt}}.",
         },
         context: {
           issueId: "issue-1",
-          paperclipTaskMarkdown: historicalMarkdown,
-          paperclipTaskMarkdownAssignment: markdown,
+          orchestratorTaskMarkdown: historicalMarkdown,
+          orchestratorTaskMarkdownAssignment: markdown,
           paperclipWake: {
             reason: "issue_commented",
             issue: { id: "issue-1", identifier: "PAP-900", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase", status: "in_progress" },
@@ -719,7 +719,7 @@ describe("codex execute", () => {
             commentWindow: { requestedCount: 2, includedCount: 2, missingCount: 0 },
             fallbackFetchNeeded: false,
           },
-          paperclipTurnContext: { version: 1, assignment: { owner: "task_markdown" }, events: { owner: "wake_prompt", comments: [{ id: "comment-a", revision: "a" }, { id: "comment-b", revision: "b" }] } },
+          orchestratorTurnContext: { version: 1, assignment: { owner: "task_markdown" }, events: { owner: "wake_prompt", comments: [{ id: "comment-a", revision: "a" }, { id: "comment-b", revision: "b" }] } },
         },
         onLog: async () => {},
       });
@@ -771,7 +771,7 @@ describe("codex execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -863,7 +863,7 @@ process.exit(1);
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -924,7 +924,7 @@ process.exit(1);
           command: commandPath,
           cwd: workspace,
           model: "gpt-5.3-codex-spark",
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -980,7 +980,7 @@ process.exit(1);
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -1038,13 +1038,13 @@ process.exit(1);
           fastMode: true,
           model: "gpt-5.4",
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {
           codexTransientFallbackMode: "fresh_session_safer_invocation",
-          paperclipContinuationSummary: {
+          orchestratorContinuationSummary: {
             key: "continuation-summary",
             title: "Continuation Summary",
             body: "Issue continuation summary for the next fresh session.",
@@ -1066,7 +1066,7 @@ process.exit(1);
       expect(capture.argv).not.toContain("resume");
       expect(capture.argv).not.toContain('service_tier="fast"');
       expect(capture.argv).not.toContain("features.fast_mode=true");
-      expect(capture.prompt).toContain("Paperclip session handoff:");
+      expect(capture.prompt).toContain("Orchestrator session handoff:");
       expect(capture.prompt).toContain("Issue continuation summary for the next fresh session.");
       expect(commandNotes).toContain("Codex transient fallback requested safer invocation settings for this retry.");
       expect(commandNotes).toContain("Codex transient fallback forced a fresh session with a continuation handoff.");
@@ -1110,9 +1110,9 @@ process.exit(1);
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {
           issueId: "issue-1",
@@ -1180,9 +1180,9 @@ process.exit(1);
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: executorCapturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: executorCapturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {
           issueId: "issue-1",
@@ -1267,9 +1267,9 @@ process.exit(1);
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {
           issueId: "issue-1",
@@ -1305,8 +1305,8 @@ process.exit(1);
       expect(result.errorMessage).toBeNull();
 
       const capture = JSON.parse(await fs.readFile(capturePath, "utf8")) as CapturePayload;
-      expect(capture.paperclipEnvKeys).not.toContain("PAPERCLIP_WAKE_PAYLOAD_JSON");
-      expect(capture.paperclipWakePayloadJson).toBeNull();
+      expect(capture.orchestratorEnvKeys).not.toContain("ORCHESTRATOR_WAKE_PAYLOAD_JSON");
+      expect(capture.orchestratorWakePayloadJson).toBeNull();
       expect(capture.prompt).toContain("## Orchestrator Wake Payload");
       expect(capture.prompt).toContain("Do not switch to another issue until you have handled this wake.");
       expect(capture.prompt).toContain("- issue: PAP-1201 Fix gallery opening for inline images");
@@ -1373,14 +1373,14 @@ process.exit(1);
           cwd: workspace,
           instructionsFilePath: instructionsPath,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: conversationMode ? undefined : "Follow the paperclip heartbeat.",
+          promptTemplate: conversationMode ? undefined : "Follow the orchestrator heartbeat.",
         },
         context: {
           conversationMode,
-          paperclipTaskMarkdown: `Full description that must not replay\n${policy}`,
-          paperclipTaskMarkdownCompact: policy,
+          orchestratorTaskMarkdown: `Full description that must not replay\n${policy}`,
+          orchestratorTaskMarkdownCompact: policy,
           issueId: "issue-1",
           taskId: "issue-1",
           wakeReason: "issue_commented",
@@ -1445,7 +1445,7 @@ process.exit(1);
         expect(capture.prompt).not.toContain("Use child issues");
       }
       expect(capture.prompt).not.toContain("Execution contract:");
-      expect(capture.prompt).not.toContain("Follow the paperclip heartbeat.");
+      expect(capture.prompt).not.toContain("Follow the orchestrator heartbeat.");
       if (resumedSession) {
         expect(capture.prompt).not.toContain("You are managed instructions.");
         expect(invocationPrompt).toContain("## Orchestrator Resume Delta");
@@ -1468,7 +1468,7 @@ process.exit(1);
     const commandPath = path.join(root, "codex");
     const capturePath = path.join(root, "capture.json");
     const sharedCodexHome = path.join(root, "shared-codex-home");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const isolatedCodexHome = path.join(
       orchestratorHome,
       "instances",
@@ -1477,7 +1477,7 @@ process.exit(1);
       "company-1",
       "codex-home",
     );
-    const homeSkill = path.join(isolatedCodexHome, "skills", "paperclip");
+    const homeSkill = path.join(isolatedCodexHome, "skills", "orchestrator");
     await fs.mkdir(workspace, { recursive: true });
     await fs.mkdir(sharedCodexHome, { recursive: true });
     await fs.writeFile(path.join(sharedCodexHome, "auth.json"), `${fakeCodexAuthJson}\n`, "utf8");
@@ -1485,14 +1485,14 @@ process.exit(1);
     await writeFakeCodexCommand(commandPath);
 
     const previousHome = process.env.HOME;
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    const previousOrchestratorInWorktree = process.env.PAPERCLIP_IN_WORKTREE;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    const previousOrchestratorInWorktree = process.env.ORCHESTRATOR_IN_WORKTREE;
     const previousCodexHome = process.env.CODEX_HOME;
     process.env.HOME = root;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "worktree-1";
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "worktree-1";
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
     process.env.CODEX_HOME = sharedCodexHome;
 
     try {
@@ -1517,9 +1517,9 @@ process.exit(1);
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -1534,14 +1534,14 @@ process.exit(1);
       const capture = JSON.parse(await fs.readFile(capturePath, "utf8")) as CapturePayload;
       expect(capture.codexHome).toBe(isolatedCodexHome);
       expect(capture.argv).toEqual(expect.arrayContaining(["exec", "--json", "-"]));
-      expect(capture.prompt).toContain("Follow the paperclip heartbeat.");
-      expect(capture.paperclipEnvKeys).toEqual(
+      expect(capture.prompt).toContain("Follow the orchestrator heartbeat.");
+      expect(capture.orchestratorEnvKeys).toEqual(
         expect.arrayContaining([
-          "PAPERCLIP_AGENT_ID",
-          "PAPERCLIP_API_KEY",
-          "PAPERCLIP_API_URL",
-          "PAPERCLIP_COMPANY_ID",
-          "PAPERCLIP_RUN_ID",
+          "ORCHESTRATOR_AGENT_ID",
+          "ORCHESTRATOR_API_KEY",
+          "ORCHESTRATOR_API_URL",
+          "ORCHESTRATOR_COMPANY_ID",
+          "ORCHESTRATOR_RUN_ID",
         ]),
       );
 
@@ -1562,18 +1562,18 @@ process.exit(1);
       expect(logs).toContainEqual(
         expect.objectContaining({
           stream: "stdout",
-          chunk: expect.stringContaining('Injected Codex skill "paperclip"'),
+          chunk: expect.stringContaining('Injected Codex skill "orchestrator"'),
         }),
       );
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
-      if (previousOrchestratorInWorktree === undefined) delete process.env.PAPERCLIP_IN_WORKTREE;
-      else process.env.PAPERCLIP_IN_WORKTREE = previousOrchestratorInWorktree;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
+      if (previousOrchestratorInWorktree === undefined) delete process.env.ORCHESTRATOR_IN_WORKTREE;
+      else process.env.ORCHESTRATOR_IN_WORKTREE = previousOrchestratorInWorktree;
       if (previousCodexHome === undefined) delete process.env.CODEX_HOME;
       else process.env.CODEX_HOME = previousCodexHome;
       await fs.rm(root, { recursive: true, force: true });
@@ -1594,18 +1594,18 @@ process.exit(1);
     await fs.writeFile(path.join(sourceHome, "auth.json"), selectedAuth);
     await fs.writeFile(path.join(skillSource, "SKILL.md"), "# AgentMail\nAssigned inbox one.");
     await writeFakeCodexCommand(command);
-    const keys = ["PAPERCLIP_HOME", "PAPERCLIP_INSTANCE_ID", "CODEX_HOME"] as const;
+    const keys = ["ORCHESTRATOR_HOME", "ORCHESTRATOR_INSTANCE_ID", "CODEX_HOME"] as const;
     const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
-    process.env.PAPERCLIP_HOME = path.join(root, "paperclip");
-    process.env.PAPERCLIP_INSTANCE_ID = "connectors";
+    process.env.ORCHESTRATOR_HOME = path.join(root, "orchestrator");
+    process.env.ORCHESTRATOR_INSTANCE_ID = "connectors";
     process.env.CODEX_HOME = sourceHome;
     const invoke = async (agentId: string, digest: string | null, source = skillSource, connectorSkillInstructions = "") => {
       const config = {
         engine: "cli", command, cwd: workspace,
-        env: { CODEX_HOME: sourceHome, PAPERCLIP_TEST_CAPTURE_PATH: capture },
-        paperclipConnectorSkillDigest: digest,
-        paperclipSkillSync: { desiredSkills: digest ? ["paperclipai/paperclip/agentmail"] : [] },
-        paperclipRuntimeSkills: digest ? [{ key: "paperclipai/paperclip/agentmail", runtimeName: "agentmail", source }] : [],
+        env: { CODEX_HOME: sourceHome, ORCHESTRATOR_TEST_CAPTURE_PATH: capture },
+        orchestratorConnectorSkillDigest: digest,
+        paperclipSkillSync: { desiredSkills: digest ? ["cockpit-os/orchestrator/agentmail"] : [] },
+        orchestratorRuntimeSkills: digest ? [{ key: "cockpit-os/orchestrator/agentmail", runtimeName: "agentmail", source }] : [],
       };
       const result = await execute({ runId: `run-${agentId}-${digest?.slice(0, 1) ?? "none"}`,
         agent: { id: agentId, companyId: "company-1", name: "Email agent", adapterType: "codex_local", adapterConfig: config },
@@ -1672,22 +1672,22 @@ process.exit(1);
     await fs.writeFile(path.join(sourceHome, "auth.json"), fakeCodexAuthJson);
     await fs.writeFile(path.join(skillSource, "SKILL.md"), "# AgentMail\nAssigned inbox one.");
     await writeFakeCodexCommand(command);
-    const keys = ["PAPERCLIP_HOME", "PAPERCLIP_INSTANCE_ID", "CODEX_HOME"] as const;
+    const keys = ["ORCHESTRATOR_HOME", "ORCHESTRATOR_INSTANCE_ID", "CODEX_HOME"] as const;
     const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
-    process.env.PAPERCLIP_HOME = path.join(root, "paperclip");
-    process.env.PAPERCLIP_INSTANCE_ID = "connectors";
+    process.env.ORCHESTRATOR_HOME = path.join(root, "orchestrator");
+    process.env.ORCHESTRATOR_INSTANCE_ID = "connectors";
     process.env.CODEX_HOME = sourceHome;
     const invoke = async (agentId: string, digest: string | null, source = skillSource, connectorSkillInstructions = "") => {
       const config = {
         engine: "cli", command, cwd: workspace,
-        env: { ...(explicitHome ? { CODEX_HOME: sourceHome } : {}), PAPERCLIP_TEST_CAPTURE_PATH: capture,
-          PAPERCLIP_CODEX_PROVIDERS: JSON.stringify({ providers: { test_gateway: {
+        env: { ...(explicitHome ? { CODEX_HOME: sourceHome } : {}), ORCHESTRATOR_TEST_CAPTURE_PATH: capture,
+          ORCHESTRATOR_CODEX_PROVIDERS: JSON.stringify({ providers: { test_gateway: {
             name: "Fixture gateway", base_url: "https://gateway.example/v1", wire_api: "responses",
           } }, model_provider: "test_gateway" }),
         },
 
-        paperclipSkillSync: { desiredSkills: digest ? ["paperclipai/paperclip/agentmail"] : [] },
-        paperclipRuntimeSkills: digest ? [{ key: "paperclipai/paperclip/agentmail", runtimeName: "agentmail", source }] : [],
+        paperclipSkillSync: { desiredSkills: digest ? ["cockpit-os/orchestrator/agentmail"] : [] },
+        orchestratorRuntimeSkills: digest ? [{ key: "cockpit-os/orchestrator/agentmail", runtimeName: "agentmail", source }] : [],
       };
       const result = await execute({ runId: `run-${agentId}-${digest?.slice(0, 1) ?? "none"}`,
         agent: { id: agentId, companyId: "company-1", name: "Email agent", adapterType: "codex_local", adapterConfig: config },
@@ -1769,21 +1769,21 @@ process.exit(1);
     const capturePath = path.join(root, "capture.json");
     const sharedCodexHome = path.join(root, "shared-codex-home");
     const explicitCodexHome = path.join(root, "explicit-codex-home");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     await fs.mkdir(workspace, { recursive: true });
     await fs.mkdir(sharedCodexHome, { recursive: true });
     await fs.writeFile(path.join(sharedCodexHome, "auth.json"), `${fakeCodexAuthJson}\n`, "utf8");
     await writeFakeCodexCommand(commandPath);
 
     const previousHome = process.env.HOME;
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    const previousOrchestratorInWorktree = process.env.PAPERCLIP_IN_WORKTREE;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    const previousOrchestratorInWorktree = process.env.ORCHESTRATOR_IN_WORKTREE;
     const previousCodexHome = process.env.CODEX_HOME;
     process.env.HOME = root;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "worktree-1";
-    process.env.PAPERCLIP_IN_WORKTREE = "true";
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "worktree-1";
+    process.env.ORCHESTRATOR_IN_WORKTREE = "true";
     process.env.CODEX_HOME = sharedCodexHome;
 
     try {
@@ -1807,12 +1807,12 @@ process.exit(1);
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
             CODEX_HOME: explicitCodexHome,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
           paperclipSkillSync: {
-            desiredSkills: ["paperclip"],
+            desiredSkills: ["orchestrator"],
           },
         },
         context: {},
@@ -1825,17 +1825,17 @@ process.exit(1);
 
       const capture = JSON.parse(await fs.readFile(capturePath, "utf8")) as CapturePayload;
       expect(capture.codexHome).toBe(explicitCodexHome);
-      expect((await fs.lstat(path.join(explicitCodexHome, "skills", "paperclip"))).isSymbolicLink()).toBe(true);
+      expect((await fs.lstat(path.join(explicitCodexHome, "skills", "orchestrator"))).isSymbolicLink()).toBe(true);
       await expect(fs.lstat(path.join(orchestratorHome, "instances", "worktree-1", "codex-home"))).rejects.toThrow();
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
-      if (previousOrchestratorInWorktree === undefined) delete process.env.PAPERCLIP_IN_WORKTREE;
-      else process.env.PAPERCLIP_IN_WORKTREE = previousOrchestratorInWorktree;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
+      if (previousOrchestratorInWorktree === undefined) delete process.env.ORCHESTRATOR_IN_WORKTREE;
+      else process.env.ORCHESTRATOR_IN_WORKTREE = previousOrchestratorInWorktree;
       if (previousCodexHome === undefined) delete process.env.CODEX_HOME;
       else process.env.CODEX_HOME = previousCodexHome;
       await fs.rm(root, { recursive: true, force: true });

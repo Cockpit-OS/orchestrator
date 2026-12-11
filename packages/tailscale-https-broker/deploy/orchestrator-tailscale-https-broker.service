@@ -1,0 +1,26 @@
+[Unit]
+Description=Orchestrator Tailscale HTTPS broker
+After=tailscaled.service
+Requires=tailscaled.service
+
+[Service]
+Type=simple
+User=orchestrator-tsbroker
+Group=orchestrator-tsbroker-sock
+EnvironmentFile=/etc/orchestrator/tailscale-https-broker.env
+ExecStart=/usr/bin/node /opt/orchestrator/packages/tailscale-https-broker/dist/main.js
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RuntimeDirectory=orchestrator-tailscale-broker
+RuntimeDirectoryMode=0750
+StateDirectory=orchestrator-tailscale-broker
+StateDirectoryMode=0700
+LogsDirectory=orchestrator-tailscale-broker
+LogsDirectoryMode=0700
+ReadWritePaths=/run/orchestrator-tailscale-broker /var/lib/orchestrator-tailscale-broker /var/log/orchestrator-tailscale-broker
+
+[Install]
+WantedBy=multi-user.target

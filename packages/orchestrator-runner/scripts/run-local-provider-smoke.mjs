@@ -180,13 +180,13 @@ const rustSources = await filesUnder(
 await assertArtifactsFresh("runnerd", rustSources, [runnerd]);
 
 const smokeRoot = await mkdtemp(
-  join(tmpdir(), "paperclip-local-provider-smoke-"),
+  join(tmpdir(), "orchestrator-local-provider-smoke-"),
 );
-if (!basename(smokeRoot).startsWith("paperclip-local-provider-smoke-")) {
+if (!basename(smokeRoot).startsWith("orchestrator-local-provider-smoke-")) {
   throw new Error("Refusing an unrecognized local provider smoke root");
 }
 await Promise.all(
-  ["tmp", "home", "paperclip-home", "codex-home", "claude-home"].map(
+  ["tmp", "home", "orchestrator-home", "codex-home", "claude-home"].map(
     (directory) => mkdir(join(smokeRoot, directory), { recursive: true }),
   ),
 );
@@ -213,11 +213,11 @@ for (const name of [
 Object.assign(process.env, {
   TMPDIR: join(smokeRoot, "tmp"),
   HOME: join(smokeRoot, "home"),
-  PAPERCLIP_HOME: join(smokeRoot, "paperclip-home"),
+  ORCHESTRATOR_HOME: join(smokeRoot, "orchestrator-home"),
   CODEX_HOME: join(smokeRoot, "codex-home"),
   CLAUDE_CONFIG_DIR: join(smokeRoot, "claude-home"),
   NO_BROWSER: "1",
-  PAPERCLIP_OPEN_ON_LISTEN: "false",
+  ORCHESTRATOR_OPEN_ON_LISTEN: "false",
 });
 
 let cleanupPromise;
@@ -234,7 +234,7 @@ process.once("SIGTERM", () => exitAfterCleanup(143));
 let failed = false;
 try {
   // Import only after the disposable homes are authoritative so no provider
-  // module can snapshot the developer's normal Paperclip or provider state.
+  // module can snapshot the developer's normal Orchestrator or provider state.
   const {
     RUNNER_LIVE_CANDIDATE_SLOTS,
     executeLiveRunnerWorkflow,
@@ -303,9 +303,9 @@ try {
             // This smoke proves the provider launch/message/semantic-terminal path.
             // Usage conformance remains covered by the dedicated eval campaign.
             allowMissingUsage: true,
-            expectedAssistantText: "PAPERCLIP_LOCAL_PROVIDER_SMOKE_OK",
+            expectedAssistantText: "ORCHESTRATOR_LOCAL_PROVIDER_SMOKE_OK",
             promptOverride:
-              "Reply with exactly PAPERCLIP_LOCAL_PROVIDER_SMOKE_OK and no other text. Do not call tools.",
+              "Reply with exactly ORCHESTRATOR_LOCAL_PROVIDER_SMOKE_OK and no other text. Do not call tools.",
             runnerBinary: runnerd,
           }),
       });

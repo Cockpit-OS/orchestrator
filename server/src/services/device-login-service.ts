@@ -395,7 +395,7 @@ export function adapterLoginPromotionLockKey(
   startedByUserId: string,
   adapterType: AgentAdapterType,
 ): string {
-  return `paperclip:adapter-login-promotion:${companyId}:${startedByUserId}:${adapterType}`;
+  return `orchestrator:adapter-login-promotion:${companyId}:${startedByUserId}:${adapterType}`;
 }
 
 /**
@@ -1432,7 +1432,7 @@ function buildFailure(
 /** The fixed, session-specific Codex home template. The session identifier is
  *  server-generated, so no caller controls this path. */
 export function sessionLoginHomePath(sessionId: string): string {
-  return `/tmp/paperclip-adapter-login/${sessionId}`;
+  return `/tmp/orchestrator-adapter-login/${sessionId}`;
 }
 
 /** The fixed, session-specific credential path. No caller controls it. */
@@ -1574,7 +1574,7 @@ export function createWorkerBoundLoginPtyOpener(
     const driverKey =
       readLeaseMetaString(metadata.provider) ?? readLeaseMetaString(metadata.driver);
     if (!binding.providerLeaseId || !pluginId || !driverKey) {
-      log("[paperclip] Device login: the lease carries no sandbox worker binding.");
+      log("[orchestrator] Device login: the lease carries no sandbox worker binding.");
       throw new Error(CODEX_LOGIN_PTY_BIND_FAILED);
     }
     // Resolve the closed command key from the trusted adapter type. An unmapped
@@ -1583,7 +1583,7 @@ export function createWorkerBoundLoginPtyOpener(
     try {
       loginCommandKey = resolveLoginCommandKey(binding.adapterType);
     } catch {
-      log("[paperclip] Device login: the adapter type has no login command key.");
+      log("[orchestrator] Device login: the adapter type has no login command key.");
       throw new Error(CODEX_LOGIN_PTY_BIND_FAILED);
     }
     // Validate the server-controlled session home shape before the worker RPC.

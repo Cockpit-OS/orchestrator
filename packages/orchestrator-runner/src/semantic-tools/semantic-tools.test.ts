@@ -164,7 +164,7 @@ describe("Capability semantic catalog and authorization", () => {
     });
     const found = dispatcher.discoverTools(OPEN.identity.runId, "find company agents", { namespace: "discovery" });
     expect(found.operations.map((tool) => tool.name)).toEqual(["list_agents", "get_agent"]);
-    expect(found.operations.every((tool) => tool.annotations.semanticContract === "paperclip.semantic-tool.v1")).toBe(true);
+    expect(found.operations.every((tool) => tool.annotations.semanticContract === "orchestrator.semantic-tool.v1")).toBe(true);
     expect(JSON.stringify(found)).not.toContain("list_approvals");
   });
 
@@ -312,7 +312,7 @@ describe("Capability semantic catalog and authorization", () => {
     await expect(dispatcher.dispatch({
       runId: OPEN.identity.runId,
       callId: "unknown",
-      operationId: "paperclipApiRequest",
+      operationId: "orchestratorApiRequest",
       input: {},
     })).resolves.toMatchObject({ ok: false, denial: { code: "tool_not_exposed" } });
     await expect(dispatcher.dispatch({

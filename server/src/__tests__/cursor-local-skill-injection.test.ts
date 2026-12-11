@@ -26,8 +26,8 @@ describe("cursor local adapter skill injection", () => {
     cleanupDirs.add(skillsDir);
     cleanupDirs.add(skillsHome);
 
-    await createSkillDir(skillsDir, "paperclip");
-    await createSkillDir(skillsDir, "paperclip-create-agent");
+    await createSkillDir(skillsDir, "orchestrator");
+    await createSkillDir(skillsDir, "orchestrator-create-agent");
     await fs.writeFile(path.join(skillsDir, "README.txt"), "ignore", "utf8");
 
     const logs: string[] = [];
@@ -38,16 +38,16 @@ describe("cursor local adapter skill injection", () => {
       { skillsDir, skillsHome },
     );
 
-    const injectedA = path.join(skillsHome, "paperclip");
-    const injectedB = path.join(skillsHome, "paperclip-create-agent");
+    const injectedA = path.join(skillsHome, "orchestrator");
+    const injectedB = path.join(skillsHome, "orchestrator-create-agent");
     expect((await fs.lstat(injectedA)).isSymbolicLink()).toBe(true);
     expect((await fs.lstat(injectedB)).isSymbolicLink()).toBe(true);
-    expect(await fs.realpath(injectedA)).toBe(await fs.realpath(path.join(skillsDir, "paperclip")));
+    expect(await fs.realpath(injectedA)).toBe(await fs.realpath(path.join(skillsDir, "orchestrator")));
     expect(await fs.realpath(injectedB)).toBe(
-      await fs.realpath(path.join(skillsDir, "paperclip-create-agent")),
+      await fs.realpath(path.join(skillsDir, "orchestrator-create-agent")),
     );
-    expect(logs.some((line) => line.includes('Injected Cursor skill "paperclip"'))).toBe(true);
-    expect(logs.some((line) => line.includes('Injected Cursor skill "paperclip-create-agent"'))).toBe(true);
+    expect(logs.some((line) => line.includes('Injected Cursor skill "orchestrator"'))).toBe(true);
+    expect(logs.some((line) => line.includes('Injected Cursor skill "orchestrator-create-agent"'))).toBe(true);
   });
 
   it("preserves existing targets and only links missing skills", async () => {
@@ -56,10 +56,10 @@ describe("cursor local adapter skill injection", () => {
     cleanupDirs.add(skillsDir);
     cleanupDirs.add(skillsHome);
 
-    await createSkillDir(skillsDir, "paperclip");
-    await createSkillDir(skillsDir, "paperclip-create-agent");
+    await createSkillDir(skillsDir, "orchestrator");
+    await createSkillDir(skillsDir, "orchestrator-create-agent");
 
-    const existingTarget = path.join(skillsHome, "paperclip");
+    const existingTarget = path.join(skillsHome, "orchestrator");
     await fs.mkdir(existingTarget, { recursive: true });
     await fs.writeFile(path.join(existingTarget, "keep.txt"), "keep", "utf8");
 
@@ -67,7 +67,7 @@ describe("cursor local adapter skill injection", () => {
 
     expect((await fs.lstat(existingTarget)).isDirectory()).toBe(true);
     expect(await fs.readFile(path.join(existingTarget, "keep.txt"), "utf8")).toBe("keep");
-    expect((await fs.lstat(path.join(skillsHome, "paperclip-create-agent"))).isSymbolicLink()).toBe(true);
+    expect((await fs.lstat(path.join(skillsHome, "orchestrator-create-agent"))).isSymbolicLink()).toBe(true);
   });
 
   it("logs per-skill link failures and continues without throwing", async () => {

@@ -22,7 +22,7 @@ export const sendChatMessageAction = {
     success: { ok: true, operationId: "send_chat_message", result: { commentId: "comment-1", conversationId: "chat-1", sourceTaskId: "task-1", chatUrl: "/PC/chats/kodi", replayed: false } },
   },
   live: { order: 51, descriptor: {
-    schema: "paperclip.semantic-tool.v1", operationId: "send_chat_message", version: 1,
+    schema: "orchestrator.semantic-tool.v1", operationId: "send_chat_message", version: 1,
     title: "Send message to your chat", description, exposure: "always", requiredClaims: [],
     allowedModes: ["standard"], inputSchema, outputSchema: { type: "object", additionalProperties: true },
   } },

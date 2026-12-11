@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.copilot-provider-pack-smoke/v1",
+  "schema": "orchestrator.copilot-provider-pack-smoke/v1",
   "sourceRevision": "5272fc6398d42344d1888a3f97ca6909684eefbf",
   "providerPackDigest": "sha256:4ba17b2455b0ab92cfe6ee223f77708379fe219792ccb66dbdef70060e6e22e1",
   "platform": "darwin",

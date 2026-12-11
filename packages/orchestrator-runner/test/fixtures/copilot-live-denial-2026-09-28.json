@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.copilot-live-denial-proof/v1",
+  "schema": "orchestrator.copilot-live-denial-proof/v1",
   "providerVersion": "1.0.88",
   "model": "gpt-5.6-luna",
   "qualificationStatus": "pending",

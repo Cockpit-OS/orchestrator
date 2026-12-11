@@ -5,7 +5,7 @@ description: >
   exact-revision human approval, and one governed Orchestrator connector PR per
   approved connection. Use for new integration research and delivery; not for
   ad hoc connector coding that bypasses the playbooks.
-key: paperclipai/optional/software-development/prepare-mcp-integration
+key: cockpit-orchestrator/optional/software-development/prepare-mcp-integration
 recommendedForRoles:
   - engineer
   - product-manager
@@ -26,16 +26,16 @@ requires:
 # Prepare MCP Integration
 
 Take an input link or vendor brief through two separate phases: a reviewable
-research PR in `paperclip-content`, then connector implementation in Orchestrator
+research PR in `orchestrator-content`, then connector implementation in Orchestrator
 App only after a human accepts the exact research revision and connection set.
 
 ## Preserve These Boundaries
 
-- Treat `paperclip-content/integrations/README.md` as the research contract and
-  `paperclip-content/integrations/skills/integration-harness/SKILL.md` as its
+- Treat `orchestrator-content/integrations/README.md` as the research contract and
+  `orchestrator-content/integrations/skills/integration-harness/SKILL.md` as its
   entrypoint. Reference and run them; do not copy their schemas, templates,
   state machines, reconciliation rules, or internal gates into this skill.
-- Treat `paperclip/doc/connections/CONNECTOR-PLAYBOOK.md` on the implementation
+- Treat `orchestrator/doc/connections/CONNECTOR-PLAYBOOK.md` on the implementation
   target branch as the connector contract. Follow it end to end; do not
   substitute remembered behavior or the examples in this skill.
 - Finish Phase A with a research-only PR. Do not create an App implementation
@@ -73,7 +73,7 @@ App only after a human accepts the exact research revision and connection set.
 
 1. Load the current Orchestrator skill for checkout, comments, interactions,
    durable state, and final disposition. Load the standard PR-preparation skill
-   (`prepare-paperclip-pr` for Orchestrator agents) before opening any PR.
+   (`prepare-orchestrator-pr` for Orchestrator agents) before opening any PR.
 2. Resolve the input URL(s), vendor/platform, intended MCP endpoint or API,
    target repositories and branches, and the Orchestrator issue that owns the
    work. Ask only when these cannot be determined safely from the brief.
@@ -115,7 +115,7 @@ interactions before creating anything. Reuse semantic matches. Never duplicate
 catalog entities, regress terminal pipeline phases, reuse stale acceptance, or
 open a second PR for the same connection accidentally.
 
-## Phase A: Research In paperclip-content
+## Phase A: Research In orchestrator-content
 
 1. Create an isolated worktree and branch from the refreshed content target.
    Preserve unrelated local changes.
@@ -138,7 +138,7 @@ open a second PR for the same connection accidentally.
    current App code. Reconcile before creating, update required indexes/logs,
    and preserve lineage, timestamps, immutable slugs, and absorbing phases as
    required by the research contract.
-5. Open one research-only PR to `paperclip-content`. Include the full planning
+5. Open one research-only PR to `orchestrator-content`. Include the full planning
    package and any tightly coupled content-playbook correction, but no
    Orchestrator App implementation.
 6. Run focused validation and the required PR workflow. Do not present the gate

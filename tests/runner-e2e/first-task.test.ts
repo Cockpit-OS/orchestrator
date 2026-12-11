@@ -180,7 +180,7 @@ function rejectionRecording(): FirstTaskEvidence {
 
 function result(e = recording()): RunnerE2EResult {
   return {
-    schema: "paperclip.runner-e2e.result/v2",
+    schema: "orchestrator.runner-e2e.result/v2",
     suiteId: "first-task",
     executionId: `first-task.legacy-codex.local.${e.caseId}`,
     attempt: 1,
@@ -398,7 +398,7 @@ describe("first-task question presentation grading", () => {
   it("documents an API-valid text card that renders without a one-option choice", async () => {
     const reference = await readFile(
       new URL(
-        "../../skills/paperclip/references/api-reference.md",
+        "../../skills/orchestrator/references/api-reference.md",
         import.meta.url,
       ),
       "utf8",
@@ -898,7 +898,7 @@ Accept the card above and I write it. This task stays in review until then.`;
       const original = {
         id: "agent", companyId: "company", adapterType: "paperclip_runner",
         adapterConfig: { provider: "codex", timeoutSec: 0, model: "gpt-5.6-sol", modelReasoningEffort: "high", codexPermissionMode: "readOnly",
-          env: { OPENAI_API_KEY: { type: "secret_ref", secretId: "encrypted-key", version: "latest" } }, paperclipSkillSync: { desiredSkills: ["paperclipai/paperclip/first-task"] } },
+          env: { OPENAI_API_KEY: { type: "secret_ref", secretId: "encrypted-key", version: "latest" } }, paperclipSkillSync: { desiredSkills: ["cockpit-os/orchestrator/first-task"] } },
         runtimeConfig: { aiConnection: { provider: "openai", method: "api_key", mode: "responsible_user" },
           heartbeat: { maxConcurrentRuns: 20, enabled: false, intervalSec: 0, wakeOnAssignment: true, customHeartbeatSetting: "retained" }, customSetting: "retained" },
         permissions: { canCreateAgents: true }, defaultEnvironmentId: environment, budgetMonthlyCents: 500, metadata: { ownerUserId: "qa-user" },
@@ -1038,8 +1038,8 @@ Accept the card above and I write it. This task stays in review until then.`;
         adapterConfig: {
           paperclipSkillSync: {
             desiredSkills: [
-              "paperclipai/paperclip/paperclip",
-              "paperclipai/paperclip/first-task",
+              "cockpit-os/orchestrator/orchestrator",
+              "cockpit-os/orchestrator/first-task",
             ],
           },
         },
@@ -1050,7 +1050,7 @@ Accept the card above and I write it. This task stays in review until then.`;
             desiredSkills: string[];
           }
         ).desiredSkills,
-      ).toEqual(["paperclipai/paperclip/first-task"]);
+      ).toEqual(["cockpit-os/orchestrator/first-task"]);
       expect(patch).not.toHaveProperty("instructionsBundle");
       expect(
         (patch.adapterConfig.env as Record<string, unknown>)[
@@ -1219,7 +1219,7 @@ Accept the card above and I write it. This task stays in review until then.`;
   });
   it("keeps source and display hashes distinct when instruction examples are redacted", () => {
     const content = 'curl -H "Authorization: Bearer some-example-token"';
-    const snapshot = snapshotInstruction("paperclip/SKILL.md", content);
+    const snapshot = snapshotInstruction("orchestrator/SKILL.md", content);
     expect(snapshot.redacted).toBe(true);
     expect(snapshot.sha256).toBe(digestText(content));
     expect(snapshot.contentSha256).toBe(digestText(snapshot.content));
@@ -1901,7 +1901,7 @@ describe("managed onboarding through the production wizard", () => {
     h.emit("platform", { ok: true, details: { platformQualificationRecorded: true, leaseId: "platform" } });
     const request = h.start("adapter");
     h.fail(request);
-    h.respond(request, { adapterType: "paperclip_runner", status: "pass", checks: [{ code: "sandbox_test_identity", detail: "paperclipLeaseId=adapter" }] });
+    h.respond(request, { adapterType: "paperclip_runner", status: "pass", checks: [{ code: "sandbox_test_identity", detail: "orchestratorLeaseId=adapter" }] });
     await stop(false);
     expect(h.fixtures.setupLeases!.map(row => row.leaseId)).toEqual(["platform", "adapter"]);
     expect(h.fixtures.setupLeaseAccountingIncomplete).toBe(true);
@@ -1913,8 +1913,8 @@ describe("managed onboarding through the production wizard", () => {
     const platform = { ok: true, details: { platformQualificationRecorded: true, leaseId: "platform" } };
     h.emit("platform", platform);
     if (mode === "duplicate") h.emit("platform", platform);
-    if (mode !== "missing-discovery") h.emit("discovery", [{ type: "codex_local", defaultRunner: "paperclip", supportedRunners: ["paperclip", "legacy"] }]);
-    h.emit("adapter", { adapterType: "paperclip_runner", status: "pass", checks: [{ code: "sandbox_test_identity", detail: "paperclipLeaseId=adapter; providerLeaseId=private-provider" }] }, mode === "explicit-runner" ? "paperclip" : undefined);
+    if (mode !== "missing-discovery") h.emit("discovery", [{ type: "codex_local", defaultRunner: "orchestrator", supportedRunners: ["orchestrator", "legacy"] }]);
+    h.emit("adapter", { adapterType: "paperclip_runner", status: "pass", checks: [{ code: "sandbox_test_identity", detail: "paperclipLeaseId=adapter; providerLeaseId=private-provider" }] }, mode === "explicit-runner" ? "orchestrator" : undefined);
     if (mode === "success") { await stop(true); expect(h.fixtures.setupLeases!.map(row => row.leaseId)).toEqual(["platform", "adapter"]); }
     else await expect(stop(true)).rejects.toThrow();
     expect(h.fixtures.setupLeases!.some(row => row.leaseId === "unrelated")).toBe(false);
@@ -1945,7 +1945,7 @@ describe("managed onboarding through the production wizard", () => {
     const h = setupHarness();
     const stop = await observeManagedFirstTaskSetup(h.page, h.api, h.fixtures, Date.now() + 1000);
     h.emit("platform", { ok: true, details: { leaseId: "platform", platformQualificationRecorded: true } });
-    h.emit("adapter", { adapterType: "paperclip_runner", status: "fail", checks: [{ code: "sandbox_test_identity", detail: "paperclipLeaseId=adapter; providerLeaseId=private-provider" }] });
+    h.emit("adapter", { adapterType: "paperclip_runner", status: "fail", checks: [{ code: "sandbox_test_identity", detail: "orchestratorLeaseId=adapter; providerLeaseId=private-provider" }] });
     await stop(false);
     expect(h.fixtures.setupLeases!.map(row => row.leaseId)).toEqual(["platform", "adapter"]);
     expect(h.fixtures.setupQualification!.adapterType).toBeNull();

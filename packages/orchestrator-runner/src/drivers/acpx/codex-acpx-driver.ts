@@ -43,7 +43,7 @@ import {
   type OpenHarnessSessionInput,
   type PersistedHarnessSession,
 } from "../../contracts/harness-driver.js";
-import { PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2 } from "../../contracts/question-set.js";
+import { ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2 } from "../../contracts/question-set.js";
 import type { NativeAcpxPermissionMode } from "../../contracts/native-execution.js";
 import type { NativeUserMessage } from "../../contracts/types.js";
 import type {
@@ -845,7 +845,7 @@ class CodexAcpxSession implements HarnessSession {
     this.#quarantineCleanup = input.quarantineCleanup;
     this.#events = new AsyncQueue<PrpEvent>(input.maxBufferedEvents);
     this.#sourceInstanceId = stableId(
-      "paperclip-acpx",
+      "orchestrator-acpx",
       input.input.normalizedSessionId,
     );
     this.#sourceSequence = input.snapshot?.lastSourceSequence ?? 0;
@@ -1300,7 +1300,7 @@ class CodexAcpxSession implements HarnessSession {
 
   async transcript(): Promise<HarnessTranscriptSnapshot> {
     return {
-      schema: "paperclip-runner/harness-transcript/v1",
+      schema: "orchestrator-runner/harness-transcript/v1",
       complete: !this.#transcriptOmitted,
       eventCount: this.#transcriptEventCount,
       events: structuredClone(this.#transcript.map(({ event }) => event)),
@@ -1594,7 +1594,7 @@ class CodexAcpxSession implements HarnessSession {
         this.#emit(
           "provider.notice.recorded",
           {
-            schema: "paperclip.provider.notice.v1",
+            schema: "orchestrator.provider.notice.v1",
             noticeId: `${turnId}:failure`,
             severity: "error",
             category: "acpx_turn_failed",
@@ -1740,7 +1740,7 @@ class CodexAcpxSession implements HarnessSession {
         this.#emit(
           "provider.notice.recorded",
           {
-            schema: "paperclip.provider.notice.v1",
+            schema: "orchestrator.provider.notice.v1",
             noticeId,
             severity: banner.severity,
             category: banner.category,
@@ -1917,7 +1917,7 @@ class CodexAcpxSession implements HarnessSession {
       });
       signal.addEventListener("abort", cancel, { once: true });
       if (!this.#emit("runtime_request.created", { request: {
-        schema: PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2, requestKind: "permission_approval",
+        schema: ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2, requestKind: "permission_approval",
         requestId, type: "permission", status: "pending", prompt: normalized.title,
         choices: normalized.choices, details: runtimeRequest.details,
         origin: runtimeRequest.origin, turnId, itemId: requestId,
@@ -2207,7 +2207,7 @@ function runtimeInputProtocolPayload(
     throw new Error("ACPX runtime input request omitted its question set");
   }
   return {
-    schema: PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2,
+    schema: ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2,
     requestKind: "runtime",
     requestId: request.requestId,
     type: "input",
@@ -2247,7 +2247,7 @@ function validateRecoverySnapshot(snapshot: PersistedHarnessSession): void {
     !/^sha256:[a-f0-9]{64}$/.test(identity.profileDigest) ||
     !/^sha256:[a-f0-9]{64}$/.test(identity.workspaceDigest) ||
     (identity.permissionMode !== undefined &&
-      !["approve-all", "approve-paperclip", "approve-reads", "deny-all"].includes(
+      !["approve-all", "approve-orchestrator", "approve-reads", "deny-all"].includes(
         identity.permissionMode,
       )) ||
     (identity.mode !== undefined && !isProviderMode(identity.mode)) ||
@@ -2497,8 +2497,8 @@ function reportRetainedAcpxCleanupFailure(
       errorName,
     }),
     {
-      code: "PAPERCLIP_ACPX_RETAINED_CLEANUP_FAILURE",
-      type: "PaperclipRunnerCleanupWarning",
+      code: "ORCHESTRATOR_ACPX_RETAINED_CLEANUP_FAILURE",
+      type: "OrchestratorRunnerCleanupWarning",
     },
   );
 }

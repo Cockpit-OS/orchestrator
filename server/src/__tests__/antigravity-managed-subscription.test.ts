@@ -116,7 +116,7 @@ describe("managed Antigravity subscription projection and writeback", () => {
   });
   it("writes a private native token with explicit OAuth settings and saves same-token project resolution under both row locks", async () => {
     const runtime = await prepare(), provider = String(runtime.config.env.GEMINI_HOME), token = join(provider, "antigravity-acp", "acp_token.json");
-    expect(runtime.config.env).toMatchObject({ GEMINI_API_KEY: "", GOOGLE_API_KEY: "", PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "" });
+    expect(runtime.config.env).toMatchObject({ GEMINI_API_KEY: "", GOOGLE_API_KEY: "", ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: "" });
     expect(await readFile(token, "utf8")).toBe(credential());
     expect((await stat(token)).mode & 0o777).toBe(0o600);
     expect(JSON.parse(await readFile(join(provider, "antigravity-acp", "settings.json"), "utf8"))).toEqual({ auth: { type: "oauth-personal" } });

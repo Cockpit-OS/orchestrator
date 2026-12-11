@@ -129,7 +129,7 @@ describe("project workspace skill discovery", () => {
     await writeSkillDir(workspace, "Workspace Root");
     await writeSkillDir(path.join(workspace, "skills", "find-skills"), "Find Skills");
     await writeSkillDir(path.join(workspace, ".agents", "skills", "release"), "Release");
-    await writeSkillDir(path.join(workspace, "skills", ".system", "paperclip"), "Paperclip");
+    await writeSkillDir(path.join(workspace, "skills", ".system", "orchestrator"), "Orchestrator");
     await fs.writeFile(path.join(workspace, "README.md"), "# ignore\n", "utf8");
 
     const discovered = await discoverProjectWorkspaceSkillDirectories({
@@ -149,9 +149,9 @@ describe("project workspace skill discovery", () => {
         inventoryMode: "full",
       },
       {
-        skillDir: path.resolve(workspace, "skills", ".system", "paperclip"),
+        skillDir: path.resolve(workspace, "skills", ".system", "orchestrator"),
         directoryRoot: "skills/.system",
-        relativePath: "skills/.system/paperclip",
+        relativePath: "skills/.system/orchestrator",
         inventoryMode: "full",
       },
       {
@@ -219,8 +219,8 @@ describe("project workspace skill discovery", () => {
         "metadata:",
         "  sources:",
         "    - kind: github-dir",
-        "      repo: paperclipai/paperclip",
-        "      path: skills/paperclip",
+        "      repo: Cockpit-OS/orchestrator",
+        "      path: skills/orchestrator",
         "---",
         "",
         "# Inline Metadata Skill",
@@ -240,8 +240,8 @@ describe("project workspace skill discovery", () => {
       sources: [
         {
           kind: "github-dir",
-          repo: "paperclipai/paperclip",
-          path: "skills/paperclip",
+          repo: "Cockpit-OS/orchestrator",
+          path: "skills/orchestrator",
         },
       ],
     });

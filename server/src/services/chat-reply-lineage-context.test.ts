@@ -7,7 +7,7 @@ import { resolveExternalTestDatabaseUrl } from "../__tests__/helpers/external-te
 import { captureLineageReads, chatReplyLineageFixture, cleanupChatReplyLineageFixture, expectedLineageContext, type LineageQuery } from "../__tests__/helpers/chat-reply-lineage.js";
 import { resolveChatOriginPublicationBindings } from "./issues.js";
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 describe.skipIf(!support.supported)("chat reply lineage context projection", () => {
   let db: ReturnType<typeof createDb>;

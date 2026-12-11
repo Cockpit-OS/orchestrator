@@ -136,7 +136,7 @@ test("runner consumes the exact manifest, and rejects stale, missing, or mismatc
   const run = (selection = manifest, hash = selectionHash(manifest)) => {
     writeFileSync(file, JSON.stringify(selection));
     return spawnSync(process.execPath, ["scripts/run-vitest-stable.mjs", "--mode", "general", "--group", "general-workspaces-a", "--shard-index", "0", "--shard-count", "1", "--dry-run"], {
-      cwd: root, encoding: "utf8", env: { ...process.env, PAPERCLIP_CI_TEST_SELECTION: file, PAPERCLIP_CI_SELECTION_HASH: hash },
+      cwd: root, encoding: "utf8", env: { ...process.env, ORCHESTRATOR_CI_TEST_SELECTION: file, ORCHESTRATOR_CI_SELECTION_HASH: hash },
     });
   };
   const result = run();
@@ -154,7 +154,7 @@ test("runner consumes the exact manifest, and rejects stale, missing, or mismatc
   } } };
   writeFileSync(file, JSON.stringify(wrongLane));
   const misplaced = spawnSync(process.execPath, ["scripts/run-vitest-stable.mjs", "--mode", "general", "--group", "general-server-without-chat", "--shard-index", "0", "--shard-count", "1", "--dry-run"], {
-    cwd: root, encoding: "utf8", env: { ...process.env, PAPERCLIP_CI_TEST_SELECTION: file, PAPERCLIP_CI_SELECTION_HASH: selectionHash(wrongLane) },
+    cwd: root, encoding: "utf8", env: { ...process.env, ORCHESTRATOR_CI_TEST_SELECTION: file, ORCHESTRATOR_CI_SELECTION_HASH: selectionHash(wrongLane) },
   });
   assert.notEqual(misplaced.status, 0);
   assert.match(misplaced.stderr, /belongs to another server lane/);

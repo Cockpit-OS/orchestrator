@@ -9,152 +9,152 @@
   "schemas": [
     {
       "path": "schemas/auth-credentials.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/auth-credentials.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/auth-credentials.schema.json",
       "sha256": "b31c8dc400eb50ef1f81f7acf2c73d2412f6c92dc408c3ee04bf346501a9b680"
     },
     {
       "path": "schemas/capabilities-v2.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v2/capabilities.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v2/capabilities.schema.json",
       "sha256": "9c4771e778f20a0deab6702d0c0f2f5fbab29a60c56a5a78d9ce5290df1728cd"
     },
     {
       "path": "schemas/capabilities-v3.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v3/capabilities.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v3/capabilities.schema.json",
       "sha256": "d640c0c4f8484050f8afd9cc12d040d76be0d7085f6cef18db10182e83acbf42"
     },
     {
       "path": "schemas/capabilities.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/capabilities.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/capabilities.schema.json",
       "sha256": "e62a80328e5edde136b35463033280922ac2220575a83046b07fe034d233db88"
     },
     {
       "path": "schemas/command-v2.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v2/command.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v2/command.schema.json",
       "sha256": "06bb3b3b0b420119007494c64e64a736fd5d58cb68d04ced843ada00c54668be"
     },
     {
       "path": "schemas/command-v3.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v3/command.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v3/command.schema.json",
       "sha256": "6d910a693fba2a7ee77a0aaf0cbfdf4d20998f0b157e64da699671b296ff0769"
     },
     {
       "path": "schemas/command.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/command.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/command.schema.json",
       "sha256": "fc813e6b4d5b7e6890b496bd69848ada25dba58adbf7cf04163ca9e9bf2bcb79"
     },
     {
       "path": "schemas/conformance-fixture.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/conformance-fixture.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/conformance-fixture.schema.json",
       "sha256": "0febc66d128da1f251f9e932d78353a67f47ee60b7427e0a347c287bb6b7ea79"
     },
     {
       "path": "schemas/conformance-output.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/conformance-output.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/conformance-output.schema.json",
       "sha256": "96f78846dffc4a8300184751b9943214506f32ee1f393c6c0c453b666cf12d59"
     },
     {
       "path": "schemas/event-v2.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v2/event.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v2/event.schema.json",
       "sha256": "8c1a4264a49b6f8d6713cab666747d2368f57136ebf1c0970a9c67a012bf480a"
     },
     {
       "path": "schemas/event-v3.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v3/event.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v3/event.schema.json",
       "sha256": "e357c7b063595e6baa38617541d3b7361c4a54d5d1f8e3711fffc84d660e584e"
     },
     {
       "path": "schemas/event.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/event.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/event.schema.json",
       "sha256": "ee66887550f3a940c34e91549433da8432ff1050f18e0c0a6c801c41fb82665a"
     },
     {
       "path": "schemas/fixture.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/fixture.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/fixture.schema.json",
       "sha256": "65f331a3a3e3ac77189c91e30053bb036fa50fdeb9584e2afac582bc9daf5178"
     },
     {
       "path": "schemas/identity.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/identity.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/identity.schema.json",
       "sha256": "8a8a1943f14c739284daa241c5189f3b8026c050472c4f9909897456da506f48"
     },
     {
       "path": "schemas/native-execution.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/native-execution.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/native-execution.schema.json",
       "sha256": "7894a809005354c5abdf81d5333a094750c8267473cd426a2c1bcccda41e0214"
     },
     {
       "path": "schemas/provider-descriptor.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/provider-descriptor.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/provider-descriptor.schema.json",
       "sha256": "811e6a345fd21fa18a135dee082a5249db1f37b31a3ae098e7e25a5f9294495b"
     },
     {
       "path": "schemas/provider-event.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/provider-event.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/provider-event.schema.json",
       "sha256": "fcb55885300fd19fdcae26a754a7a3b3ccd76f6e05251367bec4c5b88d12f6b1"
     },
     {
       "path": "schemas/provider-failure.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/provider-failure.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/provider-failure.schema.json",
       "sha256": "d8bc6a9a165d48c125aa0b2193f6dc212450156086f17ef852f93a3a4c260dd0"
     },
     {
       "path": "schemas/question-adapter-fixture.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/question-adapter-fixture.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/question-adapter-fixture.schema.json",
       "sha256": "002062abb4df9a98c92003eb4af43afbe8bdedd15d08b8697ad221fcc28ad9c7"
     },
     {
       "path": "schemas/question-response.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/question-response.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/question-response.schema.json",
       "sha256": "dec308b0daa4d882deb3878a1ad6ae5360f3342060f63ca636d65d1d9af1e055"
     },
     {
       "path": "schemas/question-set.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/question-set.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/question-set.schema.json",
       "sha256": "81dc76610e40665dbc4a42e4029296dffc597ba0bbee1fe92a130dffc0c07cba"
     },
     {
       "path": "schemas/request.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/request.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/request.schema.json",
       "sha256": "985a3b0a6ae36ae5ad4cf7d708dc401db7c108f683a81cd44a03093fc4ca7862"
     },
     {
       "path": "schemas/result.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/result.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/result.schema.json",
       "sha256": "e8004ce5539e9c6a2d6357369b7ef94bf282868b284b68bead1074b01fa8f776"
     },
     {
       "path": "schemas/semantic-tool.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/semantic-tool.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/semantic-tool.schema.json",
       "sha256": "72dba6b17be1358160633e2ac430002b8be1ab311a236289a942cb05b21385da"
     },
     {
       "path": "schemas/session-goal.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v2/session-goal.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v2/session-goal.schema.json",
       "sha256": "26b36add3657b42e6c3d40895a75a7b5093c70261072fa761f53f6784175320c"
     },
     {
       "path": "schemas/stop-reason.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/stop-reason.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/stop-reason.schema.json",
       "sha256": "ed0c0807904ff1198273458057e1a565e828dba499372c0c80e2c69a1d600a13"
     },
     {
       "path": "schemas/terminal.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/terminal.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/terminal.schema.json",
       "sha256": "e9093399ac6422e77b060269910ffaba9a3d574ed578832821e310a0582edffd"
     },
     {
       "path": "schemas/usage.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/usage.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/usage.schema.json",
       "sha256": "ed06a0b50c311e7d8ac6c6fe53f0178cc37a38b65831531efb53cb35c992319f"
     },
     {
       "path": "schemas/workspace-diff.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/workspace-diff.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/workspace-diff.schema.json",
       "sha256": "883f9d8e40ec6af2d41bd2998e3e1146f35aab3a63f683ffdbcabe3d4e72479b"
     },
     {
       "path": "schemas/workspace-file-reference.schema.json",
-      "id": "https://paperclip.dev/schemas/prp/v1/workspace-file-reference.schema.json",
+      "id": "https://orchestrator.dev/schemas/prp/v1/workspace-file-reference.schema.json",
       "sha256": "0ab57e76c9710f520ed9d15cc5d0f25c68176beff3aff556ad62dba9b922eb23"
     }
   ],

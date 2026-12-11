@@ -16,7 +16,7 @@ fn codex_activity_grant_uses_only_its_own_private_channel_directory() {
         server.pipe.0.with_extension("lock"),
         server.pipe.0.clone(),
     ];
-    let profile = "paperclip-runner-workspace-read-only";
+    let profile = "orchestrator-runner-workspace-read-only";
     let args = vec![
         "shell_environment_policy.include_only=[]".into(),
         format!("permissions.{profile}.filesystem={{\":root\"=\"none\"}}"),
@@ -82,7 +82,7 @@ fn read_only_codex_opens_with_runtime_activity_without_widening_file_access() {
         server.pipe.0.with_extension("lock"),
         server.pipe.0.clone(),
     ];
-    let profile = "paperclip-runner-workspace-read-only";
+    let profile = "orchestrator-runner-workspace-read-only";
     let resources = std::env::var("CODEX_NOTIFICATION_SANDBOX_RESOURCES")
         .expect("set the source-pinned Codex executable resource directory");
     let resources = serde_json::to_string(&resources).unwrap();

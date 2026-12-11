@@ -42,7 +42,7 @@ it.skipIf(process.platform === "win32").each(["isolated", "prepared", "preconfig
     requests++;
     if (req.method !== "POST" || req.url !== "/runtime-tools/github/credentials"
       || req.headers.authorization !== "Bearer fixture-bridge"
-      || req.headers["x-paperclip-github-capability"] !== "fixture-session") {
+      || req.headers["x-orchestrator-github-capability"] !== "fixture-session") {
       res.writeHead(403).end();
       return;
     }
@@ -70,14 +70,14 @@ console.log(identity);
     BASH_ENV: join(managed, ".bashrc"),
     ZDOTDIR: managed,
     GH_CONFIG_DIR: managed,
-    PAPERCLIP_GITHUB_LAUNCHER_DIR: managed,
-    PAPERCLIP_GITHUB_BROKER_URL: url,
-    PAPERCLIP_GITHUB_BROKER_TOKEN: "fixture-session",
-    PAPERCLIP_GITHUB_BRIDGE_TOKEN: "fixture-bridge",
+    ORCHESTRATOR_GITHUB_LAUNCHER_DIR: managed,
+    ORCHESTRATOR_GITHUB_BROKER_URL: url,
+    ORCHESTRATOR_GITHUB_BROKER_TOKEN: "fixture-session",
+    ORCHESTRATOR_GITHUB_BRIDGE_TOKEN: "fixture-bridge",
     GH_TOKEN: "ambient-must-not-leak",
     GITHUB_TOKEN: "ambient-must-not-leak",
-    ...(homeMode === "preconfigured" ? { HOME: home, PAPERCLIP_RUNNER_HOME_MODE: "preconfigured" } : {}),
-    ...(homeMode === "prepared" ? { PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME: join(home, ".claude") } : {}),
+    ...(homeMode === "preconfigured" ? { HOME: home, ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured" } : {}),
+    ...(homeMode === "prepared" ? { ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME: join(home, ".claude") } : {}),
   };
   const sandbox = await prepareAcpxRuntimeSandbox({ binding, agent: "claude", environment });
   const commands = "git ls-remote https://github.com/example/fixture; gh api user";
@@ -91,7 +91,7 @@ console.log(identity);
   expect(requests).toBe(6);
   expect(sandbox.launchEnvironment.GH_TOKEN).toBeUndefined();
   expect(sandbox.launchEnvironment.GITHUB_TOKEN).toBeUndefined();
-  expect(JSON.stringify(sandbox.persistedEnvironment)).not.toMatch(/fixture-(?:session|bridge|operation)|PAPERCLIP_GITHUB_BROKER|PAPERCLIP_GITHUB_BRIDGE/);
+  expect(JSON.stringify(sandbox.persistedEnvironment)).not.toMatch(/fixture-(?:session|bridge|operation)|ORCHESTRATOR_GITHUB_BROKER|ORCHESTRATOR_GITHUB_BRIDGE/);
   const recovered = await prepareAcpxRuntimeSandbox({ binding, agent: "claude", environment });
   identity = "first";
   expect((await execute("/bin/bash", ["-c", commands], { cwd: workspace, env: recovered.launchEnvironment, timeout: 10_000 })).stdout.trim().split("\n")).toEqual(["first", "first"]);

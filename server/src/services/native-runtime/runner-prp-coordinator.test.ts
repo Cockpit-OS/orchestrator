@@ -61,7 +61,7 @@ interface SeededNativeRun {
 }
 
 const result: PrpStructuredRunResult = {
-  schema: "paperclip.run_result.v1",
+  schema: "orchestrator.run_result.v1",
   reportedWorkDisposition: "done",
   summary: "The hidden runner completed the bounded task.",
   completionClaim: {
@@ -177,7 +177,7 @@ describeEmbeddedPostgres("hidden runner PRP coordinator", () => {
       companyId,
       issueId,
       revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       policyVersion: "policy-v1",
       risk: "low",
       completionAuthority: "runner",
@@ -240,7 +240,7 @@ describeEmbeddedPostgres("hidden runner PRP coordinator", () => {
     const address = server.address();
     if (!address || typeof address === "string") throw new Error("Expected a bound TCP controller");
     setupRunnerPrpWebSocketServer(server, { apiUrl: "http://127.0.0.1:3213" });
-    const stateRoot = mkdtempSync(resolve(tmpdir(), "paperclip-runner-state-"));
+    const stateRoot = mkdtempSync(resolve(tmpdir(), "orchestrator-runner-state-"));
     scratchDirectories.push(stateRoot);
     const coordinator = runnerPrpCoordinator(db, { stateRoot });
     await expect(
@@ -348,7 +348,7 @@ describeEmbeddedPostgres("hidden runner PRP coordinator", () => {
     const nativeStore = store(seed);
     const output = "transforming (6) ../\u0000virtual:/@storybook/builder-vite/storybook-stories.js";
     const payload = {
-      schema: "paperclip.tool.execution.v1",
+      schema: "orchestrator.tool.execution.v1",
       executionId: "storybook-build",
       transport: "process",
       operation: "execute",

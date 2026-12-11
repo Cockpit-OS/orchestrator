@@ -139,7 +139,7 @@ Catalog refresh and OAuth reconnect retained the same connection, US method,
 49 actions, and changed-tool quarantine configuration. A subsequent bounded
 read succeeded. The provider returned `openid profile email offline_access` in
 the token response scope despite the authorization request containing only
-`mcp`; Paperclip retained that discrepancy as provider metadata. Access-token
+`mcp`; Orchestrator retained that discrepancy as provider metadata. Access-token
 expiry and refresh were tested with fixtures, not forced on this live grant.
 
 Cleanup deleted the synthetic row, verified an empty result, and removed the

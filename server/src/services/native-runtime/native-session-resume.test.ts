@@ -76,7 +76,7 @@ import {
 import { nativeRuntimeContextFixture } from "./runtime-context.test-fixture.js";
 import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external-test-database.js";
 
-const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_TEST_DATABASE_URL");
+const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_TEST_DATABASE_URL");
 
 async function startEmbeddedPostgresTestDatabase(prefix: string) {
   const externalUrl = externalTestDatabaseUrl;
@@ -139,7 +139,7 @@ function execution(
     completionContract: {
       id: "70000000-0000-4000-8000-000000000007",
       sha256: `sha256:${"a".repeat(64)}`,
-      schemaVersion: "paperclip.run-result.v1",
+      schemaVersion: "orchestrator.run-result.v1",
       contract: {
         revision: "1",
         objective: "Test session resumption",
@@ -209,7 +209,7 @@ function previousRun(overrides: Record<string, unknown> = {}) {
           agentId,
         },
         semanticResult: {
-          schema: "paperclip.run-result.v1",
+          schema: "orchestrator.run-result.v1",
           reportedWorkDisposition: "done",
           summary: "old",
         },
@@ -583,7 +583,7 @@ const recoveryFakeCodex = resolve(
     const bin = join(scratch, "bin");
     const workspace = join(scratch, "workspace");
     const sourceHome = join(scratch, "source-home");
-    const previousStateBase = process.env.PAPERCLIP_RUNNER_STATE_DIR;
+    const previousStateBase = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
     const server = createServer();
     let firstSession: NativeSession | undefined;
     const ownedSessions = new Set<NativeSession>();
@@ -602,7 +602,7 @@ const recoveryFakeCodex = resolve(
     );
     const resolveFixtureCodex = vi.spyOn(codexCommandResolver, "resolveCodexCommand")
       .mockReturnValue(join(bin, "codex"));
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
     try {
       await Promise.all(
         [bin, workspace, sourceHome].map((path) =>
@@ -632,7 +632,7 @@ const recoveryFakeCodex = resolve(
         );
         return {
           ...value,
-          schema: "paperclip.native-execution-input.v2",
+          schema: "orchestrator.native-execution-input.v2",
           provider: { kind: "codex", model: "gpt-5.6-luna" },
           completionContract: {
             ...value.completionContract,
@@ -679,7 +679,7 @@ const recoveryFakeCodex = resolve(
         companyId,
         issueId,
         revision: 1,
-        schemaVersion: "paperclip.completion-contract.v1",
+        schemaVersion: "orchestrator.completion-contract.v1",
         policyVersion: "damaged-recovery-v1",
         risk: "standard",
         completionAuthority: "server_arbiter",
@@ -1097,8 +1097,8 @@ const recoveryFakeCodex = resolve(
       server.closeAllConnections();
       await new Promise<void>((done) => server.close(() => done()));
       if (previousStateBase === undefined)
-        delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previousStateBase;
+        delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previousStateBase;
       await database.cleanup();
       if (closeFailures.length) {
         // Retain exact fixture state if owned retirement cannot be proven.
@@ -1733,8 +1733,8 @@ describe("rebindNativeSessionCheckpoint", () => {
   );
 
   it.each([
-    ["paperclip.native-execution-input.v4", "paperclip.native-execution-input.v5"],
-    ["paperclip.native-execution-input.v5", "paperclip.native-execution-input.v4"],
+    ["orchestrator.native-execution-input.v4", "orchestrator.native-execution-input.v5"],
+    ["orchestrator.native-execution-input.v5", "orchestrator.native-execution-input.v4"],
   ] as const)("retains a recoverable %s session when the constructor defaults to %s", (priorSchema, currentSchema) => {
     const prior = previousRun();
     const profile = prior.runnerProfileJson as Record<string, unknown>;
@@ -1855,7 +1855,7 @@ describe("rebindNativeSessionCheckpoint", () => {
         "sha256:b64efcd063a575925aa95dbd2a20953386eaa760f05b0e0e73b4ae04a97679b0",
     },
   ])(
-    "refreshes retained $contract without changing the Paperclip task or prior history",
+    "refreshes retained $contract without changing the Orchestrator task or prior history",
     ({ contract, retainedFingerprint }) => {
       if (contract === "explicit chat-attachment invocation guidance") {
         expect(LIST_CHAT_ATTACHMENTS_TOOL_DEFINITION.description).toContain("Call with {}");
@@ -1885,7 +1885,7 @@ describe("rebindNativeSessionCheckpoint", () => {
               ...current.task,
               prompt: options.resumedSession
                 ? "Orchestrator Resume Delta"
-                : "Full context for the same Paperclip task",
+                : "Full context for the same Orchestrator task",
             },
           };
         },
@@ -1903,7 +1903,7 @@ describe("rebindNativeSessionCheckpoint", () => {
         execution(currentRunId).workspace,
       );
       expect(result.execution.task.prompt).toBe(
-        "Full context for the same Paperclip task",
+        "Full context for the same Orchestrator task",
       );
       // No deletion/reset of the existing provider checkpoint or Orchestrator history.
       expect(prior).toEqual(priorSnapshot);
@@ -2058,7 +2058,7 @@ describe("rebindNativeSessionCheckpoint", () => {
     const profile = source.runnerProfileJson as Record<string, unknown>;
     const checkpoint = profile.sessionCheckpoint as Record<string, unknown>;
     checkpoint.semanticResult = {
-      schema: "paperclip.run_result.v1",
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "yielded",
       summary: "Waiting for a response.",
       continuation: {
@@ -2092,7 +2092,7 @@ describe("rebindNativeSessionCheckpoint", () => {
       timeUsedSeconds: 12,
     };
     checkpoint.semanticResult = {
-      schema: "paperclip.run_result.v1",
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: "yielded",
       summary: "Paused at a quiescent boundary.",
       continuation: {
@@ -2321,7 +2321,7 @@ describe("buildNativeExecutionInput wake projection", () => {
     };
     const prepared = buildNativeExecutionInput(args);
     const resumed = JSON.stringify(buildNativeModelEnvelope(prepared, { resumedSession: true }));
-    expect(resumed).toContain("paperclip.native-continuation.v1");
+    expect(resumed).toContain("orchestrator.native-continuation.v1");
     expect(resumed).toContain(message.body);
     expect(resumed).not.toContain(config.instructions);
     expect(resumed).not.toContain("OLD_REQUEST");
@@ -2348,7 +2348,7 @@ describe("buildNativeExecutionInput wake projection", () => {
         workMode: "standard",
       },
       taskPrompt: [
-        "Paperclip task context:",
+        "Orchestrator task context:",
         `- Title: ${JSON.stringify(staleRootTitle)}`,
         "Latest wake comment:",
         "```text",
@@ -2399,7 +2399,7 @@ describe("buildNativeExecutionInput wake projection", () => {
       completionContract: {
         id: "70000000-0000-4000-8000-000000000007",
         sha256: `sha256:${"a".repeat(64)}`,
-        schemaVersion: "paperclip.run-result.v1",
+        schemaVersion: "orchestrator.run-result.v1",
         contract: {
           revision: "2",
           objective: "Respond to the latest comment",
@@ -2510,7 +2510,7 @@ describe("buildNativeExecutionInput wake projection", () => {
           "arn:aws:bedrock-agentcore:us-east-1:123456789012:memory/m-1",
         memoryId: "m-1",
         invocationRoleArn: "arn:aws:iam::123456789012:role/invoke",
-        contextBucket: "paperclip-context",
+        contextBucket: "orchestrator-context",
         contextPrefix: "runner/",
         contextKmsKeyArn: "arn:aws:kms:us-east-1:123456789012:key/key-1",
         qualificationRevision: "aws-agentcore-harness-context-v2",
@@ -2535,15 +2535,15 @@ describe("buildNativeExecutionInput wake projection", () => {
     });
 
     expect(codex).toMatchObject({
-      schema: "paperclip.native-execution-input.v5",
+      schema: "orchestrator.native-execution-input.v5",
       provider: { kind: "codex", approvalPolicy: "on-request" },
     });
     expect(opencode).toMatchObject({
-      schema: "paperclip.native-execution-input.v5",
+      schema: "orchestrator.native-execution-input.v5",
       provider: { kind: "opencode", permissionMode: "ask" },
     });
     expect(acpx).toMatchObject({
-      schema: "paperclip.native-execution-input.v5",
+      schema: "orchestrator.native-execution-input.v5",
       provider: { kind: "acpx", permissionMode: "deny-all" },
     });
     expect(claudeManaged).toMatchObject({
@@ -2578,7 +2578,7 @@ describe("buildNativeExecutionInput wake projection", () => {
     expect(
       JSON.stringify([codex, opencode, claudeManaged, agentCore, acpx]),
     ).not.toMatch(
-      /OPENAI_API_KEY|ANTHROPIC_API_KEY|AWS_SECRET_ACCESS_KEY|PAPERCLIP_API_KEY/,
+      /OPENAI_API_KEY|ANTHROPIC_API_KEY|AWS_SECRET_ACCESS_KEY|ORCHESTRATOR_API_KEY/,
     );
   });
 
@@ -2593,7 +2593,7 @@ describe("buildNativeExecutionInput wake projection", () => {
         description: "Use the child result.",
         workMode: "standard",
       },
-      taskPrompt: "Paperclip task context:\n- Issue: DOT-146",
+      taskPrompt: "Orchestrator task context:\n- Issue: DOT-146",
       wakePayload: {
         reason: "issue_children_completed",
         issue: {
@@ -2633,7 +2633,7 @@ describe("buildNativeExecutionInput wake projection", () => {
       completionContract: {
         id: "70000000-0000-4000-8000-000000000007",
         sha256: `sha256:${"a".repeat(64)}`,
-        schemaVersion: "paperclip.run-result.v1",
+        schemaVersion: "orchestrator.run-result.v1",
         contract: {
           revision: "1",
           objective: "Finish after the child",
@@ -2655,7 +2655,7 @@ describe("buildNativeExecutionInput wake projection", () => {
       "Created three files and passed 7/7 tests.",
     );
     expect(input.task.prompt).toContain(
-      "Paperclip task context:\n- Issue: DOT-146",
+      "Orchestrator task context:\n- Issue: DOT-146",
     );
     expect(input.task.prompt).not.toContain("Use the child result.");
   });

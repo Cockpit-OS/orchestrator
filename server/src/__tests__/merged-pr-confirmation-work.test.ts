@@ -13,7 +13,7 @@ import { idleWorkSnapshot } from "../services/task-admission.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_MERGE_WORK_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_MERGE_WORK_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("merge confirmation work with PostgreSQL and simulated GitHub", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
@@ -48,7 +48,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
   });
   afterAll(async () => { await db?.$client.end({ timeout: 1 }); await temporary?.cleanup(); });
   const service = (database: Db = db) => issueThreadInteractionService(database, { resolvePullRequestState: provider, wakeup });
-  const input = (number = 39) => ({ kind: "request_confirmation" as const, title: `Merge paperclipai/paperclip#${number}?`,
+  const input = (number = 39) => ({ kind: "request_confirmation" as const, title: `Merge Cockpit-OS/orchestrator#${number}?`,
     resolverPolicy: "human_only" as const, continuationPolicy: "wake_assignee_on_accept" as const,
     payload: { version: 1 as const, prompt: "Merge the PR?" } });
   const create = (database: Db = db, number = 39) => service(database).create({ id: issueId, companyId }, input(number), { agentId });
@@ -435,7 +435,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     await db.insert(issues).values({ id: foreignIssue, companyId: foreignCompany, title: "Other", status: "todo" });
     const foreign = await service().create({ id: foreignIssue, companyId: foreignCompany }, input(), { userId: "board" });
     const local = service();
-    const hint = [{ companyId, owner: "PAPERCLIPAI", repo: "paperclip", number: 39 }];
+    const hint = [{ companyId, owner: "COCKPIT_ORCHESTRATOR", repo: "orchestrator", number: 39 }];
     expect((await local.sweepMergedPullRequestConfirmations(hint)).accepted).toBe(1);
     expect((await stored(own.id)).status).toBe("accepted"); expect((await stored(foreign.id)).status).toBe("pending");
     expect(provider).not.toHaveBeenCalled();

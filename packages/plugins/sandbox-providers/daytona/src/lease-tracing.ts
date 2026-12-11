@@ -18,7 +18,7 @@ export type LeaseSpanName =
 /** Keep provider state useful without exporting a new SDK value as free text. */
 export function leaseStateAttributes(state: unknown): Record<string, string> {
   return {
-    "paperclip.sandbox.startup.state":
+    "orchestrator.sandbox.startup.state":
       state === "started" || state === "stopped" || state === "archived" || state === "error"
         ? state : "other",
   };
@@ -38,7 +38,7 @@ export async function withLeaseSpan<T>(
   try {
     if (tracer.withSpan) {
       await tracer.withSpan(name, runOnce, {
-        "paperclip.sandbox.startup.provider": "daytona",
+        "orchestrator.sandbox.startup.provider": "daytona",
         ...attributes,
       });
     }

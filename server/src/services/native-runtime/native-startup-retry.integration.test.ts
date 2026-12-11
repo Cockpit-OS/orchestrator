@@ -75,7 +75,7 @@ function sessionOpenFailure(options: {
 
 function limitFailure(overrides: Record<string, unknown> = {}) {
   return {
-    schema: "paperclip.provider-failure.v1",
+    schema: "orchestrator.provider-failure.v1",
     provider: "anthropic",
     phase: "turn",
     category: "rate_limit",
@@ -163,7 +163,7 @@ describe("native provider startup retry", () => {
       .from(completionContracts)
       .where(eq(completionContracts.issueId, issueId));
     const execution: NativeExecutionInputV1 = {
-      schema: "paperclip.native-execution-input.v1",
+      schema: "orchestrator.native-execution-input.v1",
       binding: { companyId, runId, issueId, agentId, executionWorkspaceId: runId },
       provider: { kind: "codex", model: "gpt-5.6-luna" },
       task: {
@@ -183,7 +183,7 @@ describe("native provider startup retry", () => {
       completionContract: {
         id: contract.id,
         sha256: contract.canonicalSha256,
-        schemaVersion: "paperclip.completion-contract.v1",
+        schemaVersion: "orchestrator.completion-contract.v1",
         contract: buildNativeCompletionContract(issue, { revision: contract.revision }),
       },
       interactionResponses: [],
@@ -344,7 +344,7 @@ describe("native provider startup retry", () => {
         settlementArmed = false;
         if (options.race === "checkpoint") { core.issueBootstrapTicket(); await core.flushCheckpoint(); }
         if (options.race === "stop") await db.update(heartbeatRuns).set({ resultJson: {
-          nativeCancellation: { schema: "paperclip.native-cancellation.v1", companyId, issueId: seeded.issueId,
+          nativeCancellation: { schema: "orchestrator.native-cancellation.v1", companyId, issueId: seeded.issueId,
             runId: seeded.runId, scope: "run", intentAuditId: randomUUID(), dispatchState: "pending" },
         } }).where(eq(heartbeatRuns.id, seeded.runId));
         if (options.race === "claim") await db.update(nativeRunFinalizations).set({
@@ -578,13 +578,13 @@ describe("native provider startup retry", () => {
     let stateBase: string;
     let previousStateDir: string | undefined;
     beforeAll(() => {
-      previousStateDir = process.env.PAPERCLIP_RUNNER_STATE_DIR;
+      previousStateDir = process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
       stateBase = mkdtempSync(join(tmpdir(), "native-startup-retry-state-"));
-      process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
+      process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
     });
     afterAll(() => {
-      if (previousStateDir === undefined) delete process.env.PAPERCLIP_RUNNER_STATE_DIR;
-      else process.env.PAPERCLIP_RUNNER_STATE_DIR = previousStateDir;
+      if (previousStateDir === undefined) delete process.env.ORCHESTRATOR_RUNNER_STATE_DIR;
+      else process.env.ORCHESTRATOR_RUNNER_STATE_DIR = previousStateDir;
       rmSync(stateBase, { recursive: true, force: true });
     });
 

@@ -48,8 +48,8 @@ describe.skipIf(!support.supported)("first-turn queued input", () => {
       authorType: "user", authorUserId: USER, body }).returning();
     const [existing] = await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.status, "deferred_issue_execution"))
       .then(rows => rows.filter(row => row.companyId === f.companyId));
-    const ids = [...((existing?.payload?._paperclipWakeContext as { wakeCommentIds?: string[] } | undefined)?.wakeCommentIds ?? []), comment!.id];
-    const payload = { issueId: f.issueId, commentId: comment!.id, _paperclipWakeContext: { issueId: f.issueId, taskId: f.issueId,
+    const ids = [...((existing?.payload?._orchestratorWakeContext as { wakeCommentIds?: string[] } | undefined)?.wakeCommentIds ?? []), comment!.id];
+    const payload = { issueId: f.issueId, commentId: comment!.id, _orchestratorWakeContext: { issueId: f.issueId, taskId: f.issueId,
       wakeReason: "issue_commented", source: "issue.comment", wakeCommentId: comment!.id, wakeCommentIds: ids } };
     if (existing) await db.update(agentWakeupRequests).set({ payload }).where(eq(agentWakeupRequests.id, existing.id));
     else await db.insert(agentWakeupRequests).values({ companyId: f.companyId, agentId: f.agentId, source: "automation",
@@ -172,7 +172,7 @@ describe.skipIf(!support.supported)("first-turn queued input", () => {
     await db.insert(issueAttachments).values({ companyId: f.companyId, issueId: f.issueId, assetId: asset!.id,
       issueCommentId: withFile });
     const [wake] = await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.companyId, f.companyId));
-    const queuedIds = (wake!.payload?._paperclipWakeContext as { wakeCommentIds: string[] }).wakeCommentIds;
+    const queuedIds = (wake!.payload?._orchestratorWakeContext as { wakeCommentIds: string[] }).wakeCommentIds;
     // Interrupt keeps its meaning for this queue: the first turn cannot take all of it.
     expect(await firstTurnTakesAllQueuedComments(db, { companyId: f.companyId, issueId: f.issueId, responsibleUserId: USER,
       commentIds: queuedIds })).toBe(false);

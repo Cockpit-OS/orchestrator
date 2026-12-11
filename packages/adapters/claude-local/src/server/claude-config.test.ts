@@ -50,8 +50,8 @@ describe("prepareClaudeConfigSeed", () => {
   function createEnv(root: string, sourceDir: string): NodeJS.ProcessEnv {
     return {
       HOME: root,
-      PAPERCLIP_HOME: path.join(root, "paperclip-home"),
-      PAPERCLIP_INSTANCE_ID: "test-instance",
+      ORCHESTRATOR_HOME: path.join(root, "orchestrator-home"),
+      ORCHESTRATOR_INSTANCE_ID: "test-instance",
       CLAUDE_CONFIG_DIR: sourceDir,
     };
   }
@@ -193,7 +193,7 @@ describe("prepareSandboxClaudeProbeRuntime managed-config diagnostics", () => {
     kind: "remote",
     transport: "sandbox",
     providerKey: "daytona",
-    remoteCwd: "/home/daytona/paperclip-workspace",
+    remoteCwd: "/home/daytona/orchestrator-workspace",
     runner: {
       execute: async () => ({
         exitCode: 0,
@@ -234,12 +234,12 @@ describe("prepareSandboxClaudeProbeRuntime managed-config diagnostics", () => {
     const sourceDir = path.join(root, "claude-source");
     await fs.mkdir(sourceDir, { recursive: true });
 
-    for (const key of ["CLAUDE_CONFIG_DIR", "PAPERCLIP_HOME", "PAPERCLIP_INSTANCE_ID"]) {
+    for (const key of ["CLAUDE_CONFIG_DIR", "ORCHESTRATOR_HOME", "ORCHESTRATOR_INSTANCE_ID"]) {
       savedEnv[key] = process.env[key];
     }
     process.env.CLAUDE_CONFIG_DIR = sourceDir;
-    process.env.PAPERCLIP_HOME = path.join(root, "paperclip-home");
-    process.env.PAPERCLIP_INSTANCE_ID = "test-instance";
+    process.env.ORCHESTRATOR_HOME = path.join(root, "orchestrator-home");
+    process.env.ORCHESTRATOR_INSTANCE_ID = "test-instance";
 
     prepareAdapterExecutionTargetRuntime.mockRejectedValueOnce(
       new Error(`materialize failed with ${opaqueCredMarker} via ${proxyMarker}`),
@@ -250,7 +250,7 @@ describe("prepareSandboxClaudeProbeRuntime managed-config diagnostics", () => {
       runId: "run-1",
       target: sandboxTarget,
       // The probe passes no CLAUDE_CONFIG_DIR, so the managed branch runs.
-      cwd: "/home/daytona/paperclip-workspace",
+      cwd: "/home/daytona/orchestrator-workspace",
       companyId: "company-1",
       env: {},
       installCommand: "install-claude",
@@ -311,7 +311,7 @@ describe("Claude tool shell prefix", () => {
     const { prefixPath, stdout } = await installPrefix();
     await expect(fs.readFile(prefixPath, "utf8")).resolves.toBe(CLAUDE_TOOL_SHELL_PREFIX_SCRIPT);
     expect((await fs.stat(prefixPath)).mode & 0o777).toBe(0o700);
-    expect(stdout).toContain("[paperclip] Installed the Claude tool shell prefix.");
+    expect(stdout).toContain("[orchestrator] Installed the Claude tool shell prefix.");
     await expect(fs.stat(`${prefixPath}.partial`)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
@@ -372,7 +372,7 @@ describe("Claude tool shell prefix", () => {
       kind: "remote",
       transport: "sandbox",
       providerKey: "daytona",
-      remoteCwd: "/home/daytona/paperclip-workspace",
+      remoteCwd: "/home/daytona/orchestrator-workspace",
       runner: {
         execute: async () => ({
           exitCode: 0,
@@ -391,7 +391,7 @@ describe("Claude tool shell prefix", () => {
       remoteClaudeConfigDir: "/sandbox/runtime/config",
       remoteClaudeConfigSeedDir: "/sandbox/runtime/config-seed",
       remoteToolShellPrefixPath: "/sandbox/runtime/tool-shell-prefix.sh",
-      options: { cwd: "/home/daytona/paperclip-workspace", env: {} },
+      options: { cwd: "/home/daytona/orchestrator-workspace", env: {} },
     })).resolves.toEqual({ toolShellPrefixInstalled: false });
   });
 });

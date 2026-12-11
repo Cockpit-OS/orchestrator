@@ -8,11 +8,11 @@ async function writeFakeGeminiCommand(commandPath: string): Promise<void> {
   const script = `#!/usr/bin/env node
 const fs = require("node:fs");
 
-const capturePath = process.env.PAPERCLIP_TEST_CAPTURE_PATH;
+const capturePath = process.env.ORCHESTRATOR_TEST_CAPTURE_PATH;
 const payload = {
   argv: process.argv.slice(2),
-  paperclipEnvKeys: Object.keys(process.env)
-    .filter((key) => key.startsWith("PAPERCLIP_"))
+  orchestratorEnvKeys: Object.keys(process.env)
+    .filter((key) => key.startsWith("ORCHESTRATOR_"))
     .sort(),
 };
 if (capturePath) {
@@ -70,7 +70,7 @@ process.exit(${exit});
 
 type CapturePayload = {
   argv: string[];
-  paperclipEnvKeys: string[];
+  orchestratorEnvKeys: string[];
 };
 
 async function createSkillDir(root: string, name: string): Promise<string> {
@@ -87,7 +87,7 @@ describe("gemini execute", () => {
     const configuredHome = path.join(root, "configured-home");
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "gemini");
-    const skillSource = await createSkillDir(path.join(root, "runtime-skills"), "paperclip");
+    const skillSource = await createSkillDir(path.join(root, "runtime-skills"), "orchestrator");
     await fs.mkdir(workspace, { recursive: true });
     await writeFakeGeminiCommand(commandPath);
 
@@ -115,12 +115,12 @@ describe("gemini execute", () => {
           command: commandPath,
           cwd: workspace,
           env: { HOME: configuredHome },
-          paperclipRuntimeSkills: [{
-            key: "paperclipai/paperclip/paperclip",
-            runtimeName: "paperclip",
+          orchestratorRuntimeSkills: [{
+            key: "cockpit-os/orchestrator/orchestrator",
+            runtimeName: "orchestrator",
             source: skillSource,
           }],
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -128,10 +128,10 @@ describe("gemini execute", () => {
       });
 
       expect(result.exitCode).toBe(0);
-      const installedSkill = path.join(configuredHome, ".gemini", "skills", "paperclip");
+      const installedSkill = path.join(configuredHome, ".gemini", "skills", "orchestrator");
       expect((await fs.lstat(installedSkill)).isSymbolicLink()).toBe(true);
       expect(await fs.realpath(installedSkill)).toBe(await fs.realpath(skillSource));
-      await expect(fs.lstat(path.join(processHome, ".gemini", "skills", "paperclip"))).rejects.toThrow();
+      await expect(fs.lstat(path.join(processHome, ".gemini", "skills", "orchestrator"))).rejects.toThrow();
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
@@ -139,7 +139,7 @@ describe("gemini execute", () => {
     }
   });
 
-  it("passes prompt via --prompt and injects paperclip env vars", async () => {
+  it("passes prompt via --prompt and injects orchestrator env vars", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-gemini-execute-"));
     const workspace = path.join(root, "workspace");
     const commandPath = path.join(root, "gemini");
@@ -173,9 +173,9 @@ describe("gemini execute", () => {
           cwd: workspace,
           model: "gemini-2.5-pro",
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -196,19 +196,19 @@ describe("gemini execute", () => {
       expect(capture.argv).toContain("yolo");
       const promptFlagIndex = capture.argv.indexOf("--prompt");
       const promptArg = promptFlagIndex >= 0 ? capture.argv[promptFlagIndex + 1] : "";
-      expect(promptArg).toContain("Follow the paperclip heartbeat.");
+      expect(promptArg).toContain("Follow the orchestrator heartbeat.");
       expect(promptArg).toContain("Orchestrator runtime note:");
-      expect(capture.paperclipEnvKeys).toEqual(
+      expect(capture.orchestratorEnvKeys).toEqual(
         expect.arrayContaining([
-          "PAPERCLIP_AGENT_ID",
-          "PAPERCLIP_API_KEY",
-          "PAPERCLIP_API_URL",
-          "PAPERCLIP_COMPANY_ID",
-          "PAPERCLIP_RUN_ID",
+          "ORCHESTRATOR_AGENT_ID",
+          "ORCHESTRATOR_API_KEY",
+          "ORCHESTRATOR_API_URL",
+          "ORCHESTRATOR_COMPANY_ID",
+          "ORCHESTRATOR_RUN_ID",
         ]),
       );
       expect(invocationPrompt).toContain("Orchestrator runtime note:");
-      expect(invocationPrompt).toContain("PAPERCLIP_API_URL");
+      expect(invocationPrompt).toContain("ORCHESTRATOR_API_URL");
       expect(invocationPrompt).toContain("Orchestrator API access note:");
       expect(invocationPrompt).toContain("run_shell_command");
       expect(result.question).toBeNull();
@@ -242,7 +242,7 @@ describe("gemini execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath },
+          env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath },
         },
         context: {},
         authToken: "t",
@@ -439,9 +439,9 @@ describe("gemini execute", () => {
           cwd: workspace,
           model: "gemini-2.5-pro",
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {
           issueId: "issue-1",
@@ -493,7 +493,7 @@ describe("gemini execute", () => {
       expect(promptArg).toContain("## Orchestrator Resume Delta");
       expect(promptArg).toContain("Do not switch to another issue until you have handled this wake.");
       expect(promptArg).toContain("Second comment");
-      expect(promptArg).not.toContain("Follow the paperclip heartbeat.");
+      expect(promptArg).not.toContain("Follow the orchestrator heartbeat.");
     } finally {
       if (previousHome === undefined) {
         delete process.env.HOME;

@@ -177,7 +177,7 @@ describe("agent commentary browsing", () => {
   });
 
   it("applies actual task privacy to HTTP previews, counts, searches and details for commentary-authorized board users", async () => {
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     const userId = randomUUID(), ownerId = randomUUID();
     await db.insert(authUsers).values([userId, ownerId].map((id) => ({
       id, name: "Board user", email: `${id}@example.test`, emailVerified: true,

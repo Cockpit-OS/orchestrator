@@ -621,6 +621,6 @@ function slug(value: string): string {
 }
 
 function scenarioUrl(source: OperationGroupsSource, scenario: OperationGroupsScenario): string {
-  const relative = scenario.sourceAnchor.replace(/^paperclip-evals\//, "");
+  const relative = scenario.sourceAnchor.replace(/^orchestrator-evals\//, "");
   return `${source.evalRepositoryUrl}${relative}`;
 }

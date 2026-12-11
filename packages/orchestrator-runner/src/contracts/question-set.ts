@@ -1,6 +1,6 @@
-export const PAPERCLIP_QUESTION_SET_SCHEMA = "paperclip.question_set.v1" as const;
-export const PAPERCLIP_QUESTION_RESPONSE_SCHEMA = "paperclip.question_response.v1" as const;
-export const PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2 = "paperclip.runtime_request.v2" as const;
+export const ORCHESTRATOR_QUESTION_SET_SCHEMA = "orchestrator.question_set.v1" as const;
+export const ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA = "orchestrator.question_response.v1" as const;
+export const ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2 = "paperclip.runtime_request.v2" as const;
 
 export type OrchestratorQuestionAnswerMode = "single_select" | "multi_select" | "text";
 
@@ -41,7 +41,7 @@ export interface OrchestratorQuestion {
 }
 
 export interface OrchestratorQuestionSet {
-  schema: typeof PAPERCLIP_QUESTION_SET_SCHEMA;
+  schema: typeof ORCHESTRATOR_QUESTION_SET_SCHEMA;
   title?: string;
   description?: string;
   submitLabel?: string;
@@ -55,7 +55,7 @@ export interface OrchestratorQuestionAnswer {
 }
 
 export interface OrchestratorQuestionResponse {
-  schema: typeof PAPERCLIP_QUESTION_RESPONSE_SCHEMA;
+  schema: typeof ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA;
   answers: Record<string, OrchestratorQuestionAnswer>;
 }
 
@@ -66,7 +66,7 @@ export interface OrchestratorRuntimeRequestOrigin {
 }
 
 export interface OrchestratorRuntimeInputRequest {
-  schema: typeof PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2;
+  schema: typeof ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2;
   requestKind: "runtime";
   requestId: string;
   type: "input";
@@ -133,8 +133,8 @@ function optionalFiniteNumber(value: unknown, path: string): number | undefined 
 /** Parse and sanitize the provider-neutral presentation contract at an adapter boundary. */
 export function parseOrchestratorQuestionSet(value: unknown): OrchestratorQuestionSet {
   const candidate = record(value);
-  if (candidate === null || candidate.schema !== PAPERCLIP_QUESTION_SET_SCHEMA) {
-    throw new OrchestratorQuestionValidationError("/input", `must use ${PAPERCLIP_QUESTION_SET_SCHEMA}`);
+  if (candidate === null || candidate.schema !== ORCHESTRATOR_QUESTION_SET_SCHEMA) {
+    throw new OrchestratorQuestionValidationError("/input", `must use ${ORCHESTRATOR_QUESTION_SET_SCHEMA}`);
   }
   if (!Array.isArray(candidate.questions) || candidate.questions.length === 0 || candidate.questions.length > 64) {
     throw new OrchestratorQuestionValidationError("/input/questions", "must contain between 1 and 64 questions");
@@ -272,7 +272,7 @@ export function parseOrchestratorQuestionSet(value: unknown): OrchestratorQuesti
     };
   });
   return {
-    schema: PAPERCLIP_QUESTION_SET_SCHEMA,
+    schema: ORCHESTRATOR_QUESTION_SET_SCHEMA,
     ...(optionalText(candidate.title, "/input/title", 1_000) !== undefined
       ? { title: optionalText(candidate.title, "/input/title", 1_000) }
       : {}),
@@ -297,8 +297,8 @@ export function parseOrchestratorQuestionResponse(
 ): OrchestratorQuestionResponse {
   const questionSet = parseOrchestratorQuestionSet(questionSetValue);
   const response = record(responseValue);
-  if (response === null || response.schema !== PAPERCLIP_QUESTION_RESPONSE_SCHEMA) {
-    throw new OrchestratorQuestionValidationError("/response", `must use ${PAPERCLIP_QUESTION_RESPONSE_SCHEMA}`);
+  if (response === null || response.schema !== ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA) {
+    throw new OrchestratorQuestionValidationError("/response", `must use ${ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA}`);
   }
   rejectUnknownKeys(response, ["schema", "answers"], "/response");
   const rawAnswers = record(response.answers);
@@ -376,5 +376,5 @@ export function parseOrchestratorQuestionResponse(
     }
     if (answerHasValue(parsed)) answers[question.id] = parsed;
   }
-  return { schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA, answers };
+  return { schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA, answers };
 }

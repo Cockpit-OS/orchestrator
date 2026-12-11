@@ -148,7 +148,7 @@ export async function testEnvironment(
         : `Hermes Gateway health endpoint returned HTTP ${response.status}.`,
       hint: response.ok
         ? undefined
-        : "Check apiBaseUrl, API_SERVER_KEY, and that the Hermes API server is reachable from Paperclip.",
+        : "Check apiBaseUrl, API_SERVER_KEY, and that the Hermes API server is reachable from Orchestrator.",
     });
   } catch (err) {
     checks.push({

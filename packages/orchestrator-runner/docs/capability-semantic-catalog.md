@@ -51,7 +51,7 @@ immediately before every mock read or command; a tool that was exposed earlier
 can still be denied after a claim or ownership change.
 
 Unauthorized optional tools are absent from `listTools`. Direct calls receive a
-`paperclip.semantic-denial.v1` result. The mock command boundary independently
+`orchestrator.semantic-denial.v1` result. The mock command boundary independently
 checks command claims and task ownership, so bypassing catalog exposure does not
 bypass authorization.
 
@@ -70,8 +70,8 @@ redactor. Mock actor discovery also omits capability and budget internals.
 Generate and verify the checked-in contracts with:
 
 ```sh
-pnpm --dir packages/paperclip-runner generate:semantic-contracts
-pnpm --dir packages/paperclip-runner check:semantic-contracts
+pnpm --dir packages/orchestrator-runner generate:semantic-contracts
+pnpm --dir packages/orchestrator-runner check:semantic-contracts
 ```
 
 The generated contract is

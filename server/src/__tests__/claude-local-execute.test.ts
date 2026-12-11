@@ -60,7 +60,7 @@ const instructionsIndex = argv.indexOf("--append-system-prompt-file");
 const instructionsFilePath = instructionsIndex >= 0 ? argv[instructionsIndex + 1] : null;
 const mcpConfigIndex = argv.indexOf("--mcp-config");
 const mcpConfigPath = mcpConfigIndex >= 0 ? argv[mcpConfigIndex + 1] : null;
-const capturePath = process.env.PAPERCLIP_TEST_CAPTURE_PATH;
+const capturePath = process.env.ORCHESTRATOR_TEST_CAPTURE_PATH;
 const payload = {
   argv,
   prompt: fs.readFileSync(0, "utf8"),
@@ -74,9 +74,9 @@ const payload = {
   claudeConfigEntries: process.env.CLAUDE_CONFIG_DIR && fs.existsSync(process.env.CLAUDE_CONFIG_DIR)
     ? fs.readdirSync(process.env.CLAUDE_CONFIG_DIR).sort()
     : [],
-  paperclipApiUrl: process.env.PAPERCLIP_API_URL || null,
-  paperclipApiKey: process.env.PAPERCLIP_API_KEY || null,
-  paperclipApiBridgeMode: process.env.PAPERCLIP_API_BRIDGE_MODE || null,
+  orchestratorApiUrl: process.env.ORCHESTRATOR_API_URL || null,
+  orchestratorApiKey: process.env.ORCHESTRATOR_API_KEY || null,
+  orchestratorApiBridgeMode: process.env.ORCHESTRATOR_API_BRIDGE_MODE || null,
 };
 if (capturePath) {
   fs.writeFileSync(capturePath, JSON.stringify(payload), "utf8");
@@ -108,7 +108,7 @@ const addDirIndex = argv.indexOf("--add-dir");
 const addDir = addDirIndex >= 0 ? argv[addDirIndex + 1] : null;
 const instructionsIndex = argv.indexOf("--append-system-prompt-file");
 const instructionsFilePath = instructionsIndex >= 0 ? argv[instructionsIndex + 1] : null;
-const capturePath = process.env.PAPERCLIP_TEST_CAPTURE_PATH;
+const capturePath = process.env.ORCHESTRATOR_TEST_CAPTURE_PATH;
 const payload = {
   argv,
   prompt: fs.readFileSync(0, "utf8"),
@@ -136,7 +136,7 @@ const path = require("node:path");
 
 const argv = process.argv.slice(2);
 if (argv.includes("--help")) {
-  const helpCountPath = process.env.PAPERCLIP_TEST_HELP_COUNT_PATH;
+  const helpCountPath = process.env.ORCHESTRATOR_TEST_HELP_COUNT_PATH;
   if (helpCountPath) {
     const current = fs.existsSync(helpCountPath) ? Number(fs.readFileSync(helpCountPath, "utf8")) || 0 : 0;
     fs.writeFileSync(helpCountPath, String(current + 1), "utf8");
@@ -148,7 +148,7 @@ const addDirIndex = argv.indexOf("--add-dir");
 const addDir = addDirIndex >= 0 ? argv[addDirIndex + 1] : null;
 const instructionsIndex = argv.indexOf("--append-system-prompt-file");
 const instructionsFilePath = instructionsIndex >= 0 ? argv[instructionsIndex + 1] : null;
-const capturePath = process.env.PAPERCLIP_TEST_CAPTURE_PATH;
+const capturePath = process.env.ORCHESTRATOR_TEST_CAPTURE_PATH;
 const payload = {
   argv,
   prompt: fs.readFileSync(0, "utf8"),
@@ -178,9 +178,9 @@ type CapturePayload = {
   claudeConfigDir: string | null;
   claudeConfigEntries?: string[];
   mcpConfigContents?: string | null;
-  paperclipApiUrl?: string | null;
-  paperclipApiKey?: string | null;
-  paperclipApiBridgeMode?: string | null;
+  orchestratorApiUrl?: string | null;
+  orchestratorApiKey?: string | null;
+  orchestratorApiBridgeMode?: string | null;
   appendedSystemPromptFilePath?: string | null;
   appendedSystemPromptFileContents?: string | null;
 };
@@ -194,8 +194,8 @@ async function writePoisonedMessageIdClaudeCommand(commandPath: string): Promise
 if (process.argv.includes("--version")) { console.log("2.1.286 (Claude Code)"); process.exit(0); }
 const fs = require("node:fs");
 
-const capturePath = process.env.PAPERCLIP_TEST_CAPTURE_PATH;
-const statePath = process.env.PAPERCLIP_TEST_STATE_PATH;
+const capturePath = process.env.ORCHESTRATOR_TEST_CAPTURE_PATH;
+const statePath = process.env.ORCHESTRATOR_TEST_STATE_PATH;
 const payload = {
   argv: process.argv.slice(2),
   prompt: fs.readFileSync(0, "utf8"),
@@ -231,7 +231,7 @@ async function writeAlwaysPoisonedMessageIdClaudeCommand(commandPath: string): P
 if (process.argv.includes("--version")) { console.log("2.1.286 (Claude Code)"); process.exit(0); }
 const fs = require("node:fs");
 
-const capturePath = process.env.PAPERCLIP_TEST_CAPTURE_PATH;
+const capturePath = process.env.ORCHESTRATOR_TEST_CAPTURE_PATH;
 const payload = {
   argv: process.argv.slice(2),
   prompt: fs.readFileSync(0, "utf8"),
@@ -262,8 +262,8 @@ async function writeRetryThenSucceedClaudeCommand(commandPath: string): Promise<
 if (process.argv.includes("--version")) { console.log("2.1.286 (Claude Code)"); process.exit(0); }
 const fs = require("node:fs");
 
-const capturePath = process.env.PAPERCLIP_TEST_CAPTURE_PATH;
-const statePath = process.env.PAPERCLIP_TEST_STATE_PATH;
+const capturePath = process.env.ORCHESTRATOR_TEST_CAPTURE_PATH;
+const statePath = process.env.ORCHESTRATOR_TEST_STATE_PATH;
 const promptFileFlagIndex = process.argv.indexOf("--append-system-prompt-file");
 const appendedSystemPromptFilePath = promptFileFlagIndex >= 0 ? process.argv[promptFileFlagIndex + 1] : null;
 const payload = {
@@ -386,13 +386,13 @@ describe("claude execute", () => {
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
         config: {
           engine: "cli", command: commandPath, cwd: workspace,
-          env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath },
-          promptTemplate: "Custom template keeps {{paperclipTaskMarkdown}} and {{paperclipWakePrompt}}.",
+          env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath },
+          promptTemplate: "Custom template keeps {{orchestratorTaskMarkdown}} and {{orchestratorWakePrompt}}.",
         },
         context: {
           issueId: "issue-1",
-          paperclipTaskMarkdown: historicalMarkdown,
-          paperclipTaskMarkdownAssignment: markdown,
+          orchestratorTaskMarkdown: historicalMarkdown,
+          orchestratorTaskMarkdownAssignment: markdown,
           paperclipWake: {
             reason: "issue_commented",
             issue: { id: "issue-1", identifier: "PAP-901", title: "Repeat phrase Repeat phrase", description: "Repeat phrase Repeat phrase", status: "in_progress" },
@@ -403,7 +403,7 @@ describe("claude execute", () => {
             commentWindow: { requestedCount: 2, includedCount: 2, missingCount: 0 },
             fallbackFetchNeeded: false,
           },
-          paperclipTurnContext: { version: 1, assignment: { owner: "task_markdown" }, events: { owner: "wake_prompt", comments: [{ id: "comment-a", revision: "a" }, { id: "comment-b", revision: "b" }] } },
+          orchestratorTurnContext: { version: 1, assignment: { owner: "task_markdown" }, events: { owner: "wake_prompt", comments: [{ id: "comment-a", revision: "a" }, { id: "comment-b", revision: "b" }] } },
         },
         onLog: async () => {},
       });
@@ -433,7 +433,7 @@ describe("claude execute", () => {
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
         config: {
           engine: "cli", model, command: commandPath, cwd: workspace,
-          env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath },
+          env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath },
         },
         context: {}, onLog: async () => {},
       });
@@ -459,7 +459,7 @@ describe("claude execute", () => {
             engine: "cli",
             command: commandPath,
             cwd: workspace,
-            env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath },
+            env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath },
             promptTemplate: "Do work.",
           },
           runtimeMcp: { getServers: () => servers },
@@ -472,7 +472,7 @@ describe("claude execute", () => {
 
       const alpha = await run("run-alpha", "agent-alpha", [{
         name: "alpha",
-        url: "https://paperclip.example/api/tool-gateway/gateways/alpha/mcp",
+        url: "https://orchestrator.example/api/tool-gateway/gateways/alpha/mcp",
         token: "alpha-token",
         connectionId: "connection-alpha",
       }]);
@@ -483,7 +483,7 @@ describe("claude execute", () => {
         mcpServers: {
           alpha: {
             type: "http",
-            url: "https://paperclip.example/api/tool-gateway/gateways/alpha/mcp",
+            url: "https://orchestrator.example/api/tool-gateway/gateways/alpha/mcp",
             headers: { Authorization: "Bearer alpha-token" },
           },
         },
@@ -520,7 +520,7 @@ describe("claude execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath },
+          env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath },
           promptTemplate: "Do work.",
           instructionsFilePath: instructionsFile,
         },
@@ -554,7 +554,7 @@ describe("claude execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath },
+          env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath },
           promptTemplate: "Do work.",
           instructionsFilePath: instructionsFile,
         },
@@ -661,8 +661,8 @@ describe("claude execute", () => {
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
-            PAPERCLIP_TEST_STATE_PATH: statePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_STATE_PATH: statePath,
           },
           promptTemplate: "Do work.",
           instructionsFilePath: instructionsFile,
@@ -870,9 +870,9 @@ describe("claude execute", () => {
           command: "claude",
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -891,7 +891,7 @@ describe("claude execute", () => {
       expect(loggedCommand).toBe(commandPath);
       expect(loggedEnv.HOME).toBe(root);
       expect(loggedEnv.CLAUDE_CONFIG_DIR).toBe(claudeConfigDir);
-      expect(loggedEnv.PAPERCLIP_RESOLVED_COMMAND).toBe(commandPath);
+      expect(loggedEnv.ORCHESTRATOR_RESOLVED_COMMAND).toBe(commandPath);
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
@@ -945,9 +945,9 @@ describe("claude execute", () => {
           command: commandPath,
           cwd: localWorkspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath1,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath1,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         executionTarget: {
@@ -978,11 +978,11 @@ describe("claude execute", () => {
       const capture = JSON.parse(await fs.readFile(capturePath1, "utf8")) as CapturePayload;
       expect(capture.argv).toContain("--dangerously-skip-permissions");
       expect(capture.argv).not.toContain("--allowedTools");
-      expect(capture.claudeConfigDir).toBe(path.join(remoteWorkspace, ".paperclip-runtime", "claude", "config"));
+      expect(capture.claudeConfigDir).toBe(path.join(remoteWorkspace, ".orchestrator-runtime", "claude", "config"));
       expect(capture.claudeConfigEntries).toContain("settings.json");
-      expect(capture.paperclipApiUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
-      expect(capture.paperclipApiKey).not.toBe("run-jwt-token");
-      expect(capture.paperclipApiBridgeMode).toBe("queue_v1");
+      expect(capture.orchestratorApiUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+      expect(capture.orchestratorApiKey).not.toBe("run-jwt-token");
+      expect(capture.orchestratorApiBridgeMode).toBe("queue_v1");
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
@@ -1022,7 +1022,7 @@ describe("claude execute", () => {
           cwd: workspace,
           effort: "low",
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
           },
           promptTemplate: "Fallback cleanly if the sandbox CLI is old.",
         },
@@ -1056,7 +1056,7 @@ describe("claude execute", () => {
       commandWriter: writeHelpWithoutEffortClaudeCommand,
     });
     const remoteWorkspace = path.join(root, "sandbox-workspace");
-    const preparedCommand = path.join(remoteWorkspace, ".paperclip-runtime/claude-cli/2.1.280/bin/claude");
+    const preparedCommand = path.join(remoteWorkspace, ".orchestrator-runtime/claude-cli/2.1.280/bin/claude");
     const logs: string[] = [];
     const commands: string[] = [];
     const loggedCommands: Array<string | undefined> = [];
@@ -1073,7 +1073,7 @@ describe("claude execute", () => {
         agent: { id: "agent-1", companyId: "company-1", name: "Claude Coder", adapterType: "claude_local", adapterConfig: { engine: "cli" } },
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
         config: { engine: "cli", command: "claude", cwd: workspace, model: "claude-opus-5-5", effort: "high",
-          env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath }, promptTemplate: "Keep the selected reasoning effort." },
+          env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath }, promptTemplate: "Keep the selected reasoning effort." },
         context: {},
         executionTarget: { kind: "remote", transport: "sandbox", providerKey: "daytona", environmentId: "env-1", leaseId: "lease-1", remoteCwd: remoteWorkspace,
           runner: { execute: async input => {
@@ -1082,7 +1082,7 @@ describe("claude execute", () => {
             return runner.execute(input);
           } } },
         authToken: "run-jwt-token", onLog: async (_stream, chunk) => { logs.push(chunk); },
-        onMeta: async meta => { commands.push(meta.command); loggedCommands.push(meta.env?.PAPERCLIP_RESOLVED_COMMAND); },
+        onMeta: async meta => { commands.push(meta.command); loggedCommands.push(meta.env?.ORCHESTRATOR_RESOLVED_COMMAND); },
       });
       if (state === "compatible") {
         expect(result.exitCode).toBe(0);
@@ -1132,8 +1132,8 @@ describe("claude execute", () => {
         cwd: workspace,
         effort: "low",
         env: {
-          PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
-          PAPERCLIP_TEST_HELP_COUNT_PATH: helpCountPath,
+          ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
+          ORCHESTRATOR_TEST_HELP_COUNT_PATH: helpCountPath,
         },
         promptTemplate: "Keep the requested effort when supported.",
       },
@@ -1240,17 +1240,17 @@ describe("claude execute", () => {
     const capturePath1 = path.join(root, "capture-1.json");
     const capturePath2 = path.join(root, "capture-2.json");
     const instructionsPath = path.join(root, "AGENTS.md");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     await fs.mkdir(workspace, { recursive: true });
     await fs.writeFile(instructionsPath, "You are managed instructions.\n", "utf8");
     await writeFakeClaudeCommand(commandPath);
 
     const previousHome = process.env.HOME;
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
     process.env.HOME = root;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
 
     try {
       const first = await execute({
@@ -1274,19 +1274,19 @@ describe("claude execute", () => {
           cwd: workspace,
           instructionsFilePath: instructionsPath,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath1,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath1,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
           paperclipSkillSync: {
-            desiredSkills: ["paperclip"],
+            desiredSkills: ["orchestrator"],
           },
         },
         context: {},
         runtimeMcp: {
           getServers: () => [{
-            name: "Paperclip projects",
+            name: "Orchestrator projects",
             url: "http://localhost:3100/api/mcp/project-tools",
-            connectionId: "paperclip-project-tools",
+            connectionId: "orchestrator-project-tools",
             token: "run-jwt-token",
           }],
         },
@@ -1325,11 +1325,11 @@ describe("claude execute", () => {
           cwd: workspace,
           instructionsFilePath: instructionsPath,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath2,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath2,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
           paperclipSkillSync: {
-            desiredSkills: ["paperclip"],
+            desiredSkills: ["orchestrator"],
           },
         },
         context: {
@@ -1370,9 +1370,9 @@ describe("claude execute", () => {
         },
         runtimeMcp: {
           getServers: () => change === "removed" ? [] : [{
-            name: "Paperclip projects",
+            name: "Orchestrator projects",
             url: "http://localhost:3100/api/mcp/project-tools",
-            connectionId: "paperclip-project-tools",
+            connectionId: "orchestrator-project-tools",
             token: "next-run-jwt-token",
           }, ...(change === "added" ? [{ name: "GitHub", url: "https://example.test/github/mcp", connectionId: "github", token: "fresh-github-token" }] : [])],
         },
@@ -1404,7 +1404,7 @@ describe("claude execute", () => {
       expect(capture1.instructionsContents).not.toContain(instructionsPath);
       expect(capture1.prompt).toContain(`Agent instructions for this run were loaded from ${instructionsPath}.`);
       expect(capture2.prompt).toContain(`Agent instructions for this run were loaded from ${instructionsPath}.`);
-      expect(capture1.skillEntries).toContain("paperclip");
+      expect(capture1.skillEntries).toContain("orchestrator");
       expect(capture2.argv).toContain("--resume");
       expect(getFreshSessionHandoff).not.toHaveBeenCalled();
       expect(capture2.argv).toContain("11111111-1111-4111-8111-111111111111");
@@ -1415,14 +1415,14 @@ describe("claude execute", () => {
         if (change === "added") expect(capture2.mcpConfigContents).toContain("fresh-github-token");
       }
       expect(capture2.prompt).toContain("## Orchestrator Resume Delta");
-      expect(capture2.prompt).not.toContain("Follow the paperclip heartbeat.");
+      expect(capture2.prompt).not.toContain("Follow the orchestrator heartbeat.");
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
       await fs.rm(root, { recursive: true, force: true });
     }
   });
@@ -1437,8 +1437,8 @@ describe("claude execute", () => {
     await fs.mkdir(skillDir);
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "First skill version.\n");
     await writeFakeClaudeCommand(commandPath);
-    vi.stubEnv("PAPERCLIP_HOME", path.join(root, "paperclip-home"));
-    vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
+    vi.stubEnv("ORCHESTRATOR_HOME", path.join(root, "orchestrator-home"));
+    vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "default");
 
     try {
       let sessionParams: Record<string, unknown> | null = null;
@@ -1463,9 +1463,9 @@ describe("claude execute", () => {
             command: commandPath,
             cwd: workspace,
             instructionsFilePath: instructionsPath,
-            paperclipRuntimeSkills: [{ key: "test-skill", runtimeName: "test-skill", source: skillDir }],
+            orchestratorRuntimeSkills: [{ key: "test-skill", runtimeName: "test-skill", source: skillDir }],
             paperclipSkillSync: { desiredSkills: ["test-skill"] },
-            env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath, CLAUDE_CONFIG_DIR: path.join(root, "claude-config") },
+            env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath, CLAUDE_CONFIG_DIR: path.join(root, "claude-config") },
           },
           context: { issueId: "issue-1" },
           onLog: async (_stream, chunk) => { logs.push(chunk); },
@@ -1509,18 +1509,18 @@ describe("claude execute", () => {
     const capturePath1 = path.join(root, "capture-before.json");
     const capturePath2 = path.join(root, "capture-after.json");
     const instructionsPath = path.join(root, "AGENTS.md");
-    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "orchestrator-home");
     const logs: string[] = [];
     await fs.mkdir(workspace, { recursive: true });
     await fs.writeFile(instructionsPath, "Version one instructions.\n", "utf8");
     await writeFakeClaudeCommand(commandPath);
 
     const previousHome = process.env.HOME;
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
     process.env.HOME = root;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    delete process.env.PAPERCLIP_INSTANCE_ID;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    delete process.env.ORCHESTRATOR_INSTANCE_ID;
 
     try {
       const first = await execute({
@@ -1544,9 +1544,9 @@ describe("claude execute", () => {
           cwd: workspace,
           instructionsFilePath: instructionsPath,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath1,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath1,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -1576,9 +1576,9 @@ describe("claude execute", () => {
           cwd: workspace,
           instructionsFilePath: instructionsPath,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath2,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath2,
           },
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -1596,15 +1596,15 @@ describe("claude execute", () => {
 
       expect(before.instructionsFilePath).not.toBe(after.instructionsFilePath);
       expect(after.argv).not.toContain("--resume");
-      expect(after.prompt).toContain("Follow the paperclip heartbeat.");
+      expect(after.prompt).toContain("Follow the orchestrator heartbeat.");
       expect(logs.join("")).toContain("will not be resumed with");
     } finally {
       if (previousHome === undefined) delete process.env.HOME;
       else process.env.HOME = previousHome;
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
       await fs.rm(root, { recursive: true, force: true });
     }
   }, 15_000);
@@ -1650,7 +1650,7 @@ describe("claude execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -1716,7 +1716,7 @@ describe("claude execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -1773,7 +1773,7 @@ describe("claude execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -1831,7 +1831,7 @@ describe("claude execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          promptTemplate: "Follow the paperclip heartbeat.",
+          promptTemplate: "Follow the orchestrator heartbeat.",
         },
         context: {},
         authToken: "run-jwt-token",
@@ -1863,8 +1863,8 @@ describe("claude execute", () => {
           command: commandPath,
           cwd: workspace,
           env: {
-            PAPERCLIP_TEST_CAPTURE_PATH: capturePath,
-            PAPERCLIP_TEST_STATE_PATH: statePath,
+            ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath,
+            ORCHESTRATOR_TEST_STATE_PATH: statePath,
           },
           promptTemplate: "Do work.",
         },
@@ -1909,7 +1909,7 @@ describe("claude execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath },
+          env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath },
           promptTemplate: "Do work.",
         },
         context: {},
@@ -1958,7 +1958,7 @@ describe("claude execute", () => {
           engine: "cli",
           command: commandPath,
           cwd: workspace,
-          env: { PAPERCLIP_TEST_CAPTURE_PATH: capturePath },
+          env: { ORCHESTRATOR_TEST_CAPTURE_PATH: capturePath },
           promptTemplate: "Do work.",
         },
         context: {},

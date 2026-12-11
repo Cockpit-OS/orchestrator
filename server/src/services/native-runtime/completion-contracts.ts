@@ -8,7 +8,7 @@ import type { NativeCompletionSource, StrictCompletionContractInput } from "../.
 import { nativeSha256 } from "./canonical.js";
 import { isConversation, type ConversationIdentity } from "../agent-conversations.js";
 
-export const NATIVE_COMPLETION_CONTRACT_SCHEMA = "paperclip.completion-contract.v1";
+export const NATIVE_COMPLETION_CONTRACT_SCHEMA = "orchestrator.completion-contract.v1";
 export const NATIVE_COMPLETION_POLICY_VERSION = "phase6-v4";
 
 /** Canonical persisted receipt includes the policy that governs the contract. */
@@ -142,7 +142,7 @@ export function buildNativeCompletionContract(
 }
 
 function nativeCompletionContractLockKey(companyId: string, issueId: string): string {
-  return `paperclip:native-completion-contract:${companyId}:${issueId}`;
+  return `orchestrator:native-completion-contract:${companyId}:${issueId}`;
 }
 
 export async function lockCurrentNativeCompletionContract(tx: Db, input: {

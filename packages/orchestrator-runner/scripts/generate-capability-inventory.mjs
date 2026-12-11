@@ -12,15 +12,15 @@ import {
 const packageRoot = resolve(import.meta.dirname, "..");
 const repoRoot = resolve(packageRoot, "../..");
 const evalCandidates = [
-  resolve(repoRoot, "../paperclip-evals/paperclip-skill-optimization"),
-  resolve(repoRoot, "../../../../paperclip-evals/paperclip-skill-optimization"),
+  resolve(repoRoot, "../orchestrator-evals/orchestrator-skill-optimization"),
+  resolve(repoRoot, "../../../../orchestrator-evals/orchestrator-skill-optimization"),
 ];
-const evalRoot = process.env.PAPERCLIP_EVALS_ROOT
+const evalRoot = process.env.ORCHESTRATOR_EVALS_ROOT
   ?? (await (async () => {
     for (const candidate of evalCandidates) {
       if (await access(candidate).then(() => true, () => false)) return candidate;
     }
-    throw new Error(`Paperclip eval corpus not found. Set PAPERCLIP_EVALS_ROOT. Checked:\n${evalCandidates.join("\n")}`);
+    throw new Error(`Orchestrator eval corpus not found. Set ORCHESTRATOR_EVALS_ROOT. Checked:\n${evalCandidates.join("\n")}`);
   })());
 const outputPaths = {
   capabilities: resolve(packageRoot, "spec/capability/capabilities.yaml"),

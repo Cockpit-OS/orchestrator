@@ -1,6 +1,6 @@
 import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 
-const PLUGIN_ID = "paperclip.workspace-diff";
+const PLUGIN_ID = "orchestrator.workspace-diff";
 const CHANGES_TAB_SLOT_ID = "workspace-changes-tab";
 
 const manifest: OrchestratorPluginManifestV1 = {
@@ -9,7 +9,7 @@ const manifest: OrchestratorPluginManifestV1 = {
   version: "0.1.0",
   displayName: "Workspace Changes",
   description: "Adds a Changes tab to execution and project workspaces using plugin-local Git diff computation and @pierre/diffs.",
-  author: "Paperclip",
+  author: "Orchestrator",
   categories: ["workspace", "ui"],
   capabilities: [
     "ui.detailTab.register",

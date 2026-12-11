@@ -18,7 +18,7 @@ route are unchanged:
     "type": "tailscale_https",
     "hostname": "auto",
     "publicPort": "same",
-    "includePaperclipViteHmr": true,
+    "includeOrchestratorViteHmr": true,
     "failurePolicy": "fail_closed"
   }
 }
@@ -51,7 +51,7 @@ socket so timed-out peers cannot retain kernel-level connection slots. Missing
 or invalid native credentials fail closed; socket permissions are not used as
 a substitute identity.
 
-## One-time host installation (`paperclip-dev`)
+## One-time host installation (`orchestrator-dev`)
 
 These steps require **root** and must be run by CloudOps/host owner, not the
 Orchestrator agent account. They install the broker as a dedicated
@@ -64,19 +64,19 @@ Tailscale-operator service account distinct from the Orchestrator app account.
 2. **Create the dedicated operator account and socket group.**
 
    ```sh
-   sudo useradd --system --home /var/lib/paperclip-tailscale-broker \
-     --shell /usr/sbin/nologin paperclip-tsbroker
-   sudo groupadd --system paperclip-tsbroker-sock
-   # The Paperclip *app* service account must have this as its PRIMARY group so
+   sudo useradd --system --home /var/lib/orchestrator-tailscale-broker \
+     --shell /usr/sbin/nologin orchestrator-tsbroker
+   sudo groupadd --system orchestrator-tsbroker-sock
+   # The Orchestrator *app* service account must have this as its PRIMARY group so
    # its SO_PEERCRED gid matches the socket group (supplemental membership is
    # intentionally NOT accepted).
-   sudo usermod -g paperclip-tsbroker-sock <paperclip-app-account>
+   sudo usermod -g orchestrator-tsbroker-sock <orchestrator-app-account>
    ```
 
 3. **Grant Tailscale operator authority to the broker account only.**
 
    ```sh
-   sudo tailscale set --operator=paperclip-tsbroker
+   sudo tailscale set --operator=orchestrator-tsbroker
    ```
 
    Do **not** grant `--operator` to the Orchestrator app/agent account (that grant
@@ -86,18 +86,18 @@ Tailscale-operator service account distinct from the Orchestrator app account.
    packaged unit creates these automatically; for a manual install use:
 
    ```sh
-   sudo install -d -o paperclip-tsbroker -g paperclip-tsbroker-sock -m 0750 /run/paperclip-tailscale-broker
-   sudo install -d -o paperclip-tsbroker -g paperclip-tsbroker-sock -m 0700 /var/lib/paperclip-tailscale-broker
-   sudo install -d -o paperclip-tsbroker -g paperclip-tsbroker-sock -m 0700 /var/log/paperclip-tailscale-broker
+   sudo install -d -o orchestrator-tsbroker -g orchestrator-tsbroker-sock -m 0750 /run/orchestrator-tailscale-broker
+   sudo install -d -o orchestrator-tsbroker -g orchestrator-tsbroker-sock -m 0700 /var/lib/orchestrator-tailscale-broker
+   sudo install -d -o orchestrator-tsbroker -g orchestrator-tsbroker-sock -m 0700 /var/log/orchestrator-tailscale-broker
    ```
 
    The broker refuses to start if the registry path's parent is group/other
    writable.
 
-5. **Build, install the package under `/opt/paperclip`, and install the
+5. **Build, install the package under `/opt/orchestrator`, and install the
    packaged systemd unit.** The unit's `ExecStart` (and the doctor command
    below) run the build output from
-   `/opt/paperclip/packages/tailscale-https-broker/dist`, so copy it there
+   `/opt/orchestrator/packages/tailscale-https-broker/dist`, so copy it there
    explicitly. The Linux build requires a C compiler and Node.js headers to
    compile the dependency-free N-API `SO_PEERCRED` addon. The output is
    self-contained (Node builtins plus the compiled addon; no `node_modules`
@@ -105,43 +105,43 @@ Tailscale-operator service account distinct from the Orchestrator app account.
 
    ```sh
    pnpm --filter @cockpit-orchestrator/tailscale-https-broker build
-   sudo install -d -m 0755 /opt/paperclip/packages/tailscale-https-broker
+   sudo install -d -m 0755 /opt/orchestrator/packages/tailscale-https-broker
    sudo cp -r packages/tailscale-https-broker/dist \
-     /opt/paperclip/packages/tailscale-https-broker/
+     /opt/orchestrator/packages/tailscale-https-broker/
    sudo install -D -m 0644 \
-     packages/tailscale-https-broker/deploy/paperclip-tailscale-https-broker.service \
-     /etc/systemd/system/paperclip-tailscale-https-broker.service
-   sudo install -d -m 0750 /etc/paperclip
-   sudoedit /etc/paperclip/tailscale-https-broker.env
+     packages/tailscale-https-broker/deploy/orchestrator-tailscale-https-broker.service \
+     /etc/systemd/system/orchestrator-tailscale-https-broker.service
+   sudo install -d -m 0750 /etc/orchestrator
+   sudoedit /etc/orchestrator/tailscale-https-broker.env
    ```
 
    The packaged unit is equivalent to:
 
    ```ini
    [Unit]
-   Description=Paperclip Tailscale HTTPS broker
+   Description=Orchestrator Tailscale HTTPS broker
    After=tailscaled.service
    Requires=tailscaled.service
 
    [Service]
    Type=simple
-   User=paperclip-tsbroker
-   # Socket must end up 0660 paperclip-tsbroker:paperclip-tsbroker-sock. Set the group here and
+   User=orchestrator-tsbroker
+   # Socket must end up 0660 orchestrator-tsbroker:orchestrator-tsbroker-sock. Set the group here and
    # the broker chmods the socket to 0660 on bind.
-   Group=paperclip-tsbroker-sock
-   EnvironmentFile=/etc/paperclip/tailscale-https-broker.env
-   ExecStart=/usr/bin/node /opt/paperclip/packages/tailscale-https-broker/dist/main.js
+   Group=orchestrator-tsbroker-sock
+   EnvironmentFile=/etc/orchestrator/tailscale-https-broker.env
+   ExecStart=/usr/bin/node /opt/orchestrator/packages/tailscale-https-broker/dist/main.js
    Restart=on-failure
    NoNewPrivileges=true
    ProtectSystem=strict
-   ReadWritePaths=/run/paperclip-tailscale-broker /var/lib/paperclip-tailscale-broker /var/log/paperclip-tailscale-broker
+   ReadWritePaths=/run/orchestrator-tailscale-broker /var/lib/orchestrator-tailscale-broker /var/log/orchestrator-tailscale-broker
 
    [Install]
    WantedBy=multi-user.target
    ```
 
    Put the `BROKER_*` values from the table below in the environment file. Set
-   `PAPERCLIP_TAILSCALE_BROKER_SOCKET=/run/paperclip-tailscale-broker/broker.sock`
+   `ORCHESTRATOR_TAILSCALE_BROKER_SOCKET=/run/orchestrator-tailscale-broker/broker.sock`
    on the Orchestrator service only if overriding its default.
 
    Environment variables (defaults in `src/config.ts`):
@@ -153,9 +153,9 @@ Tailscale-operator service account distinct from the Orchestrator app account.
    | `BROKER_SERVICE_GID` | yes | — | GID of the dedicated socket group (caller's primary GID) |
    | `BROKER_RUNTIME_UID` | yes | — | UID that owns Orchestrator-managed runtime processes (normally the Orchestrator app service account); only its loopback listeners are eligible |
    | `BROKER_TAILSCALE_BIN` | no | `/usr/bin/tailscale` | absolute path to the Tailscale CLI |
-   | `BROKER_SOCKET_PATH` | no | `/run/paperclip-tailscale-broker/broker.sock` | Unix socket path |
-   | `BROKER_REGISTRY_PATH` | no | `/var/lib/paperclip-tailscale-broker/registry.json` | root-owned `0600` ownership registry |
-   | `BROKER_AUDIT_PATH` | no | `/var/log/paperclip-tailscale-broker/audit.log` | append-only security audit log |
+   | `BROKER_SOCKET_PATH` | no | `/run/orchestrator-tailscale-broker/broker.sock` | Unix socket path |
+   | `BROKER_REGISTRY_PATH` | no | `/var/lib/orchestrator-tailscale-broker/registry.json` | root-owned `0600` ownership registry |
+   | `BROKER_AUDIT_PATH` | no | `/var/log/orchestrator-tailscale-broker/audit.log` | append-only security audit log |
    | `BROKER_PROTECTED_PORTS` | no | *(empty)* | comma/space separated ports the broker must **never** create, remove, or reclaim — even when its own registry holds a valid lease for them (see below) |
 
    ### `BROKER_PROTECTED_PORTS` — operator-declared preservation (PAP-17285)
@@ -185,17 +185,17 @@ Tailscale-operator service account distinct from the Orchestrator app account.
    Confirm it took effect before trusting it — `--doctor` echoes the parsed set:
 
    ```sh
-   sudo -u paperclip-tsbroker \
-     env $(cat /etc/paperclip/tailscale-https-broker.env | xargs) \
-     node /opt/paperclip/packages/tailscale-https-broker/dist/main.js --doctor
+   sudo -u orchestrator-tsbroker \
+     env $(cat /etc/orchestrator/tailscale-https-broker.env | xargs) \
+     node /opt/orchestrator/packages/tailscale-https-broker/dist/main.js --doctor
    ```
 
 6. **Preflight (read-only, no mutation).**
 
    ```sh
-   sudo -u paperclip-tsbroker \
+   sudo -u orchestrator-tsbroker \
      BROKER_NODE_IDENTITY=$(hostname) BROKER_SERVICE_UID=... BROKER_SERVICE_GID=... BROKER_RUNTIME_UID=... \
-     node /opt/paperclip/packages/tailscale-https-broker/dist/main.js --doctor
+     node /opt/orchestrator/packages/tailscale-https-broker/dist/main.js --doctor
    ```
 
    Verifies: supported Tailscale CLI version, Serve status is readable, the
@@ -203,14 +203,14 @@ Tailscale-operator service account distinct from the Orchestrator app account.
    node identity. Exit 0 = ready. It never mutates Serve state.
 
 7. **Enable.** `sudo systemctl daemon-reload && sudo systemctl enable --now
-   paperclip-tailscale-https-broker`. Confirm the socket is `0660
-   paperclip-tsbroker:paperclip-tsbroker-sock`.
+   orchestrator-tailscale-https-broker`. Confirm the socket is `0660
+   orchestrator-tsbroker:orchestrator-tsbroker-sock`.
 
 ## Upgrade
 
 Deploy new package output to
-`/opt/paperclip/packages/tailscale-https-broker/dist`, then
-`sudo systemctl restart paperclip-tailscale-https-broker`. On
+`/opt/orchestrator/packages/tailscale-https-broker/dist`, then
+`sudo systemctl restart orchestrator-tailscale-https-broker`. On
 restart the broker re-reads its root-owned registry and adopts only exact-lease
 matches; a changed `BROKER_NODE_IDENTITY` (host reimage / boot-id change) forces
 quarantine and operator reconciliation rather than silently re-adopting.
@@ -224,7 +224,7 @@ resets Serve or changes the primary route.
    `expose`). Existing previews drain on runtime stop.
 2. Drain owned listeners: stop each managed runtime so Orchestrator issues `remove`
    for its own leases (proven by handle).
-3. `sudo systemctl disable --now paperclip-tailscale-https-broker`.
+3. `sudo systemctl disable --now orchestrator-tailscale-https-broker`.
 4. Optional cleanup: remove the state dirs and `sudo tailscale set --operator=`
    to drop the operator grant. Do **not** run `tailscale serve reset` — remove
    only the specific per-port Serve entries if any remain.

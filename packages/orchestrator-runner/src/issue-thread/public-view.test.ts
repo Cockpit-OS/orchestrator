@@ -34,7 +34,7 @@ function projectedView(): CapabilityIssueThreadSnapshot {
       agentLabel: "Real Codex",
       runnerLabel: "Real runnerd",
       runnerAttached: true,
-      controlPlaneLabel: "Mock Paperclip",
+      controlPlaneLabel: "Mock Orchestrator",
       controlPlaneTooltip: "All issue records are mock.",
       replaySource: null,
     },
@@ -178,7 +178,7 @@ describe("Capability public issue-thread DTO", () => {
       title: "Run",
       summary: "Tests passed",
       payload: {
-        schema: "paperclip.tool.execution.v1",
+        schema: "orchestrator.tool.execution.v1",
         executionId: "exec-1",
         transport: "process",
         operation: "execute",
@@ -288,8 +288,8 @@ describe("Capability evidence redaction", () => {
       params: {
         item: {
           type: "dynamicToolCall",
-          tool: "paperclip_finish",
-          namespace: "paperclip",
+          tool: "orchestrator_finish",
+          namespace: "orchestrator",
           status: "completed",
           arguments: { summary: "Done", apiKey: CANARY },
           result: { ok: true, note: "Recorded" },
@@ -299,8 +299,8 @@ describe("Capability evidence redaction", () => {
 
     expect(redacted).toMatchObject({
       event: "tool_completed",
-      tool: "paperclip_finish",
-      namespace: "paperclip",
+      tool: "orchestrator_finish",
+      namespace: "orchestrator",
       status: "completed",
       arguments: { summary: "Done", apiKey: "[redacted]" },
       result: { ok: true, note: "Recorded" },
@@ -315,7 +315,7 @@ describe("Capability evidence redaction", () => {
   });
 
   it("withholds provider diagnostics and provider thread identity", () => {
-    expect(redactCapabilityEvidenceData("diagnostic", { message: `PAPERCLIP_API_KEY=${CANARY}` })).toEqual({
+    expect(redactCapabilityEvidenceData("diagnostic", { message: `ORCHESTRATOR_API_KEY=${CANARY}` })).toEqual({
       diagnostic: "withheld",
     });
     expect(
@@ -404,7 +404,7 @@ describe("Capability evidence redaction", () => {
     const redacted = redactCapabilityToolResult({
       ok: false,
       denial: {
-        schema: "paperclip.semantic-denial.v1",
+        schema: "orchestrator.semantic-denial.v1",
         code: "required_claim_missing",
         message: "decide_approval requires the ap:decide claim.",
         retryable: false,

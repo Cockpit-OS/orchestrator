@@ -35,7 +35,7 @@ export function budgetFor(environment: EnvironmentKind, adapter: string, metric:
   const key = BUDGET_ADAPTER[adapter as AdapterId];
   if (environment !== "local" || !key) return null;
   // Reported without a budget: the full recovery and the provider's session load
-  // grow with session size and simultaneous resumes; Paperclip's share is judged.
+  // grow with session size and simultaneous resumes; Orchestrator's share is judged.
   if (metric === "ttft" || metric === "workspace_provision" || metric === "restart_recovery" || metric === "restart_provider_load") return null;
   const budgets = LOCAL_SPEED_BUDGETS[key] as unknown as Record<string, Record<"cold" | "warm", SpeedBudget> | SpeedBudget>;
   if (metric === "restart_recovery_control_plane") return budgets.restart_recovery_control_plane as SpeedBudget;

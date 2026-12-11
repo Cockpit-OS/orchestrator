@@ -43,7 +43,7 @@ use their normal assignment wakes.
 
 ## Files and completion
 
-Use `paperclip_grok_get_upload_url` for an accepted current assignment. Compute
+Use `orchestrator_grok_get_upload_url` for an accepted current assignment. Compute
 the exact file's SHA-256 and size, then PUT those bytes with Grok's own HTTP/file
 tools. The successful response includes the attachment and its verified
 `publication.evidenceRef`. Cite that reference in the completion report. No
@@ -69,7 +69,7 @@ authenticated acknowledgements remain independent of a pending HTTP response.
 Human-question answers and resolved durable waits resume through normal Runner
 admission and a new assignment wake.
 
-If a tool returns pending, poll `paperclip_grok_operation_status` with the same
+If a tool returns pending, poll `orchestrator_grok_operation_status` with the same
 assignment and request IDs for its durable outcome. Do not repeat it under a new
 ID or perform dependent work first. An unknown outcome requires reconciliation. At safe boundaries and before finishing,
 the Bot reads its inbox and current task history for queued feedback. Current

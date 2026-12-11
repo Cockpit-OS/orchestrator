@@ -109,21 +109,21 @@ async function prepareDaytona(plan: WavePlan, timeline: Timeline): Promise<Recor
   ensureDaytonaPlugin(timeline);
   timeline.add("daytona_vcpu_plan", { cpuPerSandbox: plan.options.daytonaCpu, concurrency: plan.options.concurrency,
     taskVcpu: plan.options.concurrency * (plan.options.daytonaCpu ?? 0) });
-  return { PAPERCLIP_RUNNER_REMOTE_BINARY_PATH: artifacts.runnerdPath, PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH: artifacts.providerPackPath };
+  return { ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH: artifacts.runnerdPath, ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH: artifacts.providerPackPath };
 }
 
 function preflight(plan: WavePlan) {
   const missing = [...new Set([...plan.tasks.map(task => CREDENTIAL_FOR_ADAPTER[task.adapter]),
     ...(plan.options.env === "daytona" ? ["DAYTONA_API_KEY"] : [])])].filter(key => !process.env[key]);
   if (missing.length) throw new Error(`Missing credentials ${missing.join(", ")}. Run: set -a; source ~/.secrets; set +a`);
-  const runner = process.env.PAPERCLIP_RUNNER_BINARY
+  const runner = process.env.ORCHESTRATOR_RUNNER_BINARY
     ?? path.join(repositoryRoot, "packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd");
   if (!existsSync(runner)) throw new Error(`Runner binary missing at ${runner}. Run: pnpm --filter @cockpit-orchestrator/orchestrator-runner run build:runner-binaries`);
   // K14: the older checkout must be prepared (installed and built) before the wave, like this one.
   const upgradeFrom = plan.options.upgradeFrom;
   // One runner binary for both builds would not test the older runner's saved state.
-  if (upgradeFrom && process.env.PAPERCLIP_RUNNER_BINARY) {
-    throw new Error("--upgrade-from runs each build's own runner; unset PAPERCLIP_RUNNER_BINARY");
+  if (upgradeFrom && process.env.ORCHESTRATOR_RUNNER_BINARY) {
+    throw new Error("--upgrade-from runs each build's own runner; unset ORCHESTRATOR_RUNNER_BINARY");
   }
   if (upgradeFrom) {
     for (const required of ["tests/runner-e2e/server-entry.ts", "node_modules", "packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd"]) {
@@ -312,7 +312,7 @@ async function main(): Promise<number> {
         if (!databaseUrl) throw new Error("Crash-point wave: the instance config has no database connection string");
       }
       return checkPlanInvariants({ connectionString: databaseUrl, companyId: lab.companyId,
-        paperclipHome: supervisor.paths.home, instanceId: "default" });
+        orchestratorHome: supervisor.paths.home, instanceId: "default" });
     };
     const startCrashPoint = async (batch: TaskObserver[]) => {
       const index = pointResults.length;
@@ -491,7 +491,7 @@ async function main(): Promise<number> {
       }
       // Evidence carries run and wake error text; CI uploads this file.
       await writeFile(path.join(waveDir, "crash-point.json"), `${redactKnownSecrets(JSON.stringify({
-        schema: "paperclip.restart-chaos.crash-point/v2", gitSha, gitDirty,
+        schema: "orchestrator.restart-chaos.crash-point/v2", gitSha, gitDirty,
         // The server kills itself without warning, so no pre-fault workspace
         // snapshot exists: R2 checks workspace failures, not lost files.
         notMeasured: { R2_lost_files: "no pre-fault workspace snapshot: the crash point fires inside the server" },
@@ -521,7 +521,7 @@ async function main(): Promise<number> {
       const owned = sweeper as DaytonaWaveSweeper;
       // An interrupted wave still reports what it leaked before cleanup.
       sandboxSweep ??= await owned.sweep(0);
-      // Cleanup only through Paperclip; the harness never changes a sandbox.
+      // Cleanup only through Orchestrator; the harness never changes a sandbox.
       const cleanup = await owned.cleanUp();
       timeline.add("daytona_cleanup", cleanup);
       console.info(`Daytona R6 sweep: ${sandboxSweep.liveSandboxes.length} live, ${sandboxSweep.archivedSandboxes.length} archived after release, `

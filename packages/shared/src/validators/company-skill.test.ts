@@ -12,7 +12,7 @@ import {
 
 const catalogSkill = {
   id: "cockpit-orchestrator:bundled:software-development:review",
-  key: "paperclipai/bundled/software-development/review",
+  key: "cockpit-orchestrator/bundled/software-development/review",
   kind: "bundled",
   category: "software-development",
   slug: "review",

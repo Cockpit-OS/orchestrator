@@ -36,7 +36,7 @@ const publishPackageJson = {
   types: publishConfig.types,
   publishConfig,
   files: packageJson.files,
-  paperclipPlugin: packageJson.paperclipPlugin,
+  orchestratorPlugin: packageJson.orchestratorPlugin,
   keywords: packageJson.keywords,
   dependencies,
 };

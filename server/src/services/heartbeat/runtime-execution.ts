@@ -18,7 +18,7 @@ import { drainRunPreparationPhases, measureRunPhase } from "../execution-prepara
 import { parseNativeSessionGoalControl } from "./scheduling.js";
 import { isHeartbeatRunTerminalStatus } from "./run-lifecycle.js";
 import {
-  PAPERCLIP_WAKE_PAYLOAD_KEY,
+  ORCHESTRATOR_WAKE_PAYLOAD_KEY,
   configuredOrchestratorApiBaseUrl,
   buildOrchestratorRuntimeMcpServers,
   createAdapterRuntimeToolAccess,
@@ -284,7 +284,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
         runId: run.id,
         adapterType: agent.adapterType,
       },
-      "local agent jwt secret missing or invalid; running without injected PAPERCLIP_API_KEY",
+      "local agent jwt secret missing or invalid; running without injected ORCHESTRATOR_API_KEY",
     );
   }
   let adapterFinalizeOutcome: "succeeded" | "failed" | null = null;
@@ -623,7 +623,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
         await dispatchWithTiming(
           (markDispatchStarted) => {
             return executeOrchestratorNativeSession({
-              casesEnabled: context.paperclipCasesEnabled === true,
+              casesEnabled: context.orchestratorCasesEnabled === true,
               db,
               execution: nativeExecution,
               observability,
@@ -701,16 +701,16 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
                 ...(input.instructions.instructionCopy && isAgentDirectoryCopy(input.instructions.instructionCopy) ? { AGENT_HOME: input.instructions.instructionCopy.executionRoot } : {}),
                 ...(nativeMcpServer
                   ? {
-                      PAPERCLIP_NATIVE_MCP_NAME: nativeMcpServer.name,
-                      PAPERCLIP_NATIVE_MCP_URL: nativeMcpServer.url,
-                      PAPERCLIP_NATIVE_MCP_TOKEN: nativeMcpServer.token,
+                      ORCHESTRATOR_NATIVE_MCP_NAME: nativeMcpServer.name,
+                      ORCHESTRATOR_NATIVE_MCP_URL: nativeMcpServer.url,
+                      ORCHESTRATOR_NATIVE_MCP_TOKEN: nativeMcpServer.token,
                     }
                   : {}),
                 ...(providerTraceCapture
                   ? {
-                      PAPERCLIP_PROVIDER_TRACE_PATH:
+                      ORCHESTRATOR_PROVIDER_TRACE_PATH:
                         providerTraceCapture.path,
-                      PAPERCLIP_PROVIDER_TRACE_MAX_BYTES: String(
+                      ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES: String(
                         PROVIDER_TRACE_MAX_BYTES,
                       ),
                     }
@@ -722,21 +722,21 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
                 nativeRuntimeResolution,
               ),
               runnerPublicUrl:
-                runtimeEnv.PAPERCLIP_RUNNER_PUBLIC_URL?.trim() || null,
+                runtimeEnv.ORCHESTRATOR_RUNNER_PUBLIC_URL?.trim() || null,
               runnerCaBundlePath:
-                runtimeEnv.PAPERCLIP_RUNNER_CA_BUNDLE_PATH?.trim() ||
+                runtimeEnv.ORCHESTRATOR_RUNNER_CA_BUNDLE_PATH?.trim() ||
                 null,
               runnerRemoteBinaryPath:
-                runtimeEnv.PAPERCLIP_RUNNER_REMOTE_BINARY_PATH?.trim() ||
+                runtimeEnv.ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH?.trim() ||
                 null,
               runnerRemoteCodexPath:
-                runtimeEnv.PAPERCLIP_RUNNER_REMOTE_CODEX_PATH?.trim() ||
+                runtimeEnv.ORCHESTRATOR_RUNNER_REMOTE_CODEX_PATH?.trim() ||
                 null,
               runnerRemoteCodexNpmSpec:
-                runtimeEnv.PAPERCLIP_RUNNER_REMOTE_CODEX_NPM_SPEC?.trim() ||
+                runtimeEnv.ORCHESTRATOR_RUNNER_REMOTE_CODEX_NPM_SPEC?.trim() ||
                 null,
               runnerRemoteProviderPackPath:
-                runtimeEnv.PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH?.trim() ||
+                runtimeEnv.ORCHESTRATOR_RUNNER_REMOTE_PROVIDER_PACK_PATH?.trim() ||
                 null,
               stopTaskForReassignment: async (target) => {
                 await settleLiveRunnerGoalBeforeInterrupt(db, target);
@@ -793,8 +793,8 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
         ...context,
         ...(legacyQuestionResponse
           ? {
-              [PAPERCLIP_WAKE_PAYLOAD_KEY]: {
-                ...parseObject(context[PAPERCLIP_WAKE_PAYLOAD_KEY]),
+              [ORCHESTRATOR_WAKE_PAYLOAD_KEY]: {
+                ...parseObject(context[ORCHESTRATOR_WAKE_PAYLOAD_KEY]),
                 questionResponse: legacyQuestionResponse,
               },
             }
@@ -825,19 +825,19 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
         adapter.runtimeToolDelivery ?? "invocation_context";
       if (runtimeTools && runtimeToolDelivery === "native_mcp") {
         runtimeMcpServers.unshift({
-          name: "Paperclip connections",
+          name: "Orchestrator connections",
           url: runtimeTools.mcpEndpoint,
           token: runtimeTools.bearerToken,
-          connectionId: "paperclip-runtime-tools",
+          connectionId: "orchestrator-runtime-tools",
         });
       }
       if (authToken && configuredOrchestratorApiBaseUrl() && issueRef) {
-        runtimeMcpServers.unshift({ name: "Paperclip projects", url: `${orchestratorApiBaseUrl()}/api/mcp/project-tools`,
-          token: authToken, connectionId: "paperclip-project-tools" });
+        runtimeMcpServers.unshift({ name: "Orchestrator projects", url: `${orchestratorApiBaseUrl()}/api/mcp/project-tools`,
+          token: authToken, connectionId: "orchestrator-project-tools" });
       }
       const runtimeMcp = createAdapterRuntimeMcpAccess(runtimeMcpServers);
       if (runtimeTools && runtimeToolDelivery === "invocation_context") {
-        adapterContext.paperclipRuntimeTools = runtimeTools;
+        adapterContext.orchestratorRuntimeTools = runtimeTools;
       }
       const managedMcpConfig = await measureRunPhase("execution.mcp_handoff", () => createManagedMcpRunConfig({
         db,
@@ -848,7 +848,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
         issueId: issueRef?.id ?? null,
       }));
       if (managedMcpConfig) {
-        adapterContext.paperclipManagedMcp = managedMcpConfig;
+        adapterContext.orchestratorManagedMcp = managedMcpConfig;
       }
       const guardedDispatch =
         await dispatchWithTiming(
@@ -1158,7 +1158,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
     if (nativeResumeScheduled) {
       input.effects.onNativeSessionResumeScheduled();
       const failedAttachment = describeFailedAttachment(adapterErr instanceof Error ? adapterErr.message : null);
-      if (failedAttachment) await Promise.resolve(onLog("stderr", `[paperclip] ${failedAttachment}\n`)).catch(() => undefined);
+      if (failedAttachment) await Promise.resolve(onLog("stderr", `[orchestrator] ${failedAttachment}\n`)).catch(() => undefined);
       throw new NativeSessionResumeScheduledError(adapterErr);
     }
     // Adapter (or its restore finally) threw — or the finalize record
@@ -1256,7 +1256,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
       if (settleAcceptedResult && acceptedResult) {
         // Finalize exactly as a returned result would, then let the ordinary
         // completion path settle the run, session, accounting and agent.
-        await onLog("stderr", "[paperclip] runner settlement was incomplete after the result was accepted; finalizing the accepted result\n")
+        await onLog("stderr", "[orchestrator] runner settlement was incomplete after the result was accepted; finalizing the accepted result\n")
           .catch(() => undefined);
         try {
           await measureRunPhase("execution.native_finalize", () => finalizeNativeRun({

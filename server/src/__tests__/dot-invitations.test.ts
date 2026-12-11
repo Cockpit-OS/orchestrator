@@ -25,8 +25,8 @@ beforeAll(async () => {
   temporary = await startEmbeddedPostgresTestDatabase("dot-invitations-");
   db = createDb(temporary.connectionString);
   root = await mkdtemp(join(tmpdir(), "dot-invite-home-"));
-  vi.stubEnv("PAPERCLIP_HOME", root);
-  vi.stubEnv("PAPERCLIP_IN_WORKTREE", "false");
+  vi.stubEnv("ORCHESTRATOR_HOME", root);
+  vi.stubEnv("ORCHESTRATOR_IN_WORKTREE", "false");
   await instanceSettingsService(db).updateExperimental({ enableOpenAiDot: true, enablePublicMcp: true });
 }, 120000);
 afterAll(async () => { await temporary?.cleanup(); if (root) await rm(root, { recursive: true, force: true }); vi.unstubAllEnvs(); });
@@ -106,7 +106,7 @@ it("keeps invite routes company-scoped and denies viewers and agent actors", asy
         memberships: [{ companyId: f.companyId, membershipRole: mode === "viewer" ? "viewer" : "owner", status: "active" }] };
     next();
   });
-  app.use(dotRunnerRoutes(db, "https://paperclip.example/mcp/runner"));
+  app.use(dotRunnerRoutes(db, "https://orchestrator.example/mcp/runner"));
   app.use((error: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     res.status(error instanceof HttpError ? error.status : 500).json({ error: error.message });
   });
@@ -138,7 +138,7 @@ it("reports connection setup authority separately from compatibility status", as
       memberships: [{ companyId: f.companyId, membershipRole: "owner", status: "active" }] };
     next();
   });
-  app.use(dotRunnerRoutes(db, "https://paperclip.example/mcp/runner"));
+  app.use(dotRunnerRoutes(db, "https://orchestrator.example/mcp/runner"));
   const path = `/companies/${f.companyId}/agents/${invite.agent.id}/dot-binding`;
   const cases = [
     { lifecycleState: "preparing", status: "paused", allowed: true },

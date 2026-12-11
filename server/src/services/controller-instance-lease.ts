@@ -55,7 +55,7 @@ let state: LeaseState | null = null;
 let registeredDb: Db | null = null;
 
 export function controllerInstanceLeaseEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.PAPERCLIP_CONTROLLER_INSTANCE_LEASE !== "off";
+  return env.ORCHESTRATOR_CONTROLLER_INSTANCE_LEASE !== "off";
 }
 
 function exitOnLostLease(reason: "fenced" | "lease_lost") {

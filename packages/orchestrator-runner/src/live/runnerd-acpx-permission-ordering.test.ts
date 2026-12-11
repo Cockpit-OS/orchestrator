@@ -91,7 +91,7 @@ describe("permission and tool order through the actual transport and harness", (
         if (seen.some(e => e.eventType === "runtime_request.created") && seen.some(e => e.eventType === "tool.execution.started")) break;
       } })();
       const tool = () => peer.current!.emit("tool.execution.started", {
-        schema: "paperclip.tool.execution.v1", executionId, transport: "builtin", namespace: null,
+        schema: "orchestrator.tool.execution.v1", executionId, transport: "builtin", namespace: null,
         name: "Run command", operation: "execute", target: null, status: "running", readOnly: false,
         inputUpdated: true, output: null, outputBytes: 0, outputTruncated: false, outputDigest: null,
         durationMs: null, exitCode: null, progress: [],
@@ -198,7 +198,7 @@ it("does not dispatch an expired durable request when its consumer resumes", asy
     peer.current!.emit("runtime_request.expired", { requestId: "permission-7" });
     fixture.emitMarker();
     expect((await fixture.iterator.next()).value).toMatchObject({
-      method: "paperclip/runtimeRequestExpired",
+      method: "orchestrator/runtimeRequestExpired",
       params: { payload: { requestId: "permission-7" } },
     });
     expect((await fixture.iterator.next()).value?.method).toBe("item/agentMessage/delta");

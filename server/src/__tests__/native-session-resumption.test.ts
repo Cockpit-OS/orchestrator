@@ -107,7 +107,7 @@ describe("P6-25 pre-result native session recovery", () => {
   const issueForRun = (id: string) => id === runId ? issueId : id;
   const persistedProfile = {
     mode: "native",
-    nativeExecutionInput: { schema: "paperclip.native-execution-input.v1", binding: { runId } },
+    nativeExecutionInput: { schema: "orchestrator.native-execution-input.v1", binding: { runId } },
     sessionCheckpoint: {
       backendKind: "codex_app_server",
       sessionId: "persisted-session",
@@ -467,7 +467,7 @@ describe("P6-25 pre-result native session recovery", () => {
         },
       }));
       const heartbeat = heartbeatService(db, {
-        runtimeEnv: { PAPERCLIP_INSTANCE_ID: "observed-owner-test" },
+        runtimeEnv: { ORCHESTRATOR_INSTANCE_ID: "observed-owner-test" },
         nativeSessionBackendFactory: backendFactory,
       });
 
@@ -720,7 +720,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
       reportedWorkDisposition: result.reportedWorkDisposition,
     };
     const execution: NativeExecutionInputV1 = {
-      schema: "paperclip.native-execution-input.v1",
+      schema: "orchestrator.native-execution-input.v1",
       binding: { companyId, runId, issueId, agentId, executionWorkspaceId },
       task: {
         identifier: "NRR-1",
@@ -745,7 +745,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
       completionContract: {
         id: contractId,
         sha256: contractSha,
-        schemaVersion: "paperclip.completion-contract.v1",
+        schemaVersion: "orchestrator.completion-contract.v1",
         contract,
       },
       interactionResponses: [],
@@ -953,7 +953,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
         companyId,
         issueId,
         revision: 1,
-        schemaVersion: "paperclip.completion-contract.v1",
+        schemaVersion: "orchestrator.completion-contract.v1",
         policyVersion: "phase6-v1",
         risk: "standard",
         completionAuthority: "server_arbiter",
@@ -968,7 +968,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
         companyId,
         issueId,
         type: "artifact",
-        provider: "paperclip",
+        provider: "orchestrator",
         title: "Recovered result evidence",
         status: "ready_for_review",
         reviewState: "approved",
@@ -1036,7 +1036,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
         await drainHeartbeatRunsToQuiescence(
           db,
           heartbeatService(db, {
-            runtimeEnv: { PAPERCLIP_INSTANCE_ID: "phase6-recovery-test" },
+            runtimeEnv: { ORCHESTRATOR_INSTANCE_ID: "phase6-recovery-test" },
             nativeSessionBackendFactory: () => backend,
           }),
         );
@@ -1160,7 +1160,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
         return input.binding.runId === runId ? backend : freshBackend(input);
       });
       const heartbeat = heartbeatService(db, {
-        runtimeEnv: { PAPERCLIP_INSTANCE_ID: "phase6-recovery-test" },
+        runtimeEnv: { ORCHESTRATOR_INSTANCE_ID: "phase6-recovery-test" },
         nativeSessionBackendFactory: backendFactory,
       });
       if (newerRequest) {
@@ -1179,7 +1179,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
           payload: {
             issueId,
             commentId: newerCommentId,
-            _paperclipWakeContext: {
+            _orchestratorWakeContext: {
               issueId,
               taskId: issueId,
               commentId: newerCommentId,
@@ -1526,7 +1526,7 @@ describe("goal-less native task-session publication", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
+    const external = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
     if (external) db = createDb(external);
     else {
       database = await startEmbeddedPostgresTestDatabase("orchestrator-native-pointer-");
@@ -1534,14 +1534,14 @@ describe("goal-less native task-session publication", () => {
     }
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => {
-    await closeRegisteredClients(process.env.PAPERCLIP_TEST_DATABASE_URL ?? database!.connectionString, { scope: "database" });
+    await closeRegisteredClients(process.env.ORCHESTRATOR_TEST_DATABASE_URL ?? database!.connectionString, { scope: "database" });
     await database?.cleanup();
   });
 
   it.each(["retained", "reset", "fresh", "migrated"] as const)("publishes the completed task session before provider cleanup and resumes an ordinary comment (%s)", async mode => {
     const home = createIsolatedTestHome();
-    const previousHome = process.env.PAPERCLIP_HOME;
-    process.env.PAPERCLIP_HOME = home.home;
+    const previousHome = process.env.ORCHESTRATOR_HOME;
+    process.env.ORCHESTRATOR_HOME = home.home;
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID();
     const issuePrefix = `NPT${companyId.slice(0, 6).toUpperCase()}`;
     const projectId = randomUUID(), projectWorkspaceId = randomUUID(), workProductId = randomUUID();
@@ -1622,7 +1622,7 @@ describe("goal-less native task-session publication", () => {
         // first workspace otherwise materializes this setting and legitimately
         // changes the effective adapter strategy before the next admission.
         executionWorkspaceSettings: { mode: "shared_workspace" } });
-      await db.insert(issueWorkProducts).values({ id: workProductId, companyId, issueId, type: "artifact", provider: "paperclip",
+      await db.insert(issueWorkProducts).values({ id: workProductId, companyId, issueId, type: "artifact", provider: "orchestrator",
         title: "Saved artifact", status: "ready_for_review", reviewState: "approved" });
       const first = await heartbeat.wakeup(agentId, { source: "automation", triggerDetail: "system", reason: "issue_commented",
         requestedByActorType: "user", requestedByActorId: "pointer-user", payload: { issueId }, contextSnapshot: { issueId, taskId: issueId, skipIssueComment: true } });
@@ -1709,8 +1709,8 @@ describe("goal-less native task-session publication", () => {
         await heartbeat.drainActiveRunExecutions();
       } finally {
         configuration.mockRestore();
-        if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
-        else process.env.PAPERCLIP_HOME = previousHome;
+        if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+        else process.env.ORCHESTRATOR_HOME = previousHome;
         home.cleanup();
       }
     }

@@ -13,7 +13,7 @@
                                       v
                          byte-identical Conformance result
 
-Paperclip App production binding --> implements ControlPlanePort
+Orchestrator App production binding --> implements ControlPlanePort
 Eval/conformance consumers --> use packed runtime + ./evals + ./testing exports
 ```
 
@@ -66,7 +66,7 @@ TypeScript schema constants/types -> validator -> deterministic reducer
 
 The Rust `runner-core` crate establishes the production language/package
 boundary and checks the same fixture summaries. Local runner adds the package-local
-`paperclip-runnerd` and `fake-harness` binaries without changing that dependency
+`orchestrator-runnerd` and `fake-harness` binaries without changing that dependency
 direction.
 
 The clean-consumer gate packs the declared root, `./evals`, and `./testing`
@@ -76,7 +76,7 @@ artifact.
 ## Language ownership
 
 - Rust is the production direction for deterministic runner behavior,
-  supervision, durable delivery, and the eventual `paperclip-runnerd` binary.
+  supervision, durable delivery, and the eventual `orchestrator-runnerd` binary.
 - TypeScript owns the control-plane/browser side and remains a useful reference
   client/test oracle.
 - JSON Schema and shared fixtures are the language-neutral authority. Conformance
@@ -158,13 +158,13 @@ replay module as the CLI and does not create a browser-only protocol model.
 TypeScript mock core
   | PRP commands over stdin JSONL
   v
-paperclip-runnerd (Rust supervisor)
+orchestrator-runnerd (Rust supervisor)
   | fake-harness commands over stdin JSONL
   v
 fake-harness (Rust scripted driver)
   | typed messages over stdout JSONL
   v
-paperclip-runnerd -> canonical PRP events -> mock core
+orchestrator-runnerd -> canonical PRP events -> mock core
                                       |
                                       v
                               browser NDJSON stream
@@ -196,7 +196,7 @@ TypeScript mock core
   | one-time ticket -> short-lived connection lease
   | PRP v1 hello/welcome, commands, events, cumulative ACKs
   v
-paperclip-runnerd (Rust WebSocket client)
+orchestrator-runnerd (Rust WebSocket client)
   | atomic private JSON state
   +-- durable outbox and processed-command cache
   +-- stable runner/session/turn/item identities
@@ -217,7 +217,7 @@ input, process restarts, lease expiry, storage pressure, drain, and revoke.
 ## Capability-model boundary
 
 ```text
-Paperclip skill + 7 references        Paperclip Evals corpus (106 cases)
+Orchestrator skill + 7 references        Orchestrator Evals corpus (106 cases)
             |                                      |
             +-------------------+------------------+
                                 v
@@ -260,7 +260,7 @@ none.
         |                                          (one contract, two producers)
         |  owns session, tool loop, provider auth
         v
- paperclip-runnerd (real binary, owns the Codex process group)
+ orchestrator-runnerd (real binary, owns the Codex process group)
         |  newline-delimited JSON-RPC over stdio
         v
  codex app-server (real session)

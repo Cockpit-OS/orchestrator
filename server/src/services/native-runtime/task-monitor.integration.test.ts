@@ -216,7 +216,7 @@ describeEmbeddedPostgres("native task monitors", () => {
   it("accepts unfinished monitor waits only after scheduling the current task", async () => {
     const value = await fixture();
     const result: PrpStructuredRunResult = {
-      schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary: "I will compare the next run.",
+      schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary: "I will compare the next run.",
       completionClaim: { contractRevision: "test", objectiveSatisfied: false, criteria: [], remainingWork: [{ description: "Compare next run", blocksCompletion: true }] },
       continuation: { kind: "monitor", summary: "Wait for the scheduled check", idempotencyKey: "wait" },
       evidence: [], verification: [], attentionRequests: [], artifacts: [],
@@ -258,14 +258,14 @@ describeEmbeddedPostgres("native task monitors", () => {
     const contractId = randomUUID(), resultId = randomUUID(), successorId = randomUUID();
     await db.insert(completionContracts).values({
       id: contractId, companyId: value.companyId, issueId: value.issueId, revision: 1,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test",
       risk: "standard", completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: { revision: "test", criteria: [] }, canonicalSha256: randomUUID(),
       createdByActorType: "system", createdByActorId: "test",
     });
     const resultJson = {
       result: {
-        schema: "paperclip.run_result.v1", reportedWorkDisposition: "yielded", summary: "Continue in the selected workspace.",
+        schema: "orchestrator.run_result.v1", reportedWorkDisposition: "yielded", summary: "Continue in the selected workspace.",
         completionClaim: { contractRevision: "test", objectiveSatisfied: false, criteria: [],
           remainingWork: [{ description: "Measure the archive", blocksCompletion: true }] },
         continuation: { kind: "monitor", summary: "Wait for the saved check", idempotencyKey: "provider-selected-key" },

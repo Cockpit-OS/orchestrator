@@ -2,9 +2,9 @@ import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-export const DEFAULT_PAPERCLIP_INSTANCE_ID = "default";
-export const PAPERCLIP_CONFIG_BASENAME = "config.json";
-export const PAPERCLIP_ENV_FILENAME = ".env";
+export const DEFAULT_ORCHESTRATOR_INSTANCE_ID = "default";
+export const ORCHESTRATOR_CONFIG_BASENAME = "config.json";
+export const ORCHESTRATOR_ENV_FILENAME = ".env";
 
 const PATH_SEGMENT_RE = /^[a-zA-Z0-9_-]+$/;
 
@@ -23,7 +23,7 @@ export function resolveOrchestratorHomeDir(homeOverride?: string): string {
 }
 
 export function resolveOrchestratorInstanceId(instanceIdOverride?: string): string {
-  const raw = instanceIdOverride?.trim() || process.env.ORCHESTRATOR_INSTANCE_ID?.trim() || process.env.PAPERCLIP_INSTANCE_ID?.trim() || DEFAULT_PAPERCLIP_INSTANCE_ID;
+  const raw = instanceIdOverride?.trim() || process.env.ORCHESTRATOR_INSTANCE_ID?.trim() || process.env.PAPERCLIP_INSTANCE_ID?.trim() || DEFAULT_ORCHESTRATOR_INSTANCE_ID;
   if (!PATH_SEGMENT_RE.test(raw)) {
     throw new Error(`Invalid ORCHESTRATOR_INSTANCE_ID '${raw}'.`);
   }
@@ -41,7 +41,7 @@ export function resolveOrchestratorInstanceConfigPath(input: {
   homeDir?: string;
   instanceId?: string;
 } = {}): string {
-  return path.resolve(resolveOrchestratorInstanceRoot(input), PAPERCLIP_CONFIG_BASENAME);
+  return path.resolve(resolveOrchestratorInstanceRoot(input), ORCHESTRATOR_CONFIG_BASENAME);
 }
 
 export function resolveOrchestratorConfigPathForInstance(input: {
@@ -52,7 +52,7 @@ export function resolveOrchestratorConfigPathForInstance(input: {
 }
 
 export function resolveOrchestratorEnvPathForConfig(configPath: string): string {
-  return path.resolve(path.dirname(configPath), PAPERCLIP_ENV_FILENAME);
+  return path.resolve(path.dirname(configPath), ORCHESTRATOR_ENV_FILENAME);
 }
 
 export function resolveDefaultEmbeddedPostgresDir(input: {

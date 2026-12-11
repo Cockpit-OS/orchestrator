@@ -26,10 +26,10 @@ describe("local service supervision", () => {
   it("keeps request-logging runtime stdio usable after the supervisor side closes", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-service-stdio-"));
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-service-home-"));
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `service-stdio-${randomUUID()}`;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `service-stdio-${randomUUID()}`;
 
     // The managed service uses a login shell, whose PATH can select a different
     // Node installation from the one CI configured for this test process.
@@ -98,10 +98,10 @@ describe("local service supervision", () => {
       registryRecord = null;
     } finally {
       if (registryRecord) await terminateLocalService(registryRecord).catch(() => undefined);
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousInstanceId;
       await fs.rm(orchestratorHome, { recursive: true, force: true });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
     }
@@ -143,7 +143,7 @@ describe("local service supervision", () => {
     expect(doesLocalServiceCommandLineMatch({
       commandLine: "/usr/bin/node /opt/pnpm/pnpm.cjs dev -- --bind custom --bind-host 127.0.0.1",
       recordedCommand: "pnpm dev -- --bind custom --bind-host 127.0.0.1",
-      serviceName: "paperclip-dev",
+      serviceName: "orchestrator-dev",
     })).toBe(true);
   });
 
@@ -160,7 +160,7 @@ describe("local service supervision", () => {
     expect(doesLocalServiceCommandLineMatch({
       commandLine: "/usr/bin/node /workspace/server/dist/index.js",
       recordedCommand: "pnpm dev -- --bind custom --bind-host 127.0.0.1",
-      serviceName: "paperclip-dev",
+      serviceName: "orchestrator-dev",
     })).toBe(false);
   });
 

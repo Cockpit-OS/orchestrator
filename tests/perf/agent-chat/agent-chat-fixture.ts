@@ -9,17 +9,17 @@ export interface ChatFixture {
   comments: { id: string; body: string }[];
 }
 export async function longChatFixture(request: APIRequestContext, suffix = "", options: { delayedImage?: boolean } = {}): Promise<ChatFixture> {
-  const count = Number(process.env.PAPERCLIP_CHAT_PERF_MESSAGES ?? 600);
+  const count = Number(process.env.ORCHESTRATOR_CHAT_PERF_MESSAGES ?? 600);
   if (!Number.isSafeInteger(count) || count < 100 || count > 10_000) throw new Error("Use 100–10000 synthetic messages");
-  const baseFile = process.env.PAPERCLIP_CHAT_PERF_SEED_FILE ?? `test-results/agent-chat/fixture-${count}.json`;
+  const baseFile = process.env.ORCHESTRATOR_CHAT_PERF_SEED_FILE ?? `test-results/agent-chat/fixture-${count}.json`;
   const file = suffix ? `${baseFile}.${suffix}.json` : baseFile;
   const saved: ChatFixture | null = await fs.readFile(file, "utf8").then(JSON.parse).catch(error => {
     if (error.code !== "ENOENT") throw error;
     return null;
   });
   if (saved && (await request.get(`/api/issues/${saved.issue.id}`)).ok()) return saved;
-  const databaseUrl = process.env.PAPERCLIP_CHAT_PERF_DATABASE_URL;
-  if (!databaseUrl) throw new Error("Set PAPERCLIP_CHAT_PERF_DATABASE_URL for a disposable local PostgreSQL database, or retain a seed file");
+  const databaseUrl = process.env.ORCHESTRATOR_CHAT_PERF_DATABASE_URL;
+  if (!databaseUrl) throw new Error("Set ORCHESTRATOR_CHAT_PERF_DATABASE_URL for a disposable local PostgreSQL database, or retain a seed file");
   const target = new URL(databaseUrl);
   if (!["localhost", "127.0.0.1", "[::1]"].includes(target.hostname) || !target.pathname.endsWith("_test"))
     throw new Error("The chat fixture requires a disposable loopback database ending in _test");

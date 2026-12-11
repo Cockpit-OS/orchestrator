@@ -188,7 +188,7 @@ describe("heartbeat recovery module callbacks", () => {
   });
 });
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_RECOVERY_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_RECOVERY_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true, reason: undefined } : await getEmbeddedPostgresTestSupport();
 const describePostgres = support.supported ? describe : describe.skip;
 if (!support.supported) console.warn(`Skipping recovery module database tests: ${support.reason}`);
@@ -248,7 +248,7 @@ describePostgres("heartbeat recovery module ownership", () => {
     await db.update(issues).set({ executionRunId: run.id }).where(eq(issues.id, run.issueId!));
     await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: run.issueId, nativePhase: "observed",
       runnerInstanceId: randomUUID(), nativeSessionId: randomUUID(), runnerProfileJson: { nativeStartupContext: {
-        schema: "paperclip.native-startup-context.v1", companyId: run.companyId, agentId: run.agentId, runId: run.id,
+        schema: "orchestrator.native-startup-context.v1", companyId: run.companyId, agentId: run.agentId, runId: run.id,
         contextId, deadlineAtMs, leaseId, leaseOwner, controllerGeneration: 1, attempt: 1 } } }).where(eq(heartbeatRuns.id, run.id));
     await db.insert(nativeRunFinalizations).values({ runId: run.id, companyId: run.companyId, issueId: run.issueId!,
       phase: "observed", attempt: 1, leaseOwner, controllerGeneration: 1, leaseExpiresAt: new Date(Date.now() - 1_000),
@@ -278,7 +278,7 @@ describePostgres("heartbeat recovery module ownership", () => {
   });
 
   async function ownedProcess() {
-    const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)", `paperclip-recovery-${randomUUID()}`], {
+    const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)", `orchestrator-recovery-${randomUUID()}`], {
       stdio: "ignore", detached: true, env: { PATH: process.env.PATH },
     });
     await once(child, "spawn");
@@ -357,11 +357,11 @@ describePostgres("heartbeat recovery module ownership", () => {
       ...(target === "remote_workspace" ? { processGroupId: null } : {}), runnerProfileJson: {
       sessionCheckpoint: { identity: { runId: fixture.run.id, companyId: fixture.run.companyId,
         issueId: fixture.run.issueId, agentId: fixture.run.agentId, sessionId }, providerSessionId: "existing-provider" },
-      ...(target === "workspace" ? { nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v3", state: "prepared",
+      ...(target === "workspace" ? { nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v3", state: "prepared",
         workspaceId: randomUUID(), leaseId: lease.id, providerLeaseId: lease.providerLeaseId, remoteCwd: "/work",
         descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
         resourceDisposition: "keep_running" } } : {}),
-      ...(target === "remote_workspace" ? { remoteWorkspace: { schema: "paperclip.remote-workspace-run.v1",
+      ...(target === "remote_workspace" ? { remoteWorkspace: { schema: "orchestrator.remote-workspace-run.v1",
         workspaceId: randomUUID(), epoch: 3, leaseId: lease.id, providerLeaseId: lease.providerLeaseId,
         remoteCwd: "/work", state: "prepared", snapshotId: randomUUID() } } : {}),
     } }).where(eq(heartbeatRuns.id, fixture.run.id));
@@ -455,7 +455,7 @@ describePostgres("heartbeat recovery module ownership", () => {
       const current = await f.current();
       expect(current).toMatchObject({ processPid: null, processGroupId: null, processStartedAt: null });
       expect(current.runnerProfileJson?.nativeInheritedRunnerRetirement).toEqual({
-        schema: "paperclip.native-inherited-runner-retirement.v1", predecessorRunId: f.predecessorId,
+        schema: "orchestrator.native-inherited-runner-retirement.v1", predecessorRunId: f.predecessorId,
         retainedSandbox: { leaseId: f.lease.id, providerLeaseId: f.lease.providerLeaseId, remoteCwd: "/work" } });
       const events = await db.select().from(heartbeatRunEvents).where(eq(heartbeatRunEvents.runId, f.run.id));
       expect(events.find(event => event.payload?.reason === "inherited_runner_never_launched")?.payload)
@@ -660,7 +660,7 @@ describePostgres("heartbeat recovery module ownership", () => {
           }).where(eq(heartbeatRunEvents.id, event.id));
         }
         if (evidence === "remote_workspace") await db.update(heartbeatRuns).set({
-          runnerProfileJson: { nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v3", state: "prepared",
+          runnerProfileJson: { nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v3", state: "prepared",
             workspaceId: randomUUID(), leaseId: randomUUID(), providerLeaseId: randomUUID(), remoteCwd: "/work",
             descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null, resourceDisposition: "destroy" } },
         }).where(eq(heartbeatRuns.id, f.run.id));
@@ -725,7 +725,7 @@ describePostgres("heartbeat recovery module ownership", () => {
       }).returning();
       await db.update(heartbeatRuns).set({ status: "failed", runtimeMode: "native", nativeIssueId: run.issueId,
         finishedAt: new Date(), errorCode: "execution_finalization_deadline_exceeded", contextSnapshot: { issueId: run.issueId },
-        runnerProfileJson: { nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v3", state: "prepared",
+        runnerProfileJson: { nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v3", state: "prepared",
           descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
           workspaceId: run.id, leaseId: lease.id, providerLeaseId: lease.providerLeaseId,
           remoteCwd: state === "mismatched_source" ? "/other" : "/work", resourceDisposition: "keep_running" } },
@@ -1521,8 +1521,8 @@ describePostgres("heartbeat recovery module ownership", () => {
     await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: run.issueId, status: "failed",
       processPid: process.pid, processStartedAt: new Date(), runnerProfileJson: {
         [reference]: reference === "remoteWorkspace"
-          ? { ...location, schema: "paperclip.remote-workspace-run.v1", epoch: 1, snapshotId: null }
-          : { ...location, schema: "paperclip.native-workspace-sync/v3", descriptorSha256: "a".repeat(64),
+          ? { ...location, schema: "orchestrator.remote-workspace-run.v1", epoch: 1, snapshotId: null }
+          : { ...location, schema: "orchestrator.native-workspace-sync/v3", descriptorSha256: "a".repeat(64),
             baselineSha256: "b".repeat(64), finalHostSha256: null, resourceDisposition: "destroy" },
       } }).where(eq(heartbeatRuns.id, run.id));
     await db.insert(nativeRunFinalizations).values({ runId: run.id, companyId: run.companyId, issueId: run.issueId!,

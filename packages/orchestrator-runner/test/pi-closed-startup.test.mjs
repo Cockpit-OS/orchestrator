@@ -25,7 +25,7 @@ if (process.argv[2] === "--pi-no-key-probe") {
     await bundle.transport.request("thread/start", {
       cwd: workspace, model: "openrouter/deepseek/deepseek-v4-flash-0731",
       baseInstructions: "Credential-free admission probe. No prompt is submitted.",
-      permissions: "paperclip-runner-workspace-read-only", dynamicTools: [],
+      permissions: "orchestrator-runner-workspace-read-only", dynamicTools: [],
     });
   } catch (failure) { error = String(failure); commandFailure = failure.runnerCommandResult; }
   finally {
@@ -34,8 +34,8 @@ if (process.argv[2] === "--pi-no-key-probe") {
   }
   await writeFile(join(root, "report.json"), JSON.stringify({ error, commandFailure, closeError, settledMs, durationMs: Math.round(performance.now() - started), evidence }), { mode: 0o600 });
 } else {
-  const packageRoot = process.env.PAPERCLIP_TEST_PI_STARTUP_PACKAGE_ROOT;
-  const daemon = process.env.PAPERCLIP_TEST_PI_STARTUP_RUNNER_BINARY;
+  const packageRoot = process.env.ORCHESTRATOR_TEST_PI_STARTUP_PACKAGE_ROOT;
+  const daemon = process.env.ORCHESTRATOR_TEST_PI_STARTUP_RUNNER_BINARY;
   // 60 s cold admission + 20 s cleanup watchdog + 10 s test supervision.
   test("closed Pi Runner startup rejects admission and closes without a prompt", {
     skip: !packageRoot || !daemon, timeout: 90_000,
@@ -56,7 +56,7 @@ if (process.argv[2] === "--pi-no-key-probe") {
       assert.equal(report.closeError, null, report.closeError);
       assert.match(report.error, /session\.open failed/);
       assert.match(report.commandFailure?.result?.message ?? "", /retryable=false, classification=provider_authentication/);
-      assert.equal(report.commandFailure?.result?.providerFailure?.schema, "paperclip.provider-failure.v1");
+      assert.equal(report.commandFailure?.result?.providerFailure?.schema, "orchestrator.provider-failure.v1");
       assert.equal(report.commandFailure.result.providerFailure.provider, "pi");
       assert.equal(report.commandFailure.result.providerFailure.phase, "startup");
       assert.equal(report.commandFailure.result.providerFailure.category, "authentication");

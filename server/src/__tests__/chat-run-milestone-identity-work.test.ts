@@ -12,7 +12,7 @@ import { initializeRunIdentity, reserveSteeredIdentity, acceptSteeredIdentity } 
 import { idleWorkSnapshot } from "../services/task-admission.js";
 import { accessService } from "../services/access.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_MILESTONE_IDENTITY_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_MILESTONE_IDENTITY_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("chat milestones after identity activation", () => {
   let db: ReturnType<typeof createDb>;
@@ -58,7 +58,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
       provider: "slack", providerAccountId: "", externalId: f.userId,
     }).returning();
     await db.insert(chatIdentityLinks).values({ companyId: f.companyId, endpointId: f.endpointId,
-      principalId: principal.id, paperclipUserId: f.userId, status: "linked",
+      principalId: principal.id, orchestratorUserId: f.userId, status: "linked",
     });
     await db.insert(chatActions).values({ companyId: f.companyId, endpointId: f.endpointId,
       conversationId: f.conversationId, kind: "slack_board_message", status: "processed",

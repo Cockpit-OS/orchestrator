@@ -7,13 +7,13 @@ import { readRegularFile } from './evidence-files.mjs';
 
 export function hostedPaths(runId) {
   if (typeof runId !== 'string' || !/^[1-9][0-9]{0,19}$/.test(runId)) throw new Error('Invalid hosted run ID');
-  const root = `/tmp/paperclip-runner-controlled-${runId}`;
+  const root = `/tmp/orchestrator-runner-controlled-${runId}`;
   return { root, runner: join(root, 'runner'), controller: join(root, 'runtime'),
     manifest: join(root, 'controller-manifest.json'), evidence: join(root, 'evidence') };
 }
 
-export const HOSTED_DEFAULTS_SCHEMA = 'paperclip.runner-eval.hosted-defaults/v1';
-export const HOSTED_POLICY_SCHEMA = 'paperclip.runner-eval.hosted-policy/v2';
+export const HOSTED_DEFAULTS_SCHEMA = 'orchestrator.runner-eval.hosted-defaults/v1';
+export const HOSTED_POLICY_SCHEMA = 'orchestrator.runner-eval.hosted-policy/v2';
 const MAX_HOSTED_CELLS = 512;
 // The committed price table has no review expiry. Each campaign receives a
 // validity window that covers only its own deadline plus a short settlement margin.
@@ -49,11 +49,11 @@ export function prepareHostedManifest({ catalog, catalogSha256, prepared, defaul
     now, maxUsd, projectId, controllerLockSha256 });
   fields(policy.observability, ['projectId', 'capture', 'nativeLimits']);
   const runId = environment.GITHUB_RUN_ID, paths = hostedPaths(runId);
-  if (prepared.schema !== 'paperclip.runner-eval.prepared-requests/v1' || prepared.githubRunId !== runId || prepared.githubRunAttempt !== 1
+  if (prepared.schema !== 'orchestrator.runner-eval.prepared-requests/v1' || prepared.githubRunId !== runId || prepared.githubRunAttempt !== 1
       || prepared.campaignId !== `gha-${runId}-1` || prepared.catalogSha256 !== catalogSha256
       || catalog.schema !== 'paperclip.runner-protocol-eval.catalog/v1' || catalog.campaignId !== prepared.campaignId
-      || prepared.sourceRevision !== environment.GITHUB_SHA || prepared.sourceRevision !== environment.PAPERCLIP_PROTOCOL_EVAL_SOURCE_SHA || prepared.sourceRevision !== catalog.source?.paperclipSha
-      || prepared.definitionsRevision !== environment.PAPERCLIP_PROTOCOL_EVALS_SHA || prepared.definitionsRevision !== catalog.source?.evalsSha
+      || prepared.sourceRevision !== environment.GITHUB_SHA || prepared.sourceRevision !== environment.ORCHESTRATOR_PROTOCOL_EVAL_SOURCE_SHA || prepared.sourceRevision !== catalog.source?.orchestratorSha
+      || prepared.definitionsRevision !== environment.ORCHESTRATOR_PROTOCOL_EVALS_SHA || prepared.definitionsRevision !== catalog.source?.evalsSha
       || !Array.isArray(prepared.cells) || !prepared.cells.length || prepared.cells.length > policy.maxCells
       || !Array.isArray(catalog.cells) || catalog.cells.length !== prepared.cells.length
       || !Array.isArray(catalog.matrices) || catalog.matrices.length !== 2) throw new Error('Prepared selection does not match the authorized catalog');
@@ -73,7 +73,7 @@ export function prepareHostedManifest({ catalog, catalogSha256, prepared, defaul
   const attempts = prepared.cells.map(cell => {
     const request = cell.request, expected = indexed.get(cell.cellId), allocation = allocations.get(key(request));
     if (!expected || seen.has(cell.cellId) || !allocation || cell.runId !== `gha-${runId}-1-${cell.cellId}`
-        || request.schema !== 'paperclip-runner/eval-session-request/v1'
+        || request.schema !== 'orchestrator-runner/eval-session-request/v1'
         || !(request.provider === 'codex' && !request.acpxAgent || request.provider === 'acpx' && request.acpxAgent === 'claude')
         || request.driver !== (request.provider === 'codex' ? 'codex_app_server' : 'acpx_runtime') || request.driver !== expected.driver
         || request.provider !== expected.provider || (request.acpxAgent ?? null) !== (expected.acpxAgent ?? null) || request.model !== expected.model
@@ -82,14 +82,14 @@ export function prepareHostedManifest({ catalog, catalogSha256, prepared, defaul
     seen.add(cell.cellId);
     return { ...allocation, executionId: cell.cellId, attemptId: request.attemptId, requestSha256: requestBindingSha256(request) };
   });
-  const manifest = { schema: 'paperclip.runner-eval.controller/v1', campaignId: prepared.campaignId,
+  const manifest = { schema: 'orchestrator.runner-eval.controller/v1', campaignId: prepared.campaignId,
     maxUsd: policy.maxUsd, deadlineAt: new Date(now + policy.durationMs).toISOString(), pricingVerifiedAt: policy.pricingVerifiedAt,
     pricingExpiresAt: policy.pricingExpiresAt, route: policy.route, ...(policy.projectId ? { projectId: policy.projectId } : {}),
     models: policy.models, overhead: policy.overhead, observability: { ...policy.observability },
     sourceRevision: prepared.sourceRevision, definitionsRevision: prepared.definitionsRevision, ...artifacts,
     outputDirectory: paths.evidence, hosted: { repository: environment.GITHUB_REPOSITORY, runId, runAttempt: 1, workflowRevision: environment.GITHUB_SHA, controllerLockSha256: policy.controllerLockSha256, policySha256: sha256(canonical(policy)) }, attempts };
   const validated = validateManifest(manifest, now);
-  assertHostedAdmission(manifest, attempts[0], { ...environment, PAPERCLIP_RUNNER_EVAL_EXECUTION_ID: attempts[0].executionId });
+  assertHostedAdmission(manifest, attempts[0], { ...environment, ORCHESTRATOR_RUNNER_EVAL_EXECUTION_ID: attempts[0].executionId });
   return { ...validated, policy };
 }
 
@@ -135,13 +135,13 @@ if (await isEntrypoint(import.meta.url)) {
       const json = async path => JSON.parse((await readRegularFile(path, 16 * 1_048_576)).toString('utf8'));
       const catalogBytes = await readRegularFile(catalogPath, 16 * 1_048_576);
       const prepared = await json(preparedPath), paths = hostedPaths(process.env.GITHUB_RUN_ID), artifacts = {};
-      for (const [name, relative] of [['runnerCli', 'portable/dist/cli/eval-session.js'], ['runnerPackage', 'paperclip-runner.tgz'], ['runnerd', 'orchestrator-runnerd']]) {
+      for (const [name, relative] of [['runnerCli', 'portable/dist/cli/eval-session.js'], ['runnerPackage', 'orchestrator-runner.tgz'], ['runnerd', 'orchestrator-runnerd']]) {
         artifacts[name] = { path: join(paths.runner, relative), sha256: sha256(await readFile(join(runner, relative))) };
       }
       const result = prepareHostedManifest({ catalog: JSON.parse(catalogBytes), catalogSha256: sha256(catalogBytes), prepared,
         defaults: await json(defaultsPath), maxUsd: process.env.RUNNER_PROTOCOL_EVAL_MAX_USD || undefined,
-        projectId: process.env.PAPERCLIP_RUNNER_EVAL_BRAINTRUST_PROJECT_ID || undefined,
-        controllerLockSha256: process.env.PAPERCLIP_RUNNER_EVAL_CONTROLLER_LOCK_SHA256, artifacts, environment: process.env });
+        projectId: process.env.ORCHESTRATOR_RUNNER_EVAL_BRAINTRUST_PROJECT_ID || undefined,
+        controllerLockSha256: process.env.ORCHESTRATOR_RUNNER_EVAL_CONTROLLER_LOCK_SHA256, artifacts, environment: process.env });
       await mkdir(output, { mode: 0o700 });
       await writeFile(join(output, 'controller-manifest.json'), canonical(result.manifest), { flag: 'wx', mode: 0o600 });
       await writeFile(join(output, 'hosted-policy.json'), `${JSON.stringify(result.policy, null, 2)}\n`, { flag: 'wx', mode: 0o600 });

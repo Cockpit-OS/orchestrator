@@ -29,7 +29,7 @@ describe("native recovery execution binding", () => {
     await db.insert(heartbeatRuns).values({
       id: runId, companyId, agentId, issueId, nativeIssueId: issueId, status: "failed", runtimeMode: "native",
       finishedAt: new Date(), contextSnapshot: { issueId }, runnerProfileJson: {
-        nativeExecutionInput: { schema: "paperclip.native-execution-input.v1", binding: { runId, companyId, agentId, issueId, executionWorkspaceId: runId } },
+        nativeExecutionInput: { schema: "orchestrator.native-execution-input.v1", binding: { runId, companyId, agentId, issueId, executionWorkspaceId: runId } },
         sessionCheckpoint: { sessionId: "provider-session", providerSessionId: "provider-session", identity: { runId, companyId, agentId, issueId } },
       },
     });

@@ -1,5 +1,5 @@
 import { AGENT_CHAT_DIRECTIVE } from "../server/src/services/agent-conversations.js";
-/** JSONL worker for the companion paperclip-evals API suite. Never selects cases or retries. */
+/** JSONL worker for the companion orchestrator-evals API suite. Never selects cases or retries. */
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, realpathSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -21,7 +21,7 @@ if (process.argv.includes("--catalog")) {
   process.exit(0);
 }
 if (!process.argv.includes("--jsonl")) throw new Error("Use --catalog or --jsonl; there is no default campaign");
-process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID() + randomUUID();
+process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID() + randomUUID();
 const output = (value: unknown) => process.stdout.write("RUNNER_API_EVAL " + JSON.stringify(value) + "\n");
 const OPENROUTER_MODELS = new Set(["openrouter/anthropic/claude-sonnet-5", "openrouter/deepseek/deepseek-v4-flash-0731", "openrouter/google/gemini-3.8-flash"]);
 // The controller selects and injects one provider credential. The worker never
@@ -109,7 +109,7 @@ try {
           })() : undefined;
         bundle = createRunnerdCodexTransport({
           provider, acpxAgent: "claude", acpxPermissionMode: "approve-reads",
-          environment: { ...providerEnvironment, PAPERCLIP_PROVIDER_TRACE_PATH: join(directory, "provider-trace.jsonl"), PAPERCLIP_PROVIDER_TRACE_MAX_BYTES: String(32 * 1024 * 1024) },
+          environment: { ...providerEnvironment, ORCHESTRATOR_PROVIDER_TRACE_PATH: join(directory, "provider-trace.jsonl"), ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES: String(32 * 1024 * 1024) },
           codexCommand: request.model === "gpt-5.6-luna" ? realpathSync(execFileSync("which", ["codex"], { encoding: "utf8" }).trim()) : undefined,
           sourceCodexHome: process.env.CODEX_HOME ?? join(homedir(), ".codex"),
           runnerBinary: defaultCapabilityRunnerdBinary(), stateDirectory: join(server.root, `runner-${request.attemptId}`),
@@ -129,8 +129,8 @@ try {
           cwd: fixture.workspace, model: request.model,
           completionContract: { revision: "runner-api-eval-v1", criterionIds: ["objective"] },
           config: { ...createSkilllessCodexThreadConfig(fixture.workspace), model_reasoning_effort: "low" },
-          permissions: "paperclip-runner-workspace-only", runtimeWorkspaceRoots: [fixture.workspace], approvalPolicy: "never",
-          baseInstructions: "You are operating a disposable real Paperclip company. Use the provided tools to do the user's task. Do not use shell, network, skills, or credentials. Stop when the requested work is verified. " + (request.arm === "baseline" ? "" : "Prefer available dedicated tools. Only use search_api and call_api when no dedicated tool supports the required operation or parameters. Do not search before ordinary dedicated tool use.") + "\n" + CONNECTION_INTENT_AGENT_GUIDANCE + (request.conversation ? "\n" + AGENT_CHAT_DIRECTIVE : ""),
+          permissions: "orchestrator-runner-workspace-only", runtimeWorkspaceRoots: [fixture.workspace], approvalPolicy: "never",
+          baseInstructions: "You are operating a disposable real Orchestrator company. Use the provided tools to do the user's task. Do not use shell, network, skills, or credentials. Stop when the requested work is verified. " + (request.arm === "baseline" ? "" : "Prefer available dedicated tools. Only use search_api and call_api when no dedicated tool supports the required operation or parameters. Do not search before ordinary dedicated tool use.") + "\n" + CONNECTION_INTENT_AGENT_GUIDANCE + (request.conversation ? "\n" + AGENT_CHAT_DIRECTIVE : ""),
           dynamicTools: definitions, experimentalRawEvents: true, persistExtendedHistory: true,
         });
         if (request.preflight) {
@@ -201,7 +201,7 @@ try {
       usage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, estimatedCostNanodollars: 0, providerRequests: 0, accountingProvenance: "No provider turn/start was dispatched" };
     }
     const artifact = {
-      schema: "paperclip-runner/eval-session-artifact/v1", attemptId: request.attemptId,
+      schema: "orchestrator-runner/eval-session-artifact/v1", attemptId: request.attemptId,
       requestedModel: request.calls ? "provider-free" : request.model ?? "provider-free", provider: request.calls ? "none" : provider, driver: request.calls ? "direct-authority-contract" : "real-server-api-tools",
       evidenceMode: request.calls ? "provider-free-contract" : "live-provider",
       providerSessionId: record(thread.thread).id ?? null, effectiveModel: record(thread.thread).model ?? null,

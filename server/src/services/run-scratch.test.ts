@@ -46,7 +46,7 @@ describe("heartbeat run scratch cleanup", () => {
     await expect(fs.stat(scratch.dir)).rejects.toMatchObject({ code: "ENOENT" });
   });
 
-  it("preserves paperclip-named directories without the ownership marker", async () => {
+  it("preserves orchestrator-named directories without the ownership marker", async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-run-unmarked-"));
     cleanupDirs.add(dir);
     const scratch: HeartbeatRunScratch = {
@@ -115,10 +115,10 @@ describe("heartbeat run scratch cleanup", () => {
 
     const result = buildHeartbeatRunScratchEnv({ TMPDIR: "/custom/tmp" }, scratch);
 
-    expect(result.env.PAPERCLIP_RUN_SCRATCH_DIR).toBe(scratch.dir);
-    expect(result.env.PAPERCLIP_TASK_SCRATCH_DIR).toBe(scratch.dir);
-    expect(result.env.PAPERCLIP_SCRATCH_DIR).toBe(scratch.dir);
-    expect(result.env.PAPERCLIP_TMPDIR).toBe(scratch.dir);
+    expect(result.env.ORCHESTRATOR_RUN_SCRATCH_DIR).toBe(scratch.dir);
+    expect(result.env.ORCHESTRATOR_TASK_SCRATCH_DIR).toBe(scratch.dir);
+    expect(result.env.ORCHESTRATOR_SCRATCH_DIR).toBe(scratch.dir);
+    expect(result.env.ORCHESTRATOR_TMPDIR).toBe(scratch.dir);
     expect(result.env.TMPDIR).toBeUndefined();
     expect(result.env.TEMP).toBe(scratch.dir);
     expect(result.env.TMP).toBe(scratch.dir);
@@ -133,7 +133,7 @@ describe("orphaned run scratch sweep", () => {
     return root;
   }
   async function leave(root: string, runId: string, createdAt = new Date().toISOString()) {
-    const dir = await fs.mkdtemp(path.join(root, `paperclip-run-x-${runId}-`));
+    const dir = await fs.mkdtemp(path.join(root, `orchestrator-run-x-${runId}-`));
     await fs.writeFile(
       path.join(dir, HEARTBEAT_RUN_SCRATCH_MARKER),
       JSON.stringify({ version: 1, companyId: "c", agentId: "a", runId, issueId: null, issueIdentifier: null, createdAt }),
@@ -219,7 +219,7 @@ describe("orphaned run scratch sweep", () => {
       path.join(outside, HEARTBEAT_RUN_SCRATCH_MARKER),
       JSON.stringify({ version: 1, companyId: "c", agentId: "a", runId: "run-t", createdAt: new Date().toISOString() }),
     );
-    await fs.symlink(outside, path.join(root, "paperclip-run-x-link"));
+    await fs.symlink(outside, path.join(root, "orchestrator-run-x-link"));
     const dirs = [await leave(root, "run-t"), await leave(root, "run-t"), await leave(root, "run-t")];
 
     const result = await sweepOrphanedRunScratch({

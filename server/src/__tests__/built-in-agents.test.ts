@@ -207,7 +207,7 @@ describeEmbeddedPostgres("built-in agents", () => {
     const companyId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: issuePrefix(companyId),
       defaultResponsibleUserId: "responsible-user",
       requireBoardApprovalForNewAgents: options.requireApproval ?? true,
@@ -319,14 +319,14 @@ describeEmbeddedPostgres("built-in agents", () => {
     const legacy = await svc.get(companyId, "briefs");
     expect(legacy.agent?.adapterType).toBe("codex_local");
     expect(legacy.agent?.adapterConfig).toEqual(created.agent?.adapterConfig);
-    const switched = await svc.ensure(companyId, "briefs", { runner: "paperclip" });
+    const switched = await svc.ensure(companyId, "briefs", { runner: "orchestrator" });
     expect(switched.agent).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex", ...savedSettings } });
     await svc.ensure(companyId, "briefs", { budgetMonthlyCents: 200 });
     await reconcileBuiltInAgentsOnStartup(db);
     expect((await svc.get(companyId, "briefs")).agent?.adapterConfig).toEqual(switched.agent?.adapterConfig);
     const switchedBack = await svc.ensure(companyId, "briefs", { runner: "legacy" });
     expect(switchedBack.agent).toMatchObject({ adapterType: "codex_local", adapterConfig: savedSettings });
-    const switchedAgain = await svc.ensure(companyId, "briefs", { runner: "paperclip" });
+    const switchedAgain = await svc.ensure(companyId, "briefs", { runner: "orchestrator" });
     expect(switchedAgain.agent).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex", ...savedSettings } });
     runnerTarget.platform = "win32";
     runnerTarget.architecture = "x64";
@@ -734,13 +734,13 @@ describeEmbeddedPostgres("built-in agents", () => {
     const [skill] = await db
       .select()
       .from(companySkills)
-      .where(eq(companySkills.key, "paperclipai/bundled/paperclip-operations/reflection-coach"));
+      .where(eq(companySkills.key, "cockpit-orchestrator/bundled/orchestrator-operations/reflection-coach"));
     expect(skill).toMatchObject({
-      key: "paperclipai/bundled/paperclip-operations/reflection-coach",
+      key: "cockpit-orchestrator/bundled/orchestrator-operations/reflection-coach",
       slug: "reflection-coach",
     });
     expect(readOrchestratorSkillSyncPreference(state.agent!.adapterConfig as Record<string, unknown>).desiredSkills).toContain(
-      "paperclipai/bundled/paperclip-operations/reflection-coach",
+      "cockpit-orchestrator/bundled/orchestrator-operations/reflection-coach",
     );
 
     const [routine] = await db.select().from(routines).where(eq(routines.companyId, companyId));
@@ -1352,9 +1352,9 @@ describeEmbeddedPostgres("built-in agents", () => {
     const [skill] = await db
       .select()
       .from(companySkills)
-      .where(eq(companySkills.key, "paperclipai/bundled/paperclip-operations/reflection-coach"));
+      .where(eq(companySkills.key, "cockpit-orchestrator/bundled/orchestrator-operations/reflection-coach"));
     expect(skill).toMatchObject({
-      key: "paperclipai/bundled/paperclip-operations/reflection-coach",
+      key: "cockpit-orchestrator/bundled/orchestrator-operations/reflection-coach",
       slug: "reflection-coach",
     });
     expect(readOrchestratorSkillSyncPreference(state.agent!.adapterConfig).desiredSkills).toContain(skill!.key);
@@ -1423,9 +1423,9 @@ describeEmbeddedPostgres("built-in agents", () => {
     const [skill] = await db
       .select()
       .from(companySkills)
-      .where(eq(companySkills.key, "paperclipai/bundled/paperclip-operations/summarize-status"));
+      .where(eq(companySkills.key, "cockpit-orchestrator/bundled/orchestrator-operations/summarize-status"));
     expect(skill).toMatchObject({
-      key: "paperclipai/bundled/paperclip-operations/summarize-status",
+      key: "cockpit-orchestrator/bundled/orchestrator-operations/summarize-status",
       slug: "summarize-status",
     });
     expect(readOrchestratorSkillSyncPreference(state.agent!.adapterConfig).desiredSkills).toContain(skill!.key);

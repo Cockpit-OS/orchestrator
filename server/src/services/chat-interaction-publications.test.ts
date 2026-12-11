@@ -53,7 +53,7 @@ describe("native chat question eligibility", () => {
     });
   });
 
-  it("keeps an explicitly open question on the Paperclip-only response path", () => {
+  it("keeps an explicitly open question on the Orchestrator-only response path", () => {
     expect(nativeChatQuestion(closedQuestion(true))).toBeNull();
   });
 });
@@ -69,7 +69,7 @@ class CapturingTelegramAdapter extends TelegramAdapter {
       botToken: "123:test-token",
       mode: "webhook",
       secretToken: "test-webhook-secret",
-      userName: "paperclip_test_bot",
+      userName: "orchestrator_test_bot",
     });
   }
 

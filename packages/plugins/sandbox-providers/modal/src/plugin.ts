@@ -25,7 +25,7 @@ import type {
   PluginEnvironmentValidationResult,
 } from "@cockpit-orchestrator/plugin-sdk";
 
-const DEFAULT_WORKDIR = "/workspace/paperclip";
+const DEFAULT_WORKDIR = "/workspace/orchestrator";
 const DEFAULT_SANDBOX_TIMEOUT_MS = 3_600_000;
 const DEFAULT_EXEC_TIMEOUT_MS = 300_000;
 const MAX_SANDBOX_TIMEOUT_MS = 86_400_000;
@@ -94,7 +94,7 @@ function resolveAuth(config: ModalDriverConfig): { tokenId: string; tokenSecret:
   // The plugin worker runs in a child process that does not inherit host env
   // vars (see PluginWorkerManager.spawnProcess), so MODAL_TOKEN_ID /
   // MODAL_TOKEN_SECRET cannot be read here. Credentials must come from the
-  // environment config, which Paperclip stores as company secrets.
+  // environment config, which Orchestrator stores as company secrets.
   const tokenId = config.tokenId ?? "";
   const tokenSecret = config.tokenSecret ?? "";
   if (!tokenId && !tokenSecret) return null;
@@ -153,11 +153,11 @@ function buildSandboxTags(input: {
   reuseLease: boolean;
 }): Record<string, string> {
   return {
-    "paperclip-provider": "modal",
-    "paperclip-company-id": input.companyId,
-    "paperclip-environment-id": input.environmentId,
-    "paperclip-reuse-lease": input.reuseLease ? "true" : "false",
-    ...(input.runId ? { "paperclip-run-id": input.runId } : {}),
+    "orchestrator-provider": "modal",
+    "orchestrator-company-id": input.companyId,
+    "orchestrator-environment-id": input.environmentId,
+    "orchestrator-reuse-lease": input.reuseLease ? "true" : "false",
+    ...(input.runId ? { "orchestrator-run-id": input.runId } : {}),
   };
 }
 
@@ -319,7 +319,7 @@ async function getSandboxOrNull(
 function warnIfUnsupportedNode(logger: { warn: (msg: string) => void } | undefined): void {
   const major = Number.parseInt(process.versions.node.split(".")[0] ?? "0", 10);
   if (Number.isFinite(major) && major < 24) {
-    const message = `Modal sandbox provider is running on Node ${process.versions.node}; Paperclip requires Node 24+. Upgrade the host runtime before using this plugin.`;
+    const message = `Modal sandbox provider is running on Node ${process.versions.node}; Orchestrator requires Node 24+. Upgrade the host runtime before using this plugin.`;
     logger?.warn(message);
   }
 }
@@ -403,9 +403,9 @@ const plugin = definePlugin({
       const sandbox = await createSandboxFor(client, app, config, tags);
       try {
         await ensureRemoteWorkspace(sandbox, config.workdir);
-        const proc = await sandbox.exec(["sh", "-lc", "printf paperclip-probe"]);
+        const proc = await sandbox.exec(["sh", "-lc", "printf orchestrator-probe"]);
         const { stdout, exitCode } = await readProcessStreams(proc);
-        if (exitCode !== 0 || stdout.trim() !== "paperclip-probe") {
+        if (exitCode !== 0 || stdout.trim() !== "orchestrator-probe") {
           return {
             ok: false,
             summary: `Modal sandbox probe failed: exit ${exitCode}, stdout=${JSON.stringify(stdout)}`,
@@ -611,7 +611,7 @@ const plugin = definePlugin({
         };
       }
       const stdinPath = params.stdin != null
-        ? `/tmp/paperclip-stdin-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+        ? `/tmp/orchestrator-stdin-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
         : null;
       try {
         if (stdinPath && params.stdin != null) {

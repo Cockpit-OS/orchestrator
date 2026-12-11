@@ -37,7 +37,7 @@ describe("managed install commands", () => {
     process.env = {
       ...ORIGINAL_ENV,
       HOME: path.join(root, "home"),
-      PAPERCLIP_HOME: path.join(root, "home", ".paperclip"),
+      ORCHESTRATOR_HOME: path.join(root, "home", ".orchestrator"),
       PATH: "/usr/bin:/bin",
       SHELL: "/bin/bash",
     };
@@ -75,26 +75,26 @@ describe("managed install commands", () => {
     const sha = "a".repeat(40);
     const runCommand = vi.fn(async (_file: string, _args: string[]) => ({ stdout: JSON.stringify({ sha }), stderr: "" }));
     for (const ref of ["master", "v1.2.3", sha, sha.slice(0, 12)]) {
-      await expect(resolveGitHubRef("paperclipai/paperclip", ref, runCommand)).resolves.toBe(sha);
+      await expect(resolveGitHubRef("Cockpit-OS/orchestrator", ref, runCommand)).resolves.toBe(sha);
     }
     expect(runCommand.mock.calls.map((call) => call[1].at(-1))).toEqual([
-      "https://api.github.com/repos/paperclipai/paperclip/commits/master",
-      "https://api.github.com/repos/paperclipai/paperclip/commits/v1.2.3",
-      `https://api.github.com/repos/paperclipai/paperclip/commits/${sha}`,
-      `https://api.github.com/repos/paperclipai/paperclip/commits/${sha.slice(0, 12)}`,
+      "https://api.github.com/repos/Cockpit-OS/orchestrator/commits/master",
+      "https://api.github.com/repos/Cockpit-OS/orchestrator/commits/v1.2.3",
+      `https://api.github.com/repos/Cockpit-OS/orchestrator/commits/${sha}`,
+      `https://api.github.com/repos/Cockpit-OS/orchestrator/commits/${sha.slice(0, 12)}`,
     ]);
   });
 
   it("supports fork overrides and classifies SHA refs as pinned", () => {
-    expect(resolveGitInstallRequest({ ref: "feature/test", repo: "HenkDz/paperclip" })).toEqual({ repo: "HenkDz/paperclip", ref: "feature/test", pinned: false });
+    expect(resolveGitInstallRequest({ ref: "feature/test", repo: "HenkDz/orchestrator" })).toEqual({ repo: "HenkDz/orchestrator", ref: "feature/test", pinned: false });
     expect(resolveGitInstallRequest({ ref: "abcdef1" })).toEqual({ repo: "Cockpit-OS/orchestrator", ref: "abcdef1", pinned: true });
-    expect(() => resolveGitInstallRequest({ repo: "HenkDz/paperclip" })).toThrow("requires --ref");
+    expect(() => resolveGitInstallRequest({ repo: "HenkDz/orchestrator" })).toThrow("requires --ref");
   });
 
   it("requires explicit non-interactive consent before resolving git refs", async () => {
     const runCommand = vi.fn();
 
-    await expect(installCommand({ ref: "master", repo: "HenkDz/paperclip" }, { runCommand }))
+    await expect(installCommand({ ref: "master", repo: "HenkDz/orchestrator" }, { runCommand }))
       .rejects.toThrow("Re-run with --yes");
 
     expect(runCommand).not.toHaveBeenCalled();
@@ -109,7 +109,7 @@ describe("managed install commands", () => {
     fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({ version: "0.3.1" }));
     fs.writeFileSync(path.join(packageRoot, "dist", "index.js"), "#!/usr/bin/env node\n");
     const runCommand = vi.fn(async (_file: string, _args: string[]) => ({ stdout: "0.3.1\n", stderr: "" }));
-    await expect(installGitPayload("paperclipai/paperclip", sha, runCommand, paths)).resolves.toEqual({ payloadPath, reused: true, version: "0.3.1" });
+    await expect(installGitPayload("Cockpit-OS/orchestrator", sha, runCommand, paths)).resolves.toEqual({ payloadPath, reused: true, version: "0.3.1" });
     expect(runCommand).toHaveBeenCalledOnce();
     expect(runCommand.mock.calls[0]?.[0]).toBe(process.execPath);
   });
@@ -225,7 +225,7 @@ describe("managed install commands", () => {
     const entrypoint = path.join(manifest!.payloadPath, "node_modules", "cockpit-orchestrator", "dist", "index.js");
     expect(resolveCliVersion(entrypoint)).toContain(`managed npm latest; payload ${manifest!.payloadPath}`);
 
-    const userData = path.join(process.env.PAPERCLIP_HOME!, "instances", "default", "keep.txt");
+    const userData = path.join(process.env.ORCHESTRATOR_HOME!, "instances", "default", "keep.txt");
     fs.mkdirSync(path.dirname(userData), { recursive: true });
     fs.writeFileSync(userData, "keep");
     const uninstallService = vi.fn(async () => {
@@ -346,7 +346,7 @@ describe("managed install commands", () => {
     const outside = path.join(root, "outside-git"); fs.mkdirSync(outside);
     fs.symlinkSync(outside, path.join(paths.installsRoot, "git"));
     const runCommand = vi.fn(async () => ({ stdout: "", stderr: "" }));
-    await expect(installGitPayload("paperclipai/paperclip", "4".repeat(40), runCommand, paths)).rejects.toThrow("unsafe payload root");
+    await expect(installGitPayload("Cockpit-OS/orchestrator", "4".repeat(40), runCommand, paths)).rejects.toThrow("unsafe payload root");
     expect(runCommand).not.toHaveBeenCalled();
   });
 

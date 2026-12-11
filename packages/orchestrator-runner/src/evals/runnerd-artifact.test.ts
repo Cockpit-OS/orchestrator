@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { PAPERCLIP_RUNNERD_BUILD_METADATA_SCHEMA } from "./build-metadata.js";
+import { ORCHESTRATOR_RUNNERD_BUILD_METADATA_SCHEMA } from "./build-metadata.js";
 import {
   OrchestratorRunnerdArtifactError,
   parseOrchestratorRunnerdBuildMetadata,
@@ -13,7 +13,7 @@ import {
 } from "./runnerd-artifact.js";
 
 const valid = {
-  schema: PAPERCLIP_RUNNERD_BUILD_METADATA_SCHEMA,
+  schema: ORCHESTRATOR_RUNNERD_BUILD_METADATA_SCHEMA,
   binaryName: "orchestrator-runnerd",
   packageName: "@cockpit-orchestrator/orchestrator-runner",
   packageVersion: "0.0.0",

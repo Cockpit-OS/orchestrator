@@ -136,7 +136,7 @@ function workspaceBranchIncoherenceFingerprintForTest(input: {
 }
 
 const leasedRunIds = new Set<string>();
-const externalRuntimeControlDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_WORKSPACE_RUNTIME_CONTROL_TEST_DATABASE_URL");
+const externalRuntimeControlDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_WORKSPACE_RUNTIME_CONTROL_TEST_DATABASE_URL");
 const embeddedPostgresSupport: Awaited<ReturnType<typeof getEmbeddedPostgresTestSupport>> = externalRuntimeControlDatabaseUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 // The explicit fixture belongs only to the service-control suite. Other DB
 // suites must not allocate an embedded or admin-owned database in this mode.
@@ -163,12 +163,12 @@ async function runPnpm(cwd: string, args: string[]) {
 }
 
 async function writeRegisteredSourceConfig(baseCwd: string, instanceId = "source-instance") {
-  const configDir = path.join(baseCwd, ".paperclip");
+  const configDir = path.join(baseCwd, ".orchestrator");
   await fs.mkdir(configDir, { recursive: true });
   await fs.writeFile(path.join(configDir, "config.json"), "{}\n", "utf8");
   await fs.writeFile(
     path.join(configDir, ".env"),
-    `PAPERCLIP_INSTANCE_ID=${instanceId}\n`,
+    `ORCHESTRATOR_INSTANCE_ID=${instanceId}\n`,
     "utf8",
   );
 }
@@ -176,8 +176,8 @@ async function writeRegisteredSourceConfig(baseCwd: string, instanceId = "source
 async function createTempRepo(defaultBranch = "main") {
   const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-repo-"));
   await runGit(repoRoot, ["init", "--initial-branch", defaultBranch]);
-  await runGit(repoRoot, ["config", "user.email", "paperclip@example.com"]);
-  await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
+  await runGit(repoRoot, ["config", "user.email", "orchestrator@example.com"]);
+  await runGit(repoRoot, ["config", "user.name", "Orchestrator Test"]);
   await fs.writeFile(path.join(repoRoot, "README.md"), "hello\n", "utf8");
   await runGit(repoRoot, ["add", "README.md"]);
   await runGit(repoRoot, ["commit", "-m", "Initial commit"]);
@@ -261,14 +261,14 @@ async function expectPersistedBranchMismatchRejected(input: {
 async function createClonedRepoWithRemote() {
   const sourceRepo = await createTempRepo("master");
   const remoteDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-remote-"));
-  const remotePath = path.join(remoteDir, "paperclip.git");
+  const remotePath = path.join(remoteDir, "orchestrator.git");
   await execFileAsync("git", ["clone", "--bare", sourceRepo, remotePath]);
 
   const cloneRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-clone-"));
-  const repoRoot = path.join(cloneRoot, "paperclip");
+  const repoRoot = path.join(cloneRoot, "orchestrator");
   await execFileAsync("git", ["clone", remotePath, repoRoot]);
-  await runGit(repoRoot, ["config", "user.email", "paperclip@example.com"]);
-  await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
+  await runGit(repoRoot, ["config", "user.email", "orchestrator@example.com"]);
+  await runGit(repoRoot, ["config", "user.name", "Orchestrator Test"]);
   return { sourceRepo, remotePath, repoRoot };
 }
 
@@ -460,10 +460,10 @@ afterEach(async () => {
       leasedRunIds.delete(runId);
     }),
   );
-  delete process.env.PAPERCLIP_CONFIG;
-  delete process.env.PAPERCLIP_HOME;
-  delete process.env.PAPERCLIP_INSTANCE_ID;
-  delete process.env.PAPERCLIP_WORKTREES_DIR;
+  delete process.env.ORCHESTRATOR_CONFIG;
+  delete process.env.ORCHESTRATOR_HOME;
+  delete process.env.ORCHESTRATOR_INSTANCE_ID;
+  delete process.env.ORCHESTRATOR_WORKTREES_DIR;
   delete process.env.DATABASE_URL;
   await resetRuntimeServicesForTests();
   // Registry reset does not clear the process-local allocation claims. A
@@ -475,9 +475,9 @@ describe("sanitizeRuntimeServiceBaseEnv", () => {
   it("removes inherited Orchestrator and pnpm auth flags before spawning runtime services", () => {
     const sanitized = sanitizeRuntimeServiceBaseEnv({
       PATH: process.env.PATH,
-      DATABASE_URL: "postgres://example.test/paperclip",
-      PAPERCLIP_HOME: "/tmp/paperclip-home",
-      PAPERCLIP_INSTANCE_ID: "runtime-instance",
+      DATABASE_URL: "postgres://example.test/orchestrator",
+      ORCHESTRATOR_HOME: "/tmp/orchestrator-home",
+      ORCHESTRATOR_INSTANCE_ID: "runtime-instance",
       BETTER_AUTH_URL: "https://parent.example.test",
       BETTER_AUTH_BASE_URL: "https://legacy-parent.example.test",
       npm_config_tailscale_auth: "true",
@@ -485,8 +485,8 @@ describe("sanitizeRuntimeServiceBaseEnv", () => {
       HOST: "0.0.0.0",
     });
 
-    expect(sanitized.PAPERCLIP_HOME).toBeUndefined();
-    expect(sanitized.PAPERCLIP_INSTANCE_ID).toBeUndefined();
+    expect(sanitized.ORCHESTRATOR_HOME).toBeUndefined();
+    expect(sanitized.ORCHESTRATOR_INSTANCE_ID).toBeUndefined();
     expect(sanitized.BETTER_AUTH_URL).toBeUndefined();
     expect(sanitized.BETTER_AUTH_BASE_URL).toBeUndefined();
     expect(sanitized.DATABASE_URL).toBeUndefined();
@@ -498,14 +498,14 @@ describe("sanitizeRuntimeServiceBaseEnv", () => {
 
 describe("resolveManagedOrchestratorRuntimePublicOrigin", () => {
   const baseInput = {
-    serviceName: "paperclip-dev",
+    serviceName: "orchestrator-dev",
     command: "pnpm dev --bind lan",
   };
 
   it("leaves explicit operator origin configuration unchanged", () => {
     expect(resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
-      environment: { PAPERCLIP_PUBLIC_URL: "https://operator.example.com" },
+      environment: { ORCHESTRATOR_PUBLIC_URL: "https://operator.example.com" },
       exposedUrl: "https://managed-worktree.example.com",
     })).toBeNull();
 
@@ -520,9 +520,9 @@ describe("resolveManagedOrchestratorRuntimePublicOrigin", () => {
     expect(resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
-      exposedUrl: "https://paperclip-dev.tail29c1aa.ts.net/path?ignored=true",
+      exposedUrl: "https://orchestrator-dev.tail29c1aa.ts.net/path?ignored=true",
       exposedUrlTemplate: "https://{{workspace.branchName}}.tail29c1aa.ts.net",
-    })).toBe("https://paperclip-dev.tail29c1aa.ts.net");
+    })).toBe("https://orchestrator-dev.tail29c1aa.ts.net");
     expect(resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
@@ -534,8 +534,8 @@ describe("resolveManagedOrchestratorRuntimePublicOrigin", () => {
     expect(() => resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
-      exposedUrl: "http://paperclip-dev:45439",
-    })).toThrow(/internal-only.*Configure PAPERCLIP_PUBLIC_URL or BETTER_AUTH_URL/);
+      exposedUrl: "http://orchestrator-dev:45439",
+    })).toThrow(/internal-only.*Configure ORCHESTRATOR_PUBLIC_URL or BETTER_AUTH_URL/);
     expect(() => resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
@@ -554,7 +554,7 @@ describe("resolveManagedOrchestratorRuntimePublicOrigin", () => {
     expect(() => resolveManagedOrchestratorRuntimePublicOrigin({
       ...baseInput,
       environment: {},
-      exposedUrl: "https://managed-worktree.paperclip.dev",
+      exposedUrl: "https://managed-worktree.orchestrator.dev",
       exposedUrlTemplate: "https://{{workspace.branchName}}.com",
     })).toThrow(/does not define a stable hostname boundary/);
   });
@@ -581,13 +581,13 @@ describe("resolveRuntimeProvisionCommand", () => {
         "bash ./scripts/provision-worktree-runtime.sh",
       );
 
-      await fs.mkdir(path.join(cwd, ".paperclip"), { recursive: true });
-      await fs.writeFile(path.join(cwd, ".paperclip", "config.json"), "{}\n");
+      await fs.mkdir(path.join(cwd, ".orchestrator"), { recursive: true });
+      await fs.writeFile(path.join(cwd, ".orchestrator", "config.json"), "{}\n");
       expect(resolveRuntimeProvisionCommand({ config: {}, workspace })).toBe(
         "bash ./scripts/provision-worktree-runtime.sh",
       );
 
-      await fs.writeFile(path.join(cwd, ".paperclip", "seed-pending"), "{}\n");
+      await fs.writeFile(path.join(cwd, ".orchestrator", "seed-pending"), "{}\n");
       expect(resolveRuntimeProvisionCommand({ config: {}, workspace })).toBe(
         "bash ./scripts/provision-worktree-runtime.sh",
       );
@@ -596,27 +596,27 @@ describe("resolveRuntimeProvisionCommand", () => {
         workspace,
       })).toBe("./custom-provision.sh");
 
-      await fs.writeFile(path.join(cwd, ".paperclip", "seed-complete"), "{}\n");
+      await fs.writeFile(path.join(cwd, ".orchestrator", "seed-complete"), "{}\n");
       expect(resolveRuntimeProvisionCommand({ config: {}, workspace })).toBe(
         "bash ./scripts/provision-worktree-runtime.sh",
       );
 
       await fs.writeFile(
-        path.join(cwd, ".paperclip", "seed-manifest.json"),
+        path.join(cwd, ".orchestrator", "seed-manifest.json"),
         JSON.stringify({ version: 2, state: "failed" }),
       );
       expect(resolveRuntimeProvisionCommand({ config: {}, workspace })).toBe(
         "bash ./scripts/provision-worktree-runtime.sh",
       );
       await fs.writeFile(
-        path.join(cwd, ".paperclip", "seed-manifest.json"),
+        path.join(cwd, ".orchestrator", "seed-manifest.json"),
         JSON.stringify({ version: 2, state: "verified" }),
       );
       expect(resolveRuntimeProvisionCommand({ config: {}, workspace })).toBe(
         "bash ./scripts/provision-worktree-runtime.sh",
       );
       await fs.writeFile(
-        path.join(cwd, ".paperclip", "seed-manifest.json"),
+        path.join(cwd, ".orchestrator", "seed-manifest.json"),
         JSON.stringify({
           version: 2,
           source: { instanceId: "source", configPath: "/source/config.json" },
@@ -668,7 +668,7 @@ describe("refreshRemoteTrackingBaseRef git auth", () => {
 
   it("attributes a failed authenticated fetch to the credential that was used", async () => {
     const { repoRoot } = await createClonedRepoWithRemote();
-    await runGit(repoRoot, ["remote", "set-url", "origin", path.join(os.tmpdir(), "paperclip-missing-remote", "repo.git")]);
+    await runGit(repoRoot, ["remote", "set-url", "origin", path.join(os.tmpdir(), "orchestrator-missing-remote", "repo.git")]);
     const warnings = await refreshRemoteTrackingBaseRef(repoRoot, "origin/master", async () => ({
       configArgs: [],
       env: { GIT_TERMINAL_PROMPT: "0" },
@@ -682,7 +682,7 @@ describe("refreshRemoteTrackingBaseRef git auth", () => {
 
   it("keeps the unauthenticated failure warning credential-free without a provider", async () => {
     const { repoRoot } = await createClonedRepoWithRemote();
-    await runGit(repoRoot, ["remote", "set-url", "origin", path.join(os.tmpdir(), "paperclip-missing-remote", "repo.git")]);
+    await runGit(repoRoot, ["remote", "set-url", "origin", path.join(os.tmpdir(), "orchestrator-missing-remote", "repo.git")]);
     const warnings = await refreshRemoteTrackingBaseRef(repoRoot, "origin/master");
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain("Could not refresh base ref origin/master");
@@ -702,7 +702,7 @@ describe("ensureServerWorkspaceLinksCurrent", () => {
     await fs.mkdir(expectedPackageDir, { recursive: true });
     await fs.mkdir(stalePackageDir, { recursive: true });
     await fs.mkdir(serverNodeModulesScopeDir, { recursive: true });
-    await fs.writeFile(path.join(repoRoot, ".git"), "gitdir: /tmp/paperclip-main/.git/worktrees/runtime-links\n", "utf8");
+    await fs.writeFile(path.join(repoRoot, ".git"), "gitdir: /tmp/orchestrator-main/.git/worktrees/runtime-links\n", "utf8");
     await fs.writeFile(path.join(repoRoot, "pnpm-workspace.yaml"), "packages:\n  - packages/*\n  - server\n", "utf8");
     await fs.writeFile(
       path.join(repoRoot, "server", "package.json"),
@@ -738,7 +738,7 @@ describe("ensureServerWorkspaceLinksCurrent", () => {
     await fs.mkdir(path.join(repoRoot, "server"), { recursive: true });
     await fs.mkdir(expectedPackageDir, { recursive: true });
     await fs.mkdir(serverNodeModulesScopeDir, { recursive: true });
-    await fs.writeFile(path.join(repoRoot, ".git"), "gitdir: /tmp/paperclip-main/.git/worktrees/runtime-links-current\n", "utf8");
+    await fs.writeFile(path.join(repoRoot, ".git"), "gitdir: /tmp/orchestrator-main/.git/worktrees/runtime-links-current\n", "utf8");
     await fs.writeFile(path.join(repoRoot, "pnpm-workspace.yaml"), "packages:\n  - packages/*\n  - server\n", "utf8");
     await fs.writeFile(
       path.join(repoRoot, "server", "package.json"),
@@ -839,14 +839,14 @@ describe("realizeExecutionWorkspace", () => {
   it("defaults new git worktrees to freshly fetched origin/master", async () => {
     const sourceRepo = await createTempRepo("master");
     const remoteDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-remote-"));
-    const remotePath = path.join(remoteDir, "paperclip.git");
+    const remotePath = path.join(remoteDir, "orchestrator.git");
     await execFileAsync("git", ["clone", "--bare", sourceRepo, remotePath]);
 
     const cloneRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-clone-"));
-    const repoRoot = path.join(cloneRoot, "paperclip");
+    const repoRoot = path.join(cloneRoot, "orchestrator");
     await execFileAsync("git", ["clone", remotePath, repoRoot]);
-    await runGit(repoRoot, ["config", "user.email", "paperclip@example.com"]);
-    await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
+    await runGit(repoRoot, ["config", "user.email", "orchestrator@example.com"]);
+    await runGit(repoRoot, ["config", "user.name", "Orchestrator Test"]);
 
     await fs.writeFile(path.join(sourceRepo, "auth-fix.txt"), "cookie fix\n", "utf8");
     await runGit(sourceRepo, ["add", "auth-fix.txt"]);
@@ -922,7 +922,7 @@ describe("realizeExecutionWorkspace", () => {
     expect(first.created).toBe(true);
     expect(first.branchCreatedByRuntime).toBe(true);
     expect(first.branchName).toBe("PAP-447-add-worktree-support");
-    expect(first.cwd).toContain(path.join(".paperclip", "worktrees"));
+    expect(first.cwd).toContain(path.join(".orchestrator", "worktrees"));
     await expect(fs.stat(path.join(first.cwd, ".git"))).resolves.toBeTruthy();
 
     const second = await realizeExecutionWorkspace({
@@ -985,23 +985,23 @@ describe("realizeExecutionWorkspace", () => {
     }
   });
 
-  it.each([false, true])("realizes a plain Paperclip checkout without a local seed instance (image default env: %s)", async (defaultConfigInEnv) => {
+  it.each([false, true])("realizes a plain Orchestrator checkout without a local seed instance (image default env: %s)", async (defaultConfigInEnv) => {
     const repoRoot = await createTempRepo();
     const orchestratorHome = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-env-only-home-")));
     const previousEnv = {
-      PAPERCLIP_HOME: process.env.PAPERCLIP_HOME,
-      PAPERCLIP_CONFIG: process.env.PAPERCLIP_CONFIG,
-      PAPERCLIP_INSTANCE_ID: process.env.PAPERCLIP_INSTANCE_ID,
+      ORCHESTRATOR_HOME: process.env.ORCHESTRATOR_HOME,
+      ORCHESTRATOR_CONFIG: process.env.ORCHESTRATOR_CONFIG,
+      ORCHESTRATOR_INSTANCE_ID: process.env.ORCHESTRATOR_INSTANCE_ID,
     };
     try {
       await fs.mkdir(path.join(repoRoot, "scripts"));
       await fs.copyFile(provisionWorktreeScriptPath, path.join(repoRoot, "scripts", "provision-worktree.sh"));
       await runGit(repoRoot, ["add", "scripts/provision-worktree.sh"]);
-      await runGit(repoRoot, ["commit", "-m", "Add Paperclip worktree provisioner"]);
-      process.env.PAPERCLIP_HOME = orchestratorHome;
-      process.env.PAPERCLIP_INSTANCE_ID = "default";
-      if (defaultConfigInEnv) process.env.PAPERCLIP_CONFIG = path.join(orchestratorHome, "instances", "default", "config.json");
-      else delete process.env.PAPERCLIP_CONFIG;
+      await runGit(repoRoot, ["commit", "-m", "Add Orchestrator worktree provisioner"]);
+      process.env.ORCHESTRATOR_HOME = orchestratorHome;
+      process.env.ORCHESTRATOR_INSTANCE_ID = "default";
+      if (defaultConfigInEnv) process.env.ORCHESTRATOR_CONFIG = path.join(orchestratorHome, "instances", "default", "config.json");
+      else delete process.env.ORCHESTRATOR_CONFIG;
 
       const workspace = await realizeWorktreeForTest(repoRoot, "HEAD");
 
@@ -1009,7 +1009,7 @@ describe("realizeExecutionWorkspace", () => {
       expect(workspace.created).toBe(true);
       expect(await readGit(workspace.cwd, ["branch", "--show-current"])).toBe(workspace.branchName);
       for (const file of ["config.json", ".env", "seed-manifest.json", "seed-pending", "seed-complete"]) {
-        expect(existsSync(path.join(workspace.cwd, ".paperclip", file))).toBe(false);
+        expect(existsSync(path.join(workspace.cwd, ".orchestrator", file))).toBe(false);
       }
       expect(await fs.readdir(orchestratorHome)).toEqual([]);
     } finally {
@@ -1030,8 +1030,8 @@ describe("realizeExecutionWorkspace", () => {
       [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
-        "mkdir -p .paperclip",
-        "printf 'provisioned\\n' > .paperclip/default-provision-ran",
+        "mkdir -p .orchestrator",
+        "printf 'provisioned\\n' > .orchestrator/default-provision-ran",
         "",
       ].join("\n"),
       "utf8",
@@ -1067,7 +1067,7 @@ describe("realizeExecutionWorkspace", () => {
     });
 
     await expect(
-      fs.readFile(path.join(workspace.cwd, ".paperclip", "default-provision-ran"), "utf8"),
+      fs.readFile(path.join(workspace.cwd, ".orchestrator", "default-provision-ran"), "utf8"),
     ).resolves.toBe("provisioned\n");
   });
 
@@ -1290,7 +1290,7 @@ describe("realizeExecutionWorkspace", () => {
     expect(readUnresolvedWorkspaceBaseRefDiagnostic(forged)).toBeNull();
     // No worktree directory was created for the fresh-create path.
     await expect(
-      fs.stat(path.join(repoRoot, ".paperclip", "worktrees", "PAP-447-add-worktree-support")),
+      fs.stat(path.join(repoRoot, ".orchestrator", "worktrees", "PAP-447-add-worktree-support")),
     ).rejects.toThrow();
   });
 
@@ -1306,7 +1306,7 @@ describe("realizeExecutionWorkspace", () => {
     expect(unresolved.message).toContain("Check that the ref exists");
     expect(unresolved.message).not.toContain("authenticated fetch");
     await expect(
-      fs.stat(path.join(repoRoot, ".paperclip", "worktrees", "PAP-447-add-worktree-support")),
+      fs.stat(path.join(repoRoot, ".orchestrator", "worktrees", "PAP-447-add-worktree-support")),
     ).rejects.toThrow();
 
     const workspace = await realizeWorktreeForTest(repoRoot, "master");
@@ -1356,7 +1356,7 @@ describe("realizeExecutionWorkspace", () => {
     const { repoRoot } = await createClonedRepoWithRemote();
     // Point origin at a path that no repository backs. The authenticated fetch
     // fails, so the ref never resolves and the resolver reports the fetch error.
-    await runGit(repoRoot, ["remote", "set-url", "origin", path.join(os.tmpdir(), "paperclip-missing-remote.git")]);
+    await runGit(repoRoot, ["remote", "set-url", "origin", path.join(os.tmpdir(), "orchestrator-missing-remote.git")]);
 
     const error = await realizeWorktreeForTest(repoRoot, "fix/unreachable").then(
       () => null,
@@ -1458,7 +1458,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
   it("rejects reusing an empty directory that only looks like a worktree because it sits inside the repo", async () => {
     const repoRoot = await createTempRepo();
     const branchName = "PAP-447-add-worktree-support";
-    const poisonedPath = path.join(repoRoot, ".paperclip", "worktrees", branchName);
+    const poisonedPath = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
     await fs.mkdir(poisonedPath, { recursive: true });
 
     await expect(
@@ -1494,7 +1494,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
   it("reuses the current linked worktree instead of nesting another worktree inside it", async () => {
     const repoRoot = await createTempRepo();
     const branchName = "PAP-1355-worktree-reuse";
-    const currentWorktree = path.join(repoRoot, ".paperclip", "worktrees", branchName);
+    const currentWorktree = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
 
     await fs.mkdir(path.dirname(currentWorktree), { recursive: true });
     await execFileAsync("git", ["worktree", "add", "-b", branchName, currentWorktree, "HEAD"], { cwd: repoRoot });
@@ -1616,7 +1616,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
   it("reuses an already checked out branch from git worktree metadata even when the target path differs", async () => {
     const repoRoot = await createTempRepo();
     const branchName = "PAP-1355-worktree-reuse";
-    const existingWorktree = path.join(repoRoot, ".paperclip", "worktrees", branchName);
+    const existingWorktree = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
     const { recorder, operations } = createWorkspaceOperationRecorderDouble();
 
     await fs.mkdir(path.dirname(existingWorktree), { recursive: true });
@@ -1635,7 +1635,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         workspaceStrategy: {
           type: "git_worktree",
           branchTemplate: "{{issue.identifier}}-{{slug}}",
-          worktreeParentDir: ".paperclip/other-worktrees",
+          worktreeParentDir: ".orchestrator/other-worktrees",
         },
       },
       issue: {
@@ -1785,9 +1785,9 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
-        "printf '%s\\n' \"$PAPERCLIP_WORKSPACE_BRANCH\" > .paperclip-provision-branch",
-        "printf '%s\\n' \"$PAPERCLIP_WORKSPACE_BASE_CWD\" > .paperclip-provision-base",
-        "printf '%s\\n' \"$PAPERCLIP_WORKSPACE_CREATED\" > .paperclip-provision-created",
+        "printf '%s\\n' \"$ORCHESTRATOR_WORKSPACE_BRANCH\" > .orchestrator-provision-branch",
+        "printf '%s\\n' \"$ORCHESTRATOR_WORKSPACE_BASE_CWD\" > .orchestrator-provision-base",
+        "printf '%s\\n' \"$ORCHESTRATOR_WORKSPACE_CREATED\" > .orchestrator-provision-created",
       ].join("\n"),
       "utf8",
     );
@@ -1822,13 +1822,13 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
     });
 
-    await expect(fs.readFile(path.join(workspace.cwd, ".paperclip-provision-branch"), "utf8")).resolves.toBe(
+    await expect(fs.readFile(path.join(workspace.cwd, ".orchestrator-provision-branch"), "utf8")).resolves.toBe(
       "PAP-448-run-provision-command\n",
     );
-    await expect(fs.readFile(path.join(workspace.cwd, ".paperclip-provision-base"), "utf8")).resolves.toBe(
+    await expect(fs.readFile(path.join(workspace.cwd, ".orchestrator-provision-base"), "utf8")).resolves.toBe(
       `${repoRoot}\n`,
     );
-    await expect(fs.readFile(path.join(workspace.cwd, ".paperclip-provision-created"), "utf8")).resolves.toBe(
+    await expect(fs.readFile(path.join(workspace.cwd, ".orchestrator-provision-created"), "utf8")).resolves.toBe(
       "true\n",
     );
 
@@ -1860,7 +1860,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
     });
 
-    await expect(fs.readFile(path.join(reused.cwd, ".paperclip-provision-created"), "utf8")).resolves.toBe("false\n");
+    await expect(fs.readFile(path.join(reused.cwd, ".orchestrator-provision-created"), "utf8")).resolves.toBe("false\n");
   });
 
   it("uses the latest repo-managed provision script when reusing an existing worktree", async () => {
@@ -1871,7 +1871,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
-        "printf 'v1\\n' > .paperclip-provision-version",
+        "printf 'v1\\n' > .orchestrator-provision-version",
       ].join("\n"),
       "utf8",
     );
@@ -1906,14 +1906,14 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
     });
 
-    await expect(fs.readFile(path.join(initial.cwd, ".paperclip-provision-version"), "utf8")).resolves.toBe("v1\n");
+    await expect(fs.readFile(path.join(initial.cwd, ".orchestrator-provision-version"), "utf8")).resolves.toBe("v1\n");
 
     await fs.writeFile(
       path.join(repoRoot, "scripts", "provision.sh"),
       [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
-        "printf 'v2\\n' > .paperclip-provision-version",
+        "printf 'v2\\n' > .orchestrator-provision-version",
       ].join("\n"),
       "utf8",
     );
@@ -1950,18 +1950,18 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
     });
 
-    await expect(fs.readFile(path.join(reused.cwd, ".paperclip-provision-version"), "utf8")).resolves.toBe("v2\n");
+    await expect(fs.readFile(path.join(reused.cwd, ".orchestrator-provision-version"), "utf8")).resolves.toBe("v2\n");
   }, 30_000);
 
-  it("writes an isolated repo-local Paperclip config and worktree branding when provisioning", async () => {
+  it("writes an isolated repo-local Orchestrator config and worktree branding when provisioning", async () => {
     const repoRoot = await createTempRepo();
     await writeRegisteredSourceConfig(repoRoot, "worktree-base-source");
     const previousCwd = process.cwd();
     const previousPath = process.env.PATH;
-    const previousConfig = process.env.PAPERCLIP_CONFIG;
-    const previousHome = process.env.PAPERCLIP_HOME;
-    const previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    const previousWorktreesDir = process.env.PAPERCLIP_WORKTREES_DIR;
+    const previousConfig = process.env.ORCHESTRATOR_CONFIG;
+    const previousHome = process.env.ORCHESTRATOR_HOME;
+    const previousInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    const previousWorktreesDir = process.env.ORCHESTRATOR_WORKTREES_DIR;
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-home-"));
     const isolatedWorktreeHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktrees-"));
     const isolatedBin = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-bin-"));
@@ -1970,10 +1970,10 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const sharedConfigPath = path.join(sharedConfigDir, "config.json");
     const sharedEnvPath = path.join(sharedConfigDir, ".env");
 
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = instanceId;
-    process.env.PAPERCLIP_WORKTREES_DIR = isolatedWorktreeHome;
-    delete process.env.PAPERCLIP_CONFIG;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = instanceId;
+    process.env.ORCHESTRATOR_WORKTREES_DIR = isolatedWorktreeHome;
+    delete process.env.ORCHESTRATOR_CONFIG;
     // Keep this server-side fixture on provision-worktree.sh's config writer path;
     // CLI/database seeding is covered by the CLI worktree tests.
     await fs.symlink(process.execPath, path.join(isolatedBin, "node"));
@@ -2022,7 +2022,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
               baseDir: path.join(sharedConfigDir, "storage"),
             },
             s3: {
-              bucket: "paperclip",
+              bucket: "orchestrator",
               region: "us-east-1",
               prefix: "",
               forcePathStyle: false,
@@ -2041,7 +2041,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       ) + "\n",
       "utf8",
     );
-    await fs.writeFile(sharedEnvPath, 'DATABASE_URL="postgres://worktree:test@db.example.com:6543/paperclip"\n', "utf8");
+    await fs.writeFile(sharedEnvPath, 'DATABASE_URL="postgres://worktree:test@db.example.com:6543/orchestrator"\n', "utf8");
 
     await fs.mkdir(path.join(repoRoot, "scripts"), { recursive: true });
     await fs.copyFile(
@@ -2081,8 +2081,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       } satisfies Parameters<typeof realizeExecutionWorkspace>[0];
       const workspace = await realizeExecutionWorkspace(workspaceInput);
 
-      const configPath = path.join(workspace.cwd, ".paperclip", "config.json");
-      const envPath = path.join(workspace.cwd, ".paperclip", ".env");
+      const configPath = path.join(workspace.cwd, ".orchestrator", "config.json");
+      const envPath = path.join(workspace.cwd, ".orchestrator", ".env");
       const envContents = await fs.readFile(envPath, "utf8");
       const configContents = JSON.parse(await fs.readFile(configPath, "utf8"));
       const configStats = await fs.lstat(configPath);
@@ -2102,11 +2102,11 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       );
       expect(envContents).not.toContain("DATABASE_URL=");
       const envVars = parseEnvContents(envContents);
-      expect(envVars.PAPERCLIP_HOME).toBe(isolatedWorktreeHome);
-      expect(envVars.PAPERCLIP_INSTANCE_ID).toBe(expectedInstanceId);
-      expect(await fs.realpath(envVars.PAPERCLIP_CONFIG!)).toBe(await fs.realpath(configPath));
-      expect(envVars.PAPERCLIP_IN_WORKTREE).toBe("true");
-      expect(envVars.PAPERCLIP_WORKTREE_NAME).toBe("PAP-885-show-worktree-banner");
+      expect(envVars.ORCHESTRATOR_HOME).toBe(isolatedWorktreeHome);
+      expect(envVars.ORCHESTRATOR_INSTANCE_ID).toBe(expectedInstanceId);
+      expect(await fs.realpath(envVars.ORCHESTRATOR_CONFIG!)).toBe(await fs.realpath(configPath));
+      expect(envVars.ORCHESTRATOR_IN_WORKTREE).toBe("true");
+      expect(envVars.ORCHESTRATOR_WORKTREE_NAME).toBe("PAP-885-show-worktree-banner");
 
       process.chdir(workspace.cwd);
       expect(resolveOrchestratorConfigPath()).toBe(configPath);
@@ -2127,7 +2127,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         ) + "\n",
         "utf8",
       );
-      await fs.writeFile(envPath, `${envContents}PAPERCLIP_WORKTREE_COLOR="#112233"\n`, "utf8");
+      await fs.writeFile(envPath, `${envContents}ORCHESTRATOR_WORKTREE_COLOR="#112233"\n`, "utf8");
 
       const reusedWorkspace = await realizeExecutionWorkspace(workspaceInput);
       const reusedConfigContents = JSON.parse(await fs.readFile(configPath, "utf8"));
@@ -2137,7 +2137,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       expect(reusedWorkspace.created).toBe(false);
       expect(reusedConfigContents.server.port).toBe(preservedPort);
       expect(reusedConfigContents.database.embeddedPostgresDataDir).toBe(path.join(expectedInstanceRoot, "db"));
-      expect(reusedEnvContents).toContain('PAPERCLIP_WORKTREE_COLOR="#112233"');
+      expect(reusedEnvContents).toContain('ORCHESTRATOR_WORKTREE_COLOR="#112233"');
     } finally {
       process.chdir(previousCwd);
       if (previousPath === undefined) {
@@ -2146,10 +2146,10 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         process.env.PATH = previousPath;
       }
       for (const [key, value] of [
-        ["PAPERCLIP_CONFIG", previousConfig],
-        ["PAPERCLIP_HOME", previousHome],
-        ["PAPERCLIP_INSTANCE_ID", previousInstanceId],
-        ["PAPERCLIP_WORKTREES_DIR", previousWorktreesDir],
+        ["ORCHESTRATOR_CONFIG", previousConfig],
+        ["ORCHESTRATOR_HOME", previousHome],
+        ["ORCHESTRATOR_INSTANCE_ID", previousInstanceId],
+        ["ORCHESTRATOR_WORKTREES_DIR", previousWorktreesDir],
       ] as const) {
         if (value === undefined) {
           delete process.env[key];
@@ -2334,7 +2334,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
     });
 
-    await expect(fs.readFile(path.join(workspace.cwd, ".paperclip", "config.json"), "utf8")).resolves.toContain(
+    await expect(fs.readFile(path.join(workspace.cwd, ".orchestrator", "config.json"), "utf8")).resolves.toContain(
       "\"database\"",
     );
   }, 30_000);
@@ -2403,8 +2403,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         env: {
           ...process.env,
           PATH: `${fakeBin}:${process.env.PATH ?? ""}`,
-          PAPERCLIP_WORKSPACE_BASE_CWD: baseRoot,
-          PAPERCLIP_WORKSPACE_CWD: worktreeRoot,
+          ORCHESTRATOR_WORKSPACE_BASE_CWD: baseRoot,
+          ORCHESTRATOR_WORKSPACE_CWD: worktreeRoot,
         },
       });
 
@@ -2473,8 +2473,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
           env: {
             ...process.env,
             PATH: `${fakeBin}:${process.env.PATH ?? ""}`,
-            PAPERCLIP_WORKSPACE_BASE_CWD: baseRoot,
-            PAPERCLIP_WORKSPACE_CWD: worktreeRoot,
+            ORCHESTRATOR_WORKSPACE_BASE_CWD: baseRoot,
+            ORCHESTRATOR_WORKSPACE_CWD: worktreeRoot,
           },
         });
       } catch (error) {
@@ -2483,8 +2483,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
       expect(caught).toBeTruthy();
       expect(String(caught)).toContain("simulated init failure");
-      await expect(fs.stat(path.join(worktreeRoot, ".paperclip", "config.json"))).rejects.toThrow();
-      await expect(fs.stat(path.join(worktreeRoot, ".paperclip", ".env"))).rejects.toThrow();
+      await expect(fs.stat(path.join(worktreeRoot, ".orchestrator", "config.json"))).rejects.toThrow();
+      await expect(fs.stat(path.join(worktreeRoot, ".orchestrator", ".env"))).rejects.toThrow();
     } finally {
       await fs.rm(tempRoot, { recursive: true, force: true });
     }
@@ -2497,7 +2497,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const fakeBin = path.join(tempRoot, "bin");
     const fakePnpmPath = path.join(fakeBin, "pnpm");
     const scriptPath = path.join(worktreeRoot, "provision-worktree.sh");
-    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".orchestrator");
 
     try {
       await fs.mkdir(baseRoot, { recursive: true });
@@ -2511,22 +2511,22 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         JSON.stringify({
           database: {
             mode: "embedded-postgres",
-            embeddedPostgresDataDir: "/Users/example/.paperclip-worktrees/instances/stale/db",
+            embeddedPostgresDataDir: "/Users/example/.orchestrator-worktrees/instances/stale/db",
           },
           logging: {
             mode: "file",
-            logDir: "/Users/example/.paperclip-worktrees/instances/stale/logs",
+            logDir: "/Users/example/.orchestrator-worktrees/instances/stale/logs",
           },
           storage: {
             provider: "local_disk",
             localDisk: {
-              baseDir: "/Users/example/.paperclip-worktrees/instances/stale/data/storage",
+              baseDir: "/Users/example/.orchestrator-worktrees/instances/stale/data/storage",
             },
           },
           secrets: {
             provider: "local_encrypted",
             localEncrypted: {
-              keyFilePath: "/Users/example/.paperclip-worktrees/instances/stale/secrets/master.key",
+              keyFilePath: "/Users/example/.orchestrator-worktrees/instances/stale/secrets/master.key",
             },
           },
         }),
@@ -2535,9 +2535,9 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       await fs.writeFile(
         path.join(orchestratorDir, ".env"),
         [
-          "PAPERCLIP_HOME=/Users/example/.paperclip-worktrees",
-          "PAPERCLIP_INSTANCE_ID=stale",
-          `PAPERCLIP_CONFIG=/Users/example/paperclip/${path.basename(worktreeRoot)}/.paperclip/config.json`,
+          "ORCHESTRATOR_HOME=/Users/example/.orchestrator-worktrees",
+          "ORCHESTRATOR_INSTANCE_ID=stale",
+          `ORCHESTRATOR_CONFIG=/Users/example/orchestrator/${path.basename(worktreeRoot)}/.orchestrator/config.json`,
           "",
         ].join("\n"),
         "utf8",
@@ -2550,9 +2550,9 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
           "  exit 0",
           "fi",
           "if [ \"$1\" = \"cockpit-orchestrator\" ] && [ \"$2\" = \"worktree\" ] && [ \"$3\" = \"init\" ]; then",
-          "  mkdir -p \"$PWD/.paperclip\"",
-          "  printf '%s\\n' '{\"database\":{\"embeddedPostgresDataDir\":\"'$PWD'/.paperclip/runtime/db\"}}' > \"$PWD/.paperclip/config.json\"",
-          "  printf '%s\\n' \"PAPERCLIP_HOME=$PWD/.paperclip/runtime\" \"PAPERCLIP_INSTANCE_ID=healthy\" \"PAPERCLIP_CONFIG=$PWD/.paperclip/config.json\" > \"$PWD/.paperclip/.env\"",
+          "  mkdir -p \"$PWD/.orchestrator\"",
+          "  printf '%s\\n' '{\"database\":{\"embeddedPostgresDataDir\":\"'$PWD'/.orchestrator/runtime/db\"}}' > \"$PWD/.orchestrator/config.json\"",
+          "  printf '%s\\n' \"ORCHESTRATOR_HOME=$PWD/.orchestrator/runtime\" \"ORCHESTRATOR_INSTANCE_ID=healthy\" \"ORCHESTRATOR_CONFIG=$PWD/.orchestrator/config.json\" > \"$PWD/.orchestrator/.env\"",
           "  exit 0",
           "fi",
           "exit 0",
@@ -2567,14 +2567,14 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         env: {
           ...process.env,
           PATH: `${fakeBin}:${process.env.PATH ?? ""}`,
-          PAPERCLIP_WORKSPACE_BASE_CWD: baseRoot,
-          PAPERCLIP_WORKSPACE_CWD: worktreeRoot,
+          ORCHESTRATOR_WORKSPACE_BASE_CWD: baseRoot,
+          ORCHESTRATOR_WORKSPACE_CWD: worktreeRoot,
         },
       });
 
-      expect(result.stderr).toContain("Existing isolated Paperclip worktree config is stale for this host; regenerating.");
+      expect(result.stderr).toContain("Existing isolated Orchestrator worktree config is stale for this host; regenerating.");
       await expect(fs.readFile(path.join(orchestratorDir, ".env"), "utf8")).resolves.toContain(
-        `PAPERCLIP_CONFIG=${worktreeRoot}/.paperclip/config.json`,
+        `ORCHESTRATOR_CONFIG=${worktreeRoot}/.orchestrator/config.json`,
       );
       await expect(fs.readFile(path.join(orchestratorDir, "config.json"), "utf8")).resolves.toContain(worktreeRoot);
     } finally {
@@ -2643,14 +2643,14 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         env: {
           ...process.env,
           PATH: `${fakeBin}:${process.env.PATH ?? ""}`,
-          PAPERCLIP_WORKSPACE_BASE_CWD: baseRoot,
-          PAPERCLIP_WORKSPACE_CWD: worktreeRoot,
+          ORCHESTRATOR_WORKSPACE_BASE_CWD: baseRoot,
+          ORCHESTRATOR_WORKSPACE_CWD: worktreeRoot,
         },
       });
 
       expect(result.stderr).toContain("retrying install without --frozen-lockfile");
       await expect(fs.readFile(path.join(worktreeRoot, "node_modules", ".retry-success"), "utf8")).resolves.toBe("");
-      await expect(fs.readFile(path.join(worktreeRoot, ".paperclip", "config.json"), "utf8")).resolves.toContain(
+      await expect(fs.readFile(path.join(worktreeRoot, ".orchestrator", "config.json"), "utf8")).resolves.toContain(
         "\"database\"",
       );
     } finally {
@@ -2822,7 +2822,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
-        "printf '%s\\n' \"$PAPERCLIP_WORKSPACE_BRANCH\" > .paperclip-restored-branch",
+        "printf '%s\\n' \"$ORCHESTRATOR_WORKSPACE_BRANCH\" > .orchestrator-restored-branch",
       ].join("\n"),
       "utf8",
     );
@@ -2905,7 +2905,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     expect(restored).not.toBeNull();
     expect(restored?.cwd).toBe(initial.cwd);
     await expect(fs.readFile(path.join(initial.cwd, "feature.txt"), "utf8")).resolves.toBe("persisted\n");
-    await expect(fs.readFile(path.join(initial.cwd, ".paperclip-restored-branch"), "utf8")).resolves.toBe(`${branchName}\n`);
+    await expect(fs.readFile(path.join(initial.cwd, ".orchestrator-restored-branch"), "utf8")).resolves.toBe(`${branchName}\n`);
     const actualHead = (await execFileAsync("git", ["rev-parse", "HEAD"], { cwd: initial.cwd })).stdout.trim();
     expect(actualHead).toBe(expectedHead);
   }, 15_000);
@@ -2914,8 +2914,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const repoRoot = await createTempRepo();
     const expectedBranch = "PAP-454-repair-clean-branch-mismatch";
     const actualBranch = "PAP-454-publish-head";
-    const realWorktreeRoot = path.join(repoRoot, ".paperclip", "real-worktrees");
-    const symlinkedWorktreeRoot = path.join(repoRoot, ".paperclip", "worktrees");
+    const realWorktreeRoot = path.join(repoRoot, ".orchestrator", "real-worktrees");
+    const symlinkedWorktreeRoot = path.join(repoRoot, ".orchestrator", "worktrees");
     const realWorktreePath = path.join(realWorktreeRoot, expectedBranch);
     const worktreePath = path.join(symlinkedWorktreeRoot, expectedBranch);
     await fs.mkdir(realWorktreeRoot, { recursive: true });
@@ -2982,7 +2982,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
   it("reattaches a clean forward detached HEAD to the recorded persisted git worktree branch", async () => {
     const repoRoot = await createTempRepo();
     const branchName = "PAP-454-reattach-detached-head";
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", branchName);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", branchName]);
     await runGit(repoRoot, ["worktree", "add", worktreePath, branchName]);
@@ -3038,7 +3038,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const repoRoot = await createTempRepo();
     const expectedBranch = "PAP-455-reject-dirty-branch-mismatch";
     const actualBranch = "PAP-455-publish-head";
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", expectedBranch]);
     await runGit(repoRoot, ["worktree", "add", "-b", actualBranch, worktreePath, "HEAD"]);
@@ -3111,7 +3111,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
   it("routes non-reusable persisted git worktrees through workspace validation recovery", async () => {
     const repoRoot = await createTempRepo();
     const expectedBranch = "PAP-455-not-registered-worktree";
-    const detachedWorktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+    const detachedWorktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
     await fs.mkdir(path.dirname(detachedWorktreePath), { recursive: true });
     await execFileAsync("git", ["clone", repoRoot, detachedWorktreePath]);
     await runGit(detachedWorktreePath, ["checkout", "-B", expectedBranch]);
@@ -3242,7 +3242,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const repoRoot = await createTempRepo();
     const expectedBranch = "PAP-457-recorded-work";
     const actualBranch = "PAP-457-sibling-work";
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", expectedBranch]);
@@ -3324,7 +3324,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const repoRoot = await createTempRepo();
     const expectedBranch = "PAP-458-deleted-recorded-branch";
     const actualBranch = "PAP-458-actual-work";
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", expectedBranch]);
@@ -3406,7 +3406,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const repoRoot = await createTempRepo();
     const expectedBranch = "PAP-458-deleted-recorded-branch-flag-off";
     const actualBranch = "PAP-458-actual-work-flag-off";
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", expectedBranch]);
@@ -3478,7 +3478,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const repoRoot = await createTempRepo();
     const expectedBranch = "PAP-459-recorded-content";
     const actualBranch = "PAP-459-rewritten-content";
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await runGit(repoRoot, ["checkout", "-b", expectedBranch]);
     await fs.writeFile(path.join(repoRoot, "same-content.txt"), "same content\n", "utf8");
@@ -3508,7 +3508,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const repoRoot = await createTempRepo();
     const expectedBranch = "PAP-459-recorded-task";
     const actualBranch = "PAP-999-unrelated-task";
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await runGit(repoRoot, ["checkout", "-b", expectedBranch]);
     await fs.writeFile(path.join(repoRoot, "recorded-task.txt"), "recorded task work\n", "utf8");
@@ -3538,7 +3538,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const repoRoot = await createTempRepo();
     const expectedBranch = "PAP-459-recorded-ahead";
     const actualBranch = "PAP-459-live-behind";
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", expectedBranch]);
@@ -3608,7 +3608,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
-        "printf 'reprovisioned\\n' > .paperclip-restored-state",
+        "printf 'reprovisioned\\n' > .orchestrator-restored-state",
       ].join("\n"),
       "utf8",
     );
@@ -3644,7 +3644,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
     });
 
-    await fs.rm(path.join(initial.cwd, ".paperclip-restored-state"), { force: true });
+    await fs.rm(path.join(initial.cwd, ".orchestrator-restored-state"), { force: true });
 
     await ensurePersistedExecutionWorkspaceAvailable({
       base: {
@@ -3681,7 +3681,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
     });
 
-    await expect(fs.readFile(path.join(initial.cwd, ".paperclip-restored-state"), "utf8")).resolves.toBe("reprovisioned\n");
+    await expect(fs.readFile(path.join(initial.cwd, ".orchestrator-restored-state"), "utf8")).resolves.toBe("reprovisioned\n");
   }, 15_000);
 
   it("rejects an empty base checkout path with a clear cause", async () => {
@@ -4192,13 +4192,13 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const instanceId = deriveWorktreeInstanceId(workspace.cwd);
     const instanceRoot = path.join(worktreesDir, "instances", instanceId);
     await fs.mkdir(path.join(instanceRoot, "db"), { recursive: true });
-    await fs.mkdir(path.join(workspace.cwd, ".paperclip"), { recursive: true });
+    await fs.mkdir(path.join(workspace.cwd, ".orchestrator"), { recursive: true });
     await fs.writeFile(
-      path.join(workspace.cwd, ".paperclip", ".env"),
-      `PAPERCLIP_HOME=${JSON.stringify(worktreesDir)}\nPAPERCLIP_INSTANCE_ID=${JSON.stringify(instanceId)}\n`,
+      path.join(workspace.cwd, ".orchestrator", ".env"),
+      `ORCHESTRATOR_HOME=${JSON.stringify(worktreesDir)}\nORCHESTRATOR_INSTANCE_ID=${JSON.stringify(instanceId)}\n`,
       "utf8",
     );
-    process.env.PAPERCLIP_WORKTREES_DIR = worktreesDir;
+    process.env.ORCHESTRATOR_WORKTREES_DIR = worktreesDir;
     const canonicalInstanceRoot = await fs.realpath(instanceRoot);
 
     await cleanupExecutionWorkspaceArtifacts({
@@ -4250,15 +4250,15 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
 describe("ensureRuntimeServicesForRun", () => {
   function configureRuntimeProvisionTestHome(workspaceRoot: string, suffix: string) {
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    process.env.PAPERCLIP_HOME = workspaceRoot;
-    process.env.PAPERCLIP_INSTANCE_ID = `${suffix}-${randomUUID()}`;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    process.env.ORCHESTRATOR_HOME = workspaceRoot;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `${suffix}-${randomUUID()}`;
     return () => {
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
     };
   }
 
@@ -4442,7 +4442,7 @@ describe("ensureRuntimeServicesForRun", () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-workspace-seed-operation-"));
     const restoreOrchestratorEnv = configureRuntimeProvisionTestHome(workspaceRoot, "workspace-seed-operation");
     const scriptsDir = path.join(workspaceRoot, "scripts");
-    const markerDir = path.join(workspaceRoot, ".paperclip");
+    const markerDir = path.join(workspaceRoot, ".orchestrator");
     await fs.mkdir(scriptsDir, { recursive: true });
     await fs.mkdir(markerDir, { recursive: true });
     await fs.writeFile(path.join(markerDir, "seed-pending"), "{}\n", "utf8");
@@ -4451,7 +4451,7 @@ describe("ensureRuntimeServicesForRun", () => {
       [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
-        `printf '%s\\n' '${JSON.stringify({ version: 2, state: "failed", phase: "source_validation" })}' > .paperclip/seed-manifest.json`,
+        `printf '%s\\n' '${JSON.stringify({ version: 2, state: "failed", phase: "source_validation" })}' > .orchestrator/seed-manifest.json`,
       ].join("\n"),
       "utf8",
     );
@@ -4627,7 +4627,7 @@ describe("ensureRuntimeServicesForRun", () => {
       + "http.createServer((req,res)=>{"
       + "if(req.url==='/api/health'){res.setHeader('content-type','application/json');"
       + "res.end(JSON.stringify({status:'ok'}));return;}"
-      + "res.end(process.env.PAPERCLIP_UI_DEV_MIDDLEWARE||'missing');"
+      + "res.end(process.env.ORCHESTRATOR_UI_DEV_MIDDLEWARE||'missing');"
       + "}).listen(Number(process.env.PORT),'127.0.0.1');";
 
     try {
@@ -4639,7 +4639,7 @@ describe("ensureRuntimeServicesForRun", () => {
         config: {
           workspaceRuntime: {
             services: [{
-              name: "paperclip-dev",
+              name: "orchestrator-dev",
               command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify(serviceScript)}`,
               port: { type: "auto" },
               readiness: {
@@ -4700,7 +4700,7 @@ describe("ensureRuntimeServicesForRun", () => {
       workspaceRuntime: {
         services: [
           {
-            name: "paperclip-dev",
+            name: "orchestrator-dev",
             command: `${JSON.stringify(process.execPath)} -e ${JSON.stringify(serviceScript)}`,
             port: { type: "auto" },
             readiness: {
@@ -4762,7 +4762,7 @@ describe("ensureRuntimeServicesForRun", () => {
   it("requires Orchestrator dev runtime services to pass /api/health readiness", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-health-"));
     const workspace = buildWorkspace(workspaceRoot);
-    const runId = "run-paperclip-health";
+    const runId = "run-orchestrator-health";
     const serviceCommand =
       "node -e \"const http=require('node:http'); http.createServer((req,res)=>{ if (req.url==='/api/health') { res.statusCode=503; res.end('database_unreachable'); return; } res.end('ok'); }).listen(Number(process.env.PORT), '127.0.0.1')\"";
 
@@ -4781,7 +4781,7 @@ describe("ensureRuntimeServicesForRun", () => {
             workspaceRuntime: {
               services: [
                 {
-                  name: "paperclip-dev",
+                  name: "orchestrator-dev",
                   command: serviceCommand,
                   cwd: ".",
                   port: { type: "auto" },
@@ -4826,7 +4826,7 @@ describe("ensureRuntimeServicesForRun", () => {
       workspace,
       executionWorkspaceId: "execution-workspace-health",
       config: { workspaceRuntime: { services: [{
-        name: "paperclip-dev",
+        name: "orchestrator-dev",
         command: serviceCommand,
         cwd: ".",
         port: { type: "auto" as const },
@@ -4871,7 +4871,7 @@ describe("ensureRuntimeServicesForRun", () => {
       workspace,
       executionWorkspaceId: "execution-workspace-transient-health",
       config: { workspaceRuntime: { services: [{
-        name: "paperclip-dev",
+        name: "orchestrator-dev",
         command: serviceCommand,
         cwd: ".",
         port: { type: "auto" as const },
@@ -4902,7 +4902,7 @@ describe("ensureRuntimeServicesForRun", () => {
   it("rejects an unreachable exposed origin even when readiness uses a local probe", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-explicit-readiness-"));
     const workspace = buildWorkspace(workspaceRoot);
-    const runId = "run-paperclip-explicit-readiness";
+    const runId = "run-orchestrator-explicit-readiness";
     const serviceCommand =
       "node -e \"const http=require('node:http'); http.createServer((req,res)=>{ if (req.url==='/api/health') { res.end('ok'); return; } res.statusCode=404; res.end('not found'); }).listen(Number(process.env.PORT), '127.0.0.1')\"";
 
@@ -4920,7 +4920,7 @@ describe("ensureRuntimeServicesForRun", () => {
           workspaceRuntime: {
             services: [
               {
-                name: "paperclip-dev",
+                name: "orchestrator-dev",
                 command: serviceCommand,
                 cwd: ".",
                 port: { type: "auto" },
@@ -4932,7 +4932,7 @@ describe("ensureRuntimeServicesForRun", () => {
                 },
                 expose: {
                   type: "url",
-                  urlTemplate: "http://not-a-real-paperclip-host.invalid:{{port}}",
+                  urlTemplate: "http://not-a-real-orchestrator-host.invalid:{{port}}",
                 },
                 lifecycle: "shared",
                 stopPolicy: {
@@ -4943,7 +4943,7 @@ describe("ensureRuntimeServicesForRun", () => {
           },
         },
         adapterEnv: {},
-      })).rejects.toThrow(/internal-only or non-resolvable.*Configure PAPERCLIP_PUBLIC_URL or BETTER_AUTH_URL/);
+      })).rejects.toThrow(/internal-only or non-resolvable.*Configure ORCHESTRATOR_PUBLIC_URL or BETTER_AUTH_URL/);
     } finally {
       await releaseRuntimeServicesForRun(runId);
     }
@@ -5050,7 +5050,7 @@ describe("ensureRuntimeServicesForRun", () => {
 
   it("does not reuse project-scoped shared services across different workspace launch contexts", async () => {
     const primaryWorkspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-primary-"));
-    const worktreeWorkspaceRoot = path.join(primaryWorkspaceRoot, ".paperclip", "worktrees", "PAP-874-chat-speed-issues");
+    const worktreeWorkspaceRoot = path.join(primaryWorkspaceRoot, ".orchestrator", "worktrees", "PAP-874-chat-speed-issues");
     await fs.mkdir(worktreeWorkspaceRoot, { recursive: true });
 
     const primaryWorkspace = buildWorkspace(primaryWorkspaceRoot);
@@ -5065,16 +5065,16 @@ describe("ensureRuntimeServicesForRun", () => {
     // A Orchestrator dev runtime must answer `/api/health` semantically before it may
     // be published, so the fake serves the same shape a real one does.
     const serviceCommand =
-      "node -e \"require('node:http').createServer((req,res)=>{if(req.url==='/api/health'){res.setHeader('content-type','application/json');res.end(JSON.stringify({status:'ok'}));return;}res.end(process.env.PAPERCLIP_HOME)}).listen(Number(process.env.PORT), '127.0.0.1')\"";
+      "node -e \"require('node:http').createServer((req,res)=>{if(req.url==='/api/health'){res.setHeader('content-type','application/json');res.end(JSON.stringify({status:'ok'}));return;}res.end(process.env.ORCHESTRATOR_HOME)}).listen(Number(process.env.PORT), '127.0.0.1')\"";
     const config = {
       workspaceRuntime: {
         services: [
           {
-            name: "paperclip-dev",
+            name: "orchestrator-dev",
             command: serviceCommand,
             cwd: ".",
             env: {
-              PAPERCLIP_HOME: "{{workspace.cwd}}/.paperclip/runtime-services",
+              ORCHESTRATOR_HOME: "{{workspace.cwd}}/.orchestrator/runtime-services",
             },
             port: { type: "auto" },
             readiness: {
@@ -5139,10 +5139,10 @@ describe("ensureRuntimeServicesForRun", () => {
     expect(executionServices[0]?.url).not.toBe(primaryServices[0]?.url);
 
     const primaryResponse = await fetch(primaryServices[0]!.url!);
-    expect(await primaryResponse.text()).toBe(path.join(primaryWorkspaceRoot, ".paperclip", "runtime-services"));
+    expect(await primaryResponse.text()).toBe(path.join(primaryWorkspaceRoot, ".orchestrator", "runtime-services"));
 
     const executionResponse = await fetch(executionServices[0]!.url!);
-    expect(await executionResponse.text()).toBe(path.join(worktreeWorkspaceRoot, ".paperclip", "runtime-services"));
+    expect(await executionResponse.text()).toBe(path.join(worktreeWorkspaceRoot, ".orchestrator", "runtime-services"));
   });
 
   it("does not leak parent Orchestrator instance env into runtime service commands", async () => {
@@ -5155,9 +5155,9 @@ describe("ensureRuntimeServicesForRun", () => {
         [
           "const fs = require('node:fs');",
           `fs.writeFileSync(${JSON.stringify(envCapturePath)}, JSON.stringify({`,
-          "paperclipConfig: process.env.PAPERCLIP_CONFIG ?? null,",
-          "paperclipHome: process.env.PAPERCLIP_HOME ?? null,",
-          "paperclipInstanceId: process.env.PAPERCLIP_INSTANCE_ID ?? null,",
+          "orchestratorConfig: process.env.ORCHESTRATOR_CONFIG ?? null,",
+          "orchestratorHome: process.env.ORCHESTRATOR_HOME ?? null,",
+          "orchestratorInstanceId: process.env.ORCHESTRATOR_INSTANCE_ID ?? null,",
           "databaseUrl: process.env.DATABASE_URL ?? null,",
           "customEnv: process.env.RUNTIME_CUSTOM_ENV ?? null,",
           "port: process.env.PORT ?? null,",
@@ -5167,10 +5167,10 @@ describe("ensureRuntimeServicesForRun", () => {
       ),
     ].join(" ");
 
-    process.env.PAPERCLIP_CONFIG = "/tmp/base-paperclip-config.json";
-    process.env.PAPERCLIP_HOME = "/tmp/base-paperclip-home";
-    process.env.PAPERCLIP_INSTANCE_ID = "base-instance";
-    process.env.DATABASE_URL = "postgres://shared-db.example.com/paperclip";
+    process.env.ORCHESTRATOR_CONFIG = "/tmp/base-orchestrator-config.json";
+    process.env.ORCHESTRATOR_HOME = "/tmp/base-orchestrator-home";
+    process.env.ORCHESTRATOR_INSTANCE_ID = "base-instance";
+    process.env.DATABASE_URL = "postgres://shared-db.example.com/orchestrator";
 
     const runId = "run-env";
     leasedRunIds.add(runId);
@@ -5214,9 +5214,9 @@ describe("ensureRuntimeServicesForRun", () => {
 
     expect(services).toHaveLength(1);
     const captured = JSON.parse(await fs.readFile(envCapturePath, "utf8")) as Record<string, string | null>;
-    expect(captured.paperclipConfig).toBeNull();
-    expect(captured.paperclipHome).toBeNull();
-    expect(captured.paperclipInstanceId).toBeNull();
+    expect(captured.orchestratorConfig).toBeNull();
+    expect(captured.orchestratorHome).toBeNull();
+    expect(captured.orchestratorInstanceId).toBeNull();
     expect(captured.databaseUrl).toBeNull();
     expect(captured.customEnv).toBe("from-adapter");
     expect(captured.port).toMatch(/^\d+$/);
@@ -5734,7 +5734,7 @@ describe("readLocalServicePortOwner", () => {
   it("preserves newlines and trailing whitespace from Darwin lsof cwd output", async () => {
     const fakeBin = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-lsof-tools-"));
     const previousPath = process.env.PATH;
-    const reportedCwd = path.join(os.tmpdir(), "paperclip-runtime-line\nbreak ");
+    const reportedCwd = path.join(os.tmpdir(), "orchestrator-runtime-line\nbreak ");
     const output = `p${process.pid}\0fcwd\0n${reportedCwd}\0\n`;
     await fs.writeFile(
       path.join(fakeBin, "lsof"),
@@ -5783,8 +5783,8 @@ describe("readLocalServicePortOwner", () => {
     const port = typeof address === "object" && address ? address.port : null;
     const serviceKey = `unsupported-cwd-${randomUUID()}`;
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `unsupported-cwd-${randomUUID()}`;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `unsupported-cwd-${randomUUID()}`;
     expect(port).toBeTypeOf("number");
 
     try {
@@ -5844,8 +5844,8 @@ describe("readLocalServicePortOwner", () => {
     const targetWorkspace = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-target-"));
     const ownerWorkspace = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-owner-"));
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `cross-workspace-${randomUUID()}`;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `cross-workspace-${randomUUID()}`;
     const serviceKey = `cross-workspace-${randomUUID()}`;
     const child = spawn(
       process.execPath,
@@ -5936,8 +5936,8 @@ describe("readLocalServicePortOwner", () => {
 
     const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-adopt-"));
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `adopt-port-owner-${randomUUID()}`;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `adopt-port-owner-${randomUUID()}`;
     const serviceKey = `adopt-port-owner-${randomUUID()}`;
     // Detach, because managed runtime services also start detached
     // (`detached: process.platform !== "win32"`). An attached child shares the
@@ -5995,8 +5995,8 @@ describe("readLocalServicePortOwner", () => {
     const lookalike = `${workspace} `;
     await fs.mkdir(lookalike, { recursive: true });
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `adopt-whitespace-${randomUUID()}`;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `adopt-whitespace-${randomUUID()}`;
     const serviceKey = `adopt-whitespace-${randomUUID()}`;
     const child = spawn(
       process.execPath,
@@ -6066,7 +6066,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
     actualBranch: string;
   }) {
     const repoRoot = await createTempRepo();
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", input.expectedBranch);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", input.expectedBranch);
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", input.expectedBranch]);
     await runGit(repoRoot, ["worktree", "add", "-b", input.actualBranch, worktreePath, input.expectedBranch]);
@@ -6095,7 +6095,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `Q${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -6113,7 +6113,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
     await db.insert(projects).values({
       id: projectId,
       companyId,
-      name: "Paperclip App",
+      name: "Orchestrator App",
       status: "in_progress",
     });
     await db.insert(projectWorkspaces).values({
@@ -6212,8 +6212,8 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
         strategyType: "git_worktree",
         name: input.actualBranch,
         status: "active",
-        cwd: path.join(input.repoRoot, ".paperclip", "claimants", claimantWorkspaceId),
-        providerRef: path.join(input.repoRoot, ".paperclip", "claimants", claimantWorkspaceId),
+        cwd: path.join(input.repoRoot, ".orchestrator", "claimants", claimantWorkspaceId),
+        providerRef: path.join(input.repoRoot, ".orchestrator", "claimants", claimantWorkspaceId),
         baseRef: "HEAD",
         branchName: input.actualBranch,
         providerType: "git_worktree",
@@ -6327,7 +6327,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
     const warning = restored?.warnings.find((entry) => entry.includes("dirty worktree state was quarantined"));
     expect(warning).toBeTruthy();
     const rescueBranch = warning?.match(/"([^"]+)"/)?.[1] ?? "";
-    expect(rescueBranch).toMatch(/^paperclip\/rescue\/PAP-455\/\d{8}T\d{6}Z$/);
+    expect(rescueBranch).toMatch(/^orchestrator\/rescue\/PAP-455\/\d{8}T\d{6}Z$/);
     const rescueCommitSha = await readGit(repoRoot, ["rev-parse", rescueBranch]);
     await expect(readGit(worktreePath, ["branch", "--show-current"])).resolves.toBe(expectedBranch);
     await expect(readGit(worktreePath, ["status", "--porcelain", "--untracked-files=all"])).resolves.toBe("");
@@ -6386,7 +6386,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
   it("quarantines a worktree wedged mid-rebase and clears the interrupted rebase state", async () => {
     const expectedBranch = "PAP-456-recorded";
     const repoRoot = await createTempRepo("master");
-    const worktreePath = path.join(repoRoot, ".paperclip", "worktrees", expectedBranch);
+    const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", expectedBranch]);
     await runGit(repoRoot, ["worktree", "add", worktreePath, expectedBranch]);
@@ -6423,7 +6423,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
     const warning = restored?.warnings.find((entry) => entry.includes("dirty worktree state was quarantined"));
     expect(warning).toContain("An interrupted git rebase was also cleared");
     const rescueBranch = warning?.match(/"([^"]+)"/)?.[1] ?? "";
-    expect(rescueBranch).toMatch(/^paperclip\/rescue\/PAP-456\/\d{8}T\d{6}Z$/);
+    expect(rescueBranch).toMatch(/^orchestrator\/rescue\/PAP-456\/\d{8}T\d{6}Z$/);
 
     await expect(readGit(worktreePath, ["branch", "--show-current"])).resolves.toBe(expectedBranch);
     await expect(readGit(worktreePath, ["status", "--porcelain", "--untracked-files=all"])).resolves.toBe("");
@@ -6549,10 +6549,10 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
       issueId: ids.sourceIssueId,
       scopeType: "execution_workspace",
       scopeId: ids.sourceWorkspaceId,
-      serviceName: "paperclip-dev",
+      serviceName: "orchestrator-dev",
       status: "running",
       lifecycle: "shared",
-      reuseKey: `execution_workspace:${ids.sourceWorkspaceId}:paperclip-dev`,
+      reuseKey: `execution_workspace:${ids.sourceWorkspaceId}:orchestrator-dev`,
       command: "pnpm dev",
       cwd: worktreePath,
       port: 49195,
@@ -6593,7 +6593,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
     await expect(readGit(repoRoot, [
       "for-each-ref",
       "--format=%(refname:short)",
-      "refs/heads/paperclip/rescue",
+      "refs/heads/orchestrator/rescue",
     ])).resolves.toBe("");
   }, 20_000);
 
@@ -6716,10 +6716,10 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
   it("persists provisioning before starting and excludes provision time from readiness timeout", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-slow-control-"));
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-control-home-"));
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `runtime-control-${randomUUID()}`;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `runtime-control-${randomUUID()}`;
 
     const companyId = randomUUID();
     const projectId = randomUUID();
@@ -6747,7 +6747,7 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -6930,10 +6930,10 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
         workspaceCwd: workspaceRoot,
       });
       await fs.rm(orchestratorHome, { recursive: true, force: true });
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
     }
   }, 15_000);
 
@@ -7061,15 +7061,15 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
 
   async function createRuntimeHome() {
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-port-home-"));
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `runtime-ports-${randomUUID()}`;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `runtime-ports-${randomUUID()}`;
     return async () => {
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
       await fs.rm(orchestratorHome, { recursive: true, force: true });
     };
   }
@@ -7088,9 +7088,9 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
     return {
       workspaceRuntime: {
         services: [{
-          name: "paperclip-dev",
+          name: "orchestrator-dev",
           command,
-          env: { PAPERCLIP_PUBLIC_URL: "http://127.0.0.1:3100" },
+          env: { ORCHESTRATOR_PUBLIC_URL: "http://127.0.0.1:3100" },
           port: { type: "fixed", value: 45_439, envKey: "PORT" },
           readiness: {
             type: "http",
@@ -7102,7 +7102,7 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
             type: "tailscale_https",
             hostname: "auto",
             publicPort: "same",
-            includePaperclipViteHmr: true,
+            includeOrchestratorViteHmr: true,
             failurePolicy: "fail_closed",
           },
           lifecycle: "shared",
@@ -7788,8 +7788,8 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
   it("restores desired services when one row is stopped and a live registered service has no row", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-desired-reconcile-"));
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `runtime-desired-reconcile-${randomUUID()}`;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `runtime-desired-reconcile-${randomUUID()}`;
 
     const reservePorts = async () => {
       const probes = [net.createServer(), net.createServer()];
@@ -7865,7 +7865,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -7905,7 +7905,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       },
     });
 
-    const actor = { id: null, name: "Paperclip", companyId };
+    const actor = { id: null, name: "Orchestrator", companyId };
     const workspace = {
       ...buildWorkspace(workspaceRoot),
       projectId,
@@ -7977,11 +7977,11 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
     // — and must never keep its HTTP URL as a healthy fallback.
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-https-backfill-"));
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    const previousHttpsMode = process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `runtime-https-backfill-${randomUUID()}`;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousOrchestratorInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    const previousHttpsMode = process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `runtime-https-backfill-${randomUUID()}`;
 
     const reservePort = async () => {
       for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -8013,9 +8013,9 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
     const workspaceRuntime = {
       services: [
         {
-          name: "paperclip-dev",
+          name: "orchestrator-dev",
           command,
-          env: { PAPERCLIP_PUBLIC_URL: "http://127.0.0.1:3100" },
+          env: { ORCHESTRATOR_PUBLIC_URL: "http://127.0.0.1:3100" },
           port: legacyPort,
           // The pre-feature block: backend URL only, no exposure declaration.
           expose: { type: "url", urlTemplate: "http://127.0.0.1:{{port}}" },
@@ -8029,7 +8029,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -8056,7 +8056,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       },
     });
 
-    const actor = { id: null, name: "Paperclip", companyId };
+    const actor = { id: null, name: "Orchestrator", companyId };
     const workspace = {
       ...buildWorkspace(workspaceRoot),
       projectId,
@@ -8108,7 +8108,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
     try {
       // ---- Before: the workspace as it exists today, on plain HTTP. ----
-      process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS = "off";
+      process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS = "off";
       const before = await startRuntimeServicesForWorkspaceControl({
         db,
         actor,
@@ -8129,7 +8129,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
       // ---- Deploy: the feature turns on and Orchestrator restarts. ----
       await resetRuntimeServicesForTests();
-      delete process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS;
+      delete process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS;
       installExposureDeps();
 
       const result = await reconcilePersistedRuntimeServicesOnStartup(db);
@@ -8175,20 +8175,20 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       await resetRuntimeServicesForTests();
       await fs.rm(orchestratorHome, { recursive: true, force: true });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
-      if (previousHttpsMode === undefined) delete process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS;
-      else process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS = previousHttpsMode;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousOrchestratorInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousOrchestratorInstanceId;
+      if (previousHttpsMode === undefined) delete process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS;
+      else process.env.ORCHESTRATOR_MANAGED_RUNTIME_HTTPS = previousHttpsMode;
     }
   }, 40_000);
 
   it("re-adopts a request-logging service on the same auto port after supervisor stdio closes", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-reconcile-"));
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `runtime-reconcile-${randomUUID()}`;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `runtime-reconcile-${randomUUID()}`;
 
     const companyId = randomUUID();
     const agentId = randomUUID();
@@ -8196,7 +8196,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -8309,10 +8309,10 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
   it("re-adopts a live service whose shell command differs from the surviving process argv", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-pnpm-reconcile-"));
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-    const previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `runtime-pnpm-reconcile-${randomUUID()}`;
+    const previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+    const previousInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `runtime-pnpm-reconcile-${randomUUID()}`;
 
     // Reserve a port outside the runtime exposure app-port range (42000-42999).
     // The reconciler stores this port on the row. A port inside that range makes
@@ -8403,7 +8403,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
       await db.insert(companies).values({
         id: companyId,
-        name: "Paperclip",
+        name: "Orchestrator",
         issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
         requireBoardApprovalForNewAgents: false,
       });
@@ -8518,10 +8518,10 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
         }
       }
       await resetRuntimeServicesForTests();
-      if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-      if (previousInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousInstanceId;
+      if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+      if (previousInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousInstanceId;
       await fs.rm(orchestratorHome, { recursive: true, force: true });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
     }
@@ -8530,8 +8530,8 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
   it("does not reuse a stopped auto-port service port while another process owns it", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-unhealthy-adopt-"));
     const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = orchestratorHome;
-    process.env.PAPERCLIP_INSTANCE_ID = `runtime-unhealthy-adopt-${randomUUID()}`;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = `runtime-unhealthy-adopt-${randomUUID()}`;
 
     const portProbe = net.createServer();
     await new Promise<void>((resolve) => portProbe.listen(0, "127.0.0.1", resolve));
@@ -8560,7 +8560,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
         stableStringifyForTest({
           scopeType,
           scopeId,
-          serviceName: "paperclip-dev",
+          serviceName: "orchestrator-dev",
           command: serviceCommand,
           cwd: workspaceRoot,
           port: null,
@@ -8598,7 +8598,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
       await db.insert(companies).values({
         id: companyId,
-        name: "Paperclip",
+        name: "Orchestrator",
         issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
         requireBoardApprovalForNewAgents: false,
       });
@@ -8650,7 +8650,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
         issueId: null,
         scopeType,
         scopeId,
-        serviceName: "paperclip-dev",
+        serviceName: "orchestrator-dev",
         status: "stopped",
         lifecycle: "shared",
         reuseKey,
@@ -8689,7 +8689,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
           workspaceRuntime: {
             services: [
               {
-                name: "paperclip-dev",
+                name: "orchestrator-dev",
                 command: serviceCommand,
                 cwd: ".",
                 port: { type: "auto" },
@@ -8760,7 +8760,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -8776,7 +8776,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       projectId,
       name: "Primary",
       sourceType: "local_path",
-      cwd: "/tmp/paperclip-primary",
+      cwd: "/tmp/orchestrator-primary",
       isPrimary: true,
     });
     await db.insert(workspaceRuntimeServices).values({
@@ -8788,12 +8788,12 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       issueId: null,
       scopeType: "project_workspace",
       scopeId: projectWorkspaceId,
-      serviceName: "paperclip-dev",
+      serviceName: "orchestrator-dev",
       status: "running",
       lifecycle: "shared",
-      reuseKey: `project_workspace:${projectWorkspaceId}:paperclip-dev`,
+      reuseKey: `project_workspace:${projectWorkspaceId}:orchestrator-dev`,
       command: "pnpm dev",
-      cwd: "/tmp/paperclip-primary",
+      cwd: "/tmp/orchestrator-primary",
       port: 49195,
       url: "http://127.0.0.1:49195",
       provider: "local_process",
@@ -8810,9 +8810,9 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
     });
     await writeLocalServiceRegistryRecord({
       version: 1,
-      serviceKey: "workspace-runtime-paperclip-dev-stale",
+      serviceKey: "workspace-runtime-orchestrator-dev-stale",
       profileKind: "workspace-runtime",
-      serviceName: "paperclip-dev",
+      serviceName: "orchestrator-dev",
       command: "pnpm dev",
       cwd: process.cwd(),
       envFingerprint: "fingerprint",
@@ -8822,7 +8822,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       processGroupId: process.pid,
       provider: "local_process",
       runtimeServiceId,
-      reuseKey: `project_workspace:${projectWorkspaceId}:paperclip-dev`,
+      reuseKey: `project_workspace:${projectWorkspaceId}:orchestrator-dev`,
       startedAt: startedAt.toISOString(),
       lastSeenAt: updatedAt.toISOString(),
       metadata: null,
@@ -8849,11 +8849,11 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
     const projectWorkspaceId = randomUUID();
     const executionWorkspaceId = randomUUID();
     const cwd = process.cwd();
-    const reuseKey = `project_workspace:${projectWorkspaceId}:paperclip-dev`;
+    const reuseKey = `project_workspace:${projectWorkspaceId}:orchestrator-dev`;
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -8894,7 +8894,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       issueId: null,
       scopeType: "project_workspace",
       scopeId: projectWorkspaceId,
-      serviceName: "paperclip-dev",
+      serviceName: "orchestrator-dev",
       status: "stopped",
       lifecycle: "shared",
       reuseKey,
@@ -8916,9 +8916,9 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
     });
     await writeLocalServiceRegistryRecord({
       version: 1,
-      serviceKey: "workspace-runtime-paperclip-dev-live-stopped",
+      serviceKey: "workspace-runtime-orchestrator-dev-live-stopped",
       profileKind: "workspace-runtime",
-      serviceName: "paperclip-dev",
+      serviceName: "orchestrator-dev",
       command: "node",
       cwd,
       envFingerprint: reuseKey,
@@ -8958,7 +8958,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -9078,7 +9078,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -9130,7 +9130,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
           {
             name: "web",
             command: serviceCommand,
-            env: { PAPERCLIP_TEST_RUNTIME_FLAG: flag },
+            env: { ORCHESTRATOR_TEST_RUNTIME_FLAG: flag },
             port: { type: "auto" },
             readiness: {
               type: "http",
@@ -9203,7 +9203,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -9860,7 +9860,7 @@ describe("realizeExecutionWorkspace with an exact existing branch", () => {
     expect(workspace.created).toBe(true);
     expect(workspace.branchCreatedByRuntime).toBe(false);
     expect(workspace.cwd).not.toBe(repoRoot);
-    expect(workspace.cwd).toContain(path.join(".paperclip", "worktrees"));
+    expect(workspace.cwd).toContain(path.join(".orchestrator", "worktrees"));
     expect(await readGit(workspace.cwd, ["branch", "--show-current"])).toBe("feature/preexisting-work");
     expect(await readGit(workspace.cwd, ["rev-parse", "HEAD"])).toBe(branchTip);
     expect(await readGit(repoRoot, ["rev-parse", "feature/preexisting-work"])).toBe(branchTip);
@@ -9916,14 +9916,14 @@ describe("realizeExecutionWorkspace with an exact existing branch", () => {
 
     expect(await readGit(repoRoot, ["branch", "--list", "feature/never-created"])).toBe("");
     expect(
-      existsSync(path.join(repoRoot, ".paperclip", "worktrees", "feature", "never-created")),
+      existsSync(path.join(repoRoot, ".orchestrator", "worktrees", "feature", "never-created")),
     ).toBe(false);
   });
 
   it("fails closed instead of reconciling when the managed worktree path holds another branch", async () => {
     const repoRoot = await createTempRepo();
     const branchTip = await createBranchWithCommit(repoRoot, "feature/pinned", "pinned.txt");
-    const managedPath = path.join(repoRoot, ".paperclip", "worktrees", "feature/pinned");
+    const managedPath = path.join(repoRoot, ".orchestrator", "worktrees", "feature/pinned");
     await runGit(repoRoot, ["worktree", "add", "-b", "stale-occupant", managedPath]);
 
     await expect(realizeExistingBranch(repoRoot, "feature/pinned")).rejects.toMatchObject({

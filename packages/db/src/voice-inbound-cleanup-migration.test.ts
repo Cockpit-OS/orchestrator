@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { applyPendingMigrations } from "./client.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./test-embedded-postgres.js";
 
-const external = process.env.PAPERCLIP_MIGRATION_TEST_DATABASE_URL;
+const external = process.env.ORCHESTRATOR_MIGRATION_TEST_DATABASE_URL;
 if (external && !new URL(external).pathname.endsWith("_test")) throw new Error("Migration test URL must name a test database");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const migrationFile = "0396_tan_paladin.sql";

@@ -8,7 +8,7 @@ import { verifyKimiInstallation } from "./kimi-installation.js";
 import { KimiMetadataProbeError, probeKimiModels, type KimiMetadataProbeErrorCode } from "./kimi-models.js";
 import { resolveQualifiedAcpxProfile, QUALIFIED_ACPX_PROFILES } from "./qualified-profiles.js";
 
-const SCHEMA = "paperclip.kimi.metadata.v1";
+const SCHEMA = "orchestrator.kimi.metadata.v1";
 const providerCodes = ["KIMI_AUTH_REQUIRED", "KIMI_AUTH_REJECTED", "KIMI_MODEL_UNAVAILABLE", "KIMI_METADATA_TIMEOUT", "KIMI_METADATA_INVALID", "KIMI_PROVIDER_ERROR"] as const;
 type FailureCode = KimiMetadataProbeErrorCode | "KIMI_INSTALLATION_INVALID" | "KIMI_REQUEST_FAILED" | "KIMI_QUALIFICATION_REQUIRED";
 export type KimiMetadataResult = {
@@ -74,7 +74,7 @@ export function kimiMetadataProbeNodeDigest(): string {
 
 export async function kimiMetadataProbeDigest(): Promise<string> {
   const url = new URL(import.meta.url);
-  const relative = /\/dist\/vendor\/paperclip-runner\/drivers\/acpx\/kimi-metadata-probe\.js$/.test(url.pathname)
+  const relative = /\/dist\/vendor\/orchestrator-runner\/drivers\/acpx\/kimi-metadata-probe\.js$/.test(url.pathname)
     ? "../../cli/kimi-metadata-probe.cjs"
     : /\/(?:src|dist)\/drivers\/acpx\/kimi-metadata-probe\.(?:ts|js)$/.test(url.pathname)
       ? "../../../dist/cli/kimi-metadata-probe.cjs" : null;

@@ -49,7 +49,7 @@ it("spawns a real Node ACP agent with per-session env on this platform", async (
       mode: "oneshot",
       stateDir,
       cwd: repoRoot,
-      env: { PAPERCLIP_ACPX_SPAWN_SMOKE: "spawn-ok" },
+      env: { ORCHESTRATOR_ACPX_SPAWN_SMOKE: "spawn-ok" },
     },
     context: {},
     onLog: async (_stream: string, text: string) => logs.push(text),
@@ -64,7 +64,7 @@ it("spawns a real Node ACP agent with per-session env on this platform", async (
     "utf8",
   );
   expect(stderr).toContain("nes/close");
-  expect(stderr).toContain("paperclip-acp-echo-agent started");
+  expect(stderr).toContain("orchestrator-acp-echo-agent started");
 });
 
 it("retains a typed ACP failure as diagnostics without making it assistant output", async () => {
@@ -86,7 +86,7 @@ it("retains a typed ACP failure as diagnostics without making it assistant outpu
       mode: "oneshot",
       stateDir: path.join(root, "state"),
       cwd: repoRoot,
-      env: { PAPERCLIP_ACPX_TYPED_FAILURE_FILE: await writeFailureFile(root, providerText) },
+      env: { ORCHESTRATOR_ACPX_TYPED_FAILURE_FILE: await writeFailureFile(root, providerText) },
     },
     context: {},
     onLog: async (_stream: string, text: string) => logs.push(text),
@@ -122,7 +122,7 @@ it("fails closed on a typed ACP session failure in persistent mode", async () =>
       warmHandleIdleMs: 0,
       stateDir: path.join(root, "state"),
       cwd: repoRoot,
-      env: { PAPERCLIP_ACPX_TYPED_FAILURE_FILE: await writeFailureFile(root, providerText) },
+      env: { ORCHESTRATOR_ACPX_TYPED_FAILURE_FILE: await writeFailureFile(root, providerText) },
     },
     context: {},
     onLog: async (_stream: string, text: string) => logs.push(text),
@@ -157,7 +157,7 @@ it("preserves ordinary assistant text even when it resembles a provider error", 
       mode: "oneshot",
       stateDir: path.join(root, "state"),
       cwd: repoRoot,
-      env: { PAPERCLIP_ACPX_SPAWN_SMOKE: answer },
+      env: { ORCHESTRATOR_ACPX_SPAWN_SMOKE: answer },
     },
     context: {},
     onLog: async () => {},
@@ -190,8 +190,8 @@ it("keeps a typed retry warning nonfatal when the turn produces an answer", asyn
       stateDir: path.join(root, "state"),
       cwd: repoRoot,
       env: {
-        PAPERCLIP_ACPX_TYPED_WARNING_CANARY: warningCanary,
-        PAPERCLIP_ACPX_SPAWN_SMOKE: answer,
+        ORCHESTRATOR_ACPX_TYPED_WARNING_CANARY: warningCanary,
+        ORCHESTRATOR_ACPX_SPAWN_SMOKE: answer,
       },
     },
     context: {},
@@ -214,7 +214,7 @@ it("captures the Node error shape for a host-invalid spawn cwd", async () => {
   // when it host-spawns the relay proxy with the in-sandbox `remoteCwd`.
   const missingCwd = path.join(
     os.tmpdir(),
-    "paperclip-acpx-missing-spawn-cwd",
+    "orchestrator-acpx-missing-spawn-cwd",
     "nested",
     "does-not-exist",
   );

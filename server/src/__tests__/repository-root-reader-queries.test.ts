@@ -22,7 +22,7 @@ const runIds = Array.from({ length: 64 }, () => randomUUID());
 let workspaceId: string;
 
 beforeAll(async () => {
-  vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+  vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
   database = await startEmbeddedPostgresTestDatabase("root-reader-query-");
   db = createDb(database.connectionString);
   cwd = await realpath(await mkdtemp(path.join(tmpdir(), "root-reader-query-")));

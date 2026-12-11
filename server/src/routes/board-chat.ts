@@ -23,7 +23,7 @@ function stripActionSignals(response: string): string {
  * Board Concierge Chat routes.
  *
  * Implements `POST /board/chat/stream` (mounted under `/api`): a lightweight
- * chat relay that spawns the `claude` CLI with the paperclip-board skill as
+ * chat relay that spawns the `claude` CLI with the orchestrator-board skill as
  * its system prompt and streams the response back to the web UI via
  * Server-Sent Events. The conversation is persisted to a standing
  * "Board Operations" issue so it survives reloads.
@@ -72,14 +72,14 @@ export function boardChatRoutes(
   let liveBoardChats = 0;
 
   // The board skill is read from disk once and cached. Resolves to the
-  // repo-root `skills/paperclip-board/SKILL.md` whether running from
+  // repo-root `skills/orchestrator-board/SKILL.md` whether running from
   // `server/src/routes` (tsx) or `server/dist/routes` (compiled).
   let _boardSkillCache: string | null = null;
 
   function loadBoardSkill(): string {
     if (_boardSkillCache) return _boardSkillCache;
     const here = path.dirname(fileURLToPath(import.meta.url));
-    const skillPath = path.resolve(here, "../../../skills/paperclip-board/SKILL.md");
+    const skillPath = path.resolve(here, "../../../skills/orchestrator-board/SKILL.md");
     try {
       let content = fs.readFileSync(skillPath, "utf-8");
       // Strip YAML frontmatter — the model only needs the body.
@@ -257,8 +257,8 @@ export function boardChatRoutes(
       cwd: "/tmp",
       env: {
         ...process.env,
-        PAPERCLIP_API_URL: apiUrl,
-        PAPERCLIP_COMPANY_ID: companyId,
+        ORCHESTRATOR_API_URL: apiUrl,
+        ORCHESTRATOR_COMPANY_ID: companyId,
       },
     });
 

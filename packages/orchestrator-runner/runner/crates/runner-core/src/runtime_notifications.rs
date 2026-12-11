@@ -20,8 +20,8 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 use uuid::Uuid;
 
-pub const CONTEXT_ENV: &str = "PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT";
-pub const HELPER_ENV: &str = "PAPERCLIP_RUNTIME_NOTIFICATION_HELPER";
+pub const CONTEXT_ENV: &str = "ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT";
+pub const HELPER_ENV: &str = "ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER";
 const MAX_FRAME: usize = 2048;
 const QUEUE_LIMIT: usize = 128;
 
@@ -669,7 +669,7 @@ mod tests {
     include!("runtime_notifications/tests/codex_sandbox.rs");
 
     #[test]
-    #[ignore = "requires CODEX_NOTIFICATION_SANDBOX_COMMAND and PAPERCLIP_RUNTIME_NOTIFICATION_HELPER"]
+    #[ignore = "requires CODEX_NOTIFICATION_SANDBOX_COMMAND and ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER"]
     fn publisher_crosses_real_codex_tool_boundary_without_runner_state_access() {
         use serde_json::Value;
         use std::io::{BufRead, BufReader};
@@ -694,14 +694,14 @@ mod tests {
         fs::create_dir(&workspace).unwrap();
         let home = workspace.join("home");
         fs::create_dir(&home).unwrap();
-        let profile = "paperclip-runner-workspace-only";
+        let profile = "orchestrator-runner-workspace-only";
         let mut args = vec![
             "-c".into(),
             format!("default_permissions=\"{profile}\""),
             "-c".into(),
             "shell_environment_policy.include_only=[\"PATH\",\"LANG\"]".into(),
         ];
-        for name in [profile, "paperclip-runner-workspace-read-only"] {
+        for name in [profile, "orchestrator-runner-workspace-read-only"] {
             args.extend(["-c".into(), format!("permissions.{name}.filesystem={{\":root\"=\"none\",\":minimal\"=\"read\",\":tmpdir\"=\"none\",\":workspace_roots\"={{\".\"=\"read\"}}}}"),
                 "-c".into(), format!("permissions.{name}.network.enabled=false")]);
         }
@@ -709,13 +709,13 @@ mod tests {
         let script = r#"
 [ -z "${UNRELATED_SECRET:-}" ] || exit 70
 if cat "$1" >/dev/null 2>&1; then exit 71; fi
-if /bin/sh -c ': >> "$PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT"' 2>/dev/null; then exit 72; fi
+if /bin/sh -c ': >> "$ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT"' 2>/dev/null; then exit 72; fi
 if touch "$2/probe" 2>/dev/null; then exit 75; fi
 touch "$3/probe" || exit 76
 rm "$3/probe" || exit 76
 if /bin/sh -c ': >> "$1"' ignored "$4" 2>/dev/null; then exit 77; fi
-context=$("$PAPERCLIP_RUNTIME_NOTIFICATION_HELPER" notification-context) || exit 73
-"$PAPERCLIP_RUNTIME_NOTIFICATION_HELPER" record-activity "$context" example.runtime desktop.used || exit 74
+context=$("$ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER" notification-context) || exit 73
+"$ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER" record-activity "$context" example.runtime desktop.used || exit 74
 "#;
         let mut child = Command::new(command)
             .args(args)

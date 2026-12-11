@@ -21,7 +21,7 @@ test.afterEach(async () => {
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "runner-protocol-campaign-"));
   roots.push(root);
-  const program = join(root, "evals/paperclip-runner");
+  const program = join(root, "evals/orchestrator-runner");
   await Promise.all([
     mkdir(join(program, "rosters"), { recursive: true }),
     mkdir(join(program, "configs"), { recursive: true }),
@@ -29,7 +29,7 @@ async function fixture() {
     mkdir(join(program, "campaigns"), { recursive: true }),
   ]);
   const config = {
-    schema: "paperclip-runner/eval-config/v1",
+    schema: "orchestrator-runner/eval-config/v1",
     id: "live-opencode-model",
     provider: "opencode",
     driver: "opencode_server",
@@ -37,7 +37,7 @@ async function fixture() {
     opencodeVersion: "1.18.34",
   };
   const evalCase = {
-    schema: "paperclip-runner/eval-case/v1",
+    schema: "orchestrator-runner/eval-case/v1",
     id: "get-task-context",
     title: "Get context",
     description: "Synthetic public fixture",
@@ -47,7 +47,7 @@ async function fixture() {
     checks: [{ id: "context", kind: "semantic_operation" }],
   };
   const roster = {
-    schema: "paperclip-runner/live-roster/v1",
+    schema: "orchestrator-runner/live-roster/v1",
     id: "protocol-live-opencode-model",
     model: config.model,
     config: "../configs/live-opencode-model.json",
@@ -69,7 +69,7 @@ async function fixture() {
     writeFile(
       join(program, "campaigns/live-direct-full.json"),
       JSON.stringify({
-        schema: "paperclip-runner/live-campaign/v1",
+        schema: "orchestrator-runner/live-campaign/v1",
         lanes: [
           {
             id: "opencode-model",
@@ -131,7 +131,7 @@ test("selects the Copilot token for the exact protocol roster and execution matr
 async function grokFixture() {
   const value = await fixture();
   value.config = {
-    schema: "paperclip-runner/eval-config/v1", id: "live-grok",
+    schema: "orchestrator-runner/eval-config/v1", id: "live-grok",
     provider: "acpx", driver: "acpx_runtime", acpxAgent: "grok", model: "grok-4.7",
   };
   value.roster.model = value.config.model;
@@ -144,7 +144,7 @@ test("selects exactly one Grok credential and preserves authentication provenanc
   const { root } = await grokFixture();
   for (const [mode, credential] of [
     ["api_key", "XAI_API_KEY"],
-    ["subscription", "PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET"],
+    ["subscription", "ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET"],
   ]) {
     const catalog = await buildProtocolEvalCatalog({ evalsRoot: root, campaignId: "gha-42-1", grokAuthenticationMode: mode });
     assert.equal(catalog.selection.grokAuthenticationMode, mode);
@@ -227,7 +227,7 @@ test("catalogs roster plus case cells and emits bounded balanced shards", async 
 test("all selects the maintained enabled campaign and explicit diagnostics can select disabled rosters", async () => {
   const { root, program, config, evalCase } = await fixture();
   const disabledRoster = {
-    schema: "paperclip-runner/live-roster/v1",
+    schema: "orchestrator-runner/live-roster/v1",
     id: "protocol-live-disabled-model",
     model: config.model,
     config: "../configs/live-opencode-model.json",
@@ -241,7 +241,7 @@ test("all selects the maintained enabled campaign and explicit diagnostics can s
     writeFile(
       join(program, "campaigns/live-direct-full.json"),
       JSON.stringify({
-        schema: "paperclip-runner/live-campaign/v1",
+        schema: "orchestrator-runner/live-campaign/v1",
         lanes: [
           {
             id: "opencode-model",
@@ -317,7 +317,7 @@ test("aggregates retained attempts and synthesizes missing cells as infrastructu
     runsOut: join(root, "merged-runs"),
     campaignOut: join(root, "campaign.json"),
     source: {
-      paperclip: { sha: "a".repeat(40), ref: "refs/heads/master" },
+      orchestrator: { sha: "a".repeat(40), ref: "refs/heads/master" },
       evals: { repository: "paperclipai/paperclip-evals", sha: "b".repeat(40) },
       workflowRunUrl: "https://example.test/actions/runs/42",
     },
@@ -418,7 +418,7 @@ test("public run projection removes raw evidence and gives unverified recordings
     writeFile(
       join(source, "artifact.json"),
       JSON.stringify({
-        schema: "paperclip-runner/eval-session-artifact/v1",
+        schema: "orchestrator-runner/eval-session-artifact/v1",
         attemptId,
         createdAt: "2026-09-05T00:00:00.000Z",
         requestedModel: config.model,
@@ -446,7 +446,7 @@ test("public run projection removes raw evidence and gives unverified recordings
     writeFile(
       join(source, "score.json"),
       JSON.stringify({
-        schema: "paperclip-runner/eval-score/v1",
+        schema: "orchestrator-runner/eval-score/v1",
         attemptId,
         caseId: evalCase.id,
         disposition: "passed",
@@ -514,7 +514,7 @@ test("public run projection redacts remote profile version identities", async ()
     writeFile(
       join(source, "artifact.json"),
       JSON.stringify({
-        schema: "paperclip-runner/eval-session-artifact/v1",
+        schema: "orchestrator-runner/eval-session-artifact/v1",
         attemptId,
         createdAt: "2026-09-05T00:00:00.000Z",
         requestedModel: "claude-sonnet-5",
@@ -532,7 +532,7 @@ test("public run projection redacts remote profile version identities", async ()
     writeFile(
       join(source, "score.json"),
       JSON.stringify({
-        schema: "paperclip-runner/eval-score/v1",
+        schema: "orchestrator-runner/eval-score/v1",
         attemptId,
         caseId: evalCase.id,
         disposition: "passed",

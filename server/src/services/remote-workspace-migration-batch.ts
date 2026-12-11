@@ -21,7 +21,7 @@ export async function migrateWorkspaceTrees(db: Db, input: {
     const rows = await db.select({ companyId: executionWorkspaces.companyId, workspaceId: executionWorkspaces.id })
       .from(executionWorkspaces).where(and(isNotNull(executionWorkspaces.cwd),
         sql`${executionWorkspaces.providerType} <> 'plugin'`,
-        sql`coalesce(${executionWorkspaces.metadata}->'remoteWorkspace'->>'schema', '') <> 'paperclip.remote-workspace.v1'`,
+        sql`coalesce(${executionWorkspaces.metadata}->'remoteWorkspace'->>'schema', '') <> 'orchestrator.remote-workspace.v1'`,
       )).orderBy(desc(sql`length(${executionWorkspaces.cwd})`), asc(executionWorkspaces.id)).limit(25);
     if (!rows.length) return migrated;
     for (const workspace of rows) {

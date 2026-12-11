@@ -53,7 +53,7 @@ export type ManagedWorkspaceIdentity = {
 /**
  * Resolve the isolated instance id a worktree actually runs as.
  *
- * The worktree's `.paperclip/.env` pointer is authoritative because it is what
+ * The worktree's `.orchestrator/.env` pointer is authoritative because it is what
  * the guest process itself loads. The path-derived id is only a fallback for a
  * worktree provisioned before the pointer existed, and the two agree by
  * construction for anything Orchestrator provisioned.
@@ -302,7 +302,7 @@ export type WorkspaceReadinessGateMode = "auto" | "strict";
 export function resolveWorkspaceReadinessGateMode(
   env: NodeJS.ProcessEnv = process.env,
 ): WorkspaceReadinessGateMode {
-  return env.PAPERCLIP_WORKSPACE_READINESS_GATE?.trim().toLowerCase() === "strict" ? "strict" : "auto";
+  return env.ORCHESTRATOR_WORKSPACE_READINESS_GATE?.trim().toLowerCase() === "strict" ? "strict" : "auto";
 }
 
 /**

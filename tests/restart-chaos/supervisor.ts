@@ -1,5 +1,5 @@
 /**
- * Owns one isolated Paperclip control plane and injects K faults.
+ * Owns one isolated Orchestrator control plane and injects K faults.
  *
  * Reuses the runner-e2e process code instead of copying it: the config seed
  * (server-config.ts), port reservation (ports.ts), environment isolation
@@ -63,7 +63,7 @@ export interface SupervisorPaths { temporaryRoot: string; home: string; configPa
 
 /**
  * Crash-point suite: every server spawn reads its armed point from the control
- * file at each hit (PAPERCLIP_CRASH_POINT_CONTROL), so one booted server serves
+ * file at each hit (ORCHESTRATOR_CRASH_POINT_CONTROL), so one booted server serves
  * many points. The supervisor writes "<token> <name>[:<nth>]" to arm a point
  * and empties the file to disarm, including before a crash's replacement starts.
  */
@@ -127,8 +127,8 @@ export class ChaosSupervisor {
   /** The environment overrides the wave passed to `start`, kept for every restart and for the K14 switch. */
   private extraEnvironment: Record<string, string> = {};
   /** Wave secrets, kept across a K14 switch as an in-place upgrade keeps its configuration. */
-  private readonly secrets = { PAPERCLIP_AGENT_JWT_SECRET: secret(), PAPERCLIP_DECISION_SIGNING_SECRET: secret(),
-    PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: secret(), BETTER_AUTH_SECRET: secret() };
+  private readonly secrets = { ORCHESTRATOR_AGENT_JWT_SECRET: secret(), ORCHESTRATOR_DECISION_SIGNING_SECRET: secret(),
+    ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET: secret(), BETTER_AUTH_SECRET: secret() };
 
   private constructor(readonly repositoryRoot: string, readonly port: number, readonly paths: SupervisorPaths,
     private readonly timeline: Timeline, upgradeFrom: string | null) {
@@ -194,38 +194,38 @@ export class ChaosSupervisor {
     const source = {
       ...buildRunnerE2EProcessEnvironment(process.env, []),
       PATH: await prepareProviderPath(root, providerRoot, process.env.PATH),
-      PAPERCLIP_RUNNER_E2E_EXECUTION_IDS: "[]",
-      PAPERCLIP_RUNNER_BINARY: runnerBinary,
-      PAPERCLIP_VITE_CACHE_DIR: path.join(temporaryRoot, "vite-cache"),
+      ORCHESTRATOR_RUNNER_E2E_EXECUTION_IDS: "[]",
+      ORCHESTRATOR_RUNNER_BINARY: runnerBinary,
+      ORCHESTRATOR_VITE_CACHE_DIR: path.join(temporaryRoot, "vite-cache"),
     };
     const overrides = {
       NODE_ENV: "test", PORT: String(this.port), XDG_CACHE_HOME: path.join(temporaryRoot, "xdg-cache"),
-      PAPERCLIP_HOME: home, PAPERCLIP_CONFIG: configPath, PAPERCLIP_INSTANCE_ID: "default",
+      ORCHESTRATOR_HOME: home, ORCHESTRATOR_CONFIG: configPath, ORCHESTRATOR_INSTANCE_ID: "default",
       ...this.secrets,
-      PAPERCLIP_BIND: "loopback", PAPERCLIP_BIND_HOST: "127.0.0.1", PAPERCLIP_DEPLOYMENT_MODE: "local_trusted",
-      PAPERCLIP_DEPLOYMENT_EXPOSURE: "private", SERVE_UI: "true", PAPERCLIP_STORAGE_PROVIDER: "local_disk",
-      PAPERCLIP_STORAGE_LOCAL_DIR: path.join(temporaryRoot, "storage"), PAPERCLIP_SECRETS_PROVIDER: "local_encrypted",
-      PAPERCLIP_SECRETS_STRICT_MODE: "true", PAPERCLIP_DB_BACKUP_ENABLED: "false",
-      PAPERCLIP_DB_BACKUP_DIR: path.join(temporaryRoot, "backups"), PAPERCLIP_OPEN_ON_LISTEN: "false",
-      // The server loads a .paperclip/.env found above its cwd without overriding
+      ORCHESTRATOR_BIND: "loopback", ORCHESTRATOR_BIND_HOST: "127.0.0.1", ORCHESTRATOR_DEPLOYMENT_MODE: "local_trusted",
+      ORCHESTRATOR_DEPLOYMENT_EXPOSURE: "private", SERVE_UI: "true", ORCHESTRATOR_STORAGE_PROVIDER: "local_disk",
+      ORCHESTRATOR_STORAGE_LOCAL_DIR: path.join(temporaryRoot, "storage"), ORCHESTRATOR_SECRETS_PROVIDER: "local_encrypted",
+      ORCHESTRATOR_SECRETS_STRICT_MODE: "true", ORCHESTRATOR_DB_BACKUP_ENABLED: "false",
+      ORCHESTRATOR_DB_BACKUP_DIR: path.join(temporaryRoot, "backups"), ORCHESTRATOR_OPEN_ON_LISTEN: "false",
+      // The server loads a .orchestrator/.env found above its cwd without overriding
       // set values. A worktree-initialized checkout's file sets
-      // PAPERCLIP_IN_WORKTREE=true, which suppresses all scheduling: no run starts.
-      PAPERCLIP_IN_WORKTREE: "false",
+      // ORCHESTRATOR_IN_WORKTREE=true, which suppresses all scheduling: no run starts.
+      ORCHESTRATOR_IN_WORKTREE: "false",
       ...extraEnvironment,
     };
     const environment = buildOrchestratorServerEnvironment(source, overrides);
-    assertIsolatedServerEnvironment(environment, { temporaryRoot, paperclipHome: home, configPath });
+    assertIsolatedServerEnvironment(environment, { temporaryRoot, orchestratorHome: home, configPath });
     this.environment = Object.fromEntries(Object.entries(environment).filter((entry): entry is [string, string] => entry[1] !== undefined));
     await prepareSourceServerDependencies(root, this.environment, false);
   }
 
   private async spawnServer(): Promise<ChildProcess> {
-    if (this.shuttingDown) throw new Error("Refusing to start Paperclip during harness shutdown");
+    if (this.shuttingDown) throw new Error("Refusing to start Orchestrator during harness shutdown");
     const root = this.serverRoot;
     const entry = path.join(root, "tests/runner-e2e/server-entry.ts");
     const control = this.crashPointControl;
-    const env = control ? { ...this.environment, PAPERCLIP_CRASH_POINT_CONTROL: control.controlPath,
-      PAPERCLIP_CRASH_POINT_RECEIPT: control.receiptPath } : this.environment;
+    const env = control ? { ...this.environment, ORCHESTRATOR_CRASH_POINT_CONTROL: control.controlPath,
+      ORCHESTRATOR_CRASH_POINT_RECEIPT: control.receiptPath } : this.environment;
     const child = spawn(process.execPath, runnerE2ETypeScriptProcessArgs(root, entry, ["onboard", "--yes", "--run"]),
       { cwd: root, env, stdio: ["ignore", "pipe", "pipe"], detached: runnerE2EServerDetached });
     this.child = child;
@@ -263,7 +263,7 @@ export class ChaosSupervisor {
     const deadline = Date.now() + HEALTH_TIMEOUT_MS;
     while (Date.now() < deadline) {
       if (this.shuttingDown) throw new Error("Harness shutdown interrupted startup");
-      if (this.exited(child)) throw new Error(`Paperclip server exited during startup (code=${child.exitCode} signal=${child.signalCode})`);
+      if (this.exited(child)) throw new Error(`Orchestrator server exited during startup (code=${child.exitCode} signal=${child.signalCode})`);
       if (phases) {
         const phase = await this.readPhase();
         if (phase !== phases[phases.length - 1]?.phase) phases.push({ phase, at: Date.now() });
@@ -275,7 +275,7 @@ export class ChaosSupervisor {
       } catch { /* still booting */ }
       await delay(250);
     }
-    throw new Error(`Paperclip server did not become healthy within ${HEALTH_TIMEOUT_MS}ms`);
+    throw new Error(`Orchestrator server did not become healthy within ${HEALTH_TIMEOUT_MS}ms`);
   }
 
   private async waitForHealthToStop(): Promise<void> {
@@ -285,7 +285,7 @@ export class ChaosSupervisor {
       catch { return; }
       await delay(100);
     }
-    throw new Error("Old Paperclip server stayed healthy after stop");
+    throw new Error("Old Orchestrator server stayed healthy after stop");
   }
 
   /** Records starting → recovering → ready from /api/ready (liveness gate). */
@@ -303,7 +303,7 @@ export class ChaosSupervisor {
       }
       await delay(250);
     }
-    throw new Error(`Paperclip did not report ready within ${READY_TIMEOUT_MS}ms`);
+    throw new Error(`Orchestrator did not report ready within ${READY_TIMEOUT_MS}ms`);
   }
 
   /** Crash-point suite: run every spawn (from `start` on) with runtime arming. */
@@ -403,7 +403,7 @@ export class ChaosSupervisor {
     this.timeline.add("fault_started", { faultId: receipt.faultId, fault: kind, signal: receipt.signal, loadAvg1m: receipt.loadAvg1m, holdMs, requestedBy, previousPid: previous?.pid });
     this.log.write(`\n[restart-chaos] ${receipt.faultId} ${kind} ${receipt.signal} hold=${holdMs}ms requestedBy=${requestedBy} at ${new Date().toISOString()}\n`);
     try {
-      if (!previous?.pid || this.exited(previous)) throw new Error("No live Paperclip server to fault");
+      if (!previous?.pid || this.exited(previous)) throw new Error("No live Orchestrator server to fault");
       let outage: ControllerOutageReceipt | undefined;
       outage = await replaceController({
         requestId: `chaos-${receipt.faultId}-${requestedBy}`,
@@ -472,7 +472,7 @@ export class ChaosSupervisor {
     const deadline = Date.now() + READY_TIMEOUT_MS;
     while (Date.now() < deadline) {
       if (this.shuttingDown) throw new Error("Harness shutdown interrupted the crash loop");
-      if (this.exited(child)) throw new Error(`Paperclip server exited during the crash loop (code=${child.exitCode} signal=${child.signalCode})`);
+      if (this.exited(child)) throw new Error(`Orchestrator server exited during the crash loop (code=${child.exitCode} signal=${child.signalCode})`);
       const phase = await this.readPhase();
       if (phase !== phases[phases.length - 1]?.phase) phases.push({ phase, at: Date.now() });
       if (crashLoopShouldFire(target, phase)) return phase;

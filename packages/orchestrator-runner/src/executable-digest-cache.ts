@@ -17,7 +17,7 @@ export function createExecutableDigestCache(directory?: string) {
     const user = userInfo();
     const temporaryRoot = tmpdir();
     if (!isAbsolute(directory ?? temporaryRoot)) throw new Error("Executable digest cache directory is unavailable");
-    const base = join(temporaryRoot, `paperclip-runner-${user.uid}`);
+    const base = join(temporaryRoot, `orchestrator-runner-${user.uid}`);
     const directories = directory ? [directory] : [base, join(base, "executable-digests-v1")];
     for (const [index, path] of directories.entries()) {
       if (create) await mkdir(path, { mode: 0o700 }).catch(error => {

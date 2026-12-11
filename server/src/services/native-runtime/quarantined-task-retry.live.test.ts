@@ -15,9 +15,9 @@ import { nativeSha256 } from "./canonical.js";
 import { closeIdleWarmNativeSessionsForRestart } from "./native-session-executor.js";
 import { parseNativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 
-it.skipIf(process.env.PAPERCLIP_LIVE_QUARANTINED_RETRY !== "true")("starts a fresh real Codex turn through task Retry after inherited quarantine", async () => {
+it.skipIf(process.env.ORCHESTRATOR_LIVE_QUARANTINED_RETRY !== "true")("starts a fresh real Codex turn through task Retry after inherited quarantine", async () => {
   const home = createIsolatedTestHome();
-  const keys = ["PAPERCLIP_HOME", "CODEX_HOME", "PAPERCLIP_API_URL", "PAPERCLIP_AGENT_JWT_SECRET", "PAPERCLIP_TELEMETRY_DISABLED", "PAPERCLIP_RUNNER_STATE_DIR"];
+  const keys = ["ORCHESTRATOR_HOME", "CODEX_HOME", "ORCHESTRATOR_API_URL", "ORCHESTRATOR_AGENT_JWT_SECRET", "ORCHESTRATOR_TELEMETRY_DISABLED", "ORCHESTRATOR_RUNNER_STATE_DIR"];
   const saved = Object.fromEntries(keys.map(key => [key, process.env[key]]));
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>> | undefined;
   let heartbeat: ReturnType<typeof heartbeatService> | undefined;
@@ -25,20 +25,20 @@ it.skipIf(process.env.PAPERCLIP_LIVE_QUARANTINED_RETRY !== "true")("starts a fre
   try {
     const codexHome = join(home.home, "codex"), stateBase = join(home.home, "runner-state");
     await mkdir(codexHome, { mode: 0o700 });
-    await copyFile(join(process.env.PAPERCLIP_LIVE_CODEX_HOME ?? join(homedir(), ".codex"), "auth.json"), join(codexHome, "auth.json"));
+    await copyFile(join(process.env.ORCHESTRATOR_LIVE_CODEX_HOME ?? join(homedir(), ".codex"), "auth.json"), join(codexHome, "auth.json"));
     process.env.CODEX_HOME = codexHome;
-    process.env.PAPERCLIP_HOME = join(home.home, "instance");
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = stateBase;
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID();
-    process.env.PAPERCLIP_TELEMETRY_DISABLED = "1";
+    process.env.ORCHESTRATOR_HOME = join(home.home, "instance");
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = stateBase;
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID();
+    process.env.ORCHESTRATOR_TELEMETRY_DISABLED = "1";
     server = await startRunnerApiTestServer({ deploymentMode: "authenticated", humanSessions: true });
-    process.env.PAPERCLIP_API_URL = server.apiUrl;
+    process.env.ORCHESTRATOR_API_URL = server.apiUrl;
     const f = await server.fixture({ connectionScenario: "fresh" }), db = server.db;
     companyId = f.companyId;
     const markers = [randomUUID(), randomUUID()];
     await db.update(heartbeatRuns).set({ status: "succeeded", finishedAt: new Date() }).where(eq(heartbeatRuns.id, f.runId));
     await db.update(issues).set({ status: "todo", executionRunId: null, executionWorkspaceSettings: { mode: "shared_workspace" },
-      title: "Preserve work through task Retry", description: "Follow the latest human comment. Use the task workspace. Complete only that requested file step and finish with paperclip_finish, reportedWorkDisposition done. This is a local file task; no external writes are needed.",
+      title: "Preserve work through task Retry", description: "Follow the latest human comment. Use the task workspace. Complete only that requested file step and finish with orchestrator_finish, reportedWorkDisposition done. This is a local file task; no external writes are needed.",
     }).where(eq(issues.id, f.issueId));
     await db.update(companies).set({ defaultResponsibleUserId: f.userId }).where(eq(companies.id, f.companyId));
     await db.update(agents).set({ adapterConfig: { provider: "codex", model: "gpt-6.1-sol", modelReasoningEffort: "high",
@@ -63,7 +63,7 @@ it.skipIf(process.env.PAPERCLIP_LIVE_QUARANTINED_RETRY !== "true")("starts a fre
     const owner = await withReleasedNativeRunProcess(db, original);
     expect(owner.processPid).toBeTruthy();
     const execution = parseNativeExecutionInput(owner.runnerProfileJson!.nativeExecutionInput);
-    const root = join(stateBase, nativeSha256({ schema: "paperclip.native-session-scope.v2", companyId: f.companyId, agentId: f.agentId,
+    const root = join(stateBase, nativeSha256({ schema: "orchestrator.native-session-scope.v2", companyId: f.companyId, agentId: f.agentId,
       workspace: { kind: "managed", executionWorkspaceId: execution.binding.executionWorkspaceId },
       provider: { driverKind: "codex_app_server", identity: { kind: "codex" } }, normalizedSessionId: owner.nativeSessionId }));
     const controlPath = join(root, "control-plane/control-plane-state.json"), providerPath = join(root, "runner/codex-provider-state.json");
@@ -119,12 +119,12 @@ it.skipIf(process.env.PAPERCLIP_LIVE_QUARANTINED_RETRY !== "true")("starts a fre
     const evidence = { passed: true, platform: `${process.platform}-${process.arch}`, model: "gpt-6.1-sol", effort: "high",
       ownerRunId: owner.id, sourceRunId: sourceId, successorRunId: successor.id, freshSession: true,
       priorJournalPreserved: true, fileLines: 2, taskStatus: task.status, locksCleared: true, finalization: coordinator.phase };
-    if (process.env.PAPERCLIP_LIVE_EVIDENCE_PATH) await writeFile(process.env.PAPERCLIP_LIVE_EVIDENCE_PATH, JSON.stringify(evidence, null, 2) + "\n");
+    if (process.env.ORCHESTRATOR_LIVE_EVIDENCE_PATH) await writeFile(process.env.ORCHESTRATOR_LIVE_EVIDENCE_PATH, JSON.stringify(evidence, null, 2) + "\n");
     console.log(JSON.stringify(evidence));
   } catch (error) {
-    if (server && companyId && process.env.PAPERCLIP_LIVE_EVIDENCE_PATH) {
+    if (server && companyId && process.env.ORCHESTRATOR_LIVE_EVIDENCE_PATH) {
       const runs = await server.db.select().from(heartbeatRuns).where(eq(heartbeatRuns.companyId, companyId));
-      await writeFile(`${process.env.PAPERCLIP_LIVE_EVIDENCE_PATH}.failure.json`, JSON.stringify({ error: String(error),
+      await writeFile(`${process.env.ORCHESTRATOR_LIVE_EVIDENCE_PATH}.failure.json`, JSON.stringify({ error: String(error),
         runs: runs.map(run => ({ id: run.id, status: run.status, error: run.error, result: run.resultJson,
           execution: (run.runnerProfileJson?.nativeExecutionInput as { workspace?: unknown } | undefined)?.workspace,
           continuation: run.contextSnapshot?.executionContinuation })),

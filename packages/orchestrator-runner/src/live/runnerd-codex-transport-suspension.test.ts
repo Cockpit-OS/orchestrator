@@ -124,7 +124,7 @@ it("rejects active work and buffered tools from a resumed stopped checkpoint", a
               payload: expect.objectContaining({
                 payload: expect.objectContaining({
                   code: "prepared_provider_checkpoint_has_active_work",
-                  paperclipAccepted: false,
+                  orchestratorAccepted: false,
                   providerReportedActive: true,
                 }),
               }),
@@ -161,7 +161,7 @@ it("does not retry a real memoized transport close whose suspension proof is una
   };
 
   const result: PrpStructuredRunResult = {
-    schema: "paperclip.run_result.v1",
+    schema: "orchestrator.run_result.v1",
     reportedWorkDisposition: "done",
     summary: "Recovered native work completed.",
     completionClaim: {
@@ -186,7 +186,7 @@ it("does not retry a real memoized transport close whose suspension proof is una
   };
 
   const input: NativeExecutionInputV1 = {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: {
       companyId: identity.companyId,
       runId: identity.runId,
@@ -217,7 +217,7 @@ it("does not retry a real memoized transport close whose suspension proof is una
     completionContract: {
       id: "contract-recovery",
       sha256: "contract-recovery-sha",
-      schemaVersion: "paperclip.completion-contract.v1",
+      schemaVersion: "orchestrator.completion-contract.v1",
       contract: {
         revision: "1",
         objective: "Recover native work",
@@ -485,7 +485,7 @@ it.each([
     environment: {
       PATH: process.env.PATH,
       HOME: join(tmpdir(), "runnerd-stop-host-home"),
-      PAPERCLIP_WORKSPACE_CWD: stateDirectory,
+      ORCHESTRATOR_WORKSPACE_CWD: stateDirectory,
     },
     approvalPolicy: "never",
     transportFactory: () => bundle.transport,

@@ -21,7 +21,7 @@ import {
 import { runnerPrpCoordinator } from "./runner-prp-coordinator.js";
 
 const moduleDirectory = dirname(fileURLToPath(import.meta.url));
-const RUNNER_VERSION = "paperclip-runner-v1";
+const RUNNER_VERSION = "orchestrator-runner-v1";
 
 interface NativeGoalControl {
   sessionId: string;
@@ -172,14 +172,14 @@ function executableName(): string {
 }
 
 function controllerOrchestratorRunnerBinaryConfiguration(): string | undefined {
-  return process.env.PAPERCLIP_RUNNER_BINARY;
+  return process.env.ORCHESTRATOR_RUNNER_BINARY;
 }
 
 export function assertOrchestratorRunnerBinaryConfiguration(
   configuredPath = controllerOrchestratorRunnerBinaryConfiguration(),
 ): void {
   if (configuredPath && !isAbsolute(configuredPath)) {
-    throw new Error("PAPERCLIP_RUNNER_BINARY must be an absolute path");
+    throw new Error("ORCHESTRATOR_RUNNER_BINARY must be an absolute path");
   }
 }
 
@@ -214,7 +214,7 @@ export function resolveOrchestratorRunnerBinary(
     }
   }
   throw new Error(
-    "paperclip_runner_binary_missing: build @cockpit-orchestrator/orchestrator-runner or set PAPERCLIP_RUNNER_BINARY",
+    "orchestrator_runner_binary_missing: build @cockpit-orchestrator/orchestrator-runner or set ORCHESTRATOR_RUNNER_BINARY",
   );
 }
 
@@ -232,17 +232,17 @@ export async function resolveRemoteOrchestratorRunnerBinary(input: {
     throw new Error("runner_remote_artifact_platform_mismatch: could not identify a supported remote OS and architecture; check the selected execution environment and retry");
   }
   const configured = input.configuredPath?.trim();
-  if (configured && !isAbsolute(configured)) throw new Error("PAPERCLIP_RUNNER_REMOTE_BINARY_PATH must be an absolute path");
+  if (configured && !isAbsolute(configured)) throw new Error("ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH must be an absolute path");
   const controllerOverride = platform === process.platform && architecture === process.arch
-    ? process.env.PAPERCLIP_RUNNER_BINARY : undefined;
+    ? process.env.ORCHESTRATOR_RUNNER_BINARY : undefined;
   const binary = configured || (controllerOverride
     ? resolveOrchestratorRunnerBinary(controllerOverride)
     : defaultCapabilityRunnerdBinary(platform, architecture));
   let bytes: Buffer;
   try { bytes = readFileSync(binary); }
-  catch (cause) { throw new Error(`runner_remote_artifact_unavailable: install the Orchestrator release containing the ${platform}-${architecture} daemon or configure PAPERCLIP_RUNNER_REMOTE_BINARY_PATH`, { cause }); }
+  catch (cause) { throw new Error(`runner_remote_artifact_unavailable: install the Orchestrator release containing the ${platform}-${architecture} daemon or configure ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH`, { cause }); }
   if (runnerBinaryTarget(bytes) !== `${platform}-${architecture}`) {
-    throw new Error(`runner_remote_artifact_platform_mismatch: the selected daemon does not match ${platform}-${architecture}; install the matching Orchestrator release or configure PAPERCLIP_RUNNER_REMOTE_BINARY_PATH`);
+    throw new Error(`runner_remote_artifact_platform_mismatch: the selected daemon does not match ${platform}-${architecture}; install the matching Orchestrator release or configure ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH`);
   }
   return binary;
 }
@@ -367,7 +367,7 @@ export async function executeNativeCodexRunner(input: {
   const runnerDigest = `sha256:${createHash("sha256").update(readFileSync(binary)).digest("hex")}`;
   const runtimeRoot = input.runtimeRoot
     ? resolve(input.runtimeRoot)
-    : resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner");
+    : resolve(resolveOrchestratorInstanceRoot(), "runtime", "orchestrator-runner");
   const runnerStateDirectory = resolve(runtimeRoot, "runner", input.runId);
   const goalControl = await readNativeGoalControl({
     db: input.db,
@@ -461,7 +461,7 @@ export async function executeNativeCodexRunner(input: {
   });
 
   try {
-    if (!child.pid) throw new Error("paperclip_runner_process_not_started");
+    if (!child.pid) throw new Error("orchestrator_runner_process_not_started");
     await input.onSpawn({
       pid: child.pid,
       processGroupId: process.platform === "win32" ? null : child.pid,
@@ -495,7 +495,7 @@ export async function executeNativeCodexRunner(input: {
         if (recovered) return recovered;
         if (recovered === null && goalControl && !shouldWaitForGoalCompletion) return null;
         throw new Error(
-          `paperclip_runner_process_exited: code=${code ?? "null"} signal=${signal ?? "null"}`,
+          `orchestrator_runner_process_exited: code=${code ?? "null"} signal=${signal ?? "null"}`,
         );
       }),
     ]);
@@ -519,7 +519,7 @@ export async function executeNativeCodexRunner(input: {
       signal: null,
       timedOut: false,
       ...(succeeded ? {} : {
-        errorCode: "paperclip_runner_provider_failed",
+        errorCode: "orchestrator_runner_provider_failed",
         errorMessage: completed?.result.summary,
       }),
       provider: "codex",

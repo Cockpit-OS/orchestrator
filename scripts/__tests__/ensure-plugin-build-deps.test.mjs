@@ -37,7 +37,7 @@ setTimeout(() => {
     fs.writeFileSync(path.join(root, target, "src/index.ts"), "export {};\n");
     fs.writeFileSync(path.join(root, target, "tsconfig.json"), "{}");
   }
-  const lock = path.join(root, "node_modules/.cache/paperclip-plugin-build-deps.lock");
+  const lock = path.join(root, "node_modules/.cache/orchestrator-plugin-build-deps.lock");
   const launch = (env = {}) => {
     const child = spawn(process.execPath, ["scripts/ensure-plugin-build-deps.mjs"], {
       cwd: root, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"],
@@ -180,7 +180,7 @@ test("rejects partial output from an interrupted direct compiler", async (t) => 
   assert.equal((await f.launch().done).code, 0);
   const target = path.join(f.root, "packages/shared");
   fs.unlinkSync(path.join(target, "dist/complete"));
-  const completionTime = fs.statSync(path.join(target, "dist/.paperclip-build-complete")).mtimeMs;
+  const completionTime = fs.statSync(path.join(target, "dist/.orchestrator-build-complete")).mtimeMs;
   await sleep(20);
   const compiler = spawn(process.execPath, ["node_modules/typescript/bin/tsc", "-p", path.join(target, "tsconfig.json")], {
     cwd: f.root, env: { ...process.env, BUILD_DELAY: "10000" }, stdio: "ignore",

@@ -852,7 +852,7 @@ const RUNNERD_TURN_TERMINAL_STATUSES = new Set(["completed", "failed", "interrup
  * The terminal the runner recorded for a provider turn that is no longer
  * active after restore. A provider terminal names the turn explicitly. When the
  * runner restores a conversation whose turn already ended with the semantic
- * result Paperclip accepted, it records `session.reconciled` (naming the ended
+ * result Orchestrator accepted, it records `session.reconciled` (naming the ended
  * turn as previous, with no active turn) followed by the run terminal, and no
  * provider turn terminal. That run terminal settles the reconciled turn.
  */
@@ -1306,7 +1306,7 @@ export function bridgedCodexQuestionParams(
 ): Record<string, unknown> | null {
   const questionSet = record(request.input);
   if (
-    questionSet.schema !== "paperclip.question_set.v1" ||
+    questionSet.schema !== "orchestrator.question_set.v1" ||
     !Array.isArray(questionSet.questions) ||
     questionSet.questions.length === 0
   )
@@ -1626,7 +1626,7 @@ export interface CapabilityRunnerdCodexTransportOptions extends RunnerExecutionD
   runtimeContext?: NativeRuntimeContextSnapshot | null;
   /** Runtime-context paths rewritten for the runner-owned filesystem. */
   runnerRuntimeContext?: NativeRuntimeContextSnapshot | null;
-  /** Root path visible to runnerd when it is not on the Paperclip host. */
+  /** Root path visible to runnerd when it is not on the Orchestrator host. */
   runnerFilesystemRoot?: string;
   /** Workspace cwd to retain when a local provider session is reopened. */
   resumeWorkingDirectory?: string;
@@ -1782,7 +1782,7 @@ export function runnerdRuntimeRequestExpiryNotification(
   eventType: string, payload: Record<string, unknown>, threadId: string | null, turnId: string | null,
 ): CodexRpcNotification | null {
   if (eventType !== "runtime_request.expired") return null;
-  return { method: "paperclip/runtimeRequestExpired", params: {
+  return { method: "orchestrator/runtimeRequestExpired", params: {
     ...(threadId ? { threadId } : {}), ...(turnId ? { turnId } : {}),
     payload, itemId: payload.itemId,
   } };
@@ -1818,8 +1818,8 @@ export function runnerdCanonicalNotificationMethod(
       "turn.cancelled": "turn/completed",
       "usage.reported": "thread/tokenUsage/updated",
       "plan.updated": "turn/plan/updated",
-      "workspace.change.updated": "paperclip/workspaceChange/updated",
-      "run.result.proposed": "paperclip/runResult",
+      "workspace.change.updated": "orchestrator/workspaceChange/updated",
+      "run.result.proposed": "orchestrator/runResult",
       "session.goal.snapshot": "thread/goal/updated",
       "session.goal.updated": "thread/goal/updated",
       "session.goal.cleared": "thread/goal/cleared",
@@ -1930,7 +1930,7 @@ class NotificationQueue implements AsyncIterable<CodexRpcNotification> {
 }
 
 /** Internal marker: a thread/compact/start mapped onto the turn.start path. */
-const COMPACTION_TURN = "paperclipCompactionTurn";
+const COMPACTION_TURN = "orchestratorCompactionTurn";
 
 /**
  * Compaction runs as a provider turn so it keeps the normal turn binding.
@@ -2032,7 +2032,7 @@ function appendRunnerdRehydrationTrace(
       `${tracePath}.rehydration`,
       `${JSON.stringify({
         kind: "interpretation",
-        schema: "paperclip.provider_trace_interpretation.v1",
+        schema: "orchestrator.provider_trace_interpretation.v1",
         debugChannel: "typescript_runnerd_rehydration",
         debugSequence,
         frameId,
@@ -2046,14 +2046,14 @@ function appendRunnerdRehydrationTrace(
         fieldMappings: [
           {
             inputPath: "sourceEventId",
-            outputPath: "paperclipTrace.sourceEventId",
+            outputPath: "orchestratorTrace.sourceEventId",
             action: "copied",
             reason:
               "Preserved the durable event identity while rehydrating the provider notification",
           },
           {
             inputPath: "eventType",
-            outputPath: "paperclipTrace.sourceEventType",
+            outputPath: "orchestratorTrace.sourceEventType",
             action: "renamed",
             reason:
               "Attached the canonical PRP type to the rehydrated notification",
@@ -2093,7 +2093,7 @@ function appendCodexDriverInterpretationTrace(
       `${tracePath}.rehydration`,
       `${JSON.stringify({
         kind: "interpretation",
-        schema: "paperclip.provider_trace_interpretation.v1",
+        schema: "orchestrator.provider_trace_interpretation.v1",
         debugChannel: "typescript_runnerd_rehydration",
         debugSequence,
         frameId,
@@ -2401,7 +2401,7 @@ export interface RetainedRunnerdCleanupProof {
 /** Content-free evidence for this controller's exact child handle. A launch
  * intent without a matching retirement is deliberately not absence proof. */
 export type RetainedRunnerdMaintenanceEpochReceipt = {
-  schema: "paperclip.native_cleanup_runner_epoch.v1";
+  schema: "orchestrator.native_cleanup_runner_epoch.v1";
   requestId: string;
   epoch: number;
   launchId: string;
@@ -3007,7 +3007,7 @@ async function settleRetainedRunnerdSessionOwned(
     let epochCompleted = false;
     let retiredFingerprint: string | null = null;
     const epochIdentity = {
-      schema: "paperclip.native_cleanup_runner_epoch.v1" as const,
+      schema: "orchestrator.native_cleanup_runner_epoch.v1" as const,
       requestId: input.requestId,
       epoch,
       launchId: randomUUID(),
@@ -3270,7 +3270,7 @@ async function settleRetainedRunnerdSessionOwned(
         throw maintenanceDenied();
       if (identity.processId === input.originalProviderPid) continue;
       const sourceEventId = `event_executor_${createHash("sha256")
-        .update("paperclip.executor-event.v1\0")
+        .update("orchestrator.executor-event.v1\0")
         .update(input.identity.runnerInstanceId)
         .update("\0")
         .update(event.executorEventId)
@@ -3401,7 +3401,7 @@ function acpxProviderPackageAuthority(
   // Public server packages vendor runner dist directly, without a nested dist
   // directory or a separately published runner package.
   if (basename(sidecarScript) === "acpx-runtime-sidecar.cjs" &&
-      basename(cliDirectory) === "cli" && basename(dirname(cliDirectory)) === "paperclip-runner" &&
+      basename(cliDirectory) === "cli" && basename(dirname(cliDirectory)) === "orchestrator-runner" &&
       basename(resolve(cliDirectory, "../..")) === "vendor" &&
       basename(resolve(cliDirectory, "../../..")) === "dist") {
     const serverRoot = resolve(cliDirectory, "../../../..");
@@ -3415,7 +3415,7 @@ function acpxProviderPackageAuthority(
         existsSync(resolve(workspaceRoot, "package.json"))) {
       const workspace = JSON.parse(readFileSync(resolve(workspaceRoot, "package.json"), "utf8"));
       const server = JSON.parse(readFileSync(resolve(serverRoot, "package.json"), "utf8"));
-      if (workspace.name === "paperclip" && workspace.private === true && server.name === "@cockpit-orchestrator/server") {
+      if (workspace.name === "orchestrator" && workspace.private === true && server.name === "@cockpit-orchestrator/server") {
         return { root: workspaceRoot, manifest: resolve(serverRoot, "package.json") };
       }
     }
@@ -3657,10 +3657,10 @@ function withRunnerdProviderTrace(
 ): NodeJS.ProcessEnv {
   const result = { ...environment };
   for (const key of [
-    "PAPERCLIP_PROVIDER_TRACE_PATH",
-    "PAPERCLIP_PROVIDER_TRACE_MAX_BYTES",
-    "PAPERCLIP_NATIVE_MCP_STDIO",
-    "PAPERCLIP_NATIVE_MCP_PROXY",
+    "ORCHESTRATOR_PROVIDER_TRACE_PATH",
+    "ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES",
+    "ORCHESTRATOR_NATIVE_MCP_STDIO",
+    "ORCHESTRATOR_NATIVE_MCP_PROXY",
   ] as const) {
     const value = source?.[key];
     if (value !== undefined) result[key] = value;
@@ -3677,18 +3677,18 @@ function createCapabilityRunnerdProviderEnvironmentBase(input: {
   acpxSidecarPath?: string;
 }): NodeJS.ProcessEnv {
   const commonIdentity = {
-    PAPERCLIP_RUNNER_INSTANCE_ID: input.identity.runnerInstanceId,
-    PAPERCLIP_RUN_ID: input.identity.runId,
-    PAPERCLIP_NORMALIZED_SESSION_ID: input.identity.normalizedSessionId,
+    ORCHESTRATOR_RUNNER_INSTANCE_ID: input.identity.runnerInstanceId,
+    ORCHESTRATOR_RUN_ID: input.identity.runId,
+    ORCHESTRATOR_NORMALIZED_SESSION_ID: input.identity.normalizedSessionId,
     ...(input.hasRuntimeContext
-      ? { PAPERCLIP_NATIVE_RUNTIME_CONTEXT_PATH: input.runtimeContextPath }
+      ? { ORCHESTRATOR_NATIVE_RUNTIME_CONTEXT_PATH: input.runtimeContextPath }
       : {}),
   };
   if (input.provider === "cursor_cloud") {
     const env = input.options.environment ?? {};
     if (!env.CURSOR_API_KEY?.trim()) throw new Error("cursor_cloud_api_key_required");
     const selected: NodeJS.ProcessEnv = { CURSOR_API_KEY: env.CURSOR_API_KEY, ...commonIdentity };
-    for (const name of ["PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT", "PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH", "PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH", "PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN", "PAPERCLIP_CURSOR_CLOUD_RELAY_URL", "PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT"]) {
+    for (const name of ["ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT", "ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH", "ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH", "ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN", "ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL", "ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT"]) {
       if (!env[name]) throw new Error("cursor_cloud_relay_binding_required");
       selected[name] = env[name];
     }
@@ -3697,9 +3697,9 @@ function createCapabilityRunnerdProviderEnvironmentBase(input: {
   if (input.provider === "opencode") {
     return {
       ...createSanitizedOpenCodeRunnerEnvironment(input.options.environment),
-      PAPERCLIP_OPENCODE_PERMISSION_MODE:
+      ORCHESTRATOR_OPENCODE_PERMISSION_MODE:
         input.options.opencodePermissionMode ?? "allow",
-      PAPERCLIP_OPENCODE_RUNTIME_DIR:
+      ORCHESTRATOR_OPENCODE_RUNTIME_DIR:
         input.options.opencodeRuntimeDirectory ??
         resolve(input.options.stateDirectory ?? tmpdir(), "opencode"),
       ...commonIdentity,
@@ -3721,29 +3721,29 @@ function createCapabilityRunnerdProviderEnvironmentBase(input: {
     );
     return {
       ...(assignedGateway ? {
-        PAPERCLIP_NATIVE_MCP_TOKEN: assignedGateway.token,
+        ORCHESTRATOR_NATIVE_MCP_TOKEN: assignedGateway.token,
       } : {}),
       ...createSanitizedAcpxSpawnInput(
         input.options.environment,
         input.options.acpxAgent ?? "codex",
       ).env,
       ...(credentialBinding === undefined ? {} : { [ACPX_CREDENTIAL_BINDING_ENV]: credentialBinding }),
-      ...(input.options.acpxAgent === "grok" && input.options.environment?.PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET
-        ? { PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET: input.options.environment.PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET } : {}),
-      ...(input.options.acpxAgent === "antigravity" && input.options.environment?.PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET
-        ? { PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: input.options.environment.PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET } : {}),
+      ...(input.options.acpxAgent === "grok" && input.options.environment?.ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET
+        ? { ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET: input.options.environment.ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET } : {}),
+      ...(input.options.acpxAgent === "antigravity" && input.options.environment?.ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET
+        ? { ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET: input.options.environment.ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET } : {}),
       ...commonIdentity,
       // The verified sidecar bundle cannot use import.meta.url while Node
       // executes it through /proc/self/fd. Anchor its closed provider package
       // lookups at the package that owns the already-authenticated bundle.
-      PAPERCLIP_ACPX_BUILTIN_ROOT: resolve(dirname(sidecarPath), "../providers"),
-      PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: providerPackageAuthority.root,
-      PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST:
+      ORCHESTRATOR_ACPX_BUILTIN_ROOT: resolve(dirname(sidecarPath), "../providers"),
+      ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT: providerPackageAuthority.root,
+      ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST:
         providerPackageAuthority.manifest,
       ...(input.options.acpxCandidateAdmission?.agent !== "antigravity" && input.options.providerRecoveryPolicy ===
       "allow_replacement_after_governed_wait"
         ? {
-            PAPERCLIP_ACPX_PROVIDER_RECOVERY_POLICY:
+            ORCHESTRATOR_ACPX_PROVIDER_RECOVERY_POLICY:
               "allow_replacement_after_governed_wait",
           }
         : {}),
@@ -3769,7 +3769,7 @@ function createCapabilityRunnerdProviderEnvironmentBase(input: {
     HOME: input.options.homeMode === "preconfigured" ? input.options.environment?.HOME : input.codexHome,
     CODEX_HOME: input.codexHome,
   });
-  if (input.options.homeMode === "preconfigured") environment.PAPERCLIP_RUNNER_HOME_MODE = "preconfigured";
+  if (input.options.homeMode === "preconfigured") environment.ORCHESTRATOR_RUNNER_HOME_MODE = "preconfigured";
   for (const key of ["OPENAI_API_KEY", "CODEX_API_KEY"] as const) {
     const apiKey = input.options.environment?.[key];
     if (apiKey?.trim()) environment[key] = apiKey;
@@ -3782,9 +3782,9 @@ export function createCapabilityRunnerdProviderEnvironment(input: Parameters<typ
 }
 
 const OPEN_CODE_RUNNER_ENVIRONMENT_KEYS = new Set([
-  "PAPERCLIP_AI_PROVIDER_KEY",
-  "PAPERCLIP_AI_PROVIDER_URL",
-  "PAPERCLIP_AGENT_KEY_ID", "PAPERCLIP_AGENT_PUBLIC_KEY", "PAPERCLIP_AGENT_PRIVATE_KEY",
+  "ORCHESTRATOR_AI_PROVIDER_KEY",
+  "ORCHESTRATOR_AI_PROVIDER_URL",
+  "ORCHESTRATOR_AGENT_KEY_ID", "ORCHESTRATOR_AGENT_PUBLIC_KEY", "ORCHESTRATOR_AGENT_PRIVATE_KEY",
   "PATH",
   "LANG",
   "LANGUAGE",
@@ -3810,16 +3810,16 @@ const OPEN_CODE_RUNNER_ENVIRONMENT_KEYS = new Set([
   "WINDIR",
   "RUST_BACKTRACE",
   "OPENROUTER_API_KEY",
-  "PAPERCLIP_NATIVE_MCP_NAME",
-  "PAPERCLIP_NATIVE_MCP_URL",
-  "PAPERCLIP_NATIVE_MCP_TOKEN",
+  "ORCHESTRATOR_NATIVE_MCP_NAME",
+  "ORCHESTRATOR_NATIVE_MCP_URL",
+  "ORCHESTRATOR_NATIVE_MCP_TOKEN",
 ]);
 
 function createSanitizedOpenCodeRunnerEnvironment(
   source: NodeJS.ProcessEnv | undefined,
 ): NodeJS.ProcessEnv {
   const candidate = { ...process.env, ...source };
-  for (const key of ["PAPERCLIP_AGENT_KEY_ID", "PAPERCLIP_AGENT_PUBLIC_KEY", "PAPERCLIP_AGENT_PRIVATE_KEY"]) {
+  for (const key of ["ORCHESTRATOR_AGENT_KEY_ID", "ORCHESTRATOR_AGENT_PUBLIC_KEY", "ORCHESTRATOR_AGENT_PRIVATE_KEY"]) {
     delete candidate[key];
     if (source?.[key] !== undefined) candidate[key] = source[key];
   }
@@ -3843,7 +3843,7 @@ export function resolveSourceCodexHome(
 }
 
 export function unwrapToolResponse(response: Record<string, unknown>, preserveEnvelope = false): {
-  readonly __paperclipSemanticToolOutcome: true;
+  readonly __orchestratorSemanticToolOutcome: true;
   readonly result: unknown;
   readonly isError: boolean;
 } {
@@ -3858,7 +3858,7 @@ export function unwrapToolResponse(response: Record<string, unknown>, preserveEn
     result = response;
   }
   return {
-    __paperclipSemanticToolOutcome: true as const,
+    __orchestratorSemanticToolOutcome: true as const,
     result,
     isError: response.success === false,
   };
@@ -3896,7 +3896,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
     contentItems: [
       {
         type: "inputText",
-        text: "No Paperclip control-plane tool handler is installed.",
+        text: "No Orchestrator control-plane tool handler is installed.",
       },
     ],
   });
@@ -4041,7 +4041,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
     if (options.recoveryLaunch) this.#authorityRunId();
     const requirements = options.recoveryLaunch?.requirements;
     if (options.recoveryLaunch && (!options.prepareLaunch || !options.resumeProviderSession?.driverSessionId
-      || requirements?.schema !== "paperclip.runner.launch-requirements.v1"
+      || requirements?.schema !== "orchestrator.runner.launch-requirements.v1"
       || requirements.provider !== (options.provider ?? "codex") || !options.prpIdentity
       || commandDigest(requirements.identity) !== commandDigest(options.prpIdentity))) {
       throw new Error("native_runner_recovery_launch_requirements_invalid");
@@ -4071,13 +4071,13 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       ) : preconfiguredHomeEnvironment(source);
       if (!homes.HOME) throw new Error("preconfigured_home_unavailable");
       this.options = { ...options, environment: { ...source, ...homes,
-        PAPERCLIP_RUNNER_HOME_MODE: "preconfigured",
+        ORCHESTRATOR_RUNNER_HOME_MODE: "preconfigured",
         ...(options.acpxAgent === "claude" ? { ACPX_CLAUDE_INCLUDE_USER_SETTINGS: "1" } : {}),
       } };
     }
-    if (options.homeMode !== "preconfigured" && options.environment?.PAPERCLIP_RUNNER_HOME_MODE !== undefined) {
+    if (options.homeMode !== "preconfigured" && options.environment?.ORCHESTRATOR_RUNNER_HOME_MODE !== undefined) {
       const environment = { ...options.environment };
-      delete environment.PAPERCLIP_RUNNER_HOME_MODE;
+      delete environment.ORCHESTRATOR_RUNNER_HOME_MODE;
       this.options = { ...options, environment };
     }
     if (options.adoptExistingRunner && !options.stateDirectory?.trim()) {
@@ -4132,7 +4132,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
     this.#turnId = options.resumeActiveTurnId ?? "";
     this.#root =
       options.stateDirectory ??
-      mkdtempSync(resolve(tmpdir(), "paperclip-runner-lab-prp-"));
+      mkdtempSync(resolve(tmpdir(), "orchestrator-runner-lab-prp-"));
     if (options.resumeDynamicTools !== undefined) {
       this.#authorizedTools = authorizedToolSetForProvider(options.provider, [
         ...options.resumeDynamicTools,
@@ -4434,7 +4434,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
           cwd: prepared.cwd ?? (
             typeof snapshot.cwd === "string" && snapshot.cwd.length > 0
               ? snapshot.cwd
-              : (this.options.environment?.PAPERCLIP_WORKSPACE_CWD ??
+              : (this.options.environment?.ORCHESTRATOR_WORKSPACE_CWD ??
                 this.options.runnerFilesystemRoot ??
                 tmpdir())),
           turns: recoveredTurns,
@@ -5033,7 +5033,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
   }
 
   recordTraceInterpretation(input: CodexTraceInterpretation): void {
-    const tracePath = this.options.environment?.PAPERCLIP_PROVIDER_TRACE_PATH;
+    const tracePath = this.options.environment?.ORCHESTRATOR_PROVIDER_TRACE_PATH;
     if (!tracePath) return;
     const traceResult = appendCodexDriverInterpretationTrace(
       this.#traceFrameIndex,
@@ -5515,7 +5515,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       }
     }
     this.#flushPendingTraceRehydrations();
-    const tracePath = this.options.environment?.PAPERCLIP_PROVIDER_TRACE_PATH;
+    const tracePath = this.options.environment?.ORCHESTRATOR_PROVIDER_TRACE_PATH;
     if (tracePath) {
       const incomplete =
         this.#traceRehydrationSpoolOverflow ||
@@ -5628,11 +5628,11 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
     const requirements = recordedRequirements ?? runnerProviderLaunchRequirements(this.options, identity, {
       model: prior.model, approvalPolicy: prior.approvalPolicy,
       permissions: prior.readOnly === true || record(prior.providerPolicy).readOnly === true || prior.collaborationMode === "plan"
-        ? "paperclip-runner-workspace-read-only" : "paperclip-runner-workspace-only",
+        ? "orchestrator-runner-workspace-read-only" : "orchestrator-runner-workspace-only",
       conversationMode: prior.conversationMode,
       config: { include_collaboration_mode_instructions: prior.includeCollaborationModeInstructions !== false },
     }, runtimeContext, instructions);
-    if (requirements.schema !== "paperclip.runner.launch-requirements.v1"
+    if (requirements.schema !== "orchestrator.runner.launch-requirements.v1"
       || commandDigest(requirements.identity) !== commandDigest(identity)) {
       throw new Error("runner_launch_recovery_requirements_unavailable");
     }
@@ -5692,7 +5692,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       this.#authorizedTools = authorizedToolSetForProvider(provider, dynamicTools);
       const requirements = runnerProviderLaunchRequirements(this.options, identity, params,
         this.options.runtimeContext ?? null,
-        String(params.developerInstructions ?? params.baseInstructions ?? "You are a Paperclip agent."));
+        String(params.developerInstructions ?? params.baseInstructions ?? "You are a Orchestrator agent."));
       const prepared = await this.options.prepareLaunch(requirements);
       validatePreparedRunnerLaunch(requirements, prepared);
       this.#recordPreparedWorkingDirectory(prepared);
@@ -5847,7 +5847,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
     const acpxAgent =
       provider === "acpx" ? (this.options.acpxAgent ?? "codex") : null;
     const unboundBaseInstructions = String(
-      params.developerInstructions ?? params.baseInstructions ?? "You are a Paperclip agent.",
+      params.developerInstructions ?? params.baseInstructions ?? "You are a Orchestrator agent.",
     );
     const baseInstructions =
       sourceRuntimeContext && runtimeContext
@@ -7086,7 +7086,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
   async #recoverSemanticToolInput(call: Parameters<NonNullable<DurablePrpControlPlaneOptions["onSemanticToolInput"]>>[0]) {
     if (this.#retainsSourceInputs() || (this.#authorityRunId() !== undefined && call.correlation.runId !== this.#authorityRunId())) return null;
     if (this.#sourceRecoveryIdentity) throw new NativeRunnerSourceReconciliationRequiredError("semantic");
-    if (call.operationId === "paperclip_finish" || call.operationId === "paperclip_block") {
+    if (call.operationId === "orchestrator_finish" || call.operationId === "orchestrator_block") {
       return this.#handleSemanticToolInput(call);
     }
     const outcome = await this.options.recoverSemanticToolInput?.(call);
@@ -7150,7 +7150,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       throw new SemanticToolNotDispatchedError();
     }
     if (isTerminalOperation(call.operationId)) {
-      // A finish or block decided while earlier Paperclip calls of this turn
+      // A finish or block decided while earlier Orchestrator calls of this turn
       // had returned but not yet reached the agent (it was held across a
       // controller restart) is stale: refuse it so the agent continues with
       // those results instead of ending the task on a wait that is over.
@@ -7181,7 +7181,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
         },
         ...(call.sourceEventId && call.sourceEventType
           ? {
-              paperclipTrace: {
+              orchestratorTrace: {
                 sourceEventId: call.sourceEventId,
                 sourceEventType: call.sourceEventType,
               },
@@ -7189,7 +7189,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
           : {}),
       }),
       this.options.provider === "acpx" &&
-        (call.operationId === "paperclip_finish" || call.operationId === "paperclip_block"),
+        (call.operationId === "orchestrator_finish" || call.operationId === "orchestrator_block"),
     );
     return this.#bindSemanticToolOutcome(call, outcome);
   }
@@ -7763,7 +7763,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       else this.#eventSourceSeq = event.sourceSeq;
       if (event.eventType === "auth.credentials.updated" && this.options.onCredentialsUpdated) continue;
       if (event.eventType === "runtime.activity.recorded") {
-        this.#queue.push({ method: "paperclip/runtimeActivityRecorded", params: {
+        this.#queue.push({ method: "orchestrator/runtimeActivityRecorded", params: {
           [RUNNERD_RUNTIME_ACTIVITY]: true,
           runId: event.envelope.runId,
           payload: eventPayload,
@@ -7840,7 +7840,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
             id: requestId,
             method,
             params,
-            paperclipTrace: {
+            orchestratorTrace: {
               sourceEventId: event.sourceEventId,
               sourceEventType: event.eventType,
             },
@@ -7880,7 +7880,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
         // Operator resolution/Stop keep their existing acknowledgement path.
         const expiry = runnerdRuntimeRequestExpiryNotification(event.eventType, record(eventPayload), this.#threadId, this.#turnId);
         if (expiry) this.#queue.push({ ...expiry,
-          ...(this.options.environment?.PAPERCLIP_PROVIDER_TRACE_PATH ? { paperclipTrace: {
+          ...(this.options.environment?.ORCHESTRATOR_PROVIDER_TRACE_PATH ? { orchestratorTrace: {
             sourceEventId: event.sourceEventId, sourceEventType: event.eventType,
           } } : {}),
         });
@@ -7893,7 +7893,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       );
       const notifications =
         isCanonicalProviderEventType(event.eventType) && !canonicalMethod
-          ? [{ method: "paperclip/canonicalProviderEvent", params: {
+          ? [{ method: "orchestrator/canonicalProviderEvent", params: {
               ...(this.#threadId ? { threadId: this.#threadId } : {}),
               ...(this.#turnId ? { turnId: this.#turnId } : {}),
               eventType: event.eventType, payload: eventPayload,
@@ -7938,13 +7938,13 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
                   this.#threadId,
                   this.#turnId,
                 )
-            : method === "paperclip/workspaceChange/updated"
+            : method === "orchestrator/workspaceChange/updated"
               ? rehydrateRunnerdWorkspaceChangeNotification(
                   rawParams,
                   this.#threadId,
                   this.#turnId,
                 )
-            : method === "paperclip/runResult"
+            : method === "orchestrator/runResult"
               ? rehydrateRunnerdResultNotification(
                   rawParams,
                   this.#threadId,
@@ -8017,9 +8017,9 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
         this.#queue.push({
           method,
           params,
-          ...(this.options.environment?.PAPERCLIP_PROVIDER_TRACE_PATH
+          ...(this.options.environment?.ORCHESTRATOR_PROVIDER_TRACE_PATH
             ? {
-                paperclipTrace: {
+                orchestratorTrace: {
                   sourceEventId: event.sourceEventId,
                   sourceEventType: event.eventType,
                 },
@@ -8027,7 +8027,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
             : {}),
         });
       }
-      if (this.options.environment?.PAPERCLIP_PROVIDER_TRACE_PATH) {
+      if (this.options.environment?.ORCHESTRATOR_PROVIDER_TRACE_PATH) {
         const pending = {
           sourceEventId: event.sourceEventId,
           eventType: event.eventType,
@@ -8035,7 +8035,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
         };
         const traceResult = appendRunnerdRehydrationTrace(
           this.#traceFrameIndex,
-          this.options.environment.PAPERCLIP_PROVIDER_TRACE_PATH,
+          this.options.environment.ORCHESTRATOR_PROVIDER_TRACE_PATH,
           pending.sourceEventId,
           pending.eventType,
           pending.visibleNotificationCount,
@@ -8199,7 +8199,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
   }
 
   #flushPendingTraceRehydrations(): void {
-    const tracePath = this.options.environment?.PAPERCLIP_PROVIDER_TRACE_PATH;
+    const tracePath = this.options.environment?.ORCHESTRATOR_PROVIDER_TRACE_PATH;
     if (!tracePath) return;
     const retry: PendingTraceRehydration[] = [];
     for (const pending of this.#pendingTraceRehydrations) {
@@ -8585,7 +8585,7 @@ export function defaultCapabilityRunnerdBinary(platform = process.platform, arch
     ?? resolvePackagedRunnerBinary(resolve(packageRoot, "dist"), platform, architecture);
   if (staged) return staged;
   if (platform !== process.platform || architecture !== process.arch) {
-    throw new Error(`runner_remote_artifact_unavailable: install the Paperclip release containing the ${platform}-${architecture} daemon or configure PAPERCLIP_RUNNER_REMOTE_BINARY_PATH`);
+    throw new Error(`runner_remote_artifact_unavailable: install the Orchestrator release containing the ${platform}-${architecture} daemon or configure ORCHESTRATOR_RUNNER_REMOTE_BINARY_PATH`);
   }
   return resolve(
     packageRoot,
@@ -8709,13 +8709,13 @@ export async function probeNativeRunnerEnvironment(options: {
   let registrationCleanupConfirmed = true;
   const cleanupBudget = probeCleanupBudget(options.cleanupTimeoutMs);
   const sourceCodexHome = ownsPreparation ? undefined : options.transportOptions?.sourceCodexHome ?? resolveSourceCodexHome(environment);
-  delete environment.PAPERCLIP_RUNNER_EXTERNAL_SANDBOX;
+  delete environment.ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX;
   if (!ownsPreparation) {
     environment.HOME = resolve(remoteFilesystemRoot ?? options.runtimeDirectory, "probe-home");
     environment.CODEX_HOME = resolve(remoteFilesystemRoot ?? options.runtimeDirectory, "codex-home");
   }
   // A prepared launch reports its own directory; Core does not assign one.
-  if (!ownsPreparation) environment.PAPERCLIP_WORKSPACE_CWD = workingDirectory;
+  if (!ownsPreparation) environment.ORCHESTRATOR_WORKSPACE_CWD = workingDirectory;
   const bundle = createRunnerdCodexTransport({
     ...options.transportOptions,
     ...(options.transportOptions?.controlPlaneRegistration ? { controlPlaneRegistration: (authority, identity) => {
@@ -8756,9 +8756,9 @@ export async function probeNativeRunnerEnvironment(options: {
   });
   const driver = new CodexAppServerDriver({
     taskEnvelope: {
-      schema: "paperclip.skillless_task.v1", objective: "Verify the selected native account and model.",
+      schema: "orchestrator.skillless_task.v1", objective: "Verify the selected native account and model.",
       completionContract: { revision: "environment-probe-v1", criteria: [] },
-      constraints: [], expectedResultSchema: "paperclip.run_result.v1",
+      constraints: [], expectedResultSchema: "orchestrator.run_result.v1",
     },
     ...(options.model ? { model: options.model } : {}),
     ...(options.reasoningEffort ? { reasoningEffort: options.reasoningEffort } : {}),
@@ -8796,7 +8796,7 @@ export async function probeNativeRunnerEnvironment(options: {
     const events = session.events()[Symbol.asyncIterator]();
     const first = await events.next();
     const context = record(first.value?.payload.context);
-    if (first.value?.eventType !== "session.started" || !context.model || record(record(context.sandbox).permissionProfile).id !== "paperclip-runner-workspace-read-only") {
+    if (first.value?.eventType !== "session.started" || !context.model || record(record(context.sandbox).permissionProfile).id !== "orchestrator-runner-workspace-read-only") {
       throw new Error("The native environment probe returned no observed model or read-only runtime identity.");
     }
     {

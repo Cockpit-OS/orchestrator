@@ -161,12 +161,12 @@ import {
   deriveTaskKey,
   type WakeupOptions,
   mergeCoalescedContextSnapshot,
-  PAPERCLIP_EXTERNAL_CHAT_EXECUTION_BOUND_KEY,
-  PAPERCLIP_HARNESS_CHECKOUT_KEY,
+  ORCHESTRATOR_EXTERNAL_CHAT_EXECUTION_BOUND_KEY,
+  ORCHESTRATOR_HARNESS_CHECKOUT_KEY,
   attestReviewedExternalChatRun,
   resolveAcceptedPlanWakeRoutingDecision,
   clearInteractionContinuationWakeContext,
-  PAPERCLIP_WAKE_PAYLOAD_KEY,
+  ORCHESTRATOR_WAKE_PAYLOAD_KEY,
   MANAGED_GITHUB_TOKEN_KEYS,
   configuredOrchestratorApiBaseUrl,
   createHeartbeatRunPreparation,
@@ -682,7 +682,7 @@ function readNonEmptyString(value: unknown): string | null {
 export function formatRuntimeWorkspaceWarningLog(warning: string) {
   return {
     stream: "stdout" as const,
-    chunk: `[paperclip] ${warning}\n`,
+    chunk: `[orchestrator] ${warning}\n`,
   };
 }
 
@@ -835,14 +835,14 @@ export function resolveHeartbeatSchedulingSuppression(
     "worktree_instance" | "database_restore_in_progress" | "task_drain" | null;
 } {
   if (
-    isTruthyRuntimeEnvValue(env.PAPERCLIP_IN_WORKTREE) &&
+    isTruthyRuntimeEnvValue(env.ORCHESTRATOR_IN_WORKTREE) &&
     !overrides.allowWorktreeRunExecution
   ) {
     return { suppressed: true, reason: "worktree_instance" };
   }
   if (
-    isTruthyRuntimeEnvValue(env.PAPERCLIP_DATABASE_RESTORE_IN_PROGRESS) ||
-    isTruthyRuntimeEnvValue(env.PAPERCLIP_RESTORE_IN_PROGRESS)
+    isTruthyRuntimeEnvValue(env.ORCHESTRATOR_DATABASE_RESTORE_IN_PROGRESS) ||
+    isTruthyRuntimeEnvValue(env.ORCHESTRATOR_RESTORE_IN_PROGRESS)
   ) {
     return { suppressed: true, reason: "database_restore_in_progress" };
   }
@@ -907,7 +907,7 @@ export function heartbeatService(
   });
   const runtimeEnv = options.runtimeEnv ?? process.env;
   const inWorktreeRuntime = isTruthyRuntimeEnvValue(
-    runtimeEnv.PAPERCLIP_IN_WORKTREE,
+    runtimeEnv.ORCHESTRATOR_IN_WORKTREE,
   );
   // Preview worktree instances suppress the run engine by default. Users can lift
   // that per-worktree via the `enableWorktreeRunExecution` experimental setting
@@ -937,7 +937,7 @@ export function heartbeatService(
     try {
       const activation = resolveWorktreeRunExecutionActivation(
         await instanceSettings.getExperimental(),
-        runtimeEnv.PAPERCLIP_INSTANCE_ID?.trim() || null,
+        runtimeEnv.ORCHESTRATOR_INSTANCE_ID?.trim() || null,
       );
       const cutoff = activation.armed ? new Date(activation.cutoff) : null;
       cachedWorktreeRunExecutionOverride = {
@@ -1796,7 +1796,7 @@ export function heartbeatService(
         await dispatchNativeSessionResumptions({
           db,
           runnerInstanceId:
-            runtimeEnv.PAPERCLIP_INSTANCE_ID?.trim() || "paperclip-heartbeat",
+            runtimeEnv.ORCHESTRATOR_INSTANCE_ID?.trim() || "orchestrator-heartbeat",
           runIds: [runId],
           dispatch: (claim) => {
             const execution = executeRun(claim.runId, {
@@ -2155,7 +2155,7 @@ export function heartbeatService(
       const isFailedChatRunRetry = await authorizeFailedChatRetryExecution();
       // Never adopt a chat-execution attestation supplied in a wake payload.
       // Reviewed chat turns rebuild it from the current durable owner below.
-      delete context[PAPERCLIP_EXTERNAL_CHAT_EXECUTION_BOUND_KEY];
+      delete context[ORCHESTRATOR_EXTERNAL_CHAT_EXECUTION_BOUND_KEY];
       delete context[EXTERNAL_CHAT_QUESTION_RESPONSE_KEY];
       const providerTraceRequested =
         parseObject(context.debug).providerTrace === "raw";
@@ -2249,7 +2249,7 @@ export function heartbeatService(
             [...resolvedInteractionCheckoutExpectedStatuses(), ...(startsUnstartedTask ? ["todo"] : [])],
             run.id,
           );
-          context[PAPERCLIP_HARNESS_CHECKOUT_KEY] = true;
+          context[ORCHESTRATOR_HARNESS_CHECKOUT_KEY] = true;
         } catch (error) {
           if (!isCheckoutConflictError(error)) throw error;
           const staleness = await runDispatch.cancelStaleQueuedRun({
@@ -2286,10 +2286,10 @@ export function heartbeatService(
             typeof context.workspaceReconstructionActionId === "string" ? ["todo"] : ["todo", "backlog", "blocked"],
             run.id,
           );
-          context[PAPERCLIP_HARNESS_CHECKOUT_KEY] = true;
+          context[ORCHESTRATOR_HARNESS_CHECKOUT_KEY] = true;
         } catch (error) {
           if (!isCheckoutConflictError(error)) throw error;
-          context[PAPERCLIP_HARNESS_CHECKOUT_KEY] = false;
+          context[ORCHESTRATOR_HARNESS_CHECKOUT_KEY] = false;
         }
         issueContext = await getIssueExecutionContext(agent.companyId, issueId);
       }
@@ -2322,7 +2322,7 @@ export function heartbeatService(
           },
         });
         if (!attested) throw new ReviewedChatBindingDeniedError(denialReason);
-        context[PAPERCLIP_EXTERNAL_CHAT_EXECUTION_BOUND_KEY] = true;
+        context[ORCHESTRATOR_EXTERNAL_CHAT_EXECUTION_BOUND_KEY] = true;
       }
       const wakeCommentId = deriveCommentId(context, null);
       let issueAssigneeOverrides =
@@ -2638,7 +2638,7 @@ export function heartbeatService(
         delete context.resumeSessionParams;
         delete context.resumeSessionDisplayId;
         delete context.executionContinuation;
-        delete context.paperclipContinuationSummary;
+        delete context.orchestratorContinuationSummary;
       }
       const taskSessionDecodedParams = normalizeSessionParams(
         sessionCodec.deserialize(context.workspaceSelectionChanged ? null : taskSession?.sessionParamsJson ?? null),
@@ -2691,7 +2691,7 @@ export function heartbeatService(
         usageJson: sql`coalesce(${heartbeatRuns.usageJson}, '{}'::jsonb) || ${JSON.stringify({ ledgerScope: runLedgerScope })}::jsonb`,
       }).where(eq(heartbeatRuns.id, run.id));
       const {
-        continuationSummary, executionContinuation, paperclipWakePayload, safeWakeComments, safeWakeCommentContext, pinnedSkillTest,
+        continuationSummary, executionContinuation, orchestratorWakePayload, safeWakeComments, safeWakeCommentContext, pinnedSkillTest,
       } = await timePreparation("task_context", () => prepareHeartbeatTaskContext(db, {
         run, agent,
         task: { issueRef, issueContext, context, taskSession },
@@ -3008,7 +3008,7 @@ export function heartbeatService(
               ...scratchEnv.env,
             },
           };
-          context.paperclipScratch = {
+          context.orchestratorScratch = {
             type: "heartbeat_run",
             dir: runScratch.dir,
             cleanupPolicy: "terminal_run",
@@ -3017,7 +3017,7 @@ export function heartbeatService(
           };
         } catch (scratchPrepareError) {
           runScratch = null;
-          delete context.paperclipScratch;
+          delete context.orchestratorScratch;
           logger.warn(
             {
               err: scratchPrepareError,
@@ -3029,7 +3029,7 @@ export function heartbeatService(
           );
         }
       } else {
-        delete context.paperclipScratch;
+        delete context.orchestratorScratch;
       }
       if (issueId && (!executionTarget || executionTarget.kind === "local")) {
         await recordLegacyCaseHandoffCleanupIntent(db, { runId: run.id, issueId, controllerBootId: legacyControllerBootId, scratch: runScratch });
@@ -3047,7 +3047,7 @@ export function heartbeatService(
         // whether GitHub is configured or a credential can be acquired.
         networkAccess:
           trustPreset.kind === "standard" &&
-          process.env.PAPERCLIP_RUNNER_NETWORK_ACCESS !== "disabled",
+          process.env.ORCHESTRATOR_RUNNER_NETWORK_ACCESS !== "disabled",
       }));
       runtimeConfig = { ...runtimeConfig, env: gitExecutionEnv };
       for (const key of MANAGED_GITHUB_TOKEN_KEYS) secretKeys.add(key);
@@ -3072,9 +3072,9 @@ export function heartbeatService(
         }));
         githubLauncherLocation = githubLaunchers.cleanupLocation;
         runtimeConfig = { ...runtimeConfig, env: githubLaunchers.env };
-        secretKeys.add("PAPERCLIP_GITHUB_BROKER_TOKEN");
+        secretKeys.add("ORCHESTRATOR_GITHUB_BROKER_TOKEN");
       }
-      context.paperclipEnvironment = selectedEnvironment && activeEnvironmentLease ? {
+      context.orchestratorEnvironment = selectedEnvironment && activeEnvironmentLease ? {
         id: selectedEnvironment.id,
         name: selectedEnvironment.name,
         driver: selectedEnvironment.driver,
@@ -3156,7 +3156,7 @@ export function heartbeatService(
           return home;
         })(),
       };
-      context.paperclipWorkspaces = buildRunWorkspaceHints(resolvedWorkspace);
+      context.orchestratorWorkspaces = buildRunWorkspaceHints(resolvedWorkspace);
       // Emit exactly one requested-vs-synced observability line for the referenced-project set. A run
       // with no referenced project stays silent, so this adds no noise to the anchor-only default. The
       // per-drop human warning already rides `runtimeWorkspaceWarnings`; this line carries the counts
@@ -3184,9 +3184,9 @@ export function heartbeatService(
       // a one-time "stay on this branch" hint on non-resumed sessions.
       if (executionWorkspace.branchName) {
         const wakePayloadForWorkspace = parseObject(
-          context[PAPERCLIP_WAKE_PAYLOAD_KEY],
+          context[ORCHESTRATOR_WAKE_PAYLOAD_KEY],
         );
-        context[PAPERCLIP_WAKE_PAYLOAD_KEY] = {
+        context[ORCHESTRATOR_WAKE_PAYLOAD_KEY] = {
           ...wakePayloadForWorkspace,
           executionWorkspace: { branchName: executionWorkspace.branchName },
         };
@@ -3306,7 +3306,7 @@ export function heartbeatService(
         if (runScopedMentionedSkillKeys.length > 0) {
           await onLog(
             "stdout",
-            `[paperclip] Enabled run-scoped skills from issue mentions: ${runScopedMentionedSkillKeys.join(", ")}\n`,
+            `[orchestrator] Enabled run-scoped skills from issue mentions: ${runScopedMentionedSkillKeys.join(", ")}\n`,
           );
         }
         for (const warning of runtimeWorkspaceWarnings) {
@@ -3347,7 +3347,7 @@ export function heartbeatService(
           context.resumeSessionGoalHeartbeat === true;
         // Compaction resumes a runner session; a direct adapter would run it as a prompt.
         if (isContextCompactionRun(context) && agent.adapterType !== "paperclip_runner") {
-          throw new Error("context_compaction_requires_paperclip_runner");
+          throw new Error("context_compaction_requires_orchestrator_runner");
         }
         // Goals must use the selected durable runner, never silently convert a
         // direct adapter or let an old goal-control wake become a normal prompt.
@@ -3404,7 +3404,7 @@ export function heartbeatService(
             executionContinuation,
             safeWakeComments,
             safeWakeCommentContext,
-            paperclipWakePayload,
+            orchestratorWakePayload,
             acceptedPlanContinuationWake,
           },
           session: {

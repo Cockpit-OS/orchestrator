@@ -5,7 +5,7 @@ import {
 } from "@cockpit-orchestrator/adapter-grok-local/server";
 
 describe("grok local skill sync", () => {
-  const orchestratorKey = "paperclipai/paperclip/paperclip";
+  const orchestratorKey = "cockpit-os/orchestrator/orchestrator";
 
   it("defaults the operational Orchestrator skill as ephemeral workspace-mounted state", async () => {
     const snapshot = await listGrokSkills({
@@ -31,7 +31,7 @@ describe("grok local skill sync", () => {
       companyId: "company-1",
       adapterType: "grok_local",
       config: {
-        paperclipRuntimeSkills: [],
+        orchestratorRuntimeSkills: [],
         paperclipSkillSync: {
           desiredSkills: ["unknown-skill"],
         },
@@ -40,7 +40,7 @@ describe("grok local skill sync", () => {
 
     expect(snapshot.mode).toBe("ephemeral");
     expect(snapshot.warnings).toContain(
-      'Desired skill "unknown-skill" is not available from the Paperclip skills directory.',
+      'Desired skill "unknown-skill" is not available from the Orchestrator skills directory.',
     );
     expect(snapshot.entries).toContainEqual(expect.objectContaining({
       key: "unknown-skill",

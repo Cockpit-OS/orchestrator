@@ -66,7 +66,7 @@ The matching image build passed all 22 CLI/runtime identity checks in cloud run
 [38803382803](https://github.com/paperclipai/paperclip-cloud/actions/runs/38803382803).
 Candidate `fleet-sandbox-image-1791979001546`, snapshot
 `fleet-sbx-040bf1ccbc2a-c19a1bc17412`, uses exact app image
-`ghcr.io/paperclipai/paperclip@sha256:733f5cafb09c3d743b86fc2bdecf38077bde7db5cc55eb35ce017c1cd720e7ca`.
+`ghcr.io/Cockpit-OS/orchestrator@sha256:733f5cafb09c3d743b86fc2bdecf38077bde7db5cc55eb35ce017c1cd720e7ca`.
 It remains unpromoted: current sandbox-image campaigns require fleet-wide default
 promotion before targeting a stack. Avoid widening this task's rollout. Instead,
 the runtime fix precompresses the app-owned pack at build time and uses its
@@ -107,13 +107,13 @@ or production setting was changed.
 ### First startup optimization deployed; follow-up threshold not met — 2026-10-15
 
 Serving source `0215a521fd17ed18ff159f2f13da1e1d98647df2`, image
-`ghcr.io/paperclipai/paperclip@sha256:e73177f4cb4158efb97678452041eae4506ad2a1e956eb6a1752fa9bbe5264f9`,
+`ghcr.io/Cockpit-OS/orchestrator@sha256:e73177f4cb4158efb97678452041eae4506ad2a1e956eb6a1752fa9bbe5264f9`,
 was deployed only to the dedicated QA tenant by
 [38811327131](https://github.com/paperclipai/paperclip-cloud/actions/runs/38811327131).
-Image build [38807675425](https://github.com/paperclipai/paperclip/actions/runs/38807675425)
+Image build [38807675425](https://github.com/Cockpit-OS/orchestrator/actions/runs/38807675425)
 ran in the cloud; the retained image artifact is 4,372,269,316 bytes.
 
-The strict 48-step user journey on [CLA-3](https://claude-runner-default-qa-oct-15.test.paperclip.app/CLA/issues/CLA-3)
+The strict 48-step user journey on [CLA-3](https://claude-runner-default-qa-oct-15.test.orchestrator.app/CLA/issues/CLA-3)
 produced two successful useful files and preserved the provider session.
 Performance acceptance remains **failed**: the follow-up exceeded the unchanged
 30-second native-startup target. No paid retries were started.
@@ -137,7 +137,7 @@ again. This pair adds $0.3641 estimated API usage; project lifetime usage is abo
 $0.7192 under its existing $2 cap, within the aggregate $50 qualification ceiling.
 
 Current main PR CI passes, Greptile is 5/5 with zero unresolved threads, and
-Paperclip Review remains queued. The separate broad harness passed typecheck,
+Orchestrator Review remains queued. The separate broad harness passed typecheck,
 build, token gates, and runner typecheck, but its 15-minute full-test limit timed
 out and three runner-eval support tests failed. A longer existing verification
 run is in progress; no full-harness pass is claimed. Next experiment: quantify
@@ -170,15 +170,15 @@ changed. The next cloud image will qualify the integrated source on the QA tenan
 
 Serving source `81235a33604ccf9744077924bdef3db75b80e22d` is verified on the
 dedicated QA workspace. The immutable image is
-`ghcr.io/paperclipai/paperclip@sha256:85dbeb3ba1dc241a5772f416e1f0f9b9964d6f567157a90fbd1ddc97591c090a`.
-[Cloud image build](https://github.com/paperclipai/paperclip/actions/runs/38814943155)
+`ghcr.io/Cockpit-OS/orchestrator@sha256:85dbeb3ba1dc241a5772f416e1f0f9b9964d6f567157a90fbd1ddc97591c090a`.
+[Cloud image build](https://github.com/Cockpit-OS/orchestrator/actions/runs/38814943155)
 retained a 4,544,726,788-byte image artifact.
 [Single-workspace deployment](https://github.com/paperclipai/paperclip-cloud/actions/runs/38817414740)
 verified that source at 22:33:54 UTC, request
 `d47ba355-9f90-4499-92cb-9bd5ce350c93`. No local Docker or Rust build was used.
 
 The 39-step ordinary-UI journey on
-[CLA-4](https://claude-runner-default-qa-oct-15.test.paperclip.app/CLA/issues/CLA-4)
+[CLA-4](https://claude-runner-default-qa-oct-15.test.orchestrator.app/CLA/issues/CLA-4)
 completed both tasks, independently downloaded both files, checked the original
 again, and reloaded the saved result. Correctness passed. Performance acceptance
 is still **failed** against the unchanged target of both startup spans below 30s.
@@ -208,9 +208,9 @@ $1 run reservation; another run must not be started without budget reconciliatio
 Evidence is retained at `/private/tmp/claude-startup-user-20261015-layers/` and
 attached to the task:
 
-- [Screenshot report](https://claude-runner-default-qa-oct-15.test.paperclip.app/api/attachments/25f950a0-257e-4a66-97d0-f30bb6094983/content?download=1)
-- [Journey JSON](https://claude-runner-default-qa-oct-15.test.paperclip.app/api/attachments/20e42fc1-0466-4e5c-9c6a-91bc5e3c3f4b/content?download=1)
-- [Independent checks](https://claude-runner-default-qa-oct-15.test.paperclip.app/api/attachments/fa3a1f36-445a-4205-a3de-bb144d167ab9/content?download=1)
+- [Screenshot report](https://claude-runner-default-qa-oct-15.test.orchestrator.app/api/attachments/25f950a0-257e-4a66-97d0-f30bb6094983/content?download=1)
+- [Journey JSON](https://claude-runner-default-qa-oct-15.test.orchestrator.app/api/attachments/20e42fc1-0466-4e5c-9c6a-91bc5e3c3f4b/content?download=1)
+- [Independent checks](https://claude-runner-default-qa-oct-15.test.orchestrator.app/api/attachments/fa3a1f36-445a-4205-a3de-bb144d167ab9/content?download=1)
 
 The rendered report and gallery navigation were visually checked. It records
 the failed performance target, including the earlier recorder binding error and
@@ -227,10 +227,10 @@ requires a scoped image-canary capability; neither a fleet-wide promotion nor a
 managed-config bypass was performed. That image rollout is the next path to
 removing transfer entirely, and it still needs fresh task/follow-up acceptance.
 
-[Main CI](https://github.com/paperclipai/paperclip/actions/runs/38814748461)
+[Main CI](https://github.com/Cockpit-OS/orchestrator/actions/runs/38814748461)
 passed all 56 checks on the deployed source, including typecheck, sharded tests,
 build, and token gates. Greptile reviewed that source at 5/5 with no unresolved
-threads. Paperclip Review's separate task is blocked by its chat connection;
+threads. Orchestrator Review's separate task is blocked by its chat connection;
 it is not counted as a passed review. The additional unsharded verification jobs
 remain separately tracked; no full unsharded-harness pass is claimed. No AWS
 login or Honeycomb configuration change was needed for this diagnosis.

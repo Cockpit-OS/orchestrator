@@ -24,13 +24,13 @@ checks the local Orchestrator `/api/health` endpoint when available, then exerci
 Use a specific dev instance URL:
 
 ```sh
-pnpm smoke:mcp-fixtures -- --paperclip-url http://127.0.0.1:3100
+pnpm smoke:mcp-fixtures -- --orchestrator-url http://127.0.0.1:3100
 ```
 
 Require the dev instance health check:
 
 ```sh
-pnpm smoke:mcp-fixtures -- --require-paperclip
+pnpm smoke:mcp-fixtures -- --require-orchestrator
 ```
 
 JSON output for CI or release-smoke ingestion:
@@ -60,7 +60,7 @@ The catalog also defines the first profile set:
 
 The first-install demo definitions are:
 
-- `paperclip-self-read`
+- `orchestrator-self-read`
 - `child-issue-proposal`
 - `github-triage`
 - `update-sender`
@@ -91,7 +91,7 @@ US-7, with:
 pnpm test:e2e:mcp-user-stories -- --include-gated
 ```
 
-The browser side uses the same `PAPERCLIP_PLAYWRIGHT_CHANNEL` override as the
+The browser side uses the same `ORCHESTRATOR_PLAYWRIGHT_CHANNEL` override as the
 rest of `tests/e2e`. In minimal containers, install the Playwright system
-dependencies or point `PAPERCLIP_PLAYWRIGHT_CHANNEL` at the managed branch
+dependencies or point `ORCHESTRATOR_PLAYWRIGHT_CHANNEL` at the managed branch
 service's known-good Chromium wrapper before running the browser smoke.

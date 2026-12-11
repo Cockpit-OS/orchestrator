@@ -10,7 +10,7 @@ import { verifyReleaseProviderPack } from "./release-provider-pack.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export function releaseRunnerTargets(contract) {
   const supported = ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64"];
-  if (!contract || contract.schema !== "paperclip.runner.release-targets.v1"
+  if (!contract || contract.schema !== "orchestrator.runner.release-targets.v1"
     || Object.keys(contract).sort().join() !== "schema,targets"
     || !Array.isArray(contract.targets)
     || JSON.stringify([...contract.targets].sort()) !== JSON.stringify([...supported].sort())) {
@@ -32,9 +32,9 @@ function regularFile(path, maximumSize) {
 }
 
 async function metadataContract() {
-  const { PAPERCLIP_RUNNER_BUILD_METADATA } = await import("../dist/evals/build-metadata.js");
+  const { ORCHESTRATOR_RUNNER_BUILD_METADATA } = await import("../dist/evals/build-metadata.js");
   const { parseOrchestratorRunnerdBuildMetadata } = await import("../dist/evals/runnerd-artifact.js");
-  return metadata => verifyReleaseRunnerMetadata(parseOrchestratorRunnerdBuildMetadata(metadata), PAPERCLIP_RUNNER_BUILD_METADATA);
+  return metadata => verifyReleaseRunnerMetadata(parseOrchestratorRunnerdBuildMetadata(metadata), ORCHESTRATOR_RUNNER_BUILD_METADATA);
 }
 export function verifyReleaseRunnerMetadata(metadata, expected) {
   if (metadata.binaryContractVersion !== expected.contracts.runnerdArtifact
@@ -55,7 +55,7 @@ export function releaseDaemonManifest(artifactDirectory, sourceRevision, verifyM
     if (readdirSync(directory).sort().join() !== "orchestrator-runnerd,receipt.json") throw Error("Release target must contain only its daemon and receipt");
     const receipt = JSON.parse(regularFile(join(directory, "receipt.json"), 64 * 1024));
     const path = join(directory, "orchestrator-runnerd"), bytes = regularFile(path, 256 * 1024 * 1024);
-    if (receipt.schema !== "paperclip.runner.release-artifact.v1" || receipt.sourceRevision !== sourceRevision
+    if (receipt.schema !== "orchestrator.runner.release-artifact.v1" || receipt.sourceRevision !== sourceRevision
       || receipt.target !== target || receipt.sha256 !== digest(bytes) || runnerBinaryTarget(bytes) !== target) {
       throw Error(`Release daemon ${target} source, digest or architecture mismatch`);
     }
@@ -97,7 +97,7 @@ async function main() {
     (await metadataContract())(buildMetadata);
     mkdirSync(output, { recursive: true });
     copyFileSync(source, join(output, "orchestrator-runnerd"));
-    writeFileSync(join(output, "receipt.json"), JSON.stringify({ schema: "paperclip.runner.release-artifact.v1",
+    writeFileSync(join(output, "receipt.json"), JSON.stringify({ schema: "orchestrator.runner.release-artifact.v1",
       sourceRevision, target, sha256: digest(bytes), buildMetadata }, null, 2) + "\n");
     return;
   }
@@ -158,7 +158,7 @@ async function main() {
       rmSync(staged, { force: true });
     }
   }
-  writeFileSync(join(root, "dist", "bin", "release-manifest.json"), JSON.stringify({schema:"paperclip.runner.release-binaries.v1",sourceRevision:manifest.sourceRevision,platforms,
+  writeFileSync(join(root, "dist", "bin", "release-manifest.json"), JSON.stringify({schema:"orchestrator.runner.release-binaries.v1",sourceRevision:manifest.sourceRevision,platforms,
     ...(packs["linux-x64"] ? { remoteProviderPack: { target: "linux-x64", digest: packs["linux-x64"].identity.digest, sourceRevision: packs["linux-x64"].identity.payload.runnerSourceRevision } } : {}),
     ...(Object.keys(packs).length ? { remoteProviderPacks: Object.fromEntries(Object.entries(packs).map(([target, pack]) => [target, { target, digest: pack.identity.digest, sourceRevision: pack.identity.payload.runnerSourceRevision }])) } : {})},null,2)+"\n");
   console.log("Staged verified release daemons for " + required.join(", "));

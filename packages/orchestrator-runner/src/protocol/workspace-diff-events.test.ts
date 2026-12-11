@@ -17,7 +17,7 @@ function workspaceEvent(eventType: "workspace.change.updated" | "workspace.diff.
     priority: 1,
     emittedAt: "2026-08-21T12:00:00.000Z",
     payload: {
-      schema: "paperclip.workspace.diff.v1",
+      schema: "orchestrator.workspace.diff.v1",
       changeSetId: "turn-1:workspace",
       revision: 1,
       source: "runner_verified",
@@ -67,7 +67,7 @@ describe("PRP workspace change events", () => {
       priority: 1,
       emittedAt: "2026-08-21T12:00:00.000Z",
       payload: {
-        schema: "paperclip.workspace.file_reference.v1",
+        schema: "orchestrator.workspace.file_reference.v1",
         referenceId: "turn-1:file:guide",
         source: "runner_verified",
         path: "docs/guide.md",

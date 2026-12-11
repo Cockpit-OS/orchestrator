@@ -212,8 +212,8 @@ describe("git workspace sync", () => {
     await mkdir(repo, { recursive: true });
     await git(repo, ["init"]);
     await git(repo, ["checkout", "-b", "main"]);
-    await git(repo, ["config", "user.name", "Paperclip Test"]);
-    await git(repo, ["config", "user.email", "test@paperclip.dev"]);
+    await git(repo, ["config", "user.name", "Orchestrator Test"]);
+    await git(repo, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(repo, "tracked.txt"), "base\n", "utf8");
     await git(repo, ["add", "tracked.txt"]);
     await git(repo, ["commit", "-m", "base"]);
@@ -263,8 +263,8 @@ describe("git workspace sync", () => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-git-nested-links-"));
     cleanupDirs.push(rootDir);
     const repo = await createRepo(rootDir);
-    const nested = await createRepo(path.join(repo, ".paperclip-repositories"));
-    await writeFile(path.join(repo, ".git/info/exclude"), ".paperclip-repositories/\n");
+    const nested = await createRepo(path.join(repo, ".orchestrator-repositories"));
+    await writeFile(path.join(repo, ".git/info/exclude"), ".orchestrator-repositories/\n");
     await mkdir(path.join(nested, "skills", "demo"), { recursive: true });
     await mkdir(path.join(nested, ".claude", "skills"), { recursive: true });
     await writeFile(path.join(nested, "skills", "demo", "SKILL.md"), "skill content\n");
@@ -283,7 +283,7 @@ describe("git workspace sync", () => {
     await withShallowGitWorkspaceClone({ localDir: repo, snapshot: snapshot! }, async (cloneDir) => {
       // The nested clone's callback has already returned and deleted its temp
       // directory. Relative links must keep their repository meaning here.
-      const copied = path.join(cloneDir, ".paperclip-repositories", "repo");
+      const copied = path.join(cloneDir, ".orchestrator-repositories", "repo");
       for (const [name, target] of links) {
         expect((await lstat(path.join(copied, name))).isSymbolicLink()).toBe(true);
         expect(await readlink(path.join(copied, name))).toBe(target);
@@ -371,8 +371,8 @@ describe("git workspace sync", () => {
       localDir: repo,
       snapshot: snapshot!,
     }, async (cloneDir) => {
-      await git(cloneDir, ["config", "user.name", "Paperclip Sandbox"]);
-      await git(cloneDir, ["config", "user.email", "sandbox@paperclip.dev"]);
+      await git(cloneDir, ["config", "user.name", "Orchestrator Sandbox"]);
+      await git(cloneDir, ["config", "user.email", "sandbox@orchestrator.dev"]);
       await writeFile(path.join(cloneDir, "change.txt"), "sandbox change\n", "utf8");
       await git(cloneDir, ["add", "change.txt"]);
       await git(cloneDir, ["commit", "-m", "sandbox change"]);
@@ -412,8 +412,8 @@ describe("git workspace sync", () => {
       })]);
       expect((await stat(emptyBundle)).size).toBe(0);
 
-      await git(remoteDir, ["config", "user.name", "Paperclip Remote"]);
-      await git(remoteDir, ["config", "user.email", "remote@paperclip.dev"]);
+      await git(remoteDir, ["config", "user.name", "Orchestrator Remote"]);
+      await git(remoteDir, ["config", "user.email", "remote@orchestrator.dev"]);
       await writeFile(path.join(remoteDir, "tracked.txt"), "remote\n", "utf8");
       await git(remoteDir, ["commit", "-am", "remote update"]);
       const remoteHead = await git(remoteDir, ["rev-parse", "HEAD"]);
@@ -458,8 +458,8 @@ describe("git workspace sync", () => {
     // local-only commit S that forked from B and diverges from H.
     const sandbox = path.join(rootDir, "sandbox");
     await git(rootDir, ["clone", host, sandbox]);
-    await git(sandbox, ["config", "user.name", "Paperclip Remote"]);
-    await git(sandbox, ["config", "user.email", "remote@paperclip.dev"]);
+    await git(sandbox, ["config", "user.name", "Orchestrator Remote"]);
+    await git(sandbox, ["config", "user.email", "remote@orchestrator.dev"]);
     await writeFile(path.join(sandbox, "advance.txt"), "advance\n", "utf8");
     await git(sandbox, ["add", "-A"]);
     await git(sandbox, ["commit", "-m", "advance"]);
@@ -511,8 +511,8 @@ describe("git workspace sync", () => {
 
     const sandbox = path.join(rootDir, "sandbox");
     await git(rootDir, ["clone", host, sandbox]);
-    await git(sandbox, ["config", "user.name", "Paperclip Remote"]);
-    await git(sandbox, ["config", "user.email", "remote@paperclip.dev"]);
+    await git(sandbox, ["config", "user.name", "Orchestrator Remote"]);
+    await git(sandbox, ["config", "user.email", "remote@orchestrator.dev"]);
     // Advance the merge-base past the host, then baseSha past that, then a
     // divergent local commit — so merge-base(baseSha, HEAD) is itself a commit
     // the host does not hold.
@@ -703,7 +703,7 @@ describe("git workspace sync", () => {
     // containers without git config, where commit-tree cannot auto-detect an
     // identity. Setup commits pass their identity inline so only the merge
     // commit under test depends on the sync-supplied identity.
-    const setupIdentity = ["-c", "user.name=Setup", "-c", "user.email=setup@paperclip.dev"];
+    const setupIdentity = ["-c", "user.name=Setup", "-c", "user.email=setup@orchestrator.dev"];
     const repo = path.join(rootDir, "repo");
     await mkdir(repo, { recursive: true });
     await git(repo, ["init"]);
@@ -744,9 +744,9 @@ describe("git workspace sync", () => {
     const parents = (await git(repo, ["rev-list", "--parents", "-1", "HEAD"])).split(" ");
     expect(parents.slice(1)).toEqual([currentHead, importedHead]);
     expect(await git(repo, ["log", "-1", "--format=%an|%ae|%cn|%ce"]))
-      .toBe("Paperclip|noreply@paperclip.ing|Paperclip|noreply@paperclip.ing");
+      .toBe("Orchestrator|noreply@paperclip.ing|Orchestrator|noreply@paperclip.ing");
     expect(await git(repo, ["log", "-1", "--format=%s"]))
-      .toBe(`Paperclip remote git sync merge ${importedHead.slice(0, 12)}`);
+      .toBe(`Orchestrator remote git sync merge ${importedHead.slice(0, 12)}`);
     const mergedTree = await git(repo, ["ls-tree", "--name-only", "HEAD"]);
     expect(mergedTree).toContain("local.txt");
     expect(mergedTree).toContain("imported.txt");
@@ -758,8 +758,8 @@ describe("git workspace sync", () => {
       cleanupDirs.push(repo);
       await git(repo, ["init"]);
       await git(repo, ["checkout", "-b", "host"]);
-      await git(repo, ["config", "user.name", "Paperclip Test"]);
-      await git(repo, ["config", "user.email", "test@paperclip.dev"]);
+      await git(repo, ["config", "user.name", "Orchestrator Test"]);
+      await git(repo, ["config", "user.email", "test@orchestrator.dev"]);
       await writeFile(path.join(repo, "tracked.txt"), "base\n");
       await git(repo, ["add", "."]);
       await git(repo, ["commit", "-m", "base"]);
@@ -909,7 +909,7 @@ exit 0
   it.each([false, true])("grafts an unrelated imported head with an unchanged host (baseline supplied: %s)", async (withBaseline) => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-git-graft-"));
     cleanupDirs.push(rootDir);
-    const setupIdentity = ["-c", "user.name=Setup", "-c", "user.email=setup@paperclip.dev"];
+    const setupIdentity = ["-c", "user.name=Setup", "-c", "user.email=setup@orchestrator.dev"];
     const repo = path.join(rootDir, "repo");
     await mkdir(repo, { recursive: true });
     await git(repo, ["init"]);
@@ -940,14 +940,14 @@ exit 0
     expect(await git(repo, ["rev-parse", "HEAD^{tree}"])).toBe(importedTree);
     expect(await git(repo, ["log", "-1", "--format=%s"])).toBe("sandbox rewrite");
     const body = await git(repo, ["log", "-1", "--format=%B"]);
-    expect(body).toContain(`Paperclip remote git sync graft ${importedHead.slice(0, 12)}`);
+    expect(body).toContain(`Orchestrator remote git sync graft ${importedHead.slice(0, 12)}`);
     expect(body).toContain("shares no ancestor");
   });
 
   it.each([false, true])("does not graft on a merge-base error other than missing ancestry (baseline supplied: %s)", async (withBaseline) => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-git-no-graft-"));
     cleanupDirs.push(rootDir);
-    const setupIdentity = ["-c", "user.name=Setup", "-c", "user.email=setup@paperclip.dev"];
+    const setupIdentity = ["-c", "user.name=Setup", "-c", "user.email=setup@orchestrator.dev"];
     const repo = path.join(rootDir, "repo");
     await mkdir(repo, { recursive: true });
     await git(repo, ["init"]);
@@ -981,7 +981,7 @@ exit 0
     cleanupDirs.push(repo);
     await git(repo, ["init", "-b", "host"]);
     await git(repo, ["config", "user.name", "Test"]);
-    await git(repo, ["config", "user.email", "test@paperclip.dev"]);
+    await git(repo, ["config", "user.email", "test@orchestrator.dev"]);
     await writeFile(path.join(repo, "private-filename.txt"), "base\n");
     await git(repo, ["add", "."]);
     await git(repo, ["commit", "-m", "base"]);
@@ -1015,7 +1015,7 @@ exit 0
     cleanupDirs.push(repo);
     await git(repo, ["init", "-b", "private-branch"]);
     await git(repo, ["config", "user.name", "Test"]);
-    await git(repo, ["config", "user.email", "test@paperclip.dev"]);
+    await git(repo, ["config", "user.email", "test@orchestrator.dev"]);
     await git(repo, ["commit", "--allow-empty", "-m", "base"]);
     const base = await git(repo, ["rev-parse", "HEAD"]);
     await git(repo, ["commit", "--allow-empty", "-m", "advance"]);
@@ -1042,7 +1042,7 @@ exit 0
     cleanupDirs.push(repo);
     await git(repo, ["init", "-b", "private-branch"]);
     await git(repo, ["config", "user.name", "Test"]);
-    await git(repo, ["config", "user.email", "test@paperclip.dev"]);
+    await git(repo, ["config", "user.email", "test@orchestrator.dev"]);
     await git(repo, ["commit", "--allow-empty", "-m", "base"]);
     const base = await git(repo, ["rev-parse", "HEAD"]);
     await git(repo, ["commit", "--allow-empty", "-m", "advance"]);
@@ -1064,7 +1064,7 @@ exit 0
     await git(repo, ["init"]);
     await writeFile(path.join(repo, "tracked.txt"), "base\n", "utf8");
     await git(repo, ["add", "tracked.txt"]);
-    await git(repo, ["-c", "user.name=Setup", "-c", "user.email=setup@paperclip.dev", "commit", "-m", "base"]);
+    await git(repo, ["-c", "user.name=Setup", "-c", "user.email=setup@orchestrator.dev", "commit", "-m", "base"]);
     await writeFile(path.join(repo, ".git", "index.lock"), "fixture lock\n", "utf8");
     const error = await withWorkspaceRestoreDiagnostics("workspace", () => withWorkspaceRestoreStep("index_reset", () =>
       resetLocalGitIndexToHead({ localDir: repo }))).catch((error: unknown) => error);

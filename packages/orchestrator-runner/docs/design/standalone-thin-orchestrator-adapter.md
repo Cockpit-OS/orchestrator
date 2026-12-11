@@ -31,10 +31,10 @@ The dependency direction is one way:
 
 ```text
 server heartbeat orchestration
-  -> PaperclipNativeRuntimeAdapter (core seam)
+  -> OrchestratorNativeRuntimeAdapter (core seam)
       -> @cockpit-orchestrator/orchestrator-runner public contracts
           -> NativeSessionBackend -> package-owned driver/runner logic
-          -> ControlPlanePort      -> server-bound Paperclip implementation
+          -> ControlPlanePort      -> server-bound Orchestrator implementation
 ```
 
 `packages/orchestrator-runner/` never imports `server/`, `packages/db/`,
@@ -260,7 +260,7 @@ rejected at the server/package boundary):
 
 ```ts
 interface NativeExecutionInputV1 {
-  schema: "paperclip.native-execution-input.v1";
+  schema: "orchestrator.native-execution-input.v1";
   binding: {
     companyId: string;
     runId: string;
@@ -312,7 +312,7 @@ arbitrary `env` in either schema.
 
 The runner, package driver, and model/harness never receive:
 
-- the local agent JWT, `PAPERCLIP_API_KEY`, a board session, or a board API key;
+- the local agent JWT, `ORCHESTRATOR_API_KEY`, a board session, or a board API key;
 - managed MCP gateway credentials, runner-lease/bootstrap credentials, or
   credential-broker secret material;
 - rendered Orchestrator wake text, Orchestrator skill instructions, the Orchestrator API
@@ -530,7 +530,7 @@ Required shared cases:
 
 ## Test matrix
 
-| ID | Concern | Mock | Real Paperclip | Legacy assertion |
+| ID | Concern | Mock | Real Orchestrator | Legacy assertion |
 |---|---|---:|---:|---|
 | P6-01 | Default flag off | — | yes | `adapter.execute` called exactly once; no native rows |
 | P6-02 | Per-agent opt-in absent | — | yes | Same as current path |
@@ -627,7 +627,7 @@ packages/orchestrator-runner/docs/tutorials/standalone-thin-orchestrator-adapter
 packages/orchestrator-runner/docs/tutorials/end-to-end.md
 packages/orchestrator-runner/docs/index.md
 packages/orchestrator-runner/docs/architecture.md
-packages/orchestrator-runner/.paperclip-local/log.md
+packages/orchestrator-runner/.orchestrator-local/log.md
 ```
 
 ### Orchestrator storage, adapter, finalizer, and read seam
@@ -907,7 +907,7 @@ MIG-08 now represents the actual instance-global transition. The production
 heartbeat selector reads the persisted mode first: an already-selected native
 run remains native and can finish or reconcile from its coordinator after
 `experimental.enableNativeRunner` turns off. A fresh `paperclip_runner` start
-is rejected with `paperclip_runner_rollout_disabled`; direct adapters remain on
+is rejected with `orchestrator_runner_rollout_disabled`; direct adapters remain on
 their existing legacy paths and are never selected into native execution by an
 old runtime profile. The agent configuration is not rewritten, and no second
 rollback control is persisted. Re-enabling the instance flag therefore restores
@@ -958,13 +958,13 @@ packages/orchestrator-runner/docs/design/standalone-thin-orchestrator-adapter.md
 packages/orchestrator-runner/docs/index.md
 packages/orchestrator-runner/docs/standalone-thin-orchestrator-adapter.md
 packages/orchestrator-runner/docs/tutorials/standalone-thin-orchestrator-adapter.md
-packages/orchestrator-runner/.paperclip-local/log.md
+packages/orchestrator-runner/.orchestrator-local/log.md
 packages/orchestrator-runner/package.json
 packages/orchestrator-runner/spec/fixtures/status-authority-sdk.json
 packages/orchestrator-runner/src/backends/codex-native-backend.ts
 packages/orchestrator-runner/src/backends/harness-driver-backend.test.ts
 packages/orchestrator-runner/src/backends/harness-driver-backend.ts
-packages/orchestrator-runner/src/cli/standalone-paperclip.ts
+packages/orchestrator-runner/src/cli/standalone-orchestrator.ts
 packages/orchestrator-runner/src/conformance/control-plane-port.test.ts
 packages/orchestrator-runner/src/conformance/control-plane-port.ts
 packages/orchestrator-runner/src/contracts/control-plane-port.ts
@@ -1042,17 +1042,17 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:standalone -- \
 ```
 
 First real Orchestrator tracer and inspection (against an isolated local dev
-instance with the five `PAPERCLIP_*` identifiers/auth variables already set):
+instance with the five `ORCHESTRATOR_*` identifiers/auth variables already set):
 
 ```sh
 pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:standalone -- \
-  --target paperclip --scenario happy-path
+  --target orchestrator --scenario happy-path
 
-PAPERCLIP_API_BASE="${PAPERCLIP_API_URL%/}"
-PAPERCLIP_API_BASE="${PAPERCLIP_API_BASE%/api}"
+ORCHESTRATOR_API_BASE="${ORCHESTRATOR_API_URL%/}"
+ORCHESTRATOR_API_BASE="${ORCHESTRATOR_API_BASE%/api}"
 curl -fsS \
-  -H "Authorization: Bearer $PAPERCLIP_API_KEY" \
-  "$PAPERCLIP_API_BASE/api/heartbeat-runs/$PAPERCLIP_RUN_ID/events?after=0&limit=200" \
+  -H "Authorization: Bearer $ORCHESTRATOR_API_KEY" \
+  "$ORCHESTRATOR_API_BASE/api/heartbeat-runs/$ORCHESTRATOR_RUN_ID/events?after=0&limit=200" \
   | jq '[.[] | select(.sourceEventId != null)] | {count: length, events: map({sourceSeq, sourceEventId, eventType})}'
 ```
 
@@ -1085,7 +1085,7 @@ Legacy fallback proof after disabling the flag:
 
 ```sh
 pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:standalone -- \
-  --target paperclip --scenario legacy-fallback
+  --target orchestrator --scenario legacy-fallback
 
 pnpm --filter @cockpit-orchestrator/server exec vitest run \
   src/__tests__/native-runner-standalone.integration.test.ts \

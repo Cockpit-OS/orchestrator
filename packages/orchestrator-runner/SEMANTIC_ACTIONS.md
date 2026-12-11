@@ -21,14 +21,14 @@ reviewed schemas and authority boundaries.
 
 ```ts
 import {
-  PAPERCLIP_SEMANTIC_ACTION_CATALOG,
+  ORCHESTRATOR_SEMANTIC_ACTION_CATALOG,
   orchestratorSemanticAction,
 } from "@cockpit-orchestrator/orchestrator-runner";
 
 const writeDocument = orchestratorSemanticAction("write_document");
 ```
 
-`PAPERCLIP_SEMANTIC_ACTION_CATALOG` and every nested declaration are frozen.
+`ORCHESTRATOR_SEMANTIC_ACTION_CATALOG` and every nested declaration are frozen.
 `orchestratorSemanticAction` returns `undefined` for unknown operation IDs.
 
 ## Run-scoped authority

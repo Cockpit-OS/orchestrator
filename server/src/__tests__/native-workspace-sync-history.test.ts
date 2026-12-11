@@ -37,15 +37,15 @@ async function git(cwd: string, ...args: string[]) {
 }
 
 describe("native warm workspace Git history", () => {
-  const oldHome = process.env.PAPERCLIP_HOME;
-  const oldInstance = process.env.PAPERCLIP_INSTANCE_ID;
+  const oldHome = process.env.ORCHESTRATOR_HOME;
+  const oldInstance = process.env.ORCHESTRATOR_INSTANCE_ID;
   const roots: string[] = [];
   afterEach(async () => {
     vi.restoreAllMocks();
-    if (oldHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = oldHome;
-    if (oldInstance === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-    else process.env.PAPERCLIP_INSTANCE_ID = oldInstance;
+    if (oldHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = oldHome;
+    if (oldInstance === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+    else process.env.ORCHESTRATOR_INSTANCE_ID = oldInstance;
     await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })));
   });
 
@@ -57,22 +57,22 @@ describe("native warm workspace Git history", () => {
       const packClone = vi.spyOn(gitWorkspaceSync, "withShallowGitWorkspaceClone");
       const root = await mkdtemp(path.join(os.tmpdir(), "orchestrator-warm-history-"));
       roots.push(root);
-      process.env.PAPERCLIP_HOME = path.join(root, "home");
-      process.env.PAPERCLIP_INSTANCE_ID = "test";
+      process.env.ORCHESTRATOR_HOME = path.join(root, "home");
+      process.env.ORCHESTRATOR_INSTANCE_ID = "test";
       const host = path.join(root, "host");
       let remote = path.join(root, "remote");
       async function initRepo(dir: string) {
         await mkdir(dir, { recursive: true });
         await git(dir, "init", "-b", "work");
         await git(dir, "config", "user.name", "Test");
-        await git(dir, "config", "user.email", "test@paperclip.dev");
+        await git(dir, "config", "user.email", "test@orchestrator.dev");
         await writeFile(path.join(dir, "file.txt"), "unchanged contents\n");
         await git(dir, "add", ".");
         await git(dir, "commit", "-m", "base");
       }
       if (change === "plain_nested_commit") await mkdir(host, { recursive: true });
       else await initRepo(host);
-      const nestedPath = path.join(".paperclip-repositories", "nested");
+      const nestedPath = path.join(".orchestrator-repositories", "nested");
       if (change === "nested_commit" || change === "plain_nested_commit") await initRepo(path.join(host, nestedPath));
       const lease = { id: "lease", providerLeaseId: "sandbox", metadata: {} } as EnvironmentLease;
       let runnerProfileJson: Record<string, unknown> = {};
@@ -105,7 +105,7 @@ describe("native warm workspace Git history", () => {
       const first = (await prepareNativeWorkspaceSync({ ...input, runId: "first" }))!;
       expect(first.mode).toBe("host_current");
       expect(snapshotWorker).toHaveBeenCalled();
-      expect(first.reference.schema).toBe("paperclip.native-workspace-sync/v3");
+      expect(first.reference.schema).toBe("orchestrator.native-workspace-sync/v3");
       if (change === "plain_nested_commit") {
         const recovered = await nativeWorkspaceSyncInternals.readDescriptor({ runId: "first", reference: first.reference });
         expect(recovered.descriptor.gitSnapshot).toBeNull();
@@ -128,10 +128,10 @@ describe("native warm workspace Git history", () => {
         await writeFile(path.join(host, "file.txt"), "updated host content\n");
         await writeFile(path.join(host, "extra.txt"), "new host file\n");
       } else if (change.startsWith("remote_commit")) {
-        await git(remote, "-c", "user.name=Test", "-c", "user.email=test@paperclip.dev", "commit", "--allow-empty", "-m", "remote only");
+        await git(remote, "-c", "user.name=Test", "-c", "user.email=test@orchestrator.dev", "commit", "--allow-empty", "-m", "remote only");
       }
       if (change === "remote_commit_corrupt_seed" || change === "remote_commit_missing_seed") {
-        const cache = path.join(process.env.PAPERCLIP_HOME!, "instances", "test", "native-workspace-sync", "generations", "company", "shared-v1");
+        const cache = path.join(process.env.ORCHESTRATOR_HOME!, "instances", "test", "native-workspace-sync", "generations", "company", "shared-v1");
         const [generation] = (await readdir(cache)).filter(name => /^[a-f0-9]{64}$/.test(name));
         expect(generation).toBeDefined();
         const archive = path.join(cache, generation!, "workspace.tar");
@@ -139,7 +139,7 @@ describe("native warm workspace Git history", () => {
         if (change === "remote_commit_corrupt_seed") await writeFile(archive, "invalid cached archive");
       }
       if (cacheRefused) {
-        await rm(path.join(process.env.PAPERCLIP_HOME!, "instances", "test", "native-workspace-sync", "generations", "company", "shared-v1"), { recursive: true, force: true });
+        await rm(path.join(process.env.ORCHESTRATOR_HOME!, "instances", "test", "native-workspace-sync", "generations", "company", "shared-v1"), { recursive: true, force: true });
         vi.spyOn(workspaceSeedCache, "publishWorkspaceSeedGeneration").mockResolvedValue(false);
       }
       const hostRepo = change === "plain_nested_commit" ? path.join(host, nestedPath) : host;

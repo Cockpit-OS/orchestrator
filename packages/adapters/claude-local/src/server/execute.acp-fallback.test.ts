@@ -102,7 +102,7 @@ describe("claude_local ACP startup fallback", () => {
 
   it("trusts the Orchestrator API URL when network access is allowlisted", async () => {
     const orchestratorApiUrl = "http://127.0.0.1:4310";
-    vi.stubEnv("PAPERCLIP_API_URL", orchestratorApiUrl);
+    vi.stubEnv("ORCHESTRATOR_API_URL", orchestratorApiUrl);
     const ctx = buildContext({ engine: "cli", networkScope: "allowlist" });
 
     await execute(ctx as never);

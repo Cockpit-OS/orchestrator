@@ -82,7 +82,7 @@ and usage billing still apply. GitHub deployments need the repository available
 to Vercel; this connector does not install or authorize Vercel's GitHub integration.
 
 To revoke, delete the token in Vercel account settings and remove the connection
-in Paperclip. A retained Paperclip grant cannot make a revoked token usable.
+in Orchestrator. A retained Orchestrator grant cannot make a revoked token usable.
 Replacing the token through reconnect preserves connection identity and explicit
 action policies. The normal removal path revokes access and cleans credential refs.
 
@@ -200,7 +200,7 @@ approval payloads with the instance tool-action signing secret. Approval summari
 and audit still use redacted values. Existing signed approval records remain
 readable and are not rewritten. Sensitive request identities also use this key
 to distinguish secret replacements without storing guessable secret hashes.
-The configured `PAPERCLIP_TOOL_ACTION_SIGNING_SECRET` takes precedence. When unset,
+The configured `ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET` takes precedence. When unset,
 Orchestrator derives a separate signing key from its persisted secrets master key,
 using the configured master-key environment value or durable key file. Key rotation
 can invalidate retry matching; back up the configured signing key or master key

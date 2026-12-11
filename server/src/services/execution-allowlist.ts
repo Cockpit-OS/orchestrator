@@ -27,7 +27,7 @@ export const KUBERNETES_PROVIDER_KEY = "kubernetes" as const;
  * - `executionMode` `"kubernetes"`: force the Kubernetes sandbox provider;
  *   deny local, ssh, and any non-kubernetes sandbox provider.
  * - `managedSandboxOnly`: deny the `local` driver so untrusted agent code
- *   never executes on the tenant's Paperclip-operated container. Unlike
+ *   never executes on the tenant's Orchestrator-operated container. Unlike
  *   the kubernetes mode this does NOT pin a single provider — the tenant
  *   may still run on the platform-managed sandbox or on their own
  *   sandbox/ssh infrastructure; only in-process/local execution is
@@ -114,7 +114,7 @@ export function evaluateExecutionAllowlist(
   }
 
   // Managed-sandbox-only refuses the `local` driver specifically: untrusted
-  // agent code must never run in-process / on the tenant's Paperclip
+  // agent code must never run in-process / on the tenant's Orchestrator
   // container. Other drivers (the platform-managed sandbox, or a tenant's
   // own sandbox/ssh infrastructure) stay allowed — this mode hides local
   // and forces the managed default, it does not pin a single provider.

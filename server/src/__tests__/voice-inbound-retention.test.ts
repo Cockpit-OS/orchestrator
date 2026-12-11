@@ -10,7 +10,7 @@ import { voiceInboundRetention } from "../services/voice/voice-inbound-retention
 import { notifyVoiceInbound } from "../services/voice/voice-inbound-notifications.js";
 import type { InternalSetupState } from "../services/chat-channels/runtime-types.js";
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_VOICE_RETENTION_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_VOICE_RETENTION_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("inbound voice retention lifecycle", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;

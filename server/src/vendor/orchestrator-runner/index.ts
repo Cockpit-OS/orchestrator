@@ -123,9 +123,9 @@ export const CAPABILITY_CANONICAL_OPERATIONS = runner.CAPABILITY_CANONICAL_OPERA
 export const HarnessRuntimeRequestResolutionError =
   runner.HarnessRuntimeRequestResolutionError;
 export const NATIVE_RUNTIME_ASSET_SCHEMA = runner.NATIVE_RUNTIME_ASSET_SCHEMA;
-export const PAPERCLIP_EXECUTION_PROMPT = runner.PAPERCLIP_EXECUTION_PROMPT;
-export const PAPERCLIP_EXECUTION_PROMPT_REVISION =
-  runner.PAPERCLIP_EXECUTION_PROMPT_REVISION;
+export const ORCHESTRATOR_EXECUTION_PROMPT = runner.ORCHESTRATOR_EXECUTION_PROMPT;
+export const ORCHESTRATOR_EXECUTION_PROMPT_REVISION =
+  runner.ORCHESTRATOR_EXECUTION_PROMPT_REVISION;
 export const acpxRuntimeSessionDirectoryName =
   runner.acpxRuntimeSessionDirectoryName;
 export const resolveAcpxRuntimeRoot = runner.resolveAcpxRuntimeRoot;

@@ -42,7 +42,7 @@ it.each(["loaded", "missing-conversation", "different-thread", "different-native
   next.turnStartResponse = Promise.resolve({ turn: { id: "turn-2", status: "inProgress", items: [] } });
   const recovered = await driver.recoverSession(snapshot);
   expect(prepare).toHaveBeenCalledOnce();
-  expect(prepare).toHaveBeenCalledWith(expect.objectContaining({ threadId: "driver-1", model, cwd: WORKSPACE, approvalPolicy: "never", permissions: "paperclip-runner-workspace-only", dynamicTools: expect.any(Array) }));
+  expect(prepare).toHaveBeenCalledWith(expect.objectContaining({ threadId: "driver-1", model, cwd: WORKSPACE, approvalPolicy: "never", permissions: "orchestrator-runner-workspace-only", dynamicTools: expect.any(Array) }));
   expect(prepare.mock.calls[0]![0].baseInstructions).toContain(instructions.trim());
   if (mode === "loaded") {
     expect(recovered.recovered).toBe(true);

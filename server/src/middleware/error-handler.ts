@@ -107,13 +107,13 @@ function reportCrash(error: Error, req: Request, reportToSentry = true): void {
 
 /** Set by the orderly shutdown just before it ends the database pools. */
 function isDatabaseClosing(req: Request): boolean {
-  const locals = req.app?.locals as { paperclipDatabaseClosing?: boolean } | undefined;
-  return locals?.paperclipDatabaseClosing === true;
+  const locals = req.app?.locals as { orchestratorDatabaseClosing?: boolean } | undefined;
+  return locals?.orchestratorDatabaseClosing === true;
 }
 
 function getOrchestratorDb(req: Request): Db | null {
-  const locals = req.app?.locals as { paperclipDb?: Db; db?: Db } | undefined;
-  return locals?.paperclipDb ?? locals?.db ?? null;
+  const locals = req.app?.locals as { orchestratorDb?: Db; db?: Db } | undefined;
+  return locals?.orchestratorDb ?? locals?.db ?? null;
 }
 
 function recordResponsibleUserDenialFromHttpError(

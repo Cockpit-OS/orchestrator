@@ -53,12 +53,12 @@ function issuePrefix(id: string) {
 
 function manifest(): OrchestratorPluginManifestV1 {
   return {
-    id: "paperclip.managed-agents-test",
+    id: "orchestrator.managed-agents-test",
     apiVersion: 1,
     version: "0.1.0",
     displayName: "Managed Agents Test",
     description: "Test plugin",
-    author: "Paperclip",
+    author: "Orchestrator",
     categories: ["automation"],
     capabilities: ["agents.managed"],
     entrypoints: { worker: "./dist/worker.js" },
@@ -138,7 +138,7 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
     const pluginManifest = options.manifest ?? manifest();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: issuePrefix(companyId),
       requireBoardApprovalForNewAgents: options.requireApproval ?? false,
     });
@@ -229,7 +229,7 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
 
     expect(created.agent).toMatchObject({
       status: "paused",
-      pauseReason: "Provisioned paused by plugin paperclip.managed-agents-test; requires explicit activation.",
+      pauseReason: "Provisioned paused by plugin orchestrator.managed-agents-test; requires explicit activation.",
     });
     expect(created.agent?.pausedAt).toBeInstanceOf(Date);
   });
@@ -246,7 +246,7 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
 
     expect(reconciled.agent).toMatchObject({
       status: "paused",
-      pauseReason: "Provisioned paused by plugin paperclip.managed-agents-test; requires explicit activation.",
+      pauseReason: "Provisioned paused by plugin orchestrator.managed-agents-test; requires explicit activation.",
     });
   });
 
@@ -344,12 +344,12 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
   });
 
   it("materializes declared managed agent instructions with local folder paths", async () => {
-    const previousHome = process.env.PAPERCLIP_HOME;
-    const previousInstance = process.env.PAPERCLIP_INSTANCE_ID;
+    const previousHome = process.env.ORCHESTRATOR_HOME;
+    const previousInstance = process.env.ORCHESTRATOR_INSTANCE_ID;
     const tempHome = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-managed-agent-home-")));
     const wikiRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-managed-agent-wiki-")));
-    process.env.PAPERCLIP_HOME = tempHome;
-    process.env.PAPERCLIP_INSTANCE_ID = "test";
+    process.env.ORCHESTRATOR_HOME = tempHome;
+    process.env.ORCHESTRATOR_INSTANCE_ID = "test";
     try {
       const pluginManifest = manifest();
       pluginManifest.localFolders = [
@@ -443,19 +443,19 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
 
 
     } finally {
-      if (previousHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = previousHome;
-      if (previousInstance === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-      else process.env.PAPERCLIP_INSTANCE_ID = previousInstance;
+      if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = previousHome;
+      if (previousInstance === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+      else process.env.ORCHESTRATOR_INSTANCE_ID = previousInstance;
       await fs.rm(tempHome, { recursive: true, force: true });
       await fs.rm(wikiRoot, { recursive: true, force: true });
     }
   });
 
   it("fences plugin instruction reset by exact ownership, current capability and canonical CAS", async () => {
-    const previousHome = process.env.PAPERCLIP_HOME;
+    const previousHome = process.env.ORCHESTRATOR_HOME;
     const tempHome = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "plugin-reset-cas-")));
-    process.env.PAPERCLIP_HOME = tempHome;
+    process.env.ORCHESTRATOR_HOME = tempHome;
     try {
       const pluginManifest = manifest();
       pluginManifest.agents![0]!.instructions = { content: "# Default\n" };
@@ -501,7 +501,7 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
       const history = await db.select().from(agentInstructionRevisions).where(eq(agentInstructionRevisions.agentId, target.agentId));
       expect(history).toHaveLength(0);
     } finally {
-      if (previousHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = previousHome;
+      if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = previousHome;
       await fs.rm(tempHome, { recursive: true, force: true });
     }
   });
@@ -520,7 +520,7 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
       runtimeConfig: {},
       permissions: {},
       metadata: {
-        paperclipManagedResource: {
+        orchestratorManagedResource: {
           pluginId,
           pluginKey: pluginManifest.id,
           resourceKind: "agent",
@@ -539,9 +539,9 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
   });
 
   it("preserves current-file authority when relinking after a hard uninstall and reinstall", async () => {
-    const previousHome = process.env.PAPERCLIP_HOME;
+    const previousHome = process.env.ORCHESTRATOR_HOME;
     const tempHome = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "plugin-reinstall-reset-")));
-    process.env.PAPERCLIP_HOME = tempHome;
+    process.env.ORCHESTRATOR_HOME = tempHome;
     try {
       const pluginManifest = manifest();
       pluginManifest.agents![0]!.instructions = { content: "# Original stock\n" };
@@ -569,12 +569,12 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
       expect(relinked.agentId).toBe(created.agentId);
       const reset = await reinstalledServices.agents.managedReset({ companyId, agentKey: "wiki-maintainer" });
       expect(reset.agentId).toBe(created.agentId);
-      expect(reset.agent!.metadata).toMatchObject({ paperclipManagedResource: { pluginId: installed!.id }, pluginManagedAgent: { pluginId: installed!.id } });
+      expect(reset.agent!.metadata).toMatchObject({ orchestratorManagedResource: { pluginId: installed!.id }, pluginManagedAgent: { pluginId: installed!.id } });
       expect(await fs.readFile(reset.agent!.adapterConfig.instructionsFilePath as string, "utf8")).toBe("# Reinstalled stock\n");
       const history = await db.select().from(agentInstructionRevisions).where(eq(agentInstructionRevisions.agentId, created.agentId!));
       expect(history).toHaveLength(0);
     } finally {
-      if (previousHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = previousHome;
+      if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = previousHome;
       await fs.rm(tempHome, { recursive: true, force: true });
     }
   });
@@ -593,10 +593,10 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
         await db.update(plugins).set({ manifestJson: { ...pluginManifest, agents: [] } }).where(eq(plugins.id, pluginId));
       } else {
         const otherId = randomUUID();
-        await db.insert(plugins).values({ id: otherId, pluginKey: "paperclip.other-owner", packageName: "other",
-          version: "0.1.0", apiVersion: 1, categories: [], manifestJson: { ...pluginManifest, id: "paperclip.other-owner" }, status: "ready", installOrder: 2 });
+        await db.insert(plugins).values({ id: otherId, pluginKey: "orchestrator.other-owner", packageName: "other",
+          version: "0.1.0", apiVersion: 1, categories: [], manifestJson: { ...pluginManifest, id: "orchestrator.other-owner" }, status: "ready", installOrder: 2 });
         await db.update(agents).set({ metadata: { ...created.agent!.metadata,
-          paperclipManagedResource: { pluginId: otherId, pluginKey: pluginManifest.id, resourceKind: "agent", resourceKey: "wiki-maintainer" },
+          orchestratorManagedResource: { pluginId: otherId, pluginKey: pluginManifest.id, resourceKind: "agent", resourceKey: "wiki-maintainer" },
         } }).where(eq(agents.id, created.agentId!));
       }
       const [before] = await db.select().from(agents).where(eq(agents.id, created.agentId!));
@@ -624,7 +624,7 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
     });
     expect(approval?.payload).toMatchObject({
       agentId: created.agentId,
-      sourcePluginKey: "paperclip.managed-agents-test",
+      sourcePluginKey: "orchestrator.managed-agents-test",
       managedResourceKey: "wiki-maintainer",
     });
   });

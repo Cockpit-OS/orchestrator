@@ -35,10 +35,10 @@ export function createPromptContextFixture() {
     coverage: { kind: "full_task_history", throughCommentId: "comment-scope", summaryThroughCommentId: null },
   };
   return {
-    paperclipTaskMarkdownAssignment: `## Owned assignment\n\n${description}\n\nPlan revision: approved-revision-2`,
-    paperclipTaskMarkdownAssignmentCompact: "## Compact assignment\n\nPlan revision: approved-revision-2",
-    paperclipTaskCommunicationGuidance: "Explain the next step before starting work.",
-    paperclipTurnContext: {
+    orchestratorTaskMarkdownAssignment: `## Owned assignment\n\n${description}\n\nPlan revision: approved-revision-2`,
+    orchestratorTaskMarkdownAssignmentCompact: "## Compact assignment\n\nPlan revision: approved-revision-2",
+    orchestratorTaskCommunicationGuidance: "Explain the next step before starting work.",
+    orchestratorTurnContext: {
       version: 1,
       assignment: { owner: "task_markdown", description: { id: "issue-1", revision } },
       events: { owner: "wake_prompt", comments: messages.map(({ id, updatedAt }) => ({ id, revision: updatedAt })) },

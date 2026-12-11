@@ -34,7 +34,7 @@ describe("GitHub grant metadata", () => {
       throw new Error(`Unexpected GitHub path: ${url.pathname}`);
     });
 
-    const metadata = await loadGitHubGrantMetadata("ghu_secret", request, "paperclip-development");
+    const metadata = await loadGitHubGrantMetadata("ghu_secret", request, "orchestrator-development");
     expect(metadata).toMatchObject({
       userId: "42",
       login: "octocat",
@@ -48,9 +48,9 @@ describe("GitHub grant metadata", () => {
         { id: "1", fullName: "paperclipai/a", installationId: "101", ownerType: "organization", private: false },
         { id: "2", fullName: "paperclipai/b", installationId: "101", ownerType: "organization", private: true },
       ],
-      installationUrl: "https://github.com/apps/paperclip-development/installations/new",
+      installationUrl: "https://github.com/apps/orchestrator-development/installations/new",
       managementUrl: "https://github.com/settings/installations/101",
-      appSlug: "paperclip-development",
+      appSlug: "orchestrator-development",
       webhookHealth: "pending",
     });
     expect(metadata.repositories[0]).not.toHaveProperty("private");
@@ -65,11 +65,11 @@ describe("GitHub grant metadata", () => {
   it("recovers a legacy grant's app chooser from GitHub installation metadata", async () => {
     const request = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(json({ id: 42, login: "octocat" }))
-      .mockResolvedValueOnce(json({ installations: [{ id: 101, app_slug: "paperclip-staging", repository_selection: "selected" }] }))
+      .mockResolvedValueOnce(json({ installations: [{ id: 101, app_slug: "orchestrator-staging", repository_selection: "selected" }] }))
       .mockResolvedValueOnce(json({ repositories: [{ id: 1, full_name: "octocat/a" }] }));
     await expect(loadGitHubGrantMetadata("ghu_secret", request)).resolves.toMatchObject({
-      appSlug: "paperclip-staging",
-      installationUrl: "https://github.com/apps/paperclip-staging/installations/new",
+      appSlug: "orchestrator-staging",
+      installationUrl: "https://github.com/apps/orchestrator-staging/installations/new",
     });
   });
 
@@ -90,7 +90,7 @@ describe("GitHub grant metadata", () => {
       if (url.pathname === "/user") return json({ id: 42, login: "octocat" });
       if (url.pathname === "/user/installations") {
         return json({ installations: [
-          { id: 101, repository_selection: "all", suspended_at: "2026-10-22T01:33:41Z", html_url: "https://github.com/organizations/paperclipai/settings/installations/101", account: { login: "cockpit-orchestrator" } },
+          { id: 101, repository_selection: "all", suspended_at: "2026-10-22T01:33:41Z", html_url: "https://github.com/organizations/cockpit-orchestrator/settings/installations/101", account: { login: "cockpit-orchestrator" } },
           { id: 102, repository_selection: "selected", suspended_at: null, account: { login: "octocat" } },
         ] });
       }
@@ -118,7 +118,7 @@ describe("GitHub grant metadata", () => {
       if (url.pathname === "/user") return json({ id: 42, login: "octocat" });
       if (url.pathname === "/user/installations") {
         return json({ installations: [
-          { id: 101, app_slug: "paperclip-staging", repository_selection: "all", suspended_at: "2026-10-22T01:33:41Z", html_url: "https://github.com/organizations/paperclipai/settings/installations/101" },
+          { id: 101, app_slug: "orchestrator-staging", repository_selection: "all", suspended_at: "2026-10-22T01:33:41Z", html_url: "https://github.com/organizations/cockpit-orchestrator/settings/installations/101" },
         ] });
       }
       if (url.pathname === "/user/installations/101/repositories") {
@@ -130,8 +130,8 @@ describe("GitHub grant metadata", () => {
       message: expect.stringContaining("suspended"),
       details: {
         code: "github_installation_required",
-        installationUrl: "https://github.com/apps/paperclip-staging/installations/new",
-        managementUrl: "https://github.com/organizations/paperclipai/settings/installations/101",
+        installationUrl: "https://github.com/apps/orchestrator-staging/installations/new",
+        managementUrl: "https://github.com/organizations/cockpit-orchestrator/settings/installations/101",
       },
     });
   });

@@ -16,7 +16,7 @@ const baselineRevision = execFileSync("git", ["rev-parse", "--verify", `${baseli
 const sourcePath = "server/src/services/native-runtime/native-session-resume.ts";
 const treatmentRevision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
 const treatmentDiff = execFileSync("git", ["diff", "HEAD", "--", sourcePath], { cwd: root, encoding: "utf8" });
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_SESSION_RESUME_BENCHMARK_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_SESSION_RESUME_BENCHMARK_DATABASE_URL");
 const database = externalUrl ? { connectionString: externalUrl, cleanup: async () => {} } : await startEmbeddedPostgresTestDatabase("native-session-resume-benchmark-");
 const db = createDb(database.connectionString);
 const baselineDir = await fs.mkdtemp(path.join(root, "server/scripts/.session-resume-baseline-"));

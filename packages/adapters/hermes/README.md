@@ -61,15 +61,15 @@ normal Orchestrator use.
 ### 1. Optional: override the built-in for adapter development
 
 For local adapter development, install the package from a local path in Adapter
-manager, or add an entry to `~/.paperclip/adapter-plugins.json` and restart
+manager, or add an entry to `~/.orchestrator/adapter-plugins.json` and restart
 Orchestrator. The external package can override either built-in Hermes adapter
 while it is enabled:
 
 ```json
 [
   {
-    "packageName": "@paperclipai/hermes-paperclip-adapter",
-    "localPath": "/absolute/path/to/paperclip/packages/adapters/hermes",
+    "packageName": "@cockpit-orchestrator/hermes-orchestrator-adapter",
+    "localPath": "/absolute/path/to/orchestrator/packages/adapters/hermes",
     "type": "hermes_local",
     "installedAt": "2026-06-23T00:00:00.000Z"
   }
@@ -126,7 +126,7 @@ Then create an agent with adapter type `hermes_gateway`:
   "adapterConfig": {
     "apiBaseUrl": "http://127.0.0.1:8642",
     "apiKey": "<same-value-as-API_SERVER_KEY>",
-    "paperclipApiUrl": "http://127.0.0.1:3100",
+    "orchestratorApiUrl": "http://127.0.0.1:3100",
     "sessionKeyStrategy": "issue",
     "timeoutSec": 600
   }
@@ -148,23 +148,23 @@ with `POST /v1/runs/{run_id}/stop`.
 
 `@cockpit-orchestrator/adapter-hermes-gateway` remains as a deprecated compatibility shim
 for one release. It re-exports the gateway entrypoints from
-`@paperclipai/hermes-paperclip-adapter/gateway` and preserves the legacy exports
+`@cockpit-orchestrator/hermes-orchestrator-adapter/gateway` and preserves the legacy exports
 for existing plugin installs. New installs and built-in Orchestrator registrations
-should use `@paperclipai/hermes-paperclip-adapter`; the adapter type remains
+should use `@cockpit-orchestrator/hermes-orchestrator-adapter`; the adapter type remains
 `hermes_gateway`.
 
 ### Runtime API guidance
 
 Hermes receives Orchestrator runtime identity through environment variables:
 
-- `PAPERCLIP_API_URL`
-- `PAPERCLIP_API_KEY`
-- `PAPERCLIP_RUN_ID`
+- `ORCHESTRATOR_API_URL`
+- `ORCHESTRATOR_API_KEY`
+- `ORCHESTRATOR_RUN_ID`
 
 Prompts should reference those variables directly. Command output may redact
 secret values, so do not copy printed tokens into comments or config. Use
-`Authorization: Bearer $PAPERCLIP_API_KEY` on Orchestrator API requests and
-`X-Orchestrator-Run-Id: $PAPERCLIP_RUN_ID` on mutating issue requests. For
+`Authorization: Bearer $ORCHESTRATOR_API_KEY` on Orchestrator API requests and
+`X-Orchestrator-Run-Id: $ORCHESTRATOR_RUN_ID` on mutating issue requests. For
 multiline comments or status updates, preserve newlines with a heredoc plus
 `jq --arg`.
 
@@ -177,15 +177,15 @@ the same as Orchestrator waking Hermes through `hermes_local` or `hermes_gateway
 Configure Orchestrator access in Hermes env/profile secrets, not prompt text:
 
 ```bash
-PAPERCLIP_API_URL=http://127.0.0.1:3100/api
-PAPERCLIP_BRIDGE_API_KEY=<task-bridge-scoped-agent-api-key>
+ORCHESTRATOR_API_URL=http://127.0.0.1:3100/api
+ORCHESTRATOR_BRIDGE_API_KEY=<task-bridge-scoped-agent-api-key>
 ```
 
 Optional env values:
 
-- `PAPERCLIP_COMPANY_ID`
-- `PAPERCLIP_AGENT_ID`
-- `PAPERCLIP_RUN_ID`
+- `ORCHESTRATOR_COMPANY_ID`
+- `ORCHESTRATOR_AGENT_ID`
+- `ORCHESTRATOR_RUN_ID`
 
 The bundled `orchestrator-task-bridge` skill provides deterministic helper
 commands:
@@ -252,7 +252,7 @@ Available toolsets: `terminal`, `file`, `web`, `browser`, `code_execution`, `vis
 | `extraArgs` | string[] | `[]` | Additional CLI arguments |
 | `env` | object | `{}` | Extra environment variables |
 | `promptTemplate` | string | *(built-in)* | Custom prompt template |
-| `paperclipApiUrl` | string | `http://127.0.0.1:3100/api` | Orchestrator API base URL |
+| `orchestratorApiUrl` | string | `http://127.0.0.1:3100/api` | Orchestrator API base URL |
 
 ### Prompt Template Variables
 
@@ -269,7 +269,7 @@ Use `{{variable}}` syntax in `promptTemplate`:
 | `{{taskTitle}}` | Task title |
 | `{{taskBody}}` | Task instructions |
 | `{{projectName}}` | Project name |
-| `{{paperclipApiUrl}}` | Orchestrator API base URL |
+| `{{orchestratorApiUrl}}` | Orchestrator API base URL |
 | `{{commentId}}` | Comment ID (when woken by a comment) |
 | `{{wakeReason}}` | Reason this run was triggered |
 
@@ -343,7 +343,7 @@ old user turns remain in history until Hermes compresses them or the session res
 Run the credential-free capture-process regression tests with:
 
 ```sh
-pnpm --filter @paperclipai/hermes-paperclip-adapter test -- src/server/execute.instructions.test.ts
+pnpm --filter @cockpit-orchestrator/hermes-orchestrator-adapter test -- src/server/execute.instructions.test.ts
 ```
 
 These tests verify actual child-process arguments and environment, not provider
@@ -362,8 +362,8 @@ Orchestrator UI can display both managed and native skills in one view.
 ## Development
 
 ```bash
-git clone https://github.com/paperclipai/paperclip
-cd paperclip/packages/adapters/hermes
+git clone https://github.com/Cockpit-OS/orchestrator
+cd orchestrator/packages/adapters/hermes
 pnpm install
 pnpm build
 ```
@@ -375,6 +375,6 @@ MIT — see [LICENSE](LICENSE)
 ## Links
 
 - [Hermes Agent](https://github.com/NousResearch/hermes-agent) — The AI agent this adapter runs
-- [Orchestrator](https://github.com/paperclipai/paperclip) — The orchestration platform
+- [Orchestrator](https://github.com/Cockpit-OS/orchestrator) — The orchestration platform
 - [Nous Research](https://nousresearch.com) — The team behind Hermes
 - [Orchestrator Docs](https://docs.paperclip.ing) — Orchestrator documentation

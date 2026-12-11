@@ -487,7 +487,7 @@ export const runIdentityTaskFields = {
     then jsonb_build_object('issueId', ${heartbeatRuns.contextSnapshot}->'issueId',
       'taskId', ${heartbeatRuns.contextSnapshot}->'taskId',
       'conversationSessionGeneration', ${heartbeatRuns.contextSnapshot}->'conversationSessionGeneration',
-      'paperclipSkillTest', ${heartbeatRuns.contextSnapshot}->'paperclipSkillTest') else null end`,
+      'orchestratorSkillTest', ${heartbeatRuns.contextSnapshot}->'orchestratorSkillTest') else null end`,
 };
 
 export const runIdentityBrokerFields = {

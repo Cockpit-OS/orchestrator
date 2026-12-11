@@ -54,7 +54,7 @@ harness-specific branch is required in the mock core.
 
 ## Skillless context boundary
 
-The model receives one text input containing `paperclip.skillless_task.v1`:
+The model receives one text input containing `orchestrator.skillless_task.v1`:
 
 - objective;
 - completion-contract revision and criteria;
@@ -78,7 +78,7 @@ permission profile requesting read-only minimal runtime files, no host-home or
 Codex-home access, and write access to the assigned workspace. The driver
 refuses filesystem-root workspaces, workspaces containing host `HOME`, and any
 workspace overlapping host `CODEX_HOME`. A workspace below host `HOME` is
-valid, but when `PAPERCLIP_WORKSPACE_CWD` is present its canonical path must be
+valid, but when `ORCHESTRATOR_WORKSPACE_CWD` is present its canonical path must be
 equal to or below that assigned workspace so sibling and symlink escapes fail
 before provider startup.
 
@@ -107,11 +107,11 @@ the constant schema field includes both `type: "string"` and `const`.
 
 Two dynamic semantic tools are registered when supported:
 
-- `paperclip_finish` accepts `done` or `needs_review`;
-- `paperclip_block` accepts `blocked` and requires a blocker owner, action,
+- `orchestrator_finish` accepts `done` or `needs_review`;
+- `orchestrator_block` accepts `blocked` and requires a blocker owner, action,
   reason, and scope.
 
-Both normalize through the canonical `paperclip.run_result.v1` validator. The
+Both normalize through the canonical `orchestrator.run_result.v1` validator. The
 first valid result is proposed. Any canonically identical result retry is
 idempotent even when the provider assigned a new call ID; the original call
 binding remains persisted for audit, while changed content is rejected. Tool

@@ -40,7 +40,7 @@ function completionRecording(id = "multi-repository", ordinaryRunCount = 2) {
   const events: ChatCompletionEvidence["runEvidence"][number]["events"] = ["tool.execution.started", "tool.execution.completed", "run.result.accepted"].map((eventType, index) => ({
     companyId, runId: notification.id, agentId, eventType, seq: index + 1,
     payload: { prpEvent: { schema: "paperclip.prp.event.v1", runId: notification.id, eventType,
-      payload: eventType.startsWith("tool.") ? { schema: "paperclip.tool.execution.v1", name: "paperclip_finish",
+      payload: eventType.startsWith("tool.") ? { schema: "orchestrator.tool.execution.v1", name: "orchestrator_finish",
         executionId: "finish", status: index === 0 ? "running" : "completed" } : {} } },
   }));
   const runs = [...ordinary, notification];
@@ -94,9 +94,9 @@ describe("delegated chat completion provider accounting", () => {
       native("item.completed", { kind: "model", model: "gpt-5.6-sol" }),
       native("item.completed", { kind: "reasoning", item: { type: "reasoning" } }),
       native("item.started", { kind: "dynamicToolCall", item: { type: "tool_use", id: "read", name: "get_task" } }),
-      native("tool.execution.started", { schema: "paperclip.tool.execution.v1", name: "get_task", executionId: "read", status: "running" }),
+      native("tool.execution.started", { schema: "orchestrator.tool.execution.v1", name: "get_task", executionId: "read", status: "running" }),
       native("item.completed", { kind: "dynamicToolCall", item: { type: "tool_result", id: "read", tool_use_id: "read" } }),
-      native("tool.execution.completed", { schema: "paperclip.tool.execution.v1", name: "get_task", executionId: "read", status: "completed" }),
+      native("tool.execution.completed", { schema: "orchestrator.tool.execution.v1", name: "get_task", executionId: "read", status: "completed" }),
       native("item.completed", { kind: "agentMessage", item: { type: "agentMessage" } }),
       ...recorded.events,
       native("item.completed", { kind: "usage", usage: input.notification.usageJson }),
@@ -126,13 +126,13 @@ describe("delegated chat completion provider accounting", () => {
     ["item.completed", { kind: "fileChange", item: { type: "fileChange", changes: [{ path: "extra.txt" }] } }],
     ["item.started", { kind: "commandExecution", item: { type: "commandExecution", command: "unexpected work" } }],
     ["item.completed", { kind: "webSearch", item: { type: "webSearch" } }],
-    ["workspace.change.updated", { schema: "paperclip.workspace.diff.v1", files: [{ path: "extra.txt", operation: "add" }] }],
+    ["workspace.change.updated", { schema: "orchestrator.workspace.diff.v1", files: [{ path: "extra.txt", operation: "add" }] }],
     ["research.search.started", { query: "unexpected research" }],
     ["item.completed", { kind: "dynamicToolCall", item: { type: "tool_use", id: "hidden", name: "create_task" } }],
     ["item.completed", { kind: "unknown_provider_work" }],
     ["item.completed", { kind: "agentMessage", item: { type: "fileChange" } }],
     ["unrecognized.provider.work", {}],
-  ] as const) it(`rejects native work without a Paperclip tool event: ${eventType}/${"kind" in payload ? payload.kind : "event"}`, () => {
+  ] as const) it(`rejects native work without a Orchestrator tool event: ${eventType}/${"kind" in payload ? payload.kind : "event"}`, () => {
     const input = completionRecording();
     input.completionEvidence.runEvidence[0]!.events.push({ companyId: "company", agentId: "agent",
       runId: input.notification.id, eventType, seq: 4,

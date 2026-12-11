@@ -24,7 +24,7 @@ export function dotPrincipalControlDigest(body: DotPrincipalControlBody) {
   return createHash("sha256")
     .update(
       JSON.stringify([
-        "paperclip-dot-original-principal-v1",
+        "orchestrator-dot-original-principal-v1",
         "mcp-dot:principal",
         body.expectedInstanceId,
         body.canonicalVerifiedResource,

@@ -4,7 +4,7 @@ import { HarnessDriverBackend } from "../../backends/harness-driver-backend.js";
 import { validatePrpEvent } from "../../protocol/replay-contract.js";
 import { DotHarnessDriver, type DotCommand, type DotDriverOptions } from "./dot-harness-driver.js";
 
-const result = { schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Research saved.",
+const result = { schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Research saved.",
   completionClaim: { contractRevision: "dot-demo-v1", objectiveSatisfied: true, criteria: [], remainingWork: [] },
   evidence: [], verification: [], attentionRequests: [], artifacts: [] };
 
@@ -97,7 +97,7 @@ describe("Dot runner provider prototype", () => {
 
   it("rejects a malformed result and cannot execute after completion", async () => {
     const f = await fixture(); await f.call({ operation: "accept" });
-    await expect(f.call({ operation: "finish", result: { summary: "done" } })).rejects.toThrow("Invalid Paperclip");
+    await expect(f.call({ operation: "finish", result: { summary: "done" } })).rejects.toThrow("Invalid Orchestrator");
     await f.call({ operation: "finish", result });
     await expect(f.call({ operation: "tool", name: "write_document", arguments: {} })).rejects.toThrow("already completed");
     expect(f.executeTool).not.toHaveBeenCalled(); f.driver.revoke();

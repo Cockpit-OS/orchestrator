@@ -9,7 +9,7 @@ import { completedWorkspaceRecoveryCondition, readWorkspaceRecovery, verifiedWor
 import { nativeSha256 } from "./canonical.js";
 
 export const nativeWorkspaceFinalizationBlockSchema = z.object({
-  schema: z.literal("paperclip.native-workspace-finalization-block.v1"),
+  schema: z.literal("orchestrator.native-workspace-finalization-block.v1"),
   companyId: z.uuid(), issueId: z.uuid(), runId: z.uuid(), agentId: z.uuid(),
   resultId: z.uuid(), resultSha256: z.string().min(1),
   contractId: z.uuid(), contractSha256: z.string().min(1),

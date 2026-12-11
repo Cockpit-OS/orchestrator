@@ -23,7 +23,7 @@ export interface GitWorkspaceSnapshot {
   repositories?: Array<{ path: string; snapshot: GitWorkspaceSnapshot }>;
 }
 
-export const PROJECT_REPOSITORIES_DIR = ".paperclip-repositories";
+export const PROJECT_REPOSITORIES_DIR = ".orchestrator-repositories";
 export const PROJECT_REPOSITORY_STAGING_PATTERN = /^[a-zA-Z0-9_-]+\.clone-[a-zA-Z0-9_-]+$/;
 
 export interface ExpensiveWorkspaceGitInput {
@@ -87,7 +87,7 @@ export const GIT_ARCHIVE_EXCLUDES = [".git", ".git/*"] as const;
  */
 export const GIT_SYNC_COMMIT_IDENTITY_ARGS = [
   "-c",
-  "user.name=Paperclip",
+  "user.name=Orchestrator",
   "-c",
   "user.email=noreply@paperclip.ing",
 ] as const;
@@ -172,7 +172,7 @@ export async function disposeGitWorkspaceSnapshot(snapshot: GitWorkspaceSnapshot
 
 /** Snapshot deadlines include disk backpressure. Operators can allow up to 24h. */
 export function workspaceSnapshotTimeoutMs(): number {
-  const configured = Number(process.env.PAPERCLIP_WORKSPACE_GIT_SNAPSHOT_TIMEOUT_MS);
+  const configured = Number(process.env.ORCHESTRATOR_WORKSPACE_GIT_SNAPSHOT_TIMEOUT_MS);
   return Number.isFinite(configured) && configured >= 1000 ? Math.min(configured, 86_400_000) : 30 * 60_000;
 }
 
@@ -621,8 +621,8 @@ export async function withShallowGitWorkspaceClone<T>(
   },
   fn: (cloneDir: string) => Promise<T>,
 ): Promise<T> {
-  const cloneDir = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-git-workspace-"));
-  const tempRef = `refs/paperclip/git-sync/import/${randomUUID()}`;
+  const cloneDir = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-git-workspace-"));
+  const tempRef = `refs/orchestrator/git-sync/import/${randomUUID()}`;
   try {
     const originUrl = input.snapshot.originUrl !== undefined ? input.snapshot.originUrl : await readSanitizedOriginRemoteUrl(input.localDir);
     await runLocalGit(input.localDir, ["update-ref", tempRef, input.snapshot.headCommit], {
@@ -689,11 +689,11 @@ export async function withShallowGitWorkspaceClone<T>(
 }
 
 export function createImportedGitRef(scope = "remote"): string {
-  return `refs/paperclip/git-sync/imported/${scope}/${randomUUID()}`;
+  return `refs/orchestrator/git-sync/imported/${scope}/${randomUUID()}`;
 }
 
 export function createRemoteGitExportRef(scope = "remote"): string {
-  return `refs/paperclip/git-sync/export/${scope}/${randomUUID()}`;
+  return `refs/orchestrator/git-sync/export/${scope}/${randomUUID()}`;
 }
 
 export async function deleteLocalGitRef(input: {
@@ -751,7 +751,7 @@ export async function fetchGitBundleIntoLocalRef(input: {
     const objectFormat = (await importGit(input.localDir, ["rev-parse", "--show-object-format"])).stdout.trim();
     const oid = objectFormat === "sha256" ? /^[a-f0-9]{64}$/ : /^[a-f0-9]{40}$/;
     if (!boundaries.every((boundary) => oid.test(boundary))) throw new GitShallowMetadataError(`Invalid Git shallow boundaries for host object format ${objectFormat}`);
-    const staging = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-git-bundle-"));
+    const staging = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-git-bundle-"));
     try {
       // Git bundles have no shallow protocol. Unpack into a private repository
       // carrying the sender's boundaries, then let ordinary Git fetch negotiate
@@ -1130,7 +1130,7 @@ export async function integrateImportedGitHead(input: {
         localDir: input.localDir,
         currentHead,
         importedHead: input.importedHead,
-        syncLabel: "Paperclip remote git sync",
+        syncLabel: "Orchestrator remote git sync",
       });
       try {
         await updateLocalGitHead({
@@ -1171,7 +1171,7 @@ export async function integrateImportedGitHead(input: {
         "-p",
         input.importedHead,
         "-m",
-        `Paperclip remote git sync merge ${input.importedHead.slice(0, 12)}`,
+        `Orchestrator remote git sync merge ${input.importedHead.slice(0, 12)}`,
       ],
       {
         timeout: 60_000,
@@ -1222,6 +1222,6 @@ export async function resetLocalGitIndexToHead(input: {
     throw new Error("Workspace restore left staged git index changes after reset");
   }
   if (input.checkWorkingTreeClean && await hasDiff(["diff", "--quiet", "HEAD", "--"])) {
-    console.warn("[paperclip] Workspace restore preserved local working tree changes after clean sandbox restore.");
+    console.warn("[orchestrator] Workspace restore preserved local working tree changes after clean sandbox restore.");
   }
 }

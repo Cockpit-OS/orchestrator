@@ -117,7 +117,7 @@ export function recoveredExecutionFailureMetadata() {
 
   return sql`case when ${heartbeatRuns.error} is not null or ${heartbeatRuns.errorCode} is not null
     then jsonb_build_object('recoveredExecutionFailure', jsonb_build_object(
-      'schema', 'paperclip.recovered_execution_failure.v1',
+      'schema', 'orchestrator.recovered_execution_failure.v1',
       'errorCode', ${heartbeatRuns.errorCode}, 'error', ${heartbeatRuns.error},
       'observedAt', ${heartbeatRuns.updatedAt}
     )) else '{}'::jsonb end`;

@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.acpx-profile-history-lineage.v1",
+  "schema": "orchestrator.acpx-profile-history-lineage.v1",
   "historicalDecodeOnly": true,
   "executionRequiresExactCurrentProfile": true,
   "records": [

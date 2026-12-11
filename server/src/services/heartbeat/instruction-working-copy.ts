@@ -195,7 +195,7 @@ export function createHeartbeatInstructionWorkingCopy(input: InstructionWorkingC
           message: "Persistent instruction editing is unavailable. Use an authenticated user with instruction edit access and a managed instruction bundle.",
           payload: { state: "unavailable", code: "INSTRUCTION_COPY_UNAVAILABLE" } });
         const guidance = "No editable agent instruction working copy is registered for this turn. Use authenticated agent file tools for persistent edits; do not edit a private copy named in an earlier turn or claim its changes will persist.";
-        for (const key of ["paperclipTaskMarkdown", "paperclipTaskMarkdownCompact"]) {
+        for (const key of ["orchestratorTaskMarkdown", "orchestratorTaskMarkdownCompact"]) {
           context[key] = [readNonEmptyString(context[key]), guidance].filter(Boolean).join("\n\n");
         }
       }
@@ -219,7 +219,7 @@ export function createHeartbeatInstructionWorkingCopy(input: InstructionWorkingC
           };
         }
         const guidance = instructionWorkingCopyGuidance(instructionCopy);
-        for (const key of ["paperclipTaskMarkdown", "paperclipTaskMarkdownCompact"]) {
+        for (const key of ["orchestratorTaskMarkdown", "orchestratorTaskMarkdownCompact"]) {
           context[key] = [readNonEmptyString(context[key]), guidance].filter(Boolean).join("\n\n");
         }
       }

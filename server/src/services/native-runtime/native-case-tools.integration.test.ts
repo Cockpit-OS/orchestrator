@@ -11,16 +11,16 @@ import { documentService } from "../documents.js";
 
 describe("native case tools through authenticated production routes", () => {
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
-  const priorSecret = process.env.PAPERCLIP_AGENT_JWT_SECRET;
+  const priorSecret = process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
   beforeAll(async () => {
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID();
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID();
     server = await startRunnerApiTestServer();
     await instanceSettingsService(server.db).updateExperimental({ enableCases: true });
   }, 60_000);
   afterAll(async () => {
     await server?.close();
-    if (priorSecret === undefined) delete process.env.PAPERCLIP_AGENT_JWT_SECRET;
-    else process.env.PAPERCLIP_AGENT_JWT_SECRET = priorSecret;
+    if (priorSecret === undefined) delete process.env.ORCHESTRATOR_AGENT_JWT_SECRET;
+    else process.env.ORCHESTRATOR_AGENT_JWT_SECRET = priorSecret;
   });
   async function fixture(mode: "standard" | "planning" | "ask" = "standard") {
     const f = await server.fixture({ apiToolsEnabled: false, disableWakeOnDemand: true, mode });
@@ -118,7 +118,7 @@ describe("native case tools through authenticated production routes", () => {
       const disabled = new OrchestratorRunnerToolAuthority(server.db, { ...f, casesEnabled: false, workMode: "standard" });
       await expect(disabled.recover({ tool, callId: "lost-provider-response", arguments: input })).rejects.toThrow("Cases are disabled");
       await server.db.update(heartbeatRuns).set({ status: "cancelled" }).where(eq(heartbeatRuns.id, f.runId));
-      await expect(recover()).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
+      await expect(recover()).rejects.toThrow("orchestrator_runner_tool_binding_not_authorized");
       expect(await snapshot()).toEqual(before);
       expect(fetch).not.toHaveBeenCalled();
     } finally { fetch.mockRestore(); }

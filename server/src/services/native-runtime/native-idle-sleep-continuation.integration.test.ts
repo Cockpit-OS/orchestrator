@@ -23,7 +23,7 @@ import { errorHandler } from "../../middleware/index.js";
 import { readIdleSleepSafety } from "../idle-sleep-safety.js";
 import { closeIdleWarmNativeSessionsForRestart, readNativeSessionIdleWork } from "./native-session-executor.js";
 
-const dedicatedDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_RECOVERY_TEST_DATABASE_URL");
+const dedicatedDatabaseUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_RECOVERY_TEST_DATABASE_URL");
 const recoveryOptions = { dedicatedDatabaseUrl };
 const recoverySupport = await getRecoveryPostgresSupport(recoveryOptions);
 const describeRecoveryPostgres = recoverySupport.supported ? describe : describe.skip;
@@ -38,7 +38,7 @@ describeRecoveryPostgres("native idle sleep cold continuation", () => {
   it("retires a completed warm owner and resumes saved work through an ordinary authorized comment", async () => {
     const { companyId, agentId, runtimeRoot, temporary } = fixture.current;
     vi.stubEnv("DATABASE_URL", temporary.connectionString);
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "89".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "89".repeat(32));
     const db = createDb(temporary.connectionString, { maxConnections: 2 });
     expect(db.$client.options.max).toBe(2);
     if (dedicatedDatabaseUrl) expect(db.$client.options.database).toBe(new URL(dedicatedDatabaseUrl).pathname.slice(1));
@@ -50,7 +50,7 @@ describeRecoveryPostgres("native idle sleep cold continuation", () => {
     await db.insert(companyMemberships).values({ companyId, principalType: "user", principalId: userId, membershipRole: "owner" });
     await db.update(companies).set({ defaultResponsibleUserId: userId }).where(eq(companies.id, companyId));
     await db.insert(issues).values({ id: issueId, companyId, title: "Continue saved work", status: "todo", assigneeAgentId: agentId });
-    await db.insert(issueWorkProducts).values({ id: productId, companyId, issueId, type: "artifact", provider: "paperclip",
+    await db.insert(issueWorkProducts).values({ id: productId, companyId, issueId, type: "artifact", provider: "orchestrator",
       title: "Saved and continued work", status: "ready_for_review", reviewState: "approved" });
     const secrets = secretService(db), credential = `synthetic-${randomUUID()}`;
     const secret = await secrets.create(companyId, { name: "Idle continuation credential", provider: "local_encrypted", value: credential });

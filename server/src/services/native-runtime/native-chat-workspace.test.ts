@@ -228,7 +228,7 @@ describe("native external chat workspace boundary", () => {
             title: "Foreign output",
           },
         }),
-      ).rejects.toThrow("paperclip_runner_file_handoff_path_denied");
+      ).rejects.toThrow("orchestrator_runner_file_handoff_path_denied");
     } finally {
       await Promise.all(stages.map((stage) => stage.cleanup()));
     }

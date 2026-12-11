@@ -271,7 +271,7 @@ async function buildCatalogSkill(
   validateSlug("slug", candidate.slug, prefix, errors);
 
   const id = `cockpit-orchestrator:${candidate.kind}:${candidate.category}:${candidate.slug}`;
-  const key = `paperclipai/${candidate.kind}/${candidate.category}/${candidate.slug}`;
+  const key = `cockpit-orchestrator/${candidate.kind}/${candidate.category}/${candidate.slug}`;
   const skillMarkdownPath = path.join(candidate.absolutePath, SKILL_ENTRYPOINT);
   const parsed = parseFrontmatterMarkdown(await fs.readFile(skillMarkdownPath, "utf8"));
 
@@ -342,7 +342,7 @@ async function buildReferencedCatalogSkill(
   if (!descriptor) return null;
 
   const id = `cockpit-orchestrator:${candidate.kind}:${candidate.category}:${candidate.slug}`;
-  const key = `paperclipai/${candidate.kind}/${candidate.category}/${candidate.slug}`;
+  const key = `cockpit-orchestrator/${candidate.kind}/${candidate.category}/${candidate.slug}`;
   const source = buildCatalogSkillSource(descriptor.source, errors, `${prefix}/${CATALOG_REFERENCE_FILE}`);
   if (!source) return null;
   const fallbackSkill = canReuseExistingReferencedSkill(
@@ -783,7 +783,7 @@ function collectUniquenessErrors(skills: CatalogSkill[], errors: string[]) {
 function collectCandidateUniquenessErrors(candidates: SkillCandidate[], errors: string[]) {
   const projected = candidates.map((candidate) => ({
     id: `cockpit-orchestrator:${candidate.kind}:${candidate.category}:${candidate.slug}`,
-    key: `paperclipai/${candidate.kind}/${candidate.category}/${candidate.slug}`,
+    key: `cockpit-orchestrator/${candidate.kind}/${candidate.category}/${candidate.slug}`,
     slug: candidate.slug,
     path: toPosixPath(path.join("catalog", candidate.kind, candidate.category, candidate.slug)),
   })) as CatalogSkill[];

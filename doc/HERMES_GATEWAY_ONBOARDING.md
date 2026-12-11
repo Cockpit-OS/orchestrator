@@ -15,7 +15,7 @@ Orchestrator ships both Hermes adapters as built-ins:
 
 No Adapter manager installation is required for normal use. Adapter manager is
 only needed when you intentionally install an external
-`@paperclipai/hermes-paperclip-adapter` package to override or shadow a built-in
+`@cockpit-orchestrator/hermes-orchestrator-adapter` package to override or shadow a built-in
 adapter while developing the Hermes package. If the external override is paused
 or removed, Orchestrator restores the built-in `hermes_local` / `hermes_gateway`
 adapter.
@@ -31,7 +31,7 @@ Keep these credentials distinct:
   stores the same value as `agentDefaultsPayload.apiKey` so it can call Hermes.
 - Orchestrator agent key: created after the board approves the join request and
   claimed once by the Hermes agent. Hermes uses this key as
-  `PAPERCLIP_API_KEY` when it calls Orchestrator.
+  `ORCHESTRATOR_API_KEY` when it calls Orchestrator.
 
 Do not reuse the Hermes gateway key as the Orchestrator agent key. The Hermes
 gateway key authenticates Orchestrator-to-Hermes traffic; the claimed Orchestrator key
@@ -83,7 +83,7 @@ The UI prompt points Hermes at the same machine-readable onboarding endpoints:
 - `GET /api/invites/:token/onboarding`
 - `GET /api/invites/:token/onboarding.txt`
 - `GET /api/skills/index`
-- `GET /api/skills/paperclip`
+- `GET /api/skills/orchestrator`
 
 For CLI-driven setup, create and inspect the invite directly:
 
@@ -105,7 +105,7 @@ Hermes should submit a join request with `requestType: "agent"` and
   "agentDefaultsPayload": {
     "apiBaseUrl": "http://127.0.0.1:8642",
     "apiKey": "<same-value-as-API_SERVER_KEY>",
-    "paperclipApiUrl": "http://127.0.0.1:3100",
+    "orchestratorApiUrl": "http://127.0.0.1:3100",
     "sessionKeyStrategy": "issue"
   }
 }
@@ -115,9 +115,9 @@ Important URL roles:
 
 - `agentDefaultsPayload.apiBaseUrl` is the Hermes gateway URL that Orchestrator
   calls.
-- `agentDefaultsPayload.paperclipApiUrl` is the Orchestrator base URL that Hermes
+- `agentDefaultsPayload.orchestratorApiUrl` is the Orchestrator base URL that Hermes
   can call after approval and key claim.
-- `PAPERCLIP_API_URL` / `PAPERCLIP_API_KEY` are injected runtime values for
+- `ORCHESTRATOR_API_URL` / `ORCHESTRATOR_API_KEY` are injected runtime values for
   Hermes-originated Orchestrator API calls after the agent is approved.
 
 ## Approve And Claim
@@ -151,8 +151,8 @@ For a fresh Docker-backed Hermes gateway and end-to-end Orchestrator join/run
 verification, use:
 
 ```sh
-PAPERCLIP_API_URL=http://127.0.0.1:3100 \
-PAPERCLIP_AUTH_HEADER='Bearer <board-token>' \
+ORCHESTRATOR_API_URL=http://127.0.0.1:3100 \
+ORCHESTRATOR_AUTH_HEADER='Bearer <board-token>' \
 pnpm smoke:hermes-gateway-e2e
 ```
 
@@ -173,8 +173,8 @@ and stored adapter config, use the join-only helper:
 ```sh
 API_SERVER_ENABLED=true API_SERVER_KEY='<gateway-key>' hermes gateway run --replace --accept-hooks
 
-PAPERCLIP_API_URL=http://127.0.0.1:3100 \
-PAPERCLIP_AUTH_HEADER='Bearer <board-token>' \
+ORCHESTRATOR_API_URL=http://127.0.0.1:3100 \
+ORCHESTRATOR_AUTH_HEADER='Bearer <board-token>' \
 HERMES_GATEWAY_API_BASE_URL=http://127.0.0.1:8642 \
 HERMES_GATEWAY_API_KEY='<gateway-key>' \
 pnpm smoke:hermes-gateway-join
@@ -197,6 +197,6 @@ Use these entry points depending on who is driving setup:
   verification and `pnpm smoke:hermes-gateway-join` for an already-running
   gateway.
 - Adapter development override: Adapter manager can install
-  `@paperclipai/hermes-paperclip-adapter` as an external override, but normal
+  `@cockpit-orchestrator/hermes-orchestrator-adapter` as an external override, but normal
   operators should use the built-in `hermes_local` and `hermes_gateway`
   adapters.

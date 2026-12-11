@@ -41,7 +41,7 @@ export function pendingCopilotContextPermission(events: readonly unknown[], comp
     || !(hasAcpxNativeOrigin(request.origin, "copilot", "session/request_permission") || hasAcpxNativeOrigin(request.origin, "acpx", "session/request_permission"))
     || !Array.isArray(request.choices) || !["accept", "decline"].every(key => request.choices.some((c: Row) => c.key === key))) throw new Error("Context fixture cannot approve this card");
   const tool = record(record(record(canonical[0]?.payload).prpEvent).payload);
-  if (canonical.length && (tool.name !== `paperclip-${operationId}` || tool.operation !== (discovery ? "search" : "read") || tool.readOnly !== true || tool.target !== null || tool.transport !== "builtin")) throw new Error("Context fixture cannot approve this card");
+  if (canonical.length && (tool.name !== `orchestrator-${operationId}` || tool.operation !== (discovery ? "search" : "read") || tool.readOnly !== true || tool.target !== null || tool.transport !== "builtin")) throw new Error("Context fixture cannot approve this card");
   if (!started.length || !canonical.length) return undefined; // Await matching origin rows within the existing deadline.
   if (discovery && !isCopilotContextDiscoveryProgress(tool.progress)) throw new Error("Context discovery must search only for the required context tool");
   return { operationId, runId, requestId: native.requestId!, turnId: native.turnId, toolCallId: native.toolCallId };
@@ -78,7 +78,7 @@ export async function approveCopilotContextThroughUi(input: {
     await card.getByRole("button", { name: "Allow once", exact: true }).click();
     const body = (await sent).postDataJSON();
     if (body.turnId !== pending.turnId || body.requestKind !== "permission_approval" || body.resolution?.action !== "accept") throw new Error("Context fixture submitted a foreign decision");
-    await input.evidence(`copilot-initial-${index}-${pending.operationId}-decision.json`, { schema: "paperclip.e2e.copilot-context-decision.v1", ...pending, action: "accept", source: "normal browser permission card; fixture human decision" });
+    await input.evidence(`copilot-initial-${index}-${pending.operationId}-decision.json`, { schema: "orchestrator.e2e.copilot-context-decision.v1", ...pending, action: "accept", source: "normal browser permission card; fixture human decision" });
     if (pending.operationId === "get_task_context") return;
   }
   throw new Error("Context fixture exhausted its bounded bootstrap decisions");

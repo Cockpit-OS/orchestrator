@@ -39,15 +39,15 @@ Built-in adapters:
 - `opencode_local`: runs your local `opencode` CLI
 - `cursor`: runs Cursor in background mode
 - `pi_local`: runs an embedded Pi agent locally
-- `hermes_local`: starts your local `hermes` CLI through `@paperclipai/hermes-paperclip-adapter`
-- `hermes_gateway`: calls an already-running Hermes API server through `@paperclipai/hermes-paperclip-adapter/gateway`
+- `hermes_local`: starts your local `hermes` CLI through `@cockpit-orchestrator/hermes-orchestrator-adapter`
+- `hermes_gateway`: calls an already-running Hermes API server through `@cockpit-orchestrator/hermes-orchestrator-adapter/gateway`
 - `openclaw_gateway`: connects to an OpenClaw gateway endpoint
 - `process`: generic shell command adapter
 - `http`: calls an external HTTP endpoint
 
 External plugin adapters (install via the adapter manager or API):
 
-- `droid_local`: runs your local Factory Droid CLI (`@henkey/droid-paperclip-adapter`)
+- `droid_local`: runs your local Factory Droid CLI (`@henkey/droid-orchestrator-adapter`)
 
 For local CLI adapters (`claude_local`, `codex_local`, `opencode_local`, `hermes_local`, `droid_local`), Orchestrator assumes the CLI is already installed and authenticated on the host machine. For `hermes_gateway`, Orchestrator assumes the Hermes API server is already running, reachable from the Orchestrator server, and configured with an API key. The older `@cockpit-orchestrator/adapter-hermes-gateway` npm package is only a deprecated compatibility shim; the adapter type remains `hermes_gateway`.
 

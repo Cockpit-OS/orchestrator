@@ -34,7 +34,7 @@ suite("environment_login_probe_lease on the shared ownership path", () => {
     db = createDb(temporary.connectionString);
     companyId = randomUUID();
     environmentId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "LPL",
+    await db.insert(companies).values({ id: companyId, name: "Orchestrator", issuePrefix: "LPL",
       requireBoardApprovalForNewAgents: false });
     await db.insert(environments).values({ id: environmentId, name: "Fake Sandbox", driver: "sandbox",
       status: "active", config: { provider: "fake", image: "ubuntu:24.04" } });

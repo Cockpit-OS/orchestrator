@@ -9,14 +9,14 @@ import { captureOrchestratorWorkspace, diffOrchestratorWorkspace } from "./works
 describe("runner-verified workspace diffs", () => {
   it("captures create, modify, delete, and rename without runner-owned noise", async () => {
     const root = await mkdtemp(join(tmpdir(), "orchestrator-workspace-diff-"));
-    await mkdir(join(root, ".paperclip-runner-prp"));
-    await writeFile(join(root, ".paperclip-runner-prp", "state.json"), "before");
+    await mkdir(join(root, ".orchestrator-runner-prp"));
+    await writeFile(join(root, ".orchestrator-runner-prp", "state.json"), "before");
     await writeFile(join(root, "modify.txt"), "old\n");
     await writeFile(join(root, "delete.txt"), "gone\n");
     await writeFile(join(root, "rename.txt"), "same\n");
     const before = await captureOrchestratorWorkspace(root);
 
-    await writeFile(join(root, ".paperclip-runner-prp", "state.json"), "after");
+    await writeFile(join(root, ".orchestrator-runner-prp", "state.json"), "after");
     await writeFile(join(root, "modify.txt"), "new\n");
     await writeFile(join(root, "create.txt"), "created\n");
     await writeFile(join(root, "delete.txt"), "");
@@ -24,7 +24,7 @@ describe("runner-verified workspace diffs", () => {
     const after = await captureOrchestratorWorkspace(root);
     const diff = diffOrchestratorWorkspace(before, after, "turn-1:workspace");
 
-    expect(diff?.schema).toBe("paperclip.workspace.diff.v1");
+    expect(diff?.schema).toBe("orchestrator.workspace.diff.v1");
     expect(diff?.source).toBe("runner_verified");
     expect(diff?.files.map((file) => [file.path, file.operation])).toEqual([
       ["create.txt", "create"],
@@ -33,7 +33,7 @@ describe("runner-verified workspace diffs", () => {
       ["renamed.txt", "rename"],
     ]);
     expect(diff?.files.find((file) => file.path === "renamed.txt")?.previousPath).toBe("rename.txt");
-    expect(JSON.stringify(diff)).not.toContain(".paperclip-runner-prp");
+    expect(JSON.stringify(diff)).not.toContain(".orchestrator-runner-prp");
   });
 
   it("returns no record when the workspace did not change", async () => {

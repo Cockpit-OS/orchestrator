@@ -80,7 +80,7 @@ export function validateCodexWorkingDirectory(
   if (resolved === parse(resolved).root) {
     throw new Error("Codex working directory cannot be a filesystem root");
   }
-  const configuredRoot = environment.PAPERCLIP_WORKSPACE_CWD;
+  const configuredRoot = environment.ORCHESTRATOR_WORKSPACE_CWD;
   const hostHome = canonicalConfiguredPath(environment.HOME);
   if (hostHome && pathContains(resolved, hostHome)) {
     throw new Error("Codex working directory cannot contain the host HOME");
@@ -199,7 +199,7 @@ function validateRemoteRunnerWorkingDirectory(
   if (workingDirectory === posix.parse(workingDirectory).root) {
     throw new Error("Codex working directory cannot be a filesystem root");
   }
-  const configuredRoot = environment.PAPERCLIP_WORKSPACE_CWD?.trim();
+  const configuredRoot = environment.ORCHESTRATOR_WORKSPACE_CWD?.trim();
   if (!configuredRoot) {
     throw new Error(
       "Remote Codex working directory requires an assigned workspace",

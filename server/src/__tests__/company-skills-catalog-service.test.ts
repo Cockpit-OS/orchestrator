@@ -37,7 +37,7 @@ const sampleFiles: CatalogSkillFile[] = [
 
 const sampleCatalogSkill: CatalogSkill = {
   id: "cockpit-orchestrator:bundled:software-development:review",
-  key: "paperclipai/bundled/software-development/review",
+  key: "cockpit-orchestrator/bundled/software-development/review",
   kind: "bundled",
   category: "software-development",
   slug: "review",
@@ -93,7 +93,7 @@ describeEmbeddedPostgres("companySkillService.installFromCatalog", () => {
     const companyId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Orchestrator",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -101,16 +101,16 @@ describeEmbeddedPostgres("companySkillService.installFromCatalog", () => {
   }
 
   beforeAll(async () => {
-    oldOrchestratorHome = process.env.PAPERCLIP_HOME;
+    oldOrchestratorHome = process.env.ORCHESTRATOR_HOME;
     tempDb = await startEmbeddedPostgresTestDatabase("orchestrator-company-skills-catalog-");
     db = createDb(tempDb.connectionString);
     svc = await createService();
-  }, process.env.PAPERCLIP_TEST_POSTGRES_ADMIN_URL ? 90_000 : 20_000);
+  }, process.env.ORCHESTRATOR_TEST_POSTGRES_ADMIN_URL ? 90_000 : 20_000);
 
   beforeEach(async () => {
     const home = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-catalog-home-"));
     cleanupDirs.add(home);
-    process.env.PAPERCLIP_HOME = home;
+    process.env.ORCHESTRATOR_HOME = home;
     mockCatalogService.getCatalogSkillOrThrow.mockReturnValue(sampleCatalogSkill);
     mockCatalogService.resolveCatalogSkillReference.mockReturnValue({
       skill: sampleCatalogSkill,
@@ -140,8 +140,8 @@ describeEmbeddedPostgres("companySkillService.installFromCatalog", () => {
   });
 
   afterAll(async () => {
-    if (oldOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = oldOrchestratorHome;
+    if (oldOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = oldOrchestratorHome;
     await tempDb?.cleanup();
   });
 
@@ -300,13 +300,13 @@ describeEmbeddedPostgres("companySkillService.installFromCatalog", () => {
   it("restores portable catalog provenance when importing packaged skills", async () => {
     const companyId = await createCompany();
     const importedFiles = {
-      "skills/paperclipai/bundled/software-development/review/SKILL.md": [
+      "skills/cockpit-orchestrator/bundled/software-development/review/SKILL.md": [
         "---",
         `key: "${sampleCatalogSkill.key}"`,
         'slug: "review"',
         'name: "review"',
         "metadata:",
-        "  paperclip:",
+        "  orchestrator:",
         `    skillKey: "${sampleCatalogSkill.key}"`,
         '    slug: "review"',
         "    catalog:",
@@ -332,7 +332,7 @@ describeEmbeddedPostgres("companySkillService.installFromCatalog", () => {
         "# Review",
         "",
       ].join("\n"),
-      "skills/paperclipai/bundled/software-development/review/references/checklist.md": sampleReferenceMarkdown,
+      "skills/cockpit-orchestrator/bundled/software-development/review/references/checklist.md": sampleReferenceMarkdown,
     };
 
     const [result] = await svc.importPackageFiles(companyId, importedFiles, { onConflict: "replace" });

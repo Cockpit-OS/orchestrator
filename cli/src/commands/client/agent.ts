@@ -57,7 +57,7 @@ interface AgentWakeOptions extends BaseClientOptions {
 }
 
 interface AgentJsonPayloadOptions extends BaseClientOptions {
-  runner?: "auto" | "paperclip" | "legacy";
+  runner?: "auto" | "orchestrator" | "legacy";
   companyId?: string;
   payloadJson: string;
 }
@@ -215,10 +215,10 @@ function buildAgentEnvExports(input: {
 }): string {
   const escaped = (value: string) => value.replace(/'/g, "'\"'\"'");
   return [
-    `export PAPERCLIP_API_URL='${escaped(input.apiBase)}'`,
-    `export PAPERCLIP_COMPANY_ID='${escaped(input.companyId)}'`,
-    `export PAPERCLIP_AGENT_ID='${escaped(input.agentId)}'`,
-    `export PAPERCLIP_API_KEY='${escaped(input.apiKey)}'`,
+    `export ORCHESTRATOR_API_URL='${escaped(input.apiBase)}'`,
+    `export ORCHESTRATOR_COMPANY_ID='${escaped(input.companyId)}'`,
+    `export ORCHESTRATOR_AGENT_ID='${escaped(input.agentId)}'`,
+    `export ORCHESTRATOR_API_KEY='${escaped(input.apiKey)}'`,
   ].join("\n");
 }
 
@@ -350,7 +350,7 @@ export function registerAgentCommands(program: Command): void {
       .description("Create an agent from a JSON payload")
       .option("-C, --company-id <id>", "Company ID")
       .requiredOption("--payload-json <json>", "CreateAgent JSON payload")
-      .option("--runner <runner>", "Runner: auto (default), paperclip, or legacy")
+      .option("--runner <runner>", "Runner: auto (default), orchestrator, or legacy")
       .action(async (opts: AgentJsonPayloadOptions) => {
         try {
           const ctx = resolveCommandContext(opts, { requireCompany: true });
@@ -370,7 +370,7 @@ export function registerAgentCommands(program: Command): void {
       .description("Create an agent hire request")
       .option("-C, --company-id <id>", "Company ID")
       .requiredOption("--payload-json <json>", "CreateAgentHire JSON payload")
-      .option("--runner <runner>", "Runner: auto (default), paperclip, or legacy")
+      .option("--runner <runner>", "Runner: auto (default), orchestrator, or legacy")
       .action(async (opts: AgentJsonPayloadOptions) => {
         try {
           const ctx = resolveCommandContext(opts, { requireCompany: true });

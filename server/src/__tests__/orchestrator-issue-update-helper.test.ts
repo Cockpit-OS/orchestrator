@@ -12,8 +12,8 @@ import { afterEach, describe, expect, it } from "vitest";
 // classify failures (retry connection-level faults and 5xx, never retry a
 // definitive 4xx), and must stop at two attempts total to honor the shared
 // bounded-write-retry rule.
-const HELPER_PATH = path.resolve("skills/paperclip/scripts/paperclip-issue-update.sh");
-const REPO_HELPER_PATH = path.resolve("scripts/paperclip-issue-update.sh");
+const HELPER_PATH = path.resolve("skills/orchestrator/scripts/orchestrator-issue-update.sh");
+const REPO_HELPER_PATH = path.resolve("scripts/orchestrator-issue-update.sh");
 
 interface HelperResult {
   code: number | null;
@@ -29,7 +29,7 @@ interface RecordedRequest {
   runId: string | string[] | undefined;
 }
 
-describe("paperclip issue update helper", () => {
+describe("orchestrator issue update helper", () => {
   const cleanupFns: Array<() => Promise<void>> = [];
 
   afterEach(async () => {
@@ -55,7 +55,7 @@ describe("paperclip issue update helper", () => {
           url: req.url ?? "",
           body,
           authorization: req.headers.authorization,
-          runId: req.headers["x-paperclip-run-id"],
+          runId: req.headers["x-orchestrator-run-id"],
         };
         requests.push(recorded);
         respond(recorded, requests.length, res);
@@ -80,9 +80,9 @@ describe("paperclip issue update helper", () => {
         cwd: options.cwd,
         env: {
           ...process.env,
-          PAPERCLIP_API_URL: apiUrl,
-          PAPERCLIP_API_KEY: "test-key",
-          PAPERCLIP_RUN_ID: "test-run",
+          ORCHESTRATOR_API_URL: apiUrl,
+          ORCHESTRATOR_API_KEY: "test-key",
+          ORCHESTRATOR_RUN_ID: "test-run",
         },
         stdio: ["pipe", "pipe", "pipe"],
       });
@@ -121,16 +121,16 @@ describe("paperclip issue update helper", () => {
 
   it.each([".claude/skills", "codex-home/skills"])(
     "delivers the bundled helper through %s from an unrelated workspace", async skillsHome => {
-      const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip completion helper "));
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator completion helper "));
       cleanupFns.push(() => fs.rm(root, { recursive: true, force: true }));
-      const source = path.join(root, "bundle", "paperclip");
-      const installed = path.join(root, skillsHome, "paperclip");
+      const source = path.join(root, "bundle", "orchestrator");
+      const installed = path.join(root, skillsHome, "orchestrator");
       const cwd = path.join(root, "unrelated project");
       await fs.cp(path.dirname(path.dirname(HELPER_PATH)), source, { recursive: true });
       await fs.mkdir(path.dirname(installed), { recursive: true });
       await fs.mkdir(cwd);
       await ensureOrchestratorSkillSymlink(source, installed);
-      await expect(fs.access(path.join(cwd, "scripts/paperclip-issue-update.sh"))).rejects.toThrow();
+      await expect(fs.access(path.join(cwd, "scripts/orchestrator-issue-update.sh"))).rejects.toThrow();
       const savedComments: string[] = [];
       const { baseUrl, requests } = await startServer((request, _attempt, res) => {
         const payload = JSON.parse(request.body);
@@ -140,7 +140,7 @@ describe("paperclip issue update helper", () => {
       });
       const comment = "Done\n\n- Saved [report](/TST/issues/TST-1#document-report)\n- Literal `code`, $HOME and $(not-a-command)";
       const result = await runHelper(baseUrl, ["--issue-id", "issue-1", "--status", "done"], {
-        helper: path.join(installed, "scripts/paperclip-issue-update.sh"), cwd, input: comment,
+        helper: path.join(installed, "scripts/orchestrator-issue-update.sh"), cwd, input: comment,
       });
       expect(result.code).toBe(0);
       expect(JSON.parse(result.stdout)).toMatchObject({ status: "done", comment: { body: comment } });

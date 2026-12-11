@@ -385,7 +385,7 @@ export async function reconcileNativeChatProgress(db: Db, options: NativeProgres
               eq(issueComments.authorType, "agent"),
               eq(issueComments.createdByRunId, row.runId),
               sql`(
-                ${issueComments.metadata} ->> 'authorizationReason' = 'paperclip_runner_protocol'
+                ${issueComments.metadata} ->> 'authorizationReason' = 'orchestrator_runner_protocol'
                 or left(coalesce(${issueComments.metadata} ->> 'authorizationReason', ''), 6) = 'allow_'
               )`,
             ),

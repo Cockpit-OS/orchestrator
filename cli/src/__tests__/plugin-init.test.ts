@@ -49,7 +49,7 @@ describe("plugin init", () => {
   });
 
   it("maps package name and flags to scaffolder options", () => {
-    const cwd = path.resolve("/tmp/paperclip-cli-test");
+    const cwd = path.resolve("/tmp/orchestrator-cli-test");
     const options = buildPluginInitScaffoldOptions(
       "@acme/plugin-linear",
       {
@@ -59,7 +59,7 @@ describe("plugin init", () => {
         displayName: "Linear Bridge",
         description: "Syncs Linear issues",
         author: "Acme",
-        sdkPath: "../paperclip/packages/plugins/sdk",
+        sdkPath: "../orchestrator/packages/plugins/sdk",
       },
       cwd,
     );
@@ -72,7 +72,7 @@ describe("plugin init", () => {
       displayName: "Linear Bridge",
       description: "Syncs Linear issues",
       author: "Acme",
-      sdkPath: "../paperclip/packages/plugins/sdk",
+      sdkPath: "../orchestrator/packages/plugins/sdk",
     });
   });
 
@@ -97,7 +97,7 @@ describe("plugin init", () => {
         "init",
         "demo-plugin",
         "--output",
-        "/tmp/paperclip-init-output",
+        "/tmp/orchestrator-init-output",
         "--template",
         "workspace",
         "--category",
@@ -107,7 +107,7 @@ describe("plugin init", () => {
         "--description",
         "Demo description",
         "--author",
-        "Paperclip",
+        "Orchestrator",
         "--sdk-path",
         "/repo/packages/plugins/sdk",
       ],
@@ -117,12 +117,12 @@ describe("plugin init", () => {
     expect(mocks.scaffoldPluginProject).toHaveBeenCalledTimes(1);
     expect(mocks.scaffoldPluginProject).toHaveBeenCalledWith({
       pluginName: "demo-plugin",
-      outputDir: path.resolve("/tmp/paperclip-init-output", "demo-plugin"),
+      outputDir: path.resolve("/tmp/orchestrator-init-output", "demo-plugin"),
       template: "workspace",
       category: "workspace",
       displayName: "Demo Plugin",
       description: "Demo description",
-      author: "Paperclip",
+      author: "Orchestrator",
       sdkPath: "/repo/packages/plugins/sdk",
     });
   });
@@ -222,6 +222,6 @@ describe("plugin target diagnostics", () => {
 
     expect(rendered).toContain("unreachable");
     expect(rendered).toContain("--api-base");
-    expect(rendered).toContain("PAPERCLIP_API_URL");
+    expect(rendered).toContain("ORCHESTRATOR_API_URL");
   });
 });

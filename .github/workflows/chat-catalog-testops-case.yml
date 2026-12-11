@@ -156,15 +156,15 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           ANTHROPIC_API_KEY: ${{ contains(fromJSON(inputs.cell).required_credentials, 'ANTHROPIC_API_KEY') && secrets.ANTHROPIC_API_KEY || '' }}
-          PAPERCLIP_CHAT_COMPLETION_TESTOPS: v1
+          ORCHESTRATOR_CHAT_COMPLETION_TESTOPS: v1
           ALLURE_JOB_RUN_ID: ${{ inputs.ALLURE_JOB_RUN_ID }}
-          PAPERCLIP_RUNNER_E2E_PRIVATE_PREFLIGHT: ${{ steps.private.outputs.root }}/preflight.json
+          ORCHESTRATOR_RUNNER_E2E_PRIVATE_PREFLIGHT: ${{ steps.private.outputs.root }}/preflight.json
           PRIVATE_EVIDENCE_ROOT: ${{ steps.private.outputs.root }}
-          PAPERCLIP_E2E_CAMPAIGN_ID: gha-${{ github.run_id }}-1-${{ fromJSON(inputs.cell).executionId }}
-          PAPERCLIP_E2E_ACCOUNTING_CAMPAIGN_ID: gha-${{ github.run_id }}-1
-          PAPERCLIP_RUNNER_E2E_SOURCE_SHA: ${{ inputs.target_sha }}
-          PAPERCLIP_RUNNER_E2E_SOURCE_REF: refs/heads/codex/chat-catalog-master-integration
-          PAPERCLIP_PLAYWRIGHT_CHANNEL: chrome
+          ORCHESTRATOR_E2E_CAMPAIGN_ID: gha-${{ github.run_id }}-1-${{ fromJSON(inputs.cell).executionId }}
+          ORCHESTRATOR_E2E_ACCOUNTING_CAMPAIGN_ID: gha-${{ github.run_id }}-1
+          ORCHESTRATOR_RUNNER_E2E_SOURCE_SHA: ${{ inputs.target_sha }}
+          ORCHESTRATOR_RUNNER_E2E_SOURCE_REF: refs/heads/codex/chat-catalog-master-integration
+          ORCHESTRATOR_PLAYWRIGHT_CHANNEL: chrome
         run: pnpm test:e2e:runner -- --id "${{ fromJSON(inputs.cell).executionId }}" --max-parallel 1 --max-automatic-retries 0 > "$PRIVATE_EVIDENCE_ROOT/launcher-output.log" 2>&1
       - name: Retain original evidence after success or failure
         if: always() && steps.cell_credentials.outcome == 'success'
@@ -229,12 +229,12 @@ jobs:
         id: normalize
         continue-on-error: true
         env:
-          PAPERCLIP_RUNNER_E2E_REPORT_ROOT: ${{ github.workspace }}/selected-runner-e2e
-          PAPERCLIP_RUNNER_E2E_REPORT_OUT: ${{ github.workspace }}/runner-e2e-merged-report/normalized
-          PAPERCLIP_RUNNER_E2E_EXPECTED_IDS: ${{ fromJSON(inputs.cell).private_ids }}
-          PAPERCLIP_E2E_CAMPAIGN_ID: gha-${{ github.run_id }}-1
-          PAPERCLIP_RUNNER_E2E_SOURCE_SHA: ${{ inputs.target_sha }}
-          PAPERCLIP_RUNNER_E2E_SOURCE_REF: refs/heads/codex/chat-catalog-master-integration
+          ORCHESTRATOR_RUNNER_E2E_REPORT_ROOT: ${{ github.workspace }}/selected-runner-e2e
+          ORCHESTRATOR_RUNNER_E2E_REPORT_OUT: ${{ github.workspace }}/runner-e2e-merged-report/normalized
+          ORCHESTRATOR_RUNNER_E2E_EXPECTED_IDS: ${{ fromJSON(inputs.cell).private_ids }}
+          ORCHESTRATOR_E2E_CAMPAIGN_ID: gha-${{ github.run_id }}-1
+          ORCHESTRATOR_RUNNER_E2E_SOURCE_SHA: ${{ inputs.target_sha }}
+          ORCHESTRATOR_RUNNER_E2E_SOURCE_REF: refs/heads/codex/chat-catalog-master-integration
         run: |
           mkdir -p runner-e2e-merged-report
           pnpm test:e2e:runner:report > runner-e2e-merged-report/report.log 2>&1
@@ -297,7 +297,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TESTOPS_ALLOWED_ACTOR_IDS: ${{ vars.RUNNER_E2E_ALLOWED_ACTOR_IDS }}
           ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
-          ALLURE_ENDPOINT: https://paperclip.testops.cloud
+          ALLURE_ENDPOINT: https://orchestrator.testops.cloud
           ALLURE_PROJECT_ID: '1'
           ALLURE_JOB_RUN_ID: ${{ inputs.ALLURE_JOB_RUN_ID }}
           EXPECTED_SELECTION_SHA256: ${{ inputs.selection_sha256 }}

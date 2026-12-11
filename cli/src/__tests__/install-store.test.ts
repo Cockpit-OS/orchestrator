@@ -41,7 +41,7 @@ describe("managed install store", () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-install-store-"));
     paths = resolveInstallStorePaths({
       homeDir: path.join(root, "home"),
-      paperclipHome: path.join(root, "home", ".paperclip"),
+      orchestratorHome: path.join(root, "home", ".orchestrator"),
     });
   });
 
@@ -110,7 +110,7 @@ describe("managed install store", () => {
     const shim = fs.readFileSync(paths.shimPath, "utf8");
     expect(shim).toContain(process.execPath);
     expect(shim).toContain(paths.currentPath);
-    expect(shim).not.toContain("PAPERCLIP_HOME");
+    expect(shim).not.toContain("ORCHESTRATOR_HOME");
     expect(fs.statSync(paths.shimPath).mode & 0o777).toBe(0o755);
 
     const rcPath = path.join(root, "home", ".bashrc");

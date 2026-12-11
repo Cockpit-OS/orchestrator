@@ -29,7 +29,7 @@
     "GITHUB_WORKFLOW",
     "NODE_OPTIONS",
     "TZ",
-    "PAPERCLIP_*",
+    "ORCHESTRATOR_*",
     "TEST_*",
     "VITE_*",
     "DATABASE_URL",

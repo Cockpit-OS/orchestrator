@@ -78,10 +78,10 @@ export async function stopOwnedProcessGroup(
 export function nativeRestartFixture(options: { dedicatedDatabaseUrl?: string } = {}) {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let runtimeRoot: string;
-  let paperclipHome: string;
+  let orchestratorHome: string;
   let server: Server | null = null;
   let apiUrl: string;
-  const originalOrchestratorHome = process.env.PAPERCLIP_HOME;
+  const originalOrchestratorHome = process.env.ORCHESTRATOR_HOME;
   let isolatedHome: ReturnType<typeof createIsolatedTestHome>;
 
   const companyId = randomUUID();
@@ -92,8 +92,8 @@ export function nativeRestartFixture(options: { dedicatedDatabaseUrl?: string } 
     temporary = await startRecoveryPostgres("native-runner-restart-recovery-", options);
     runtimeRoot = await createNativeRestartRuntimeRoot();
     isolatedHome = createIsolatedTestHome();
-    paperclipHome = isolatedHome.home;
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    orchestratorHome = isolatedHome.home;
+    process.env.ORCHESTRATOR_HOME = orchestratorHome;
     const controllerStartedAt = await readProcessStartedAt(process.pid);
     successor = {
       bootId: randomUUID(),
@@ -119,7 +119,7 @@ export function nativeRestartFixture(options: { dedicatedDatabaseUrl?: string } 
       await db.insert(companies).values({
         id: companyId,
         name: "Native restart recovery",
-        issuePrefix: options.dedicatedDatabaseUrl || process.env.PAPERCLIP_RECOVERY_TEST_DATABASE_URL
+        issuePrefix: options.dedicatedDatabaseUrl || process.env.ORCHESTRATOR_RECOVERY_TEST_DATABASE_URL
           ? `NRR${companyId.replaceAll("-", "").slice(0, 12).toUpperCase()}` : "NRR",
         requireBoardApprovalForNewAgents: false,
       });
@@ -150,8 +150,8 @@ export function nativeRestartFixture(options: { dedicatedDatabaseUrl?: string } 
     await temporary?.cleanup();
     if (runtimeRoot) await rm(runtimeRoot, { recursive: true, force: true });
     isolatedHome?.cleanup();
-    if (originalOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-    else process.env.PAPERCLIP_HOME = originalOrchestratorHome;
+    if (originalOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+    else process.env.ORCHESTRATOR_HOME = originalOrchestratorHome;
   });
 
   async function seedRun(
@@ -243,11 +243,11 @@ export function nativeRestartFixture(options: { dedicatedDatabaseUrl?: string } 
     };
   }
 
-  return { seedRun, transportOptions, get current() { return { temporary, runtimeRoot, paperclipHome, apiUrl, companyId, agentId, successor, server }; } };
+  return { seedRun, transportOptions, get current() { return { temporary, runtimeRoot, orchestratorHome, apiUrl, companyId, agentId, successor, server }; } };
 }
 
 export function remotePreparedWorkspace() {
-  return { schema: "paperclip.native-workspace-sync/v3", state: "prepared",
+  return { schema: "orchestrator.native-workspace-sync/v3", state: "prepared",
     descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
     workspaceId: randomUUID(), leaseId: randomUUID(), providerLeaseId: randomUUID(),
     remoteCwd: "/workspace", resourceDisposition: "destroy" };

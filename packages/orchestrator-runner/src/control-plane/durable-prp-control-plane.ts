@@ -1402,7 +1402,7 @@ function createSecureChannel(
     sendKey: domainHmac(authKey, "orchestrator-runner-core-to-client-key-v1", [
       binding,
     ]),
-    receiveKey: domainHmac(authKey, "paperclip-runner-client-to-core-key-v1", [
+    receiveKey: domainHmac(authKey, "orchestrator-runner-client-to-core-key-v1", [
       binding,
     ]),
     sendCounter: 0n,
@@ -2885,7 +2885,7 @@ export class DurablePrpControlPlane {
     expectedPath = "/api/runner/v1/connect",
     head: Buffer<ArrayBufferLike> = Buffer.alloc(0),
   ): void {
-    const requestPath = new URL(request.url ?? "/", "http://paperclip.invalid")
+    const requestPath = new URL(request.url ?? "/", "http://orchestrator.invalid")
       .pathname;
     if (requestPath !== expectedPath) {
       socket.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
@@ -2926,7 +2926,7 @@ export class DurablePrpControlPlane {
     wire.acceptInitialData(head);
   }
 
-  /** Attach either an accepted inbound WebSocket or a Paperclip-opened peer. */
+  /** Attach either an accepted inbound WebSocket or a Orchestrator-opened peer. */
   attachWireConnection(wire: PrpWireConnection): PrpWireAttachment {
     let connection!: AuthorityConnection;
     let processing = Promise.resolve();
@@ -3535,7 +3535,7 @@ export class DurablePrpControlPlane {
     const canonicalChallenge = canonicalJson(challengePayload);
     const serverProof = domainHmac(
       authorization.authKey,
-      "paperclip-runner-server-proof-v1",
+      "orchestrator-runner-server-proof-v1",
       [Buffer.from(canonicalChallenge)],
     ).toString("hex");
     connection.pendingChallenge = {
@@ -3589,7 +3589,7 @@ export class DurablePrpControlPlane {
     }
     const expectedClientProof = domainHmac(
       authorization.authKey,
-      "paperclip-runner-client-proof-v1",
+      "orchestrator-runner-client-proof-v1",
       [
         Buffer.from(pending.canonicalChallenge),
         Buffer.from(pending.serverProof),
@@ -4435,11 +4435,11 @@ const runnerPlatformEnvironmentKeys = [
 const runnerExplicitProviderEnvironmentKeys = [
   ...ACPX_CREDENTIAL_NAMES.claude.filter(name => !name.startsWith("AWS_")),
   ...CLAUDE_ROUTING_ENV_KEYS,
-  "PAPERCLIP_AI_PROVIDER_KEY",
-  "PAPERCLIP_AI_PROVIDER_URL",
-  "PAPERCLIP_AGENT_KEY_ID",
-  "PAPERCLIP_AGENT_PUBLIC_KEY",
-  "PAPERCLIP_AGENT_PRIVATE_KEY",
+  "ORCHESTRATOR_AI_PROVIDER_KEY",
+  "ORCHESTRATOR_AI_PROVIDER_URL",
+  "ORCHESTRATOR_AGENT_KEY_ID",
+  "ORCHESTRATOR_AGENT_PUBLIC_KEY",
+  "ORCHESTRATOR_AGENT_PRIVATE_KEY",
   ...ACPX_CREDENTIAL_NAMES.pi.filter(name => !name.startsWith("AWS_")),
   ...ACPX_CREDENTIAL_NAMES.cursor,
   ...ACPX_CREDENTIAL_NAMES.copilot,
@@ -4448,9 +4448,9 @@ const runnerExplicitProviderEnvironmentKeys = [
   "CLAUDE_CODE_OAUTH_TOKEN",
   "OPENAI_API_KEY",
   "CODEX_API_KEY",
-  "PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET",
-  "PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET",
-  "PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET",
+  "ORCHESTRATOR_ACPX_CODEX_AUTH_JSON_SECRET",
+  "ORCHESTRATOR_ACPX_GROK_AUTH_JSON_SECRET",
+  "ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET",
   "XAI_API_KEY",
   "AWS_REGION",
   "AWS_DEFAULT_REGION",
@@ -4460,38 +4460,38 @@ const runnerExplicitProviderEnvironmentKeys = [
   "AWS_CONTAINER_CREDENTIALS_FULL_URI",
   "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
   "AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE",
-  "PAPERCLIP_OPENCODE_PERMISSION_MODE",
-  "PAPERCLIP_OPENCODE_RUNTIME_DIR",
-  "PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS",
-  "PAPERCLIP_CURSOR_CLOUD_CONFIG_PATH",
-  "PAPERCLIP_CURSOR_CLOUD_ARTIFACT_ROOT",
-  "PAPERCLIP_CURSOR_CLOUD_RELAY_SOCKET_PATH",
-  "PAPERCLIP_CURSOR_CLOUD_RELAY_TOKEN",
-  "PAPERCLIP_CURSOR_CLOUD_RELAY_URL",
-  "PAPERCLIP_CURSOR_CLOUD_RELAY_EXPIRES_AT",
-  "PAPERCLIP_RUNNER_INSTANCE_ID",
-  "PAPERCLIP_RUN_ID",
-  "PAPERCLIP_NORMALIZED_SESSION_ID",
-  "PAPERCLIP_NATIVE_MCP_NAME",
-  "PAPERCLIP_NATIVE_MCP_URL",
-  "PAPERCLIP_NATIVE_MCP_TOKEN",
-  "PAPERCLIP_NATIVE_MCP_STDIO",
-  "PAPERCLIP_NATIVE_MCP_PROXY",
-  "PAPERCLIP_NATIVE_RUNTIME_CONTEXT_PATH",
-  "PAPERCLIP_RUNNER_EXTERNAL_SANDBOX",
-  "PAPERCLIP_RUNNER_HOME_MODE",
-  "PAPERCLIP_RUNNER_PREPARED_HARNESS_HOME",
+  "ORCHESTRATOR_OPENCODE_PERMISSION_MODE",
+  "ORCHESTRATOR_OPENCODE_RUNTIME_DIR",
+  "ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS",
+  "ORCHESTRATOR_CURSOR_CLOUD_CONFIG_PATH",
+  "ORCHESTRATOR_CURSOR_CLOUD_ARTIFACT_ROOT",
+  "ORCHESTRATOR_CURSOR_CLOUD_RELAY_SOCKET_PATH",
+  "ORCHESTRATOR_CURSOR_CLOUD_RELAY_TOKEN",
+  "ORCHESTRATOR_CURSOR_CLOUD_RELAY_URL",
+  "ORCHESTRATOR_CURSOR_CLOUD_RELAY_EXPIRES_AT",
+  "ORCHESTRATOR_RUNNER_INSTANCE_ID",
+  "ORCHESTRATOR_RUN_ID",
+  "ORCHESTRATOR_NORMALIZED_SESSION_ID",
+  "ORCHESTRATOR_NATIVE_MCP_NAME",
+  "ORCHESTRATOR_NATIVE_MCP_URL",
+  "ORCHESTRATOR_NATIVE_MCP_TOKEN",
+  "ORCHESTRATOR_NATIVE_MCP_STDIO",
+  "ORCHESTRATOR_NATIVE_MCP_PROXY",
+  "ORCHESTRATOR_NATIVE_RUNTIME_CONTEXT_PATH",
+  "ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX",
+  "ORCHESTRATOR_RUNNER_HOME_MODE",
+  "ORCHESTRATOR_RUNNER_PREPARED_HARNESS_HOME",
   "ACPX_CLAUDE_INCLUDE_USER_SETTINGS",
   "CLAUDE_CONFIG_DIR",
   "XDG_CONFIG_HOME",
   "XDG_DATA_HOME",
   "XDG_CACHE_HOME",
-  "PAPERCLIP_ACPX_BUILTIN_ROOT",
-  "PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT",
-  "PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST",
-  "PAPERCLIP_ACPX_PROVIDER_RECOVERY_POLICY",
-  "PAPERCLIP_PROVIDER_TRACE_PATH",
-  "PAPERCLIP_PROVIDER_TRACE_MAX_BYTES",
+  "ORCHESTRATOR_ACPX_BUILTIN_ROOT",
+  "ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT",
+  "ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST",
+  "ORCHESTRATOR_ACPX_PROVIDER_RECOVERY_POLICY",
+  "ORCHESTRATOR_PROVIDER_TRACE_PATH",
+  "ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES",
 ] as const;
 
 function runnerEnvironment(

@@ -9,10 +9,10 @@ export async function readReleaseRun(db: Db, scope: { companyId: string; runId: 
     ...getTableColumns(heartbeatRuns),
     contextSnapshot: sql<Run["contextSnapshot"]>`case when ${heartbeatRuns.runtimeMode} = 'native'
       and jsonb_typeof(${heartbeatRuns.contextSnapshot}) = 'object'
-      then ${heartbeatRuns.contextSnapshot} - array['executionContinuation', 'paperclipWake', 'paperclipWakeComment',
-        'paperclipTaskMarkdown', 'paperclipTaskMarkdownCompact', 'paperclipTaskMarkdownAssignment',
-        'paperclipTaskMarkdownAssignmentCompact', 'paperclipWorkspace', 'paperclipEnvironment',
-        'paperclipContinuationSummary']
+      then ${heartbeatRuns.contextSnapshot} - array['executionContinuation', 'paperclipWake', 'orchestratorWakeComment',
+        'orchestratorTaskMarkdown', 'orchestratorTaskMarkdownCompact', 'orchestratorTaskMarkdownAssignment',
+        'orchestratorTaskMarkdownAssignmentCompact', 'paperclipWorkspace', 'orchestratorEnvironment',
+        'orchestratorContinuationSummary']
       else ${heartbeatRuns.contextSnapshot} end`,
     runnerProfileJson: sql<Run["runnerProfileJson"]>`case when ${heartbeatRuns.runtimeMode} = 'native'
       then null else ${heartbeatRuns.runnerProfileJson} end`,

@@ -32,7 +32,7 @@ import { agentConfigurationRevision } from "../../../lib/agent-configuration-rev
 
 const createLifecycleStore = (db: Db) => createStore(db, createAgentLifecycleEffects());
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_AGENT_LIFECYCLE_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_AGENT_LIFECYCLE_TEST_DATABASE_URL");
 const support = external ? { supported: true } : await getEmbeddedPostgresTestSupport();
 (support.supported ? describe : describe.skip)("agent lifecycle commands", () => {
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
@@ -310,13 +310,13 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const probe = vi.spyOn(requireServerAdapter("paperclip_runner"), "testEnvironment").mockResolvedValue({ adapterType: "paperclip_runner", status: "pass", checks: [], testedAt: new Date().toISOString() });
     try {
       const tested = await request(app).post(`/api/companies/${companyId}/adapters/codex_local/test-environment`).send({
-        agentId: setupId, runner: "paperclip", adapterConfig: created.body.adapterConfig,
+        agentId: setupId, runner: "orchestrator", adapterConfig: created.body.adapterConfig,
       });
       expect(tested.status, JSON.stringify(tested.body)).toBe(200);
       expect(probe).toHaveBeenCalledWith(expect.objectContaining({ config: expect.objectContaining({ env: { SETUP_LABEL: "saved-native-value" } }) }));
     } finally { probe.mockRestore(); }
     const finished = await request(app).post(`/api/companies/${companyId}/agent-hires`).send({ setupAgentId: setupId, name: "Native saved setup",
-      adapterType: "codex_local", runner: "paperclip", adapterConfig: created.body.adapterConfig,
+      adapterType: "codex_local", runner: "orchestrator", adapterConfig: created.body.adapterConfig,
     });
     expect(finished.status, JSON.stringify(finished.body)).toBe(201);
     expect((await current(setupId)).adapterConfig.env).toEqual({ SETUP_LABEL: { type: "plain", value: "saved-native-value" } });
@@ -334,7 +334,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     expect(created.body).toMatchObject({ id: setupId, pauseReason: "setup", lifecycleState: "paused" });
     const finished = await request(app).post(`/api/companies/${companyId}/agent-hires`).send({ ...body, setupAgentId: setupId });
     expect(finished.status, JSON.stringify(finished.body)).toBe(422);
-    expect(finished.body.details?.code ?? finished.body.code).toBe("paperclip_runner_acpx_model_required");
+    expect(finished.body.details?.code ?? finished.body.code).toBe("orchestrator_runner_acpx_model_required");
     expect((await current(setupId)).lifecycleHolds).toContain("setup");
     await request(app).post(`/api/companies/${companyId}/agents`).send(body).expect(422);
   });

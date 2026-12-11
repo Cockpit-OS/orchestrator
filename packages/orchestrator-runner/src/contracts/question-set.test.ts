@@ -3,15 +3,15 @@ import { questionSetSchema } from "../protocol/generated/schema-bundle.js";
 import { describe, expect, it } from "vitest";
 
 import {
-  PAPERCLIP_QUESTION_RESPONSE_SCHEMA,
-  PAPERCLIP_QUESTION_SET_SCHEMA,
+  ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA,
+  ORCHESTRATOR_QUESTION_SET_SCHEMA,
   parseOrchestratorQuestionResponse,
   parseOrchestratorQuestionSet,
   type OrchestratorQuestionSet,
 } from "./question-set.js";
 
 const questionSet: OrchestratorQuestionSet = {
-  schema: PAPERCLIP_QUESTION_SET_SCHEMA,
+  schema: ORCHESTRATOR_QUESTION_SET_SCHEMA,
   title: "Release input",
   questions: [
     {
@@ -35,17 +35,17 @@ const questionSet: OrchestratorQuestionSet = {
   ],
 };
 
-describe("Paperclip question-set contract", () => {
+describe("Orchestrator question-set contract", () => {
   it("round-trips the portable presentation model", () => {
     expect(parseOrchestratorQuestionSet(questionSet)).toEqual(questionSet);
     expect(parseOrchestratorQuestionResponse(questionSet, {
-      schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA,
+      schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA,
       answers: {
         environment: { selectedOptionIds: ["staging"] },
         replicas: { text: "3" },
       },
     })).toEqual({
-      schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA,
+      schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA,
       answers: {
         environment: { selectedOptionIds: ["staging"] },
         replicas: { text: "3" },
@@ -55,29 +55,29 @@ describe("Paperclip question-set contract", () => {
 
   it("preserves bounded initial text only as presentation, including empty text", () => {
     for (const initialText of ["", "  Draft\n漢字\n", "a".repeat(100_000)]) {
-      const input = { schema: PAPERCLIP_QUESTION_SET_SCHEMA, questions: [{ id: "draft", prompt: "Edit", required: true, answerMode: "text", initialText }] };
+      const input = { schema: ORCHESTRATOR_QUESTION_SET_SCHEMA, questions: [{ id: "draft", prompt: "Edit", required: true, answerMode: "text", initialText }] };
       expect(parseOrchestratorQuestionSet(input)).toEqual(input);
-      expect(() => parseOrchestratorQuestionResponse(input, { schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA, answers: {} })).toThrow(/required/);
+      expect(() => parseOrchestratorQuestionResponse(input, { schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA, answers: {} })).toThrow(/required/);
     }
     for (const initialText of [null, 1, "a".repeat(100_001), "a".repeat(100_000) + "😀"]) {
       expect(() => parseOrchestratorQuestionSet({ ...questionSet, questions: [{ ...questionSet.questions[1], initialText }] })).toThrow(/initialText/);
     }
     expect(() => parseOrchestratorQuestionSet({ ...questionSet, questions: [{ ...questionSet.questions[0], initialText: "staging" }] })).toThrow(/only text/);
     const input = { ...questionSet, questions: [{ ...questionSet.questions[1], initialText: "21" }] };
-    expect(() => parseOrchestratorQuestionResponse(input, { schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA, answers: { replicas: { text: "21" } } })).toThrow(/at most 20/);
+    expect(() => parseOrchestratorQuestionResponse(input, { schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA, answers: { replicas: { text: "21" } } })).toThrow(/at most 20/);
   });
 
   it("matches the published Unicode code-point draft limit within the wire byte cap", () => {
     const validate = new Ajv2020({ strict: true, strictRequired: false }).compile(questionSetSchema);
     for (const codePoints of [100_000, 100_001]) {
       const initialText = "a".repeat(codePoints - 1) + "😀";
-      const input = { schema: PAPERCLIP_QUESTION_SET_SCHEMA, questions: [{ id: "draft", prompt: "Edit", required: true, answerMode: "text", initialText }] };
+      const input = { schema: ORCHESTRATOR_QUESTION_SET_SCHEMA, questions: [{ id: "draft", prompt: "Edit", required: true, answerMode: "text", initialText }] };
       expect(Buffer.byteLength(JSON.stringify(input))).toBeLessThan(196 * 1024);
       expect(initialText.length).toBe(codePoints + 1);
       expect(validate(input)).toBe(codePoints === 100_000);
       if (codePoints === 100_000) {
         expect(parseOrchestratorQuestionSet(input)).toEqual(input);
-        expect(() => parseOrchestratorQuestionResponse(input, { schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA, answers: { draft: { text: initialText } } })).toThrow();
+        expect(() => parseOrchestratorQuestionResponse(input, { schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA, answers: { draft: { text: initialText } } })).toThrow();
       } else {
         expect(() => parseOrchestratorQuestionSet(input)).toThrow(/Unicode code points/);
       }
@@ -86,18 +86,18 @@ describe("Paperclip question-set contract", () => {
 
   it("rejects missing, unknown, and provider-shaped answers", () => {
     expect(() => parseOrchestratorQuestionResponse(questionSet, {
-      schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA,
+      schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA,
       answers: { environment: { selectedOptionIds: ["unknown"] }, replicas: { text: "3" } },
     })).toThrow(/unknown option/);
     expect(() => parseOrchestratorQuestionResponse(questionSet, {
-      schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA,
+      schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA,
       answers: { environment: { selectedOptionIds: ["staging"] } },
     })).toThrow(/replicas.*required/);
     expect(() => parseOrchestratorQuestionResponse(questionSet, {
       answers: { environment: { answers: ["Staging"] } },
-    })).toThrow(/paperclip.question_response.v1/);
+    })).toThrow(/orchestrator.question_response.v1/);
     expect(() => parseOrchestratorQuestionResponse(questionSet, {
-      schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA,
+      schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA,
       answers: {
         environment: { answers: ["Staging"] },
         replicas: { text: "3" },
@@ -107,14 +107,14 @@ describe("Paperclip question-set contract", () => {
 
   it("applies typed numeric validation before an adapter sees the answer", () => {
     expect(() => parseOrchestratorQuestionResponse(questionSet, {
-      schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA,
+      schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA,
       answers: {
         environment: { customText: "Canary" },
         replicas: { text: "3.5" },
       },
     })).toThrow(/valid integer/);
     expect(() => parseOrchestratorQuestionResponse(questionSet, {
-      schema: PAPERCLIP_QUESTION_RESPONSE_SCHEMA,
+      schema: ORCHESTRATOR_QUESTION_RESPONSE_SCHEMA,
       answers: {
         environment: { customText: "Canary" },
         replicas: { text: "21" },

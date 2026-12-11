@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
-const root = process.env.PAPERCLIP_TEST_ACPX_ROOT ?? dirname(require.resolve("acpx/package.json"));
+const root = process.env.ORCHESTRATOR_TEST_ACPX_ROOT ?? dirname(require.resolve("acpx/package.json"));
 const { createAcpRuntime, createAgentRegistry, createFileSessionStore } = await import(pathToFileURL(join(root, "dist/runtime.js")));
 const fixture = String.raw`
 const readline = require('node:readline');
@@ -24,7 +24,7 @@ readline.createInterface({input:process.stdin}).on('line',line=>{
 });`;
 
 test("actual ACP SDK and runtime retain identified empty assistant boundaries in order", { timeout: 15_000 }, async () => {
-  const cwd = await mkdtemp(join(tmpdir(), "paperclip-acpx-message-boundary-"));
+  const cwd = await mkdtemp(join(tmpdir(), "orchestrator-acpx-message-boundary-"));
   const children = [];
   const runtime = createAcpRuntime({ cwd, sessionStore: createFileSessionStore({ stateDir: join(cwd, "sessions") }),
     agentRegistry: createAgentRegistry({ overrides: { pi: ["verified-fixture"] } }), permissionMode: "approve-all",

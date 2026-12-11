@@ -11,9 +11,9 @@ import { heartbeatService } from "../heartbeat.js";
 import { instanceSettingsService } from "../instance-settings.js";
 import { closeIdleWarmNativeSessionsForRestart } from "./native-session-executor.js";
 
-it.skipIf(process.env.PAPERCLIP_LIVE_REFUSED_RETRY !== "true")("completes work through HTTP Retry after a refused automatic attempt", async () => {
+it.skipIf(process.env.ORCHESTRATOR_LIVE_REFUSED_RETRY !== "true")("completes work through HTTP Retry after a refused automatic attempt", async () => {
   const home = createIsolatedTestHome();
-  const keys = ["PAPERCLIP_HOME", "CODEX_HOME", "PAPERCLIP_API_URL", "PAPERCLIP_AGENT_JWT_SECRET", "PAPERCLIP_TELEMETRY_DISABLED", "PAPERCLIP_RUNNER_STATE_DIR"];
+  const keys = ["ORCHESTRATOR_HOME", "CODEX_HOME", "ORCHESTRATOR_API_URL", "ORCHESTRATOR_AGENT_JWT_SECRET", "ORCHESTRATOR_TELEMETRY_DISABLED", "ORCHESTRATOR_RUNNER_STATE_DIR"];
   const saved = Object.fromEntries(keys.map(key => [key, process.env[key]]));
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>> | undefined;
   let heartbeat: ReturnType<typeof heartbeatService> | undefined;
@@ -21,14 +21,14 @@ it.skipIf(process.env.PAPERCLIP_LIVE_REFUSED_RETRY !== "true")("completes work t
   try {
     const codexHome = join(home.home, "codex");
     await mkdir(codexHome, { mode: 0o700 });
-    await copyFile(join(process.env.PAPERCLIP_LIVE_CODEX_HOME ?? join(homedir(), ".codex"), "auth.json"), join(codexHome, "auth.json"));
+    await copyFile(join(process.env.ORCHESTRATOR_LIVE_CODEX_HOME ?? join(homedir(), ".codex"), "auth.json"), join(codexHome, "auth.json"));
     process.env.CODEX_HOME = codexHome;
-    process.env.PAPERCLIP_HOME = join(home.home, "instance");
-    process.env.PAPERCLIP_RUNNER_STATE_DIR = join(home.home, "runner-state");
-    process.env.PAPERCLIP_AGENT_JWT_SECRET = randomUUID();
-    process.env.PAPERCLIP_TELEMETRY_DISABLED = "1";
+    process.env.ORCHESTRATOR_HOME = join(home.home, "instance");
+    process.env.ORCHESTRATOR_RUNNER_STATE_DIR = join(home.home, "runner-state");
+    process.env.ORCHESTRATOR_AGENT_JWT_SECRET = randomUUID();
+    process.env.ORCHESTRATOR_TELEMETRY_DISABLED = "1";
     server = await startRunnerApiTestServer({ deploymentMode: "authenticated", humanSessions: true });
-    process.env.PAPERCLIP_API_URL = server.apiUrl;
+    process.env.ORCHESTRATOR_API_URL = server.apiUrl;
     const f = await server.fixture({ connectionScenario: "fresh" }), db = server.db;
     companyId = f.companyId;
     heartbeat = heartbeatService(db);
@@ -42,7 +42,7 @@ it.skipIf(process.env.PAPERCLIP_LIVE_REFUSED_RETRY !== "true")("completes work t
     await instanceSettingsService(db).updateExperimental({ enableNativeRunner: true, enableIsolatedWorkspaces: true });
     await db.update(issues).set({ status: "blocked", executionRunId: null, checkoutRunId: null, responsibleUserId: f.userId,
       executionWorkspaceSettings: { mode: "shared_workspace" }, title: "Complete one Retry turn",
-      description: `Write exactly ${appended} and a newline once to retry-result.txt in the current workspace. Read the complete file. This is the only requested work. Finish with paperclip_finish, reportedWorkDisposition done. No external writes are needed.`, 
+      description: `Write exactly ${appended} and a newline once to retry-result.txt in the current workspace. Read the complete file. This is the only requested work. Finish with orchestrator_finish, reportedWorkDisposition done. No external writes are needed.`,
     }).where(eq(issues.id, f.issueId));
     const [workspace] = await db.insert(executionWorkspaces).values({ companyId: f.companyId, projectId: f.projectId,
       projectWorkspaceId: f.projectWorkspaceId, name: "Saved task workspace", mode: "shared_workspace",
@@ -96,12 +96,12 @@ it.skipIf(process.env.PAPERCLIP_LIVE_REFUSED_RETRY !== "true")("completes work t
     const evidence = { passed: true, platform: `${process.platform}-${process.arch}`, model: "gpt-6.1-sol", effort: "high",
       sourceRunId: f.runId, refusedRunId: refused.id, successorRunId: successor.id, sourceFilePreserved: true, outputFileLines: 1,
       taskStatus: task.status, locksCleared: true, finalization: coordinator.phase, duplicateClickReused: true };
-    if (process.env.PAPERCLIP_LIVE_EVIDENCE_PATH) await writeFile(process.env.PAPERCLIP_LIVE_EVIDENCE_PATH, JSON.stringify(evidence, null, 2) + "\n");
+    if (process.env.ORCHESTRATOR_LIVE_EVIDENCE_PATH) await writeFile(process.env.ORCHESTRATOR_LIVE_EVIDENCE_PATH, JSON.stringify(evidence, null, 2) + "\n");
     console.log(JSON.stringify(evidence));
   } catch (error) {
-    if (server && companyId && process.env.PAPERCLIP_LIVE_EVIDENCE_PATH) {
+    if (server && companyId && process.env.ORCHESTRATOR_LIVE_EVIDENCE_PATH) {
       const runs = await server.db.select().from(heartbeatRuns).where(eq(heartbeatRuns.companyId, companyId));
-      await writeFile(`${process.env.PAPERCLIP_LIVE_EVIDENCE_PATH}.failure.json`, JSON.stringify({ error: String(error),
+      await writeFile(`${process.env.ORCHESTRATOR_LIVE_EVIDENCE_PATH}.failure.json`, JSON.stringify({ error: String(error),
         runs: runs.map(run => ({ id: run.id, status: run.status, error: run.error, result: run.resultJson })),
       }, null, 2));
     }

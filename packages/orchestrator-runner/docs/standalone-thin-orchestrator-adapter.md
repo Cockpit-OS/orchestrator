@@ -37,7 +37,7 @@ pnpm --filter @cockpit-orchestrator/orchestrator-runner demo:standalone
 
 Then open `http://127.0.0.1:4182/standalone-demo/`. The page exposes mode
 selection, contract conformance, reducer projection, replay, finalization, and
-native/legacy invocation counters. It makes no network call to Paperclip.
+native/legacy invocation counters. It makes no network call to Orchestrator.
 
 ## Verified boundary
 

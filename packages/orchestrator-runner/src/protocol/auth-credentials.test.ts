@@ -3,7 +3,7 @@ import { isCanonicalProviderEventType } from "../provider-events.js";
 import { validatePrpEvent, type PrpAuthCredentialsUpdated, type PrpEvent } from "./replay-contract.js";
 
 const payload: PrpAuthCredentialsUpdated = {
-  schema: "paperclip.auth.credentials.updated.v1", provider: "grok", bindingId: "harness-auth",
+  schema: "orchestrator.auth.credentials.updated.v1", provider: "grok", bindingId: "harness-auth",
   revision: 1, detection: "credential_store",
 };
 
@@ -29,7 +29,7 @@ describe.each([1, 2, 3] as const)("PRP v%s credential updates", (version) => {
       { ...payload, path: "/private/auth.json" }, { ...payload, fingerprint: "secret-digest" },
       { ...payload, revision: 0 }, { ...payload, revision: 1.5 }, { ...payload, revision: Number.MAX_SAFE_INTEGER + 1 },
       { ...payload, detection: "inferred_from_account_notification" }, { ...payload, bindingId: "" },
-      { ...payload, schema: "paperclip.auth.credentials.updated.v2" },
+      { ...payload, schema: "orchestrator.auth.credentials.updated.v2" },
       Object.fromEntries(Object.entries(payload).filter(([key]) => key !== "provider")),
     ];
     for (const candidate of invalid) {

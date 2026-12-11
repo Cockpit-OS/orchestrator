@@ -26,7 +26,7 @@ export const searchTasksAction = {
     "prpEvidence": "read projection surfaced via a tool-result item event; no control-plane state diff",
     "prpBindingStatus": "audit_pending",
     "legacyAliases": [
-      "mcp:paperclipListIssues"
+      "mcp:orchestratorListIssues"
     ]
   },
   "documentation": {
@@ -48,7 +48,7 @@ export const searchTasksAction = {
   "live": {
     "order": 15,
     "descriptor": {
-      "schema": "paperclip.semantic-tool.v1",
+      "schema": "orchestrator.semantic-tool.v1",
       "operationId": "search_tasks",
       "version": 1,
       "title": "Search company tasks",
@@ -141,7 +141,7 @@ export const searchTasksAction = {
           "schema": {
             "type": "string",
             "enum": [
-              "paperclip.capability.tool-result.v1"
+              "orchestrator.capability.tool-result.v1"
             ]
           },
           "ok": {

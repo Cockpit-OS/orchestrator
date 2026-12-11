@@ -39,7 +39,7 @@ describe.skipIf(!support.supported)("remote workspace save parent lock order", (
     database = await startEmbeddedPostgresTestDatabase("workspace-save-order-");
     db = createDb(database.connectionString);
     root = await realpath(await mkdtemp(path.join(os.tmpdir(), "workspace-save-order-")));
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "62".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "62".repeat(32));
     vi.stubEnv("DATABASE_URL", database.connectionString);
   }, 60_000);
   afterAll(async () => {

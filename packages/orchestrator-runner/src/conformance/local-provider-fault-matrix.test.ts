@@ -107,7 +107,7 @@ function executionInput(
   normalizedSessionId: string,
 ): NativeExecutionInput {
   return {
-    schema: "paperclip.native-execution-input.v1",
+    schema: "orchestrator.native-execution-input.v1",
     binding: {
       companyId: "company-local-integrity",
       runId,
@@ -157,7 +157,7 @@ function executionInput(
 
 function completionResult(profile: LocalNativeProfile): PrpStructuredRunResult {
   return {
-    schema: "paperclip.run_result.v1",
+    schema: "orchestrator.run_result.v1",
     reportedWorkDisposition: "done",
     summary: `${profile.key} completed the deterministic integrity task.`,
     completionClaim: {
@@ -265,7 +265,7 @@ async function openSession(
       runnerInstanceId: `runner-${profile.key}`,
       environment: {
         ...process.env,
-        PAPERCLIP_WORKSPACE_CWD: WORKSPACE,
+        ORCHESTRATOR_WORKSPACE_CWD: WORKSPACE,
       },
       codexTransportFactory: () => {
         const transport = transports[transportIndex++];
@@ -323,7 +323,7 @@ async function proposeResult(
   return await transport.invoke({
     id: sourceEventId,
     method: "item/tool/call",
-    paperclipTrace: {
+    orchestratorTrace: {
       sourceEventId,
       sourceEventType: "semantic_tool.input",
     },
@@ -331,7 +331,7 @@ async function proposeResult(
       threadId: transport.threadId,
       turnId,
       callId: `finish-${profile.key}`,
-      tool: "paperclip_finish",
+      tool: "orchestrator_finish",
       arguments: completionResult(profile),
     },
   });

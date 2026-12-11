@@ -116,7 +116,7 @@ function questionForm() {
           allowOther: true,
           options: [
             {
-              id: "__paperclip_text__",
+              id: "__orchestrator_text__",
               label: "Type an answer",
               freeText: true,
             },
@@ -124,7 +124,7 @@ function questionForm() {
         },
       ],
       questionSet: {
-        schema: "paperclip.question_set.v1",
+        schema: "orchestrator.question_set.v1",
         title: "Release details",
         submitLabel: "Continue",
         questions: [
@@ -278,7 +278,7 @@ describe("Teams native task module adapter-to-runtime boundary", () => {
     ) => {
       const response = await runtime.handleWebhook(
         new Request(
-          "https://paperclip.test/api/chat-webhooks/synthetic/microsoft-teams",
+          "https://orchestrator.test/api/chat-webhooks/synthetic/microsoft-teams",
           {
             method: "POST",
             headers: {

@@ -83,8 +83,8 @@ suite("native terminal-run cleanup admission", () => {
 
   it.each(["continue", "stop", "reassign", "failed cleanup"] as const)(
     "settles an automatic legacy retry from the committed cleanup event: %s", async mode => {
-      const home = createIsolatedTestHome(), previousHome = process.env.PAPERCLIP_HOME;
-      process.env.PAPERCLIP_HOME = home.home;
+      const home = createIsolatedTestHome(), previousHome = process.env.ORCHESTRATOR_HOME;
+      process.env.ORCHESTRATOR_HOME = home.home;
       const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), sourceId = randomUUID();
       const successorId = randomUUID(), wakeId = randomUUID(), ownerId = randomUUID();
       const cwd = path.join(home.home, "saved-task");
@@ -166,15 +166,15 @@ suite("native terminal-run cleanup admission", () => {
         await coordinator.stop();
         await heartbeat.drainActiveRunExecutions();
         await db.update(agents).set({ status: "paused" }).where(eq(agents.id, agentId));
-        if (previousHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = previousHome;
+        if (previousHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = previousHome;
         home.cleanup();
       }
     }, 30_000,
   );
 
   it("retries a failed startup intent through timer failure and drain before verified cancellation", async () => {
-    const home = createIsolatedTestHome(), originalHome = process.env.PAPERCLIP_HOME;
-    process.env.PAPERCLIP_HOME = home.home;
+    const home = createIsolatedTestHome(), originalHome = process.env.ORCHESTRATOR_HOME;
+    process.env.ORCHESTRATOR_HOME = home.home;
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), leaseId = randomUUID();
     const contextId = randomUUID(), leaseOwner = randomUUID(), taskId = randomUUID(), deadlineAtMs = Date.now() - 1;
     const originalSetTimeout = globalThis.setTimeout;
@@ -189,7 +189,7 @@ suite("native terminal-run cleanup admission", () => {
     }) as typeof setTimeout);
     let failSuppression = false, runId = "";
     const runtimeEnv = new Proxy<Record<string, string | undefined>>({}, { get(_target, key) {
-      if (key === "PAPERCLIP_DATABASE_RESTORE_IN_PROGRESS" && failSuppression) {
+      if (key === "ORCHESTRATOR_DATABASE_RESTORE_IN_PROGRESS" && failSuppression) {
         failSuppression = false;
         throw new Error("Scheduling dependency unavailable");
       }
@@ -225,7 +225,7 @@ suite("native terminal-run cleanup admission", () => {
         await db.insert(environmentLeases).values({ id: leaseId, companyId, environmentId: environment.id, heartbeatRunId: runId,
           issueId, status: "active", provider: "plugin", providerLeaseId: taskId, leasePolicy: "reuse_by_environment", metadata: { runnerTaskLease: true } });
         await db.update(heartbeatRuns).set({ runnerProfileJson: sql`coalesce(${heartbeatRuns.runnerProfileJson}, '{}'::jsonb) || ${JSON.stringify({
-          nativeStartupContext: { schema: "paperclip.native-startup-context.v1", companyId, agentId, runId,
+          nativeStartupContext: { schema: "orchestrator.native-startup-context.v1", companyId, agentId, runId,
             contextId, deadlineAtMs, leaseId, leaseOwner, controllerGeneration: 1, attempt: 1 },
         })}::jsonb` }).where(eq(heartbeatRuns.id, runId));
         throw new NativeStartupCleanupPendingError(contextId, deadlineAtMs, leaseOwner, false, leaseId);
@@ -269,8 +269,8 @@ suite("native terminal-run cleanup admission", () => {
       await db.execute(sql`drop function if exists test_reject_cleanup_intent()`);
       await db.execute(sql`drop table if exists test_cleanup_intent_fault`);
       await db.execute(sql`drop sequence if exists test_cleanup_intent_attempts`);
-      if (originalHome === undefined) delete process.env.PAPERCLIP_HOME;
-      else process.env.PAPERCLIP_HOME = originalHome;
+      if (originalHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+      else process.env.ORCHESTRATOR_HOME = originalHome;
       home.cleanup();
     }
   }, 30_000);

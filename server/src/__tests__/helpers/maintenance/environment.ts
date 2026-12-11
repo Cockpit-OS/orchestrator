@@ -9,7 +9,7 @@ export async function maintenanceDatabaseSupport(databaseUrl?: string): Promise<
 
 export async function createMaintenanceArtifacts(root = tmpdir()) {
   const directory = await mkdtemp(path.join(root, "orchestrator-maintenance-"));
-  const retainedDirectory = process.env.PAPERCLIP_MAINTENANCE_KEEP_ARTIFACTS === "1" ? directory : undefined;
+  const retainedDirectory = process.env.ORCHESTRATOR_MAINTENANCE_KEEP_ARTIFACTS === "1" ? directory : undefined;
   let disposal: Promise<void> | undefined;
   return {
     directory,

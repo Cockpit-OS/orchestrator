@@ -12,7 +12,7 @@ import { openRunnerWorkspaceFile } from "./runner-api-files.js";
 import type { NativeSession, createRunnerdCodexTransport } from "../../vendor/orchestrator-runner/index.js";
 import { bindManagedNativeCredentialTurn } from "./managed-native-credentials.js";
 
-const AUTH_SECRET = "PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET";
+const AUTH_SECRET = "ORCHESTRATOR_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET";
 const TOKEN_FILE = "acp_token.json";
 const REFRESH_FILE = "auth-refresh.json";
 const retirementProofs = new WeakMap<object, () => Promise<void>>();
@@ -87,7 +87,7 @@ export async function prepareAntigravityCredentialRecovery(input: {
   scope: RetainedGoogleCleanupScope;
   persistVerified: (credential: string) => Promise<void>;
 }): Promise<string> {
-  const home = await realpath(await mkdtemp(join(tmpdir(), "paperclip-google-recovery-")));
+  const home = await realpath(await mkdtemp(join(tmpdir(), "orchestrator-google-recovery-")));
   const directory = join(home, "antigravity-acp");
   try {
     await mkdir(directory, { mode: 0o700 });

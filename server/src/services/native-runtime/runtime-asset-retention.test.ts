@@ -8,11 +8,11 @@ import { materializeAsset } from "./runtime-context.js";
 import { removeRuntimeAssetTree, runtimeAssetRetention, RUNTIME_ASSET_RETENTION_MS } from "./runtime-asset-retention.js";
 
 let home: string;
-const originalHome = process.env.PAPERCLIP_HOME;
-beforeEach(async () => { home = await fs.mkdtemp(path.join(os.tmpdir(), "runtime-asset-gc-")); process.env.PAPERCLIP_HOME = home; });
+const originalHome = process.env.ORCHESTRATOR_HOME;
+beforeEach(async () => { home = await fs.mkdtemp(path.join(os.tmpdir(), "runtime-asset-gc-")); process.env.ORCHESTRATOR_HOME = home; });
 afterEach(async () => {
   await removeRuntimeAssetTree(home);
-  if (originalHome === undefined) delete process.env.PAPERCLIP_HOME; else process.env.PAPERCLIP_HOME = originalHome;
+  if (originalHome === undefined) delete process.env.ORCHESTRATOR_HOME; else process.env.ORCHESTRATOR_HOME = originalHome;
   vi.restoreAllMocks();
 });
 function database(rows: unknown[] = []) {

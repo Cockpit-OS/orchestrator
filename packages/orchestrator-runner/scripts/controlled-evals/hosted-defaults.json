@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.runner-eval.hosted-defaults/v1",
+  "schema": "orchestrator.runner-eval.hosted-defaults/v1",
   "maxUsd": "400",
   "durationMs": 14400000,
   "route": "braintrust",

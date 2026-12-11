@@ -494,7 +494,7 @@ async function enqueueWake(input: {
         issueId: input.issueId,
         taskId: input.issueId,
         ...input.payload,
-        _paperclipWakeContext: {
+        _orchestratorWakeContext: {
           issueId: input.issueId,
           taskId: input.issueId,
           ...(input.contextSnapshot ?? {}),
@@ -1058,8 +1058,8 @@ async function materializeDecisionEffect(input: {
           sql`coalesce(
           ${agentWakeupRequests.payload} ->> 'issueId',
           ${agentWakeupRequests.payload} ->> 'taskId',
-          ${agentWakeupRequests.payload} -> '_paperclipWakeContext' ->> 'issueId',
-          ${agentWakeupRequests.payload} -> '_paperclipWakeContext' ->> 'taskId'
+          ${agentWakeupRequests.payload} -> '_orchestratorWakeContext' ->> 'issueId',
+          ${agentWakeupRequests.payload} -> '_orchestratorWakeContext' ->> 'taskId'
         ) = ${input.issue.id}`,
         ),
       );

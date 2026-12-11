@@ -151,7 +151,7 @@ describe("qualified ACPX runtime sidecar", () => {
           return { url: pathToFileURL(${JSON.stringify(host)}).href, shortCircuit: true };
         return next(specifier, context);
       } });`);
-    const sidecar = new SidecarProcess({loader, environment:{PAPERCLIP_TEST_OUTPUT_ROOT:root}});
+    const sidecar = new SidecarProcess({loader, environment:{ORCHESTRATOR_TEST_OUTPUT_ROOT:root}});
     children.add(sidecar);
     const send = (id:number, command:string, params:Record<string,unknown>) => sidecar.write({protocolVersion:ACPX_SIDECAR_PROTOCOL_VERSION,id,command,params});
     try {
@@ -169,7 +169,7 @@ describe("qualified ACPX runtime sidecar", () => {
       const payload = terminal.payload as Record<string,unknown>;
       expect(Buffer.byteLength(JSON.stringify(payload))).toBeLessThanOrEqual(256 * 1024);
       if (mode === "snapshot" || mode === "payload-limit" || mode === "payload-under-limit") {
-        expect(payload.goalAtTerminal).toMatchObject({schema:"paperclip.session_goal.snapshot.v1",workingNow:false,
+        expect(payload.goalAtTerminal).toMatchObject({schema:"orchestrator.session_goal.snapshot.v1",workingNow:false,
           sessionGoals:{availability:"available"},goal:{objective:"Retain the completed goal",status:"paused",workingNow:false}});
         if (mode === "payload-limit") expect(Buffer.byteLength(JSON.stringify(payload))).toBe(256 * 1024);
         if (mode === "payload-under-limit") expect(Buffer.byteLength(JSON.stringify(payload))).toBe(256 * 1024 - 1);
@@ -217,7 +217,7 @@ describe("qualified ACPX runtime sidecar", () => {
     const before = { promptMessageIds: [], requestTokenUsage: {} };
     const after = { lastRequestId: "request-1", promptMessageIds: ["prompt-1"], requestTokenUsage: {}, cursorPromptUsage: {
       request_id: "request-1", prompt_message_id: "prompt-1", receipt: {
-        schema: "paperclip.cursor.native-usage.v1", source: "native_turn_ended", promptId: "12345678-1234-1234-1234-123456789abc", completeness: "partial",
+        schema: "orchestrator.cursor.native-usage.v1", source: "native_turn_ended", promptId: "12345678-1234-1234-1234-123456789abc", completeness: "partial",
         reasons: ["native_counter_semantics_unverified"], observations: [], limits: { maxObservations: 64, maxInvocations: 64, maxBytes: 16384 }, truncated: false,
       },
     } };
@@ -267,7 +267,7 @@ describe("qualified ACPX runtime sidecar", () => {
         expect(stable(raw, kind)).toBe(raw);
       }
       for (const raw of ["native\u0000tool", "native\u007ftool", "x".repeat(241)]) {
-        const expected = `acpx-${kind}-${createHash("sha256").update("paperclip.acpx.provider-identity.v1\0").update(kind).update("\0").update(raw).digest("hex")}`;
+        const expected = `acpx-${kind}-${createHash("sha256").update("orchestrator.acpx.provider-identity.v1\0").update(kind).update("\0").update(raw).digest("hex")}`;
         expect(stable(raw, kind)).toBe(expected);
       }
     }
@@ -342,7 +342,7 @@ describe("qualified ACPX runtime sidecar", () => {
       return waitForExtensionInput;
     `)(acpxProfileActivity, (context: any) => context.responseDelivery, (...args: any[]) => emitted.push(args), inputs);
     const abort = new AbortController();
-    const pending = invoke("turn", { method: "cursor/create_plan", details: { toolCallId: "tool with spaces" }, questionSet: { schema: "paperclip.question_set.v1", questions: [] }, cancel: () => ({ cancelled: true }) }, { requestId: 0, signal: abort.signal, responseDelivery: Promise.resolve() });
+    const pending = invoke("turn", { method: "cursor/create_plan", details: { toolCallId: "tool with spaces" }, questionSet: { schema: "orchestrator.question_set.v1", questions: [] }, cancel: () => ({ cancelled: true }) }, { requestId: 0, signal: abort.signal, responseDelivery: Promise.resolve() });
     expect(emitted).toEqual([["runtime.input_requested", expect.objectContaining({ toolCallId: "tool with spaces", origin: { adapter: "acpx-runtime-sidecar", provider: "cursor", method: "cursor/create_plan" } }), "turn"]]);
     abort.abort(); await expect(pending).resolves.toEqual({ cancelled: true });
     expect(inputs.size).toBe(0);
@@ -387,7 +387,7 @@ describe("qualified ACPX runtime sidecar", () => {
     const receipt = appendSemanticToolReceipt({ tool: "get_task_context", callId: "1", arguments: {} }, { content: [{ type: "text", text: "{}" }] }).receipt;
     captured(receipt);
     expect(events).toHaveLength(1);
-    expect(events[0]).toMatchObject({ payload: { category: "paperclip_semantic_tool_receipt_v2", provenance: { sessionId: "session-a", turnId: "turn-a" } } });
+    expect(events[0]).toMatchObject({ payload: { category: "orchestrator_semantic_tool_receipt_v2", provenance: { sessionId: "session-a", turnId: "turn-a" } } });
     active = false; captured(receipt); expect(events).toHaveLength(1);
     for (const agent of ["cursor", "codex", "pi"]) expect(create({ agent, tools: [] }, evidence, () => undefined).captureSemanticReceipt).toBeUndefined();
   });
@@ -442,16 +442,16 @@ describe("qualified ACPX runtime sidecar", () => {
     try {
       projector.tool({ type: "tool_call", tag: "tool_call", toolCallId: "native-call", kind: "other", status: "pending", rawInput: raw });
       const response = fetch(bridge.url, { method: "POST", headers: { Authorization: `Bearer ${bridge.secret}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "paperclip_finish", arguments: raw } }) });
+        body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "orchestrator_finish", arguments: raw } }) });
       if (mode === "forwarded") {
         await vi.waitFor(() => expect(tools.has("3")).toBe(true));
-        expect(emitted).toEqual([{ callId: "3", operationId: "paperclip_finish", input: validated.result }]);
+        expect(emitted).toEqual([{ callId: "3", operationId: "orchestrator_finish", input: validated.result }]);
         // The receipt hashes the actual emitted input, not a second normalization.
         await loadActualToolCommands(tools).resolve({ callId: "3", turnId: "test-turn", result: { accepted: true }, error: null });
       }
       const body = await (await response).json() as ToolCallResponseBody;
       const receipt = readNativeSemanticReceipt({ contents: body.result.content });
-      expect(receipt).toMatchObject({ schema: "paperclip.semantic_tool_receipt.v2", inputSha256: semanticInputSha256(raw),
+      expect(receipt).toMatchObject({ schema: "orchestrator.semantic_tool_receipt.v2", inputSha256: semanticInputSha256(raw),
         normalizedInputSha256: mode === "forwarded" ? semanticInputSha256(emitted[0].input) : null,
         outcome: mode === "forwarded" ? "returned" : "error" });
       expect(semanticInputSha256(raw)).not.toBe(semanticInputSha256(validated.result));
@@ -460,7 +460,7 @@ describe("qualified ACPX runtime sidecar", () => {
       const details = Object.fromEntries(notices.at(-1).payload.details.map((d: any) => [d.name, d.value]));
       expect(details).toMatchObject({ semanticInputSha256: semanticInputSha256(raw),
         semanticNormalizedInputSha256: mode === "forwarded" ? semanticInputSha256(emitted[0].input) : "null" });
-      expect(notices.find(event => event.payload.category === "paperclip_semantic_tool_receipt_v2").payload.details).toHaveLength(8);
+      expect(notices.find(event => event.payload.category === "orchestrator_semantic_tool_receipt_v2").payload.details).toHaveLength(8);
     } finally {
       for (const pending of tools.values()) pending.cleanup();
       await bridge.close();
@@ -479,9 +479,9 @@ describe("qualified ACPX runtime sidecar", () => {
     const bridge = await startRunnerToolBridge({ handler, captureSemanticReceipt: () => () => {} });
     try {
       const response = fetch(bridge.url, { method: "POST", headers: { Authorization: `Bearer ${bridge.secret}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "paperclip_finish", arguments: raw } }) });
+        body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "orchestrator_finish", arguments: raw } }) });
       await vi.waitFor(() => expect(tools.has("rgeneration1:2")).toBe(true));
-      expect(emitted).toEqual([expect.objectContaining({ callId: "rgeneration1:2", operationId: "paperclip_finish" })]);
+      expect(emitted).toEqual([expect.objectContaining({ callId: "rgeneration1:2", operationId: "orchestrator_finish" })]);
       await commands.resolve({ callId: "rgeneration1:2", turnId: "test-turn", result: { accepted: true }, error: null });
       const body = await (await response).json() as ToolCallResponseBody;
       expect(body.result.isError).not.toBe(true);
@@ -501,7 +501,7 @@ describe("qualified ACPX runtime sidecar", () => {
     const bridge = await startRunnerToolBridge({ handler, captureSemanticReceipt: () => () => {} });
     try {
       const response = fetch(bridge.url, { method: "POST", headers: { Authorization: `Bearer ${bridge.secret}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "paperclip_finish", arguments: raw } }) });
+        body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "orchestrator_finish", arguments: raw } }) });
       await vi.waitFor(() => expect(emitted.find(event => event.operationId === "get_task_context")).toBeDefined());
       const read = emitted[0];
       await commands.resolve({ callId: read.callId, turnId: "test-turn", result: {
@@ -509,7 +509,7 @@ describe("qualified ACPX runtime sidecar", () => {
       }, error: null });
       if (eligible) {
         await vi.waitFor(() => expect(tools.has("3")).toBe(true));
-        expect(emitted.map(event => event.operationId)).toEqual(["get_task_context", "paperclip_finish"]);
+        expect(emitted.map(event => event.operationId)).toEqual(["get_task_context", "orchestrator_finish"]);
         expect(emitted[1].input).toMatchObject({ reportedWorkDisposition: "yielded", continuation });
         expect(validatePrpStructuredRunResult(emitted[1].input).ok).toBe(true);
         await commands.resolve({ callId: "3", turnId: "test-turn", result: { accepted: true }, error: null });
@@ -533,7 +533,7 @@ describe("qualified ACPX runtime sidecar", () => {
     const tools = new Map<string, any>(), emitted: any[] = [], capture = vi.fn(() => vi.fn());
     const handler = loadWaitForTool({ tools, emitted, validate: validatePrpStructuredRunResult });
     const controller = new AbortController();
-    const call = { tool: "paperclip_finish", callId: "finish", arguments: { reportedWorkDisposition: "yielded", summary: "Wait for checks.", evidence: [], verification: [],
+    const call = { tool: "orchestrator_finish", callId: "finish", arguments: { reportedWorkDisposition: "yielded", summary: "Wait for checks.", evidence: [], verification: [],
       completionClaim: { contractRevision: "1", objectiveSatisfied: false, criteria: [], remainingWork: [] } },
       signal: controller.signal, captureNormalizedInput: capture };
     const result = handler(call).catch(error => error);
@@ -550,7 +550,7 @@ describe("qualified ACPX runtime sidecar", () => {
   it("does not capture normalized authority when actual sidecar validation fails", async () => {
     const emitted: unknown[] = [], capture = vi.fn(() => vi.fn());
     const wait = loadWaitForTool({ tools: new Map(), emitted, validate: validatePrpStructuredRunResult });
-    await expect(wait({ tool: "paperclip_finish", callId: "bad", arguments: {}, signal: new AbortController().signal,
+    await expect(wait({ tool: "orchestrator_finish", callId: "bad", arguments: {}, signal: new AbortController().signal,
       captureNormalizedInput: capture })).rejects.toThrow("ACPX semantic result failed PRP schema validation");
     expect(capture).not.toHaveBeenCalled();
     expect(emitted).toEqual([]);
@@ -559,7 +559,7 @@ describe("qualified ACPX runtime sidecar", () => {
   it("rejects normalized/envelope expansion at the actual frame writer before committing a receipt", async () => {
     const raw = { reportedWorkDisposition: "done", summary: "Complete", evidence: [{ ref: "" }], verification: [],
       completionClaim: { contractRevision: "1", objectiveSatisfied: true, criteria: [], remainingWork: [] } };
-    const request = { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "paperclip_finish", arguments: raw } };
+    const request = { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "orchestrator_finish", arguments: raw } };
     raw.evidence[0]!.ref = "x".repeat(ACPX_SIDECAR_MAX_FRAME_BYTES - 1 - Buffer.byteLength(JSON.stringify(request)));
     expect(Buffer.byteLength(JSON.stringify(request))).toBe(ACPX_SIDECAR_MAX_FRAME_BYTES - 1);
     const validation = validatePrpStructuredRunResult(raw);
@@ -591,7 +591,7 @@ describe("qualified ACPX runtime sidecar", () => {
     const raw = { reportedWorkDisposition: "done", summary: "Complete", evidence: [], verification: [],
       completionClaim: { contractRevision: "1", objectiveSatisfied: true, criteria: [], remainingWork: [] } };
     const handler = loadWaitForTool({ tools, emitted, validate: validatePrpStructuredRunResult, emit: wire.emit });
-    const pending = handler({ tool: "paperclip_finish", callId: "3", arguments: raw, signal: new AbortController().signal, captureNormalizedInput: capture });
+    const pending = handler({ tool: "orchestrator_finish", callId: "3", arguments: raw, signal: new AbortController().signal, captureNormalizedInput: capture });
     if (mode === "throws") {
       await expect(pending).rejects.toThrow("fixture write failed");
       expect(commit).not.toHaveBeenCalled(); expect(tools.size).toBe(0); expect(wire.sequence()).toBe(0);
@@ -632,7 +632,7 @@ describe("qualified ACPX runtime sidecar", () => {
       } });`);
     const child = spawn(process.execPath, ["--import", "tsx", "--import", loader,
       fileURLToPath(new URL("./acpx-runtime-sidecar.ts", import.meta.url))],
-    { stdio: ["pipe", "pipe", "pipe"], env: { PATH: process.env.PATH, PAPERCLIP_TEST_OUTPUT_ROOT: root } });
+    { stdio: ["pipe", "pipe", "pipe"], env: { PATH: process.env.PATH, ORCHESTRATOR_TEST_OUTPUT_ROOT: root } });
     const exited = once(child, "exit");
     let stderr = "", stdout = "";
     child.stderr.setEncoding("utf8").on("data", text => { stderr += text; });
@@ -724,7 +724,7 @@ describe("qualified ACPX runtime sidecar", () => {
       const params = { callId: "3", turnId: "test-turn", result: { accepted: mode !== "accepted-false" }, error: null };
       try {
         const response = fetch(bridge.url, { method: "POST", headers,
-          body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "paperclip_finish", arguments: raw } }) });
+          body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "orchestrator_finish", arguments: raw } }) });
         await vi.waitFor(() => expect(tools.has("3")).toBe(true), { interval: 5, timeout: 400 });
         expect(wire.writes).toHaveLength(1);
         expect(JSON.parse(wire.writes[0]!).payload.input).toEqual(validation.result);
@@ -776,7 +776,7 @@ describe("qualified ACPX runtime sidecar", () => {
     expect(validatePrpStructuredRunResult(raw).ok).toBe(true);
     const wire = loadActualSidecarWriter(), tools = new Map<string, unknown>(), emitted: unknown[] = [], capture = vi.fn(() => vi.fn());
     const handler = loadWaitForTool({ tools, emitted, validate: validatePrpStructuredRunResult, emit: wire.emit });
-    await expect(handler({ tool: "paperclip_finish", callId: "3", arguments: raw, signal: new AbortController().signal,
+    await expect(handler({ tool: "orchestrator_finish", callId: "3", arguments: raw, signal: new AbortController().signal,
       captureNormalizedInput: capture })).rejects.toThrow("cannot be encoded without changing its identity");
     expect(capture).not.toHaveBeenCalled(); expect(tools.size).toBe(0); expect(emitted).toEqual([]);
     expect(wire.writes).toEqual([]); expect(wire.sequence()).toBe(0);
@@ -1003,13 +1003,13 @@ describe("qualified ACPX runtime sidecar", () => {
       type: "tool_call", toolCallId: "edit-tool", title: "Edit", kind: "edit", status: "completed",
       content: [{ type: "diff", path: "/work/repo/a.js", oldText: "a", newText: "b" }],
     });
-    expect(edit.paperclipFileChanges).toEqual([
+    expect(edit.orchestratorFileChanges).toEqual([
       expect.objectContaining({ path: "a.js", operation: "modify", additions: 1, deletions: 1 }),
     ]);
     expect(edit).not.toHaveProperty("content");
   });
 
-  it.each(["paperclip_finish", "paperclip_block"])(
+  it.each(["orchestrator_finish", "orchestrator_block"])(
     "bounds pending %s calls before reserved handling and resumes admission",
     async (operationId) => {
       const tools = new Map<string, unknown>();
@@ -1019,7 +1019,7 @@ describe("qualified ACPX runtime sidecar", () => {
       const signal = new AbortController();
       await expect(waitForTool({
         callId: `${operationId}-at-capacity`, tool: operationId,
-        arguments: operationId === "paperclip_block" ? { reportedWorkDisposition: "blocked" } : { reportedWorkDisposition: "done" },
+        arguments: operationId === "orchestrator_block" ? { reportedWorkDisposition: "blocked" } : { reportedWorkDisposition: "done" },
         signal: signal.signal,
       })).rejects.toThrow("ACPX pending tool limit reached");
       expect(emitted).toEqual([]);
@@ -1028,7 +1028,7 @@ describe("qualified ACPX runtime sidecar", () => {
       tools.delete("pending-0");
       const admitted = waitForTool({
         callId: `${operationId}-after-release`, tool: operationId,
-        arguments: operationId === "paperclip_block" ? { reportedWorkDisposition: "blocked" } : { reportedWorkDisposition: "done" },
+        arguments: operationId === "orchestrator_block" ? { reportedWorkDisposition: "blocked" } : { reportedWorkDisposition: "done" },
         signal: signal.signal,
       });
       await Promise.resolve();
@@ -1421,7 +1421,7 @@ describe("qualified ACPX runtime sidecar", () => {
           return { url: pathToFileURL(${JSON.stringify(host)}).href, shortCircuit: true };
         return next(specifier, context);
       } });`);
-    const sidecar = new SidecarProcess({loader, environment:{PAPERCLIP_TEST_OUTPUT_ROOT:root}});
+    const sidecar = new SidecarProcess({loader, environment:{ORCHESTRATOR_TEST_OUTPUT_ROOT:root}});
     children.add(sidecar);
     const send = (id:number, command:string, params:Record<string,unknown>) => sidecar.write({protocolVersion:ACPX_SIDECAR_PROTOCOL_VERSION,id,command,params});
     try {
@@ -1481,7 +1481,7 @@ describe("qualified ACPX runtime sidecar", () => {
         capabilities: {
           persistentSessions: true,
           exactModelVerification: true,
-          structuredInput: "paperclip.question_set.v1",
+          structuredInput: "orchestrator.question_set.v1",
         },
       },
     });
@@ -1519,7 +1519,7 @@ describe("qualified ACPX runtime sidecar", () => {
   it("routes assigned MCP through PRP in the actual restricted Claude open dispatcher", async () => {
     const sidecar = startSidecar(), model = "claude-sonnet-5", digest = "a".repeat(64);
     const snapshot = { prompt: { revision: "fixture", text: "Instructions", digest: createHash("sha256").update("Instructions").digest("hex") },
-      instructions: { entryPath: "AGENTS.md", bundle: { schema: "paperclip.runtime-asset.v1" as const,
+      instructions: { entryPath: "AGENTS.md", bundle: { schema: "orchestrator.runtime-asset.v1" as const,
         rootPath: "/unused", digest, manifestDigest: digest, fileCount: 0, totalBytes: 0 } },
       skills: [], mcp: { assignmentSetId: "assigned", digest, bindingId: "assigned-run" } };
     sidecar.write(initializeRequest(1, "claude", model));
@@ -1621,7 +1621,7 @@ describe("qualified ACPX runtime sidecar", () => {
       return;
     }
     const target = `${platform}-${architecture}` as "darwin-arm64" | "linux-x64";
-    const candidateAdmission = bindAcpxCandidateAdmission({ schema: "paperclip.acpx-candidate-admission.v1",
+    const candidateAdmission = bindAcpxCandidateAdmission({ schema: "orchestrator.acpx-candidate-admission.v1",
       companyId: "company-kimi-candidate", agent: "kimi", model, profileDigest: profile.commandDigest,
       nativeClosureDigest: `sha256:${KIMI_DISTRIBUTION_CLOSURE_SHA256[target]}`,
       platform, architecture, expiresAt: Date.now() + 60_000,
@@ -1651,7 +1651,7 @@ describe("qualified ACPX runtime sidecar", () => {
   it.skipIf(process.platform !== "darwin" || process.arch !== "arm64")("admits only matching candidate startup and rejects session replay before provider launch", async () => {
     const sidecar = startSidecar();
     const model = "gemini-3.8-flash-low";
-    const candidateAdmission = bindAcpxCandidateAdmission({ schema: "paperclip.acpx-candidate-admission.v1", companyId: "company-candidate", agent: "antigravity", model,
+    const candidateAdmission = bindAcpxCandidateAdmission({ schema: "orchestrator.acpx-candidate-admission.v1", companyId: "company-candidate", agent: "antigravity", model,
       profileDigest: resolveQualifiedAcpxProfile("antigravity", model).commandDigest,
       nativeClosureDigest: `sha256:${ANTIGRAVITY_DISTRIBUTION_PINS["darwin-arm64"].closureSha256}`,
       platform: "darwin", architecture: "arm64", expiresAt: Date.now() + 60_000 }, { runId: "run-candidate", normalizedSessionId: "session-candidate" });
@@ -1841,8 +1841,8 @@ function loadWaitForTool(input: {
     input.tools,
     "test-turn",
     (eventType: string, payload: unknown) => { const accepted = input.emit?.(eventType, payload) ?? true; if (accepted) input.emitted.push(payload); return accepted; },
-    "paperclip_finish",
-    "paperclip_block",
+    "orchestrator_finish",
+    "orchestrator_block",
     input.validate ?? ((argumentsValue: unknown) => ({
       ok: true,
       result: argumentsValue,

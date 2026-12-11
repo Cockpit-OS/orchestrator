@@ -34,7 +34,7 @@ jobs:
   typecheck:
     if: ${{ !inputs.runner_binaries_only }}
     name: Typecheck
-    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=paperclip-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'Cockpit-OS/orchestrator' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=orchestrator-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -71,7 +71,7 @@ jobs:
         id: runner_rust_workspace
         run: |
           set -euo pipefail
-          pinned="$HOME/paperclip-runner-rust"
+          pinned="$HOME/orchestrator-runner-rust"
           # A symlink here is removed as a link, never followed into the checkout.
           rm -rf "$pinned"
           ln -s "$GITHUB_WORKSPACE/packages/orchestrator-runner/runner" "$pinned"
@@ -88,7 +88,7 @@ jobs:
       - name: Cache typecheck Rust dependencies
         # Restore and save only within trusted master-push verification. GitHub
         # isolates branch/PR caches from master; other callers compile afresh.
-        if: ${{ github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+        if: ${{ github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: ${{ steps.runner_rust_workspace.outputs.path }} -> target
@@ -99,7 +99,7 @@ jobs:
           cache-bin: false
           # The step guard also restricts restores. Save only after a successful
           # master-push verification of that push's exact commit.
-          save-if: ${{ github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+          save-if: ${{ github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
 
       - name: Validate release package manifest
         run: node ./scripts/release-package-map.mjs check
@@ -108,7 +108,7 @@ jobs:
         if: hashFiles('.github/actions/setup-ci-dependencies/action.yml') != ''
         uses: ./.github/actions/setup-ci-dependencies
         with:
-          save-cache: ${{ github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+          save-cache: ${{ github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
 
       - name: Install dependencies
         if: hashFiles('.github/actions/setup-ci-dependencies/action.yml') == ''
@@ -120,7 +120,7 @@ jobs:
   general_tests:
     if: ${{ !inputs.runner_binaries_only }}
     name: General tests (${{ matrix.group_label }})
-    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=paperclip-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'Cockpit-OS/orchestrator' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=orchestrator-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -232,7 +232,7 @@ jobs:
   serialized_tests:
     if: ${{ !inputs.runner_binaries_only }}
     name: Serialized tests (${{ matrix.shard_label }})
-    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=paperclip-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'Cockpit-OS/orchestrator' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=orchestrator-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -282,7 +282,7 @@ jobs:
   runner_workflow_evals:
     if: ${{ !inputs.runner_binaries_only }}
     name: Runner workflow eval scorer contract
-    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=paperclip-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'Cockpit-OS/orchestrator' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=orchestrator-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -310,10 +310,10 @@ jobs:
       - name: Run deterministic Runner workflow scorer tests
         run: pnpm test:runner-workflow-evals
 
-  verify_paperclip_runner:
+  verify_orchestrator_runner:
     if: ${{ !inputs.runner_binaries_only }}
-    name: Verify Paperclip Runner (${{ matrix.lane }})
-    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=paperclip-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
+    name: Verify Orchestrator Runner (${{ matrix.lane }})
+    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'Cockpit-OS/orchestrator' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=orchestrator-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -360,7 +360,7 @@ jobs:
         id: runner_rust_workspace
         run: |
           set -euo pipefail
-          pinned="$HOME/paperclip-runner-rust"
+          pinned="$HOME/orchestrator-runner-rust"
           # A symlink here is removed as a link, never followed into the checkout.
           rm -rf "$pinned"
           ln -s "$GITHUB_WORKSPACE/packages/orchestrator-runner/runner" "$pinned"
@@ -394,7 +394,7 @@ jobs:
       - name: Cache Runner Rust dependencies
         # Restore and save only within trusted master-push verification. GitHub
         # isolates branch/PR caches from master; other callers compile afresh.
-        if: ${{ github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+        if: ${{ github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: ${{ steps.runner_rust_workspace.outputs.path }} -> target
@@ -405,7 +405,7 @@ jobs:
           cache-bin: false
           # All lanes restore the existing dependency cache. Only the Rust
           # lane saves it, after warming both release and debug dependencies.
-          save-if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+          save-if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
 
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
@@ -423,7 +423,7 @@ jobs:
         if: ${{ matrix.lane == 'server-integration' }}
         run: pnpm test:run:general -- --group general-server-native-runner
 
-      - name: Verify Paperclip Runner
+      - name: Verify Orchestrator Runner
         if: ${{ matrix.lane != 'server-integration' }}
         env:
           RUNNER_CHECKS: ${{ matrix.checks }}
@@ -435,12 +435,12 @@ jobs:
 
       - name: Compute the Runner debug crate cache key
         id: runner_debug_crate_key
-        if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+        if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
         run: node scripts/runner-debug-crate-cache.mjs plan
 
       - name: Check for this push's Runner debug crate
         id: runner_debug_crate
-        if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+        if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           lookup-only: true
@@ -448,18 +448,18 @@ jobs:
           key: ${{ steps.runner_debug_crate_key.outputs.key }}
 
       - name: Clean debug test variants before publishing workspace binaries
-        if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha && steps.runner_debug_crate.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha && steps.runner_debug_crate.outputs.cache-hit != 'true' }}
         working-directory: packages/orchestrator-runner
-        run: cargo clean --profile dev --manifest-path runner/Cargo.toml -p orchestrator-runner-core -p paperclip-process-table
+        run: cargo clean --profile dev --manifest-path runner/Cargo.toml -p orchestrator-runner-core -p orchestrator-process-table
 
       - name: Warm debug dependencies for the shared Runner cache
         # Protocol tests need debug binaries. Populate their dependencies in
         # the sole cache writer, so a cold save also serves the protocol lane.
-        if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+        if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
         run: pnpm --filter @cockpit-orchestrator/orchestrator-runner build:rust
 
       - name: Save the Runner debug crate
-        if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha && steps.runner_debug_crate.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha && steps.runner_debug_crate.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.runner_debug_crate_key.outputs.paths }}
@@ -481,12 +481,12 @@ jobs:
       # and must match the readers'; a guard test holds them together.
       - name: Compute the Runner release crate cache key
         id: runner_release_crate_key
-        if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+        if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
         run: echo "scope=$(node scripts/runner-release-crate-cache.mjs scope)" >> "$GITHUB_OUTPUT"
 
       - name: Check for this push's Runner release crate
         id: runner_release_crate
-        if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+        if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           lookup-only: true
@@ -494,16 +494,16 @@ jobs:
             packages/orchestrator-runner/runner/target/release/.fingerprint/orchestrator-runner-core-*
             packages/orchestrator-runner/runner/target/release/deps/liborchestrator_runner_core-*
             packages/orchestrator-runner/runner/target/release/deps/orchestrator_runner_core-*.d
-            packages/orchestrator-runner/runner/target/release/deps/paperclip_runnerd-*
+            packages/orchestrator-runner/runner/target/release/deps/orchestrator_runnerd-*
             packages/orchestrator-runner/runner/target/release/orchestrator-runnerd
             packages/orchestrator-runner/runner/target/release/orchestrator-runnerd.d
-            packages/orchestrator-runner/runner/target/release/.fingerprint/paperclip-process-table-*
-            packages/orchestrator-runner/runner/target/release/deps/libpaperclip_process_table-*
-            packages/orchestrator-runner/runner/target/release/deps/paperclip_process_table-*.d
+            packages/orchestrator-runner/runner/target/release/.fingerprint/orchestrator-process-table-*
+            packages/orchestrator-runner/runner/target/release/deps/liborchestrator_process_table-*
+            packages/orchestrator-runner/runner/target/release/deps/orchestrator_process_table-*.d
           key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/orchestrator-runner/rust-toolchain.toml', 'packages/orchestrator-runner/acpx-profiles.json', 'packages/orchestrator-runner/antigravity-distributions.json', 'packages/orchestrator-runner/runner/Cargo.toml', 'packages/orchestrator-runner/runner/Cargo.lock', 'packages/orchestrator-runner/runner/crates/**', 'packages/orchestrator-runner/protocol/**', 'packages/orchestrator-runner/test-fixtures/**', 'packages/orchestrator-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
 
       - name: Build the Runner release crate for its cache
-        if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha && steps.runner_release_crate.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha && steps.runner_release_crate.outputs.cache-hit != 'true' }}
         working-directory: packages/orchestrator-runner
         run: |
           set -euo pipefail
@@ -511,25 +511,25 @@ jobs:
           pnpm build:binary
 
       - name: Save the Runner release crate
-        if: ${{ matrix.lane == 'rust' && github.repository == 'paperclipai/paperclip' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha && steps.runner_release_crate.outputs.cache-hit != 'true' }}
+        if: ${{ matrix.lane == 'rust' && github.repository == 'Cockpit-OS/orchestrator' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha && steps.runner_release_crate.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             packages/orchestrator-runner/runner/target/release/.fingerprint/orchestrator-runner-core-*
             packages/orchestrator-runner/runner/target/release/deps/liborchestrator_runner_core-*
             packages/orchestrator-runner/runner/target/release/deps/orchestrator_runner_core-*.d
-            packages/orchestrator-runner/runner/target/release/deps/paperclip_runnerd-*
+            packages/orchestrator-runner/runner/target/release/deps/orchestrator_runnerd-*
             packages/orchestrator-runner/runner/target/release/orchestrator-runnerd
             packages/orchestrator-runner/runner/target/release/orchestrator-runnerd.d
-            packages/orchestrator-runner/runner/target/release/.fingerprint/paperclip-process-table-*
-            packages/orchestrator-runner/runner/target/release/deps/libpaperclip_process_table-*
-            packages/orchestrator-runner/runner/target/release/deps/paperclip_process_table-*.d
+            packages/orchestrator-runner/runner/target/release/.fingerprint/orchestrator-process-table-*
+            packages/orchestrator-runner/runner/target/release/deps/liborchestrator_process_table-*
+            packages/orchestrator-runner/runner/target/release/deps/orchestrator_process_table-*.d
           key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/orchestrator-runner/rust-toolchain.toml', 'packages/orchestrator-runner/acpx-profiles.json', 'packages/orchestrator-runner/antigravity-distributions.json', 'packages/orchestrator-runner/runner/Cargo.toml', 'packages/orchestrator-runner/runner/Cargo.lock', 'packages/orchestrator-runner/runner/crates/**', 'packages/orchestrator-runner/protocol/**', 'packages/orchestrator-runner/test-fixtures/**', 'packages/orchestrator-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
 
   build:
     if: ${{ !inputs.runner_binaries_only }}
     name: Build
-    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=paperclip-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
+    runs-on: ${{ vars.AWS_POST_MERGE_CI_ENABLED == 'true' && github.run_attempt >= 1 && github.repository == 'Cockpit-OS/orchestrator' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.sha != '' && inputs.ref == github.sha && 'runs-on/fleet=orchestrator-post-merge-x64/env=public-ci' || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -601,7 +601,7 @@ jobs:
           let declared;
           if (data !== undefined) {
             const contract = JSON.parse(data);
-            assert.ok(contract && contract.schema === 'paperclip.runner.release-targets.v1'
+            assert.ok(contract && contract.schema === 'orchestrator.runner.release-targets.v1'
               && Object.keys(contract).sort().join() === 'schema,targets', 'Unknown exact-source daemon platform contract');
             declared = contract.targets;
           } else {
@@ -665,7 +665,7 @@ jobs:
         working-directory: packages/orchestrator-runner
         run: |
           set -euo pipefail
-          pinned="$HOME/paperclip-runner-rust"
+          pinned="$HOME/orchestrator-runner-rust"
           if [[ -e "$pinned" && ! -L "$pinned" ]]; then
             echo '::error::Native Cargo cache path must not replace a real directory'
             exit 1
@@ -690,7 +690,7 @@ jobs:
           cache-workspace-crates: false
           cache-bin: false
           cache-on-failure: false
-          save-if: ${{ github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
+          save-if: ${{ github.repository == 'Cockpit-OS/orchestrator' && github.repository_id == '1170821064' && github.event_name == 'push' && github.ref == 'refs/heads/master' && inputs.ref == github.sha }}
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
       - name: Build TypeScript contract and host daemon concurrently
@@ -748,7 +748,7 @@ jobs:
         run: |
           set -euo pipefail
           pack="$RUNNER_TEMP/provider-pack"
-          PAPERCLIP_RUNNER_SOURCE_REVISION="$SOURCE_SHA" node packages/orchestrator-runner/scripts/build-provider-pack.mjs "$pack"
+          ORCHESTRATOR_RUNNER_SOURCE_REVISION="$SOURCE_SHA" node packages/orchestrator-runner/scripts/build-provider-pack.mjs "$pack"
           node --input-type=module - "$pack/provider-pack.json" <<'NODE'
           import { readFileSync } from 'node:fs';
           import { verifyReleaseProviderPack } from './packages/orchestrator-runner/scripts/release-provider-pack.mjs';

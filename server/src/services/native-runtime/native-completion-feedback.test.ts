@@ -9,7 +9,7 @@ import { nativeCompletionFeedback } from "./native-completion-feedback.js";
 import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 
 const done: PrpStructuredRunResult = {
-  schema: "paperclip.run_result.v1", reportedWorkDisposition: "done", summary: "Document saved.",
+  schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done", summary: "Document saved.",
   completionClaim: { contractRevision: "test", objectiveSatisfied: true, criteria: [], remainingWork: [] },
   evidence: [], verification: [], attentionRequests: [], artifacts: [],
 };
@@ -297,7 +297,7 @@ describe("native final-response feedback", () => {
       mode: "shared_workspace", strategyType: "project_primary", metadata: { source: "task_session" }, name: "Task files" }).returning();
     await db.insert(executionWorkspaceRepositories).values({ companyId: value.companyId, executionWorkspaceId: workspace.id,
       requestedByIssueId: value.issueId, repositoryIdentity: "public/example", repoUrl: "https://github.com/public/example",
-      relativePath: ".paperclip-repositories/example", requestKey: "prepare" });
+      relativePath: ".orchestrator-repositories/example", requestKey: "prepare" });
     await db.update(issues).set({ executionWorkspaceId: workspace.id }).where(eq(issues.id, value.issueId));
     await expect(nativeCompletionFeedback(db, value.runId, report)).rejects.toThrow("omit continuation (or use null)");
     const [hold] = await db.insert(issueTreeHolds).values({ companyId: value.companyId, rootIssueId: value.issueId, mode: "pause" }).returning();
@@ -314,7 +314,7 @@ describe("native final-response feedback", () => {
       sourceIssueId: value.issueId, mode: "isolated", strategyType: "task_directory", name: "Task files" }).returning();
     const [repository] = await db.insert(executionWorkspaceRepositories).values({ companyId: value.companyId,
       executionWorkspaceId: workspace.id, requestedByIssueId: value.issueId, repositoryIdentity: "public/example",
-      repoUrl: "https://github.com/public/example", relativePath: ".paperclip-repositories/example", requestKey: "prepare" }).returning();
+      repoUrl: "https://github.com/public/example", relativePath: ".orchestrator-repositories/example", requestKey: "prepare" }).returning();
     await db.update(issues).set({ executionWorkspaceId: workspace.id }).where(eq(issues.id, value.issueId));
     const report: PrpStructuredRunResult = { ...done, reportedWorkDisposition: "blocked",
       completionClaim: { ...done.completionClaim, objectiveSatisfied: false,
@@ -323,11 +323,11 @@ describe("native final-response feedback", () => {
       blocker: { reasonCode: "repository_checkout_pending", owner: { kind: "system", name: "Workspace admission" },
         scope: "current_track", unblockAction: "Start the next normal admission" },
     };
-    await expect(nativeCompletionFeedback(db, value.runId, report)).rejects.toThrow('paperclip_finish with reportedWorkDisposition="yielded"');
+    await expect(nativeCompletionFeedback(db, value.runId, report)).rejects.toThrow('orchestrator_finish with reportedWorkDisposition="yielded"');
     await expect(nativeCompletionFeedback(db, value.runId, { ...report, completionClaim: { ...report.completionClaim, remainingWork: [] } }))
-      .rejects.toThrow('paperclip_finish with reportedWorkDisposition="yielded"');
+      .rejects.toThrow('orchestrator_finish with reportedWorkDisposition="yielded"');
     await expect(nativeCompletionFeedback(db, value.runId, { ...report, completionClaim: { ...report.completionClaim, objectiveSatisfied: true } }))
-      .rejects.toThrow('paperclip_finish with reportedWorkDisposition="yielded"');
+      .rejects.toThrow('orchestrator_finish with reportedWorkDisposition="yielded"');
     await expect(nativeCompletionFeedback(db, value.runId, { ...report, evidence: [{ ref: `repository-preparation:${randomUUID()}` }] }))
       .resolves.toContain("Blocker report accepted");
     await expect(nativeCompletionFeedback(db, value.runId, { ...report, blocker: { ...report.blocker!, reasonCode: "missing_access" } }))

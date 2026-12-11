@@ -61,7 +61,7 @@ describe("Scenario chat deployment boundary", () => {
     await runtime.initialize();
     expect(runtime.health()).toMatchObject({ ready: true, commitSha: "deadbeef" });
     const setCookie = scenarioChatCapabilityCookieForOrigin(new URL(publicOrigin), "capability");
-    expect(setCookie).toContain("paperclip_scenario-chat=capability");
+    expect(setCookie).toContain("orchestrator_scenario-chat=capability");
     expect(setCookie).not.toContain("__Host-");
     expect(setCookie).not.toMatch(/; Secure(?:;|$)/);
     expect(setCookie).toContain("SameSite=Strict");
@@ -71,7 +71,7 @@ describe("Scenario chat deployment boundary", () => {
   it("rejects ambient credential families by name without inspecting values", () => {
     const unsafe = {
       PATH: "/usr/bin",
-      PAPERCLIP_API_KEY: "not-read",
+      ORCHESTRATOR_API_KEY: "not-read",
       AWS_SECRET_ACCESS_KEY: "not-read",
       OPENAI_API_KEY: "not-read",
       VERCEL_TOKEN: "not-read",
@@ -79,7 +79,7 @@ describe("Scenario chat deployment boundary", () => {
     expect(forbiddenScenarioChatEnvironmentNames(unsafe)).toEqual([
       "AWS_SECRET_ACCESS_KEY",
       "OPENAI_API_KEY",
-      "PAPERCLIP_API_KEY",
+      "ORCHESTRATOR_API_KEY",
       "VERCEL_TOKEN",
     ]);
     expect(() => assertScenarioChatEnvironmentSafe(unsafe)).toThrow(/forbidden environment names/);
@@ -100,10 +100,10 @@ describe("Scenario chat deployment boundary", () => {
 
     for (const [path, source] of closure) {
       expect(source, path).not.toMatch(/\bimport\s*\(/);
-      expect(source, path).not.toMatch(/OrchestratorControlPlanePort|PAPERCLIP_API_(?:URL|KEY)|@cockpit-orchestrator\/db/);
+      expect(source, path).not.toMatch(/OrchestratorControlPlanePort|ORCHESTRATOR_API_(?:URL|KEY)|@cockpit-orchestrator\/db/);
       for (const specifier of importSpecifiers(source)) {
         expect(specifier, `${path} imports outside the standalone boundary`).not.toMatch(
-          /^(?:server|ui|cli)(?:\/|$)|^@cockpit-orchestrator\/(?!paperclip-runner(?:\/|$))/,
+          /^(?:server|ui|cli)(?:\/|$)|^@cockpit-orchestrator\/(?!orchestrator-runner(?:\/|$))/,
         );
       }
     }
@@ -174,7 +174,7 @@ describe("Scenario chat deployment boundary", () => {
       expect(await request("/api/capability/sessions", {
         method: "POST",
         headers: mutationHeaders(),
-        body: JSON.stringify({ scenarioId: SCENARIO_ID, adapter: "paperclip" }),
+        body: JSON.stringify({ scenarioId: SCENARIO_ID, adapter: "orchestrator" }),
       })).toMatchObject({ status: 422, body: { error: { code: "unexpected_field" } } });
     });
   });
@@ -184,7 +184,7 @@ describe("Scenario chat deployment boundary", () => {
       const created = await createSession(request, "alice@example.com");
       const failures = [
         mutationHeaders("alice@example.com"),
-        { ...mutationHeaders("alice@example.com"), cookie: "__Host-paperclip_scenario-chat=foreign" },
+        { ...mutationHeaders("alice@example.com"), cookie: "__Host-orchestrator_scenario-chat=foreign" },
         { ...mutationHeaders("mallory@example.com"), cookie: created.cookie },
       ];
       for (const headers of failures) {
@@ -405,7 +405,7 @@ async function withHttpRuntime(
   });
   await runtime.initialize();
   const server = runtime.createServer();
-  const scratchRoot = process.env.PAPERCLIP_RUN_SCRATCH_DIR ?? tmpdir();
+  const scratchRoot = process.env.ORCHESTRATOR_RUN_SCRATCH_DIR ?? tmpdir();
   const socketDirectory = await mkdtemp(resolve(scratchRoot, "scenario-chat-http-"));
   const socketPath = resolve(socketDirectory, "server.sock");
   await new Promise<void>((resolveListen, rejectListen) => {

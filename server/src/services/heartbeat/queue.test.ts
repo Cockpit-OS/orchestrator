@@ -109,7 +109,7 @@ describe("heartbeat queue module boundary", () => {
   });
 });
 
-const external = resolveExternalTestDatabaseUrl("PAPERCLIP_QUEUE_TEST_DATABASE_URL");
+const external = resolveExternalTestDatabaseUrl("ORCHESTRATOR_QUEUE_TEST_DATABASE_URL");
 const support = external ? { supported: true, reason: undefined } : await getEmbeddedPostgresTestSupport();
 if (!support.supported) console.warn(`Skipping queue module database tests: ${support.reason}`);
 describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
@@ -148,7 +148,7 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
   it.each(["ordinary recovery", "mismatched compaction"] as const)(
     "does not admit %s after the conversation settles between precheck and admission", async cause => {
     const [user] = await db.insert(authUsers).values({
-      id: "queue-conversation-race-user", name: "Conversation owner", email: "queue-race@paperclip.test",
+      id: "queue-conversation-race-user", name: "Conversation owner", email: "queue-race@orchestrator.test",
       createdAt: new Date(), updatedAt: new Date(),
     }).onConflictDoUpdate({ target: authUsers.id, set: { name: "Conversation owner" } }).returning();
     const [company] = await db.insert(companies).values({ name: "Conversation race", issuePrefix: "CR" }).returning();
@@ -215,7 +215,7 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
 
   async function waitingConversationFixture() {
     const [user] = await db.insert(authUsers).values({ id: "queue-conversation-owner", name: "Owner",
-      email: "queue-owner@paperclip.test", createdAt: new Date(), updatedAt: new Date() })
+      email: "queue-owner@orchestrator.test", createdAt: new Date(), updatedAt: new Date() })
       .onConflictDoUpdate({ target: authUsers.id, set: { name: "Owner" } }).returning();
     const [company] = await db.insert(companies).values({ name: "Waiting conversation", issuePrefix: "WC" }).returning();
     const [agent] = await db.insert(agents).values({ companyId: company.id, name: "Chat agent", status: "idle", adapterType: "process" }).returning();
@@ -655,7 +655,7 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
       requestedByActorId: originalPrimary.requestedByActorId, idempotencyKey: originalPrimary.idempotencyKey, requestedAt: originalPrimary.requestedAt });
     if (scenario === "legacy-envelope" || scenario === "claimed-primary") expect(updatedPrimary.payload).toEqual(originalPrimary.payload);
     else expect(updatedPrimary.payload).toMatchObject({ retainedSource: "original-source", commentId: oldComment.id,
-      _paperclipWakeContext: { commentId: oldComment.id, wakeCommentId: oldComment.id, wakeCommentIds: [oldComment.id, newComment.id] } });
+      _orchestratorWakeContext: { commentId: oldComment.id, wakeCommentId: oldComment.id, wakeCommentIds: [oldComment.id, newComment.id] } });
     if (scenario === "claimed-primary") {
       deps.canStartNewExternalBotWork.mockResolvedValue(true);
       expect(await queue.claimQueuedRun(scanned)).toBeNull();
@@ -695,7 +695,7 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
     const [comment] = await db.insert(issueComments).values({ companyId: seeded.company.id, issueId: seeded.issue.id, body: "Saved feedback", authorAgentId: seeded.agent.id }).returning();
     const [pending] = await db.insert(agentWakeupRequests).values({ companyId: seeded.company.id, agentId: recipient.id,
       source: "automation", reason: "issue_execution_deferred", status: "deferred_issue_execution",
-      payload: { issueId: seeded.issue.id, _paperclipWakeContext: { issueId: seeded.issue.id, wakeReason: "issue_comment_mentioned", wakeCommentIds: [comment.id] } },
+      payload: { issueId: seeded.issue.id, _orchestratorWakeContext: { issueId: seeded.issue.id, wakeReason: "issue_comment_mentioned", wakeCommentIds: [comment.id] } },
     }).returning();
     return { ...seeded, recipient, pending };
   }
@@ -707,7 +707,7 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
         body: `Additional saved feedback ${index}`, authorAgentId: seeded.agent.id }).returning();
       const [wake] = await db.insert(agentWakeupRequests).values({ companyId: seeded.company.id, agentId: seeded.recipient.id,
         source: "automation", reason: "issue_execution_deferred", status: "deferred_issue_execution",
-        payload: { issueId: seeded.issue.id, _paperclipWakeContext: { issueId: seeded.issue.id,
+        payload: { issueId: seeded.issue.id, _orchestratorWakeContext: { issueId: seeded.issue.id,
           wakeReason: "issue_comment_mentioned", wakeCommentIds: [comment.id] } } }).returning();
       messages.push(wake);
     }
@@ -801,7 +801,7 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
       body: "Other task feedback", authorAgentId: seeded.agent.id }).returning();
     const [pending] = await db.insert(agentWakeupRequests).values({ companyId: seeded.company.id, agentId: seeded.recipient.id,
       source: "automation", reason: "issue_execution_deferred", status: "deferred_issue_execution",
-      payload: { issueId: issue.id, _paperclipWakeContext: { issueId: issue.id, wakeReason: "issue_comment_mentioned", wakeCommentIds: [comment.id] } } }).returning();
+      payload: { issueId: issue.id, _orchestratorWakeContext: { issueId: issue.id, wakeReason: "issue_comment_mentioned", wakeCommentIds: [comment.id] } } }).returning();
     const secondMessages = await addStrandedMessages({ ...seeded, issue, run, pending });
     const deps = callbacks(db);
     await createHeartbeatQueue(db, deps).resumeQueuedRuns();
@@ -926,8 +926,8 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
 
   it("preserves a former owner's ordinary messages for the assignment handoff", async () => {
     const { pending } = await strandedMention();
-    const payload = { ...pending.payload, _paperclipWakeContext: {
-      ...(pending.payload!._paperclipWakeContext as Record<string, unknown>), wakeReason: "issue_commented",
+    const payload = { ...pending.payload, _orchestratorWakeContext: {
+      ...(pending.payload!._orchestratorWakeContext as Record<string, unknown>), wakeReason: "issue_commented",
     } };
     await db.update(agentWakeupRequests).set({ payload }).where(eq(agentWakeupRequests.id, pending.id));
     const deps = callbacks(db);

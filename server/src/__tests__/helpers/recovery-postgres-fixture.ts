@@ -12,7 +12,7 @@ export async function getRecoveryPostgresSupport(options: RecoveryPostgresOption
     }
     return { supported: true };
   }
-  return process.env.PAPERCLIP_TEST_DATABASE_URL ? { supported: true } : getEmbeddedPostgresTestSupport();
+  return process.env.ORCHESTRATOR_TEST_DATABASE_URL ? { supported: true } : getEmbeddedPostgresTestSupport();
 }
 
 export async function startRecoveryPostgres(prefix: string, options: RecoveryPostgresOptions = {}) {
@@ -23,7 +23,7 @@ export async function startRecoveryPostgres(prefix: string, options: RecoveryPos
     await applyPendingMigrations(connectionString);
     return { connectionString, cleanup: () => closeRegisteredClients(connectionString, { scope: "database" }) };
   }
-  const external = process.env.PAPERCLIP_TEST_DATABASE_URL;
+  const external = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
   if (!external) return startEmbeddedPostgresTestDatabase(prefix);
   const databaseName = `recovery_${randomUUID().replaceAll("-", "")}`;
   const admin = createDb(external);

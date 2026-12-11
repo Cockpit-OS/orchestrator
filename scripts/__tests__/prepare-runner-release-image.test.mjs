@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { validateReleaseRun, selectReleaseArtifacts, validateReleaseImageBase, validateImageBindings, decodeReleaseJson, decodeReleaseKimiClosures } from '../prepare-runner-release-image.mjs';
 
 const source = 'a'.repeat(40);
-const run = { head_sha: source, conclusion: 'success', path: '.github/workflows/release-smoke.yml', repository: { full_name: 'paperclipai/paperclip' } };
+const run = { head_sha: source, conclusion: 'success', path: '.github/workflows/release-smoke.yml', repository: { full_name: 'Cockpit-OS/orchestrator' } };
 const artifacts = ['runner-provider-packs-123-2-linux-x64', 'runner-release-123-2-linux-x64', 'claude-qualification-public-packages']
   .map((name, index) => ({ id: index + 1, name, expired: false, digest: 'sha256:' + 'b'.repeat(64), size_in_bytes: 100 }));
 
@@ -22,7 +22,7 @@ for (const [name, patch] of [
   ['incomplete producer', { conclusion: null }],
   ['failed producer', { conclusion: 'failure' }],
   ['unrelated workflow', { path: '.github/workflows/ci.yml' }],
-  ['fork artifact', { repository: { full_name: 'fork/paperclip' } }],
+  ['fork artifact', { repository: { full_name: 'fork/orchestrator' } }],
 ]) test('rejects ' + name, () => assert.throws(() => validateReleaseRun({ ...run, ...patch }, source)));
 
 for (const [name, values] of [
@@ -36,7 +36,7 @@ for (const [name, values] of [
 
 test('base image must be immutable and repository-owned', () => {
   assert.equal(validateReleaseImageBase('ghcr.io/paperclipai/paperclip-daytona-runner@sha256:' + source + 'b'.repeat(24)), 'ghcr.io/paperclipai/paperclip-daytona-runner@sha256:' + source + 'b'.repeat(24));
-  for (const base of ['ghcr.io/paperclipai/paperclip-daytona-runner:latest', 'ghcr.io/fork/paperclip-daytona-runner@sha256:' + 'a'.repeat(64), 'ubuntu:latest']) {
+  for (const base of ['ghcr.io/paperclipai/paperclip-daytona-runner:latest', 'ghcr.io/fork/orchestrator-daytona-runner@sha256:' + 'a'.repeat(64), 'ubuntu:latest']) {
     assert.throws(() => validateReleaseImageBase(base));
   }
 });
@@ -48,7 +48,7 @@ daemonBytes[5] = 1;
 daemonBytes.writeUInt16LE(62, 18);
 const daemonDigest = 'sha256:' + createHash('sha256').update(daemonBytes).digest('hex');
 const binding = { source, pack: { digest: 'release', payload: { productionLock: 'original', candidateProviders: { pi: 'qualified' } } },
-  receipt: { schema: 'paperclip.runner.release-artifact.v1', sourceRevision: source, target: 'linux-x64', sha256: daemonDigest },
+  receipt: { schema: 'orchestrator.runner.release-artifact.v1', sourceRevision: source, target: 'linux-x64', sha256: daemonDigest },
   release: { sourceRevision: source, platforms: { 'linux-x64': { sha256: daemonDigest } } }, daemonBytes };
 binding.publicPack = structuredClone(binding.pack);
 

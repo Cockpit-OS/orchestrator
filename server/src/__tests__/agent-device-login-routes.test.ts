@@ -329,7 +329,7 @@ function createFakeRuntime(promptOutput: string = PROMPT_OUTPUT): LoginSessionRu
       harness.acquisitions.push(input);
       const lease: LoginSessionLease = {
         providerLeaseId: `provider-lease-${input.sessionId}`,
-        authPath: `/tmp/paperclip-adapter-login/${input.sessionId}/auth.json`,
+        authPath: `/tmp/orchestrator-adapter-login/${input.sessionId}/auth.json`,
         driver: {
           async start(_command, onData) {
             onData(promptOutput);
@@ -402,7 +402,7 @@ describe("adapter device-login routes", () => {
     mockDeviceLoginPromotion.mockResolvedValue({
       outcome: "promoted",
       accountId: "acct-default",
-      accountHomeDir: "/tmp/paperclip-codex-account-home/acct-default",
+      accountHomeDir: "/tmp/orchestrator-codex-account-home/acct-default",
     });
     mockSecretService.getByName.mockResolvedValue(null);
     mockSecretService.create.mockResolvedValue({ id: "secret-1" });
@@ -855,7 +855,7 @@ describe("adapter device-login routes", () => {
     // reconfirms the bound secret's value a second time right before it
     // commits the terminal `authenticated` state.
     mockSecretService.resolveSecretValueForDeviceLoginCheck.mockResolvedValue(
-      "/tmp/paperclip-codex-account-home/acct-default",
+      "/tmp/orchestrator-codex-account-home/acct-default",
     );
     const app = await createApp();
 
@@ -898,7 +898,7 @@ describe("adapter device-login routes", () => {
     // reconfirms the bound secret's value a second time right before it
     // commits the terminal `authenticated` state.
     mockSecretService.resolveSecretValueForDeviceLoginCheck.mockResolvedValue(
-      "/tmp/paperclip-codex-account-home/acct-default",
+      "/tmp/orchestrator-codex-account-home/acct-default",
     );
     const app = await createApp();
 
@@ -932,8 +932,8 @@ describe("adapter device-login routes", () => {
     // company home.
     const instanceRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-login-binding-"));
     try {
-      vi.stubEnv("PAPERCLIP_HOME", instanceRoot);
-      vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
+      vi.stubEnv("ORCHESTRATOR_HOME", instanceRoot);
+      vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "default");
       const companyHome = path.join(instanceRoot, "instances", "default", "companies", COMPANY_1, "codex-home");
       await mkdir(companyHome, { recursive: true });
       await writeFile(
@@ -943,7 +943,7 @@ describe("adapter device-login routes", () => {
         }),
       );
       mockSecretService.resolveSecretValueForDeviceLoginCheck.mockResolvedValue(
-        "/tmp/paperclip-codex-account-home/acct-default",
+        "/tmp/orchestrator-codex-account-home/acct-default",
       );
       const app = await createApp();
       const started = await request(app).post(loginPath(COMPANY_1)).send({ environmentId: SANDBOX_ENV_1 });
@@ -982,8 +982,8 @@ describe("adapter device-login routes", () => {
     // client deliberately binds nothing.
     const instanceRoot = await mkdtemp(path.join(os.tmpdir(), "orchestrator-login-binding-same-"));
     try {
-      vi.stubEnv("PAPERCLIP_HOME", instanceRoot);
-      vi.stubEnv("PAPERCLIP_INSTANCE_ID", "default");
+      vi.stubEnv("ORCHESTRATOR_HOME", instanceRoot);
+      vi.stubEnv("ORCHESTRATOR_INSTANCE_ID", "default");
       const companyHome = path.join(instanceRoot, "instances", "default", "companies", COMPANY_1, "codex-home");
       await mkdir(companyHome, { recursive: true });
       await writeFile(
@@ -993,7 +993,7 @@ describe("adapter device-login routes", () => {
         }),
       );
       mockSecretService.resolveSecretValueForDeviceLoginCheck.mockResolvedValue(
-        "/tmp/paperclip-codex-account-home/acct-default",
+        "/tmp/orchestrator-codex-account-home/acct-default",
       );
       const app = await createApp();
       const started = await request(app).post(loginPath(COMPANY_1)).send({ environmentId: SANDBOX_ENV_1 });
@@ -1048,12 +1048,12 @@ describe("adapter device-login routes", () => {
     // A second, different account no longer fails behind an occupied company
     // home: each account gets its own home, named by a company secret.
     mockSecretService.resolveSecretValueForDeviceLoginCheck.mockResolvedValue(
-      "/tmp/paperclip-codex-account-home/acct-second",
+      "/tmp/orchestrator-codex-account-home/acct-second",
     );
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
       accountId: "acct-second",
-      accountHomeDir: "/tmp/paperclip-codex-account-home/acct-second",
+      accountHomeDir: "/tmp/orchestrator-codex-account-home/acct-second",
     });
     const app = await createApp();
 
@@ -1074,7 +1074,7 @@ describe("adapter device-login routes", () => {
       COMPANY_1,
       expect.objectContaining({
         name: "CODEX_HOME_acct-second",
-        value: "/tmp/paperclip-codex-account-home/acct-second",
+        value: "/tmp/orchestrator-codex-account-home/acct-second",
       }),
       expect.anything(),
     );
@@ -1084,7 +1084,7 @@ describe("adapter device-login routes", () => {
     // The secret already names this account's home, so the route reads it,
     // confirms the value still matches, and creates nothing new: a repeat
     // login is idempotent.
-    const accountHomeDir = "/tmp/paperclip-codex-account-home/acct-default";
+    const accountHomeDir = "/tmp/orchestrator-codex-account-home/acct-default";
     mockSecretService.getByName.mockResolvedValue({ id: "existing-secret" });
     mockSecretService.resolveSecretValueForDeviceLoginCheck.mockResolvedValue(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
@@ -1123,7 +1123,7 @@ describe("adapter device-login routes", () => {
     // that no longer names the account's own home. This proves the check
     // waits for a lock held elsewhere, and only reads the secret's value
     // once that lock frees.
-    const accountHomeDir = "/tmp/paperclip-codex-account-home/acct-default";
+    const accountHomeDir = "/tmp/orchestrator-codex-account-home/acct-default";
     mockSecretService.getByName.mockResolvedValue({ id: "existing-secret" });
     mockSecretService.resolveSecretValueForDeviceLoginCheck.mockResolvedValue(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
@@ -1169,7 +1169,7 @@ describe("adapter device-login routes", () => {
     // must run the same check again, right before that commit, under a
     // fresh lock acquisition: this test proves the second check runs, not
     // only the first.
-    const accountHomeDir = "/tmp/paperclip-codex-account-home/acct-default";
+    const accountHomeDir = "/tmp/orchestrator-codex-account-home/acct-default";
     mockSecretService.getByName.mockResolvedValue({ id: "existing-secret" });
     mockSecretService.resolveSecretValueForDeviceLoginCheck.mockResolvedValue(accountHomeDir);
     mockDeviceLoginPromotion.mockResolvedValueOnce({
@@ -1201,7 +1201,7 @@ describe("adapter device-login routes", () => {
     // The service must catch this with a second check it runs right before
     // that commit, or it would report `authenticated` for a value that no
     // longer names the account's own home.
-    const accountHomeDir = "/tmp/paperclip-codex-account-home/acct-default";
+    const accountHomeDir = "/tmp/orchestrator-codex-account-home/acct-default";
     mockSecretService.getByName.mockResolvedValue({ id: "existing-secret" });
     mockSecretService.resolveSecretValueForDeviceLoginCheck
       // `promote`'s own early check: still matches.
@@ -1242,7 +1242,7 @@ describe("adapter device-login routes", () => {
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "kept",
       accountId: "acct-stale",
-      accountHomeDir: "/tmp/paperclip-codex-account-home/acct-stale",
+      accountHomeDir: "/tmp/orchestrator-codex-account-home/acct-stale",
     });
     const app = await createApp();
 
@@ -1694,7 +1694,7 @@ describe("adapter device-login routes", () => {
     mockDeviceLoginPromotion.mockResolvedValueOnce({
       outcome: "promoted",
       accountId: "acct with space",
-      accountHomeDir: "/tmp/paperclip-codex-account-home/unused",
+      accountHomeDir: "/tmp/orchestrator-codex-account-home/unused",
     });
     const app = await createApp();
 

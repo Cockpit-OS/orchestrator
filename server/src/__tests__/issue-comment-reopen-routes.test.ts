@@ -1545,7 +1545,7 @@ describe("issue comment reopen routes", () => {
       authorType: "user",
       authorAgentId: null,
       authorUserId: "local-board",
-      body: "Paperclip needs a disposition before this issue can continue.",
+      body: "Orchestrator needs a disposition before this issue can continue.",
       presentation: {
         kind: "system_notice",
         tone: "warning",
@@ -1588,7 +1588,7 @@ describe("issue comment reopen routes", () => {
     const res = await request(app)
       .post("/api/issues/11111111-1111-4111-8111-111111111111/comments")
       .send({
-        body: "Paperclip needs a disposition before this issue can continue.",
+        body: "Orchestrator needs a disposition before this issue can continue.",
         presentation,
         metadata,
       });
@@ -1596,7 +1596,7 @@ describe("issue comment reopen routes", () => {
     expect(res.status).toBe(201);
     expect(mockIssueService.addComment).toHaveBeenCalledWith(
       "11111111-1111-4111-8111-111111111111",
-      "Paperclip needs a disposition before this issue can continue.",
+      "Orchestrator needs a disposition before this issue can continue.",
       {
         agentId: undefined,
         userId: "local-board",

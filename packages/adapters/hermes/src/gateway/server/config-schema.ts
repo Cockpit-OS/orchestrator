@@ -17,7 +17,7 @@ export function getConfigSchema(): AdapterConfigSchema {
         label: "API key",
         type: "text",
         required: true,
-        hint: "Hermes API_SERVER_KEY, not PAPERCLIP_API_KEY. Stored as an Orchestrator secret reference.",
+        hint: "Hermes API_SERVER_KEY, not ORCHESTRATOR_API_KEY. Stored as an Orchestrator secret reference.",
         meta: { secret: true },
       },
       {
@@ -54,7 +54,7 @@ export function getConfigSchema(): AdapterConfigSchema {
         hint: "Delay before reconnecting the Hermes SSE events stream after a nonterminal disconnect.",
       },
       {
-        key: "paperclipApiUrl",
+        key: "orchestratorApiUrl",
         label: "Orchestrator API URL",
         type: "text",
         hint: "Optional Orchestrator API URL reachable by the remote Hermes host. This is not a credential.",

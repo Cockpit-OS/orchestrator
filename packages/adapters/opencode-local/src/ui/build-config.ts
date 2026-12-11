@@ -14,12 +14,12 @@ export function buildOpenCodeLocalConfig(v: CreateConfigValues): Record<string, 
   if (v.model) ac.model = v.model;
   if (v.thinkingEffort) ac.variant = v.thinkingEffort;
   ac.dangerouslySkipPermissions = v.dangerouslySkipPermissions;
-  const nativeSelected = v.runner === "paperclip"
-    || ((v.runner === undefined || v.runner === "auto") && v.resolvedRunner === "paperclip");
+  const nativeSelected = v.runner === "orchestrator"
+    || ((v.runner === undefined || v.runner === "auto") && v.resolvedRunner === "orchestrator");
   if (nativeSelected) {
     if (v.adapterSchemaValues?.opencodePermissionMode !== undefined) ac.opencodePermissionMode = v.adapterSchemaValues.opencodePermissionMode;
-    if (v.paperclipRunnerLifecycleMode !== undefined) ac.lifecycleMode = v.paperclipRunnerLifecycleMode;
-    if (v.paperclipRunnerIdleTimeoutMs !== undefined) ac.idleTimeoutMs = v.paperclipRunnerIdleTimeoutMs;
+    if (v.orchestratorRunnerLifecycleMode !== undefined) ac.lifecycleMode = v.orchestratorRunnerLifecycleMode;
+    if (v.orchestratorRunnerIdleTimeoutMs !== undefined) ac.idleTimeoutMs = v.orchestratorRunnerIdleTimeoutMs;
   }
   // OpenCode sessions can run until the CLI exits naturally; keep timeout disabled (0)
   // and rely on graceSec for termination handling when a timeout is configured elsewhere.

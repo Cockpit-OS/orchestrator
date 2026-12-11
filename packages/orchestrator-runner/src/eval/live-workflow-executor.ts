@@ -45,7 +45,7 @@ const LIVE_GRANTS = [
 
 function promptFor(evalCase: RunnerWorkflowEvalCase): string {
   const common =
-    "Use only the typed Paperclip tools. Do not call REST APIs. Reply with concise user-facing prose after the final tool result.";
+    "Use only the typed Orchestrator tools. Do not call REST APIs. Reply with concise user-facing prose after the final tool result.";
   const prompts: Record<RunnerWorkflowEvalCase["id"], string> = {
     "final-response":
       "Write a detailed answer of at least 1200 characters, then call finish_task exactly once with a faithful summary. Do not replace the answer with a completion acknowledgement.",
@@ -94,7 +94,7 @@ function workflowResult(
   idempotencyKey: string,
 ): PrpStructuredRunResult {
   return {
-    schema: "paperclip.run_result.v1",
+    schema: "orchestrator.run_result.v1",
     reportedWorkDisposition: disposition,
     summary,
     completionClaim: {
@@ -577,7 +577,7 @@ function candidateTransportEnvironment(
             required.has(name)),
       ),
     ),
-    PAPERCLIP_PROVIDER_TRACE_PATH: tracePath,
+    ORCHESTRATOR_PROVIDER_TRACE_PATH: tracePath,
   };
 }
 
@@ -773,7 +773,7 @@ export async function executeLiveRunnerWorkflow(input: {
   runnerBinary?: string;
 }): Promise<RunnerWorkflowObservation> {
   const runtimeRoot = await mkdtemp(
-    join(tmpdir(), "paperclip-runner-live-eval-"),
+    join(tmpdir(), "orchestrator-runner-live-eval-"),
   );
   const tracePath = join(runtimeRoot, "provider-trace.ndjson");
   const store = new InMemoryCapabilityLiveSessionStore();

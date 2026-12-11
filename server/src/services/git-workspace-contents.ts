@@ -30,7 +30,7 @@ export type ManagedCheckoutContents = {
   restorePoint?: GitRestorePointRef;
 };
 export type GitWorkspaceContents = {
-  schema: "paperclip.git-workspace-contents.v1";
+  schema: "orchestrator.git-workspace-contents.v1";
   settings: Settings;
   checkouts: Array<ManagedCheckoutContents & { settings: Settings }>;
 };
@@ -107,7 +107,7 @@ export function validateGitWorkspaceContents(contents: GitWorkspaceContents | un
   if (contents === undefined) return;
   const settingsValid = (settings: Settings) => settings === null || !!settings && typeof settings.material === "object"
     && settings.material !== null && JSON.stringify(settings.material).length <= SETTINGS_LIMIT * 2;
-  if (!contents || contents.schema !== "paperclip.git-workspace-contents.v1" || !settingsValid(contents.settings)
+  if (!contents || contents.schema !== "orchestrator.git-workspace-contents.v1" || !settingsValid(contents.settings)
     || !Array.isArray(contents.checkouts) || contents.checkouts.length > CHECKOUT_LIMIT) throw new GitCacheRestorationFailure();
   const names = new Set<string>();
   for (const checkout of contents.checkouts) {
@@ -149,7 +149,7 @@ export async function readManagedCheckoutContents(checkout: string, name: string
 
 export async function captureGitWorkspaceContents(cwd: string, identity: Identity, checkouts: ManagedCheckoutContents[]): Promise<GitWorkspaceContents> {
   if (checkouts.length > CHECKOUT_LIMIT) throw new Error("managed_checkout_budget");
-  const contents: GitWorkspaceContents = { schema: "paperclip.git-workspace-contents.v1",
+  const contents: GitWorkspaceContents = { schema: "orchestrator.git-workspace-contents.v1",
     settings: await saveSettings(cwd, identity, CLAUDE_SETTINGS_PATH), checkouts: [] };
   for (const checkout of checkouts.sort((a, b) => a.name.localeCompare(b.name))) {
     const relative = `${PROJECT_REPOSITORIES_DIR}/${checkout.name}`;

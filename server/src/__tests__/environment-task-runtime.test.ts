@@ -322,7 +322,7 @@ describe("plugin-provided Runner execution", () => {
   });
   it.each([false, true])("prepares scoped configuration with submit-time auth %s", async atSubmit => {
     const operation = { kind: "prepare" as const, projectIds: [projectId], requirements: {
-      schema: "paperclip.runner.launch-requirements.v1" as const,
+      schema: "orchestrator.runner.launch-requirements.v1" as const,
       identity: { runnerInstanceId: "runner", environmentLeaseId: leaseId, runId: "run",
         normalizedSessionId: "session", turnId: "turn", itemId: "item" },
       provider: "codex" as const, model: "selected", instructions: "Core instructions", runtimeContext: null,
@@ -567,7 +567,7 @@ describe("plugin-provided Runner execution", () => {
   it.each([submit, { kind: "status" } as const])("redacts even a valid source envelope outside a source submit (%j)", async operation => {
     const workers = worker();
     workers.call.mockRejectedValue(new JsonRpcCallError({ code: -32000, message: "synthetic-private-text", data: {
-      schema: "paperclip/environment-task-error/v1", diagnostic: { httpStatus: 409, errorCode: "SESSION_STATE_UNAVAILABLE", reason: "unresolved_operation" },
+      schema: "orchestrator/environment-task-error/v1", diagnostic: { httpStatus: 409, errorCode: "SESSION_STATE_UNAVAILABLE", reason: "unresolved_operation" },
     } }));
     const error = await executeEnvironmentTask(database().db, workers as never, { companyId: "company", leaseId, operation }).catch(error => error);
     expect(error.message).toBe("Plugin-provided Runner execution operation unavailable; reconcile the same task before retrying");

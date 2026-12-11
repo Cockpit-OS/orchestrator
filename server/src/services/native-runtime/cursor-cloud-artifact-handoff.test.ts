@@ -93,6 +93,6 @@ describe("Cursor Cloud staged artifact to Core handoff", () => {
     const f = await fixture();
     const staged = await f.stage();
     await writeFile(join(f.artifactRoot, f.args.sha256, "result.txt"), Buffer.alloc(f.body.length, 120));
-    await expect(readVerifiedWorkspaceFile(f.binding, staged as unknown as NativeRunnerFileHandoffInput)).rejects.toThrow("paperclip_runner_file_handoff_hash_mismatch");
+    await expect(readVerifiedWorkspaceFile(f.binding, staged as unknown as NativeRunnerFileHandoffInput)).rejects.toThrow("orchestrator_runner_file_handoff_hash_mismatch");
   });
 });

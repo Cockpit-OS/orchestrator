@@ -10,8 +10,8 @@ afterEach(async () => { vi.unstubAllEnvs(); await Promise.all(roots.splice(0).ma
 async function root() { const path = await realpath(await mkdtemp(join(tmpdir(), "runner-provider-assets-"))); roots.push(path); return path; }
 
 it("uses one fixed provider directory for source, compiled and bundled runner layouts", async () => {
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
   const path = await root();
   for (const relative of ["src/drivers/acpx/cursor-installation.ts", "dist/drivers/acpx/cursor-installation.js", "dist/cli/acpx-runtime-sidecar.cjs"]) {
     expect(resolveRunnerProviderAssetsRoot(pathToFileURL(join(path, relative)).href, "cursor")).toMatch(/provider-assets\/cursor$/);
@@ -22,24 +22,24 @@ it("uses one fixed provider directory for source, compiled and bundled runner la
 it("resolves descriptor sidecars only through the runner-bound canonical package manifest", async () => {
   const path = await root();
   await writeFile(join(path, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/orchestrator-runner" }));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", path);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", path);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
   expect(resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "pi")).toMatch(/provider-assets\/pi$/);
   await writeFile(join(path, "package.json"), JSON.stringify({ name: "untrusted" }));
   expect(() => resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "pi")).toThrow("runner or server package");
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", "relative");
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", "relative");
   expect(() => resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "pi")).toThrow("normalized absolute");
 });
 
 it("uses the public server owner for its vendored Copilot probe and selected sidecar", async () => {
   const path = await serverFixture();
   await writeFile(join(path, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/server" }));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
   const moduleUrl = pathToFileURL(join(path, "dist/vendor/orchestrator-runner/drivers/acpx/copilot-installation.js")).href;
   expect(resolveRunnerProviderAssetsRoot(moduleUrl, "copilot")).toBe(join(path, "provider-assets/copilot"));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", path);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", path);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
   expect(resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "copilot")).toBe(join(path, "provider-assets/copilot"));
 });
 
@@ -49,11 +49,11 @@ it("resolves the public server bundle without repository paths or candidate over
   await mkdir(join(vendored, "cli"), { recursive: true });
   await writeFile(join(vendored, "cli/acpx-runtime-sidecar.cjs"), "// bundled sidecar");
   await writeFile(join(path, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/server" }));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", path);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", path);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
   expect(resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "cursor")).toBe(join(vendored, "provider-assets/cursor"));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
   for (const relative of ["drivers/acpx/cursor-installation.js", "cli/acpx-runtime-sidecar.cjs"]) {
     expect(resolveRunnerProviderAssetsRoot(pathToFileURL(join(vendored, relative)).href, "cursor")).toBe(join(vendored, "provider-assets/cursor"));
   }
@@ -64,23 +64,23 @@ it("rejects a server bundle redirected outside its published package", async () 
   await mkdir(join(path, "dist/vendor"), { recursive: true });
   await symlink(outside, join(path, "dist/vendor/orchestrator-runner"));
   await writeFile(join(path, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/server" }));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", path);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", path);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
   expect(() => resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "cursor")).toThrow("escaped");
 });
 
 it("rejects external manifests, links, asset escapes and incomplete authority", async () => {
   const path = await root(); const outside = await root();
   await writeFile(join(outside, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/orchestrator-runner" }));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", path);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(outside, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", path);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(outside, "package.json"));
   expect(() => resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "copilot")).toThrow("escapes");
   await writeFile(join(path, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/orchestrator-runner" }));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
   await mkdir(join(path, "provider-assets"));
   await symlink(outside, join(path, "provider-assets/copilot"));
   expect(() => resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "copilot")).toThrow("contained");
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
   expect(() => resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "copilot")).toThrow("no bound");
 });
 
@@ -92,29 +92,29 @@ async function serverFixture() {
   return path;
 }
 it("admits the public server's exact vendored layout for readiness and descriptor execution", async () => {
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
   const path = await serverFixture();
   const url = pathToFileURL(join(path, "dist/vendor/orchestrator-runner/drivers/acpx/pi-installation.js")).href;
   expect(resolveRunnerProviderAssetsRoot(url, "pi")).toBe(join(path, "dist/vendor/orchestrator-runner/provider-assets/pi"));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", path);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", path);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
   expect(resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "pi")).toBe(join(path, "dist/vendor/orchestrator-runner/provider-assets/pi"));
 });
 it("rejects an unrelated server manifest, escaped vendor sidecar and linked manifest", async () => {
   const path = await serverFixture(); const outside = await root();
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", path);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", path);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
   await mkdir(join(path, "nested"));
   await writeFile(join(path, "nested/package.json"), JSON.stringify({ name: "@cockpit-orchestrator/server" }));
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "nested/package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "nested/package.json"));
   expect(() => resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "pi")).toThrow("outside its package root");
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", join(path, "package.json"));
   await rm(join(path, "dist/vendor/orchestrator-runner/cli"), { recursive: true });
   await symlink(outside, join(path, "dist/vendor/orchestrator-runner/cli"));
   expect(() => resolveRunnerProviderAssetsRoot("file:///proc/self/fd/18", "pi")).toThrow("escaped");
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
-  vi.stubEnv("PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_ROOT", undefined);
+  vi.stubEnv("ORCHESTRATOR_ACPX_PROVIDER_PACKAGE_MANIFEST", undefined);
   await rm(join(path, "package.json"));
   await writeFile(join(outside, "package.json"), JSON.stringify({ name: "@cockpit-orchestrator/server" }));
   await symlink(join(outside, "package.json"), join(path, "package.json"));

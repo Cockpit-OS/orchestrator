@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readConfigFile } from "../config-file.js";
 
-const ORIGINAL_PAPERCLIP_CONFIG = process.env.PAPERCLIP_CONFIG;
+const ORIGINAL_ORCHESTRATOR_CONFIG = process.env.ORCHESTRATOR_CONFIG;
 
 function writeConfig(configPath: string, value: unknown): void {
   fs.writeFileSync(configPath, `${JSON.stringify(value, null, 2)}\n`);
@@ -38,15 +38,15 @@ describe("readConfigFile", () => {
   beforeEach(() => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "orchestrator-config-file-test-"));
     configPath = path.join(tempDir, "config.json");
-    process.env.PAPERCLIP_CONFIG = configPath;
+    process.env.ORCHESTRATOR_CONFIG = configPath;
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
-    if (ORIGINAL_PAPERCLIP_CONFIG === undefined) {
-      delete process.env.PAPERCLIP_CONFIG;
+    if (ORIGINAL_ORCHESTRATOR_CONFIG === undefined) {
+      delete process.env.ORCHESTRATOR_CONFIG;
     } else {
-      process.env.PAPERCLIP_CONFIG = ORIGINAL_PAPERCLIP_CONFIG;
+      process.env.ORCHESTRATOR_CONFIG = ORIGINAL_ORCHESTRATOR_CONFIG;
     }
 
     fs.rmSync(tempDir, { recursive: true, force: true });
@@ -60,7 +60,7 @@ describe("readConfigFile", () => {
     fs.writeFileSync(configPath, "{");
 
     expect(() => readConfigFile()).toThrow(
-      new RegExp(`Invalid Paperclip config at ${escapeRegExp(configPath)}: failed to read or parse JSON`),
+      new RegExp(`Invalid Orchestrator config at ${escapeRegExp(configPath)}: failed to read or parse JSON`),
     );
   });
 
@@ -72,7 +72,7 @@ describe("readConfigFile", () => {
 
     writeConfig(configPath, config);
 
-    expect(() => readConfigFile()).toThrow(/Invalid Paperclip config .* \$meta\.source:/);
+    expect(() => readConfigFile()).toThrow(/Invalid Orchestrator config .* \$meta\.source:/);
   });
 
   it("parses a valid config file", () => {
@@ -92,14 +92,14 @@ describe("readConfigFile", () => {
   });
 
   it("preserves explicit bucket provenance without changing defaults for existing readers", () => {
-    for (const bucket of [undefined, "paperclip"]) {
+    for (const bucket of [undefined, "orchestrator"]) {
       writeConfig(configPath, {
         ...minimalConfig() as object,
         storage: { provider: "s3", s3: bucket === undefined ? {} : { bucket } },
       });
-      expect(readConfigFile()?.storage.s3.bucket).toBe("paperclip");
+      expect(readConfigFile()?.storage.s3.bucket).toBe("orchestrator");
       expect(readConfigFile({ includeProvenance: true })).toMatchObject({
-        config: { storage: { s3: { bucket: "paperclip" } } },
+        config: { storage: { s3: { bucket: "orchestrator" } } },
         explicitStorageS3Bucket: bucket !== undefined,
       });
     }

@@ -49,7 +49,7 @@ import {
 } from "../../__tests__/helpers/embedded-postgres.js";
 import { invalidateNativeReplacementDiscovery, reconcileSafeNativeReplacements } from "./native-safe-replacement.js";
 import { reconcileAbandonedExecutionControl } from "../execution-control-reconciliation.js";
-const externalDatabaseUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
+const externalDatabaseUrl = process.env.ORCHESTRATOR_TEST_DATABASE_URL;
 const support = externalDatabaseUrl
   ? { supported: true }
   : await getEmbeddedPostgresTestSupport();
@@ -113,12 +113,12 @@ const support = externalDatabaseUrl
           issueId,
           preservedRecoveryContext: true,
           paperclipWake: { comments: [{ id: "stale-comment" }] },
-          paperclipWakeComment: { id: "stale-comment" },
-          paperclipTaskMarkdown: "stale historical task",
-          paperclipTaskMarkdownCompact: "stale historical compact task",
-          paperclipTaskMarkdownAssignment: "stale assignment task",
-          paperclipTaskMarkdownAssignmentCompact: "stale assignment compact task",
-          paperclipTurnContext: {
+          orchestratorWakeComment: { id: "stale-comment" },
+          orchestratorTaskMarkdown: "stale historical task",
+          orchestratorTaskMarkdownCompact: "stale historical compact task",
+          orchestratorTaskMarkdownAssignment: "stale assignment task",
+          orchestratorTaskMarkdownAssignmentCompact: "stale assignment compact task",
+          orchestratorTurnContext: {
             version: 1,
             assignment: { owner: "task_markdown" },
             events: { owner: "wake_prompt", comments: [{ id: "stale-comment" }] },
@@ -197,12 +197,12 @@ const support = externalDatabaseUrl
             });
             for (const key of [
               "paperclipWake",
-              "paperclipWakeComment",
-              "paperclipTaskMarkdown",
-              "paperclipTaskMarkdownCompact",
-              "paperclipTaskMarkdownAssignment",
-              "paperclipTaskMarkdownAssignmentCompact",
-              "paperclipTurnContext",
+              "orchestratorWakeComment",
+              "orchestratorTaskMarkdown",
+              "orchestratorTaskMarkdownCompact",
+              "orchestratorTaskMarkdownAssignment",
+              "orchestratorTaskMarkdownAssignmentCompact",
+              "orchestratorTurnContext",
             ]) {
               expect(successors[0]!.contextSnapshot).not.toHaveProperty(key);
             }
@@ -336,7 +336,7 @@ const support = externalDatabaseUrl
         run.id === source.runId && mode !== "unproven" ? { evidence: { completedTaskControlCallIds: ["completion"] }, retire } : null);
       await appendHeartbeatRunEvent(db, { companyId: source.companyId, runId: source.runId, agentId: source.agentId,
         eventType: "tool.execution.started", stream: "system",
-        payload: { name: "paperclip_finish", executionId: "completion", transport: "process" },
+        payload: { name: "orchestrator_finish", executionId: "completion", transport: "process" },
       });
       for (let sweep = 0; sweep < 2; sweep++) {
         const decision = reconcileSafeNativeReplacements(db, new Date(), { verifyStoppedSession });

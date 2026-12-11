@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.fake_harness.script.v1",
+  "schema": "orchestrator.fake_harness.script.v1",
   "name": "permission-input",
   "steps": [
     {
@@ -50,7 +50,7 @@
     {
       "kind": "result",
       "payload": {
-        "schema": "paperclip.run_result.v1",
+        "schema": "orchestrator.run_result.v1",
         "reportedWorkDisposition": "done",
         "summary": "The permission and input flow completed.",
         "completionClaim": {

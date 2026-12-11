@@ -19,7 +19,7 @@ fn helper(config: &DurableRunnerConfig, args: &[&str]) -> Output {
             CONTEXT_ENV,
             fs::canonicalize(context_path(&config.state_dir)).unwrap(),
         )
-        .env("PAPERCLIP_RUN_ID", "stale-process-run")
+        .env("ORCHESTRATOR_RUN_ID", "stale-process-run")
         .current_dir(std::env::temp_dir())
         .args(args)
         .stdout(std::process::Stdio::piped())
@@ -68,7 +68,7 @@ fn real_cli_uses_relative_state_from_another_directory_and_never_process_run_ide
         std::path::Path::new("/bin/sh"),
         &[
             "-c".into(),
-            "printf '%s\\n' \"$PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT\" \"$PAPERCLIP_RUNTIME_NOTIFICATION_HELPER\"".into(),
+            "printf '%s\\n' \"$ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT\" \"$ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER\"".into(),
         ],
         Duration::from_millis(100),
         2048,

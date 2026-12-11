@@ -52,8 +52,8 @@ export { clearRemoteWorkspaceLocationForReleasedLease } from "./remote-workspace
 type Workspace = Pick<typeof executionWorkspaces.$inferSelect, "id" | "companyId" | "metadata" | "sourceIssueId" | "projectId" | "projectWorkspaceId">;
 type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0];
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
-const SAVE_WORK_SCHEMA = "paperclip.remote-workspace-save-work.v1";
-const SAVE_TIMING_SCHEMA = "paperclip.remote-workspace-save-timing.v1";
+const SAVE_WORK_SCHEMA = "orchestrator.remote-workspace-save-work.v1";
+const SAVE_TIMING_SCHEMA = "orchestrator.remote-workspace-save-timing.v1";
 
 /** Per-phase durations of the latest settled save invocation, kept in the operation's local metadata. */
 type RemoteWorkspaceSaveTiming = RemoteWorkspaceSavePhaseTiming & {
@@ -63,7 +63,7 @@ type RemoteWorkspaceSaveTiming = RemoteWorkspaceSavePhaseTiming & {
   publishMs?: number;
   reusedUpload?: boolean;
 };
-const RETIRED_SAVE_SCHEMA = "paperclip.remote-workspace-retired-save.v1";
+const RETIRED_SAVE_SCHEMA = "orchestrator.remote-workspace-retired-save.v1";
 type SaveWork = { schema: typeof SAVE_WORK_SCHEMA; activeIds: string[]; unknown: boolean; quiescedAt: string | null };
 function readSaveWork(metadata: Record<string, unknown> | null | undefined): SaveWork | null {
   const work = object(metadata?.saveWork);
@@ -96,7 +96,7 @@ export function assertEphemeralWorkspaceExecution(input: {
   externalConversation: boolean; adapterType: string;
   pluginTaskWorkspace: boolean; remoteAuthority: boolean;
 }) {
-  if (process.env.PAPERCLIP_EPHEMERAL_SERVER !== "true" || input.externalConversation) return;
+  if (process.env.ORCHESTRATOR_EPHEMERAL_SERVER !== "true" || input.externalConversation) return;
   // Runtime selection has not promoted a fresh run yet. Validate storage here;
   if (input.adapterType !== "paperclip_runner"
     || (!input.pluginTaskWorkspace && !input.remoteAuthority)) {
@@ -106,7 +106,7 @@ export function assertEphemeralWorkspaceExecution(input: {
 }
 
 export function assertEphemeralNativeRuntime(native: boolean) {
-  if (process.env.PAPERCLIP_EPHEMERAL_SERVER === "true" && !native) {
+  if (process.env.ORCHESTRATOR_EPHEMERAL_SERVER === "true" && !native) {
     throw unprocessable("Volume-free servers require native Orchestrator Runner execution with remote workspace storage.",
       { code: "ephemeral_execution_configuration_required" });
   }
@@ -115,7 +115,7 @@ export function assertEphemeralNativeRuntime(native: boolean) {
 function configuredRemoteWorkspacePersistence(storage?: StorageService) {
   const config = loadConfig();
   const databaseUrl = config.databaseUrl?.trim();
-  const keyFilePath = process.env.PAPERCLIP_SECRETS_MASTER_KEY?.trim() ? null : config.secretsMasterKeyFilePath;
+  const keyFilePath = process.env.ORCHESTRATOR_SECRETS_MASTER_KEY?.trim() ? null : config.secretsMasterKeyFilePath;
   if ((storage?.provider ?? config.storageProvider) !== "s3" || !databaseUrl || !/^postgres(?:ql)?:\/\//.test(databaseUrl)
     || (keyFilePath !== null && !existsSync(keyFilePath))) {
     return null;
@@ -132,7 +132,7 @@ export function assertRemoteWorkspacePersistence(storage: StorageService = getSt
 
 function reference(workspaceId: string, authority: RemoteWorkspaceAuthority, state: "prepared" | "saved"): RemoteWorkspaceRunReference {
   if (!authority.location) throw new Error("remote_workspace_location_missing");
-  return { schema: "paperclip.remote-workspace-run.v1", workspaceId, epoch: authority.epoch,
+  return { schema: "orchestrator.remote-workspace-run.v1", workspaceId, epoch: authority.epoch,
     leaseId: authority.location.leaseId, providerLeaseId: authority.location.providerLeaseId,
     remoteCwd: authority.location.remoteCwd, state, snapshotId: authority.snapshotId };
 }
@@ -203,7 +203,7 @@ export async function reserveRemoteWorkspace(input: {
       const [shared] = await tx.select({ id: executionWorkspaces.id }).from(executionWorkspaces).where(and(
         eq(executionWorkspaces.companyId, input.companyId), eq(executionWorkspaces.projectWorkspaceId, input.projectWorkspaceId),
         eq(executionWorkspaces.mode, "shared_workspace"), eq(executionWorkspaces.status, "active"),
-        sql`${executionWorkspaces.metadata}->'remoteWorkspace'->>'schema' = 'paperclip.remote-workspace.v1'`,
+        sql`${executionWorkspaces.metadata}->'remoteWorkspace'->>'schema' = 'orchestrator.remote-workspace.v1'`,
       )).limit(1);
       selected = shared?.id ?? null;
       selectedSharedSource = selected !== null;
@@ -261,7 +261,7 @@ export async function reserveRemoteWorkspace(input: {
       return saved!;
     }
     const id = input.fresh?.attemptId ?? randomUUID();
-    const initial: RemoteWorkspaceAuthority = { schema: "paperclip.remote-workspace.v1", epoch: 1,
+    const initial: RemoteWorkspaceAuthority = { schema: "orchestrator.remote-workspace.v1", epoch: 1,
       snapshotId: null, source, location: null, writerRunId: input.runId, dirty: false };
     const [workspace] = await tx.insert(executionWorkspaces).values({ id, companyId: input.companyId, sourceIssueId: input.issueId,
       projectId: input.projectId, projectWorkspaceId: input.projectWorkspaceId, mode: input.mode ?? "isolated_workspace",
@@ -361,7 +361,7 @@ function publishedWorkspaceDirectory(workspace: Workspace & Pick<typeof executio
   if (!publishedRoot) return null;
   const directory = path.posix.basename(publishedRoot);
   const suffix = directory.slice(workspace.id.length);
-  if (!path.posix.isAbsolute(publishedRoot) || path.posix.basename(path.posix.dirname(publishedRoot)) !== ".paperclip-workspaces"
+  if (!path.posix.isAbsolute(publishedRoot) || path.posix.basename(path.posix.dirname(publishedRoot)) !== ".orchestrator-workspaces"
     || !directory.startsWith(workspace.id) || (suffix !== "" && !/^-[1-9][0-9]*-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(suffix))) {
     throw new Error("remote_workspace_published_path_invalid");
   }
@@ -424,7 +424,7 @@ export async function prepareRemoteWorkspace(input: {
   const migration = input.workspace.metadata?.nativeWorkspaceMigration
     ? await readNativeWorkspaceMigration(input.db, input.workspace) : null;
   if (migration && migration.remoteCwd !== target.remoteCwd) throw new Error("native_workspace_migration_target_changed");
-  const remoteRoot = sameAllocation ? initial.location!.remoteCwd : migration?.remoteCwd ?? path.posix.join(target.remoteCwd, ".paperclip-workspaces",
+  const remoteRoot = sameAllocation ? initial.location!.remoteCwd : migration?.remoteCwd ?? path.posix.join(target.remoteCwd, ".orchestrator-workspaces",
     publishedWorkspaceDirectory(input.workspace, initial) ?? `${input.workspace.id}-${initial.epoch}-${input.lease.id}`);
   const preparationIdentity = createHash("sha256").update(JSON.stringify([input.workspace.companyId, input.workspace.id,
     input.runId, initial.epoch, input.lease.id, input.lease.providerLeaseId, remoteRoot, initial.source])).digest("hex");
@@ -532,7 +532,7 @@ export async function prepareRemoteWorkspace(input: {
           ...await attachPreservedRemoteWorkspaceSnapshots({ ...scope, runId: input.runId, workspaceId: input.workspace.id }),
         ];
         for (const item of recovered) {
-          const relative = `.paperclip-recovered/${item.operationId}`;
+          const relative = `.orchestrator-recovered/${item.operationId}`;
           await input.assertOwned?.();
           const provenance = await readFile(path.join(item.path, "provenance.json"), "utf8");
           const exists = await hasRemoteRecoveryAttachment({ target, remoteCwd: remoteRoot, operationId: item.operationId,

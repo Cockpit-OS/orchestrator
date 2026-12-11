@@ -50,7 +50,7 @@ describe("upgrade readiness", () => {
   });
 });
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_UPGRADE_READINESS_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_UPGRADE_READINESS_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 const postgresTests = support.supported ? describe : describe.skip;
 if (!support.supported) console.warn(`Upgrade readiness SQL tests unavailable: ${support.reason}`);
@@ -61,7 +61,7 @@ postgresTests("upgrade readiness persisted execution evidence", () => {
       await applyPendingMigrations(externalUrl);
       database = { connectionString: externalUrl, cleanup: async () => {} };
     } else database = await startEmbeddedPostgresTestDatabase("orchestrator-upgrade-readiness-");
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "a".repeat(64));
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "a".repeat(64));
     db = createDb(database.connectionString);
   }, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS);
   afterAll(async () => { await db?.$client.end(); await database?.cleanup(); vi.unstubAllEnvs(); });
@@ -145,7 +145,7 @@ postgresTests("upgrade readiness persisted execution evidence", () => {
     await db.insert(companies).values({ id: companyId, name: "Upgrade", issuePrefix: `U${companyId.slice(0, 6)}` });
     await db.insert(agents).values({ id: agentId, companyId, name: "Upgrade", role: "engineer", adapterType: "paperclip_runner" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Synthetic upgrade", status: "in_progress", assigneeAgentId: agentId });
-    const workspace = { schema: "paperclip.native-workspace-sync/v1", state: "prepared",
+    const workspace = { schema: "orchestrator.native-workspace-sync/v1", state: "prepared",
       descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), workspaceId: randomUUID(),
       leaseId: randomUUID(), providerLeaseId: "synthetic-sandbox", remoteCwd: "/workspace" };
     const execution = { runnerProfileJson: { nativeWorkspaceSync: workspace }, runtimeMode: "native", runnerInstanceId: randomUUID(), nativeSessionId: randomUUID(), processPid: process.pid, processStartedAt: new Date() };
@@ -207,7 +207,7 @@ postgresTests("upgrade readiness persisted execution evidence", () => {
       await db.update(nativeRunFinalizations).set({ ...lease, failureCode: null }).where(eq(nativeRunFinalizations.runId, runId));
     }
     // Remote-authoritative runs retain their logical workspace identity without a host sync record.
-    const remoteWorkspace = { schema: "paperclip.remote-workspace-run.v1", workspaceId: workspace.workspaceId,
+    const remoteWorkspace = { schema: "orchestrator.remote-workspace-run.v1", workspaceId: workspace.workspaceId,
       leaseId: workspace.leaseId, providerLeaseId: workspace.providerLeaseId, remoteCwd: workspace.remoteCwd,
       epoch: 1, state: "prepared", snapshotId: null };
     const remoteProfile = { remoteWorkspace };

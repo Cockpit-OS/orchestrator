@@ -224,7 +224,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
         companyId,
         endpointId,
         principalId,
-        paperclipUserId: userId,
+        orchestratorUserId: userId,
         status: "linked",
       });
     await db
@@ -347,7 +347,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
       agentId,
       contextSnapshot: {
         ...context,
-        paperclipExternalChatExecutionBound: true,
+        orchestratorExternalChatExecutionBound: true,
       },
     });
     expect(wake).toMatchObject({
@@ -370,8 +370,8 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
       assigneeAgentId: agentId,
       contextSnapshot: {
         ...context,
-        paperclipHarnessCheckedOut: true,
-        paperclipExternalChatExecutionBound: true,
+        orchestratorHarnessCheckedOut: true,
+        orchestratorExternalChatExecutionBound: true,
       },
       reviewAttention: { state: "stalled", paths: [], reason: "Review path consumed" },
       existingWake: false,
@@ -393,8 +393,8 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
   it("reauthorizes a review recovery from its retained message batch without approving the task", async () => {
     const [before] = await db.select().from(issues).where(eq(issues.id, issueId));
     await withReviewRecovery(async (recovery) => {
-      expect(recovery).not.toHaveProperty("paperclipHarnessCheckedOut");
-      expect(recovery).not.toHaveProperty("paperclipExternalChatExecutionBound");
+      expect(recovery).not.toHaveProperty("orchestratorHarnessCheckedOut");
+      expect(recovery).not.toHaveProperty("orchestratorExternalChatExecutionBound");
       await expect(attest(recovery)).resolves.toBe(true);
       expect((await db.select().from(issues).where(eq(issues.id, issueId)))[0]).toEqual(before);
       expect((await db.select().from(issueThreadInteractions)
@@ -446,7 +446,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
       .where(eq(issues.id, issueId));
     try {
       await expect(
-        attest({ ...context, paperclipExternalChatExecutionBound: true }),
+        attest({ ...context, orchestratorExternalChatExecutionBound: true }),
       ).resolves.toBe(false);
     } finally {
       await db
@@ -461,7 +461,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
       attest({
         ...context,
         source: "chat:telegram",
-        paperclipExternalChatExecutionBound: true,
+        orchestratorExternalChatExecutionBound: true,
       }),
     ).resolves.toBe(false);
     await db
@@ -599,7 +599,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
   async function finalizingPredecessor() {
     const predecessorRunId = randomUUID(), contractId = randomUUID(), resultId = randomUUID(), assessmentId = randomUUID();
     await db.insert(completionContracts).values({ id: contractId, companyId, issueId, revision: ++predecessorContractRevision,
-      schemaVersion: "paperclip.completion-contract.v1", policyVersion: "test", risk: "standard",
+      schemaVersion: "orchestrator.completion-contract.v1", policyVersion: "test", risk: "standard",
       completionAuthority: "server_arbiter", incompleteCriteriaPolicy: "preserve_non_terminal",
       contractJson: {}, canonicalSha256: contractId, createdByActorType: "system", createdByActorId: "test" });
     await db.insert(heartbeatRuns).values({ id: predecessorRunId, companyId, agentId, status: "running",
@@ -701,7 +701,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
           try {
             return await authorize(...args);
           } catch (error) {
-            expect(error).toMatchObject({ message: "paperclip_runner_chat_attachment_binding_denied" });
+            expect(error).toMatchObject({ message: "orchestrator_runner_chat_attachment_binding_denied" });
             await db.update(chatDeliveries)
               .set({ state: "processed", processedAt: new Date() })
               .where(eq(chatDeliveries.id, deliveryId));
@@ -772,7 +772,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
       agentId,
       contextSnapshot: {
         ...context,
-        paperclipExternalChatExecutionBound: true,
+        orchestratorExternalChatExecutionBound: true,
       },
     });
     await db
@@ -780,7 +780,7 @@ describe.each(["slack", "discord"] as const)("reviewed %s execution binding", (p
       .set({
         contextSnapshot: {
           ...context,
-          paperclipExternalChatExecutionBound: true,
+          orchestratorExternalChatExecutionBound: true,
           paperclipWake: { ...wake, fallbackFetchNeeded: true },
         },
       })

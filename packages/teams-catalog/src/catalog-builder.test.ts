@@ -12,12 +12,12 @@ const tempDirs: string[] = [];
 const catalogSkills = [
   {
     id: "cockpit-orchestrator:bundled:software-development:github-pr-workflow",
-    key: "paperclipai/bundled/software-development/github-pr-workflow",
+    key: "cockpit-orchestrator/bundled/software-development/github-pr-workflow",
     slug: "github-pr-workflow",
   },
   {
-    id: "cockpit-orchestrator:bundled:paperclip-operations:task-planning",
-    key: "paperclipai/bundled/paperclip-operations/task-planning",
+    id: "cockpit-orchestrator:bundled:orchestrator-operations:task-planning",
+    key: "cockpit-orchestrator/bundled/orchestrator-operations/task-planning",
     slug: "task-planning",
   },
 ];
@@ -34,7 +34,7 @@ describe("teams catalog manifest", () => {
         "name: Product Engineering",
         "description: Product engineering team for implementation and review work.",
         "schema: agentcompanies/v1",
-        "key: paperclipai/bundled/software-development/product-engineering",
+        "key: cockpit-orchestrator/bundled/software-development/product-engineering",
         "manager: agents/cto/AGENTS.md",
         "recommendedForCompanyTypes:",
         "  - software",
@@ -85,7 +85,7 @@ describe("teams catalog manifest", () => {
     expect(result.manifest.teams).toHaveLength(1);
     expect(result.manifest.teams[0]).toMatchObject({
       id: "cockpit-orchestrator:bundled:software-development:product-engineering",
-      key: "paperclipai/bundled/software-development/product-engineering",
+      key: "cockpit-orchestrator/bundled/software-development/product-engineering",
       kind: "bundled",
       category: "software-development",
       slug: "product-engineering",
@@ -113,7 +113,7 @@ describe("teams catalog manifest", () => {
         type: "catalog",
         ref: "github-pr-workflow",
         resolved: true,
-        catalogSkillKey: "paperclipai/bundled/software-development/github-pr-workflow",
+        catalogSkillKey: "cockpit-orchestrator/bundled/software-development/github-pr-workflow",
         agentSlugs: ["cto"],
       }),
     ]);
@@ -132,7 +132,7 @@ describe("teams catalog manifest", () => {
       frontmatter: [
         "name: Duplicate",
         "schema: agentcompanies/v1",
-        "key: paperclipai/bundled/software-development/other",
+        "key: cockpit-orchestrator/bundled/software-development/other",
         "manager: agents/missing/AGENTS.md",
         "recommendedForCompanyTypes: software",
       ],
@@ -189,7 +189,7 @@ describe("teams catalog manifest", () => {
         expect.stringContaining("catalog/bundled/software-development/missing-team is missing TEAM.md"),
         expect.stringContaining("has invalid category"),
         expect.stringContaining("frontmatter must include description"),
-        expect.stringContaining("key must be paperclipai/bundled/Bad_Category/duplicate"),
+        expect.stringContaining("key must be cockpit-orchestrator/bundled/Bad_Category/duplicate"),
         expect.stringContaining("field recommendedForCompanyTypes must be an array of strings"),
         expect.stringContaining("manager must resolve to an AGENTS.md file"),
         expect.stringContaining("reportsTo references unknown agent slug"),

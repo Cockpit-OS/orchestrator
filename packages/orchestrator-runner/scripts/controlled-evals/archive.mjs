@@ -72,14 +72,14 @@ export async function packControlledAttempt({ manifest: value, attemptId, ...opt
       files[name] = { sizeBytes: bytes.length, sha256: sha256(bytes), base64: bytes.toString('base64') };
     }
   }
-  return { schema: 'paperclip.runner-eval.control-evidence/v1', manifest, manifestSha256, attemptId, files };
+  return { schema: 'orchestrator.runner-eval.control-evidence/v1', manifest, manifestSha256, attemptId, files };
 }
 
 export function decodeControlledEvidence(value, options) {
   fields(value, ['schema', 'manifest', 'manifestSha256', 'attemptId', 'files']);
   const { manifest, manifestSha256 } = validateManifest(value.manifest, Date.now(), { admission: false });
   const allocation = manifest.attempts.find(attempt => attempt.attemptId === value.attemptId);
-  if (value.schema !== 'paperclip.runner-eval.control-evidence/v1' || value.manifestSha256 !== manifestSha256 || !allocation) throw new Error('Controller archive identity mismatch');
+  if (value.schema !== 'orchestrator.runner-eval.control-evidence/v1' || value.manifestSha256 !== manifestSha256 || !allocation) throw new Error('Controller archive identity mismatch');
   fields(value.files, Object.keys(value.files ?? {}));
   const entries = Object.entries(value.files);
   if (entries.length > allocation.maxRequests + FILE_LIMITS.size) throw new Error('Too many controller evidence files');
@@ -169,7 +169,7 @@ export async function summarizeControlledEvidence(bundles, options) {
 
 function history(campaigns) {
   const sum = field => usd(campaigns.reduce((total, campaign) => total + units(campaign[field]), 0n));
-  return { schema: 'paperclip.runner-eval.control-history/v1', costStatus: campaigns.some(c => c.costStatus === 'incomplete') ? 'incomplete' : 'provisional',
+  return { schema: 'orchestrator.runner-eval.control-history/v1', costStatus: campaigns.some(c => c.costStatus === 'incomplete') ? 'incomplete' : 'provisional',
     ...(campaigns.length && campaigns.every(c => c.accountingReadiness === 'model_requests')
       ? { accountingReadiness: 'model_requests' } : {}),
     ...(campaigns.some(c => c.operatingReconciliation === 'pending') ? { operatingReconciliation: 'pending' } : {}),

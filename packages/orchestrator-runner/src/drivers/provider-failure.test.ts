@@ -11,7 +11,7 @@ describe("provider failure boundary", () => {
 
   it.each(["startup", "turn"] as const)("preserves Claude's nested ACP explanation during %s", phase => {
     const error = Object.assign(new Error("ACPX session ensure failed"), { cause: { acp } });
-    expect(acpxProviderFailure(error, "claude", phase)).toEqual({ schema: "paperclip.provider-failure.v1",
+    expect(acpxProviderFailure(error, "claude", phase)).toEqual({ schema: "orchestrator.provider-failure.v1",
       provider: "anthropic", phase, category: "rate_limit", message, httpStatus: 429, retryability: "unknown" });
     expect(JSON.stringify(acpxProviderFailure(error, "claude", phase))).not.toContain("private request body");
   });
@@ -35,9 +35,9 @@ describe("provider failure boundary", () => {
       { type: "error", error: { type: "rate_limit_error", message: "Usage limit reached." } }), "claude", "startup"))
       .toMatchObject({ category: "rate_limit", providerCode: "rate_limit_error", message: "Usage limit reached." });
     // ACP's reserved authentication-required code, as Pi and Claude raise it.
-    const auth = "Authentication required: Bind the configured OpenRouter API credential to this Paperclip runtime.";
+    const auth = "Authentication required: Bind the configured OpenRouter API credential to this Orchestrator runtime.";
     expect(acpxProviderFailure(rejected(-32000, auth, { authMethods: [{ id: "openrouter" }] }), "pi", "startup"))
-      .toEqual({ schema: "paperclip.provider-failure.v1", provider: "pi", phase: "startup", category: "authentication",
+      .toEqual({ schema: "orchestrator.provider-failure.v1", provider: "pi", phase: "startup", category: "authentication",
         message: auth, retryability: "requires_action" });
     for (const data of [{ details: "Query closed before response received" }, { errorKind: "server_error" }, { errorKind: "constructor" }]) {
       expect(acpxProviderFailure(rejected(-32603, "Internal error", data), "claude", "startup"))
@@ -114,7 +114,7 @@ describe("provider failure boundary", () => {
     const upstream = "Upstream error from Fireworks: Grammar processing took too much time.";
     const body = { code: 502, message: upstream, metadata: { error_type: "provider_unavailable" } };
     expect(openCodeProviderFailure({ name: "UnknownError", data: { message: JSON.stringify(body) } }, "openrouter"))
-      .toEqual({ schema: "paperclip.provider-failure.v1", provider: "openrouter", phase: "turn", category: "unknown",
+      .toEqual({ schema: "orchestrator.provider-failure.v1", provider: "openrouter", phase: "turn", category: "unknown",
         message: upstream, providerCode: "provider_unavailable", httpStatus: 502, retryability: "unknown" });
     // The wrapped `{ error: ... }` form, with OpenCode's own status code taking precedence.
     expect(openCodeProviderFailure({ name: "UnknownError", data: { statusCode: 503,

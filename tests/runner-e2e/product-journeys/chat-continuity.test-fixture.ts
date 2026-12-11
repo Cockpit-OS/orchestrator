@@ -19,8 +19,8 @@ export function chatContinuityFixture() {
     nativeIssueId: "chat", status: "succeeded", runtimeMode: "native", nativePhase: "committed",
     nativeSessionId: index === 3 ? "new-session" : "original-session", sessionIdBefore: null,
     contextSnapshot: { issueId: "chat", source: "issue.comment", wakeCommentId: board[index]!.id,
-      conversationSessionGeneration: index >= 2 ? 1 : 0, paperclipTaskMarkdown: index === 3 ? scenario.fresh : scenario.remember,
-      paperclipEnvironment: { id: scope.environmentId } },
+      conversationSessionGeneration: index >= 2 ? 1 : 0, orchestratorTaskMarkdown: index === 3 ? scenario.fresh : scenario.remember,
+      orchestratorEnvironment: { id: scope.environmentId } },
     runnerProfileJson: { nativeExecutionInput: { provider: { kind: scope.provider, model: scope.model } } },
     resultJson: { finalizationPhase: "committed", presentationDecision: { commentId: `reply-${index}` } } });
   const runs = [run(0), run(1), run(2), run(3)];

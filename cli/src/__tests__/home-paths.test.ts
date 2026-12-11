@@ -22,9 +22,9 @@ describe("home path resolution", () => {
       process.env.HOME = home;
       process.env.USERPROFILE = home;
       delete process.env.ORCHESTRATOR_HOME;
-      delete process.env.PAPERCLIP_HOME;
+      delete process.env.ORCHESTRATOR_HOME;
       delete process.env.ORCHESTRATOR_INSTANCE_ID;
-      delete process.env.PAPERCLIP_INSTANCE_ID;
+      delete process.env.ORCHESTRATOR_INSTANCE_ID;
 
       const paths = describeLocalInstancePaths();
       expect(paths.homeDir).toBe(path.resolve(home, ".orchestrator"));
@@ -42,8 +42,8 @@ describe("home path resolution", () => {
 
   it("prefers Orchestrator settings and accepts the previous environment names", () => {
     delete process.env.ORCHESTRATOR_HOME;
-    process.env.PAPERCLIP_HOME = "~/paperclip-home";
-    expect(resolveOrchestratorHomeDir()).toBe(path.resolve(os.homedir(), "paperclip-home"));
+    process.env.ORCHESTRATOR_HOME = "~/orchestrator-home";
+    expect(resolveOrchestratorHomeDir()).toBe(path.resolve(os.homedir(), "orchestrator-home"));
     process.env.ORCHESTRATOR_HOME = "~/orchestrator-home";
     expect(resolveOrchestratorHomeDir()).toBe(path.resolve(os.homedir(), "orchestrator-home"));
     expect(resolveOrchestratorInstanceId("dev_1")).toBe("dev_1");

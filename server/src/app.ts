@@ -382,7 +382,7 @@ export async function createApp(
       req: ExpressRequest,
     ) => Promise<BetterAuthSessionResult | null>;
     /**
-     * `plugins.autoInstall` from the managed config (PAPERCLIP_MANAGED_CONFIG).
+     * `plugins.autoInstall` from the managed config (ORCHESTRATOR_MANAGED_CONFIG).
      * `null`/absent ⇒ self-hosted: only the built-in kubernetes bundle is
      * ensured, exactly as before. A managed list is resolved against the
      * bundled catalog fail-to-start (see services/bundled-plugins.ts).
@@ -395,7 +395,7 @@ export async function createApp(
   const app = express();
   app.use(databaseOperationMiddleware);
   app.use(idleAdmissionMiddleware);
-  app.locals.paperclipDb = db;
+  app.locals.orchestratorDb = db;
   const isWarmStandby = opts.cloudWarmStandby ?? (() => false);
   const health = healthRoutes(db, {
     deploymentMode: opts.deploymentMode,
@@ -746,8 +746,8 @@ export async function createApp(
     }),
   );
   const trustedLocalStdioRuntimeHost =
-    process.env.PAPERCLIP_TRUSTED_MCP_RUNTIME_HOST ??
-    process.env.PAPERCLIP_TOOL_RUNTIME_TRUSTED_HOST ??
+    process.env.ORCHESTRATOR_TRUSTED_MCP_RUNTIME_HOST ??
+    process.env.ORCHESTRATOR_TOOL_RUNTIME_TRUSTED_HOST ??
     null;
   api.use(costRoutes(db, { pluginWorkerManager: workerManager }));
   api.use(activityRoutes(db));
@@ -1075,7 +1075,7 @@ export async function createApp(
   // installed bundle only records the `ready` status and does not spawn a
   // worker (see activateReadyPlugin in services/plugin-lifecycle.ts).
   //
-  // Managed instances (`plugins.autoInstall` from PAPERCLIP_MANAGED_CONFIG)
+  // Managed instances (`plugins.autoInstall` from ORCHESTRATOR_MANAGED_CONFIG)
   // drive the key list from the control plane; self-hosted instances keep
   // the pre-existing behavior of ensuring only the kubernetes bundle.
   //
@@ -1153,7 +1153,7 @@ export async function createApp(
     });
     return appServicesShutdown;
   };
-  app.locals.paperclipShutdown = shutdownAppServices;
+  app.locals.orchestratorShutdown = shutdownAppServices;
 
   // The `exit` event is synchronous. It cannot await the teardown, so it runs
   // the best-effort cleanup and drops the returned promise. The orderly signal

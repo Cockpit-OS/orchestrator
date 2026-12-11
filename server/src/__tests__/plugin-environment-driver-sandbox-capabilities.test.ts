@@ -15,7 +15,7 @@ vi.mock("../services/plugin-registry.js", () => ({
 }));
 
 const PLUGIN_ID = "plugin-capability";
-const PLUGIN_KEY = "paperclip.capability-sandbox-provider";
+const PLUGIN_KEY = "orchestrator.capability-sandbox-provider";
 
 const manifest: OrchestratorPluginManifestV1 = {
   id: PLUGIN_KEY,
@@ -23,7 +23,7 @@ const manifest: OrchestratorPluginManifestV1 = {
   version: "1.0.0",
   displayName: "Capability Sandbox Provider",
   description: "Sandbox provider that declares fine-grained capabilities.",
-  author: "Paperclip",
+  author: "Orchestrator",
   categories: ["automation"],
   capabilities: ["environment.drivers.register"],
   entrypoints: { worker: "dist/worker.js" },

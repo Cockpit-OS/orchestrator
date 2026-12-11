@@ -50,13 +50,13 @@ function retentionReads(insideTransaction: () => boolean) {
 describe("workProductService", () => {
   it("extracts runner totals and enriches work-product metadata", () => {
     const summary = workProductDiffSummaryFromEventPayload({
-      schema: "paperclip.workspace.diff.v1",
+      schema: "orchestrator.workspace.diff.v1",
       totals: { files: 3, additions: 17, deletions: 5 },
     });
 
     expect(summary).toEqual({ changedFiles: 3, additions: 17, deletions: 5 });
-    expect(enrichWorkProductMetadataWithDiff({ repo: "paperclipai/paperclip" }, summary)).toEqual({
-      repo: "paperclipai/paperclip",
+    expect(enrichWorkProductMetadataWithDiff({ repo: "Cockpit-OS/orchestrator" }, summary)).toEqual({
+      repo: "Cockpit-OS/orchestrator",
       changedFiles: 3,
       additions: 17,
       deletions: 5,
@@ -83,7 +83,7 @@ describe("workProductService", () => {
       companyId: "company-1",
       url: "https://github.com/paperclipai/paperclip/pull/42",
       metadata: {
-        repo: "paperclipai/paperclip",
+        repo: "Cockpit-OS/orchestrator",
         number: 42,
         additions: 17,
         deletions: 5,
@@ -109,7 +109,7 @@ describe("workProductService", () => {
     expect(resolve).toHaveBeenCalledWith("company-1", {
       host: "github.com",
       owner: "cockpit-orchestrator",
-      repo: "paperclip",
+      repo: "orchestrator",
       number: 42,
     });
     expect(refreshed?.metadata).toMatchObject({
@@ -157,7 +157,7 @@ describe("workProductService", () => {
     expect(resolveCommitDetails).toHaveBeenCalledWith("company-1", {
       host: "github.com",
       owner: "cockpit-orchestrator",
-      repo: "paperclip",
+      repo: "orchestrator",
       sha: "9c12ae7b41e5",
     });
   });

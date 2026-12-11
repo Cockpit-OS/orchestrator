@@ -41,7 +41,7 @@ does not recover provider state that was already lost before enrollment.
 For an already-failed run, a valid legacy controller can lack proof of the
 original Runner artifact after its old bootstrap tickets were pruned. The
 migration preserves those exact controller and supervisor bytes as an encrypted
-`paperclip.legacy-controller-archive.v1` object through the same backup ledger.
+`orchestrator.legacy-controller-archive.v1` object through the same backup ledger.
 Its scope is the hash of its manifest and is separate from the provider session
 scope. Publication requires a terminal-failure coordinator with no live owner.
 The archive does not become an executable Runner checkpoint. Task pointers,
@@ -94,7 +94,7 @@ including governed-wait failures and warm-session refusals. No provider history
 is reconstructed or declared recovered.
 
 The same original-volume maintenance owner has a separate `web_evidence` mode.
-It stores a `paperclip.native-harness-web-evidence.v1` receipt. This mode proves
+It stores a `orchestrator.native-harness-web-evidence.v1` receipt. This mode proves
 that the web server's retained files have durable byte coverage. It does not
 require an external VM's termination receipt and does not settle that VM's
 recovery obligation. It requires the same settled web controller, finalizer,
@@ -228,7 +228,7 @@ invalid but non-null checkpoints, and future checkpoint barriers retain their
 existing selection rules. Stored run payloads and history reads stay complete.
 Run the synthetic PostgreSQL comparison with a pinned pre-change revision:
 `pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-native-session-resume-reads.ts --baseline-ref=<commit>`.
-An optional `PAPERCLIP_SESSION_RESUME_BENCHMARK_DATABASE_URL` must name a dedicated
+An optional `ORCHESTRATOR_SESSION_RESUME_BENCHMARK_DATABASE_URL` must name a dedicated
 test database ending in `_test`; otherwise the harness starts disposable PostgreSQL.
 
 Agent request authentication uses a compact run-identity read. It omits saved
@@ -540,12 +540,12 @@ pnpm dev
 
 That's it. On first start the server:
 
-1. Creates a `~/.paperclip/instances/default/db/` directory for storage
-2. Ensures the `paperclip` database exists
+1. Creates a `~/.orchestrator/instances/default/db/` directory for storage
+2. Ensures the `orchestrator` database exists
 3. Runs migrations automatically for empty databases
 4. Starts serving requests
 
-Data persists across restarts in `~/.paperclip/instances/default/db/`. To reset local dev data, delete that directory.
+Data persists across restarts in `~/.orchestrator/instances/default/db/`. To reset local dev data, delete that directory.
 
 Subscription reporting adds `ai_subscriptions` (company-scoped account identity),
 `ai_subscription_prices` (immutable price revisions), and
@@ -580,7 +580,7 @@ Future issue, comment, and document writes sync references automatically without
 
 This mode is ideal for local development and one-command installs.
 
-Docker note: the Docker quickstart image also uses embedded PostgreSQL by default. Persist `/paperclip` to keep DB state across container restarts (see `doc/DOCKER.md`).
+Docker note: the Docker quickstart image also uses embedded PostgreSQL by default. Persist `/orchestrator` to keep DB state across container restarts (see `doc/DOCKER.md`).
 
 ## 2. Local PostgreSQL (Docker)
 
@@ -595,13 +595,13 @@ This starts PostgreSQL 17 on `localhost:5432`. Then set the connection string:
 ```sh
 cp .env.example .env
 # .env already contains:
-# DATABASE_URL=postgres://paperclip:paperclip@localhost:5432/paperclip
+# DATABASE_URL=postgres://orchestrator:orchestrator@localhost:5432/orchestrator
 ```
 
 Run migrations:
 
 ```sh
-DATABASE_URL=postgres://paperclip:paperclip@localhost:5432/paperclip \
+DATABASE_URL=postgres://orchestrator:orchestrator@localhost:5432/orchestrator \
   pnpm db:migrate
 ```
 
@@ -664,7 +664,7 @@ DATABASE_POOL_MAX=25                 # connection pool size; default: 10
 DATABASE_IDLE_TIMEOUT_SECONDS=60     # close idle pooled connections; default: 60 (0 = keep open)
 DATABASE_CONNECT_TIMEOUT_SECONDS=10  # default: 30
 DATABASE_MAX_LIFETIME_SECONDS=1800   # recycle a pooled connection after this long; default: 30-60 min (random)
-DATABASE_APPLICATION_NAME=paperclip  # application_name in pg_stat_activity; default: paperclip
+DATABASE_APPLICATION_NAME=orchestrator  # application_name in pg_stat_activity; default: orchestrator
 ```
 
 An explicit `DATABASE_PREPARED_STATEMENTS=true` enables named prepared statements
@@ -677,7 +677,7 @@ SQL uses the driver default. With `false`, preparation stays disabled.
 
 ### Bounded response diagnostics
 
-`PAPERCLIP_DB_RESPONSE_CAPTURE_WINDOW=<start>/<end>` enables one explicit UTC
+`ORCHESTRATOR_DB_RESPONSE_CAPTURE_WINDOW=<start>/<end>` enables one explicit UTC
 window. Both timestamps use ISO format ending in `Z`. The window lasts at most
 60 seconds and starts within 30 minutes. Unset, invalid, and expired windows
 leave database construction unchanged. An expired window stays inactive after a
@@ -748,8 +748,8 @@ stack capture, grouping and bounded sizing add measurement overhead. More caller
 groups still share the existing group, page and output-rate caps. This diagnostic
 is not a production performance improvement.
 
-Look for `paperclip.db_response_capture.entry.v2` and
-`paperclip.db_response_capture.summary.v2` in the process logs. Version 2 uses
+Look for `orchestrator.db_response_capture.entry.v2` and
+`orchestrator.db_response_capture.summary.v2` in the process logs. Version 2 uses
 sampled, bounded primitive-value sizing; do not interpret it as the version 1
 all-result byte estimate. A log provider
 can store `event` as a structured field instead of message text. Filter by that
@@ -765,7 +765,7 @@ Fetch a complete capture as follows:
    from zero through `groupPages - 1`, filtering on the entry event, `captureId`,
    and `groupPage`. Request at least `groupPageSize` matching records per page.
    A structured query can use
-   `@event:paperclip.db_response_capture.entry.v2 AND @captureId:<id> AND @groupPage:0`.
+   `@event:orchestrator.db_response_capture.entry.v2 AND @captureId:<id> AND @groupPage:0`.
 3. If the provider's record limit is smaller than a page, fetch each
    `groupIndex` separately with the same capture ID. Each index matches one
    entry. Do not split by timestamp: entries can share a timestamp.
@@ -1058,7 +1058,7 @@ The database mode is controlled by `DATABASE_URL`:
 
 | `DATABASE_URL` | Mode |
 |---|---|
-| Not set | Embedded PostgreSQL (`~/.paperclip/instances/default/db/`) |
+| Not set | Embedded PostgreSQL (`~/.orchestrator/instances/default/db/`) |
 | `postgres://...localhost...` | Local Docker PostgreSQL |
 | `postgres://...supabase.com...` | Hosted Supabase |
 
@@ -1116,7 +1116,7 @@ records commit together. Discovery and new-agent admission read the database
 at their asynchronous operation boundaries; no polling or mutable settings cache
 is used. Disabled adapters remain available to existing agents.
 
-`PAPERCLIP_ADAPTERS` and `PAPERCLIP_ADAPTERS_FILE` declare the effective operator
+`ORCHESTRATOR_ADAPTERS` and `ORCHESTRATOR_ADAPTERS_FILE` declare the effective operator
 adapter list. The declaration is parsed once for a process configuration and
 validated at startup. It does not rewrite stored preferences. A conflicting
 adapter toggle returns 403. Removing the declaration restores saved choices.
@@ -1134,7 +1134,7 @@ larger than 64 KiB, malformed input, and read failures. An existing durable row
 wins over every stale file. Ordinary Cloud reads do not read a legacy file.
 
 The focused PostgreSQL suite can use an owned disposable PostgreSQL database via
-`PAPERCLIP_ADAPTER_SETTINGS_TEST_DATABASE_URL` when embedded PostgreSQL is
+`ORCHESTRATOR_ADAPTER_SETTINGS_TEST_DATABASE_URL` when embedded PostgreSQL is
 unavailable. It applies migrations and inserts test data, so never point this
 variable at an existing application database.
 
@@ -1173,7 +1173,7 @@ constructing URL-dependent runtime services on every boot.
 
 ### Unclaimed Cloud warm standby
 
-`PAPERCLIP_CLOUD_WARM_STANDBY=1` is an opt-in control-plane marker for an
+`ORCHESTRATOR_CLOUD_WARM_STANDBY=1` is an opt-in control-plane marker for an
 unclaimed warm application. It requires Cloud configuration, a stack identity,
 and runtime identity verification keys. After restoring the durable identity,
 startup checks once for company data. Existing companies or a persisted claim
@@ -1325,7 +1325,7 @@ candidate object keys before I/O so a lost reply can be reconciled and abandoned
 objects can be reclaimed. Object existence alone is not a committed save.
 
 `execution_workspaces.metadata.remoteWorkspace`, schema
-`paperclip.remote-workspace.v1`, holds the source, epoch, committed snapshot ID,
+`orchestrator.remote-workspace.v1`, holds the source, epoch, committed snapshot ID,
 remote allocation/path, writer run, and dirty flag. Paths in this record belong
 to the remote allocation. Save publication checks the current writer/epoch and
 atomically commits the ledger row, authority pointer, and operation receipt.
@@ -1424,7 +1424,7 @@ The plugin runtime tracks plugin-owned database namespaces and migrations in `pl
 Orchestrator supports automatic and manual logical database backups. These dumps include
 non-system database schemas such as `public`, the Drizzle migration journal, and
 plugin-owned database schemas. See `doc/DEVELOPING.md` for the current
-`paperclipai db:backup` / `pnpm db:backup` commands and backup retention
+`cockpit-orchestrator db:backup` / `pnpm db:backup` commands and backup retention
 configuration.
 
 Database backups do not include non-database instance files such as local-disk
@@ -1455,8 +1455,8 @@ Secret-aware env bindings are supported by agents, projects, and routines. Routi
 For local/default installs, the active provider is `local_encrypted`:
 
 - Secret material is encrypted at rest with a local master key.
-- Default key file: `~/.paperclip/instances/default/secrets/master.key` (auto-created if missing).
-- CLI config location: `~/.paperclip/instances/default/config.json` under `secrets.localEncrypted.keyFilePath`.
+- Default key file: `~/.orchestrator/instances/default/secrets/master.key` (auto-created if missing).
+- CLI config location: `~/.orchestrator/instances/default/config.json` under `secrets.localEncrypted.keyFilePath`.
 - Backup/restore requires both the database metadata and the local master key file; either artifact alone is insufficient.
 - The server best-effort enforces `0600` key file permissions and provider health reports permission warnings.
 - User-scoped values use the same local encrypted provider path. Database
@@ -1466,25 +1466,25 @@ For local/default installs, the active provider is `local_encrypted`:
 
 Optional overrides:
 
-- `PAPERCLIP_SECRETS_MASTER_KEY` (32-byte key as base64, hex, or raw 32-char string)
-- `PAPERCLIP_SECRETS_MASTER_KEY_FILE` (custom key file path)
+- `ORCHESTRATOR_SECRETS_MASTER_KEY` (32-byte key as base64, hex, or raw 32-char string)
+- `ORCHESTRATOR_SECRETS_MASTER_KEY_FILE` (custom key file path)
 
 Strict mode to block new inline sensitive env values:
 
 ```sh
-PAPERCLIP_SECRETS_STRICT_MODE=true
+ORCHESTRATOR_SECRETS_STRICT_MODE=true
 ```
 
 You can set strict mode and provider defaults via:
 
 ```sh
-pnpm paperclipai configure --section secrets
+pnpm cockpit-orchestrator configure --section secrets
 ```
 
 Inline secret migration command:
 
 ```sh
-npx paperclipai secrets migrate-inline-env --company-id <company-id> --apply
+npx cockpit-orchestrator secrets migrate-inline-env --company-id <company-id> --apply
 
 # direct database maintenance fallback
 pnpm secrets:migrate-inline-env --apply
@@ -1970,7 +1970,7 @@ pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-github-
 
 It uses disposable embedded PostgreSQL by default. A disposable local database
 named `review_wait_benchmark...` can be supplied through
-`PAPERCLIP_TEST_DATABASE_URL` to compare another PostgreSQL major version.
+`ORCHESTRATOR_TEST_DATABASE_URL` to compare another PostgreSQL major version.
 DataRow bytes exclude response metadata and transport overhead.
 
 

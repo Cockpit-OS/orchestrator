@@ -90,7 +90,7 @@ Useful commands:
 ```bash
 git tag --list 'v*' --sort=-version:refname | head -1
 git log --oneline --no-merges
-npm view paperclipai@canary version
+npm view cockpit-orchestrator@canary version
 ```
 
 ## Step 2 — Draft the Stable Changelog
@@ -137,7 +137,7 @@ Confirm:
 Useful checks:
 
 ```bash
-npm view paperclipai@canary version
+npm view cockpit-orchestrator@canary version
 git tag --list 'canary/v*' --sort=-version:refname | head -5
 ```
 
@@ -146,13 +146,13 @@ git tag --list 'canary/v*' --sort=-version:refname | head -5
 Run:
 
 ```bash
-PAPERCLIPAI_VERSION=canary ./scripts/docker-onboard-smoke.sh
+COCKPIT_ORCHESTRATOR_VERSION=canary ./scripts/docker-onboard-smoke.sh
 ```
 
 Useful isolated variant:
 
 ```bash
-HOST_PORT=3232 DATA_DIR=./data/release-smoke-canary PAPERCLIPAI_VERSION=canary ./scripts/docker-onboard-smoke.sh
+HOST_PORT=3232 DATA_DIR=./data/release-smoke-canary COCKPIT_ORCHESTRATOR_VERSION=canary ./scripts/docker-onboard-smoke.sh
 ```
 
 Confirm:
@@ -223,8 +223,8 @@ deterministic case tree. This is part of the release dogfood path, not an
 optional artifact. If the API returns `403 Cases are disabled`, stop and report
 that the operator must enable `experimental.enableCases`.
 
-Use the current release issue's `PAPERCLIP_COMPANY_ID`, `PAPERCLIP_API_URL`,
-`PAPERCLIP_API_KEY`, and `PAPERCLIP_RUN_ID`. Include `X-Paperclip-Run-Id` on
+Use the current release issue's `ORCHESTRATOR_COMPANY_ID`, `ORCHESTRATOR_API_URL`,
+`ORCHESTRATOR_API_KEY`, and `ORCHESTRATOR_RUN_ID`. Include `X-Orchestrator-Run-Id` on
 all writes so the case activity feed can attribute the run back to the issue.
 
 Create or upsert the parent `release` case first:
@@ -233,9 +233,9 @@ Create or upsert the parent `release` case first:
 POST /api/companies/:companyId/cases
 {
   "caseType": "release",
-  "key": "paperclip-release:vYYYY.MDD.P",
-  "title": "Paperclip vYYYY.MDD.P release",
-  "summary": "Stable release content package for Paperclip vYYYY.MDD.P.",
+  "key": "orchestrator-release:vYYYY.MDD.P",
+  "title": "Orchestrator vYYYY.MDD.P release",
+  "summary": "Stable release content package for Orchestrator vYYYY.MDD.P.",
   "status": "in_progress",
   "fields": {
     "schema_version": 1,
@@ -268,9 +268,9 @@ Write the parent body document immediately after the upsert:
 ```http
 PUT /api/cases/:releaseCaseId/documents/body
 {
-  "title": "Paperclip vYYYY.MDD.P release body",
+  "title": "Orchestrator vYYYY.MDD.P release body",
   "format": "markdown",
-  "body": "# Paperclip vYYYY.MDD.P\n\nRelease summary and links...",
+  "body": "# Orchestrator vYYYY.MDD.P\n\nRelease summary and links...",
   "changeSummary": "Initial release case body"
 }
 ```
@@ -278,9 +278,9 @@ PUT /api/cases/:releaseCaseId/documents/body
 Then create or upsert these child cases with `parentCaseId` set to the release
 case id:
 
-- `blog_post`, key `paperclip-release:vYYYY.MDD.P:blog-post`, status
+- `blog_post`, key `orchestrator-release:vYYYY.MDD.P:blog-post`, status
   `in_progress`, body document key `body`
-- `tweet_storm`, key `paperclip-release:vYYYY.MDD.P:tweet-storm`, status
+- `tweet_storm`, key `orchestrator-release:vYYYY.MDD.P:tweet-storm`, status
   `in_progress`, body document key `body`
 
 Use deterministic keys exactly so rerunning the release-content flow upserts the

@@ -10,7 +10,7 @@ import {
   resolveOrchestratorConfigPathForInstance,
   resolveOrchestratorHomeDir,
   resolveOrchestratorInstanceId,
-  resolveOrchestratorInstanceRoot as resolveSharedPaperclipInstanceRoot,
+  resolveOrchestratorInstanceRoot as resolveSharedOrchestratorInstanceRoot,
 } from "@cockpit-orchestrator/shared/home-paths";
 
 export {
@@ -21,7 +21,7 @@ export {
 };
 
 export function resolveOrchestratorInstanceRoot(instanceId?: string): string {
-  return resolveSharedPaperclipInstanceRoot({ instanceId });
+  return resolveSharedOrchestratorInstanceRoot({ instanceId });
 }
 
 export function resolveDefaultConfigPath(instanceId?: string): string {

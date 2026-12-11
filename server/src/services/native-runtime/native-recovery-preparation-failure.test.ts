@@ -10,7 +10,7 @@ import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external
 import { admitExplicitNativeContinuation } from "../explicit-native-continuation.js";
 import { settleFailedNativeRecoveryPreparation } from "./native-recovery-preparation-failure.js";
 
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_RECOVERY_PREPARATION_TEST_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_NATIVE_RECOVERY_PREPARATION_TEST_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 
 /** RC-58: a failed re-preparation after a restart must leave a working Retry. */

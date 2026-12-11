@@ -84,7 +84,7 @@ export async function promoteDeferredWorkIntents(tx: object, input: {
   ));
 }
 
-const DEFERRED_WAKE_CONTEXT_KEY = "_paperclipWakeContext";
+const DEFERRED_WAKE_CONTEXT_KEY = "_orchestratorWakeContext";
 
 /** SQL: the latest recorded `done` transition of the task was not made by a
  * person. A task a person closed (or with no recorded close) is never

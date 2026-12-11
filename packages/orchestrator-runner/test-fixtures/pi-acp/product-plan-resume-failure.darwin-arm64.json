@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.pi-product-plan-failure.v1",
+  "schema": "orchestrator.pi-product-plan-failure.v1",
   "attemptId": "pi-product-plan-02",
   "sourceRevision": "e35b11db21b8da8527fa0b6c6f5fe186bdced111",
   "packSourceRevision": "7ab463697037c9456a4ad2b83ea0e9c28b353f8a",
@@ -58,29 +58,29 @@
   "resumedToolResults": [
     {
       "executionId": "call_0",
-      "name": "paperclip_finish",
-      "namespace": "paperclip",
+      "name": "orchestrator_finish",
+      "namespace": "orchestrator",
       "transport": "mcp",
       "status": "failed",
-      "output": "{\"content\":[{\"type\":\"text\",\"text\":\"Paperclip tool request was rejected: completionClaim.criteria must contain exactly these criterion IDs, once each: [\\\"human_response\\\"]. Keep contractRevision \\\"2\\\" and correct the report without repeating completed work.\"}],\"details\":{}}",
+      "output": "{\"content\":[{\"type\":\"text\",\"text\":\"Orchestrator tool request was rejected: completionClaim.criteria must contain exactly these criterion IDs, once each: [\\\"human_response\\\"]. Keep contractRevision \\\"2\\\" and correct the report without repeating completed work.\"}],\"details\":{}}",
       "outputTruncated": false
     },
     {
       "executionId": "call_0",
-      "name": "paperclip_finish",
-      "namespace": "paperclip",
+      "name": "orchestrator_finish",
+      "namespace": "orchestrator",
       "transport": "mcp",
       "status": "failed",
-      "output": "{\"content\":[{\"type\":\"text\",\"text\":\"Paperclip tool request was rejected: Duplicate call identity conflict.\"}],\"details\":{}}",
+      "output": "{\"content\":[{\"type\":\"text\",\"text\":\"Orchestrator tool request was rejected: Duplicate call identity conflict.\"}],\"details\":{}}",
       "outputTruncated": false
     },
     {
       "executionId": "call_0",
       "name": "get_task_context",
-      "namespace": "paperclip",
+      "namespace": "orchestrator",
       "transport": "mcp",
       "status": "failed",
-      "output": "{\"content\":[{\"type\":\"text\",\"text\":\"Paperclip tool request was rejected: Duplicate call identity conflict.\"}],\"details\":{}}",
+      "output": "{\"content\":[{\"type\":\"text\",\"text\":\"Orchestrator tool request was rejected: Duplicate call identity conflict.\"}],\"details\":{}}",
       "outputTruncated": false
     }
   ],

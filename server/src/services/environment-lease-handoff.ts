@@ -24,7 +24,7 @@ export function preserveReusableLeaseHandoff(previous: Record<string, unknown> |
 }
 
 function handoffBinding(previous: Binding, current: Binding) {
-  return { schema: "paperclip.reusable-lease-handoff.v1",
+  return { schema: "orchestrator.reusable-lease-handoff.v1",
     previousLeaseId: previous.id, successorLeaseId: current.id,
     previousRunId: previous.heartbeatRunId, successorRunId: current.heartbeatRunId,
     companyId: current.companyId, environmentId: current.environmentId,

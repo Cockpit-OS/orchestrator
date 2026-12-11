@@ -59,8 +59,8 @@ import type {
   OrchestratorQuestionSet,
 } from "../../contracts/harness-driver.js";
 import {
-  PAPERCLIP_QUESTION_SET_SCHEMA,
-  PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2,
+  ORCHESTRATOR_QUESTION_SET_SCHEMA,
+  ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2,
   harnessRuntimeInputExpiredOutcome,
   harnessRuntimeRequestOutcome,
   parseHarnessRuntimeRequestResolution,
@@ -160,7 +160,7 @@ export function resolvePinnedOpenCodeCommand(
     throw new Error("OpenCode qualified platform dependency is missing");
   } catch (error) {
     throw new Error(
-      `Pinned OpenCode runtime unavailable: ${(error as Error).message}. Restore Paperclip's runtime dependencies.`,
+      `Pinned OpenCode runtime unavailable: ${(error as Error).message}. Restore Orchestrator's runtime dependencies.`,
       { cause: error },
     );
   }
@@ -363,7 +363,7 @@ export class OpenCodeServerDriver implements HarnessDriver {
         recovered: false,
         reason: redact(String(error), [
           this.#options.environment?.OPENROUTER_API_KEY,
-          this.#options.environment?.PAPERCLIP_AI_PROVIDER_KEY,
+          this.#options.environment?.ORCHESTRATOR_AI_PROVIDER_KEY,
         ]),
       };
     }
@@ -393,10 +393,10 @@ export class OpenCodeServerDriver implements HarnessDriver {
     await writeFile(join(root, "workspace"), `${cwd}\n`, { mode: 0o600 });
     await removeLegacyIsolatedHomes(root);
     const trace = await createProviderTraceFileSink({
-      path: this.#options.environment?.PAPERCLIP_PROVIDER_TRACE_PATH,
+      path: this.#options.environment?.ORCHESTRATOR_PROVIDER_TRACE_PATH,
       provider: "opencode",
       channel: "typescript_opencode_native",
-      maxBytes: this.#options.environment?.PAPERCLIP_PROVIDER_TRACE_MAX_BYTES,
+      maxBytes: this.#options.environment?.ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES,
     });
     let lastError: unknown = null;
     for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -429,7 +429,7 @@ export class OpenCodeServerDriver implements HarnessDriver {
         } else {
           const created = await api(fetcher, runtime, "/session", {
             method: "POST",
-            body: JSON.stringify({ title: `Paperclip ${input.runId}` }),
+            body: JSON.stringify({ title: `Orchestrator ${input.runId}` }),
           });
           providerSessionId = text(record(created).id);
           if (!providerSessionId)
@@ -444,7 +444,7 @@ export class OpenCodeServerDriver implements HarnessDriver {
           workingDirectory: cwd,
           runnerInstanceId:
             this.#options.runnerInstanceId ??
-            `paperclip-opencode-${input.runId}`,
+            `orchestrator-opencode-${input.runId}`,
           model: this.#options.model,
           taskEnvelope:
             this.#options.taskEnvelope ??
@@ -675,7 +675,7 @@ class OpenCodeHarnessSession implements HarnessSession {
           revision: contract.revision.trim(),
           criteria: contract.criterionIds.map((id) => ({
             id: id.trim(),
-            requirement: `Satisfy the Paperclip completion criterion ${id.trim()}.`,
+            requirement: `Satisfy the Orchestrator completion criterion ${id.trim()}.`,
           })),
         },
       };
@@ -772,14 +772,14 @@ class OpenCodeHarnessSession implements HarnessSession {
           // top level.  Older examples used a nested `model` object; 1.18
           // silently ignores that shape and falls back to the configured model,
           // which can turn `openrouter/deepseek/...` into a duplicated provider
-          // lookup. Keep Paperclip's persisted provider/model form, but adapt it
+          // lookup. Keep Orchestrator's persisted provider/model form, but adapt it
           // at this HTTP boundary.
           providerID,
           modelID,
           // Always select the empty default variant on an ordinary turn so a
           // previous disabled turn cannot change this turn's provider defaults.
           ...(providerID === "openrouter"
-            ? { variant: this.#turnReasoningMode === "disabled" ? "paperclip-no-reasoning" : "paperclip-default" }
+            ? { variant: this.#turnReasoningMode === "disabled" ? "orchestrator-no-reasoning" : "orchestrator-default" }
             : {}),
           // Keep question enabled in the isolated config. OpenCode 1.18.32
           // turns a prompt's deprecated `tools` map into replacement session
@@ -853,7 +853,7 @@ class OpenCodeHarnessSession implements HarnessSession {
     const opening = this.#turnHitOutputLimit(turnId)
       ? "Your previous response reached the output limit and was discarded as incomplete."
       : "Your response ended without a user-visible final answer or an accepted completion report.";
-    void this.#submitPrompt(`${opening} Continue this same request from the work already done. Give the user a concise final answer and submit paperclip_finish (or paperclip_block when blocked) with the current completion contract. Do not repeat completed actions.`)
+    void this.#submitPrompt(`${opening} Continue this same request from the work already done. Give the user a concise final answer and submit orchestrator_finish (or orchestrator_block when blocked) with the current completion contract. Do not repeat completed actions.`)
       .catch(() => this.#failEmptyResponse(turnId, "OpenCode could not request a final response after an empty completion."));
     return true;
   }
@@ -1074,7 +1074,7 @@ class OpenCodeHarnessSession implements HarnessSession {
 
   async transcript(): Promise<HarnessTranscriptSnapshot> {
     return {
-      schema: "paperclip-runner/harness-transcript/v1",
+      schema: "orchestrator-runner/harness-transcript/v1",
       complete: true,
       eventCount: this.#transcript.length,
       events: structuredClone(this.#transcript),
@@ -1440,7 +1440,7 @@ class OpenCodeHarnessSession implements HarnessSession {
       "runtime_request.created",
       {
         request: {
-          schema: PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2,
+          schema: ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2,
           requestKind: "runtime",
           requestId,
           type: "input",
@@ -1495,7 +1495,7 @@ class OpenCodeHarnessSession implements HarnessSession {
       "runtime_request.created",
       {
         request: {
-          schema: PAPERCLIP_RUNTIME_REQUEST_SCHEMA_V2,
+          schema: ORCHESTRATOR_RUNTIME_REQUEST_SCHEMA_V2,
           requestKind: "runtime",
           requestId,
           type: "permission",
@@ -1982,7 +1982,7 @@ class OpenCodeHarnessSession implements HarnessSession {
           "Aborted"
       ) {
         // OpenCode reports its normal /abort control path as session.error. That
-        // endpoint is also how Paperclip parks a provider turn after a durable
+        // endpoint is also how Orchestrator parks a provider turn after a durable
         // governed interaction is created, so presenting it as a provider
         // failure produces a false red error immediately above a healthy wait
         // card. Preserve the provider fact as a cancelled terminal event; the
@@ -2012,7 +2012,7 @@ class OpenCodeHarnessSession implements HarnessSession {
       this.#emit(
         "provider.notice.recorded",
         {
-          schema: "paperclip.provider.notice.v1",
+          schema: "orchestrator.provider.notice.v1",
           noticeId: `${turnId}:session-error`,
           severity: "error",
           category: "session_error",
@@ -2105,7 +2105,7 @@ class OpenCodeHarnessSession implements HarnessSession {
       if (files.length > 0) {
         const previous = this.#workspaceChangesByTurn.get(turnId);
         const payload = {
-          schema: "paperclip.workspace.diff.v1",
+          schema: "orchestrator.workspace.diff.v1",
           changeSetId: `${turnId}:workspace`,
           revision: Number(record(previous).revision ?? 0) + 1,
           source: "harness_reported",
@@ -2487,7 +2487,7 @@ async function startRuntime(input: {
   const taskEnvironment = configuredOpenCodeEnvironment(input.options.environment);
   const port = await reservePort();
   const password = randomBytes(32).toString("base64url");
-  const username = "paperclip";
+  const username = "orchestrator";
   const authHeader = `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`;
   const configHome = join(input.root, "config");
   const dataHome = join(input.root, "data");
@@ -2526,7 +2526,7 @@ async function startRuntime(input: {
   const assignedMcp = nativeMcpLaunchBinding(
     input.options.environment ?? process.env,
   );
-  const identityKey = input.options.environment?.PAPERCLIP_AGENT_PRIVATE_KEY;
+  const identityKey = input.options.environment?.ORCHESTRATOR_AGENT_PRIVATE_KEY;
   const identityValues = identityKey ? [identityKey, JSON.stringify(identityKey).slice(1, -1),
     ...identityKey.split(/\r?\n/).filter(line => line && !line.startsWith("-----"))] : [];
   const providerEnvironment = input.options.environment ?? process.env;
@@ -2539,7 +2539,7 @@ async function startRuntime(input: {
     bridge.secret,
     assignedMcp?.token,
     providerEnvironment.OPENROUTER_API_KEY,
-    providerEnvironment.PAPERCLIP_AI_PROVIDER_KEY,
+    providerEnvironment.ORCHESTRATOR_AI_PROVIDER_KEY,
   ].filter((value): value is string => Boolean(value));
   input.trace?.addSensitiveValues(sensitiveValues);
   const instructionRoot =
@@ -2557,8 +2557,8 @@ async function startRuntime(input: {
   const providerModelId = modelIdParts.join("/");
   const providerRoute = modelProvider === "openrouter"
     ? { baseUrl: "https://openrouter.ai/api/v1", key: providerEnvironment.OPENROUTER_API_KEY ?? "" }
-    : modelProvider === "paperclip" && input.options.environment?.PAPERCLIP_AI_PROVIDER_URL
-      ? { baseUrl: input.options.environment.PAPERCLIP_AI_PROVIDER_URL, key: input.options.environment.PAPERCLIP_AI_PROVIDER_KEY ?? "" }
+    : modelProvider === "orchestrator" && input.options.environment?.ORCHESTRATOR_AI_PROVIDER_URL
+      ? { baseUrl: input.options.environment.ORCHESTRATOR_AI_PROVIDER_URL, key: input.options.environment.ORCHESTRATOR_AI_PROVIDER_KEY ?? "" }
       : null;
   const providerProxy = providerRoute
     ? await startOpenCodeProviderProxy(providerRoute.baseUrl, providerRoute.key, providerModelId, providerEnvironment).catch(async error => {
@@ -2611,7 +2611,7 @@ async function startRuntime(input: {
           ...(modelProvider === "openrouter" ? { options: { headers: OPENROUTER_ATTRIBUTION_HEADERS } } : {}),
           ...(providerProxy ? {
             npm: "@ai-sdk/openai-compatible",
-            name: modelProvider === "openrouter" ? "OpenRouter" : "Paperclip connection",
+            name: modelProvider === "openrouter" ? "OpenRouter" : "Orchestrator connection",
             options: {
               ...(modelProvider === "openrouter" ? { headers: OPENROUTER_ATTRIBUTION_HEADERS } : {}),
               baseURL: providerProxy.baseURL,
@@ -2623,8 +2623,8 @@ async function startRuntime(input: {
               name: providerModelId,
               ...(modelProvider === "openrouter"
                 ? { variants: {
-                    "paperclip-default": {},
-                    "paperclip-no-reasoning": { reasoning: { enabled: false } },
+                    "orchestrator-default": {},
+                    "orchestrator-no-reasoning": { reasoning: { enabled: false } },
                   } }
                 : {}),
             },
@@ -2637,12 +2637,12 @@ async function startRuntime(input: {
       permission: {
         "*": input.options.permissionMode ?? "allow",
         question: "allow",
-        "paperclip_*": "allow",
-        "mcp__paperclip__*": "allow",
+        "orchestrator_*": "allow",
+        "mcp__orchestrator__*": "allow",
         external_directory: externalDirectories,
       },
       mcp: {
-        paperclip: {
+        orchestrator: {
           type: "remote",
           url: bridge.url,
           enabled: true,
@@ -2887,7 +2887,7 @@ export function normalizeOpenCodeQuestionSet(
     },
   );
   return parseOrchestratorQuestionSet({
-    schema: PAPERCLIP_QUESTION_SET_SCHEMA,
+    schema: ORCHESTRATOR_QUESTION_SET_SCHEMA,
     title: text(metadata.title, "OpenCode needs your input").slice(0, 1_000),
     ...(text(metadata.description)
       ? { description: text(metadata.description).slice(0, 4_000) }
@@ -3167,8 +3167,8 @@ function sanitizedEnvironment(
   overrides: Record<string, string>,
 ): NodeJS.ProcessEnv {
   const allowed = [
-    "PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT", "PAPERCLIP_RUNTIME_NOTIFICATION_HELPER",
-    "PAPERCLIP_AGENT_KEY_ID", "PAPERCLIP_AGENT_PUBLIC_KEY", "PAPERCLIP_AGENT_PRIVATE_KEY",
+    "ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT", "ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER",
+    "ORCHESTRATOR_AGENT_KEY_ID", "ORCHESTRATOR_AGENT_PUBLIC_KEY", "ORCHESTRATOR_AGENT_PRIVATE_KEY",
     "PATH",
     "LANG",
     "LC_ALL",
@@ -3190,7 +3190,7 @@ function sanitizedEnvironment(
 
 function sanitizedEnvironmentKeys(): string[] {
   return [
-    "PAPERCLIP_RUNTIME_NOTIFICATION_CONTEXT", "PAPERCLIP_RUNTIME_NOTIFICATION_HELPER",
+    "ORCHESTRATOR_RUNTIME_NOTIFICATION_CONTEXT", "ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER",
     "PATH",
     "LANG",
     "LC_ALL",

@@ -16,9 +16,9 @@ export function antigravityTurnFixture(second = false) {
     processPid: second ? 900002 : 900001, processGroupId: second ? 900002 : 900001, processStartedAt: second ? "2026-10-29T01:00:00.000Z" : "2026-10-29T00:00:00.000Z",
     runnerProfileJson: { backend: "acpx_runtime", nativeExecutionInput: { binding: { runId, companyId: "company", agentId: "agent", issueId: "task" },
       provider: { kind: "acpx", agent: "antigravity", model, profile: { commandDigest: profileDigest } } }, sessionCheckpoint: { providerIdentity } },
-    contextSnapshot: { aiConnection: { provider: "google", method: "subscription", connectionId: "connection" }, paperclipEnvironment: { id: "environment", driver: "local", leaseId: `lease-${runId}` } },
+    contextSnapshot: { aiConnection: { provider: "google", method: "subscription", connectionId: "connection" }, orchestratorEnvironment: { id: "environment", driver: "local", leaseId: `lease-${runId}` } },
     resultJson: { finalizationPhase: "committed", authoritativeDecision: "done", issueStatusAfter: "done", workspaceFinalizeStatus: "succeeded", assessmentId: `assessment-${runId}`, decisionId: `decision-${runId}`,
-      nativeResult: { schema: "paperclip.run_result.v1" }, nativeTerminal: { runTerminalState: "succeeded" },
+      nativeResult: { schema: "orchestrator.run_result.v1" }, nativeTerminal: { runTerminalState: "succeeded" },
       semanticToolReceipts: { register: { operationId: "register_deliverable", input: { filename: "antigravity-proof.txt", byteSize: expectedBytes.length, sha256 }, result: { attachmentId, disposition: "applied" } } } } };
   const event = (operation: string, seq: number, status = "completed", name = `client_${operation}_file`, execution = `call-${seq}`) => ({
     companyId: "company", runId, seq, sourceInstanceId: runnerInstanceId, sourceSeq: seq, sourceEventId: executorSourceEventId(runnerInstanceId, seq),
@@ -30,7 +30,7 @@ export function antigravityTurnFixture(second = false) {
     event("edit", 3, "running", "client_edit_file", "edit-call"), event("edit", 4, "completed", "client_edit_file", "edit-call"),
     event("read", 5, "running", "client_read_file", "read-call"), event("read", 6, "completed", "client_read_file", "read-call")]
     : [event("edit", 1, "running", "client_edit_file", "edit-call"), event("edit", 2, "completed", "client_edit_file", "edit-call"), event("read", 3, "running", "client_read_file", "read-call"), event("read", 4, "completed", "client_read_file", "read-call")];
-  events.push(event("execute", events.length + 1, "failed", "paperclip_paperclip_finish"));
+  events.push(event("execute", events.length + 1, "failed", "orchestrator_orchestrator_finish"));
   for (const eventType of ["run.result.accepted", "run.terminal"]) {
     const seq = events.length + 1, sourceInstanceId = `${runnerInstanceId}:control`;
     const payload = eventType === "run.result.accepted" ? { result: structuredClone(run.resultJson.nativeResult) }
@@ -54,7 +54,7 @@ export function antigravityTurnFixture(second = false) {
 
 /** Rust durable/state.rs hashes the ACPX executor's stable event identity. */
 function executorSourceEventId(runnerInstanceId: string, seq: number) {
-  return `event_executor_${createHash("sha256").update("paperclip.executor-event.v1\0").update(runnerInstanceId)
+  return `event_executor_${createHash("sha256").update("orchestrator.executor-event.v1\0").update(runnerInstanceId)
     .update("\0").update(`acpx_provider_${String(seq).padStart(16, "0")}`).digest("hex")}`;
 }
 

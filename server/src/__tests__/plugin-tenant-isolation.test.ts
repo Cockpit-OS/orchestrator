@@ -70,18 +70,18 @@ describeEmbeddedPostgres("plugin tenant isolation (company_id FK)", () => {
     const pluginId = randomUUID();
     await db.insert(plugins).values({
       id: pluginId,
-      pluginKey: "paperclip.tenant-isolation-test",
+      pluginKey: "orchestrator.tenant-isolation-test",
       packageName: "@cockpit-orchestrator/plugin-tenant-isolation-test",
       version: "0.0.1",
       apiVersion: 1,
       categories: ["automation"],
       manifestJson: {
-        id: "paperclip.tenant-isolation-test",
+        id: "orchestrator.tenant-isolation-test",
         apiVersion: 1,
         version: "0.0.1",
         displayName: "Tenant Isolation Test",
         description: "Test plugin",
-        author: "Paperclip",
+        author: "Orchestrator",
         categories: ["automation"],
         capabilities: [],
         entrypoints: { worker: "./dist/worker.js" },

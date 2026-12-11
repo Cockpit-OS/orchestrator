@@ -183,9 +183,9 @@ describe("local process sandbox", () => {
     );
     const delimiterIndex = target.args.indexOf("--");
     const socketPath = target.args[delimiterIndex + 3];
-    expect(Buffer.byteLength(path.join(deepTmpDir, "paperclip-network-sandbox-XXXXXX", "proxy.sock"))).toBeGreaterThan(107);
+    expect(Buffer.byteLength(path.join(deepTmpDir, "orchestrator-network-sandbox-XXXXXX", "proxy.sock"))).toBeGreaterThan(107);
     expect(Buffer.byteLength(socketPath)).toBeLessThanOrEqual(107);
-    expect(socketPath).toMatch(/^\/tmp\/paperclip-network-sandbox-/);
+    expect(socketPath).toMatch(/^\/tmp\/orchestrator-network-sandbox-/);
     expect(target.args).toContain(path.dirname(socketPath));
     const request = (url: string) => new Promise<{ status: number; contentType: string | null; body: string }>((resolve, reject) => {
       const outgoing = http.request({ socketPath, path: url, headers: { host: new URL(url).host } }, (response) => {
@@ -296,7 +296,7 @@ describe("local process sandbox", () => {
     ).rejects.toThrow("requires Bubblewrap");
   });
 
-  it.runIf(Boolean(process.env.PAPERCLIP_TEST_BWRAP))(
+  it.runIf(Boolean(process.env.ORCHESTRATOR_TEST_BWRAP))(
     "prevents reads outside the workspace while allowing workspace writes",
     async () => {
       const root = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-fs-sandbox-integration-"));
@@ -326,7 +326,7 @@ describe("local process sandbox", () => {
           workspaceDir: workspace,
           filesystemScope: "workspace",
           extraPaths: [{ path: allowed, access: "ro" }],
-          command: process.env.PAPERCLIP_TEST_BWRAP,
+          command: process.env.ORCHESTRATOR_TEST_BWRAP,
         },
       });
 
@@ -335,7 +335,7 @@ describe("local process sandbox", () => {
     },
   );
 
-  it.runIf(Boolean(process.env.PAPERCLIP_TEST_BWRAP && process.env.PAPERCLIP_TEST_SANDBOX_BUILD))(
+  it.runIf(Boolean(process.env.ORCHESTRATOR_TEST_BWRAP && process.env.ORCHESTRATOR_TEST_SANDBOX_BUILD))(
     "runs the adapter-utils TypeScript build inside the confined workspace",
     async () => {
       const workspace = process.cwd();
@@ -352,7 +352,7 @@ describe("local process sandbox", () => {
           localProcessSandbox: {
             workspaceDir: workspace,
             filesystemScope: "workspace",
-            command: process.env.PAPERCLIP_TEST_BWRAP,
+            command: process.env.ORCHESTRATOR_TEST_BWRAP,
           },
         },
       );
@@ -361,7 +361,7 @@ describe("local process sandbox", () => {
     },
   );
 
-  it.runIf(Boolean(process.env.PAPERCLIP_TEST_BWRAP))(
+  it.runIf(Boolean(process.env.ORCHESTRATOR_TEST_BWRAP))(
     "denies direct network egress",
     async () => {
       const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-network-deny-"));
@@ -381,7 +381,7 @@ describe("local process sandbox", () => {
           localProcessSandbox: {
             workspaceDir: workspace,
             networkScope: "deny",
-            command: process.env.PAPERCLIP_TEST_BWRAP,
+            command: process.env.ORCHESTRATOR_TEST_BWRAP,
           },
         });
         expect(result.exitCode, result.stderr).toBe(0);
@@ -391,7 +391,7 @@ describe("local process sandbox", () => {
     },
   );
 
-  it.runIf(Boolean(process.env.PAPERCLIP_TEST_BWRAP))(
+  it.runIf(Boolean(process.env.ORCHESTRATOR_TEST_BWRAP))(
     "allows only configured network targets through the proxy bridge",
     async () => {
       const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-network-allowlist-"));
@@ -439,7 +439,7 @@ function request(url) {
                 filesystemScope: "workspace",
                 networkScope: "allowlist",
                 networkAllowlist: [`127.0.0.1:${address.port}`],
-                command: process.env.PAPERCLIP_TEST_BWRAP,
+                command: process.env.ORCHESTRATOR_TEST_BWRAP,
               },
             },
           ),

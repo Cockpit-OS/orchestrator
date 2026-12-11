@@ -37,7 +37,7 @@ describe("native controller rows saved before their host was recorded", () => {
   }
 
   it("records each use of the single-host fallback in the run log", async () => {
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "");
     const { companyId, agentId, runId, coordinator } = await seed();
     const decision = await evaluateNativeControllerTakeover({ owner: coordinator, now: new Date() });
     expect(decision).toMatchObject({ allowed: true, legacyHostFallback: true });
@@ -50,7 +50,7 @@ describe("native controller rows saved before their host was recorded", () => {
   });
 
   it("asks the board on an ephemeral server and resumes only after it confirms the exact controller stopped", async () => {
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_SERVER", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true");
     const { companyId, issueId, runId, coordinator } = await seed();
     expect(await evaluateNativeControllerTakeover({ owner: coordinator, now: new Date() }))
       .toEqual({ allowed: false, reason: "controller_host_unrecorded" });

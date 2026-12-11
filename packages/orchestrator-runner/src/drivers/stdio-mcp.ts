@@ -11,7 +11,7 @@ export interface StdioMcpLaunchBinding {
   serialResource: string;
 }
 
-export const STDIO_MCP_BINDINGS_ENV = "PAPERCLIP_NATIVE_MCP_STDIO";
+export const STDIO_MCP_BINDINGS_ENV = "ORCHESTRATOR_NATIVE_MCP_STDIO";
 
 export function stdioMcpLaunchBindings(environment: NodeJS.ProcessEnv): StdioMcpLaunchBinding[] {
   const raw = environment[STDIO_MCP_BINDINGS_ENV];
@@ -21,13 +21,13 @@ export function stdioMcpLaunchBindings(environment: NodeJS.ProcessEnv): StdioMcp
   let values: unknown;
   try { values = JSON.parse(raw); } catch { throw invalid(); }
   if (!Array.isArray(values) || values.length > 8) throw invalid();
-  const names = new Set<string>(["paperclip", environment.PAPERCLIP_NATIVE_MCP_NAME ?? ""]);
+  const names = new Set<string>(["orchestrator", environment.ORCHESTRATOR_NATIVE_MCP_NAME ?? ""]);
   return values.map((value: unknown) => {
     if (!value || typeof value !== "object" || Array.isArray(value)) throw invalid();
     const binding = value as Record<string, unknown>;
     if (Object.keys(binding).sort().join(",") !== "args,command,env,name,serialResource,sha256"
       || typeof binding.name !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(binding.name)
-      || names.has(binding.name) || binding.name.startsWith("paperclip_runner_")
+      || names.has(binding.name) || binding.name.startsWith("orchestrator_runner_")
       || typeof binding.command !== "string" || !isAbsolute(binding.command)
       || binding.command.includes("\0") || binding.command.length > 4096
       || typeof binding.serialResource !== "string" || !isAbsolute(binding.serialResource) || binding.serialResource.includes("\0")
@@ -52,7 +52,7 @@ export function stdioMcpLaunchBindings(environment: NodeJS.ProcessEnv): StdioMcp
 export function prepareStdioMcpBindings(environment: NodeJS.ProcessEnv, root: string) {
   const bindings = stdioMcpLaunchBindings(environment);
   const directory = join(root, "stdio-mcp");
-  const proxy = environment.PAPERCLIP_NATIVE_MCP_PROXY;
+  const proxy = environment.ORCHESTRATOR_NATIVE_MCP_PROXY;
   if (bindings.length && (!proxy || !isAbsolute(proxy) || proxy.includes("\0"))) {
     throw new Error("assigned stdio MCP proxy is unavailable");
   }

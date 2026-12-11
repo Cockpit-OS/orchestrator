@@ -32,7 +32,7 @@ async function prepare(db: Db, runId: string, cwd: string, environmentLeaseId: s
     taskPrompt: "Preserve the saved file and complete the task once.", provider: "codex",
     workspace: { id: issue.executionWorkspaceId!, cwd, repoUrl: null, repoRef: null, branchName: null },
     normalizedSessionId: native.normalizedSessionId, runtimeContext,
-    completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "paperclip.completion-contract.v1",
+    completionContract: { id: contract.id, sha256: contract.canonicalSha256, schemaVersion: "orchestrator.completion-contract.v1",
       contract: buildNativeCompletionContract(issue, { revision: contract.revision }) },
   });
   const [current] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
@@ -93,7 +93,7 @@ export async function completeHistoricalListenerSuccessor(input: { db: Db; runId
     issueId: execution.binding.issueId, phase: "observed" });
   const home = join(input.root, "codex-home"), report = join(input.root, "result.json"), calls = join(input.root, "calls.log");
   await mkdir(home, { recursive: true });
-  await writeFile(report, JSON.stringify({ schema: "paperclip.run_result.v1", reportedWorkDisposition: "done",
+  await writeFile(report, JSON.stringify({ schema: "orchestrator.run_result.v1", reportedWorkDisposition: "done",
     summary: "Saved task completed after historical controller failure.", completionClaim: {
       contractRevision: execution.completionContract.contract.revision, objectiveSatisfied: true,
       criteria: execution.completionContract.contract.criteria.map(criterion => ({ criterionId: criterion.id, status: "satisfied", evidenceRefs: [] })),

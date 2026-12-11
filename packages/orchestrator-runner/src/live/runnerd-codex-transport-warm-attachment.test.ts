@@ -426,7 +426,7 @@ it.each([false, true])(
     };
     const bundle = createCapabilityRunnerdCodexTransport({
       runnerBinary:
-        process.env.PAPERCLIP_ATTACH_TRANSITION_RUNNER ??
+        process.env.ORCHESTRATOR_ATTACH_TRANSITION_RUNNER ??
         defaultCapabilityRunnerdBinary(),
       codexCommand: fakeCodex,
       codexArgs: fakeCodexArgs(
@@ -1302,13 +1302,13 @@ it.each([false, true, "restart-before-bootstrap", "unknown-semantic", "accountin
     stateDirectory,
     ...(credentialsCleaned ? { sourceCodexHome } : {}),
     environment: {
-      PAPERCLIP_GITHUB_BROKER_TOKEN: "test-run-A-capability",
-      PAPERCLIP_PROVIDER_TRACE_PATH: tracePath,
-      PAPERCLIP_PROVIDER_TRACE_MAX_BYTES: String(64 * 1024 * 1024),
+      ORCHESTRATOR_GITHUB_BROKER_TOKEN: "test-run-A-capability",
+      ORCHESTRATOR_PROVIDER_TRACE_PATH: tracePath,
+      ORCHESTRATOR_PROVIDER_TRACE_MAX_BYTES: String(64 * 1024 * 1024),
       ...(credentialsCleaned ? {
-        PAPERCLIP_NATIVE_MCP_NAME: "assigned",
-        PAPERCLIP_NATIVE_MCP_URL: "https://paperclip.example/mcp/first",
-        PAPERCLIP_NATIVE_MCP_TOKEN: "first-assigned-gateway-credential",
+        ORCHESTRATOR_NATIVE_MCP_NAME: "assigned",
+        ORCHESTRATOR_NATIVE_MCP_URL: "https://orchestrator.example/mcp/first",
+        ORCHESTRATOR_NATIVE_MCP_TOKEN: "first-assigned-gateway-credential",
       } : {}),
     },
     lifecyclePolicy: { mode: "per_turn" as const, idleTimeoutMs: null },
@@ -1431,10 +1431,10 @@ it.each([false, true, "restart-before-bootstrap", "unknown-semantic", "accountin
         await retainedAccepted;
       }
     } : undefined,
-    environment: { ...options.environment, PAPERCLIP_GITHUB_BROKER_TOKEN: "test-run-B-capability",
+    environment: { ...options.environment, ORCHESTRATOR_GITHUB_BROKER_TOKEN: "test-run-B-capability",
       ...(credentialsCleaned ? {
-        PAPERCLIP_NATIVE_MCP_URL: "https://paperclip.example/mcp/current",
-        PAPERCLIP_NATIVE_MCP_TOKEN: "current-assigned-gateway-credential",
+        ORCHESTRATOR_NATIVE_MCP_URL: "https://orchestrator.example/mcp/current",
+        ORCHESTRATOR_NATIVE_MCP_TOKEN: "current-assigned-gateway-credential",
       } : {}),
     },
     codexArgs: options.codexArgs.map((arg) => arg.replace('/run/A', '/run/B')),
@@ -1513,7 +1513,7 @@ it.each([false, true, "restart-before-bootstrap", "unknown-semantic", "accountin
       expect(retainedCore.commands.some((command: { type: string }) => command.type === "run.attach")).toBe(false);
       if (credentialsCleaned) {
         const config = await readFile(join(stateDirectory, "codex-home", "config.toml"), "utf8");
-        expect(config).toContain("https://paperclip.example/mcp/current");
+        expect(config).toContain("https://orchestrator.example/mcp/current");
         expect(config).toContain("current-assigned-gateway-credential");
         expect(config).not.toContain("first-assigned-gateway-credential");
         expect(currentHandler).not.toHaveBeenCalled();
@@ -1538,7 +1538,7 @@ it.each([false, true, "restart-before-bootstrap", "unknown-semantic", "accountin
       input: [{ type: "text", text: "$assigned second authority epoch" }, { type: "skill", name: "assigned", path: join(skillRoot, "SKILL.md") }],
     });
     for await (const event of rotated.transport.notifications()) {
-      if (event.method === "paperclip/runResult") break;
+      if (event.method === "orchestrator/runResult") break;
     }
     expect(rotated.evidence().diagnostics).toContain(
       "runnerd attached the durable provider session to a fresh PRP run authority",
@@ -1771,8 +1771,8 @@ it.each([false, true, "restart-before-bootstrap", "unknown-semantic", "accountin
     ) as { toolBridge?: { authorized?: Record<string, unknown> } };
     expect(Object.keys(providerState.toolBridge?.authorized ?? {})).toEqual([
       "get_task_context",
-      "paperclip_block",
-      "paperclip_finish",
+      "orchestrator_block",
+      "orchestrator_finish",
     ]);
     await restored.transport.request("turn/start", {
       input: [{ type: "text", text: "restored process" }],

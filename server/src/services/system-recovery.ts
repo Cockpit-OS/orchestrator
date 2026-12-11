@@ -24,7 +24,7 @@ export async function adoptSystemRecovery(db: Db, source: WorkspaceRecoverySourc
         'previousWorkspaceRecovery', ${issueRecoveryActions.evidence}->'workspaceRecovery',
         'systemRecovery', ${JSON.stringify(state)}::jsonb,
         'workspaceRecovery', ${JSON.stringify({
-          schema: "paperclip.workspace-recovery.v1", runId: source.runId, status: "queued",
+          schema: "orchestrator.workspace-recovery.v1", runId: source.runId, status: "queued",
           stage: "verifying_stop", attempt: 0, attemptLimit: 6, requestIds: [],
         })}::jsonb)`,
       updatedAt: new Date(),
@@ -61,7 +61,7 @@ export async function updateSystemRecovery(db: Db, source: WorkspaceRecoverySour
   const exhausted = next.state === "exhausted";
   const handoff = exhausted ? exhaustedSystemRecoveryAction(next) : null;
   const compatibility = {
-    schema: "paperclip.workspace-recovery.v1", runId: source.runId, status,
+    schema: "orchestrator.workspace-recovery.v1", runId: source.runId, status,
     stage: next.phase === "verify_execution" ? "verifying_stop" : next.phase === "preserve_files" ? "restoring_files" : "saving_receipts",
     attempt: next.attempts, attemptLimit: 6, retryable: true, retryAt: next.nextAttemptAt ?? undefined,
     ...(handoff ? { message: handoff } : {}),

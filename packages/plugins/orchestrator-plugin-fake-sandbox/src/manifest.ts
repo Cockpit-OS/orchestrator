@@ -1,6 +1,6 @@
 import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 
-const PLUGIN_ID = "paperclip.fake-sandbox-provider";
+const PLUGIN_ID = "orchestrator.fake-sandbox-provider";
 const PLUGIN_VERSION = "0.1.0";
 
 const manifest: OrchestratorPluginManifestV1 = {
@@ -9,8 +9,8 @@ const manifest: OrchestratorPluginManifestV1 = {
   version: PLUGIN_VERSION,
   displayName: "Fake Sandbox Provider",
   description:
-    "First-party deterministic sandbox provider plugin for exercising Paperclip provider-plugin integration without external infrastructure.",
-  author: "Paperclip",
+    "First-party deterministic sandbox provider plugin for exercising Orchestrator provider-plugin integration without external infrastructure.",
+  author: "Orchestrator",
   categories: ["automation"],
   capabilities: ["environment.drivers.register"],
   entrypoints: {

@@ -13,7 +13,7 @@ Developer/maintainer skill. Do NOT install this on production Orchestrator agent
 This skill walks an Orchestrator contributor through introducing a new issue-thread
 interaction kind from shared contract to issue-detail wiring, helpers, and
 docs. It is intentionally a developer/maintainer skill: the audience is a
-human or coding agent making code changes inside `paperclipai/paperclip`, not
+human or coding agent making code changes inside `Cockpit-OS/orchestrator`, not
 the operational agents that run inside a deployed Orchestrator company.
 
 Do NOT install this on production Orchestrator agents. This guide is for repository contributors changing Orchestrator itself.
@@ -32,7 +32,7 @@ Do NOT install this on production Orchestrator agents. This guide is for reposit
 
 - Adding fields to an existing interaction kind that does not need a new
   payload schema. Patch the existing validators/UI in place instead.
-- Changing how Orchestrator agents *call* interactions. Update `skills/paperclip`
+- Changing how Orchestrator agents *call* interactions. Update `skills/orchestrator`
   or `references/api-reference.md`; that is agent guidance, not card work.
 - Building a non-thread UI (issue detail sidebar, project board widget, etc.).
   Those have their own component conventions.
@@ -47,7 +47,7 @@ Every issue-thread interaction has five moving parts:
 | Server       | Service create/accept/reject/respond, staleness, supersede, idempotency, activity log, wake send. |
 | UI           | Card pending/resolved/stale states, fixtures, Storybook, issue-thread/IssueDetail wiring.         |
 | Channels     | Complete question/context, native response or Orchestrator handoff, callback authorization, and settled provider cards. |
-| Helpers/Docs | CLI command, MCP tool, plugin SDK type+host+testing path, `skills/paperclip` guidance.            |
+| Helpers/Docs | CLI command, MCP tool, plugin SDK type+host+testing path, `skills/orchestrator` guidance.            |
 
 Use the current `ISSUE_THREAD_INTERACTION_KINDS` as the inventory. Pick the
 closest existing kind and reuse its plumbing rather than inventing parallel mechanics:
@@ -229,9 +229,9 @@ hand-writing JSON. Touch:
 
 Touch:
 
-- `skills/paperclip/SKILL.md` — add a row to the interaction-kinds table:
+- `skills/orchestrator/SKILL.md` — add a row to the interaction-kinds table:
   *when to use*, *when not to use*, plus a copyable payload example.
-- `skills/paperclip/references/api-reference.md` — full payload and result
+- `skills/orchestrator/references/api-reference.md` — full payload and result
   schemas, validation limits, create/respond bodies, error codes.
 
 The skills text is read by the runtime agents. Keep it concise — differentiate
@@ -278,7 +278,7 @@ If UI vitest fails with `act is not a function`, the shell is running with
       and real-provider acceptance are reported separately.
 - [ ] CLI, MCP, and plugin SDK helpers all accept the new payload shape and
       have test coverage.
-- [ ] `skills/paperclip/SKILL.md` and `references/api-reference.md` updated.
+- [ ] `skills/orchestrator/SKILL.md` and `references/api-reference.md` updated.
 - [ ] Focused test set above is green; CI gates pass.
 
 ## Anti-patterns observed in review

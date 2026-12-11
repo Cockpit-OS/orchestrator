@@ -8,14 +8,14 @@ import { asBoolean, asString, parseFrontmatterMarkdown } from "./frontmatter.js"
 import type { CatalogTeam } from "./types.js";
 
 const EXPECTED_BUNDLED_KEYS = [
-  "paperclipai/bundled/company-defaults/core-exec-team",
-  "paperclipai/bundled/product/product-design",
-  "paperclipai/bundled/software-development/product-engineering",
+  "cockpit-orchestrator/bundled/company-defaults/core-exec-team",
+  "cockpit-orchestrator/bundled/product/product-design",
+  "cockpit-orchestrator/bundled/software-development/product-engineering",
 ];
 
 const EXPECTED_OPTIONAL_KEYS = [
-  "paperclipai/optional/communications/speko-company-phone-agent",
-  "paperclipai/optional/content/content-machine",
+  "cockpit-orchestrator/optional/communications/speko-company-phone-agent",
+  "cockpit-orchestrator/optional/content/content-machine",
 ];
 
 const PACKAGE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -67,7 +67,7 @@ describe("shipped teams catalog", () => {
   it("uses canonical cockpit-orchestrator keys derived from kind/category/slug", () => {
     const violations: string[] = [];
     for (const team of catalogTeams) {
-      const expectedKey = `paperclipai/${team.kind}/${team.category}/${team.slug}`;
+      const expectedKey = `cockpit-orchestrator/${team.kind}/${team.category}/${team.slug}`;
       const expectedId = `cockpit-orchestrator:${team.kind}:${team.category}:${team.slug}`;
       if (team.key !== expectedKey) violations.push(`${team.key} should be ${expectedKey}`);
       if (team.id !== expectedId) violations.push(`${team.id} should be ${expectedId}`);
@@ -82,7 +82,7 @@ describe("shipped teams catalog", () => {
   });
 
   it("resolves shipped teams by id, key, and unique slug", () => {
-    const sample = catalogTeams.find((team) => team.key === "paperclipai/bundled/company-defaults/core-exec-team");
+    const sample = catalogTeams.find((team) => team.key === "cockpit-orchestrator/bundled/company-defaults/core-exec-team");
     expect(sample, "expected core-exec-team to ship in the bundled catalog").toBeDefined();
     if (!sample) return;
 

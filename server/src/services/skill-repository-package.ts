@@ -3,7 +3,7 @@ import type { CompanySkillVersionFileInventoryEntry, SkillRepositoryPackage } fr
 import { z } from 'zod';
 import { assertSkillSnapshotPath, skillFileBytes } from './skill-snapshot.js';
 
-export const REPOSITORY_CONTENT_DIR = '.paperclip-repository';
+export const REPOSITORY_CONTENT_DIR = '.orchestrator-repository';
 export const MAX_REPOSITORY_FILES = 9_990;
 export const MAX_REPOSITORY_BYTES = 61 * 1024 * 1024;
 export function repositorySkillFrontmatter(content: string): string | undefined {
@@ -17,7 +17,7 @@ const manifestSchema = z.object({
 
 /** Declarative metadata only: importing never invokes a repository's installer. */
 export function inspectRepositoryManifest(files: CompanySkillVersionFileInventoryEntry[], skillPaths: string[]) {
-  const file = files.find(file => file.path === 'paperclip.skills.json');
+  const file = files.find(file => file.path === 'orchestrator.skills.json');
   if (!file) return {};
   const manifest = manifestSchema.parse(JSON.parse(skillFileBytes(file).toString('utf8')));
   const declared = [...new Set(manifest.skills.map(assertSkillSnapshotPath))];
@@ -28,7 +28,7 @@ export function inspectRepositoryManifest(files: CompanySkillVersionFileInventor
 export function repositoryPackageInspection(files: CompanySkillVersionFileInventoryEntry[], skillPaths: string[], warnings: string[], error: string | null): SkillRepositoryPackage {
   let manifest: ReturnType<typeof inspectRepositoryManifest> = {};
   try { manifest = inspectRepositoryManifest(files, skillPaths); }
-  catch { warnings = [...warnings, 'paperclip.skills.json — Invalid manifest; skills were discovered automatically.']; }
+  catch { warnings = [...warnings, 'orchestrator.skills.json — Invalid manifest; skills were discovered automatically.']; }
   return { files: files.map(file => ({ path: file.path, kind: file.kind, sizeBytes: skillFileBytes(file).length,
     encoding: file.encoding ?? 'utf8', executable: file.executable ?? false })), requirements: null, ...manifest, error, warnings };
 }

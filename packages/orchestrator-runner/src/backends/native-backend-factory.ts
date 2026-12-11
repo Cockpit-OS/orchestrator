@@ -54,13 +54,13 @@ export function createNativeSessionBackend(
   input: NativeExecutionInput,
   options: NativeBackendFactoryOptions = {},
 ): NativeSessionBackend {
-  if (input.schema === "paperclip.native-execution-input.v8") {
+  if (input.schema === "orchestrator.native-execution-input.v8") {
     if (!options.museRunnerOptions) throw new Error("Muse requires an admitted broker port and Rust Runner authority");
     return new HarnessDriverBackend(new RunnerdMuseDriver({ ...options.museRunnerOptions, execution: input,
       dynamicTools: options.dynamicTools, dynamicToolHandler: options.dynamicToolHandler,
       completionFeedback: options.completionFeedback, onSpawn: options.onSpawn }));
   }
-  if (input.schema === "paperclip.native-execution-input.v6") {
+  if (input.schema === "orchestrator.native-execution-input.v6") {
     if (!options.dotRunnerOptions) throw new Error("External bots require an admitted broker port and Rust Runner authority");
     return new HarnessDriverBackend(new RunnerdDotDriver({ ...options.dotRunnerOptions, execution: input,
       dynamicTools: options.dynamicTools, dynamicToolHandler: options.dynamicToolHandler,

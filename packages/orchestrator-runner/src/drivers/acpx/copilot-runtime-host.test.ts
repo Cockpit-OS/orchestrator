@@ -67,7 +67,7 @@ it("does not refresh Copilot instructions for a contender rejected by the lifeti
     normalizedSessionId: "same-native-session", runtimeDirectory, workingDirectory,
     providerPolicy: { readOnly: false }, environment: { COPILOT_GITHUB_TOKEN: "synthetic-fixture" },
   };
-  const composed = (value: string) => `${value}\n\n# Paperclip task orientation\n${COPILOT_TASK_ORIENTATION_INSTRUCTIONS}\n`;
+  const composed = (value: string) => `${value}\n\n# Orchestrator task orientation\n${COPILOT_TASK_ORIENTATION_INSTRUCTIONS}\n`;
   const winner = AcpxRuntimeHost.open({ ...options, systemInstructions: "Winner instructions." }, dependencies);
   // Attach the rejection handler before deliberately releasing the failed launch.
   const winnerResult = expect(winner).rejects.toThrow("fixture stops before native process launch");

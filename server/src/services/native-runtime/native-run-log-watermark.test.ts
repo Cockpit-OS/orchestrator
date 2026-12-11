@@ -20,7 +20,7 @@ import { createNativeRunLogCoverageVerifier, formatNativeRunLogEvent } from "./n
 import { readRecoverableRunLog, recoverSettledNativeRunLog } from "./native-run-log-recovery.js";
 
 // Use an explicit guarded test database or a new owned embedded fixture.
-const externalUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_NATIVE_LOG_WATERMARK_DATABASE_URL");
+const externalUrl = resolveExternalTestDatabaseUrl("ORCHESTRATOR_NATIVE_LOG_WATERMARK_DATABASE_URL");
 const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTestSupport();
 
 function memoryProvider(): StorageProvider {
@@ -114,7 +114,7 @@ describe.skipIf(!support.supported)("native run log source watermarks", () => {
 
   function toolEvent(f: Awaited<ReturnType<typeof fixture>>, output: string): PrpEvent {
     return { ...f.event(1), itemId: "tool-1", priority: 1, eventType: "tool.execution.completed", payload: {
-      schema: "paperclip.tool.execution.v1", executionId: "tool-1", transport: "process",
+      schema: "orchestrator.tool.execution.v1", executionId: "tool-1", transport: "process",
       operation: "execute", status: "completed", output,
       outputBytes: Buffer.byteLength(output), outputTruncated: false, outputDigest: null, exitCode: 0,
     } };
@@ -192,7 +192,7 @@ describe.skipIf(!support.supported)("native run log source watermarks", () => {
     await store.finalize(handle);
     const prefix = await readAll(store, handle);
     const chunk = JSON.parse(prefix).chunk as string;
-    expect(chunk).toContain("[paperclip truncated run log chunk: omitted ");
+    expect(chunk).toContain("[orchestrator truncated run log chunk: omitted ");
     expect(() => JSON.parse(chunk)).toThrow();
     const [durable] = await db.select({ payload: heartbeatRunEvents.payload }).from(heartbeatRunEvents)
       .where(eq(heartbeatRunEvents.runId, f.binding.runId));
@@ -233,9 +233,9 @@ describe.skipIf(!support.supported)("native run log source watermarks", () => {
     expect(entries).toHaveLength(3);
     expect(nativeSha256(JSON.parse(entries[0].chunk).event)).toBe(nativeSha256(event));
     expect(nativeSha256(JSON.parse(entries[2].chunk).event)).toBe(nativeSha256(suffix));
-    expect(entries[0].chunk).not.toContain("[paperclip truncated");
-    expect(entries[2].chunk).not.toContain("[paperclip truncated");
-    expect(entries[1].chunk).toContain("[paperclip truncated run log chunk:");
+    expect(entries[0].chunk).not.toContain("[orchestrator truncated");
+    expect(entries[2].chunk).not.toContain("[orchestrator truncated");
+    expect(entries[1].chunk).toContain("[orchestrator truncated run log chunk:");
     expect(entries[1].chunk.length).toBeLessThan(64 * 1024);
     if (count === 256) expect(Buffer.byteLength(entries[0].chunk)).toBeGreaterThan(1024 * 1024);
     expect(entries.map(entry => entry.seq)).toEqual([1, 2, 3]);
@@ -281,7 +281,7 @@ describe.skipIf(!support.supported)("native run log source watermarks", () => {
     await f.persist(f.event(2), 5);
     const store = f.store(), handle = await store.begin(f.binding);
     const chunk = compactRunLogChunk(formatNativeRunLogEvent(event));
-    expect(chunk).toContain("[paperclip truncated run log chunk:");
+    expect(chunk).toContain("[orchestrator truncated run log chunk:");
     expect(() => JSON.parse(chunk)).toThrow();
     await store.append(handle, { stream: "stdout", ts: "immutable-old-format", seq: 1, sourceCursor: 2, chunk });
     await store.finalize(handle);

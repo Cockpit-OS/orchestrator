@@ -2,9 +2,9 @@
 set -euo pipefail
 
 PACKAGE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TEMPLATE="$PACKAGE_DIR/infra/aws-agentcore-paperclip.yaml"
-STACK_DESCRIPTION="Paperclip proof-of-concept Amazon Bedrock AgentCore Harness and least-privilege invocation roles."
-LOCAL_DIR="$PACKAGE_DIR/.paperclip-local"
+TEMPLATE="$PACKAGE_DIR/infra/aws-agentcore-orchestrator.yaml"
+STACK_DESCRIPTION="Orchestrator proof-of-concept Amazon Bedrock AgentCore Harness and least-privilege invocation roles."
+LOCAL_DIR="$PACKAGE_DIR/.orchestrator-local"
 ENV_FILE="$LOCAL_DIR/aws-agentcore.env"
 ACTIVE_FILE="$LOCAL_DIR/aws-agentcore-lab.pid"
 ACTION="${1:-}"
@@ -15,15 +15,15 @@ AWS_REGION_NAME="${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}"
 AWS_PROFILE_EXPLICIT=false
 AWS_REGION_EXPLICIT=false
 DEPLOYMENT_MODE="development"
-STACK_NAME="paperclip-agentcore-development"
+STACK_NAME="orchestrator-agentcore-development"
 STACK_NAME_EXPLICIT=false
-ENDPOINT_NAME="paperclip"
+ENDPOINT_NAME="orchestrator"
 MODEL_ID="global.anthropic.claude-sonnet-4-6"
 MARKETPLACE_PRODUCT_ID="prod-ffvjxvh4ltq64"
 MARKETPLACE_PRODUCT_ID_EXPLICIT=false
 TRUSTED_PRINCIPAL=""
-GITHUB_OIDC_PROVIDER_ARN="${PAPERCLIP_AWS_AGENTCORE_GITHUB_OIDC_PROVIDER_ARN:-}"
-GITHUB_REPOSITORY="paperclipai/paperclip"
+GITHUB_OIDC_PROVIDER_ARN="${ORCHESTRATOR_AWS_AGENTCORE_GITHUB_OIDC_PROVIDER_ARN:-}"
+GITHUB_REPOSITORY="Cockpit-OS/orchestrator"
 GITHUB_ENVIRONMENT="runner-e2e-paid"
 CONTEXT_PREFIX=""
 DRY_RUN=false
@@ -110,7 +110,7 @@ if [[ ! "$GITHUB_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ || ! "$GITHUB_
   printf 'GitHub OIDC trust requires exact OWNER/REPO and environment names.\n' >&2
   exit 2
 fi
-if [[ -z "$CONTEXT_PREFIX" ]]; then CONTEXT_PREFIX="paperclip/agentcore/$STACK_NAME"; fi
+if [[ -z "$CONTEXT_PREFIX" ]]; then CONTEXT_PREFIX="orchestrator/agentcore/$STACK_NAME"; fi
 if [[ ! "$CONTEXT_PREFIX" =~ ^[a-z0-9][a-z0-9/_-]{1,127}$ || "$CONTEXT_PREFIX" == /* || "$CONTEXT_PREFIX" == */ || "$CONTEXT_PREFIX" == *//* || "/$CONTEXT_PREFIX/" == */./* || "/$CONTEXT_PREFIX/" == */../* ]]; then
   printf 'Context prefix must be a safe, relative S3 key prefix.\n' >&2
   exit 2
@@ -215,11 +215,11 @@ load_local_env() {
   set +a
   if $AWS_PROFILE_EXPLICIT; then AWS_PROFILE_NAME="$requested_profile"; else AWS_PROFILE_NAME="${AWS_PROFILE:-$requested_profile}"; fi
   if $AWS_REGION_EXPLICIT; then AWS_REGION_NAME="$requested_region"; else AWS_REGION_NAME="${AWS_REGION:-$requested_region}"; fi
-  if $STACK_NAME_EXPLICIT; then STACK_NAME="$requested_stack"; else STACK_NAME="${PAPERCLIP_AWS_AGENTCORE_STACK_NAME:-$requested_stack}"; fi
+  if $STACK_NAME_EXPLICIT; then STACK_NAME="$requested_stack"; else STACK_NAME="${ORCHESTRATOR_AWS_AGENTCORE_STACK_NAME:-$requested_stack}"; fi
   export AWS_PROFILE="$AWS_PROFILE_NAME"
   export AWS_REGION="$AWS_REGION_NAME"
   export AWS_DEFAULT_REGION="$AWS_REGION_NAME"
-  export PAPERCLIP_AWS_AGENTCORE_STACK_NAME="$STACK_NAME"
+  export ORCHESTRATOR_AWS_AGENTCORE_STACK_NAME="$STACK_NAME"
 }
 
 write_teardown_metadata() {
@@ -230,7 +230,7 @@ write_teardown_metadata() {
     "AWS_PROFILE=$AWS_PROFILE_NAME" \
     "AWS_REGION=$AWS_REGION_NAME" \
     "AWS_DEFAULT_REGION=$AWS_REGION_NAME" \
-    "PAPERCLIP_AWS_AGENTCORE_STACK_NAME=$STACK_NAME" >"$tmp"
+    "ORCHESTRATOR_AWS_AGENTCORE_STACK_NAME=$STACK_NAME" >"$tmp"
   if [[ -n "${AWS_CONFIG_FILE:-}" ]]; then
     printf 'AWS_CONFIG_FILE=%q\n' "$AWS_CONFIG_FILE" >>"$tmp"
   fi
@@ -241,7 +241,7 @@ write_teardown_metadata() {
 assume_runner_role() {
   local role_arn="$1"
   local response access secret token
-  if ! response="$(aws_cli sts assume-role --role-arn "$role_arn" --role-session-name paperclip-agentcore-probe --duration-seconds 900 --output json 2>&1)"; then
+  if ! response="$(aws_cli sts assume-role --role-arn "$role_arn" --role-session-name orchestrator-agentcore-probe --duration-seconds 900 --output json 2>&1)"; then
     local caller
     caller="$(aws_cli sts get-caller-identity --query Arn --output text 2>/dev/null || printf '<caller-arn>')"
     printf 'Cannot assume %s. Add this statement to the caller policy for %s:\n' "$role_arn" "$caller" >&2
@@ -259,34 +259,34 @@ assume_runner_role() {
 probe() {
   load_local_env
   local profile_save="$AWS_PROFILE_NAME" harness_json
-  assume_runner_role "$PAPERCLIP_AWS_AGENTCORE_INVOCATION_ROLE_ARN"
+  assume_runner_role "$ORCHESTRATOR_AWS_AGENTCORE_INVOCATION_ROLE_ARN"
   AWS_PROFILE_NAME=""
   harness_json="$(aws --region "$AWS_REGION_NAME" --no-cli-pager bedrock-agentcore-control get-harness \
-    --harness-id "$PAPERCLIP_AWS_AGENTCORE_HARNESS_ID" \
-    --harness-version "$PAPERCLIP_AWS_AGENTCORE_HARNESS_VERSION" --output json)"
+    --harness-id "$ORCHESTRATOR_AWS_AGENTCORE_HARNESS_ID" \
+    --harness-version "$ORCHESTRATOR_AWS_AGENTCORE_HARNESS_VERSION" --output json)"
   printf '%s' "$harness_json" | node -e '
     const fs = require("fs");
     const h = JSON.parse(fs.readFileSync(0, "utf8")).harness;
-    const expectedModel = process.env.PAPERCLIP_AWS_AGENTCORE_MODEL;
+    const expectedModel = process.env.ORCHESTRATOR_AWS_AGENTCORE_MODEL;
     if (!h || h.model?.bedrockModelConfig?.modelId !== expectedModel) throw new Error("AgentCore model drift");
     if (JSON.stringify(h.allowedTools) !== JSON.stringify(["@*/pc_*"])) throw new Error("AgentCore tool allowlist drift");
     if (!Array.isArray(h.tools) || h.tools.length !== 0) throw new Error("AgentCore persistent tool drift");
     if (!Array.isArray(h.skills) || h.skills.length !== 0) throw new Error("AgentCore skill drift");
   '
   aws --region "$AWS_REGION_NAME" --no-cli-pager bedrock-agentcore-control get-harness-endpoint \
-    --harness-id "$PAPERCLIP_AWS_AGENTCORE_HARNESS_ID" \
-    --endpoint-name "$PAPERCLIP_AWS_AGENTCORE_ENDPOINT_QUALIFIER" >/dev/null
+    --harness-id "$ORCHESTRATOR_AWS_AGENTCORE_HARNESS_ID" \
+    --endpoint-name "$ORCHESTRATOR_AWS_AGENTCORE_ENDPOINT_QUALIFIER" >/dev/null
   aws --region "$AWS_REGION_NAME" --no-cli-pager bedrock-agentcore-control get-memory \
-    --memory-id "$PAPERCLIP_AWS_AGENTCORE_MEMORY_ID" --view full >/dev/null
-  [[ -n "$PAPERCLIP_AWS_AGENTCORE_CONTEXT_BUCKET" && -n "$PAPERCLIP_AWS_AGENTCORE_CONTEXT_PREFIX" && -n "$PAPERCLIP_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN" ]] || {
+    --memory-id "$ORCHESTRATOR_AWS_AGENTCORE_MEMORY_ID" --view full >/dev/null
+  [[ -n "$ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_BUCKET" && -n "$ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_PREFIX" && -n "$ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN" ]] || {
     printf 'AWS AgentCore profile is missing its qualified S3/KMS runtime context.\n' >&2
     exit 1
   }
   unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
   AWS_PROFILE_NAME="$profile_save"
   printf 'AWS AgentCore profile qualified: %s (%s, Harness %s, Memory %s; 90-day retention).\n' \
-    "$PAPERCLIP_AWS_AGENTCORE_PROFILE_ID" "$AWS_REGION_NAME" \
-    "$PAPERCLIP_AWS_AGENTCORE_HARNESS_VERSION" "$PAPERCLIP_AWS_AGENTCORE_MEMORY_ID"
+    "$ORCHESTRATOR_AWS_AGENTCORE_PROFILE_ID" "$AWS_REGION_NAME" \
+    "$ORCHESTRATOR_AWS_AGENTCORE_HARNESS_VERSION" "$ORCHESTRATOR_AWS_AGENTCORE_MEMORY_ID"
 }
 
 provision() {
@@ -332,30 +332,30 @@ provision() {
     local existing_description existing_owned existing_environment existing_cost_center
     existing_status="$(printf '%s' "$existing_stack" | json_field Stacks.0.StackStatus)"
     existing_description="$(printf '%s' "$existing_stack" | json_field Stacks.0.Description)"
-    existing_owned="$(printf '%s' "$existing_stack" | stack_tag_value paperclip:owned)"
-    existing_environment="$(printf '%s' "$existing_stack" | stack_tag_value paperclip:environment)"
-    existing_cost_center="$(printf '%s' "$existing_stack" | stack_tag_value paperclip:cost-center)"
+    existing_owned="$(printf '%s' "$existing_stack" | stack_tag_value orchestrator:owned)"
+    existing_environment="$(printf '%s' "$existing_stack" | stack_tag_value orchestrator:environment)"
+    existing_cost_center="$(printf '%s' "$existing_stack" | stack_tag_value orchestrator:cost-center)"
     if [[ -z "$existing_status" || "$existing_description" != "$STACK_DESCRIPTION" || "$existing_owned" != "true" || "$existing_environment" != "development" || "$existing_cost_center" != "runner-lab" ]]; then
-      printf 'Refusing to modify stack %s: Paperclip ownership tags or template provenance do not match. Inspect or remove it manually, or choose another --stack-name.\n' "$STACK_NAME" >&2
+      printf 'Refusing to modify stack %s: Orchestrator ownership tags or template provenance do not match. Inspect or remove it manually, or choose another --stack-name.\n' "$STACK_NAME" >&2
       exit 1
     fi
   elif [[ "$existing_stack" == *"(ValidationError)"* && "$existing_stack" == *"does not exist"* ]]; then
     existing_stack=""
   else
-    printf 'Unable to verify whether stack %s exists and is owned by Paperclip; refusing to provision.\n' "$STACK_NAME" >&2
+    printf 'Unable to verify whether stack %s exists and is owned by Orchestrator; refusing to provision.\n' "$STACK_NAME" >&2
     exit 1
   fi
   if [[ "$existing_status" == "ROLLBACK_COMPLETE" ]]; then
     if ! $REPLACE_FAILED_STACK; then
-      printf 'Stack %s is ROLLBACK_COMPLETE. Re-run with --replace-failed-stack to explicitly authorize deleting this verified Paperclip stack.\n' "$STACK_NAME" >&2
+      printf 'Stack %s is ROLLBACK_COMPLETE. Re-run with --replace-failed-stack to explicitly authorize deleting this verified Orchestrator stack.\n' "$STACK_NAME" >&2
       exit 1
     fi
     if ! $YES; then
-      printf 'Delete verified Paperclip stack %s before retrying provisioning? [y/N] ' "$STACK_NAME"
+      printf 'Delete verified Orchestrator stack %s before retrying provisioning? [y/N] ' "$STACK_NAME"
       read -r answer || true
       [[ "$answer" == y || "$answer" == Y ]] || { printf 'Cancelled.\n'; return; }
     fi
-    printf 'Removing verified failed Paperclip stack %s before retrying provisioning.\n' "$STACK_NAME"
+    printf 'Removing verified failed Orchestrator stack %s before retrying provisioning.\n' "$STACK_NAME"
     aws_cli cloudformation delete-stack --stack-name "$STACK_NAME"
     aws_cli cloudformation wait stack-delete-complete --stack-name "$STACK_NAME"
   fi
@@ -375,7 +375,7 @@ provision() {
       "BedrockModelResourceArn=$model_resource_arn" \
       "BedrockFoundationModelResourceArn=$foundation_model_resource_arn" \
       "BedrockMarketplaceProductId=$MARKETPLACE_PRODUCT_ID" \
-    --tags paperclip:owned=true paperclip:environment=development paperclip:cost-center=runner-lab
+    --tags orchestrator:owned=true orchestrator:environment=development orchestrator:cost-center=runner-lab
   # CloudFormation has created the billable resources at this point. Persist
   # the nonsecret coordinates needed by `destroy` before any qualification
   # API call can fail, then replace this checkpoint with the full qualified
@@ -397,13 +397,13 @@ provision() {
   wait_for_memory_status "$memory_id"
   if aws_cli bedrock-agentcore-control get-harness-endpoint --harness-id "$harness_id" --endpoint-name "$ENDPOINT_NAME" >/dev/null 2>&1; then
     aws_cli bedrock-agentcore-control update-harness-endpoint --harness-id "$harness_id" --endpoint-name "$ENDPOINT_NAME" \
-      --target-version "$harness_version" --description "Paperclip pinned Harness endpoint" \
-      --client-token "paperclip-update-$harness_id-$harness_version" >/dev/null
+      --target-version "$harness_version" --description "Orchestrator pinned Harness endpoint" \
+      --client-token "orchestrator-update-$harness_id-$harness_version" >/dev/null
   else
     aws_cli bedrock-agentcore-control create-harness-endpoint --harness-id "$harness_id" --endpoint-name "$ENDPOINT_NAME" \
-      --target-version "$harness_version" --description "Paperclip pinned Harness endpoint" \
-      --client-token "paperclip-create-$harness_id-$harness_version" \
-      --tags paperclip:owned=true,paperclip:environment=development >/dev/null
+      --target-version "$harness_version" --description "Orchestrator pinned Harness endpoint" \
+      --client-token "orchestrator-create-$harness_id-$harness_version" \
+      --tags orchestrator:owned=true,orchestrator:environment=development >/dev/null
   fi
   wait_for_endpoint_status "$harness_id" "$ENDPOINT_NAME"
   local endpoint_json endpoint_arn
@@ -417,25 +417,25 @@ provision() {
     "AWS_PROFILE=$AWS_PROFILE_NAME" \
     "AWS_REGION=$AWS_REGION_NAME" \
     "AWS_DEFAULT_REGION=$AWS_REGION_NAME" \
-    "PAPERCLIP_AWS_AGENTCORE_STACK_NAME=$STACK_NAME" \
-    "PAPERCLIP_AWS_AGENTCORE_PROFILE_ID=$STACK_NAME" \
-    "PAPERCLIP_AWS_AGENTCORE_ACCOUNT_ID=$account_id" \
-    "PAPERCLIP_AWS_AGENTCORE_HARNESS_ARN=$harness_arn" \
-    "PAPERCLIP_AWS_AGENTCORE_HARNESS_ID=$harness_id" \
-    "PAPERCLIP_AWS_AGENTCORE_HARNESS_VERSION=$harness_version" \
-    "PAPERCLIP_AWS_AGENTCORE_ENDPOINT_ARN=$endpoint_arn" \
-    "PAPERCLIP_AWS_AGENTCORE_ENDPOINT_QUALIFIER=$ENDPOINT_NAME" \
-    "PAPERCLIP_AWS_AGENTCORE_RUNTIME_ARN=$runtime_arn" \
-    "PAPERCLIP_AWS_AGENTCORE_MEMORY_ARN=$memory_arn" \
-    "PAPERCLIP_AWS_AGENTCORE_MEMORY_ID=$memory_id" \
-    "PAPERCLIP_AWS_AGENTCORE_INVOCATION_ROLE_ARN=$role_arn" \
-    "PAPERCLIP_AWS_AGENTCORE_EXECUTION_ROLE_ARN=$role_arn" \
-    "PAPERCLIP_AWS_AGENTCORE_CONTEXT_BUCKET=$context_bucket" \
-    "PAPERCLIP_AWS_AGENTCORE_CONTEXT_PREFIX=$context_prefix" \
-    "PAPERCLIP_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN=$context_kms_key_arn" \
-    "PAPERCLIP_AWS_AGENTCORE_MODEL=$MODEL_ID" \
-    "PAPERCLIP_AWS_AGENTCORE_QUALIFICATION_REVISION=$qualification_revision" \
-    "PAPERCLIP_AWS_AGENTCORE_EVENT_EXPIRY_DAYS=90" >"$tmp"
+    "ORCHESTRATOR_AWS_AGENTCORE_STACK_NAME=$STACK_NAME" \
+    "ORCHESTRATOR_AWS_AGENTCORE_PROFILE_ID=$STACK_NAME" \
+    "ORCHESTRATOR_AWS_AGENTCORE_ACCOUNT_ID=$account_id" \
+    "ORCHESTRATOR_AWS_AGENTCORE_HARNESS_ARN=$harness_arn" \
+    "ORCHESTRATOR_AWS_AGENTCORE_HARNESS_ID=$harness_id" \
+    "ORCHESTRATOR_AWS_AGENTCORE_HARNESS_VERSION=$harness_version" \
+    "ORCHESTRATOR_AWS_AGENTCORE_ENDPOINT_ARN=$endpoint_arn" \
+    "ORCHESTRATOR_AWS_AGENTCORE_ENDPOINT_QUALIFIER=$ENDPOINT_NAME" \
+    "ORCHESTRATOR_AWS_AGENTCORE_RUNTIME_ARN=$runtime_arn" \
+    "ORCHESTRATOR_AWS_AGENTCORE_MEMORY_ARN=$memory_arn" \
+    "ORCHESTRATOR_AWS_AGENTCORE_MEMORY_ID=$memory_id" \
+    "ORCHESTRATOR_AWS_AGENTCORE_INVOCATION_ROLE_ARN=$role_arn" \
+    "ORCHESTRATOR_AWS_AGENTCORE_EXECUTION_ROLE_ARN=$role_arn" \
+    "ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_BUCKET=$context_bucket" \
+    "ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_PREFIX=$context_prefix" \
+    "ORCHESTRATOR_AWS_AGENTCORE_CONTEXT_KMS_KEY_ARN=$context_kms_key_arn" \
+    "ORCHESTRATOR_AWS_AGENTCORE_MODEL=$MODEL_ID" \
+    "ORCHESTRATOR_AWS_AGENTCORE_QUALIFICATION_REVISION=$qualification_revision" \
+    "ORCHESTRATOR_AWS_AGENTCORE_EVENT_EXPIRY_DAYS=90" >"$tmp"
   if [[ -n "${AWS_CONFIG_FILE:-}" ]]; then
     printf 'AWS_CONFIG_FILE=%q\n' "$AWS_CONFIG_FILE" >>"$tmp"
   fi
@@ -475,7 +475,7 @@ destroy() {
   context_bucket="$(stack_output ContextBucketName)"
   context_prefix="$(stack_output ContextPrefix)"
   aws_cli bedrock-agentcore-control delete-harness-endpoint --harness-id "$harness_id" --endpoint-name "$ENDPOINT_NAME" \
-    --client-token "paperclip-delete-$harness_id-$ENDPOINT_NAME" >/dev/null 2>&1 || true
+    --client-token "orchestrator-delete-$harness_id-$ENDPOINT_NAME" >/dev/null 2>&1 || true
   profile_save="$AWS_PROFILE_NAME"
   assume_runner_role "$(stack_output RunnerInvocationRoleArn)"
   aws --region "$AWS_REGION_NAME" --no-cli-pager s3 rm "s3://$context_bucket/$context_prefix/assets/" --recursive >/dev/null

@@ -24,7 +24,7 @@ export function createSlackManagerGrants(store: SlackRegistrationStore) {
       if (development) return development;
     }
     // Open-source instances never contact a hosted service to discover this path.
-    if (!getCloudRuntimeIdentity() || process.env.PAPERCLIP_SLACK_MANAGED_SETUP_ENABLED !== "true") return null;
+    if (!getCloudRuntimeIdentity() || process.env.ORCHESTRATOR_SLACK_MANAGED_SETUP_ENABLED !== "true") return null;
     const config = orchestratorCloudConnectorConfigFromEnv();
     return config ? createOrchestratorCloudConnector({ config }) : null;
   }

@@ -1,4 +1,4 @@
-// Verify every npm package the vendored paperclip-runner actually imports
+// Verify every npm package the vendored orchestrator-runner actually imports
 // at runtime is also declared as a direct dependency of server/package.json.
 //
 // packages/orchestrator-runner is private and never published, so the server
@@ -15,7 +15,7 @@
 // of the entry points server actually imports (index.js, testing.js, live/index.js),
 // with `write: false` so nothing is written to disk and `packages:
 // "external"` so npm imports are reported, not inlined. That is precise:
-// paperclip-runner declares dependencies (react-markdown, the codex/opencode
+// orchestrator-runner declares dependencies (react-markdown, the codex/opencode
 // CLI packages, ...) that only its unrelated ./react and ./browser export
 // subpaths use, which server never imports, so requiring *every* declared
 // dependency to be mirrored would be over-broad and demand dependencies
@@ -67,7 +67,7 @@ export async function findRunnerExternalPackages(entryPoints) {
   for (const entryPoint of entryPoints) {
     if (!existsSync(entryPoint)) {
       throw new Error(
-        `paperclip-runner vendor check: expected build output at ${entryPoint}. ` +
+        `orchestrator-runner vendor check: expected build output at ${entryPoint}. ` +
           `Run "pnpm --filter @cockpit-orchestrator/orchestrator-runner build" first.`,
       );
     }
@@ -107,8 +107,8 @@ export async function findRunnerRuntimePackages(entryPoints, profileData) {
   const packages = await findRunnerExternalPackages(entryPoints);
   for (const agent of ["claude", "codex"]) {
     const profile = profileData?.profiles?.[agent];
-    if (profileData?.schema !== "paperclip.acpx-profiles.v1" || !profile?.agentServerPackage) {
-      throw new Error(`paperclip-runner vendor check: missing ${agent} provider profile.`);
+    if (profileData?.schema !== "orchestrator.acpx-profiles.v1" || !profile?.agentServerPackage) {
+      throw new Error(`orchestrator-runner vendor check: missing ${agent} provider profile.`);
     }
     packages.add(profile.agentServerPackage);
   }
@@ -125,10 +125,10 @@ function explainMissingDependencies(missing, runnerDependencyNames) {
     const range = runnerDependencyNames.get(name);
     return range
       ? `  "${name}": "${range}"  (matches packages/orchestrator-runner/package.json)`
-      : `  "${name}"  (not declared as a paperclip-runner dependency either -- check for a missing or mistyped dependency there first)`;
+      : `  "${name}"  (not declared as a orchestrator-runner dependency either -- check for a missing or mistyped dependency there first)`;
   });
   return (
-    `paperclip-runner vendor check: server/package.json is missing the runtime ` +
+    `orchestrator-runner vendor check: server/package.json is missing the runtime ` +
     `${missing.length === 1 ? "dependency" : "dependencies"} the vendored runner ` +
     `imports at runtime:\n${lines.join("\n")}\n\n` +
     `packages/orchestrator-runner/dist is copied into server's own published package ` +

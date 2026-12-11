@@ -199,7 +199,7 @@ class LiveConsoleScriptedSession implements HarnessSession {
     this.#emit("turn.submitted", {
       turnId,
       text: input.message.text,
-      envelopeSchema: "paperclip.task_envelope.v1",
+      envelopeSchema: "orchestrator.task_envelope.v1",
     }, { turnId });
     this.#turnRunner = this.#runTurn(turnId, beats).catch((error) => {
       this.#emit("harness.diagnostic", { message: `demo turn failed: ${String(error)}` });
@@ -653,7 +653,7 @@ class LiveConsoleScriptedSession implements HarnessSession {
   #emitResult(turnId: string, failed: boolean): void {
     const manifest = this.#input.manifest;
     const result: PrpStructuredRunResult = {
-      schema: "paperclip.run_result.v1",
+      schema: "orchestrator.run_result.v1",
       reportedWorkDisposition: failed ? "blocked" : "done",
       summary: failed
         ? `The ${manifest.name} demo ended in a failed turn on purpose.`

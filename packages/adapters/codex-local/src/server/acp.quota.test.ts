@@ -41,8 +41,8 @@ async function executeFailure(
       stateDir: path.join(root, "state"),
       env: {
         CODEX_HOME: path.join(root, "codex-home"),
-        PAPERCLIP_ACPX_TYPED_FAILURE_CANARY: title,
-        PAPERCLIP_ACPX_TYPED_FAILURE_CATEGORY: category,
+        ORCHESTRATOR_ACPX_TYPED_FAILURE_CANARY: title,
+        ORCHESTRATOR_ACPX_TYPED_FAILURE_CATEGORY: category,
       },
     },
     context: {},

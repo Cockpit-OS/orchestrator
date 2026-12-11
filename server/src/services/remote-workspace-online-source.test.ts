@@ -45,8 +45,8 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
   afterAll(async () => { await db?.$client.end({ timeout: 1 }); await database?.cleanup(); });
   beforeEach(async () => {
     home = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "pc-online-source-")));
-    vi.stubEnv("PAPERCLIP_HOME", home);
-    vi.stubEnv("PAPERCLIP_SECRETS_MASTER_KEY", "61".repeat(32));
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_SECRETS_MASTER_KEY", "61".repeat(32));
     storage = createStorageService(createLocalDiskStorageProvider(path.join(home, "objects")));
   });
   afterEach(async () => {
@@ -102,7 +102,7 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
     for (const alias of base.aliases) await db.update(executionWorkspaces).set({ repoUrl, branchName: "main" })
       .where(eq(executionWorkspaces.id, alias.workspace.id));
     const [issue] = await db.insert(issues).values({ companyId: base.companyId, projectId: base.projectId, title: "Shared Git child" }).returning();
-    const cwd = path.join(base.cwd, ".paperclip", "worktrees", "child");
+    const cwd = path.join(base.cwd, ".orchestrator", "worktrees", "child");
     await git(base.cwd, "worktree", "add", "-qb", "child", cwd);
     const [workspace] = await db.insert(executionWorkspaces).values({ companyId: base.companyId, projectId: base.projectId,
       sourceIssueId: issue.id, name: "Shared Git child", mode: "isolated_workspace", strategyType: "git_worktree",
@@ -133,13 +133,13 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
   it.each([false, true])("does not admit a Git fragment as an ordinary migration source (objects: %s)", async objects => {
     const f = await fixture(), info = path.join(f.cwd, ".git", "info");
     await fs.mkdir(info, { recursive: true });
-    await fs.writeFile(path.join(info, "exclude"), "/.paperclip-repositories/\n");
+    await fs.writeFile(path.join(info, "exclude"), "/.orchestrator-repositories/\n");
     if (objects) await fs.mkdir(path.join(f.cwd, ".git", "objects"));
     expect(await inventoryRemoteWorkspaceMigration(db, f)).toMatchObject({ eligible: false,
       reasons: expect.arrayContaining(["online_workspace_source_scope_unproven"]) });
     await expect(migrateRemoteWorkspace({ db, storage, ...f, apply: true })).rejects.toThrow("online_workspace_source_scope_unproven");
     expect(await db.select().from(workspaceOperations)).toEqual([]);
-    expect(await fs.readFile(path.join(info, "exclude"), "utf8")).toBe("/.paperclip-repositories/\n");
+    expect(await fs.readFile(path.join(info, "exclude"), "utf8")).toBe("/.orchestrator-repositories/\n");
   });
   it("preserves unmanaged Git import in genuine offline mode while retaining online and drain guards", async () => {
     const f = await fixture(), cwd = path.join(home, "self-hosted-repository"), repoUrl = "https://example.invalid/self-hosted.git";
@@ -154,7 +154,7 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
     expect(await inventoryRemoteWorkspaceMigration(db, f)).toMatchObject({ eligible: false,
       reasons: expect.arrayContaining(["online_workspace_source_scope_unproven"]) });
     await expect(migrateRemoteWorkspace({ db, storage, ...f, apply: true })).rejects.toThrow("online_workspace_source_scope_unproven");
-    vi.stubEnv("PAPERCLIP_EPHEMERAL_MIGRATION", "true");
+    vi.stubEnv("ORCHESTRATOR_EPHEMERAL_MIGRATION", "true");
     const [agent] = await db.insert(agents).values({ companyId: f.companyId, name: "Offline writer guard" }).returning();
     const [run] = await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: agent.id,
       issueId: f.aliases[0].issue.id, status: "running", runtimeMode: "legacy" }).returning();
@@ -250,12 +250,12 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
     const [issue] = await db.insert(issues).values({ companyId, title: "Unrelated object-backed task" }).returning();
     const [environment] = await db.insert(environments).values({ name: runId, driver: "daytona" }).returning();
     const remoteCwd = `/workspaces/${workspaceId}`;
-    const authority = { schema: "paperclip.remote-workspace.v1", epoch: 1, snapshotId: null, source: { kind: "empty" },
+    const authority = { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId: null, source: { kind: "empty" },
       location: { environmentId: environment.id, leaseId, providerLeaseId, remoteCwd }, writerRunId: runId, dirty: true };
     const [workspace] = await db.insert(executionWorkspaces).values({ id: workspaceId, companyId, sourceIssueId: issue.id,
       name: "Unrelated remote writer", mode: "isolated_workspace", strategyType: "project_primary", providerType: "cloud_sandbox",
       cwd: remoteCwd, metadata: { remoteWorkspace: authority } }).returning();
-    const reference = { schema: "paperclip.remote-workspace-run.v1", workspaceId, leaseId, providerLeaseId,
+    const reference = { schema: "orchestrator.remote-workspace-run.v1", workspaceId, leaseId, providerLeaseId,
       remoteCwd, epoch: 1, state: "prepared", snapshotId: null };
     const [run] = await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, issueId: issue.id,
       nativeIssueId: issue.id, status: "running", runtimeMode: "native", contextSnapshot: { executionWorkspaceId: workspaceId },
@@ -504,7 +504,7 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
       parentId: f.aliases[0].issue.id, title: "Descendant prepared recovery", executionWorkspaceId: f.workspaceId }).returning())[0]
       : f.aliases[0].issue;
     const [agent] = await db.insert(agents).values({ companyId: f.companyId, name: "Terminal native worker", adapterType: "paperclip_runner" }).returning();
-    const reference = { schema: "paperclip.native-workspace-sync/v3", state: "prepared", workspaceId: f.workspaceId,
+    const reference = { schema: "orchestrator.native-workspace-sync/v3", state: "prepared", workspaceId: f.workspaceId,
       leaseId: randomUUID(), providerLeaseId: randomUUID(), remoteCwd: "/workspaces/retained",
       descriptorSha256: "12".repeat(32), baselineSha256: "34".repeat(32), resourceDisposition: "destroy" };
     await db.insert(heartbeatRuns).values({ id: runId, companyId: f.companyId, agentId: agent.id,
@@ -579,7 +579,7 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
         wakePolicy: null, fingerprint: nativeSha256({ runId: f.run.id, failureCode: cause }), evidence: {
           runId: f.run.id, originalFailureCode: "native_workspace_sync_out_transient", coordinatorAttempt: 3, workspaceFinalizeAttempt: 3,
           systemRecovery: { ...createSystemRecovery(f.run.id), phase: "preserve_files", state: "exhausted", attemptId: randomUUID(), attempts: 4, retriesUsed: 3 },
-          workspaceRecovery: { schema: "paperclip.workspace-recovery.v1", runId: f.run.id, status: "blocked", stage: "verifying_stop", attempt: 4, requestIds: [], retryable: true },
+          workspaceRecovery: { schema: "orchestrator.workspace-recovery.v1", runId: f.run.id, status: "blocked", stage: "verifying_stop", attempt: 4, requestIds: [], retryable: true },
           previousWorkspaceRecovery: { retained: "original recovery history" },
         } }).where(eq(issueRecoveryActions.id, f.warning.id));
     }
@@ -851,7 +851,7 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
     const repoUrl = "https://example.invalid/private-seed.git";
     await git(source, "remote", "add", "origin", repoUrl);
     const [issue] = await db.insert(issues).values({ companyId: f.companyId, title: "Linked task" }).returning();
-    const cwd = path.join(f.cwd, ".paperclip", "worktrees", "private-child");
+    const cwd = path.join(f.cwd, ".orchestrator", "worktrees", "private-child");
     await git(source, "worktree", "add", "-qb", "private-child", cwd);
     const [workspace] = await db.insert(executionWorkspaces).values({ companyId: f.companyId, projectId: f.projectId,
       sourceIssueId: issue.id, name: "Private linked source", mode: "isolated_workspace", strategyType: "git_worktree",

@@ -34,12 +34,12 @@ describe("fresh provider recovery transfer staging", () => {
     });
 
   it("verifies immutable transfer files and reuses stable descriptors after interruption", async () => {
-    home = await mkdtemp(path.join(tmpdir(), "provider-recovery-")); vi.stubEnv("PAPERCLIP_HOME", home);
+    home = await mkdtemp(path.join(tmpdir(), "provider-recovery-")); vi.stubEnv("ORCHESTRATOR_HOME", home);
     const companyId = randomUUID(), sourceRunId = randomUUID(), leaseId = randomUUID(), operationId = randomUUID();
     const archive = Buffer.from("verified archive"), manifest = Buffer.from("verified manifest");
     const stored = (bytes: Buffer, extension: string) => { const sha256 = createHash("sha256").update(bytes).digest("hex");
       return { objectKey: `${companyId}/workspace-recovery/${sourceRunId}/${leaseId}/${sha256}.${extension}`, sha256, byteSize: bytes.length }; };
-    const metadata = { schema: "paperclip.workspace-recovery-snapshot.v1", recoveryActionId: randomUUID(), leaseId,
+    const metadata = { schema: "orchestrator.workspace-recovery-snapshot.v1", recoveryActionId: randomUUID(), leaseId,
       providerLeaseId: "retained-task", archive: stored(archive, "tar"), manifest: stored(manifest, "jsonl") };
     const db = { execute: async () => [{ id: sourceRunId }], select: () => ({ from: () => ({ where: async () => [{ id: operationId, metadata }] }) }) } as unknown as Db;
     state.getObject.mockImplementation(async (_companyId, key) => ({ stream: Readable.from([key.endsWith(".tar") ? archive : manifest]) }));

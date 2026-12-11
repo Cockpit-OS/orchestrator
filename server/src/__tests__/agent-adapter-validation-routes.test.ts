@@ -153,7 +153,7 @@ function registerModuleMocks() {
 
   // The adapter registry reads the disabled set from this store. Mock it so a
   // test can declare an adapter disabled without writing to the real
-  // ~/.paperclip/adapter-settings.json.
+  // ~/.orchestrator/adapter-settings.json.
   vi.doMock("../services/adapter-plugin-store.js", () => ({
     getDisabledAdapterTypes: mockAdapterPluginStore.getDisabledAdapterTypes,
     isAdapterDisabled: (type: string) =>
@@ -246,7 +246,7 @@ async function unregisterTestAdapter(type: string) {
 
 describe("agent routes adapter validation", () => {
   beforeEach(async () => {
-    vi.stubEnv("PAPERCLIP_ACPX_CANDIDATE_ADMISSION", undefined);
+    vi.stubEnv("ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION", undefined);
     vi.resetModules();
     vi.doUnmock("../routes/agents.js");
     vi.doUnmock("../routes/authz.js");
@@ -492,7 +492,7 @@ describe("agent routes adapter validation", () => {
       ? await requestApp(app, base => request(base).patch("/api/agents/11111111-1111-4111-8111-111111111111").send({ adapterType: "paperclip_runner", adapterConfig }))
       : await requestApp(app, base => request(base).post(`/api/companies/company-1/${action === "hire" ? "agent-hires" : "agents"}`).send({ name: "Antigravity", adapterType: "paperclip_runner", adapterConfig }));
     expect(response.status, JSON.stringify(response.body)).toBe(422);
-    expect(response.body.details).toMatchObject({ code: "paperclip_runner_acpx_agent_unavailable" });
+    expect(response.body.details).toMatchObject({ code: "orchestrator_runner_acpx_agent_unavailable" });
     expect(mockAgentService.create).not.toHaveBeenCalled();
     expect(mockAgentService.update).not.toHaveBeenCalled();
     expect(mockApprovalService.create).not.toHaveBeenCalled();
@@ -505,20 +505,20 @@ describe("agent routes adapter validation", () => {
     ]);
     const distributions = JSON.parse(distributionJson);
     const adapterConfig = { provider: "acpx", acpxAgent: "antigravity", model: "exact-antigravity-model" };
-    const admission = { schema: "paperclip.acpx-candidate-admission.v1", companyId: "company-1", agent: "antigravity",
+    const admission = { schema: "orchestrator.acpx-candidate-admission.v1", companyId: "company-1", agent: "antigravity",
       model: adapterConfig.model, profileDigest: QUALIFIED_ACPX_PROFILES.antigravity.commandDigest,
       nativeClosureDigest: `sha256:${distributions.platforms["darwin-arm64"].closureSha256}`,
       platform: "darwin", architecture: "arm64", expiresAt: Date.now() + 60_000 };
-    vi.stubEnv("PAPERCLIP_ACPX_CANDIDATE_ADMISSION", JSON.stringify(admission));
+    vi.stubEnv("ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION", JSON.stringify(admission));
     const app = await createApp();
     const created = await requestApp(app, base => request(base).post("/api/companies/company-1/agents").send({ name: "Antigravity candidate", adapterType: "paperclip_runner", adapterConfig }));
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     expect(mockAgentService.create).toHaveBeenCalledWith("company-1", expect.objectContaining({ adapterConfig: expect.objectContaining(adapterConfig) }), expect.any(Object));
-    expect(JSON.stringify(mockAgentService.create.mock.calls)).not.toContain("paperclip.acpx-candidate-admission");
+    expect(JSON.stringify(mockAgentService.create.mock.calls)).not.toContain("orchestrator.acpx-candidate-admission");
     expect(QUALIFIED_ACPX_PROFILES.antigravity.qualificationStatus).toBe("pending");
     mockAgentService.create.mockClear();
     for (const changed of [{ ...admission, companyId: "another-company" }, { ...admission, model: "another-model" }]) {
-      vi.stubEnv("PAPERCLIP_ACPX_CANDIDATE_ADMISSION", JSON.stringify(changed));
+      vi.stubEnv("ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION", JSON.stringify(changed));
       const denied = await requestApp(app, base => request(base).post("/api/companies/company-1/agents").send({ name: "Antigravity candidate", adapterType: "paperclip_runner", adapterConfig }));
       expect(denied.status, JSON.stringify(denied.body)).toBe(422);
     }
@@ -708,7 +708,7 @@ describe("agent routes adapter validation", () => {
 
   it("restores a saved agent's redacted CODEX_HOME before testing its adapter", async () => {
     const agentId = "11111111-1111-4111-8111-111111111111";
-    const storedHome = "/paperclip/companies/company-1/agents/agent-1/codex-home";
+    const storedHome = "/orchestrator/companies/company-1/agents/agent-1/codex-home";
     mockAgentService.getById.mockResolvedValue({
       ...(await mockAgentService.getById()),
       id: agentId,
@@ -769,7 +769,7 @@ describe("agent routes adapter validation", () => {
 
   it("refuses to create an agent on an adapter the instance has disabled", async () => {
     // A disabled adapter is one the instance cannot run (e.g. curated out of
-    // PAPERCLIP_ADAPTERS). Creating an agent on it "succeeds" and then every
+    // ORCHESTRATOR_ADAPTERS). Creating an agent on it "succeeds" and then every
     // run of that agent dies at lease time with "not in the configured adapter
     // registry", so the refusal belongs here, where it can name the choices.
     const { registerServerAdapter } = await import("../adapters/index.js");
@@ -857,7 +857,7 @@ describe("agent routes adapter validation", () => {
     const { registerServerAdapter } = await import("../adapters/index.js");
     registerServerAdapter({ ...externalAdapter, type: "codex_local", testEnvironment: probe });
     try {
-      const runner = mode === "explicit legacy" ? "legacy" : mode === "explicit auto" ? "auto" : mode === "explicit native" ? "paperclip" : undefined;
+      const runner = mode === "explicit legacy" ? "legacy" : mode === "explicit auto" ? "auto" : mode === "explicit native" ? "orchestrator" : undefined;
       const app = await createApp();
       const res = await requestApp(app, baseUrl => request(baseUrl)
         .post("/api/companies/company-1/adapters/codex_local/test-environment")
@@ -891,7 +891,7 @@ describe("agent routes adapter validation", () => {
         .post("/api/companies/company-1/adapters/paperclip_runner/test-environment")
         .send({ agentId: "11111111-1111-4111-8111-111111111111", adapterConfig: { provider: "acpx", acpxAgent: "cursor" } }));
       expect(res.status, JSON.stringify(res.body)).toBe(422);
-      expect(res.body.details).toMatchObject({ code: "paperclip_runner_rollout_disabled" });
+      expect(res.body.details).toMatchObject({ code: "orchestrator_runner_rollout_disabled" });
       expect(probe).not.toHaveBeenCalled();
       expect(mockSecretService.normalizeAdapterConfigForPersistence).not.toHaveBeenCalled();
     } finally { await unregisterTestAdapter("paperclip_runner"); }
@@ -993,10 +993,10 @@ describe("agent routes adapter validation", () => {
     expect(active.body.details?.code).toBe("managed_sandbox_unavailable");
     expect(mockAgentService.update).not.toHaveBeenCalled();
     const incompleteActive = await requestApp(app, base => request(base).patch(`/api/agents/${existing.id}`).send({
-      adapterType: "paperclip_runner", runner: "paperclip", adapterConfig: { provider: "cursor_cloud" }, setupOnly: true,
+      adapterType: "paperclip_runner", runner: "orchestrator", adapterConfig: { provider: "cursor_cloud" }, setupOnly: true,
     }));
     expect(incompleteActive.status).toBe(422);
-    expect(incompleteActive.body.details?.code).toBe("paperclip_runner_cursor_cloud_model_required");
+    expect(incompleteActive.body.details?.code).toBe("orchestrator_runner_cursor_cloud_model_required");
     expect(mockAgentService.update).not.toHaveBeenCalled();
   });
 
@@ -1106,7 +1106,7 @@ describe("agent routes adapter validation", () => {
     const app = await createApp();
     const response = await requestApp(app, baseUrl => request(baseUrl).post("/api/companies/company-1/agents").send({ name: "Native Cursor", adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "cursor", model: "provider-model" } }));
     expect(response.status).toBe(422);
-    expect(response.body.details).toMatchObject({ code: "paperclip_runner_rollout_disabled" });
+    expect(response.body.details).toMatchObject({ code: "orchestrator_runner_rollout_disabled" });
   });
 
   it("allows a new paperclip_runner selection while the rollout flag is on", async () => {
@@ -1121,7 +1121,7 @@ describe("agent routes adapter validation", () => {
           adapterConfig: {
             provider: "codex",
             paperclipSkillSync: {
-              desiredSkills: ["paperclipai/paperclip/paperclip", "company-1/reviewer"],
+              desiredSkills: ["cockpit-os/orchestrator/orchestrator", "company-1/reviewer"],
             },
           },
         }),
@@ -1158,7 +1158,7 @@ describe("agent routes adapter validation", () => {
       env: { CURSOR_API_KEY: { type: "secret_ref", secretId: "22222222-2222-4222-8222-222222222222", version: "latest" } } };
     const app = await createApp();
     const saved = await requestApp(app, baseUrl => request(baseUrl).patch(`/api/agents/${existing.id}`)
-      .send({ adapterType: "cursor_cloud", runner: "paperclip", adapterConfig: config }));
+      .send({ adapterType: "cursor_cloud", runner: "orchestrator", adapterConfig: config }));
     expect(saved.status, JSON.stringify(saved.body)).toBe(200);
     expect(saved.body).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: {
       provider: "cursor_cloud", model: config.model, repoUrl: config.repoUrl, repoRef: "feature", env: config.env, lifecycleMode: "per_turn",
@@ -1169,7 +1169,7 @@ describe("agent routes adapter validation", () => {
     expect(reopened.status, JSON.stringify(reopened.body)).toBe(200);
     expect(reopened.body.adapterConfig).toEqual(saved.body.adapterConfig);
     const resaved = await requestApp(app, baseUrl => request(baseUrl).patch(`/api/agents/${existing.id}`)
-      .send({ adapterType: "paperclip_runner", runner: "paperclip", adapterConfig: reopened.body.adapterConfig }));
+      .send({ adapterType: "paperclip_runner", runner: "orchestrator", adapterConfig: reopened.body.adapterConfig }));
     expect(resaved.status, JSON.stringify(resaved.body)).toBe(200);
     const { resolveOrchestratorRunnerNativeProviderInput } = await import("../services/native-runtime/provider-profile.js");
     expect(resolveOrchestratorRunnerNativeProviderInput({ backend: "cursor_cloud_api", adapterConfig: resaved.body.adapterConfig }))
@@ -1252,7 +1252,7 @@ describe("agent routes adapter validation", () => {
     expect(saved.adapterConfig.model).toBeUndefined();
     expect(saved.adapterConfig.codexPermissionMode).toBeUndefined();
     const { resolveOrchestratorRunnerProviderProfile } = await import("../services/native-runtime/provider-profile.js");
-    expect(() => resolveOrchestratorRunnerProviderProfile(saved.adapterConfig)).toThrow(expect.objectContaining({ code: "paperclip_runner_dot_config_invalid" }));
+    expect(() => resolveOrchestratorRunnerProviderProfile(saved.adapterConfig)).toThrow(expect.objectContaining({ code: "orchestrator_runner_dot_config_invalid" }));
   });
 
   it.each(["create", "hire", "convert"])("rejects a new Dot selection when only the general Runner rollout is enabled for %s", async mode => {
@@ -1263,7 +1263,7 @@ describe("agent routes adapter validation", () => {
       ? request(baseUrl).patch("/api/agents/11111111-1111-4111-8111-111111111111").send(body)
       : request(baseUrl).post(`/api/companies/company-1/${mode === "hire" ? "agent-hires" : "agents"}`).send(body));
     expect(response.status, JSON.stringify(response.body)).toBe(422);
-    expect(response.body.details).toMatchObject({ code: "paperclip_runner_dot_disabled" });
+    expect(response.body.details).toMatchObject({ code: "orchestrator_runner_dot_disabled" });
     expect(mockAgentService.create).not.toHaveBeenCalled();
     expect(mockAgentService.update).not.toHaveBeenCalled();
   });
@@ -1324,7 +1324,7 @@ describe("agent routes adapter validation", () => {
     });
     const app = await createApp();
     const res = await requestApp(app, baseUrl => request(baseUrl)
-      .patch("/api/agents/11111111-1111-4111-8111-111111111111").send({ runner: "paperclip" }));
+      .patch("/api/agents/11111111-1111-4111-8111-111111111111").send({ runner: "orchestrator" }));
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     expect(mockAgentService.update).toHaveBeenCalledWith(existing.id, expect.objectContaining({
       adapterType: "paperclip_runner",
@@ -1345,7 +1345,7 @@ describe("agent routes adapter validation", () => {
     mockAgentService.getById.mockResolvedValue({ ...existing, adapterConfig: { model: "gpt-5.4", extraArgs: ["--search"] } });
     const app = await createApp();
     const res = await requestApp(app, baseUrl => request(baseUrl)
-      .patch("/api/agents/11111111-1111-4111-8111-111111111111").send({ runner: "paperclip" }));
+      .patch("/api/agents/11111111-1111-4111-8111-111111111111").send({ runner: "orchestrator" }));
     expect(res.status, JSON.stringify(res.body)).toBe(422);
     expect(res.body.details).toMatchObject({ code: "agent_runner_config_incompatible", fields: ["extraArgs"] });
     expect(mockAgentService.update).not.toHaveBeenCalled();
@@ -1360,7 +1360,7 @@ describe("agent routes adapter validation", () => {
         dangerouslySkipPermissions: true, timeoutSec: 0, graceSec: 15, env } });
     const app = await createApp();
     const res = await requestApp(app, baseUrl => request(baseUrl)
-      .patch(`/api/agents/${existing.id}`).send({ runner: "paperclip" }));
+      .patch(`/api/agents/${existing.id}`).send({ runner: "orchestrator" }));
     expect(res.status, JSON.stringify(res.body)).toBe(200);
     const patch = mockAgentService.update.mock.calls[0][1];
     expect(patch.adapterType).toBe("paperclip_runner");
@@ -1379,7 +1379,7 @@ describe("agent routes adapter validation", () => {
       adapterConfig: {
         model: "gpt-5.5",
         paperclipSkillSync: {
-          desiredSkills: ["paperclipai/paperclip/paperclip", "company-1/reviewer"],
+          desiredSkills: ["cockpit-os/orchestrator/orchestrator", "company-1/reviewer"],
         },
       },
     });
@@ -1645,7 +1645,7 @@ describe("agent routes adapter validation", () => {
         managedAgentsRetentionAcknowledged: true,
       },
       { managedProfileId: "" },
-      "paperclip_runner_claude_managed_profile_required",
+      "orchestrator_runner_claude_managed_profile_required",
     ],
     [
       "withdrawn managed retention",
@@ -1655,7 +1655,7 @@ describe("agent routes adapter validation", () => {
         managedAgentsRetentionAcknowledged: true,
       },
       { managedAgentsRetentionAcknowledged: false },
-      "paperclip_runner_claude_managed_retention_required",
+      "orchestrator_runner_claude_managed_retention_required",
     ],
     [
       "unqualified managed model",
@@ -1665,7 +1665,7 @@ describe("agent routes adapter validation", () => {
         managedAgentsRetentionAcknowledged: true,
       },
       { model: "claude-opus-5" },
-      "paperclip_runner_claude_managed_model_unqualified",
+      "orchestrator_runner_claude_managed_model_unqualified",
     ],
     [
       "invalid managed spend cap",
@@ -1675,16 +1675,16 @@ describe("agent routes adapter validation", () => {
         managedAgentsRetentionAcknowledged: true,
       },
       { maxSessionListCostUsd: 0 },
-      "paperclip_runner_claude_managed_spend_cap_invalid",
+      "orchestrator_runner_claude_managed_spend_cap_invalid",
     ],
     [
       "invalid Codex permission",
       { provider: "codex", codexPermissionMode: "never" },
       { codexPermissionMode: "unrestricted" },
-      "paperclip_runner_codex_permission_mode_unqualified",
+      "orchestrator_runner_codex_permission_mode_unqualified",
     ],
   ])(
-    "rejects a same-provider Paperclip Runner edit with %s",
+    "rejects a same-provider Orchestrator Runner edit with %s",
     async (_label, existingAdapterConfig, adapterConfigPatch, expectedCode) => {
       const existing = await mockAgentService.getById();
       mockAgentService.getById.mockResolvedValue({
@@ -1767,7 +1767,7 @@ describe("agent routes adapter validation", () => {
 
     expect(response.status, JSON.stringify(response.body)).toBe(422);
     expect(response.body.details).toMatchObject({
-      code: "paperclip_runner_claude_managed_retention_required",
+      code: "orchestrator_runner_claude_managed_retention_required",
     });
     expect(mockAgentService.rollbackConfigRevision).not.toHaveBeenCalled();
   });

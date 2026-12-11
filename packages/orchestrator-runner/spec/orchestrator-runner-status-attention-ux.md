@@ -52,7 +52,7 @@ Renders one `StatusDecision` plus its `WorkAssessment` summary from `GET /api/is
 
 ```
 [glyph] Kept In Progress — completion claim not accepted: evidence incomplete
-        by Paperclip arbiter · triggered by run finalization · 12m ago     [∨]
+        by Orchestrator arbiter · triggered by run finalization · 12m ago     [∨]
 ```
 
 - Glyph encodes the decision class (see §5 tone map). "Kept/Moved to {Status}" is the verb: `transitionApplied ? "Moved to" : "Kept"`.

@@ -123,18 +123,18 @@ export async function readBoundedResponse(response: Response, maxBytes = RUNNER_
 
 /**
  * Page position reported by capped list routes (for example
- * GET /api/companies/{companyId}/issues) through X-Paperclip-Has-More and its
+ * GET /api/companies/{companyId}/issues) through X-Orchestrator-Has-More and its
  * sibling headers. Agents never see response headers, so surface it beside the
  * data; otherwise a capped page reads as the complete list.
  */
 export function runnerApiPagination(headers: Headers) {
-  const hasMoreHeader = headers.get("x-paperclip-has-more");
+  const hasMoreHeader = headers.get("x-orchestrator-has-more");
   if (hasMoreHeader !== "true" && hasMoreHeader !== "false") return undefined;
   const hasMore = hasMoreHeader === "true";
-  const limit = Number(headers.get("x-paperclip-limit"));
-  const offsetHeader = headers.get("x-paperclip-next-offset");
+  const limit = Number(headers.get("x-orchestrator-limit"));
+  const offsetHeader = headers.get("x-orchestrator-next-offset");
   const nextOffset = offsetHeader !== null && /^\d+$/.test(offsetHeader) ? Number(offsetHeader) : null;
-  const nextAfterId = hasMore ? headers.get("x-paperclip-next-after-id") : null;
+  const nextAfterId = hasMore ? headers.get("x-orchestrator-next-after-id") : null;
   const next = [
     ...(nextAfterId ? [`afterId=${nextAfterId}`] : []),
     ...(nextOffset !== null ? [`offset=${nextOffset}`] : []),
@@ -156,7 +156,7 @@ export async function executeRunnerApi(input: RunnerApiCall, context: RunnerApiC
   const sensitiveResponse = runnerApiSensitiveResponse(operation.method, operation.path);
   const url = runnerApiUrl(operation, input, context, io.apiUrl);
   if (!io.token) throw new Error("Orchestrator run authentication is unavailable");
-  const headers = new Headers({ Authorization: `Bearer ${io.token}`, "X-Paperclip-Run-Id": context.runId });
+  const headers = new Headers({ Authorization: `Bearer ${io.token}`, "X-Orchestrator-Run-Id": context.runId });
   const textOffset = input.responseText?.offsetBytes ?? 0;
   const textLimit = input.responseText?.limitBytes
     ?? (input.responseText ? io.responseTextPageBytes : undefined) ?? RUNNER_API_INLINE_BYTES;

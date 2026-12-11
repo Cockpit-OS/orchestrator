@@ -173,7 +173,7 @@ export function startAntigravityBrowserLogin(home: string): AntigravityBrowserLo
         const fail = (error = new Error(LOGIN_ERROR)) => { failure ??= error; reject(failure); };
         failPending = fail;
         const send = (id: 1 | 2) => peer.stdin.write(`${JSON.stringify(id === 1
-          ? { jsonrpc: "2.0", id, method: "initialize", params: { protocolVersion: 1, clientInfo: { name: "paperclip-runner", version: "1" }, clientCapabilities: {} } }
+          ? { jsonrpc: "2.0", id, method: "initialize", params: { protocolVersion: 1, clientInfo: { name: "orchestrator-runner", version: "1" }, clientCapabilities: {} } }
           : { jsonrpc: "2.0", id, method: "authenticate", params: { methodId: "oauth-personal" } })}\n`);
         peer.stdout.on("data", (chunk: Buffer) => {
           total += chunk.length;
@@ -188,7 +188,7 @@ export function startAntigravityBrowserLogin(home: string): AntigravityBrowserLo
             if (phase === 1) {
               const initialized = record(message.result), info = record(initialized.agentInfo);
               if (initialized.protocolVersion !== 1 || info.name !== "antigravity-acp" || info.version !== "1.4.3"
-                || record(record(record(initialized.agentCapabilities)._meta).antigravity).paperclipAdmission !== 1
+                || record(record(record(initialized.agentCapabilities)._meta).antigravity).orchestratorAdmission !== 1
                 || !Array.isArray(initialized.authMethods) || !initialized.authMethods.some(method => record(method).id === "oauth-personal")) { fail(); return; }
               phase = 2; send(2);
             } else { phase = 3; resolve(); }

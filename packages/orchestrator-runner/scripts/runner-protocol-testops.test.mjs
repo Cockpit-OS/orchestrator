@@ -19,13 +19,13 @@ function sanitizedRun() {
   const expected = contract.cases[0];
   const cell = { rosterId: contract.rosterId, caseId: expected.caseId, model: contract.model, provider: contract.provider,
     driver: contract.driver, finalAttemptId: "attempt-1", disposition: "passed", passed: true };
-  const score = { schema: "paperclip-runner/eval-score/v1", attemptId: cell.finalAttemptId, caseId: cell.caseId,
+  const score = { schema: "orchestrator-runner/eval-score/v1", attemptId: cell.finalAttemptId, caseId: cell.caseId,
     disposition: cell.disposition, passed: true, checks: Object.entries(expected.checks).map(([id, kind]) => ({ id, kind, passed: true })) };
-  const artifact = { schema: "paperclip-runner/eval-session-artifact/v1", attemptId: cell.finalAttemptId,
+  const artifact = { schema: "orchestrator-runner/eval-session-artifact/v1", attemptId: cell.finalAttemptId,
     requestedModel: contract.model, provider: contract.provider, driver: contract.driver,
     publication: { schema: "paperclip.runner-protocol-eval.public-chat/v1" }, privateExtra: "PRIVATE-SECRET" };
-  const campaign = { schema: "paperclip.runner-protocol-eval.campaign/v1", source: { paperclip: { sha: context.sourceSha },
-    evals: { sha: context.evalsSha }, workflowRunUrl: "https://github.com/paperclipai/paperclip/actions/runs/123" }, results: [cell] };
+  const campaign = { schema: "paperclip.runner-protocol-eval.campaign/v1", source: { orchestrator: { sha: context.sourceSha },
+    evals: { sha: context.evalsSha }, workflowRunUrl: "https://github.com/Cockpit-OS/orchestrator/actions/runs/123" }, results: [cell] };
   return { cell, score, artifact, campaign };
 }
 
@@ -63,7 +63,7 @@ test("exports the production sanitizer output as closed TestOps files under a co
     for (const [name, data] of [["selection.json", selectCases(planned.slice(0, 1), { ...context, accountingMode: "controlled" })], ["campaign.json", campaign],
       [`raw-runs/${cell.finalAttemptId}/score.json`, score], [`raw-runs/${cell.finalAttemptId}/artifact.json`, artifact],
       [`raw-runs/${cell.finalAttemptId}/case.json`, { id: cell.caseId, checks: score.checks }],
-      [`raw-runs/${cell.finalAttemptId}/config.json`, { schema: "paperclip-runner/eval-config/v1", id: "config",
+      [`raw-runs/${cell.finalAttemptId}/config.json`, { schema: "orchestrator-runner/eval-config/v1", id: "config",
         model: contract.model, provider: contract.provider, driver: contract.driver }]]) {
       await writeFile(join(root, name), JSON.stringify(data));
     }
@@ -71,7 +71,7 @@ test("exports the production sanitizer output as closed TestOps files under a co
     await sanitize();
     const execute = output => spawnSync(process.execPath, [fileURLToPath(new URL("./runner-protocol-testops.mjs", import.meta.url)),
       "export-runs", join(root, "selection.json"), join(root, "campaign.json"), join(root, "runs"), join(root, output)], {
-      encoding: "utf8", env: { PATH: process.env.PATH, PAPERCLIP_RUNNER_EVAL_CONTROL_MANIFEST: "private-manifest" } });
+      encoding: "utf8", env: { PATH: process.env.PATH, ORCHESTRATOR_RUNNER_EVAL_CONTROL_MANIFEST: "private-manifest" } });
     const positive = execute("positive");
     assert.equal(positive.status, 0, positive.stderr);
     assert.deepEqual(JSON.parse(positive.stdout), { reported: 1, passed: 1 });
@@ -92,7 +92,7 @@ test("exports the production sanitizer output as closed TestOps files under a co
 function catalog() {
   const roster = { rosterId: contract.rosterId, model: contract.model, provider: contract.provider,
     driver: contract.driver, cases: contract.cases.map(row => row.caseId) };
-  return { schema: "paperclip.runner-protocol-eval.catalog/v1", source: { paperclipSha: context.sourceSha, evalsSha: context.evalsSha },
+  return { schema: "paperclip.runner-protocol-eval.catalog/v1", source: { orchestratorSha: context.sourceSha, evalsSha: context.evalsSha },
     rosters: [roster], cells: roster.cases.map(caseId => ({ rosterId: roster.rosterId, caseId })), selection: { kind: "subset" } };
 }
 
@@ -114,7 +114,7 @@ test("rejects foreign, duplicate, missing and mismatched selections before provi
     assert.throws(() => selection(rows), /runner_testops_/);
   }
   const selected = selection(planned);
-  for (const mutate of [value => { value.source.paperclipSha = "c".repeat(40); },
+  for (const mutate of [value => { value.source.orchestratorSha = "c".repeat(40); },
     value => { value.rosters[0].model = "different"; }, value => { value.rosters[0].cases.pop(); }]) {
     const value = catalog(); mutate(value);
     assert.throws(() => filterCatalog(value, selected), /runner_testops_/);
@@ -126,50 +126,50 @@ test("rejects foreign, duplicate, missing and mismatched selections before provi
 
 test("binds the selected TestOps job to this exact workflow run and standing plan", async () => {
   const env = { ALLURE_JOB_RUN_ID: "7", RUNNER_TESTOPS_REQUESTED_JOB_RUN_ID: "7", GITHUB_RUN_ID: "123", GITHUB_SHA: context.workflowSha,
-    PAPERCLIP_PROTOCOL_EVAL_SOURCE_SHA: context.sourceSha, PAPERCLIP_PROTOCOL_EVALS_SHA: context.evalsSha,
-    PAPERCLIP_PROTOCOL_ACCOUNTING_MODE: "legacy" };
-  const run = { id: 7, job: { id: 9, type: "github", url: "https://github.com/paperclipai/paperclip/actions/workflows/runner-protocol-live-evals.yml" },
-    url: "https://github.com/paperclipai/paperclip/actions/runs/123", stage: "in_progress", launchId: 11 };
+    ORCHESTRATOR_PROTOCOL_EVAL_SOURCE_SHA: context.sourceSha, ORCHESTRATOR_PROTOCOL_EVALS_SHA: context.evalsSha,
+    ORCHESTRATOR_PROTOCOL_ACCOUNTING_MODE: "legacy" };
+  const run = { id: 7, job: { id: 9, type: "github", url: "https://github.com/Cockpit-OS/orchestrator/actions/workflows/runner-protocol-live-evals.yml" },
+    url: "https://github.com/Cockpit-OS/orchestrator/actions/runs/123", stage: "in_progress", launchId: 11 };
   const job = { ...run.job };
   const values = new Map([["/api/jobrun/7", run], ["/api/job/9", job], ["/api/launch/11", { id: 11, projectId: 1, closed: false }],
     ["/api/testplan/3", { id: 3, projectId: 1, name: contract.planName, testCasesCount: 41 }],
     ["/api/jobrun/7/plan?expected=true", planned.slice(0, 1)]]);
   const api = async route => { assert.ok(values.has(route)); return values.get(route); };
-  for (const alias of [run.job.url, `https://github.com/paperclipai/paperclip/actions/workflows/${contract.workflowId}`,
-    "https://github.com/paperclipai/paperclip/blob/master/.github/workflows/runner-protocol-live-evals.yml"]) {
+  for (const alias of [run.job.url, `https://github.com/Cockpit-OS/orchestrator/actions/workflows/${contract.workflowId}`,
+    "https://github.com/Cockpit-OS/orchestrator/blob/master/.github/workflows/runner-protocol-live-evals.yml"]) {
     run.job.url = alias; job.url = alias;
     assert.equal((await inspectSelection(api, env)).cases.length, 1);
   }
-  run.job.url = "https://github.com/paperclipai/paperclip/actions/workflows/other.yml";
+  run.job.url = "https://github.com/Cockpit-OS/orchestrator/actions/workflows/other.yml";
   await assert.rejects(inspectSelection(api, env), /jobrun_binding/);
-  run.job.url = "https://github.com/paperclipai/paperclip/actions/workflows/runner-protocol-live-evals.yml";
+  run.job.url = "https://github.com/Cockpit-OS/orchestrator/actions/workflows/runner-protocol-live-evals.yml";
   job.url = run.job.url;
   delete run.job.url;
   assert.equal((await inspectSelection(api, env)).cases.length, 1);
   const manual = { version: "1.0", tests: planned.map(row => ({ ...row, id: String(row.id) })) };
   const manualEnv = await captureManualJobRunContext({ ...env, ALLURE_JOB_RUN_ID: "", RUNNER_TESTOPS_REQUESTED_JOB_RUN_ID: "",
-    ALLURE_ENDPOINT: "https://paperclip.testops.cloud", ALLURE_PROJECT_ID: "1" },
+    ALLURE_ENDPOINT: "https://orchestrator.testops.cloud", ALLURE_PROJECT_ID: "1" },
   async () => ({ stdout: "ALLURE_JOB_RUN_ID=7\nALLURE_LAUNCH_ID=11\n" }));
   const admittedManual = await inspectSelection(api, manualEnv, manual);
   assert.equal(admittedManual.fullPlan, false);
   assert.equal(admittedManual.cases.length, 1);
   assert.equal(admittedManual.cases[0].testCaseId, 194);
   await assert.rejects(inspectSelection(api, { ...manualEnv, RUNNER_TESTOPS_EXPECTED_LAUNCH_ID: "12" }, manual), /jobrun_binding/);
-  const controlled = await inspectSelection(api, { ...env, PAPERCLIP_PROTOCOL_ACCOUNTING_MODE: "controlled" });
+  const controlled = await inspectSelection(api, { ...env, ORCHESTRATOR_PROTOCOL_ACCOUNTING_MODE: "controlled" });
   assert.equal(controlled.accountingMode, "controlled");
   assert.equal(projectResults({ selection: controlled })[0].evidence.accountingMode, "controlled");
   assert.match(projectResults({ selection: controlled })[0].result.description, /accounting mode: controlled/);
-  await assert.rejects(inspectSelection(api, { ...env, PAPERCLIP_PROTOCOL_ACCOUNTING_MODE: undefined }), /accounting_mode/);
+  await assert.rejects(inspectSelection(api, { ...env, ORCHESTRATOR_PROTOCOL_ACCOUNTING_MODE: undefined }), /accounting_mode/);
   await assert.rejects(inspectSelection(api, env, manual), /selection_mode/);
   assert.throws(() => standingPlanCases({ ...manual, tests: manual.tests.slice(0, 1) }), /standing_plan_coverage/);
   assert.throws(() => standingPlanCases({ ...manual, version: "other" }), /standing_plan/);
-  run.url = "https://github.com/paperclipai/paperclip/actions/runs/122";
+  run.url = "https://github.com/Cockpit-OS/orchestrator/actions/runs/122";
   await assert.rejects(inspectSelection(api, env), /jobrun_binding/);
 });
 
 test("captures only official numeric manual job context without evaluating or exposing its environment", async () => {
   const env = { RUNNER_TESTOPS_REQUESTED_JOB_RUN_ID: "", ALLURE_JOB_RUN_ID: "",
-    ALLURE_ENDPOINT: "https://paperclip.testops.cloud", ALLURE_PROJECT_ID: "1" };
+    ALLURE_ENDPOINT: "https://orchestrator.testops.cloud", ALLURE_PROJECT_ID: "1" };
   const captured = await captureManualJobRunContext(env, async (command, args, options) => {
     assert.equal(command, "allurectl");
     assert.deepEqual(args, ["job-run", "env"]);
@@ -205,8 +205,8 @@ test("only current-run successful behavioral evidence becomes a pass", () => {
   const expected = selected.cases[0];
   const cell = { rosterId: contract.rosterId, caseId: expected.caseId, model: contract.model, provider: contract.provider,
     driver: contract.driver, finalAttemptId: "attempt-1", disposition: "passed", passed: true };
-  const campaign = { schema: "paperclip.runner-protocol-eval.campaign/v1", source: { paperclip: { sha: context.sourceSha },
-    evals: { sha: context.evalsSha }, workflowRunUrl: "https://github.com/paperclipai/paperclip/actions/runs/123" }, results: [cell] };
+  const campaign = { schema: "paperclip.runner-protocol-eval.campaign/v1", source: { orchestrator: { sha: context.sourceSha },
+    evals: { sha: context.evalsSha }, workflowRunUrl: "https://github.com/Cockpit-OS/orchestrator/actions/runs/123" }, results: [cell] };
   const payload = { attemptId: "attempt-1", caseId: expected.caseId, disposition: "passed", passed: true,
     publication: { schema: "paperclip.runner-protocol-eval.public-chat/v1" },
     checks: Object.entries(expected.checks).map(([id, kind]) => ({ id, kind, passed: true })) };
@@ -253,8 +253,8 @@ test("preserves real behavior failures and infrastructure failures", () => {
   for (const [disposition, status] of [["behavior_failure", "failed"], ["infrastructure_failure", "broken"]]) {
     const cell = { rosterId: contract.rosterId, caseId: selected.cases[0].caseId, model: contract.model, provider: contract.provider,
       driver: contract.driver, finalAttemptId: "attempt-1", disposition, passed: false };
-    const campaign = { schema: "paperclip.runner-protocol-eval.campaign/v1", source: { paperclip: { sha: context.sourceSha },
-      evals: { sha: context.evalsSha }, workflowRunUrl: "https://github.com/paperclipai/paperclip/actions/runs/123" }, results: [cell] };
+    const campaign = { schema: "paperclip.runner-protocol-eval.campaign/v1", source: { orchestrator: { sha: context.sourceSha },
+      evals: { sha: context.evalsSha }, workflowRunUrl: "https://github.com/Cockpit-OS/orchestrator/actions/runs/123" }, results: [cell] };
     const payload = { attemptId: "attempt-1", caseId: cell.caseId, disposition, passed: false,
       publication: { schema: "paperclip.runner-protocol-eval.public-chat/v1" },
       checks: Object.entries(selected.cases[0].checks).map(([id, kind]) => ({ id, kind, passed: false })) };

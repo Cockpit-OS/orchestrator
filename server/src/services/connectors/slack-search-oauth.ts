@@ -127,7 +127,7 @@ export function slackSearchOAuthService(
         and(
           eq(chatIdentityLinks.companyId, companyId),
           eq(chatIdentityLinks.endpointId, endpointId),
-          eq(chatIdentityLinks.paperclipUserId, userId),
+          eq(chatIdentityLinks.orchestratorUserId, userId),
           eq(chatIdentityLinks.status, "linked"),
           eq(
             chatExternalPrincipals.providerAccountId,
@@ -553,7 +553,7 @@ export function slackSearchOAuthService(
         typeof user.access_token !== "string"
       )
         throw forbidden(
-          "Authorize the same Slack user and workspace that you linked in Paperclip",
+          "Authorize the same Slack user and workspace that you linked in Orchestrator",
         );
       const scopes = String(user.scope ?? "").split(",");
       if (

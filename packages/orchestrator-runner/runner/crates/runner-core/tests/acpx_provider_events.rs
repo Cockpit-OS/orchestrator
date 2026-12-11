@@ -61,8 +61,8 @@ fn preserves_tool_operation_authority_across_payload_sanitization() {
             "status":"pending",
             "locations":[{
                 "path":"src:new.rs",
-                "pathBoundary":"paperclip.workspace_relative_display.v2",
-                "pathAttestation":"paperclip.workspace_create_target.v1"
+                "pathBoundary":"orchestrator.workspace_relative_display.v2",
+                "pathAttestation":"orchestrator.workspace_create_target.v1"
             }]
         }),
         json!({
@@ -73,8 +73,8 @@ fn preserves_tool_operation_authority_across_payload_sanitization() {
             "status":"pending",
             "locations":[{
                 "path":"src:new.rs",
-                "pathBoundary":"paperclip.workspace_relative_display.v2",
-                "pathAttestation":"paperclip.workspace_create_target.v1"
+                "pathBoundary":"orchestrator.workspace_relative_display.v2",
+                "pathAttestation":"orchestrator.workspace_create_target.v1"
             }]
         }),
     ] {
@@ -340,23 +340,23 @@ fn does_not_label_non_usd_acpx_cost_as_usd() {
 fn matches_typescript_mcp_display_identity_across_tool_lifecycle() {
     for (title, namespace, name) in [
         (
-            "mcp__paperclip__write_document",
-            "paperclip",
+            "mcp__orchestrator__write_document",
+            "orchestrator",
             "write_document",
         ),
         (
-            "mcp.paperclip.write_document",
-            "paperclip",
+            "mcp.orchestrator.write_document",
+            "orchestrator",
             "write_document",
         ),
         (
-            "  MCP__Paperclip__write_document  ",
-            "Paperclip",
+            "  MCP__Orchestrator__write_document  ",
+            "Orchestrator",
             "write_document",
         ),
         ("McP.other.read_document", "other", "read_document"),
-        ("mcp__paperclip__nested__tool", "paperclip", "nested__tool"),
-        ("mcp.paperclip.nested.tool", "paperclip", "nested.tool"),
+        ("mcp__orchestrator__nested__tool", "orchestrator", "nested__tool"),
+        ("mcp.orchestrator.nested.tool", "orchestrator", "nested.tool"),
         ("mcp_____write_document", "_", "write_document"),
         ("mcp__é__write_document", "é", "write_document"),
     ] {
@@ -419,16 +419,16 @@ fn bounds_mcp_namespace_and_name_independently_after_parsing() {
     );
     let events = normalize(
         AcpxRuntimeEventKind::ToolCall,
-        json!({"type": "tool_call", "title": format!("mcp.paperclip.{}", "雪".repeat(300))}),
+        json!({"type": "tool_call", "title": format!("mcp.orchestrator.{}", "雪".repeat(300))}),
     );
-    assert_eq!(events[0].payload["namespace"], "paperclip");
+    assert_eq!(events[0].payload["namespace"], "orchestrator");
     assert_eq!(
         events[0].payload["name"].as_str().unwrap().chars().count(),
         240
     );
     for title in [
         "mcp__Authorization: Bearer namespace-secret__write_document",
-        "mcp.paperclip.Authorization: Bearer tool-secret",
+        "mcp.orchestrator.Authorization: Bearer tool-secret",
     ] {
         let events = normalize(
             AcpxRuntimeEventKind::ToolCall,
@@ -444,12 +444,12 @@ fn leaves_builtin_and_malformed_mcp_titles_as_display_only_builtin_names() {
     for title in [
         "Read file",
         "write_document",
-        "paperclip__write_document",
+        "orchestrator__write_document",
         "mcp____write_document",
-        "mcp__paperclip__",
+        "mcp__orchestrator__",
         "mcp..write_document",
-        "mcp.paperclip.",
-        "mcp__paperclip__write\ndocument",
+        "mcp.orchestrator.",
+        "mcp__orchestrator__write\ndocument",
     ] {
         let events = normalize(
             AcpxRuntimeEventKind::ToolCall,
@@ -474,7 +474,7 @@ fn maps_tool_lifecycle_and_preserves_safe_display_paths() {
             "status":"pending",
             "locations":[{
                 "path":"src/main.rs",
-                "pathBoundary":"paperclip.workspace_relative_display.v2"
+                "pathBoundary":"orchestrator.workspace_relative_display.v2"
             }],
             "text":"Opening"
         }),
@@ -522,8 +522,8 @@ fn maps_tool_lifecycle_and_preserves_safe_display_paths() {
                 "status":"completed",
                 "locations":[{
                     "path":display_path,
-                    "pathBoundary":"paperclip.workspace_relative_display.v2",
-                    "pathAttestation":"paperclip.workspace_entry.v1"
+                    "pathBoundary":"orchestrator.workspace_relative_display.v2",
+                    "pathAttestation":"orchestrator.workspace_entry.v1"
                 }]
             }),
         );
@@ -553,7 +553,7 @@ fn maps_tool_lifecycle_and_preserves_safe_display_paths() {
                 "status":"completed",
                 "locations":[{
                     "path":unsafe_path,
-                    "pathBoundary":"paperclip.workspace_relative_display.v2"
+                    "pathBoundary":"orchestrator.workspace_relative_display.v2"
                 }]
             }),
         );
@@ -570,8 +570,8 @@ fn maps_tool_lifecycle_and_preserves_safe_display_paths() {
             "status":"pending",
             "locations":[{
                 "path":"src:new.rs",
-                "pathBoundary":"paperclip.workspace_relative_display.v2",
-                "pathAttestation":"paperclip.workspace_create_target.v1"
+                "pathBoundary":"orchestrator.workspace_relative_display.v2",
+                "pathAttestation":"orchestrator.workspace_create_target.v1"
             }]
         }),
     );
@@ -588,8 +588,8 @@ fn maps_tool_lifecycle_and_preserves_safe_display_paths() {
                 "status":"pending",
                 "locations":[{
                     "path":"src:new.rs",
-                    "pathBoundary":"paperclip.workspace_relative_display.v2",
-                    "pathAttestation":"paperclip.workspace_create_target.v1"
+                    "pathBoundary":"orchestrator.workspace_relative_display.v2",
+                    "pathAttestation":"orchestrator.workspace_create_target.v1"
                 }]
             }),
         );
@@ -609,8 +609,8 @@ fn maps_tool_lifecycle_and_preserves_safe_display_paths() {
             "status":"pending",
             "locations":[{
                 "path":"src:new.rs",
-                "pathBoundary":"paperclip.workspace_relative_display.v2",
-                "pathAttestation":"paperclip.workspace_create_target.v1"
+                "pathBoundary":"orchestrator.workspace_relative_display.v2",
+                "pathAttestation":"orchestrator.workspace_create_target.v1"
             }]
         }),
     );
@@ -630,8 +630,8 @@ fn maps_tool_lifecycle_and_preserves_safe_display_paths() {
             "status":"pending",
             "locations":[{
                 "path":"src:new.rs",
-                "pathBoundary":"paperclip.workspace_relative_display.v2",
-                "pathAttestation":"paperclip.workspace_create_target.v1"
+                "pathBoundary":"orchestrator.workspace_relative_display.v2",
+                "pathAttestation":"orchestrator.workspace_create_target.v1"
             }]
         }),
     );
@@ -654,8 +654,8 @@ fn maps_tool_lifecycle_and_preserves_safe_display_paths() {
             "status":"pending",
             "locations":[{
                 "path":"src:new.rs",
-                "pathBoundary":"paperclip.workspace_relative_display.v2",
-                "pathAttestation":"paperclip.workspace_create_target.v1"
+                "pathBoundary":"orchestrator.workspace_relative_display.v2",
+                "pathAttestation":"orchestrator.workspace_create_target.v1"
             }]
         }),
     );
@@ -679,8 +679,8 @@ fn maps_tool_lifecycle_and_preserves_safe_display_paths() {
             "status":"pending",
             "locations":[{
                 "path":"src:new.rs",
-                "pathBoundary":"paperclip.workspace_relative_display.v2",
-                "pathAttestation":"paperclip.workspace_create_target.v1"
+                "pathBoundary":"orchestrator.workspace_relative_display.v2",
+                "pathAttestation":"orchestrator.workspace_create_target.v1"
             }]
         }),
     );

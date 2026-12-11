@@ -39,7 +39,7 @@ export function caseDataAction<const Id extends string, const Schema, const Inpu
     live: {
       order: input.order,
       descriptor: {
-        schema: "paperclip.semantic-tool.v1", operationId: input.id, version: 1,
+        schema: "orchestrator.semantic-tool.v1", operationId: input.id, version: 1,
         title: input.title, description: input.description, exposure: "optional",
         requiredClaims: [], allowedModes: ["standard"], inputSchema: input.schema, outputSchema,
       },

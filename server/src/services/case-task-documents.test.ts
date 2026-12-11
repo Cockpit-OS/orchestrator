@@ -11,7 +11,7 @@ describe("case task document references", () => {
   let temporary: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   let db: ReturnType<typeof createDb>;
   beforeAll(async () => {
-    vi.stubEnv("PAPERCLIP_ISSUE_PRIVACY_MODE", "enforce");
+    vi.stubEnv("ORCHESTRATOR_ISSUE_PRIVACY_MODE", "enforce");
     temporary = await startEmbeddedPostgresTestDatabase("case-task-documents-");
     db = createDb(temporary.connectionString);
   });

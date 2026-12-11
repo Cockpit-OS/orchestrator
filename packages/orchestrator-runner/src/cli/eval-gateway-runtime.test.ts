@@ -17,7 +17,7 @@ afterEach(async () => {
   vi.unstubAllEnvs();
   for (const root of roots.splice(0)) {
     for (const entry of await readdir(root).catch(() => [])) {
-      if (entry.startsWith(".paperclip-eval-runtime-context-")) await chmod(join(root, entry, "instructions"), 0o700).catch(() => undefined);
+      if (entry.startsWith(".orchestrator-eval-runtime-context-")) await chmod(join(root, entry, "instructions"), 0o700).catch(() => undefined);
     }
     await rm(root, { recursive: true, force: true });
   }
@@ -29,13 +29,13 @@ async function fixture(provider = "codex", acpxAgent?: string) {
   const binary = join(root, "runnerd");
   await writeFile(binary, "fake runnerd");
   const request = parseEvalSessionRequest({
-    schema: "paperclip-runner/eval-session-request/v1", attemptId: "attempt-1", prompt: "Read the governed task.",
+    schema: "orchestrator-runner/eval-session-request/v1", attemptId: "attempt-1", prompt: "Read the governed task.",
     provider, ...(acpxAgent ? { acpxAgent } : {}), model,
     runnerd: { path: binary, sha256: createHash("sha256").update("fake runnerd").digest("hex") },
     limits: { turnTimeoutMs: 120000, maxAgentTurns: 1, maxEstimatedCostNanodollars: 100000000 },
     session: { workingDirectory: root },
   });
-  const descriptor = { schema: "paperclip.runner-eval.gateway/v1", provider: acpxAgent === "claude" ? "anthropic" : "openai",
+  const descriptor = { schema: "orchestrator.runner-eval.gateway/v1", provider: acpxAgent === "claude" ? "anthropic" : "openai",
     model, baseUrl: "http://127.0.0.1:4567", campaignId: "campaign-1", executionId: "cell-1", attemptId: "attempt-1", upstreamRoute: "braintrust" };
   const descriptorPath = join(root, "gateway.json");
   await writeFile(descriptorPath, JSON.stringify(descriptor));
@@ -46,10 +46,10 @@ it.each([["codex", undefined], ["acpx", "claude"]])("routes %s/%s with only its 
   const f = await fixture(provider, agent);
   const gateway = await prepareEvalGatewayRuntime(f.descriptorPath, f.request, {
     PATH: process.env.PATH, HOME: "/ambient/home", CODEX_HOME: "/ambient/codex", CLAUDE_CONFIG_DIR: "/ambient/claude",
-    PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN: token, OPENAI_API_KEY: "ambient-openai", CODEX_API_KEY: "ambient-codex",
+    ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN: token, OPENAI_API_KEY: "ambient-openai", CODEX_API_KEY: "ambient-codex",
     ANTHROPIC_API_KEY: "ambient-anthropic", ANTHROPIC_AUTH_TOKEN: "ambient-oauth", CLAUDE_CODE_OAUTH_TOKEN: "ambient-claude",
     BRAINTRUST_API_KEY: "ambient-braintrust", AWS_SECRET_ACCESS_KEY: "ambient-aws", GH_TOKEN: "ambient-github",
-    HTTPS_PROXY: "https://ambient-proxy", NODE_OPTIONS: "--require ambient-hook", PAPERCLIP_CONFIGURED_ENVIRONMENT_KEYS: '["GH_TOKEN"]',
+    HTTPS_PROXY: "https://ambient-proxy", NODE_OPTIONS: "--require ambient-hook", ORCHESTRATOR_CONFIGURED_ENVIRONMENT_KEYS: '["GH_TOKEN"]',
   });
   const env = gateway.transportOptions.environment;
   try {
@@ -58,7 +58,7 @@ it.each([["codex", undefined], ["acpx", "claude"]])("routes %s/%s with only its 
     expect(env.OPENAI_API_KEY).toBeUndefined();
     expect(env.CODEX_API_KEY).toBeUndefined();
     expect(env.BRAINTRUST_API_KEY).toBeUndefined();
-    expect(env.PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN).toBeUndefined();
+    expect(env.ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN).toBeUndefined();
     const child = provider === "codex" ? createSanitizedCodexEnvironment(env) : createSanitizedAcpxSpawnInput(env, agent as "codex" | "claude").env;
     expect(child.HOME).toBe(env.HOME);
     if (agent === "claude") {
@@ -67,10 +67,10 @@ it.each([["codex", undefined], ["acpx", "claude"]])("routes %s/%s with only its 
       expect(child.CLAUDE_CODE_SUBAGENT_MODEL).toBe(f.request.model);
       expect(JSON.parse(await readFile(join(env.CLAUDE_CONFIG_DIR!, "settings.json"), "utf8"))).toEqual({ model: f.request.model, availableModels: [f.request.model] });
     } else {
-      expect(child.PAPERCLIP_AI_PROVIDER_KEY).toBe(token);
+      expect(child.ORCHESTRATOR_AI_PROVIDER_KEY).toBe(token);
       const config = await readFile(join(env.CODEX_HOME!, "config.toml"), "utf8");
       expect(config).toContain('base_url = "http://127.0.0.1:4567/v1"');
-      expect(config).toContain('env_key = "PAPERCLIP_AI_PROVIDER_KEY"');
+      expect(config).toContain('env_key = "ORCHESTRATOR_AI_PROVIDER_KEY"');
       expect(config).toContain("requires_openai_auth = false");
       expect(config).toContain("shell_snapshot = false");
       expect(config).toContain("image_generation = false");
@@ -92,21 +92,21 @@ it.each([
 ])("rejects invalid descriptor binding %j", async (change) => {
   const f = await fixture();
   await writeFile(f.descriptorPath, JSON.stringify({ ...f.descriptor, ...change }));
-  await expect(prepareEvalGatewayRuntime(f.descriptorPath, f.request, { PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN: token }))
+  await expect(prepareEvalGatewayRuntime(f.descriptorPath, f.request, { ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN: token }))
     .rejects.toThrow("Invalid controller gateway descriptor");
 });
 
 it("rejects missing tokens and unsupported provider routes before runtime creation", async () => {
   const f = await fixture();
   await expect(prepareEvalGatewayRuntime(f.descriptorPath, f.request, {})).rejects.toThrow("gateway token");
-  await expect(prepareEvalGatewayRuntime(f.descriptorPath, { ...f.request, provider: "opencode" }, { PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN: token })).rejects.toThrow("does not support");
+  await expect(prepareEvalGatewayRuntime(f.descriptorPath, { ...f.request, provider: "opencode" }, { ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN: token })).rejects.toThrow("does not support");
   await writeFile(f.descriptorPath, JSON.stringify({ ...f.descriptor, provider: "anthropic" }));
-  await expect(prepareEvalGatewayRuntime(f.descriptorPath, f.request, { PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN: token })).rejects.toThrow("does not support");
+  await expect(prepareEvalGatewayRuntime(f.descriptorPath, f.request, { ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN: token })).rejects.toThrow("does not support");
 });
 
 it.each([false, true])("the real CLI retains route identity and removes the owned home after failure=%s", async (fail) => {
   const f = await fixture();
-  vi.stubEnv("PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN", token);
+  vi.stubEnv("ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN", token);
   vi.stubEnv("OPENAI_API_KEY", "upstream-must-not-reach-provider");
   const requestPath = join(f.root, "request.json"), outputPath = join(f.root, "artifact.json");
   await writeFile(requestPath, JSON.stringify(f.request));
@@ -117,7 +117,7 @@ it.each([false, true])("the real CLI retains route identity and removes the owne
     createdAt: "2026-10-24T00:00:00Z", updatedAt: "2026-10-24T00:00:01Z",
     authority: { companyId: "company-1", actorId: "actor-1", taskId: "task-1", runId: "run-1", sessionId: "session-1", scenarioId: "gateway-test" },
     config: { provider: "codex", driver: "codex_app_server", seedState: state, workingDirectory: f.root, scenario: { id: "gateway-test" }, capabilities: [], explicitClaims: [], turnTimeoutMs: 1000 },
-    mockState: state, process: null, networkEvidence: { realPaperclipRequests: 0, childPaperclipEnvironmentKeys: [] },
+    mockState: state, process: null, networkEvidence: { realOrchestratorRequests: 0, childOrchestratorEnvironmentKeys: [] },
     transcript: [], evidence: [], authorizationRecords: [], attempts: [], terminalTurns: [{ turnId: "turn-1", status: "completed" }],
     usageLedger: [{ receiptId: "receipt-1", turnId: "turn-1", providerCalls: 1, providerRequests: 1, inputTokens: 100, outputTokens: 10, cachedInputTokens: 0, reasoningTokens: 0, costNanodollars: 0 }], usageUnavailable: [],
   } as unknown as CapabilityLiveSessionSnapshot;
@@ -125,7 +125,7 @@ it.each([false, true])("the real CLI retains route identity and removes the owne
   const factory = vi.fn((_binary, options) => {
     expect(options.homeMode).toBe("preconfigured");
     expect(options.environment.OPENAI_API_KEY).toBeUndefined();
-    expect(options.environment.PAPERCLIP_AI_PROVIDER_KEY).toBe(token);
+    expect(options.environment.ORCHESTRATOR_AI_PROVIDER_KEY).toBe(token);
     home = options.environment.HOME;
     expect(existsSync(home!)).toBe(true);
     return { create: async () => ({
@@ -147,7 +147,7 @@ it.each([false, true])("the real CLI retains route identity and removes the owne
 
 it.each(["codex", undefined])("rejects ACPX Codex (%s) before creating any provider service", async (agent) => {
   const f = await fixture("acpx", agent);
-  vi.stubEnv("PAPERCLIP_RUNNER_EVAL_GATEWAY_TOKEN", token);
+  vi.stubEnv("ORCHESTRATOR_RUNNER_EVAL_GATEWAY_TOKEN", token);
   const requestPath = join(f.root, "request.json"), outputPath = join(f.root, "artifact.json");
   await writeFile(requestPath, JSON.stringify(f.request));
   const factory = vi.fn(() => { throw new Error("must not create a provider service"); });

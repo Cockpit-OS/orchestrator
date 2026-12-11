@@ -17,8 +17,8 @@ use crate::process_supervisor::{
 
 const RUNNER_STREAM_SCHEMA: &str = "paperclip.runner.stream.v1";
 const RUNNER_COMMAND_SCHEMA: &str = "paperclip.prp.command.v1";
-const HARNESS_COMMAND_SCHEMA: &str = "paperclip.fake_harness.command.v1";
-const HARNESS_MESSAGE_SCHEMA: &str = "paperclip.fake_harness.message.v1";
+const HARNESS_COMMAND_SCHEMA: &str = "orchestrator.fake_harness.command.v1";
+const HARNESS_MESSAGE_SCHEMA: &str = "orchestrator.fake_harness.message.v1";
 const CONTROLLER_COMMAND_QUEUE_CAPACITY: usize = 256;
 
 #[derive(Clone, Debug, PartialEq, Eq)]

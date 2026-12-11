@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
-const root = process.env.PAPERCLIP_TEST_ACPX_PACKAGE_ROOT ?? dirname(require.resolve("acpx/package.json"));
+const root = process.env.ORCHESTRATOR_TEST_ACPX_PACKAGE_ROOT ?? dirname(require.resolve("acpx/package.json"));
 const { createAcpRuntime } = await import(pathToFileURL(join(root, "dist/runtime.js")));
 const { dt: serialize, ut: parse } = await import(pathToFileURL(join(root, "dist/live-checkpoint-BSIrfgVo.js")));
 const selectedModel = "custom/model";
@@ -25,7 +25,7 @@ async function fixture(t, agent, behavior = {}) {
       async load(id) { const disk = records.get(id); return disk ? parse(structuredClone(disk)) : undefined; },
       async save(record) { records.set(record.acpxRecordId, structuredClone(serialize(record))); },
     },
-    agentRegistry: { resolve: () => behavior.agentCommand ?? "paperclip-verified-acpx-command", list: () => [agent] },
+    agentRegistry: { resolve: () => behavior.agentCommand ?? "orchestrator-verified-acpx-command", list: () => [agent] },
     protocolGuardFactory: () => (direction, message) => {
       if (direction === "outbound" && message.method) requests.push(structuredClone(message));
     },
@@ -150,7 +150,7 @@ for (const includeUserSettings of [false, true]) for (const resume of [false, tr
   else delete process.env.ACPX_CLAUDE_INCLUDE_USER_SETTINGS;
   t.after(() => { if (prior === undefined) delete process.env.ACPX_CLAUDE_INCLUDE_USER_SETTINGS; else process.env.ACPX_CLAUDE_INCLUDE_USER_SETTINGS = prior; });
   const f = await fixture(t, "claude", {
-    resume, agentCommand: "/paperclip-verified/claude-agent-acp",
+    resume, agentCommand: "/orchestrator-verified/claude-agent-acp",
     sessionOptions: { allowedTools: ["mcp__fixture__*"], maxTurns: 5, systemPrompt: { append: "Fixture instructions" } },
   });
   const first = await f.open();

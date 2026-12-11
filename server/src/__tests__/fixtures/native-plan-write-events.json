@@ -53,7 +53,7 @@
               "payload": {
                 "name": "write_document",
                 "output": "fixture",
-                "schema": "paperclip.tool.execution.v1",
+                "schema": "orchestrator.tool.execution.v1",
                 "status": "running",
                 "target": null,
                 "exitCode": null,
@@ -147,7 +147,7 @@
               "payload": {
                 "name": "write_document",
                 "output": "fixture",
-                "schema": "paperclip.tool.execution.v1",
+                "schema": "orchestrator.tool.execution.v1",
                 "status": "completed",
                 "target": null,
                 "exitCode": null,
@@ -191,7 +191,7 @@
               "payload": {
                 "name": "write_document",
                 "output": "fixture",
-                "schema": "paperclip.tool.execution.v1",
+                "schema": "orchestrator.tool.execution.v1",
                 "status": "running",
                 "target": null,
                 "exitCode": null,
@@ -322,7 +322,7 @@
               "payload": {
                 "name": "write_document",
                 "output": "fixture",
-                "schema": "paperclip.tool.execution.v1",
+                "schema": "orchestrator.tool.execution.v1",
                 "status": "completed",
                 "target": null,
                 "exitCode": null,

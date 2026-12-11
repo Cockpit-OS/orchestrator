@@ -58,7 +58,7 @@ describe("Copilot connection verification", () => {
     expect(await probeCopilotConnection(db, "company", "private-token", "selected", "gpt-5.6-luna", { pluginWorkerManager })).toEqual(verified);
     expect(environmentRuntimeService).toHaveBeenCalledWith(db, { pluginWorkerManager });
     expect(mocks.metadata).not.toHaveBeenCalled(); expect(mocks.acquire).toHaveBeenCalledOnce();
-    expect(mocks.command.mock.calls[0]![3]).toMatchObject({ env: { COPILOT_GITHUB_TOKEN: "private-token", PAPERCLIP_COPILOT_PROBE_MODEL: "gpt-5.6-luna" }, timeoutSec: 35 });
+    expect(mocks.command.mock.calls[0]![3]).toMatchObject({ env: { COPILOT_GITHUB_TOKEN: "private-token", ORCHESTRATOR_COPILOT_PROBE_MODEL: "gpt-5.6-luna" }, timeoutSec: 35 });
     expect(mocks.command.mock.calls[0]![2]).not.toContain("private-token");
     expect(mocks.release).toHaveBeenCalledWith(expect.objectContaining({ status: "released" }));
   });
@@ -126,11 +126,11 @@ describe("remote Copilot installation fallback", () => {
     mocks.command.mockResolvedValueOnce(rejected).mockResolvedValueOnce({ timedOut: false, stdout: JSON.stringify(verified), exitCode: 0 });
     await expect(probeCopilotExecutionTarget("private-token", remote, "gpt-5.6-luna")).resolves.toEqual(verified);
     expect(mocks.command).toHaveBeenCalledTimes(2);
-    expect(mocks.command.mock.calls[0]![2]).toContain("/opt/paperclip-runner/provider-pack");
-    expect(mocks.command.mock.calls[1]![2]).toContain("$HOME/.local/share/paperclip-runner/provider-pack");
+    expect(mocks.command.mock.calls[0]![2]).toContain("/opt/orchestrator-runner/provider-pack");
+    expect(mocks.command.mock.calls[1]![2]).toContain("$HOME/.local/share/orchestrator-runner/provider-pack");
     for (const call of mocks.command.mock.calls) {
       expect(call[2]).not.toContain("private-token");
-      expect(call[3].env).toMatchObject({ COPILOT_GITHUB_TOKEN: "private-token", PAPERCLIP_COPILOT_PROBE_MODEL: "gpt-5.6-luna" });
+      expect(call[3].env).toMatchObject({ COPILOT_GITHUB_TOKEN: "private-token", ORCHESTRATOR_COPILOT_PROBE_MODEL: "gpt-5.6-luna" });
       expect(call[3].timeoutSec).toBeLessThanOrEqual(35);
     }
   });

@@ -28,7 +28,7 @@ describeDatabase("skill runtime invalidation", () => {
   afterAll(async () => { await database?.cleanup(); await fs.rm(home, { recursive: true, force: true }); });
   afterEach(() => vi.unstubAllEnvs());
   beforeEach(async () => {
-    vi.stubEnv("PAPERCLIP_HOME", home);
+    vi.stubEnv("ORCHESTRATOR_HOME", home);
     companyId = randomUUID(); pluginId = randomUUID(); skillId = randomUUID(); key = `company/${companyId}/fixture`;
     await db.insert(companies).values({ id: companyId, name: "Skill runtime fixture", issuePrefix: `S${companyId.slice(0, 6)}` });
     await db.insert(plugins).values({ id: pluginId, pluginKey: pluginId, packageName: "runtime-fixture", version: "1.0.0", status: "ready", manifestJson: { resourceLifecycle: ["agent_runtime"], capabilities: ["events.subscribe", "agents.lifecycle.manage"] } as never });
@@ -60,11 +60,11 @@ describeDatabase("skill runtime invalidation", () => {
     await db.update(companySkills).set({ starCount: 9, updatedAt: new Date() }).where(eq(companySkills.id, skillId));
     expect(await events()).toHaveLength(after);
   });
-  it.each(["paperclip", "complain", "suggestion-box"])("invalidates implicit legacy %s skills with an empty selection", async slug => {
+  it.each(["orchestrator", "complain", "suggestion-box"])("invalidates implicit legacy %s skills with an empty selection", async slug => {
     const legacy = await agent([]);
     const native = await agent([]);
     await db.update(agents).set({ adapterType: "process" }).where(eq(agents.id, legacy.id));
-    const [skill] = await db.insert(companySkills).values({ companyId, key: `paperclipai/paperclip/${slug}`, slug, name: slug, markdown: "implicit" }).returning();
+    const [skill] = await db.insert(companySkills).values({ companyId, key: `cockpit-os/orchestrator/${slug}`, slug, name: slug, markdown: "implicit" }).returning();
     const before = (await events()).length;
     await db.update(companySkills).set({ markdown: "changed implicit" }).where(eq(companySkills.id, skill.id));
     expect((await events()).slice(before)).toEqual([expect.objectContaining({ resourceId: legacy.id })]);

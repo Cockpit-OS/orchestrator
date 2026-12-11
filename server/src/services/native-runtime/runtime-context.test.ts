@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Db } from "@cockpit-orchestrator/db";
 import {
-  PAPERCLIP_OPERATIONAL_SKILL_KEY,
+  ORCHESTRATOR_OPERATIONAL_SKILL_KEY,
   type OrchestratorSkillEntry,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -66,12 +66,12 @@ beforeEach(async () => {
   serviceMocks.readCommittedForRuntime.mockResolvedValue(null);
   serviceMocks.githubBotConnectionIdsForRun.mockResolvedValue(new Set());
   serviceMocks.spekoToolsForSession.mockResolvedValue([]);
-  previousOrchestratorHome = process.env.PAPERCLIP_HOME;
-  previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
+  previousOrchestratorHome = process.env.ORCHESTRATOR_HOME;
+  previousInstanceId = process.env.ORCHESTRATOR_INSTANCE_ID;
   const root = await mkdtemp(path.join(tmpdir(), "orchestrator-native-context-"));
   temporaryRoots.push(root);
-  process.env.PAPERCLIP_HOME = root;
-  process.env.PAPERCLIP_INSTANCE_ID = "runtime_context_test";
+  process.env.ORCHESTRATOR_HOME = root;
+  process.env.ORCHESTRATOR_INSTANCE_ID = "runtime_context_test";
   serviceMocks.getEffectiveToolAssignmentsForAgent.mockResolvedValue({
     agentId: "agent-1",
     profiles: [],
@@ -90,10 +90,10 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
-  else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
-  if (previousInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
-  else process.env.PAPERCLIP_INSTANCE_ID = previousInstanceId;
+  if (previousOrchestratorHome === undefined) delete process.env.ORCHESTRATOR_HOME;
+  else process.env.ORCHESTRATOR_HOME = previousOrchestratorHome;
+  if (previousInstanceId === undefined) delete process.env.ORCHESTRATOR_INSTANCE_ID;
+  else process.env.ORCHESTRATOR_INSTANCE_ID = previousInstanceId;
   // A rejected Promise.all does not cancel the other materializers. Let their
   // bounded local writes settle before removing the read-only asset tree.
   await new Promise((resolve) => setTimeout(resolve, 25));
@@ -385,13 +385,13 @@ describe("buildNativeRuntimeContext", () => {
       ...base,
       runtimeConfig: {
         paperclipSkillSync: {
-          desiredSkills: [PAPERCLIP_OPERATIONAL_SKILL_KEY, "company-1/supported"],
+          desiredSkills: [ORCHESTRATOR_OPERATIONAL_SKILL_KEY, "company-1/supported"],
         },
       },
       runtimeSkillEntries: [
         {
-          key: PAPERCLIP_OPERATIONAL_SKILL_KEY,
-          runtimeName: "paperclip",
+          key: ORCHESTRATOR_OPERATIONAL_SKILL_KEY,
+          runtimeName: "orchestrator",
           source: "/unused",
         },
         {

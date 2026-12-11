@@ -45,7 +45,7 @@ import type {
  * UI can group evidence by turn without deriving a single fact itself
  * (7I interaction map §10).
  *
- * No credential, no network, no Paperclip service: the adapter is the in-memory
+ * No credential, no network, no Orchestrator service: the adapter is the in-memory
  * fixture core, and the only prompt text that leaves the page is the text the
  * board typed into this same page.
  */
@@ -269,7 +269,7 @@ export class CapabilityChatSession {
       evalSuite: this.options.evalSuite,
     });
     return {
-      schema: "paperclip.capability.run-artifact.v1",
+      schema: "orchestrator.capability.run-artifact.v1",
       scenarioId: this.entry.id,
       mode: this.options.mode ?? "fake",
       runId: this.runId,

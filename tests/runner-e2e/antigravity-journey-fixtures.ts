@@ -40,7 +40,7 @@ export interface AntigravityNoLaunchReceipt {
 export function antigravityNoLaunchReceipt(run: Row, lease: Row, resources: AntigravityJourneyResources): AntigravityNoLaunchReceipt {
   const cancellation = run.resultJson?.startupCancellation;
   const requestedAt = cancellation?.requestedAt, settledAt = run.resultJson?.startupPreparationSettledAt;
-  const environment = run.contextSnapshot?.paperclipEnvironment, profile = run.runnerProfileJson;
+  const environment = run.contextSnapshot?.orchestratorEnvironment, profile = run.runnerProfileJson;
   const prior = resources.processes[run.id];
   const instant = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
   const uuid = (value: unknown) => typeof value === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(value);
@@ -243,7 +243,7 @@ export async function cleanupAntigravityJourney(input: {
       if (typeof run.issueId !== "string" || !run.issueId || (resources.issueId && run.issueId !== resources.issueId)
         || (requestId != null && (typeof requestId !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(requestId))))
         throw new ConnectionFailure("cleanup_native_stop_identity_mismatch");
-      if (intent != null && (intent.schema !== "paperclip.native-cancellation.v1" || typeof intent.intentId !== "string" || !intent.intentId
+      if (intent != null && (intent.schema !== "orchestrator.native-cancellation.v1" || typeof intent.intentId !== "string" || !intent.intentId
         || intent.runId !== run.id || intent.companyId !== resources.companyId || intent.issueId !== run.issueId
         || intent.scope !== "run" || intent.reasonCode !== "cancellation_run_only" || typeof intent.dispatched !== "boolean"
         || !["pending", "acknowledged"].includes(intent.dispatchState) || typeof intent.intentAuditId !== "string" || !intent.intentAuditId
@@ -319,7 +319,7 @@ export async function cleanupAntigravityJourney(input: {
         const receipt = resources.processes[runId];
         if ((!receipt?.captured || receipt.journal.length < 2) && run.resultJson?.startupCancellation?.beforeNativeSelection === true) {
           const cancellation = run.resultJson.startupCancellation, settledAt = run.resultJson.startupPreparationSettledAt;
-          const environment = run.contextSnapshot?.paperclipEnvironment, profile = run.runnerProfileJson;
+          const environment = run.contextSnapshot?.orchestratorEnvironment, profile = run.runnerProfileJson;
           const instant = (value: unknown) => typeof value === "string" && Number.isFinite(Date.parse(value));
           // Cancellation may return while its original preparation owner is
           // still settling. Only missing progress receipts may wait; ownership
@@ -353,7 +353,7 @@ export async function cleanupAntigravityJourney(input: {
         const observed = remainingRecordedProcesses(receipt);
         if (observed.identityChanged) throw new ConnectionFailure("cleanup_physical_identity_changed");
         if (observed.live.length) { retired = false; continue; }
-        const leaseId = run.contextSnapshot?.paperclipEnvironment?.leaseId;
+        const leaseId = run.contextSnapshot?.orchestratorEnvironment?.leaseId;
         if (typeof leaseId !== "string") throw new ConnectionFailure("cleanup_lease_identity_missing");
         const lease = await api.get<Row>(`/api/environment-leases/${leaseId}`);
         if (lease.companyId !== resources.companyId || lease.heartbeatRunId !== runId || lease.environmentId !== resources.environmentId)

@@ -56,7 +56,7 @@ function credentialLike(value: unknown): string[] {
     // would otherwise read as an `sk-` provider key.
     /(?<![A-Za-z0-9])sk-[a-z0-9]{8,}/i,
     /"api[_-]?key"\s*:/i,
-    /PAPERCLIP_API_KEY/,
+    /ORCHESTRATOR_API_KEY/,
   ];
   return patterns.filter((pattern) => pattern.test(serialized)).map(String);
 }
@@ -74,7 +74,7 @@ describe("Capability issue-thread fixtures", () => {
       const snapshot = capabilityIssueThreadFixture(slug);
       expect(snapshot.schema).toBe(CAPABILITY_ISSUE_THREAD_VIEW_SCHEMA);
       expect(snapshot.turns.length).toBeGreaterThan(0);
-      expect(snapshot.identity.controlPlaneLabel).toBe("Mock Paperclip");
+      expect(snapshot.identity.controlPlaneLabel).toBe("Mock Orchestrator");
       expect(snapshot.issue.identifier.startsWith("MCK-")).toBe(true);
       for (const section of CAPABILITY_EVIDENCE_SECTIONS) {
         expect(Array.isArray(snapshot.evidence[section.id])).toBe(true);
@@ -202,12 +202,12 @@ describe("Capability issue-thread fixtures", () => {
     expect(item?.kind).toBe("workspace_file_reference");
     if (item?.kind !== "workspace_file_reference") return;
     expect(item.reference).toMatchObject({
-      schema: "paperclip.workspace.file_reference.v1",
+      schema: "orchestrator.workspace.file_reference.v1",
       source: "runner_verified",
-      path: "docs/paperclip-runner-protocol.md",
+      path: "docs/orchestrator-runner-protocol.md",
       presentation: "document",
     });
-    expect(item.reference.preview).toContain("# Paperclip Runner Protocol");
+    expect(item.reference.preview).toContain("# Orchestrator Runner Protocol");
     expect(allItems(capabilityIssueThreadFixture("thread-baseline", "fr-file-reference")))
       .toEqual(allItems(snapshot));
   });
@@ -255,7 +255,7 @@ describe("Capability live projection", () => {
     });
 
     return {
-      schema: "paperclip.capability.live-session.v1",
+      schema: "orchestrator.capability.live-session.v1",
       revision: 1,
       sessionId: "session-7g-1",
       providerThreadId: "thr-mock",
@@ -303,7 +303,7 @@ describe("Capability live projection", () => {
           id: "t3",
           role: "user",
           text: JSON.stringify({
-            schema: "paperclip.semantic-interaction-result.v1",
+            schema: "orchestrator.semantic-interaction-result.v1",
             interactionId: "ix-1",
           }),
           turnId: "turn-1",
@@ -369,7 +369,7 @@ describe("Capability live projection", () => {
       ],
       authorizationRecords: [
         {
-          schema: "paperclip.semantic-authorization-record.v1",
+          schema: "orchestrator.semantic-authorization-record.v1",
           id: "authz-1",
           runId: "run-7g-1",
           scenarioId: "hb-baseline",
@@ -387,7 +387,7 @@ describe("Capability live projection", () => {
         },
       ],
       process: null,
-      networkEvidence: { realPaperclipRequests: 0, childPaperclipEnvironmentKeys: [] },
+      networkEvidence: { realOrchestratorRequests: 0, childOrchestratorEnvironmentKeys: [] },
     } as CapabilityLiveSessionSnapshot;
   }
 
@@ -397,7 +397,7 @@ describe("Capability live projection", () => {
       turnId: "turn-1",
       at: "2026-08-09T09:00:35.000Z",
       diff: {
-        schema: "paperclip.workspace.diff.v1",
+        schema: "orchestrator.workspace.diff.v1",
         changeSetId: "turn-1:workspace",
         revision: 1,
         source: "runner_verified",
@@ -473,7 +473,7 @@ describe("Capability live projection", () => {
         event: "plan.updated",
         itemId: "plan-1",
         payload: {
-          schema: "paperclip.plan.updated.v1",
+          schema: "orchestrator.plan.updated.v1",
           planId: "plan-1",
           revision: 1,
           explanation: "Plan generated",

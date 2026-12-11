@@ -68,7 +68,7 @@ databaseSuite("Core plugin Runner task lifecycle", () => {
     const companyId = randomUUID(), agentId = randomUUID(), pluginId = randomUUID(), environmentId = randomUUID();
     const sourceRunId = randomUUID(), runId = randomUUID(), sourceLeaseId = randomUUID(), leaseId = randomUUID();
     const manifest: OrchestratorPluginManifestV1 = { id: pluginId, apiVersion: 1, version: "1.0.0", displayName: "Task diagnostics",
-      description: "Synthetic task provider", author: "Paperclip", categories: ["automation"],
+      description: "Synthetic task provider", author: "Orchestrator", categories: ["automation"],
       capabilities: ["environment.drivers.register"], entrypoints: { worker: "fixture" },
       environmentDrivers: [{ driverKey: "tasks", displayName: "Tasks", supportsTasks: true, configSchema: { type: "object" } }] };
     await db.insert(companies).values({ id: companyId, name: "Diagnostic fixture", issuePrefix: `D${companyId.slice(0, 7).replace(/-/g, "").toUpperCase()}` });
@@ -97,7 +97,7 @@ databaseSuite("Core plugin Runner task lifecycle", () => {
     const workers = { getWorker: () => ({ supportedMethods: ["environmentTask"] }),
       call: (_id: string, method: string, params: unknown) => {
         if (mode === "malformed_rpc" || mode === "extra_rpc_fields") throw new JsonRpcCallError({ code: -32000,
-          message: "synthetic-private-provider-text", data: { schema: "paperclip/environment-task-error/v1", diagnostic: {
+          message: "synthetic-private-provider-text", data: { schema: "orchestrator/environment-task-error/v1", diagnostic: {
             httpStatus: 409, errorCode: "SESSION_STATE_UNAVAILABLE", reason: mode === "malformed_rpc" ? "provider text" : reason,
             operationId: "forged-operation", callId: "forged-call", taskId: "foreign-task",
           } } });
@@ -150,7 +150,7 @@ databaseSuite("Core plugin Runner task lifecycle", () => {
     const environmentId = randomUUID(), pluginId = randomUUID(), projectId = randomUUID();
     const manifest: OrchestratorPluginManifestV1 = {
       id: "test.runner-tasks", apiVersion: 1, version: "1.0.0", displayName: "Runner tasks",
-      description: "Synthetic task provider", author: "Paperclip", categories: ["automation"],
+      description: "Synthetic task provider", author: "Orchestrator", categories: ["automation"],
       capabilities: ["environment.drivers.register"], entrypoints: { worker: "dist/worker.js" },
       environmentDrivers: [{ driverKey: "tasks", displayName: "Tasks", supportsTasks: true, configSchema: { type: "object" } }],
     };
@@ -266,7 +266,7 @@ databaseSuite("Core plugin Runner task lifecycle", () => {
       onSessionRetained: checkpoint, onDispatched, pollMs: 1 });
     const identity = { runnerInstanceId: randomUUID(), environmentLeaseId: acquired.lease.id, runId,
       normalizedSessionId: randomUUID(), turnId: "turn", itemId: "item" };
-    const requirements: RunnerProviderLaunchRequirements = { schema: "paperclip.runner.launch-requirements.v1", identity,
+    const requirements: RunnerProviderLaunchRequirements = { schema: "orchestrator.runner.launch-requirements.v1", identity,
       provider: "codex", model: "fixture", instructions: "Core policy", runtimeContext: null, settings: {},
       approvalPolicy: "never", readOnly: false, preparedConversation: false, includeCollaborationModeInstructions: false };
     const prepared = await owner.driver.prepareLaunch!(requirements);

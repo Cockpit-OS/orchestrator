@@ -3,7 +3,7 @@ export const CURSOR_CLOUD_CANCEL_TIMEOUT_MS = 20_000;
 export const CURSOR_CLOUD_TERMINAL_DRAIN_TIMEOUT_MS = CURSOR_CLOUD_CANCEL_TIMEOUT_MS + 10_000;
 
 export interface NativeCursorCloudConfig {
-  schema: "paperclip.cursor-cloud.config.v1";
+  schema: "orchestrator.cursor-cloud.config.v1";
   repos: Array<{ url: string; startingRef?: string; prUrl?: string }>;
   env?: { type: "cloud"; name?: string };
   workOnCurrentBranch?: boolean;
@@ -16,7 +16,7 @@ export function parseNativeCursorCloudConfig(value: unknown): NativeCursorCloudC
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("cursor_cloud_config_invalid");
   const config = value as Record<string, unknown>;
   const allowed = new Set(["schema", "repos", "env", "workOnCurrentBranch", "autoCreatePR", "skipReviewerRequest", "timeoutMs"]);
-  if (Object.keys(config).some(key => !allowed.has(key)) || config.schema !== "paperclip.cursor-cloud.config.v1"
+  if (Object.keys(config).some(key => !allowed.has(key)) || config.schema !== "orchestrator.cursor-cloud.config.v1"
     || !Array.isArray(config.repos) || config.repos.length > 16) throw new Error("cursor_cloud_config_invalid");
   const validText = (text: unknown) => typeof text === "string" && text.length > 0 && text.length <= 2048 && !/[\x00-\x1f\x7f]/.test(text);
   const repos = config.repos.map(value => {
@@ -43,7 +43,7 @@ export function parseNativeCursorCloudConfig(value: unknown): NativeCursorCloudC
     if (config[key] !== undefined && typeof config[key] !== "boolean") throw new Error("cursor_cloud_config_invalid");
   }
   if (config.timeoutMs !== undefined && (!Number.isSafeInteger(config.timeoutMs) || Number(config.timeoutMs) < 1000 || Number(config.timeoutMs) > 3_600_000)) throw new Error("cursor_cloud_timeout_invalid");
-  return { schema: "paperclip.cursor-cloud.config.v1", repos, ...(env ? { env } : {}),
+  return { schema: "orchestrator.cursor-cloud.config.v1", repos, ...(env ? { env } : {}),
     ...(config.workOnCurrentBranch !== undefined ? { workOnCurrentBranch: config.workOnCurrentBranch as boolean } : {}),
     ...(config.autoCreatePR !== undefined ? { autoCreatePR: config.autoCreatePR as boolean } : {}),
     ...(config.skipReviewerRequest !== undefined ? { skipReviewerRequest: config.skipReviewerRequest as boolean } : {}),

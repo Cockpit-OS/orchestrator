@@ -41,7 +41,7 @@ const sandboxTarget: AdapterExecutionTarget = {
   kind: "remote",
   transport: "sandbox",
   providerKey: "daytona",
-  remoteCwd: "/home/daytona/paperclip-workspace",
+  remoteCwd: "/home/daytona/orchestrator-workspace",
   runner: {
     execute: async () => ({
       exitCode: 0,
@@ -71,7 +71,7 @@ describe("prepareSandboxClaudeProbeRuntime managed-config redaction", () => {
     const checks = await prepareSandboxClaudeProbeRuntime({
       runId: "test-run",
       target: sandboxTarget,
-      cwd: "/home/daytona/paperclip-workspace",
+      cwd: "/home/daytona/orchestrator-workspace",
       env: {},
       installCommand: "npm i -g @anthropic-ai/claude-code",
       detectCommand: "claude --version",

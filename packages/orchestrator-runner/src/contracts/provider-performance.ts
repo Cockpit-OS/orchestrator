@@ -1,6 +1,6 @@
 /** Content-free provider diagnostics carried by the existing PRP diagnostic event. */
 export const PROVIDER_PERFORMANCE_DIAGNOSTIC = "provider_performance_spans";
-export const PROVIDER_PERFORMANCE_ENV = "PAPERCLIP_OPENCODE_PERFORMANCE_DIAGNOSTICS";
+export const PROVIDER_PERFORMANCE_ENV = "ORCHESTRATOR_OPENCODE_PERFORMANCE_DIAGNOSTICS";
 export const MAX_PROVIDER_PERFORMANCE_SPANS = 128;
 export const PROVIDER_PERFORMANCE_PHASES = [
   "provider.context.environment", "provider.context.instructions", "provider.skills.discovery",

@@ -7,7 +7,7 @@ describe("task and event section ownership", () => {
     const context = createPromptContextFixture();
     for (const includeExecutionContract of [undefined, false, true]) {
       const sections = selectSections(context, { resumedSession: true, includeExecutionContract });
-      expect(sections.taskContextNote).toBe(context.paperclipTaskMarkdownAssignmentCompact);
+      expect(sections.taskContextNote).toBe(context.orchestratorTaskMarkdownAssignmentCompact);
       expect(sections.wakePrompt).toContain('"id":"comment-second"');
       expect(sections.wakePrompt).not.toContain("Execution contract:");
     }
@@ -16,7 +16,7 @@ describe("task and event section ownership", () => {
   it("preserves user repetition and distinct same-body comments under their source owners", () => {
     const context = createPromptContextFixture();
     const { taskContextNote, wakePrompt } = selectSections(context);
-    expect(taskContextNote).toContain(context.paperclipTaskMarkdownAssignment);
+    expect(taskContextNote).toContain(context.orchestratorTaskMarkdownAssignment);
     expect(taskContextNote).toContain(context.paperclipWake.issue.description);
     expect(taskContextNote).not.toContain("comment-first");
     expect(wakePrompt).not.toContain(context.paperclipWake.issue.description);
@@ -37,18 +37,18 @@ describe("task and event section ownership", () => {
   it("reselects full bootstrap and history when the attempt becomes fresh", () => {
     const context = createPromptContextFixture();
     const resumed = selectSections(context, { resumedSession: true });
-    expect(resumed.taskContextNote).toBe(context.paperclipTaskMarkdownAssignmentCompact);
+    expect(resumed.taskContextNote).toBe(context.orchestratorTaskMarkdownAssignmentCompact);
     expect(resumed.wakePrompt).not.toContain('"id":"comment-first"');
     const fresh = selectSections(context, { resumedSession: false });
-    expect(fresh.taskContextNote).toContain(context.paperclipTaskCommunicationGuidance);
-    expect(fresh.taskContextNote).toContain(context.paperclipTaskMarkdownAssignment);
+    expect(fresh.taskContextNote).toContain(context.orchestratorTaskCommunicationGuidance);
+    expect(fresh.taskContextNote).toContain(context.orchestratorTaskMarkdownAssignment);
     expect(fresh.wakePrompt).toContain('"id":"comment-first"');
     expect(context.executionContinuation.messages).toHaveLength(3);
   });
 
   it("retains old input fields and the wake description when no assignment was provided", () => {
     const context = createPromptContextFixture();
-    expect(selectSections({ paperclipTaskMarkdown: "Legacy assignment" }).taskContextNote).toBe("Legacy assignment");
+    expect(selectSections({ orchestratorTaskMarkdown: "Legacy assignment" }).taskContextNote).toBe("Legacy assignment");
     const sections = selectSections({ paperclipWake: context.paperclipWake });
     expect(sections.taskContextNote).toBe("");
     expect(sections.wakePrompt).toContain(context.paperclipWake.issue.description);

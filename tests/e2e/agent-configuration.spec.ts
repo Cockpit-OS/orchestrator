@@ -62,7 +62,7 @@ async function document(page: Page): Promise<AgentConfigurationInput> {
       element.dispatchEvent(new ClipboardEvent("copy", { clipboardData, bubbles: true, cancelable: true }));
       return clipboardData.getData("text/plain");
     });
-    return /^apiVersion: paperclip\/v1(?:\r?\n|$)/.test(source);
+    return /^apiVersion: orchestrator\/v1(?:\r?\n|$)/.test(source);
   }, { message: "Copy the current YAML from the focused editor" }).toBe(true);
   return parse(source);
 }
