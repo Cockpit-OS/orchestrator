@@ -106,11 +106,11 @@ try {
     }
     for (const file of ["LICENSE", "PROVENANCE.md"]) cpSync(join(root, file), join(stage, file));
     if (name === cli) cpSync(join(root, dir, "README.md"), join(stage, "README.md"));
+    publish.files.push("PROVENANCE.md");
     writeJson(cliManifest, publish);
     const destination = publish.bundleDependencies?.length ? stage + "-bundled" : stage;
     if (destination !== stage) {
       prepareBundledPackage(stage, destination, { sourceRoot: root });
-      cpSync(join(stage, "PROVENANCE.md"), join(destination, "PROVENANCE.md"));
     }
     const result = execFileSync("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", archives], {
       cwd: destination, encoding: "utf8", maxBuffer: 16 * 1024 * 1024,
