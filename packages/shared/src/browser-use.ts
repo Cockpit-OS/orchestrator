@@ -83,7 +83,7 @@ export interface TaskBrowser {
 const session = {
   type: "string",
   format: "uuid",
-  description: "Paperclip browser conversation ID, never a provider ID.",
+  description: "Orchestrator browser conversation ID, never a provider ID.",
 };
 const task = {
   type: "string",

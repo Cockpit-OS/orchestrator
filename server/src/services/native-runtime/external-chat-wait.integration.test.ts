@@ -72,7 +72,7 @@ import { hasPublishedGitHubReview, readInheritedGitHubReviewWait } from "../chat
 import * as chatWaitAuthority from "./chat-attachment-reuse.js";
 import * as publishedReviewAuthority from "../chat-channels/github/review-wait.js";
 import { toolAccessService } from "../tool-access.js";
-import { PaperclipControlPlanePort } from "./paperclip-control-plane-port.js";
+import { OrchestratorControlPlanePort } from "./orchestrator-control-plane-port.js";
 import {
   authorizeNativeChatReviewPresentation,
   hasMaterializedNativeReviewResponse,
@@ -97,7 +97,7 @@ import { listExternalReviewWaits } from "./external-review-wait.js";
 import { materializeExternalChatQuestionResponseInput } from "./external-chat-question-response-input.js";
 import * as nativeInteractionBridge from "./native-interaction-bridge.js";
 import { defaultGitHubReviewPolicy, type AskUserQuestionsInteraction } from "@cockpit-orchestrator/shared";
-import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 import { createLocalDiskStorageProvider } from "../../storage/local-disk-provider.js";
 import { createStorageService } from "../../storage/service.js";
 import { subscribeAllCompanyLiveEvents } from "../live-events.js";
@@ -356,7 +356,7 @@ describe("native external-chat response wait", () => {
       })
       .where(eq(heartbeatRuns.id, runId));
 
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId,
       issueId,
       runId,
@@ -1450,7 +1450,7 @@ describe("native external-chat response wait", () => {
       const body = Buffer.from("Cobalt\n");
       const filename = "answer.txt";
       await writeFile(path.join(workspaceRoot, filename), body);
-      const runner = new PaperclipRunnerToolAuthority(db, {
+      const runner = new OrchestratorRunnerToolAuthority(db, {
         ...fixture,
         workspaceRoot,
         storage,
@@ -2902,7 +2902,7 @@ describe("native external-chat response wait", () => {
       .update(issues)
       .set({ executionRunId: runId })
       .where(eq(issues.id, fixture.issueId));
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: fixture.companyId,
       issueId: fixture.issueId,
       agentId: fixture.agentId,
@@ -4278,7 +4278,7 @@ describe("native external-chat response wait", () => {
       .update(issues)
       .set({ executionRunId: runId })
       .where(eq(issues.id, fixture.issueId));
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: fixture.companyId,
       issueId: fixture.issueId,
       agentId: fixture.agentId,
@@ -5173,7 +5173,7 @@ describe("native external-chat response wait", () => {
       createdByUserId: fixture.userId, responsibleUserId: fixture.userId }).where(eq(issues.id, fixture.issueId));
     const oldRequest = score === 3 && !resumed ? await seedPriorCompletionReview(fixture) : null;
     if (continuationKind === "monitor") {
-      await new PaperclipRunnerToolAuthority(db, fixture).execute({ tool: "set_task_monitor", callId: randomUUID(),
+      await new OrchestratorRunnerToolAuthority(db, fixture).execute({ tool: "set_task_monitor", callId: randomUUID(),
         arguments: { idempotencyKey: "review-monitor", monitor: { nextCheckAt: new Date(Date.now() + 60_000).toISOString(), notes: "Check PR status." } } });
     }
     const [review] = await db.insert(chatGitHubReviews).values({
@@ -5382,7 +5382,7 @@ describe("native external-chat response wait", () => {
     await initializeRunIdentity(db, { companyId: fixture.companyId, issueId: fixture.issueId,
       runId: fixture.runId, responsibleUserId: fixture.userId, parentRunId: previousRunId,
       messageIds: acceptedSource ? [fixture.commentId] : [], cause: "retry_failed_run" });
-    const authority = new PaperclipRunnerToolAuthority(db, fixture);
+    const authority = new OrchestratorRunnerToolAuthority(db, fixture);
     const read = () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} });
     const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const report = { ...fixture.result, continuation: undefined, completionClaim: {
@@ -5432,7 +5432,7 @@ describe("native external-chat response wait", () => {
 
   it.each([undefined, null, "malformed-first"] as const)("derives an omitted inherited GitHub review wait after normal tree resume: %s", async absent => {
     const fixture = await seedInheritedReviewCompletionTurn(true);
-    const authority = new PaperclipRunnerToolAuthority(db, fixture);
+    const authority = new OrchestratorRunnerToolAuthority(db, fixture);
     const read = () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} });
     const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const report = { ...fixture.result, continuation: absent === "malformed-first" ? "response_wake" : absent };
@@ -5469,7 +5469,7 @@ describe("native external-chat response wait", () => {
   it.each([undefined, null] as const)("derives an omitted inherited review wait only after this author reply is delivered: %s", async continuation => {
     const fixture = await seedInheritedReviewCompletionTurn(false);
     await seedCurrentAuthorReply(fixture);
-    const authority = new PaperclipRunnerToolAuthority(db, fixture);
+    const authority = new OrchestratorRunnerToolAuthority(db, fixture);
     const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const resolved = await resolveCompletionContinuation({ ...fixture.result, continuation }, fixture.runId,
       () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} })) as PrpStructuredRunResult;
@@ -5496,7 +5496,7 @@ describe("native external-chat response wait", () => {
         createdAt: new Date(Date.now() + 1000) });
       if (gate === "pending_publication") await db.update(chatActions).set({ status: "received" })
         .where(eq(chatActions.companyId, fixture.companyId));
-      const context = new PaperclipRunnerToolAuthority(db, fixture)
+      const context = new OrchestratorRunnerToolAuthority(db, fixture)
         .execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} });
       if (gate === "principal_revoked") await expect(context).rejects.toThrow("task is no longer available");
       else expect(await context).toMatchObject({ completionContinuation: null });
@@ -5539,7 +5539,7 @@ describe("native external-chat response wait", () => {
         createdAt: new Date(Date.now() + 1000) });
       if (gate === "revoked") await db.update(toolConnections).set({ enabled: false })
         .where(eq(toolConnections.companyId, fixture.companyId));
-      const context = await new PaperclipRunnerToolAuthority(db, fixture)
+      const context = await new OrchestratorRunnerToolAuthority(db, fixture)
         .execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} });
       expect(context).toMatchObject({ completionContinuation: null });
     });
@@ -5559,7 +5559,7 @@ describe("native external-chat response wait", () => {
     const capture = createFullDatabaseResponseCapture({ start: now - 100, end: now + 59_000 }, event => events.push(event));
     installDatabaseResponseCapture(observed, { heartbeatRuns, chatActions }, capture);
     try {
-      const context = await new PaperclipRunnerToolAuthority(observed, fixture)
+      const context = await new OrchestratorRunnerToolAuthority(observed, fixture)
         .execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} });
       expect(context).toMatchObject({ completionContinuation: { kind: "response_wake" } });
       capture.flush();
@@ -5574,7 +5574,7 @@ describe("native external-chat response wait", () => {
 
   it.each([undefined, null, "malformed-first"] as const)("derives an omitted published GitHub review wait through current task context: %s", async absent => {
     const fixture = await seedPublishedReviewCompletionTurn();
-    const authority = new PaperclipRunnerToolAuthority(db, fixture);
+    const authority = new OrchestratorRunnerToolAuthority(db, fixture);
     const read = () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} });
     const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const report = { ...fixture.result, continuation: absent === "malformed-first" ? "response_wake" : absent };
@@ -5624,7 +5624,7 @@ describe("native external-chat response wait", () => {
         .where(eq(chatEndpoints.id, fixture.endpointId));
       if (gate === "ownership_changed") await db.update(issues).set({ executionRunId: null })
         .where(eq(issues.id, fixture.issueId));
-      const authority = new PaperclipRunnerToolAuthority(db, fixture);
+      const authority = new OrchestratorRunnerToolAuthority(db, fixture);
       const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
       await expect(resolveCompletionContinuation({ ...fixture.result, continuation: undefined }, fixture.runId,
         () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} }))).rejects.toThrow();
@@ -5634,7 +5634,7 @@ describe("native external-chat response wait", () => {
 
   it("serializes an actual connection disable against the final status committer proof", async () => {
     const fixture = await seedPublishedReviewCompletionTurn();
-    const authority = new PaperclipRunnerToolAuthority(db, fixture);
+    const authority = new OrchestratorRunnerToolAuthority(db, fixture);
     const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const result = await resolveCompletionContinuation({ ...fixture.result, continuation: null }, fixture.runId,
       () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} })) as PrpStructuredRunResult;
@@ -5688,7 +5688,7 @@ describe("native external-chat response wait", () => {
     "rechecks a projected GitHub completion wait $turn $phase", async ({ turn, phase }) => {
       const fixture = turn === "current" ? await seedPublishedReviewCompletionTurn() : await seedInheritedReviewCompletionTurn(turn === "resume");
       const reply = turn === "reply" ? await seedCurrentAuthorReply(fixture as Awaited<ReturnType<typeof seedInheritedReviewCompletionTurn>>) : null;
-      const authority = new PaperclipRunnerToolAuthority(db, fixture);
+      const authority = new OrchestratorRunnerToolAuthority(db, fixture);
       const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
       const result = await resolveCompletionContinuation({ ...fixture.result, continuation: null }, fixture.runId,
         () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} })) as PrpStructuredRunResult;

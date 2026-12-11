@@ -24,7 +24,7 @@ import { reconcileNativeFinalizations } from "./native-finalization-reconciler.j
 import { buildNativeCompletionContract } from "./completion-contracts.js";
 import { nativeRuntimeContextFixture } from "./runtime-context.test-fixture.js";
 import { PROCESS_START_REQUESTED } from "../native-local-process-stop.js";
-import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 
 const { createPrivateHostControlFixture } = await import(new URL("../../../../packages/orchestrator-runner/test/support/private-host-control.ts", import.meta.url).href) as {
   createPrivateHostControlFixture(): {
@@ -127,8 +127,8 @@ describeEmbeddedPostgres("plugin Runner release/resume through the Core executio
     const releases: DurableRecoveryIdentity[] = [], claims: DurableRecoveryIdentity[] = [];
     const operationsDuringClaim: string[] = [];
     let claimHeld = false, holdPreparationFor: string | undefined, claimedDuringPreparation = false;
-    const toolDefinitions = PaperclipRunnerToolAuthority.prototype.definitions;
-    const preparation = vi.spyOn(PaperclipRunnerToolAuthority.prototype, "definitions").mockImplementation(function (this: PaperclipRunnerToolAuthority) {
+    const toolDefinitions = OrchestratorRunnerToolAuthority.prototype.definitions;
+    const preparation = vi.spyOn(OrchestratorRunnerToolAuthority.prototype, "definitions").mockImplementation(function (this: OrchestratorRunnerToolAuthority) {
       const definitions = toolDefinitions.call(this);
       if (holdPreparationFor === undefined || this.binding.runId !== holdPreparationFor) return definitions;
       holdPreparationFor = undefined;

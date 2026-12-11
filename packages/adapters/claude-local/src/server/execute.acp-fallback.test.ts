@@ -100,7 +100,7 @@ describe("claude_local ACP startup fallback", () => {
     expect(runAdapterExecutionTargetProcess).not.toHaveBeenCalled();
   });
 
-  it("trusts the Paperclip API URL when network access is allowlisted", async () => {
+  it("trusts the Orchestrator API URL when network access is allowlisted", async () => {
     const paperclipApiUrl = "http://127.0.0.1:4310";
     vi.stubEnv("PAPERCLIP_API_URL", paperclipApiUrl);
     const ctx = buildContext({ engine: "cli", networkScope: "allowlist" });

@@ -15,7 +15,7 @@ import { runnerApiCatalog } from "./runner-api-catalog.js";
 import { registerRunnerPrpAuthority } from "../../realtime/runner-prp-ws.js";
 import { createLocalAgentJwt } from "../../agent-auth-jwt.js";
 import { RUNNER_API_RESPONSE_MAX_BYTES, RUNNER_API_RESPONSE_RUN_MAX_BYTES } from "./runner-api-response-limits.js";
-import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 import { prepareHeartbeatTaskContext } from "../heartbeat/task-context.js";
 import { createHeartbeatRunPreparation } from "../heartbeat/run-preparation.js";
 import { createAssignedMcpTools } from "./assigned-mcp-tools.js";
@@ -79,7 +79,7 @@ describe("runner API against real HTTP routes", () => {
       const first = await fixture.authority.execute(call);
       const ledgerBeforeRecovery = await effects();
       expect(ledgerBeforeRecovery).toHaveLength(1);
-      const replacement = new PaperclipRunnerToolAuthority(server.db, fixture);
+      const replacement = new OrchestratorRunnerToolAuthority(server.db, fixture);
       const recovered = await replacement.recover(call);
       if (boundary === "http_response") {
         expect(first).toMatchObject({ outcome: "unknown" });
@@ -117,12 +117,12 @@ describe("runner API against real HTTP routes", () => {
       } as unknown as ToolGatewayService,
     });
     const binding = { ...fixture.authority.binding, assignedMcpTools };
-    const authority = new PaperclipRunnerToolAuthority(server.db, binding);
+    const authority = new OrchestratorRunnerToolAuthority(server.db, binding);
     const result: any = await authority.execute({ tool: assignedMcpTools.definitions()[0]!.name as string, callId: "large-action", arguments: {} });
     expect(Buffer.byteLength(JSON.stringify(result))).toBeLessThan(32 * 1024);
     expect(result).toMatchObject({ artifact: { artifactId: expect.any(String) }, readWith: { tool: "read_tool_result" } });
     // Recreate the authority to prove that pages do not depend on a live cache.
-    const reopened = new PaperclipRunnerToolAuthority(server.db, binding);
+    const reopened = new OrchestratorRunnerToolAuthority(server.db, binding);
     expect(reopened.definitions().some(tool => tool.name === "read_tool_result")).toBe(true);
     let offsetBytes: number | null = 0;
     let text = "";
@@ -143,7 +143,7 @@ describe("runner API against real HTTP routes", () => {
     expect(executeTool).toHaveBeenCalledOnce();
     expect((await fixture.snapshot()).assets.filter(asset => asset.id === result.artifact.artifactId)).toHaveLength(1);
     const foreign = await server.fixture();
-    const foreignAuthority = new PaperclipRunnerToolAuthority(server.db, { ...foreign.authority.binding, assignedMcpTools });
+    const foreignAuthority = new OrchestratorRunnerToolAuthority(server.db, { ...foreign.authority.binding, assignedMcpTools });
     await expect(foreignAuthority.execute({ tool: "read_tool_result", callId: "foreign",
       arguments: { artifactId: result.artifact.artifactId } })).rejects.toThrow();
     await expect(reopened.execute({ tool: "read_tool_result", callId: "unrelated",
@@ -265,7 +265,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
       } };
       const created = await fixture.authority.execute(call);
       expect(created).toMatchObject({ ok: true, status: 201 });
-      expect(await new PaperclipRunnerToolAuthority(server.db, fixture).execute(call)).toEqual(created);
+      expect(await new OrchestratorRunnerToolAuthority(server.db, fixture).execute(call)).toEqual(created);
       const [routine] = await server.db.select({ id: routines.id, responsibleUserId: routines.responsibleUserId,
         createdByAgentId: routines.createdByAgentId, createdByUserId: routines.createdByUserId }).from(routines)
         .where(eq(routines.companyId, fixture.companyId));
@@ -396,7 +396,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     }).where(eq(issues.id, fixture.blockerId));
     const token = createLocalAgentJwt(peer.id, fixture.companyId, "codex_local", peerRun.id);
     expect((await fetch(url, { headers: { Authorization: `Bearer ${token}` } })).status).toBe(404);
-    const peerAuthority = new PaperclipRunnerToolAuthority(server.db, {
+    const peerAuthority = new OrchestratorRunnerToolAuthority(server.db, {
       ...fixture.authority.binding, agentId: peer.id, runId: peerRun.id, issueId: fixture.blockerId,
     });
     await expect(peerAuthority.execute({ tool: "call_api", callId: "peer-snapshot-upload", arguments: {
@@ -528,7 +528,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
         .map(([context, provider]) => ({ companyId: context.companyId, provider, configProvider: context.config.provider })),
       { timeout: 5_000 }).toEqual([{ companyId: fixture.companyId, provider: "codex", configProvider: "codex" }]);
     }
-    const reopened = new PaperclipRunnerToolAuthority(server.db, fixture.authority.binding);
+    const reopened = new OrchestratorRunnerToolAuthority(server.db, fixture.authority.binding);
     const effects = async () => {
       const snapshot = await fixture.snapshot();
       return { comments: snapshot.comments, revisions: snapshot.documentRevisions, approvals: snapshot.approvals,
@@ -540,7 +540,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     expect(await reopened.recover(call)).toEqual({ result });
     expect(await reopened.recover({ ...call, arguments: { ...args, ...(tool === "hire_agent" ? { name: "Changed teammate" } : { body: "Changed body" }) } })).toBeNull();
     expect(await reopened.recover({ ...call, callId: "missing-receipt" })).toBeNull();
-    const disabled = new PaperclipRunnerToolAuthority(server.db, { ...fixture.authority.binding, apiToolsEnabled: false });
+    const disabled = new OrchestratorRunnerToolAuthority(server.db, { ...fixture.authority.binding, apiToolsEnabled: false });
     expect(await disabled.recover(call)).toBeNull();
     const [run] = await server.db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, fixture.runId));
     const pending = structuredClone(run.resultJson!);
@@ -565,7 +565,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     expect(result).toMatchObject({ ok: true, status: 200, data: { key: secret.key, value } });
     expect(await fixture.authority.execute(call)).toEqual(result);
     expect(await fixture.authority.recover(call)).toEqual({ result });
-    const disabled = new PaperclipRunnerToolAuthority(server.db, { ...fixture.authority.binding, apiToolsEnabled: false });
+    const disabled = new OrchestratorRunnerToolAuthority(server.db, { ...fixture.authority.binding, apiToolsEnabled: false });
     expect(await disabled.recover(call)).toBeNull();
     await server.db.update(agents).set({ status: "paused" }).where(eq(agents.id, fixture.agentId));
     await expect(fixture.authority.recover(call)).rejects.toThrow("paperclip_runner_tool_binding_not_authorized");
@@ -827,7 +827,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
         sourceRunId: fixture.runId, actorId: fixture.responsibleUserId ?? "board", strategy: "fresh_isolated_workspace" } } });
     if (fixture.responsibleUserId) await initializeRunIdentity(server.db, { companyId: fixture.companyId, runId: id,
       issueId: fixture.issueId, responsibleUserId: fixture.responsibleUserId, cause: "instruction" });
-    const authority = new PaperclipRunnerToolAuthority(server.db, { ...fixture, runId: id });
+    const authority = new OrchestratorRunnerToolAuthority(server.db, { ...fixture, runId: id });
     const network = vi.spyOn(globalThis, "fetch");
     try {
       const result = await authority.execute({ tool: "call_api", callId: "accepted-retry", arguments: args });
@@ -871,7 +871,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     }
     if (fixture.responsibleUserId) await initializeRunIdentity(server.db, { companyId: fixture.companyId, runId: id,
       issueId: fixture.issueId, responsibleUserId: fixture.responsibleUserId, cause: "instruction" });
-    const authority = new PaperclipRunnerToolAuthority(server.db, { ...fixture, runId: id });
+    const authority = new OrchestratorRunnerToolAuthority(server.db, { ...fixture, runId: id });
     const network = vi.spyOn(globalThis, "fetch");
     try {
       expect(await authority.execute({ tool: "call_api", callId: "replacement-publication", arguments: args })).toEqual(completed);
@@ -1032,7 +1032,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     const [reservation] = await server.db.insert(runnerApiResponseReservations).values({ companyId: fixture.companyId, runId: null, reservedBytes: RUNNER_API_RESPONSE_MAX_BYTES }).returning();
     await server.db.update(projects).set({ description: "x".repeat(32 * 1024) }).where(eq(projects.id, fixture.projectId));
     // A fresh authority instance cannot reset reservations from another run/process.
-    const authority = new PaperclipRunnerToolAuthority(server.db, fixture);
+    const authority = new OrchestratorRunnerToolAuthority(server.db, fixture);
     const call = () => authority.execute({ tool: "call_api", callId: randomUUID(), arguments: {
       operationId: "GET /api/projects/{id}", pathParams: { id: fixture.projectId },
     } });
@@ -1094,7 +1094,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     await server.db.insert(heartbeatRuns).values({ id: otherRunId, companyId: fixture.companyId, agentId: fixture.agentId,
       status: "running", runtimeMode: "native", nativeIssueId: fixture.blockerId, contextSnapshot: { issueId: fixture.blockerId } });
     await server.db.update(issues).set({ status: "in_progress", executionRunId: otherRunId }).where(eq(issues.id, fixture.blockerId));
-    const other = new PaperclipRunnerToolAuthority(server.db, { ...fixture, issueId: fixture.blockerId, runId: otherRunId });
+    const other = new OrchestratorRunnerToolAuthority(server.db, { ...fixture, issueId: fixture.blockerId, runId: otherRunId });
     await server.db.update(projects).set({ description: "x".repeat(32 * 1024) }).where(eq(projects.id, fixture.projectId));
     const arguments_ = { operationId: "GET /api/projects/{id}", pathParams: { id: fixture.projectId } };
     const results: any[] = await Promise.all([fixture.authority, other].map(authority => authority.execute({ tool: "call_api", callId: randomUUID(), arguments: arguments_ })));
@@ -1161,14 +1161,14 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     const bytes=Buffer.from("proof exists only on the execution host\n");
     const read=vi.fn(async(path:string,maxBytes:number)=>{expect(path).toBe(sourcePath);expect(maxBytes).toBeGreaterThan(bytes.length);return bytes;});
     const binding={...fixture.authority.binding,executionTargetKind:"remote" as const,readRemoteApiFile:read};
-    const authority=new PaperclipRunnerToolAuthority(server.db,binding);
+    const authority=new OrchestratorRunnerToolAuthority(server.db,binding);
     const call={tool:"call_api" as const,callId:randomUUID(),arguments:{operationId:"POST /api/companies/{companyId}/issues/{issueId}/attachments",pathParams:{issueId:fixture.issueId},files:[{path:sourcePath}]}};
     await expect(authority.execute(call)).resolves.toMatchObject({status:201});
     expect(read).toHaveBeenCalledOnce();
     expect((await fixture.snapshot()).assets).toEqual(expect.arrayContaining([expect.objectContaining({sha256:createHash("sha256").update(bytes).digest("hex"),byteSize:bytes.length})]));
-    const unsupported=new PaperclipRunnerToolAuthority(server.db,{...binding,readRemoteApiFile:undefined});
+    const unsupported=new OrchestratorRunnerToolAuthority(server.db,{...binding,readRemoteApiFile:undefined});
     await expect(unsupported.execute({...call,callId:randomUUID()})).rejects.toThrow("Remote workspace file uploads are unavailable");
-    const changing=new PaperclipRunnerToolAuthority(server.db,{...binding,readRemoteApiFile:async()=>{await server.db.update(heartbeatRuns).set({status:"cancelled"}).where(eq(heartbeatRuns.id,fixture.runId));return bytes;}});
+    const changing=new OrchestratorRunnerToolAuthority(server.db,{...binding,readRemoteApiFile:async()=>{await server.db.update(heartbeatRuns).set({status:"cancelled"}).where(eq(heartbeatRuns.id,fixture.runId));return bytes;}});
     await expect(changing.execute({...call,callId:randomUUID()})).rejects.toThrow();
   });
 

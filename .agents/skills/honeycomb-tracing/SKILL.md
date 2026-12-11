@@ -1,7 +1,7 @@
 ---
 name: honeycomb-tracing
 description: >-
-  Trace Paperclip runs, requests, and full CI suites in Honeycomb. Use to find
+  Trace Orchestrator runs, requests, and full CI suites in Honeycomb. Use to find
   traces, diagnose latency, design readable and foldable waterfalls, configure
   opt-in OpenTelemetry, or add missing spans.
 ---
@@ -32,7 +32,7 @@ Keep the repository's three paths distinct:
 - **Observability:** operator-configured OpenTelemetry export to Honeycomb or
   another OTLP destination. With no endpoint, this tracing stays off.
 - **Telemetry:** first-party events under `packages/shared/src/telemetry/`, sent
-  to Paperclip by default unless opted out. Adding these requires the generated
+  to Orchestrator by default unless opted out. Adding these requires the generated
   contract, Telemetry README, and privacy-review workflow in `AGENTS.md`.
 - **Run log:** local `heartbeat_run_events` and measured performance events.
   Useful for correlation, but a local event is not proof of Honeycomb export.
@@ -52,7 +52,7 @@ Telemetry privacy review. Preserve the endpoint gate and no-operation behavior.
    These are defaults in `ui/src/lib/honeycomb-run-link.ts`, not proof of every
    deployment's destination. Verify the target before comparing data.
 3. Open **View in Honeycomb** on the run page when available. It requires
-   Paperclip Developer Mode and local implicit board or instance-admin access.
+   Orchestrator Developer Mode and local implicit board or instance-admin access.
    This link queries existing data. **Re-run with provider trace** is a different
    action: it starts work and is not needed to read Honeycomb.
 4. Without the link, calculate the same correlation value locally:

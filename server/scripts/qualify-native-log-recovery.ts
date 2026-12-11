@@ -26,7 +26,7 @@ import { createObjectByteJournal } from "../src/services/object-byte-journal.js"
 import { createHeartbeatRunOutput } from "../src/services/heartbeat/run-output.js";
 import { createAgentIdentityRedactor } from "../src/services/agent-identity-redaction.js";
 import { appendHeartbeatRunEvent } from "../src/services/heartbeat-run-events.js";
-import { PaperclipControlPlanePort } from "../src/services/native-runtime/paperclip-control-plane-port.js";
+import { OrchestratorControlPlanePort } from "../src/services/native-runtime/orchestrator-control-plane-port.js";
 import { formatNativeRunLogEvent } from "../src/services/native-runtime/native-run-log-export.js";
 import { createNativeRunLogTestTables } from "../src/__tests__/helpers/native-run-log-database.js";
 
@@ -158,7 +158,7 @@ if (childMode) {
   const record = async (event: Parameters<typeof formatNativeRunLogEvent>[0], cursor: number) => {
     await handlers.onPersistedNativeLog!(cursor, formatNativeRunLogEvent(event));
   };
-  const persistence = new PaperclipControlPlanePort(
+  const persistence = new OrchestratorControlPlanePort(
     db,
     {
       ...config,
@@ -403,7 +403,7 @@ if (childMode) {
     process.stdout.write(
       `${JSON.stringify({
         result: "passed",
-        source: "real Rust recovery fixture and PaperclipControlPlanePort",
+        source: "real Rust recovery fixture and OrchestratorControlPlanePort",
         acknowledgedBeforeKill: 32,
         objectSourceCursorBeforeKill: before.sourceCursor,
         controllerLoss: "SIGKILL",

@@ -1,4 +1,4 @@
-import { PaperclipRunnerToolAuthority } from "../services/native-runtime/paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "../services/native-runtime/orchestrator-runner-tool-authority.js";
 import { projectService } from "../services/projects.js";
 import { callProjectTool } from "../services/project-tools.js";
 import { createLocalAgentJwt } from "../agent-auth-jwt.js";
@@ -440,16 +440,16 @@ import { recoveryPostgresSupport as support } from "./helpers/recovery-postgres.
     const committed = await f.snapshot();
     const created = committed.projects.find(project => project.name === request.arguments.name)!;
     expect(created).toBeDefined();
-    const recovered = await Promise.all(Array.from({ length: 4 }, () => new PaperclipRunnerToolAuthority(server.db, f).recover(request)));
+    const recovered = await Promise.all(Array.from({ length: 4 }, () => new OrchestratorRunnerToolAuthority(server.db, f).recover(request)));
     expect(recovered).toEqual(Array.from({ length: 4 }, () => ({ result: expect.objectContaining({ id: created.id }) })));
-    await expect(new PaperclipRunnerToolAuthority(server.db, f).recover({ ...request, arguments: { ...request.arguments, name: "Changed" } })).rejects.toThrow(/different inputs/);
+    await expect(new OrchestratorRunnerToolAuthority(server.db, f).recover({ ...request, arguments: { ...request.arguments, name: "Changed" } })).rejects.toThrow(/different inputs/);
     const after = await f.snapshot();
     expect(after.projects.map(project => project.id).sort()).toEqual(committed.projects.map(project => project.id).sort());
     expect(after.activity.filter(event => event.action === "project.created")).toHaveLength(1);
     const foreign = await server.fixture({ disableWakeOnDemand: true });
     expect(await foreign.authority.recover(request)).toBeNull();
     await server.db.update(heartbeatRuns).set({ status: "cancelled" }).where(eq(heartbeatRuns.id, f.runId));
-    await expect(new PaperclipRunnerToolAuthority(server.db, f).recover(request)).rejects.toThrow();
+    await expect(new OrchestratorRunnerToolAuthority(server.db, f).recover(request)).rejects.toThrow();
   });
 
   it("holds an unknown project mutation without creating a project or audit event", async () => {

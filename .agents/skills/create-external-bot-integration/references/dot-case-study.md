@@ -17,13 +17,13 @@ are retained here.
 ## What the user actually wanted
 
 - The existing personal Dot, not a replacement generic API agent.
-- Paperclip could initiate work; Dot could read/write and initiate work while idle.
+- Orchestrator could initiate work; Dot could read/write and initiate work while idle.
 - Shared new Runner infrastructure.
 - Eventually a full company participant: people, tasks, skills, apps, optional files.
 - An external-agent invitation with a copy prompt and live checks.
-- Persistent Paperclip connection until revoked.
+- Persistent Orchestrator connection until revoked.
 - Cloud deployment with managed execution and no arbitrary host execution.
-- Dot uses its own relevant tools and returns the result to Paperclip.
+- Dot uses its own relevant tools and returns the result to Orchestrator.
 
 Idle autonomy was explicit on day one and in the first production plan. Shipping
 task-only access was an implementation omission, not missing user specification.
@@ -78,7 +78,7 @@ The final top-level MCP catalog had 16 tools:
 | Lifecycle and receipts | `paperclip_dot_progress`, `paperclip_dot_finish`, `paperclip_dot_operation_status`, `paperclip_dot_renew`, `paperclip_dot_control_ack` |
 | Optional profile | `paperclip_dot_set_avatar` |
 
-The nested Runner catalog was read per assignment. Bot called its Paperclip tool
+The nested Runner catalog was read per assignment. Bot called its Orchestrator tool
 names via `paperclip_dot_tool`; native tools were called in the bot's own runtime.
 Standard completion was `paperclip_finish` or `paperclip_block` through the bridge,
 then `paperclip_dot_finish` with the accepted canonical report. Do not collapse
@@ -115,7 +115,7 @@ together; it is not a measured percentile or guaranteed delay.
 
 The prototype used TypeScript `HarnessDriverBackend` and synthetic admission; it
 did not qualify Rust Runner. The dedicated endpoint later completed ordinary
-Paperclip tasks with actual Dot, and the expansion proved idle work, human
+Orchestrator tasks with actual Dot, and the expansion proved idle work, human
 assignment, pinned skills, documents, attachments, and verified artifacts. A
 workspace command succeeded in the earlier macOS prototype but that capability
 was subsequently disabled for containment reasons; do not cite the early success
@@ -124,7 +124,7 @@ as support for the final platform capability.
 Managed qualification used both a scripted MCP client and the real Dot. The
 strong restart proof recorded changed controller identity, same remote Runner
 fingerprint/session/assignment, one task run, one follow-up, normal completion,
-and released resources. Cancellation records distinguished Paperclip fencing
+and released resources. Cancellation records distinguished Orchestrator fencing
 from global external stop.
 
 The deployed Cloud tenant completed three task checks in both directions and all
@@ -155,13 +155,13 @@ recurs across unrelated providers.
 
 Implementation/review trail:
 
-- [Paperclip #15402](https://github.com/paperclipai/paperclip/pull/15402): dedicated Dot Runner provider and gateway integration.
-- [Paperclip #15414](https://github.com/paperclipai/paperclip/pull/15414): capabilities, onboarding and standalone experiment.
-- [Paperclip #15581](https://github.com/paperclipai/paperclip/pull/15581): external invitation, avatar, prompt/lifetime UX.
-- [Paperclip #15691](https://github.com/paperclipai/paperclip/pull/15691): managed Runner and recovery.
+- [Orchestrator #15402](https://github.com/paperclipai/paperclip/pull/15402): dedicated Dot Runner provider and gateway integration.
+- [Orchestrator #15414](https://github.com/paperclipai/paperclip/pull/15414): capabilities, onboarding and standalone experiment.
+- [Orchestrator #15581](https://github.com/paperclipai/paperclip/pull/15581): external invitation, avatar, prompt/lifetime UX.
+- [Orchestrator #15691](https://github.com/paperclipai/paperclip/pull/15691): managed Runner and recovery.
 - A separate Cloud ingress change enabled tenant routing. Its repository is private; inspect the authorized current Cloud runbook when qualifying deployment.
-- [Paperclip #15722](https://github.com/paperclipai/paperclip/pull/15722): real Cloud onboarding/lifecycle fixes.
-- [Paperclip #15734](https://github.com/paperclipai/paperclip/pull/15734): native-tool guidance and test-scope correction.
+- [Orchestrator #15722](https://github.com/paperclipai/paperclip/pull/15722): real Cloud onboarding/lifecycle fixes.
+- [Orchestrator #15734](https://github.com/paperclipai/paperclip/pull/15734): native-tool guidance and test-scope correction.
 
 Historical documentation can be recovered from the Paperclip checkout:
 

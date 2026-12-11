@@ -16,7 +16,7 @@ import * as schema from "@cockpit-orchestrator/db/schema/index";
 import type { LiveEvent } from "@cockpit-orchestrator/shared";
 import type { PrpEvent } from "../vendor/orchestrator-runner/index.js";
 import { setupLiveEventsWebSocketServer } from "../realtime/live-events-ws.js";
-import { PaperclipControlPlanePort } from "../services/native-runtime/paperclip-control-plane-port.js";
+import { OrchestratorControlPlanePort } from "../services/native-runtime/orchestrator-control-plane-port.js";
 import { subscribeCompanyLiveEvents } from "../services/live-events.js";
 import { startRecoveryPostgres } from "./helpers/recovery-postgres.js";
 import { redactEventPayload } from "../redaction.js";
@@ -81,8 +81,8 @@ describe("native event replay observation evidence", () => {
     const counted = (category: "persistence" | "viewerDelivery" | "polling") => drizzle(db.$client, {
       schema, logger: { logQuery() { if (measuring) queries[category] += 1; } },
     }) as Db;
-    const port = new PaperclipControlPlanePort(counted("persistence"), binding);
-    const pollPort = new PaperclipControlPlanePort(counted("polling"), binding);
+    const port = new OrchestratorControlPlanePort(counted("persistence"), binding);
+    const pollPort = new OrchestratorControlPlanePort(counted("polling"), binding);
     await port.openRun({ identity, backendKind: "mock", sourceInstanceId });
     const server = createServer();
     const wss = setupLiveEventsWebSocketServer(server, counted("viewerDelivery"), {
@@ -214,7 +214,7 @@ describe("native event replay observation evidence", () => {
       queries.total = queries.persistence + queries.viewerDelivery + queries.polling + queries.visibilityProof;
 
       // Read through a fresh production port after ingestion, not a writer cache.
-      const reopened = new PaperclipControlPlanePort(visibilityDb, binding);
+      const reopened = new OrchestratorControlPlanePort(visibilityDb, binding);
       const durable = await reopened.replayEvents({ runId, sourceInstanceId, afterSourceSeq: 0, limit: 100 });
       expect(durable.events).toEqual(events);
       expect(durable.highestContiguousSourceSeq).toBe(events.length);

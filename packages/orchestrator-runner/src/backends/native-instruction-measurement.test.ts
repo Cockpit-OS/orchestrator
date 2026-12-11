@@ -117,7 +117,7 @@ describe("native instruction payload measurement", () => {
         const turn = captured.calls.find(call => call.method === "turn/start")!.params;
         const instructions = setup.developerInstructions ?? setup.baseInstructions;
         expect(instructions).toContain(PAPERCLIP_EXECUTION_PROMPT);
-        expect(instructions).toContain("You are an agent in a Paperclip company.");
+        expect(instructions).toContain("You are an agent in an Orchestrator company.");
         const deliveredTools = setup.dynamicTools as Array<{ name: string; description: string }>;
         expect(deliveredTools.filter(tool => tool.name === "paperclip_finish")).toEqual([
           expect.objectContaining({ description: PRP_COMPLETION_TOOL_DESCRIPTION }),
@@ -219,7 +219,7 @@ afterAll(() => {
   if (receipts.length !== 18 || directOpenCodeReceipts.length !== 6) throw new Error("Incomplete native instruction measurement; refusing a partial receipt");
   const repositoryRoot = new URL("../../../../", import.meta.url);
   const sourcePaths = ["runtime-context.ts", "codex-native-backend.ts", "opencode-native-backend.ts"].map(file => `packages/orchestrator-runner/src/backends/${file}`);
-  sourcePaths.push("server/src/services/native-runtime/paperclip-runner-tool-authority.ts",
+  sourcePaths.push("server/src/services/native-runtime/orchestrator-runner-tool-authority.ts",
     "server/src/services/native-runtime/native-completion-feedback.ts",
     "ui/src/lib/issue-reference.ts", "ui/src/components/MarkdownBody.tsx",
     "packages/orchestrator-runner/src/backends/native-backend-factory.ts",

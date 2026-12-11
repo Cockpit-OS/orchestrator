@@ -37,7 +37,7 @@ results below retain their own identities and limits.
 The public installation path is `paperclipai runtime setup cursor`. It explicitly
 downloads the pinned CLI `2026.09.26-dd393fe`, applies the source-owned patch, and
 verifies the complete runtime closure. npm installation does not download Cursor.
-Run setup as the OS user that runs Paperclip. Local assets live in that account's
+Run setup as the OS user that runs Orchestrator. Local assets live in that account's
 `~/.paperclip/runtimes/cursor/<platform>-<arch>/<closure-sha256>`, independently of
 npm directory ownership and isolated provider HOME/XDG settings. Existing image
 assets remain authoritative; an invalid packaged runtime cannot fall back to the
@@ -54,7 +54,7 @@ model access, and entitlement failures are surfaced without selecting a substitu
 identity. Acceptance of a native plan succeeds the planning run while leaving the
 task open awaiting explicit direction; acceptance alone never starts implementation.
 
-Paperclip semantic questions are the supported question path. The native
+Orchestrator semantic questions are the supported question path. The native
 AskQuestion handler is defensive compatibility code and is not certified for this
 release. Per-run dollar usage is unavailable. Partial counters remain diagnostic
 observations with unknown semantics; they do not establish measured spend or an
@@ -125,7 +125,7 @@ This historical field inventory distinguishes implemented transport behavior fro
 its original qualification gaps. The current release proof and exclusions are in
 the readiness report linked above; native AskQuestion remains uncertified.
 
-| Capability | Cursor harness/ACP evidence | Paperclip treatment | Remaining gap or qualification |
+| Capability | Cursor harness/ACP evidence | Orchestrator treatment | Remaining gap or qualification |
 |---|---|---|---|
 | Streaming assistant/reasoning | `agent_message_chunk`, `agent_thought_chunk` in live and replay presenters | Existing ACP streaming path | Authenticated event capture required |
 | Tool lifecycle/input/output | `tool_call` and `tool_call_update`, including raw input/output, locations and content | Canonical lifecycle, bounded output, input-changed indicator and one relative target; Cursor extensions add semantic activity | Raw input body, structured content/diffs/media and additional locations are not projected. See the exact field audit below |
@@ -305,7 +305,7 @@ The first attempt also exposed the shared live-eval layer's rejection of missing
 
 ## Exact remaining field audit
 
-This source audit follows pinned native update → ACPX runtime → `canonicalProviderEventsFromAcpxRuntimeEvent` → Paperclip activity. It supplements the higher-level capability matrix and does not claim an authenticated trace was captured.
+This source audit follows pinned native update → ACPX runtime → `canonicalProviderEventsFromAcpxRuntimeEvent` → Orchestrator activity. It supplements the higher-level capability matrix and does not claim an authenticated trace was captured.
 
 | Native field/interface | Preserved boundary | Current projection / reason for partial use | Follow-up |
 |---|---|---|---|
@@ -407,7 +407,7 @@ qualification must use an image whose content hash includes that script.
 
 The pinned native ACP implementation ignores `_meta.systemPrompt` on session
 creation, and ACPX does not send it on load. Native workspace rules do not read
-Paperclip's registered `AGENT_HOME`. The hidden `--system-prompt` option is an
+Orchestrator's registered `AGENT_HOME`. The hidden `--system-prompt` option is an
 internal-team-gated interactive CLI feature and is not used by this integration.
 Those facts invalidate any assumption that prior transport success alone proved
 canonical governance or custom entry instructions reached Cursor.
@@ -501,7 +501,7 @@ storage, transport, and enum-converter doubles. Real ACPX fixture tests separate
 prove cold-manager load/control ordering and automatic reconnect rejection before
 prompt bytes. Neither is paid model/tool qualification.
 
-Native mode does not change Paperclip permission policy, company governance, or
+Native mode does not change Orchestrator permission policy, company governance, or
 filesystem isolation. The native descriptions say Plan is read-only planning and
 Ask has no edits or command execution; these descriptions are not an OS sandbox
 claim. Native ACP CreatePlan acceptance does not itself mutate session mode in
@@ -521,7 +521,7 @@ identified empty rich-input chunks at the native parser boundary.
 ## Accepted native plans wait for explicit continuation (2026-09-30)
 
 With Cursor CLI `2026.09.26-dd393fe`, accepting native CreatePlan can finish the
-planning turn normally without a Paperclip semantic completion result. The
+planning turn normally without an Orchestrator semantic completion result. The
 controller recognizes this boundary only from the admitted Plan-mode run,
 company/task scope, exact native plan request and accepted revision, acknowledged
 human response delivery, and normal terminal event. An explicit semantic result

@@ -1,6 +1,6 @@
 # Generator Workflows
 
-Use this reference when the request is to generate Paperclip capsule graphics, capsule identicons, or reusable visual assets.
+Use this reference when the request is to generate Orchestrator capsule graphics, capsule identicons, or reusable visual assets.
 
 ## Source Precedence
 
@@ -55,7 +55,7 @@ Behavior:
 
 ## Mirrored Graphic Generator Contract
 
-Use this when the task needs reproducible generated capsule art beyond the small embedded website tool. The contract here is intentionally mirrored into Paperclip so agents can proceed if the original prototype repository is renamed, deleted, or private.
+Use this when the task needs reproducible generated capsule art beyond the small embedded website tool. The contract here is intentionally mirrored into Orchestrator so agents can proceed if the original prototype repository is renamed, deleted, or private.
 
 Known modes/templates:
 
@@ -83,8 +83,8 @@ If an implementation needs source code, prefer the Paperclip website embedded ge
 Palette caution:
 
 - The `duotones` palette matches the website 12-preset capsule palette.
-- Experimental palettes such as vaporwave, cyberpunk, ocean, and jewel are generator options, not canonical Paperclip brand palettes.
-- Do not use experimental palettes when the request asks for strict Paperclip brand work.
+- Experimental palettes such as vaporwave, cyberpunk, ocean, and jewel are generator options, not canonical Orchestrator brand palettes.
+- Do not use experimental palettes when the request asks for strict Orchestrator brand work.
 
 ## Deterministic Identicon / Profile Pill
 

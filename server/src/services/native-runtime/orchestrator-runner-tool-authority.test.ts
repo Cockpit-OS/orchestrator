@@ -29,7 +29,7 @@ import { startRecoveryPostgres } from "../../__tests__/helpers/recovery-postgres
 import { initializeRunIdentity, reserveSteeredIdentity, reconcileSteeredIdentity } from "../run-identity.js";
 import { documentService } from "../documents.js";
 import { issueService } from "../issues.js";
-import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 import { PaperclipRunnerSemanticAuthority } from "./runner-semantic-authority.js";
 import { createAssignedMcpTools } from "./assigned-mcp-tools.js";
 import type { ToolGatewayService } from "../tool-gateway.js";
@@ -39,7 +39,7 @@ import { buildLowTrustSourceTrust, buildPromotedSourceTrust, LOW_TRUST_QUARANTIN
 import { CAPABILITY_SEMANTIC_TOOL_CATALOG, runnerCodexDynamicToolsFit } from "../../vendor/orchestrator-runner/index.js";
 import { resolveLocalRuntimeApiUrl } from "../../runtime-api.js";
 
-describe("PaperclipRunnerToolAuthority", () => {
+describe("OrchestratorRunnerToolAuthority", () => {
   const credentialDocumentBody = "Use a secret manager for credential handling.\nAuthorization: Bearer intentional-document-credential";
   let temporary: Awaited<
     ReturnType<typeof startRecoveryPostgres>
@@ -130,7 +130,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       vi.stubEnv("PAPERCLIP_LISTEN_HOST", "127.0.0.1");
       vi.stubEnv("PAPERCLIP_LISTEN_PORT", String(controllerAddress.port));
       vi.stubEnv("PORT", "3100");
-      const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
+      const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
         apiUrl: resolveLocalRuntimeApiUrl() });
       const result = await authority.execute({ tool: "call_api", callId: "private-controller-read", arguments: {
         operationId: "GET /api/issues/{id}/work-products", pathParams: { id: issueId },
@@ -152,7 +152,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       "paperclipai/paperclip/slack", "paperclipai/paperclip/browser-use-cloud", "custom/agentmail",
     ]));
     expect(connectorAssignments).toHaveLength(1);
-    const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId, connectorAssignments });
+    const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId, connectorAssignments });
     expect(authority.definitions().some(tool => tool.name === "slack_history")).toBe(true);
     expect(authority.definitions().some(tool => String(tool.name).startsWith("agentmail_"))).toBe(false);
     await expect(authority.execute({ tool: "slack_history", callId: randomUUID(), arguments: { channel: "CEXAMPLE" } }))
@@ -163,7 +163,7 @@ describe("PaperclipRunnerToolAuthority", () => {
     const claudeId = "0cb62ac2-742d-442c-abb4-edfcc60defe4";
     await db.insert(agents).values({ id: claudeId, companyId, name: "Chaos claude", adapterType: "paperclip_runner",
       adapterConfig: { provider: "claude" }, runtimeConfig: {}, status: "active" });
-    const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
+    const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
     const spliced = "0cb62ac2-742d-442c-acc9-d21dd936e716";
     for (const call of [
       { tool: "create_task", callId: "t06-spliced-assignee", arguments: { idempotencyKey: "t06-spliced", title: "Part 2", assigneeActorId: spliced } },
@@ -188,7 +188,7 @@ describe("PaperclipRunnerToolAuthority", () => {
   });
 
   it("advertises only real bindings and reads the bound task", async () => {
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -284,9 +284,9 @@ describe("PaperclipRunnerToolAuthority", () => {
     // Codex thread/resume has no dynamicTools parameter: a resumed thread keeps
     // the catalog from its original thread/start. A truncated chat wake that
     // resumes a thread opened on an ordinary turn still needs both readers.
-    const ordinary = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
+    const ordinary = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
     const chatBinding = { companyId, agentId, issueId, runId };
-    const truncatedChat = new PaperclipRunnerToolAuthority(db, {
+    const truncatedChat = new OrchestratorRunnerToolAuthority(db, {
       ...chatBinding,
       currentWakeComments: {
         schema: CURRENT_WAKE_COMMENTS_BINDING_SCHEMA,
@@ -308,7 +308,7 @@ describe("PaperclipRunnerToolAuthority", () => {
 
   it("reads current tool authority without transferring saved profiles or output", async () => {
     const binding = { companyId, agentId, issueId, runId };
-    const authority = new PaperclipRunnerToolAuthority(db, binding);
+    const authority = new OrchestratorRunnerToolAuthority(db, binding);
     const contextCall = { tool: "get_task_context", callId: "context-read-width", arguments: {} };
     const apiCall = { tool: "search_api", callId: "api-read-width", arguments: { query: "read task" } };
     const expectedContext = await authority.execute(contextCall);
@@ -326,7 +326,7 @@ describe("PaperclipRunnerToolAuthority", () => {
     const capture = createFullDatabaseResponseCapture({ start: now - 100, end: now + 59_000 }, event => events.push(event));
     installDatabaseResponseCapture(observed, { heartbeatRuns, issues, agents, companies }, capture);
     try {
-      const reader = new PaperclipRunnerToolAuthority(observed, binding);
+      const reader = new OrchestratorRunnerToolAuthority(observed, binding);
       const context = await reader.execute(contextCall), api = await reader.execute(apiCall);
       expect(context).toEqual(expectedContext);
       expect(api).toEqual(expectedApi);
@@ -353,7 +353,7 @@ describe("PaperclipRunnerToolAuthority", () => {
 
   it("reads tool authority without transferring unused launch renderings or wake payloads", async () => {
     const binding = { companyId, agentId, issueId, runId };
-    const authority = new PaperclipRunnerToolAuthority(db, binding);
+    const authority = new OrchestratorRunnerToolAuthority(db, binding);
     const contextCall = { tool: "get_task_context", callId: "launch-context-read", arguments: {} };
     const apiCall = { tool: "search_api", callId: "launch-api-read", arguments: { query: "read task" } };
     const expectedContext = await authority.execute(contextCall), expectedApi = await authority.execute(apiCall);
@@ -369,7 +369,7 @@ describe("PaperclipRunnerToolAuthority", () => {
     const capture = createFullDatabaseResponseCapture({ start: now - 100, end: now + 59_000 }, event => events.push(event));
     installDatabaseResponseCapture(observed, { heartbeatRuns, issues, agents, companies }, capture);
     try {
-      const reader = new PaperclipRunnerToolAuthority(observed, binding);
+      const reader = new OrchestratorRunnerToolAuthority(observed, binding);
       const actualContext = await reader.execute(contextCall), actualApi = await reader.execute(apiCall);
       capture.flush();
       const reads = events.filter(event => event.table === "heartbeat_runs" && event.operation === "select");
@@ -390,7 +390,7 @@ describe("PaperclipRunnerToolAuthority", () => {
   it("checks the current full wake before mail actions while ordinary tools omit its payload", async () => {
     const connectorAssignments = connectorRuntime.connectorToolDefinitionsForSkills(new Set(["paperclipai/paperclip/agentmail"]));
     const name = connectorAssignments.flatMap(assignment => assignment.tools).find(tool => tool.name.startsWith("agentmail_"))!.name;
-    const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId, connectorAssignments });
+    const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId, connectorAssignments });
     const [original] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
     const dispatch = vi.spyOn(connectorRuntime, "executeConnectorTool").mockResolvedValue({ outcome: "mail-dispatched" });
     const wake = {
@@ -443,7 +443,7 @@ describe("PaperclipRunnerToolAuthority", () => {
         deletedAt: new Date(at.getTime() + 4000) },
     ]);
     try {
-      const tool = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
+      const tool = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
       const semantic = new PaperclipRunnerSemanticAuthority(db, { companyId, agentId, issueId, runId });
       const histories = [
         async (limit: number) => tool.execute({ tool: "get_task_history", callId: `mixed-tool-history-${limit}`, arguments: { limit } }),
@@ -539,7 +539,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       id, companyId, title: `Inventory pagination ${index}`,
       description: "synthetic-inventory-key", status: index < 200 ? "done" : "blocked",
     })));
-    const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
+    const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
     const search = (arguments_: Record<string, unknown>) => authority.execute({
       tool: "search_tasks", callId: randomUUID(), arguments: { query: "synthetic-inventory-key", ...arguments_ },
     }) as Promise<{ tasks: Array<{ id: string }>; limit: number; returnedCount: number; hasMore: boolean; nextCursor: string | null }>;
@@ -566,7 +566,7 @@ describe("PaperclipRunnerToolAuthority", () => {
 
   it("returns public task URLs from the current claimed origin in context and search results", async () => {
     const origin = vi.spyOn(cloudIdentity, "runtimeCanonicalOrigin").mockReturnValue("https://board.example");
-    const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
+    const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
     try {
       expect(await authority.execute({ tool: "get_task_context", callId: "public-task-url", arguments: {} }))
         .toMatchObject({ activeTask: { id: issueId, url: `https://board.example/issues/${issueId}` } });
@@ -602,7 +602,7 @@ describe("PaperclipRunnerToolAuthority", () => {
         hiddenAt: new Date(), createdAt: new Date(Date.now() + 1000) })),
     ]);
     try {
-      const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
+      const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
       const context = await authority.execute({ tool: "get_task_context", callId: "context-existing-children", arguments: {} });
       expect(context).toMatchObject({
         childTasks: expect.arrayContaining([
@@ -626,7 +626,7 @@ describe("PaperclipRunnerToolAuthority", () => {
     const previousCompanies =
       process.env.PAPERCLIP_RUNNER_API_TOOLS_COMPANY_IDS;
     const createAuthority = () =>
-      new PaperclipRunnerToolAuthority(db, {
+      new OrchestratorRunnerToolAuthority(db, {
         companyId,
         agentId,
         issueId,
@@ -706,7 +706,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       }),
     );
     try {
-      const authority = new PaperclipRunnerToolAuthority(db, {
+      const authority = new OrchestratorRunnerToolAuthority(db, {
         companyId,
         agentId,
         issueId,
@@ -773,7 +773,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       return new Response(JSON.stringify(saved.document), { status: 200, headers: { "content-type": "application/json" } });
     });
     try {
-      const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
+      const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
         apiToolsEnabled: true, apiUrl: "http://runner-test.invalid" });
       const first = { tool: "write_task_document", callId: "cross-task-document-create", arguments: {
         taskId, key: "notes", title: "Notes", body: "# First revision", baseRevisionId: null,
@@ -800,7 +800,7 @@ describe("PaperclipRunnerToolAuthority", () => {
   });
 
   it("advertises structured human input in ask mode", () => {
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -825,7 +825,7 @@ describe("PaperclipRunnerToolAuthority", () => {
         (tool) => tool.operationId === "request_human_input",
       )!;
       const originalSnapshot = structuredClone(original);
-      const authority = new PaperclipRunnerToolAuthority(db, {
+      const authority = new OrchestratorRunnerToolAuthority(db, {
         companyId,
         agentId,
         issueId,
@@ -836,13 +836,13 @@ describe("PaperclipRunnerToolAuthority", () => {
         JSON.stringify(authority.definitions()),
       ).find((tool: { name: string }) => tool.name === "request_human_input");
       expect(advertised.description).toContain(
-        "current Paperclip task bound to this run",
+        "current Orchestrator task bound to this run",
       );
       expect(advertised.description).toContain(
         "one complete payload.questionSet",
       );
       expect(advertised.description).toContain(
-        "Paperclip renders it and authenticates the response",
+        "Orchestrator renders it and authenticates the response",
       );
       expect(advertised.description).toContain(
         "Preserve existing review gates",
@@ -901,7 +901,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       .update(issues)
       .set({ executionRunId: binding.runId })
       .where(eq(issues.id, binding.issueId));
-    const authority = new PaperclipRunnerToolAuthority(db, binding);
+    const authority = new OrchestratorRunnerToolAuthority(db, binding);
     const advertised = authority
       .definitions()
       .find((tool) => tool.name === "request_human_input")!;
@@ -1026,7 +1026,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       linkedByAgentId: agentId,
     });
 
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -1044,7 +1044,7 @@ describe("PaperclipRunnerToolAuthority", () => {
   it("rejects Dot artifact publication from instance state before reading a file", async () => {
     const [actor] = await db.select().from(agents).where(eq(agents.id, agentId));
     await db.update(agents).set({ adapterConfig: { ...actor.adapterConfig, dotWorkspaceAccess: true } }).where(eq(agents.id, agentId));
-    const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
+    const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
       dotRuntime: true, workspaceBridge: true, workspaceRoot: "/tmp/fixture-workspace" });
     try {
       for (const contentRef of [".paperclip/.env", "nested/.PaPeRcLiP/config.json"]) {
@@ -1068,9 +1068,9 @@ describe("PaperclipRunnerToolAuthority", () => {
       gatewayPublicId: "fixture", bearerToken: "fixture-token",
     });
     const binding = { companyId, agentId, issueId, runId, workspaceRoot: "/tmp/fixture-workspace" };
-    const baseline = new PaperclipRunnerToolAuthority(db, binding).definitions();
+    const baseline = new OrchestratorRunnerToolAuthority(db, binding).definitions();
     expect(runnerCodexDynamicToolsFit([...baseline, ...assignedMcpTools.definitions()])).toBe(false);
-    const authority = new PaperclipRunnerToolAuthority(db, { ...binding, assignedMcpTools });
+    const authority = new OrchestratorRunnerToolAuthority(db, { ...binding, assignedMcpTools });
     const tools = authority.definitions();
     expect(runnerCodexDynamicToolsFit(tools)).toBe(true);
     expect(tools).toEqual(expect.arrayContaining(baseline));
@@ -1093,7 +1093,7 @@ describe("PaperclipRunnerToolAuthority", () => {
   it("relays assigned MCP calls only while the native run still owns its task", async () => {
     const tool = { name: "app_mem0_recall", description: "Recall memory", inputSchema: { type: "object" } };
     const execute = vi.fn().mockResolvedValue({ content: "synthetic memory" });
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId, agentId, issueId, runId,
       assignedMcpTools: { definitions: () => [tool], has: (name) => name === tool.name, execute },
     });
@@ -1119,7 +1119,7 @@ describe("PaperclipRunnerToolAuthority", () => {
   });
 
   it("does not advertise delegation tools during pre-acceptance planning", () => {
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -1135,7 +1135,7 @@ describe("PaperclipRunnerToolAuthority", () => {
   });
 
   it("writes progress through the real issue service and replays idempotently", async () => {
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -1187,7 +1187,7 @@ describe("PaperclipRunnerToolAuthority", () => {
   });
 
   it("creates checkbox interactions through the real interaction service", async () => {
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -1245,7 +1245,7 @@ describe("PaperclipRunnerToolAuthority", () => {
 
   it("writes a real revisioned document and replays the mutation receipt", async () => {
     const body = credentialDocumentBody;
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -1320,7 +1320,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       "plan",
     );
     expect(plan).not.toBeNull();
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -1428,7 +1428,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       });
       await db.update(issues).set({ executionRunId: childRunId }).where(eq(issues.id, childId));
       if (watchdog) await db.insert(issueWatchdogs).values({ companyId, issueId: childId, watchdogAgentId: agentId, status: watchdogStatus });
-      const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId: childId, runId: childRunId, workMode: "standard" });
+      const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId: childId, runId: childRunId, workMode: "standard" });
       const created = await authority.execute({
         tool: "create_task",
         callId: `depth-${childId}`,
@@ -1450,7 +1450,7 @@ describe("PaperclipRunnerToolAuthority", () => {
     await db.insert(issues).values({ id: outsideId, companyId, title: "Outside the watched subtree", status: "todo", workMode: "standard" });
     const [watchdogRun] = await db.select({ id: heartbeatRuns.id }).from(heartbeatRuns)
       .where(eq(heartbeatRuns.nativeIssueId, watchdog.childId));
-    const scoped = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId: watchdog.childId, runId: watchdogRun!.id, workMode: "standard" });
+    const scoped = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId: watchdog.childId, runId: watchdogRun!.id, workMode: "standard" });
     await expect(scoped.execute({
       tool: "create_task", callId: "watchdog-outside",
       arguments: { idempotencyKey: "watchdog-outside", title: "Elsewhere", status: "backlog", parentTaskId: outsideId },
@@ -1475,7 +1475,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       id: openChildId, companyId, parentId: hiddenRootId, title: "Open child", status: "in_progress",
       workMode: "standard", assigneeAgentId: agentId, projectId, projectWorkspaceId: featureWorkspaceId,
     });
-    const named = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId, workMode: "standard" });
+    const named = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId, workMode: "standard" });
     await expect(named.execute({
       tool: "create_task", callId: "hidden-root-named",
       arguments: { idempotencyKey: "hidden-root-named", title: "Under the open child", status: "backlog", parentTaskId: openChildId },
@@ -1487,7 +1487,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       invocationSource: "assignment", triggerDetail: "system", contextSnapshot: { issueId: openChildId },
     });
     await db.update(issues).set({ executionRunId: childRunId }).where(eq(issues.id, openChildId));
-    const fromChild = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId: openChildId, runId: childRunId, workMode: "standard" });
+    const fromChild = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId: openChildId, runId: childRunId, workMode: "standard" });
     const created = await fromChild.execute({
       tool: "create_task", callId: "hidden-root-default",
       arguments: { idempotencyKey: "hidden-root-default", title: "Default follow-up", status: "backlog" },
@@ -1512,7 +1512,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       invocationSource: "assignment", triggerDetail: "system", contextSnapshot: { issueId: conversationId },
     });
     await db.update(issues).set({ executionRunId: conversationRunId }).where(eq(issues.id, conversationId));
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId, agentId, issueId: conversationId, runId: conversationRunId, workMode: "standard",
     });
     const create = async (key: string, args: Record<string, unknown>) => await authority.execute({
@@ -1538,7 +1538,7 @@ describe("PaperclipRunnerToolAuthority", () => {
   it("creates ordinary children, preserves blockers, and deduplicates across runs", async () => {
     const wakes: Array<{ agentId: string; options: Record<string, unknown> }> =
       [];
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -1660,7 +1660,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       .set({ executionRunId: nextRunId })
       .where(eq(issues.id, issueId));
     const retryWakes: Array<unknown> = [];
-    const retryAuthority = new PaperclipRunnerToolAuthority(db, {
+    const retryAuthority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -1795,7 +1795,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       .update(issues)
       .set({ executionRunId: guardedRunId })
       .where(eq(issues.id, guardedIssueId));
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId: guardedIssueId,
@@ -1867,7 +1867,7 @@ describe("PaperclipRunnerToolAuthority", () => {
     const [message] = await db.insert(issueComments).values({
       companyId, issueId, body: "New instruction", authorUserId: "person-b",
     }).returning();
-    const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
+    const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
     const call = { tool: "create_task", callId: "identity-child", arguments: {
       idempotencyKey: "identity-child", title: "Keep the initiating identity",
       responsibleUserId: "forged-user", originIdentityContextId: "forged-context",
@@ -1897,7 +1897,7 @@ describe("PaperclipRunnerToolAuthority", () => {
       .update(heartbeatRuns)
       .set({ status: "succeeded" })
       .where(eq(heartbeatRuns.id, runId));
-    const authority = new PaperclipRunnerToolAuthority(db, {
+    const authority = new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,
@@ -1915,11 +1915,11 @@ describe("PaperclipRunnerToolAuthority", () => {
 
 describe("deliverable tool location guidance", () => {
   const binding = { companyId: "company", agentId: "agent", issueId: "issue", runId: "run", workspaceRoot: "/task-workspace", apiToolsEnabled: false };
-  const db = new Proxy({} as ConstructorParameters<typeof PaperclipRunnerToolAuthority>[0], {
+  const db = new Proxy({} as ConstructorParameters<typeof OrchestratorRunnerToolAuthority>[0], {
     get() { throw new Error("Tool definitions must not query the database"); },
   });
   it.each(["local", "remote"] as const)("directs %s workspace-only deliverables to the task cwd", (executionTargetKind) => {
-    const authority = new PaperclipRunnerToolAuthority(db, { ...binding, executionTargetKind,
+    const authority = new OrchestratorRunnerToolAuthority(db, { ...binding, executionTargetKind,
       ...(executionTargetKind === "remote" ? { readRemoteWorkspaceFile: async () => Buffer.alloc(0) } : {}),
     });
     const tool = authority.definitions().find(tool => tool.name === "register_deliverable")!;
@@ -1929,7 +1929,7 @@ describe("deliverable tool location guidance", () => {
     expect(description).toContain("Create or copy");
   });
   it("preserves the granted-location reader contract", () => {
-    const authority = new PaperclipRunnerToolAuthority(db, { ...binding, executionTargetKind: "remote", readRemoteTaskFile: async () => Buffer.alloc(0) });
+    const authority = new OrchestratorRunnerToolAuthority(db, { ...binding, executionTargetKind: "remote", readRemoteTaskFile: async () => Buffer.alloc(0) });
     const tool = authority.definitions().find(tool => tool.name === "register_deliverable")!;
     const description = (tool.inputSchema as { properties: { contentRef: { description: string } } }).properties.contentRef.description;
     expect(description).toContain("absolute within a location granted to this task");

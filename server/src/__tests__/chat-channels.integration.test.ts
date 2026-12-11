@@ -238,7 +238,7 @@ import { ensureProjectAccessMember } from "../services/projects.js";
 import { createPostgresWakeQueueAdapter } from "../modules/wake-queue/adapters/postgres.js";
 import { instanceSettingsService } from "../services/instance-settings.js";
 import { getExternalChannelBindingSummary } from "../services/chat-channel-binding.js";
-import { PaperclipRunnerToolAuthority } from "../services/native-runtime/paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "../services/native-runtime/orchestrator-runner-tool-authority.js";
 import { NativeChatAttachmentReadScope } from "../services/native-runtime/chat-attachment-read.js";
 import { logActivity } from "../services/activity-log.js";
 import * as activityLogService from "../services/activity-log.js";
@@ -300,7 +300,7 @@ import {
 } from "../services/native-runtime/native-run-finalizer.js";
 import { NativeRunCoordinatorStore } from "../services/native-runtime/native-run-coordinator-store.js";
 import { reconcileNativeFinalizations } from "../services/native-runtime/native-finalization-reconciler.js";
-import { PaperclipControlPlanePort } from "../services/native-runtime/paperclip-control-plane-port.js";
+import { OrchestratorControlPlanePort } from "../services/native-runtime/orchestrator-control-plane-port.js";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,
@@ -40589,7 +40589,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       });
       expect(gatewayInteraction.reply).toHaveBeenLastCalledWith({
         content:
-          "This action is no longer available. Open the linked Paperclip task or ask an operator to link this account.",
+          "This action is no longer available. Open the linked Orchestrator task or ask an operator to link this account.",
         flags: 64,
       });
     } finally {
@@ -41735,7 +41735,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           expect(callback.reply.mock.calls[0]![0].content).toBe(
             submittedText === winnerText
               ? "Your response was received."
-              : "This response was not accepted. Open the linked Paperclip task or reopen the question to try again.",
+              : "This response was not accepted. Open the linked Orchestrator task or reopen the question to try again.",
           );
         }
         expect(answered).toMatchObject({
@@ -44674,7 +44674,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       ([userId, text]) =>
         userId === externalUserId &&
         text ===
-          "This action is no longer available. Open the linked Paperclip task or ask an operator to link this account.",
+          "This action is no longer available. Open the linked Orchestrator task or ask an operator to link this account.",
     ).length;
     await callbacks.onAction(actionEvent());
     expect(
@@ -44682,7 +44682,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         ([userId, text]) =>
           userId === externalUserId &&
           text ===
-            "This action is no longer available. Open the linked Paperclip task or ask an operator to link this account.",
+            "This action is no longer available. Open the linked Orchestrator task or ask an operator to link this account.",
       ),
     ).toHaveLength(staleNoticeCount);
     expect(
@@ -45618,7 +45618,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       await vi.waitFor(() =>
         expect(channel.postEphemeral).toHaveBeenCalledWith(
           modalUser.userId,
-          "This action is no longer available. Open the linked Paperclip task or ask an operator to link this account.",
+          "This action is no longer available. Open the linked Orchestrator task or ask an operator to link this account.",
           { fallbackToDM: false },
         ),
       );
@@ -60984,7 +60984,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           executionTargetKind: "local",
           storage: storage.storage,
         });
-        const tools = new PaperclipRunnerToolAuthority(db, {
+        const tools = new OrchestratorRunnerToolAuthority(db, {
           ...binding,
           workspaceRoot,
           storage: storage.storage,
@@ -61597,7 +61597,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           executionTargetKind: "local",
           storage: storage.storage,
         });
-        const authority = new PaperclipRunnerToolAuthority(db, {
+        const authority = new OrchestratorRunnerToolAuthority(db, {
           ...binding,
           workspaceRoot,
           storage: storage.storage,
@@ -76445,7 +76445,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       });
     } else {
       const controlPlaneSourceInstanceId = `control-${context.runId}`;
-      const port = new PaperclipControlPlanePort(db, {
+      const port = new OrchestratorControlPlanePort(db, {
         companyId: binding.companyId,
         issueId: binding.issueId,
         runId: binding.runId,
@@ -78001,7 +78001,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       await expect.poll(() => ({ active: idleWorkSnapshot().active, next: coordinator.nextWakeAt() }),
         { timeout: 10_000 }).toEqual({ active: 0, next: null });
       expect(await readChatPublicationsByEndpointId(context.endpoint.id)).toHaveLength(0);
-      const port = new PaperclipControlPlanePort(db, {
+      const port = new OrchestratorControlPlanePort(db, {
         companyId: context.binding.companyId, issueId: context.binding.issueId,
         runId: context.runId, agentId: context.binding.agentId, sessionId: context.binding.normalizedSessionId,
         completionContractId: context.binding.completionContractId,
@@ -78236,7 +78236,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         executionRunId: runId,
       })
       .where(eq(issues.id, issueId));
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: fixture.companyId,
       issueId,
       runId,
@@ -78328,7 +78328,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       .update(issues)
       .set({ executionRunId: reviewRunId })
       .where(eq(issues.id, issueId));
-    const reviewPort = new PaperclipControlPlanePort(db, {
+    const reviewPort = new OrchestratorControlPlanePort(db, {
       companyId: fixture.companyId,
       issueId,
       runId: reviewRunId,

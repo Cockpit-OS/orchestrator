@@ -1,7 +1,7 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import { paperclipSemanticAction } from "../catalog/semantic-action-catalog.js";
-import { paperclipSemanticActionNamespace } from "../semantic-tools/paperclip-discovery.js";
+import { paperclipSemanticActionNamespace } from "../semantic-tools/orchestrator-discovery.js";
 import { createCaseAction, readCaseAction, updateCaseAction } from "./case-data.js";
 import { createWorkflowAction, listWorkflowsAction, readWorkflowAction, updateWorkflowAction } from "./workflows.js";
 

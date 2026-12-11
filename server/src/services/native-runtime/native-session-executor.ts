@@ -237,14 +237,14 @@ import {
   nativeRunFinalizations,
   nativeRunResults,
 } from "@cockpit-orchestrator/db";
-import { PaperclipControlPlanePort } from "./paperclip-control-plane-port.js";
+import { OrchestratorControlPlanePort } from "./orchestrator-control-plane-port.js";
 import { assertNativeRetainedSandboxBinding, deferNativeControllerRecovery, NativeControllerRecoveryWaitingError, readNativeControllerRecovery, resolveNativeControllerRecovery } from "./native-controller-recovery.js";
 import { redactRunnerApiPayloads } from "./runner-api-log-redaction.js";
 import { appendHeartbeatRunEvent } from "../heartbeat-run-events.js";
 import { appendNativeCredentialUpdate } from "./native-credential-updates.js";
 import { canonicalNativeJson, nativeSha256 } from "./canonical.js";
 import { lockSourceRecoveryCoordinators } from "./native-source-recovery-ownership.js";
-import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 import { createAssignedMcpTools, getAssignedMcpGateway } from "./assigned-mcp-tools.js";
 import { getNativeReviewAssignment, readNativeReviewAssignmentContext } from "./native-review-participant.js";
 import { NativeChatAttachmentReadScope } from "./chat-attachment-read.js";
@@ -1880,7 +1880,7 @@ export async function synchronizeCompletedProviderPlan(input: {
         idempotencyKey: `runner-plan-approval:v1:${input.execution.binding.runId}:${planId}:${providerRevision}:${digest}`,
         sourceRunId: input.execution.binding.runId,
         title: `Review plan revision ${revision.revisionNumber}`,
-        summary: "Review the synchronized Paperclip plan.",
+        summary: "Review the synchronized Orchestrator plan.",
         continuationPolicy: "wake_assignee",
         payload: {
           version: 1,
@@ -1940,11 +1940,11 @@ export async function synchronizeCompletedProviderPlan(input: {
 
 class SessionAuthorityEpoch {
   readonly runId: string;
-  #authority: PaperclipRunnerToolAuthority;
+  #authority: OrchestratorRunnerToolAuthority;
   #revoked = false;
   readonly #drainingRun?: { runId: string; capture?: (event: PrpEvent) => Promise<void> };
 
-  constructor(runId: string, authority: PaperclipRunnerToolAuthority, private readonly toolTrace?: NativeToolTrace,
+  constructor(runId: string, authority: OrchestratorRunnerToolAuthority, private readonly toolTrace?: NativeToolTrace,
     private readonly onAccountingEvent?: (event: PrpEvent) => Promise<void>, previous?: SessionAuthorityEpoch) {
     this.runId = runId;
     this.#authority = authority;
@@ -1990,14 +1990,14 @@ class SessionAuthorityEpoch {
     return this.#authority.definitions();
   }
 
-  async recover(call: Parameters<PaperclipRunnerToolAuthority["recover"]>[0]) {
+  async recover(call: Parameters<OrchestratorRunnerToolAuthority["recover"]>[0]) {
     this.#assertCurrent();
     const result = await this.#authority.recover(call);
     this.#assertCurrent();
     return result;
   }
 
-  async execute(call: Parameters<PaperclipRunnerToolAuthority["execute"]>[0]) {
+  async execute(call: Parameters<OrchestratorRunnerToolAuthority["execute"]>[0]) {
     this.#assertCurrent();
     return this.toolTrace
       ? await this.toolTrace.execute(call, () => this.#authority.execute(call))
@@ -10369,7 +10369,7 @@ async function executePaperclipNativeSessionAttempt(
     configDigest: nativeSessionConfigDigest(input.execution, input.runnerExecutionTarget?.kind ?? "local"),
     processConfigDigest: nativeProcessReuseKey(input) ?? null,
   };
-  const controlPlane = new PaperclipControlPlanePort(
+  const controlPlane = new OrchestratorControlPlanePort(
     input.db,
     {
       companyId: input.execution.binding.companyId,
@@ -13177,7 +13177,7 @@ export async function prepareRemoteProviderPackOnTarget(input: {
     }),
     stageAndVerify: async () => {
       if (!configuredProviderPackRoot) {
-        throw new Error("runner_remote_provider_artifact_incompatible: install the matching Paperclip package and Daytona image; the image provider pack did not match the bundled release identity");
+        throw new Error("runner_remote_provider_artifact_incompatible: install the matching Orchestrator package and Daytona image; the image provider pack did not match the bundled release identity");
       }
       if (!remoteCommandRunner.syncIn) {
         throw new Error(
@@ -14555,7 +14555,7 @@ async function createRunnerdBackendWithinSessionClaim(
         eq(agents.id, input.execution.binding.agentId), eq(agents.companyId, input.execution.binding.companyId),
       )).limit(1).then(rows => rows[0]) : undefined;
   input.executionContext?.signal.throwIfAborted();
-  const authority = new PaperclipRunnerToolAuthority(input.db, {
+  const authority = new OrchestratorRunnerToolAuthority(input.db, {
     apiUrl: resolveLocalRuntimeApiUrl(),
     casesEnabled: input.casesEnabled === true,
     ...(nativeReview ? { nativeReview } : {}),

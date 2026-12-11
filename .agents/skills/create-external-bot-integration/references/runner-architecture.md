@@ -9,7 +9,7 @@
 - [Recovery needs identity evidence, not merely a reachable process](#recovery-needs-identity-evidence-not-merely-a-reachable-process)
 - [Revocation and native powers are different boundaries](#revocation-and-native-powers-are-different-boundaries)
 - [Files and commands are a separate capability decision](#files-and-commands-are-a-separate-capability-decision)
-- [Paperclip implementation anchors](#paperclip-implementation-anchors)
+- [Orchestrator implementation anchors](#paperclip-implementation-anchors)
 
 ## Separate the bot, connection, controller, and workspace
 
@@ -169,27 +169,27 @@ even though its old tools are already denied.
 ## Revocation and native powers are different boundaries
 
 Cancellation, pause, reassignment, membership loss, expired run authority, and
-grant revocation must prevent subsequent Paperclip effects. Cached tool results
+grant revocation must prevent subsequent Orchestrator effects. Cached tool results
 or UI binding references cannot restore revoked access. Old-grant revocation must
 not revoke a replacement binding accidentally.
 
-Report “Paperclip authority revoked” separately from “external bot stopped.” A
+Report “Orchestrator authority revoked” separately from “external bot stopped.” A
 fence acknowledgment proves receipt, not termination of all provider activity.
-Likewise, sandboxing the Paperclip Runner does not confine the bot's native Slack
+Likewise, sandboxing the Orchestrator Runner does not confine the bot's native Slack
 or provider computer. Those tools retain their own permissions. If strict total
 capability isolation is required, use a suitably isolated bot/account and verify
-the provider's actual controls; Paperclip cannot enforce it with prompt text.
+the provider's actual controls; Orchestrator cannot enforce it with prompt text.
 
 ## Files and commands are a separate capability decision
 
 Do not add workspace tools merely to make an external agent look like a coding
-CLI. A bot can research or write code on its own computer without Paperclip
+CLI. A bot can research or write code on its own computer without Orchestrator
 workspace access. The first Dot Cloud release intentionally offered none.
 
 When the release includes workspace tools:
 
 - Resolve paths within the admitted workspace; reject traversal, absolute paths,
-  symlinks/escapes, and Paperclip instance state such as `.paperclip`.
+  symlinks/escapes, and Orchestrator instance state such as `.paperclip`.
 - Check reads, writes, API downloads, uploads, and artifact publication. A generic
   `call_api` path must not bypass attachment/workspace grants.
 - Serialize optimistic hash checks with writes. Two concurrent writes must not
@@ -204,7 +204,7 @@ When the release includes workspace tools:
   integrity checks, and live revocation before returning each page. Treat filenames
   and contents as untrusted data. Test the generic API escape path too.
 
-## Paperclip implementation anchors
+## Orchestrator implementation anchors
 
 Paths below existed in the qualified October 9 candidate. Locate their current
 equivalents before editing; do not paste line numbers from historical notes.
@@ -217,7 +217,7 @@ equivalents before editing; do not paste line numbers from historical notes.
 | TypeScript Runner driver | `packages/paperclip-runner/src/drivers/dot/runnerd-dot-driver.ts` |
 | Driver/backend selection | `packages/paperclip-runner/src/backends/native-backend-factory.ts` |
 | Per-turn instructions | `packages/paperclip-runner/src/backends/runtime-context.ts` |
-| Governed tool authority | `server/src/services/native-runtime/paperclip-runner-tool-authority.ts` |
+| Governed tool authority | `server/src/services/native-runtime/orchestrator-runner-tool-authority.ts` |
 | Admission, wake, terminal reconciliation | `server/src/services/heartbeat.ts`, `server/src/services/heartbeat/queue.ts`, `server/src/services/heartbeat/run-lifecycle.ts` |
 | Real Rust/DB and managed qualification | `server/src/__tests__/dot-runner.test.ts` |
 

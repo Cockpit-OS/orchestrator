@@ -1,22 +1,22 @@
 ---
 name: create-issue-interaction-ui
 description: >
-  Add a new Paperclip issue-thread interaction kind end-to-end. Use when repo
+  Add a new Orchestrator issue-thread interaction kind end-to-end. Use when repo
   work introduces or extends interaction cards like request_confirmation,
   checkbox confirmations, ask_user_questions, or suggest_tasks.
 ---
 
 # Create a new issue-thread interaction UI (Developer/maintainer skill)
 
-Developer/maintainer skill. Do NOT install this on production Paperclip agents.
+Developer/maintainer skill. Do NOT install this on production Orchestrator agents.
 
-This skill walks a Paperclip contributor through introducing a new issue-thread
+This skill walks an Orchestrator contributor through introducing a new issue-thread
 interaction kind from shared contract to issue-detail wiring, helpers, and
 docs. It is intentionally a developer/maintainer skill: the audience is a
 human or coding agent making code changes inside `paperclipai/paperclip`, not
-the operational agents that run inside a deployed Paperclip company.
+the operational agents that run inside a deployed Orchestrator company.
 
-Do NOT install this on production Paperclip agents. This guide is for repository contributors changing Paperclip itself.
+Do NOT install this on production Orchestrator agents. This guide is for repository contributors changing Orchestrator itself.
 
 ## When to use
 
@@ -32,7 +32,7 @@ Do NOT install this on production Paperclip agents. This guide is for repository
 
 - Adding fields to an existing interaction kind that does not need a new
   payload schema. Patch the existing validators/UI in place instead.
-- Changing how Paperclip agents *call* interactions. Update `skills/paperclip`
+- Changing how Orchestrator agents *call* interactions. Update `skills/paperclip`
   or `references/api-reference.md`; that is agent guidance, not card work.
 - Building a non-thread UI (issue detail sidebar, project board widget, etc.).
   Those have their own component conventions.
@@ -46,7 +46,7 @@ Every issue-thread interaction has five moving parts:
 | Shared       | Kind constant, payload/result interfaces, Zod validators, exported types, shared-test coverage.    |
 | Server       | Service create/accept/reject/respond, staleness, supersede, idempotency, activity log, wake send. |
 | UI           | Card pending/resolved/stale states, fixtures, Storybook, issue-thread/IssueDetail wiring.         |
-| Channels     | Complete question/context, native response or Paperclip handoff, callback authorization, and settled provider cards. |
+| Channels     | Complete question/context, native response or Orchestrator handoff, callback authorization, and settled provider cards. |
 | Helpers/Docs | CLI command, MCP tool, plugin SDK type+host+testing path, `skills/paperclip` guidance.            |
 
 Use the current `ISSUE_THREAD_INTERACTION_KINDS` as the inventory. Pick the
@@ -75,7 +75,7 @@ git show --stat 4d5322c82
 
 The plan it implemented is preserved as an issue document on
 [PAP-10415](/PAP/issues/PAP-10415#document-plan). Use it as the template for
-your own plan document if you are running this work through Paperclip itself.
+your own plan document if you are running this work through Orchestrator itself.
 
 ## Order of operations
 
@@ -192,7 +192,7 @@ UI invariants:
 Read the [chat channel connector contract](../../../doc/connections/CONNECTOR-PLAYBOOK.md#chat-channel-connectors).
 Every new kind or changed form needs a usable path through each supported
 conversation channel: complete safe question/context plus native response controls
-or an explicit link to the authorized Paperclip surface. Include runtime/composer
+or an explicit link to the authorized Orchestrator surface. Include runtime/composer
 variants; do not assume that adding a board card makes it available in Slack.
 
 Extend the existing presentation, publication, response, and settlement owners.
@@ -273,7 +273,7 @@ If UI vitest fails with `act is not a function`, the shell is running with
       validation-error states; resolved-state large selections summarize by
       count first.
 - [ ] Fixtures and Storybook entries exist for the new kind.
-- [ ] Every supported channel has a native response or explicit Paperclip handoff
+- [ ] Every supported channel has a native response or explicit Orchestrator handoff
       for the form, with settlement and continuation coverage. Local simulations
       and real-provider acceptance are reported separately.
 - [ ] CLI, MCP, and plugin SDK helpers all accept the new payload shape and

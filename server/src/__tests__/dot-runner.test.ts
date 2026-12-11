@@ -29,7 +29,7 @@ import type { EventFetch } from "../services/public-mcp/event-webhooks.js";
 import { instanceSettingsService } from "../services/instance-settings.js";
 import { canonicalNativeRuntimeContextDigest, type StrictCompletionContractInput } from "../vendor/orchestrator-runner/index.js";
 import { createDotRunnerMcpTools, dotRunnerBroker } from "../services/dot-runner-broker.js";
-import { PaperclipRunnerToolAuthority } from "../services/native-runtime/paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "../services/native-runtime/orchestrator-runner-tool-authority.js";
 import { prepareNativeHeartbeatRun } from "../services/native-runtime/prepare-native-run.js";
 import { buildNativeExecutionInput } from "../services/native-runtime/native-execution-input.js";
 import { nativeRuntimeContextFixture } from "../services/native-runtime/runtime-context.test-fixture.js";
@@ -1103,7 +1103,7 @@ describe("durable Dot Runner integration", () => {
             const documentDb = Object.assign(Object.create(tx), {
               transaction: async (effect: (database: typeof db) => Promise<unknown>) => effect(tx as unknown as typeof db),
             }) as typeof db;
-            const authority = new PaperclipRunnerToolAuthority(documentDb, {
+            const authority = new OrchestratorRunnerToolAuthority(documentDb, {
               companyId: f.company.id, issueId: issue!.id, agentId: f.agent.id, runId: run!.id, firstPartyOnly: true,
             });
             try {

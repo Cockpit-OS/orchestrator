@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAPERCLIP_RUNNER_DEFAULT_MODELS } from "@cockpit-orchestrator/adapter-utils/paperclip-runner-permissions";
+import { PAPERCLIP_RUNNER_DEFAULT_MODELS } from "@cockpit-orchestrator/adapter-utils/orchestrator-runner-permissions";
 import {
   normalizePaperclipOperationalSkillPreference,
   normalizePaperclipRunnerAdapterConfig,

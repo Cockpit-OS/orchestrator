@@ -9,7 +9,7 @@ import { startAdapterExecutionTargetPaperclipBridge, type AdapterSandboxExecutio
 import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
 import { runChildProcess } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { createLocalAgentJwt } from "../agent-auth-jwt.js";
-import { PaperclipRunnerToolAuthority } from "../services/native-runtime/paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "../services/native-runtime/orchestrator-runner-tool-authority.js";
 import { readVerifiedRemoteWorkspaceFile } from "../services/native-runtime/remote-deliverable-file.js";
 import { startFileDeliveryDaytona } from "./helpers/file-delivery-daytona.js";
 import { startRunnerApiTestServer } from "./helpers/runner-api-server.js";
@@ -141,7 +141,7 @@ describe(`durable file delivery (${liveDaytona ? "Daytona" : "local processes"})
   it("registers native files with API tools disabled and returns durable download receipts", async () => {
     const fixture = await server.fixture({ apiToolsEnabled: false });
     const remote = await execution(fixture.workspace);
-    const authority = new PaperclipRunnerToolAuthority(server.db, { ...fixture,
+    const authority = new OrchestratorRunnerToolAuthority(server.db, { ...fixture,
       workspaceRoot: remote.workspace, executionTargetKind: liveDaytona ? "remote" : "local",
       readRemoteWorkspaceFile: liveDaytona ? request => readVerifiedRemoteWorkspaceFile({ ...request, runner: remote.runner, workspaceRoot: remote.workspace }) : undefined,
     });

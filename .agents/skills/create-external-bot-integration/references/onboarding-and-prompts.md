@@ -104,10 +104,10 @@ human to resolve that; use a supported direct approval path when authorized.
 4. **Subscription and assignment leases:** bounded and separately renewed; a
    persistent account connection does not make a task's authority permanent.
 
-The Dot user requested no Paperclip inactivity expiration. Migration preserved
+The Dot user requested no Orchestrator inactivity expiration. Migration preserved
 currently valid connections; it did not revive expired, consumed, or revoked
 credentials. Test renewal, rotation, replay and revocation independently. Do not
-promise that Paperclip's lifetime policy controls the provider's own account rules.
+promise that Orchestrator's lifetime policy controls the provider's own account rules.
 
 ## Generate instructions the receiving agent can execute
 
@@ -189,7 +189,7 @@ tool case to detect leakage of the test restriction into normal behavior.
 
 ## Keep optional identity polish narrowly scoped
 
-Dot's avatar tool accepts image bytes for its own bound Paperclip agent, re-encodes
+Dot's avatar tool accepts image bytes for its own bound Orchestrator agent, re-encodes
 them, and never grants generic agent administration. Validate format, byte and
 pixel limits; remove metadata; make replay safe. A private asset ID cannot simply
 be exported to another company. Preserve portable name/character/palette and omit

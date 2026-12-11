@@ -555,7 +555,7 @@ describe("adapter skill snapshots", () => {
       ]),
       externalLocationLabel: "~/.claude/skills",
       externalDetail:
-        "Installed outside Paperclip management in the Claude skills home.",
+        "Installed outside Orchestrator management in the Claude skills home.",
     });
 
     expect(snapshot.entries).toContainEqual(
@@ -592,7 +592,7 @@ describe("adapter skill snapshots", () => {
       installedDetail: "Installed in the Cursor skills home.",
       missingDetail: "Configured but not linked.",
       externalConflictDetail: "Name occupied externally.",
-      externalDetail: "Installed outside Paperclip management.",
+      externalDetail: "Installed outside Orchestrator management.",
     });
 
     expect(snapshot.mode).toBe("persistent");
@@ -609,7 +609,7 @@ describe("adapter skill snapshots", () => {
         key: optionalEntry.key,
         state: "external",
         managed: false,
-        detail: "Installed outside Paperclip management.",
+        detail: "Installed outside Orchestrator management.",
       }),
     );
     expect(snapshot.entries).toContainEqual(
@@ -642,7 +642,7 @@ describe("adapter skill snapshots", () => {
       skillsHome: "/home/me/.cursor/skills",
       missingDetail: "Configured but not linked.",
       externalConflictDetail: "Name occupied externally.",
-      externalDetail: "Installed outside Paperclip management.",
+      externalDetail: "Installed outside Orchestrator management.",
     });
 
     expect(snapshot.entries).toContainEqual(
@@ -1292,7 +1292,7 @@ describe("renderPaperclipWakePrompt", () => {
         1,
       );
       expect(prompt).toContain("server-authenticated github chat turn");
-      expect(prompt).toContain("Make zero Paperclip API calls");
+      expect(prompt).toContain("Make zero Orchestrator API calls");
       expect(prompt).toContain("text answer that does not require structured human input");
       expect(prompt).toContain("answer directly");
       expect(prompt).toContain("exactly one semantic completion");

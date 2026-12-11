@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@cockpit-orchestrator/teams-catalog",
   "packageVersion": "0.1.0",
-  "generatedAt": "2026-10-08T10:35:56.448Z",
+  "generatedAt": "2026-12-11T19:34:35.105Z",
   "teams": [
     {
       "id": "cockpit-orchestrator:bundled:company-defaults:core-exec-team",
@@ -11,7 +11,7 @@
       "category": "company-defaults",
       "slug": "core-exec-team",
       "name": "Core Exec Team",
-      "description": "Default leadership and engineering team for bootstrapping a Paperclip company with a CEO, CTO, QA Engineer, starter project, and a recurring CEO heartbeat review task.",
+      "description": "Default leadership and engineering team for bootstrapping an Orchestrator company with a CEO, CTO, QA Engineer, starter project, and a recurring CEO heartbeat review task.",
       "path": "catalog/bundled/company-defaults/core-exec-team",
       "entrypoint": "TEAM.md",
       "schema": "agentcompanies/v1",
@@ -96,14 +96,14 @@
         {
           "path": "TEAM.md",
           "kind": "team",
-          "sizeBytes": 2014,
-          "sha256": "e0c38e9af1a5dd1888fb81a72feba75a9ab1be4c78d8ceb658e2e5cd621c5096"
+          "sizeBytes": 2021,
+          "sha256": "0da8f9dbeddc0d03a6c17c2b7bd08919c97ebb8d884d2f13633b12a8234847c7"
         },
         {
           "path": "agents/ceo/AGENTS.md",
           "kind": "agent",
-          "sizeBytes": 263,
-          "sha256": "75848c6f794646a93e23bc73b80d31ef0eb8b83c105423eb98ea29e7685d2fd0"
+          "sizeBytes": 267,
+          "sha256": "9c25b017e3036a744aec19411927c50a68d89bce3453015e7bb34299e8f3243f"
         },
         {
           "path": "agents/cto/AGENTS.md",
@@ -132,7 +132,7 @@
       ],
       "trustLevel": "markdown_only",
       "compatibility": "compatible",
-      "contentHash": "sha256:9d0416ebc0a81585dc51b73efb25decba9e1e3f3741940fc9fca74f3238f344d"
+      "contentHash": "sha256:152152db558e4915fd5c9a926251eee77241086fb4dedc8417994a445e9f2d00"
     },
     {
       "id": "cockpit-orchestrator:bundled:product:product-design",
@@ -421,14 +421,14 @@
         {
           "path": "TEAM.md",
           "kind": "team",
-          "sizeBytes": 1097,
-          "sha256": "04c89ffaf7d8d778b1e18bae7cbea3c5740c359a61c42a139759eaad443b7f76"
+          "sizeBytes": 1103,
+          "sha256": "79fa4d092c8e66a4eb924a5489c379d35428b4660e7cb8c754791e4e60df1671"
         },
         {
           "path": "agents/speko-company-phone-agent/AGENTS.md",
           "kind": "agent",
-          "sizeBytes": 3199,
-          "sha256": "922d60cfae8a469876390b3434a513f0b3eff09c8263b51c3f222d388417ac1d"
+          "sizeBytes": 3212,
+          "sha256": "f8a310ebbee4b23b4078e03dcd0235d1b7a476b3dc6a13eacd466f68b67fd197"
         },
         {
           "path": "LICENSE",
@@ -439,13 +439,13 @@
         {
           "path": "README.md",
           "kind": "readme",
-          "sizeBytes": 1417,
-          "sha256": "445c4b7ec5a201b73123aba1ce5dbb5a52352ed488364eed62a041c30656c7d7"
+          "sizeBytes": 1423,
+          "sha256": "110f44c61d1e6544bd7101dd594a19d617ee2482845519f7835ce99830acf526"
         }
       ],
       "trustLevel": "assets",
       "compatibility": "compatible",
-      "contentHash": "sha256:e723a036948dcb292382fbcb116c68500c2247b004d0a8d8ef818b6725f91215"
+      "contentHash": "sha256:4639f7765a363fe6ed69ed82b4744765b5b196b5552e818232424a8bb999ebdd"
     },
     {
       "id": "cockpit-orchestrator:optional:content:content-machine",

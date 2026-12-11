@@ -1,4 +1,4 @@
-import { resolvePaperclipRunnerPiThinkingLevel } from "./paperclip-runner-permissions.js";
+import { resolvePaperclipRunnerPiThinkingLevel } from "./orchestrator-runner-permissions.js";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -9,7 +9,7 @@ import {
   resolvePaperclipRunnerModel,
   resolvePaperclipRunnerPermissionMode,
   resolvePaperclipRunnerCursorMode,
-} from "./paperclip-runner-permissions.js";
+} from "./orchestrator-runner-permissions.js";
 
 describe("Paperclip Runner permission defaults", () => {
   it("exposes qualified Kimi Code with an explicit runtime credential", () => {

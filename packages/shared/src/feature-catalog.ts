@@ -176,7 +176,7 @@ export const INSTANCE_FEATURE_CATALOG: Record<InstanceFeatureKey, FeatureCatalog
     selfHostedDefault: false,
   },
   enableGoogleWorkspaceConnector: {
-    title: "Google Workspace connector (Paperclip)",
+    title: "Google Workspace connector (Orchestrator)",
     description: "Show and allow the built-in Google Workspace connector while its Google app verification is pending. When off, Google apps are offered through Composio and Arcade instead.",
     tier: "managed",
     cloudDefault: false,

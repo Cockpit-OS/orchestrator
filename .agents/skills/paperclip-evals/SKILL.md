@@ -1,13 +1,13 @@
 ---
 name: paperclip-evals
-description: Choose, inspect, validate, and report Paperclip Runner or Product E2E evaluations while preserving evidence, provenance, cost, and failure classification.
+description: Choose, inspect, validate, and report Orchestrator Runner or Product E2E evaluations while preserving evidence, provenance, cost, and failure classification.
 ---
 
-# Paperclip evals
+# Orchestrator evals
 
-Use this skill when a request concerns Paperclip evaluation selection,
+Use this skill when a request concerns Orchestrator evaluation selection,
 interpretation, evidence, history, or a live run. Read `doc/evals.md` in the
-Paperclip repository first. It defines the two families and their boundaries.
+Orchestrator repository first. It defines the two families and their boundaries.
 
 ## Discover the repository
 

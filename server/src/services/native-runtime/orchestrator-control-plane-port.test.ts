@@ -51,7 +51,7 @@ import {
 } from "../../vendor/orchestrator-runner/testing.js";
 import { startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
 import { startRecoveryPostgres } from "../../__tests__/helpers/recovery-postgres.js";
-import { PaperclipControlPlanePort } from "./paperclip-control-plane-port.js";
+import { OrchestratorControlPlanePort } from "./orchestrator-control-plane-port.js";
 import { nativeSha256 } from "./canonical.js";
 import { NativeRunCoordinatorStore } from "./native-run-coordinator-store.js";
 import { finalizeNativeRun, repairCommittedNativeChatResponse } from "./native-run-finalizer.js";
@@ -61,7 +61,7 @@ import { documentService } from "../documents.js";
 import { claimNativeReviewExecutionLock, getNativeReviewAssignment } from "./native-review-participant.js";
 import { claimQueuedNativeReviewRun } from "./native-review-dispatch.js";
 import { stageNativeRunnerWakeAttachments } from "./native-runner-file-handoff.js";
-import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 import { nativeCompletionFeedback } from "./native-completion-feedback.js";
 import { ensureNativeCompletionContract, nativeCompletionSource } from "./completion-contracts.js";
 import { commitNativeStatusDecision } from "./status-decision-committer.js";
@@ -81,7 +81,7 @@ import {
 
 const external = resolveExternalTestDatabaseUrl("PAPERCLIP_CONTROL_PLANE_TEST_DATABASE_URL");
 
-describe("PaperclipControlPlanePort conformance", () => {
+describe("OrchestratorControlPlanePort conformance", () => {
   let temporary: Awaited<ReturnType<typeof startRecoveryPostgres>> | null = null;
   let outputStorageRoot: string;
   let db: ReturnType<typeof createDb>;
@@ -359,7 +359,7 @@ describe("PaperclipControlPlanePort conformance", () => {
         ? nativeGovernedWaitResult({ interaction: pending, completionContract: contract }) : null;
     });
     let triggerConsumed = false;
-    const port = new PaperclipControlPlanePort(db, { ...identity,
+    const port = new OrchestratorControlPlanePort(db, { ...identity,
       completionContractId: fixtureContractId, completionContractSha256: contractSha,
       sourceInstanceId: runnerId, controlPlaneSourceInstanceId: "park-control" }, {
       async onCommittedEvent(event) {
@@ -422,7 +422,7 @@ describe("PaperclipControlPlanePort conformance", () => {
         if (mode === "settles") expect(await outcome).not.toHaveProperty("error");
         else {
           expect(await db.select().from(nativeRunResults).where(eq(nativeRunResults.runId, identity.runId))).toEqual([]);
-          const restored = new PaperclipControlPlanePort(db, { ...identity, completionContractId: fixtureContractId,
+          const restored = new OrchestratorControlPlanePort(db, { ...identity, completionContractId: fixtureContractId,
             completionContractSha256: contractSha, sourceInstanceId: runnerId, controlPlaneSourceInstanceId: "park-control" });
           const checkpoint = await restored.loadSessionCheckpoint();
           expect(checkpoint?.governedWait?.sourceEvent).toMatchObject({ sourceSeq: 1, turnId: "park-turn" });
@@ -454,7 +454,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       runnerInstanceId: runnerId, completionContractId: contractId, completionContractSha256: contractSha });
     const binding = { ...identity, completionContractId: contractId, completionContractSha256: contractSha,
       sourceInstanceId: runnerId, controlPlaneSourceInstanceId: "observer-control" };
-    const port = new PaperclipControlPlanePort(db, binding, options);
+    const port = new OrchestratorControlPlanePort(db, binding, options);
     await port.openRun({ identity, backendKind: "mock", sourceInstanceId: runnerId });
     const event: PrpEvent = { schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceInstanceId: runnerId,
       sourceSeq: 1, sourceKind: "runner", runId: identity.runId, normalizedSessionId: identity.sessionId,
@@ -579,7 +579,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       await new Promise(resolve => setTimeout(resolve, 30)); expect(duplicateSettled).toBe(false);
       release(); expect(await duplicate).toMatchObject({ disposition: "duplicate" });
       expect(observed).toBe(1);
-      const restored = new PaperclipControlPlanePort(db, f.binding, { async onDuplicateEvent() { replayed++; } });
+      const restored = new OrchestratorControlPlanePort(db, f.binding, { async onDuplicateEvent() { replayed++; } });
       await restored.openRun({ identity: f.identity, backendKind: "mock", sourceInstanceId: f.runnerId });
       await expect(restored.appendEvent(f.event)).resolves.toMatchObject({ disposition: "duplicate" });
       expect(replayed).toBe(1);
@@ -624,7 +624,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       ...(fault === "nonterminal" ? { eventType: "item.completed" as const } : {}),
       ...(fault === "unscoped" ? { turnId: undefined } : {}),
     };
-    const port = fault === "company" || fault === "agent" ? new PaperclipControlPlanePort(db, { ...f.binding,
+    const port = fault === "company" || fault === "agent" ? new OrchestratorControlPlanePort(db, { ...f.binding,
       ...(fault === "company" ? { companyId: randomUUID() } : { agentId: randomUUID() }) }) : f.port;
     await expect(port.appendEvent(event, { signal: new AbortController().signal, deferPostCommitObservers: true })).rejects.toThrow();
     expect(await db.select().from(heartbeatRunEvents).where(eq(heartbeatRunEvents.runId, f.identity.runId))).toEqual([]);
@@ -643,7 +643,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       phase: "observed",
       controllerBootId: owner.bootId, controllerGeneration: owner.generation, leaseOwner: owner.leaseOwner,
       leaseExpiresAt: new Date(Date.now() + 60_000) });
-    const port = new PaperclipControlPlanePort(db, { ...identity, completionContractId: contractId,
+    const port = new OrchestratorControlPlanePort(db, { ...identity, completionContractId: contractId,
       completionContractSha256: contractSha, sourceInstanceId: runnerId, controlPlaneSourceInstanceId: "snapshot-control" }, {
       nativeRecovery: { owner, compatibility: { configDigest: `sha256:${"a".repeat(64)}`, processConfigDigest: null } },
     });
@@ -698,7 +698,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       completionContractId: contractId, completionContractSha256: contractSha,
     });
     let awaitingStartup = true;
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       ...identity, completionContractId: contractId, completionContractSha256: contractSha,
       sourceInstanceId: runnerId, controlPlaneSourceInstanceId: `draining-${identity.runId}`,
     }, {
@@ -738,7 +738,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       sourceInstanceId: runnerId, controlPlaneSourceInstanceId: `detached-${identity.runId}` };
     let detached = false;
     const controller = new AbortController();
-    const port = new PaperclipControlPlanePort(db, binding, {
+    const port = new OrchestratorControlPlanePort(db, binding, {
       assertControllerActive: () => { if (detached) throw new Error("controller_detached"); },
     });
     await port.openRun({ identity, backendKind: "mock", sourceInstanceId: runnerId });
@@ -777,7 +777,7 @@ describe("PaperclipControlPlanePort conformance", () => {
     expect(await db.select().from(nativeRunResults).where(eq(nativeRunResults.runId, identity.runId))).toEqual([]);
     expect(await db.select().from(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, identity.runId))).toEqual([]);
     // A new controller's independently authorized port can still settle it.
-    const replacement = new PaperclipControlPlanePort(db, binding);
+    const replacement = new OrchestratorControlPlanePort(db, binding);
     await replacement.openRun({ identity, backendKind: "mock", sourceInstanceId: runnerId });
     await expect(replacement.completeRun({ result: CONTROL_PLANE_CONFORMANCE_RESULT,
       terminal: CONTROL_PLANE_CONFORMANCE_TERMINAL })).resolves.toBeUndefined();
@@ -804,7 +804,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       priority: 1, emittedAt: new Date().toISOString(),
       payload: { namespace: "example.runtime", activityKey: "desktop.used" },
     };
-    const port = new PaperclipControlPlanePort(db, binding);
+    const port = new OrchestratorControlPlanePort(db, binding);
     const replayBinding = structuredClone(binding);
     binding.runId = randomUUID();
     await port.openRun({ identity, backendKind: "mock", sourceInstanceId: runnerId });
@@ -815,7 +815,7 @@ describe("PaperclipControlPlanePort conformance", () => {
     try { await port.appendEvent(event); } finally { unsubscribe(); }
     expect(notifications).toEqual(["runtime.activity.recorded"]);
     expect(await readTaskPanelActivations(db, identity.companyId, identity.runId)).toEqual([{ pluginKey: "example.live-view", slotId: "screen" }]);
-    const restarted = new PaperclipControlPlanePort(db, replayBinding);
+    const restarted = new OrchestratorControlPlanePort(db, replayBinding);
     expect((await restarted.appendEvent(event)).disposition).toBe("duplicate");
     const activations = await db.select().from(heartbeatRunEvents).where(eq(heartbeatRunEvents.runId, identity.runId));
     expect(activations.filter(row => row.eventType === "runtime.activity.recorded")).toHaveLength(1);
@@ -834,7 +834,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       contextSnapshot: { issueId: identity.issueId },
     });
     const observed: PrpEvent[] = [];
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       ...identity, completionContractId: contractId, completionContractSha256: contractSha,
       sourceInstanceId: runnerId, controlPlaneSourceInstanceId: `api-${identity.runId}`,
     }, { onCommittedEvent: async event => { observed.push(event); } });
@@ -881,7 +881,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       contextSnapshot: { issueId: identity.issueId },
     });
     const observed: PrpEvent[] = [];
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       ...identity, completionContractId: contractId, completionContractSha256: contractSha,
       sourceInstanceId: runnerId, controlPlaneSourceInstanceId: `api-${identity.runId}`,
     }, { onCommittedEvent: async event => { observed.push(event); } });
@@ -926,7 +926,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       contextSnapshot: { issueId: identity.issueId },
     });
     const observed: PrpEvent[] = [];
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       ...identity, completionContractId: contractId, completionContractSha256: contractSha,
       sourceInstanceId: runnerId, controlPlaneSourceInstanceId: `identity-${identity.runId}`,
     }, { privateKeyPem, onCommittedEvent: async event => { observed.push(event); } });
@@ -1001,7 +1001,7 @@ describe("PaperclipControlPlanePort conformance", () => {
     const identity = CONTROL_PLANE_CONFORMANCE_OPEN.identity;
     const committedEventIds: string[] = [];
     const duplicateEventIds: string[] = [];
-    const port = new PaperclipControlPlanePort(
+    const port = new OrchestratorControlPlanePort(
       db,
       {
         companyId: identity.companyId,
@@ -1134,7 +1134,7 @@ describe("PaperclipControlPlanePort conformance", () => {
         .from(heartbeatRunEvents)
         .where(eq(heartbeatRunEvents.runId, runId));
     });
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: identity.companyId,
       issueId,
       runId,
@@ -1359,7 +1359,7 @@ describe("PaperclipControlPlanePort conformance", () => {
         },
       },
     };
-    const port = new PaperclipControlPlanePort(db, binding, {
+    const port = new OrchestratorControlPlanePort(db, binding, {
       onCommittedEvent: async () => {
         throw new Error("simulated_post_commit_crash");
       },
@@ -1502,7 +1502,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       runtimeContext: nativeRuntimeContextFixture(),
     });
     let resultCommitMarkers = 0;
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: identity.companyId,
       issueId: taskIssueId,
       runId: taskRunId,
@@ -1607,7 +1607,7 @@ describe("PaperclipControlPlanePort conformance", () => {
 
   it("fails closed when the bound company does not own the run", async () => {
     const identity = CONTROL_PLANE_CONFORMANCE_OPEN.identity;
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: "00000000-0000-4000-8000-000000000099",
       issueId: identity.issueId,
       runId: identity.runId,
@@ -1669,7 +1669,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       completionContractSha256: contractSha256,
       contextSnapshot: { issueId },
     });
-    const createPort = () => new PaperclipControlPlanePort(db, {
+    const createPort = () => new OrchestratorControlPlanePort(db, {
       companyId: identity.companyId,
       issueId,
       runId,
@@ -1729,7 +1729,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       completionContractId: contractId, completionContractSha256: contractSha,
     });
     let resultCommitted = false;
-    const port = kind === "port" ? new PaperclipControlPlanePort(db, {
+    const port = kind === "port" ? new OrchestratorControlPlanePort(db, {
       ...identity, runId, completionContractId: contractId, completionContractSha256: contractSha,
       sourceInstanceId: conformanceRunnerId, controlPlaneSourceInstanceId: "result-lock-order",
     }, {onResultCommitted:async()=>{
@@ -1781,7 +1781,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       runId, companyId: identity.companyId, issueId: identity.issueId,
       phase: "observed", recoveryState: "resuming_session", recoveryRequestId: "restart-request",
     });
-    const port = kind === "port" ? new PaperclipControlPlanePort(db, {
+    const port = kind === "port" ? new OrchestratorControlPlanePort(db, {
       ...identity, runId, completionContractId: contractId, completionContractSha256: contractSha,
       sourceInstanceId: conformanceRunnerId, controlPlaneSourceInstanceId: "resumed-result",
     }) : new NativeRunCoordinatorStore(db, {
@@ -1800,7 +1800,7 @@ describe("PaperclipControlPlanePort conformance", () => {
 
   it("does not let native completion bypass a pending issue interaction", async () => {
     const identity = CONTROL_PLANE_CONFORMANCE_OPEN.identity;
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: identity.companyId,
       issueId: governanceIssueId,
       runId: governanceRunId,
@@ -1886,7 +1886,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       completionContractSha256: "native-review-contract",
       contextSnapshot: { issueId },
     });
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: identity.companyId,
       issueId,
       runId,
@@ -2020,7 +2020,7 @@ describe("PaperclipControlPlanePort conformance", () => {
     await expect(assertCurrentWakeCommentsRead(db, reviewBinding, null))
       .rejects.toThrow("native_current_wake_comments_binding_changed");
     await db.update(issues).set({ executionRunId: reviewRunId }).where(eq(issues.id, issueId));
-    const reviewAuthority = new PaperclipRunnerToolAuthority(db, {
+    const reviewAuthority = new OrchestratorRunnerToolAuthority(db, {
       companyId: identity.companyId, issueId, agentId: reviewerAgentId, runId: reviewRunId, nativeReview,
     });
     expect(reviewAuthority.definitions().map((tool) => tool.name)).toEqual([
@@ -2124,7 +2124,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       agentId: reviewerAgentId, nativeIssueId: parentId, status: "running", runtimeMode: "native" });
     await db.update(issues).set({ executionRunId: parentRunId }).where(eq(issues.id, parentId));
     await db.update(issues).set({ parentId }).where(eq(issues.id, issueId));
-    const parentAuthority = new PaperclipRunnerToolAuthority(db, {
+    const parentAuthority = new OrchestratorRunnerToolAuthority(db, {
       companyId: identity.companyId, issueId: parentId, agentId: reviewerAgentId, runId: parentRunId,
     });
     const expectedChildReview = {
@@ -2298,7 +2298,7 @@ describe("PaperclipControlPlanePort conformance", () => {
           createdByAgentId: agentId, createdByRunId: runId });
       }
     }
-    const port = new PaperclipControlPlanePort(db, { companyId, issueId, runId, agentId, sessionId: identity.sessionId,
+    const port = new OrchestratorControlPlanePort(db, { companyId, issueId, runId, agentId, sessionId: identity.sessionId,
       completionContractId: localContractId, completionContractSha256: localContractId,
       sourceInstanceId: runnerInstanceId, controlPlaneSourceInstanceId: "first-task-native-finish-control" });
     await port.openRun({ identity, backendKind: "mock", sourceInstanceId: runnerInstanceId });
@@ -2340,7 +2340,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       wakeupRequestId: wake.id, contextSnapshot: source!.contextSnapshot });
     await db.update(agentWakeupRequests).set({ runId: followUpId }).where(eq(agentWakeupRequests.id, wake.id));
     await db.update(issues).set({ executionRunId: followUpId }).where(eq(issues.id, issueId));
-    const followUp = new PaperclipControlPlanePort(db, { companyId, issueId, agentId, runId: followUpId,
+    const followUp = new OrchestratorControlPlanePort(db, { companyId, issueId, agentId, runId: followUpId,
       sessionId: source!.nativeSessionId!, sourceInstanceId: runnerInstanceId,
       completionContractId: source!.completionContractId!, completionContractSha256: source!.completionContractSha256!,
       controlPlaneSourceInstanceId: "output-follow-up-control" });
@@ -2364,13 +2364,13 @@ describe("PaperclipControlPlanePort conformance", () => {
     await db.update(heartbeatRuns).set({ status: "running" }).where(eq(heartbeatRuns.id, runId));
     const report: PrpStructuredRunResult = { ...result, evidence: [{ ref: "provider:opencode:agent-message" }], artifacts: [] };
     if (delivery === "saved document") {
-      const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
+      const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
       await authority.execute({ tool: "write_document", callId: "briefing", arguments: {
         idempotencyKey: "briefing", key: "briefing", title: "Briefing", body: "Verified service titles and receipt.", baseRevisionId: null,
       } });
     } else if (delivery === "registered attachment") {
       const bytes = Buffer.from("# Briefing\nVerified service titles and receipt.\n");
-      const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
+      const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId,
         workspaceRoot: "/workspace/output-control", executionTargetKind: "remote", readRemoteTaskFile: async () => bytes,
         storage: createStorageService(createLocalDiskStorageProvider(outputStorageRoot)) });
       const receipt = await authority.execute({ tool: "register_deliverable", callId: "briefing", arguments: {
@@ -2412,7 +2412,7 @@ describe("PaperclipControlPlanePort conformance", () => {
         trigger: { interactionId: scenario === "different trigger" ? randomUUID() : interactionId, sourceRunId: source.runId },
       } } });
     await db.update(issues).set({ executionRunId: runId }).where(eq(issues.id, issueId));
-    const port = new PaperclipControlPlanePort(db, { companyId, issueId, agentId, runId,
+    const port = new OrchestratorControlPlanePort(db, { companyId, issueId, agentId, runId,
       sessionId: CONTROL_PLANE_CONFORMANCE_OPEN.identity.sessionId, sourceInstanceId: runnerInstanceId,
       completionContractId: contract.row.id, completionContractSha256: contract.row.canonicalSha256,
       controlPlaneSourceInstanceId: "declined-output-control" });
@@ -2454,7 +2454,7 @@ describe("PaperclipControlPlanePort conformance", () => {
     const objective = "Create a Markdown briefing document on this task.";
     const { companyId, agentId, issueId, runId, port, result } = await prepareFirstTaskCompletion("ordinary task", objective);
     await db.update(heartbeatRuns).set({ status: "running" }).where(eq(heartbeatRuns.id, runId));
-    const authority = new PaperclipRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
+    const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
     await authority.execute({ tool: "write_document", callId: "briefing", arguments: {
       idempotencyKey: "briefing", key: "briefing", title: "Briefing", body: "Verified service titles and receipt.", baseRevisionId: null,
     } });
@@ -2632,7 +2632,7 @@ describe("PaperclipControlPlanePort conformance", () => {
       completionContractSha256: "dot-29-contract",
       contextSnapshot: { issueId },
     });
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: identity.companyId,
       issueId,
       runId,
@@ -2739,7 +2739,7 @@ describe("PaperclipControlPlanePort conformance", () => {
         status: "succeeded", runtimeMode: "native", nativeIssueId: issueId, nativeSessionId: identity.sessionId,
         runnerInstanceId, completionContractId: localContractId, completionContractSha256: localContractId,
         contextSnapshot: { issueId } });
-      const port = new PaperclipControlPlanePort(db, { ...identity, agentId, issueId, runId,
+      const port = new OrchestratorControlPlanePort(db, { ...identity, agentId, issueId, runId,
         completionContractId: localContractId, completionContractSha256: localContractId,
         sourceInstanceId: runnerInstanceId, controlPlaneSourceInstanceId: "handoff-race" });
       await port.openRun({ identity: { ...identity, agentId, issueId, runId }, backendKind: "mock", sourceInstanceId: runnerInstanceId });
@@ -2896,7 +2896,7 @@ describe("PaperclipControlPlanePort conformance", () => {
         completionContractSha256: "child-wake-contract",
         contextSnapshot: { issueId: childIssueId },
       });
-      const port = new PaperclipControlPlanePort(db, {
+      const port = new OrchestratorControlPlanePort(db, {
         companyId: identity.companyId,
         issueId: childIssueId,
         runId,
@@ -3028,7 +3028,7 @@ describe("PaperclipControlPlanePort conformance", () => {
 
   it("preserves the result and issue status when workspace finalization fails", async () => {
     const identity = CONTROL_PLANE_CONFORMANCE_OPEN.identity;
-    const port = new PaperclipControlPlanePort(db, {
+    const port = new OrchestratorControlPlanePort(db, {
       companyId: identity.companyId,
       issueId: workspaceFailureIssueId,
       runId: workspaceFailureRunId,
@@ -3167,7 +3167,7 @@ describe("PaperclipControlPlanePort conformance", () => {
         runTerminalState: entry.terminalState ?? "succeeded",
         reportedWorkDisposition: entry.result.reportedWorkDisposition,
       };
-      const port = new PaperclipControlPlanePort(db, {
+      const port = new OrchestratorControlPlanePort(db, {
         companyId: identity.companyId,
         issueId,
         runId,

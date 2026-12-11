@@ -1461,7 +1461,7 @@ export function recoveryService(
       return true;
 
     // A provider thread owns the next wake for a successful external-chat
-    // turn. The Paperclip issue intentionally remains in progress so the next
+    // turn. The Orchestrator issue intentionally remains in progress so the next
     // message can reuse it; that idle state is not stranded execution. Keep
     // this scoped to the run that actually came from chat so an unrelated
     // board/internal run on the same issue retains normal recovery semantics.
@@ -2243,7 +2243,7 @@ export function recoveryService(
         [
           "## Assigned Orphan Blocker",
           "",
-          `Paperclip found this issue is blocking ${blockingLinks} but had no assignee, so no heartbeat could pick it up.`,
+          `Orchestrator found this issue is blocking ${blockingLinks} but had no assignee, so no heartbeat could pick it up.`,
           "",
           "- Assigned it back to the agent that created the blocker.",
           "- Next action: resolve this blocker or reassign it to the right owner.",
@@ -2781,7 +2781,7 @@ export function recoveryService(
     const failureSummary = summarizeRunFailureForIssueComment(input.latestRun);
 
     return [
-      "Paperclip stopped automatic stranded-work recovery for this recovery issue.",
+      "Orchestrator stopped automatic stranded-work recovery for this recovery issue.",
       "",
       `- Recovery issue: ${issueUiLink({ identifier: input.issue.identifier, id: input.issue.id }, input.prefix)}`,
       `- Previous status: \`${input.previousStatus}\``,
@@ -3013,7 +3013,7 @@ export function recoveryService(
       `This task is waiting on ${waitingOn} to finish. ` +
         "It will continue automatically when that work is done — there's nothing you need to do. " +
         "(It was paused because the latest run reported it was waiting for review/approval; " +
-        "Paperclip turned that into a normal dependency wait instead of flagging it as stuck.)",
+        "Orchestrator turned that into a normal dependency wait instead of flagging it as stuck.)",
       {},
       {
         authorType: "system",
@@ -3708,7 +3708,7 @@ export function recoveryService(
     await issuesSvc.addComment(
       input.issue.id,
       [
-        "Paperclip exhausted the bounded original-owner disposition repair without a durable source-state change.",
+        "Orchestrator exhausted the bounded original-owner disposition repair without a durable source-state change.",
         "",
         `- Attempts: ${input.attemptCount}/${input.legacyEpisode?.maxAttempts ?? DISPOSITION_REPAIR_MAX_ATTEMPTS}`,
         `- Terminal reason: \`${input.terminalReason}\``,
@@ -4744,7 +4744,7 @@ export function recoveryService(
             previousStatus: issue.status as StrandedPreviousStatus,
             latestRun,
             comment:
-              "Paperclip cannot safely continue automatic recovery because the original assignee is not invokable. " +
+              "Orchestrator cannot safely continue automatic recovery because the original assignee is not invokable. " +
               "The source assignment is unchanged and the board must choose the next action.",
           });
           if (updated) {
@@ -4889,7 +4889,7 @@ export function recoveryService(
                 : undefined,
             // Name the actual gate: unpriced or unrecorded usage is not spend over the limit.
             comment:
-              `Paperclip cannot safely continue automatic recovery because the budget does not allow new work: ${budgetBlock.reason} ` +
+              `Orchestrator cannot safely continue automatic recovery because the budget does not allow new work: ${budgetBlock.reason} ` +
               "The source assignment is unchanged and the board must choose the next action.",
           });
           if (updated) {
@@ -5002,7 +5002,7 @@ export function recoveryService(
             latestRun,
             recoveryCause: "configuration_incomplete",
             comment:
-              "Paperclip classified the latest adapter failure as `configuration_incomplete`. " +
+              "Orchestrator classified the latest adapter failure as `configuration_incomplete`. " +
               "Moving the issue to `blocked` with the configuration fix recorded instead of creating a recovery takeover.",
           });
           if (updated) {
@@ -5130,7 +5130,7 @@ export function recoveryService(
               previousStatus: issue.status as StrandedPreviousStatus,
               latestRun: latestPostResolutionRun,
               comment:
-                `Paperclip stopped requeueing accepted interaction \`${acceptedContinuationInteraction.id}\` after ` +
+                `Orchestrator stopped requeueing accepted interaction \`${acceptedContinuationInteraction.id}\` after ` +
                 `${consecutive} consecutive continuation wakes were cancelled while waiting on review. ` +
                 "Moving the issue to `blocked` so the missing execution path is visible for intervention.",
             });
@@ -5244,7 +5244,7 @@ export function recoveryService(
             latestRun: participantLatestRun,
             recoveryCause: "configuration_incomplete",
             comment:
-              "Paperclip classified the active review participant's latest adapter failure as " +
+              "Orchestrator classified the active review participant's latest adapter failure as " +
               "`configuration_incomplete`. Moving the issue to `blocked` with the configuration fix " +
               "recorded instead of repeatedly requeueing the reviewer.",
           });
@@ -5417,7 +5417,7 @@ export function recoveryService(
             latestRun,
             notice: {
               body:
-                "Paperclip automatically retried dispatch for this assigned `todo` issue after a lost wake/run, " +
+                "Orchestrator automatically retried dispatch for this assigned `todo` issue after a lost wake/run, " +
                 "but it still has no live execution path. " +
                 "Moving it to `blocked` so it is visible for intervention.",
               title: "No live execution path",
@@ -5466,7 +5466,7 @@ export function recoveryService(
             latestRun,
             notice: {
               body:
-                "Paperclip automatically retried dispatch for this assigned `todo` issue after a lost wake/run, " +
+                "Orchestrator automatically retried dispatch for this assigned `todo` issue after a lost wake/run, " +
                 "but the bounded retry budget is spent and it still has no live execution path. " +
                 "Moving it to `blocked` so it is visible for intervention.",
               title: "No live execution path",
@@ -5599,7 +5599,7 @@ export function recoveryService(
               previousStatus: "in_progress",
               latestRun: successfulRun,
               comment:
-                "Paperclip automatically retried continuation for this assigned `in_progress` issue and the retry " +
+                "Orchestrator automatically retried continuation for this assigned `in_progress` issue and the retry " +
                 "made progress, but it still has no live execution path. Moving it to `blocked` so it is visible for intervention.",
             });
             if (updated) {
@@ -5668,7 +5668,7 @@ export function recoveryService(
             latestRun,
             notice: {
               body:
-                "Paperclip detected a non-retryable failure on this issue's continuation run " +
+                "Orchestrator detected a non-retryable failure on this issue's continuation run " +
                 `(\`${classification.errorCode}\`). Skipping automatic retries and moving it to \`blocked\` ` +
                 "so it is visible for intervention.",
               title: "Continuation failed",
@@ -5701,7 +5701,7 @@ export function recoveryService(
               latestRun,
               notice: {
                 body:
-                  "Paperclip automatically retried continuation for this assigned `in_progress` issue after its live " +
+                  "Orchestrator automatically retried continuation for this assigned `in_progress` issue after its live " +
                   `execution disappeared, but it still has no live execution path${attemptCopy}. ` +
                   "Moving it to `blocked` so it is visible for intervention.",
                 title: "No live execution path",
@@ -5765,7 +5765,7 @@ export function recoveryService(
           latestRun,
           notice: {
             body:
-              "Paperclip retried this issue's run after it ended without finishing, but the bounded retry budget " +
+              "Orchestrator retried this issue's run after it ended without finishing, but the bounded retry budget " +
               "is spent and it still has no live execution path. " +
               "Moving it to `blocked` so it is visible for intervention.",
             title: "No live execution path",

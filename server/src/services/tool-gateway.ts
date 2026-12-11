@@ -1057,7 +1057,7 @@ const BUILTIN_TOOLS: ToolGatewayDescriptor[] = [
   },
   {
     name: "paperclip-self:list_my_issues",
-    displayName: "List my Paperclip issues",
+    displayName: "List my Orchestrator issues",
     description:
       "Paperclip self-MCP read fixture that lists the authenticated agent's current issues.",
     parametersSchema: {

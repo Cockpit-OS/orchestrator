@@ -1,7 +1,7 @@
 # Standalone Standalone Adapter Demo
 
 Standalone currently proves the thin adapter boundary as a standalone package demo.
-It does not install or enable the runner in a Paperclip instance. All active
+It does not install or enable the runner in an Orchestrator instance. All active
 implementation, documentation, tutorial, and evidence work remains under
 `packages/paperclip-runner/`.
 
@@ -51,7 +51,7 @@ The package-local tracer verifies:
 
 Company auth, budgets, approvals, audit, workspaces, and product persistence are
 not claimed by this standalone checkpoint. Testing those concerns in a real
-Paperclip instance remains outside this package and requires a separately
+Orchestrator instance remains outside this package and requires a separately
 reviewed integration.
 
 See the [runnable tutorial](tutorials/standalone-thin-paperclip-adapter.md).

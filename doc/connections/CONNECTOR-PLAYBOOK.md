@@ -1,7 +1,7 @@
 # Connection Authoring Runbook
 
 Audience: agents and engineers researching, implementing, testing, reviewing,
-and shipping Paperclip app connections.
+and shipping Orchestrator app connections.
 
 Status: canonical end-to-end authoring guide for Apps v2 tool connections and
 chat channel connectors.
@@ -13,7 +13,7 @@ an MCP tool connection. Speko's browser implementation and its remaining phone
 qualification gate are documented in the [native voice report](../plans/2026-10-09-speko-pr-qualification.md)
 and [E2E runbook](../plans/2026-09-11-speko-voice-e2e-runbook.md). The optional
 Company Phone Agent is a catalog template; selecting it must remain optional.
-For connector artwork, follow [Connector icons](./CONNECTOR-ICONS.md): fixed gray Paperclip frames, authentic vendor artwork, explicit theme variants, optical fit and exact provenance. Brand-library additions do not activate connectors. Use the shared registry/resolver and branding generator; do not introduce per-screen logos or outer-surface overrides.
+For connector artwork, follow [Connector icons](./CONNECTOR-ICONS.md): fixed gray Orchestrator frames, authentic vendor artwork, explicit theme variants, optical fit and exact provenance. Brand-library additions do not activate connectors. Use the shared registry/resolver and branding generator; do not introduce per-screen logos or outer-surface overrides.
 
 This runbook is the repeatable, agent-executable procedure for adding a vendor
 to the Apps catalog as data, not as a plugin. The architecture, reuse-path
@@ -37,34 +37,34 @@ For chat and email setup, account linking, and ongoing configuration, also follo
 layout, credential instructions, provider handoffs, identity linking, optional
 message tests, and management pages, with examples for other providers.
 
-Use the tool-connection workflow when Paperclip acts on an external system
+Use the tool-connection workflow when Orchestrator acts on an external system
 through a governed credential and capability catalog. For conversations with
 agents in Slack or another messaging provider, also follow
 [Chat channel connectors](#chat-channel-connectors), including inbound messages,
 questions, responses, and delivery. Other inbound integrations, such as an
-external API client acting on Paperclip, use gateway or webhook guidance.
+external API client acting on Orchestrator, use gateway or webhook guidance.
 
 **A catalog entry is a convenience layer, not a prerequisite.** An operator can connect any
 standards-compliant remote HTTP MCP server from **Connect your own MCP server**
-or **Paste a config** with no Paperclip code change at all — including servers
+or **Paste a config** with no Orchestrator code change at all — including servers
 that need browser sign-in. Those two routes are the documented baseline; see
 [Connecting any remote MCP server](./GENERIC-REMOTE-MCP.md).
 
-Write a catalog entry when Paperclip should *promote* a vendor: branding, tailored
+Write a catalog entry when Orchestrator should *promote* a vendor: branding, tailored
 fields, field validation, scoped defaults, and support copy. A definition adds
 those conveniences and nothing else. It must not create a second connection,
 change ownership, or be necessary for health, catalog, or governance — a curated
 route and the generic route converge on the same connection and review pipeline.
 
 Every connector built with this playbook is a **plane P2** connection — a
-resource credential governed by the Paperclip instance, never a sign-in
+resource credential governed by the Orchestrator instance, never a sign-in
 authenticator. The default durable authority is the instance vault. Reviewed
 remote MCP methods may opt in to [Vercel Connect](./VERCEL-CONNECT.md), where
 durable provider credentials remain in the operator's Vercel account and
-Paperclip resolves short-lived tokens at invocation time. Before writing a
+Orchestrator resolves short-lived tokens at invocation time. Before writing a
 connector, read [Identity vs. connections](./README.md#identity-vs-connections)
 for background. The boundary is mandatory: sign-in authenticates a person;
-a resource connection authorizes external work; Login with Paperclip issues
+a resource connection authorizes external work; Login with Orchestrator issues
 first-party identity tokens to registered clients. Sign-in tokens are never
 reused as resource tokens, and `id.paperclip.ing` never stores resource tokens
 or hosts a connections hub. Keep company-scoped connection credentials and
@@ -141,7 +141,7 @@ For each new or changed provider path, verify:
 
 Record coverage limits explicitly. An externally managed agent, an unmanaged
 harness configuration, or a gateway that replaces headers requires separate
-qualification; do not claim that generating Paperclip's configuration covers it.
+qualification; do not claim that generating Orchestrator's configuration covers it.
 
 ## Read/write defaults and credential ownership
 
@@ -162,7 +162,7 @@ and undocumented omitted OAuth scopes. An omission requires a provider-default
 exception explaining how consent/registration grants access. Never automatically
 request all scopes advertised by an authorization server. See the
 [permission audit](./CONNECTOR-PERMISSION-AUDIT.md) for review findings and limits.
-API-key fields must explain required provider permissions; Paperclip cannot
+API-key fields must explain required provider permissions; Orchestrator cannot
 increase an already-issued key's permissions. Reconnect with fresh consent/key
 when access is insufficient. A provider's explicit `insufficient_scope` response
 becomes an actionable `oauth_insufficient_scope` error; provider response text
@@ -192,7 +192,7 @@ Verification must assert stored ownership and declarations, then execute a read
 and a write through a real run-scoped gateway. Cover generic and curated URL
 credentials, bearer/custom headers, shared identities, public endpoints, rotation,
 removal, failed-setup cleanup, owner reconnect of legacy credentials, another user,
-and another company. Fixture-backed MCP calls prove Paperclip behavior; they do
+and another company. Fixture-backed MCP calls prove Orchestrator behavior; they do
 not prove provider consent or account entitlements. Record account-bound live
 read/write proof separately and never describe metadata discovery as live proof.
 
@@ -310,7 +310,7 @@ behavior. Record applicable variants under each ID:
 Keep a per-provider matrix linked from the
 [channel question coverage index](./CHAT-QUESTION-COVERAGE.md). For every ID and
 applicable variant, record native controls, a structured reply flow, or an exact
-Paperclip handoff; the provider capability/limit supporting that choice; the
+Orchestrator handoff; the provider capability/limit supporting that choice; the
 canonical answer mapping; and the evidence and remaining gaps. Generic adapter
 flags such as `cards` or `modals` are discovery hints, not per-form qualification.
 A provider lacking a native control still needs a usable response path. Mark
@@ -328,7 +328,7 @@ Slack's controls or to the least capable provider's interface.
 **Every applicable form needs a usable path from the originating conversation.**
 Prefer native controls or a reply flow when the channel can preserve the form's
 meaning, validation, and authorization. Otherwise publish an explicit link to
-the exact Paperclip question or review surface. A fallback is supported behavior;
+the exact Orchestrator question or review surface. A fallback is supported behavior;
 silently omitting the request is a defect. Record which path each row uses.
 
 - Show the actual question and relevant context, including descriptions, help,
@@ -346,22 +346,22 @@ silently omitting the request is a defect. Record which path each row uses.
 - Preserve text, numeric, pattern, length, and selection validation. Starting
   text is editable draft content, never an implicit answer. Preserve repeated
   choices within separate questions. If native controls cannot do this, use the
-  explicit Paperclip handoff rather than dropping fields or changing semantics.
+  explicit Orchestrator handoff rather than dropping fields or changing semantics.
 - Respect provider message, block, option, and modal limits. For oversized forms,
   show a useful question/context excerpt, state that the full request is in
-  Paperclip, and provide its link. Do not silently truncate a decision or label
+  Orchestrator, and provide its link. Do not silently truncate a decision or label
   a partial form as complete.
 - Apply the existing safe external-text projection and audience rules to prompts,
   help, drafts, links, and results. Keep secrets and restricted content on the
-  authorized Paperclip surface; explain the handoff without exposing that content.
+  authorized Orchestrator surface; explain the handoff without exposing that content.
 - Bind a response to the persisted question, conversation, and verified actor.
   Recheck current access, resolver audience, target freshness, and endpoint
-  authority. Use the same authoritative resolution service as Paperclip. A
+  authority. Use the same authoritative resolution service as Orchestrator. A
   channel callback or ordinary reply cannot bypass a governed action's approval.
 - Persist the answer once and use the existing continuation policy and delivery
   receipts. Duplicate clicks, provider retries, and recovery must not create
   duplicate decisions or continuations. Preserve task and conversation context.
-  A Paperclip fallback response must retain its authenticated Board receipt;
+  An Orchestrator fallback response must retain its authenticated Board receipt;
   never fabricate a provider callback. Follow each review kind's existing wake
   or delivery receipt when routing its later result back to the conversation.
   A settled card alone does not prove that the resumed task delivered its result.
@@ -371,7 +371,7 @@ silently omitting the request is a defect. Record which path each row uses.
   reconciliation and recovery paths, so resolved requests do not remain actionable.
 
 Apply this contract when adding a channel and whenever a question, card, composer,
-or runtime bridge gains a new form or field. A working Paperclip card does not
+or runtime bridge gains a new form or field. A working Orchestrator card does not
 establish channel support. The
 [interaction-authoring skill](../../.agents/skills/create-issue-interaction-ui/SKILL.md)
 must include channel publication, response, and settlement in the same change.
@@ -395,7 +395,7 @@ or preview exposure; restore provider configuration and remove temporary access
 at the end. Infrastructure failures remain named blockers, not product passes.
 
 For a new channel, qualify every applicable matrix row. For a behavior change,
-repeat affected rows and shared paths, including native and Paperclip-fallback
+repeat affected rows and shared paths, including native and Orchestrator-fallback
 journeys:
 
 request → visible question/context → response → persisted resolution → intended
@@ -554,7 +554,7 @@ chooses all five axes below.
 
 | Axis | Current values | Question |
 | --- | --- | --- |
-| Transport | `mcp_remote`, `local_stdio`, `rest_api` | How does Paperclip reach actions? |
+| Transport | `mcp_remote`, `local_stdio`, `rest_api` | How does Orchestrator reach actions? |
 | Authentication | `oauth`, `api_key`, `none` | How does the provider authorize requests? |
 | OAuth client ownership | `dcr`, `customer`, `platform_shared`, `platform_provisioned` | Who supplies and controls the OAuth client registration? |
 | Credential source | `paperclip_vault`, reviewed `vercel_connect` | Where does durable provider credential material live? |
@@ -562,15 +562,15 @@ chooses all five axes below.
 
 These axes produce combinations such as:
 
-- Remote MCP + DCR OAuth + Paperclip vault + organization identity: Jira.
-- Remote MCP + customer OAuth app + Paperclip vault: Asana.
+- Remote MCP + DCR OAuth + Orchestrator vault + organization identity: Jira.
+- Remote MCP + customer OAuth app + Orchestrator vault: Asana.
 - Remote MCP + DCR or customer OAuth app: Notion and PostHog.
 - Remote MCP + API key in an HTTP header: Mem0 and PagerDuty.
 - Remote MCP + secret-bearing provider-generated URL: Zapier.
 - Remote MCP + no auth + required tenant field: Shopify.
-- Remote MCP + Paperclip-managed OAuth client + per-user grant: Google
+- Remote MCP + Orchestrator-managed OAuth client + per-user grant: Google
   Workspace MCP previews.
-- Remote MCP + Paperclip-managed OAuth client + personal or dedicated-agent
+- Remote MCP + Orchestrator-managed OAuth client + personal or dedicated-agent
   grant: GitHub. See [GitHub managed connection](./GITHUB.md).
 - Local stdio MCP + approved command template: the Google Sheets robot flow and
   development fixtures.
@@ -606,19 +606,19 @@ fixture. `env` belongs primarily to approved local stdio templates.
 
 ### Authentication support matrix
 
-| Pattern | Definition shape | What the user sees | What Paperclip stores |
+| Pattern | Definition shape | What the user sees | What Orchestrator stores |
 | --- | --- | --- | --- |
 | Automatic OAuth | `auth: "oauth"`, `ownershipModes: ["dcr"]` | Browser sign-in | DCR/CIMD client binding plus token secret refs. |
 | Automatic OAuth with own-app escape hatch | `ownershipModes: ["customer", "dcr"]` | Recommended browser sign-in; own client under **Advanced** | Same as automatic, or supplied client ID plus encrypted client secret. |
 | Customer OAuth only | `ownershipModes: ["customer"]` | Required client ID and optional/required client secret, then browser sign-in | Client ID in redacted config; client secret and provider tokens as secret refs. |
-| Paperclip-managed OAuth | `oauthStrategy: "paperclip_cloud_connector"`, `connectorProfile`, `platform_shared` | Browser sign-in through Paperclip Cloud | Provider tokens still land in the instance vault on a user grant. Cloud handles the fixed provider callback but does not persist plaintext credentials; Paperclip ID remains identity-only. |
+| Orchestrator-managed OAuth | `oauthStrategy: "paperclip_cloud_connector"`, `connectorProfile`, `platform_shared` | Browser sign-in through Paperclip Cloud | Provider tokens still land in the instance vault on a user grant. Cloud handles the fixed provider callback but does not persist plaintext credentials; Paperclip ID remains identity-only. |
 | API key/PAT | `auth: "api_key"`, `credentialFields`, `keyPlacement` | Write-only credential field | Encrypted secret version plus placement-only refs. |
 | Generated URL | `auth: "none"`, no fixed URL/default template | Paste provider-generated MCP URL | Public URL shape in config; full secret-bearing URL in the vault. |
 | No auth | `auth: "none"`, fixed `serverUrl` or validated `serverUrlTemplate` | Zero fields or only required tenant/resource fields | No provider credential. |
 
 ### OAuth client resolution order
 
-For standard OAuth methods, Paperclip resolves a client in this order:
+For standard OAuth methods, Orchestrator resolves a client in this order:
 
 1. Deployment-preconfigured provider client.
 2. Client ID Metadata Document (CIMD), when advertised and the instance has a
@@ -645,11 +645,11 @@ redirect URI, PKCE, or registration-response validation.
 
 `ownershipModes` says who owns the OAuth client registration. It does not say
 where provider access tokens live. By default, access tokens, refresh tokens,
-client secrets, and API keys live in the Paperclip instance vault.
+client secrets, and API keys live in the Orchestrator instance vault.
 
 `credentialSource: "vercel_connect"` is a separately reviewed exception for
 specific methods. Such a connection stores a Vercel connector reference and no
-Paperclip provider secret refs. Never make a method accept both sources in the
+Orchestrator provider secret refs. Never make a method accept both sources in the
 same connection, and never infer Vercel eligibility from a provider name.
 
 ## Architecture From Setup To Agent Call
@@ -672,7 +672,7 @@ flowchart LR
 ```
 
 The agent never receives a durable provider credential. A run receives a
-Paperclip gateway capability. At invocation time the gateway rechecks company,
+Orchestrator gateway capability. At invocation time the gateway rechecks company,
 connection, grant, catalog, profile, policy, and run state; resolves the needed
 secret version; projects only the reviewed headers/arguments; calls the
 provider; and writes redacted audit evidence.
@@ -723,7 +723,7 @@ Credential handling by pattern:
   servers do not replay a rotating refresh token.
 - Customer OAuth client secrets use an encrypted `oauth.client_secret` ref.
   Client IDs are identifiers and may remain in redacted connection config.
-- A generated URL containing credentials is split. Paperclip stores a safe URL
+- A generated URL containing credentials is split. Orchestrator stores a safe URL
   for display/routing and vaults the complete URL. The gateway verifies that
   the secret URL still matches the public URL before use.
 - Personal credentials live on a `user` grant and user-scoped secret rows.
@@ -834,21 +834,21 @@ Record this evidence:
   or reviewed-client requirements.
 - Normal prerequisites: account, paid plan, tenant feature flag, administrator
   consent, preview enrollment, region, project/site identifier.
-- Whether Paperclip itself needs provider approval. Customer-admin approval is
-  self-serve; provider approval of Paperclip is not.
+- Whether Orchestrator itself needs provider approval. Customer-admin approval is
+  self-serve; provider approval of Orchestrator is not.
 - Tool/action inventory, provider annotations, known destructive actions, and
   resource boundaries.
 - Revocation procedure and whether a provider endpoint exists.
 
 Safe research may fetch public metadata, but it must not perform dynamic client
-registration. Paperclip's catalog preflight is intentionally non-registering:
+registration. Orchestrator's catalog preflight is intentionally non-registering:
 
 ```text
 GET /api/companies/:companyId/tools/apps/:galleryKey/preflight?methodKey=<method-key>
 ```
 
 Registration and consent happen only after an explicit Connect action. If the
-provider requires Paperclip approval or redirect allowlisting that a customer
+provider requires Orchestrator approval or redirect allowlisting that a customer
 cannot complete, retain the research entry with an unavailable reason and do
 not expose a connect action.
 
@@ -885,7 +885,7 @@ audit.
 ### Phase 3: Design methods and the setup experience
 
 For every real user choice, create a separate method. Do not create methods for
-choices Paperclip can infer.
+choices Orchestrator can infer.
 
 Good separate methods:
 
@@ -897,7 +897,7 @@ Good separate methods:
 
 Avoid separate methods for:
 
-- DCR versus CIMD. Paperclip chooses automatically.
+- DCR versus CIMD. Orchestrator chooses automatically.
 - DCR versus a customer-owned OAuth app when both reach the same endpoint.
   Keep browser sign-in recommended and fold "use your own OAuth app" under
   **Advanced**.
@@ -907,7 +907,7 @@ Avoid separate methods for:
 The default setup screen should ask only for information required to make the
 connection work or enforce a real tenant boundary. Follow these rules:
 
-- Do not ask for a Paperclip **Connection name** during setup. Derive the display
+- Do not ask for an Orchestrator **Connection name** during setup. Derive the display
   name from the provider and observed account/workspace identity. A provider-required
   app/bot name is a separate configuration requirement, not a connection label.
 - Use the traditional Gmail/Google Docs setup structure: a compact horizontal
@@ -929,7 +929,7 @@ connection work or enforce a real tenant boundary. Follow these rules:
   retain existing restrictions; new tools are Allowed under the existing access rules.
 - Show browser sign-in/pending/return only for a real OAuth handoff supported by
   the chosen authentication. Zapier's pasted MCP URL or bearer token requires no
-  Paperclip sign-in window. Advanced token/header setups need no invented OAuth step.
+  Orchestrator sign-in window. Advanced token/header setups need no invented OAuth step.
 - On an OAuth failure or cancellation, explain the outcome on the return screen
   and offer a retry of the same saved connection. Do not silently return to a blank
   setup form or display untrusted provider error text from the callback URL.
@@ -955,7 +955,7 @@ connection work or enforce a real tenant boundary. Follow these rules:
 #### Connector-provided skills and tools
 
 Connectors may contribute bundled skills with optional native tools. Keep provider-specific
-instructions out of the universal Paperclip skill and provider-specific tools
+instructions out of the universal Orchestrator skill and provider-specific tools
 out of the universal runner catalog. Use the trusted connector contribution
 registry in `server/src/services/connector-runtime.ts`; AgentMail is the first
 consumer. This registry describes bundled server implementations, not executable
@@ -1063,9 +1063,9 @@ headings, redundant access summaries, implementation details, and reassurance
 that does not help the user decide or act. Keep necessary warnings, meaningful
 consequences, and actionable errors. Put optional expert settings under a
 collapsed disclosure through **Change**. Link to provider-owned administration, such as
-AgentMail allowlists, rather than rebuilding it in Paperclip.
+AgentMail allowlists, rather than rebuilding it in Orchestrator.
 
-**Keep ongoing interactions in Paperclip tasks.** Connections are where users
+**Keep ongoing interactions in Orchestrator tasks.** Connections are where users
 set up access and configuration; tasks are where they work with agents. Design
 what happens after setup: how an agent invokes the connection, where incoming
 work lands, how follow-ups stay associated with that work, and how users see
@@ -1283,7 +1283,7 @@ No-auth tenant-template example:
 ```
 
 Use `defaults.toolArgumentDefaults` only for required, provider-documented
-protocol metadata that Paperclip owns, not to force a user's business input.
+protocol metadata that Orchestrator owns, not to force a user's business input.
 Managed arguments are deep-merged after caller input and win on collisions; the
 same fields are removed from the agent-visible and Test-tab input schema.
 
@@ -1440,7 +1440,7 @@ Walk the user path:
 
 For OAuth, the instance callback must be browser-reachable and must match the
 provider registration. Loopback HTTP is acceptable only when provider and
-Paperclip redirect policies permit it. Browser-started setup on an authenticated
+Orchestrator redirect policies permit it. Browser-started setup on an authenticated
 private instance automatically uses the same-origin HTTPS address that served
 the setup page, including a Tailscale Serve address; the request must pass the
 hostname and board-mutation guards. An explicit `PAPERCLIP_PUBLIC_URL` remains
@@ -1452,7 +1452,7 @@ Do not inspect cookies, storage, saved passwords, or unrelated account data.
 
 ### Phase 9: Perform the real-provider proof
 
-Deterministic fixtures prove Paperclip logic. A store-ready provider also needs
+Deterministic fixtures prove Orchestrator logic. A store-ready provider also needs
 one account-bound proof for every method being exposed.
 
 Run this exact lifecycle:
@@ -1467,7 +1467,7 @@ Run this exact lifecycle:
    not only the board Test helper, when the connection changes gateway logic.
 7. **Refresh/reconnect** — refresh the catalog, reconnect or force a safe token
    refresh, and repeat the safe read.
-8. **Revoke/remove** — revoke at the provider or remove in Paperclip. Confirm
+8. **Revoke/remove** — revoke at the provider or remove in Orchestrator. Confirm
    tools disappear or calls fail closed immediately.
 9. **Reconnect after removal** — when supported, confirm the retained identity
    and history are reused rather than duplicated.
@@ -1761,8 +1761,8 @@ examples are starting points; confirm current provider capabilities in Phase 1.
 
 | Reuse path | Use when | Typical transport | Examples |
 | --- | --- | --- | --- |
-| MCP-direct | The vendor exposes an official or stable MCP server whose tools map cleanly to Paperclip grants. | `mcp_remote`; `local_stdio` only for approved trusted templates. | Linear, Notion, Sentry, Vercel, Exa, Apify, Context7. |
-| OpenAPI-shim | The vendor has a documented REST/OpenAPI surface but no stable MCP server, and a generated/thin shim can expose safe actions. | Shim service or approved template that presents an MCP-compatible catalog to Paperclip. | Datadog, Apollo, QuickBooks, Ramp/Brex, Zendesk. |
+| MCP-direct | The vendor exposes an official or stable MCP server whose tools map cleanly to Orchestrator grants. | `mcp_remote`; `local_stdio` only for approved trusted templates. | Linear, Notion, Sentry, Vercel, Exa, Apify, Context7. |
+| OpenAPI-shim | The vendor has a documented REST/OpenAPI surface but no stable MCP server, and a generated/thin shim can expose safe actions. | Shim service or approved template that presents an MCP-compatible catalog to Orchestrator. | Datadog, Apollo, QuickBooks, Ramp/Brex, Zendesk. |
 | Vendor-deep-wrapper | The vendor boundary depends on app-installation tokens, event validation, rich domain semantics, resource grants, or high-risk writes. | Vendor-specific wrapper behind the same connection model. | GitHub, Slack, Google Workspace writes, Atlassian, Microsoft 365, Cloudflare, Figma, Stripe, Salesforce, HubSpot, Intercom, PagerDuty. |
 
 Record the classification in the proposal along with the transport and the
@@ -1786,7 +1786,7 @@ Choose one method auth mode:
 
 - OAuth: delegated user or workspace authorization. The OAuth client may come
   from DCR/CIMD, a customer-created client, a deployment-preconfigured client,
-  or a reviewed Paperclip Cloud connector profile. Do not assume Paperclip owns a
+  or a reviewed Paperclip Cloud connector profile. Do not assume Orchestrator owns a
   shared client registration.
 - API key: operator-supplied token or key. Use only when the provider supports
   a suitably restricted key and the value is stored as a `company_secrets`
@@ -1825,15 +1825,15 @@ secret value:
 }
 ```
 
-Do not add durable vendor credentials to agent env, project env, runtime env, adapter config, issue comments, screenshots, logs, fixture JSON, or plugin config. Agents receive a run-scoped gateway token; Paperclip resolves the vendor credential server-side and audits the call.
+Do not add durable vendor credentials to agent env, project env, runtime env, adapter config, issue comments, screenshots, logs, fixture JSON, or plugin config. Agents receive a run-scoped gateway token; Orchestrator resolves the vendor credential server-side and audits the call.
 
 For a Vercel-eligible method, add reviewed `credentialSources.vercelConnect`
 metadata: allowed Vercel service identifiers, the `app` or `user` principal
 mode, exact token scopes, and the header placement. This is an allowlist, not a
 copy of Vercel's connector form. Only authenticated `mcp_remote` methods qualify.
-Do not infer Paperclip ownership from Vercel's “Managed” label. A Vercel-backed
-connection remains `customer`/`dcr` according to the existing Paperclip model.
-The resulting connection has an external connector ref and zero Paperclip
+Do not infer Orchestrator ownership from Vercel's “Managed” label. A Vercel-backed
+connection remains `customer`/`dcr` according to the existing Orchestrator model.
+The resulting connection has an external connector ref and zero Orchestrator
 credential secret refs; its grants likewise use external metadata or secret
 refs, never both.
 
@@ -1889,7 +1889,7 @@ The connection health and catalog discovery steps should fail or warn when requi
 
 ### Step 6: Define The Action Catalog
 
-List each initial action before implementation. Do not rely on vendor tool names alone; Paperclip needs normalized metadata for review, policy, and audit.
+List each initial action before implementation. Do not rely on vendor tool names alone; Orchestrator needs normalized metadata for review, policy, and audit.
 
 For each action, capture:
 
@@ -1913,7 +1913,7 @@ Risk classes:
 
 Changed-action quarantine is available when a connection sets
 `quarantineNewEntries: true`. Use it for providers whose catalog can change
-without a Paperclip release. This is runtime setup behavior, not currently an
+without an Orchestrator release. This is runtime setup behavior, not currently an
 `AppDefinition` field, so adding it to a new curated class requires a shared
 implementation and tests. Do not claim quarantine in provider copy unless the
 connection actually enables it.
@@ -1945,7 +1945,7 @@ adopt every scope returned by discovery. Operators should not have to predict
 every future tool during setup. Keep the default view to the minimum inputs
 needed for a working connection, fold optional expert controls under the
 **Change** link beside the access summary, and enforce execution afterward through
-Paperclip's resource boundaries, risk classification, tier defaults, optional
+Orchestrator's resource boundaries, risk classification, tier defaults, optional
 quarantine, and audit.
 
 When a provider supplies its MCP endpoint, keep that URL out of the initial
@@ -1972,7 +1972,7 @@ Recommended defaults for a new catalog entry:
 - Classify a method S4 when its normal catalog includes payments, external
   sends, refunds, production deployment, deletion, tenant-wide administration,
   or comparable high-impact mutations.
-- Add an explicit block only for a tool Paperclip must never expose, and prove
+- Add an explicit block only for a tool Orchestrator must never expose, and prove
   it with a provider-specific negative test.
 - Enable changed-tool quarantine for catalogs that can drift independently,
   and add a rate limit for quota-sensitive or paid APIs.
@@ -1981,7 +1981,7 @@ Recommended defaults for a new catalog entry:
 
 Validate every exposed provider/method combination against a real account in
 an isolated, production-like instance. Deterministic tests and Storybook cover
-Paperclip behavior; they do not prove provider consent, credential scope, live
+Orchestrator behavior; they do not prove provider consent, credential scope, live
 delivery, or revocation. Use the following evidence matrix directly in the
 connector proposal or PR. No separate private validation issue is required.
 
@@ -2101,7 +2101,7 @@ registers a client on the fly and stores it on the connection:
   `["authorization_code", "refresh_token"]`, `response_types` `["code"]`,
   `token_endpoint_auth_method` `"none"`.
 - Authorization servers may validate `client_name` more narrowly than the
-  human-readable RFC field suggests. Paperclip replaces punctuation in the
+  human-readable RFC field suggests. Orchestrator replaces punctuation in the
   callback host with hyphens (for example, `localhost:3105` becomes
   `localhost-3105`), preserving a recognizable instance label while meeting
   Calendly's documented rule that names contain only alphanumeric characters,
@@ -2125,16 +2125,16 @@ preregistered and pasted in. A URL-only connection with no `AppDefinition` may
 use the CIMD and DCR tiers too, but only after validated protected-resource and
 authorization-server discovery produced a metadata document. Registered client
 material is bound to the issuer, MCP resource URL, callback URI, and company;
-when a binding moves, a Paperclip-minted client re-registers and an
+when a binding moves, an Orchestrator-minted client re-registers and an
 operator-supplied one asks the operator to re-enter it. Full detail in
 [Connecting any remote MCP server](./GENERIC-REMOTE-MCP.md#how-sign-in-gets-a-client).
 
-For a curated entry, `ownershipModes` still decides whether Paperclip may
+For a curated entry, `ownershipModes` still decides whether Orchestrator may
 dynamically register on that vendor's behalf: omit `dcr` for a vendor that must
 not be auto-registered, and the broker will not fall through to the generic
 registration path for it.
 
-**DCR needs neither Paperclip ID nor Paperclip Connect.** DCR is always
+**DCR needs neither Paperclip ID nor Orchestrator Connect.** DCR is always
 instance-local: the hosted connector service does not register DCR clients
 or hold their credentials.
 Each instance registers its own public client with the vendor and uses its own
@@ -2166,12 +2166,12 @@ Every connection doc — playbook appendix, proposal, or user-facing doc —
 must include all of the following (they are part of the template below):
 
 1. **Service involvement statement.** Say explicitly whether Paperclip ID or
-   Paperclip Connect participates in the flow. For RFC 7591 DCR providers the
+   Orchestrator Connect participates in the flow. For RFC 7591 DCR providers the
    answer is always: neither — DCR is instance-local and cloud vs self-hosted
    use the same path.
 2. **Sequence diagram + exact endpoints.** A sequence diagram of how the
    connection works, and the exact paths/endpoints used for auth: authorize,
-   token, registration (if DCR), and the Paperclip callback. Keep mermaid
+   token, registration (if DCR), and the Orchestrator callback. Keep mermaid
    sources next to the doc; do not put semicolons inside mermaid message text
    (they parse as statement separators).
 3. **Administrator setup instructions.** Step-by-step: what (if anything) an
@@ -2182,7 +2182,7 @@ must include all of the following (they are part of the template below):
    received a real pointer or keyboard interaction and any documented delay has
    elapsed. For example, Sentry intentionally enables its upstream `Approve`
    button one second after the first interaction. Record this separately from
-   Paperclip callback, token-exchange, and MCP health failures.
+   Orchestrator callback, token-exchange, and MCP health failures.
 
 ## Template
 
@@ -2382,10 +2382,10 @@ before accepting it as an S2 Allowed action.
 
 1. Operator opens Apps and selects Linear.
 2. Operator clicks Connect and completes Linear OAuth.
-3. Paperclip stores OAuth material in `company_secrets` and shows redacted workspace/account metadata.
+3. Orchestrator stores OAuth material in `company_secrets` and shows redacted workspace/account metadata.
 4. Operator selects workspace/team/project filters and reviews the S2 Allowed
    action defaults.
-5. Paperclip runs health check and catalog refresh.
+5. Orchestrator runs health check and catalog refresh.
 6. Operator binds the Linear read profile to a company, project, agent, routine, or issue scope.
 7. Write actions are Allowed by the current S2 default unless the operator
    narrows them with profiles or policies.
@@ -2432,7 +2432,7 @@ a new implementation.
 - App key: `notion`
 - App name: Notion
 - Reuse classification: MCP-direct. Notion ships an official hosted MCP
-  server; its ~20 `notion-*` tools map directly to Paperclip grants.
+  server; its ~20 `notion-*` tools map directly to Orchestrator grants.
 - Reason for classification: no shim or wrapper needed — the hosted server
   speaks Streamable HTTP, which `server/src/services/mcp-http.ts` already
   handles. A separate block/database-policy wrapper is deferred; v1
@@ -2475,7 +2475,7 @@ The UI examples use `ACME` as a sample company prefix. Replace it and any
 `paperclip.example.com` origin with your own company prefix and instance origin.
 These are example addresses, not a shared test deployment.
 
-Paperclip ID / Paperclip Connect involvement: **none — DCR is instance-local**.
+Paperclip ID / Orchestrator Connect involvement: **none — DCR is instance-local**.
 The instance registers the client, exchanges and refreshes tokens, and stores
 credential references in its own vault. **Cloud-hosted and self-hosted use the
 same path**. The only per-instance difference is the hostname in the redirect
@@ -2491,9 +2491,9 @@ Auth endpoints (exact paths, from the live discovery chain):
 | Authorize | `https://mcp.notion.com/authorize` |
 | Token (exchange + refresh) | `https://mcp.notion.com/token` |
 | Registration (RFC 7591 DCR) | `https://mcp.notion.com/register` |
-| Paperclip connect (wizard) | `POST /api/companies/:companyId/tools/apps/connect` |
-| Paperclip OAuth start | `POST /api/tools/oauth/:connectionId/start` |
-| Paperclip callback | `GET /api/tools/oauth/callback` |
+| Orchestrator connect (wizard) | `POST /api/companies/:companyId/tools/apps/connect` |
+| Orchestrator OAuth start | `POST /api/tools/oauth/:connectionId/start` |
+| Orchestrator callback | `GET /api/tools/oauth/callback` |
 
 Redirect constraints (probed): `https-or-loopback-http`.
 
@@ -2567,7 +2567,7 @@ plain-HTTP non-loopback origins.
 - What the admin must register: **nothing**. Notion's authorization server
   supports RFC 7591 DCR, so the instance registers its own public client on
   first connect. No Notion integration, no client credentials, no callback
-  registration, no Paperclip ID or Paperclip Connect involvement.
+  registration, no Paperclip ID or Orchestrator Connect involvement.
 - Optional escape hatch: to use a pre-registered classic Notion integration
   instead, set `PAPERCLIP_TOOL_OAUTH_NOTION_CLIENT_ID` and
   `PAPERCLIP_TOOL_OAUTH_NOTION_CLIENT_SECRET`; the env client always takes
@@ -2670,11 +2670,11 @@ method S4 or add a reviewed narrow policy and tests before enabling it.
    browser to `auth.startUrl`.
 2. Operator completes Notion consent (workspace picker → approve).
 3. Notion redirects to the instance's own `GET /api/tools/oauth/callback`;
-   Paperclip exchanges the code, stores token material in `company_secrets`,
+   Orchestrator exchanges the code, stores token material in `company_secrets`,
    and returns the operator to the wizard (`?oauth=connected`).
 4. Operator confirms resource filters and reviews the S3 Allowed action
    defaults.
-5. Paperclip runs health check and catalog refresh; `notion-*` tools appear
+5. Orchestrator runs health check and catalog refresh; `notion-*` tools appear
    on the actions step.
 6. Reviewed write actions are Allowed by the current S3 default unless the
    operator narrows them with profiles or an Ask-first policy.
@@ -2730,7 +2730,7 @@ separate from the user-authorized Slack MCP connection.
 ### Agent discovery through MCP aggregators
 
 `connections_search` owns the next-step guidance. Its `instruction` is authored by
-Paperclip, never copied from provider tool descriptions. Core agent guidance only
+Orchestrator, never copied from provider tool descriptions. Core agent guidance only
 needs to call search, follow that instruction, and respect saved user choices.
 
 Exact built-in matches (including reviewed aliases) take precedence over external
@@ -2786,10 +2786,10 @@ An app with one provider goes directly to setup or its saved gateway flow.
 Search covers names, aliases, providers,
 and saved accounts. The uninstalled catalog uses pages of 50 entries; matching
 installed connectors remain above every page. Listing an upstream app never
-creates a Paperclip connection or marks that app authorized.
+creates an Orchestrator connection or marks that app authorized.
 Provider filters include native cards only when they contain accounts managed
 by that provider. A matching public catalog entry alone does not include a
-native card; its native onboarding remains in Paperclip and All.
+native card; its native onboarding remains in Orchestrator and All.
 
 Composio app setup offers a dropdown of connected Composio accounts and an option
 to connect a new one. The board calls `COMPOSIO_MANAGE_CONNECTIONS` directly to
@@ -2803,7 +2803,7 @@ isolation. Saved credentials are resolved for the acting human and authorization
 URLs stay outside audit/result storage. A failed or uncertain add is never
 retried automatically; the user can explicitly request a new link.
 
-Composio is authoritative for app accounts and authorization. Paperclip stores
+Composio is authoritative for app accounts and authorization. Orchestrator stores
 only account observations in `tool_connection_app_snapshots`: IDs, aliases,
 statuses, default flags, check times, and failure times. Observations are scoped
 to company, saved gateway, viewing human, and credential identity, including
@@ -2840,7 +2840,7 @@ Never forward an MCP OAuth token to an unrelated REST inventory endpoint.
 Imported accounts appear above the paginated catalog with their actual source:
 **Via “saved connection name”**, rather than attributing upstream authorization
 to the gateway creator. Already connected Composio accounts remain visible even
-when Paperclip has a native connector; native Connect offers still take
+when Orchestrator has a native connector; native Connect offers still take
 precedence. Imported account menus offer only **Open in Composio**. Access
 controls remain on the saved gateway and apply to all apps on that connection.
 The Manage dialog displays provider observations
@@ -2850,7 +2850,7 @@ The organization placeholder resolves to the signed-in user's For You area.
 The bare dashboard opens Platform developer projects, which have a separate
 account inventory and are the wrong destination for saved Connect MCP accounts.
 Remove connection remains available on the saved gateway itself. Its confirmation
-states that removing it from Paperclip does not delete accounts in Composio.
+states that removing it from Orchestrator does not delete accounts in Composio.
 
 Targeted Composio app setup URLs reuse the saved-account chooser when an active
 gateway exists. Explicit `new=1`, resume, and reconnect keep their own gateway

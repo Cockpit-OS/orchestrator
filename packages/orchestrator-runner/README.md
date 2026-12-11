@@ -844,7 +844,7 @@ execution role.
 
 Provisioning can incur Bedrock, AgentCore Runtime/Memory, storage, and private
 networking charges. Provisioning refuses to modify a colliding stack unless its
-The existing Paperclip ownership tags and template description match. A verified
+The existing Orchestrator ownership tags and template description match. A verified
 `ROLLBACK_COMPLETE` stack still requires `--replace-failed-stack` plus an
 interactive confirmation (or `--yes`) before it can be deleted and recreated.
 Destruction requires `--yes` and refuses to remove a stack with an active

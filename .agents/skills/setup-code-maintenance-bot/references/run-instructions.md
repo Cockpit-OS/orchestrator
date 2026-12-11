@@ -58,11 +58,11 @@ not output quotas. Reserve time for verification and reporting.
 
 ## Durable run behavior
 
-- **Issue lifecycle:** follow the installed Paperclip execution/checkout contract.
+- **Issue lifecycle:** follow the installed Orchestrator execution/checkout contract.
   Complete PR-producing work only after required checks pass on the current head
   and the project's required review findings are resolved. If the time/cost limit
   arrives first, preserve the PR and patch, record exact pending/failing checks
-  and the next action, and arrange continuation through the supported Paperclip
+  and the next action, and arrange continuation through the supported Orchestrator
   follow-up mechanism. Verify that continuation is actually scheduled or assigned;
   do not claim an unscheduled watcher will resume work. External blockers need a
   named owner and action; report blocked status rather than claiming completion.
@@ -71,7 +71,7 @@ not output quotas. Reserve time for verification and reporting.
   open; open issues can suppress the next run under concurrency controls.
 - **Backpressure:** an issue being complete does not mean its PR is merged.
   Count still-open owned PRs independently on every run. Search the named repo
-  using the PR URLs and branch identities recorded on the Paperclip execution
+  using the PR URLs and branch identities recorded on the Orchestrator execution
   issues, not only titles. Do not require public PRs to contain private links
   or identifiers when the target repository prohibits them.
   Never close other people's PRs or push to branches the bot does not own.

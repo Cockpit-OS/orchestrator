@@ -28,9 +28,9 @@ Write the channel-appropriate announcement for a release without churn. Differen
 - An internal-only change with no user impact. Update internal docs; do not announce.
 - The release is incomplete (still in active development). Wait until it ships, even if marketing wants the post.
 
-## Paperclip Cases output
+## Orchestrator Cases output
 
-When this skill runs inside Paperclip and `experimental.enableCases` is enabled,
+When this skill runs inside Orchestrator and `experimental.enableCases` is enabled,
 emit durable release-content cases before handing off the copy. Cases preserve
 the inspectable output; the issue coordinates the work.
 

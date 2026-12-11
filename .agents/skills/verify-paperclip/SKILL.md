@@ -1,9 +1,9 @@
 ---
 name: verify-paperclip
-description: Verify Paperclip from a source checkout, published npm install, or existing staging or production stack. Select the environment, data state, version, and platform; drive real UI or CLI journeys and capture evidence. Route deployment to the private Cloud skills.
+description: Verify Orchestrator from a source checkout, published npm install, or existing staging or production stack. Select the environment, data state, version, and platform; drive real UI or CLI journeys and capture evidence. Route deployment to the private Cloud skills.
 ---
 
-# Verify Paperclip
+# Verify Orchestrator
 
 Read the [map contract](../../../maps/README.md), then use the
 [feature map](../../../maps/feature-map/README.md) to select user verification
@@ -115,7 +115,7 @@ command with an authorized environment-backed credential and `--no-browser`.
 Record its printed data directory, URL, runtime PID and commit before driving;
 never use a fake credential to claim provider verification.
 
-For Paperclip-managed reusable services, follow
+For Orchestrator-managed reusable services, follow
 [dev-workspace run/verify/fix](../paperclip-dev-workspace-run-verify-fix/SKILL.md)
 instead of launching a second server. Its cloned-data/login requirements differ
 from this empty local instance.
@@ -192,7 +192,7 @@ One passing sub-feature does not certify the entire feature family or other
 surfaces. A full maintenance pass must exercise every mapped feature or report
 incomplete coverage.
 
-For Paperclip-assigned work, attach important proof through
+For Orchestrator-assigned work, attach important proof through
 [the artifact workflow](../../../doc/AGENT-ARTIFACTS.md). Keep runtime results in
 the evidence directory or issue, not in the map. The generated
 `maps/generated/coverage.json` lists page references, not live test health.
@@ -263,4 +263,4 @@ It starts an owned fixture in another temporary checkout and confirms that both
 doctor and stop reject its claimed port/PID without stopping the server. A second
 fixture closes its listener before exiting and proves that cleanup waits for
 runtime exit. These checks do
-not qualify Paperclip startup, database readiness, or onboarding.
+not qualify Orchestrator startup, database readiness, or onboarding.

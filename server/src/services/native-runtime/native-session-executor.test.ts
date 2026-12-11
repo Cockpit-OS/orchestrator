@@ -288,10 +288,10 @@ const state = vi.hoisted(() => ({
 vi.mock("../../runtime-api.js", async importOriginal => ({ ...await importOriginal<typeof import("../../runtime-api.js")>(), resolveLocalRuntimeApiUrl: state.localRuntimeApiUrl }));
 
 const accountingEvents = vi.hoisted(() => ({ committed: undefined as undefined | ((event: PrpEvent) => Promise<void>), duplicate: undefined as undefined | ((event: PrpEvent) => Promise<void>) }));
-vi.mock("./paperclip-control-plane-port.js", async importOriginal => {
-  const original = await importOriginal<typeof import("./paperclip-control-plane-port.js")>();
-  return { ...original, PaperclipControlPlanePort: class extends original.PaperclipControlPlanePort {
-    constructor(...args: ConstructorParameters<typeof original.PaperclipControlPlanePort>) {
+vi.mock("./orchestrator-control-plane-port.js", async importOriginal => {
+  const original = await importOriginal<typeof import("./orchestrator-control-plane-port.js")>();
+  return { ...original, OrchestratorControlPlanePort: class extends original.OrchestratorControlPlanePort {
+    constructor(...args: ConstructorParameters<typeof original.OrchestratorControlPlanePort>) {
       super(...args);
       accountingEvents.committed = args[2]?.onCommittedEvent ? event => args[2]!.onCommittedEvent!(event, 1) : undefined;
       accountingEvents.duplicate = args[2]?.onDuplicateEvent ? event => args[2]!.onDuplicateEvent!(event, 1) : undefined;
@@ -331,8 +331,8 @@ vi.mock("@cockpit-orchestrator/adapter-codex-local/server", async (importOrigina
   copyBackCodexAuth: state.copyBackCodexAuth,
 }));
 
-vi.mock("./paperclip-runner-tool-authority.js", () => ({
-  PaperclipRunnerToolAuthority: class {
+vi.mock("./orchestrator-runner-tool-authority.js", () => ({
+  OrchestratorRunnerToolAuthority: class {
     close() {}
     readonly binding: Record<string, unknown>;
 

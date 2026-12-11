@@ -77,7 +77,7 @@ import {
   registerNativeRunnerCheckpoint,
   restoreNativeRunnerCheckpoint,
 } from "./native-runner-checkpoint.js";
-import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 import { RUNNER_BRIDGE_READ_OPERATIONS, RUNNER_BRIDGE_SCHEMAS } from "./runner-bridge-tools.js";
 import { HttpError } from "../../errors.js";
 import { legacyControllerBootId } from "../legacy-controller-lease.js";
@@ -907,7 +907,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     const fixture = await seedRun("TOOL-RECOVERY");
     const binding = { companyId, issueId: fixture.issueId, agentId, runId: fixture.runId };
     const call = { callId: "tool-call", operationId: "write_document", input: { idempotencyKey: "write-1", body: "saved" } };
-    const authority = new PaperclipRunnerToolAuthority(fixture.db, { ...binding, apiToolsEnabled: true });
+    const authority = new OrchestratorRunnerToolAuthority(fixture.db, { ...binding, apiToolsEnabled: true });
     const executeRead = vi.spyOn(authority, "execute").mockResolvedValue({ context: "current" });
     const recover = (call: { callId: string; operationId: string; input: unknown }) =>
       authority.recover({ tool: call.operationId, callId: call.callId, arguments: call.input });
@@ -956,7 +956,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       { companyId: foreignCompanyId, principalType: "user", principalId: foreignPersonId, status: "active", membershipRole: "member" },
     ]);
     const assertBridgeAuthority = vi.fn(async () => {});
-    const authority = new PaperclipRunnerToolAuthority(fixture.db, { ...binding,
+    const authority = new OrchestratorRunnerToolAuthority(fixture.db, { ...binding,
       workspaceRoot, workspaceBridge: true, runtimeContext: nativeRuntimeContextFixture(), assertBridgeAuthority });
     const read = (tool: string, args: unknown = {}) => authority.recover({ tool, callId: `saved-${tool}`, arguments: args });
     try {
@@ -971,7 +971,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         await expect(read(tool)).resolves.toBeNull();
       await fixture.db.update(agents).set({ adapterConfig: originalAgent.adapterConfig }).where(eq(agents.id, agentId));
       await expect(read("workspace_read", { path: "note.txt" })).rejects.toThrow("Dot workspace access was disabled");
-      const unavailable = new PaperclipRunnerToolAuthority(fixture.db, binding);
+      const unavailable = new OrchestratorRunnerToolAuthority(fixture.db, binding);
       await expect(unavailable.recover({ tool: "read_assigned_skill", callId: "unadvertised", arguments: { skill: "missing" } }))
         .rejects.toThrow("Tool is not available to this run");
       assertBridgeAuthority.mockRejectedValueOnce(new Error("controller lease lost"));
@@ -987,7 +987,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
     expect([...RUNNER_BRIDGE_SCHEMAS.keys()].filter(name => !RUNNER_BRIDGE_READ_OPERATIONS.has(name)).sort())
       .toEqual(["comment_on_task", "workspace_run", "workspace_write", "write_task_document"]);
     const fixture = await seedRun("READ-CLASSIFICATION");
-    const authority = new PaperclipRunnerToolAuthority(fixture.db, { companyId, issueId: fixture.issueId, agentId, runId: fixture.runId });
+    const authority = new OrchestratorRunnerToolAuthority(fixture.db, { companyId, issueId: fixture.issueId, agentId, runId: fixture.runId });
     const execute = vi.spyOn(authority, "execute").mockResolvedValue("current authorized result");
     try {
       for (const tool of [...RUNNER_BRIDGE_READ_OPERATIONS, "search_api", "get_workspace", "list_workspaces",
@@ -1003,7 +1003,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
   it("recovers missing-document reads as tool errors while fencing lost authority and unknown failures", async () => {
     const fixture = await seedRun("READ-RECOVERY");
     const assertBridgeAuthority = vi.fn(async () => {});
-    const authority = new PaperclipRunnerToolAuthority(fixture.db, {
+    const authority = new OrchestratorRunnerToolAuthority(fixture.db, {
       companyId, issueId: fixture.issueId, agentId, runId: fixture.runId,
       apiToolsEnabled: true, assertBridgeAuthority,
     });

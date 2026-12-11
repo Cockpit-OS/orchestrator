@@ -28,7 +28,7 @@ import { createChatPublicationWorker } from "../services/chat-channels/publicati
 import { CAPABILITIES } from "../services/chat-channels/provider-catalog.js";
 import { createChatPublicationFailures } from "../services/chat-channels/publications/failures.js";
 import { logger } from "../middleware/logger.js";
-import { PaperclipRunnerToolAuthority } from "../services/native-runtime/paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "../services/native-runtime/orchestrator-runner-tool-authority.js";
 import { finalizeNativeRun } from "../services/native-runtime/native-run-finalizer.js";
 import { idleWorkSnapshot } from "../services/task-admission.js";
 
@@ -357,7 +357,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     await db.update(issues).set({ executionRunId: source.id }).where(eq(issues.id, f.issueId));
     await start(); await flush(); await quiet();
     const nextCheckAt = new Date(Date.now() + 60_000).toISOString();
-    const authority = new PaperclipRunnerToolAuthority(db, { ...f, runId: source.id });
+    const authority = new OrchestratorRunnerToolAuthority(db, { ...f, runId: source.id });
     const request = { tool: "set_task_monitor", callId: randomUUID(), arguments: {
       idempotencyKey: "milestone-monitor", monitor: { nextCheckAt, notes: "Check the saved task" },
     } };

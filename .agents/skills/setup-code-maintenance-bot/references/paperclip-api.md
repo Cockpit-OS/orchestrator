@@ -1,4 +1,4 @@
-# Paperclip setup API
+# Orchestrator setup API
 
 Use this reference when executing setup. These are API shapes, not commands to
 run while authoring this skill. Read the selected instance's advertised schemas
@@ -6,13 +6,13 @@ before mutations; deployments can differ from the source used here.
 
 ## Access and discovery
 
-Prefer the selected instance's available Paperclip tools. On Runner, discover
+Prefer the selected instance's available Orchestrator tools. On Runner, discover
 operations through its advertised `search_api` / `call_api` tools when present;
 they supply authentication and company context. Do not invent tool names or
 recover tokens from workspace files when those tools are unavailable.
 
 If API access is unavailable or calls are not working and browser access is
-available, use the authenticated Paperclip web UI on the selected instance.
+available, use the authenticated Orchestrator web UI on the selected instance.
 Perform the same agent, skill, project, routine, and trigger setup through its
 visible controls. Inspect existing records first, including resources created
 by a partially successful API attempt. Honor the signed-in user's permissions
@@ -94,7 +94,7 @@ Construct the body using discovered values:
   routine-driven agent when supported. Preserve existing agents' other schedules.
 - `instructionsBundle.files["AGENTS.md"]` for managed-instruction adapters:
   a focused maintenance role, repository rules, bounded execution, normal
-  Paperclip task lifecycle, and the user's PR/merge authority. Do not use legacy
+  Orchestrator task lifecycle, and the user's PR/merge authority. Do not use legacy
   prompt-template config when managed instructions are supported.
 - `desiredSkills` with installed company skill references when applicable.
 - `budgetMonthlyCents` for the user-selected monthly budget, and `sourceIssueId`
@@ -114,7 +114,7 @@ POST /api/companies/{companyId}/adapters/{adapterType}/test-environment
 
 Its current body accepts `adapterConfig`, optional `agentId`, `aiConnection`, and
 `environmentId`. Supply the actual execution environment: omitting it can test
-the Paperclip host instead of the worker. Inspect the probe's diagnostics; an
+the Orchestrator host instead of the worker. Inspect the probe's diagnostics; an
 HTTP success alone is insufficient. Use supported runtime checks to verify
 repository/skill readability and Git-host identity/permissions without publishing
 a throwaway PR. Report any capability not exercised; leave unresolved access
@@ -179,8 +179,8 @@ inventing a user ID.
 `skip_if_active` avoids overlapping run issues; `coalesce_if_active` is another
 supported choice if the user wants firings associated with current work. Neither
 limits outstanding GitHub PRs: the run instructions must enforce that separately.
-Use `always` for literal nightly execution. Paperclip's external-activity gate
-tracks Paperclip activity, not Git commits; do not use it as a repository-change
+Use `always` for literal nightly execution. Orchestrator's external-activity gate
+tracks Orchestrator activity, not Git commits; do not use it as a repository-change
 detector. The worker can cheaply check whether new repository work exists.
 
 The routine schema does not accept arbitrary workspace settings. Inspect the
@@ -212,7 +212,7 @@ Use the response's trigger ID, webhook URL, and secret material; do not fabricat
 them. Store signing secrets through the supported secret/connection flow without
 printing the response's secret fields. Configure the sender only within the
 user's authorization. Inspect the deployed signing protocol, event filter, and
-replay behavior; a generic Paperclip webhook is not automatically compatible
+replay behavior; a generic Orchestrator webhook is not automatically compatible
 with every provider's event signature. Keep it disabled if the sender is not ready.
 
 For manual/API use, the trigger body is `{"kind":"api","enabled":false}`.
@@ -265,7 +265,7 @@ build links under the verified web base: `/{prefix}/agents/{agent-key-or-id}`,
 
 ## Source anchors
 
-These shapes were checked against Paperclip source revision
+These shapes were checked against Orchestrator source revision
 `c65fc9e3c81c41aafe421aa90a00514b84343285`. When available in the target repository,
 inspect `packages/shared/src/validators/{agent,routine,project}.ts`,
 `packages/shared/src/ai-connections.ts`, `server/src/routes/{agents,routines,ai-connections}.ts`,

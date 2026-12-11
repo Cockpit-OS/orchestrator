@@ -37,7 +37,7 @@ import { eligibleNativeTaskSessionPublication, publishNativeTaskSessionInTransac
 import { lockNativeRunnerCheckpointOwner, nativeRunnerCheckpointOwnerLock, validateNativeRunnerCheckpointOwner, inspectNativeRunnerUpgradeHeader, type NativeRunnerCheckpointOwner } from "./native-runner-checkpoint.js";
 import { crashPoint } from "@cockpit-orchestrator/shared/crash-points";
 
-export interface PaperclipControlPlaneBinding {
+export interface OrchestratorControlPlaneBinding {
   companyId: string;
   issueId: string;
   runId: string;
@@ -83,12 +83,12 @@ function assertTerminal(value: unknown): asserts value is PrpTerminalState {
 }
 
 /** Production implementation of the runner package's deliberately narrow persistence port. */
-export class PaperclipControlPlanePort implements ControlPlanePort {
+export class OrchestratorControlPlanePort implements ControlPlanePort {
   readonly #db: Db;
   readonly #identityRedactor: ReturnType<typeof createAgentIdentityRedactor>;
   readonly #redactedDeltas = new Map<string, { event: PrpEvent; originalSha: string; bytes: number }>();
   #redactedDeltaBytes = 0;
-  readonly #binding: PaperclipControlPlaneBinding;
+  readonly #binding: OrchestratorControlPlaneBinding;
   #sessionId: string | null = null;
   readonly #assertControllerActive?: () => void;
   readonly #assertRunAdmissionActive?: () => void;
@@ -104,7 +104,7 @@ export class PaperclipControlPlanePort implements ControlPlanePort {
 
   constructor(
     db: Db,
-    binding: PaperclipControlPlaneBinding,
+    binding: OrchestratorControlPlaneBinding,
     options: {
       /** Runtime-only secret; never part of the persisted binding. */
       privateKeyPem?: string;

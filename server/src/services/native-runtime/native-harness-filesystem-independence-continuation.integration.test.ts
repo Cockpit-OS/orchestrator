@@ -27,7 +27,7 @@ vi.mock("../../vendor/orchestrator-runner/index.js", async importOriginal => ({
   bundledRemoteProviderPackManifestPath: () => remoteBoundary.packPath,
   bundledRemoteRunnerBinary: () => remoteBoundary.binaryPath,
 }));
-vi.mock("./paperclip-runner-tool-authority.js", () => ({ PaperclipRunnerToolAuthority: class {
+vi.mock("./orchestrator-runner-tool-authority.js", () => ({ OrchestratorRunnerToolAuthority: class {
   readonly binding = {};
   async definitions() { return []; }
   close() {}

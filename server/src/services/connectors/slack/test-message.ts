@@ -35,7 +35,7 @@ export function slackTestMessageService(db: Db, options: Options) {
         eq(companyMemberships.companyId, endpoint.companyId), eq(companyMemberships.principalType, "user"),
         eq(companyMemberships.principalId, actor.userId), eq(companyMemberships.status, "active"), ne(companyMemberships.membershipRole, "viewer"),
       ));
-      if (!membership) throw forbidden("An active Paperclip account is required");
+      if (!membership) throw forbidden("An active Orchestrator account is required");
       async function authorizeTestMessage() {
         const context = actor.managementContext;
         if (context?.actor.type !== "agent") return;

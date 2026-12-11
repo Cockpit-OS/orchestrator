@@ -30,7 +30,7 @@ Use a disposable directory outside the checkout and fresh npm cache,
 instance/config, and user-config paths. Use an isolated OS user/container when
 proving absence of all pre-existing user state. Inspect inherited routing and
 registry overrides without exposing secrets. Avoid workspace dependencies, local
-`file:` packages, preinstalled Paperclip binaries, and cached `npx` installs.
+`file:` packages, preinstalled Orchestrator binaries, and cached `npx` installs.
 
 Run the documented end-user entry point with the pinned package, for example
 `npx --yes --registry=https://registry.npmjs.org paperclipai@<exact-version>`.

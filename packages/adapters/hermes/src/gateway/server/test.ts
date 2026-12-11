@@ -95,7 +95,7 @@ export async function testEnvironment(
       code: "hermes_gateway_dashboard_root_mapped",
       level: "info",
       message: `Default Hermes dashboard root mapped to API base ${parsed.toString()}.`,
-      hint: "Hermes dashboard routes such as /chat are browser UI routes. Paperclip gateway calls use /api/health and /api/v1/runs.",
+      hint: "Hermes dashboard routes such as /chat are browser UI routes. Orchestrator gateway calls use /api/health and /api/v1/runs.",
     });
   }
 
@@ -156,7 +156,7 @@ export async function testEnvironment(
       level: "error",
       message: "Could not reach Hermes Gateway health endpoint.",
       detail: errorDetail(err),
-      hint: "Check apiBaseUrl and make sure the Hermes API server is running where Paperclip can reach it.",
+      hint: "Check apiBaseUrl and make sure the Hermes API server is running where Orchestrator can reach it.",
     });
   }
 

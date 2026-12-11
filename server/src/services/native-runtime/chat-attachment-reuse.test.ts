@@ -43,7 +43,7 @@ import {
   resolveExternalChatResponseWaitAuthorization,
   type ChatAttachmentReuseSource,
 } from "./chat-attachment-reuse.js";
-import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 import { validateNativeDeliverableEvidence } from "./native-deliverable-feedback.js";
 
 describe("native same-conversation chat attachment reuse", () => {
@@ -302,7 +302,7 @@ describe("native same-conversation chat attachment reuse", () => {
   });
 
   function authority() {
-    return new PaperclipRunnerToolAuthority(db, {
+    return new OrchestratorRunnerToolAuthority(db, {
       companyId,
       agentId,
       issueId,

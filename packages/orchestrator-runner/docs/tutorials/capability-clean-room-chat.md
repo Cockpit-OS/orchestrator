@@ -2,8 +2,8 @@
 
 **Time to first success: about 3 minutes**, once the package is installed. You
 open a blank chat, type whatever you like, and watch a real Codex session work a
-brand-new mock Paperclip issue through a real `paperclip-runnerd` process. No
-scenario to pick, no recorded transcript, and no real Paperclip service anywhere
+brand-new mock Orchestrator issue through a real `paperclip-runnerd` process. No
+scenario to pick, no recorded transcript, and no real Orchestrator service anywhere
 in the picture.
 
 This is the second primary Capability path. The first — the preset scenario
@@ -120,7 +120,7 @@ branch rooted at the selected mock-company revision.
 Drag the bright divider at the drawer's left edge to resize it (up to 960px), or
 focus that divider and use the arrow keys. As soon as you send a message, the
 live activity rail reports the current Codex stage; shell commands, built-in
-Codex tools, and Paperclip semantic calls also appear as individual activity
+Codex tools, and Orchestrator semantic calls also appear as individual activity
 rows while the turn is still open.
 
 Two things are worth finding on your first pass:

@@ -1,7 +1,7 @@
 ---
 name: fix-slow-queries
 description: >-
-  Diagnose and fix slow Paperclip PostgreSQL queries using Cloud and Neon evidence,
+  Diagnose and fix slow Orchestrator PostgreSQL queries using Cloud and Neon evidence,
   local reproduction, performance and result comparisons, regression tests, and
   a PR with passing checks. Use for costly queries, repeated database work, or
   slow requests with a suspected database cause.
@@ -17,7 +17,7 @@ is an intermediate result. Respect a narrower request for diagnosis only.
 
 - Resolve the reported URL, environment, company/workspace, deployed revision,
   owning repository, and local checkout. Read its `AGENTS.md` and scoped rules.
-  Paperclip and the private `paperclip-cloud` control plane have different rules.
+  Orchestrator and the private `paperclip-cloud` control plane have different rules.
 - Work in a dedicated branch/worktree. Reuse suitable existing work; keep the
   checkout running a live server out of branch switching and benchmark setup.
 - Select a bounded batch, usually the top two or three query families. Record
@@ -142,7 +142,7 @@ what completed locally versus on the final commit in CI.
 
 ## 7. Create the PR and carry it through checks
 
-Use [prepare-paperclip-pr](../prepare-paperclip-pr/SKILL.md) for public Paperclip
+Use [prepare-paperclip-pr](../prepare-paperclip-pr/SKILL.md) for public Orchestrator
 changes, [check-pr](../check-pr/SKILL.md) for feedback, and
 [prcheckloop](../prcheckloop/SKILL.md) for checks. Follow the owning repository's
 workflow instead when the fix belongs in `paperclip-cloud`.
@@ -180,7 +180,7 @@ permission to comment, close, merge, deploy, resize, or mutate a hosted database
 
 Report each PR URL and final head, measured gains and neutral paths, correctness
 comparison, completed local checks, latest-head CI/review status, and limitations.
-If working from a Paperclip issue, attach evidence/work products using the
+If working from an Orchestrator issue, attach evidence/work products using the
 repository's artifact workflow. Keep private identifiers and tenant data out of
 public PRs. State whether anything was deployed.
 

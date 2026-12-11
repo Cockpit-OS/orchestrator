@@ -316,7 +316,7 @@
     "packages/orchestrator-runner/src/reducer/session-reducer.test.ts": 100,
     "packages/orchestrator-runner/src/scenarios/chat-session.test.ts": 643,
     "packages/orchestrator-runner/src/scenarios/scenario-explorer.test.ts": 855,
-    "packages/orchestrator-runner/src/semantic-tools/paperclip-semantic-tools.test.ts": 838,
+    "packages/orchestrator-runner/src/semantic-tools/orchestrator-semantic-tools.test.ts": 838,
     "packages/orchestrator-runner/src/semantic-tools/runner-authorized-tools.test.ts": 100,
     "packages/orchestrator-runner/src/semantic-tools/semantic-tools.test.ts": 1386,
     "packages/orchestrator-runner/src/standalone/standalone-demo.test.ts": 100,

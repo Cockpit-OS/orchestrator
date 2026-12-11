@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paperclipRunnerTransitionConfig } from "./paperclip-runner-permissions.js";
+import { paperclipRunnerTransitionConfig } from "./orchestrator-runner-permissions.js";
 import { normalizePaperclipRunnerAdapterConfig } from "./server-utils.js";
 
 const normalize = (config: Record<string, unknown>) => normalizePaperclipRunnerAdapterConfig("paperclip_runner", config);

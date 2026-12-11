@@ -1,4 +1,4 @@
-# Paperclip integration
+# Orchestrator integration
 
 This reference adapts the standalone workflow to this repository. Read root
 and scoped `AGENTS.md` and their required product/development documents. Resolve
@@ -53,7 +53,7 @@ Resource exhaustion must not be interpreted as a tested product failure or a
 passing control. Coordinate heavy runs and clean up only owned resources.
 
 Follow existing branch/worktree conventions and protect unrelated working-tree
-edits. Keep audit plans, decisions, and validation evidence in the Paperclip
+edits. Keep audit plans, decisions, and validation evidence in the Orchestrator
 execution issue and a concise PR description. Do not add repository audit
 documents or `doc/plans/` receipts. Documentation changes require an explicit
 human request. When requested artifacts are deliverables, follow the issue's

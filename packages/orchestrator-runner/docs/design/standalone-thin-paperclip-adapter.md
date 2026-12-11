@@ -1,6 +1,6 @@
-# Standalone Thin Paperclip Adapter Boundary
+# Standalone Thin Orchestrator Adapter Boundary
 
-> **Scope correction — 2026-08-09:** The board superseded real Paperclip
+> **Scope correction — 2026-08-09:** The board superseded real Orchestrator
 > installation and live-instance execution for the current checkpoint. Active
 > Standalone work is limited to the standalone demo runner and demo page under
 > `packages/paperclip-runner/`. Product/server/database sections below are
@@ -8,12 +8,12 @@
 
 Status: design approved; remediation 8 documentation reconciliation complete; final CTO gate pending
 Date: 2026-08-09
-Decision scope: the first feature-flagged Paperclip native run, including the
+Decision scope: the first feature-flagged Orchestrator native run, including the
 normative native finalizer and server-owned Section 18 status arbitration
 
 ## Decision
 
-Paperclip will integrate the native runner through two public package ports:
+Orchestrator will integrate the native runner through two public package ports:
 
 - `NativeSessionBackend` owns a normalized native session and hides the
   package's concrete `HarnessDriver` and Codex implementation.
@@ -21,10 +21,10 @@ Paperclip will integrate the native runner through two public package ports:
   package and exposes durable acknowledgement and replay cursors.
 
 The two ports are complementary, not two core implementations. The runner
-package supplies the `NativeSessionBackend` implementation; Paperclip supplies
+package supplies the `NativeSessionBackend` implementation; Orchestrator supplies
 the server-bound `ControlPlanePort` implementation. The core adapter only
 composes those public contracts and translates the final result into existing
-Paperclip types. It does not implement a native backend or contain runner
+Orchestrator types. It does not implement a native backend or contain runner
 behavior.
 
 The dependency direction is one way:
@@ -38,8 +38,8 @@ server heartbeat orchestration
 ```
 
 `packages/paperclip-runner/` never imports `server/`, `packages/db/`,
-`packages/shared/`, or a Paperclip service. The server may import the public
-package. The core seam may translate company-scoped Paperclip records into the
+`packages/shared/`, or an Orchestrator service. The server may import the public
+package. The core seam may translate company-scoped Orchestrator records into the
 public input types, persist protocol records, and convert one terminal native
 result into the existing `AdapterExecutionResult`. It must not contain driver,
 provider, reducer, outbox, reconnect, or process-supervision logic.
@@ -56,7 +56,7 @@ The original `ControlPlanePort` and `NativeRunEvent` sketch proves the Conforman
 lifecycle, while the accepted Replay-5 path uses `PrpEvent`,
 `PrpStructuredRunResult`, durable source sequences, and replay. Before the real
 adapter is added, the package contract must be reconciled without importing
-Paperclip types:
+Orchestrator types:
 
 ```ts
 interface ControlPlanePort {
@@ -87,7 +87,7 @@ inside the package; no production adapter may invent a second event type.
 
 `NativeSessionBackend` remains the control-plane-facing session contract. A
 package-local backend adapts `HarnessDriver`/`HarnessSession` into it, including
-the accepted semantic result stored in the harness snapshot. Paperclip core
+the accepted semantic result stored in the harness snapshot. Orchestrator core
 must not construct `CodexAppServerDriver` or inspect provider notifications.
 
 ## Core branch point
@@ -107,7 +107,7 @@ const adapterResult = mode.kind === "native"
   : await adapter.execute(existingLegacyExecutionContext);
 ```
 
-Everything before the branch remains Paperclip-owned preparation. Shared
+Everything before the branch remains Orchestrator-owned preparation. Shared
 cleanup after either branch still owns usage/cost accounting, session and agent
 state, audit/live events, environment lease release, runtime service release,
 and scratch cleanup. Native mode replaces only the legacy terminal heuristic:
@@ -315,7 +315,7 @@ The runner, package driver, and model/harness never receive:
 - the local agent JWT, `PAPERCLIP_API_KEY`, a board session, or a board API key;
 - managed MCP gateway credentials, runner-lease/bootstrap credentials, or
   credential-broker secret material;
-- rendered Paperclip wake text, Paperclip skill instructions, the Paperclip API
+- rendered Orchestrator wake text, Orchestrator skill instructions, the Orchestrator API
   manual, or run-scoped skill material;
 - raw `process.env`, agent/project/routine env maps, `runtimeConfig.env`, or the
   legacy adapter's generic execution context;
@@ -389,7 +389,7 @@ superseding assessment instead of overwriting organizational authority.
 
 ## Existing lifecycle mapping
 
-| Paperclip concern | Standalone mapping | Owner |
+| Orchestrator concern | Standalone mapping | Owner |
 |---|---|---|
 | Checkout and issue execution lock | Unchanged; resolved before native selection | Existing issue/heartbeat services |
 | Budget and pause gate | Unchanged pre-dispatch check | Existing budget/invokability services |
@@ -500,7 +500,7 @@ The package exports one table-driven `ControlPlanePort` conformance suite. It
 runs unchanged against:
 
 1. `MockControlPlaneAdapter`, with deterministic in-memory storage; and
-2. `PaperclipControlPlanePort`, with a real test database, heartbeat run, issue,
+2. `OrchestratorControlPlanePort`, with a real test database, heartbeat run, issue,
    agent, and company binding.
 
 Both adapters produce a normalized snapshot containing canonical PRP events,
@@ -578,7 +578,7 @@ Required shared cases:
 4. Replace every heartbeat event writer with the shared per-run transactional
    allocator, backfill `next_event_seq`, add unique `(run_id, seq)`, and prove
    concurrent lifecycle/cancel/native/log appends.
-5. Implement the server-bound `PaperclipControlPlanePort` with constructor
+5. Implement the server-bound `OrchestratorControlPlanePort` with constructor
    binding, canonical-byte deduplication, commit-before-ACK replay, and terminal
    result idempotency.
 6. Add the default-off instance flag, parse the per-agent profile, materialize
@@ -620,7 +620,7 @@ packages/paperclip-runner/src/backends/harness-driver-backend.ts              (n
 packages/paperclip-runner/src/backends/harness-driver-backend.test.ts         (new)
 packages/paperclip-runner/src/conformance/control-plane-port.ts               (new)
 packages/paperclip-runner/src/conformance/control-plane-port.test.ts          (new)
-packages/paperclip-runner/src/cli/paperclip-adapter.ts                            (new)
+packages/paperclip-runner/src/cli/orchestrator-adapter.ts                            (new)
 packages/paperclip-runner/protocol/fixtures/standalone/*                         (new)
 packages/paperclip-runner/docs/standalone-thin-paperclip-adapter.md              (new)
 packages/paperclip-runner/docs/tutorials/standalone-thin-paperclip-adapter.md
@@ -630,7 +630,7 @@ packages/paperclip-runner/docs/architecture.md
 packages/paperclip-runner/.paperclip-local/log.md
 ```
 
-### Paperclip storage, adapter, finalizer, and read seam
+### Orchestrator storage, adapter, finalizer, and read seam
 
 ```text
 server/package.json
@@ -657,7 +657,7 @@ server/src/services/instance-settings.ts
 server/src/services/heartbeat-run-events.ts                              (new)
 server/src/services/native-runtime/runtime-mode.ts                       (new)
 server/src/services/native-runtime/native-execution-input.ts             (new)
-server/src/services/native-runtime/paperclip-control-plane-port.ts        (new)
+server/src/services/native-runtime/orchestrator-control-plane-port.ts        (new)
 server/src/services/native-runtime/native-session-runtime.ts              (new)
 server/src/services/native-runtime/completion-contracts.ts                (new)
 server/src/services/native-runtime/native-result-ingestion.ts             (new)
@@ -714,7 +714,7 @@ packages/shared/src/validators/index.ts
 server/src/services/native-runtime/native-session-executor.ts
 server/src/services/native-runtime/native-session-executor.test.ts
 server/src/services/native-runtime/evidence-classifier.test.ts
-server/src/services/native-runtime/paperclip-control-plane-port.test.ts
+server/src/services/native-runtime/orchestrator-control-plane-port.test.ts
 server/src/services/native-runtime/status-arbiter.test.ts
 server/src/services/recovery/service.ts
 packages/paperclip-runner/docs/design/standalone-thin-paperclip-adapter.md
@@ -871,7 +871,7 @@ Accepted native attention now enters through the runtime finalization call
 graph, not through a corpus-owned call to `routeNativeAttention`:
 
 ```text
-PaperclipControlPlanePort.completeRun
+OrchestratorControlPlanePort.completeRun
   -> native_run_results (accepted immutable package result)
   -> finalizeNativeRun
   -> routePersistedNativeResultAttention
@@ -889,7 +889,7 @@ into an immutable decision, recovery action, failed native finalization, and
 activity receipt. The corpus mutates the accepted result row and calls
 `finalizeNativeRun`, which owns the persisted-result ingress. The database
 integration test starts one layer earlier at
-`PaperclipControlPlanePort.completeRun` and then calls the same production
+`OrchestratorControlPlanePort.completeRun` and then calls the same production
 finalizer. `routePersistedNativeResultAttention` and `routeNativeAttention`
 remain internal helpers and are no longer accepted as the operational proof.
 
@@ -1012,8 +1012,8 @@ server/src/services/native-runtime/native-run-finalizer.ts
 server/src/services/native-runtime/native-session-executor.test.ts
 server/src/services/native-runtime/native-session-executor.ts
 server/src/services/native-runtime/native-workspace-finalizer.ts
-server/src/services/native-runtime/paperclip-control-plane-port.test.ts
-server/src/services/native-runtime/paperclip-control-plane-port.ts
+server/src/services/native-runtime/orchestrator-control-plane-port.test.ts
+server/src/services/native-runtime/orchestrator-control-plane-port.ts
 server/src/services/native-runtime/runtime-mode.test.ts
 server/src/services/native-runtime/runtime-mode.ts
 server/src/services/native-runtime/status-arbiter.test.ts
@@ -1041,7 +1041,7 @@ pnpm --filter @paperclipai/paperclip-runner trace:standalone -- \
   --target mock --scenario happy-path
 ```
 
-First real Paperclip tracer and inspection (against an isolated local dev
+First real Orchestrator tracer and inspection (against an isolated local dev
 instance with the five `PAPERCLIP_*` identifiers/auth variables already set):
 
 ```sh
@@ -1065,7 +1065,7 @@ pnpm --filter @paperclipai/server exec vitest run \
   src/__tests__/heartbeat-native-runner-cancellation.test.ts \
   src/__tests__/heartbeat-run-event-sequencing.test.ts \
   src/__tests__/native-runner-input-boundary.test.ts \
-  src/services/native-runtime/paperclip-control-plane-port.test.ts \
+  src/services/native-runtime/orchestrator-control-plane-port.test.ts \
   src/services/native-runtime/evidence-classifier.test.ts \
   src/__tests__/native-status-arbiter-corpus.test.ts \
   src/__tests__/native-finalization-recovery.test.ts \

@@ -1,6 +1,6 @@
 # Gmail connection
 
-Paperclip connects to Google's hosted Gmail MCP server at
+Orchestrator connects to Google's hosted Gmail MCP server at
 `https://gmailmcp.googleapis.com/mcp/v1`. Gmail authorization is separate from
 Google sign-in:
 
@@ -9,9 +9,9 @@ Google sign-in:
 - Gmail authorization lets that user's agents search and read mail and create
   drafts. It requests only `gmail.readonly` and `gmail.compose`.
 
-Do not add Gmail scopes to the Google sign-in client. The existing Paperclip
+Do not add Gmail scopes to the Google sign-in client. The existing Orchestrator
 Cloud application at `my.paperclip.app` hosts the public Gmail OAuth callback;
-Paperclip ID remains identity-only. The originating Paperclip instance remains
+Paperclip ID remains identity-only. The originating Orchestrator instance remains
 the durable owner of the encrypted access and refresh tokens.
 
 > Google Workspace MCP is a Developer Preview. Enroll the required Workspace
@@ -29,12 +29,12 @@ Use a separate Google Cloud project and OAuth web client for each environment:
 | Production | `paperclip-gmail-prod` | `Paperclip Gmail Connection Production` | `https://my.paperclip.app/v1/connector/oauth/google/callback` |
 
 Replace the development port if the local Paperclip Cloud application uses another
-port. Do not register Tailscale, customer, or other self-hosted Paperclip
+port. Do not register Tailscale, customer, or other self-hosted Orchestrator
 instance URLs with Google. The browser always returns to Paperclip Cloud first;
 Cloud then sends an opaque, one-time claim identifier to the exact
 originating instance URL that was enrolled before the flow began.
 
-Keeping projects separate is a Paperclip release policy. It prevents a
+Keeping projects separate is an Orchestrator release policy. It prevents a
 development credential or consent-screen change from affecting production and
 keeps restricted-scope Gmail verification independent of Google sign-in.
 
@@ -42,7 +42,7 @@ keeps restricted-scope Gmail verification independent of Google sign-in.
 
 Repeat this procedure in development, staging, and production. Complete and
 test development first, then staging. Do not enable production authorization
-until Google verification and Paperclip Security review are complete.
+until Google verification and Orchestrator Security review are complete.
 
 ### 1. Create the project
 
@@ -79,16 +79,16 @@ Open **Google Auth Platform → Branding**. Set:
 
 - App name: `Paperclip`
 - User support email: a monitored support address
-- Logo: the approved Paperclip logo
-- Homepage: the public Paperclip product page
+- Logo: the approved Orchestrator logo
+- Homepage: the public Orchestrator product page
 - Privacy policy: the public policy that describes Gmail data handling
-- Terms of service: the public Paperclip terms
+- Terms of service: the public Orchestrator terms
 - Authorized domain: `paperclip.app`
 - Developer contact: a monitored security or engineering group
 
 The homepage, privacy policy, and terms must be live on the verified domain
 before production verification. The privacy policy must explain that the
-originating Paperclip instance stores Gmail credentials and that Paperclip Cloud
+originating Orchestrator instance stores Gmail credentials and that Paperclip Cloud
 performs bounded OAuth exchange, refresh, and provider-supported revocation
 without durable plaintext token storage.
 
@@ -141,8 +141,8 @@ deployment variables that receive them.
 ### 7. Configure the Paperclip Cloud broker deployment
 
 Set these on the existing Paperclip Cloud application that owns the redirect URI above. This is
-the broker half of the configuration; the originating Paperclip instance is
-configured separately under [Configure each originating Paperclip
+the broker half of the configuration; the originating Orchestrator instance is
+configured separately under [Configure each originating Orchestrator
 instance](#configure-each-originating-paperclip-instance).
 
 | Variable | Development | Staging | Production |
@@ -190,7 +190,7 @@ scope set with the two required scopes. If either is missing, leave that
 personal connection grant inactive and let the user retry deliberately.
 
 No access token, refresh token, Google authorization code, client secret, or
-token fragment may appear in a browser URL. The browser return from Paperclip
+token fragment may appear in a browser URL. The browser return from Orchestrator
 Cloud to the originating instance contains only an opaque one-time claim id and
 the instance's local state.
 
@@ -247,17 +247,17 @@ deletes the ciphertext on expiry and excludes it from long-term backups. Refresh
 and supported revoke operations handle plaintext only in memory for one bounded
 request.
 
-Removing one managed Google profile revokes only the local Paperclip grant.
-Paperclip does not call Google's token revocation endpoint for that action.
+Removing one managed Google profile revokes only the local Orchestrator grant.
+Orchestrator does not call Google's token revocation endpoint for that action.
 Google treats revocation as client-wide for the user, so a provider-side revoke
 could also invalidate the user's other managed Gmail, Drive, and Calendar
 profiles. A future provider-level disconnect must present that all-profiles
 effect explicitly.
 
-### Configure each originating Paperclip instance
+### Configure each originating Orchestrator instance
 
 Generate the two long-lived instance keys once. PEM-encoded PKCS#8 keys work
-directly with Paperclip:
+directly with Orchestrator:
 
 ```sh
 openssl genpkey -algorithm ED25519 -out paperclip-cloud-signing.pem
@@ -268,7 +268,7 @@ openssl pkey -in paperclip-cloud-sealing.pem -pubout -out paperclip-cloud-sealin
 
 Keep both private files in the instance secret manager. Enroll only the public
 files with Paperclip Cloud, together with the instance id, the matching environment,
-and every exact browser return origin. Then configure the originating Paperclip
+and every exact browser return origin. Then configure the originating Orchestrator
 deployment:
 
 | Variable | Development | Staging | Production |
@@ -290,14 +290,14 @@ the Apps enrollment action instead of running the OpenSSL commands manually;
 it generates the keys and writes them to the ignored instance secret directory
 with owner-only permissions.
 
-`PAPERCLIP_ID_CONNECTOR_*` values are not aliases for this protocol. Paperclip
+`PAPERCLIP_ID_CONNECTOR_*` values are not aliases for this protocol. Orchestrator
 ID used different endpoints, signing metadata, envelope purposes, and Google
 client credentials. An instance with only those legacy values fails with
 `CONNECTOR_MIGRATION_REQUIRED`. Enroll it with Paperclip Cloud and reconnect
 each legacy Google grant. Cloud-hosted fleets must deliver the new enrollment
 keys before they deploy a binary that enables the Cloud connector.
 
-## Paperclip access defaults
+## Orchestrator access defaults
 
 Gmail uses the same credential ownership choice as the rest of the Apps setup:
 
@@ -363,7 +363,7 @@ seven-day testing-token expiry.
 ### Production
 
 1. Complete Developer Preview enrollment, restricted-scope verification, any
-   required security assessment, and Paperclip Security review.
+   required security assessment, and Orchestrator Security review.
 2. Configure only the production project credentials in production secrets.
 3. Start with an internal allowlist and read tools.
 4. Enable Ask-first draft and label tools only after production telemetry is
@@ -386,7 +386,7 @@ seven-day testing-token expiry.
 | The managed method is unavailable | Confirm the exact profile is in `CLOUD_HARNESS_CONNECTOR_GOOGLE_ENABLED_PROFILES` and its client id and secret reference are configured. |
 | Login starts asking for Gmail | Stop the rollout. The login and Gmail clients or route namespaces have been mixed. |
 | Connector is unavailable | Keep the grant in `needs_reauthorization` or an actionable unavailable state. Never use a login token or another environment's client. |
-| Refresh reports `reason=PROVIDER_REAUTHORIZATION_REQUIRED` | The provider revoked, expired, or already rotated the grant, or the grant no longer matches the profile. Paperclip marks it `needs_reauthorization`; the user reconnects. `reason=PROVIDER_OPERATION_FAILED` is a provider or Cloud outage; retry later. |
+| Refresh reports `reason=PROVIDER_REAUTHORIZATION_REQUIRED` | The provider revoked, expired, or already rotated the grant, or the grant no longer matches the profile. Orchestrator marks it `needs_reauthorization`; the user reconnects. `reason=PROVIDER_OPERATION_FAILED` is a provider or Cloud outage; retry later. |
 
 ## References
 

@@ -1076,7 +1076,7 @@ export async function buildPaperclipRuntimeMcpServers(input: {
       const created = await access.createProfile(input.agent.companyId, {
         profileKey,
         name: `Native ${input.agent.id.slice(0, 8)} ${assignmentDigest.slice(0, 12)}`,
-        description: "Immutable Paperclip Runner MCP assignment profile.",
+        description: "Immutable Orchestrator Runner MCP assignment profile.",
         status: "active",
         defaultAction: "deny",
         metadata: {
@@ -1158,7 +1158,7 @@ export async function buildPaperclipRuntimeMcpServers(input: {
         body: {
           name: `Native ${input.agent.name} ${assignmentDigest.slice(0, 8)}`,
           slug,
-          description: "Run-scoped Paperclip Runner MCP gateway.",
+          description: "Run-scoped Orchestrator Runner MCP gateway.",
           profileId: profile!.id,
           defaultProfileMode: "gateway_only",
           agentId: input.agent.id,

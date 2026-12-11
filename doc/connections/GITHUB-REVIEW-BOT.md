@@ -1,7 +1,7 @@
 # GitHub chat and review bots
 
-A GitHub bot belongs to one Paperclip agent. GitHub issues, pull requests, and
-review threads enter ordinary Paperclip tasks; the agent's runs, permissions,
+A GitHub bot belongs to one Orchestrator agent. GitHub issues, pull requests, and
+review threads enter ordinary Orchestrator tasks; the agent's runs, permissions,
 budget, and activity remain visible there. The Reviews page is a projection of
 assessments attached to those tasks, not a separate execution system.
 
@@ -22,22 +22,22 @@ the GitHub Code Review Bot connector. This default-off setting is independent of
    saves the low-trust preset; it does not configure a sandbox or task boundary.
 2. Choose **My account** or **An organization**. Enter the organization when
    needed and review the App name suggested from your agent. Click
-   **Continue to GitHub**. Paperclip fills permissions, events, and callbacks.
+   **Continue to GitHub**. Orchestrator fills permissions, events, and callbacks.
 3. Confirm creation on GitHub, then select repositories and approve installation.
-   Paperclip stores the credentials securely and imports the initial selection,
+   Orchestrator stores the credentials securely and imports the initial selection,
    including an explicit All repositories choice. Organization policies may
    require administrator approval; resume the same draft when it is granted.
-4. Paperclip reuses your verified GitHub identity when available. Otherwise,
+4. Orchestrator reuses your verified GitHub identity when available. Otherwise,
    authorize the dedicated App and confirm the observed account once. Bot work
    uses installation credentials, never your personal GitHub token.
-5. Connection verification and completion happen automatically. Paperclip opens
+5. Connection verification and completion happen automatically. Orchestrator opens
    the bot's Settings with a connected confirmation modal showing the actual App
    identity, enabled repository count, and a copyable optional review mention.
    Dismiss it with **Done**, the close button, or Escape to stay in Settings.
    Runtime and isolation readiness remain separate prerequisites.
 
 Installation may return before GitHub's separately delivered signed webhook
-ping. Paperclip keeps the same draft and credentials, shows a waiting state,
+ping. Orchestrator keeps the same draft and credentials, shows a waiting state,
 and continues automatically after authenticating the ping. Refreshing or
 resuming that draft must not create another App or bypass signature verification.
 While this Cloud setup screen is waiting, its authenticated advance request also
@@ -56,7 +56,7 @@ prompts live in Settings.
 
 The App belongs to the selected account or organization and uses its own bot
 identity. The editable App name determines GitHub's slug and `@mention`; there
-is no separate editable bot username. Paperclip shows and copies the verified
+is no separate editable bot username. Orchestrator shows and copies the verified
 mention in the connected bot's header. Type `@app-slug`, without the `[bot]`
 suffix shown on GitHub's API author records.
 
@@ -110,7 +110,7 @@ selected environment.
   summary, commit, findings, coverage, and task/run/publication links. Each review
   has its own URL. A previous passing result does not stand in for a pending review
   of a newer commit.
-- **Conversations:** follow the task title to Paperclip or the repository/thread
+- **Conversations:** follow the task title to Orchestrator or the repository/thread
   label to GitHub.
 
 Settings and Access share unsaved edits while you switch connection tabs. Save
@@ -148,7 +148,7 @@ contributor switch controls whether sponsored guests may start automatic work;
 there are no per-person automatic-run switches in Access. Legacy saved
 `automaticReviews` values are ignored.
 
-Automatic tasks use the configured responsible Paperclip member for accountability,
+Automatic tasks use the configured responsible Orchestrator member for accountability,
 not that member's personal GitHub credentials. A member named **Board** in a local
 test drive is still the responsible user, not a separate GitHub actor. The PR author and
 webhook sender are recorded independently. Follow-ups preserve task ownership
@@ -196,7 +196,7 @@ The execution records the configuration revision and event context used.
 ## Assessments, checks, and formal reviews
 
 The agent reads through task-bound bot tools, explicitly begins an assessment,
-and submits the reviewed commit, findings, rationale, and coverage. Paperclip
+and submits the reviewed commit, findings, rationale, and coverage. Orchestrator
 validates the result and computes the **Paperclip Review** check. The default
 threshold is 5/5; choose 1–5 or report-only as needed.
 
@@ -211,7 +211,7 @@ the summary. An empty category list permits no structured findings.
 
 `submit_review.summary` contains the review body: the change, findings, and
 verdict. `rationale` adds evidence for the score and remaining risk without
-repeating the summary. Paperclip renders the bot-name/score heading and the
+repeating the summary. Orchestrator renders the bot-name/score heading and the
 reviewed-commit, coverage, and task/run footer from the structured fields. Agents
 must not copy these generated sections from an earlier published comment into
 either text field. This contract is included in new bots' tool schemas and in
@@ -238,7 +238,7 @@ duplicate inline comments on repeated reviews.
 See [Publication recovery](#publication-recovery) for deadlines, retries, and
 lost-response receipt recovery.
 
-The check's **Details** link opens its Paperclip task on the current instance
+The check's **Details** link opens its Orchestrator task on the current instance
 hostname, or the connector's Reviews page when no task has been created yet.
 
 Formal **APPROVE** and **REQUEST_CHANGES** are separate governed tools, each off
@@ -252,7 +252,7 @@ review decisions opt-in. The controls include contextual tooltips.
 
 To enforce the rating at merge time, configure GitHub branch protection or a
 ruleset to require **Paperclip Review**, selecting this bot App as the source
-where supported. Paperclip does not change repository rules. GitHub account and
+where supported. Orchestrator does not change repository rules. GitHub account and
 repository plan restrictions may limit required-check enforcement. If automatic
 execution is disallowed, a gated head requests an authorized manual review.
 

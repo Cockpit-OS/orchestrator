@@ -1,6 +1,6 @@
-# Capability Paperclip-style issue-thread UI
+# Capability Orchestrator-style issue-thread UI
 
-Capability renders the mock Paperclip issue as a native issue thread. A board user
+Capability renders the mock Orchestrator issue as a native issue thread. A board user
 reads the thread, answers typed interactions inline, and inspects the evidence
 behind every mock mutation. The implementation follows the binding
 [Capability issue-thread UX contract](design/capability-issue-thread-ux-contract.md).
@@ -38,7 +38,7 @@ thread, so the card only leaves `submitting` on server acknowledgement.
 
 No provider, runner, or control-plane credential reaches the page. Redacted
 fields render as `••• redacted` with the redaction rule name, mock issues use
-the reserved `MCK-` prefix, and no real Paperclip URL is ever rendered.
+the reserved `MCK-` prefix, and no real Orchestrator URL is ever rendered.
 
 ## What the browser is allowed to see
 

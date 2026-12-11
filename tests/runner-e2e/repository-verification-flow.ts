@@ -8,6 +8,7 @@ import { pollUntil, type RunnerApi } from "./api.js";
 import { createTaskThroughUi } from "./user-actions.js";
 import { convertRepositoryProofAgent } from "./repository-conversion-setup.js";
 import { readRegisteredArtifacts } from "./registered-artifact.js";
+import { readStockInstructionVariant } from "./stock-harness-instruction-variant.mjs";
 import { gradeRepositoryProof, repositoryConfigurationDigest, repositoryProofFiles, type RepositoryProofObservation } from "./repository-verification.js";
 import type { LiveFixtureValues } from "./live-fixtures.js";
 import type { MatrixExecution } from "./types.js";
@@ -37,7 +38,9 @@ export async function runRepositoryVerificationFlow(input: {
     const files = await Promise.all([...bundle.files].sort((a, b) => a.path.localeCompare(b.path)).map(async file => ({
       path: file.path, content: (await api.get<{ content: string }>(`/api/agents/${fixtures.agent.id}/instructions-bundle/file?path=${encodeURIComponent(file.path)}`)).content,
     })));
-    if (bundle.entryFile !== "AGENTS.md" || files.length !== 1 || files[0]?.content !== "You are an agent in a Paperclip company.\n")
+    const instructionVariant = readStockInstructionVariant();
+    if (instructionVariant.variant !== "reduced" || bundle.entryFile !== "AGENTS.md" ||
+      files.length !== 1 || files[0]?.content !== instructionVariant.content)
       throw new Error("Repository proof requires the shipped default hire instructions, without a fixture manual");
     return createHash("sha256").update(JSON.stringify({ entryFile: bundle.entryFile, files })).digest("hex");
   }

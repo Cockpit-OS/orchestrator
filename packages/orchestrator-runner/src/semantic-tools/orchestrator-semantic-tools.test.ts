@@ -3,7 +3,7 @@ import { createCapabilityProviderNeutralBinding } from "./provider-neutral.js";
 import { createSkillAction } from "../protocol-actions/create-skill.js";
 
 import type { PaperclipSemanticActionBinding } from "./types.js";
-import { PaperclipSemanticDispatcher } from "./paperclip-dispatcher.js";
+import { PaperclipSemanticDispatcher } from "./orchestrator-dispatcher.js";
 import type {
   PaperclipSemanticIdempotencyClaim,
   PaperclipSemanticIdempotencyStore,

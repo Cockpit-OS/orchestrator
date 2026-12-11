@@ -680,7 +680,7 @@ fn fails_closed_before_returning_a_malformed_reserved_result() {
         .unwrap_err()
         .to_string();
     assert!(
-        error.contains("failed the Paperclip result schema"),
+        error.contains("failed the Cockpit Orchestrator result schema"),
         "{error}"
     );
     assert!(session.shutdown("already closed").is_ok());

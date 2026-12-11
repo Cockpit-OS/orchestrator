@@ -82,7 +82,7 @@ and tokens out of pasted logs; use the existing authenticated test client when a
 protected operation must be inspected.
 
 ChatGPT's historical client metadata preferred `private_key_jwt` while also
-advertising `none`. Paperclip originally rejected it instead of negotiating its
+advertising `none`. Orchestrator originally rejected it instead of negotiating its
 supported public-client method with PKCE. Inspect the complete advertised methods;
 do not disable authentication or exact redirect/resource validation to work around
 a preference mismatch. Keep S256 PKCE and current registration checks.
@@ -207,7 +207,7 @@ After the final task, inspect leases and actual provider resources. Expired leas
 status alone is weaker than a successful sandbox deletion receipt. Preserve a
 requested review instance with access and resumption information; release owned
 disposable compute. For an authorized reset, account for provider account link,
-Paperclip binding/grant, event subscription/automation, and cached configuration.
+Orchestrator binding/grant, event subscription/automation, and cached configuration.
 Disconnecting one layer can leave an enabled provider automation behind.
 
 Report qualified, review-ready, merged, deployed, and canary-verified separately.

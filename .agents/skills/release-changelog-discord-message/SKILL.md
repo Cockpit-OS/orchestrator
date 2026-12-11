@@ -1,14 +1,14 @@
 ---
 name: release-changelog-discord-message
 description: >
-  Write the Discord announcement for a stable Paperclip release from the release
+  Write the Discord announcement for a stable Orchestrator release from the release
   changelog. Use when a release issue needs a copy-pasteable dotta-voice Discord
   post or refreshed discord_announcement document.
 ---
 
 # Release Discord Announcement Skill
 
-Write the Discord release announcement for the **stable** Paperclip release.
+Write the Discord release announcement for the **stable** Orchestrator release.
 
 This is the companion to `.agents/skills/release-changelog/SKILL.md`. That skill
 writes the changelog — during the beta soak it lives at
@@ -27,7 +27,7 @@ a single copy-pasteable Discord block, in dotta's voice, and posts it as the
 The Discord announcement is **not** the changelog. The changelog is exhaustive;
 the announcement is opinionated, in-voice, and built around the same handful of
 shipped highlights plus a real "what's next" + "what's on my mind" pulled from
-current Paperclip work — not invented.
+current Orchestrator work — not invented.
 
 ## When to use
 
@@ -144,8 +144,8 @@ Notes on the template:
 These are extracted from how dotta has written the last several announcements.
 Mimic this register; do not invent a "professional" tone.
 
-- **First person, conversational.** "I want to meet companies using Paperclip",
-  "what's on my mind", "if that's you let me know". Not "Paperclip is excited
+- **First person, conversational.** "I want to meet companies using Orchestrator",
+  "what's on my mind", "if that's you let me know". Not "Orchestrator is excited
   to announce".
 - **ALL CAPS for excitement and asks**, especially in the opener, the section
   headers, the "WHAT I NEED FROM YOU" section, and the closing tagline. Do not
@@ -168,7 +168,7 @@ Mimic this register; do not invent a "professional" tone.
   this release, and does not headline twice for follow-through work.
 - **"What's on my mind"** is dotta's personal/strategic thinking — docs gaps,
   philosophical positioning ("we're the human control plane for ai labor"),
-  invitations ("if you've ever wanted to write about how you use Paperclip,
+  invitations ("if you've ever wanted to write about how you use Orchestrator,
   hit me up"). Pull real tensions from recent issues/comments; do not invent.
 - **Press section** is optional. Only include it if there is real press in the
   release window (a tweet, a podcast, a talk, a star milestone). No press →
@@ -183,7 +183,7 @@ Mimic this register; do not invent a "professional" tone.
   variant unless dotta tells you otherwise. Recent variants:
   - "PAPERCLIP IS THE AI ORCHESTRATOR FOR HUMANS TO ACCOMPLISH 100x MORE WORK"
   - "PAPERCLIP WILL BE THE DEFAULT AGENT-MANAGEMENT TOOL FOR EVERY COMPANY"
-  - "Paperclip will be _the_ control plane for AI agents in **every** company."
+  - "Orchestrator will be _the_ control plane for AI agents in **every** company."
 - **Closing tagline** is always `ITS TIME TO CLIP :paperclip: :paperclip:
   :paperclip:`. Keep it.
 

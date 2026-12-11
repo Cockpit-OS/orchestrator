@@ -8,7 +8,7 @@ import { eq } from "drizzle-orm";
 import { agents, companies, companySkills, companySkillVersions, companySkillSources, heartbeatRuns, issues } from "@cockpit-orchestrator/db";
 import { startRecoveryPostgres } from "../../__tests__/helpers/recovery-postgres.js";
 import { createDb } from "@cockpit-orchestrator/db";
-import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "./orchestrator-runner-tool-authority.js";
 import { skillPackagePaths, skillPackageStore } from "../skill-package-store.js";
 import { withSkillVersionCacheLock } from "../skill-version-cache.js";
 import { getStorageService } from "../../storage/index.js";
@@ -38,7 +38,7 @@ describe("native company skill discovery", () => {
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, nativeIssueId: issueId, status: "running", runtimeMode: "native", invocationSource: "assignment", triggerDetail: "system", contextSnapshot: { issueId, skillVersions: {} } });
     await db.update(issues).set({ executionRunId: runId }).where(eq(issues.id, issueId));
     const binding = { companyId, agentId, issueId, runId, apiToolsEnabled: false };
-    const authority = new PaperclipRunnerToolAuthority(db, binding);
+    const authority = new OrchestratorRunnerToolAuthority(db, binding);
     const call = (tool: string, args: Record<string, unknown> = {}) => authority.execute({ tool, callId: randomUUID(), arguments: args });
     return { ...binding, authority, call };
   }
@@ -277,11 +277,11 @@ describe("native company skill discovery", () => {
   it("preserves the closed Muse, skill-test and completion-review profiles", async () => {
     const f = await fixture();
     for (const extra of [{ museRuntime: true }, { workMode: "skill_test" as const }, { nativeReview: {} as any }]) {
-      const names = new PaperclipRunnerToolAuthority(db, { ...f, ...extra }).definitions().map(t => t.name);
+      const names = new OrchestratorRunnerToolAuthority(db, { ...f, ...extra }).definitions().map(t => t.name);
       expect(names).not.toContain("search_skills"); expect(names).not.toContain("load_skill");
     }
     for (const workMode of ["ask", "planning"] as const) {
-      expect(new PaperclipRunnerToolAuthority(db, { ...f, workMode }).definitions().map(t => t.name)).toEqual(expect.arrayContaining(["search_skills", "load_skill"]));
+      expect(new OrchestratorRunnerToolAuthority(db, { ...f, workMode }).definitions().map(t => t.name)).toEqual(expect.arrayContaining(["search_skills", "load_skill"]));
     }
   });
 });

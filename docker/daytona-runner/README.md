@@ -1,4 +1,4 @@
-# Paperclip Daytona runner image
+# Orchestrator Daytona runner image
 
 Ordinary provider packs now include pinned Cursor assets for Linux x64; no
 `--candidate-providers=cursor` flag is needed. Cursor admission is enabled after
@@ -88,11 +88,11 @@ same content tag.
 `PAPERCLIP_RUNNER_SOURCE_REVISION` remains the full Git SHA that built the first
 published copy and is retained as provenance rather than cache identity.
 
-## Use in Paperclip
+## Use in Orchestrator
 
 Publish the image to a registry Daytona can pull, or use the environment
 editor's **Configure image** flow to produce a Daytona snapshot. Set the
-environment image to that immutable tag or snapshot. Paperclip probes the
+environment image to that immutable tag or snapshot. Orchestrator probes the
 sandbox user's `PATH` for `paperclip-runnerd` and `codex` and checks
 `/opt/paperclip-runner/provider-pack` for OpenCode and ACPX. It uses the pack
 when its selected provider interface and platform are compatible. App source
@@ -132,7 +132,7 @@ Do not promote `paperclip-runner-e2e-20260826-v2` for OpenCode or ACPX. Build a
 new immutable image or snapshot from a clean committed revision and pass that
 full Git SHA as `PAPERCLIP_RUNNER_SOURCE_REVISION`.
 
-Do not bake provider credentials, Paperclip bootstrap tickets, or Daytona
+Do not bake provider credentials, Orchestrator bootstrap tickets, or Daytona
 preview tokens into this image. They remain per-run secret material.
 
 The provider-pack build pins the official Linux x64 Node 24.21.0 image by

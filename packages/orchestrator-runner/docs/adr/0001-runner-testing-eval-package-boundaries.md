@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-11
-- Decision owners: Paperclip App
+- Decision owners: Orchestrator App
 
 ## Context
 
@@ -22,11 +22,11 @@ Ownership is:
 
 | Owner | Stable responsibility |
 |---|---|
-| Paperclip App | PRP schemas and fixtures, canonical semantic catalog and dispatcher, runnerd/client interfaces, `ControlPlanePort`, the production binding, deterministic mock, and mock/real parity fixtures |
+| Orchestrator App | PRP schemas and fixtures, canonical semantic catalog and dispatcher, runnerd/client interfaces, `ControlPlanePort`, the production binding, deterministic mock, and mock/real parity fixtures |
 | Eval consumers | Scenario corpus, provider configuration, experiment reports, and provider-backed orchestration |
 
 The production binding remains App code at
-`server/src/services/native-runtime/paperclip-control-plane-port.ts`. It
+`server/src/services/native-runtime/orchestrator-control-plane-port.ts`. It
 implements the App-owned `ControlPlanePort`; the runner package never imports
 the server, database, UI, or CLI.
 

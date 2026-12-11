@@ -14,7 +14,7 @@ import { decidePaperclipSemanticAuthorization } from "./authorization.js";
 import {
   discoverPaperclipSemanticTools,
   projectPaperclipSemanticTools,
-} from "./paperclip-discovery.js";
+} from "./orchestrator-discovery.js";
 import {
   createPaperclipSemanticInputReceipt,
   createPaperclipSemanticResultReceipt,

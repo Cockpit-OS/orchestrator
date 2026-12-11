@@ -1110,14 +1110,14 @@ export function smokeLabService(db: Db, options: {
         companyId,
         applicationKey: HTTP_APP_KEY,
         name: "Smoke Lab HTTP MCP fixture",
-        description: "Deterministic loopback HTTP MCP fixture for Paperclip smoke scenarios.",
+        description: "Deterministic loopback HTTP MCP fixture for Orchestrator smoke scenarios.",
         type: "mcp_http",
       });
       const stdioApp = await ensureApplication({
         companyId,
         applicationKey: STDIO_APP_KEY,
         name: "Smoke Lab stdio MCP fixture",
-        description: "Deterministic stdio MCP fixture for Paperclip smoke scenarios.",
+        description: "Deterministic stdio MCP fixture for Orchestrator smoke scenarios.",
         type: "mcp_stdio",
       });
       const httpConnection = await ensureConnection({

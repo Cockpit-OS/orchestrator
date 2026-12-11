@@ -40,7 +40,7 @@ async function buildClaudeSkillSnapshot(config: Record<string, unknown>): Promis
     configuredDetail: "Will be materialized into the stable Paperclip-managed Claude prompt bundle on the next run.",
     externalInstalled: installed,
     externalLocationLabel: "~/.claude/skills",
-    externalDetail: "Installed outside Paperclip management in the Claude skills home.",
+    externalDetail: "Installed outside Orchestrator management in the Claude skills home.",
     skillsHome,
   });
 }

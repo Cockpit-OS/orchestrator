@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
 import type { Db } from "@cockpit-orchestrator/db";
-import { PaperclipRunnerToolAuthority } from "../services/native-runtime/paperclip-runner-tool-authority.js";
+import { OrchestratorRunnerToolAuthority } from "../services/native-runtime/orchestrator-runner-tool-authority.js";
 import { buildNativeModelEnvelope, parseNativeExecutionInput, type NativeExecutionInput } from "../../../packages/orchestrator-runner/src/contracts/native-execution.js";
 import type { PersistedNativeSession } from "../../../packages/orchestrator-runner/src/contracts/native-session-backend.js";
 import { NATIVE_RUNTIME_ASSET_SCHEMA, PAPERCLIP_EXECUTION_PROMPT, PAPERCLIP_EXECUTION_PROMPT_REVISION, canonicalNativeRuntimeContextDigest, nativeRuntimePromptDigest } from "../../../packages/orchestrator-runner/src/contracts/runtime-context.js";
@@ -17,7 +17,7 @@ import { startOpenCodeMcpBridge } from "../../../packages/orchestrator-runner/sr
 const root = new URL("../../../", import.meta.url);
 const sha = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const identity = { companyId: "company", agentId: "agent", issueId: "issue", runId: "run", sessionId: "session" };
-const tools = new PaperclipRunnerToolAuthority({} as Db, {
+const tools = new OrchestratorRunnerToolAuthority({} as Db, {
   ...identity, apiToolsEnabled: true, workspaceRoot: WORKSPACE,
 }).definitions();
 const { qualificationModel: _model, reportedModelId: _reportedModel, permissionPolicy: _policy, ...profile } = resolveQualifiedAcpxProfile("claude", "claude-sonnet-5");
@@ -77,7 +77,7 @@ describe("production native procedure instruction measurement", () => {
       "hire_agent", "list_agents", "create_task", "set_dependencies", "connections_search", "connection_request", "register_deliverable",
     ]));
     expect(new Set(tools.map(tool => tool.name)).size).toBe(tools.length);
-    const withoutApi = new PaperclipRunnerToolAuthority({} as Db, { ...identity, apiToolsEnabled: false }).definitions();
+    const withoutApi = new OrchestratorRunnerToolAuthority({} as Db, { ...identity, apiToolsEnabled: false }).definitions();
     expect(withoutApi.some(tool => tool.name === "hire_agent")).toBe(false);
   });
 
@@ -143,7 +143,7 @@ afterAll(() => {
     "packages/orchestrator-runner/protocol/manifest.json",
     "packages/orchestrator-runner/src/backends/codex-native-backend.ts",
     "packages/orchestrator-runner/src/drivers/opencode/mcp-bridge.ts",
-    "server/src/services/native-runtime/paperclip-runner-tool-authority.ts",
+    "server/src/services/native-runtime/orchestrator-runner-tool-authority.ts",
     "server/src/services/connection-tool-definitions.ts",
     "packages/shared/src/connection-intent-guidance.ts",
     "packages/shared/src/validators/connection-intent.ts",

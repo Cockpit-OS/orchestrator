@@ -1,6 +1,6 @@
 # From a slow workspace to its queries
 
-Use this reference for hosted Paperclip investigations. Resolve current resources
+Use this reference for hosted Orchestrator investigations. Resolve current resources
 and credentials from the authorized environment; the examples describe lookup
 shapes, not fixed account, stack, or project IDs.
 

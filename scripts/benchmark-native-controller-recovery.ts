@@ -72,13 +72,13 @@ const { DurablePrpControlPlane: BaselineCore } = await load(
   baselineRoot,
   "packages/orchestrator-runner/src/control-plane/durable-prp-control-plane.ts",
 );
-const { PaperclipControlPlanePort: CandidatePort } = await load(
+const { OrchestratorControlPlanePort: CandidatePort } = await load(
   repoRoot,
-  "server/src/services/native-runtime/paperclip-control-plane-port.ts",
+  "server/src/services/native-runtime/orchestrator-control-plane-port.ts",
 );
-const { PaperclipControlPlanePort: BaselinePort } = await load(
+const { OrchestratorControlPlanePort: BaselinePort } = await load(
   baselineRoot,
-  "server/src/services/native-runtime/paperclip-control-plane-port.ts",
+  "server/src/services/native-runtime/orchestrator-control-plane-port.ts",
 );
 const require = createRequire(path.join(repoRoot, "server/package.json"));
 const postgres = createRequire(path.join(repoRoot, "packages/db/package.json"))("postgres");
@@ -926,7 +926,7 @@ try {
       schema: "paperclip.normal-recovery-load/v1",
       ...provenance,
       scope:
-        "Paired baseline/candidate, including real PaperclipControlPlanePort snapshot persistence on every control checkpoint. Database/control-plane component stress; real production checkpoint writer and natural remote lease timers. Same synthetic DB request load. Not full HTTP, harness or hosted capacity qualification.",
+        "Paired baseline/candidate, including real OrchestratorControlPlanePort snapshot persistence on every control checkpoint. Database/control-plane component stress; real production checkpoint writer and natural remote lease timers. Same synthetic DB request load. Not full HTTP, harness or hosted capacity qualification.",
       hardware: {
         postgresCpuLimit: 2,
         postgresMemoryLimitMiB: 1536,

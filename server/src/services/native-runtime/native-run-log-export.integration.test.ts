@@ -19,7 +19,7 @@ import { createS3StorageProvider } from "../../storage/s3-provider.js";
 import { createObjectRunLogStore } from "../object-run-log-store.js";
 import { createNativeRunLogExporter, formatNativeRunLogEvent } from "./native-run-log-export.js";
 import { recoverSettledNativeRunLog, readRecoverableRunLog } from "./native-run-log-recovery.js";
-import { PaperclipControlPlanePort } from "./paperclip-control-plane-port.js";
+import { OrchestratorControlPlanePort } from "./orchestrator-control-plane-port.js";
 import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external-test-database.js";
 import { createNativeRunLogTestTables } from "../../__tests__/helpers/native-run-log-database.js";
 import type { PrpEvent } from "../../vendor/orchestrator-runner/index.js";
@@ -102,7 +102,7 @@ describe.skipIf(!url || !endpoint)("native run log source recovery", () => {
         },
       });
     const begin = { companyId: binding.companyId, agentId: binding.agentId, runId: binding.runId };
-    const port = new PaperclipControlPlanePort(db, binding);
+    const port = new OrchestratorControlPlanePort(db, binding);
     const event = (seq: number): PrpEvent => ({
       schema: "paperclip.prp.event.v1",
       schemaVersion: 1,

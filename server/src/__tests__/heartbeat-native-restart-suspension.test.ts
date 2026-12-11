@@ -9,7 +9,7 @@ import { heartbeatService } from "../services/heartbeat.js";
 import { instanceSettingsService } from "../services/instance-settings.js";
 import { classifyNativeRunnerRecoveryEvidence, currentNativeControllerIdentity } from "../services/native-runtime/native-restart-recovery.js";
 import type { NativeSessionBackend } from "@cockpit-orchestrator/orchestrator-runner";
-import { PaperclipControlPlanePort } from "../services/native-runtime/paperclip-control-plane-port.js";
+import { OrchestratorControlPlanePort } from "../services/native-runtime/orchestrator-control-plane-port.js";
 import { CONTROL_PLANE_CONFORMANCE_OPEN, CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../vendor/orchestrator-runner/testing.js";
 import { describeEmbeddedPostgres, nativeRestartFixture } from "./helpers/native-restart.js";
 import { currentControllerBootId, currentProcessSpaceHash } from "../services/controller-process-identity.js";
@@ -263,7 +263,7 @@ describeEmbeddedPostgres("heartbeat native recovery interrupted by graceful shut
     const [prepared] = await f.db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, f.runId));
     const identity = { companyId: fixture.current.companyId, issueId: f.issueId, runId: f.runId,
       agentId: fixture.current.agentId, sessionId: prepared.nativeSessionId! };
-    const port = new PaperclipControlPlanePort(f.db, {
+    const port = new OrchestratorControlPlanePort(f.db, {
       ...identity,
       completionContractId: prepared.completionContractId!,
       completionContractSha256: prepared.completionContractSha256!,

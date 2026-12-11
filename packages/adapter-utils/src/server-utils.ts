@@ -18,7 +18,7 @@ import {
   resolvePaperclipRunnerModel,
   normalizeLegacyRunnerProvider,
   paperclipRunnerFollowsLifecycleDefault,
-} from "./paperclip-runner-permissions.js";
+} from "./orchestrator-runner-permissions.js";
 import type {
   AdapterExecutionContext,
   AgentRuntimeIdentity,
@@ -354,7 +354,7 @@ function buildManagedSkillOrigin(): Pick<
 > {
   return {
     origin: "company_managed",
-    originLabel: "Managed by Paperclip",
+    originLabel: "Managed by Orchestrator",
     readOnly: false,
   };
 }
@@ -2439,7 +2439,7 @@ function renderPaperclipWakePromptBody(
               "After the complete read, answer every accepted comment in order. For a text answer that does not require structured human input, use the supplied context. Make zero other Paperclip API calls: do not fetch broader task history, inbox, status, artifacts, workspace, or provider connections; do not post progress or completion comments; do not write task status; and do not check out the issue again.",
             ]
           : [
-              "For a self-contained text answer that does not require structured human input, answer directly from the supplied task and wake context. Make zero Paperclip API calls: do not refetch the issue, inbox, status, artifacts, workspace, or provider connections; do not post progress or completion comments; do not write task status; and do not check out the issue again.",
+              "For a self-contained text answer that does not require structured human input, answer directly from the supplied task and wake context. Make zero Orchestrator API calls: do not refetch the issue, inbox, status, artifacts, workspace, or provider connections; do not post progress or completion comments; do not write task status; and do not check out the issue again.",
             ]),
         "The harness owns task state and persists your final assistant response. If the runtime offers a semantic completion operation, emit exactly one semantic completion and do not duplicate that response in a Paperclip comment or status update.",
         "The semantic completion summary is the user-visible final answer. Include every requested answer, exact value, description, and any actionable file-access or delivery limitation there; a statement that you read, checked, or prepared something is not a substitute. Private progress commentary is not delivered as the final answer.",
@@ -2522,7 +2522,7 @@ function renderPaperclipWakePromptBody(
     ? [
         "## Paperclip Resume Delta",
         "",
-        "You are resuming an existing Paperclip session.",
+        "You are resuming an existing Orchestrator session.",
         "This heartbeat is scoped to the issue below. Do not switch to another issue until you have handled this wake.",
         "Focus on the new wake delta below and continue the current task without restating the full heartbeat boilerplate.",
         ...(externalChatContract
@@ -3905,7 +3905,7 @@ export function buildRuntimeMountedSkillSnapshot(
     mode = "ephemeral",
     externalInstalled,
     externalLocationLabel,
-    externalDetail = "Installed outside Paperclip management.",
+    externalDetail = "Installed outside Orchestrator management.",
     skillsHome,
   } = options;
   const supported = options.supported ?? mode !== "unsupported";

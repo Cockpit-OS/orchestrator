@@ -18,7 +18,7 @@ export const listWorkspacesAction = {
     "idempotency": "none",
     "disabledByDefault": false,
     "realBindingStatus": "live_codex",
-    "realServiceBinding": "PaperclipRunnerToolAuthority",
+    "realServiceBinding": "OrchestratorRunnerToolAuthority",
     "prpEvidence": "Authenticated task workspace routes and durable selection/repository receipts.",
     "prpBindingStatus": "bound",
     "legacyAliases": []

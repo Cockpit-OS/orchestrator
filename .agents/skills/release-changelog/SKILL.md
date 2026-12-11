@@ -1,17 +1,17 @@
 ---
 name: release-changelog
 description: >
-  Generate the stable Paperclip release changelog at releases/vYYYY.MDD.P.md by
+  Generate the stable Orchestrator release changelog at releases/vYYYY.MDD.P.md by
   reading commits, changesets, and merged PR context since the last stable tag.
 ---
 
 # Release Changelog Skill
 
-Generate the user-facing changelog for the **stable** Paperclip release.
+Generate the user-facing changelog for the **stable** Orchestrator release.
 
 ## Versioning Model
 
-Paperclip uses **calendar versioning (calver)**:
+Orchestrator uses **calendar versioning (calver)**:
 
 - Stable releases: `YYYY.MDD.P` (e.g. `2026.318.0`)
 - Canary releases: `YYYY.MDD.P-canary.N` (e.g. `2026.318.1-canary.0`)
@@ -265,7 +265,7 @@ If there are no contributors left after exclusions, then just skip this section 
 ## Step 5b — Upsert The Release Case
 
 After writing `releases/vYYYY.MDD.P.md`, emit or refresh the top-level release
-case when the run has Paperclip API context. Use `skills/paperclip/references/cases.md`
+case when the run has Orchestrator API context. Use `skills/paperclip/references/cases.md`
 as the API contract. If the API returns `403 Cases are disabled`, report that
 Cases must be enabled and continue with the changelog file only.
 

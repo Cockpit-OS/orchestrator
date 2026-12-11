@@ -115,8 +115,8 @@ vi.mock("../../vendor/orchestrator-runner/index.js", async (original) => ({
 vi.mock("../../realtime/runner-prp-ws.js", () => ({
   registerRunnerPrpAuthority: seam.register,
 }));
-vi.mock("./paperclip-runner-tool-authority.js", () => ({
-  PaperclipRunnerToolAuthority: class {
+vi.mock("./orchestrator-runner-tool-authority.js", () => ({
+  OrchestratorRunnerToolAuthority: class {
     definitions() {
       return Promise.resolve([]);
     }

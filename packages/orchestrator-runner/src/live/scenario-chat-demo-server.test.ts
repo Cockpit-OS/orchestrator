@@ -100,7 +100,7 @@ describe("Scenario chat deployment boundary", () => {
 
     for (const [path, source] of closure) {
       expect(source, path).not.toMatch(/\bimport\s*\(/);
-      expect(source, path).not.toMatch(/PaperclipControlPlanePort|PAPERCLIP_API_(?:URL|KEY)|@cockpit-orchestrator\/db/);
+      expect(source, path).not.toMatch(/OrchestratorControlPlanePort|PAPERCLIP_API_(?:URL|KEY)|@cockpit-orchestrator\/db/);
       for (const specifier of importSpecifiers(source)) {
         expect(specifier, `${path} imports outside the standalone boundary`).not.toMatch(
           /^(?:server|ui|cli)(?:\/|$)|^@cockpit-orchestrator\/(?!paperclip-runner(?:\/|$))/,

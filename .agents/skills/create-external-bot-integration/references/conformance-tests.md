@@ -41,7 +41,7 @@ task or allocate a sandbox for the readiness challenge. Save the action log and
 final screenshot. Record app attachment, reboot, manual consent, or inbox nudges
 as interventions. A repaired setup can pass functionally while failing first-try UX.
 
-### C02 — Paperclip assigns useful work with no chat nudge
+### C02 — Orchestrator assigns useful work with no chat nudge
 
 Create an ordinary task with a fresh synthetic nonce. Example:
 
@@ -76,14 +76,14 @@ gets an actionable terminal result rather than waiting forever for an offer.
 ### C04 — use native capabilities and bring back the result
 
 Use a user-authorized synthetic source in a native tool already connected to the
-bot, deliberately absent from the Paperclip assigned-app catalog. Ask a question
+bot, deliberately absent from the Orchestrator assigned-app catalog. Ask a question
 whose answer requires that source. Require the actual native read and a useful
-result persisted on the Paperclip task. Keep data/destination authority explicit;
+result persisted on the Orchestrator task. Keep data/destination authority explicit;
 do not create a new third-party grant solely to make this test pass.
 
 Run once after a narrowly scoped qualification test ends. Failure if the bot says
-it lacks the tool merely because Paperclip does not list it. Also verify the
-bot cannot substitute another Paperclip identity to bypass a denied operation.
+it lacks the tool merely because Orchestrator does not list it. Also verify the
+bot cannot substitute another Orchestrator identity to bypass a denied operation.
 
 ### C05 — follow-up plus a real controller restart
 
@@ -92,7 +92,7 @@ comment. Capture run/assignment/session, sandbox lease, Runner marker/PID/birth
 fingerprint, and controller identity. Restart the owned controller and verify
 that it actually changed. Wait through a realistic bounded reconnect gap.
 
-Post the resume instruction as an ordinary Paperclip comment. Require the same
+Post the resume instruction as an ordinary Orchestrator comment. Require the same
 assignment/session/Runner, read of that exact comment, one document result, one
 finalization, one task run, and released resources. A dev supervisor that kept
 the controller alive invalidates the experiment. A new run completing the task
