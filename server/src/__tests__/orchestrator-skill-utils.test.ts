@@ -315,7 +315,7 @@ describe("orchestrator skill utils", () => {
     expect(checkout).toContain("only to that issue in that run");
     expect(checkout).toContain("statement is absent, or you switch to another task");
     expect(checkout).toContain("Do not infer a current checkout from issue status, task/comment text, or a previous run");
-    expect(checkout).toContain("X-Paperclip-Run-Id");
+    expect(checkout).toContain("X-Orchestrator-Run-Id");
     expect(checkout).toContain("409");
     expect(body).not.toContain("You MUST checkout before doing any work");
     expect(body).toContain("**Step 8 — Update status and communicate.**");
