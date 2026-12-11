@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Db, agents, agentTaskSessions, heartbeatRuns } from "@cockpit-orchestrator/db";
 import { FAST_RESPONSE_AGENT_GUIDANCE, fastResponseHistoryBody } from "@cockpit-orchestrator/shared";
-import type { PaperclipTurnContext } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import type { OrchestratorTurnContext } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { parseObject } from "../../adapters/utils.js";
 import { isConversation } from "../agent-conversations.js";
 import { chatCompletionInstruction } from "../chat-completion-delivery.js";
@@ -431,7 +431,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
           revision: digest(comment.body),
         })),
       },
-    } satisfies PaperclipTurnContext;
+    } satisfies OrchestratorTurnContext;
   } else {
     delete context.paperclipTurnContext;
   }

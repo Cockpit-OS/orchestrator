@@ -1,6 +1,6 @@
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 
-const manifest: PaperclipPluginManifestV1 = {
+const manifest: OrchestratorPluginManifestV1 = {
   id: "paperclipai.plugin-orchestration-smoke-example",
   apiVersion: 1,
   version: "0.1.0",

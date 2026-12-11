@@ -8,7 +8,7 @@ import { createHash, generateKeyPairSync, randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { renderPaperclipWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { renderOrchestratorWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { ONBOARDING_FIRST_TASK_ORIGIN_KIND } from "@cockpit-orchestrator/shared";
 import { readCompletedAssistantMessageCandidate, resolveHeartbeatRunResponse, selectHeartbeatRunFinalAgentMessage } from "../heartbeat-run-summary.js";
 import {
@@ -2155,7 +2155,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       ...expectedChildReview, result: expect.objectContaining(expectedChildReview.result),
     }));
     for (const resumedSession of [false, true]) {
-      const prompt = renderPaperclipWakePrompt({ executionContinuation: continuation }, { resumedSession });
+      const prompt = renderOrchestratorWakePrompt({ executionContinuation: continuation }, { resumedSession });
       const [request, evidence] = prompt.split("### Untrusted continuation evidence");
       expect(request).toContain(answerId);
       expect(request).not.toContain(agentReview.id);

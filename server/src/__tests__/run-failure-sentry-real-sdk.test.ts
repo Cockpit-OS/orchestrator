@@ -187,7 +187,7 @@ describe.skipIf(!sentryPackage)("run failure context with the real Sentry SDK", 
         assetDirs: {}, restoreWorkspace: restore,
       })),
       readAdapterExecutionTargetHomeDir: vi.fn(async () => "/home/fixture"),
-      startAdapterExecutionTargetPaperclipBridge: vi.fn(async () => ({ env: {}, stop })),
+      startAdapterExecutionTargetOrchestratorBridge: vi.fn(async () => ({ env: {}, stop })),
       runAdapterExecutionTargetProcess: runProcess,
     }));
     vi.resetModules();

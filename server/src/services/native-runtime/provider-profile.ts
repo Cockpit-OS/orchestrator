@@ -2,13 +2,13 @@ import { resolveGrokDisableWebSearch } from "../../vendor/orchestrator-runner/in
 import { agentHarnessType, normalizeClaudeRunnerOptions } from "@cockpit-orchestrator/shared";
 import { resolveClaudeEffort, resolveGrokEffort, resolveQualifiedAcpxProfile } from "../../vendor/orchestrator-runner/index.js";
 import {
-  isPaperclipRunnerProvider,
+  isOrchestratorRunnerProvider,
   PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES,
   PAPERCLIP_RUNNER_ACPX_PROFILES,
-  resolvePaperclipRunnerPermissionMode,
-  resolvePaperclipRunnerCursorMode,
-  resolvePaperclipRunnerPiThinkingLevel,
-  type PaperclipRunnerProvider,
+  resolveOrchestratorRunnerPermissionMode,
+  resolveOrchestratorRunnerCursorMode,
+  resolveOrchestratorRunnerPiThinkingLevel,
+  type OrchestratorRunnerProvider,
 } from "@cockpit-orchestrator/adapter-utils";
 import {
   codexLocalReasoningEffortsForModel,
@@ -301,7 +301,7 @@ function boundedPositiveInteger(
 }
 
 function assertPermissionMode(
-  provider: PaperclipRunnerProvider,
+  provider: OrchestratorRunnerProvider,
   config: Record<string, unknown>,
 ): void {
   const capability = PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES[provider];
@@ -309,7 +309,7 @@ function assertPermissionMode(
   const configured = config[capability.configKey];
   if (
     configured !== undefined
-    && resolvePaperclipRunnerPermissionMode(provider, configured) !== configured
+    && resolveOrchestratorRunnerPermissionMode(provider, configured) !== configured
   ) {
     if (provider === "codex") {
       throw new OrchestratorRunnerProviderProfileError(
@@ -452,7 +452,7 @@ export function resolveOrchestratorRunnerProviderProfile(
 ): OrchestratorRunnerProviderProfile {
   const config = asRecord(adapterConfig);
   const candidate = config.provider ?? "codex";
-  if (!isPaperclipRunnerProvider(candidate)) {
+  if (!isOrchestratorRunnerProvider(candidate)) {
     throw new OrchestratorRunnerProviderProfileError(
       "paperclip_runner_provider_unsupported",
       "Paperclip Runner provider must be Codex, OpenCode, Claude Managed, AWS AgentCore, or ACPX.",
@@ -484,7 +484,7 @@ export function resolveOrchestratorRunnerProviderProfile(
   }
   assertPermissionMode(candidate, config);
   try {
-    resolvePaperclipRunnerCursorMode(candidate, config.acpxAgent, config.acpxSessionMode);
+    resolveOrchestratorRunnerCursorMode(candidate, config.acpxAgent, config.acpxSessionMode);
   } catch (error) {
     throw new OrchestratorRunnerProviderProfileError(
       "paperclip_runner_mode_invalid",
@@ -500,7 +500,7 @@ export function resolveOrchestratorRunnerProviderProfile(
   try { if (candidate === "acpx" && config.acpxAgent === "grok") resolveGrokDisableWebSearch("grok", config.disableWebSearch); } catch (error) {
     throw new OrchestratorRunnerProviderProfileError("paperclip_runner_grok_search_invalid", error instanceof Error ? error.message : "Invalid Grok search policy");
   }
-  try { resolvePaperclipRunnerPiThinkingLevel(candidate, config.acpxAgent, config.piThinkingLevel); } catch (error) {
+  try { resolveOrchestratorRunnerPiThinkingLevel(candidate, config.acpxAgent, config.piThinkingLevel); } catch (error) {
     throw new OrchestratorRunnerProviderProfileError("paperclip_runner_pi_thinking_invalid", error instanceof Error ? error.message : "Invalid Pi thinking level");
   }
   const model = optionalString(config.model);
@@ -728,7 +728,7 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
     return {
       provider: "opencode",
       model: profile.model,
-      opencodePermissionMode: resolvePaperclipRunnerPermissionMode(
+      opencodePermissionMode: resolveOrchestratorRunnerPermissionMode(
         "opencode",
         config.opencodePermissionMode,
       ) as "allow" | "ask" | "deny",
@@ -741,12 +741,12 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
       acpxAgent: profile.acpxAgent,
       ...(profile.acpxAgent === "claude" ? { claudeEffort: resolveClaudeEffort("claude", config.modelReasoningEffort ?? config.reasoningEffort ?? config.effort) } : {}),
       ...(profile.acpxAgent === "grok" ? { grokEffort: resolveGrokEffort("grok", config.modelReasoningEffort ?? config.reasoningEffort ?? config.effort), grokDisableWebSearch: resolveGrokDisableWebSearch("grok", config.disableWebSearch) } : {}),
-      ...(profile.acpxAgent === "pi" ? { piThinkingLevel: resolvePaperclipRunnerPiThinkingLevel("acpx", "pi", config.piThinkingLevel) } : {}),
+      ...(profile.acpxAgent === "pi" ? { piThinkingLevel: resolveOrchestratorRunnerPiThinkingLevel("acpx", "pi", config.piThinkingLevel) } : {}),
       ...(profile.acpxAgent === "cursor" ? {
-        acpxSessionMode: resolvePaperclipRunnerCursorMode("acpx", "cursor", config.acpxSessionMode),
+        acpxSessionMode: resolveOrchestratorRunnerCursorMode("acpx", "cursor", config.acpxSessionMode),
       } : {}),
       ...(preconfigured ? { homeMode: "preconfigured" as const } : {}),
-      acpxPermissionMode: resolvePaperclipRunnerPermissionMode(
+      acpxPermissionMode: resolveOrchestratorRunnerPermissionMode(
         "acpx",
         config.acpxPermissionMode,
       ) as "approve-all" | "approve-paperclip" | "approve-reads" | "deny-all",
@@ -919,7 +919,7 @@ export function resolveOrchestratorRunnerNativeProviderInput(input: {
     provider: "codex",
     model: compatibleCodexModel(profile.model, input.codexCliVersion ?? null),
     ...(preconfigured ? { homeMode: "preconfigured" as const } : {}),
-    codexApprovalPolicy: resolvePaperclipRunnerPermissionMode(
+    codexApprovalPolicy: resolveOrchestratorRunnerPermissionMode(
       "codex",
       config.codexPermissionMode,
     ) as "never" | "on-request" | "untrusted",

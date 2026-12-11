@@ -8,7 +8,7 @@ import type {
   ProviderTraceFrame,
   ProviderTraceMetadata,
 } from "@cockpit-orchestrator/shared";
-import { resolvePaperclipInstanceRoot } from "../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../home-paths.js";
 import { createProviderTraceObjectStore, objectProviderTraceRef, importingProviderTraceRef, providerTraceCleanupRef, type ProviderTraceObjectStore } from "./provider-trace-object-store.js";
 import { isObjectJournalBusyError, type ObjectJournalIOPriority } from "./object-byte-journal.js";
 import { resolveRunEvidenceStorage } from "./run-evidence-storage.js";
@@ -31,7 +31,7 @@ type TraceRow = typeof providerTraceRecords.$inferSelect;
 function traceRoot() {
   return (
     process.env.PROVIDER_TRACE_BASE_PATH ??
-    path.resolve(resolvePaperclipInstanceRoot(), "data", "provider-traces")
+    path.resolve(resolveOrchestratorInstanceRoot(), "data", "provider-traces")
   );
 }
 

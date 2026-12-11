@@ -19,7 +19,7 @@ import {
   issueDocuments,
   issues,
 } from "@cockpit-orchestrator/db";
-import { readPaperclipSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { readOrchestratorSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { claudeConfigDir, parseClaudeStreamJson } from "@cockpit-orchestrator/adapter-claude-local/server";
 import { codexHomeDir, parseCodexJsonl } from "@cockpit-orchestrator/adapter-codex-local/server";
 import { parseOpenCodeJsonl } from "@cockpit-orchestrator/adapter-opencode-local/server";
@@ -37,7 +37,7 @@ import {
   type FeedbackTraceTargetSummary,
   type FeedbackVoteValue,
 } from "@cockpit-orchestrator/shared";
-import { resolveHomeAwarePath, resolvePaperclipInstanceRoot } from "../home-paths.js";
+import { resolveHomeAwarePath, resolveOrchestratorInstanceRoot } from "../home-paths.js";
 import { notFound, unprocessable } from "../errors.js";
 import { agentInstructionsBundleMode, agentInstructionsService } from "./agent-instructions.js";
 import {
@@ -400,7 +400,7 @@ async function buildCodexTraceFiles(input: {
   }
 
   const managedRoot = path.join(
-    resolvePaperclipInstanceRoot(),
+    resolveOrchestratorInstanceRoot(),
     "companies",
     input.companyId,
     "codex-home",
@@ -1124,7 +1124,7 @@ async function buildAgentContext(
 
   const adapterConfig = asRecord(agent.adapterConfig) ?? {};
   const runtimeConfig = asRecord(agent.runtimeConfig) ?? {};
-  const desiredSkillRefs = uniqueNonEmpty(readPaperclipSkillSyncPreference(adapterConfig).desiredSkills).slice(0, MAX_SKILLS);
+  const desiredSkillRefs = uniqueNonEmpty(readOrchestratorSkillSyncPreference(adapterConfig).desiredSkills).slice(0, MAX_SKILLS);
   const availableSkills = desiredSkillRefs.length === 0
     ? []
     : await db

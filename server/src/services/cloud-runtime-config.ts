@@ -4,7 +4,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { instanceSettings, type Db } from "@cockpit-orchestrator/db";
 import { paperclipConfigSchema } from "@cockpit-orchestrator/shared";
-import { resolvePaperclipConfigPathForInstance } from "@cockpit-orchestrator/shared/home-paths";
+import { resolveOrchestratorConfigPathForInstance } from "@cockpit-orchestrator/shared/home-paths";
 import { validateManagedCloudStoragePrerequisites } from "../managed-cloud-prerequisites.js";
 import { loadStorageConfig } from "../storage/config.js";
 import { isCloudManagedInstance, type CloudInstanceEnv } from "./cloud-instance.js";
@@ -59,7 +59,7 @@ export function cloudRuntimeConfigService(db: CloudRuntimeConfigDb) {
 export function legacyCloudRuntimeConfigPath(env: CloudInstanceEnv = process.env): string {
   return env.PAPERCLIP_CONFIG
     ? path.resolve(env.PAPERCLIP_CONFIG)
-    : resolvePaperclipConfigPathForInstance({ homeDir: env.PAPERCLIP_HOME, instanceId: env.PAPERCLIP_INSTANCE_ID });
+    : resolveOrchestratorConfigPathForInstance({ homeDir: env.PAPERCLIP_HOME, instanceId: env.PAPERCLIP_INSTANCE_ID });
 }
 
 export async function readLegacyCloudRuntimeConfig(env: CloudInstanceEnv = process.env): Promise<CloudRuntimeConfig | null> {

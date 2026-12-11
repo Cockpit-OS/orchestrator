@@ -19,8 +19,8 @@ import {
   issueWatchdogs,
 } from "@cockpit-orchestrator/db";
 import {
-  normalizePaperclipWakePayload,
-  renderPaperclipWakePrompt,
+  normalizeOrchestratorWakePayload,
+  renderOrchestratorWakePrompt,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
   getEmbeddedPostgresTestSupport,
@@ -268,10 +268,10 @@ describeEmbeddedPostgres("task watchdog scheduler", () => {
     expect(snapshot).toMatchObject({ taskWatchdog: { customInstructions: boardInstructions } });
 
     // End-to-end: the text the agent actually receives.
-    const normalized = normalizePaperclipWakePayload(snapshot);
+    const normalized = normalizeOrchestratorWakePayload(snapshot);
     expect(normalized?.taskWatchdog?.customInstructions).toBe(boardInstructions);
 
-    const prompt = renderPaperclipWakePrompt(normalized);
+    const prompt = renderOrchestratorWakePrompt(normalized);
     expect(prompt).toContain("## Task Watchdog Mandate");
     expect(prompt).toContain(boardInstructions);
     expect(prompt).not.toContain("No board-supplied watchdog instructions");

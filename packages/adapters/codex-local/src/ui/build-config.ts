@@ -1,12 +1,12 @@
 import {
   buildAdapterEnvConfig,
-  isPaperclipRunnerProvider,
+  isOrchestratorRunnerProvider,
   normalizeLegacyRunnerProvider,
-  resolvePaperclipRunnerModel,
-  resolvePaperclipRunnerIdleTimeoutMs,
-  resolvePaperclipRunnerPermissionMode,
-  resolvePaperclipRunnerCursorMode,
-  resolvePaperclipRunnerPiThinkingLevel,
+  resolveOrchestratorRunnerModel,
+  resolveOrchestratorRunnerIdleTimeoutMs,
+  resolveOrchestratorRunnerPermissionMode,
+  resolveOrchestratorRunnerCursorMode,
+  resolveOrchestratorRunnerPiThinkingLevel,
   PAPERCLIP_RUNNER_ACPX_PROFILES,
   type CreateConfigValues,
 } from "@cockpit-orchestrator/adapter-utils";
@@ -73,7 +73,7 @@ export function buildCodexLocalConfig(v: CreateConfigValues): Record<string, unk
 }
 
 /** Build a provider profile accepted by the experimental Rust runner. */
-export function buildPaperclipRunnerConfig(v: CreateConfigValues, context?: {
+export function buildOrchestratorRunnerConfig(v: CreateConfigValues, context?: {
   candidateHarnesses?: readonly { agent: "antigravity"; model: string }[];
 }): Record<string, unknown> {
   const config = buildCodexLocalConfig(v);
@@ -100,7 +100,7 @@ export function buildPaperclipRunnerConfig(v: CreateConfigValues, context?: {
     delete schemaValues[unsupportedKey];
   }
   const providerCandidate = schemaValues.provider;
-  const provider = isPaperclipRunnerProvider(providerCandidate)
+  const provider = isOrchestratorRunnerProvider(providerCandidate)
     ? providerCandidate
     : "codex";
   if (provider === "muse") {
@@ -131,8 +131,8 @@ export function buildPaperclipRunnerConfig(v: CreateConfigValues, context?: {
     throw new Error(`${selectedAcpxProfile.label} is not enabled for production`);
   }
   const acpxAgent = selectedAcpxProfile?.value ?? "claude";
-  const cursorMode = resolvePaperclipRunnerCursorMode(provider, acpxAgent, schemaValues.acpxSessionMode);
-  const piThinkingLevel = resolvePaperclipRunnerPiThinkingLevel(provider, acpxAgent, schemaValues.piThinkingLevel);
+  const cursorMode = resolveOrchestratorRunnerCursorMode(provider, acpxAgent, schemaValues.acpxSessionMode);
+  const piThinkingLevel = resolveOrchestratorRunnerPiThinkingLevel(provider, acpxAgent, schemaValues.piThinkingLevel);
 
   const schemaModel = typeof schemaValues.model === "string"
     ? schemaValues.model.trim()
@@ -200,7 +200,7 @@ export function buildPaperclipRunnerConfig(v: CreateConfigValues, context?: {
   const lifecycleMode = lifecycleCandidate === "warm" || lifecycleCandidate === "per_turn" ? lifecycleCandidate : undefined;
   const configuredIdleTimeoutMs =
     v.paperclipRunnerIdleTimeoutMs ?? schemaValues.idleTimeoutMs;
-  const idleTimeoutMs = resolvePaperclipRunnerIdleTimeoutMs(
+  const idleTimeoutMs = resolveOrchestratorRunnerIdleTimeoutMs(
     configuredIdleTimeoutMs,
   );
   const configuredCodexPermissionMode =
@@ -266,16 +266,16 @@ export function buildPaperclipRunnerConfig(v: CreateConfigValues, context?: {
     ...schemaValues,
     provider,
     ...(provider === "codex"
-      ? { model: resolvePaperclipRunnerModel("codex", config.model),
+      ? { model: resolveOrchestratorRunnerModel("codex", config.model),
           ...(v.search === false ? { search: false } : {}),
           ...(configuredEffort ? { modelReasoningEffort: configuredEffort } : {}) }
       : {}),
     codexPermissionMode: "never",
-    opencodePermissionMode: resolvePaperclipRunnerPermissionMode(
+    opencodePermissionMode: resolveOrchestratorRunnerPermissionMode(
       "opencode",
       v.adapterSchemaValues?.opencodePermissionMode,
     ),
-    acpxPermissionMode: resolvePaperclipRunnerPermissionMode(
+    acpxPermissionMode: resolveOrchestratorRunnerPermissionMode(
       "acpx",
       v.adapterSchemaValues?.acpxPermissionMode,
     ),
@@ -292,7 +292,7 @@ export function buildPaperclipRunnerConfig(v: CreateConfigValues, context?: {
           ...(acpxAgent === "claude" && configuredEffort ? { modelReasoningEffort: configuredEffort } : {}),
           ...(cursorMode === undefined ? {} : { acpxSessionMode: cursorMode }),
           ...(piThinkingLevel === undefined ? {} : { piThinkingLevel }),
-          model: configuredModel || schemaModel || (acpxAgent === "grok" ? "grok-4.7" : resolvePaperclipRunnerModel("acpx", undefined)),
+          model: configuredModel || schemaModel || (acpxAgent === "grok" ? "grok-4.7" : resolveOrchestratorRunnerModel("acpx", undefined)),
         }
       : {}),
     ...(provider === "claude_managed"

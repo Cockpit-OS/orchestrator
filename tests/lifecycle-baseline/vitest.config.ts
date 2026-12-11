@@ -11,7 +11,7 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@cockpit-orchestrator\/paperclip-runner$/,
+        find: /^@cockpit-orchestrator\/orchestrator-runner$/,
         replacement: resolve(root, "packages/orchestrator-runner/src/index.ts"),
       },
     ],

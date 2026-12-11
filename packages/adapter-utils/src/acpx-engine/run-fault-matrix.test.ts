@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   prepareAdapterExecutionTargetRuntime,
-  startAdapterExecutionTargetPaperclipBridge,
+  startAdapterExecutionTargetOrchestratorBridge,
   startAdapterExecutionTargetProcessSessionBridge,
 } from "@cockpit-orchestrator/adapter-utils/execution-target";
 import { runChildProcess } from "../server-utils.js";
@@ -32,7 +32,7 @@ vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", async (importAct
   return {
     ...actual,
     prepareAdapterExecutionTargetRuntime: vi.fn(actual.prepareAdapterExecutionTargetRuntime),
-    startAdapterExecutionTargetPaperclipBridge: vi.fn(actual.startAdapterExecutionTargetPaperclipBridge),
+    startAdapterExecutionTargetOrchestratorBridge: vi.fn(actual.startAdapterExecutionTargetOrchestratorBridge),
     startAdapterExecutionTargetProcessSessionBridge: vi.fn(actual.startAdapterExecutionTargetProcessSessionBridge),
   };
 });
@@ -165,7 +165,7 @@ function stubBridges(options: { stopRejects?: boolean } = {}) {
   const controlStop = makeStop();
   const agentStop = makeStop();
   bridgeStops.push(controlStop, agentStop);
-  vi.mocked(startAdapterExecutionTargetPaperclipBridge).mockImplementation(async () => {
+  vi.mocked(startAdapterExecutionTargetOrchestratorBridge).mockImplementation(async () => {
     return { env: {}, stop: controlStop } as never;
   });
   vi.mocked(startAdapterExecutionTargetProcessSessionBridge).mockImplementation(async () => {
@@ -335,7 +335,7 @@ describe("composed ACPX run fault matrix", () => {
     const { stateDir, localCwd, executionTarget } = await setupRemoteSandbox();
     const capture = captureDisposition();
     const stop = vi.fn(async () => {});
-    vi.mocked(startAdapterExecutionTargetPaperclipBridge).mockImplementationOnce(async () => {
+    vi.mocked(startAdapterExecutionTargetOrchestratorBridge).mockImplementationOnce(async () => {
       throw new Error("paperclip bridge boom");
     });
     vi.mocked(startAdapterExecutionTargetProcessSessionBridge).mockImplementationOnce(

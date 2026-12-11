@@ -11,7 +11,7 @@ vi.mock("node:https", () => ({ request: (url: URL, options: object) => {
 } }));
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { pluginManifestV1Schema, type PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import { pluginManifestV1Schema, type OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/shared";
 
 const mockAccess = vi.hoisted(() => ({ decide: vi.fn().mockResolvedValue({ allowed: true }) }));
 vi.mock("../services/authorization.js", () => ({ authorizationService: () => mockAccess }));
@@ -51,7 +51,7 @@ vi.mock("../services/live-events.js", () => ({
   publishGlobalLiveEvent: vi.fn(),
 }));
 
-function manifest(apiRoutes: NonNullable<PaperclipPluginManifestV1["apiRoutes"]>): PaperclipPluginManifestV1 {
+function manifest(apiRoutes: NonNullable<OrchestratorPluginManifestV1["apiRoutes"]>): OrchestratorPluginManifestV1 {
   return {
     id: "paperclip.scoped-api-test",
     apiVersion: 1,

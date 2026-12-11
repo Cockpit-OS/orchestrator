@@ -9,9 +9,9 @@ import {
   assertExecutionLifecycle,
   assertEnvironmentError,
 } from "@cockpit-orchestrator/plugin-sdk/testing";
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/shared";
 
-const FAKE_MANIFEST: PaperclipPluginManifestV1 = {
+const FAKE_MANIFEST: OrchestratorPluginManifestV1 = {
   id: "test-env-plugin",
   apiVersion: 1,
   version: "0.1.0",

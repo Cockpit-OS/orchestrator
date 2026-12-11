@@ -14,7 +14,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { resolvePaperclipHomeDir } from "../home-paths.js";
+import { resolveOrchestratorHomeDir } from "../home-paths.js";
 import { isCloudManagedInstance } from "./cloud-instance.js";
 import { assertExternalAdapterCodeAllowed } from "./adapter-code-policy.js";
 
@@ -46,7 +46,7 @@ interface AdapterSettings {
 // ---------------------------------------------------------------------------
 
 function adapterPluginPaths(homeOverride?: string) {
-  const paperclipDir = resolvePaperclipHomeDir(homeOverride);
+  const paperclipDir = resolveOrchestratorHomeDir(homeOverride);
   return {
     adapterPluginsDir: path.join(paperclipDir, "adapter-plugins"),
     adapterPluginsStorePath: path.join(paperclipDir, "adapter-plugins.json"),

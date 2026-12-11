@@ -11,7 +11,7 @@ import {
   type CapabilityRunArtifact,
   type CapabilityScenarioIndex,
   type CapabilityScenarioIndexEntry,
-} from "@paperclip-runner-local/capability";
+} from "@orchestrator-runner-local/capability";
 
 import {
   AuthorizationPanel,

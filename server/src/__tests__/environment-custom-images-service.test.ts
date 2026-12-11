@@ -14,7 +14,7 @@ import {
   environments,
   plugins,
 } from "@cockpit-orchestrator/db";
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/shared";
 import type { PluginWorkerManager } from "../services/plugin-worker-manager.js";
 import {
   environmentCustomImageService,
@@ -71,7 +71,7 @@ function pluginManifest() {
         configSchema: { type: "object" },
       },
     ],
-  } satisfies PaperclipPluginManifestV1;
+  } satisfies OrchestratorPluginManifestV1;
 }
 
 const ALL_CUSTOM_IMAGE_WORKER_METHODS = [
@@ -1264,7 +1264,7 @@ function secretPluginManifest() {
         },
       },
     ],
-  } satisfies PaperclipPluginManifestV1;
+  } satisfies OrchestratorPluginManifestV1;
 }
 
 function invalidIdentityPluginManifest() {
@@ -1294,7 +1294,7 @@ function invalidIdentityPluginManifest() {
         configSchema: { type: "object" },
       },
     ],
-  } satisfies PaperclipPluginManifestV1;
+  } satisfies OrchestratorPluginManifestV1;
 }
 
 function prototypeKeyIdentityPluginManifest() {
@@ -1325,7 +1325,7 @@ function prototypeKeyIdentityPluginManifest() {
         configSchema: { type: "object" },
       },
     ],
-  } satisfies PaperclipPluginManifestV1;
+  } satisfies OrchestratorPluginManifestV1;
 }
 
 describeEmbeddedPostgres("environmentCustomImageService relink", () => {

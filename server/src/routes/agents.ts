@@ -54,7 +54,7 @@ import { applyConnectorSkills, resolveConnectorAssignments, annotateConnectorSki
 import { getExecutionBlocker } from "../services/execution-blocker.js";
 import { canRetryStoppedRun } from "../services/cancelled-native-startup.js";
 import { getNativeReviewAssignment, readNativeReviewAssignmentContext, type NativeReviewAssignmentContext } from "../services/native-runtime/native-review-participant.js";
-import { paperclipRunnerTransitionConfig, normalizeLegacyRunnerProvider, isPaperclipRunnerProvider, PAPERCLIP_RUNNER_ACPX_PROFILES } from "@cockpit-orchestrator/adapter-utils";
+import { paperclipRunnerTransitionConfig, normalizeLegacyRunnerProvider, isOrchestratorRunnerProvider, PAPERCLIP_RUNNER_ACPX_PROFILES } from "@cockpit-orchestrator/adapter-utils";
 import { applyMcpReasoningEffort } from "../services/public-mcp/agent-config.js";
 import { executionProjectionForRun, executionProjectionsForRuns } from "../services/execution-projection.js";
 import { selectDashboardRunIds } from "../services/dashboard-run-selection.js";
@@ -104,12 +104,12 @@ import {
 } from "@cockpit-orchestrator/shared";
 import {
   isForbiddenConfigEnvKey,
-  normalizePaperclipRunnerAdapterConfig,
+  normalizeOrchestratorRunnerAdapterConfig,
   PAPERCLIP_OPERATIONAL_SKILL_KEY,
   parseObject,
-  resolvePaperclipInstanceRootForAdapter,
-  readPaperclipSkillSyncPreference,
-  writePaperclipSkillSyncPreference,
+  resolveOrchestratorInstanceRootForAdapter,
+  readOrchestratorSkillSyncPreference,
+  writeOrchestratorSkillSyncPreference,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { trackAgentCreated } from "@cockpit-orchestrator/shared/telemetry";
 import { validate } from "../middleware/validate.js";
@@ -1986,7 +1986,7 @@ export function agentRoutes(
     if (input.nextAdapterConfig.provider === "cursor_cloud" && input.previousAdapterType !== "cursor_cloud") return input.nextAdapterConfig;
     const defaults = paperclipRunnerTransitionConfig(input.previousAdapterType, input.previousAdapterConfig.model, input.nextAdapterConfig.provider);
     if (!["claude_local", "codex_local", "opencode_local", "pi_local", "grok_local"].includes(input.previousAdapterType)
-      && !isPaperclipRunnerProvider(input.nextAdapterConfig.provider)) {
+      && !isOrchestratorRunnerProvider(input.nextAdapterConfig.provider)) {
       throw unprocessable("Select an Orchestrator Runner provider before converting this agent.");
     }
     const next = { ...defaults, ...input.nextAdapterConfig };
@@ -2240,7 +2240,7 @@ export function agentRoutes(
         ? { ...input.constraintAdapterConfig, ...normalizedAdapterConfig }
         : normalizedAdapterConfig,
     );
-    return normalizePaperclipRunnerAdapterConfig(
+    return normalizeOrchestratorRunnerAdapterConfig(
       input.adapterType ?? "",
       normalizedAdapterConfig,
     );
@@ -2263,7 +2263,7 @@ export function agentRoutes(
   }
 
   function codexLocalAgentHome(companyId: string, agentId: string): string {
-    const instanceRoot = resolvePaperclipInstanceRootForAdapter({
+    const instanceRoot = resolveOrchestratorInstanceRootForAdapter({
       homeDir: asNonEmptyString(process.env.PAPERCLIP_HOME) ?? undefined,
       instanceId: asNonEmptyString(process.env.PAPERCLIP_INSTANCE_ID) ?? undefined,
       env: process.env,
@@ -2388,7 +2388,7 @@ export function agentRoutes(
   ): Record<string, unknown> {
     const next = { ...adapterConfig };
     if (adapterType === "paperclip_runner") {
-      return normalizePaperclipRunnerAdapterConfig(adapterType, next);
+      return normalizeOrchestratorRunnerAdapterConfig(adapterType, next);
     }
     if (adapterType === "codex_local") {
       const hasBypassFlag =
@@ -2766,7 +2766,7 @@ export function agentRoutes(
   }
 
   function withAssignedSkillVersions(snapshot: AgentSkillSnapshot, adapterConfig: Record<string, unknown>): AgentSkillSnapshot {
-    const assignments = new Map(readPaperclipSkillSyncPreference(adapterConfig).desiredSkillEntries
+    const assignments = new Map(readOrchestratorSkillSyncPreference(adapterConfig).desiredSkillEntries
       .map(entry => [entry.key, entry.versionId]));
     return {
       ...snapshot,
@@ -2855,7 +2855,7 @@ export function agentRoutes(
       materializeMissing?: boolean;
     } = {},
   ) {
-    const preference = readPaperclipSkillSyncPreference(config);
+    const preference = readOrchestratorSkillSyncPreference(config);
     const betaSkillsEnabled = (await instanceSettings.getExperimental()).enableBetaSkills === true;
     const runtimeSkillEntries = await companySkills.listRuntimeSkillEntries(companyId, {
       materializeMissing: options.materializeMissing
@@ -2905,7 +2905,7 @@ export function agentRoutes(
       (entry, index, entries) => entries.findIndex((candidate) => candidate.key === entry.key) === index,
     );
 
-    const currentPreference = readPaperclipSkillSyncPreference(adapterConfig);
+    const currentPreference = readOrchestratorSkillSyncPreference(adapterConfig);
     const { resolved: resolvedCurrentSkillEntries, unresolved: unresolvedCurrentSkillKeys } =
       currentPreference.desiredSkillEntries.length > 0
         ? await companySkills.resolveRequestedSkillEntries(
@@ -2945,7 +2945,7 @@ export function agentRoutes(
     });
 
     return {
-      adapterConfig: writePaperclipSkillSyncPreference(adapterConfig, desiredSkillEntries),
+      adapterConfig: writeOrchestratorSkillSyncPreference(adapterConfig, desiredSkillEntries),
       desiredSkills,
       desiredSkillEntries,
       runtimeSkillEntries,
@@ -3170,7 +3170,7 @@ export function agentRoutes(
       res.json(await listOpenRouterModels(refresh));
       return;
     }
-    if (type === "paperclip_runner" && provider && !isPaperclipRunnerProvider(provider)) {
+    if (type === "paperclip_runner" && provider && !isOrchestratorRunnerProvider(provider)) {
       throw unprocessable("Unknown Orchestrator Runner provider");
     }
     const modelAdapterType = type === "paperclip_runner"
@@ -3866,7 +3866,7 @@ export function agentRoutes(
 
     const adapter = findActiveServerAdapter(agent.adapterType);
     if (!adapter?.listSkills) {
-      const preference = readPaperclipSkillSyncPreference(
+      const preference = readOrchestratorSkillSyncPreference(
         agent.adapterConfig as Record<string, unknown>,
       );
       const desiredSkillEntries = preference.desiredSkillEntries.filter(
@@ -3960,7 +3960,7 @@ export function agentRoutes(
             companyId: updated.companyId,
             adapterType: updated.adapterType,
             config: manualSkillConfig,
-          }, readPaperclipSkillSyncPreference(manualSkillConfig).desiredSkills)
+          }, readOrchestratorSkillSyncPreference(manualSkillConfig).desiredSkills)
         : adapter?.listSkills
           ? await adapter.listSkills({
               agentId: updated.id,
@@ -4486,7 +4486,7 @@ export function agentRoutes(
         if (!approval && setupAgent.status === "pending_approval") {
           const adapterConfig = redactEventPayload(setupAgent.adapterConfig) ?? {};
           const runtimeConfig = redactEventPayload(setupAgent.runtimeConfig) ?? {};
-          const desiredSkills = readPaperclipSkillSyncPreference(setupAgent.adapterConfig).desiredSkills;
+          const desiredSkills = readOrchestratorSkillSyncPreference(setupAgent.adapterConfig).desiredSkills;
           approval = await approvalsSvc.create(companyId, {
             type: "hire_agent", requestedByAgentId: null, requestedByUserId: req.actor.userId ?? null,
             status: "pending", payload: {
@@ -5678,7 +5678,7 @@ export function agentRoutes(
         });
       }
       if (requestedAdapterType === "paperclip_runner") {
-        rawEffectiveAdapterConfig = normalizePaperclipRunnerAdapterConfig(requestedAdapterType, rawEffectiveAdapterConfig);
+        rawEffectiveAdapterConfig = normalizeOrchestratorRunnerAdapterConfig(requestedAdapterType, rawEffectiveAdapterConfig);
         if (agentHarnessType(requestedAdapterType, rawEffectiveAdapterConfig) === "claude_local") {
           const normalized = normalizeClaudeRunnerOptions(rawEffectiveAdapterConfig);
           configurationWarnings.push(...normalized.warnings.filter(warning => !configurationWarnings.some(existing => existing.field === warning.field)));

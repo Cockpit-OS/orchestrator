@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import { agents, companies, companySkills, createDb, environments, pluginCompanySettings, plugins, resourceLifecycleEvents, type Db } from "@cockpit-orchestrator/db";
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/shared";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { environmentSkillConfig } from "../services/environment-skills.js";
@@ -22,7 +22,7 @@ describeDatabase("environment managed skills", () => {
   let home: string;
   let companyId: string;
   let pluginId: string;
-  let manifest: PaperclipPluginManifestV1;
+  let manifest: OrchestratorPluginManifestV1;
   let environment: { driver: string; config: Record<string, unknown> };
   beforeAll(async () => {
     database = await startEmbeddedPostgresTestDatabase("paperclip-environment-skills-"); db = createDb(database.connectionString);

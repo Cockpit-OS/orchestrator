@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import type { Issue, PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import type { Issue, OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/shared";
 import { createTestHarness } from "../../../packages/plugins/sdk/src/testing.js";
 
-function manifest(capabilities: PaperclipPluginManifestV1["capabilities"]): PaperclipPluginManifestV1 {
+function manifest(capabilities: OrchestratorPluginManifestV1["capabilities"]): OrchestratorPluginManifestV1 {
   return {
     id: "paperclip.test-orchestration",
     apiVersion: 1,

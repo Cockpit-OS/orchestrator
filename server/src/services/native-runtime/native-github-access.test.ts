@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile, access } from "node:fs/promise
 import { promisify } from "node:util";
 import type { CommandManagedDuplexChannel, CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
 import type { DuplexObservabilityRecorder } from "@cockpit-orchestrator/adapter-utils/duplex-observability";
-import { startAdapterExecutionTargetPaperclipBridge } from "@cockpit-orchestrator/adapter-utils/execution-target";
+import { startAdapterExecutionTargetOrchestratorBridge } from "@cockpit-orchestrator/adapter-utils/execution-target";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
@@ -71,7 +71,7 @@ duplex?: { enabled?: boolean; capability: boolean; unavailable?: boolean; record
   const result = await createNativeGitHubAccess({ scope, target, cwd: root,
     env: { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, PAPERCLIP_API_KEY: "old-run-api-key" }, resolveCredentials, onLog },
     bridgeUnavailable ? async () => { throw new Error("fixture bridge unavailable"); } : async input => {
-      const bridge = await startAdapterExecutionTargetPaperclipBridge(input);
+      const bridge = await startAdapterExecutionTargetOrchestratorBridge(input);
       bridgeModes.push(bridge?.env.PAPERCLIP_API_BRIDGE_MODE);
       return bridge;
     });

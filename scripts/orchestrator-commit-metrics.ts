@@ -309,7 +309,7 @@ function parseNonNegativeInt(value: string, flag: string): number {
 }
 
 function printHelp() {
-  console.log(`Usage: tsx scripts/paperclip-commit-metrics.ts [options]
+  console.log(`Usage: tsx scripts/orchestrator-commit-metrics.ts [options]
 
 Options:
   --start <date>             ISO date/time lower bound (default: ${DEFAULT_SEARCH_START})
@@ -838,7 +838,7 @@ class GitHubClient {
         headers: {
           Accept: "application/vnd.github+json",
           Authorization: `Bearer ${this.token}`,
-          "User-Agent": "paperclip-commit-metrics",
+          "User-Agent": "orchestrator-commit-metrics",
           "X-GitHub-Api-Version": "2022-11-28",
         },
       });

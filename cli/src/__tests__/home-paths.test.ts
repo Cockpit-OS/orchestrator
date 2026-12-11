@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   describeLocalInstancePaths,
   expandHomePrefix,
-  resolvePaperclipHomeDir,
-  resolvePaperclipInstanceId,
+  resolveOrchestratorHomeDir,
+  resolveOrchestratorInstanceId,
 } from "../config/home.js";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -32,9 +32,9 @@ describe("home path resolution", () => {
       expect(paths.configPath).toBe(path.resolve(paths.homeDir, "instances", "default", "config.json"));
       const previousHome = path.join(home, ".paperclip");
       fs.mkdirSync(previousHome);
-      expect(resolvePaperclipHomeDir()).toBe(previousHome);
+      expect(resolveOrchestratorHomeDir()).toBe(previousHome);
       fs.mkdirSync(paths.homeDir);
-      expect(resolvePaperclipHomeDir()).toBe(paths.homeDir);
+      expect(resolveOrchestratorHomeDir()).toBe(paths.homeDir);
     } finally {
       fs.rmSync(home, { recursive: true, force: true });
     }
@@ -43,14 +43,14 @@ describe("home path resolution", () => {
   it("prefers Orchestrator settings and accepts the previous environment names", () => {
     delete process.env.ORCHESTRATOR_HOME;
     process.env.PAPERCLIP_HOME = "~/paperclip-home";
-    expect(resolvePaperclipHomeDir()).toBe(path.resolve(os.homedir(), "paperclip-home"));
+    expect(resolveOrchestratorHomeDir()).toBe(path.resolve(os.homedir(), "paperclip-home"));
     process.env.ORCHESTRATOR_HOME = "~/orchestrator-home";
-    expect(resolvePaperclipHomeDir()).toBe(path.resolve(os.homedir(), "orchestrator-home"));
-    expect(resolvePaperclipInstanceId("dev_1")).toBe("dev_1");
+    expect(resolveOrchestratorHomeDir()).toBe(path.resolve(os.homedir(), "orchestrator-home"));
+    expect(resolveOrchestratorInstanceId("dev_1")).toBe("dev_1");
   });
 
   it("rejects invalid instance ids", () => {
-    expect(() => resolvePaperclipInstanceId("bad/id")).toThrow(/Invalid ORCHESTRATOR_INSTANCE_ID/);
+    expect(() => resolveOrchestratorInstanceId("bad/id")).toThrow(/Invalid ORCHESTRATOR_INSTANCE_ID/);
   });
 
   it("expands ~ prefixes", () => {

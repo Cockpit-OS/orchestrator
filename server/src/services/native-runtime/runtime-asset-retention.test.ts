@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@cockpit-orchestrator/db";
-import { resolvePaperclipInstanceRoot } from "../../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../../home-paths.js";
 import { materializeAsset } from "./runtime-context.js";
 import { removeRuntimeAssetTree, runtimeAssetRetention, RUNTIME_ASSET_RETENTION_MS } from "./runtime-asset-retention.js";
 
@@ -20,7 +20,7 @@ function database(rows: unknown[] = []) {
   return { db: { select } as unknown as Db, select };
 }
 async function age(digest: string) {
-  const manifest = path.join(resolvePaperclipInstanceRoot(), "runtime-context-assets", "manifests", `${digest}.json`);
+  const manifest = path.join(resolveOrchestratorInstanceRoot(), "runtime-context-assets", "manifests", `${digest}.json`);
   const old = new Date(Date.now() - RUNTIME_ASSET_RETENTION_MS - 1_000);
   await fs.utimes(manifest, old, old);
 }

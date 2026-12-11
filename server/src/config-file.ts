@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import {
   DEPLOYMENT_MODES,
-  findPaperclipConfigKeyWarnings,
+  findOrchestratorConfigKeyWarnings,
   paperclipConfigSchema,
-  type PaperclipConfig,
+  type OrchestratorConfig,
   type DeploymentMode,
 } from "@cockpit-orchestrator/shared";
 import { ZodError } from "zod";
-import { resolvePaperclipConfigPath } from "./paths.js";
+import { resolveOrchestratorConfigPath } from "./paths.js";
 import { isCloudManagedInstance } from "./services/cloud-instance.js";
 import { getCloudRuntimeConfigSnapshot, toOrchestratorConfig } from "./services/cloud-runtime-config-snapshot.js";
 
@@ -21,13 +21,13 @@ function formatConfigValidationError(error: ZodError): string {
 }
 
 interface ConfigFileWithProvenance {
-  config: PaperclipConfig;
+  config: OrchestratorConfig;
   explicitStorageS3Bucket: boolean;
 }
 
 export function readConfigFile(options: { includeProvenance: true }): ConfigFileWithProvenance | null;
-export function readConfigFile(): PaperclipConfig | null;
-export function readConfigFile(options?: { includeProvenance: true }): PaperclipConfig | ConfigFileWithProvenance | null {
+export function readConfigFile(): OrchestratorConfig | null;
+export function readConfigFile(options?: { includeProvenance: true }): OrchestratorConfig | ConfigFileWithProvenance | null {
   if (isCloudManagedInstance()) {
     const saved = getCloudRuntimeConfigSnapshot().config;
     const config = toOrchestratorConfig(saved);
@@ -36,7 +36,7 @@ export function readConfigFile(options?: { includeProvenance: true }): Paperclip
     return config && options?.includeProvenance ? { config, explicitStorageS3Bucket: true } : config;
   }
 
-  const configPath = resolvePaperclipConfigPath();
+  const configPath = resolveOrchestratorConfigPath();
 
   if (!fs.existsSync(configPath)) return null;
 
@@ -50,7 +50,7 @@ export function readConfigFile(options?: { includeProvenance: true }): Paperclip
 
   try {
     const config = paperclipConfigSchema.parse(raw);
-    for (const warning of findPaperclipConfigKeyWarnings(config)) {
+    for (const warning of findOrchestratorConfigKeyWarnings(config)) {
       console.warn(
         `Unknown config key ${warning.path}; did you mean ${warning.suggestion}? It will be preserved.`,
       );
@@ -58,7 +58,7 @@ export function readConfigFile(options?: { includeProvenance: true }): Paperclip
     if (options?.includeProvenance) {
       // Schema validation above establishes the input shape, but fills omitted
       // buckets with a default. Keep only that provenance at the file boundary.
-      const input = raw as Partial<PaperclipConfig>;
+      const input = raw as Partial<OrchestratorConfig>;
       return { config, explicitStorageS3Bucket: input.storage?.s3?.bucket !== undefined };
     }
     return config;

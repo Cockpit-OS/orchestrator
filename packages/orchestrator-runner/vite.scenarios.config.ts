@@ -11,7 +11,7 @@ const packageRoot = fileURLToPath(new URL(".", import.meta.url));
 /**
  * Capability scenario explorer entry.
  *
- * `@paperclip-runner-local/*` is deliberately not the published SDK name: the
+ * `@orchestrator-runner-local/*` is deliberately not the published SDK name: the
  * scenario runtime is package-local and stays outside the frozen 0.1.2 export
  * surface, while the explorer consumes `@cockpit-orchestrator/orchestrator-runner/react`
  * and its token sheet exactly as an external consumer would.
@@ -31,7 +31,7 @@ export default defineConfig({
         replacement: resolve(packageRoot, "styles.css"),
       },
       {
-        find: "@paperclip-runner-local/capability",
+        find: "@orchestrator-runner-local/capability",
         replacement: resolve(packageRoot, "src/scenarios/index.ts"),
       },
     ],

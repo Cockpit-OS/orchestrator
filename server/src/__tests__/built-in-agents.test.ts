@@ -29,7 +29,7 @@ import {
   routines,
   routineTriggers,
 } from "@cockpit-orchestrator/db";
-import { readPaperclipSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { readOrchestratorSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,
@@ -739,7 +739,7 @@ describeEmbeddedPostgres("built-in agents", () => {
       key: "paperclipai/bundled/paperclip-operations/reflection-coach",
       slug: "reflection-coach",
     });
-    expect(readPaperclipSkillSyncPreference(state.agent!.adapterConfig as Record<string, unknown>).desiredSkills).toContain(
+    expect(readOrchestratorSkillSyncPreference(state.agent!.adapterConfig as Record<string, unknown>).desiredSkills).toContain(
       "paperclipai/bundled/paperclip-operations/reflection-coach",
     );
 
@@ -1357,7 +1357,7 @@ describeEmbeddedPostgres("built-in agents", () => {
       key: "paperclipai/bundled/paperclip-operations/reflection-coach",
       slug: "reflection-coach",
     });
-    expect(readPaperclipSkillSyncPreference(state.agent!.adapterConfig).desiredSkills).toContain(skill!.key);
+    expect(readOrchestratorSkillSyncPreference(state.agent!.adapterConfig).desiredSkills).toContain(skill!.key);
 
     const [routine] = await db.select().from(routines).where(eq(routines.companyId, companyId));
     expect(routine).toMatchObject({
@@ -1428,7 +1428,7 @@ describeEmbeddedPostgres("built-in agents", () => {
       key: "paperclipai/bundled/paperclip-operations/summarize-status",
       slug: "summarize-status",
     });
-    expect(readPaperclipSkillSyncPreference(state.agent!.adapterConfig).desiredSkills).toContain(skill!.key);
+    expect(readOrchestratorSkillSyncPreference(state.agent!.adapterConfig).desiredSkills).toContain(skill!.key);
 
     const [routine] = await db
       .select()

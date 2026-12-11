@@ -5,14 +5,17 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: [
+      // The hash-pinned e2d migration fixture imports the original package names.
+      { find: "@paperclipai/db", replacement: "@cockpit-orchestrator/db" },
+      { find: "@paperclipai/shared/home-paths", replacement: "@cockpit-orchestrator/shared/home-paths" },
       {
-        find: /^@cockpit-orchestrator\/paperclip-runner\/live$/,
+        find: /^@cockpit-orchestrator\/orchestrator-runner\/live$/,
         replacement: fileURLToPath(
           new URL("../packages/orchestrator-runner/src/live/index.ts", import.meta.url),
         ),
       },
       {
-        find: /^@cockpit-orchestrator\/paperclip-runner$/,
+        find: /^@cockpit-orchestrator\/orchestrator-runner$/,
         replacement: fileURLToPath(
           new URL("../packages/orchestrator-runner/src/index.ts", import.meta.url),
         ),

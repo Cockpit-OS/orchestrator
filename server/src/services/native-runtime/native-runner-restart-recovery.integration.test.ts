@@ -49,7 +49,7 @@ import {
 } from "../../vendor/orchestrator-runner/index.js";
 import { registerRunnerPrpAuthority } from "../../realtime/runner-prp-ws.js";
 import { readProcessStartedAt } from "../hot-restart.js";
-import { resolvePaperclipInstanceRoot } from "../../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../../home-paths.js";
 import { prepareNativeHeartbeatRun } from "./prepare-native-run.js";
 import { buildNativeExecutionInput } from "./native-execution-input.js";
 import { buildNativeExecutionWithCheckpoint, findNativeSessionResumeRun, nativeToolContractFingerprintForTarget } from "./native-session-resume.js";
@@ -552,7 +552,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
           }
         } })).rejects.toBeInstanceOf(NativeControllerDetachedForRestartError);
         expect(await detach).toMatchObject({ detachedRunIds: [fixture.runId] });
-        const checkpoints = resolve(resolvePaperclipInstanceRoot(), "runtime", "paperclip-runner", "sessions");
+        const checkpoints = resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner", "sessions");
         let staleCaches = 0;
         for (const name of await readdir(checkpoints)) {
           if (!name.endsWith(".json")) continue;
@@ -649,7 +649,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         })).rejects.toThrow("prior_owner_terminal_state_indeterminate");
       }
       if (scenario === "legacy") {
-        const checkpoints = resolve(resolvePaperclipInstanceRoot(), "runtime", "paperclip-runner", "sessions");
+        const checkpoints = resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner", "sessions");
         let changed = 0;
         for (const name of await readdir(checkpoints)) {
           if (!name.endsWith(".json")) continue;
@@ -666,7 +666,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         const checkpoint = await loadNativeRunnerCheckpoint(fixture.db, { companyId,
           issueId: fixture.issueId, runId: fixture.runId });
         expect(checkpoint).not.toBeNull();
-        const sessions = resolve(resolvePaperclipInstanceRoot(), "runtime/paperclip-runner/durable-sessions");
+        const sessions = resolve(resolveOrchestratorInstanceRoot(), "runtime/paperclip-runner/durable-sessions");
         let projected = 0;
         for (const name of await readdir(sessions)) {
           const root = resolve(sessions, name), path = resolve(root, "control-plane/control-plane-state.json");
@@ -687,7 +687,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       if (diskless) {
         // Preserve sandbox/provider storage and workspace dependencies. Delete
         // both native controller projections; admission must discover the source.
-        await rm(resolve(resolvePaperclipInstanceRoot(), "runtime", "paperclip-runner"), { recursive: true, force: true });
+        await rm(resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner"), { recursive: true, force: true });
       }
       // Exercise the existing admission selector/rebinder, which supplies per-turn
       // runtime snapshots. It does not restore PRP or supervisor files.
@@ -761,7 +761,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         (controller as ReturnType<typeof spawn>).kill("SIGKILL");
         await exited;
         controller = undefined;
-        await rm(resolve(resolvePaperclipInstanceRoot(), "runtime", "paperclip-runner"), { recursive: true, force: true });
+        await rm(resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner"), { recursive: true, force: true });
       }
       const thirdRunId = randomUUID();
       const thirdLeaseId = randomUUID();

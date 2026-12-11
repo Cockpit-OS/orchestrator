@@ -6,7 +6,7 @@ import {
   adapterExecutionTargetDuplexObservabilityRecorder,
   githubOperationLauncherDirectory,
   prepareGitHubOperationLaunchers,
-  startAdapterExecutionTargetPaperclipBridge,
+  startAdapterExecutionTargetOrchestratorBridge,
 } from "@cockpit-orchestrator/adapter-utils/execution-target";
 import { githubBrokerEnvironment } from "@cockpit-orchestrator/adapter-utils/github-launcher";
 
@@ -25,7 +25,7 @@ export async function createNativeGitHubAccess(input: {
   env: NodeJS.ProcessEnv;
   resolveCredentials: (binding: Binding) => Promise<unknown>;
   onLog?: (stream: "stdout" | "stderr", chunk: string) => Promise<void>;
-}, startBridge = startAdapterExecutionTargetPaperclipBridge) {
+}, startBridge = startAdapterExecutionTargetOrchestratorBridge) {
   const duplexRequested = adapterExecutionTargetEnablesSandboxDuplexBridge(input.target);
   const token = randomBytes(32).toString("hex");
   const location = { runId: `native-session-${randomUUID()}`, target: input.target };
@@ -33,7 +33,7 @@ export async function createNativeGitHubAccess(input: {
   let stopped = false;
   let ready = true;
   let stopping: Promise<void> | undefined;
-  let bridge: Awaited<ReturnType<typeof startAdapterExecutionTargetPaperclipBridge>> = null;
+  let bridge: Awaited<ReturnType<typeof startAdapterExecutionTargetOrchestratorBridge>> = null;
   const server = createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Type", "application/json");

@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import * as p from "@clack/prompts";
 import pc from "picocolors";
-import type { PaperclipConfig } from "./config/schema.js";
+import type { OrchestratorConfig } from "./config/schema.js";
 import { openUrl } from "./client/board-auth.js";
 import { installCommand, runCommandWithDiagnostics, smokePayload } from "./commands/install.js";
-import { resolvePaperclipInstanceId } from "./config/home.js";
+import { resolveOrchestratorInstanceId } from "./config/home.js";
 import { readRuntimeInfo, type OrchestratorRuntimeInfo } from "./runtime-info.js";
 import {
   readInstallManifest,
@@ -29,8 +29,8 @@ export type OnboardServiceOptions = {
 
 type EnsureShimResult = { ok: boolean; installedNow: boolean; reason?: string };
 type OnboardServiceDashboardConfig = {
-  auth: Pick<PaperclipConfig["auth"], "baseUrlMode" | "publicBaseUrl">;
-  server: Pick<PaperclipConfig["server"], "host" | "port">;
+  auth: Pick<OrchestratorConfig["auth"], "baseUrlMode" | "publicBaseUrl">;
+  server: Pick<OrchestratorConfig["server"], "host" | "port">;
 };
 
 type OnboardServiceDashboardDependencies = {
@@ -48,7 +48,7 @@ function envDisablesBrowser(value = process.env.PAPERCLIP_NO_BROWSER): boolean {
 }
 
 async function waitUntilDashboardReady(timeoutMs = 60_000): Promise<OrchestratorRuntimeInfo | null> {
-  const instanceId = resolvePaperclipInstanceId();
+  const instanceId = resolveOrchestratorInstanceId();
   const detection = await detectServiceManager({ instanceId });
   if (!detection.supported) return null;
   const deadline = Date.now() + timeoutMs;
@@ -240,7 +240,7 @@ export async function handleOnboardService(
     return false;
   }
 
-  const instanceId = resolvePaperclipInstanceId();
+  const instanceId = resolveOrchestratorInstanceId();
   const detection = await deps.detect(instanceId);
   if (!detection.supported) {
     if (explicitlyRequested) deps.warn(detection.reason);

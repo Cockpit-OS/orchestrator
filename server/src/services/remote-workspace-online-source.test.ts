@@ -9,7 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { activityLog, agents, companies, completionContracts, createDb, environmentLeases, environments, executionWorkspaceSnapshots, executionWorkspaces, heartbeatRunEvents, heartbeatRuns, issueRecoveryActions, issues, nativeRunFinalizations, nativeRunResults, projects, projectWorkspaces, workspaceOperations, workspaceRuntimeServices, type Db } from "@cockpit-orchestrator/db";
 import { readRemoteWorkspaceAuthority, readRemoteWorkspaceRunReference } from "@cockpit-orchestrator/shared";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "../__tests__/helpers/embedded-postgres.js";
-import { resolveManagedProjectWorkspaceDir, resolvePaperclipInstanceRoot } from "../home-paths.js";
+import { resolveManagedProjectWorkspaceDir, resolveOrchestratorInstanceRoot } from "../home-paths.js";
 import { createLocalDiskStorageProvider } from "../storage/local-disk-provider.js";
 import { createStorageService } from "../storage/service.js";
 import type { StorageService } from "../storage/types.js";
@@ -401,7 +401,7 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
   });
   it("fences a configured alias of an existing isolated task directory using its original issue key", async () => {
     const f = await fixture(), sourceIssueId = f.aliases[0].issue.id;
-    const cwd = path.join(resolvePaperclipInstanceRoot(), "isolated-workspaces", f.companyId, sourceIssueId);
+    const cwd = path.join(resolveOrchestratorInstanceRoot(), "isolated-workspaces", f.companyId, sourceIssueId);
     await fs.mkdir(cwd, { recursive: true });
     let entered!: () => void, release!: () => void;
     const started = new Promise<void>(resolve => { entered = resolve; });
@@ -844,7 +844,7 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
   it("takes the original private Git store owner before reserving an import journal", async () => {
     const f = await fixture();
     const [seed] = await db.insert(issues).values({ companyId: f.companyId, title: "Private seed owner" }).returning();
-    const source = path.join(resolvePaperclipInstanceRoot(), "isolated-repository-sources", f.companyId, seed.id, "checkout");
+    const source = path.join(resolveOrchestratorInstanceRoot(), "isolated-repository-sources", f.companyId, seed.id, "checkout");
     await fs.mkdir(source, { recursive: true }); await git(source, "init", "-q", "-b", "main");
     await fs.writeFile(path.join(source, "saved.txt"), "private seed work\n");
     await git(source, "add", "."); await git(source, "commit", "-qm", "Private seed");
@@ -896,7 +896,7 @@ describe.skipIf(!support.supported)("online ordinary physical source fence", () 
   });
   it("retains an imported nested child's private cache owner through parent source verification", async () => {
     const f = await gitFixture(), sourceIssueId = randomUUID();
-    const source = path.join(resolvePaperclipInstanceRoot(), "isolated-repository-sources", f.companyId, sourceIssueId, "checkout");
+    const source = path.join(resolveOrchestratorInstanceRoot(), "isolated-repository-sources", f.companyId, sourceIssueId, "checkout");
     await git(f.cwd, "worktree", "remove", f.child.cwd!);
     await fs.mkdir(path.dirname(source), { recursive: true });
     await git(home, "clone", "--no-hardlinks", f.cwd, source);

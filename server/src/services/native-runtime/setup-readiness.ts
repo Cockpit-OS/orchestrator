@@ -10,7 +10,7 @@ import { NativeEnvironmentProbeCleanupError, probeNativeRunnerEnvironment, resol
 import { resolveOrchestratorRunnerBinary, resolveRemoteOrchestratorRunnerBinary } from "./native-codex-runner.js";
 import { readLocalAiCredentialFile } from "../local-ai-credential-file.js";
 import { createNativeSshCommandRunner } from "./native-ssh-command-runner.js";
-import { resolvePaperclipRunnerTransport } from "@cockpit-orchestrator/adapter-utils/runner-connectivity";
+import { resolveOrchestratorRunnerTransport } from "@cockpit-orchestrator/adapter-utils/runner-connectivity";
 import { createNativeRunnerExecutionDriver } from "./native-runner-execution-driver.js";
 
 
@@ -100,7 +100,7 @@ async function probeRemoteNativeCodex(options: {
   const id = crypto.randomUUID();
   const runnerInstanceId = `setup-${id}`;
   const ingress = target.transport === "sandbox" && target.effectiveCapabilities?.runnerWebSocketIngress === true;
-  const outbound = !ingress ? await resolvePaperclipRunnerTransport({ target, runId: id, localConnectUrl: "ws://127.0.0.1/unused",
+  const outbound = !ingress ? await resolveOrchestratorRunnerTransport({ target, runId: id, localConnectUrl: "ws://127.0.0.1/unused",
     runnerPublicUrl: process.env.PAPERCLIP_RUNNER_PUBLIC_URL?.trim() || null,
     runnerCaBundlePath: process.env.PAPERCLIP_RUNNER_CA_BUNDLE_PATH?.trim() || null, runnerIngressAuthorized: true }) : null;
   if (outbound && outbound.mode !== "direct_outbound") throw new Error("runner_transport_ineligible: expected outbound native transport");

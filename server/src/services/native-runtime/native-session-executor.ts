@@ -275,7 +275,7 @@ import { resolveNativeStagedAttachmentRecovery, type NativeStagedAttachmentRecov
 import { emitStartupReuse, environmentStartupReuse } from "@cockpit-orchestrator/adapter-utils/startup-reuse";
 import { persistActivity, publishActivity } from "../activity-log.js";
 import { commitNativeStatusDecision } from "./status-decision-committer.js";
-import { resolvePaperclipInstanceRoot } from "../../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../../home-paths.js";
 import { documentService } from "../documents.js";
 import { issueThreadInteractionService } from "../issue-thread-interactions.js";
 import { issueService } from "../issues.js";
@@ -2176,7 +2176,7 @@ function runnerdStateBase(): string {
   return (
     process.env.PAPERCLIP_RUNNER_STATE_DIR ??
     resolve(
-      resolvePaperclipInstanceRoot(),
+      resolveOrchestratorInstanceRoot(),
       "runtime",
       "paperclip-runner",
       "durable-sessions",
@@ -6701,7 +6701,7 @@ export function nativeControllerMigrationDescriptor(execution: NativeExecutionIn
   }
   return {
     root: scopedRunnerdStateRoot(execution),
-    supervisorPath: resolve(resolvePaperclipInstanceRoot(), "runtime", "paperclip-runner", "sessions",
+    supervisorPath: resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner", "sessions",
       `${createHash("sha256").update(nativeSessionScopeKey(execution)).digest("hex")}.json`),
     configDigest: nativeSessionConfigDigest(execution, "remote", undefined, recordedToolContractFingerprint),
   };
@@ -7602,7 +7602,7 @@ export function nativeHarnessBackupCursorConflict(input: {
 
 function nativeSessionCheckpointDirectory(): string {
   const directory = resolve(
-    resolvePaperclipInstanceRoot(),
+    resolveOrchestratorInstanceRoot(),
     "runtime",
     "paperclip-runner",
     "sessions",
@@ -11147,13 +11147,13 @@ async function executeOrchestratorNativeSessionAttempt(
                 opencodeEnvironment: resolveNativeProviderEnvironment(input.execution.provider, input.runnerEnvironment),
                 acpxEnvironment: resolveNativeProviderEnvironment(input.execution.provider, input.runnerEnvironment),
                 opencodeRuntimeDirectory: resolve(
-                  resolvePaperclipInstanceRoot(),
+                  resolveOrchestratorInstanceRoot(),
                   "runtime",
                   "paperclip-runner",
                   "opencode",
                 ),
                 acpxRuntimeDirectory: resolve(
-                  resolvePaperclipInstanceRoot(),
+                  resolveOrchestratorInstanceRoot(),
                   "runtime",
                   "paperclip-runner",
                   "acpx",
@@ -16311,13 +16311,13 @@ async function createRunnerdBackendWithinSessionClaim(
     dynamicToolHandler: executeCurrentToolAuthority,
     acpxDynamicToolHandler: executeCurrentToolAuthority,
     opencodeRuntimeDirectory: resolve(
-      resolvePaperclipInstanceRoot(),
+      resolveOrchestratorInstanceRoot(),
       "runtime",
       "paperclip-runner",
       "opencode",
     ),
     acpxRuntimeDirectory: resolve(
-      resolvePaperclipInstanceRoot(),
+      resolveOrchestratorInstanceRoot(),
       "runtime",
       "paperclip-runner",
       "acpx",
@@ -16379,7 +16379,7 @@ async function createRunnerdBackendWithinSessionClaim(
               acpxRuntimeDirectory: remoteRunnerFilesystemRoot
                 ? posix.join(remoteRunnerFilesystemRoot, "acpx")
                 : resolve(
-                    resolvePaperclipInstanceRoot(),
+                    resolveOrchestratorInstanceRoot(),
                     "runtime",
                     "paperclip-runner",
                     "acpx",
@@ -16663,7 +16663,7 @@ async function createRunnerdBackendWithinSessionClaim(
     }
     if (antigravityCredential?.home && antigravityCredential.credential && !boundManagedSessions.has(session)) {
       boundManagedSessions.add(session);
-      const runtimeHome = resolve(resolvePaperclipInstanceRoot(), "runtime", "paperclip-runner", "acpx", "acpx",
+      const runtimeHome = resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner", "acpx", "acpx",
         acpxRuntimeSessionDirectoryName(nativeSessionKey(input.execution)), "antigravity-home");
       return bindAntigravityCredentialTurn(session, {
         managedHome: antigravityCredential.home, credential: antigravityCredential.credential, runtimeHome,
@@ -16674,7 +16674,7 @@ async function createRunnerdBackendWithinSessionClaim(
       // The launch runtime directory already ends in "acpx"; ACPX adds its
       // own namespace beneath it in resolveAcpxRuntimeRoot.
       const relativeHome = `acpx/acpx/${acpxRuntimeSessionDirectoryName(nativeSessionKey(input.execution))}/grok-home`;
-      const localHome = resolve(resolvePaperclipInstanceRoot(), "runtime", "paperclip-runner", relativeHome);
+      const localHome = resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner", relativeHome);
       const remoteHome = remoteRunnerFilesystemRoot ? posix.join(remoteRunnerFilesystemRoot, relativeHome) : null;
       const readAuth = async (name: string): Promise<Buffer> => {
         if (!remoteHome || !remoteCommandRunner) return Buffer.from(await readLocalAiCredentialFile(join(localHome, name)));

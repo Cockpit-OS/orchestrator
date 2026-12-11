@@ -10,7 +10,7 @@ import {
   storageConfigSchema,
   storageLocalDiskConfigSchema,
   storageS3ConfigSchema,
-  type PaperclipConfig,
+  type OrchestratorConfig,
 } from "@cockpit-orchestrator/shared";
 import { z } from "zod";
 
@@ -55,7 +55,7 @@ export function parseStoredCloudRuntimeConfig(value: unknown): StoredCloudRuntim
   return parsed.data;
 }
 
-export function toOrchestratorConfig(config: CloudRuntimeConfig | null): PaperclipConfig | null {
+export function toOrchestratorConfig(config: CloudRuntimeConfig | null): OrchestratorConfig | null {
   if (config === null) return null;
   const { backup, ...settings } = structuredClone(config);
   return {
@@ -70,7 +70,7 @@ export function toOrchestratorConfig(config: CloudRuntimeConfig | null): Papercl
   };
 }
 
-export function projectCloudRuntimeConfig(source: PaperclipConfig): CloudRuntimeConfig {
+export function projectCloudRuntimeConfig(source: OrchestratorConfig): CloudRuntimeConfig {
   const raw = {
     server: {
       deploymentMode: source.server.deploymentMode,

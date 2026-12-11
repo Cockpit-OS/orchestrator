@@ -24,7 +24,7 @@
 
 import type { Db } from "@cockpit-orchestrator/db";
 import type {
-  PaperclipPluginManifestV1,
+  OrchestratorPluginManifestV1,
   PluginRecord,
 } from "@cockpit-orchestrator/shared";
 import type { ToolRunContext, ToolResult } from "@cockpit-orchestrator/plugin-sdk";
@@ -160,7 +160,7 @@ export interface PluginToolDispatcher {
    */
   registerPluginTools(
     pluginKey: string,
-    manifest: PaperclipPluginManifestV1,
+    manifest: OrchestratorPluginManifestV1,
     pluginDbId: string,
   ): void;
 
@@ -434,7 +434,7 @@ export function createPluginToolDispatcher(
 
     registerPluginTools(
       pluginKey: string,
-      manifest: PaperclipPluginManifestV1,
+      manifest: OrchestratorPluginManifestV1,
       pluginDbId: string,
     ): void {
       registry.registerPlugin(pluginKey, manifest, pluginDbId);

@@ -1,11 +1,11 @@
-export type PaperclipRunnerProvider =
+export type OrchestratorRunnerProvider =
   "codex" | "opencode" | "claude_managed" | "aws_agentcore" | "acpx" | "openai_dot" | "grok_bot" | "muse" | "cursor_cloud";
 
 export type CodexPermissionMode = "never" | "on-request" | "untrusted";
 export type OpenCodePermissionMode = "allow" | "ask" | "deny";
 export type AcpxPermissionMode = "approve-all" | "approve-paperclip" | "approve-reads" | "deny-all";
 
-export type PaperclipRunnerPermissionMode =
+export type OrchestratorRunnerPermissionMode =
   CodexPermissionMode | OpenCodePermissionMode | AcpxPermissionMode;
 
 export const PAPERCLIP_RUNNER_IDLE_TIMEOUT_DEFAULT_MS = 300_000;
@@ -16,7 +16,7 @@ export const PAPERCLIP_RUNNER_DEFAULT_MODELS = {
   opencode: "openrouter/deepseek/deepseek-v4-flash-0731",
 } as const;
 
-export interface PaperclipRunnerPermissionOption<
+export interface OrchestratorRunnerPermissionOption<
   TMode extends string = string,
 > {
   value: TMode;
@@ -24,13 +24,13 @@ export interface PaperclipRunnerPermissionOption<
   description: string;
 }
 
-export type PaperclipRunnerPermissionCapability =
+export type OrchestratorRunnerPermissionCapability =
   | {
       configurable: true;
       configKey:
         "codexPermissionMode" | "opencodePermissionMode" | "acpxPermissionMode";
-      defaultMode: PaperclipRunnerPermissionMode;
-      options: readonly PaperclipRunnerPermissionOption<PaperclipRunnerPermissionMode>[];
+      defaultMode: OrchestratorRunnerPermissionMode;
+      options: readonly OrchestratorRunnerPermissionOption<OrchestratorRunnerPermissionMode>[];
       description: string;
     }
   | {
@@ -139,13 +139,13 @@ export const PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES = {
     ],
   },
 } as const satisfies Record<
-  PaperclipRunnerProvider,
-  PaperclipRunnerPermissionCapability
+  OrchestratorRunnerProvider,
+  OrchestratorRunnerPermissionCapability
 >;
 
-export function isPaperclipRunnerProvider(
+export function isOrchestratorRunnerProvider(
   value: unknown,
-): value is PaperclipRunnerProvider {
+): value is OrchestratorRunnerProvider {
   return (
     value === "codex" ||
     value === "opencode" ||
@@ -155,19 +155,19 @@ export function isPaperclipRunnerProvider(
   );
 }
 
-export function resolvePaperclipRunnerPermissionMode(
-  provider: PaperclipRunnerProvider,
+export function resolveOrchestratorRunnerPermissionMode(
+  provider: OrchestratorRunnerProvider,
   value: unknown,
-): PaperclipRunnerPermissionMode | "provider-managed" {
+): OrchestratorRunnerPermissionMode | "provider-managed" {
   const capability = PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES[provider];
   if (!capability.configurable) return capability.defaultMode;
   return capability.options.some((option) => option.value === value)
-    ? (value as PaperclipRunnerPermissionMode)
+    ? (value as OrchestratorRunnerPermissionMode)
     : capability.defaultMode;
 }
 
 /** Native session behavior is independent of tool permission policy. */
-export function resolvePaperclipRunnerCursorMode(
+export function resolveOrchestratorRunnerCursorMode(
   provider: unknown,
   agent: unknown,
   value: unknown,
@@ -181,7 +181,7 @@ export function resolvePaperclipRunnerCursorMode(
   throw new Error("Cursor session mode must be agent, plan, or ask");
 }
 
-export function resolvePaperclipRunnerModel(
+export function resolveOrchestratorRunnerModel(
   provider: keyof typeof PAPERCLIP_RUNNER_DEFAULT_MODELS,
   value: unknown,
 ): string {
@@ -190,7 +190,7 @@ export function resolvePaperclipRunnerModel(
     : PAPERCLIP_RUNNER_DEFAULT_MODELS[provider];
 }
 
-export function resolvePaperclipRunnerIdleTimeoutMs(value: unknown): number {
+export function resolveOrchestratorRunnerIdleTimeoutMs(value: unknown): number {
   return typeof value === "number" &&
     Number.isSafeInteger(value) &&
     value > 0 &&
@@ -236,7 +236,7 @@ export function paperclipRunnerTransitionConfig(
       ? typeof previousModel === "string" && previousModel.trim() && previousModel.trim() !== "grok-build" ? previousModel.trim() : "grok-4.7"
       : provider === "acpx" && previousAdapterType === "pi_local"
       ? typeof previousModel === "string" ? previousModel.trim() : ""
-      : resolvePaperclipRunnerModel(
+      : resolveOrchestratorRunnerModel(
       provider,
       provider === previousProvider ? previousModel : undefined,
     ),
@@ -272,8 +272,8 @@ export const PAPERCLIP_RUNNER_ACPX_PROFILES = Object.freeze([
 ] as const);
 
 /** Exact Pi native thinking levels; aliases that silently clamp are not configuration. */
-export type PaperclipRunnerPiThinkingLevel = "off" | "low" | "high" | "max";
-export function resolvePaperclipRunnerPiThinkingLevel(provider: unknown, agent: unknown, value: unknown): PaperclipRunnerPiThinkingLevel | undefined {
+export type OrchestratorRunnerPiThinkingLevel = "off" | "low" | "high" | "max";
+export function resolveOrchestratorRunnerPiThinkingLevel(provider: unknown, agent: unknown, value: unknown): OrchestratorRunnerPiThinkingLevel | undefined {
   if (provider !== "acpx" || agent !== "pi") {
     if (value !== undefined) throw new Error("piThinkingLevel is supported only for Pi");
     return undefined;

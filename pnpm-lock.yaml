@@ -742,7 +742,7 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  packages/plugins/paperclip-plugin-fake-sandbox:
+  packages/plugins/orchestrator-plugin-fake-sandbox:
     dependencies:
       '@cockpit-orchestrator/plugin-sdk':
         specifier: workspace:*

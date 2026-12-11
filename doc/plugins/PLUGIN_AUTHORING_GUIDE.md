@@ -389,9 +389,9 @@ routine; if a ref is still missing, the routine resolution reports
 `missing_refs` instead of guessing.
 
 ```ts
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 
-const manifest: PaperclipPluginManifestV1 = {
+const manifest: OrchestratorPluginManifestV1 = {
   id: "example.research-plugin",
   apiVersion: 1,
   version: "0.1.0",

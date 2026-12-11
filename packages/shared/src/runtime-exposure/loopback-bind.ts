@@ -50,7 +50,7 @@ export function commandSelectsBindMode(command: string): boolean {
 const PAPERCLIP_DEV_RUNNER_COMMAND =
   /(?:^|[\s;&|])(?:(?:pnpm|npm|yarn|bun)(?:\s+run)?\s+dev(?::once|:watch|:server)?(?=\s|$)|[^\s]*dev-runner(?:\.[cm]?[jt]s)?(?=\s|$))/;
 
-export function isPaperclipDevRunnerCommand(command: string): boolean {
+export function isOrchestratorDevRunnerCommand(command: string): boolean {
   return PAPERCLIP_DEV_RUNNER_COMMAND.test(command);
 }
 
@@ -59,7 +59,7 @@ export function isPaperclipDevRunnerCommand(command: string): boolean {
  * bind, replacing whatever bind selection it carried.
  *
  * A command that is not a dev-runner invocation is returned untouched — see
- * {@link isPaperclipDevRunnerCommand} for why that guard is not optional.
+ * {@link isOrchestratorDevRunnerCommand} for why that guard is not optional.
  *
  * The legacy `--tailscale-auth` / `--authenticated-private` aliases are
  * deliberately *left in place*: an explicit `--bind` already wins over them in
@@ -69,7 +69,7 @@ export function isPaperclipDevRunnerCommand(command: string): boolean {
  * change readiness handling.
  */
 export function forceLoopbackBindInCommand(command: string): string {
-  if (!isPaperclipDevRunnerCommand(command)) return command;
+  if (!isOrchestratorDevRunnerCommand(command)) return command;
   const stripped = command.replace(BIND_SELECTING_ARG, "").trim();
   if (stripped.length === 0) return command;
   return `${stripped} --bind ${RUNTIME_EXPOSURE_BIND_MODE}`;

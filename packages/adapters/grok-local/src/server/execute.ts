@@ -26,22 +26,22 @@ import {
   asString,
   asStringArray,
   buildInvocationEnvForLogs,
-  buildPaperclipEnv,
+  buildOrchestratorEnv,
   buildRuntimeToolsEnv,
   ensureAbsoluteDirectory,
   ensurePathInEnv,
   joinPromptSections,
-  materializePaperclipSkillCopy,
+  materializeOrchestratorSkillCopy,
   parseObject,
-  readPaperclipIssueWorkModeFromContext,
-  readPaperclipRuntimeSkillEntries,
+  readOrchestratorIssueWorkModeFromContext,
+  readOrchestratorRuntimeSkillEntries,
   renderTemplate,
   hydrateFreshSessionHandoff,
-  selectPaperclipPromptSections,
+  selectOrchestratorPromptSections,
   selectInitialCommunicationGuidance,
-  isPaperclipRecoveryWakePayload,
-  resolveLegacyPaperclipDesiredSkillNames,
-  refreshPaperclipWorkspaceEnvForExecution,
+  isOrchestratorRecoveryWakePayload,
+  resolveLegacyOrchestratorDesiredSkillNames,
+  refreshOrchestratorWorkspaceEnvForExecution,
   DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE,
   DEFAULT_PAPERCLIP_CONVERSATION_PROMPT_TEMPLATE,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
@@ -171,7 +171,7 @@ async function stageGrokProjectAssets(input: {
         );
         continue;
       }
-      await materializePaperclipSkillCopy(skill.source, target);
+      await materializeOrchestratorSkillCopy(skill.source, target);
       ensureCleanupDir(target);
       stagedSkillsCount += 1;
     }
@@ -292,8 +292,8 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
   let effectiveExecutionCwd = adapterExecutionTargetRemoteCwd(executionTarget, cwd);
   await ensureAbsoluteDirectory(cwd, { createIfMissing: true });
 
-  const grokSkillEntries = await readPaperclipRuntimeSkillEntries(config, __moduleDir);
-  const desiredGrokSkillNames = resolveLegacyPaperclipDesiredSkillNames(config, grokSkillEntries);
+  const grokSkillEntries = await readOrchestratorRuntimeSkillEntries(config, __moduleDir);
+  const desiredGrokSkillNames = resolveLegacyOrchestratorDesiredSkillNames(config, grokSkillEntries);
   const instructionsFilePath = asString(config.instructionsFilePath, "").trim();
   const stagedAssets = await stageGrokProjectAssets({
     cwd,
@@ -311,7 +311,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
   const executeTurn = async (): Promise<AdapterExecutionResult> => {
     const envConfig = parseObject(config.env);
     const env: Record<string, string> = {
-      ...buildPaperclipEnv(agent, ctx.agentIdentity),
+      ...buildOrchestratorEnv(agent, ctx.agentIdentity),
       ...buildRuntimeToolsEnv(ctx.runtimeTools),
     };
     env.PAPERCLIP_RUN_ID = runId;
@@ -338,7 +338,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
     const linkedIssueIds = Array.isArray(context.issueIds)
       ? context.issueIds.filter((value: unknown): value is string => typeof value === "string" && value.trim().length > 0)
       : [];
-    const issueWorkMode = readPaperclipIssueWorkModeFromContext(context);
+    const issueWorkMode = readOrchestratorIssueWorkModeFromContext(context);
     if (wakeTaskId) env.PAPERCLIP_TASK_ID = wakeTaskId;
     if (issueWorkMode) env.PAPERCLIP_ISSUE_WORK_MODE = issueWorkMode;
     if (wakeReason) env.PAPERCLIP_WAKE_REASON = wakeReason;
@@ -346,7 +346,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
     if (approvalId) env.PAPERCLIP_APPROVAL_ID = approvalId;
     if (approvalStatus) env.PAPERCLIP_APPROVAL_STATUS = approvalStatus;
     if (linkedIssueIds.length > 0) env.PAPERCLIP_LINKED_ISSUE_IDS = linkedIssueIds.join(",");
-    refreshPaperclipWorkspaceEnvForExecution({
+    refreshOrchestratorWorkspaceEnvForExecution({
       env,
       envConfig,
       workspaceCwd: effectiveWorkspaceCwd,
@@ -455,7 +455,7 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
       restoreRemoteWorkspace = () =>
         preparedExecutionTargetRuntime.restoreWorkspace((line) => onLog("stdout", line));
       effectiveExecutionCwd = preparedExecutionTargetRuntime.workspaceRemoteDir ?? effectiveExecutionCwd;
-      refreshPaperclipWorkspaceEnvForExecution({
+      refreshOrchestratorWorkspaceEnvForExecution({
         env,
         envConfig,
         workspaceCwd: effectiveWorkspaceCwd,
@@ -574,13 +574,13 @@ async function executeTurn(ctx: AdapterExecutionContext): Promise<AdapterExecuti
     const runAttempt = async (resumeSessionId: string | null) => {
     await hydrateFreshSessionHandoff(ctx, { resumedSession: Boolean(resumeSessionId) });
       ctx.signal?.throwIfAborted();
-      const attemptSections = selectPaperclipPromptSections(context, {
+      const attemptSections = selectOrchestratorPromptSections(context, {
         resumedSession: Boolean(resumeSessionId),
         includeCommunicationGuidance: false,
       });
       const attemptWakePrompt = attemptSections.wakePrompt;
       const attemptRenderedPrompt = Boolean(resumeSessionId) && attemptWakePrompt.length > 0
-        || isPaperclipRecoveryWakePayload(context.paperclipWake)
+        || isOrchestratorRecoveryWakePayload(context.paperclipWake)
         ? ""
         : renderTemplate(promptTemplate, templateData);
       const attemptBasePrompt = joinPromptSections([

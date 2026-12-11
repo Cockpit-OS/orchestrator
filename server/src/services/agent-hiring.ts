@@ -3,7 +3,7 @@ import { initializeDurableAgentFiles } from "./agent-file-durability.js";
 import { notifyAttentionRetentionWork } from "./retention-work-notifications.js";
 import { notifySkillVersionRetention, notifySkillVersionPinChange } from "./skill-version-retention-notifications.js";
 import { agentAppearanceSchema, randomAgentAppearance } from "@cockpit-orchestrator/shared";
-import { normalizePaperclipRunnerAdapterConfig } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { normalizeOrchestratorRunnerAdapterConfig } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { agents, toolConnectionInstalls, principalPermissionGrants, type Db } from "@cockpit-orchestrator/db";
 import { eq } from "drizzle-orm";
 import { unprocessable } from "../errors.js";
@@ -53,7 +53,7 @@ export async function prepareAgentHire(db: Db, companyId: string, input: CreateA
   const rawAdapterConfig = isPlainRecord(data.adapterConfig)
     ? await secretService(db).normalizeAdapterConfigForPersistence(companyId, data.adapterConfig, { adapterType })
     : {};
-  const adapterConfig = normalizePaperclipRunnerAdapterConfig(adapterType, rawAdapterConfig);
+  const adapterConfig = normalizeOrchestratorRunnerAdapterConfig(adapterType, rawAdapterConfig);
   const profile = { adapterType, adapterConfig };
   const providerApiDraft = options?.setupOnly === true && isProviderApiSetupDraft(profile);
   const providerApi = providerApiDraft ? null : resolveProviderApiPlacement({ agent: profile });
@@ -119,7 +119,7 @@ export async function prepareAgentHireApproval(txDb: Db, existing: AgentHireReco
     const normalizedAdapterConfig = await secretService(txDb).normalizeAdapterConfigForPersistence(
       existing.companyId, patch.adapterConfig, { adapterType: (patch.adapterType ?? existing.adapterType) as string },
     );
-    patch.adapterConfig = normalizePaperclipRunnerAdapterConfig(
+    patch.adapterConfig = normalizeOrchestratorRunnerAdapterConfig(
       (patch.adapterType ?? existing.adapterType) as string,
       normalizedAdapterConfig,
     );
@@ -127,7 +127,7 @@ export async function prepareAgentHireApproval(txDb: Db, existing: AgentHireReco
     Object.prototype.hasOwnProperty.call(patch, "adapterType")
     && isPlainRecord(existing.adapterConfig)
   ) {
-    patch.adapterConfig = normalizePaperclipRunnerAdapterConfig(
+    patch.adapterConfig = normalizeOrchestratorRunnerAdapterConfig(
       patch.adapterType as string,
       existing.adapterConfig,
     );

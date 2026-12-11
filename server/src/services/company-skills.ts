@@ -45,10 +45,10 @@ import {
   issueThreadInteractions,
   issueWorkProducts,
 } from "@cockpit-orchestrator/db";
-import { readPaperclipSkillSyncPreference, writePaperclipSkillSyncPreference, resolvePaperclipDesiredSkillNames,
-  resolveLegacyPaperclipDesiredSkillNames } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { readOrchestratorSkillSyncPreference, writeOrchestratorSkillSyncPreference, resolveOrchestratorDesiredSkillNames,
+  resolveLegacyOrchestratorDesiredSkillNames } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { REPOSITORY_CONTENT_DIR, repositorySkillProjection } from "./skill-repository-package.js";
-import type { PaperclipDesiredSkillEntry, PaperclipSkillEntry } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import type { OrchestratorDesiredSkillEntry, OrchestratorSkillEntry } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import type {
   AgentDesiredSkillEntry,
   CatalogSkill,
@@ -124,7 +124,7 @@ import {
   splitFrontmatterBlock,
   stringifyFrontmatter,
 } from "@cockpit-orchestrator/shared";
-import { resolvePaperclipInstanceRoot } from "../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../home-paths.js";
 import { conflict, forbidden, notFound, unprocessable } from "../errors.js";
 import { ghFetch, gitHubApiBase, resolveRawGitHubUrl } from "./github-fetch.js";
 import { agentService } from "./agents.js";
@@ -2254,7 +2254,7 @@ function resolveRequestedSkillKeysOrThrow(
   return Array.from(resolved);
 }
 
-function normalizeRequestedDesiredSkillSelection(value: string | AgentDesiredSkillEntry): PaperclipDesiredSkillEntry {
+function normalizeRequestedDesiredSkillSelection(value: string | AgentDesiredSkillEntry): OrchestratorDesiredSkillEntry {
   if (typeof value === "string") {
     return { key: value.trim(), versionId: null };
   }
@@ -2290,7 +2290,7 @@ async function assertVersionMatchesSkill(
 
 export interface ResolvedRequestedSkillEntries {
   /** References that resolved to a company-library skill. */
-  resolved: PaperclipDesiredSkillEntry[];
+  resolved: OrchestratorDesiredSkillEntry[];
   /**
    * References that could not be resolved to a company-library skill, returned
    * in first-seen order. Only populated when `tolerateUnknownReferences` is set;
@@ -2309,7 +2309,7 @@ async function resolveRequestedSkillEntriesOrThrow(
 ): Promise<ResolvedRequestedSkillEntries> {
   const missing = new Set<string>();
   const ambiguous = new Set<string>();
-  const resolved = new Map<string, PaperclipDesiredSkillEntry>();
+  const resolved = new Map<string, OrchestratorDesiredSkillEntry>();
   const unresolved: string[] = [];
   const seenUnresolved = new Set<string>();
 
@@ -2369,7 +2369,7 @@ function resolveDesiredSkillKeys(
   skills: SkillReferenceTarget[],
   config: Record<string, unknown>,
 ) {
-  const preference = readPaperclipSkillSyncPreference(config);
+  const preference = readOrchestratorSkillSyncPreference(config);
   return Array.from(new Set(
     preference.desiredSkills
       .map((reference) => resolveSkillReference(skills, reference).skill?.key ?? normalizeSkillKey(reference))
@@ -2381,8 +2381,8 @@ function resolveDesiredSkillEntries(
   skills: SkillReferenceTarget[],
   config: Record<string, unknown>,
 ) {
-  const preference = readPaperclipSkillSyncPreference(config);
-  const out = new Map<string, PaperclipDesiredSkillEntry>();
+  const preference = readOrchestratorSkillSyncPreference(config);
+  const out = new Map<string, OrchestratorDesiredSkillEntry>();
   for (const entry of preference.desiredSkillEntries) {
     const key = resolveSkillReference(skills, entry.key).skill?.key ?? normalizeSkillKey(entry.key);
     if (!key || out.has(key)) continue;
@@ -2446,7 +2446,7 @@ export async function findMissingLocalSkillIds(
 }
 
 function resolveManagedSkillsRoot(companyId: string) {
-  return path.resolve(resolvePaperclipInstanceRoot(), "skills", companyId);
+  return path.resolve(resolveOrchestratorInstanceRoot(), "skills", companyId);
 }
 
 /**
@@ -4113,7 +4113,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
             : entry
         );
         const updated = await updateAgentConfigurationInTransaction(tx as unknown as Db, item.agentId, {
-          adapterConfig: writePaperclipSkillSyncPreference(adapterConfig, nextEntries),
+          adapterConfig: writeOrchestratorSkillSyncPreference(adapterConfig, nextEntries),
         }, { allowPendingApprovalConfigUpdate: true });
         if (!updated) throw notFound(`Agent not found for skill reassignment: ${item.agentId}`);
       }
@@ -4190,7 +4190,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
             if (!entries.some(entry => entry.key === base.key)) continue;
             const next = entries.map(entry => entry.key === base.key ? { ...entry, key: newKey } : entry);
             await updateAgentConfigurationInTransaction(tx as unknown as Db, row.id, {
-              adapterConfig: writePaperclipSkillSyncPreference(config, next),
+              adapterConfig: writeOrchestratorSkillSyncPreference(config, next),
             }, { allowPendingApprovalConfigUpdate: true });
             reassignments.push({ agentId: row.id, previousSkillKey: base.key, nextSkillKey: newKey });
           }
@@ -4322,7 +4322,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
                   ? { key: newKey, versionId: entry.versionId ?? null }
                   : entry);
               await updateAgentConfigurationInTransaction(tx as unknown as Db, item.agentId, {
-                adapterConfig: writePaperclipSkillSyncPreference(adapterConfig, nextEntries),
+                adapterConfig: writeOrchestratorSkillSyncPreference(adapterConfig, nextEntries),
               }, { allowPendingApprovalConfigUpdate: true });
             }
           } catch (error) {
@@ -6095,24 +6095,24 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
   async function listRuntimeSkillEntries(
     companyId: string,
     options: RuntimeSkillEntryOptions = {},
-  ): Promise<PaperclipSkillEntry[]> {
+  ): Promise<OrchestratorSkillEntry[]> {
     return withRuntimeSkillEntries(companyId, options, entries => entries);
   }
 
   async function withRuntimeSkillEntries<T>(
     companyId: string,
     options: RuntimeSkillEntryOptions,
-    consume: (entries: PaperclipSkillEntry[]) => T | Promise<T>,
+    consume: (entries: OrchestratorSkillEntry[]) => T | Promise<T>,
   ): Promise<T> {
     if (options.onlyKeys?.size === 0 || (!options.onlyKeys && options.selectionConfig && !options.includeLegacy
-      && readPaperclipSkillSyncPreference(options.selectionConfig).desiredSkills.length === 0)) {
+      && readOrchestratorSkillSyncPreference(options.selectionConfig).desiredSkills.length === 0)) {
       await options.selectVersions?.([]);
       return consume([]);
     }
     // Probe only the selected metadata. Public selections avoid scanning
     // unrelated source permissions; restricted selections still authorize now.
     const requested = options.onlyKeys ?? (options.selectionConfig && !options.includeLegacy
-      ? new Set(readPaperclipSkillSyncPreference(options.selectionConfig).desiredSkills) : null);
+      ? new Set(readOrchestratorSkillSyncPreference(options.selectionConfig).desiredSkills) : null);
     const columns = { key: companySkills.key, slug: companySkills.slug, sourceLocator: companySkills.sourceLocator,
       sourceKind: sql<string>`${companySkills.metadata}->>'sourceKind'`, accessSourceId: companySkills.accessSourceId };
     let installed = requested?.size && visibility().canReadCompany(companyId) ? await db.select(columns)
@@ -6139,10 +6139,10 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
     companyId: string,
     options: RuntimeSkillEntryOptions,
     unrestrictedOnly = false,
-  ): Promise<PaperclipSkillEntry[]> {
+  ): Promise<OrchestratorSkillEntry[]> {
     const references = !options.onlyKeys && options.selectionConfig ? await listReferenceTargets(companyId) : [];
     const selectedKeys = options.onlyKeys ?? (options.selectionConfig ? new Set(
-      (options.includeLegacy ? resolveLegacyPaperclipDesiredSkillNames : resolvePaperclipDesiredSkillNames)(
+      (options.includeLegacy ? resolveLegacyOrchestratorDesiredSkillNames : resolveOrchestratorDesiredSkillNames)(
         options.selectionConfig, references.map(skill => ({ key: skill.key, runtimeName: buildSkillRuntimeName(skill.key, skill.slug) }))),
     ) : undefined);
     let skills = await measureRunPhase("skills.rows", () => readFullSkillRows(companyId, selectedKeys, unrestrictedOnly));
@@ -6212,7 +6212,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       } });
     }
     const admitted = await options.selectVersions?.(selected.map(item => item.selection));
-    const out: PaperclipSkillEntry[] = [];
+    const out: OrchestratorSkillEntry[] = [];
     for (const { skill, selection, installedResolution } of selected) {
       if (admitted && !admitted.has(selection.key)) continue;
       const sourceResolution = installedResolution ?? await resolveRuntimeSkillSource(companyId, skill, {

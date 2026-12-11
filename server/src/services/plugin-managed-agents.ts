@@ -12,7 +12,7 @@ import {
 } from "@cockpit-orchestrator/db";
 import type {
   Agent,
-  PaperclipPluginManifestV1,
+  OrchestratorPluginManifestV1,
   PluginManagedAgentDeclaration,
   PluginManagedAgentResolution,
 } from "@cockpit-orchestrator/shared";
@@ -35,7 +35,7 @@ function managedAgentPauseReason(pluginKey: string) {
 interface PluginManagedAgentServiceOptions {
   pluginId: string;
   pluginKey: string;
-  manifest?: PaperclipPluginManifestV1 | null;
+  manifest?: OrchestratorPluginManifestV1 | null;
   instructionTemplateVariables?: (companyId: string) => Promise<Record<string, string | null | undefined>>;
 }
 

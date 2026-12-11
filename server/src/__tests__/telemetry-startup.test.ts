@@ -14,7 +14,7 @@ vi.mock("@cockpit-orchestrator/shared/telemetry", async (importOriginal) => ({
   ...await importOriginal<typeof import("@cockpit-orchestrator/shared/telemetry")>(),
   loadOrCreateState: stateFactory,
 }));
-vi.mock("../home-paths.js", () => ({ resolvePaperclipInstanceRoot: () => "/unused-test-instance" }));
+vi.mock("../home-paths.js", () => ({ resolveOrchestratorInstanceRoot: () => "/unused-test-instance" }));
 vi.mock("../version.js", () => ({ serverVersion: "0.0.0-test" }));
 
 describe("server telemetry startup", () => {

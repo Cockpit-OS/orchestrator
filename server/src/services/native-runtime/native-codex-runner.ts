@@ -10,7 +10,7 @@ import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-
 import type { Db } from "@cockpit-orchestrator/db";
 import { agentSessionGoalActions, agentTaskSessions } from "@cockpit-orchestrator/db";
 
-import { resolvePaperclipInstanceRoot } from "../../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../../home-paths.js";
 import { failRunnerGoalAction } from "../runner-goals.js";
 import {
   createPaperclipRunnerAuthorizedToolSet,
@@ -367,7 +367,7 @@ export async function executeNativeCodexRunner(input: {
   const runnerDigest = `sha256:${createHash("sha256").update(readFileSync(binary)).digest("hex")}`;
   const runtimeRoot = input.runtimeRoot
     ? resolve(input.runtimeRoot)
-    : resolve(resolvePaperclipInstanceRoot(), "runtime", "paperclip-runner");
+    : resolve(resolveOrchestratorInstanceRoot(), "runtime", "paperclip-runner");
   const runnerStateDirectory = resolve(runtimeRoot, "runner", input.runId);
   const goalControl = await readNativeGoalControl({
     db: input.db,

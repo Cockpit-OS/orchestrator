@@ -5,7 +5,7 @@ import {
   summarizeHeartbeatRunContextSnapshot,
   summarizeHeartbeatRunListResultJson,
 } from "../services/heartbeat.js";
-import { renderPaperclipWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { renderOrchestratorWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
 
 describe("buildOrchestratorTaskMarkdown", () => {
   it("treats retained questions as conversation data in fresh and resumed task prompts", () => {
@@ -63,7 +63,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
       wakeComments: [{ id: "comment-1", body: commentBody }],
       includeWakeComments: false,
     });
-    const wakePrompt = renderPaperclipWakePrompt({
+    const wakePrompt = renderOrchestratorWakePrompt({
       reason: "issue_commented",
       issue: {
         id: "issue-overlap",

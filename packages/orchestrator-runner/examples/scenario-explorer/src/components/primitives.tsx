@@ -5,7 +5,7 @@ import type {
   CapabilityParityStatus,
   CapabilityPrimaryDisposition,
   CapabilityRedactionChip as RedactionChipRecord,
-} from "@paperclip-runner-local/capability";
+} from "@orchestrator-runner-local/capability";
 
 import {
   DISPOSITION_LABEL,

@@ -38,7 +38,7 @@ import { documentService } from "../services/documents.js";
 import { getTaskPlanContext } from "../services/task-plan-context.js";
 import { terminalizeLegacyExecution, LEGACY_RECOVERY_CAUSE } from "../services/legacy-execution-recovery.js";
 import { settleUnrecoverableExecutions } from "../services/execution-recovery-resolution.js";
-import { renderPaperclipWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { renderOrchestratorWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { instanceSettingsService } from "../services/instance-settings.js";
 import {
   AGENT_CHAT_DIRECTIVE,
@@ -457,7 +457,7 @@ import {
         result: { outcome: "rejected", reason: "Include CHAT_REVIEW_MARKER in the revised plan." },
       });
       for (const resumedSession of [false, true]) {
-        const prompt = renderPaperclipWakePrompt(payload, { resumedSession });
+        const prompt = renderOrchestratorWakePrompt(payload, { resumedSession });
         expect(prompt).toContain("request_confirmation rejected");
         expect(prompt).toContain("Include CHAT_REVIEW_MARKER in the revised plan.");
         expect(prompt).toContain("not approval to implement or hand off execution tasks");

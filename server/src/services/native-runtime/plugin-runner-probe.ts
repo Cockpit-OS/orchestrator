@@ -4,7 +4,7 @@ import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AdapterEnvironmentTestContext, AdapterEnvironmentTestResult } from "@cockpit-orchestrator/adapter-utils";
-import { resolvePaperclipRunnerPiThinkingLevel } from "@cockpit-orchestrator/adapter-utils";
+import { resolveOrchestratorRunnerPiThinkingLevel } from "@cockpit-orchestrator/adapter-utils";
 import { environmentTaskResultSchema } from "@cockpit-orchestrator/plugin-sdk";
 import { NativeEnvironmentProbeCleanupError, probeNativeRunnerEnvironment, resolveClaudeEffort, resolveGrokEffort } from "../../vendor/orchestrator-runner/index.js";
 import { preparePluginRunnerCredentials } from "./plugin-runner-credentials.js";
@@ -58,7 +58,7 @@ export async function probePluginRunnerEnvironment(context: AdapterEnvironmentTe
         ...owner.driver, runnerArtifact: description.runner,
         ...(profile.provider === "opencode" ? { opencodePermissionMode: "deny" } : {}),
         ...(profile.provider === "acpx" ? { acpxAgent: profile.acpxAgent, acpxPermissionMode: "deny-all", acpxPermissionModePinned: true,
-          ...(profile.acpxAgent === "pi" ? { piThinkingLevel: resolvePaperclipRunnerPiThinkingLevel("acpx", "pi", context.config.piThinkingLevel) } : {}),
+          ...(profile.acpxAgent === "pi" ? { piThinkingLevel: resolveOrchestratorRunnerPiThinkingLevel("acpx", "pi", context.config.piThinkingLevel) } : {}),
           ...(profile.acpxAgent === "claude" ? { claudeEffort: resolveClaudeEffort("claude", context.config.modelReasoningEffort ?? context.config.reasoningEffort ?? context.config.effort) } : {}),
           ...(profile.acpxAgent === "grok" ? { grokEffort: resolveGrokEffort("grok", context.config.modelReasoningEffort ?? context.config.reasoningEffort ?? context.config.effort), grokDisableWebSearch: resolveGrokDisableWebSearch("grok", context.config.disableWebSearch) } : {}),
           acpxCandidateProfile: profile.acpxAgent === "pi" ? undefined : resolveAcpxQualification({ kind: "acpx", agent: profile.acpxAgent, model: profile.model }, process.env) } : {}),

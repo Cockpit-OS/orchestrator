@@ -6,15 +6,15 @@ import type {
 import {
   asNumber,
   asString,
-  buildPaperclipEnv,
+  buildOrchestratorEnv,
   buildRuntimeToolsEnv,
   parseObject,
-  readPaperclipIssueWorkModeFromContext,
+  readOrchestratorIssueWorkModeFromContext,
   hydrateFreshSessionHandoff,
-  selectPaperclipPromptSections,
+  selectOrchestratorPromptSections,
   selectInitialCommunicationGuidance,
   joinPromptSections,
-  stringifyPaperclipWakePayload,
+  stringifyOrchestratorWakePayload,
   paperclipWakeCommentsArePromptOwned,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import crypto, { randomUUID } from "node:crypto";
@@ -349,7 +349,7 @@ export function resolveClaimedApiKeyPath(value: unknown): string {
 function buildOrchestratorEnvForWake(ctx: AdapterExecutionContext, wakePayload: WakePayload): Record<string, string> {
   const paperclipApiUrlOverride = resolveOrchestratorApiUrlOverride(ctx.config.paperclipApiUrl);
   const paperclipEnv: Record<string, string> = {
-    ...buildPaperclipEnv(ctx.agent),
+    ...buildOrchestratorEnv(ctx.agent),
     ...buildRuntimeToolsEnv(ctx.runtimeTools),
     PAPERCLIP_RUN_ID: ctx.runId,
   };
@@ -358,7 +358,7 @@ function buildOrchestratorEnvForWake(ctx: AdapterExecutionContext, wakePayload: 
     paperclipEnv.PAPERCLIP_API_URL = paperclipApiUrlOverride;
   }
   if (wakePayload.taskId) paperclipEnv.PAPERCLIP_TASK_ID = wakePayload.taskId;
-  const issueWorkMode = readPaperclipIssueWorkModeFromContext(ctx.context);
+  const issueWorkMode = readOrchestratorIssueWorkModeFromContext(ctx.context);
   if (issueWorkMode) paperclipEnv.PAPERCLIP_ISSUE_WORK_MODE = issueWorkMode;
   if (wakePayload.wakeReason) paperclipEnv.PAPERCLIP_WAKE_REASON = wakePayload.wakeReason;
   if (wakePayload.wakeCommentId) paperclipEnv.PAPERCLIP_WAKE_COMMENT_ID = wakePayload.wakeCommentId;
@@ -1108,14 +1108,14 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   // No heartbeat prompt template is sent over the gateway, so the wake prompt
   // must carry the execution contract itself.
   await hydrateFreshSessionHandoff(ctx, { resumedSession: Boolean(ctx.runtime?.sessionId) });
-  const { taskContextNote, wakePrompt: structuredWakePrompt } = selectPaperclipPromptSections(ctx.context, {
+  const { taskContextNote, wakePrompt: structuredWakePrompt } = selectOrchestratorPromptSections(ctx.context, {
     resumedSession: Boolean(ctx.runtime?.sessionId),
     includeExecutionContract: true,
     includeCommunicationGuidance: false,
   });
   const structuredWakeJson = paperclipWakeCommentsArePromptOwned(ctx.context)
     ? null
-    : stringifyPaperclipWakePayload(ctx.context.paperclipWake, {
+    : stringifyOrchestratorWakePayload(ctx.context.paperclipWake, {
         omitIssueDescription: Boolean(taskContextNote),
       });
   const wakeText = buildWakeText(

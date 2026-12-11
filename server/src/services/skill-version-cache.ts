@@ -6,7 +6,7 @@ import path from "node:path";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { companySkillVersions, heartbeatRuns,
   nativeRunFinalizations, environmentLeases, withDedicatedDbConnection, type Db } from "@cockpit-orchestrator/db";
-import { resolvePaperclipInstanceRoot } from "../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../home-paths.js";
 import { assertSkillSnapshotPath } from "./skill-snapshot.js";
 import { repositorySkillFrontmatter } from "./skill-repository-package.js";
 import type { CompanySkillVersionFileInventoryEntry } from "@cockpit-orchestrator/shared";
@@ -49,7 +49,7 @@ export async function withSkillVersionCacheLock<T>(db: Db, companyId: string, ac
 
 export function skillVersionCachePaths(companyId: string, skillId: string, versionId: string) {
   if (![companyId, skillId, versionId].every(value => uuid.test(value))) throw new Error("Invalid skill cache identity");
-  const root = path.join(resolvePaperclipInstanceRoot(), "skills", companyId);
+  const root = path.join(resolveOrchestratorInstanceRoot(), "skills", companyId);
   return {
     root,
     directory: path.join(root, "__versions__", skillId, versionId),
@@ -59,7 +59,7 @@ export function skillVersionCachePaths(companyId: string, skillId: string, versi
 
 /** Never traverse a symlink below the configured instance root. */
 export async function ensureSkillCacheDirectory(directory: string, create = false) {
-  const root = path.resolve(resolvePaperclipInstanceRoot());
+  const root = path.resolve(resolveOrchestratorInstanceRoot());
   const relative = path.relative(root, directory);
   if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) throw new Error("Skill cache escaped instance root");
   if (create) await fs.mkdir(root, { recursive: true });

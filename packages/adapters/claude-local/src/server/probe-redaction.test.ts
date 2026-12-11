@@ -26,10 +26,10 @@ vi.mock("@cockpit-orchestrator/adapter-utils/server-utils", async () => {
   );
   return {
     ...actual,
-    resolvePaperclipInstanceRootForAdapter: (...args: unknown[]) => {
+    resolveOrchestratorInstanceRootForAdapter: (...args: unknown[]) => {
       if (resolveInstanceRoot.throwError) throw resolveInstanceRoot.throwError;
       return (
-        actual.resolvePaperclipInstanceRootForAdapter as (...a: unknown[]) => string
+        actual.resolveOrchestratorInstanceRootForAdapter as (...a: unknown[]) => string
       )(...args);
     },
   };

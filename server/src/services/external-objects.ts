@@ -13,7 +13,7 @@ import {
   type ExternalObjectMentionSourceKind,
   type ExternalObjectStatusCategory,
   type ExternalObjectStatusTone,
-  type PaperclipPluginManifestV1,
+  type OrchestratorPluginManifestV1,
 } from "@cockpit-orchestrator/shared";
 import { extractExternalObjectCanonicalUrls } from "@cockpit-orchestrator/shared/external-objects-server";
 import type { PluginExternalObjectRecordSnapshot, PluginExternalObjectResolveResult } from "@cockpit-orchestrator/plugin-sdk";
@@ -230,7 +230,7 @@ export function createExternalObjectResolverRegistry(resolvers: ExternalObjectRe
 }
 
 function manifestProvidesObject(
-  manifest: PaperclipPluginManifestV1,
+  manifest: OrchestratorPluginManifestV1,
   object: Pick<ExternalObjectRecord, "providerKey" | "objectType">,
 ) {
   return (manifest.objectReferences ?? []).some(

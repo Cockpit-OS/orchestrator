@@ -4,12 +4,12 @@ import path from "node:path";
 import { createHash, type Hash } from "node:crypto";
 import type { AdapterExecutionContext } from "@cockpit-orchestrator/adapter-utils";
 import {
-  ensurePaperclipSkillSymlink,
-  resolvePaperclipInstanceRootForAdapter,
-  type PaperclipSkillEntry,
+  ensureOrchestratorSkillSymlink,
+  resolveOrchestratorInstanceRootForAdapter,
+  type OrchestratorSkillEntry,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 
-type SkillEntry = PaperclipSkillEntry;
+type SkillEntry = OrchestratorSkillEntry;
 
 export interface ClaudePromptBundle {
   bundleKey: string;
@@ -26,7 +26,7 @@ function resolveManagedClaudePromptCacheRoot(
   env: NodeJS.ProcessEnv,
   companyId: string,
 ): string {
-  const instanceRoot = resolvePaperclipInstanceRootForAdapter({
+  const instanceRoot = resolveOrchestratorInstanceRootForAdapter({
     homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
     instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
     env,
@@ -149,7 +149,7 @@ export async function prepareClaudePromptBundle(input: {
   for (const entry of skills) {
     const target = path.join(skillsHome, entry.runtimeName);
     try {
-      await ensurePaperclipSkillSymlink(entry.source, target);
+      await ensureOrchestratorSkillSymlink(entry.source, target);
     } catch (err) {
       await onLog(
         "stderr",

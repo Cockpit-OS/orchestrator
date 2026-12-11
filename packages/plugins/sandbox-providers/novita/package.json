@@ -1,15 +1,15 @@
 {
   "name": "@cockpit-orchestrator/plugin-novita-sandbox",
   "version": "0.1.0",
-  "description": "Novita Agent Sandbox provider plugin for Paperclip environments",
+  "description": "Novita Agent Sandbox provider plugin for Orchestrator environments",
   "license": "MIT",
-  "homepage": "https://github.com/paperclipai/paperclip",
+  "homepage": "https://github.com/Cockpit-OS/orchestrator",
   "bugs": {
-    "url": "https://github.com/paperclipai/paperclip/issues"
+    "url": "https://github.com/Cockpit-OS/orchestrator/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/paperclipai/paperclip",
+    "url": "https://github.com/Cockpit-OS/orchestrator",
     "directory": "packages/plugins/sandbox-providers/novita"
   },
   "type": "module",
@@ -35,7 +35,7 @@
     "worker": "./dist/worker.js"
   },
   "keywords": [
-    "paperclip",
+    "orchestrator",
     "plugin",
     "sandbox",
     "novita",

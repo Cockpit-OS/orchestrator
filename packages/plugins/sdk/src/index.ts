@@ -341,7 +341,8 @@ export type {
 // Plugin authors import manifest types from here so they have a single
 // dependency (@cockpit-orchestrator/plugin-sdk) for all plugin authoring needs.
 export type {
-  PaperclipPluginManifestV1,
+  OrchestratorPluginManifestV1,
+  OrchestratorPluginManifestV1 as PaperclipPluginManifestV1,
   PluginJobDeclaration,
   PluginWebhookDeclaration,
   PluginToolDeclaration,

@@ -14,7 +14,7 @@ vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", async () => {
   );
   return {
     ...actual,
-    startAdapterExecutionTargetPaperclipBridge: async () => null,
+    startAdapterExecutionTargetOrchestratorBridge: async () => null,
   };
 });
 

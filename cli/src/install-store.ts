@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { resolvePaperclipHomeDir } from "./config/home.js";
+import { resolveOrchestratorHomeDir } from "./config/home.js";
 
 export const INSTALL_MANIFEST_VERSION = 1;
 export const MANAGED_SHIM_MARKER = "cockpit-orchestrator managed install shim v1";
@@ -71,7 +71,7 @@ export function resolveInstallStorePaths(options: {
   paperclipHome?: string;
   homeDir?: string;
 } = {}): InstallStorePaths {
-  const paperclipHome = path.resolve(options.paperclipHome ?? resolvePaperclipHomeDir());
+  const paperclipHome = path.resolve(options.paperclipHome ?? resolveOrchestratorHomeDir());
   const homeDir = path.resolve(options.homeDir ?? process.env.HOME ?? path.dirname(paperclipHome));
   const cliRoot = path.join(paperclipHome, "cli");
   return {

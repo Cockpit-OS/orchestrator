@@ -21,7 +21,7 @@ vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", () => ({
   adapterExecutionTargetSessionIdentity: () => ({ kind: "local" }),
   adapterExecutionTargetSessionMatches: () => true,
   adapterExecutionTargetUsesManagedHome: () => false,
-  adapterExecutionTargetUsesPaperclipBridge: () => false,
+  adapterExecutionTargetUsesOrchestratorBridge: () => false,
   describeAdapterExecutionTarget: () => "local",
   ensureAdapterExecutionTargetCommandResolvable: ensureCommandMock,
   ensureAdapterExecutionTargetRuntimeCommandInstalled: ensureRuntimeInstalledMock,
@@ -32,7 +32,7 @@ vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", () => ({
   resolveAdapterExecutionTargetTimeoutSec: (_target: unknown, timeoutSec: number) => timeoutSec,
   runAdapterExecutionTargetProcess: runProcessMock,
   runAdapterExecutionTargetShellCommand: async () => ({ exitCode: 0, stdout: "", stderr: "" }),
-  startAdapterExecutionTargetPaperclipBridge: async () => null,
+  startAdapterExecutionTargetOrchestratorBridge: async () => null,
 }));
 
 import { execute } from "./execute.js";

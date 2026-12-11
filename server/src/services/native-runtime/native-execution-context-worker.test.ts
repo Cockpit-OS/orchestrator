@@ -2,14 +2,14 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/shared";
 import { createHostClientHandlers } from "@cockpit-orchestrator/plugin-sdk";
 import { createPluginWorkerManager } from "../plugin-worker-manager.js";
 import type { NativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 import { NativeExecutionContext } from "./native-execution-context.js";
 
 const execution = { binding: { companyId: "company", agentId: "agent", runId: "run" } } as NativeExecutionInput;
-const manifest: PaperclipPluginManifestV1 = {
+const manifest: OrchestratorPluginManifestV1 = {
   id: "test.execution-context", apiVersion: 1, version: "1.0.0", displayName: "Execution context fixture",
   description: "Execution context fixture", author: "Paperclip", categories: ["automation"], capabilities: [],
   entrypoints: { worker: "worker.cjs" },

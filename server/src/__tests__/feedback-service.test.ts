@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { writePaperclipSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { writeOrchestratorSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
   agents,
   companies,
@@ -190,7 +190,7 @@ describeEmbeddedPostgres("feedbackService.saveIssueVote", () => {
       role: "engineer",
       status: "active",
       adapterType: "codex_local",
-      adapterConfig: writePaperclipSkillSyncPreference(
+      adapterConfig: writeOrchestratorSkillSyncPreference(
         {
           model: "gpt-5.4",
           instructionsBundleMode: "external",

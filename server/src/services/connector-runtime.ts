@@ -9,10 +9,10 @@ import { createHash } from "node:crypto";
 import type { Db } from "@cockpit-orchestrator/db";
 import type { AgentSkillSnapshot } from "@cockpit-orchestrator/shared";
 import {
-  resolvePaperclipSkillsDir,
-  readPaperclipSkillSyncPreference,
-  writePaperclipSkillSyncPreference,
-  type PaperclipSkillEntry,
+  resolveOrchestratorSkillsDir,
+  readOrchestratorSkillSyncPreference,
+  writeOrchestratorSkillSyncPreference,
+  type OrchestratorSkillEntry,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { forbidden } from "../errors.js";
 import { emailChannelService } from "./email-channels.js";
@@ -176,7 +176,7 @@ export async function executeConnectorTool(
 /** Runtime-only overlay: never persist automatic assignments into agent preferences. */
 export async function applyConnectorSkills(
   config: Record<string, unknown>,
-  entries: PaperclipSkillEntry[],
+  entries: OrchestratorSkillEntry[],
   assignments: ConnectorAssignment[],
 ) {
   const reserved = new Set(
@@ -186,7 +186,7 @@ export async function applyConnectorSkills(
       ...(connector.legacySkillKeys ?? []),
     ]),
   );
-  const desired = readPaperclipSkillSyncPreference(
+  const desired = readOrchestratorSkillSyncPreference(
     config,
   ).desiredSkillEntries.filter((entry) => !reserved.has(entry.key));
   const skills = entries.filter(
@@ -196,7 +196,7 @@ export async function applyConnectorSkills(
     const connector = connectors.find((entry) => entry.key === assignment.key)!;
     let markdown = connector.skillMarkdown;
     if (markdown === undefined) {
-      const root = await resolvePaperclipSkillsDir(
+      const root = await resolveOrchestratorSkillsDir(
         path.dirname(fileURLToPath(import.meta.url)),
         [fileURLToPath(new URL("../../../skills", import.meta.url))],
       );
@@ -235,7 +235,7 @@ export async function applyConnectorSkills(
         .digest("hex")
     : null;
   return {
-    ...writePaperclipSkillSyncPreference(config, desired),
+    ...writeOrchestratorSkillSyncPreference(config, desired),
     paperclipRuntimeSkills: skills,
     paperclipConnectorSkillDigest: connectorSkillDigest,
   };

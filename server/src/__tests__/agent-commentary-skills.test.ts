@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ensureCodexSkillsInjected, listCodexSkills } from "@cockpit-orchestrator/adapter-codex-local/server";
 import { listClaudeSkills } from "@cockpit-orchestrator/adapter-claude-local/server";
-import { readPaperclipRuntimeSkillEntries, resolveLegacyPaperclipDesiredSkillNames } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { readOrchestratorRuntimeSkillEntries, resolveLegacyOrchestratorDesiredSkillNames } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { prepareClaudePromptBundle } from "../../../packages/adapters/claude-local/src/server/prompt-cache.js";
 import { stageCodexHomeForSync } from "../../../packages/adapters/codex-local/src/server/codex-home.js";
 
@@ -30,8 +30,8 @@ describe("default feedback skill delivery", () => {
     const root = await mkdtemp(join(tmpdir(), "paperclip-commentary-skills-"));
     cleanup.push(root);
     vi.stubEnv("PAPERCLIP_HOME", root);
-    const entries = await readPaperclipRuntimeSkillEntries({}, import.meta.dirname, [fileURLToPath(new URL("../../../skills", import.meta.url))]);
-    const desiredSkillNames = resolveLegacyPaperclipDesiredSkillNames({}, entries);
+    const entries = await readOrchestratorRuntimeSkillEntries({}, import.meta.dirname, [fileURLToPath(new URL("../../../skills", import.meta.url))]);
+    const desiredSkillNames = resolveLegacyOrchestratorDesiredSkillNames({}, entries);
     const selected = entries.filter(e => desiredSkillNames.includes(e.key));
     const codexHome = join(root, "codex");
     await ensureCodexSkillsInjected(async () => {}, { skillsHome: join(codexHome, "skills"), skillsEntries: entries, desiredSkillNames });
@@ -46,7 +46,7 @@ describe("default feedback skill delivery", () => {
     }
     // Runtime policy removes entries before default selection; never resurrect them.
     const restricted = entries.filter(e => e.key === keys[0]);
-    expect(resolveLegacyPaperclipDesiredSkillNames({}, restricted)).toEqual([keys[0]]);
-    expect(await readPaperclipRuntimeSkillEntries({ paperclipRuntimeSkills: [] }, import.meta.dirname)).toEqual([]);
+    expect(resolveLegacyOrchestratorDesiredSkillNames({}, restricted)).toEqual([keys[0]]);
+    expect(await readOrchestratorRuntimeSkillEntries({ paperclipRuntimeSkills: [] }, import.meta.dirname)).toEqual([]);
   });
 });

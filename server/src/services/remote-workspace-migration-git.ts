@@ -18,7 +18,7 @@ import { materializeManagedProjectWorkspace } from "./managed-repository-checkou
 import { isRuntimeOwnedGitBranch } from "./execution-workspace-branch-ownership.js";
 import { physicalPath } from "./remote-workspace-migration-tree.js";
 import { formatCommandForDisplay } from "./workspace-command-display.js";
-import { resolvePaperclipInstanceRoot } from "../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../home-paths.js";
 import { recordedIsolatedRemoteSource } from "./isolated-remote-workspace-source.js";
 
 type Workspace = typeof executionWorkspaces.$inferSelect;
@@ -65,7 +65,7 @@ async function verifiedOriginalLocalSource(workspace: Workspace, sourcePath: str
     const present = await fs.lstat(primary).catch((error: NodeJS.ErrnoException) => { if (error.code === "ENOENT") return null; throw error; });
     if (present || await physicalPath(primary) !== primary) throw unavailable();
   }
-  const root = resolvePaperclipInstanceRoot(), relative = path.relative(root, sourcePath), full = originalRecordedCommit(workspace);
+  const root = resolveOrchestratorInstanceRoot(), relative = path.relative(root, sourcePath), full = originalRecordedCommit(workspace);
   if (!originalLocalSource(workspace, sourcePath) || !relative || relative === ".." || relative.startsWith(`..${path.sep}`)
     || path.isAbsolute(relative) || path.resolve(sourcePath) !== sourcePath || await fs.realpath(root) !== root
     || typeof full !== "string" || !/^[a-f0-9]{40}$/.test(full)) throw unavailable();

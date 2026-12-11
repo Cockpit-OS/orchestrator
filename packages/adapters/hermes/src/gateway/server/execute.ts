@@ -8,10 +8,10 @@ import {
   asNumber,
   asString,
   parseObject,
-  readPaperclipIssueWorkModeFromContext,
-  selectPaperclipPromptSections,
-  isPaperclipRecoveryWakePayload,
-  stringifyPaperclipWakePayload,
+  readOrchestratorIssueWorkModeFromContext,
+  selectOrchestratorPromptSections,
+  isOrchestratorRecoveryWakePayload,
+  stringifyOrchestratorWakePayload,
   paperclipWakeCommentsArePromptOwned,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
@@ -341,7 +341,7 @@ function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null
   const resumedSession =
     (sessionKeyStrategy === "issue" || sessionKeyStrategy === "agent") &&
     Boolean(nonEmpty(ctx.runtime?.sessionId));
-  const { taskContextNote: taskMarkdown, wakePrompt } = selectPaperclipPromptSections(ctx.context, {
+  const { taskContextNote: taskMarkdown, wakePrompt } = selectOrchestratorPromptSections(ctx.context, {
     resumedSession,
     // Hermes gateway owns the execution contract below; retain the old
     // gateway prompt shape and avoid adding a second contract on resume.
@@ -349,11 +349,11 @@ function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null
   });
   const wakePayloadJson = paperclipWakeCommentsArePromptOwned(ctx.context)
     ? null
-    : stringifyPaperclipWakePayload(ctx.context.paperclipWake, {
+    : stringifyOrchestratorWakePayload(ctx.context.paperclipWake, {
         omitIssueDescription: Boolean(taskMarkdown),
       });
   const sessionHandoff = nonEmpty(ctx.context.paperclipSessionHandoffMarkdown);
-  const issueWorkMode = readPaperclipIssueWorkModeFromContext(ctx.context);
+  const issueWorkMode = readOrchestratorIssueWorkModeFromContext(ctx.context);
   const lines = [
     `You are ${ctx.agent.name}, an AI agent employee in an Orchestrator-managed company.`,
     "",
@@ -364,7 +364,7 @@ function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null
     ...(paperclipApiUrl ? [`- Orchestrator API URL: ${paperclipApiUrl}`] : []),
     ...(issueWorkMode ? [`- Issue work mode: ${issueWorkMode}`] : []),
     "",
-    ...(ctx.context.conversationMode === true || isPaperclipRecoveryWakePayload(ctx.context.paperclipWake)
+    ...(ctx.context.conversationMode === true || isOrchestratorRecoveryWakePayload(ctx.context.paperclipWake)
       ? []
       : [
           "Execution contract:",

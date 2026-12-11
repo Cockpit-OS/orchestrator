@@ -1,15 +1,15 @@
 {
   "name": "@cockpit-orchestrator/plugin-exe-dev",
   "version": "0.1.2",
-  "description": "exe.dev sandbox provider plugin for Paperclip environments",
+  "description": "exe.dev sandbox provider plugin for Orchestrator environments",
   "license": "MIT",
-  "homepage": "https://github.com/paperclipai/paperclip",
+  "homepage": "https://github.com/Cockpit-OS/orchestrator",
   "bugs": {
-    "url": "https://github.com/paperclipai/paperclip/issues"
+    "url": "https://github.com/Cockpit-OS/orchestrator/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/paperclipai/paperclip",
+    "url": "https://github.com/Cockpit-OS/orchestrator",
     "directory": "packages/plugins/sandbox-providers/exe-dev"
   },
   "type": "module",
@@ -35,7 +35,7 @@
     "worker": "./dist/worker.js"
   },
   "keywords": [
-    "paperclip",
+    "orchestrator",
     "plugin",
     "sandbox",
     "exe.dev"

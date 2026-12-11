@@ -114,8 +114,8 @@ import {
 import { redactSensitiveText } from "../../redaction.js";
 import { createRunSecretRedactionRegistry } from "../run-secret-redaction.js";
 import {
-  readPaperclipSkillSyncPreference,
-  writePaperclipSkillSyncPreference,
+  readOrchestratorSkillSyncPreference,
+  writeOrchestratorSkillSyncPreference,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
   extractSkillMentionIds,
@@ -689,8 +689,8 @@ export function applyRunScopedMentionedSkillKeys(
   );
   if (normalizedSkillKeys.length === 0) return config;
 
-  const existingPreference = readPaperclipSkillSyncPreference(config);
-  return writePaperclipSkillSyncPreference(config, [
+  const existingPreference = readOrchestratorSkillSyncPreference(config);
+  return writeOrchestratorSkillSyncPreference(config, [
     ...existingPreference.desiredSkillEntries,
     ...normalizedSkillKeys,
   ]);

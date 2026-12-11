@@ -184,7 +184,7 @@ import {
   toolConnections,
 } from "@cockpit-orchestrator/db";
 import { defaultGitHubReviewPolicy, type ChatProvider } from "@cockpit-orchestrator/shared";
-import { isPaperclipExternalChatTurn } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { isOrchestratorExternalChatTurn } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import type { Attachment, Author, Message, Thread } from "chat";
 import { errorHandler } from "../middleware/index.js";
 import { issueRoutes } from "../routes/issues.js";
@@ -7431,20 +7431,20 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           wakeReason: "External chat message received", paperclipHarnessCheckedOut: true } };
       const wake = await buildOrchestratorWakePayload(wakeArgs);
       expect(wake?.githubReviewConfigurations).toEqual(configs);
-      const { renderPaperclipWakePrompt } = await import("@cockpit-orchestrator/adapter-utils/server-utils");
-      const prompt = renderPaperclipWakePrompt(wake);
+      const { renderOrchestratorWakePrompt } = await import("@cockpit-orchestrator/adapter-utils/server-utils");
+      const prompt = renderOrchestratorWakePrompt(wake);
       expect(prompt.split(instruction)).toHaveLength(2);
       expect(prompt).not.toContain("Untrusted PR body");
       const unbound = await buildOrchestratorWakePayload({ ...wakeArgs, contextSnapshot: { ...wakeArgs.contextSnapshot, paperclipHarnessCheckedOut: false } });
       expect(unbound?.externalChatProvider).toBeNull();
-      expect(renderPaperclipWakePrompt(unbound)).not.toContain("## External chat response contract");
+      expect(renderOrchestratorWakePrompt(unbound)).not.toContain("## External chat response contract");
       const [boardComment] = await db.insert(issueComments).values({ companyId: f.companyId, issueId: task.id,
         authorUserId: "owner-user", authorType: "user", body: "Continue the review" }).returning();
       const boardFollowup = await buildOrchestratorWakePayload({ ...wakeArgs,
         contextSnapshot: { issueId: task.id, wakeCommentIds: [boardComment.id], wakeReason: "issue_commented" } });
       expect(boardFollowup?.externalChatProvider).toBeNull();
       expect(boardFollowup?.githubReviewConfigurations).toEqual(updatedConfigs);
-      expect(renderPaperclipWakePrompt(boardFollowup)).toContain("UPDATED_REVIEW_POLICY");
+      expect(renderOrchestratorWakePrompt(boardFollowup)).toContain("UPDATED_REVIEW_POLICY");
       f.setSupplementalProviderFetch(async (input) => String(input).endsWith("/pulls/81")
         ? Response.json({ ...payload.pull_request, head: { sha: "c".repeat(40) } })
         : undefined);
@@ -33416,7 +33416,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const firstAdapterInput = execute.mock.calls[0]?.[0] as
         { context?: { paperclipWake?: unknown } } | undefined;
       expect(
-        isPaperclipExternalChatTurn(firstAdapterInput?.context?.paperclipWake),
+        isOrchestratorExternalChatTurn(firstAdapterInput?.context?.paperclipWake),
       ).toBe(true);
       const [firstInboundLink] = await db
         .select({ commentId: chatMessageLinks.commentId })
@@ -33618,7 +33618,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const secondAdapterInput = execute.mock.calls[1]?.[0] as
         { context?: { paperclipWake?: unknown } } | undefined;
       expect(
-        isPaperclipExternalChatTurn(secondAdapterInput?.context?.paperclipWake),
+        isOrchestratorExternalChatTurn(secondAdapterInput?.context?.paperclipWake),
       ).toBe(true);
       const secondFinal = await db
         .select()

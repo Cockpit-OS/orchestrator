@@ -10,7 +10,7 @@ import {
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { resolvePaperclipInstanceRoot } from "../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../home-paths.js";
 import { runtimePublicOrigin } from "./cloud-runtime-identity.js";
 
 const IDENTITY_VERSION = 1;
@@ -56,7 +56,7 @@ export type PaperclipCloudConnectorEnrollmentStatus = {
 };
 
 export function paperclipCloudConnectorIdentityPath(): string {
-  return path.join(resolvePaperclipInstanceRoot(), "secrets", ENROLLMENT_FILE);
+  return path.join(resolveOrchestratorInstanceRoot(), "secrets", ENROLLMENT_FILE);
 }
 
 export function loadPaperclipCloudConnectorIdentity(): PaperclipCloudConnectorIdentity | null {

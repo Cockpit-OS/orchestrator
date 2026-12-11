@@ -5,7 +5,7 @@ import path from "node:path";
 import type { Db } from "@cockpit-orchestrator/db";
 import {
   PAPERCLIP_OPERATIONAL_SKILL_KEY,
-  type PaperclipSkillEntry,
+  type OrchestratorSkillEntry,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -272,7 +272,7 @@ describe("buildNativeRuntimeContext", () => {
     await writeFile(path.join(selectedRoot, "SKILL.md"), "# Reviewer\nUse the checklist.\n");
     await writeFile(path.join(selectedRoot, "references", "checklist.md"), "- Verify tests\n");
     await writeFile(path.join(unselectedRoot, "SKILL.md"), "# Not selected\n");
-    const entries: PaperclipSkillEntry[] = [
+    const entries: OrchestratorSkillEntry[] = [
       { key: "company-1/reviewer", runtimeName: "reviewer", source: selectedRoot, versionId: "version-1" },
       { key: "company-1/unused", runtimeName: "unused", source: unselectedRoot, versionId: "version-2" },
     ];

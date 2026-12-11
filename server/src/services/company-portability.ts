@@ -70,8 +70,8 @@ import {
 } from "@cockpit-orchestrator/shared";
 import { sha256HexOfBytes } from "@cockpit-orchestrator/shared/portability-hash";
 import {
-  readPaperclipSkillSyncPreference,
-  writePaperclipSkillSyncPreference,
+  readOrchestratorSkillSyncPreference,
+  writeOrchestratorSkillSyncPreference,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { requireOpenCodeModelId } from "@cockpit-orchestrator/adapter-opencode-local/server";
 import { findServerAdapter } from "../adapters/index.js";
@@ -3683,7 +3683,7 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
     if (mode === "agent_safe" && IMPORT_FORBIDDEN_ADAPTER_TYPES.has(effectiveAdapterType)) {
       throw forbidden(`Adapter type "${effectiveAdapterType}" is not allowed in safe imports`);
     }
-    const nextAdapterConfig = writePaperclipSkillSyncPreference(
+    const nextAdapterConfig = writeOrchestratorSkillSyncPreference(
       applyImportAdapterRunDefaults(effectiveAdapterType, adapterConfig),
       desiredSkills,
     );
@@ -4279,7 +4279,7 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
             .filter((inputValue) => inputValue.agentSlug === slug),
         );
         const reportsToSlug = agent.reportsTo ? (idToSlug.get(agent.reportsTo) ?? null) : null;
-        const desiredSkills = readPaperclipSkillSyncPreference(
+        const desiredSkills = readOrchestratorSkillSyncPreference(
           (agent.adapterConfig as Record<string, unknown>) ?? {},
         ).desiredSkills;
 

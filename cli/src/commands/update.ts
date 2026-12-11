@@ -8,7 +8,7 @@ import pc from "picocolors";
 import { assertManagedShimWritable, writeManagedShim, buildNextManifest, flipCurrentAtomic, isManagedExecutable, pruneInstallPayloads, readInstallManifest, resolveInstallStorePaths, withInstallStoreLock, writeInstallManifestAtomic, type InstallChannel, type InstallManifest, type InstallRecord, type InstallStorePaths } from "../install-store.js";
 import { dbBackupCommand } from "./db-backup.js";
 import { assertSupportedNodeVersion, installGitPayload, installNpmPayload, PUBLIC_NPM_REGISTRY, resolveGitHubRef, resolvePublishedVersion, type CommandRunner } from "./install.js";
-import { resolvePaperclipInstanceId, resolvePaperclipInstanceRoot } from "../config/home.js";
+import { resolveOrchestratorInstanceId, resolveOrchestratorInstanceRoot } from "../config/home.js";
 import { resolveConfigPath } from "../config/store.js";
 import { detectServiceManager } from "../services/service-manager.js";
 import { restartManagedService } from "./service.js";
@@ -24,7 +24,7 @@ const DATABASE_UNREACHABLE_CODES = new Set(["ECONNREFUSED", "EHOSTUNREACH", "ENE
 function hasOrchestratorInstanceData(): boolean {
   return Boolean(process.env.DATABASE_URL?.trim())
     || fs.existsSync(resolveConfigPath())
-    || fs.existsSync(resolvePaperclipInstanceRoot());
+    || fs.existsSync(resolveOrchestratorInstanceRoot());
 }
 
 function isDatabaseUnreachableError(error: unknown): boolean {
@@ -68,7 +68,7 @@ async function runPreUpdateBackup(options: UpdateOptions, backup: () => Promise<
 }
 
 async function restartActiveManagedService(expectedVersion: string): Promise<boolean> {
-  const instanceId = resolvePaperclipInstanceId();
+  const instanceId = resolveOrchestratorInstanceId();
   const detection = await detectServiceManager({ instanceId });
   if (!detection.supported || !(await detection.manager.status()).active) return false;
   await restartManagedService({ instanceId, expectedVersion });

@@ -27,7 +27,7 @@
       "@cockpit-orchestrator/orchestrator-runner/styles.css": [
         "./styles.css"
       ],
-      "@paperclip-runner-local/capability": [
+      "@orchestrator-runner-local/capability": [
         "./src/scenarios/index.ts"
       ]
     }

@@ -6,7 +6,7 @@ import {
 import { joinFrontmatterBlock, normalizeAgentUrlKey, splitFrontmatterBlock } from "@cockpit-orchestrator/shared";
 import type {
   CompanySkill,
-  PaperclipPluginManifestV1,
+  OrchestratorPluginManifestV1,
   PluginManagedSkillDeclaration,
   PluginManagedSkillResolution,
 } from "@cockpit-orchestrator/shared";
@@ -19,7 +19,7 @@ const MANAGED_SKILL_RESOURCE_KIND = "skill";
 interface PluginManagedSkillServiceOptions {
   pluginId: string;
   pluginKey: string;
-  manifest?: PaperclipPluginManifestV1 | null;
+  manifest?: OrchestratorPluginManifestV1 | null;
 }
 
 function pluginKeySlug(pluginKey: string) {

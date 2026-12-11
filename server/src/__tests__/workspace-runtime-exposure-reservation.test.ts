@@ -100,7 +100,7 @@ let NEXT_HMR_PORT: number;
  * The real, unredirected Orchestrator home directory. `beforeEach` later points
  * `PAPERCLIP_HOME` at a throwaway temp dir for the suite under test, so this
  * must be read before that happens. Mirrors the default in
- * `resolvePaperclipHomeDir`.
+ * `resolveOrchestratorHomeDir`.
  */
 const REAL_PAPERCLIP_HOME = process.env.PAPERCLIP_TEST_HOST_HOME?.trim()
   || process.env.PAPERCLIP_HOME?.trim()

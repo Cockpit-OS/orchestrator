@@ -5,7 +5,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { agents, heartbeatRuns, issueAttachments, issueComments, issues, issueWorkProducts } from "@cockpit-orchestrator/db";
-import { startAdapterExecutionTargetPaperclipBridge, type AdapterSandboxExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
+import { startAdapterExecutionTargetOrchestratorBridge, type AdapterSandboxExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
 import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
 import { runChildProcess } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { createLocalAgentJwt } from "../agent-auth-jwt.js";
@@ -93,7 +93,7 @@ describe(`durable file delivery (${liveDaytona ? "Daytona" : "local processes"})
         duplexCommandStream: true, runnerWebSocketIngress: false,
       },
     };
-    const bridge = await startAdapterExecutionTargetPaperclipBridge({
+    const bridge = await startAdapterExecutionTargetOrchestratorBridge({
       runId: fixture.runId, target, runtimeRootDir: path.join(remote.workspace, ".runtime"),
       adapterKey: "codex", hostApiToken: token, hostApiUrl: server.apiUrl,
       enableSandboxDuplexBridge: duplex,

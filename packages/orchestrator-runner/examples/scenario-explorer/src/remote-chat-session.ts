@@ -2,7 +2,7 @@ import type {
   CapabilityChatSessionArtifact,
   CapabilityChatSessionOptions,
   CapabilityScenarioIndexEntry,
-} from "@paperclip-runner-local/capability";
+} from "@orchestrator-runner-local/capability";
 
 import type { CapabilityChatSessionClient } from "./components/chat-surface.js";
 

@@ -1,4 +1,4 @@
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 import {
   DEFAULT_CONFIG,
   EXPORT_NAMES,
@@ -11,7 +11,7 @@ import {
   WEBHOOK_KEYS,
 } from "./constants.js";
 
-const manifest: PaperclipPluginManifestV1 = {
+const manifest: OrchestratorPluginManifestV1 = {
   id: PLUGIN_ID,
   apiVersion: 1,
   version: PLUGIN_VERSION,

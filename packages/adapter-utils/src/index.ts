@@ -120,36 +120,36 @@ export {
   PAPERCLIP_RUNNER_DEFAULT_MODELS,
   PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES,
   PAPERCLIP_RUNNER_ACPX_PROFILES,
-  isPaperclipRunnerProvider,
-  resolvePaperclipRunnerIdleTimeoutMs,
-  resolvePaperclipRunnerModel,
+  isOrchestratorRunnerProvider,
+  resolveOrchestratorRunnerIdleTimeoutMs,
+  resolveOrchestratorRunnerModel,
   paperclipRunnerTransitionConfig,
   paperclipRunnerFollowsLifecycleDefault,
   normalizeLegacyRunnerProvider,
-  resolvePaperclipRunnerPermissionMode,
-  resolvePaperclipRunnerCursorMode,
-  resolvePaperclipRunnerPiThinkingLevel,
+  resolveOrchestratorRunnerPermissionMode,
+  resolveOrchestratorRunnerCursorMode,
+  resolveOrchestratorRunnerPiThinkingLevel,
 } from "./orchestrator-runner-permissions.js";
 export {
   PAPERCLIP_RUNNER_INGRESS_PORT,
   PAPERCLIP_RUNNER_CONNECT_PATH_PREFIX,
-  PaperclipRunnerTransportError,
+  OrchestratorRunnerTransportError,
   buildDirectRunnerConnectUrl,
-  resolvePaperclipRunnerTransport,
+  resolveOrchestratorRunnerTransport,
 } from "./runner-connectivity.js";
 export type {
   SecretHeader,
   RunnerIngressEndpoint,
-  PaperclipRunnerTransport,
+  OrchestratorRunnerTransport,
 } from "./runner-connectivity.js";
 export type {
   AcpxPermissionMode,
   CodexPermissionMode,
   OpenCodePermissionMode,
-  PaperclipRunnerPermissionCapability,
-  PaperclipRunnerPermissionMode,
-  PaperclipRunnerPermissionOption,
-  PaperclipRunnerProvider,
+  OrchestratorRunnerPermissionCapability,
+  OrchestratorRunnerPermissionMode,
+  OrchestratorRunnerPermissionOption,
+  OrchestratorRunnerProvider,
 } from "./orchestrator-runner-permissions.js";
 // Keep the root adapter-utils entry browser-safe because the UI imports it.
 // The sandbox callback bridge stays available via its dedicated subpath export.

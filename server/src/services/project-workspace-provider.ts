@@ -1,10 +1,10 @@
 import { and, eq, notInArray } from "drizzle-orm";
 import { pluginCompanySettings, plugins, type Db } from "@cockpit-orchestrator/db";
-import type { PaperclipPluginManifestV1, ProjectExecutionWorkspacePolicy, ProjectWorkspaceProviderConfiguration } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1, ProjectExecutionWorkspacePolicy, ProjectWorkspaceProviderConfiguration } from "@cockpit-orchestrator/shared";
 import { parseProjectExecutionWorkspacePolicy } from "./execution-workspace-policy.js";
 import { conflict } from "../errors.js";
 
-export function isWorkspaceProvider(manifest: PaperclipPluginManifestV1) {
+export function isWorkspaceProvider(manifest: OrchestratorPluginManifestV1) {
   return Boolean(manifest.workspaceProvider && manifest.capabilities.includes("workspaces.manage") &&
     manifest.resourceLifecycle?.includes("project"));
 }

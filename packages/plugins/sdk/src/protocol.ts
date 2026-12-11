@@ -21,7 +21,7 @@ import type { AiConnectionRouterRequest, AiConnectionRouterResult } from "@cockp
  */
 
 import type {
-  PaperclipPluginManifestV1,
+  OrchestratorPluginManifestV1,
   PluginLauncherBounds,
   PluginLauncherRenderContextSnapshot,
   PluginLauncherRenderEnvironment,
@@ -337,7 +337,7 @@ export interface WorkerHostCallContext {
  */
 export interface InitializeParams {
   /** Full plugin manifest snapshot. */
-  manifest: PaperclipPluginManifestV1;
+  manifest: OrchestratorPluginManifestV1;
   /** Bootstrap configuration. Company-scoped config is read via `ctx.config.get(companyId)`. */
   config: Record<string, unknown>;
   /** Instance-level metadata. */

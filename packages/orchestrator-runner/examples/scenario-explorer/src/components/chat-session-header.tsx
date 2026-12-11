@@ -4,7 +4,7 @@ import { Badge, Button } from "@cockpit-orchestrator/orchestrator-runner/react";
 import type {
   CapabilityChatSessionArtifact,
   CapabilityScenarioIndexEntry,
-} from "@paperclip-runner-local/capability";
+} from "@orchestrator-runner-local/capability";
 
 import { groupLabel } from "../labels.js";
 import { DispositionBadge, Mono, ParityStatusBadge } from "./primitives.js";

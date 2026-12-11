@@ -1,16 +1,16 @@
 import { mkdtempSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/shared";
 import { BUNDLED_PLUGIN_CATALOG, resolveBundledPluginInstalls } from "../../services/bundled-plugins.js";
 import { distributionBundleDigest, readDistributionPluginCatalog } from "../../services/distribution-plugin-catalog.js";
 import { derivePluginDatabaseNamespace } from "../../services/plugin-database.js";
 import { createBundledPluginPackageResolver } from "../../services/bundled-plugin-package.js";
 
-export function bundledImageFixture(manifestOverrides: Partial<PaperclipPluginManifestV1> = {}) {
+export function bundledImageFixture(manifestOverrides: Partial<OrchestratorPluginManifestV1> = {}) {
   const root = realpathSync(mkdtempSync(path.join(os.tmpdir(), "bundled-image-")));
   const packageRoot = path.join(root, "distribution", "fixture");
-  const manifest: PaperclipPluginManifestV1 = {
+  const manifest: OrchestratorPluginManifestV1 = {
     id: "paperclip.image-fixture", apiVersion: 1, version: "1.0.0", displayName: "Image Fixture",
     description: "Image package relocation fixture", author: "Paperclip", categories: ["automation"], capabilities: ["issues.read"],
     entrypoints: { worker: "dist/worker.js", ui: "dist/ui" }, ...manifestOverrides,

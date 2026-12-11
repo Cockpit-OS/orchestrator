@@ -27,7 +27,7 @@
     "ui": "./dist/ui/"
   },
   "keywords": [
-    "paperclip",
+    "orchestrator",
     "plugin",
     "automation",
     "wiki",

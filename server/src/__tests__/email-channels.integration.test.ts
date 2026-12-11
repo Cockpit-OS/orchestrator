@@ -6,7 +6,7 @@ import { fastResponseReceipt } from "../services/fast-response-provider.js";
 import { connectionIntentService } from "../services/connection-intents.js";
 import { applyConnectorSkills, prepareConnectorSkillDelivery, resolveConnectorAssignments, annotateConnectorSkills } from "../services/connector-runtime.js";
 import { OrchestratorRunnerToolAuthority } from "../services/native-runtime/orchestrator-runner-tool-authority.js";
-import { renderPaperclipWakePrompt, resolvePaperclipDesiredSkillNames, resolveLegacyPaperclipDesiredSkillNames } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { renderOrchestratorWakePrompt, resolveOrchestratorDesiredSkillNames, resolveLegacyOrchestratorDesiredSkillNames } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import express from "express";
 import type WebSocket from "ws";
 import request from "supertest";
@@ -135,8 +135,8 @@ describe("AgentMail durable email pipeline", () => {
     const base = { paperclipSkillSync: { desiredSkills: [] } };
     const configured = await applyConnectorSkills(base, [], assignments);
     expect(base.paperclipSkillSync.desiredSkills).toEqual([]);
-    expect(resolvePaperclipDesiredSkillNames(configured, configured.paperclipRuntimeSkills)).toEqual(["paperclipai/paperclip/agentmail"]);
-    expect(resolveLegacyPaperclipDesiredSkillNames(configured, configured.paperclipRuntimeSkills)).toContain("paperclipai/paperclip/agentmail");
+    expect(resolveOrchestratorDesiredSkillNames(configured, configured.paperclipRuntimeSkills)).toEqual(["paperclipai/paperclip/agentmail"]);
+    expect(resolveLegacyOrchestratorDesiredSkillNames(configured, configured.paperclipRuntimeSkills)).toContain("paperclipai/paperclip/agentmail");
     const markdown = readFileSync(path.join(configured.paperclipRuntimeSkills[0].source, "SKILL.md"), "utf8");
     expect(markdown).toContain(f.endpointId);
     expect(markdown).toContain("agentmail_send");
@@ -146,7 +146,7 @@ describe("AgentMail durable email pipeline", () => {
       expect(delivery.config.paperclipRuntimeSkills).toEqual([]);
       expect(delivery.config.paperclipConnectorSkillDigest).toBe(configured.paperclipConnectorSkillDigest);
       for (const resumedSession of [false, true]) {
-        expect(renderPaperclipWakePrompt({ connectorSkillInstructions: delivery.instructions }, { resumedSession })).toContain(f.endpointId);
+        expect(renderOrchestratorWakePrompt({ connectorSkillInstructions: delivery.instructions }, { resumedSession })).toContain(f.endpointId);
       }
     }
     const nativeDelivery = await prepareConnectorSkillDelivery(configured, "paperclip_runner");
@@ -162,7 +162,7 @@ describe("AgentMail durable email pipeline", () => {
     const disconnected = await applyConnectorSkills(configured, configured.paperclipRuntimeSkills, []);
     expect(disconnected.paperclipRuntimeSkills).toEqual([]);
     expect(disconnected.paperclipConnectorSkillDigest).toBeNull();
-    expect(resolvePaperclipDesiredSkillNames(disconnected, [])).toEqual([]);
+    expect(resolveOrchestratorDesiredSkillNames(disconnected, [])).toEqual([]);
     expect(new OrchestratorRunnerToolAuthority(db, { ...binding, issueId: randomUUID(), runId: randomUUID() }).definitions().some((tool) => String(tool.name).startsWith("agentmail_"))).toBe(false);
     const snapshot = annotateConnectorSkills({ adapterType: "codex_local", supported: true, mode: "ephemeral", desiredSkills: [assignments[0].skillKey], entries: [{ key: assignments[0].skillKey, runtimeName: "agentmail", desired: true, managed: true, state: "configured" }], warnings: [] }, assignments);
     expect(snapshot.entries[0]).toMatchObject({ readOnly: true, originLabel: "AgentMail assignment" });

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   buildCapabilityScenarioIndex,
   capabilityEvalSuiteLookup,
-} from "@paperclip-runner-local/capability";
+} from "@orchestrator-runner-local/capability";
 
 import "@cockpit-orchestrator/orchestrator-runner/styles.css";
 import "./explorer.css";

@@ -7,7 +7,7 @@ import {
   asString,
   parseObject,
   ensurePathInEnv,
-  sanitizeInheritedPaperclipEnv,
+  sanitizeInheritedOrchestratorEnv,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
   asStringArray,
@@ -128,7 +128,7 @@ export async function testEnvironment(
   for (const [key, value] of Object.entries(envConfig)) {
     if (typeof value === "string") env[key] = value;
   }
-  const runtimeEnv = normalizeEnv(ensurePathInEnv({ ...sanitizeInheritedPaperclipEnv(process.env), ...env }));
+  const runtimeEnv = normalizeEnv(ensurePathInEnv({ ...sanitizeInheritedOrchestratorEnv(process.env), ...env }));
 
   const cwdInvalid = checks.some((check) => check.code === "pi_cwd_invalid");
   if (cwdInvalid) {

@@ -764,7 +764,7 @@ export function buildHostServices(
   notifyWorker?: (method: string, params: unknown) => void,
   options: {
     pluginWorkerManager?: PluginWorkerManager;
-    manifest?: import("@cockpit-orchestrator/shared").PaperclipPluginManifestV1;
+    manifest?: import("@cockpit-orchestrator/shared").OrchestratorPluginManifestV1;
     heartbeatRuntimeEnv?: Record<string, string | undefined>;
   } = {},
 ): HostServices & { dispose(): void } {

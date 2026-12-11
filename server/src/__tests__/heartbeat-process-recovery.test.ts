@@ -116,7 +116,7 @@ import type { NativeExecutionInput } from "../vendor/orchestrator-runner/index.j
 import { runningProcesses, type AdapterExecutionContext, type AdapterExecutionResult } from "../adapters/index.ts";
 import {
   resolveDefaultAgentWorkspaceDir,
-  resolvePaperclipInstanceRoot,
+  resolveOrchestratorInstanceRoot,
 } from "../home-paths.js";
 import { buildNativeExecutionInput } from "../services/native-runtime/native-execution-input.js";
 import { nativeRuntimeContextFixture } from "../services/native-runtime/runtime-context.test-fixture.js";
@@ -3771,7 +3771,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     await withTempOrchestratorHome(async () => {
       const { companyId, agentId, issueId, runId } =
         await seedQueuedIssueRunFixture();
-      await fs.mkdir(resolvePaperclipInstanceRoot(), { recursive: true });
+      await fs.mkdir(resolveOrchestratorInstanceRoot(), { recursive: true });
       const projectId = placement === "projectless" ? null : randomUUID();
       if (projectId) {
         await db.insert(projects).values({ id: projectId, companyId, name: "Chat channel project default" });
@@ -3817,7 +3817,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
       const input = nativeSessionBackendFactory.mock.calls[0]![0];
       expect(input.workspace.cwd).toBe(
         path.join(
-          await fs.realpath(resolvePaperclipInstanceRoot()),
+          await fs.realpath(resolveOrchestratorInstanceRoot()),
           "isolated-workspaces",
           companyId,
           issueId,
@@ -3837,7 +3837,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
   it.each(["managed_isolated", "shared"] as const)("prepares a fresh native chat configured source safely: %s", async (mode) => {
     await withTempOrchestratorHome(async () => {
       const { companyId, agentId, issueId, runId } = await seedQueuedIssueRunFixture();
-      const instanceRoot = resolvePaperclipInstanceRoot();
+      const instanceRoot = resolveOrchestratorInstanceRoot();
       await fs.mkdir(instanceRoot, { recursive: true });
       const cwd = path.join(instanceRoot, "source-repository");
       await fs.mkdir(cwd, { recursive: true });
@@ -4030,7 +4030,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
       expect(mockAdapterExecute).not.toHaveBeenCalled();
       expect(mockTerminateLocalService).not.toHaveBeenCalled();
       await expect(
-        fs.stat(path.join(resolvePaperclipInstanceRoot(), "chat-workspaces")),
+        fs.stat(path.join(resolveOrchestratorInstanceRoot(), "chat-workspaces")),
       ).rejects.toMatchObject({ code: "ENOENT" });
       expect(
         await db
@@ -13536,7 +13536,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     "rechecks only unadmitted native bootstrap recovery after a committed close: %s",
     async (admission) => {
       await withTempOrchestratorHome(async () => {
-        await fs.mkdir(resolvePaperclipInstanceRoot(), { recursive: true });
+        await fs.mkdir(resolveOrchestratorInstanceRoot(), { recursive: true });
         const { source, child } = await seedPreparedChatRecovery(admission);
         const [prepared] = await db
           .select()
@@ -13578,7 +13578,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     "does not acquire a new chat gate lock for protected native recovery: %s",
     async (admission) => {
       await withTempOrchestratorHome(async () => {
-        await fs.mkdir(resolvePaperclipInstanceRoot(), { recursive: true });
+        await fs.mkdir(resolveOrchestratorInstanceRoot(), { recursive: true });
         const { source, child } = await seedPreparedChatRecovery(admission);
         let release!: () => void;
         let locked: Promise<unknown> | undefined;

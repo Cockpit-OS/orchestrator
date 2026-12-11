@@ -56,8 +56,8 @@ import { connectionsSearchInputSchema, connectionRequestInputSchema, CONNECTION_
 import { createHash, randomUUID } from "node:crypto";
 import { paperclipChatFilePreparationDelivery } from "@cockpit-orchestrator/adapter-utils/chat-file-delivery";
 import {
-  isPaperclipExternalChatContractTurn,
-  normalizePaperclipWakePayload,
+  isOrchestratorExternalChatContractTurn,
+  normalizeOrchestratorWakePayload,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { runnerApiToolsEnabled } from "./runner-api-rollout.js";
 import { openRunnerApiWorkspaceFile } from "./runner-api-files.js";
@@ -694,7 +694,7 @@ export class OrchestratorRunnerToolAuthority {
       if (!(this.binding.connectorAssignments ?? []).some((assignment) => assignment.tools.some((tool) => tool.name === call.tool))) throw forbidden("Connector tool is not available to this run");
       const { run } = await this.#boundContext({ tool: call.tool, includeChatWake: call.tool.startsWith("agentmail_") });
       const snapshot = record(run.contextSnapshot);
-      if (call.tool.startsWith("agentmail_") && (isPaperclipExternalChatContractTurn(snapshot.paperclipWake) || String(snapshot.source ?? "").startsWith("chat:") || snapshot.paperclipExternalChatQuestionResponse)) throw forbidden("Restricted chat runs cannot use email actions");
+      if (call.tool.startsWith("agentmail_") && (isOrchestratorExternalChatContractTurn(snapshot.paperclipWake) || String(snapshot.source ?? "").startsWith("chat:") || snapshot.paperclipExternalChatQuestionResponse)) throw forbidden("Restricted chat runs cannot use email actions");
       return executeConnectorTool(this.db, this.binding, call.tool, call.arguments);
     }
     if (RUNTIME_CONNECTION_TOOL_DEFINITIONS.some((tool) => tool.name === call.tool)) {
@@ -2966,10 +2966,10 @@ export class OrchestratorRunnerToolAuthority {
           operationId === REUSE_CHAT_ATTACHMENT_TOOL_NAME;
         const snapshot = record(context.run.contextSnapshot);
         const wake = snapshot.paperclipWake;
-        const normalized = normalizePaperclipWakePayload(wake);
+        const normalized = normalizeOrchestratorWakePayload(wake);
         let provider =
           normalized?.issue?.id === this.binding.issueId &&
-          isPaperclipExternalChatContractTurn(wake)
+          isOrchestratorExternalChatContractTurn(wake)
             ? normalized.externalChatProvider
             : null;
         if (

@@ -7,7 +7,7 @@ import express from "express";
 import request from "supertest";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { renderPaperclipWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { renderOrchestratorWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
   costEvents,
   agents,
@@ -2111,7 +2111,7 @@ describeEmbeddedPostgres("issue recovery actions", () => {
     } });
     expect(payload?.issue?.id).toBe(sourceIssueId);
     expect(payload?.recovery).toBeNull();
-    const prompt = renderPaperclipWakePrompt(payload);
+    const prompt = renderOrchestratorWakePrompt(payload);
     expect(prompt).toContain("Implement backend recovery");
     expect(prompt).not.toContain("Recovery contract:");
     expect(prompt).not.toContain(action.nextAction);

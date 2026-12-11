@@ -249,7 +249,7 @@ type LooseRow = {
 // Build a minimal manifest for a persisted row or a shipped bundle. The reconcile
 // step compares the bundle version with the persisted version.
 function makeManifest(pluginKey: string, version: string) {
-  return { id: pluginKey, apiVersion: 1, version, capabilities: [] } as unknown as import("@cockpit-orchestrator/shared").PaperclipPluginManifestV1;
+  return { id: pluginKey, apiVersion: 1, version, capabilities: [] } as unknown as import("@cockpit-orchestrator/shared").OrchestratorPluginManifestV1;
 }
 
 function makeDeps(overrides?: {

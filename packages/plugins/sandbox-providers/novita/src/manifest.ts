@@ -1,9 +1,9 @@
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 
 const PLUGIN_ID = "paperclip.novita-sandbox-provider";
 const PLUGIN_VERSION = "0.1.0";
 
-const manifest: PaperclipPluginManifestV1 = {
+const manifest: OrchestratorPluginManifestV1 = {
   id: PLUGIN_ID,
   apiVersion: 1,
   version: PLUGIN_VERSION,

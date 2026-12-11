@@ -2,7 +2,7 @@ import { and, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@cockpit-orchestrator/db";
 import { agents, companyOnboardingSeeds, goals, issues, projects } from "@cockpit-orchestrator/db";
 import type { ApplyOnboardingSeed } from "@cockpit-orchestrator/shared";
-import { writePaperclipSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { writeOrchestratorSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { findActiveServerAdapter } from "../adapters/registry.js";
 import { agentService } from "./agents.js";
 import { createAgentLifecycle, scheduleAgentLifecycle } from "./agent-lifecycle.js";
@@ -57,7 +57,7 @@ function seededAgentAdapterType() {
 function seededAgentAdapterConfig(adapterType: string): Record<string, unknown> {
   const adapter = findActiveServerAdapter(adapterType);
   if (!adapter?.listSkills && !adapter?.syncSkills) return {};
-  return writePaperclipSkillSyncPreference(
+  return writeOrchestratorSkillSyncPreference(
     {},
     PAPERCLIP_CORE_SKILL_KEYS.map((key) => ({ key, versionId: null })),
   );

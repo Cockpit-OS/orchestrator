@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  findPaperclipConfigKeyWarnings,
-  mergePaperclipConfig,
+  findOrchestratorConfigKeyWarnings,
+  mergeOrchestratorConfig,
   paperclipConfigSchema,
 } from "./config-schema.js";
 
@@ -108,7 +108,7 @@ describe("paperclip config schema", () => {
       },
     });
 
-    const merged = mergePaperclipConfig(source, update);
+    const merged = mergeOrchestratorConfig(source, update);
 
     expect(merged.server.port).toBe(3200);
     expect(merged.server.serverExtension).toBe("keep");
@@ -118,7 +118,7 @@ describe("paperclip config schema", () => {
   });
 
   it("warns about likely misspellings while leaving arbitrary extensions alone", () => {
-    expect(findPaperclipConfigKeyWarnings({
+    expect(findOrchestratorConfigKeyWarnings({
       servr: {},
       server: {
         ports: 3100,

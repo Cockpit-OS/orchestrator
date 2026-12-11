@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { createDb, plugins } from "@cockpit-orchestrator/db";
-import type { PaperclipPluginManifestV1, PluginEnvironmentDriverDeclaration } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1, PluginEnvironmentDriverDeclaration } from "@cockpit-orchestrator/shared";
 import { pluginRegistryService } from "../services/plugin-registry.js";
 import { resolvePluginSandboxProviderDriverByKey } from "../services/plugin-environment-driver.js";
 import type { PluginWorkerManager } from "../services/plugin-worker-manager.js";
@@ -20,7 +20,7 @@ describePostgres("sandbox-provider plugin selection", () => {
   const driver = (driverKey: string, kind: PluginEnvironmentDriverDeclaration["kind"] = "sandbox_provider") => ({
     driverKey, kind, displayName: driverKey, configSchema: { type: "object" },
   });
-  const manifest = (id: string, environmentDrivers: PluginEnvironmentDriverDeclaration[]): PaperclipPluginManifestV1 => ({
+  const manifest = (id: string, environmentDrivers: PluginEnvironmentDriverDeclaration[]): OrchestratorPluginManifestV1 => ({
     id: `test.selection.${id}`, apiVersion: 1, version: "1.0.0", displayName: "Selection fixture",
     description: "Fixture", author: "Test", categories: ["automation"],
     capabilities: ["environment.drivers.register"], entrypoints: { worker: "worker.js" }, environmentDrivers,

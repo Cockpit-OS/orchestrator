@@ -20,7 +20,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: "@cockpit-orchestrator/orchestrator-runner/react", replacement: resolve(packageRoot, "src/react/index.ts") },
-      { find: "@paperclip-runner-local/capability", replacement: resolve(packageRoot, "src/scenarios/index.ts") },
+      { find: "@orchestrator-runner-local/capability", replacement: resolve(packageRoot, "src/scenarios/index.ts") },
     ],
   },
   test: {

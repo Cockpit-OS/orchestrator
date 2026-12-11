@@ -25,7 +25,7 @@ import {
   type ExternalObjectResolver,
 } from "../services/external-objects.js";
 import { canonicalizeExternalObjectUrl } from "@cockpit-orchestrator/shared/external-objects-server";
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/shared";
 import type { PluginWorkerManager } from "../services/plugin-worker-manager.js";
 import { createGitHubExternalObjectProvider } from "../services/github-external-object-provider.js";
 
@@ -1355,7 +1355,7 @@ describeEmbeddedPostgres("externalObjectService", () => {
       })
       .where(eq(issues.id, issueId));
 
-    const manifest: PaperclipPluginManifestV1 = {
+    const manifest: OrchestratorPluginManifestV1 = {
       id: "paperclip.mock-object-provider",
       apiVersion: 1,
       version: "1.0.0",

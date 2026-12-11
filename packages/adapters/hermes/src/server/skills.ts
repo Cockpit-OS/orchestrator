@@ -7,11 +7,11 @@ import type {
   AdapterSkillSnapshot,
 } from "@cockpit-orchestrator/adapter-utils";
 import {
-  ensurePaperclipSkillSymlink,
-  isPaperclipSkillSourceMissing,
+  ensureOrchestratorSkillSymlink,
+  isOrchestratorSkillSourceMissing,
   readInstalledSkillTargets,
-  readPaperclipRuntimeSkillEntries,
-  resolveLegacyPaperclipDesiredSkillNames,
+  readOrchestratorRuntimeSkillEntries,
+  resolveLegacyOrchestratorDesiredSkillNames,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { fileURLToPath } from "node:url";
 
@@ -135,8 +135,8 @@ async function buildHermesSkillSnapshot(config: Record<string, unknown>): Promis
   const hermesSkillsHome = path.join(home, "skills");
 
   // 1. Scan Paperclip-managed skills (bundled with the adapter)
-  const paperclipEntries = await readPaperclipRuntimeSkillEntries(config, __moduleDir);
-  const desiredSkills = resolveLegacyPaperclipDesiredSkillNames(config, paperclipEntries);
+  const paperclipEntries = await readOrchestratorRuntimeSkillEntries(config, __moduleDir);
+  const desiredSkills = resolveLegacyOrchestratorDesiredSkillNames(config, paperclipEntries);
   const desiredSet = new Set(desiredSkills);
   const availableByKey = new Map(paperclipEntries.map((e) => [e.key, e]));
 
@@ -213,17 +213,17 @@ export async function listHermesSkills(
   return buildHermesSkillSnapshot(ctx.config);
 }
 
-export async function reconcileHermesPaperclipSkills(
+export async function reconcileHermesOrchestratorSkills(
   config: Record<string, unknown>,
   requestedDesiredSkills?: string[],
 ): Promise<string[]> {
-  const availableEntries = await readPaperclipRuntimeSkillEntries(config, __moduleDir);
+  const availableEntries = await readOrchestratorRuntimeSkillEntries(config, __moduleDir);
   const desiredSkills = requestedDesiredSkills
     ? Array.from(new Set([
-        ...resolveLegacyPaperclipDesiredSkillNames({}, availableEntries),
+        ...resolveLegacyOrchestratorDesiredSkillNames({}, availableEntries),
         ...requestedDesiredSkills,
       ]))
-    : resolveLegacyPaperclipDesiredSkillNames(config, availableEntries);
+    : resolveLegacyOrchestratorDesiredSkillNames(config, availableEntries);
   const desiredSet = new Set(desiredSkills);
   const skillsHome = path.join(resolveHermesHome(config), "skills");
   await fs.mkdir(skillsHome, { recursive: true });
@@ -231,9 +231,9 @@ export async function reconcileHermesPaperclipSkills(
   const availableByRuntimeName = new Map(availableEntries.map((entry) => [entry.runtimeName, entry]));
 
   for (const entry of availableEntries) {
-    if (!desiredSet.has(entry.key) || isPaperclipSkillSourceMissing(entry)) continue;
+    if (!desiredSet.has(entry.key) || isOrchestratorSkillSourceMissing(entry)) continue;
     const target = path.join(skillsHome, entry.runtimeName);
-    await ensurePaperclipSkillSymlink(entry.source, target);
+    await ensureOrchestratorSkillSymlink(entry.source, target);
     const linkedSource = await fs.readlink(target).catch(() => null);
     const resolvedSource = linkedSource
       ? path.resolve(path.dirname(target), linkedSource)
@@ -259,7 +259,7 @@ export async function syncHermesSkills(
   ctx: AdapterSkillContext,
   desiredSkills: string[],
 ): Promise<AdapterSkillSnapshot> {
-  await reconcileHermesPaperclipSkills(ctx.config, desiredSkills);
+  await reconcileHermesOrchestratorSkills(ctx.config, desiredSkills);
   return buildHermesSkillSnapshot(ctx.config);
 }
 
@@ -267,5 +267,5 @@ export function resolveHermesDesiredSkillNames(
   config: Record<string, unknown>,
   availableEntries: Array<{ key: string; runtimeName?: string | null }>,
 ): string[] {
-  return resolveLegacyPaperclipDesiredSkillNames(config, availableEntries);
+  return resolveLegacyOrchestratorDesiredSkillNames(config, availableEntries);
 }

@@ -3,7 +3,7 @@ import { constants, lstatSync, readFileSync, readdirSync, readlinkSync } from "n
 import { lstat, open, readdir, readlink } from "node:fs/promises";
 import { MAX_NATIVE_HARNESS_BYTES, MAX_NATIVE_HARNESS_ENTRIES } from "./native-harness-backup-archive.js";
 import { dirname, resolve } from "node:path";
-import { resolvePaperclipInstanceRoot } from "../../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../../home-paths.js";
 
 export interface NativeHarnessBackupStamp {
   schema: "paperclip.native-harness-backup-stamp.v2";
@@ -20,7 +20,7 @@ export function nativeHarnessStateBase(): string {
   return resolve(
     process.env.PAPERCLIP_RUNNER_STATE_DIR ??
       resolve(
-        resolvePaperclipInstanceRoot(),
+        resolveOrchestratorInstanceRoot(),
         "runtime",
         "paperclip-runner",
         "durable-sessions",

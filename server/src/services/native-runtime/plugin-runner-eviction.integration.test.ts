@@ -18,7 +18,7 @@ import { materializeAsset } from "./runtime-context.js";
 import { spawnRunner } from "../../vendor/orchestrator-runner/testing.js";
 import { describeEmbeddedPostgres, nativeRestartFixture, realProcessIt, fakeCodexAppServer, waitForCondition } from "../../__tests__/helpers/native-restart.js";
 import { executeOrchestratorNativeSession, closeIdleWarmNativeSessionsForRestart, readNativeSessionIdleWork, claimWarmNativeInstructionCopy } from "./native-session-executor.js";
-import { resolvePaperclipInstanceRoot } from "../../home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "../../home-paths.js";
 import { environmentRuntimeService } from "../environment-runtime.js";
 import { environmentService } from "../environments.js";
 import { resolveEnvironmentExecutionTarget } from "../environment-execution-target.js";
@@ -243,7 +243,7 @@ describeEmbeddedPostgres("plugin Runner eviction through the Core execution entr
       return { kind: "accepted", taskId };
     };
     const supervisor = async () => {
-      const directory = join(resolvePaperclipInstanceRoot(), "runtime/paperclip-runner/sessions");
+      const directory = join(resolveOrchestratorInstanceRoot(), "runtime/paperclip-runner/sessions");
       for (const file of await readdir(directory)) {
         const envelope = JSON.parse(await readFile(join(directory, file), "utf8"));
         if (envelope.snapshot?.identity.sessionId === native.normalizedSessionId) return envelope;

@@ -28,7 +28,7 @@ const MANAGED_ROUTINE_RESOURCE_KIND = "routine";
 interface PluginManagedRoutineServiceOptions {
   pluginId: string;
   pluginKey: string;
-  manifest?: import("@cockpit-orchestrator/shared").PaperclipPluginManifestV1 | null;
+  manifest?: import("@cockpit-orchestrator/shared").OrchestratorPluginManifestV1 | null;
   pluginWorkerManager?: PluginWorkerManager;
 }
 

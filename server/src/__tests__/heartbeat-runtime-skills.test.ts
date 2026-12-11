@@ -19,7 +19,7 @@ import {
   toolProfiles,
 } from "@cockpit-orchestrator/db";
 import type { AdapterRuntimeMcpServer } from "@cockpit-orchestrator/adapter-utils";
-import type { PaperclipSkillEntry } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import type { OrchestratorSkillEntry } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,
@@ -62,7 +62,7 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
   let paperclipHome: string | null = null;
   const capturedRuns: Array<{
     agentId: string;
-    skills: PaperclipSkillEntry[];
+    skills: OrchestratorSkillEntry[];
     mcpServers: AdapterRuntimeMcpServer[];
     config: Record<string, unknown>;
     serializedRuntimeInput: string;
@@ -91,7 +91,7 @@ describeEmbeddedPostgres("heartbeat runtime skill version pins", () => {
         await ctx.onLog("stdout", `${serializedRuntimeInput}\n`);
         capturedRuns.push({
           agentId: ctx.agent.id,
-          skills: (ctx.config.paperclipRuntimeSkills ?? []) as PaperclipSkillEntry[],
+          skills: (ctx.config.paperclipRuntimeSkills ?? []) as OrchestratorSkillEntry[],
           mcpServers: ctx.runtimeMcp?.getServers() ?? [],
           config: ctx.config,
           serializedRuntimeInput,

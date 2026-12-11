@@ -7,15 +7,15 @@
   "author": "Paperclip",
   "repository": {
     "type": "git",
-    "url": "https://github.com/paperclipai/paperclip",
+    "url": "https://github.com/Cockpit-OS/orchestrator",
     "directory": "packages/adapters/hermes-gateway"
   },
   "bugs": {
-    "url": "https://github.com/paperclipai/paperclip/issues"
+    "url": "https://github.com/Cockpit-OS/orchestrator/issues"
   },
-  "homepage": "https://github.com/paperclipai/paperclip/tree/master/packages/adapters/hermes#readme",
+  "homepage": "https://github.com/Cockpit-OS/orchestrator/tree/dev/orchestrator/packages/adapters/hermes#readme",
   "keywords": [
-    "paperclip",
+    "orchestrator",
     "hermes",
     "gateway",
     "adapter",

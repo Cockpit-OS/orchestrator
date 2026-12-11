@@ -14,7 +14,7 @@ export function expandHomePrefix(value: string): string {
   return value;
 }
 
-export function resolvePaperclipHomeDir(homeOverride?: string): string {
+export function resolveOrchestratorHomeDir(homeOverride?: string): string {
   const raw = homeOverride?.trim() || process.env.ORCHESTRATOR_HOME?.trim() || process.env.PAPERCLIP_HOME?.trim();
   if (raw) return path.resolve(expandHomePrefix(raw));
   const home = path.resolve(os.homedir(), ".orchestrator");
@@ -22,7 +22,7 @@ export function resolvePaperclipHomeDir(homeOverride?: string): string {
   return !existsSync(home) && existsSync(previousHome) ? previousHome : home;
 }
 
-export function resolvePaperclipInstanceId(instanceIdOverride?: string): string {
+export function resolveOrchestratorInstanceId(instanceIdOverride?: string): string {
   const raw = instanceIdOverride?.trim() || process.env.ORCHESTRATOR_INSTANCE_ID?.trim() || process.env.PAPERCLIP_INSTANCE_ID?.trim() || DEFAULT_PAPERCLIP_INSTANCE_ID;
   if (!PATH_SEGMENT_RE.test(raw)) {
     throw new Error(`Invalid ORCHESTRATOR_INSTANCE_ID '${raw}'.`);
@@ -30,28 +30,28 @@ export function resolvePaperclipInstanceId(instanceIdOverride?: string): string 
   return raw;
 }
 
-export function resolvePaperclipInstanceRoot(input: {
+export function resolveOrchestratorInstanceRoot(input: {
   homeDir?: string;
   instanceId?: string;
 } = {}): string {
-  return path.resolve(resolvePaperclipHomeDir(input.homeDir), "instances", resolvePaperclipInstanceId(input.instanceId));
+  return path.resolve(resolveOrchestratorHomeDir(input.homeDir), "instances", resolveOrchestratorInstanceId(input.instanceId));
 }
 
-export function resolvePaperclipInstanceConfigPath(input: {
+export function resolveOrchestratorInstanceConfigPath(input: {
   homeDir?: string;
   instanceId?: string;
 } = {}): string {
-  return path.resolve(resolvePaperclipInstanceRoot(input), PAPERCLIP_CONFIG_BASENAME);
+  return path.resolve(resolveOrchestratorInstanceRoot(input), PAPERCLIP_CONFIG_BASENAME);
 }
 
-export function resolvePaperclipConfigPathForInstance(input: {
+export function resolveOrchestratorConfigPathForInstance(input: {
   homeDir?: string;
   instanceId?: string;
 } = {}): string {
-  return resolvePaperclipInstanceConfigPath(input);
+  return resolveOrchestratorInstanceConfigPath(input);
 }
 
-export function resolvePaperclipEnvPathForConfig(configPath: string): string {
+export function resolveOrchestratorEnvPathForConfig(configPath: string): string {
   return path.resolve(path.dirname(configPath), PAPERCLIP_ENV_FILENAME);
 }
 
@@ -59,37 +59,45 @@ export function resolveDefaultEmbeddedPostgresDir(input: {
   homeDir?: string;
   instanceId?: string;
 } = {}): string {
-  return path.resolve(resolvePaperclipInstanceRoot(input), "db");
+  return path.resolve(resolveOrchestratorInstanceRoot(input), "db");
 }
 
 export function resolveDefaultLogsDir(input: {
   homeDir?: string;
   instanceId?: string;
 } = {}): string {
-  return path.resolve(resolvePaperclipInstanceRoot(input), "logs");
+  return path.resolve(resolveOrchestratorInstanceRoot(input), "logs");
 }
 
 export function resolveDefaultSecretsKeyFilePath(input: {
   homeDir?: string;
   instanceId?: string;
 } = {}): string {
-  return path.resolve(resolvePaperclipInstanceRoot(input), "secrets", "master.key");
+  return path.resolve(resolveOrchestratorInstanceRoot(input), "secrets", "master.key");
 }
 
 export function resolveDefaultStorageDir(input: {
   homeDir?: string;
   instanceId?: string;
 } = {}): string {
-  return path.resolve(resolvePaperclipInstanceRoot(input), "data", "storage");
+  return path.resolve(resolveOrchestratorInstanceRoot(input), "data", "storage");
 }
 
 export function resolveDefaultBackupDir(input: {
   homeDir?: string;
   instanceId?: string;
 } = {}): string {
-  return path.resolve(resolvePaperclipInstanceRoot(input), "data", "backups");
+  return path.resolve(resolveOrchestratorInstanceRoot(input), "data", "backups");
 }
 
 export function resolveHomeAwarePath(value: string): string {
   return path.resolve(expandHomePrefix(value));
 }
+
+// The archived workspace protocol imports these names from the installed shared package.
+export {
+  resolveOrchestratorConfigPathForInstance as resolvePaperclipConfigPathForInstance,
+  resolveOrchestratorHomeDir as resolvePaperclipHomeDir,
+  resolveOrchestratorInstanceId as resolvePaperclipInstanceId,
+  resolveOrchestratorInstanceRoot as resolvePaperclipInstanceRoot,
+};

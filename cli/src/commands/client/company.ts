@@ -23,7 +23,7 @@ import {
   type CompanyImportTransferDeclaration,
 } from "@cockpit-orchestrator/shared/company-import-transfer";
 import { getTelemetryClient, trackCompanyImported } from "../../telemetry.js";
-import { ApiRequestError, type PaperclipApiClient } from "../../client/http.js";
+import { ApiRequestError, type OrchestratorApiClient } from "../../client/http.js";
 import { openUrl } from "../../client/board-auth.js";
 import {
   binaryContentTypeByExtension,
@@ -1146,7 +1146,7 @@ export async function resolveChunkedImportZip(
  * with the transfer id once the server holds every part.
  */
 export async function uploadCompanyImportTransfer(
-  api: Pick<PaperclipApiClient, "post" | "putRaw">,
+  api: Pick<OrchestratorApiClient, "post" | "putRaw">,
   zipBytes: Uint8Array,
   opts: { onProgress?: (progress: ImportTransferUploadProgress) => void } = {},
 ): Promise<string> {

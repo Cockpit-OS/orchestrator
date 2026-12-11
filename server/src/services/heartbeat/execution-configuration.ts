@@ -7,8 +7,8 @@ import type { AuthorizationActor } from "../authorization.js";
 import { eq, sql } from "drizzle-orm";
 import { heartbeatRuns, type Db, type agents, type projects } from "@cockpit-orchestrator/db";
 import type { AiConnectionBinding } from "@cockpit-orchestrator/shared";
-import { readPaperclipSkillSyncPreference, resolvePaperclipDesiredSkillNames, resolveLegacyPaperclipDesiredSkillNames,
-  writePaperclipSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { readOrchestratorSkillSyncPreference, resolveOrchestratorDesiredSkillNames, resolveLegacyOrchestratorDesiredSkillNames,
+  writeOrchestratorSkillSyncPreference } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { parseObject } from "../../adapters/utils.js";
 import { logger } from "../../middleware/logger.js";
 import { AI_CONNECTION_BUSY_RETRY_REASON, extractWakeCommentIds, isNonAssigneeWorkspaceBusyRetry } from "../../modules/run-dispatch/index.js";
@@ -272,7 +272,7 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
         ? [{ key: saved.key, shadowedBy: saved.shadowedBy }] : [];
     }) : [];
   const selectedConfig = pinnedSkillTest
-    ? writePaperclipSkillSyncPreference(resolvedConfig, [pinnedSkillTest])
+    ? writeOrchestratorSkillSyncPreference(resolvedConfig, [pinnedSkillTest])
     : applyRunScopedMentionedSkillKeys(resolvedConfig, runScopedSkillKeys);
   const { config: effectiveResolvedConfig, skillKeys: environmentSkills, shadowedSkills } = hasStoredVersions
     ? { config: selectedConfig, skillKeys: [], shadowedSkills: savedShadowedSkills }
@@ -283,7 +283,7 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
       message: shadowedSkills.map(({ key, shadowedBy }) => `Skill "${key}" was skipped because required plugin skill "${shadowedBy}" uses the same name.`).join("\n"),
       payload: { shadowedSkills } });
   }
-  const runtimeSkillPreference = readPaperclipSkillSyncPreference(
+  const runtimeSkillPreference = readOrchestratorSkillSyncPreference(
     effectiveResolvedConfig,
   );
   const nativeRunnerPreparationSpans: NativeRunHistoricalSpan[] = [];
@@ -323,11 +323,11 @@ export async function prepareHeartbeatExecutionConfiguration(db: Db, input: Hear
           const desiredKeys = hasStoredVersions
             ? Object.keys(storedVersions)
             : agent.adapterType === "paperclip_runner"
-              ? resolvePaperclipDesiredSkillNames(effectiveResolvedConfig, available)
-              : resolveLegacyPaperclipDesiredSkillNames(effectiveResolvedConfig, available);
+              ? resolveOrchestratorDesiredSkillNames(effectiveResolvedConfig, available)
+              : resolveLegacyOrchestratorDesiredSkillNames(effectiveResolvedConfig, available);
           const selectedKeys = new Set(desiredKeys.filter(key => availableKeys.has(key)));
           const resolved = available.filter(entry => selectedKeys.has(entry.key));
-          skillDeliveryConfig = writePaperclipSkillSyncPreference(effectiveResolvedConfig,
+          skillDeliveryConfig = writeOrchestratorSkillSyncPreference(effectiveResolvedConfig,
             resolved.map(entry => ({ key: entry.key, versionId: entry.versionId ?? null })));
           if (!hasStoredVersions) {
             const skillVersions = Object.fromEntries(resolved.map(entry => [entry.key, entry.versionId ?? entry.currentVersionId ?? null]));

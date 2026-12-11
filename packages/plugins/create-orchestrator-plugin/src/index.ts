@@ -303,9 +303,9 @@ export default defineConfig({
   if (template === "environment") {
     writeFile(
       path.join(outputDir, "src", "manifest.ts"),
-      `import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
+      `import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 
-const manifest: PaperclipPluginManifestV1 = {
+const manifest: OrchestratorPluginManifestV1 = {
   id: ${quote(manifestId)},
   apiVersion: 1,
   version: "0.1.0",
@@ -530,9 +530,9 @@ describe("environment plugin scaffold", () => {
   } else {
     writeFile(
       path.join(outputDir, "src", "manifest.ts"),
-      `import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
+      `import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 
-const manifest: PaperclipPluginManifestV1 = {
+const manifest: OrchestratorPluginManifestV1 = {
   id: ${quote(manifestId)},
   apiVersion: 1,
   version: "0.1.0",

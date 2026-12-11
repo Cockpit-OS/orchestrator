@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { PaperclipPluginManifestV1, PluginRecord } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1, PluginRecord } from "@cockpit-orchestrator/shared";
 import type { ResolvedBundledPlugin } from "./bundled-plugins.js";
 import { assertDistributionManifestCapabilities } from "./distribution-plugin-catalog.js";
 
@@ -58,7 +58,7 @@ export function createBundledPluginPackageResolver(installs: readonly ResolvedBu
     return { root, pkg, manifest, worker, ui };
   }
 
-  function assertManifest(install: ResolvedBundledPlugin, manifest: PaperclipPluginManifestV1, previousManifest?: PaperclipPluginManifestV1) {
+  function assertManifest(install: ResolvedBundledPlugin, manifest: OrchestratorPluginManifestV1, previousManifest?: OrchestratorPluginManifestV1) {
     const bundle = read(install);
     if (manifest.id !== install.pluginKey || manifest.version !== bundle.pkg.version) throw new Error("Bundled plugin manifest identity/version does not match the image");
     const worker = containedEntrypoint(bundle.root, manifest.entrypoints.worker, false);
@@ -82,7 +82,7 @@ export function createBundledPluginPackageResolver(installs: readonly ResolvedBu
 
   return {
     resolve,
-    inspect(plugin: BundledPluginRegistration, verifiedManifest?: PaperclipPluginManifestV1): BundledPluginPackageInspection {
+    inspect(plugin: BundledPluginRegistration, verifiedManifest?: OrchestratorPluginManifestV1): BundledPluginPackageInspection {
       try {
         resolve(plugin);
         const install = byKey.get(plugin.pluginKey)!;
@@ -98,7 +98,7 @@ export function createBundledPluginPackageResolver(installs: readonly ResolvedBu
         return { compatible: false, pluginKey: plugin.pluginKey, code: "incompatible_bundled_package", reason: error instanceof Error ? error.message : String(error) };
       }
     },
-    assertActivation(input: { pluginKey?: string; packageRoot: string; manifest?: PaperclipPluginManifestV1; previousManifest?: PaperclipPluginManifestV1 }) {
+    assertActivation(input: { pluginKey?: string; packageRoot: string; manifest?: OrchestratorPluginManifestV1; previousManifest?: OrchestratorPluginManifestV1 }) {
       const install = input.pluginKey ? byKey.get(input.pluginKey) : installs.find((candidate) => candidate.localPath === input.packageRoot);
       if (!install || path.resolve(input.packageRoot) !== install.localPath) throw new Error("Bundled plugin is absent or not selected in this deployment");
       read(install);

@@ -349,7 +349,7 @@ Suggested `package.json` keys:
 Normative manifest shape:
 
 ```ts
-export interface PaperclipPluginManifestV1 {
+export interface OrchestratorPluginManifestV1 {
   id: string;
   apiVersion: 1;
   version: string;
@@ -783,7 +783,7 @@ export function definePlugin(definition: PluginDefinition): PaperclipPlugin;
 export { z } from "zod";
 
 export interface PluginContext {
-  manifest: PaperclipPluginManifestV1;
+  manifest: OrchestratorPluginManifestV1;
   config: {
     get(companyId: string): Promise<Record<string, unknown>>;
   };

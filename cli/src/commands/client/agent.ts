@@ -15,7 +15,7 @@ import {
 } from "@cockpit-orchestrator/shared";
 import {
   removeMaintainerOnlySkillSymlinks,
-  resolvePaperclipSkillsDir,
+  resolveOrchestratorSkillsDir,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -805,7 +805,7 @@ export function registerAgentCommands(program: Command): void {
 
           const installSummaries: SkillsInstallSummary[] = [];
           if (opts.installSkills !== false) {
-            const skillsDir = await resolvePaperclipSkillsDir(__moduleDir, [path.resolve(process.cwd(), "skills")]);
+            const skillsDir = await resolveOrchestratorSkillsDir(__moduleDir, [path.resolve(process.cwd(), "skills")]);
             if (!skillsDir) {
               throw new Error(
                 "Could not locate local Orchestrator skills directory. Expected ./skills in the repo checkout.",

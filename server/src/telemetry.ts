@@ -5,7 +5,7 @@ import {
   loadOrCreateState,
   trackServerStarted,
 } from "@cockpit-orchestrator/shared/telemetry";
-import { resolvePaperclipInstanceRoot } from "./home-paths.js";
+import { resolveOrchestratorInstanceRoot } from "./home-paths.js";
 import { serverVersion } from "./version.js";
 
 let client: TelemetryClient | null = null;
@@ -19,7 +19,7 @@ export function initTelemetry(fileConfig?: { enabled?: boolean }): TelemetryClie
 
   let pendingClient: TelemetryClient | null = null;
   try {
-    const stateDir = path.join(resolvePaperclipInstanceRoot(), "telemetry");
+    const stateDir = path.join(resolveOrchestratorInstanceRoot(), "telemetry");
     pendingClient = new TelemetryClient(
       config,
       () => loadOrCreateState(stateDir, serverVersion),

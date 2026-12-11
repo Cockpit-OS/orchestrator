@@ -4,7 +4,7 @@ import { DELIVERY_QUEUES } from "../services/delivery-work-notifications.js";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { PluginEnvironmentTaskOperation } from "@cockpit-orchestrator/plugin-sdk";
-import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -345,7 +345,7 @@ rl.on("line",line=>{const m=JSON.parse(line);
  else if(m.method==="shutdown"){send(m.id,{});setImmediate(()=>process.exit(0));}
 });
 `, { mode: 0o600 });
-    const manifest: PaperclipPluginManifestV1 = { id: "test.startup-cleanup", apiVersion: 1, version: "1.0.0",
+    const manifest: OrchestratorPluginManifestV1 = { id: "test.startup-cleanup", apiVersion: 1, version: "1.0.0",
       displayName: "Cleanup fixture", description: "Cleanup fixture", author: "Paperclip", categories: ["automation"],
       capabilities: [], entrypoints: { worker: "worker.cjs" } };
     const manager = createPluginWorkerManager();

@@ -195,7 +195,7 @@ function isSafeSkillName(skillName: string): boolean {
 }
 
 /** Resolve the Orchestrator repo skills directory (built-in / managed skills). */
-function resolvePaperclipSkillsDir(): string | null {
+function resolveOrchestratorSkillsDir(): string | null {
   const moduleDir = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
     path.resolve(moduleDir, "../../skills"),         // published
@@ -248,7 +248,7 @@ function resolveClaudeSkillsDir(): string {
 
 function listAvailableSkills(): AvailableSkill[] {
   const claudeSkillsDir = resolveClaudeSkillsDir();
-  const paperclipSkillsDir = resolvePaperclipSkillsDir();
+  const paperclipSkillsDir = resolveOrchestratorSkillsDir();
 
   // Build set of Paperclip-managed skill names
   const paperclipSkillNames = new Set<string>();

@@ -19,7 +19,7 @@
     "ui": "./dist/ui/"
   },
   "keywords": [
-    "paperclip",
+    "orchestrator",
     "plugin",
     "connector"
   ],

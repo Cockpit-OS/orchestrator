@@ -8,7 +8,7 @@ import {
   buildRuntimeExposureHealthUrl,
   buildRuntimeExposureUrl,
   deriveViteHmrPort,
-  derivePaperclipViteHmrPort,
+  deriveOrchestratorViteHmrPort,
   isAllowedRuntimeExposurePort,
   isRuntimeExposureAppPort,
   isRuntimeExposureHmrPort,
@@ -51,10 +51,10 @@ describe("runtime exposure port policy", () => {
   });
 
   it("shares the generic Paperclip HMR derivation with high-port overflow fallback", () => {
-    expect(derivePaperclipViteHmrPort(3_100)).toBe(13_100);
-    expect(derivePaperclipViteHmrPort(55_535)).toBe(65_535);
-    expect(derivePaperclipViteHmrPort(55_536)).toBe(45_536);
-    expect(() => derivePaperclipViteHmrPort(0)).toThrow(/valid TCP port/);
+    expect(deriveOrchestratorViteHmrPort(3_100)).toBe(13_100);
+    expect(deriveOrchestratorViteHmrPort(55_535)).toBe(65_535);
+    expect(deriveOrchestratorViteHmrPort(55_536)).toBe(45_536);
+    expect(() => deriveOrchestratorViteHmrPort(0)).toThrow(/valid TCP port/);
   });
 
   it("builds https URLs on the non-standard port", () => {

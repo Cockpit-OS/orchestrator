@@ -1,4 +1,4 @@
-import { resolvePaperclipRunnerIdleTimeoutMs } from "@cockpit-orchestrator/adapter-utils";
+import { resolveOrchestratorRunnerIdleTimeoutMs } from "@cockpit-orchestrator/adapter-utils";
 import type { Environment } from "@cockpit-orchestrator/shared";
 import { REMOTE_RUNNER_RECONNECT_GRACE_MS } from "./native-runtime/native-runner-recovery-contract.js";
 
@@ -29,7 +29,7 @@ export function resolveRunnerEnvironmentForRun<T extends Pick<Environment, "driv
   // Warm tasks need a managed credential identity; recovery keeps its admitted policy.
   if (environment.driver === "plugin") return { ...environment, config: { ...config,
     runnerLifecycleMode: admittedLifecycleMode ?? (managedAiCredentialIdentity && lifecycleMode !== "per_turn" ? "warm" : "per_turn"),
-    runnerIdleTimeoutMs: resolvePaperclipRunnerIdleTimeoutMs(config.runnerIdleTimeoutMs ?? adapterConfig.idleTimeoutMs),
+    runnerIdleTimeoutMs: resolveOrchestratorRunnerIdleTimeoutMs(config.runnerIdleTimeoutMs ?? adapterConfig.idleTimeoutMs),
   } };
   if (lifecycleMode !== "warm") return environment;
   return {
@@ -57,7 +57,7 @@ export function resolveWarmRunnerIdleTimeoutMsForRun(
   if (adapterType !== "paperclip_runner" || environment.driver !== "sandbox") return undefined;
   const config = environment.config ?? {};
   if (resolveRunnerLifecycleModeForRun(config, adapterConfig, admittedLifecycleMode) !== "warm") return undefined;
-  return resolvePaperclipRunnerIdleTimeoutMs(config.runnerIdleTimeoutMs ?? adapterConfig.idleTimeoutMs);
+  return resolveOrchestratorRunnerIdleTimeoutMs(config.runnerIdleTimeoutMs ?? adapterConfig.idleTimeoutMs);
 }
 
 /**

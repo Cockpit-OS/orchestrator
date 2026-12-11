@@ -3,13 +3,13 @@ import { validateManagedCloudBootstrapPrerequisites, validateManagedCloudPrerequ
 import { readConfigFile, resolveDeploymentMode } from "./config-file.js";
 import { isCloudManagedInstance } from "./services/cloud-instance.js";
 import { StartupRefusalError } from "./startup-refusals.js";
-import type { PaperclipConfig } from "@cockpit-orchestrator/shared";
+import type { OrchestratorConfig } from "@cockpit-orchestrator/shared";
 import { parseChatWebhookPublicBaseUrl } from "./chat-webhook-public-url.js";
 import { execFileSync } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { config as loadDotenv } from "dotenv";
-import { resolvePaperclipEnvPath } from "./paths.js";
+import { resolveOrchestratorEnvPath } from "./paths.js";
 import { maybeRepairLegacyWorktreeConfigAndEnvFiles } from "./worktree-config.js";
 import { shouldLoadWorkingDirectoryEnv } from "./env-file-policy.js";
 import { applyEmptyWorktreeSigningSecrets } from "./dev-runner-worktree.js";
@@ -38,7 +38,7 @@ import { loadStorageConfig, type StorageConfig } from "./storage/config.js";
 applyOrchestratorEnvironment();
 
 if (!isCloudManagedInstance()) {
-  const PAPERCLIP_ENV_FILE_PATH = resolvePaperclipEnvPath();
+  const PAPERCLIP_ENV_FILE_PATH = resolveOrchestratorEnvPath();
   if (existsSync(PAPERCLIP_ENV_FILE_PATH)) {
     loadDotenv({ path: PAPERCLIP_ENV_FILE_PATH, override: false, quiet: true });
   }
@@ -148,7 +148,7 @@ function detectTailnetBindHost(): string | undefined {
   }
 }
 
-export function loadConfig(override?: PaperclipConfig | null): Config {
+export function loadConfig(override?: OrchestratorConfig | null): Config {
   const configFile = override === undefined ? readConfigFile({ includeProvenance: true })
     : override ? { config: override, explicitStorageS3Bucket: true } : null;
   const fileConfig = configFile?.config ?? null;

@@ -29,15 +29,15 @@ import type {
 
 import {
   runChildProcess,
-  buildPaperclipEnv,
+  buildOrchestratorEnv,
   buildRuntimeToolsEnv,
   renderTemplate,
   ensureAbsoluteDirectory,
   DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE,
   joinPromptSections,
-  selectPaperclipPromptSections,
-  stringifyPaperclipWakePayload,
-  isPaperclipRecoveryWakePayload,
+  selectOrchestratorPromptSections,
+  stringifyOrchestratorWakePayload,
+  isOrchestratorRecoveryWakePayload,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 
 import {
@@ -52,7 +52,7 @@ import {
   detectModel,
   resolveProvider,
 } from "./detect-model.js";
-import { reconcileHermesPaperclipSkills } from "./skills.js";
+import { reconcileHermesOrchestratorSkills } from "./skills.js";
 
 // ---------------------------------------------------------------------------
 // Config helpers
@@ -172,7 +172,7 @@ export function buildPrompt(
     paperclipApiUrl = paperclipApiUrl.replace(/\/+$/, "") + "/api";
   }
 
-  const { taskContextNote: taskContextMarkdown, wakePrompt } = selectPaperclipPromptSections(context, {
+  const { taskContextNote: taskContextMarkdown, wakePrompt } = selectOrchestratorPromptSections(context, {
     resumedSession: options.resumedSession === true,
     includeCommunicationGuidance: true,
   });
@@ -180,7 +180,7 @@ export function buildPrompt(
   // assembly uses the ownership-aware assignment variant below.
   const paperclipTaskMarkdown = cfgString(context.paperclipTaskMarkdown)?.trim() || "";
   const sessionHandoffMarkdown = cfgString(context.paperclipSessionHandoffMarkdown)?.trim() || "";
-  const wakePayloadJson = stringifyPaperclipWakePayload(context.paperclipWake) || "";
+  const wakePayloadJson = stringifyOrchestratorWakePayload(context.paperclipWake) || "";
 
   const vars: Record<string, unknown> = {
     agentId: ctx.agent?.id || "",
@@ -209,7 +209,7 @@ export function buildPrompt(
     paperclipRunIdEnv: "PAPERCLIP_RUN_ID",
   };
 
-  const rendered = template && !isPaperclipRecoveryWakePayload(context.paperclipWake)
+  const rendered = template && !isOrchestratorRecoveryWakePayload(context.paperclipWake)
     ? renderTemplate(renderConditionalSections(template, vars), vars)
     : "";
   return joinPromptSections([
@@ -367,7 +367,7 @@ export async function execute(
   // library calls that did not opt into Orchestrator runtime skills.
   if (Object.prototype.hasOwnProperty.call(config, "paperclipRuntimeSkills")) {
     try {
-      const selectedSkills = await reconcileHermesPaperclipSkills(config);
+      const selectedSkills = await reconcileHermesOrchestratorSkills(config);
       if (selectedSkills.length > 0) {
         await ctx.onLog(
           "stdout",
@@ -500,7 +500,7 @@ export async function execute(
   const env: Record<string, string> = {
     ...(process.env as Record<string, string>),
     ...(userEnv && typeof userEnv === "object" ? userEnv : {}),
-    ...buildPaperclipEnv(ctx.agent, ctx.agentIdentity),
+    ...buildOrchestratorEnv(ctx.agent, ctx.agentIdentity),
     ...buildRuntimeToolsEnv(ctx.runtimeTools),
   };
 

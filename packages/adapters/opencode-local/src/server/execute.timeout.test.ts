@@ -17,7 +17,7 @@ vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", async (importOri
     assetDirs: {}, restoreWorkspace: mocks.restore,
   })),
   readAdapterExecutionTargetHomeDir: vi.fn(async () => "/home/fixture"),
-  startAdapterExecutionTargetPaperclipBridge: vi.fn(async () => ({ env: {}, stop: mocks.stop })),
+  startAdapterExecutionTargetOrchestratorBridge: vi.fn(async () => ({ env: {}, stop: mocks.stop })),
   runAdapterExecutionTargetProcess: mocks.process,
 }));
 import { execute } from "./execute.js";

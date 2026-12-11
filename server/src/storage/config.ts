@@ -1,4 +1,4 @@
-import { STORAGE_PROVIDERS, type PaperclipConfig, type StorageProvider } from "@cockpit-orchestrator/shared";
+import { STORAGE_PROVIDERS, type OrchestratorConfig, type StorageProvider } from "@cockpit-orchestrator/shared";
 import { readConfigFile } from "../config-file.js";
 import { resolveDefaultStorageDir, resolveHomeAwarePath } from "../home-paths.js";
 
@@ -13,7 +13,7 @@ export interface StorageConfig {
 }
 
 export function loadStorageConfig(
-  fileConfig: PaperclipConfig | null = readConfigFile(),
+  fileConfig: OrchestratorConfig | null = readConfigFile(),
   env: NodeJS.ProcessEnv = process.env,
 ): StorageConfig {
   const storage = fileConfig?.storage;

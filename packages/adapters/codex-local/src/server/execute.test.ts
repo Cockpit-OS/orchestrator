@@ -17,7 +17,7 @@ const {
   ensureCommandResolvable,
   resolveCommandForLogs,
   prepareAdapterExecutionTargetRuntime,
-  startAdapterExecutionTargetPaperclipBridge,
+  startAdapterExecutionTargetOrchestratorBridge,
 } = vi.hoisted(() => ({
   runChildProcess: vi.fn(async () => ({
     exitCode: 0,
@@ -31,7 +31,7 @@ const {
   ensureCommandResolvable: vi.fn(async () => undefined),
   resolveCommandForLogs: vi.fn(async () => "/usr/bin/codex"),
   prepareAdapterExecutionTargetRuntime: vi.fn(),
-  startAdapterExecutionTargetPaperclipBridge: vi.fn(async () => null),
+  startAdapterExecutionTargetOrchestratorBridge: vi.fn(async () => null),
 }));
 
 vi.mock("@cockpit-orchestrator/adapter-utils/server-utils", async () => {
@@ -53,7 +53,7 @@ vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", async () => {
   return {
     ...actual,
     prepareAdapterExecutionTargetRuntime,
-    startAdapterExecutionTargetPaperclipBridge,
+    startAdapterExecutionTargetOrchestratorBridge,
   };
 });
 
@@ -229,7 +229,7 @@ describe("codex execute — outbound auth copy-back restore contribution", () =>
 
   it("stops the bridge and restores the workspace when instruction collection rejects", async () => {
     const order: string[] = [];
-    startAdapterExecutionTargetPaperclipBridge.mockResolvedValueOnce({
+    startAdapterExecutionTargetOrchestratorBridge.mockResolvedValueOnce({
       env: {}, stop: async () => { order.push("bridge-stop"); },
     } as never);
     prepareAdapterExecutionTargetRuntime.mockImplementationOnce(async () => ({
