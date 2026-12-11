@@ -461,18 +461,18 @@ describe("adapter skill snapshots", () => {
     const snapshot = buildRuntimeMountedSkillSnapshot({
       adapterType: "codex_local",
       availableEntries: [requiredEntry],
-      desiredSkills: [requiredEntry.key, "missing-skill"],
+      desiredSkills: [requiredEntry.key, "absent-skill"],
       configuredDetail: "Mounted on next run.",
     });
 
     expect(snapshot).toMatchObject({
       supported: true,
       mode: "ephemeral",
-      desiredSkills: [requiredEntry.key, "missing-skill"],
+      desiredSkills: [requiredEntry.key, "absent-skill"],
     });
     expect(snapshot.entries).toEqual([
       expect.objectContaining({
-        key: "missing-skill",
+        key: "absent-skill",
         state: "missing",
         origin: "external_unknown",
         desired: true,
