@@ -1,6 +1,6 @@
 import { Command } from "commander";
-import type { Project } from "@paperclipai/shared";
-import { createProjectSchema, updateProjectSchema } from "@paperclipai/shared";
+import type { Project } from "@cockpit-orchestrator/shared";
+import { createProjectSchema, updateProjectSchema } from "@cockpit-orchestrator/shared";
 import {
   addCommonClientOptions,
   apiPath,

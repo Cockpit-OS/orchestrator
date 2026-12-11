@@ -1,4 +1,4 @@
-import { isUuidLike } from "@paperclipai/shared";
+import { isUuidLike } from "@cockpit-orchestrator/shared";
 import { ApiError } from "@/api/client";
 import { describeError } from "@/api/errors";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
@@ -50,7 +50,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import type {
   AgentPermissions,
   EmailEndpointSummary,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 const selectClass =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { and, eq, sql } from "drizzle-orm";
-import { executionWorkspaces, heartbeatRuns, workspaceOperations, type Db } from "@paperclipai/db";
-import { parseNativeExecutionInput } from "../../vendor/paperclip-runner/index.js";
+import { executionWorkspaces, heartbeatRuns, workspaceOperations, type Db } from "@cockpit-orchestrator/db";
+import { parseNativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 import { findNativeSessionResumeRun } from "./native-session-resume.js";
 import { readNativeWorkspaceSyncReference } from "./native-workspace-sync.js";
 

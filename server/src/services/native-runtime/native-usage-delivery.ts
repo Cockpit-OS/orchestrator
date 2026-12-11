@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
-import { heartbeatRuns, runUsageReceipts, type Db } from "@paperclipai/db";
-import type { AdapterUsageCheckpoint } from "@paperclipai/adapter-utils";
-import type { NativeExecutionInput, PrpEvent } from "../../vendor/paperclip-runner/index.js";
+import { heartbeatRuns, runUsageReceipts, type Db } from "@cockpit-orchestrator/db";
+import type { AdapterUsageCheckpoint } from "@cockpit-orchestrator/adapter-utils";
+import type { NativeExecutionInput, PrpEvent } from "../../vendor/orchestrator-runner/index.js";
 import { priceAnthropicReceipt } from "../anthropic-pricing.js";
 import { priceCodexReceipt } from "../codex-pricing.js";
 import { liveRunUsageCostCents } from "../budget-live-usage.js";

@@ -1,5 +1,5 @@
 import {z} from "zod";
-import type {Db} from "@paperclipai/db";
+import type {Db} from "@cockpit-orchestrator/db";
 import {getCloudRuntimeIdentity} from "../cloud-runtime-identity.js";
 import {paperclipCloudConnectorConfigFromEnv} from "../paperclip-cloud-connector.js";
 import {instanceSettingsService} from "../instance-settings.js";

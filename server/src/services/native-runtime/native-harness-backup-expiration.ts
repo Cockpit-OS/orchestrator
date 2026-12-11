@@ -14,7 +14,7 @@ import {
   nativeHarnessBackups,
   nativeProviderArtifactReferences,
   type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { logger } from "../../middleware/logger.js";
 import { nativeHarnessStateBase } from "./native-harness-backup-stamp.js";
 import { nativeSessionScopeDigestIsBusy } from "./native-session-executor.js";

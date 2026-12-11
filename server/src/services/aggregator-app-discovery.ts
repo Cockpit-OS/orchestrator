@@ -1,6 +1,6 @@
-import type { ComposioAppAccount } from "@paperclipai/shared";
-import { aggregatorManagementUrl } from "@paperclipai/shared/aggregator-apps";
-import { resolveAggregatorApp } from "@paperclipai/shared/aggregator-app-catalog";
+import type { ComposioAppAccount } from "@cockpit-orchestrator/shared";
+import { aggregatorManagementUrl } from "@cockpit-orchestrator/shared/aggregator-apps";
+import { resolveAggregatorApp } from "@cockpit-orchestrator/shared/aggregator-app-catalog";
 
 export class AggregatorDiscoveryUnavailableError extends Error {}
 

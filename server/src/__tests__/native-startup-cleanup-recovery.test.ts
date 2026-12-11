@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { databaseWorkPending } from "@paperclipai/db/work-signals";
+import { databaseWorkPending } from "@cockpit-orchestrator/db/work-signals";
 import { DELIVERY_QUEUES } from "../services/delivery-work-notifications.js";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { PluginEnvironmentTaskOperation } from "@paperclipai/plugin-sdk";
-import type { PaperclipPluginManifestV1 } from "@paperclipai/shared";
+import type { PluginEnvironmentTaskOperation } from "@cockpit-orchestrator/plugin-sdk";
+import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   activityLog, agents, companies, createDb, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS, environmentLeases,
   environments, heartbeatRuns, issues, nativeRunFinalizations, nativeRunResults, plugins, sandboxCreationOperations,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { recoveryPostgresSupport, startRecoveryPostgres } from "./helpers/recovery-postgres.js";
 import { createIsolatedTestHome } from "./helpers/isolated-test-home.js";
 import { prepareNativeHeartbeatRun } from "../services/native-runtime/prepare-native-run.js";
@@ -22,7 +22,7 @@ import { isNativeRunnerOwnershipHeld } from "../services/native-runtime/native-r
 import { cancelNativeSession } from "../services/native-runtime/native-session-executor.js";
 import * as nativeSessionExecutor from "../services/native-runtime/native-session-executor.js";
 import { NativeExecutionContext } from "../services/native-runtime/native-execution-context.js";
-import type { NativeExecutionInput } from "../vendor/paperclip-runner/index.js";
+import type { NativeExecutionInput } from "../vendor/orchestrator-runner/index.js";
 import { callbacks } from "../services/heartbeat/__tests__/run-control-fixtures.js";
 import { createHeartbeatRunControl } from "../services/heartbeat/run-control.js";
 import { nextEnvironmentCleanupAt } from "../services/environment-cleanup-state.js";

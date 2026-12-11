@@ -1,4 +1,4 @@
-import { closeRegisteredClients, createDb } from "@paperclipai/db";
+import { closeRegisteredClients, createDb } from "@cockpit-orchestrator/db";
 import { loadStorageConfig } from "../storage/config.js";
 import { createStorageProviderFromConfig } from "../storage/provider-registry.js";
 import { createStorageService } from "../storage/service.js";

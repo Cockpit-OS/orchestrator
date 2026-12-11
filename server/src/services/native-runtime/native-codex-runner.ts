@@ -5,10 +5,10 @@ import { dirname, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { and, eq } from "drizzle-orm";
 
-import type { AdapterExecutionResult } from "@paperclipai/adapter-utils";
-import type { CommandManagedRuntimeRunner } from "@paperclipai/adapter-utils/command-managed-runtime";
-import type { Db } from "@paperclipai/db";
-import { agentSessionGoalActions, agentTaskSessions } from "@paperclipai/db";
+import type { AdapterExecutionResult } from "@cockpit-orchestrator/adapter-utils";
+import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
+import type { Db } from "@cockpit-orchestrator/db";
+import { agentSessionGoalActions, agentTaskSessions } from "@cockpit-orchestrator/db";
 
 import { resolvePaperclipInstanceRoot } from "../../home-paths.js";
 import { failRunnerGoalAction } from "../runner-goals.js";
@@ -17,7 +17,7 @@ import {
   defaultCapabilityRunnerdBinary,
   runnerBinaryTarget,
   type PaperclipSemanticToolDefinition,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import { runnerPrpCoordinator } from "./runner-prp-coordinator.js";
 
 const moduleDirectory = dirname(fileURLToPath(import.meta.url));
@@ -168,7 +168,7 @@ export function buildNativeRunnerPreparePayload(
 }
 
 function executableName(): string {
-  return process.platform === "win32" ? "paperclip-runnerd.exe" : "paperclip-runnerd";
+  return process.platform === "win32" ? "orchestrator-runnerd.exe" : "orchestrator-runnerd";
 }
 
 function controllerPaperclipRunnerBinaryConfiguration(): string | undefined {
@@ -201,7 +201,7 @@ export function resolvePaperclipRunnerBinary(
     defaultCapabilityRunnerdBinary(),
     resolve(
       moduleDirectory,
-      "../../../../packages/paperclip-runner/runner/target/release",
+      "../../../../packages/orchestrator-runner/runner/target/release",
       executableName(),
     ),
   ].filter((candidate): candidate is string => Boolean(candidate));
@@ -214,7 +214,7 @@ export function resolvePaperclipRunnerBinary(
     }
   }
   throw new Error(
-    "paperclip_runner_binary_missing: build @paperclipai/paperclip-runner or set PAPERCLIP_RUNNER_BINARY",
+    "paperclip_runner_binary_missing: build @cockpit-orchestrator/orchestrator-runner or set PAPERCLIP_RUNNER_BINARY",
   );
 }
 
@@ -448,7 +448,7 @@ export async function executeNativeCodexRunner(input: {
     env: {
       ...process.env,
       ...input.environment,
-      PAPERCLIP_RUNNER_BOOTSTRAP_TICKET: prepared.bootstrapTicket,
+      ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET: prepared.bootstrapTicket,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

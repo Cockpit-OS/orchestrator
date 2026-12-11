@@ -1,4 +1,4 @@
-import { compareCents, usdToUnits } from "@paperclipai/shared";
+import { compareCents, usdToUnits } from "@cockpit-orchestrator/shared";
 import { spawn, execFileSync, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
@@ -8,8 +8,8 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { activityLog, agents, budgetPolicies, companies, costEvents, createDb, heartbeatRuns, runUsageReceipts, type Db } from "@paperclipai/db";
-import { type PrpEvent } from "../../vendor/paperclip-runner/index.js";
+import { activityLog, agents, budgetPolicies, companies, costEvents, createDb, heartbeatRuns, runUsageReceipts, type Db } from "@cockpit-orchestrator/db";
+import { type PrpEvent } from "../../vendor/orchestrator-runner/index.js";
 import { startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
 import { flushBudgetEvaluationWork } from "../budgets.js";
 import { accountingIntegrityService } from "../accounting-integrity.js";
@@ -17,7 +17,7 @@ import { accountRunCost } from "../run-cost-accounting.js";
 import { usageReceiptSpoolPath, type UsageReceiptEnvelope } from "../usage-receipts.js";
 import { createNativeUsageContinuationDelivery, createNativeUsageDelivery } from "./native-usage-delivery.js";
 
-const runnerRoot = fileURLToPath(new URL("../../../../packages/paperclip-runner/runner/", import.meta.url));
+const runnerRoot = fileURLToPath(new URL("../../../../packages/orchestrator-runner/runner/", import.meta.url));
 const fixtureProfile = process.env.CI ? "release" : "debug";
 const billing = { provider: "openai", biller: "openai", billingType: "metered_api" as const };
 
@@ -26,7 +26,7 @@ describe("producer-owned native usage", () => {
   let db: Db;
   beforeAll(async () => {
     execFileSync("cargo", ["build", ...(fixtureProfile === "release" ? ["--release"] : []), "--locked",
-      "--manifest-path", resolve(runnerRoot, "Cargo.toml"), "-p", "paperclip-runner-core", "--example", "recovery-fixture"],
+      "--manifest-path", resolve(runnerRoot, "Cargo.toml"), "-p", "orchestrator-runner-core", "--example", "recovery-fixture"],
     { timeout: 600_000, stdio: "pipe" });
     database = await startEmbeddedPostgresTestDatabase("native-usage-delivery-");
     db = createDb(database.connectionString);

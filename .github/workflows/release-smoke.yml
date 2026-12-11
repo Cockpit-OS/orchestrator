@@ -268,11 +268,11 @@ jobs:
         run: |
           pack_args=()
           if [[ -d "$RUNNER_TEMP/release-provider-pack-inputs" ]]; then pack_args=("$RUNNER_TEMP/release-provider-pack-inputs"); fi
-          node packages/paperclip-runner/scripts/stage-release-runner-binaries.mjs \
+          node packages/orchestrator-runner/scripts/stage-release-runner-binaries.mjs \
             assemble-daemons "$RUNNER_TEMP/release-runner-inputs" "$SOURCE_SHA" "${pack_args[@]}"
-          cp -R packages/paperclip-runner/dist/bin/. server/dist/vendor/paperclip-runner/bin/
-          if [[ -d packages/paperclip-runner/dist/remote-provider-packs ]]; then
-            cp -R packages/paperclip-runner/dist/remote-provider-packs server/dist/vendor/paperclip-runner/
+          cp -R packages/orchestrator-runner/dist/bin/. server/dist/vendor/orchestrator-runner/bin/
+          if [[ -d packages/orchestrator-runner/dist/remote-provider-packs ]]; then
+            cp -R packages/orchestrator-runner/dist/remote-provider-packs server/dist/vendor/orchestrator-runner/
           fi
       - name: Verify clean public installation and retain the same package bytes
         env:

@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
 import { agents, companies, createDb, heartbeatRunEvents, heartbeatRuns, issues, nativeRunFinalizations,
   nativeRunnerCheckpoints, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS } from "../../packages/db/src/index.js";
-import { DurablePrpControlPlane } from "../../server/src/vendor/paperclip-runner/index.js";
+import { DurablePrpControlPlane } from "../../server/src/vendor/orchestrator-runner/index.js";
 import { registerNativeRunnerCheckpoint } from "../../server/src/services/native-runtime/native-runner-checkpoint.js";
 import { recoveryPostgresSupport, startRecoveryPostgres } from "../../server/src/__tests__/helpers/recovery-postgres.js";
 import { createIsolatedTestHome } from "../../server/src/__tests__/helpers/isolated-test-home.js";

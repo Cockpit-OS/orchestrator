@@ -224,7 +224,7 @@ async function runCliJson<T>(
   opts: TestPaperclipEnv & { apiBase?: string; includeConfigArg?: boolean },
 ) {
   const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-  const cliArgs = ["--silent", "paperclipai", ...args];
+  const cliArgs = ["--silent", "cockpit-orchestrator", ...args];
   if (opts.apiBase) {
     cliArgs.push("--api-base", opts.apiBase);
   }
@@ -249,7 +249,7 @@ async function runCliJson<T>(
   return JSON.parse(stdout.slice(jsonStart)) as T;
 }
 
-// `paperclipai run` loads the CLI and the whole server graph from source
+// `cockpit-orchestrator run` loads the CLI and the whole server graph from source
 // through tsx. The test runner gives every run a fresh TMPDIR, so tsx's
 // transform cache is always cold: startup then costs about twice a warm start
 // (11.5 s against 5.2 s from "Starting Paperclip server..." to the first server
@@ -269,7 +269,7 @@ async function waitForServer(
   while (Date.now() - startedAt < SERVER_STARTUP_TIMEOUT_MS) {
     if (child.exitCode !== null) {
       throw new Error(
-        `paperclipai run exited before healthcheck succeeded.\nstdout:\n${output.stdout.join("")}\nstderr:\n${output.stderr.join("")}`,
+        `cockpit-orchestrator run exited before healthcheck succeeded.\nstdout:\n${output.stdout.join("")}\nstderr:\n${output.stderr.join("")}`,
       );
     }
 
@@ -292,7 +292,7 @@ async function waitForServer(
   );
 }
 
-describeEmbeddedPostgres("paperclipai company import/export e2e", () => {
+describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () => {
   let tempRoot = "";
   let configPath = "";
   let exportDir = "";

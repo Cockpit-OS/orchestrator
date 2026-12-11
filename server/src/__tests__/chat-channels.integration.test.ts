@@ -1,7 +1,7 @@
 import { guardSlackFixtureNetwork } from "./helpers/slack-cloud/transport.js";
 import { chatHistoryActionBlocks } from "./helpers/chat-history-proof.js";
-import type { NativeExecutionInput, NativeSession, NativeSessionBackend, PrpEvent } from "../vendor/paperclip-runner/index.js";
-import { CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../vendor/paperclip-runner/testing.js";
+import type { NativeExecutionInput, NativeSession, NativeSessionBackend, PrpEvent } from "../vendor/orchestrator-runner/index.js";
+import { CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../vendor/orchestrator-runner/testing.js";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 import { resolveCommittedNativeRecoveryNotices, pendingNativeRecoveryNotices } from "../services/native-runtime/native-recovery-notices.js";
 import { issueRecoveryActionService } from "../services/issue-recovery-actions.js";
@@ -23,7 +23,7 @@ import { nativeChatProgressWork } from "../services/chat-native-progress-work.js
 import { cloudActorHeaderSourceFromHeaders, resolveCloudTenantActor } from "../middleware/auth.js";
 import { cloudTenantPrimaryCompanyId } from "../services/cloud-instance.js";
 import { accessService } from "../services/access.js";
-import { databaseWorkPending, reconcileDatabaseWork, signalDatabaseWork, subscribeDatabaseWork } from "@paperclipai/db";
+import { databaseWorkPending, reconcileDatabaseWork, signalDatabaseWork, subscribeDatabaseWork } from "@cockpit-orchestrator/db";
 import { claimTaskRetryInput, releaseUnadmittedTaskRetryInput } from "../services/chat-channels/task-retry-input.js";
 import { restoreNativeChatReviewPresentationInTransaction } from "../services/native-runtime/native-chat-review-presentation.js";
 import { notifyChatEndpointConfiguration, notifyChatCompanyConfiguration } from "../services/chat-channels/configuration-work-notifications.js";
@@ -35,7 +35,7 @@ import * as durableChatWakeup from "../services/durable-chat-wakeup.js";
 import * as adapterModule from "../adapters/index.js";
 import { conflict } from "../errors.js";
 import * as githubTaskPreparation from "../services/chat-channels/github/task-preparation.js";
-import { budgetPolicies, costEvents } from "@paperclipai/db";
+import { budgetPolicies, costEvents } from "@cockpit-orchestrator/db";
 import { budgetService } from "../services/budgets.js";
 import { idleWorkSnapshot } from "../services/task-admission.js";
 import { readIdleLocalWork } from "../services/idle-local-work.js";
@@ -50,14 +50,14 @@ import { withQueuedCommentIdsInWakePayload } from "../services/issue-queued-comm
 import { createSystemRecovery } from "../services/system-recovery-state.js";
 import { remoteTerminationReceipt } from "../services/remote-execution-termination.js";
 import { stageReceiptReactionRemovals } from "../services/chat-receipt-reactions.js";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import { createFullDatabaseResponseCapture, installDatabaseResponseCapture } from "./helpers/full-database-response-capture.js";
 import { githubResponseAuthorityFields } from "../services/chat-channels/github/response-authority-read.js";
 import * as activityLogModule from "../services/activity-log.js";
 import * as connectionCredentialBindings from "../services/connection-credential-bindings.js";
-import { chatSlackManagerGrants, chatSlackRegistrations, toolOauthStates } from "@paperclipai/db";
+import { chatSlackManagerGrants, chatSlackRegistrations, toolOauthStates } from "@cockpit-orchestrator/db";
 import type { PaperclipCloudConnector, SealedConnectorCredentials } from "../services/paperclip-cloud-connector.js";
-import { buildSlackAppManifest, SLACK_MANAGER_SCOPES } from "@paperclipai/shared";
+import { buildSlackAppManifest, SLACK_MANAGER_SCOPES } from "@cockpit-orchestrator/shared";
 import { registerChatActionWork, dueChatAction } from "../services/chat-action-work.js";
 import { chatRunMilestoneWork } from "../services/chat-run-milestone-work.js";
 import { createDeliveryWorkCoordinator } from "../services/delivery-work-coordinator.js";
@@ -67,9 +67,9 @@ import { DELIVERY_QUEUES, subscribeDeliveryWork } from "../services/delivery-wor
 import { aiConnectionService } from "../services/ai-connections.js";
 import { fastResponseService } from "../services/fast-responses.js";
 import { fastResponseReceipt } from "../services/fast-response-provider.js";
-import { companyFastResponses, fastResponseRequests } from "@paperclipai/db";
+import { companyFastResponses, fastResponseRequests } from "@cockpit-orchestrator/db";
 import { toolAccessService } from "../services/tool-access.js";
-import { toolActionRequests, toolInvocations, toolPolicies } from "@paperclipai/db";
+import { toolActionRequests, toolInvocations, toolPolicies } from "@cockpit-orchestrator/db";
 import { GitHubPublicationLeaseLost, withGitHubPublicationLease } from "../services/chat-github-publication-lease.js";
 import { secretService } from "../services/secrets.js";
 import { githubChatWizardService } from "../services/chat-github-wizard.js";
@@ -90,9 +90,9 @@ import { initializeRunIdentity } from "../services/run-identity.js";
 import { prepareHeartbeatExecutionConfiguration } from "../services/heartbeat/execution-configuration.js";
 import { appendHeartbeatRunEvent } from "../services/heartbeat-run-events.js";
 import { companySkillService } from "../services/company-skills.js";
-import { companyObservability } from "@paperclipai/db";
+import { companyObservability } from "@cockpit-orchestrator/db";
 import * as runIdentityModule from "../services/run-identity.js";
-import { chatGitHubRegistrations, chatGitHubReviews, chatGitHubConfigurations, toolCatalogEntries } from "@paperclipai/db";
+import { chatGitHubRegistrations, chatGitHubReviews, chatGitHubConfigurations, toolCatalogEntries } from "@cockpit-orchestrator/db";
 import { AsyncLocalStorage } from "node:async_hooks";
 import * as cloudRuntimeIdentity from "../services/cloud-runtime-identity.js";
 import {
@@ -182,9 +182,9 @@ import {
   projects,
   projectWorkspaces,
   toolConnections,
-} from "@paperclipai/db";
-import { defaultGitHubReviewPolicy, type ChatProvider } from "@paperclipai/shared";
-import { isPaperclipExternalChatTurn } from "@paperclipai/adapter-utils/server-utils";
+} from "@cockpit-orchestrator/db";
+import { defaultGitHubReviewPolicy, type ChatProvider } from "@cockpit-orchestrator/shared";
+import { isPaperclipExternalChatTurn } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import type { Attachment, Author, Message, Thread } from "chat";
 import { errorHandler } from "../middleware/index.js";
 import { issueRoutes } from "../routes/issues.js";
@@ -292,7 +292,7 @@ import { logger as chatAttachmentLogger } from "../middleware/logger.js";
 import type {
   PrpStructuredRunResult,
   PrpTerminalState,
-} from "../vendor/paperclip-runner/index.js";
+} from "../vendor/orchestrator-runner/index.js";
 import {
   finalizeNativeRun,
   repairCommittedNativeChatResponse,
@@ -2267,7 +2267,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         id: 97531,
         full_name: "paperclipai/paperclip",
         html_url: "https://github.com/paperclipai/paperclip",
-        owner: { id: 1357, login: "paperclipai" },
+        owner: { id: 1357, login: "cockpit-orchestrator" },
         private: false,
       },
     ];
@@ -2364,7 +2364,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: appRegistrationId,
             slug: `maya-${fixture.companyId.slice(0, 8)}`,
             name: "Maya Paperclip",
-            owner: { login: "paperclipai" },
+            owner: { login: "cockpit-orchestrator" },
             permissions: appPermissions,
             events: appEvents,
           }),
@@ -2382,7 +2382,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                     id: installationId,
                     account: {
                       id: 1357,
-                      login: "paperclipai",
+                      login: "cockpit-orchestrator",
                       type: "Organization",
                     },
                     permissions: installationPermissions,
@@ -2651,7 +2651,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           },
         });
         if (snapshotScenario) {
-          const { workspaceOperations } = await import("@paperclipai/db");
+          const { workspaceOperations } = await import("@cockpit-orchestrator/db");
           await db.update(heartbeatRuns).set({ status: "failed", errorCode: "execution_finalization_deadline_exceeded",
             runnerProfileJson: { nativeWorkspaceSync: { schema: "paperclip.native-workspace-sync/v3", state: "prepared",
               descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
@@ -2779,7 +2779,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const injected = await skill("injected");
       const foreign = await skill("foreign", other.companyId);
       // Use the production link format, including the slash picker identity.
-      const { buildSkillMentionHref } = await import("@paperclipai/shared");
+      const { buildSkillMentionHref } = await import("@cockpit-orchestrator/shared");
       const ref = (s: typeof common) => `[/skill](${buildSkillMentionHref(s.id, s.slug)})`;
       const saved = await f.management.configuration(f.endpoint.id, "owner-user");
       await f.management.saveConfiguration(f.endpoint.id, { expectedRevision: saved.revision, configuration: {
@@ -4011,7 +4011,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       onTestFinished(() => { vi.unstubAllGlobals(); });
       const { aiConnectionService } = await import("../services/ai-connections.js");
       const { promptInjectionPreventionService } = await import("../services/prompt-injection-prevention.js");
-      const { promptInjectionInvocations } = await import("@paperclipai/db");
+      const { promptInjectionInvocations } = await import("@cockpit-orchestrator/db");
       const binding = await aiConnectionService(db).save(f.companyId, "owner-user", { provider: "openrouter", method: "api_key",
         name: "Classifier", ownership: "shared", apiKey: "fixture-key", allAgents: true, agentIds: [] }, "fixture-key");
       await promptInjectionPreventionService(db).configure(f.companyId, "owner-user", { ...binding, enabled: true, model: "openai/gpt-oss-safeguard-20b" });
@@ -5768,7 +5768,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         stateHash: randomUUID(),
         trustedOrigin: "https://reviews.example.test",
         ownerType: "organization",
-        ownerLogin: "paperclipai",
+        ownerLogin: "cockpit-orchestrator",
         appName: "Reviewer",
         status: "failed",
         expiresAt: new Date(),
@@ -5864,7 +5864,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           ? Response.json({
               id: 2468,
               app_id: Number(f.endpoint.botExternalId),
-              account: { login: "paperclipai" },
+              account: { login: "cockpit-orchestrator" },
               permissions: {
                 contents: "read",
                 issues: "write",
@@ -5918,7 +5918,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             ? Response.json({
                 id: 2468,
                 app_id: Number(f.endpoint.botExternalId),
-                account: { login: "paperclipai" },
+                account: { login: "cockpit-orchestrator" },
                 permissions,
               })
             : undefined,
@@ -6063,7 +6063,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           ? Response.json({
               id: 2468,
               app_id: Number(f.endpoint.botExternalId),
-              account: { login: "paperclipai" },
+              account: { login: "cockpit-orchestrator" },
               permissions,
             })
           : undefined,
@@ -6105,7 +6105,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           stateHash: randomUUID(),
           trustedOrigin: "https://reviews.example.test",
           ownerType: "organization",
-          ownerLogin: "paperclipai",
+          ownerLogin: "cockpit-orchestrator",
           status: "completed",
           expiresAt: new Date(Date.now() + 60_000),
         });
@@ -6372,14 +6372,14 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 97531,
           full_name: "paperclipai/paperclip",
           html_url: "https://github.com/paperclipai/paperclip",
-          owner: { id: 1357, login: "paperclipai" },
+          owner: { id: 1357, login: "cockpit-orchestrator" },
           private: false,
         },
         {
           id: 97532,
           full_name: "paperclipai/later",
           html_url: "https://github.com/paperclipai/later",
-          owner: { id: 1357, login: "paperclipai" },
+          owner: { id: 1357, login: "cockpit-orchestrator" },
           private: true,
         },
       ]);
@@ -6460,7 +6460,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const response = await f.service.handleWebhook(endpoint.publicId, "github", signedGitHubWebhookRequest({
         event: "issue_comment", delivery: randomUUID(), webhookSecret: kind === "invalid_signature" ? "wrong-secret" : f.webhookSecret,
         payload: { action: "created", ...(kind === "missing_installation" ? {} : { installation: { id: kind === "foreign" ? 9999 : 2468 } }),
-          repository: { id: 97531, full_name: "paperclipai/paperclip", owner: { id: 1357, login: "paperclipai" } },
+          repository: { id: 97531, full_name: "paperclipai/paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
           issue: { number: 418 }, comment: { id: 41801, body: status === "attention" ? `@${endpoint.botUsername} please review` : "Ordinary comment", user: { id: 42, login: "octocat" } }, sender: { id: 42, login: "octocat" } },
       }));
       if (kind === "invalid_signature") expect(response.status).toBe(401);
@@ -7034,7 +7034,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         const payload = {
           action: event.includes("comment") ? "created" : event === "pull_request_review" ? "submitted" : "opened",
           installation: { id: 2468 },
-          repository: { id: 97531, full_name: "PaperclipAI/Paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+          repository: { id: 97531, full_name: "PaperclipAI/Paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
           sender: target.user, issue: target, pull_request: target, comment, review: comment,
         };
         const delivery = randomUUID();
@@ -7073,7 +7073,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const file = "https://github.com/user-attachments/files/31917991/proof.txt";
       const body = `@${f.endpoint.botUsername!} read [this proof](${file})`;
       const payload = { action, installation: { id: 2468 },
-        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
         sender: { id: 42, login: "octocat", type: "User" }, issue: { number: 83, body: "", title: "Proof", user: { id: 42, login: "octocat" } },
         comment: { id: 83001, body, user: { id: 42, login: "octocat" }, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
         ...(action === "edited" ? { changes: { body: { from: "No mention" } } } : {}) };
@@ -7089,7 +7089,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const body = `@${f.endpoint.botUsername!} help`;
       const payload = {
         action: "edited", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
         sender: { id: 77, login: "unlinked-editor", type: "User" },
         issue: { number: 84, title: "Say hello", body, user: { id: 42, login: "octocat", type: "User" }, labels: [] },
         changes: { body: { from: "No mention" } },
@@ -7119,7 +7119,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const target = { number: 83, title: "Say hello", body: "Description", user: { id: 42, login: "octocat", type: "User" } };
       const payload = {
         action: "edited", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
         sender: target.user, issue: target, pull_request: target,
         comment: { id: 83001, body: `@${f.endpoint.botUsername!} help`, user: target.user, updated_at: new Date().toISOString() },
         changes: { body: { from: "No mention" } },
@@ -7144,7 +7144,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       await f.management.saveConfiguration(f.endpoint.id, { expectedRevision: saved.revision, configuration: { ...saved.configuration, defaults: { ...saved.configuration.defaults, invocation: "mentions_only" } } }, "owner-user");
       const payload = {
         action: "opened", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
         sender: { id: 42, login: "octocat" },
         issue: { number: 86, title: "Private title", body: "Private body", user: { id: 42, login: "octocat", type: "User" }, labels: [] },
       };
@@ -7164,7 +7164,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     });
     it("admits opt-in signed issue events without PR checks, deduplicates them and rechecks revoked policy", async () => {
       const f = await reviewBotFixture();
-      const { buildSkillMentionHref } = await import("@paperclipai/shared");
+      const { buildSkillMentionHref } = await import("@cockpit-orchestrator/shared");
       const [skill] = await db.insert(companySkills).values({
         companyId: f.companyId, key: `company/${f.companyId}/automatic-playbook`,
         slug: "automatic-playbook", name: "Automatic playbook", markdown: "# Automatic playbook",
@@ -7172,7 +7172,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const instruction = `Use [/automatic-playbook](${buildSkillMentionHref(skill.id, skill.slug)}).`;
       const payload = {
         action: "opened", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
         sender: { id: 77, login: "maintainer" },
         issue: { number: 83, title: "Say hello", body: "Untrusted issue body", user: { id: 42, login: "octocat", type: "User" }, labels: [] },
       };
@@ -7227,7 +7227,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         event: "issues", delivery: randomUUID(), webhookSecret: f.webhookSecret,
         payload: {
           action: "opened", installation: { id: 2468 },
-          repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+          repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
           sender: { id: 42, login: "octocat" },
           issue: { number: 84, title: "No authority", body: "", user: { id: 999, login: "unknown", type: "User" }, labels: [] },
         },
@@ -7239,7 +7239,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const f = await reviewBotFixture();
       const payload = {
         action: "opened", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
         sender: { id: 77, login: "maintainer" },
         pull_request: { number: 81, title: "Review successive heads", body: "", draft: false,
           base: { sha: "a".repeat(40), ref: "master" }, head: { sha: "b".repeat(40) },
@@ -7299,7 +7299,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
 
     it("admits signed PR events into an ordinary assigned task and deduplicates delivery", async () => {
       const f = await reviewBotFixture();
-      const { buildSkillMentionHref } = await import("@paperclipai/shared");
+      const { buildSkillMentionHref } = await import("@cockpit-orchestrator/shared");
       const [skill] = await db.insert(companySkills).values({
         companyId: f.companyId, key: `company/${f.companyId}/automatic-playbook`,
         slug: "automatic-playbook", name: "Automatic playbook", markdown: "# Automatic playbook",
@@ -7317,7 +7317,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 97531,
           full_name: "paperclipai/paperclip",
           name: "paperclip",
-          owner: { id: 1357, login: "paperclipai" },
+          owner: { id: 1357, login: "cockpit-orchestrator" },
         },
         sender: { id: 77, login: "maintainer" },
         pull_request: {
@@ -7431,7 +7431,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           wakeReason: "External chat message received", paperclipHarnessCheckedOut: true } };
       const wake = await buildPaperclipWakePayload(wakeArgs);
       expect(wake?.githubReviewConfigurations).toEqual(configs);
-      const { renderPaperclipWakePrompt } = await import("@paperclipai/adapter-utils/server-utils");
+      const { renderPaperclipWakePrompt } = await import("@cockpit-orchestrator/adapter-utils/server-utils");
       const prompt = renderPaperclipWakePrompt(wake);
       expect(prompt.split(instruction)).toHaveLength(2);
       expect(prompt).not.toContain("Untrusted PR body");
@@ -7690,7 +7690,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const f = await reviewBotFixture();
       const deliveryId = randomUUID();
       const payload = { action: "synchronize", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
         sender: { id: 42, login: "octocat" },
         pull_request: { number: 82, title: "Rapid pushes", body: "", draft: false,
           base: { sha: "a".repeat(40), ref: "master" }, head: { sha: "b".repeat(40) },
@@ -7909,7 +7909,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const payload = {
         action: "synchronize",
         installation: { id: 2468 },
-        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
         sender: { id: 42, login: "octocat" },
         pull_request: {
           number: 82, title: "Rapid pushes", body: "", draft: false,
@@ -7952,7 +7952,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const head = "b".repeat(40);
       const event = githubAutomaticReviewEvent({
         action: "opened", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "paperclipai" } },
+        repository: { id: 97531, full_name: "paperclipai/paperclip", name: "paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
         sender: { id: 42, login: "octocat" },
         pull_request: {
           number: 83, title: "Manual review required", body: "", draft: false,
@@ -9390,7 +9390,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         id: 97531,
         full_name: "paperclipai/paperclip",
         name: "paperclip",
-        owner: { id: 1357, login: "paperclipai" },
+        owner: { id: 1357, login: "cockpit-orchestrator" },
       },
       ...(event === "issue_comment"
         ? { issue: { id: 9190, number: 91 } }
@@ -11055,7 +11055,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
   });
 
   it.each(["cancelled", "paused", "blocked", "closed-workspace"] as const)("does not bypass %s task guards from the Slack Board composer or its outbox", async (guard) => {
-    const { issueTreeHolds, issueRelations, executionWorkspaces, projects } = await import("@paperclipai/db");
+    const { issueTreeHolds, issueRelations, executionWorkspaces, projects } = await import("@cockpit-orchestrator/db");
     const fixture = await seedCompany();
     const { callbacks, endpoint, service, wakeup, runtime } = await configuredSlackEndpoint(fixture);
     const channel = makeThread({ channelId: "CGUARD", id: "slack:CGUARD:8100.1", name: "guard" });
@@ -11162,7 +11162,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
   }, 15_000);
 
   it("refreshes Slack tool guidance without restoring disabled catalog policies", async () => {
-    const { SLACK_TOOLS } = await import("@paperclipai/shared");
+    const { SLACK_TOOLS } = await import("@cockpit-orchestrator/shared");
     const { slackBotCatalogIsCurrent, syncSlackBotTools } = await import("../services/connectors/slack-catalog.js");
     const fixture = await seedCompany();
     const { endpoint } = await configuredSlackEndpoint(fixture);
@@ -11539,7 +11539,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     await rejected;
     await expect(oauth.status(fixture.companyId, endpoint.id, "owner-user")).resolves.toMatchObject({ connected: false });
     await expect(oauth.status(randomUUID(), endpoint.id, "owner-user")).rejects.toThrow("not found");
-    const { toolProfiles, toolProfileBindings } = await import("@paperclipai/db");
+    const { toolProfiles, toolProfileBindings } = await import("@cockpit-orchestrator/db");
     const [slackProfile] = await db.select().from(toolProfiles).where(and(eq(toolProfiles.companyId, fixture.companyId), eq(toolProfiles.profileKey, `slack-bot:${endpoint.id}`)));
     const [removedBinding] = await db.delete(toolProfileBindings).where(and(eq(toolProfileBindings.profileId, slackProfile.id), eq(toolProfileBindings.targetId, binding.agentId))).returning();
     await expect(resolveConnectorAssignments(db, recovered)).resolves.toEqual([]);
@@ -12866,7 +12866,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: appRegistrationId,
               slug: "maya-paperclip",
               name: "Maya Paperclip",
-              owner: { login: "paperclipai" },
+              owner: { login: "cockpit-orchestrator" },
               permissions: {
                 issues: "write",
                 metadata: "read",
@@ -12890,7 +12890,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                 id: 2468,
                 account: {
                   id: 1357,
-                  login: "paperclipai",
+                  login: "cockpit-orchestrator",
                   type: "Organization",
                 },
                 permissions: {
@@ -12923,14 +12923,14 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                   id: 97531,
                   full_name: "paperclipai/paperclip",
                   html_url: "https://github.com/paperclipai/paperclip",
-                  owner: { id: 1357, login: "paperclipai" },
+                  owner: { id: 1357, login: "cockpit-orchestrator" },
                   private: false,
                 },
                 {
                   id: 97532,
                   full_name: "paperclipai/paperclip-disabled",
                   html_url: "https://github.com/paperclipai/paperclip-disabled",
-                  owner: { id: 1357, login: "paperclipai" },
+                  owner: { id: 1357, login: "cockpit-orchestrator" },
                   private: false,
                 },
               ],
@@ -13006,7 +13006,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     expect(observedIssuer).toBe(appId);
     expect(configured).toMatchObject({
       status: "verifying",
-      providerAccountId: "paperclipai",
+      providerAccountId: "cockpit-orchestrator",
       botExternalId: "789",
       botUsername: "maya-paperclip[bot]",
       setup: { step: "test", webhookVerifiedAt: expect.any(String) },
@@ -13120,7 +13120,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 97531,
               full_name: "paperclipai/paperclip",
               html_url: "https://github.com/paperclipai/paperclip",
-              owner: { id: 1357, login: "paperclipai" },
+              owner: { id: 1357, login: "cockpit-orchestrator" },
             },
           ],
         },
@@ -13184,7 +13184,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         id: 97531,
         full_name: "paperclipai/paperclip",
         name: "paperclip",
-        owner: { id: 1357, login: "paperclipai" },
+        owner: { id: 1357, login: "cockpit-orchestrator" },
       },
       issue: { number: issueNumber },
       comment: {
@@ -13481,7 +13481,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 991124,
             slug: "maya-selectable-events",
             name: "Maya Selectable Events",
-            owner: { login: "paperclipai" },
+            owner: { login: "cockpit-orchestrator" },
             permissions: {
               issues: "write",
               metadata: "read",
@@ -13499,7 +13499,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 2468,
               account: {
                 id: 1357,
-                login: "paperclipai",
+                login: "cockpit-orchestrator",
                 type: "Organization",
               },
               permissions: {
@@ -13532,7 +13532,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                 id: 97531,
                 full_name: "paperclipai/paperclip",
                 html_url: "https://github.com/paperclipai/paperclip",
-                owner: { id: 1357, login: "paperclipai" },
+                owner: { id: 1357, login: "cockpit-orchestrator" },
                 private: false,
               },
             ],
@@ -13566,7 +13566,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       ),
     ).resolves.toMatchObject({
       status: "verifying",
-      providerAccountId: "paperclipai",
+      providerAccountId: "cockpit-orchestrator",
       botExternalId: "991124",
       botUsername: "maya-selectable-events[bot]",
     });
@@ -13595,7 +13595,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 991123,
           slug: "maya-over-scoped",
           name: "Maya Over-scoped",
-          owner: { login: "paperclipai" },
+          owner: { login: "cockpit-orchestrator" },
           permissions: {
             contents: "write",
             issues: "write",
@@ -13774,7 +13774,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 991122,
           slug: "maya-under-scoped",
           name: "Maya Under-scoped",
-          owner: { login: "paperclipai" },
+          owner: { login: "cockpit-orchestrator" },
           permissions: {
             issues: "read",
             metadata: "read",
@@ -15452,7 +15452,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       id: 97531,
       full_name: "paperclipai/paperclip",
       html_url: "https://github.com/paperclipai/paperclip",
-      owner: { id: 1357, login: "paperclipai" },
+      owner: { id: 1357, login: "cockpit-orchestrator" },
       private: false,
     };
     const send = (delivery: string, event: string, payload: unknown) =>
@@ -15651,7 +15651,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 86420,
             full_name: "paperclipai/stale-secret-repository",
             html_url: "https://github.com/paperclipai/stale-secret-repository",
-            owner: { id: 1357, login: "paperclipai" },
+            owner: { id: 1357, login: "cockpit-orchestrator" },
             private: false,
           },
           issue: { number: 7 },
@@ -16300,7 +16300,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 97531,
             full_name: "paperclipai/paperclip",
             name: "paperclip",
-            owner: { id: 1357, login: "paperclipai" },
+            owner: { id: 1357, login: "cockpit-orchestrator" },
           },
           issue: { number: 91 },
           comment: { id: 9191, body: bodyMarker },
@@ -16345,7 +16345,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 97531,
             full_name: "paperclipai/paperclip",
             name: "paperclip",
-            owner: { id: 1357, login: "paperclipai" },
+            owner: { id: 1357, login: "cockpit-orchestrator" },
           },
           issue: { number: 91 },
           comment: { id: 9191, body: conflictingMarker },
@@ -16417,7 +16417,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 97531,
             full_name: "paperclipai/paperclip",
             name: "paperclip",
-            owner: { id: 1357, login: "paperclipai" },
+            owner: { id: 1357, login: "cockpit-orchestrator" },
           },
           issue: { number: 91 },
           comment: { id: 9191, body: bodyMarker },
@@ -17538,7 +17538,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 97531,
           full_name: "paperclipai/paperclip",
           name: "paperclip",
-          owner: { id: 1357, login: "paperclipai" },
+          owner: { id: 1357, login: "cockpit-orchestrator" },
         },
         issue: { number: 91 },
         comment: { id: 9191, body: marker },
@@ -17605,7 +17605,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 97531,
             full_name: "paperclipai/paperclip",
             name: "paperclip",
-            owner: { id: 1357, login: "paperclipai" },
+            owner: { id: 1357, login: "cockpit-orchestrator" },
           },
           issue: { number: 91, body: marker },
           comment: { id: 9191, body: marker },
@@ -18153,7 +18153,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       id: 97531,
       full_name: "paperclipai/paperclip-renamed",
       html_url: "https://github.com/paperclipai/paperclip-renamed",
-      owner: { id: 1357, login: "paperclipai" },
+      owner: { id: 1357, login: "cockpit-orchestrator" },
       private: false,
     };
     context.setRepositories([renamedRepository]);
@@ -62162,7 +62162,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 97531,
               full_name: "paperclipai/paperclip",
               name: "paperclip",
-              owner: { id: 1357, login: "paperclipai" },
+              owner: { id: 1357, login: "cockpit-orchestrator" },
             },
             issue: { number: mode === "wrong_thread" ? 792 : 791 },
             comment: {
@@ -66603,7 +66603,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         const response = await context.service.handleWebhook(endpoint.publicId, "github", signedGitHubWebhookRequest({
           delivery: randomUUID(), event: "issue_comment", webhookSecret: secret,
           payload: { action: "created", installation: { id: 2468 },
-            repository: { id: 97531, full_name: "paperclipai/paperclip", owner: { id: 1357, login: "paperclipai" } },
+            repository: { id: 97531, full_name: "paperclipai/paperclip", owner: { id: 1357, login: "cockpit-orchestrator" } },
             issue: { number: 791, pull_request: { url: "https://api.github.com/repos/paperclipai/paperclip/pulls/791" } },
             sender: { id: 42, login: "octocat", type: "User" },
             comment: { id: 990092, body: `@${endpoint.botUsername} review using the selected instructions`,
@@ -73929,7 +73929,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                   id: 97531,
                   full_name: "paperclipai/paperclip",
                   name: "paperclip",
-                  owner: { id: 1357, login: "paperclipai" },
+                  owner: { id: 1357, login: "cockpit-orchestrator" },
                 },
                 sender: {
                   id: 9001,
@@ -74096,7 +74096,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 98400,
               full_name: "paperclipai/chat-lifecycle-order",
               name: "chat-lifecycle-order",
-              owner: { id: 1357, login: "paperclipai" },
+              owner: { id: 1357, login: "cockpit-orchestrator" },
             },
             sender: { id: 7001, login: "alex-e2e" },
           },
@@ -74312,7 +74312,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 97531,
               full_name: "paperclipai/paperclip",
               name: "paperclip",
-              owner: { id: 1357, login: "paperclipai" },
+              owner: { id: 1357, login: "cockpit-orchestrator" },
             },
             sender: { id: 7001, login: "alex-e2e" },
           },
@@ -74509,7 +74509,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 97531,
               full_name: "paperclipai/paperclip",
               name: "paperclip",
-              owner: { id: 1357, login: "paperclipai" },
+              owner: { id: 1357, login: "cockpit-orchestrator" },
             },
             sender: { id: 7001, login: "alex-e2e" },
           },

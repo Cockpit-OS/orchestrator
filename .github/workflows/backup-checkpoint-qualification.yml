@@ -49,9 +49,9 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Build workspace import prerequisites
         run: |
-          pnpm --filter @paperclipai/shared build
-          pnpm --filter @paperclipai/db build
-          pnpm --filter @paperclipai/plugin-sdk ensure-build-deps
+          pnpm --filter @cockpit-orchestrator/shared build
+          pnpm --filter @cockpit-orchestrator/db build
+          pnpm --filter @cockpit-orchestrator/plugin-sdk ensure-build-deps
       - name: Use the service image's matching real PostgreSQL clients
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
@@ -69,9 +69,9 @@ jobs:
       - name: Migrate only the owned source fixture
         env:
           DATABASE_URL: ${{ env.PAPERCLIP_BACKUP_CHECKPOINT_SOURCE_TEST_DATABASE_URL }}
-        run: pnpm --filter @paperclipai/db exec tsx src/migrate.ts
+        run: pnpm --filter @cockpit-orchestrator/db exec tsx src/migrate.ts
       - name: Run required real checkpoint and restore proof
-        run: pnpm --filter @paperclipai/server exec vitest run --config vitest.backup-qualification.config.ts
+        run: pnpm --filter @cockpit-orchestrator/server exec vitest run --config vitest.backup-qualification.config.ts
       - name: Attach qualification receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

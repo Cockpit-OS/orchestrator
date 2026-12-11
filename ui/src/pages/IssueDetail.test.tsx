@@ -16,8 +16,8 @@ import type {
   IssueTreeHold,
   IssueWorkProduct,
   Project,
-} from "@paperclipai/shared";
-import { ONBOARDING_FIRST_TASK_ORIGIN_KIND } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
+import { ONBOARDING_FIRST_TASK_ORIGIN_KIND } from "@cockpit-orchestrator/shared";
 import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,

@@ -7,7 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi, type MockIns
 import {
   agents, authUsers, closeRegisteredClients, companies, companyMemberships, companySecrets, companySecretVersions,
   connectionGrants, createDb, userSecretDefinitions,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 import { createIsolatedTestHome } from "./helpers/isolated-test-home.js";
@@ -15,8 +15,8 @@ import { aiConnectionService } from "../services/ai-connections.js";
 import { managedAiSessionFingerprintConfig, prepareManagedAiRuntime, withManagedAiProbe } from "../services/ai-connection-runtime.js";
 import { secretService } from "../services/secrets.js";
 import { quotaCredentialHash, quotaCredentialRecovery, quotaCredentialRecoveryPath } from "../services/quota-credential-recovery.js";
-import * as codexAdapter from "@paperclipai/adapter-codex-local/server";
-import * as workspaceLocks from "@paperclipai/adapter-utils/workspace-restore-merge";
+import * as codexAdapter from "@cockpit-orchestrator/adapter-codex-local/server";
+import * as workspaceLocks from "@cockpit-orchestrator/adapter-utils/workspace-restore-merge";
 import { reconcileRetainedGoogleCleanup, retainGoogleCredentialCleanup } from "../services/retained-google-credential-cleanup.js";
 
 // External runs require an already migrated dedicated database ending in _test.

@@ -7,7 +7,7 @@ import {
   serializeDirectorySnapshot,
   captureDirectorySnapshot,
   disposeDirectorySnapshot,
-} from "@paperclipai/adapter-utils/workspace-restore-merge";
+} from "@cockpit-orchestrator/adapter-utils/workspace-restore-merge";
 
 import {
   classifyNativeWorkspaceInbound,

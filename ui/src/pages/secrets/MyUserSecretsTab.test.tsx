@@ -3,7 +3,7 @@
 import { createRoot, type Root } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { UserSecretDefinition } from "@paperclipai/shared";
+import type { UserSecretDefinition } from "@cockpit-orchestrator/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MyUserSecretsTab } from "./MyUserSecretsTab";
 import { ApiError } from "../../api/client";

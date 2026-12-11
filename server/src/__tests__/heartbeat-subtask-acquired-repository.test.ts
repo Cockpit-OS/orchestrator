@@ -9,7 +9,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import {
   agents, authUsers, companies, companyMemberships, createDb, executionWorkspaceRepositories, executionWorkspaces,
   heartbeatRuns, issues, projectWorkspaces, projects,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { heartbeatService } from "../services/heartbeat.js";
 import { issueService } from "../services/issues.js";
 import { taskRepositoryRelativePath } from "../services/execution-workspace-repositories.js";

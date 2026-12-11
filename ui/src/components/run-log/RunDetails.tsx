@@ -2,12 +2,12 @@ import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { heartbeatsApi } from "../../api/heartbeats";
-import { redactCommandText as redactCommandSecretText } from "@paperclipai/adapter-utils";
+import { redactCommandText as redactCommandSecretText } from "@cockpit-orchestrator/adapter-utils";
 import { cn, relativeTime } from "../../lib/utils";
 import { ChevronRight } from "lucide-react";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
-import { type HeartbeatRun, type WorkspaceOperation } from "@paperclipai/shared";
-import { redactHomePathUserSegments, redactHomePathUserSegmentsInValue } from "@paperclipai/adapter-utils";
+import { type HeartbeatRun, type WorkspaceOperation } from "@cockpit-orchestrator/shared";
+import { redactHomePathUserSegments, redactHomePathUserSegmentsInValue } from "@cockpit-orchestrator/adapter-utils";
 import { Badge } from "@/components/ui/badge";
 
 export const RUN_LOG_PAGE_BYTES = 256_000;

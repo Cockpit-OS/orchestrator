@@ -1,17 +1,17 @@
 import { execFile } from "node:child_process";
-import { summarizeStartupReuse } from "@paperclipai/adapter-utils/startup-reuse";
+import { summarizeStartupReuse } from "@cockpit-orchestrator/adapter-utils/startup-reuse";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { heartbeatRuns, type Db } from "@paperclipai/db";
-import type { EnvironmentLease } from "@paperclipai/shared";
-import type { AdapterSandboxExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
-import type { CommandManagedRuntimeRunner } from "@paperclipai/adapter-utils/command-managed-runtime";
-import * as restoreMerge from "@paperclipai/adapter-utils/workspace-restore-merge";
-import * as workspaceSeedCache from "@paperclipai/adapter-utils/workspace-seed-cache";
-import * as gitWorkspaceSync from "@paperclipai/adapter-utils/git-workspace-sync";
-import { runLocalGit } from "@paperclipai/adapter-utils/git-workspace-sync";
+import { heartbeatRuns, type Db } from "@cockpit-orchestrator/db";
+import type { EnvironmentLease } from "@cockpit-orchestrator/shared";
+import type { AdapterSandboxExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
+import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
+import * as restoreMerge from "@cockpit-orchestrator/adapter-utils/workspace-restore-merge";
+import * as workspaceSeedCache from "@cockpit-orchestrator/adapter-utils/workspace-seed-cache";
+import * as gitWorkspaceSync from "@cockpit-orchestrator/adapter-utils/git-workspace-sync";
+import { runLocalGit } from "@cockpit-orchestrator/adapter-utils/git-workspace-sync";
 import { prepareNativeWorkspaceSync, nativeWorkspaceSyncInternals } from "../services/native-runtime/native-workspace-sync.js";
 
 const runner: CommandManagedRuntimeRunner = {
@@ -163,7 +163,7 @@ describe("native warm workspace Git history", () => {
           return result;
         },
       };
-      const reuseEvents: import("@paperclipai/adapter-utils").AdapterRuntimeEvent[] = [];
+      const reuseEvents: import("@cockpit-orchestrator/adapter-utils").AdapterRuntimeEvent[] = [];
       const second = (await prepareNativeWorkspaceSync({ ...input, runId: "second", workspaceId: change === "new_workspace_branch" ? "another-workspace" : input.workspaceId, onEvent: async event => { reuseEvents.push(event); }, target: {
         ...target, remoteCwd: remote, runner: secondRunner, sandboxLeaseAcquisition: { outcome: change === "new_workspace_branch" ? "created" : "resumed", providerLeaseId: "sandbox" },
       } }))!;

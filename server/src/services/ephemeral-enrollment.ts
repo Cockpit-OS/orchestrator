@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import { readBuildCommit } from "../build-commit.js";
 import { loadConfig } from "../config.js";
 import { conflict, unauthorized } from "../errors.js";

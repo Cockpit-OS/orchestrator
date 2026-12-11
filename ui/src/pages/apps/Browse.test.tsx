@@ -6,11 +6,11 @@ import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Browse } from "./Browse";
 import { ApiError } from "@/api/client";
-import { aiConnectionRouterAppDefinition, CONNECTABLE_APP_DEFINITIONS, getAppStoreDefinition } from "@paperclipai/shared";
+import { aiConnectionRouterAppDefinition, CONNECTABLE_APP_DEFINITIONS, getAppStoreDefinition } from "@cockpit-orchestrator/shared";
 import { queryKeys } from "@/lib/queryKeys";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { AiManagedConnectionSummary } from "@paperclipai/shared";
-import type { AggregatorAppCatalogEntry } from "@paperclipai/shared/aggregator-app-catalog";
+import type { AiManagedConnectionSummary } from "@cockpit-orchestrator/shared";
+import type { AggregatorAppCatalogEntry } from "@cockpit-orchestrator/shared/aggregator-app-catalog";
 
 const aggregatorCatalogMock = vi.hoisted(() => [] as AggregatorAppCatalogEntry[]);
 // Counts identity normalizations made by the page (not by the catalog module itself), as a
@@ -31,8 +31,8 @@ function genericResponse(value: { apps?: any[]; sync?: Record<string, unknown> }
       appName: snapshot.appName ?? snapshot.toolkit })) };
 }
 vi.mock("@/api/agents", () => ({ agentsApi: { list: (companyId: string) => listAgentsMock(companyId) } }));
-vi.mock("@paperclipai/shared/aggregator-app-catalog", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@paperclipai/shared/aggregator-app-catalog")>();
+vi.mock("@cockpit-orchestrator/shared/aggregator-app-catalog", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@cockpit-orchestrator/shared/aggregator-app-catalog")>();
   return {
     ...actual,
     AGGREGATOR_APP_CATALOG: aggregatorCatalogMock,
@@ -763,7 +763,7 @@ describe("Connectors landing page", () => {
   // identity work. A nested scan of the catalog per row needs tens of millions of calls
   // and stalls the tab.
   it("builds the full shipped catalog on a managed instance with work proportional to its size, and not again for a search or an unchanged refetch", async () => {
-    const { AGGREGATOR_APP_CATALOG: shippedCatalog } = await vi.importActual<typeof import("@paperclipai/shared/aggregator-app-catalog")>("@paperclipai/shared/aggregator-app-catalog");
+    const { AGGREGATOR_APP_CATALOG: shippedCatalog } = await vi.importActual<typeof import("@cockpit-orchestrator/shared/aggregator-app-catalog")>("@cockpit-orchestrator/shared/aggregator-app-catalog");
     aggregatorCatalogMock.push(...shippedCatalog);
     experimentalMock.mockResolvedValue({});
     listGalleryMock.mockResolvedValue({ apps: CONNECTABLE_APP_DEFINITIONS });

@@ -22,14 +22,14 @@ import {
   heartbeatRuns,
   issues,
   nativeRunResults,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { describe, expect, it, vi } from "vitest";
 import {
   CodexAppServerDriver,
   HarnessDriverBackend,
   createCodexTaskEnvelope,
   createRunnerdCodexTransport as createCapabilityRunnerdCodexTransport,
-} from "@paperclipai/paperclip-runner";
+} from "@cockpit-orchestrator/orchestrator-runner";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase as startEmbeddedDatabase,
@@ -42,7 +42,7 @@ import {
   parseNativeExecutionInput,
   type NativeExecutionInput,
   type NativeSession,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import {
   runnerPrpWebSocketInternals,
   setupRunnerPrpWebSocketServer,
@@ -81,7 +81,7 @@ const externalTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_TEST_D
 async function startEmbeddedPostgresTestDatabase(prefix: string) {
   const externalUrl = externalTestDatabaseUrl;
   if (!externalUrl) return startEmbeddedDatabase(prefix);
-  const { closeRegisteredClients } = await import("@paperclipai/db");
+  const { closeRegisteredClients } = await import("@cockpit-orchestrator/db");
   return { connectionString: externalUrl, cleanup: async () => {
     const db = createDb(externalUrl);
     try { await db.execute(sql`TRUNCATE TABLE companies CASCADE`); }
@@ -332,7 +332,7 @@ const embeddedSupport = await getEmbeddedPostgresTestSupport();
 const databaseSupported = Boolean(externalTestDatabaseUrl) || embeddedSupport.supported;
 const recoveryFakeCodex = resolve(
   import.meta.dirname,
-  "../../../../packages/paperclip-runner/test/fixtures/fake-final-burst-codex-app-server.mjs",
+  "../../../../packages/orchestrator-runner/test/fixtures/fake-final-burst-codex-app-server.mjs",
 );
 
 (databaseSupported && existsSync(defaultCapabilityRunnerdBinary())
@@ -598,7 +598,7 @@ const recoveryFakeCodex = resolve(
     // The production resolver prefers installed Codex over PATH. Explicitly
     // bind this disposable fixture so it can never invoke a real provider.
     const codexCommandResolver = await vi.importActual<{ resolveCodexCommand: () => string }>(
-      "../../../../packages/paperclip-runner/src/drivers/codex/codex-command.js",
+      "../../../../packages/orchestrator-runner/src/drivers/codex/codex-command.js",
     );
     const resolveFixtureCodex = vi.spyOn(codexCommandResolver, "resolveCodexCommand")
       .mockReturnValue(join(bin, "codex"));

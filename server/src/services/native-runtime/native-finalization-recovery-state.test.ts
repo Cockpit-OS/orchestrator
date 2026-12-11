@@ -11,7 +11,7 @@ import {
   nativeRunFinalizations,
   nativeRunResults,
   workAssessments,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,
@@ -19,7 +19,7 @@ import {
 import {
   CONTROL_PLANE_CONFORMANCE_RESULT,
   CONTROL_PLANE_CONFORMANCE_TERMINAL,
-} from "../../vendor/paperclip-runner/testing.js";
+} from "../../vendor/orchestrator-runner/testing.js";
 import { PaperclipControlPlanePort } from "./paperclip-control-plane-port.js";
 import { finalizeNativeRun } from "./native-run-finalizer.js";
 import { commitNativeStatusDecision } from "./status-decision-committer.js";

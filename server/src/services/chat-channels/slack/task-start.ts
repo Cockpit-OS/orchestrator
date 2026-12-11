@@ -23,7 +23,7 @@ import {
   sql,
 } from "drizzle-orm";
 
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 
 import {
   chatActions,
@@ -35,11 +35,11 @@ import {
   companyMemberships,
   issues,
   toolConnections,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   ChatEndpointSetupState,
   ToolCredentialSecretRef,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 import { logger } from "../../../middleware/logger.js";
 import { redactSensitiveText } from "../../../redaction.js";

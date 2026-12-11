@@ -1,14 +1,14 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { agentApiKeyScopeSchema } from "@paperclipai/shared";
-import { agentApiKeys, agents, authSessions, boardApiKeys, dotAgentBindings, heartbeatRuns, mcpOauthGrants, museAgentBindings, type caseHandoffs, type issues, type Db } from "@paperclipai/db";
+import { agentApiKeyScopeSchema } from "@cockpit-orchestrator/shared";
+import { agentApiKeys, agents, authSessions, boardApiKeys, dotAgentBindings, heartbeatRuns, mcpOauthGrants, museAgentBindings, type caseHandoffs, type issues, type Db } from "@cockpit-orchestrator/db";
 import { forbidden } from "../errors.js";
 import { resolveDeploymentMode } from "../config-file.js";
 import { isCloudManagedInstance } from "./cloud-instance.js";
 import { boardAuthService } from "./board-auth.js";
 import { isCurrentCloudOwnerInstanceAdmin, isCurrentCloudTenantAuthority, loadCurrentCloudOwnerAuthority, type CurrentCloudOwnerAuthority } from "./cloud-tenant-authority.js";
 import { withExternalAdmissionGuard, type ExternalAdmissionTransaction } from "../modules/external-agents/index.js";
-import { parseNativeExecutionInput } from "../vendor/paperclip-runner/index.js";
+import { parseNativeExecutionInput } from "../vendor/orchestrator-runner/index.js";
 import { authorizeExternalBotBinding } from "./external-bot-authority.js";
 import { canActorReceiveCase } from "./case-access.js";
 import type { AuthorizationActor } from "./authorization.js";

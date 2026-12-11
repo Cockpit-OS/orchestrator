@@ -21,14 +21,14 @@ import type {
   IssueQueuedCommentQueue,
   IssueThreadInteraction,
   TaskBrowser,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import { heartbeatsApi } from "@/api/heartbeats";
 import { nativeRunEventsToTranscript } from "./transcript/native-run-events";
 import { genericPendingRequestConfirmationInteraction, pendingConnectionIntentInteraction } from "@/fixtures/issueThreadInteractionFixtures";
 import { TaskChatScrollNavigation, useTaskChatScrollNavigation } from "./task-chat/scroll-navigation";
 import { CoordinatorPresentation } from "./coordinator/CoordinatorPresentation";
-import type { HeartbeatRunEvent } from "@paperclipai/shared";
-import type { HeartbeatRun } from "@paperclipai/shared";
+import type { HeartbeatRunEvent } from "@cockpit-orchestrator/shared";
+import type { HeartbeatRun } from "@cockpit-orchestrator/shared";
 import { waitForStoppedRuns } from "@/lib/wait-for-stopped-runs";
 
 const transcriptState = vi.hoisted(() => ({

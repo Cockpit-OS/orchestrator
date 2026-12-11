@@ -1,9 +1,9 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { heartbeatRuns, type Db } from "@paperclipai/db";
+import { heartbeatRuns, type Db } from "@cockpit-orchestrator/db";
 import {
   isResponsibleUserDenialCode,
   type ResponsibleUserDenialCode,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import { logger } from "../middleware/logger.js";
 import { publishLiveEvent } from "./live-events.js";
 

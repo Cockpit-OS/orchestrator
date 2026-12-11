@@ -1,6 +1,6 @@
 import { resolveExternalTestDatabaseUrl } from "./external-test-database.js";
 import { randomUUID } from "node:crypto";
-import { applyPendingMigrations, closeRegisteredClients, createDb } from "@paperclipai/db";
+import { applyPendingMigrations, closeRegisteredClients, createDb } from "@cockpit-orchestrator/db";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase, type EmbeddedPostgresTestSupport } from "./embedded-postgres.js";
 
 type RecoveryPostgresOptions = { dedicatedDatabaseUrl?: string };

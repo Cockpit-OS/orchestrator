@@ -1,4 +1,4 @@
-import { safeWorkspaceRestorePath } from "@paperclipai/shared";
+import { safeWorkspaceRestorePath } from "@cockpit-orchestrator/shared";
 
 export function workspaceRestoreMarkerDetail(input: {
   result: Record<string, unknown> | null | undefined;

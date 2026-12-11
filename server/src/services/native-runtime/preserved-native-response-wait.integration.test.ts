@@ -10,12 +10,12 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { agentWakeupRequests, agents, chatActions, chatConversations, chatEndpointResources, chatEndpoints, chatExternalPrincipals, chatIdentityLinks,
   chatGitHubReviews, companies, completionContracts, createDb, environmentLeases, environments, executionWorkspaceSnapshots, executionWorkspaces, heartbeatRuns,
   issueRecoveryActions, issues, nativeRunFinalizations, nativeRunResults, runIdentityContexts,
-  statusDecisionEffects, statusDecisions, toolConnections, workspaceOperations } from "@paperclipai/db";
-import { defaultGitHubReviewPolicy, readRemoteWorkspaceAuthority, type EnvironmentLease } from "@paperclipai/shared";
-import type { AdapterSandboxExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
+  statusDecisionEffects, statusDecisions, toolConnections, workspaceOperations } from "@cockpit-orchestrator/db";
+import { defaultGitHubReviewPolicy, readRemoteWorkspaceAuthority, type EnvironmentLease } from "@cockpit-orchestrator/shared";
+import type { AdapterSandboxExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
 import { seedBoundChatAuthorization } from "../../__tests__/helpers/bound-chat-authorization.js";
 import { startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
-import { CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../../vendor/paperclip-runner/testing.js";
+import { CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../../vendor/orchestrator-runner/testing.js";
 import { classifyEnvironmentCapabilities, environmentRuntimeService } from "../environment-runtime.js";
 import { issueService } from "../issues.js";
 import { remoteTerminationReceipt } from "../remote-execution-termination.js";

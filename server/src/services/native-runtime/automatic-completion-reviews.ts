@@ -13,7 +13,7 @@ import {
   statusDecisions,
   workAssessments,
   type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   persistActivity,
   publishActivity,

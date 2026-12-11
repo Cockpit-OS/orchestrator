@@ -1,8 +1,9 @@
+import { applyOrchestratorEnvironment } from "@cockpit-orchestrator/shared/orchestrator-environment";
 import { validateManagedCloudBootstrapPrerequisites, validateManagedCloudPrerequisites } from "./managed-cloud-prerequisites.js";
 import { readConfigFile, resolveDeploymentMode } from "./config-file.js";
 import { isCloudManagedInstance } from "./services/cloud-instance.js";
 import { StartupRefusalError } from "./startup-refusals.js";
-import type { PaperclipConfig } from "@paperclipai/shared";
+import type { PaperclipConfig } from "@cockpit-orchestrator/shared";
 import { parseChatWebhookPublicBaseUrl } from "./chat-webhook-public-url.js";
 import { execFileSync } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
@@ -25,7 +26,7 @@ import {
   inferBindModeFromHost,
   resolveRuntimeBind,
   validateConfiguredBindMode,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import {
   resolveDefaultBackupDir,
   resolveDefaultEmbeddedPostgresDir,
@@ -33,6 +34,8 @@ import {
   resolveHomeAwarePath,
 } from "./home-paths.js";
 import { loadStorageConfig, type StorageConfig } from "./storage/config.js";
+
+applyOrchestratorEnvironment();
 
 if (!isCloudManagedInstance()) {
   const PAPERCLIP_ENV_FILE_PATH = resolvePaperclipEnvPath();
@@ -55,6 +58,7 @@ if (!isCloudManagedInstance()) {
   if (basename(dirname(PAPERCLIP_ENV_FILE_PATH)) === ".paperclip") {
     applyEmptyWorktreeSigningSecrets(dirname(dirname(PAPERCLIP_ENV_FILE_PATH)));
   }
+  applyOrchestratorEnvironment();
   maybeRepairLegacyWorktreeConfigAndEnvFiles();
 }
 
@@ -415,11 +419,8 @@ export function loadConfig(override?: PaperclipConfig | null): Config {
     taskDirectoryRetentionEnabled: process.env.PAPERCLIP_TASK_DIRECTORY_RETENTION_ENABLED === "true",
     taskDirectoryRetentionDryRun: process.env.PAPERCLIP_TASK_DIRECTORY_RETENTION_DRY_RUN !== "false",
     taskDirectoryOrphanGraceDays,
-    serveUi:
-      process.env.SERVE_UI !== undefined
-        ? process.env.SERVE_UI === "true"
-        : fileConfig?.server.serveUi ?? true,
-    uiDevMiddleware: process.env.PAPERCLIP_UI_DEV_MIDDLEWARE === "true",
+    serveUi: false,
+    uiDevMiddleware: false,
     secretsProvider,
     secretsStrictMode,
     secretsMasterKeyFilePath:

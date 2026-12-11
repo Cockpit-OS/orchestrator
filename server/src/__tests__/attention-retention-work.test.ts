@@ -4,7 +4,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { subscribeDatabaseWork, authUsers, companyMemberships, agents, approvals, budgetIncidents, budgetPolicies, companies, createDb, applyPendingMigrations, decisionArchiveNotificationOutbox,
   decisionRetention, decisions, costEvents, heartbeatRunEvents, heartbeatRuns, issueApprovals, issueRecoveryActions,
-  issueRelations, issueThreadInteractions, issues, type Db } from "@paperclipai/db";
+  issueRelations, issueThreadInteractions, issues, type Db } from "@cockpit-orchestrator/db";
 import { attentionRetentionService, registerAttentionRetentionWork } from "../services/attention-retention.js";
 import { workspaceOperationService } from "../services/workspace-operations.js";
 import * as workspaceOperationLogs from "../services/workspace-operation-log-store.js";

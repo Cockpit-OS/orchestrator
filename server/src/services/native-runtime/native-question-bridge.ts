@@ -1,20 +1,20 @@
 import { notifyLiveRunRecovery } from "../live-run-recovery-notifications.js";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
-import type { Db } from "@paperclipai/db";
-import { heartbeatRuns, issueThreadInteractions } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
+import { heartbeatRuns, issueThreadInteractions } from "@cockpit-orchestrator/db";
 import type {
   AskUserQuestionsInteraction,
   RespondIssueThreadInteraction,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
-import { questionSetToAskUserQuestionsPayload } from "@paperclipai/shared";
+import { questionSetToAskUserQuestionsPayload } from "@cockpit-orchestrator/shared";
 
-import type { PrpEvent } from "../../vendor/paperclip-runner/index.js";
+import type { PrpEvent } from "../../vendor/orchestrator-runner/index.js";
 import {
   parsePaperclipQuestionSet,
   type PaperclipQuestionSet,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import { logger } from "../../middleware/logger.js";
 import { unprocessable } from "../../errors.js";
 import { logActivity } from "../activity-log.js";

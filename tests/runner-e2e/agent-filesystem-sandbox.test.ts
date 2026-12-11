@@ -115,9 +115,9 @@ describe("agent filesystem sandbox selection", () => {
 
 describe("runnerd launch rewriting", () => {
   it("wraps only the absolute runnerd executable and execs it with the original argv", () => {
-    const runnerd = "/work/paperclip/packages/paperclip-runner/runner/target/debug/paperclip-runnerd";
+    const runnerd = "/work/paperclip/packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd";
     expect(isRunnerdLaunch(runnerd)).toBe(true);
-    expect(isRunnerdLaunch("paperclip-runnerd")).toBe(true);
+    expect(isRunnerdLaunch("orchestrator-runnerd")).toBe(true);
     expect(isRunnerdLaunch("/usr/bin/git")).toBe(false);
     const invocation = sandboxedInvocation({ hidden: ["/work/paperclip/tests"], required: true }, "/usr/bin/python3", runnerd, ["--run-id", "r"], {});
     expect(invocation).toEqual({
@@ -131,7 +131,7 @@ describe("runnerd launch rewriting", () => {
     const calls: unknown[][] = [];
     const fake = ((...args: unknown[]) => { calls.push(args); return { pid: 7 }; }) as unknown as typeof import("node:child_process").spawn;
     const spawn = wrapRunnerdSpawn(fake, { hidden: ["/work/paperclip/tests"], required: true }, "/usr/bin/python3");
-    const runnerd = "/work/paperclip/packages/paperclip-runner/runner/target/debug/paperclip-runnerd";
+    const runnerd = "/work/paperclip/packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd";
     spawn(runnerd, ["--run-id", "r"], { cwd: "/work", env: { LC_CTYPE: "C.UTF-8" }, detached: true });
     spawn("/usr/bin/git", ["status"], { cwd: "/work" });
     expect(calls[0]).toEqual(["/usr/bin/python3", expect.arrayContaining(["--hide", "/work/paperclip/tests", "--", runnerd, "--run-id", "r"]),
@@ -144,11 +144,11 @@ describe("runnerd launch rewriting", () => {
     const fake = (...args: unknown[]) => { calls.push(args); return { pid: 9 }; };
     const config = { hidden: ["/work/paperclip/tests"], required: true };
     const callback = () => undefined;
-    wrapRunnerdLaunch(fake, config, "/usr/bin/python3", "execFile")("paperclip-runnerd", ["--x"], { cwd: "/w" }, callback);
-    wrapRunnerdLaunch(fake, config, "/usr/bin/python3", "spawnSync")("/r/paperclip-runnerd", { cwd: "/w" });
-    expect(calls[0]).toEqual(["/usr/bin/python3", expect.arrayContaining(["--", "paperclip-runnerd", "--x"]), { cwd: "/w" }, callback]);
-    expect(calls[1]).toEqual(["/usr/bin/python3", expect.arrayContaining(["--", "/r/paperclip-runnerd"]), { cwd: "/w" }]);
-    expect(() => wrapRunnerdLaunch(fake, config, "/usr/bin/python3")("/r/paperclip-runnerd", [], { shell: true })).toThrow(/refusing/);
+    wrapRunnerdLaunch(fake, config, "/usr/bin/python3", "execFile")("orchestrator-runnerd", ["--x"], { cwd: "/w" }, callback);
+    wrapRunnerdLaunch(fake, config, "/usr/bin/python3", "spawnSync")("/r/orchestrator-runnerd", { cwd: "/w" });
+    expect(calls[0]).toEqual(["/usr/bin/python3", expect.arrayContaining(["--", "orchestrator-runnerd", "--x"]), { cwd: "/w" }, callback]);
+    expect(calls[1]).toEqual(["/usr/bin/python3", expect.arrayContaining(["--", "/r/orchestrator-runnerd"]), { cwd: "/w" }]);
+    expect(() => wrapRunnerdLaunch(fake, config, "/usr/bin/python3")("/r/orchestrator-runnerd", [], { shell: true })).toThrow(/refusing/);
     expect(RUNNERD_LAUNCH_APIS).toEqual(["spawn", "spawnSync", "execFile", "execFileSync"]);
   });
 

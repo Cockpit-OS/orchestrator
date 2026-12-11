@@ -4,17 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { completionContracts, heartbeatRuns, issues, nativeRunFinalizations } from "@paperclipai/db";
-import type { NativeExecutionInputV1 } from "@paperclipai/paperclip-runner";
+import { completionContracts, heartbeatRuns, issues, nativeRunFinalizations } from "@cockpit-orchestrator/db";
+import type { NativeExecutionInputV1 } from "@cockpit-orchestrator/orchestrator-runner";
 import { createLocalDiskStorageProvider } from "../../storage/local-disk-provider.js";
 import { createStorageService } from "../../storage/service.js";
 import { describeEmbeddedPostgres, nativeRestartFixture } from "../../__tests__/helpers/native-restart.js";
-import { CONTROL_PLANE_CONFORMANCE_RESULT } from "../../vendor/paperclip-runner/testing.js";
-import { defaultCapabilityRunnerdBinary } from "../../vendor/paperclip-runner/index.js";
+import { CONTROL_PLANE_CONFORMANCE_RESULT } from "../../vendor/orchestrator-runner/testing.js";
+import { defaultCapabilityRunnerdBinary } from "../../vendor/orchestrator-runner/index.js";
 
-type ProviderTransport = ReturnType<NonNullable<NonNullable<Parameters<typeof import("../../vendor/paperclip-runner/index.js").createNativeSessionBackend>[1]>["codexTransportFactory"]>>;
-const { FakeCodexTransport } = await import(new URL("../../../../packages/paperclip-runner/src/drivers/codex/codex-app-server-driver.test-support.ts", import.meta.url).href) as { FakeCodexTransport: new () => ProviderTransport };
-const { runnerdRecoveryInternals } = await import(new URL("../../../../packages/paperclip-runner/src/live/runnerd-codex-transport.ts", import.meta.url).href) as {
+type ProviderTransport = ReturnType<NonNullable<NonNullable<Parameters<typeof import("../../vendor/orchestrator-runner/index.js").createNativeSessionBackend>[1]>["codexTransportFactory"]>>;
+const { FakeCodexTransport } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/codex/codex-app-server-driver.test-support.ts", import.meta.url).href) as { FakeCodexTransport: new () => ProviderTransport };
+const { runnerdRecoveryInternals } = await import(new URL("../../../../packages/orchestrator-runner/src/live/runnerd-codex-transport.ts", import.meta.url).href) as {
   runnerdRecoveryInternals: { releaseRunnerProcessOwnership(input: { runnerSettled: boolean; checkpoint: typeof state.checkpoint;
     release: () => Promise<void>; forceKill: () => Promise<void> }): Promise<void> };
 };
@@ -31,8 +31,8 @@ vi.mock("./native-runner-execution-driver.js", async original => {
     return actual.createNativeRunnerExecutionDriver(input);
   } };
 });
-vi.mock("../../vendor/paperclip-runner/index.js", async original => {
-  const actual = await original<typeof import("../../vendor/paperclip-runner/index.js")>();
+vi.mock("../../vendor/orchestrator-runner/index.js", async original => {
+  const actual = await original<typeof import("../../vendor/orchestrator-runner/index.js")>();
   return { ...actual, executeNativeSession: state.execute,
     createNativeSessionBackend: (input: Parameters<typeof actual.createNativeSessionBackend>[0], options: Parameters<typeof actual.createNativeSessionBackend>[1]) => {
       options?.codexTransportFactory?.();

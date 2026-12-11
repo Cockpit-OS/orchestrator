@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { agents, agentTaskSessions, authUsers, companyMemberships, createDb, heartbeatRuns,
-  issueComments, issueThreadInteractions, issues, nativeRunResults } from "@paperclipai/db";
-import type { NativeRunIdentity, NativeSession, NativeSessionBackend, PrpEvent } from "@paperclipai/paperclip-runner";
+  issueComments, issueThreadInteractions, issues, nativeRunResults } from "@cockpit-orchestrator/db";
+import type { NativeRunIdentity, NativeSession, NativeSessionBackend, PrpEvent } from "@cockpit-orchestrator/orchestrator-runner";
 import { describe, expect, it, vi } from "vitest";
 import { createRunDispatch } from "../modules/run-dispatch/index.js";
 import { heartbeatService, type HeartbeatServiceOptions } from "../services/heartbeat.js";

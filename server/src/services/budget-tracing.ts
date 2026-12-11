@@ -1,5 +1,5 @@
 import { trace, type Span } from "@opentelemetry/api";
-import { withDatabaseOperation } from "@paperclipai/db";
+import { withDatabaseOperation } from "@cockpit-orchestrator/db";
 
 type BudgetOperation = "budget.accounting.lock_wait" | "budget.accounting.recover"
   | "budget.accounting.settlement" | "budget.accounting.transaction"

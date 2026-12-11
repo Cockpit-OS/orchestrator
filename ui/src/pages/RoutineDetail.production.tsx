@@ -70,7 +70,7 @@ import type {
   RoutineDetail as RoutineDetailType,
   RoutineEnvConfig,
   RoutineVariable,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 const LAST_SECTION_STORAGE_KEY = "paperclip.routineLastSection";
 

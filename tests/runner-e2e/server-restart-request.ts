@@ -1,9 +1,9 @@
 import { isRollingWebDeployment } from "./controller-rolling-deployment.js";
 import { readFile } from "node:fs/promises";
 import { runnerMatrix } from "./catalog.js";
-import { parseAcpxCandidateAdmission, type AcpxCandidateAdmission } from "../../packages/paperclip-runner/src/drivers/acpx/candidate-admission.js";
-import { QUALIFIED_ACPX_PROFILES } from "../../packages/paperclip-runner/src/drivers/acpx/qualified-profiles.js";
-import { KIMI_DISTRIBUTION_CLOSURE_SHA256 } from "../../packages/paperclip-runner/src/drivers/acpx/kimi-closure-pins.js";
+import { parseAcpxCandidateAdmission, type AcpxCandidateAdmission } from "../../packages/orchestrator-runner/src/drivers/acpx/candidate-admission.js";
+import { QUALIFIED_ACPX_PROFILES } from "../../packages/orchestrator-runner/src/drivers/acpx/qualified-profiles.js";
+import { KIMI_DISTRIBUTION_CLOSURE_SHA256 } from "../../packages/orchestrator-runner/src/drivers/acpx/kimi-closure-pins.js";
 import type { MatrixExecution } from "./types.js";
 import { controllerOutageForExecution, parseControllerOutage, type ControllerOutage } from "./controller-outage.js";
 import { parseRecoveryBinding, type RecoveryBinding } from "./controller-recovery-observer.js";

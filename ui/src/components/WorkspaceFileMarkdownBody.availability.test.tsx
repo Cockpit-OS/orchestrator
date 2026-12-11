@@ -9,7 +9,7 @@ import type {
   ResolvedWorkspaceResource,
   WorkspaceFileAvailabilityResponse,
   WorkspaceFileAvailabilityResult,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import type { FileResourceQuery } from "@/api/file-resources";
 
 const mockAvailability = vi.hoisted(() => vi.fn());

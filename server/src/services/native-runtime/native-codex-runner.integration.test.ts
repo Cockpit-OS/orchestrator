@@ -17,7 +17,7 @@ import {
   issues,
   nativeRunFinalizations,
   nativeRunResults,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 
 import {
   getEmbeddedPostgresTestSupport,
@@ -41,14 +41,14 @@ if (!embeddedPostgresSupport.supported) {
 
 const runnerWorkspace = resolve(
   import.meta.dirname,
-  "../../../../packages/paperclip-runner/runner",
+  "../../../../packages/orchestrator-runner/runner",
 );
 const executableSuffix = process.platform === "win32" ? ".exe" : "";
 const runnerBinary = resolve(
   runnerWorkspace,
   "target",
   "release",
-  `paperclip-runnerd${executableSuffix}`,
+  `orchestrator-runnerd${executableSuffix}`,
 );
 const fakeCodexBinary = resolve(
   runnerWorkspace,
@@ -65,9 +65,9 @@ function ensureRunnerTestBinaries(): void {
     "--release",
     "--locked",
     "-p",
-    "paperclip-runner-core",
+    "orchestrator-runner-core",
     "--bin",
-    "paperclip-runnerd",
+    "orchestrator-runnerd",
     "--bin",
     "fake-codex-app-server",
   ], {

@@ -26,8 +26,8 @@ const PROCESS_TABLE = "paperclip-process-table";
 
 export function debugContract(root, metadata = readMetadata(root)) {
   const packages = metadata.packages.filter(pkg => metadata.workspace_members.includes(pkg.id));
-  const core = packages.filter(pkg => pkg.name === "paperclip-runner-core");
-  const others = packages.filter(pkg => pkg.name !== "paperclip-runner-core");
+  const core = packages.filter(pkg => pkg.name === "orchestrator-runner-core");
+  const others = packages.filter(pkg => pkg.name !== "orchestrator-runner-core");
   const libraryOnly = pkg => pkg.name === PROCESS_TABLE
     && pkg.targets.every(target => target.kind.every(kind => kind === "lib"));
   if (core.length !== 1 || others.length > 1 || !others.every(libraryOnly)) {
@@ -35,18 +35,18 @@ export function debugContract(root, metadata = readMetadata(root)) {
   }
   const withProcessTable = others.length === 1;
   const bins = core[0].targets.filter(target => target.kind.includes("bin")).map(target => target.name).sort();
-  if (!bins.includes("paperclip-runnerd")) throw new Error("Missing Runner binary target");
-  const fingerprint = `${directory}/.fingerprint/paperclip-runner-core-*`;
-  const cachedPaths = [fingerprint, `${directory}/deps/libpaperclip_runner_core-*`,
-    `${directory}/deps/paperclip_runner_core-*.d`, ...bins.flatMap(bin => [
+  if (!bins.includes("orchestrator-runnerd")) throw new Error("Missing Runner binary target");
+  const fingerprint = `${directory}/.fingerprint/orchestrator-runner-core-*`;
+  const cachedPaths = [fingerprint, `${directory}/deps/liborchestrator_runner_core-*`,
+    `${directory}/deps/orchestrator_runner_core-*.d`, ...bins.flatMap(bin => [
       `${directory}/deps/${bin.replaceAll("-", "_")}-*`, `${directory}/${bin}`, `${directory}/${bin}.d`,
     ]), ...(withProcessTable ? [`${directory}/.fingerprint/${PROCESS_TABLE}-*`,
       `${directory}/deps/libpaperclip_process_table-*`, `${directory}/deps/paperclip_process_table-*.d`] : [])];
   const required = [
-    { label: "lib fingerprint", glob: `${fingerprint}/lib-paperclip_runner_core` },
-    { label: "lib dep-info", glob: `${fingerprint}/dep-lib-paperclip_runner_core` },
-    { label: "lib rlib", glob: `${directory}/deps/libpaperclip_runner_core-*.rlib` },
-    { label: "lib rmeta", glob: `${directory}/deps/libpaperclip_runner_core-*.rmeta` },
+    { label: "lib fingerprint", glob: `${fingerprint}/lib-orchestrator_runner_core` },
+    { label: "lib dep-info", glob: `${fingerprint}/dep-lib-orchestrator_runner_core` },
+    { label: "lib rlib", glob: `${directory}/deps/liborchestrator_runner_core-*.rlib` },
+    { label: "lib rmeta", glob: `${directory}/deps/liborchestrator_runner_core-*.rmeta` },
     ...bins.flatMap(bin => [
       { label: `${bin} fingerprint`, glob: `${fingerprint}/bin-${bin}` },
       { label: `${bin} dep-info`, glob: `${fingerprint}/dep-bin-${bin}` },

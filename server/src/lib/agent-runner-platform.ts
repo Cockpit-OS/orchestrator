@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { paperclipRunnerSupportsPlatform } from "@paperclipai/shared";
+import { paperclipRunnerSupportsPlatform } from "@cockpit-orchestrator/shared";
 
 type LocalRunnerTarget = {
   driver: "local";

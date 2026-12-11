@@ -1,5 +1,5 @@
-import type { PaperclipTurnContext } from "@paperclipai/adapter-utils/server-utils";
-import { resolvePaperclipRunnerCursorMode, resolvePaperclipRunnerPiThinkingLevel } from "@paperclipai/adapter-utils";
+import type { PaperclipTurnContext } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { resolvePaperclipRunnerCursorMode, resolvePaperclipRunnerPiThinkingLevel } from "@cockpit-orchestrator/adapter-utils";
 import { createHash } from "node:crypto";
 import { buildNativeContinuationPrompt } from "./native-continuation.js";
 import {
@@ -28,16 +28,16 @@ import type {
   NativePlanningContext,
   NativeRuntimeContextSnapshot,
   StrictCompletionContractInput,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import {
   parseNativeExecutionInput,
   resolveQualifiedAcpxProfile,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import {
   isPaperclipExternalChatContractTurn,
   isPaperclipExternalChatQuestionResponseTurn,
   selectPaperclipPromptSections,
-} from "@paperclipai/adapter-utils/server-utils";
+} from "@cockpit-orchestrator/adapter-utils/server-utils";
 
 const NATIVE_GITHUB_ATTACHMENT_RECOVERY_GUIDANCE = [
   "## GitHub attachment recovery navigation",
@@ -112,7 +112,7 @@ export interface BuildNativeExecutionInput {
   grokEffort?: "minimal" | "low" | "medium" | "high" | "xhigh";
   grokDisableWebSearch?: boolean;
   model?: string | null;
-  cursorCloud?: import("../../vendor/paperclip-runner/index.js").NativeCursorCloudConfig;
+  cursorCloud?: import("../../vendor/orchestrator-runner/index.js").NativeCursorCloudConfig;
   managedProfile?: Extract<
     NativeExecutionInputV5["provider"],
     { kind: "claude_managed" }

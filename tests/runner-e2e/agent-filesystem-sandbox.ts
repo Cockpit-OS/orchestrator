@@ -18,7 +18,7 @@ import type { MatrixExecution } from "./types.js";
  * from the harness.
  */
 export const AGENT_FILESYSTEM_SANDBOX_ENV = "PAPERCLIP_RUNNER_E2E_AGENT_FS_SANDBOX";
-export const RUNNERD_EXECUTABLE_NAME = "paperclip-runnerd";
+export const RUNNERD_EXECUTABLE_NAME = "orchestrator-runnerd";
 
 export interface AgentFilesystemSandboxConfig {
   hidden: string[];

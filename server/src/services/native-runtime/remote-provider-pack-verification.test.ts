@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { readFileSync } from "node:fs";
-import type { CommandManagedRuntimeRunner } from "@paperclipai/adapter-utils/command-managed-runtime";
+import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { canonicalProviderPackJson, verifyRemoteProviderPack, type ProviderPackIdentity } from "./remote-provider-pack-verification.js";
 
@@ -126,7 +126,7 @@ describe("installed provider pack compatibility", () => {
   });
 
   it("rejects the published Grok pack from before native effort admission", async () => {
-    const profiles = JSON.parse(readFileSync(new URL("../../../../packages/paperclip-runner/acpx-profiles.json", import.meta.url), "utf8"));
+    const profiles = JSON.parse(readFileSync(new URL("../../../../packages/orchestrator-runner/acpx-profiles.json", import.meta.url), "utf8"));
     const current = manifest("b"), installed = manifest("a");
     // Published builtin Grok profile 1 predates grokEffort and grokDisableWebSearch
     // in session.open. Its launcher bytes equal today's, so its release digest
@@ -144,7 +144,7 @@ describe("installed provider pack compatibility", () => {
   });
 
   it("rejects an installed pack with another Grok release digest", async () => {
-    const profiles = JSON.parse(readFileSync(new URL("../../../../packages/paperclip-runner/acpx-profiles.json", import.meta.url), "utf8"));
+    const profiles = JSON.parse(readFileSync(new URL("../../../../packages/orchestrator-runner/acpx-profiles.json", import.meta.url), "utf8"));
     const current = manifest("b"), installed = manifest("a");
     // The last source-bound Grok profile digest.
     installed.payload.acpxProfileDigests = { grok: "sha256:5205c2197b94cfbd3e62fbeea027f2e80d092f736ca52656dda2f7044ba9a5ca" };
@@ -157,7 +157,7 @@ describe("installed provider pack compatibility", () => {
   });
 
   it("reuses the current Grok profile across source-only changes and retains exact historical recovery authority", async () => {
-    const profiles = JSON.parse(readFileSync(new URL("../../../../packages/paperclip-runner/acpx-profiles.json", import.meta.url), "utf8"));
+    const profiles = JSON.parse(readFileSync(new URL("../../../../packages/orchestrator-runner/acpx-profiles.json", import.meta.url), "utf8"));
     const current = manifest("b"), installed = manifest("a");
     for (const pack of [current, installed]) pack.payload.acpxProfileDigests = { grok: profiles.profiles.grok.commandDigest };
     const execute = vi.fn();

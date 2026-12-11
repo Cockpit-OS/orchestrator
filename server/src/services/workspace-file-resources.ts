@@ -3,9 +3,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { Readable } from "node:stream";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
-import { executionWorkspaces, issues, projects, projectWorkspaces } from "@paperclipai/db";
-import { normalizeIssueIdentifier } from "@paperclipai/shared";
+import type { Db } from "@cockpit-orchestrator/db";
+import { executionWorkspaces, issues, projects, projectWorkspaces } from "@cockpit-orchestrator/db";
+import { normalizeIssueIdentifier } from "@cockpit-orchestrator/shared";
 import type {
   NormalizedWorkspaceFileAvailabilityQuery,
   ResolvedWorkspaceResource,
@@ -20,7 +20,7 @@ import type {
   WorkspaceFileSelector,
   WorkspaceFileWorkspaceKind,
   WorkspaceFileSource,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import type { RemoteWorkspaceFiles, RemoteWorkspaceFileAccess, RemoteWorkspaceFileEntry } from "./remote-workspace-files.js";
 import { HttpError, notFound, unprocessable } from "../errors.js";
 import {

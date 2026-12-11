@@ -1,6 +1,6 @@
-import { isNativeWorkspaceExportRepairCause } from "@paperclipai/shared";
+import { isNativeWorkspaceExportRepairCause } from "@cockpit-orchestrator/shared";
 import { useWorkspaceIsolationControls } from "@/hooks/useWorkspaceIsolationControls";
-import { requiresExecutionReconciliation } from "@paperclipai/shared";
+import { requiresExecutionReconciliation } from "@cockpit-orchestrator/shared";
 import { useMemo, useState } from "react";
 import type {
   Agent,
@@ -10,7 +10,7 @@ import type {
   IssueRecoveryActionOutcome,
   IssueRecoveryActionStatus,
   IssueScheduledRetry,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import {
   Eye,
   GitBranch,

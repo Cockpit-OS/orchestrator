@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { PAPERCLIP_RUNNER_ACPX_PROFILES } from "@paperclipai/adapter-utils";
+import { PAPERCLIP_RUNNER_ACPX_PROFILES } from "@cockpit-orchestrator/adapter-utils";
 import { describe, expect, it, vi } from "vitest";
 import { queryKeys } from "@/lib/queryKeys";
 import { ApiError } from "@/api/client";

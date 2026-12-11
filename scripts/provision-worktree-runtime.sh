@@ -155,18 +155,18 @@ run_ensure_seeded() {
     return
   fi
 
-  if command -v pnpm >/dev/null 2>&1 && pnpm paperclipai --help >/dev/null 2>&1; then
+  if command -v pnpm >/dev/null 2>&1 && pnpm cockpit-orchestrator --help >/dev/null 2>&1; then
     (
       cd "$worktree_cwd" &&
-        pnpm paperclipai worktree ensure-seeded --config "$worktree_config_path" ${source_config_args[@]+"${source_config_args[@]}"}
+        pnpm cockpit-orchestrator worktree ensure-seeded --config "$worktree_config_path" ${source_config_args[@]+"${source_config_args[@]}"}
     )
     return
   fi
 
-  if command -v paperclipai >/dev/null 2>&1; then
+  if command -v cockpit-orchestrator >/dev/null 2>&1; then
     (
       cd "$worktree_cwd" &&
-        paperclipai worktree ensure-seeded --config "$worktree_config_path" ${source_config_args[@]+"${source_config_args[@]}"}
+        cockpit-orchestrator worktree ensure-seeded --config "$worktree_config_path" ${source_config_args[@]+"${source_config_args[@]}"}
     )
     return
   fi
@@ -179,7 +179,7 @@ if run_ensure_seeded; then
 else
   exit_code=$?
   if [[ "$exit_code" -eq 127 ]]; then
-    echo "No usable paperclipai CLI found; cannot seed the worktree database." >&2
+    echo "No usable cockpit-orchestrator CLI found; cannot seed the worktree database." >&2
   fi
   exit "$exit_code"
 fi

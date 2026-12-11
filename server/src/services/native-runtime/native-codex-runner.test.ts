@@ -2,9 +2,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as runner from "../../vendor/paperclip-runner/index.js";
+import * as runner from "../../vendor/orchestrator-runner/index.js";
 
-import type { PaperclipSemanticToolDefinition } from "../../vendor/paperclip-runner/index.js";
+import type { PaperclipSemanticToolDefinition } from "../../vendor/orchestrator-runner/index.js";
 import {
   buildNativeRunnerArguments,
   buildNativeRunnerPreparePayload,
@@ -18,7 +18,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(
 describe("installed runner selection", () => {
   it("uses the runner's platform-aware packaged selection", async () => {
     const root = await mkdtemp(join(tmpdir(), "paperclip-runner-selection-"));
-    const binary = join(root, "paperclip-runnerd");
+    const binary = join(root, "orchestrator-runnerd");
     try {
       await writeFile(binary, "test executable", { mode: 0o700 });
       const select = vi.spyOn(runner, "defaultCapabilityRunnerdBinary").mockReturnValue(binary);
@@ -63,7 +63,7 @@ describe("selected remote daemon target", () => {
     ["Darwin", "arm64", "darwin", "arm64"], ["Darwin", "x86_64", "darwin", "x64"],
   ] as const)("uses the packaged %s/%s daemon independent of the controller", async (os, arch, platform, architecture) => {
     const root = await mkdtemp(join(tmpdir(), "paperclip-ssh-daemon-"));
-    const binary = join(root, "paperclip-runnerd");
+    const binary = join(root, "orchestrator-runnerd");
     try {
       await writeFile(binary, header(`${platform}-${architecture}`));
       const select = vi.spyOn(runner, "defaultCapabilityRunnerdBinary").mockReturnValue(binary);
@@ -76,7 +76,7 @@ describe("selected remote daemon target", () => {
   it.each(["arm64", "x64"].flatMap(controllerArch => ["arm64", "x64"].map(targetArch => ({ controllerArch, targetArch }))))(
     "selects the actual Linux $targetArch sandbox bytes on a Mac $controllerArch controller", async ({ controllerArch, targetArch }) => {
       const root = await mkdtemp(join(tmpdir(), "paperclip-sandbox-daemon-"));
-      const binary = join(root, "paperclip-runnerd");
+      const binary = join(root, "orchestrator-runnerd");
       try {
         vi.stubGlobal("process", { ...process, platform: "darwin", arch: controllerArch });
         await writeFile(binary, header(`linux-${targetArch}`));

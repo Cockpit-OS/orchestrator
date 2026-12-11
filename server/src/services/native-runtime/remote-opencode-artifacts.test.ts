@@ -18,7 +18,7 @@ import { tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, expect, it } from "vitest";
-import type { CommandManagedRuntimeRunner } from "@paperclipai/adapter-utils/command-managed-runtime";
+import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
 import { prepareRemoteOpenCodeArtifacts } from "./remote-opencode-artifacts.js";
 import {
   canonicalProviderPackJson,

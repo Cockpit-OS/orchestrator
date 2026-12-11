@@ -1,7 +1,8 @@
+import { embeddedPostgresUrl } from "@cockpit-orchestrator/db/embedded-postgres-account";
 import path from "node:path";
 import * as p from "@clack/prompts";
 import pc from "picocolors";
-import { formatDatabaseBackupResult, runDatabaseBackup } from "@paperclipai/db";
+import { formatDatabaseBackupResult, runDatabaseBackup } from "@cockpit-orchestrator/db";
 import {
   expandHomePrefix,
   resolveDefaultBackupDir,
@@ -29,7 +30,7 @@ function resolveConnectionString(configPath?: string): { value: string; source: 
 
   const port = config?.database.embeddedPostgresPort ?? 54329;
   return {
-    value: `postgres://paperclip:paperclip@127.0.0.1:${port}/paperclip`,
+    value: embeddedPostgresUrl(port),
     source: `embedded-postgres@${port}`,
   };
 }

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { createDatabaseResponseCapture, type ResponseCaptureWindow } from "@paperclipai/db/response-capture";
+import { createDatabaseResponseCapture, type ResponseCaptureWindow } from "@cockpit-orchestrator/db/response-capture";
 
-export { installDatabaseResponseCapture } from "@paperclipai/db/response-capture";
+export { installDatabaseResponseCapture } from "@cockpit-orchestrator/db/response-capture";
 
 type Capture = ReturnType<typeof createDatabaseResponseCapture>;
 type Metadata = Parameters<Capture["execute"]>[1];

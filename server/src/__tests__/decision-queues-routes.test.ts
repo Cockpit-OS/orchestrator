@@ -17,8 +17,8 @@ import {
   issueThreadInteractions,
   issueWorkProducts,
   issues,
-} from "@paperclipai/db";
-import type { AttentionItem } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/db";
+import type { AttentionItem } from "@cockpit-orchestrator/shared";
 import { DEFAULT_DECISION_SHELF_DAYS } from "../services/decision-retention.js";
 import {
   getEmbeddedPostgresTestSupport,

@@ -12,11 +12,11 @@ import path from "node:path";
  */
 export function guardedRunnerOutputs(repositoryRoot: string): string[] {
   const runner = process.env.PAPERCLIP_RUNNER_BINARY
-    ?? path.join(repositoryRoot, "packages/paperclip-runner/runner/target/debug/paperclip-runnerd");
-  return ["packages/paperclip-runner/dist", path.relative(repositoryRoot, runner)];
+    ?? path.join(repositoryRoot, "packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd");
+  return ["packages/orchestrator-runner/dist", path.relative(repositoryRoot, runner)];
 }
 
-export function worktreeFingerprint(repositoryRoot: string, outputs: readonly string[] = ["packages/paperclip-runner/dist"]): string {
+export function worktreeFingerprint(repositoryRoot: string, outputs: readonly string[] = ["packages/orchestrator-runner/dist"]): string {
   const hash = createHash("sha256");
   const git = (args: string[]) => {
     try { return execFileSync("git", args, { cwd: repositoryRoot, encoding: "buffer", maxBuffer: 256 * 1024 * 1024 }); }

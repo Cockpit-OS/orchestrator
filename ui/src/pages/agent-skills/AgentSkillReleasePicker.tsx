@@ -1,4 +1,4 @@
-import type { CompanySkillVersionSummary } from "@paperclipai/shared";
+import type { CompanySkillVersionSummary } from "@cockpit-orchestrator/shared";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,

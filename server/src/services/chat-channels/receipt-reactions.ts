@@ -22,19 +22,19 @@ import {
   sql,
 } from "drizzle-orm";
 
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 
 import {
   chatActions,
   chatDeliveries,
   chatEndpoints,
   toolConnections,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   ChatEndpointSetupState,
   ChatProvider,
   ToolCredentialSecretRef,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 import {
   parseGitHubReceiptIdentity,

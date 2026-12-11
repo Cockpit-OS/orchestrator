@@ -59,7 +59,7 @@ function layer(digest: string, entries: Entry[]): LayerSource {
   return { digest, open: async function* () { for (let offset = 0; offset < bytes.length; offset += 333) yield bytes.subarray(offset, offset + 333); } };
 }
 
-const RUNNERD = "usr/local/bin/paperclip-runnerd";
+const RUNNERD = "usr/local/bin/orchestrator-runnerd";
 const PACK = "opt/paperclip-runner/provider-pack";
 const directories: string[] = [];
 async function outDir() { const directory = await mkdtemp(path.join(os.tmpdir(), "chaos-layers-")); directories.push(directory); return directory; }
@@ -139,8 +139,8 @@ describe("extractFromLayers", () => {
     const out = await outDir();
     await expect(extractFromLayers([
       layer("base", [{ path: RUNNERD, type: "file", content: "r" }, { path: `${PACK}/provider-pack.json`, type: "file", content: "{}" }]),
-      layer("top", [{ path: "usr/local/bin/.wh.paperclip-runnerd", type: "file", content: "" }]),
-    ], [RUNNERD, PACK], out)).rejects.toThrow(/paperclip-runnerd was not found/);
+      layer("top", [{ path: "usr/local/bin/.wh.orchestrator-runnerd", type: "file", content: "" }]),
+    ], [RUNNERD, PACK], out)).rejects.toThrow(/orchestrator-runnerd was not found/);
   });
 
   it("a whiteout does not hide entries of its own layer", async () => {

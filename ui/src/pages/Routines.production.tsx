@@ -49,8 +49,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import type { RoutineListItem, RoutineVariable } from "@paperclipai/shared";
-import type { FolderListItem } from "@paperclipai/shared";
+import type { RoutineListItem, RoutineVariable } from "@cockpit-orchestrator/shared";
+import type { FolderListItem } from "@cockpit-orchestrator/shared";
 import {
   AllUnfiledBanner,
   BulkBar,

@@ -14,9 +14,9 @@
  */
 
 import { and, desc, eq } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
-import { authUsers, instanceUserRoles, workspaceRuntimeServices } from "@paperclipai/db";
-import type { WorkspaceReadiness } from "@paperclipai/shared";
+import type { Db } from "@cockpit-orchestrator/db";
+import { authUsers, instanceUserRoles, workspaceRuntimeServices } from "@cockpit-orchestrator/db";
+import type { WorkspaceReadiness } from "@cockpit-orchestrator/shared";
 import {
   buildWorkspaceHandoffExchangeUrl,
   issueWorkspaceHandoffTicket,

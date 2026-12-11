@@ -1,5 +1,5 @@
-import type { Db } from "@paperclipai/db";
-import type { LiveEvent } from "@paperclipai/shared";
+import type { Db } from "@cockpit-orchestrator/db";
+import type { LiveEvent } from "@cockpit-orchestrator/shared";
 import { redactCurrentUserValue } from "../log-redaction.js";
 import { redactEventPayload } from "../redaction.js";
 import { instanceSettingsService } from "./instance-settings.js";

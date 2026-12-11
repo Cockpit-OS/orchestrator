@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { activityLog, companies, createDb, executionWorkspaceSnapshots, executionWorkspaces,
-  issues, projects, workspaceOperations, type Db } from "@paperclipai/db";
+  issues, projects, workspaceOperations, type Db } from "@cockpit-orchestrator/db";
 import { resolveManagedProjectWorkspaceDir } from "../home-paths.js";
 import { onlineWorkspaceMigrationReceipt, runOnlineWorkspaceMigration, type OnlineWorkspaceMigrationRequest } from "../maintenance/online-workspace-migration.js";
 import { createLocalDiskStorageProvider } from "../storage/local-disk-provider.js";
@@ -16,7 +16,7 @@ import { migrateRemoteWorkspace } from "../services/remote-workspace-migration.j
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 
 type OldProtocol = Pick<typeof import("../services/workspace-source-lock.js"), "withWorkspaceSourceLocks">
-  & Pick<typeof import("@paperclipai/shared"), "readRemoteWorkspaceAuthority">
+  & Pick<typeof import("@cockpit-orchestrator/shared"), "readRemoteWorkspaceAuthority">
   & Pick<typeof import("../services/remote-workspace-snapshot-storage.js"), "getWorkspaceSnapshot" | "loadWorkspaceSnapshotArchive">
   & Pick<typeof import("../services/remote-workspace-snapshot-archive.js"), "restoreRemoteWorkspaceArchive">;
 const support = await getEmbeddedPostgresTestSupport();

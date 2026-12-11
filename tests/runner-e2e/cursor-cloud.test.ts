@@ -7,7 +7,7 @@ import { readCursorCloudRemoteIdentity, cursorCloudIdentityProof, CursorCloudOwn
 import { assertCursorCloudCallbackIngress, startCursorCloudCallbackProxy } from "./cursor-cloud-callback-proxy.js";
 import type { RunnerApi } from "./api.js";
 import { assertPublicCampaign } from "./history-publish.js";
-import { CursorCloudClientError } from "../../packages/paperclip-runner/src/drivers/cursor-cloud/cloud-client.js";
+import { CursorCloudClientError } from "../../packages/orchestrator-runner/src/drivers/cursor-cloud/cloud-client.js";
 
 const cells = runnerMatrix.filter(cell => cell.suite.id === "cursor-cloud");
 const agentId = "bc-11111111-1111-4111-8111-111111111111", runId = "run-22222222-2222-4222-8222-222222222222";

@@ -5,7 +5,7 @@ import { createOAuthGrantRefresh } from "../services/tool-access/oauth/grant-ref
 import { secretService } from "../services/secrets.js";
 import { writeConnectionCredential } from "../services/connection-credentials.js";
 import type { PaperclipCloudConnector } from "../services/paperclip-cloud-connector.js";
-import { GITHUB_CONNECTOR_PROFILES } from "@paperclipai/shared";
+import { GITHUB_CONNECTOR_PROFILES } from "@cockpit-orchestrator/shared";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -22,7 +22,7 @@ import { readIdleSleepSafety } from "../services/idle-sleep-safety.js";
 import { randomUUID } from "node:crypto";
 import { eq, sql, inArray } from "drizzle-orm";
 import { agents, companies, heartbeatRuns, plugins, pluginJobs, pluginJobRuns, pluginState, providerTraceRecords, issues, issueWatchdogs, issueThreadInteractions, toolApplications, toolConnections, connectionGrants, companySecrets, companySecretVersions, routines, routineTriggers,
-  applyPendingMigrations, createDb, type Db } from "@paperclipai/db";
+  applyPendingMigrations, createDb, type Db } from "@cockpit-orchestrator/db";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";

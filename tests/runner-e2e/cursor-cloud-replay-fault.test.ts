@@ -4,9 +4,9 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CursorCloudClient } from "../../packages/paperclip-runner/src/drivers/cursor-cloud/cloud-client.js";
-import { CursorCloudDriver } from "../../packages/paperclip-runner/src/drivers/cursor-cloud/cursor-cloud-driver.js";
-import type { PrpEvent } from "../../packages/paperclip-runner/src/protocol/replay-contract.js";
+import { CursorCloudClient } from "../../packages/orchestrator-runner/src/drivers/cursor-cloud/cloud-client.js";
+import { CursorCloudDriver } from "../../packages/orchestrator-runner/src/drivers/cursor-cloud/cursor-cloud-driver.js";
+import type { PrpEvent } from "../../packages/orchestrator-runner/src/protocol/replay-contract.js";
 import { createCursorCloudReplayFaultFetch, gradeCursorCloudReplayFault, installCursorCloudReplayFault, readCursorCloudReplayFaultProofs, readCursorCloudReplayFaultReservation, withCursorCloudReplayFault, type CursorCloudReplayFaultProof } from "./cursor-cloud-replay-fault.js";
 
 const agent = "bc-11111111-1111-4111-8111-111111111111", run = "run-22222222-2222-4222-8222-222222222222";

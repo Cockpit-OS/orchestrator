@@ -66,11 +66,11 @@ const { startNativeSessionExecutionLeaseRenewal } = await load(
 const { loadAgentRunAuthentication } = await load(repoRoot, "server/src/middleware/agent-run-authentication.ts");
 const { DurablePrpControlPlane: CandidateCore } = await load(
   repoRoot,
-  "packages/paperclip-runner/src/control-plane/durable-prp-control-plane.ts",
+  "packages/orchestrator-runner/src/control-plane/durable-prp-control-plane.ts",
 );
 const { DurablePrpControlPlane: BaselineCore } = await load(
   baselineRoot,
-  "packages/paperclip-runner/src/control-plane/durable-prp-control-plane.ts",
+  "packages/orchestrator-runner/src/control-plane/durable-prp-control-plane.ts",
 );
 const { PaperclipControlPlanePort: CandidatePort } = await load(
   repoRoot,

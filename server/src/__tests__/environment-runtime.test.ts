@@ -1,4 +1,4 @@
-import { JsonRpcCallError, environmentResumeErrorData } from "@paperclipai/plugin-sdk";
+import { JsonRpcCallError, environmentResumeErrorData } from "@cockpit-orchestrator/plugin-sdk";
 import { collectRunFailureDiagnostics } from "../services/run-failure-diagnostics.js";
 import { PluginWorkerUnavailableError } from "../services/plugin-worker-unavailable-error.js";
 import { createSandboxOrphanCleanupSpool } from "../services/sandbox-orphan-cleanup-spool.js";
@@ -16,7 +16,7 @@ import {
   getSshEnvLabSupport,
   startSshEnvLabFixture,
   stopSshEnvLabFixture,
-} from "@paperclipai/adapter-utils/ssh";
+} from "@cockpit-orchestrator/adapter-utils/ssh";
 import {
   activityLog,
   workspaceOperations,
@@ -35,7 +35,7 @@ import {
   issues,
   plugins,
   projects,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,
@@ -58,12 +58,12 @@ import { remoteExecutionHasStopped } from "../services/remote-execution-terminat
 import { heartbeatService } from "../services/heartbeat.ts";
 import { secretService } from "../services/secrets.ts";
 import type { PluginWorkerManager } from "../services/plugin-worker-manager.ts";
-import type { Environment, EnvironmentDriver, EnvironmentStatus } from "@paperclipai/shared";
+import type { Environment, EnvironmentDriver, EnvironmentStatus } from "@cockpit-orchestrator/shared";
 import {
   getActiveStepContext,
   runWithRuntimeParent,
   type StartupSpanContext,
-} from "@paperclipai/adapter-utils/acpx-engine/startup-timing";
+} from "@cockpit-orchestrator/adapter-utils/acpx-engine/startup-timing";
 import { traceparentFromContextToken } from "../instrumentation.ts";
 import { ROOT_CONTEXT, trace } from "@opentelemetry/api";
 import { buildNativeHarnessBackupManifest } from "../services/native-runtime/native-session-executor.ts";
@@ -276,7 +276,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     return db.insert(plugins).values({
       id: pluginId,
       pluginKey,
-      packageName: input.packageName ?? "@paperclipai/plugin-fake-sandbox",
+      packageName: input.packageName ?? "@cockpit-orchestrator/plugin-fake-sandbox",
       version: "1.0.0",
       apiVersion: 1,
       categories: ["automation"],
@@ -2160,7 +2160,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     });
     await insertSandboxProviderPlugin(pluginId, {
       pluginKey: "paperclip.fake-plugin-ready-sandbox-provider",
-      packageName: "@paperclipai/plugin-fake-ready-sandbox",
+      packageName: "@cockpit-orchestrator/plugin-fake-ready-sandbox",
       displayName: "Fake Plugin Ready Sandbox Provider",
       description: "Test fake plugin provider readiness",
       environmentDrivers: [
@@ -2243,7 +2243,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     });
     await insertSandboxProviderPlugin(pluginId, {
       pluginKey: "paperclip.fake-plugin-reload-sandbox-provider",
-      packageName: "@paperclipai/plugin-fake-reload-sandbox",
+      packageName: "@cockpit-orchestrator/plugin-fake-reload-sandbox",
       displayName: "Fake Plugin Reload Sandbox Provider",
       description: "Test fake plugin provider reload readiness",
       environmentDrivers: [
@@ -2345,7 +2345,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     // provider and the probe reports ready.
     await insertSandboxProviderPlugin(pluginId, {
       pluginKey: "paperclip.fake-plugin-missing-sandbox-provider",
-      packageName: "@paperclipai/plugin-fake-missing-sandbox",
+      packageName: "@cockpit-orchestrator/plugin-fake-missing-sandbox",
       displayName: "Fake Plugin Missing Sandbox Provider",
       description: "Test fake plugin provider missing readiness",
       environmentDrivers: [
@@ -2463,7 +2463,7 @@ describeEmbeddedPostgres("environmentRuntimeService", () => {
     await db.insert(plugins).values({
       id: pluginId,
       pluginKey: SECRET_REF_PLUGIN_KEY,
-      packageName: "@paperclipai/plugin-secret-sandbox",
+      packageName: "@cockpit-orchestrator/plugin-secret-sandbox",
       version: "1.0.0",
       apiVersion: 1,
       categories: ["automation"],

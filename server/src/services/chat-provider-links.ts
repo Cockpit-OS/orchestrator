@@ -1,4 +1,4 @@
-import type { ChatProvider } from "@paperclipai/shared";
+import type { ChatProvider } from "@cockpit-orchestrator/shared";
 
 type ProviderLinkInput = {
   provider: ChatProvider;

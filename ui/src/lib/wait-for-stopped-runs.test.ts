@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HeartbeatRun } from "@paperclipai/shared";
+import type { HeartbeatRun } from "@cockpit-orchestrator/shared";
 import { ApiError } from "../api/client";
 import { waitForStoppedRuns } from "./wait-for-stopped-runs";
 

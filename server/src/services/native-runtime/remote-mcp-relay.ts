@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { request } from "node:http";
 import { isAbsolute } from "node:path";
-import { RUNNER_TOOL_SCOPE_TOKEN_HEADER } from "../../vendor/paperclip-runner/index.js";
+import { RUNNER_TOOL_SCOPE_TOKEN_HEADER } from "../../vendor/orchestrator-runner/index.js";
 
 export interface RemoteMcpRelayBinding {
   runId: string;

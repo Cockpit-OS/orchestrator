@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import { startMcpRevocationIndexSync } from "./revocation-index-sync.js";
 
 const managed=vi.hoisted(()=>({value:null as {stackId:string;canonicalOrigin:string}|null}));

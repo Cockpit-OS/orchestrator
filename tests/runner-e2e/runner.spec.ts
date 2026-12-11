@@ -272,7 +272,7 @@ function sortRunsChronologically(runs: readonly RunRecord[]): RunRecord[] {
 async function restartIsolatedPaperclipServer(input: {
   api: RunnerApi;
   requestId: string;
-  kimiCandidateAdmission?: import("../../packages/paperclip-runner/src/drivers/acpx/candidate-admission.js").AcpxCandidateAdmission;
+  kimiCandidateAdmission?: import("../../packages/orchestrator-runner/src/drivers/acpx/candidate-admission.js").AcpxCandidateAdmission;
   deadlineAt: number;
   preserveRunner?: RestartRunnerIdentity;
   discardControllerCache?: boolean;

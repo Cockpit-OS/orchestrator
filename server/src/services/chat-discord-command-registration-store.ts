@@ -5,7 +5,7 @@ import {
   chatActions,
   chatDiscordCommandOwners,
   type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   createDiscordCommandRegistration,
   parseDiscordCommandRegistration,

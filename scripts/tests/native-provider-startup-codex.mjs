@@ -21,11 +21,11 @@ import { setTimeout as delay } from "node:timers/promises";
 import {
   DurablePrpControlPlane,
   spawnRunner,
-} from "../../packages/paperclip-runner/src/control-plane/durable-prp-control-plane.ts";
+} from "../../packages/orchestrator-runner/src/control-plane/durable-prp-control-plane.ts";
 import {
   createRunnerdCodexAppServerArgs,
   defaultCapabilityRunnerdBinary,
-} from "../../packages/paperclip-runner/src/live/runnerd-codex-transport.ts";
+} from "../../packages/orchestrator-runner/src/live/runnerd-codex-transport.ts";
 
 const args = process.argv.slice(2);
 if (args.length === 0 || (args.length === 1 && args[0] === "--help")) {
@@ -50,7 +50,7 @@ if (args.length === 0 || (args.length === 1 && args[0] === "--help")) {
     // Never silently qualify a debug fallback or a caller-selected alternate runner.
     assert.match(
       runnerBinary,
-      /\/dist\/bin\/(?:darwin-(?:arm64|x64)\/|linux-x64\/)?paperclip-runnerd$/u,
+      /\/dist\/bin\/(?:darwin-(?:arm64|x64)\/|linux-x64\/)?orchestrator-runnerd$/u,
       "normal_staged_runner_required",
     );
     const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");

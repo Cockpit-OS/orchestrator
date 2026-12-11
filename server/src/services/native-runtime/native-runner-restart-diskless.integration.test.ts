@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { createRunnerProviderLaunch, runnerLaunchRequirementsDigest, type RunnerProviderLaunchRequirements } from "@paperclipai/paperclip-runner";
+import { createRunnerProviderLaunch, runnerLaunchRequirementsDigest, type RunnerProviderLaunchRequirements } from "@cockpit-orchestrator/orchestrator-runner";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { eq } from "drizzle-orm";
-import { environmentLeases, environments, heartbeatRuns, nativeRunFinalizations } from "@paperclipai/db";
+import { environmentLeases, environments, heartbeatRuns, nativeRunFinalizations } from "@cockpit-orchestrator/db";
 import { beforeAll, expect, vi } from "vitest";
 import {
   createRunnerdCodexTransport,
@@ -14,7 +14,7 @@ import {
   readRunnerdArtifactBinding,
   type RunnerProcessHandle,
   type RunnerProcessLaunchSpec,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import { registerRunnerPrpAuthority } from "../../realtime/runner-prp-ws.js";
 import { readProcessStartedAt } from "../hot-restart.js";
 import { loadNativeRunnerCheckpoint, registerNativeRunnerCheckpoint, restoreNativeRunnerCheckpoint } from "./native-runner-checkpoint.js";

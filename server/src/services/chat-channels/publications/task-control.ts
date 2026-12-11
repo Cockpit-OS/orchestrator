@@ -13,16 +13,16 @@ import {
   sql,
 } from "drizzle-orm";
 
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 
 import {
   chatConversations,
   chatPublications,
   issues,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   SafeChatPublicationPayload,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 import { projectSafeChatPublication } from "../../chat-publication-projection.js";
 

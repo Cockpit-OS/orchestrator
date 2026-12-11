@@ -10,7 +10,7 @@ import {
   issueComments,
   issueThreadInteractions,
   issues,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 
 import { readUnreadSteeredMessages } from "./unread-steered-messages.js";
 import { queuedInteractionSteeringBody } from "../queued-interaction-response.js";

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it } from "vitest";
-import type { ToolApplication, ToolConnection } from "@paperclipai/shared";
-import { getConnectableAppDefinition } from "@paperclipai/shared";
+import type { ToolApplication, ToolConnection } from "@cockpit-orchestrator/shared";
+import { getConnectableAppDefinition } from "@cockpit-orchestrator/shared";
 import {
   isConnectionDefinitionUnavailable,
   isVercelConnectUnavailable,

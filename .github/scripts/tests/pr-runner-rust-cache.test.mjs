@@ -58,8 +58,8 @@ test("virtual workspace profiles and ancestor Cargo configuration partition ever
     const keys = [...workflow.matchAll(/^\s+shared-key: (.+)$/gm)].map(([, key]) => key);
     assert.ok(keys.length > 0);
     for (const key of keys) {
-      assert.ok(key.includes("hashFiles('packages/paperclip-runner/runner/Cargo.toml'"), name);
-      for (const directory of ['.', 'packages', 'packages/paperclip-runner', 'packages/paperclip-runner/runner']) {
+      assert.ok(key.includes("hashFiles('packages/orchestrator-runner/runner/Cargo.toml'"), name);
+      for (const directory of ['.', 'packages', 'packages/orchestrator-runner', 'packages/orchestrator-runner/runner']) {
         const prefix = directory === '.' ? '' : `${directory}/`;
         for (const file of ['config', 'config.toml']) {
           assert.ok(key.includes(`'${prefix}.cargo/${file}'`), `${name}: ${prefix}.cargo/${file}`);

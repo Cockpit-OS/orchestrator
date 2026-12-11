@@ -8,8 +8,8 @@ import {
   trackInteractionCreated,
   trackInteractionResolved,
   trackInstallCompleted,
-} from "@paperclipai/shared/telemetry";
-import type { EventDimensionsMap, TelemetryClient } from "@paperclipai/shared/telemetry";
+} from "@cockpit-orchestrator/shared/telemetry";
+import type { EventDimensionsMap, TelemetryClient } from "@cockpit-orchestrator/shared/telemetry";
 
 function createClient(): TelemetryClient {
   return {

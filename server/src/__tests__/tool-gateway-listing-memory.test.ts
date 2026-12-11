@@ -17,9 +17,9 @@ import {
   toolProfileEntries,
   toolProfiles,
   toolMcpGatewayTokens,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { and, eq } from "drizzle-orm";
-import type { ToolAccessDecisionInput } from "@paperclipai/shared";
+import type { ToolAccessDecisionInput } from "@cockpit-orchestrator/shared";
 import {
   createToolAccessDecisionCache,
   toolAccessPolicyService,

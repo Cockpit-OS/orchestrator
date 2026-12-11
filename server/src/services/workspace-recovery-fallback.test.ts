@@ -6,9 +6,9 @@ import path from "node:path";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { agentWakeupRequests, assets, environmentLeases, executionWorkspaces, heartbeatRuns, issueAttachments, issueComments,
-  issueRecoveryActions, issues, nativeRunFinalizations, workspaceOperations } from "@paperclipai/db";
-import type { AdapterSandboxExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
-import { readRemoteWorkspaceAuthority, type EnvironmentLease } from "@paperclipai/shared";
+  issueRecoveryActions, issues, nativeRunFinalizations, workspaceOperations } from "@cockpit-orchestrator/db";
+import type { AdapterSandboxExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
+import { readRemoteWorkspaceAuthority, type EnvironmentLease } from "@cockpit-orchestrator/shared";
 import { getStorageService } from "../storage/index.js";
 import { admitExplicitNativeContinuation } from "./explicit-native-continuation.js";
 import { getExecutionBlocker } from "./execution-blocker.js";

@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { searchRunnerApi } from "../services/native-runtime/runner-api-catalog.js";
 import { executeRunnerApi, validateRunnerApiCall } from "../services/native-runtime/runner-api-client.js";
-import { startOpenCodeMcpBridge } from "../../../packages/paperclip-runner/src/drivers/opencode/mcp-bridge.js";
-import { searchApiAction } from "../../../packages/paperclip-runner/src/protocol-actions/search-api.js";
+import { startOpenCodeMcpBridge } from "../../../packages/orchestrator-runner/src/drivers/opencode/mcp-bridge.js";
+import { searchApiAction } from "../../../packages/orchestrator-runner/src/protocol-actions/search-api.js";
 
 const operationId = "POST /api/companies/{companyId}/skills/import";
 const context = { companyId: "company-a", issueId: "issue-a", runId: "run-a", workMode: "standard" };

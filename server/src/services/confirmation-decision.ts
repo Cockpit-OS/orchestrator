@@ -4,7 +4,7 @@ import {
   requestConfirmationPayloadSchema,
   requestConfirmationResultSchema,
   type RequestCheckboxConfirmationOption,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 export function readPersistedConfirmationDecision(row: {
   kind: string;

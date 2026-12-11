@@ -19,7 +19,7 @@ import {
   nativeRunFinalizations,
   sandboxCreationOperations,
   workspaceOperations,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 import { currentControllerBootId, currentProcessSpaceHash } from "../services/controller-process-identity.js";

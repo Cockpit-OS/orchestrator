@@ -1,5 +1,5 @@
 import { parseObject } from "../../adapters/utils.js";
-import { parseNativeExecutionInput, type NativeExecutionInput } from "../../vendor/paperclip-runner/index.js";
+import { parseNativeExecutionInput, type NativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 
 /** Provider placement is distinct from access to a task's workspace. */
 export function heartbeatExternalProvider(input: {

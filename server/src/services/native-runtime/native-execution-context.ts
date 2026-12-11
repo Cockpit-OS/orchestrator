@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { PluginEnvironmentTaskExecutionContext } from "@paperclipai/plugin-sdk";
-import type { NativeExecutionInput } from "../../vendor/paperclip-runner/index.js";
+import type { PluginEnvironmentTaskExecutionContext } from "@cockpit-orchestrator/plugin-sdk";
+import type { NativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 
 export class NativeExecutionContext {
   readonly id = randomUUID();

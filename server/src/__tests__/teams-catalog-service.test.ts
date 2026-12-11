@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
-import { parseFrontmatterMarkdown } from "@paperclipai/shared/frontmatter";
+import { parseFrontmatterMarkdown } from "@cockpit-orchestrator/shared/frontmatter";
 import { executeRunnerApi } from "../services/native-runtime/runner-api-client.js";
-import type { CatalogTeam } from "@paperclipai/shared";
+import type { CatalogTeam } from "@cockpit-orchestrator/shared";
 
 const companyPrefix = vi.hoisted(() => vi.fn());
 const testDb = { select: () => ({ from: () => ({ where: () => ({ limit: companyPrefix }) }) }) };
@@ -45,7 +45,7 @@ const {
   teamsCatalogService,
 } = await import("../services/teams-catalog.js");
 
-const CORE_EXEC_TEAM_ID = "paperclipai:bundled:company-defaults:core-exec-team";
+const CORE_EXEC_TEAM_ID = "cockpit-orchestrator:bundled:company-defaults:core-exec-team";
 const CORE_EXEC_TEAM_HASH = (await listCatalogTeams()).find((team) => team.id === CORE_EXEC_TEAM_ID)!.contentHash;
 
 function agentWithCatalogTeam(originHash: string | null, extra: Record<string, unknown> = {}) {
@@ -97,7 +97,7 @@ describe("teamsCatalogService", () => {
     mockCompanySkillService.installFromCatalog.mockResolvedValue({
       action: "created",
       skill: { key: "paperclipai/bundled/paperclip-operations/task-planning" },
-      catalogSkill: { id: "paperclipai:bundled:paperclip-operations:task-planning" },
+      catalogSkill: { id: "cockpit-orchestrator:bundled:paperclip-operations:task-planning" },
       warnings: [],
     });
     mockCompanySkillService.importFromSource.mockResolvedValue({
@@ -497,7 +497,7 @@ describe("teamsCatalogService", () => {
         {
           id: "removed",
           companyId: "company-1",
-          metadata: { paperclip: { catalogTeam: { catalogId: "paperclipai:bundled:gone:removed", originHash: "sha256:x" } } },
+          metadata: { paperclip: { catalogTeam: { catalogId: "cockpit-orchestrator:bundled:gone:removed", originHash: "sha256:x" } } },
         },
       ]);
       const svc = teamsCatalogService(testDb as any);
@@ -519,7 +519,7 @@ describe("teamsCatalogService", () => {
 
   it("classifies unresolved and unsafe external skill requirements as blocked", () => {
     const fakeTeam: CatalogTeam = {
-      id: "paperclipai:optional:test:unsafe",
+      id: "cockpit-orchestrator:optional:test:unsafe",
       key: "paperclipai/optional/test/unsafe",
       kind: "optional",
       category: "test",

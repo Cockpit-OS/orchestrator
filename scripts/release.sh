@@ -289,11 +289,11 @@ if [ -n "${PAPERCLIP_RELEASE_RUNNER_ARTIFACTS_DIR:-}" ]; then
   if [ -n "${PAPERCLIP_RELEASE_PROVIDER_PACK_ARTIFACTS_DIR:-}" ]; then
     pack_args=("$PAPERCLIP_RELEASE_PROVIDER_PACK_ARTIFACTS_DIR")
   fi
-  node "$REPO_ROOT/packages/paperclip-runner/scripts/stage-release-runner-binaries.mjs" \
+  node "$REPO_ROOT/packages/orchestrator-runner/scripts/stage-release-runner-binaries.mjs" \
     assemble-daemons "$PAPERCLIP_RELEASE_RUNNER_ARTIFACTS_DIR" "$(git rev-parse HEAD)" "${pack_args[@]}"
-  cp -R "$REPO_ROOT/packages/paperclip-runner/dist/bin/." "$REPO_ROOT/server/dist/vendor/paperclip-runner/bin/"
-  if [ -d "$REPO_ROOT/packages/paperclip-runner/dist/remote-provider-packs" ]; then
-    cp -R "$REPO_ROOT/packages/paperclip-runner/dist/remote-provider-packs" "$REPO_ROOT/server/dist/vendor/paperclip-runner/"
+  cp -R "$REPO_ROOT/packages/orchestrator-runner/dist/bin/." "$REPO_ROOT/server/dist/vendor/orchestrator-runner/bin/"
+  if [ -d "$REPO_ROOT/packages/orchestrator-runner/dist/remote-provider-packs" ]; then
+    cp -R "$REPO_ROOT/packages/orchestrator-runner/dist/remote-provider-packs" "$REPO_ROOT/server/dist/vendor/orchestrator-runner/"
   fi
 elif [ "$dry_run" = false ]; then
   release_fail "Public releases require the four hosted runner daemon artifacts; use the supported Release workflow."
@@ -462,9 +462,9 @@ else
     release_fail "publish completed, but npm dist-tags or registry metadata never converged for ${TARGET_PUBLISH_VERSION}"
   fi
 
-  release_info "  Installing paperclipai@$DIST_TAG into a clean prefix..."
-  if ! verify_npm_installable "paperclipai@$DIST_TAG" "$TARGET_PUBLISH_VERSION"; then
-    release_fail "paperclipai@$DIST_TAG did not install cleanly at expected version ${TARGET_PUBLISH_VERSION}"
+  release_info "  Installing cockpit-orchestrator@$DIST_TAG into a clean prefix..."
+  if ! verify_npm_installable "cockpit-orchestrator@$DIST_TAG" "$TARGET_PUBLISH_VERSION"; then
+    release_fail "cockpit-orchestrator@$DIST_TAG did not install cleanly at expected version ${TARGET_PUBLISH_VERSION}"
   fi
   release_info "    ✓ Clean-prefix install resolved ${TARGET_PUBLISH_VERSION}"
 fi
@@ -485,7 +485,7 @@ else
   case "$channel" in
     canary|nightly|beta)
       release_info "Published $channel ${TARGET_PUBLISH_VERSION}."
-      release_info "Install with: npx paperclipai@$channel onboard"
+      release_info "Install with: npx cockpit-orchestrator@$channel onboard"
       release_info "Next step: git push ${PUBLISH_REMOTE} refs/tags/${tag_name}"
       ;;
     *)

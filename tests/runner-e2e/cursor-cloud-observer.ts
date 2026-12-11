@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { CursorCloudClient, CursorCloudClientError, isCursorCloudRunActive } from "../../packages/paperclip-runner/src/drivers/cursor-cloud/cloud-client.js";
+import { CursorCloudClient, CursorCloudClientError, isCursorCloudRunActive } from "../../packages/orchestrator-runner/src/drivers/cursor-cloud/cloud-client.js";
 import { pollUntil, type RunnerApi } from "./api.js";
 import { collectRunEvents } from "./run-observations.js";
 import type { CleanupCheck } from "./cleanup-verification.js";

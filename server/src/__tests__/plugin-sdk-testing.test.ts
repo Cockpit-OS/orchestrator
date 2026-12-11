@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Issue, PaperclipPluginManifestV1 } from "@paperclipai/shared";
-import { createTestHarness } from "@paperclipai/plugin-sdk/testing";
+import type { Issue, PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import { createTestHarness } from "@cockpit-orchestrator/plugin-sdk/testing";
 
 function seededIssue(input: Partial<Issue> & Pick<Issue, "id" | "companyId" | "title">): Issue {
   const now = new Date();

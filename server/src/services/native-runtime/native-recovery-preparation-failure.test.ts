@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   agents, applyPendingMigrations, companies, createDb, heartbeatRunEvents, heartbeatRuns, issueComments,
   issueRecoveryActions, issues, nativeRunFinalizations, type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
 import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external-test-database.js";
 import { admitExplicitNativeContinuation } from "../explicit-native-continuation.js";

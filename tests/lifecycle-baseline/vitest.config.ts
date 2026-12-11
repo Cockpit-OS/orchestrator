@@ -11,8 +11,8 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@paperclipai\/paperclip-runner$/,
-        replacement: resolve(root, "packages/paperclip-runner/src/index.ts"),
+        find: /^@cockpit-orchestrator\/paperclip-runner$/,
+        replacement: resolve(root, "packages/orchestrator-runner/src/index.ts"),
       },
     ],
   },

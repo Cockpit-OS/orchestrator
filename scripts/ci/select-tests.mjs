@@ -52,9 +52,9 @@ export async function createTestSelection(plan, head) {
   for (const group of groups) {
     const inventory = inventoryFor(group);
     if (group === "serialized" || group === "general-server-without-chat") {
-      owners[group] = { "@paperclipai/server": group === "serialized"
+      owners[group] = { "@cockpit-orchestrator/server": group === "serialized"
         ? inventory.selectedSerializedSuites : inventory.selectedGeneralServerSuites };
-      projects.add("@paperclipai/server");
+      projects.add("@cockpit-orchestrator/server");
     } else {
       owners[group] = Object.fromEntries(inventory.workspaceProjects.map((project) => [project, null]));
       for (const project of inventory.workspaceProjects) projects.add(project);
@@ -69,7 +69,7 @@ export async function createTestSelection(plan, head) {
   }
   const covered = new Set(graphs.flatMap((graph) => graph.coveredChanges));
   for (const file of changed) assert.ok(covered.has(file), `Change outside the resolved test graphs: ${file}`);
-  const server = graphs.find((graph) => graph.project === "@paperclipai/server");
+  const server = graphs.find((graph) => graph.project === "@cockpit-orchestrator/server");
   if (server) {
     const general = inventoryFor("general-server-without-chat");
     const native = inventoryFor("general-server-native-runner");

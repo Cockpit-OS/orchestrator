@@ -29,7 +29,7 @@ it.each(["release", "cancel", "stop", "destroy", "resume", "stalled-close"] as c
       nodePaths: [path.join(repoRoot, "server/node_modules")],
       alias: {
         "@daytonaio/sdk": path.join(repoRoot, "server/src/__tests__/fixtures/daytona-worker-lifecycle-sdk.mjs"),
-        "@paperclipai/plugin-sdk": path.join(repoRoot, "packages/plugins/sdk/dist/index.js"),
+        "@cockpit-orchestrator/plugin-sdk": path.join(repoRoot, "packages/plugins/sdk/dist/index.js"),
       },
       banner: { js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);' },
     });

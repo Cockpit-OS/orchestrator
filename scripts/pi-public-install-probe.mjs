@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Run in a credential-free public npm consumer after `paperclipai runtime setup pi`.
+// Run in a credential-free public npm consumer after `cockpit-orchestrator runtime setup pi`.
 // Use the server's normal packaged daemon resolver; never submit a prompt.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -10,11 +10,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export async function verifyPiPackagedDaemon(server, daemon, target, runnerBinaryTarget) {
   assert.match(target, /^(?:linux|darwin)-(?:x64|arm64)$/);
-  const output = join(server, 'dist/vendor/paperclip-runner'), manifestPath = join(output, 'bin/release-manifest.json');
+  const output = join(server, 'dist/vendor/orchestrator-runner'), manifestPath = join(output, 'bin/release-manifest.json');
   let manifest;
   try { manifest = JSON.parse(await readFile(manifestPath, 'utf8')); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
-  let expectedPath = join(output, 'bin/paperclip-runnerd');
+  let expectedPath = join(output, 'bin/orchestrator-runnerd');
   if (manifest !== undefined) {
     assert.ok(manifest && typeof manifest === 'object' && !Array.isArray(manifest), 'Release manifest must be an object');
     assert.equal(await realpath(manifestPath), manifestPath, 'Release manifest must remain inside the installed package');
@@ -23,7 +23,7 @@ export async function verifyPiPackagedDaemon(server, daemon, target, runnerBinar
     const build = JSON.parse(await readFile(join(server, 'dist/build-info.json'), 'utf8'));
     assert.equal(manifest.sourceRevision, build.commit, 'Packaged daemon source must match the installed server build');
     const artifact = manifest.platforms?.[target];
-    assert.equal(artifact?.path, `${target}/paperclip-runnerd`, 'Packaged daemon must use the known host target path');
+    assert.equal(artifact?.path, `${target}/orchestrator-runnerd`, 'Packaged daemon must use the known host target path');
     assert.match(artifact.sha256, /^sha256:[a-f0-9]{64}$/);
     expectedPath = join(output, 'bin', artifact.path);
     assert.equal(await realpath(daemon), expectedPath, 'Production must select the installed host daemon');
@@ -48,16 +48,16 @@ assert.equal(process.env.PAPERCLIP_RUNNER_BINARY, undefined);
 assert.equal(process.env.NODE_OPTIONS, undefined);
 assert.equal(process.env.NODE_PATH, undefined);
 const server = await realpath(serverDirectory);
-assert.equal(JSON.parse(await readFile(join(server, 'package.json'), 'utf8')).name, '@paperclipai/server');
+assert.equal(JSON.parse(await readFile(join(server, 'package.json'), 'utf8')).name, '@cockpit-orchestrator/server');
 const { resolvePaperclipRunnerBinary } = await import(pathToFileURL(join(server, 'dist/services/native-runtime/native-codex-runner.js')));
-const { createCapabilityRunnerdCodexTransport } = await import(pathToFileURL(join(server, 'dist/vendor/paperclip-runner/live/runnerd-codex-transport.js')));
-const { QUALIFIED_ACPX_PROFILES } = await import(pathToFileURL(join(server, 'dist/vendor/paperclip-runner/drivers/acpx/qualified-profiles.js')));
+const { createCapabilityRunnerdCodexTransport } = await import(pathToFileURL(join(server, 'dist/vendor/orchestrator-runner/live/runnerd-codex-transport.js')));
+const { QUALIFIED_ACPX_PROFILES } = await import(pathToFileURL(join(server, 'dist/vendor/orchestrator-runner/drivers/acpx/qualified-profiles.js')));
 assert.equal(QUALIFIED_ACPX_PROFILES.pi.agentProfileVersion, 37);
 assert.equal(QUALIFIED_ACPX_PROFILES.pi.commandDigest, 'sha256:42e186b921f36accf3087cf64986a88346dcdb0bdf78c2ef44a2c4f8abd3453a');
 assert.equal(Object.hasOwn(QUALIFIED_ACPX_PROFILES.pi, 'qualificationModel'), false);
 assert.equal(Object.hasOwn(QUALIFIED_ACPX_PROFILES.pi, 'reportedModelId'), false);
 const daemon = resolvePaperclipRunnerBinary();
-const { runnerBinaryTarget } = await import(pathToFileURL(join(server, 'dist/vendor/paperclip-runner/live/runner-binary.js')));
+const { runnerBinaryTarget } = await import(pathToFileURL(join(server, 'dist/vendor/orchestrator-runner/live/runner-binary.js')));
 await verifyPiPackagedDaemon(server, daemon, `${process.platform}-${process.arch}`, runnerBinaryTarget);
 const root = await mkdtemp(join(tmpdir(), 'pi-public-install-probe-'));
 const evidence = [];

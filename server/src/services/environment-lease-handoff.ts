@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { environmentLeases } from "@paperclipai/db";
+import type { environmentLeases } from "@cockpit-orchestrator/db";
 
 type Lease = typeof environmentLeases.$inferSelect;
 type Binding = Pick<Lease, "id" | "companyId" | "environmentId" | "executionWorkspaceId" | "issueId" |

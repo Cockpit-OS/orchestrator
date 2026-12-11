@@ -2,7 +2,7 @@ import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { inArray } from "drizzle-orm";
-import type { RequestConfirmationToolActionPayload } from "@paperclipai/shared";
+import type { RequestConfirmationToolActionPayload } from "@cockpit-orchestrator/shared";
 import {
   activityLog,
   agents,
@@ -11,7 +11,7 @@ import {
   goals,
   issueThreadInteractions,
   issues,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   extractGitHubPullRequestReferences,
   getMergeConfirmationPullRequestReferences,
@@ -60,7 +60,7 @@ describe("merged pull-request confirmation extraction", () => {
       "Also paperclipai/paperclip#40 and PAPERCLIPAI/paperclip#40.",
     ])).toEqual([
       { host: "github.com", owner: "PaperclipAI", repo: "paperclip", number: 39 },
-      { host: "github.com", owner: "paperclipai", repo: "paperclip", number: 40 },
+      { host: "github.com", owner: "cockpit-orchestrator", repo: "paperclip", number: 40 },
     ]);
   });
 
@@ -102,8 +102,8 @@ describe("merged pull-request confirmation extraction", () => {
         },
       },
     })).toEqual([
-      { host: "github.com", owner: "paperclipai", repo: "paperclip", number: 39 },
-      { host: "github.com", owner: "paperclipai", repo: "paperclip", number: 40 },
+      { host: "github.com", owner: "cockpit-orchestrator", repo: "paperclip", number: 39 },
+      { host: "github.com", owner: "cockpit-orchestrator", repo: "paperclip", number: 40 },
     ]);
   });
 
@@ -293,7 +293,7 @@ describeEmbeddedPostgres("merged pull-request confirmation sweep", () => {
 
     await expect(service.sweepMergedPullRequestConfirmations([{
       companyId,
-      owner: "paperclipai",
+      owner: "cockpit-orchestrator",
       repo: "paperclip",
       number: 39,
     }])).resolves.toEqual({

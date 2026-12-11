@@ -1,5 +1,5 @@
-import { heartbeatRuns, type Db } from "@paperclipai/db";
-import { isUuidLike } from "@paperclipai/shared";
+import { heartbeatRuns, type Db } from "@cockpit-orchestrator/db";
+import { isUuidLike } from "@cockpit-orchestrator/shared";
 import { and, eq, sql } from "drizzle-orm";
 import type { BudgetEnforcementScope } from "../budgets.js";
 

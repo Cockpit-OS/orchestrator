@@ -1,4 +1,4 @@
-import { closeRegisteredClients, createDb } from "@paperclipai/db";
+import { closeRegisteredClients, createDb } from "@cockpit-orchestrator/db";
 import { loadConfig } from "../config.js";
 import { cloudRuntimeConfigService } from "../services/cloud-runtime-config.js";
 import { setCloudRuntimeConfigSnapshot } from "../services/cloud-runtime-config-snapshot.js";

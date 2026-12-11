@@ -16,7 +16,7 @@ import {
   nativeRunResults,
   projects,
   workspaceOperations,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external-test-database.js";
 import { startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
 import { issueRecoveryActionService } from "../issue-recovery-actions.js";

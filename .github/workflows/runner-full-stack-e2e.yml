@@ -790,12 +790,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$NEEDS_RUNNER_TYPESCRIPT" = true ]; then
-            pnpm --filter @paperclipai/paperclip-runner build:typescript
+            pnpm --filter @cockpit-orchestrator/orchestrator-runner build:typescript
           else
-            pnpm --filter @paperclipai/paperclip-eval-kernel build
+            pnpm --filter @cockpit-orchestrator/paperclip-eval-kernel build
           fi
           if [ "$NEEDS_NATIVE_BINARIES" = true ]; then
-            pnpm --filter @paperclipai/paperclip-runner build:runner-binaries
+            pnpm --filter @cockpit-orchestrator/orchestrator-runner build:runner-binaries
           fi
 
       - name: Package immutable campaign outputs
@@ -804,10 +804,10 @@ jobs:
           NEEDS_NATIVE_BINARIES: ${{ needs.catalog.outputs.needs_native_binaries }}
         run: |
           set -euo pipefail
-          binary_root="packages/paperclip-runner/runner/target/debug"
+          binary_root="packages/orchestrator-runner/runner/target/debug"
           binaries=(
             conformance-tracer
-            paperclip-runnerd
+            orchestrator-runnerd
             fake-harness
             fake-codex-app-server
             fake-acpx-sidecar
@@ -816,8 +816,8 @@ jobs:
             packages/paperclip-eval-kernel/dist
           )
           if [ "$NEEDS_RUNNER_TYPESCRIPT" = true ]; then
-            test -d packages/paperclip-runner/dist
-            archive_paths+=(packages/paperclip-runner/dist)
+            test -d packages/orchestrator-runner/dist
+            archive_paths+=(packages/orchestrator-runner/dist)
           fi
           if [ "$NEEDS_NATIVE_BINARIES" = true ]; then
             for binary in "${binaries[@]}"; do
@@ -923,7 +923,7 @@ jobs:
 
       - name: Materialize verified pinned OpenCode executable
         if: needs.catalog.outputs.needs_remote_provider_pack == 'true'
-        run: node packages/paperclip-runner/scripts/materialize-opencode-binary.mjs
+        run: node packages/orchestrator-runner/scripts/materialize-opencode-binary.mjs
 
       - name: Download immutable shared campaign outputs
         if: needs.catalog.outputs.needs_remote_provider_pack == 'true'
@@ -944,7 +944,7 @@ jobs:
             --file runner-e2e-build/runner-e2e-build-bundle.tar.gz \
             --directory "$GITHUB_WORKSPACE"
           test -d packages/paperclip-eval-kernel/dist
-          test -d packages/paperclip-runner/dist
+          test -d packages/orchestrator-runner/dist
 
       - name: Assemble native remote provider pack
         if: needs.catalog.outputs.needs_remote_provider_pack == 'true'
@@ -953,7 +953,7 @@ jobs:
           # content ID. Matching that revision lets remote execution reuse the
           # verified pack already installed in the immutable image.
           PAPERCLIP_RUNNER_SOURCE_REVISION: ${{ needs.daytona_image.outputs.source_revision }}
-        run: node packages/paperclip-runner/scripts/build-provider-pack.mjs packages/paperclip-runner/provider-pack
+        run: node packages/orchestrator-runner/scripts/build-provider-pack.mjs packages/orchestrator-runner/provider-pack
 
       - name: Package verified remote provider pack
         if: needs.catalog.outputs.needs_remote_provider_pack == 'true'
@@ -961,16 +961,16 @@ jobs:
           IMAGE_SOURCE_REVISION: ${{ needs.daytona_image.outputs.source_revision }}
         run: |
           set -euo pipefail
-          test -f packages/paperclip-runner/provider-pack/provider-pack.json
+          test -f packages/orchestrator-runner/provider-pack/provider-pack.json
           jq -e \
             --arg revision "$IMAGE_SOURCE_REVISION" \
             '.schema == "paperclip-runner/remote-provider-pack/v1" and
              .payload.runnerSourceRevision == $revision and
              (.digest | test("^sha256:[0-9a-f]{64}$"))' \
-            packages/paperclip-runner/provider-pack/provider-pack.json >/dev/null
+            packages/orchestrator-runner/provider-pack/provider-pack.json >/dev/null
           tar --create --gzip \
             --file runner-e2e-provider-pack.tar.gz \
-            packages/paperclip-runner/provider-pack
+            packages/orchestrator-runner/provider-pack
           sha256sum runner-e2e-provider-pack.tar.gz > runner-e2e-provider-pack.tar.gz.sha256
 
       - name: Name immutable remote provider pack
@@ -1185,14 +1185,14 @@ jobs:
           test ! -L "$daytona_root"
           test ! -L "$sdk_root"
           test -f "$daytona_root/pnpm-lock.yaml"
-          test "$(jq -r .name "$daytona_root/package.json")" = "@paperclipai/plugin-daytona"
-          test "$(jq -r .name "$sdk_root/package.json")" = "@paperclipai/plugin-sdk"
+          test "$(jq -r .name "$daytona_root/package.json")" = "@cockpit-orchestrator/plugin-daytona"
+          test "$(jq -r .name "$sdk_root/package.json")" = "@cockpit-orchestrator/plugin-sdk"
           (
             cd "$daytona_root"
             pnpm install --ignore-workspace --frozen-lockfile --ignore-scripts
           )
           node scripts/link-plugin-dev-sdk.mjs
-          test "$(realpath "$daytona_root/node_modules/@paperclipai/plugin-sdk")" = "$(realpath "$sdk_root")"
+          test "$(realpath "$daytona_root/node_modules/@cockpit-orchestrator/plugin-sdk")" = "$(realpath "$sdk_root")"
           pnpm --dir "$daytona_root" build
           test -f "$daytona_root/dist/manifest.js"
           test -f "$daytona_root/dist/worker.js"
@@ -1200,11 +1200,11 @@ jobs:
 
       - name: Materialize verified pinned OpenCode executable
         if: matrix.environmentId == 'local' && (matrix.profileId == 'legacy-opencode' || startsWith(matrix.profileId, 'runner-opencode') || matrix.suiteId == 'openrouter-model-breadth')
-        run: node packages/paperclip-runner/scripts/materialize-opencode-binary.mjs
+        run: node packages/orchestrator-runner/scripts/materialize-opencode-binary.mjs
 
       - name: Install checksum-verified Grok executable
         if: matrix.environmentId == 'local' && (matrix.profileId == 'runner-acpx-grok' || matrix.profileId == 'runner-acpx-grok-subscription')
-        run: sudo node packages/paperclip-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok
+        run: sudo node packages/orchestrator-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok
 
       - name: Download immutable campaign outputs
         if: startsWith(matrix.profileId, 'runner-') || matrix.suiteId == 'openrouter-model-breadth'
@@ -1236,10 +1236,10 @@ jobs:
             --directory "$GITHUB_WORKSPACE"
           test -d packages/paperclip-eval-kernel/dist
           if [ "$NEEDS_RUNNER_TYPESCRIPT" = true ]; then
-            test -d packages/paperclip-runner/dist
+            test -d packages/orchestrator-runner/dist
           fi
           if [ "$NEEDS_NATIVE_BINARY" = true ]; then
-            test -x packages/paperclip-runner/runner/target/debug/paperclip-runnerd
+            test -x packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd
           fi
 
       - name: Verify and restore remote provider pack
@@ -1260,7 +1260,7 @@ jobs:
             '.schema == "paperclip-runner/remote-provider-pack/v1" and
              .payload.runnerSourceRevision == $revision and
              (.digest | test("^sha256:[0-9a-f]{64}$"))' \
-            packages/paperclip-runner/provider-pack/provider-pack.json >/dev/null
+            packages/orchestrator-runner/provider-pack/provider-pack.json >/dev/null
 
       - name: Qualify local provider Node interpreter
         if: matrix.environmentId == 'local' && (startsWith(matrix.profileId, 'runner-opencode') || startsWith(matrix.profileId, 'runner-acpx-') || matrix.suiteId == 'openrouter-model-breadth')
@@ -1337,7 +1337,7 @@ jobs:
           try { restricted = readFileSync("/proc/sys/kernel/apparmor_restrict_unprivileged_userns", "utf8").trim(); } catch {}
           if (restricted !== "1") process.exit(0);
           const root = realpathSync(process.env.GITHUB_WORKSPACE);
-          const runnerRequire = createRequire(path.join(root, "packages/paperclip-runner/package.json"));
+          const runnerRequire = createRequire(path.join(root, "packages/orchestrator-runner/package.json"));
           const acpRequire = createRequire(runnerRequire.resolve("@agentclientprotocol/codex-acp/package.json"));
           const codexRequire = createRequire(acpRequire.resolve("@openai/codex/package.json"));
           const arch = process.arch === "x64" ? "x64" : process.arch === "arm64" ? "arm64" : null;
@@ -1429,7 +1429,7 @@ jobs:
           COPILOT_GITHUB_TOKEN: ${{ matrix.credentialName == 'COPILOT_GITHUB_TOKEN' && secrets.COPILOT_GITHUB_TOKEN || '' }}
           DAYTONA_API_KEY: ${{ matrix.environmentId == 'daytona' && secrets.DAYTONA_API_KEY || '' }}
           PAPERCLIP_E2E_DAYTONA_IMAGE: ${{ needs.daytona_image.outputs.image }}
-          PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH: ${{ github.workspace }}/packages/paperclip-runner/provider-pack
+          PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH: ${{ github.workspace }}/packages/orchestrator-runner/provider-pack
           PAPERCLIP_E2E_CAMPAIGN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.executionId }}
           PAPERCLIP_E2E_ACCOUNTING_CAMPAIGN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}
           PAPERCLIP_RUNNER_E2E_SOURCE_SHA: ${{ needs.authorize.outputs.target_sha }}

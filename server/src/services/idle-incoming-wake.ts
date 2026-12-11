@@ -10,7 +10,7 @@ import {
   connectionGrants,
   toolConnections,
   type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   IdleIncomingWakeCapability,
   VerifiedIdleCapabilities,

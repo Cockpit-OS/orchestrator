@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
-import { environmentLeases, heartbeatRuns, issues, nativeRunFinalizations, type Db } from "@paperclipai/db";
-import { remoteWorkspaceRunReferenceSchema } from "@paperclipai/shared";
+import { environmentLeases, heartbeatRuns, issues, nativeRunFinalizations, type Db } from "@cockpit-orchestrator/db";
+import { remoteWorkspaceRunReferenceSchema } from "@cockpit-orchestrator/shared";
 import { appendHeartbeatRunEvent } from "../heartbeat-run-events.js";
 import { notifyLiveRunRecovery } from "../live-run-recovery-notifications.js";
 import { isNativeRunnerOwnershipHeld } from "./native-runner-ownership.js";

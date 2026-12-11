@@ -91,14 +91,14 @@ const secret = () => randomBytes(48).toString("base64url");
 async function prepareProviderPath(repositoryRoot: string, temporaryRoot: string, inherited: string | undefined) {
   const toolBin = path.join(temporaryRoot, "provider-bin");
   await mkdir(toolBin, { recursive: true });
-  const runnerRequire = createRequire(path.join(repositoryRoot, "packages/paperclip-runner/package.json"));
+  const runnerRequire = createRequire(path.join(repositoryRoot, "packages/orchestrator-runner/package.json"));
   const codexAcp = runnerRequire.resolve("@agentclientprotocol/codex-acp/package.json");
   const codexPackage = createRequire(codexAcp).resolve("@openai/codex/package.json");
   const manifest = JSON.parse(await readFile(codexPackage, "utf8")) as { bin?: string | Record<string, string> };
   const codexBin = typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.codex;
   if (!codexBin) throw new Error("Pinned Codex executable not found");
   await symlink(path.resolve(path.dirname(codexPackage), codexBin), path.join(toolBin, "codex"));
-  return [toolBin, path.join(repositoryRoot, "packages/paperclip-runner/node_modules/.bin"), inherited].filter(Boolean).join(path.delimiter);
+  return [toolBin, path.join(repositoryRoot, "packages/orchestrator-runner/node_modules/.bin"), inherited].filter(Boolean).join(path.delimiter);
 }
 
 export class ChaosSupervisor {

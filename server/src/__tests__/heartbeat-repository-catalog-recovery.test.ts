@@ -12,7 +12,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import {
   agents, authUsers, companies, companyMemberships, connectionGrants, createDb,
   executionWorkspaceRepositories, executionWorkspaces, heartbeatRuns, issues, toolApplications, toolConnections,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { RepositoryCatalogUnavailableError } from "../services/repository-catalog-unavailable-error.js";
 import { heartbeatService } from "../services/heartbeat.js";
 import { taskRepositoryRelativePath } from "../services/execution-workspace-repositories.js";

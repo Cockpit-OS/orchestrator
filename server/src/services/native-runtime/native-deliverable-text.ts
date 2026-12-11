@@ -1,4 +1,4 @@
-import type { PrpEvent } from "../../vendor/paperclip-runner/index.js";
+import type { PrpEvent } from "../../vendor/orchestrator-runner/index.js";
 
 type TextKind = "agentMessage" | "reasoning";
 

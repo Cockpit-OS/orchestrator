@@ -3,8 +3,8 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   activityLog, agents, agentWakeupRequests, companies, createDb, heartbeatRuns, issueRecoveryActions, issueRelations, issues, type Db,
-} from "@paperclipai/db";
-import { ISSUE_BLOCKER_STALLED_WAKE_REASON } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/db";
+import { ISSUE_BLOCKER_STALLED_WAKE_REASON } from "@cockpit-orchestrator/shared";
 import { recoveryService } from "../services/recovery/service.js";
 import { issueBlockerStalledWakeKey, listStalledDependencies, recoveryActionSweepCondition, wakeWaitersOfStalledIssues } from "../services/recovery/blocker-stall-wakeups.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";

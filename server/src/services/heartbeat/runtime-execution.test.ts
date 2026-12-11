@@ -2,12 +2,12 @@ import { NativeControllerRecoveryWaitingError } from "../native-runtime/native-c
 
 import { createNativeUsageDelivery } from "../native-runtime/native-usage-delivery.js";
 import { flushBudgetEvaluationWork } from "../budgets.js";
-import { NativeSessionCloseUnrecoverableError, type PrpEvent } from "../../vendor/paperclip-runner/index.js";
+import { NativeSessionCloseUnrecoverableError, type PrpEvent } from "../../vendor/orchestrator-runner/index.js";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { agents, budgetPolicies, companies, completionContracts, nativeRunResults, costEvents, agentWakeupRequests, createDb, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS, heartbeatRuns, issues, executionWorkspaces, nativeRunFinalizations, runUsageReceipts, workspaceOperations, type Db } from "@paperclipai/db";
+import { agents, budgetPolicies, companies, completionContracts, nativeRunResults, costEvents, agentWakeupRequests, createDb, EMBEDDED_POSTGRES_TEST_TIMEOUT_MS, heartbeatRuns, issues, executionWorkspaces, nativeRunFinalizations, runUsageReceipts, workspaceOperations, type Db } from "@cockpit-orchestrator/db";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { trace } from "@opentelemetry/api";
@@ -35,11 +35,11 @@ import { executeHeartbeatRuntime, type HeartbeatRuntimeExecutionInput } from "./
 import { prepareNativeHeartbeatRun } from "../native-runtime/prepare-native-run.js";
 import { buildNativeCompletionContract } from "../native-runtime/completion-contracts.js";
 import { currentNativeControllerIdentity } from "../native-runtime/native-restart-recovery.js";
-import { CONTROL_PLANE_CONFORMANCE_RESULT } from "../../vendor/paperclip-runner/testing.js";
-import type { ControlPlanePort, NativeExecutionInputV1 } from "@paperclipai/paperclip-runner";
+import { CONTROL_PLANE_CONFORMANCE_RESULT } from "../../vendor/orchestrator-runner/testing.js";
+import type { ControlPlanePort, NativeExecutionInputV1 } from "@cockpit-orchestrator/orchestrator-runner";
 const postResultProvider = vi.hoisted(() => ({ execute: vi.fn() }));
-vi.mock("../../vendor/paperclip-runner/index.js", async original => ({
-  ...await original<typeof import("../../vendor/paperclip-runner/index.js")>(), executeNativeSession: postResultProvider.execute,
+vi.mock("../../vendor/orchestrator-runner/index.js", async original => ({
+  ...await original<typeof import("../../vendor/orchestrator-runner/index.js")>(), executeNativeSession: postResultProvider.execute,
 }));
 
 // Keep real accounting, workspace barriers, and task-session persistence. Providers

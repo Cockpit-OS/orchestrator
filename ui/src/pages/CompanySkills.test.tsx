@@ -3,7 +3,7 @@
 import { act as reactAct, type ComponentProps, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot, type Root } from "react-dom/client";
-import type { CatalogSkill, CompanySkillDetail, CompanySkillListItem, CompanySkillVersion, FolderListResult } from "@paperclipai/shared";
+import type { CatalogSkill, CompanySkillDetail, CompanySkillListItem, CompanySkillVersion, FolderListResult } from "@cockpit-orchestrator/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CompanySkills,

@@ -1,5 +1,5 @@
 import { pluginIdleManifestGeneration } from "./plugin-idle-catalog.js";
-import { agents, heartbeatRuns, costEvents, issues, type Db } from "@paperclipai/db";
+import { agents, heartbeatRuns, costEvents, issues, type Db } from "@cockpit-orchestrator/db";
 import { getTableName } from "drizzle-orm";
 import { readIdleAgentTimerSchedule } from "./heartbeat/idle-timer-schedule.js";
 import { createHeartbeatTimerPolicy } from "./heartbeat/timer-policy.js";

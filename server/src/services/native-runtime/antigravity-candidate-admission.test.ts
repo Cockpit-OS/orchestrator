@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { QUALIFIED_ACPX_PROFILES } from "../../vendor/paperclip-runner/index.js";
+import { QUALIFIED_ACPX_PROFILES } from "../../vendor/orchestrator-runner/index.js";
 import { ANTIGRAVITY_CANDIDATE_ADMISSION_ENV, resolveAntigravityCandidateAdmission } from "./acpx-qualification.js";
 import { resolvePaperclipRunnerNativeProviderInput, resolvePaperclipRunnerProviderProfile } from "./provider-profile.js";
 import { resolveNativeRuntimeMode } from "./runtime-mode.js";
@@ -9,7 +9,7 @@ const companyId = "candidate-company";
 const model = "gemini-3.8-flash-low";
 const config = { provider: "acpx", acpxAgent: "antigravity", model };
 const localHost = process.platform === "darwin" && process.arch === "arm64";
-const distributions = JSON.parse(readFileSync(new URL("../../../../packages/paperclip-runner/antigravity-distributions.json", import.meta.url), "utf8"));
+const distributions = JSON.parse(readFileSync(new URL("../../../../packages/orchestrator-runner/antigravity-distributions.json", import.meta.url), "utf8"));
 const admission = () => ({ schema: "paperclip.acpx-candidate-admission.v1", companyId,
   agent: "antigravity", model, profileDigest: QUALIFIED_ACPX_PROFILES.antigravity.commandDigest,
   nativeClosureDigest: `sha256:${distributions.platforms["darwin-arm64"].closureSha256}`,

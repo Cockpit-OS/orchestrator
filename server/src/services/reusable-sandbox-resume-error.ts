@@ -1,4 +1,4 @@
-import { readEnvironmentResumeErrorDiagnostic } from "@paperclipai/plugin-sdk";
+import { readEnvironmentResumeErrorDiagnostic } from "@cockpit-orchestrator/plugin-sdk";
 import { sandboxProviderFailureLabel } from "./remote-workspace-transport.js";
 
 /**

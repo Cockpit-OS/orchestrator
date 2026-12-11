@@ -23,8 +23,8 @@ import {
   issueDocuments,
   issueThreadInteractions,
   issues,
-} from "@paperclipai/db";
-import { ISSUE_CONTINUATION_SUMMARY_DOCUMENT_KEY } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/db";
+import { ISSUE_CONTINUATION_SUMMARY_DOCUMENT_KEY } from "@cockpit-orchestrator/shared";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,

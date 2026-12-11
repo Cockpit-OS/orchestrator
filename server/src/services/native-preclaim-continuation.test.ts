@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { agentWakeupRequests, heartbeatRuns, issueRecoveryActions, issues, nativeRunFinalizations, nativeRunResults } from "@paperclipai/db";
-import type { AdapterSandboxExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
+import { agentWakeupRequests, heartbeatRuns, issueRecoveryActions, issues, nativeRunFinalizations, nativeRunResults } from "@cockpit-orchestrator/db";
+import type { AdapterSandboxExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
 import { appendHeartbeatRunEvent } from "./heartbeat-run-events.js";
 import { recoverRetainedWorkspace } from "./workspace-recovery.js";
 import { adoptSystemRecovery } from "./system-recovery.js";

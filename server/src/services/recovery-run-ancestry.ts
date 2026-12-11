@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { agentWakeupRequests, heartbeatRuns, issueRecoveryActions, type Db } from "@paperclipai/db";
+import { agentWakeupRequests, heartbeatRuns, issueRecoveryActions, type Db } from "@cockpit-orchestrator/db";
 import { canonicalExecutionUuid } from "./execution-identity.js";
 
 export async function taskRetryRunAncestry(input: {

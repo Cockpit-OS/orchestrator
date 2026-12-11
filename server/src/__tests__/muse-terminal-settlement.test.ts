@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { agents, authUsers, companies, companyMemberships, createDb, closeRegisteredClients,
   externalAgentHolds, heartbeatRuns, issues, completionContracts, nativeRunResults, nativeRunFinalizations, museAgentBindings as bindings,
-  museRunnerAssignments as assignments, museRunnerOperations as operations, type Db } from "@paperclipai/db";
+  museRunnerAssignments as assignments, museRunnerOperations as operations, type Db } from "@cockpit-orchestrator/db";
 import { notifyNativeFinalizationWork } from "../services/native-finalization-notifications.js";
 import { projectCommittedRun } from "../services/native-runtime/native-run-projection.js";
 import { heartbeatService } from "../services/heartbeat.js";
@@ -17,7 +17,7 @@ import { idleWorkSnapshot } from "../services/task-admission.js";
 import { startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { resolveExternalTestDatabaseUrl } from "./helpers/external-test-database.js";
 import { setTimeout as delay } from "node:timers/promises";
-import { externalOperationDigest, type ExternalProviderOperation } from "../vendor/paperclip-runner/index.js";
+import { externalOperationDigest, type ExternalProviderOperation } from "../vendor/orchestrator-runner/index.js";
 
 
 

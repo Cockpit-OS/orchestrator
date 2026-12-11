@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
-import { heartbeatRuns, issueRecoveryActions, nativeRunFinalizations, type Db } from "@paperclipai/db";
-import { confirmNativeControllerStoppedSchema } from "@paperclipai/shared";
+import { heartbeatRuns, issueRecoveryActions, nativeRunFinalizations, type Db } from "@cockpit-orchestrator/db";
+import { confirmNativeControllerStoppedSchema } from "@cockpit-orchestrator/shared";
 import { conflict } from "../../errors.js";
 import { persistActivity, publishActivity } from "../activity-log.js";
 import { notifyLiveRunRecovery } from "../live-run-recovery-notifications.js";

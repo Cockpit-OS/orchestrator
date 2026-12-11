@@ -2,7 +2,7 @@ import type {
   IssueCommentMetadata,
   IssueCommentMetadataRow,
   IssueCommentPresentation,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import type {
   SystemNoticeMetadataRow,
   SystemNoticeMetadataSection,

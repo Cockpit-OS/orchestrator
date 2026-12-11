@@ -177,11 +177,11 @@ export function registerServiceCommands(program: Command): void {
       if (!shim.ok) {
         throw new Error(
           `Background service not installed: ${shim.reason ?? "the managed install could not be completed"}. ` +
-            "Run `paperclipai install`, then `paperclipai service install`.",
+            "Run `cockpit-orchestrator install`, then `cockpit-orchestrator service install`.",
         );
       }
       if (shim.installedNow) {
-        p.log.success("Installed the managed paperclipai payload and command shim for the service.");
+        p.log.success("Installed the managed cockpit-orchestrator payload and command shim for the service.");
       }
       const result = await manager.install({ startNow: opts.startNow, startOnLogin: opts.startOnLogin });
       let lingerEnabled = false;

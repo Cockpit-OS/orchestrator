@@ -1,6 +1,6 @@
 import { getCloudRuntimeIdentity } from "../cloud-runtime-identity.js";
 import { and, asc, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
-import { mcpOauthGrants as grants, mcpOauthTokens as tokens, type Db } from "@paperclipai/db";
+import { mcpOauthGrants as grants, mcpOauthTokens as tokens, type Db } from "@cockpit-orchestrator/db";
 import { createPaperclipCloudConnector, paperclipCloudConnectorConfigFromEnv } from "../paperclip-cloud-connector.js";
 import { deriveLocalEncryptedInstanceSecret } from "../../secrets/local-encrypted-provider.js";
 import { DELIVERY_QUEUES } from "../delivery-work-notifications.js";

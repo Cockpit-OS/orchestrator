@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import { agents, userCompanyPreferences, type Db } from "@paperclipai/db";
-import type { PrimaryAgentPreference } from "@paperclipai/shared";
+import { agents, userCompanyPreferences, type Db } from "@cockpit-orchestrator/db";
+import type { PrimaryAgentPreference } from "@cockpit-orchestrator/shared";
 import { notFound, unprocessable } from "../errors.js";
 import { persistActivity, publishActivity } from "./activity-log.js";
 import { resourceMembershipService } from "./resource-memberships.js";

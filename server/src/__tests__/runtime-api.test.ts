@@ -9,7 +9,7 @@ import {
 } from "../runtime-api.js";
 import { createPaperclipHttpServer } from "../http/server.js";
 import { registerRunnerPrpAuthority, runnerPrpWebSocketInternals } from "../realtime/runner-prp-ws.js";
-import type { DurablePrpControlPlane } from "../vendor/paperclip-runner/index.js";
+import type { DurablePrpControlPlane } from "../vendor/orchestrator-runner/index.js";
 
 describe("runtime API discovery", () => {
   it.each([

@@ -1,6 +1,6 @@
 import { and, asc, eq, exists, inArray, sql } from "drizzle-orm";
-import { environmentLeases, nativeRunFinalizations, nativeRunnerCheckpoints, type Db } from "@paperclipai/db";
-import { inspectDurablePrpCheckpointHeader, type DurablePrpCheckpoint } from "../../vendor/paperclip-runner/index.js";
+import { environmentLeases, nativeRunFinalizations, nativeRunnerCheckpoints, type Db } from "@cockpit-orchestrator/db";
+import { inspectDurablePrpCheckpointHeader, type DurablePrpCheckpoint } from "../../vendor/orchestrator-runner/index.js";
 
 type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0];
 const record = (value: unknown): Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};

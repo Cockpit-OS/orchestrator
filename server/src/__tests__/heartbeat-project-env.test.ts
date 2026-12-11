@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LOW_TRUST_REVIEW_PRESET, buildSkillMentionHref } from "@paperclipai/shared";
+import { LOW_TRUST_REVIEW_PRESET, buildSkillMentionHref } from "@cockpit-orchestrator/shared";
 import {
   applyRunScopedMentionedSkillKeys,
   buildReferencedProjectRunObservability,

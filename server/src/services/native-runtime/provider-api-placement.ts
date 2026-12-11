@@ -1,7 +1,7 @@
 import { parseObject } from "../../adapters/utils.js";
 import { unprocessable } from "../../errors.js";
 import { isExecutionForcedToKubernetes, type ExecutionPolicy } from "../execution-allowlist.js";
-import { parseNativeExecutionInput } from "../../vendor/paperclip-runner/index.js";
+import { parseNativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 import { resolvePaperclipRunnerNativeProviderInput } from "./provider-profile.js";
 
 export interface ProviderApiPlacement {

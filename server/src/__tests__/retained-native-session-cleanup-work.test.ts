@@ -9,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { agents, companies, completionContracts, createDb, environmentLeases, heartbeatRunEvents, heartbeatRuns, issues, nativeRunFinalizations,
-  nativeRunResults, statusDecisions, workAssessments, type Db } from "@paperclipai/db";
+  nativeRunResults, statusDecisions, workAssessments, type Db } from "@cockpit-orchestrator/db";
 import { settleAbsentSandbox, settleStopOnlyCleanup } from "../services/sandbox-stop-and-retain.js";
 import { settleNativeWorkspaceExportResume } from "../services/native-runtime/native-workspace-export-resume.js";
 import type { SandboxAbsenceProof } from "../services/sandbox-absence-proof.js";

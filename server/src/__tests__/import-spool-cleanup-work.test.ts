@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { companyTransferRuns, createDb, type Db } from "@paperclipai/db";
+import { companyTransferRuns, createDb, type Db } from "@cockpit-orchestrator/db";
 import { companyTransferRunService } from "../services/company-transfer-runs.js";
 import { createDeliveryWorkCoordinator } from "../services/delivery-work-coordinator.js";
 import { registerImportSpoolCleanupWork } from "../services/import-spool-cleanup-work.js";

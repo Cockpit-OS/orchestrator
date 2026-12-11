@@ -5,15 +5,15 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
 import { classifyClaudeTerminalSessionFailure, createClaudeAcpExecutor } from "./acp.js";
-import type { AcpxEngineExecutorOptions } from "@paperclipai/adapter-utils/acpx-engine/execute";
-import { parseAcpxStdoutLine } from "@paperclipai/adapter-utils/acpx-engine/ui";
+import type { AcpxEngineExecutorOptions } from "@cockpit-orchestrator/adapter-utils/acpx-engine/execute";
+import { parseAcpxStdoutLine } from "@cockpit-orchestrator/adapter-utils/acpx-engine/ui";
 
 const repoRoot = fileURLToPath(new URL("../../../../..", import.meta.url));
 const fixture = path.join(repoRoot, "scripts/mcp-fixtures/servers/acp-echo-agent.mjs");
 const roots: string[] = [];
 const now = new Date("2026-07-15T20:00:00.000Z");
 // Exercise both pinned dependency patches through the same real ACP child.
-const runnerRequire = createRequire(path.join(repoRoot, "packages/paperclip-runner/package.json"));
+const runnerRequire = createRequire(path.join(repoRoot, "packages/orchestrator-runner/package.json"));
 const runnerAcpx = await import(runnerRequire.resolve("acpx/runtime"));
 
 afterEach(async () => {

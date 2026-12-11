@@ -11,7 +11,7 @@ import {
   issueWorkProducts,
   plugins,
   pluginCompanySettings,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   preparePluginWorkspace,
   inspectPluginWorkspace,

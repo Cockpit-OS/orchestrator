@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
-import { CursorCloudClient, type CursorCloudSseEvent } from "../../packages/paperclip-runner/src/drivers/cursor-cloud/cloud-client.js";
+import { CursorCloudClient, type CursorCloudSseEvent } from "../../packages/orchestrator-runner/src/drivers/cursor-cloud/cloud-client.js";
 import { cursorCloudStopTask } from "./cursor-cloud-cases.js";
 import { CursorCloudStopCommandObserver, CursorCloudStopCommandTracker, readPendingCursorCloudStopExecution } from "./cursor-cloud-stop-observation.js";
 

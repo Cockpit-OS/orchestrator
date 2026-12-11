@@ -348,7 +348,7 @@ describe("GitHub App cleanup ownership", () => {
     expect(f.resources).toMatchObject({ appId: "12345", appSlug: "ponytail-qa-nonce", appSettingsUrl: "https://github.com/settings/apps/ponytail-qa-nonce", installationSettingsUrl: "https://github.com/settings/installations/67890" });
   });
   it("cannot adopt the shared testing App, a foreign endpoint, or a renamed App", () => {
-    for (const mutate of [(e: ChatEndpoint) => { e.setup.github!.appOwnerLogin = "paperclipai"; }, (e: ChatEndpoint) => { e.id = "foreign"; },
+    for (const mutate of [(e: ChatEndpoint) => { e.setup.github!.appOwnerLogin = "cockpit-orchestrator"; }, (e: ChatEndpoint) => { e.id = "foreign"; },
       (e: ChatEndpoint) => { e.botLabel = "[Test] Paperclip"; }, (e: ChatEndpoint) => { e.botUsername = "foreign[bot]"; }]) {
       const f = fixture(); mutate(f.endpoint);
       expect(() => captureOwnedGitHubApp(f.resources, f.endpoint, f.profile)).toThrow("owned_github_app_binding_mismatch");

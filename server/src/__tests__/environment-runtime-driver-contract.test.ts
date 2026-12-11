@@ -9,7 +9,7 @@ import {
   getSshEnvLabSupport,
   startSshEnvLabFixture,
   stopSshEnvLabFixture,
-} from "@paperclipai/adapter-utils/ssh";
+} from "@cockpit-orchestrator/adapter-utils/ssh";
 import {
   agents,
   companies,
@@ -19,8 +19,8 @@ import {
   environmentLeases,
   environments,
   heartbeatRuns,
-} from "@paperclipai/db";
-import type { Environment, EnvironmentDriver } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/db";
+import type { Environment, EnvironmentDriver } from "@cockpit-orchestrator/shared";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,

@@ -1,6 +1,6 @@
 import { HttpError } from "../../../errors.js";
 import { generateKeyPairSync } from "node:crypto";
-import { chatEndpoints, chatSlackRegistrations, type Db } from "@paperclipai/db";
+import { chatEndpoints, chatSlackRegistrations, type Db } from "@cockpit-orchestrator/db";
 import { afterEach, expect, it, vi } from "vitest";
 import { PaperclipCloudConnectorError } from "../../paperclip-cloud-connector.js";
 import { createSlackCloudEnrollment, stageSlackCloudEnrollmentIntent } from "./cloud-enrollment.js";

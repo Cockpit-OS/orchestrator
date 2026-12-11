@@ -21,7 +21,7 @@ import {
   sql,
 } from "drizzle-orm";
 
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 
 import {
   assets,
@@ -30,7 +30,7 @@ import {
   chatDeliveries,
   issueComments,
   issueAttachments,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 
 import {
   isAllowedContentType,

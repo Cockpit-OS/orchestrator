@@ -1,5 +1,5 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { heartbeatRunEvents, heartbeatRuns, issueComments, type Db } from "@paperclipai/db";
+import { heartbeatRunEvents, heartbeatRuns, issueComments, type Db } from "@cockpit-orchestrator/db";
 
 /**
  * Per-comment consumption (work-intent outbox, invariant 4). A succeeded run

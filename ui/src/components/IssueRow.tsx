@@ -1,6 +1,6 @@
-import { requiresExecutionReconciliation } from "@paperclipai/shared";
+import { requiresExecutionReconciliation } from "@cockpit-orchestrator/shared";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import type { ExternalObjectSummary, Issue, IssueRecoveryAction } from "@paperclipai/shared";
+import type { ExternalObjectSummary, Issue, IssueRecoveryAction } from "@cockpit-orchestrator/shared";
 import { Link } from "@/lib/router";
 import { Archive, Flag, CircleAlert } from "lucide-react";
 import {

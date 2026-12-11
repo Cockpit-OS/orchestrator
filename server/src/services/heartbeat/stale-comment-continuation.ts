@@ -1,4 +1,4 @@
-import { agentWakeupRequests, heartbeatRuns, issueComments, type Db } from "@paperclipai/db";
+import { agentWakeupRequests, heartbeatRuns, issueComments, type Db } from "@cockpit-orchestrator/db";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { saveUndeliveredUserComments, taskClosedByAgentSql } from "../work-intent-outbox.js";
 

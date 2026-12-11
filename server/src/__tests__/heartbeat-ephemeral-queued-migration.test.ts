@@ -7,11 +7,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { S3Client, CreateBucketCommand, DeleteBucketCommand, DeleteObjectsCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { agents, authUsers, companies, companyMemberships, createDb, closeRegisteredClients, environmentLeases,
-  environments, executionWorkspaces, heartbeatRuns, agentWakeupRequests, issues, issueWorkProducts, nativeRunResults } from "@paperclipai/db";
-import type { AdapterExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
-import type { CommandManagedRuntimeRunner } from "@paperclipai/adapter-utils/command-managed-runtime";
-import type { NativeExecutionInput, NativeSession, NativeSessionBackend, PrpEvent } from "@paperclipai/paperclip-runner";
-import type { EnvironmentLease } from "@paperclipai/shared";
+  environments, executionWorkspaces, heartbeatRuns, agentWakeupRequests, issues, issueWorkProducts, nativeRunResults } from "@cockpit-orchestrator/db";
+import type { AdapterExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
+import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
+import type { NativeExecutionInput, NativeSession, NativeSessionBackend, PrpEvent } from "@cockpit-orchestrator/orchestrator-runner";
+import type { EnvironmentLease } from "@cockpit-orchestrator/shared";
 import { startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { createIsolatedTestHome } from "./helpers/isolated-test-home.js";
 import { heartbeatService, startTaskDrain, stopTaskDrain } from "../services/heartbeat.js";
@@ -22,10 +22,10 @@ import { migrateEphemeralServerData } from "../maintenance/ephemeral-migration-d
 import { resolveManagedInstructionsRoot } from "../services/agent-instructions.js";
 import { materializeInstructionBytes } from "../services/agent-instruction-files.js";
 import { flushInFlightRunLogMirrors } from "../services/run-log-store.js";
-import { CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../vendor/paperclip-runner/testing.js";
+import { CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../vendor/orchestrator-runner/testing.js";
 
-vi.mock("@paperclipai/adapter-utils/execution-target", async importOriginal => ({
-  ...await importOriginal<typeof import("@paperclipai/adapter-utils/execution-target")>(),
+vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", async importOriginal => ({
+  ...await importOriginal<typeof import("@cockpit-orchestrator/adapter-utils/execution-target")>(),
   // The scripted session makes no sandbox-to-host API calls.
   startAdapterExecutionTargetPaperclipBridge: async () => null,
 }));

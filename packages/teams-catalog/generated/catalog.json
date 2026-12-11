@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "packageName": "@paperclipai/teams-catalog",
+  "packageName": "@cockpit-orchestrator/teams-catalog",
   "packageVersion": "0.1.0",
   "generatedAt": "2026-10-08T10:35:56.448Z",
   "teams": [
     {
-      "id": "paperclipai:bundled:company-defaults:core-exec-team",
+      "id": "cockpit-orchestrator:bundled:company-defaults:core-exec-team",
       "key": "paperclipai/bundled/company-defaults/core-exec-team",
       "kind": "bundled",
       "category": "company-defaults",
@@ -55,7 +55,7 @@
             "cto"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:software-development:github-pr-workflow",
+          "catalogSkillId": "cockpit-orchestrator:bundled:software-development:github-pr-workflow",
           "catalogSkillKey": "paperclipai/bundled/software-development/github-pr-workflow"
         },
         {
@@ -65,7 +65,7 @@
             "ceo"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:paperclip-operations:issue-triage",
+          "catalogSkillId": "cockpit-orchestrator:bundled:paperclip-operations:issue-triage",
           "catalogSkillKey": "paperclipai/bundled/paperclip-operations/issue-triage"
         },
         {
@@ -75,7 +75,7 @@
             "qa"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:quality:qa-acceptance",
+          "catalogSkillId": "cockpit-orchestrator:bundled:quality:qa-acceptance",
           "catalogSkillKey": "paperclipai/bundled/quality/qa-acceptance"
         },
         {
@@ -86,7 +86,7 @@
             "cto"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:paperclip-operations:task-planning",
+          "catalogSkillId": "cockpit-orchestrator:bundled:paperclip-operations:task-planning",
           "catalogSkillKey": "paperclipai/bundled/paperclip-operations/task-planning"
         }
       ],
@@ -135,7 +135,7 @@
       "contentHash": "sha256:9d0416ebc0a81585dc51b73efb25decba9e1e3f3741940fc9fca74f3238f344d"
     },
     {
-      "id": "paperclipai:bundled:product:product-design",
+      "id": "cockpit-orchestrator:bundled:product:product-design",
       "key": "paperclipai/bundled/product/product-design",
       "kind": "bundled",
       "category": "product",
@@ -182,7 +182,7 @@
             "ux-designer"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:optional:product:design-critique",
+          "catalogSkillId": "cockpit-orchestrator:optional:product:design-critique",
           "catalogSkillKey": "paperclipai/optional/product/design-critique"
         },
         {
@@ -192,7 +192,7 @@
             "ux-designer"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:paperclip-operations:task-planning",
+          "catalogSkillId": "cockpit-orchestrator:bundled:paperclip-operations:task-planning",
           "catalogSkillKey": "paperclipai/bundled/paperclip-operations/task-planning"
         },
         {
@@ -202,7 +202,7 @@
             "ux-designer"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:product:wireframe",
+          "catalogSkillId": "cockpit-orchestrator:bundled:product:wireframe",
           "catalogSkillKey": "paperclipai/bundled/product/wireframe"
         }
       ],
@@ -239,7 +239,7 @@
       "contentHash": "sha256:67b041c3adc20583f844fd2415e1c67859a8342b59e46ec32b038b70b7af0108"
     },
     {
-      "id": "paperclipai:bundled:software-development:product-engineering",
+      "id": "cockpit-orchestrator:bundled:software-development:product-engineering",
       "key": "paperclipai/bundled/software-development/product-engineering",
       "kind": "bundled",
       "category": "software-development",
@@ -290,7 +290,7 @@
             "senior-coder"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:docs:doc-maintenance",
+          "catalogSkillId": "cockpit-orchestrator:bundled:docs:doc-maintenance",
           "catalogSkillKey": "paperclipai/bundled/docs/doc-maintenance"
         },
         {
@@ -301,7 +301,7 @@
             "senior-coder"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:software-development:github-pr-workflow",
+          "catalogSkillId": "cockpit-orchestrator:bundled:software-development:github-pr-workflow",
           "catalogSkillKey": "paperclipai/bundled/software-development/github-pr-workflow"
         },
         {
@@ -311,7 +311,7 @@
             "qa"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:quality:qa-acceptance",
+          "catalogSkillId": "cockpit-orchestrator:bundled:quality:qa-acceptance",
           "catalogSkillKey": "paperclipai/bundled/quality/qa-acceptance"
         },
         {
@@ -321,7 +321,7 @@
             "cto"
           ],
           "resolved": true,
-          "catalogSkillId": "paperclipai:bundled:paperclip-operations:task-planning",
+          "catalogSkillId": "cockpit-orchestrator:bundled:paperclip-operations:task-planning",
           "catalogSkillKey": "paperclipai/bundled/paperclip-operations/task-planning"
         }
       ],
@@ -376,7 +376,7 @@
       "contentHash": "sha256:b9076b17a551b704a97df2e0204cefb83edfda4d36e909889071bb02d251e5ea"
     },
     {
-      "id": "paperclipai:optional:communications:speko-company-phone-agent",
+      "id": "cockpit-orchestrator:optional:communications:speko-company-phone-agent",
       "key": "paperclipai/optional/communications/speko-company-phone-agent",
       "kind": "optional",
       "category": "communications",
@@ -448,7 +448,7 @@
       "contentHash": "sha256:e723a036948dcb292382fbcb116c68500c2247b004d0a8d8ef818b6725f91215"
     },
     {
-      "id": "paperclipai:optional:content:content-machine",
+      "id": "cockpit-orchestrator:optional:content:content-machine",
       "key": "paperclipai/optional/content/content-machine",
       "kind": "optional",
       "category": "content",

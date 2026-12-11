@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { agentApiKeys, agents, budgetPolicies, chatDeliveries, chatEndpoints, companies,
   companyTransferRuns, connectionEventDeliveries, createDb, heartbeatRuns, issues,
-  routineTriggers, routines, toolApplications, toolConnections, type Db } from "@paperclipai/db";
+  routineTriggers, routines, toolApplications, toolConnections, type Db } from "@cockpit-orchestrator/db";
 import { queueBudgetEvaluation } from "../services/budget-evaluation-work.js";
 import { readIdleSleepSafety } from "../services/idle-sleep-safety.js";
 import { EMBEDDED_POSTGRES_TEST_TIMEOUT_MS, getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";

@@ -2,8 +2,8 @@ import { and, eq, sql } from "drizzle-orm";
 import {
   executionWorkspaceRepositories, executionWorkspaces, heartbeatRunEvents, heartbeatRuns, nativeRunnerCheckpoints,
   nativeRunResults, workspaceOperations, type Db,
-} from "@paperclipai/db";
-import { remoteWorkspaceRunReferenceSchema, type RemoteWorkspaceAuthority } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/db";
+import { remoteWorkspaceRunReferenceSchema, type RemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
 import { executionStartedEventPredicate } from "./pre-dispatch-execution-evidence.js";
 import { runOwnerFenceHeldSql } from "./remote-workspace-writer-hold.js";
 

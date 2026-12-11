@@ -56,7 +56,7 @@ import {
   toolStdioCommandTemplates,
   userSecretDefinitions,
   userSecretDeclarations,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   APP_DEFINITIONS,
@@ -71,7 +71,7 @@ import {
   createToolConnectionSchema,
   type CreateToolConnection,
   type GoogleWorkspaceConnectorProfileId,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,
@@ -8267,7 +8267,7 @@ describeEmbeddedPostgres("tool access service", () => {
                 id: 101,
                 repository_selection: "selected",
                 html_url: "https://github.com/settings/installations/101",
-                account: { login: "paperclipai" },
+                account: { login: "cockpit-orchestrator" },
                 ...(installationSuspended ? { suspended_at: new Date().toISOString() } : {}),
               },
             ],
@@ -8577,7 +8577,7 @@ describeEmbeddedPostgres("tool access service", () => {
               id: 101,
               repository_selection: "selected",
               html_url: "https://github.com/settings/installations/101",
-              account: { login: "paperclipai" },
+              account: { login: "cockpit-orchestrator" },
             },
           ],
         });

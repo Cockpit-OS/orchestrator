@@ -1,4 +1,4 @@
-import type { DashboardSummary } from "@paperclipai/shared";
+import type { DashboardSummary } from "@cockpit-orchestrator/shared";
 import { api } from "./client";
 
 export const dashboardApi = {

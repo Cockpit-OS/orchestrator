@@ -122,7 +122,7 @@ jobs:
           (cd .testops-trusted && node tests/runner-e2e/prepare-report-lock.mjs && pnpm install --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/chat-completion-retention-store")
       - name: Qualify the pinned provider runtime and preinstalled browser
         run: |
-          node packages/paperclip-runner/scripts/materialize-opencode-binary.mjs
+          node packages/orchestrator-runner/scripts/materialize-opencode-binary.mjs
           node -e 'const fs=require("node:fs");fs.chmodSync(process.execPath,fs.statSync(process.execPath).mode&~0o022);if(fs.statSync(process.execPath).mode&0o022)throw Error("Writable provider Node")'
           google-chrome --version
           pnpm exec playwright install ffmpeg

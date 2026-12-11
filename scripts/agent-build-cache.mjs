@@ -45,7 +45,7 @@ import os from "node:os";
 import path from "node:path";
 
 export const CACHE_SCHEMA = "paperclip.agent-build-cache.v1";
-export const RUNNER_PACKAGE = "packages/paperclip-runner";
+export const RUNNER_PACKAGE = "packages/orchestrator-runner";
 export const EVAL_KERNEL_PACKAGE = "packages/paperclip-eval-kernel";
 // Entries are touched on every hit, so these keep the most recently used ones.
 // A seed is about 2 GB of mostly shared clone blocks; the others are 30-100 MB.
@@ -224,7 +224,7 @@ export function pruneKind(cache, kind, keep, now = Date.now()) {
  * executable target names.
  */
 export function scrubSeed(target, bins) {
-  const names = ["paperclip-runner-core", "paperclip_runner_core", ...bins.flatMap(bin => [bin, bin.replaceAll("-", "_")])];
+  const names = ["orchestrator-runner-core", "orchestrator_runner_core", ...bins.flatMap(bin => [bin, bin.replaceAll("-", "_")])];
   const owned = name => names.some(prefix => name === prefix || name.startsWith(`${prefix}-`) || name.startsWith(`${prefix}.`)
     || name.startsWith(`lib${prefix}-`));
   let removed = 0;
@@ -258,7 +258,7 @@ export function seedIsScrubbed(target) {
   for (const profile of ["debug", "release"]) {
     const fingerprints = path.join(target, profile, ".fingerprint");
     if (!existsSync(fingerprints)) continue;
-    if (readdirSync(fingerprints).some(name => name.startsWith("paperclip-runner-core-"))) return false;
+    if (readdirSync(fingerprints).some(name => name.startsWith("orchestrator-runner-core-"))) return false;
   }
   return true;
 }

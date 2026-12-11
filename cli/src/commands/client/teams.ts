@@ -8,7 +8,7 @@ import type {
   CatalogTeamImportOptions,
   CatalogTeamSourcePolicy,
   InstalledCatalogTeam,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import {
   addCommonClientOptions,
   apiPath,

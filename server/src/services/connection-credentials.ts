@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
-import { companySecrets, companySecretVersions, companySecretProposals, managedAgentProfiles, routineTriggers, userSecretDefinitions, type Db, type connectionGrants, type toolConnections } from "@paperclipai/db";
-import type { ToolCredentialSecretRef } from "@paperclipai/shared";
-import { connectionCredentialConfigPath } from "@paperclipai/shared";
+import { companySecrets, companySecretVersions, companySecretProposals, managedAgentProfiles, routineTriggers, userSecretDefinitions, type Db, type connectionGrants, type toolConnections } from "@cockpit-orchestrator/db";
+import type { ToolCredentialSecretRef } from "@cockpit-orchestrator/shared";
+import { connectionCredentialConfigPath } from "@cockpit-orchestrator/shared";
 import { unprocessable } from "../errors.js";
 import { secretService } from "./secrets.js";
 
-export { connectionCredentialConfigPath } from "@paperclipai/shared";
+export { connectionCredentialConfigPath } from "@cockpit-orchestrator/shared";
 
 type CredentialDb = Parameters<typeof secretService>[0];
 type SecretActor = Parameters<ReturnType<typeof secretService>["create"]>[2];

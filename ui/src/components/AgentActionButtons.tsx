@@ -49,7 +49,7 @@ import type {
   AgentInstructionsBundle,
   AgentInstructionsFileSummary,
   HeartbeatRun,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 export function RunButton({
   onClick,

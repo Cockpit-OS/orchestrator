@@ -15,7 +15,7 @@ import type {
   EmailEnvelope,
   EmailDeliveryOutcome,
   EmailSendInput,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import {
   chatEndpoints,
   chatConversations,

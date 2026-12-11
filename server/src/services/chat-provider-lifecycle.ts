@@ -1,7 +1,7 @@
 import type {
   ChatProvider,
   ChatResourceAvailability,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 export type ChatProviderLifecycleEffect =
   | {

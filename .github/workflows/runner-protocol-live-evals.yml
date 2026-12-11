@@ -314,7 +314,7 @@ jobs:
           if [ -z "$RUNNER_TESTOPS_REQUESTED_JOB_RUN_ID" ]; then
             selection_args+=("$RUNNER_TEMP/runner-protocol-testplan.json")
           fi
-          allurectl watch -- node packages/paperclip-runner/scripts/runner-protocol-testops.mjs "${selection_args[@]}"
+          allurectl watch -- node packages/orchestrator-runner/scripts/runner-protocol-testops.mjs "${selection_args[@]}"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: runner-protocol-testops-selection-${{ github.run_id }}-${{ github.run_attempt }}
@@ -386,7 +386,7 @@ jobs:
           elif [ "$MAX_PARALLEL" -gt "$MAX_PARALLEL_LIMIT" ]; then
             MAX_PARALLEL="$MAX_PARALLEL_LIMIT"
           fi
-          node packages/paperclip-runner/scripts/runner-protocol-eval-campaign.mjs catalog \
+          node packages/orchestrator-runner/scripts/runner-protocol-eval-campaign.mjs catalog \
             --evals-root .paperclip-evals \
             --rosters "$ROSTERS" \
             --grok-authentication "$GROK_AUTHENTICATION" \
@@ -403,7 +403,7 @@ jobs:
       - name: Apply the exact selected protocol cases before fan-out
         id: filter
         if: needs.authorize.outputs.testops_enabled == 'true'
-        run: node packages/paperclip-runner/scripts/runner-protocol-testops.mjs filter-catalog runner-protocol-eval-catalog.json runner-protocol-testops-selection/runner-protocol-testops-selection.json
+        run: node packages/orchestrator-runner/scripts/runner-protocol-testops.mjs filter-catalog runner-protocol-eval-catalog.json runner-protocol-testops-selection/runner-protocol-testops-selection.json
 
       - name: Enforce controlled limits against the selected catalog
         if: needs.authorize.outputs.accounting_mode == 'controlled'
@@ -413,7 +413,7 @@ jobs:
             echo 'Controlled selection supports native Codex and ACPX Claude only; select their rosters explicitly.' >&2; exit 1;
           }
           # Every selected profile needs a committed allocation. No evals code has run in this job yet.
-          jq -e --slurpfile defaults packages/paperclip-runner/scripts/controlled-evals/hosted-defaults.json \
+          jq -e --slurpfile defaults packages/orchestrator-runner/scripts/controlled-evals/hosted-defaults.json \
             '($defaults[0].allocations | map([.provider, (.acpxAgent // ""), .model])) as $allowed | all(.cells[]; [.provider, (.acpxAgent // ""), .model] as $profile | any($allowed[]; . == $profile))' \
             runner-protocol-eval-catalog.json >/dev/null || {
             echo 'Controlled selection includes a profile without a committed allocation in hosted-defaults.json.' >&2; exit 1;
@@ -487,40 +487,40 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Materialize the pinned OpenCode executable before packaging
-        run: node packages/paperclip-runner/scripts/materialize-opencode-binary.mjs
+        run: node packages/orchestrator-runner/scripts/materialize-opencode-binary.mjs
 
       - name: Materialize the pinned Grok executable when the target includes it
         run: |
-          if [ -f packages/paperclip-runner/scripts/provision-grok.mjs ]; then
-            sudo node packages/paperclip-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok
+          if [ -f packages/orchestrator-runner/scripts/provision-grok.mjs ]; then
+            sudo node packages/orchestrator-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok
           fi
 
       - name: Build runner CLI, daemon, and canonical attempt viewer
         run: |
           set -euo pipefail
-          pnpm --filter @paperclipai/paperclip-runner build:typescript
-          pnpm --filter @paperclipai/paperclip-runner build:runner-binaries
-          pnpm --filter @paperclipai/paperclip-runner build:issue-thread
+          pnpm --filter @cockpit-orchestrator/orchestrator-runner build:typescript
+          pnpm --filter @cockpit-orchestrator/orchestrator-runner build:runner-binaries
+          pnpm --filter @cockpit-orchestrator/orchestrator-runner build:issue-thread
           # Older target refs must fail before paid cells, not publish an empty viewer.
-          grep -q 'paperclip-eval-report' packages/paperclip-runner/dist-issue-thread/assets/*.js
-          grep -q 'evalbook-site' packages/paperclip-runner/dist-issue-thread/assets/*.css
+          grep -q 'paperclip-eval-report' packages/orchestrator-runner/dist-issue-thread/assets/*.js
+          grep -q 'evalbook-site' packages/orchestrator-runner/dist-issue-thread/assets/*.css
 
       - name: Package a portable provider runtime
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/runner-protocol-build/package" "$RUNNER_TEMP/runner-protocol-build/portable"
-          pnpm --dir packages/paperclip-runner pack \
+          pnpm --dir packages/orchestrator-runner pack \
             --pack-destination "$RUNNER_TEMP/runner-protocol-build/package"
           package="$(find "$RUNNER_TEMP/runner-protocol-build/package" -maxdepth 1 -type f -name '*.tgz' -print -quit)"
           test -f "$package"
-          pnpm --filter @paperclipai/paperclip-runner deploy --prod \
+          pnpm --filter @cockpit-orchestrator/orchestrator-runner deploy --prod \
             "$RUNNER_TEMP/runner-protocol-build/portable"
           cp "$package" "$RUNNER_TEMP/runner-protocol-build/paperclip-runner.tgz"
-          cp packages/paperclip-runner/runner/target/debug/paperclip-runnerd "$RUNNER_TEMP/runner-protocol-build/paperclip-runnerd"
-          cp -R packages/paperclip-runner/dist-issue-thread "$RUNNER_TEMP/runner-protocol-build/dist-issue-thread"
+          cp packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd "$RUNNER_TEMP/runner-protocol-build/orchestrator-runnerd"
+          cp -R packages/orchestrator-runner/dist-issue-thread "$RUNNER_TEMP/runner-protocol-build/dist-issue-thread"
           test -f "$RUNNER_TEMP/runner-protocol-build/portable/dist/cli/eval-session.js"
           test -d "$RUNNER_TEMP/runner-protocol-build/portable/node_modules/.pnpm"
-          test -x "$RUNNER_TEMP/runner-protocol-build/paperclip-runnerd"
+          test -x "$RUNNER_TEMP/runner-protocol-build/orchestrator-runnerd"
           tar --create --gzip --file runner-protocol-build.tar.gz -C "$RUNNER_TEMP/runner-protocol-build" .
           sha256sum runner-protocol-build.tar.gz > runner-protocol-build.tar.gz.sha256
 
@@ -539,7 +539,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: runner-protocol-viewer-${{ github.run_id }}-${{ github.run_attempt }}
-          path: packages/paperclip-runner/dist-issue-thread/
+          path: packages/orchestrator-runner/dist-issue-thread/
           retention-days: 30
           if-no-files-found: error
 
@@ -584,7 +584,7 @@ jobs:
           # The controller installs exactly the committed lockfile of the trusted revision.
           git diff --quiet HEAD -- pnpm-lock.yaml
           pnpm install --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/runner-controller-pnpm-store"
-          node packages/paperclip-runner/scripts/controlled-evals/build-runtime.mjs \
+          node packages/orchestrator-runner/scripts/controlled-evals/build-runtime.mjs \
             "$RUNNER_TEMP/runner-protocol-runtime" "$GITHUB_SHA" > "$RUNNER_TEMP/controller-runtime-receipt.json"
           echo "runtime_receipt_sha256=$(jq -r .receiptSha256 "$RUNNER_TEMP/controller-runtime-receipt.json")" >> "$GITHUB_OUTPUT"
 
@@ -689,7 +689,7 @@ jobs:
           RUNTIME_RECEIPT_SHA256: ${{ needs.build_controller.outputs.runtime_receipt_sha256 }}
         run: |
           set -euo pipefail
-          node packages/paperclip-runner/scripts/controlled-evals/verify-runtime.mjs "$RUNNER_TEMP/runner-protocol-runtime" "$GITHUB_SHA" "$RUNTIME_RECEIPT_SHA256"
+          node packages/orchestrator-runner/scripts/controlled-evals/verify-runtime.mjs "$RUNNER_TEMP/runner-protocol-runtime" "$GITHUB_SHA" "$RUNTIME_RECEIPT_SHA256"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           committed="$(sha256sum pnpm-lock.yaml | cut -d ' ' -f 1)"
           test "$(jq -r '.inputs["pnpm-lock.yaml"]' "$RUNNER_TEMP/runner-protocol-runtime/runtime.json")" = "$committed"
@@ -716,8 +716,8 @@ jobs:
           worker="/tmp/paperclip-runner-controlled-${GITHUB_RUN_ID}"
           python3 .paperclip-evals/evals/paperclip-runner/tools/prepare_controlled_campaign.py \
             --catalog runner-protocol-catalog/runner-protocol-eval-catalog.json \
-            --runnerd runner-protocol-build/extracted/paperclip-runnerd \
-            --worker-runnerd "$worker/runner/paperclip-runnerd" \
+            --runnerd runner-protocol-build/extracted/orchestrator-runnerd \
+            --worker-runnerd "$worker/runner/orchestrator-runnerd" \
             --github-run-id "$GITHUB_RUN_ID" --definitions-revision "$PAPERCLIP_PROTOCOL_EVALS_SHA" \
             --output "$RUNNER_TEMP/prepared-requests.json"
           control="$RUNNER_TEMP/runner-protocol-control"
@@ -826,7 +826,7 @@ jobs:
           sha256sum --check runner-protocol-build.tar.gz.sha256
           mkdir extracted
           tar --extract --gzip --file runner-protocol-build.tar.gz --directory extracted
-          test -x extracted/paperclip-runnerd
+          test -x extracted/orchestrator-runnerd
 
       - name: Download the trusted portable controller
         if: needs.authorize.outputs.accounting_mode == 'controlled'
@@ -839,7 +839,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p cell-output
-          node packages/paperclip-runner/scripts/stage-runner-provider-node.mjs \
+          node packages/orchestrator-runner/scripts/stage-runner-provider-node.mjs \
             "$RUNNER_TEMP/runner-protocol-provider-node" \
             "$GITHUB_WORKSPACE/runner-protocol-build/extracted/portable/dist/cli/acpx-runtime-sidecar.cjs" \
             cell-output/provider-node-receipt.json
@@ -852,7 +852,7 @@ jobs:
         run: |
           set -euo pipefail
           root="/tmp/paperclip-runner-controlled-${GITHUB_RUN_ID}"
-          node packages/paperclip-runner/scripts/controlled-evals/verify-runtime.mjs "$root/runtime" "$GITHUB_SHA" "$RUNTIME_RECEIPT_SHA256"
+          node packages/orchestrator-runner/scripts/controlled-evals/verify-runtime.mjs "$root/runtime" "$GITHUB_SHA" "$RUNTIME_RECEIPT_SHA256"
           cp -a runner-protocol-build/extracted "$root/runner"
 
       # Keep the host policy aligned with runner-full-stack-e2e.yml. This is
@@ -1001,13 +1001,13 @@ jobs:
           fi
           runner_cli=runner-protocol-build/extracted/portable/dist/cli/eval-session.js
           runner_package=runner-protocol-build/extracted/paperclip-runner.tgz
-          runnerd=runner-protocol-build/extracted/paperclip-runnerd
+          runnerd=runner-protocol-build/extracted/orchestrator-runnerd
           if [ "$ACCOUNTING_MODE" = controlled ]; then
             test -n "$BRAINTRUST_API_KEY"
             root="/tmp/paperclip-runner-controlled-${GITHUB_RUN_ID}"
             runner_cli="$root/runtime/controlled-evals/run.mjs"
             runner_package="$root/runner/paperclip-runner.tgz"
-            runnerd="$root/runner/paperclip-runnerd"
+            runnerd="$root/runner/orchestrator-runnerd"
           fi
           set +e
           python3 .paperclip-evals/evals/paperclip-runner/tools/run_live_roster.py run \
@@ -1173,7 +1173,7 @@ jobs:
           RUNTIME_RECEIPT_SHA256: ${{ needs.prepare_controller.outputs.runtime_receipt_sha256 }}
         run: |
           set -euo pipefail
-          node packages/paperclip-runner/scripts/controlled-evals/verify-runtime.mjs "$RUNNER_TEMP/runner-protocol-runtime" "$GITHUB_SHA" "$RUNTIME_RECEIPT_SHA256"
+          node packages/orchestrator-runner/scripts/controlled-evals/verify-runtime.mjs "$RUNNER_TEMP/runner-protocol-runtime" "$GITHUB_SHA" "$RUNTIME_RECEIPT_SHA256"
 
       - name: Obtain private archive credentials for transfer steps only
         if: needs.authorize.outputs.accounting_mode == 'controlled'
@@ -1249,7 +1249,7 @@ jobs:
           PAPERCLIP_PROTOCOL_EVALS_SHA: ${{ needs.authorize.outputs.evals_sha }}
           PAPERCLIP_PROTOCOL_EVAL_WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          node packages/paperclip-runner/scripts/runner-protocol-eval-campaign.mjs aggregate \
+          node packages/orchestrator-runner/scripts/runner-protocol-eval-campaign.mjs aggregate \
             --catalog runner-protocol-catalog/runner-protocol-eval-catalog.json \
             --downloads downloaded-runner-protocol-evals \
             --evals-root .paperclip-evals \
@@ -1280,7 +1280,7 @@ jobs:
       - name: Project safe run records for reporting
         if: needs.authorize.outputs.accounting_mode == 'legacy' || needs.authorize.outputs.testops_enabled == 'true'
         run: |
-          node packages/paperclip-runner/scripts/runner-protocol-eval-campaign.mjs sanitize \
+          node packages/orchestrator-runner/scripts/runner-protocol-eval-campaign.mjs sanitize \
             --runs-root runner-protocol-merged/runs \
             --output runner-protocol-merged/public-runs
 
@@ -1305,13 +1305,13 @@ jobs:
           mkdir -m 700 runner-protocol-testops-projection
           case "$ACCOUNTING_MODE" in
             controlled)
-              node packages/paperclip-runner/scripts/runner-protocol-testops.mjs export-runs \
+              node packages/orchestrator-runner/scripts/runner-protocol-testops.mjs export-runs \
                 runner-protocol-testops-selection/runner-protocol-testops-selection.json \
                 runner-protocol-merged/campaign.json runner-protocol-merged/public-runs \
                 runner-protocol-testops-projection/results
               ;;
             legacy)
-              node packages/paperclip-runner/scripts/runner-protocol-testops.mjs export \
+              node packages/orchestrator-runner/scripts/runner-protocol-testops.mjs export \
                 runner-protocol-testops-selection/runner-protocol-testops-selection.json \
                 runner-protocol-merged/public-report runner-protocol-testops-projection/results
               ;;
@@ -1337,15 +1337,15 @@ jobs:
         if: needs.authorize.outputs.accounting_mode == 'legacy'
         run: |
           pnpm install --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/runner-report-pnpm-store"
-          pnpm --filter @paperclipai/paperclip-runner exec playwright install --with-deps chromium
-          node packages/paperclip-runner/scripts/verify-runner-evalbook-viewer.mjs --report-root runner-protocol-merged/public-report --screenshots runner-protocol-merged/viewer-proof
-          node packages/paperclip-runner/scripts/verify-runner-evalbook-viewer.mjs --report-root runner-protocol-merged/report
+          pnpm --filter @cockpit-orchestrator/orchestrator-runner exec playwright install --with-deps chromium
+          node packages/orchestrator-runner/scripts/verify-runner-evalbook-viewer.mjs --report-root runner-protocol-merged/public-report --screenshots runner-protocol-merged/viewer-proof
+          node packages/orchestrator-runner/scripts/verify-runner-evalbook-viewer.mjs --report-root runner-protocol-merged/report
 
       - name: Enforce the static public allowlist
         if: needs.authorize.outputs.accounting_mode == 'legacy'
         id: public_report
         run: |
-          node --input-type=module -e 'import { validatePublicProtocolEvalReport } from "./packages/paperclip-runner/scripts/publish-runner-protocol-eval-history.mjs"; await validatePublicProtocolEvalReport("runner-protocol-merged/public-report", { viewerRoot: "runner-protocol-build/extracted/dist-issue-thread" });'
+          node --input-type=module -e 'import { validatePublicProtocolEvalReport } from "./packages/orchestrator-runner/scripts/publish-runner-protocol-eval-history.mjs"; await validatePublicProtocolEvalReport("runner-protocol-merged/public-report", { viewerRoot: "runner-protocol-build/extracted/dist-issue-thread" });'
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Add campaign result to the workflow summary
@@ -1427,7 +1427,7 @@ jobs:
         if: steps.projection.outcome != 'success'
         run: |
           mkdir -m 700 runner-protocol-testops-fallback
-          node packages/paperclip-runner/scripts/runner-protocol-testops.mjs export \
+          node packages/orchestrator-runner/scripts/runner-protocol-testops.mjs export \
             runner-protocol-testops-selection/runner-protocol-testops-selection.json \
             runner-protocol-testops-unavailable runner-protocol-testops-fallback/results
           echo "RUNNER_PROTOCOL_TESTOPS_RESULTS=runner-protocol-testops-fallback/results" >> "$GITHUB_ENV"
@@ -1446,7 +1446,7 @@ jobs:
       - name: Verify the persisted status and same-run case bindings
         env:
           ALLURE_TOKEN: ${{ secrets.ALLURE_TOKEN }}
-        run: node packages/paperclip-runner/scripts/runner-protocol-testops.mjs verify "${RUNNER_PROTOCOL_TESTOPS_RESULTS}-receipt.json"
+        run: node packages/orchestrator-runner/scripts/runner-protocol-testops.mjs verify "${RUNNER_PROTOCOL_TESTOPS_RESULTS}-receipt.json"
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
@@ -1509,4 +1509,4 @@ jobs:
           RUNNER_PROTOCOL_EVAL_HISTORY_S3_BUCKET: ${{ vars.RUNNER_PROTOCOL_EVAL_HISTORY_S3_BUCKET || vars.RUNNER_E2E_HISTORY_S3_BUCKET }}
           RUNNER_PROTOCOL_EVAL_HISTORY_PREFIX: ${{ vars.RUNNER_PROTOCOL_EVAL_HISTORY_PREFIX || 'runner-protocol-evals' }}
           RUNNER_PROTOCOL_EVAL_HISTORY_PUBLIC_BASE_URL: ${{ vars.RUNNER_PROTOCOL_EVAL_HISTORY_PUBLIC_BASE_URL || vars.RUNNER_E2E_HISTORY_PUBLIC_BASE_URL }}
-        run: node packages/paperclip-runner/scripts/publish-runner-protocol-eval-history.mjs
+        run: node packages/orchestrator-runner/scripts/publish-runner-protocol-eval-history.mjs

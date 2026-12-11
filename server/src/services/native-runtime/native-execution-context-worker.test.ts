@@ -2,10 +2,10 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { PaperclipPluginManifestV1 } from "@paperclipai/shared";
-import { createHostClientHandlers } from "@paperclipai/plugin-sdk";
+import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
+import { createHostClientHandlers } from "@cockpit-orchestrator/plugin-sdk";
 import { createPluginWorkerManager } from "../plugin-worker-manager.js";
-import type { NativeExecutionInput } from "../../vendor/paperclip-runner/index.js";
+import type { NativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 import { NativeExecutionContext } from "./native-execution-context.js";
 
 const execution = { binding: { companyId: "company", agentId: "agent", runId: "run" } } as NativeExecutionInput;

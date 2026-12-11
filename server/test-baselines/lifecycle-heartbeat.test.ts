@@ -14,7 +14,7 @@ import {
   statusDecisions,
   issueComments,
   issueThreadInteractions,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   startEmbeddedPostgresTestDatabase,
   getEmbeddedPostgresTestSupport,
@@ -24,11 +24,11 @@ import type {
   NativeExecutionInput,
   NativeSessionBackend,
   NativeSession,
-} from "@paperclipai/paperclip-runner";
+} from "@cockpit-orchestrator/orchestrator-runner";
 import {
   CONTROL_PLANE_CONFORMANCE_RESULT,
   CONTROL_PLANE_CONFORMANCE_TERMINAL,
-} from "../src/vendor/paperclip-runner/testing.js";
+} from "../src/vendor/orchestrator-runner/testing.js";
 import { observe } from "../../tests/lifecycle-baseline/observe.js";
 import { PaperclipRunnerToolAuthority } from "../src/services/native-runtime/paperclip-runner-tool-authority.js";
 import { issueThreadInteractionService } from "../src/services/issue-thread-interactions.js";

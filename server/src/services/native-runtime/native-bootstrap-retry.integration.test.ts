@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { and, eq, sql } from "drizzle-orm";
 import { expect, it } from "vitest";
 import { agents, completionContracts, heartbeatRunEvents, heartbeatRuns, issues, nativeRunFinalizations,
-  nativeRunnerCheckpoints, nativeRunResults } from "@paperclipai/db";
-import { DurablePrpControlPlane, parseNativeExecutionInput } from "../../vendor/paperclip-runner/index.js";
+  nativeRunnerCheckpoints, nativeRunResults } from "@cockpit-orchestrator/db";
+import { DurablePrpControlPlane, parseNativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 import { describeEmbeddedPostgres, nativeRestartFixture } from "../../__tests__/helpers/native-restart.js";
 import { admitUnclaimedNativeBootstrapRetry } from "./native-bootstrap-retry.js";
 import { buildNativeCompletionContract } from "./completion-contracts.js";

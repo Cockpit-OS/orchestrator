@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import { legacyControllerBootId, legacyControllerClaim } from "../legacy-controller-lease.js";
 import { legacySourceProcessSettled, recordLegacyProcessSettlement, type LegacyProcessSettlementSource } from "./legacy-process-settlement.js";
 const { pendingCleanup } = vi.hoisted(() => ({ pendingCleanup: vi.fn() }));

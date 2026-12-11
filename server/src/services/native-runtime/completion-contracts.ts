@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 
-import type { Db } from "@paperclipai/db";
-import { completionContracts } from "@paperclipai/db";
-import type { NativeCompletionSource, StrictCompletionContractInput } from "../../vendor/paperclip-runner/index.js";
+import type { Db } from "@cockpit-orchestrator/db";
+import { completionContracts } from "@cockpit-orchestrator/db";
+import type { NativeCompletionSource, StrictCompletionContractInput } from "../../vendor/orchestrator-runner/index.js";
 
 import { nativeSha256 } from "./canonical.js";
 import { isConversation, type ConversationIdentity } from "../agent-conversations.js";

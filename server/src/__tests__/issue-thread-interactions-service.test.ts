@@ -29,7 +29,7 @@ import {
   workspaceOperations,
   toolApplications,
   toolConnections,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,
@@ -41,7 +41,7 @@ import {
   type IssueThreadInteractionPayload,
   type RequestCheckboxConfirmationPayload,
   type RequestItemVerdictsPayload,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import { instanceSettingsService } from "../services/instance-settings.js";
 import { issueService } from "../services/issues.js";
 import { issueThreadInteractionService } from "../services/issue-thread-interactions.js";

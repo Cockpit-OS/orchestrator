@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { basename, join, posix } from "node:path";
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { agentTaskSessions, companySkillRepositorySnapshots, companySkillVersions, environmentLeases,
-  heartbeatRuns, issues, nativeHarnessBackups, nativeRunnerCheckpoints, nativeRunFinalizations, type Db } from "@paperclipai/db";
+  heartbeatRuns, issues, nativeHarnessBackups, nativeRunnerCheckpoints, nativeRunFinalizations, type Db } from "@cockpit-orchestrator/db";
 import type { StorageService } from "../../storage/types.js";
 import { resolvePaperclipInstanceRoot } from "../../home-paths.js";
 import { adapterExecutionControls } from "../adapter-execution-control.js";
@@ -17,7 +17,7 @@ import { skillPackageManifest } from "../skill-package-files.js";
 import { assertSkillSnapshotPath, skillFileBytes } from "../skill-snapshot.js";
 import { REPOSITORY_CONTENT_DIR, repositorySkillProjection } from "../skill-repository-package.js";
 import { captureLegacyDurablePrpCheckpoint, inspectDurablePrpCheckpointHeader, parseNativeExecutionInput,
-  type DurableRecoveryIdentity } from "../../vendor/paperclip-runner/index.js";
+  type DurableRecoveryIdentity } from "../../vendor/orchestrator-runner/index.js";
 import { nativeSha256 } from "./canonical.js";
 import { readRuntimeSkillPreservation } from "./runtime-skill-preservation-reference.js";
 import { findNativeSessionResumeRun } from "./native-session-resume.js";

@@ -1,9 +1,9 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DurablePrpControlPlane, type DurablePrpCheckpoint } from "../../vendor/paperclip-runner/index.js";
+import { DurablePrpControlPlane, type DurablePrpCheckpoint } from "../../vendor/orchestrator-runner/index.js";
 import { createLocalEncryptedCipher } from "../../secrets/local-encrypted-provider.js";
 import { buildNativeExecutionInput } from "./native-execution-input.js";
 import { nativeToolContractFingerprintForTarget } from "./native-session-resume.js";

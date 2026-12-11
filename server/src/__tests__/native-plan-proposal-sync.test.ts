@@ -14,7 +14,7 @@ import {
   issueDocuments,
   issueThreadInteractions,
   issues,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { synchronizeCompletedProviderPlan } from "../services/native-runtime/native-session-executor.js";
 import { documentService } from "../services/documents.js";
 import {

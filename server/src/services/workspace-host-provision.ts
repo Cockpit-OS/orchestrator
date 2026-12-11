@@ -1,5 +1,5 @@
-import { projectWorkspaces, type Db } from "@paperclipai/db";
-import type { TaskWorkspaceIntent } from "@paperclipai/shared";
+import { projectWorkspaces, type Db } from "@cockpit-orchestrator/db";
+import type { TaskWorkspaceIntent } from "@cockpit-orchestrator/shared";
 import { and, eq } from "drizzle-orm";
 
 import { resolveProjectDefaultWorkspaceId } from "./project-default-workspace.js";

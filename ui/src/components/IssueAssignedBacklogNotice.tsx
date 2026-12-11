@@ -1,5 +1,5 @@
 import { Flag } from "lucide-react";
-import type { Agent } from "@paperclipai/shared";
+import type { Agent } from "@cockpit-orchestrator/shared";
 import { Button } from "@/components/ui/button";
 
 interface IssueAssignedBacklogNoticeProps {

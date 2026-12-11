@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sanitizeAssetNamespace } from "@paperclipai/shared";
+import { sanitizeAssetNamespace } from "@cockpit-orchestrator/shared";
 import { ApiError } from "@/api/client";
 import { queryKeys } from "../lib/queryKeys";
 import { markCachedSession } from "../lib/cached-session";

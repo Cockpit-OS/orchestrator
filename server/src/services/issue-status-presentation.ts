@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { issues, type Db } from "@paperclipai/db";
-import type { IssueBlockerAttention } from "@paperclipai/shared";
+import { issues, type Db } from "@cockpit-orchestrator/db";
+import type { IssueBlockerAttention } from "@cockpit-orchestrator/shared";
 import { issueService } from "./issues.js";
 
 /**

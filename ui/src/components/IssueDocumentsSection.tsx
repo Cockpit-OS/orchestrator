@@ -9,8 +9,8 @@ import type {
   FeedbackVoteValue,
   Issue,
   IssueDocument,
-} from "@paperclipai/shared";
-import { isArtifactReviewDocumentKey, isSystemIssueDocumentKey } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
+import { isArtifactReviewDocumentKey, isSystemIssueDocumentKey } from "@cockpit-orchestrator/shared";
 import { useLocation } from "@/lib/router";
 import { ApiError } from "../api/client";
 import { issuesApi } from "../api/issues";

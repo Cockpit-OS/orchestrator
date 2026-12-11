@@ -56,7 +56,7 @@ import {
   issueAttachments,
   assets,
   toolConnections,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { startEmbeddedPostgresTestDatabase } from "../helpers/embedded-postgres.js";
 import {
   chatChannelService,

@@ -1,5 +1,5 @@
-import type { Db } from "@paperclipai/db";
-import { chatEndpoints, toolConnections } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
+import { chatEndpoints, toolConnections } from "@cockpit-orchestrator/db";
 import { and, eq } from "drizzle-orm";
 import type { chatCredentialMutationLease } from "../../chat-credential-mutation-lease.js";
 import type { createChatCredentials } from "../credentials.js";

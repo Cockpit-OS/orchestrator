@@ -1,7 +1,7 @@
 import { and, eq, inArray, notInArray } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
-import { agents, companyMemberships, principalPermissionGrants } from "@paperclipai/db";
-import type { PermissionKey, PrincipalType } from "@paperclipai/shared";
+import type { Db } from "@cockpit-orchestrator/db";
+import { agents, companyMemberships, principalPermissionGrants } from "@cockpit-orchestrator/db";
+import type { PermissionKey, PrincipalType } from "@cockpit-orchestrator/shared";
 import { grantsForHumanRole, normalizeHumanRole } from "./company-member-roles.js";
 
 type GrantInput = {

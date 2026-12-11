@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { environmentLeases, type Db } from "@paperclipai/db";
+import { environmentLeases, type Db } from "@cockpit-orchestrator/db";
 import { retiredReusableLeasePredecessors } from "./environment-lease-handoff.js";
 
 type Lease = typeof environmentLeases.$inferSelect;

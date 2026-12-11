@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chmod, lstat, mkdir, mkdtemp, readFile, readlink, readdir, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
-import { ADAPTER_AUTH_MISSING_CHECK_CODE } from "@paperclipai/shared";
+import { ADAPTER_AUTH_MISSING_CHECK_CODE } from "@cockpit-orchestrator/shared";
 import * as localCredentialFile from "../local-ai-credential-file.js";
-import * as codexCredentials from "@paperclipai/adapter-codex-local/server";
-const { prepareIsolatedCodexHome } = await import(new URL("../../../../packages/paperclip-runner/src/drivers/runtime-context-materializer.ts", import.meta.url).href);
+import * as codexCredentials from "@cockpit-orchestrator/adapter-codex-local/server";
+const { prepareIsolatedCodexHome } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/runtime-context-materializer.ts", import.meta.url).href);
 const { execute, nativeProbe, selectedRunner, selectedRemoteRunner, sshExecute, sshRunner, nativeArtifacts, remoteLauncher, registerPrp, ingressConnect } = vi.hoisted(() => ({ execute: vi.fn(), nativeProbe: vi.fn(), selectedRunner: vi.fn(), selectedRemoteRunner: vi.fn(), sshExecute: vi.fn(), sshRunner: vi.fn(), nativeArtifacts: vi.fn(), remoteLauncher: vi.fn(), registerPrp: vi.fn(), ingressConnect: vi.fn() }));
 const nativeProbeRuntimeDirectories = vi.hoisted(() => [] as string[]);
 vi.mock("node:fs/promises", async original => {
@@ -16,12 +16,12 @@ vi.mock("node:fs/promises", async original => {
     return directory;
   } };
 });
-vi.mock("@paperclipai/adapter-utils/execution-target", () => ({ runAdapterExecutionTargetShellCommand: execute }));
+vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", () => ({ runAdapterExecutionTargetShellCommand: execute }));
 vi.mock("./native-ssh-command-runner.js", () => ({ createNativeSshCommandRunner: sshRunner }));
 vi.mock("../../realtime/runner-prp-ws.js", () => ({ registerRunnerPrpAuthority: registerPrp }));
 vi.mock("../../realtime/runner-prp-outbound.js", () => ({ connectRunnerPrpIngress: ingressConnect }));
 vi.mock("./native-codex-runner.js", () => ({ resolvePaperclipRunnerBinary: selectedRunner, resolveRemotePaperclipRunnerBinary: selectedRemoteRunner }));
-vi.mock("../../vendor/paperclip-runner/index.js", async original => ({ ...await original<typeof import("../../vendor/paperclip-runner/index.js")>(), probeNativeRunnerEnvironment: nativeProbe }));
+vi.mock("../../vendor/orchestrator-runner/index.js", async original => ({ ...await original<typeof import("../../vendor/orchestrator-runner/index.js")>(), probeNativeRunnerEnvironment: nativeProbe }));
 vi.mock("./native-session-executor.js", async original => ({ ...await original<typeof import("./native-session-executor.js")>(), createRemoteNativeArtifactPreparation: nativeArtifacts, createRemoteRunnerProcessLauncher: remoteLauncher }));
 import { testNativeRunnerAuthentication } from "./setup-readiness.js";
 const context = {
@@ -41,8 +41,8 @@ describe("Codex selected native account verification", () => {
     vi.stubEnv("PAPERCLIP_RUNNER_CA_BUNDLE_PATH", "");
     vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_CODEX_PATH", "");
     vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_CODEX_NPM_SPEC", "");
-    selectedRunner.mockReset().mockReturnValue("/fixture/bin/paperclip-runnerd");
-    selectedRemoteRunner.mockReset().mockResolvedValue("/fixture/bin/paperclip-runnerd");
+    selectedRunner.mockReset().mockReturnValue("/fixture/bin/orchestrator-runnerd");
+    selectedRemoteRunner.mockReset().mockResolvedValue("/fixture/bin/orchestrator-runnerd");
     vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH", "");
     vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_BINARY_PATH", "");
   });
@@ -59,7 +59,7 @@ describe("Codex selected native account verification", () => {
     expect(result.status).toBe("pass");
     const input = nativeProbe.mock.calls[0][0];
     expect(input).toMatchObject({ provider, model, timeoutMs: 45_000, environment: { [key]: "bound-account" } });
-    expect(input.transportOptions.runnerBinary).toBe("/fixture/bin/paperclip-runnerd");
+    expect(input.transportOptions.runnerBinary).toBe("/fixture/bin/orchestrator-runnerd");
     expect(input.transportOptions.externallySandboxed).toBe(false);
     expect(selectedRunner).toHaveBeenCalledOnce();
     expect(input.environment.ANTHROPIC_API_KEY).toBeUndefined();
@@ -331,7 +331,7 @@ describe("Codex selected native account verification", () => {
     } finally { await rm(home, { recursive: true, force: true }); }
   });
   it.each(["linux-arm64", "linux-x64"])("uses task staging and the selected %s SSH daemon without a provider pack", async target => {
-    const selectedBinary = `/fixture/bin/${target}/paperclip-runnerd`;
+    const selectedBinary = `/fixture/bin/${target}/orchestrator-runnerd`;
     selectedRemoteRunner.mockResolvedValue(selectedBinary);
     let released = false;
     registerPrp.mockResolvedValue({ release: async () => { released = true; } });
@@ -488,7 +488,7 @@ describe("Codex selected native account verification", () => {
   it.each(["arm64", "x64"].flatMap(controllerArch => ["arm64", "x64"].flatMap(targetArch => [false, true].map(explicit => ({ controllerArch, targetArch, explicit })))))
   ("uses target $targetArch artifacts and controller PRP from Mac $controllerArch for sandbox setup (override=$explicit)", async ({ controllerArch, targetArch, explicit }) => {
     vi.stubGlobal("process", { ...process, platform: "darwin", arch: controllerArch });
-    const selectedBinary = `/controller/artifacts/linux-${targetArch}/paperclip-runnerd`;
+    const selectedBinary = `/controller/artifacts/linux-${targetArch}/orchestrator-runnerd`;
     selectedRemoteRunner.mockResolvedValue(selectedBinary);
     if (explicit) vi.stubEnv("PAPERCLIP_RUNNER_REMOTE_BINARY_PATH", selectedBinary);
     nativeProbe.mockImplementation(async input => {

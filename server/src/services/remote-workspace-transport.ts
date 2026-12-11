@@ -3,14 +3,14 @@ import { createReadStream } from "node:fs";
 import { mkdtemp, realpath, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AdapterExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
-import type { RemoteWorkspaceSource } from "@paperclipai/shared";
+import type { AdapterExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
+import type { RemoteWorkspaceSource } from "@cockpit-orchestrator/shared";
 import { captureRemoteWorkspaceDirectory, remoteWorkspaceArchiveScript, remoteWorkspaceCaptureFailureMessage, remoteWorkspaceFailureDetail } from "./remote-workspace-snapshot-archive.js";
 import { readWorkspaceInventory, readonlyWorkspaceInventoryScript } from "./remote-workspace-readonly-inventory.js";
 import { removeTaskDirectoryTree } from "./isolated-task-directory-snapshot.js";
 import type { GitRemoteAuthProvider } from "./git-credentials.js";
-import { classifyWorkspaceRestoreFailure } from "@paperclipai/adapter-utils/workspace-restore-merge";
-import { MAX_SANDBOX_SYNC_TIMEOUT_MS, type SandboxSyncOperation } from "@paperclipai/adapter-utils/sandbox-managed-runtime";
+import { classifyWorkspaceRestoreFailure } from "@cockpit-orchestrator/adapter-utils/workspace-restore-merge";
+import { MAX_SANDBOX_SYNC_TIMEOUT_MS, type SandboxSyncOperation } from "@cockpit-orchestrator/adapter-utils/sandbox-managed-runtime";
 import { WORKSPACE_ARCHIVE_IO_BUFFER_BYTES } from "./remote-workspace-archive-io.js";
 
 export type RemoteWorkspaceTarget = Extract<AdapterExecutionTarget, { transport: "sandbox" }>;

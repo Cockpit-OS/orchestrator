@@ -1,4 +1,4 @@
-import { STORAGE_PROVIDERS, type PaperclipConfig, type StorageProvider } from "@paperclipai/shared";
+import { STORAGE_PROVIDERS, type PaperclipConfig, type StorageProvider } from "@cockpit-orchestrator/shared";
 import { readConfigFile } from "../config-file.js";
 import { resolveDefaultStorageDir, resolveHomeAwarePath } from "../home-paths.js";
 

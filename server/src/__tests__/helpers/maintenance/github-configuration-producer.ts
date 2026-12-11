@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { toolApplications, toolConnections, connectionGrants, type Db } from '@paperclipai/db';
+import { toolApplications, toolConnections, connectionGrants, type Db } from '@cockpit-orchestrator/db';
 import { writeConnectionCredential } from '../../../services/connection-credentials.js';
 import { secretService } from '../../../services/secrets.js';
 import { createOAuthCredentialStore } from '../../../services/tool-access/oauth/credential-store.js';

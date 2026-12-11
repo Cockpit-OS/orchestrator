@@ -13,8 +13,8 @@ import {
   environmentCustomImageTemplates,
   environments,
   plugins,
-} from "@paperclipai/db";
-import type { PaperclipPluginManifestV1 } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/db";
+import type { PaperclipPluginManifestV1 } from "@cockpit-orchestrator/shared";
 import type { PluginWorkerManager } from "../services/plugin-worker-manager.js";
 import {
   environmentCustomImageService,

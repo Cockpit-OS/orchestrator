@@ -1,6 +1,6 @@
 import { nativeResponsePresentationWork } from "./native-response-presentation-work.js";
 import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external-test-database.js";
-import { plugins } from "@paperclipai/db";
+import { plugins } from "@cockpit-orchestrator/db";
 import { readTaskPanelActivations } from "../plugin-task-panels.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, asc, eq, sql } from "drizzle-orm";
@@ -8,8 +8,8 @@ import { createHash, generateKeyPairSync, randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { renderPaperclipWakePrompt } from "@paperclipai/adapter-utils/server-utils";
-import { ONBOARDING_FIRST_TASK_ORIGIN_KIND } from "@paperclipai/shared";
+import { renderPaperclipWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { ONBOARDING_FIRST_TASK_ORIGIN_KIND } from "@cockpit-orchestrator/shared";
 import { readCompletedAssistantMessageCandidate, resolveHeartbeatRunResponse, selectHeartbeatRunFinalAgentMessage } from "../heartbeat-run-summary.js";
 import {
   activityLog,
@@ -34,7 +34,7 @@ import {
   statusDecisionEffects,
   statusDecisions,
   workAssessments,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   executeNativeSession,
   parseNativeExecutionInput,
@@ -42,13 +42,13 @@ import {
   type PrpEvent,
   type PrpStructuredRunResult,
   type PrpTerminalState,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import {
   CONTROL_PLANE_CONFORMANCE_RESULT,
   CONTROL_PLANE_CONFORMANCE_TERMINAL,
   CONTROL_PLANE_CONFORMANCE_OPEN,
   runControlPlanePortConformance,
-} from "../../vendor/paperclip-runner/testing.js";
+} from "../../vendor/orchestrator-runner/testing.js";
 import { startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
 import { startRecoveryPostgres } from "../../__tests__/helpers/recovery-postgres.js";
 import { PaperclipControlPlanePort } from "./paperclip-control-plane-port.js";

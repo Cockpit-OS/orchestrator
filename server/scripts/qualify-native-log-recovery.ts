@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { eq, sql } from "drizzle-orm";
-import { createDb, heartbeatRuns } from "@paperclipai/db";
+import { createDb, heartbeatRuns } from "@cockpit-orchestrator/db";
 import {
   S3Client,
   CreateBucketCommand,
@@ -19,7 +19,7 @@ import {
 import {
   DurablePrpControlPlane,
   decodeDurablePrpCheckpoint,
-} from "../src/vendor/paperclip-runner/index.js";
+} from "../src/vendor/orchestrator-runner/index.js";
 import { createS3StorageProvider } from "../src/storage/s3-provider.js";
 import { createObjectRunLogStore } from "../src/services/object-run-log-store.js";
 import { createObjectByteJournal } from "../src/services/object-byte-journal.js";
@@ -293,7 +293,7 @@ if (childMode) {
     const homeA = path.join(root, "web-a"),
       a = await controller(homeA);
     const runner = spawn(
-      path.resolve("packages/paperclip-runner/runner/target/debug/examples/recovery-fixture"),
+      path.resolve("packages/orchestrator-runner/runner/target/debug/examples/recovery-fixture"),
       [
         "--fixture-script",
         scriptFile,

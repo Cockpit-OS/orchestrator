@@ -16,11 +16,11 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import {
   type BillingType,
   type CostStatus,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import {
   agents,
   agentConfigRevisions,
@@ -30,7 +30,7 @@ import {
   heartbeatRuns,
   workspaceRestoreFailureCodesSql,
   issues,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { notFound } from "../../errors.js";
 import { logger } from "../../middleware/logger.js";
 import { getServerAdapter } from "../../adapters/index.js";
@@ -53,9 +53,9 @@ import {
   hasSessionCompactionThresholds,
   resolveSessionCompactionPolicy,
   type SessionCompactionPolicy,
-} from "@paperclipai/adapter-utils";
-import { isUuidLike } from "@paperclipai/shared";
-import { HEARTBEAT_RUN_LIST_DEFAULT_LIMIT, HEARTBEAT_RUN_LIST_MAX_LIMIT } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/adapter-utils";
+import { isUuidLike } from "@cockpit-orchestrator/shared";
+import { HEARTBEAT_RUN_LIST_DEFAULT_LIMIT, HEARTBEAT_RUN_LIST_MAX_LIMIT } from "@cockpit-orchestrator/shared";
 import { isUnsafeSessionWorkspaceCwd } from "../session-workspace-cwd.js";
 
 export const EXECUTION_REVIEW_PARTICIPANT_RECOVERY_WAKE_REASON =

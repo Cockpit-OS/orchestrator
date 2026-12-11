@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Agent, Project } from "@paperclipai/shared";
+import type { Agent, Project } from "@cockpit-orchestrator/shared";
 import {
   buildPortableAgentSlugMap,
   buildPortableProjectSlugMap,

@@ -1,6 +1,6 @@
-import { caseHandoffs, type Db } from "@paperclipai/db";
+import { caseHandoffs, type Db } from "@cockpit-orchestrator/db";
 import { and, eq } from "drizzle-orm";
-import type { PrpStructuredRunResult } from "../../vendor/paperclip-runner/index.js";
+import type { PrpStructuredRunResult } from "../../vendor/orchestrator-runner/index.js";
 import { pendingCaseHandoffForRun } from "../heartbeat/case-handoff-lifecycle.js";
 
 /** Server-issued semantic yield. The provider does not need a second finish call. */

@@ -7,10 +7,10 @@ import express from "express";
 import request from "supertest";
 import { and, eq } from "drizzle-orm";
 import { agents, agentTaskSessions, agentWakeupRequests, authUsers, companies, companyMemberships, companySecretVersions, createDb, heartbeatRuns,
-  issues, issueWorkProducts, nativeRunResults } from "@paperclipai/db";
+  issues, issueWorkProducts, nativeRunResults } from "@cockpit-orchestrator/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { NativeExecutionInput, NativeSession, NativeSessionBackend, PrpEvent } from "../../vendor/paperclip-runner/index.js";
-import { CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../../vendor/paperclip-runner/testing.js";
+import type { NativeExecutionInput, NativeSession, NativeSessionBackend, PrpEvent } from "../../vendor/orchestrator-runner/index.js";
+import { CONTROL_PLANE_CONFORMANCE_RESULT, CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../../vendor/orchestrator-runner/testing.js";
 import { nativeRestartFixture } from "../../__tests__/helpers/native-restart-fixture.js";
 import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external-test-database.js";
 import { getRecoveryPostgresSupport } from "../../__tests__/helpers/recovery-postgres-fixture.js";

@@ -1,1 +1,1 @@
-export { parseStdoutLine } from "@paperclipai/hermes-paperclip-adapter/gateway/ui";
+export { parseStdoutLine } from "@cockpit-orchestrator/hermes-orchestrator-adapter/gateway/ui";

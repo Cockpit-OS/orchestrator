@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { request } from "node:http";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import express from "express";
-import { DurablePrpControlPlane } from "../vendor/paperclip-runner/index.js";
+import { DurablePrpControlPlane } from "../vendor/orchestrator-runner/index.js";
 import { registerRunnerPrpAuthority, runnerPrpWebSocketInternals } from "../realtime/runner-prp-ws.js";
 import { LocalRuntimeApiListenerClosedError, resolveLocalRuntimeApiUrl } from "../runtime-api.js";
 import { createPaperclipHttpServer } from "./server.js";

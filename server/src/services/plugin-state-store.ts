@@ -1,11 +1,11 @@
 import { and, eq, isNull } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
-import { plugins, pluginState } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
+import { plugins, pluginState } from "@cockpit-orchestrator/db";
 import type {
   PluginStateScopeKind,
   SetPluginState,
   ListPluginState,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import { notFound } from "../errors.js";
 
 // ---------------------------------------------------------------------------

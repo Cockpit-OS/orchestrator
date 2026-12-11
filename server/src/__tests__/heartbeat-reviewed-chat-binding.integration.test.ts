@@ -24,8 +24,8 @@ import {
   nativeRunResults,
   statusDecisionEffects,
   workAssessments,
-} from "@paperclipai/db";
-import { renderPaperclipWakePrompt } from "@paperclipai/adapter-utils/server-utils";
+} from "@cockpit-orchestrator/db";
+import { renderPaperclipWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import {
   attestReviewedExternalChatRun,

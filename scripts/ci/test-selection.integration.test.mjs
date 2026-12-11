@@ -122,8 +122,8 @@ function fixturePlan() {
     general_tests: { run: true, matrix: { include: entries }, selected: 2, total: 2 },
     verify_serialized_server: { run: false, matrix: { include: [{ task: "ci:serialized" }] } },
   } };
-  const owners = { "general-workspaces-a": { "@paperclipai/ui": files } };
-  const graphs = [{ project: "@paperclipai/ui", inventory: files, selected: [files[1]] }];
+  const owners = { "general-workspaces-a": { "@cockpit-orchestrator/ui": files } };
+  const graphs = [{ project: "@cockpit-orchestrator/ui", inventory: files, selected: [files[1]] }];
   return { files, ...refineTestPlan({ plan, head, owners, graphs }) };
 }
 
@@ -144,13 +144,13 @@ test("runner consumes the exact manifest, and rejects stale, missing, or mismatc
   assert.deepEqual(JSON.parse(result.stdout).selection, manifest.lanes["general-workspaces-a"].shards[0]);
   assert.notEqual(run({ ...manifest, head: "0".repeat(40) }).status, 0);
   assert.notEqual(run(manifest, "bad-hash").status, 0);
-  assert.throws(() => selectedShard(manifest, { mode: "general", group: "general-workspaces-a", shardCount: 2 }, ["@paperclipai/ui"]));
-  assert.throws(() => selectedShard(manifest, { mode: "general", group: "general-workspaces-a", shardCount: 1 }, ["@paperclipai/server"]));
+  assert.throws(() => selectedShard(manifest, { mode: "general", group: "general-workspaces-a", shardCount: 2 }, ["@cockpit-orchestrator/ui"]));
+  assert.throws(() => selectedShard(manifest, { mode: "general", group: "general-workspaces-a", shardCount: 1 }, ["@cockpit-orchestrator/server"]));
   const duplicate = structuredClone(manifest);
   duplicate.lanes["general-workspaces-a"].shards.push(duplicate.lanes["general-workspaces-a"].shards[0]);
   assert.throws(() => validateSelection(duplicate), /assigned twice/);
   const wrongLane = { version: 1, head, lanes: { "general-server-without-chat": {
-    shards: [{ "@paperclipai/server": ["server/src/__tests__/issues-service.test.ts"] }],
+    shards: [{ "@cockpit-orchestrator/server": ["server/src/__tests__/issues-service.test.ts"] }],
   } } };
   writeFileSync(file, JSON.stringify(wrongLane));
   const misplaced = spawnSync(process.execPath, ["scripts/run-vitest-stable.mjs", "--mode", "general", "--group", "general-server-without-chat", "--shard-index", "0", "--shard-count", "1", "--dry-run"], {

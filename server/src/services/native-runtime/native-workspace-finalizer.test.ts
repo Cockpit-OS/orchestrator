@@ -34,7 +34,7 @@ import {
   workspaceOperations,
   workAssessments,
   statusDecisions,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
 import { resumeNativeWorkspaceFinalization } from "./native-workspace-finalizer.js";
 import { reconcileNativeFinalizations } from "./native-finalization-reconciler.js";

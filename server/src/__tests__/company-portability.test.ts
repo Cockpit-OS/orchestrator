@@ -5,8 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CompanyPortabilityFileEntry } from "@paperclipai/shared";
-import { runnerApiResponseReservations } from "@paperclipai/db";
+import type { CompanyPortabilityFileEntry } from "@cockpit-orchestrator/shared";
+import { runnerApiResponseReservations } from "@cockpit-orchestrator/db";
 
 const runnerTarget = vi.hoisted(() => ({ driver: "local", platform: "linux", architecture: "x64" }));
 
@@ -435,7 +435,7 @@ describe("company portability", () => {
         ],
         metadata: {
           sourceKind: "github",
-          owner: "paperclipai",
+          owner: "cockpit-orchestrator",
           repo: "paperclip",
           ref: "0123456789abcdef0123456789abcdef01234567",
           trackingRef: "master",
@@ -568,7 +568,7 @@ describe("company portability", () => {
       parseGitHubSourceUrl("https://github.com/paperclipai/companies?ref=feature%2Fdemo&path=gstack"),
     ).toEqual({
       hostname: "github.com",
-      owner: "paperclipai",
+      owner: "cockpit-orchestrator",
       repo: "companies",
       ref: "feature/demo",
       basePath: "gstack",
@@ -583,7 +583,7 @@ describe("company portability", () => {
       ),
     ).toEqual({
       hostname: "github.com",
-      owner: "paperclipai",
+      owner: "cockpit-orchestrator",
       repo: "companies",
       ref: "abc123",
       basePath: "gstack",
@@ -973,12 +973,12 @@ describe("company portability", () => {
       metadata: {
         sourceKind: "catalog",
         skillKey: catalogKey,
-        catalogId: "paperclipai:bundled:software-development:review",
+        catalogId: "cockpit-orchestrator:bundled:software-development:review",
         catalogKey,
         catalogKind: "bundled",
         catalogCategory: "software-development",
         catalogPath: "catalog/bundled/software-development/review",
-        packageName: "@paperclipai/skills-catalog",
+        packageName: "@cockpit-orchestrator/skills-catalog",
         packageVersion: "0.3.1",
         originHash,
         originVersion: "0.3.1",
@@ -1020,11 +1020,11 @@ describe("company portability", () => {
     expect(skillMarkdown).toContain("paperclip:");
     expect(skillMarkdown).toContain("catalog:");
     expect(skillMarkdown).toContain(`sourceRef: "${originHash}"`);
-    expect(skillMarkdown).toContain('catalogId: "paperclipai:bundled:software-development:review"');
+    expect(skillMarkdown).toContain('catalogId: "cockpit-orchestrator:bundled:software-development:review"');
     expect(skillMarkdown).toContain(`catalogKey: "${catalogKey}"`);
     expect(skillMarkdown).toContain('catalogKind: "bundled"');
     expect(skillMarkdown).toContain('catalogPath: "catalog/bundled/software-development/review"');
-    expect(skillMarkdown).toContain('packageName: "@paperclipai/skills-catalog"');
+    expect(skillMarkdown).toContain('packageName: "@cockpit-orchestrator/skills-catalog"');
     expect(skillMarkdown).toContain('packageVersion: "0.3.1"');
     expect(skillMarkdown).toContain('installedHash: "sha256:installed"');
     expect(skillMarkdown).toContain('auditVerdict: "warning"');
@@ -1037,11 +1037,11 @@ describe("company portability", () => {
         sourceKind: "catalog",
         skillKey: catalogKey,
         originHash,
-        catalogId: "paperclipai:bundled:software-development:review",
+        catalogId: "cockpit-orchestrator:bundled:software-development:review",
         catalogKey,
         catalogKind: "bundled",
         catalogPath: "catalog/bundled/software-development/review",
-        packageName: "@paperclipai/skills-catalog",
+        packageName: "@cockpit-orchestrator/skills-catalog",
         packageVersion: "0.3.1",
         installedHash: "sha256:installed",
         auditCodes: ["local_modifications"],
@@ -1204,7 +1204,7 @@ describe("company portability", () => {
         fileInventory: [{ path: "SKILL.md", kind: "skill" }],
         metadata: {
           sourceKind: "paperclip_bundled",
-          owner: "paperclipai",
+          owner: "cockpit-orchestrator",
           repo: "paperclip",
           ref: "0123456789abcdef0123456789abcdef01234567",
           trackingRef: "master",

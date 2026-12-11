@@ -2,15 +2,15 @@ import { constants } from "node:fs";
 import { lstat, mkdir, mkdtemp, open, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
-import { CODEX_CHATGPT_MODEL_REJECTION_RE, codexChatGptRetirementHint } from "@paperclipai/adapter-codex-local";
-import { copyBackCodexAuth } from "@paperclipai/adapter-codex-local/server";
-import type { AdapterEnvironmentTestContext, AdapterEnvironmentTestResult } from "@paperclipai/adapter-utils";
-import { ADAPTER_AUTH_MISSING_CHECK_CODE } from "@paperclipai/shared";
-import { NativeEnvironmentProbeCleanupError, probeNativeRunnerEnvironment, resolveSourceCodexHome } from "../../vendor/paperclip-runner/index.js";
+import { CODEX_CHATGPT_MODEL_REJECTION_RE, codexChatGptRetirementHint } from "@cockpit-orchestrator/adapter-codex-local";
+import { copyBackCodexAuth } from "@cockpit-orchestrator/adapter-codex-local/server";
+import type { AdapterEnvironmentTestContext, AdapterEnvironmentTestResult } from "@cockpit-orchestrator/adapter-utils";
+import { ADAPTER_AUTH_MISSING_CHECK_CODE } from "@cockpit-orchestrator/shared";
+import { NativeEnvironmentProbeCleanupError, probeNativeRunnerEnvironment, resolveSourceCodexHome } from "../../vendor/orchestrator-runner/index.js";
 import { resolvePaperclipRunnerBinary, resolveRemotePaperclipRunnerBinary } from "./native-codex-runner.js";
 import { readLocalAiCredentialFile } from "../local-ai-credential-file.js";
 import { createNativeSshCommandRunner } from "./native-ssh-command-runner.js";
-import { resolvePaperclipRunnerTransport } from "@paperclipai/adapter-utils/runner-connectivity";
+import { resolvePaperclipRunnerTransport } from "@cockpit-orchestrator/adapter-utils/runner-connectivity";
 import { createNativeRunnerExecutionDriver } from "./native-runner-execution-driver.js";
 
 
@@ -106,7 +106,7 @@ async function probeRemoteNativeCodex(options: {
   if (outbound && outbound.mode !== "direct_outbound") throw new Error("runner_transport_ineligible: expected outbound native transport");
   if (outbound?.mode === "direct_outbound" && outbound.caBundlePath) await stat(outbound.caBundlePath).catch(() => { throw new Error("runner_direct_wss_failed: configured runner CA bundle is unavailable"); });
   const remoteRoot = posix.join(target.remoteCwd, ".paperclip-runtime", `paperclip-native-setup-${id}`);
-  const remoteBinary = posix.join(remoteRoot, "bin", "paperclip-runnerd");
+  const remoteBinary = posix.join(remoteRoot, "bin", "orchestrator-runnerd");
   const remoteStateDirectory = posix.join(remoteRoot, "runner");
   const remoteFilesystemRoot = posix.join(remoteRoot, "filesystem");
   const remoteWorkspace = posix.join(remoteFilesystemRoot, "workspace");

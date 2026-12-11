@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import { issues, type Db } from "@paperclipai/db";
-import type { StalledReviewDecisionAction } from "@paperclipai/shared";
+import { issues, type Db } from "@cockpit-orchestrator/db";
+import type { StalledReviewDecisionAction } from "@cockpit-orchestrator/shared";
 import { conflict, notFound } from "../errors.js";
 import {
   logActivity,

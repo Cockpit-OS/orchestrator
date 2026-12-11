@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
-import { heartbeatRunEvents, issueComments, issueThreadInteractions, type Db } from "@paperclipai/db";
-import { unreadSteeredMessageIds } from "../../vendor/paperclip-runner/index.js";
+import { heartbeatRunEvents, issueComments, issueThreadInteractions, type Db } from "@cockpit-orchestrator/db";
+import { unreadSteeredMessageIds } from "../../vendor/orchestrator-runner/index.js";
 import { queuedInteractionSteeringBody } from "../queued-interaction-response.js";
 
 const kind = sql<string | null>`${heartbeatRunEvents.payload}->'prpEvent'->'payload'->>'kind'`;

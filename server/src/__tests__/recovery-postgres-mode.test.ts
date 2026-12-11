@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   support: vi.fn(async (): Promise<{ supported: true } | { supported: false; reason: string }> => ({ supported: true })),
   embedded: vi.fn(),
 }));
-vi.mock("@paperclipai/db", () => ({
+vi.mock("@cockpit-orchestrator/db", () => ({
   applyPendingMigrations: mocks.migrations, closeRegisteredClients: mocks.closeRegistered, createDb: mocks.createDb,
 }));
 vi.mock("./helpers/embedded-postgres.js", () => ({

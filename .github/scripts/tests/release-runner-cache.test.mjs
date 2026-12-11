@@ -35,7 +35,7 @@ test("the shared cache excludes workspace artifacts and only restores or saves t
 });
 
 test("parallel lanes cover check:all exactly once and never bypass verification", () => {
-  const scripts = JSON.parse(readFileSync(new URL("../../../packages/paperclip-runner/package.json", import.meta.url))).scripts;
+  const scripts = JSON.parse(readFileSync(new URL("../../../packages/orchestrator-runner/package.json", import.meta.url))).scripts;
   const checks = [...runner.matchAll(/^            checks: (.+)$/gm)].flatMap(([, value]) => value.split(" "));
   assert.deepEqual(checks, scripts["check:all"].split(" && ").map((command) => command.replace(/^pnpm run /, "")));
   assert.deepEqual([...runner.matchAll(/^          - lane: (.+)$/gm)].map(([, value]) => value), ["protocol", "rust", "server-integration"]);
@@ -44,7 +44,7 @@ test("parallel lanes cover check:all exactly once and never bypass verification"
   const verify = runner.split("      - name: Verify Paperclip Runner\n")[1].split("      - name:")[0];
   assert.match(verify, /RUNNER_CHECKS: \$\{\{ matrix.checks \}\}/);
   assert.match(verify, /set -euo pipefail/);
-  assert.match(verify, /for check in \$RUNNER_CHECKS; do\s+pnpm --filter @paperclipai\/paperclip-runner "\$check"\s+done/);
+  assert.match(verify, /for check in \$RUNNER_CHECKS; do\s+pnpm --filter @cockpit-orchestrator\/paperclip-runner "\$check"\s+done/);
   const verifyIf = verify.match(/^\s*if: \$\{\{ (.+) \}\}$/m)?.[1];
   assert.equal(verifyIf, "matrix.lane != 'server-integration'");
   for (const lane of ["protocol", "rust", "server-integration"]) {
@@ -59,7 +59,7 @@ test("only the trusted Rust lane writes, and warms both build profiles before sa
   const warm = runner.split("      - name: Warm debug dependencies for the shared Runner cache")[1];
   const expr = (body, field) => body.match(new RegExp(`^ +${field}: \\$\\{\\{ (.+) \\}\\}$`, "m"))[1];
   assert.equal(expr(cache, "save-if"), expr(warm, "if"));
-  assert.match(warm, /run: pnpm --filter @paperclipai\/paperclip-runner build:rust/);
+  assert.match(warm, /run: pnpm --filter @cockpit-orchestrator\/paperclip-runner build:rust/);
   const sha = "a".repeat(40);
   const base = { repository: "paperclipai/paperclip", event_name: "push", ref: "refs/heads/master", sha };
   for (const lane of ["protocol", "rust", "server-integration"]) {

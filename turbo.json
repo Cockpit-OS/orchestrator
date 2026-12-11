@@ -154,7 +154,7 @@
     },
     "//#ci:runner-rust": {
       "inputs": [
-        "packages/paperclip-runner/**"
+        "packages/orchestrator-runner/**"
       ],
       "outputs": [],
       "cache": true

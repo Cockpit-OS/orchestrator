@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNativeModelEnvelope } from "../../vendor/paperclip-runner/index.js";
+import { buildNativeModelEnvelope } from "../../vendor/orchestrator-runner/index.js";
 import { caseExecutionMarkdown, caseFactsFingerprint, caseWakeWithInstructionReference, type CaseExecutionContext } from "../case-context.js";
 import { buildNativeExecutionInput, type BuildNativeExecutionInput } from "./native-execution-input.js";
 import { nativeRuntimeContextFixture } from "./runtime-context.test-fixture.js";

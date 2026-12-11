@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { agents, assets, companies, createDb, documents, heartbeatRuns, issueAttachments, issueThreadInteractionIdempotencyKeys, issueThreadInteractions, issues } from "@paperclipai/db";
-import { requiredQualityReviewSchema } from "@paperclipai/shared";
+import { agents, assets, companies, createDb, documents, heartbeatRuns, issueAttachments, issueThreadInteractionIdempotencyKeys, issueThreadInteractions, issues } from "@cockpit-orchestrator/db";
+import { requiredQualityReviewSchema } from "@cockpit-orchestrator/shared";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { issueThreadInteractionService } from "../services/issue-thread-interactions.js";
 import { issueService } from "../services/issues.js";
@@ -14,7 +14,7 @@ import { normalizeIssueExecutionPolicy } from "../services/issue-execution-polic
 import { readRequiredQualityReview } from "../services/required-quality-review.js";
 import { nativeCompletionFeedback } from "../services/native-runtime/native-completion-feedback.js";
 import { PaperclipRunnerToolAuthority } from "../services/native-runtime/paperclip-runner-tool-authority.js";
-import type { PrpStructuredRunResult } from "../vendor/paperclip-runner/index.js";
+import type { PrpStructuredRunResult } from "../vendor/orchestrator-runner/index.js";
 
 // Issue writes and the `issues` row type take the policy as a plain JSON record.
 function executionPolicyRecord(input: unknown): Record<string, unknown> | null {

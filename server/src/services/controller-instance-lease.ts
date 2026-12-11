@@ -1,5 +1,5 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { controllerInstances, type Db } from "@paperclipai/db";
+import { controllerInstances, type Db } from "@cockpit-orchestrator/db";
 import { logger } from "../middleware/logger.js";
 import {
   currentControllerBootId, currentProcessSpaceHash, onControllerStamp,

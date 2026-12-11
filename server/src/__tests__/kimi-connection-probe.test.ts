@@ -3,13 +3,13 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AdapterExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
-import { KIMI_DISTRIBUTION_CLOSURE_SHA256, KIMI_NODE_DISTRIBUTIONS, KIMI_NODE_VERSION, KIMI_RUNTIME_VERSION } from "../../../packages/paperclip-runner/src/drivers/acpx/kimi-closure-pins.js";
-import { QUALIFIED_ACPX_PROFILES } from "../../../packages/paperclip-runner/src/drivers/acpx/qualified-profiles.js";
+import type { AdapterExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
+import { KIMI_DISTRIBUTION_CLOSURE_SHA256, KIMI_NODE_DISTRIBUTIONS, KIMI_NODE_VERSION, KIMI_RUNTIME_VERSION } from "../../../packages/orchestrator-runner/src/drivers/acpx/kimi-closure-pins.js";
+import { QUALIFIED_ACPX_PROFILES } from "../../../packages/orchestrator-runner/src/drivers/acpx/qualified-profiles.js";
 
 const mocks = vi.hoisted(() => ({ command: vi.fn(), local: vi.fn(), digest: vi.fn(), ssh: vi.fn(), prepare: vi.fn(), select: vi.fn(), wire: [] as Array<{ file: string; args: string[]; stdin: boolean }> }));
-vi.mock("@paperclipai/adapter-utils/execution-target", () => ({ runAdapterExecutionTargetShellCommand: mocks.command }));
-vi.mock("@paperclipai/adapter-utils/ssh", () => ({ runSshCommand: mocks.ssh }));
+vi.mock("@cockpit-orchestrator/adapter-utils/execution-target", () => ({ runAdapterExecutionTargetShellCommand: mocks.command }));
+vi.mock("@cockpit-orchestrator/adapter-utils/ssh", () => ({ runSshCommand: mocks.ssh }));
 vi.mock("../services/native-runtime/native-session-executor.js", () => ({
   prepareRemoteProviderPackOnTarget: mocks.prepare, resolveRemoteProviderPackSource: mocks.select,
 }));
@@ -28,8 +28,8 @@ vi.mock("node:child_process", async importOriginal => {
     },
   };
 });
-vi.mock("../vendor/paperclip-runner/live/index.js", async () => {
-  const provider = await import("../../../packages/paperclip-runner/src/drivers/acpx/kimi-metadata-probe.js");
+vi.mock("../vendor/orchestrator-runner/live/index.js", async () => {
+  const provider = await import("../../../packages/orchestrator-runner/src/drivers/acpx/kimi-metadata-probe.js");
   return { probeKimiMetadata: mocks.local, kimiMetadataProbeDigest: mocks.digest,
     validateKimiMetadata: provider.validateKimiMetadata, kimiMetadataProbeNodeDigest: provider.kimiMetadataProbeNodeDigest };
 });
@@ -314,7 +314,7 @@ it("keeps the selected SSH key out of actual ssh argv and delivers it only over 
   const target = { kind: "remote", transport: "ssh", remoteCwd: "/workspace", spec } as AdapterExecutionTarget;
   await probeKimiExecutionTarget(wireApiKey, target, wireModel);
   const selected = mocks.ssh.mock.calls[0] ?? [spec, mocks.command.mock.calls[0]![2], { env: mocks.command.mock.calls[0]![3].env }];
-  const { runSshCommand } = await vi.importActual<typeof import("@paperclipai/adapter-utils/ssh")>("@paperclipai/adapter-utils/ssh");
+  const { runSshCommand } = await vi.importActual<typeof import("@cockpit-orchestrator/adapter-utils/ssh")>("@cockpit-orchestrator/adapter-utils/ssh");
   const result = await runSshCommand(spec, selected[1], selected[2]);
   expect(mocks.wire).toHaveLength(1);
   const argv = JSON.stringify(mocks.wire[0]!.args);
@@ -396,9 +396,9 @@ it("uses trusted authority only for a pending metadata Test and ordinary no-gran
 });
 
 it("omits candidate authority entirely for released metadata Test, including the actual remote shell environment", async () => {
-  const path = "../vendor/paperclip-runner/index.js";
+  const path = "../vendor/orchestrator-runner/index.js";
   vi.doMock(path, async () => {
-    const actual = await vi.importActual<typeof import("../vendor/paperclip-runner/index.js")>(path);
+    const actual = await vi.importActual<typeof import("../vendor/orchestrator-runner/index.js")>(path);
     return { ...actual, QUALIFIED_ACPX_PROFILES: { ...actual.QUALIFIED_ACPX_PROFILES,
       kimi: { ...actual.QUALIFIED_ACPX_PROFILES.kimi, qualificationStatus: undefined } } };
   });

@@ -1,9 +1,9 @@
 import { createHmac } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
-import { agents, companies, companySecrets, type Db } from "@paperclipai/db";
-import type { AdapterEnvironmentTestResult } from "@paperclipai/adapter-utils";
-import { ADAPTER_AUTH_MISSING_CHECK_CODE, aiRuntimeConnectionBindingSchema } from "@paperclipai/shared";
-import { isForbiddenConfigEnvKey, parseObject } from "@paperclipai/adapter-utils/server-utils";
+import { agents, companies, companySecrets, type Db } from "@cockpit-orchestrator/db";
+import type { AdapterEnvironmentTestResult } from "@cockpit-orchestrator/adapter-utils";
+import { ADAPTER_AUTH_MISSING_CHECK_CODE, aiRuntimeConnectionBindingSchema } from "@cockpit-orchestrator/shared";
+import { isForbiddenConfigEnvKey, parseObject } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import { requireServerAdapter } from "../adapters/index.js";
 import { agentEnvironmentTestService } from "./agent-environment-test.js";
 import { aiConnectionRouterService } from "./ai-connection-router.js";

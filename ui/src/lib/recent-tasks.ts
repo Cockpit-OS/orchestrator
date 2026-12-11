@@ -1,4 +1,4 @@
-import type { Issue, IssueStatus, IssueSummary } from "@paperclipai/shared";
+import type { Issue, IssueStatus, IssueSummary } from "@cockpit-orchestrator/shared";
 
 export const RECENT_TASKS_UPDATED_EVENT = "paperclip:recent-tasks-updated";
 const STORAGE_PREFIX = "paperclip.recentTasks.v2:";

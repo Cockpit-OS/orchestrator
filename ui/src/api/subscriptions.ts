@@ -1,4 +1,4 @@
-import type { SubscriptionCostReport, UpdateSubscriptionPrice } from "@paperclipai/shared";
+import type { SubscriptionCostReport, UpdateSubscriptionPrice } from "@cockpit-orchestrator/shared";
 import { api } from "./client";
 
 export const subscriptionsApi = {

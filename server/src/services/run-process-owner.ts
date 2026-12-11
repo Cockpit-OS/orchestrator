@@ -1,4 +1,4 @@
-import type { heartbeatRuns } from "@paperclipai/db";
+import type { heartbeatRuns } from "@cockpit-orchestrator/db";
 import { proveOwnerGone, type LocalOwnerStamp, type OwnerProof, type ProcessProbe } from "./owner-proof.js";
 import { runProcessOwnerStamp } from "./native-runtime/native-owner-stamps.js";
 

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { constants, closeSync, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { parseNativeAcpxDistributionEntries } from "../../packages/paperclip-runner/src/drivers/acpx/native-distribution-integrity.js";
+import { parseNativeAcpxDistributionEntries } from "../../packages/orchestrator-runner/src/drivers/acpx/native-distribution-integrity.js";
 import { isPerTurnRunProcess, type RunProcessAuthority } from "./native-local-fixtures.js";
 import { expectedNativeBootstrap, expectedNativeModuleGuard, KIMI_FAULT_ENTRY, kimiFaultRuntimeContract } from "./kimi-provider-fault-contract.js";
 
@@ -162,7 +162,7 @@ export function terminateKimiLocalProvider(input: { authority: RunProcessAuthori
     const stat = lstatSync(path);
     demand(stat.isDirectory() && !stat.isSymbolicLink() && (stat.mode & 0o222) === 0 && realpathSync(path) === path, "snapshot_seal");
   }
-  const metadata = JSON.parse(readFileSync(new URL("../../packages/paperclip-runner/provider-assets/kimi/darwin-arm64/native-closure.json", import.meta.url), "utf8"));
+  const metadata = JSON.parse(readFileSync(new URL("../../packages/orchestrator-runner/provider-assets/kimi/darwin-arm64/native-closure.json", import.meta.url), "utf8"));
   const entries = parseNativeAcpxDistributionEntries(metadata, contract.closureSha256);
   const node = sealedFile(join(before.distribution, "node/bin/node"), 256 * 1024 * 1024);
   const entry = sealedFile(join(before.distribution, KIMI_FAULT_ENTRY), 256 * 1024 * 1024);

@@ -18,8 +18,8 @@ import {
   heartbeatRuns,
   issues,
   nativeRunFinalizations,
-} from "@paperclipai/db";
-import type { NativeExecutionInputV1 } from "@paperclipai/paperclip-runner";
+} from "@cockpit-orchestrator/db";
+import type { NativeExecutionInputV1 } from "@cockpit-orchestrator/orchestrator-runner";
 import { describe, expect, it, vi } from "vitest";
 import { nativeSha256 } from "./canonical.js";
 import {
@@ -105,9 +105,9 @@ const seam = vi.hoisted(() => ({
     }),
   ),
 }));
-vi.mock("../../vendor/paperclip-runner/index.js", async (original) => ({
+vi.mock("../../vendor/orchestrator-runner/index.js", async (original) => ({
   ...(await original<
-    typeof import("../../vendor/paperclip-runner/index.js")
+    typeof import("../../vendor/orchestrator-runner/index.js")
   >()),
   createNativeSessionBackend: seam.backend,
   createRunnerdCodexTransport: seam.transport,
@@ -128,7 +128,7 @@ vi.mock("./current-wake-comments.js", async importOriginal => ({
   assertCurrentWakeCommentsRead: async () => undefined,
 }));
 import { createRunnerdBackend } from "./native-session-executor.js";
-import { readRunnerdArtifactBinding } from "../../vendor/paperclip-runner/index.js";
+import { readRunnerdArtifactBinding } from "../../vendor/orchestrator-runner/index.js";
 
 function executionFor(
   fixture: Fixture,

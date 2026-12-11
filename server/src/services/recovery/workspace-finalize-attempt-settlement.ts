@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { heartbeatRuns, workspaceOperations, type Db } from "@paperclipai/db";
+import { heartbeatRuns, workspaceOperations, type Db } from "@cockpit-orchestrator/db";
 import { persistActivity, publishActivity, type ActivityPublication } from "../activity-log.js";
 import type { OwnerProof } from "../owner-proof.js";
 import { notifyTerminalWorkspaceWork } from "../terminal-workspace-work.js";

@@ -1,4 +1,4 @@
-import type { PluginTracer } from "@paperclipai/plugin-sdk";
+import type { PluginTracer } from "@cockpit-orchestrator/plugin-sdk";
 
 export type LeaseSpanName =
   | "lease.wait_for_teardown"

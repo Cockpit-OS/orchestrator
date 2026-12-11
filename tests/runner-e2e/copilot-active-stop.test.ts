@@ -6,11 +6,11 @@ import { assertActiveStopRetirement, readActiveStopRemoteRetirement, type Active
 import { stopAtPendingPermission, localActiveStopProcessAuthority, readCopilotActiveStopState } from "./copilot-active-stop-flow.js";
 import { runnerMatrix, runnerSuites, suiteDefinitionHash } from "./catalog.js";
 import { selectRunnerExecutions, parseRunnerSelectors } from "./selectors.js";
-import { createCopilotToolEvidence } from "../../packages/paperclip-runner/src/drivers/acpx/copilot-tool-evidence.js";
-import type { CanonicalProviderEvent } from "../../packages/paperclip-runner/src/provider-events.js";
+import { createCopilotToolEvidence } from "../../packages/orchestrator-runner/src/drivers/acpx/copilot-tool-evidence.js";
+import type { CanonicalProviderEvent } from "../../packages/orchestrator-runner/src/provider-events.js";
 
-import { CodexSessionState } from "../../packages/paperclip-runner/src/drivers/codex/codex-session-state.js";
-import { mapTerminalTurn } from "../../packages/paperclip-runner/src/drivers/codex/codex-session-terminal.js";
+import { CodexSessionState } from "../../packages/orchestrator-runner/src/drivers/codex/codex-session-state.js";
+import { mapTerminalTurn } from "../../packages/orchestrator-runner/src/drivers/codex/codex-session-terminal.js";
 
 const caller = readActiveStopCaller({ deploymentMode: "local_trusted" }, { session: { userId: "local-board", id: "paperclip:local_implicit:local-board" } });
 const cancellationRequestId = "11111111-2222-4333-8444-555555555555";

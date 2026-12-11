@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({ managed: vi.fn(), discover: vi.fn(), cleanup: 
 }));
 vi.mock("../services/ai-connection-runtime.js", () => ({ prepareManagedAiRuntime: mocks.managed }));
 vi.mock("../middleware/logger.js", () => ({ logger: { warn: mocks.warn } }));
-vi.mock("../vendor/paperclip-runner/index.js", () => ({
+vi.mock("../vendor/orchestrator-runner/index.js", () => ({
   discoverAntigravityModels: mocks.discover, AntigravityModelDiscoveryCleanupError: mocks.CleanupError,
 }));
 import { antigravityConnectionModels } from "../services/antigravity-connection-models.js";

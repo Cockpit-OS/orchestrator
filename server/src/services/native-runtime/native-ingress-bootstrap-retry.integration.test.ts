@@ -9,11 +9,11 @@ import { getCACertificates, setDefaultCACertificates } from "node:tls";
 import { eq, sql } from "drizzle-orm";
 import WebSocket, { WebSocketServer, type RawData } from "ws";
 import { beforeAll, expect, it, vi } from "vitest";
-import { completionContracts, executionWorkspaces, heartbeatRuns, issues, nativeRunFinalizations, nativeRunResults } from "@paperclipai/db";
-import type { RunnerIngressEndpoint } from "@paperclipai/adapter-utils/runner-connectivity";
-import { environmentRunnerIngressErrorData, JsonRpcCallError, PluginEnvironmentRunnerIngressError } from "@paperclipai/plugin-sdk";
+import { completionContracts, executionWorkspaces, heartbeatRuns, issues, nativeRunFinalizations, nativeRunResults } from "@cockpit-orchestrator/db";
+import type { RunnerIngressEndpoint } from "@cockpit-orchestrator/adapter-utils/runner-connectivity";
+import { environmentRunnerIngressErrorData, JsonRpcCallError, PluginEnvironmentRunnerIngressError } from "@cockpit-orchestrator/plugin-sdk";
 import { canonicalNativeRuntimeContextDigest, createNativeSessionBackend, createRunnerdCodexTransport, parseNativeExecutionInput,
-  type RunnerProcessHandle } from "../../vendor/paperclip-runner/index.js";
+  type RunnerProcessHandle } from "../../vendor/orchestrator-runner/index.js";
 import { nativeRestartFixture, describeEmbeddedPostgres, stopOwnedProcessGroup } from "../../__tests__/helpers/native-restart.js";
 import { canonicalNativeJson, nativeSha256 } from "./canonical.js";
 import { executePaperclipNativeSession, nativeSessionWorkspaceScope, resolveNativeBilling } from "./native-session-executor.js";
@@ -22,7 +22,7 @@ import { claimNativeSessionResumptions, reconcileNativeFinalizations } from "./n
 import { currentNativeControllerIdentity } from "./native-restart-recovery.js";
 import { loadNativeRunnerCheckpoint } from "./native-runner-checkpoint.js";
 import { buildNativeCompletionContract } from "./completion-contracts.js";
-import { releaseMaterializedNativeRuntimeSkills, spawnRunner } from "../../vendor/paperclip-runner/testing.js";
+import { releaseMaterializedNativeRuntimeSkills, spawnRunner } from "../../vendor/orchestrator-runner/testing.js";
 import { materializeAsset } from "./runtime-context.js";
 import { nativeRuntimeContextFixture } from "./runtime-context.test-fixture.js";
 import { createNativeUsageDelivery } from "./native-usage-delivery.js";
@@ -30,15 +30,15 @@ import { accountRunCost } from "../run-cost-accounting.js";
 
 describeEmbeddedPostgres("native ingress bootstrap retry through the real Runner", () => {
   const environment = nativeRestartFixture();
-  const runnerWorkspace = resolve(import.meta.dirname, "../../../../packages/paperclip-runner/runner");
-  const runnerBinary = join(runnerWorkspace, "target/release/paperclip-runnerd");
+  const runnerWorkspace = resolve(import.meta.dirname, "../../../../packages/orchestrator-runner/runner");
+  const runnerBinary = join(runnerWorkspace, "target/release/orchestrator-runnerd");
   const fakeProvider = join(runnerWorkspace, "target/release/fake-codex-app-server");
 
   beforeAll(() => {
     execFileSync(process.execPath, [resolve(runnerWorkspace, "../scripts/build-verified-provider-entrypoints.mjs")],
       { cwd: resolve(runnerWorkspace, ".."), stdio: "pipe", timeout: 30_000 });
-    execFileSync("cargo", ["build", "--release", "--locked", "-p", "paperclip-runner-core",
-      "--bin", "paperclip-runnerd", "--bin", "fake-codex-app-server"],
+    execFileSync("cargo", ["build", "--release", "--locked", "-p", "orchestrator-runner-core",
+      "--bin", "orchestrator-runnerd", "--bin", "fake-codex-app-server"],
     { cwd: runnerWorkspace, stdio: "ignore", timeout: 600_000 });
   }, 660_000);
 

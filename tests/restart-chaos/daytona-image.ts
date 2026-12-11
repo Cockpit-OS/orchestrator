@@ -2,7 +2,7 @@
  * Extracts the two controller inputs that must match a Daytona runner image
  * exactly, without Docker:
  *
- * - `/usr/local/bin/paperclip-runnerd` → PAPERCLIP_RUNNER_REMOTE_BINARY_PATH
+ * - `/usr/local/bin/orchestrator-runnerd` → PAPERCLIP_RUNNER_REMOTE_BINARY_PATH
  * - `/opt/paperclip-runner/provider-pack/` → PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH
  *
  * `skopeo copy` writes the linux/amd64 manifest, config and layer blobs to a
@@ -24,7 +24,7 @@ import type { Readable } from "node:stream";
 
 const execFileAsync = promisify(execFile);
 
-export const RUNNERD_PATH = "usr/local/bin/paperclip-runnerd";
+export const RUNNERD_PATH = "usr/local/bin/orchestrator-runnerd";
 export const PROVIDER_PACK_PATH = "opt/paperclip-runner/provider-pack";
 export const CONTENT_ID_LABEL = "io.paperclip.runner.content-id";
 export const REVISION_LABEL = "org.opencontainers.image.revision";

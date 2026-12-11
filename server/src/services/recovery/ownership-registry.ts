@@ -19,8 +19,8 @@ import {
   workspaceOperations,
   workspaceRuntimeServices,
   type Db,
-} from "@paperclipai/db";
-import { EXECUTION_RECONCILIATION_CAUSES } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/db";
+import { EXECUTION_RECONCILIATION_CAUSES } from "@cockpit-orchestrator/shared";
 import { readControllerProcess } from "../controller-process-identity.js";
 import { idleAccountingSpoolPath, idleOrphanSpoolPath } from "../idle-local-work.js";
 import {

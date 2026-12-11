@@ -8,8 +8,8 @@ import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import request from "supertest";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { agents, companies, companySecrets, companySecretBindings, createDb, environmentLeases, environments, executionWorkspaces, executionWorkspaceSnapshots, heartbeatRuns, issues, plugins, projects, projectWorkspaces, secretAccessEvents, workspaceOperations, type Db } from "@paperclipai/db";
-import { INSPECTION_AUDIENCE, INSPECTION_HEADER, INSPECTION_PERMIT_TYPE, parseInspectionQuery, type InspectionQuery, type InspectionPermit, type RemoteWorkspaceAuthority } from "@paperclipai/shared";
+import { agents, companies, companySecrets, companySecretBindings, createDb, environmentLeases, environments, executionWorkspaces, executionWorkspaceSnapshots, heartbeatRuns, issues, plugins, projects, projectWorkspaces, secretAccessEvents, workspaceOperations, type Db } from "@cockpit-orchestrator/db";
+import { INSPECTION_AUDIENCE, INSPECTION_HEADER, INSPECTION_PERMIT_TYPE, parseInspectionQuery, type InspectionQuery, type InspectionPermit, type RemoteWorkspaceAuthority } from "@cockpit-orchestrator/shared";
 import { errorHandler } from "../middleware/index.js";
 import { notFound, unprocessable } from "../errors.js";
 import { fileResourceRoutes } from "../routes/file-resources.js";
@@ -202,7 +202,7 @@ describeDatabase("remote workspace ordinary file routes", () => {
       const pluginId = randomUUID();
       const provider = `inspection-${pluginId}`;
       const pluginKey = `paperclip.${provider}`;
-      await db.insert(plugins).values({ id: pluginId, pluginKey, packageName: `@paperclipai/${provider}`, version: "1.0.0", apiVersion: 1,
+      await db.insert(plugins).values({ id: pluginId, pluginKey, packageName: `@cockpit-orchestrator/${provider}`, version: "1.0.0", apiVersion: 1,
         categories: ["automation"], status: "ready", manifestJson: {
           id: pluginKey, apiVersion: 1, version: "1.0.0", displayName: "Inspection fixture", description: "Synthetic inspection provider", author: "Paperclip",
           categories: ["automation"], capabilities: ["environment.drivers.register"], entrypoints: { worker: "dist/worker.js" },

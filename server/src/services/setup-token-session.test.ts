@@ -8,7 +8,7 @@ import {
   environments,
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   createDbSetupTokenCleanupStore,
   SetupTokenSessionService,

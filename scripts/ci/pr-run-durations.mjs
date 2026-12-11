@@ -11,7 +11,7 @@ export const repository = "paperclipai/paperclip";
 export const repositoryId = 1170821064;
 const api = `/repos/${repository}`;
 
-export const runnerPackageRoot = "packages/paperclip-runner";
+export const runnerPackageRoot = "packages/orchestrator-runner";
 export const e2eManifest = "scripts/e2e-shard-durations.json";
 export const runnerManifest = `${runnerPackageRoot}/scripts/vitest-lane-durations.json`;
 

@@ -10,8 +10,8 @@ import { existsSync } from "node:fs";
 import { chmod, copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { createRunnerProviderLaunch, runnerLaunchRequirementsDigest, QUALIFIED_ACPX_PROFILES } from "@paperclipai/paperclip-runner";
-import { createCapabilityRunnerdCodexTransport, defaultCapabilityRunnerdBinary, readRunnerdArtifactBinding, type CapabilityRunnerdCodexTransportOptions } from "@paperclipai/paperclip-runner/live";
+import { createRunnerProviderLaunch, runnerLaunchRequirementsDigest, QUALIFIED_ACPX_PROFILES } from "@cockpit-orchestrator/orchestrator-runner";
+import { createCapabilityRunnerdCodexTransport, defaultCapabilityRunnerdBinary, readRunnerdArtifactBinding, type CapabilityRunnerdCodexTransportOptions } from "@cockpit-orchestrator/orchestrator-runner/live";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   activityLog,
@@ -36,7 +36,7 @@ import {
   nativeRunResults,
   nativeRunnerCheckpoints,
   EMBEDDED_POSTGRES_TEST_TIMEOUT_MS,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { beforeAll, expect, it, vi } from "vitest";
 import { heartbeatService } from "../heartbeat.js";
 
@@ -46,7 +46,7 @@ import {
   parseNativeExecutionInput,
   DurablePrpControlPlane,
   decodeDurablePrpCheckpoint,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import { registerRunnerPrpAuthority } from "../../realtime/runner-prp-ws.js";
 import { readProcessStartedAt } from "../hot-restart.js";
 import { resolvePaperclipInstanceRoot } from "../../home-paths.js";
@@ -68,7 +68,7 @@ import {
   runnerdStateProvesNoRemoteProviderTurn,
   verifyRemoteRunnerOrSettledExit,
 } from "./native-session-executor.js";
-import type { AdapterExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
+import type { AdapterExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
 import {
   listExpiredNativeRunnerAuthorities,
   loadNativeRunnerCheckpoint,
@@ -131,7 +131,7 @@ describeEmbeddedPostgres("native runner restart recovery with real processes", (
     const root = await mkdtemp(join(tmpdir(), "fresh-runner-settled-retry-"));
     const fault = join(root, "reject-turn"), journal = join(root, "sidecar-calls"), shim = join(root, "sidecar.cjs");
     const binary = defaultCapabilityRunnerdBinary();
-    const fake = resolve(import.meta.dirname, "../../../../packages/paperclip-runner/runner/target/debug/fake-acpx-sidecar");
+    const fake = resolve(import.meta.dirname, "../../../../packages/orchestrator-runner/runner/target/debug/fake-acpx-sidecar");
     const digest = (bytes: string | Buffer) => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
     const script = `const { spawn } = require("node:child_process");
 const { createInterface } = require("node:readline");

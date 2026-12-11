@@ -1,5 +1,5 @@
-import { QUALIFIED_ACPX_PROFILES } from "../../packages/paperclip-runner/src/drivers/acpx/qualified-profiles.js";
-import { ANTIGRAVITY_DISTRIBUTION_PINS } from "../../packages/paperclip-runner/src/drivers/acpx/generated-profiles.js";
+import { QUALIFIED_ACPX_PROFILES } from "../../packages/orchestrator-runner/src/drivers/acpx/qualified-profiles.js";
+import { ANTIGRAVITY_DISTRIBUTION_PINS } from "../../packages/orchestrator-runner/src/drivers/acpx/generated-profiles.js";
 import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -109,7 +109,7 @@ export async function prepareAntigravityJourney(api: ConnectionApi, config: Anti
   if (config.candidate.profileDigest !== QUALIFIED_ACPX_PROFILES.antigravity.commandDigest
     || config.candidate.nativeClosureDigest !== `sha256:${ANTIGRAVITY_DISTRIBUTION_PINS["darwin-arm64"].closureSha256}`)
     throw new ConnectionBlock("blocked_target", "candidate_pin_mismatch");
-  const distribution = JSON.parse(await readFile(new URL("../../packages/paperclip-runner/antigravity-distributions.json", import.meta.url), "utf8"));
+  const distribution = JSON.parse(await readFile(new URL("../../packages/orchestrator-runner/antigravity-distributions.json", import.meta.url), "utf8"));
   if (distribution.platforms?.["darwin-arm64"]?.patchVersion !== config.candidate.nativeVersion)
     throw new ConnectionBlock("blocked_target", "candidate_native_version_mismatch");
   const session = await api.get<Row>("/api/auth/get-session");

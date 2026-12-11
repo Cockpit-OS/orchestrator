@@ -280,7 +280,7 @@ test("workflow skips non-final events before runner allocation and collapses bur
   assert.match(condition, /fromJSON\('\["success","skipped","neutral"\]'\), github\.event\.workflow_run\.conclusion/);
   assert.match(condition, /github\.event_name == 'status' && github\.event\.state == 'success'/);
   assert.match(condition, /github\.event\.workflow_run\.event == 'pull_request'/);
-  assert.match(condition, /github\.repository == 'paperclipai\/paperclip'/);
+  assert.match(condition, /github\.repository == 'cockpit-orchestrator\/paperclip'/);
   // Evaluate the condition for real events so an operator change cannot reopen the flood.
   const schedules = jobCondition(condition.replace(/^ {4}if: >-/, ""));
   const repository = { full_name: "paperclipai/paperclip" };

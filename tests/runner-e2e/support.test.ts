@@ -140,7 +140,7 @@ describe("runner E2E local binary resolution", () => {
     ).toBe(
       path.join(
         "/repository",
-        "packages/paperclip-runner/runner/target/debug/paperclip-runnerd",
+        "packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd",
       ),
     );
   });
@@ -150,10 +150,10 @@ describe("runner E2E local binary resolution", () => {
       resolvePaperclipRunnerBinaryForHarness(
         [localNativeExecution],
         "/repository",
-        "/custom/paperclip-runnerd",
+        "/custom/orchestrator-runnerd",
         "linux",
       ),
-    ).toBe("/custom/paperclip-runnerd");
+    ).toBe("/custom/orchestrator-runnerd");
   });
 
   it("uses and stages the same build-once binary for remote native cells", () => {
@@ -166,7 +166,7 @@ describe("runner E2E local binary resolution", () => {
     expect(runnerBinary).toBe(
       path.join(
         "/repository",
-        "packages/paperclip-runner/runner/target/debug/paperclip-runnerd",
+        "packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd",
       ),
     );
     expect(
@@ -199,10 +199,10 @@ describe("runner E2E local binary resolution", () => {
       resolvePaperclipRemoteRunnerBinaryForHarness(
         [remoteNativeExecution],
         runnerBinary,
-        "/cross-compiled/paperclip-runnerd",
+        "/cross-compiled/orchestrator-runnerd",
         "darwin",
       ),
-    ).toBe("/cross-compiled/paperclip-runnerd");
+    ).toBe("/cross-compiled/orchestrator-runnerd");
     expect(resolvePaperclipRemoteRunnerBinaryForHarness(
       [remoteNativeExecution], runnerBinary, undefined, "linux", "arm64",
     )).toBeUndefined();
@@ -883,7 +883,7 @@ describe("runner E2E failure policy", () => {
     expect(
       classifyFailure(
         new Error(
-          "runner_ingress_unavailable: paperclip-runnerd: cumulative ACK cannot move beyond the produced source cursor",
+          "runner_ingress_unavailable: orchestrator-runnerd: cumulative ACK cannot move beyond the produced source cursor",
         ),
       ),
     ).toBe("transient_infrastructure");

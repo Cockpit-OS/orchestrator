@@ -89,7 +89,7 @@ test("shared-file tests map to exactly one shard spec", () => {
 });
 
 const runnerLog = logLines([
-  [0, " RUN  v5.0.0 /home/runner/_work/paperclip/paperclip/packages/paperclip-runner"],
+  [0, " RUN  v5.0.0 /home/runner/_work/paperclip/paperclip/packages/orchestrator-runner"],
   [10, ` ${esc}[32m✓${esc}[39m src/live/runnerd-codex-transport.test.ts ${esc}[2m(257 tests)${esc}[22m 126679ms`],
   [11, " ✓ src/control-plane/acpx-controller-recovery.test.ts (11 tests | 1 skipped) 78087ms"],
   [12, " ✓ scripts/vitest-sequencer.test.mjs (3 tests) 12ms"],
@@ -100,13 +100,13 @@ const runnerLog = logLines([
 ]);
 
 test("Runner weights come from Vitest per-file lines and must account for every passed file", () => {
-  const inventory = new Set(["packages/paperclip-runner/src/live/runnerd-codex-transport.test.ts",
-    "packages/paperclip-runner/src/control-plane/acpx-controller-recovery.test.ts",
-    "packages/paperclip-runner/scripts/vitest-sequencer.test.mjs"]);
+  const inventory = new Set(["packages/orchestrator-runner/src/live/runnerd-codex-transport.test.ts",
+    "packages/orchestrator-runner/src/control-plane/acpx-controller-recovery.test.ts",
+    "packages/orchestrator-runner/scripts/vitest-sequencer.test.mjs"]);
   assert.deepEqual(Object.fromEntries(parseRunnerLog(runnerLog, inventory)), {
-    "packages/paperclip-runner/src/live/runnerd-codex-transport.test.ts": { ms: 126_679, complete: false },
-    "packages/paperclip-runner/src/control-plane/acpx-controller-recovery.test.ts": { ms: 78_087, complete: false },
-    "packages/paperclip-runner/scripts/vitest-sequencer.test.mjs": { ms: 12, complete: false },
+    "packages/orchestrator-runner/src/live/runnerd-codex-transport.test.ts": { ms: 126_679, complete: false },
+    "packages/orchestrator-runner/src/control-plane/acpx-controller-recovery.test.ts": { ms: 78_087, complete: false },
+    "packages/orchestrator-runner/scripts/vitest-sequencer.test.mjs": { ms: 12, complete: false },
   });
   assert.throws(() => parseRunnerLog(runnerLog.replace("4 passed", "5 passed"), inventory), /Parsed 4 of 5/);
   assert.throws(() => parseRunnerLog(runnerLog.replace(/ Test Files.*\n/, ""), inventory), /No Vitest summary/);
@@ -116,11 +116,11 @@ test("Runner weights come from Vitest per-file lines and must account for every 
 test("the Runner inventory follows the package's Vitest include list", () => {
   const inventory = runnerInventory();
   assert.ok(inventory.size > 100, `unexpectedly small Runner inventory: ${inventory.size}`);
-  assert.ok(inventory.has("packages/paperclip-runner/src/live/runnerd-codex-transport.test.ts"));
-  assert.ok(inventory.has("packages/paperclip-runner/scripts/vitest-sequencer.test.mjs"));
+  assert.ok(inventory.has("packages/orchestrator-runner/src/live/runnerd-codex-transport.test.ts"));
+  assert.ok(inventory.has("packages/orchestrator-runner/scripts/vitest-sequencer.test.mjs"));
   // node --test files in the same package are not Vitest weights.
-  assert.ok(!inventory.has("packages/paperclip-runner/scripts/vitest-sequencer.mjs"));
-  assert.ok(![...inventory].some(file => file.startsWith("packages/paperclip-runner/test/")));
+  assert.ok(!inventory.has("packages/orchestrator-runner/scripts/vitest-sequencer.mjs"));
+  assert.ok(![...inventory].some(file => file.startsWith("packages/orchestrator-runner/test/")));
 });
 
 test("job names select complete, successful shard sets only", () => {
@@ -188,7 +188,7 @@ test("collection skips unmerged, absent, stale-head and incomplete runs, and sam
   const lanes = [
     { name: "e2e", classify: e2eShardJob, parse: parseE2eLog, inventory: new Set(["tests/e2e/alpha.spec.ts"]) },
     { name: "runner", classify: runnerPackageJob, parse: parseRunnerLog,
-      inventory: new Set(["packages/paperclip-runner/scripts/vitest-sequencer.test.mjs"]) },
+      inventory: new Set(["packages/orchestrator-runner/scripts/vitest-sequencer.test.mjs"]) },
   ];
   const result = await collectMergedPrSamples({ gh, lanes, isMerged: merge => merge !== sha("c"), log: line => warnings.push(line) });
   assert.deepEqual(result.e2e.sources.map(source => source.run), [21]);
@@ -247,7 +247,7 @@ test("refresh arguments keep explicit master run IDs and add dry-run, PR body an
 test("the refresh workflow may only commit the four timing manifests and uses the rendered PR body", () => {
   const workflow = readFileSync(".github/workflows/ci-test-durations.yml", "utf8");
   for (const file of ["scripts/general-server-shard-durations.json", "scripts/serialized-shard-durations.json",
-    "scripts/e2e-shard-durations.json", "packages/paperclip-runner/scripts/vitest-lane-durations.json"]) {
+    "scripts/e2e-shard-durations.json", "packages/orchestrator-runner/scripts/vitest-lane-durations.json"]) {
     assert.ok(workflow.split(file).length >= 3, `${file} must be both allowed and staged`);
   }
   assert.match(workflow, /refresh-test-durations\.mjs "--pr-body=\$RUNNER_TEMP\/ci-duration-pr\.md"/);
@@ -313,6 +313,6 @@ test("oversized-file reporters warn above the configurable budget and never thro
 
 test("CI test configs wire the oversized-file reporters for GitHub Actions", () => {
   assert.match(readFileSync("vitest.config.ts", "utf8"), /GITHUB_ACTIONS === "true"[\s\S]{0,120}oversized-test-files\.mjs/);
-  assert.match(readFileSync("packages/paperclip-runner/vitest.config.ts", "utf8"), /GITHUB_ACTIONS === "true"[^\n]*oversized-test-files\.mjs/);
+  assert.match(readFileSync("packages/orchestrator-runner/vitest.config.ts", "utf8"), /GITHUB_ACTIONS === "true"[^\n]*oversized-test-files\.mjs/);
   assert.match(readFileSync("tests/e2e/playwright.config.ts", "utf8"), /GITHUB_ACTIONS === "true"[\s\S]{0,120}oversized-test-files-playwright\.mjs/);
 });

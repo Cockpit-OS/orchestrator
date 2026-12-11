@@ -3,7 +3,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { sql } from "drizzle-orm";
-import { createDb, type Db } from "@paperclipai/db";
+import { createDb, type Db } from "@cockpit-orchestrator/db";
 import {
   S3Client,
   CreateBucketCommand,
@@ -20,7 +20,7 @@ import { resolveExternalTestDatabaseUrl } from "../__tests__/helpers/external-te
 import { formatNativeRunLogEvent } from "./native-runtime/native-run-log-export.js";
 import { nativeSha256 } from "./native-runtime/canonical.js";
 import { createObjectByteJournal } from "./object-byte-journal.js";
-import type { PrpEvent } from "../vendor/paperclip-runner/index.js";
+import type { PrpEvent } from "../vendor/orchestrator-runner/index.js";
 import { compactRunLogChunk } from "./heartbeat/run-log.js";
 import { getRunLogStore, openLegacyRunLogForMigration } from "./run-log-store.js";
 import { readRecoverableRunLog } from "./native-runtime/native-run-log-recovery.js";

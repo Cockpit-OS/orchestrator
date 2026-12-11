@@ -1,4 +1,4 @@
-import type { AgentSkillEntry } from "@paperclipai/shared";
+import type { AgentSkillEntry } from "@cockpit-orchestrator/shared";
 
 export interface AgentSkillDraftState {
   draft: string[];

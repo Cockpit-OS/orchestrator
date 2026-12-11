@@ -69,7 +69,7 @@ describe("public repository paid workflow security", () => {
     );
     const trustedWorkflowCalls = [
       ...ordinaryPrWorkflow.matchAll(
-        /^\s+uses:\s+(paperclipai\/paperclip\/\.github\/workflows\/pr-trusted\.yml)@([^\s#]+)$/gmu,
+        /^\s+uses:\s+(cockpit-orchestrator\/paperclip\/\.github\/workflows\/pr-trusted\.yml)@([^\s#]+)$/gmu,
       ),
     ];
 
@@ -358,7 +358,7 @@ describe("public repository paid workflow security", () => {
     expect(grokPreparation).toBeGreaterThan(paidInstall);
     expect(paidExecution).toBeGreaterThan(grokPreparation);
     expect(paidJob).toContain("if: matrix.environmentId == 'local' && (matrix.profileId == 'runner-acpx-grok' || matrix.profileId == 'runner-acpx-grok-subscription')");
-    expect(paidJob).toContain("run: sudo node packages/paperclip-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok");
+    expect(paidJob).toContain("run: sudo node packages/orchestrator-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok");
 
     const everydayOracleStep = paidJob.slice(
       everydayOraclePreparation,
@@ -417,11 +417,11 @@ describe("public repository paid workflow security", () => {
       "node scripts/link-plugin-dev-sdk.mjs",
     );
     expect(preparedBeforeProviderAccess).toContain(
-      '"@paperclipai/plugin-daytona"',
+      '"@cockpit-orchestrator/plugin-daytona"',
     );
-    expect(preparedBeforeProviderAccess).toContain('"@paperclipai/plugin-sdk"');
+    expect(preparedBeforeProviderAccess).toContain('"@cockpit-orchestrator/plugin-sdk"');
     expect(preparedBeforeProviderAccess).toContain(
-      'realpath "$daytona_root/node_modules/@paperclipai/plugin-sdk"',
+      'realpath "$daytona_root/node_modules/@cockpit-orchestrator/plugin-sdk"',
     );
     expect(preparedBeforeProviderAccess).toContain(
       'pnpm --dir "$daytona_root" build',
@@ -693,16 +693,16 @@ describe("public repository paid workflow security", () => {
       buildJob.match(/pnpm install --frozen-lockfile --ignore-scripts/g),
     ).toHaveLength(2);
     expect(buildJob).toContain(
-      "pnpm --filter @paperclipai/paperclip-runner build:typescript",
+      "pnpm --filter @cockpit-orchestrator/orchestrator-runner build:typescript",
     );
     expect(buildJob).toContain(
-      "pnpm --filter @paperclipai/paperclip-runner build:runner-binaries",
+      "pnpm --filter @cockpit-orchestrator/orchestrator-runner build:runner-binaries",
     );
     expect(buildJob).toContain(
-      "node packages/paperclip-runner/scripts/build-provider-pack.mjs",
+      "node packages/orchestrator-runner/scripts/build-provider-pack.mjs",
     );
     expect(buildJob).toContain(
-      "node packages/paperclip-runner/scripts/materialize-opencode-binary.mjs",
+      "node packages/orchestrator-runner/scripts/materialize-opencode-binary.mjs",
     );
     expect(buildJob).toContain("runner-e2e-build-bundle.tar.gz.sha256");
     expect(buildJob).toContain("runner-e2e-provider-pack.tar.gz.sha256");
@@ -746,7 +746,7 @@ describe("public repository paid workflow security", () => {
       testJob.indexOf("tar --extract"),
     );
     expect(testJob).toContain(
-      "test -x packages/paperclip-runner/runner/target/debug/paperclip-runnerd",
+      "test -x packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd",
     );
     expect(testJob).toContain(".payload.runnerSourceRevision == $revision");
     expect(workflow).toContain("Qualify local provider Node interpreter");
@@ -757,7 +757,7 @@ describe("public repository paid workflow security", () => {
       "matrix.profileId == 'legacy-opencode' || startsWith(matrix.profileId, 'runner-opencode') || matrix.suiteId == 'openrouter-model-breadth'",
     );
     expect(testJob).toContain(
-      "node packages/paperclip-runner/scripts/materialize-opencode-binary.mjs",
+      "node packages/orchestrator-runner/scripts/materialize-opencode-binary.mjs",
     );
     expect(testJob).not.toContain("postinstall.mjs");
     expect(testJob).not.toContain("pnpm rebuild");

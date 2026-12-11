@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { HeartbeatRunEvent } from "@paperclipai/shared";
+import type { HeartbeatRunEvent } from "@cockpit-orchestrator/shared";
 import { nativeRunEventsToTranscript } from "./native-run-events";
 import { buildTurnTimelineRows, paperclipRunnerFinalResponse, paperclipRunnerTimelineItems, settledRunChildren, transcriptToTaskChatItems } from "../task-chat/transcript-adapter";
 
@@ -437,7 +437,7 @@ describe("nativeRunEventsToTranscript", () => {
   it("projects the cross-language duplicate-delivery fixture exactly once", () => {
     const fixture = JSON.parse(readFileSync(
       new URL(
-        "../../../../packages/paperclip-runner/protocol/fixtures/replay/duplicate-event.json",
+        "../../../../packages/orchestrator-runner/protocol/fixtures/replay/duplicate-event.json",
         import.meta.url,
       ),
       "utf8",

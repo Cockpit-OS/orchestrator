@@ -12,14 +12,14 @@ import {
   agentInstructionRevisions as revisions,
   fileStorageDb,
   type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   AgentInstructionCommitReceipt,
   AgentInstructionDiff,
   AgentInstructionHistory,
   AgentInstructionSnapshot,
   AgentInstructionSource,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import { conflict, forbidden, notFound, unprocessable } from "../errors.js";
 import {
   agentInstructionsBundleMode,

@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { eq } from "drizzle-orm";
-import { completionContracts, heartbeatRuns, issues, nativeRunFinalizations, nativeRunResults, type Db } from "@paperclipai/db";
+import { completionContracts, heartbeatRuns, issues, nativeRunFinalizations, nativeRunResults, type Db } from "@cockpit-orchestrator/db";
 import { expect } from "vitest";
 import { createRunDispatch } from "../../modules/run-dispatch/index.js";
 import { prepareNativeHeartbeatRun } from "../../services/native-runtime/prepare-native-run.js";
@@ -14,7 +14,7 @@ import { nativeRuntimeContextFixture } from "../../services/native-runtime/runti
 import { materializeAsset } from "../../services/native-runtime/runtime-context.js";
 import { executePaperclipNativeSession } from "../../services/native-runtime/native-session-executor.js";
 import { reconcileNativeFinalizations } from "../../services/native-runtime/native-finalization-reconciler.js";
-import { canonicalNativeRuntimeContextDigest, createNativeSessionBackend, createRunnerdCodexTransport, defaultCapabilityRunnerdBinary } from "../../vendor/paperclip-runner/index.js";
+import { canonicalNativeRuntimeContextDigest, createNativeSessionBackend, createRunnerdCodexTransport, defaultCapabilityRunnerdBinary } from "../../vendor/orchestrator-runner/index.js";
 import { registerLocalRuntimeApiServer } from "../../runtime-api.js";
 import { registerRunnerPrpAuthority, runnerPrpWebSocketInternals, setupRunnerPrpWebSocketServer } from "../../realtime/runner-prp-ws.js";
 
@@ -105,7 +105,7 @@ export async function completeHistoricalListenerSuccessor(input: { db: Db; runId
   if (!address || typeof address === "string") throw new Error("TCP listener required");
   setupRunnerPrpWebSocketServer(server, { apiUrl: `http://127.0.0.1:${address.port}` });
   const bundle = createRunnerdCodexTransport({ runnerBinary: defaultCapabilityRunnerdBinary(),
-    codexCommand: resolve(import.meta.dirname, "../../../../packages/paperclip-runner/runner/target/debug/fake-codex-app-server"),
+    codexCommand: resolve(import.meta.dirname, "../../../../packages/orchestrator-runner/runner/target/debug/fake-codex-app-server"),
     codexArgs: ["--state-file", join(input.root, "provider.json"), "--terminal-result-file", report, "--call-log", calls, "--record-process-start"],
     stateDirectory: input.root, lifecyclePolicy: { mode: "per_turn", idleTimeoutMs: null },
     runtimeContext: execution.runtimeContext, runnerRuntimeContext: execution.runtimeContext,

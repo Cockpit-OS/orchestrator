@@ -13,9 +13,9 @@ import {
   issueComments,
   issueThreadInteractions,
   issues,
-} from "@paperclipai/db";
-import { renderPaperclipWakePrompt } from "@paperclipai/adapter-utils/server-utils";
-import { DurablePrpControlPlane } from "../vendor/paperclip-runner/index.js";
+} from "@cockpit-orchestrator/db";
+import { renderPaperclipWakePrompt } from "@cockpit-orchestrator/adapter-utils/server-utils";
+import { DurablePrpControlPlane } from "../vendor/orchestrator-runner/index.js";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,

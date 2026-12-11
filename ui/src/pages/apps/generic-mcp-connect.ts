@@ -1,5 +1,5 @@
-import { checkMcpRemoteHeaderName, checkMcpRemoteHeaderValue, mcpRemoteHeaderRejectionMessage } from "@paperclipai/shared";
-import type { GenericMcpAuthMode } from "@paperclipai/shared";
+import { checkMcpRemoteHeaderName, checkMcpRemoteHeaderValue, mcpRemoteHeaderRejectionMessage } from "@cockpit-orchestrator/shared";
+import type { GenericMcpAuthMode } from "@cockpit-orchestrator/shared";
 
 /**
  * Logic behind the guided "Connect your own MCP server" flow (PAP-17087).

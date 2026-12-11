@@ -1,4 +1,4 @@
-import { PAPERCLIP_RUNNER_ACPX_PROFILES } from "@paperclipai/adapter-utils";
+import { PAPERCLIP_RUNNER_ACPX_PROFILES } from "@cockpit-orchestrator/adapter-utils";
 const CLOUD_ADAPTERS = new Set([
   "claude_local",
   "codex_local",

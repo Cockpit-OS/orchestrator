@@ -2,9 +2,9 @@ import { createRequire } from "node:module";
 import { createHash, randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { AdapterSandboxExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
-import type { CommandManagedRuntimeRunner } from "@paperclipai/adapter-utils/command-managed-runtime";
-import { shellQuote } from "@paperclipai/adapter-utils/ssh";
+import type { AdapterSandboxExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
+import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
+import { shellQuote } from "@cockpit-orchestrator/adapter-utils/ssh";
 
 /** Opt-in, bounded live fixture. Every invocation owns and deletes its sandbox. */
 export async function startDotDaytona(localRoot: string) {
@@ -64,8 +64,8 @@ export async function startDotDaytona(localRoot: string) {
     if (setup.exitCode !== 0) throw new Error("Daytona test workspace creation failed");
     const binary = process.env.PAPERCLIP_DOT_DAYTONA_RUNNER_BINARY
       ? await readFile(process.env.PAPERCLIP_DOT_DAYTONA_RUNNER_BINARY)
-      : await sandbox.fs.downloadFile("/usr/local/bin/paperclip-runnerd");
-    const runnerBinary = join(localRoot, "daytona-paperclip-runnerd");
+      : await sandbox.fs.downloadFile("/usr/local/bin/orchestrator-runnerd");
+    const runnerBinary = join(localRoot, "daytona-orchestrator-runnerd");
     await writeFile(runnerBinary, binary, { mode: 0o700 });
     const qualificationBinary = join(workspace, "qualification-runnerd");
     await sandbox.fs.uploadFile(binary, qualificationBinary);

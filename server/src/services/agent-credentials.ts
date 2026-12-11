@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import { agents, type Db } from "@paperclipai/db";
-import { agentHarnessType } from "@paperclipai/shared";
+import { agents, type Db } from "@cockpit-orchestrator/db";
+import { agentHarnessType } from "@cockpit-orchestrator/shared";
 import { collectSecretRefs, collectUserSecretRefs, syncAgentAdapterEnvBindings } from "./agent-secret-bindings.js";
 import { logActivity } from "./activity-log.js";
 import { claudeOAuthBindingsMatchExactly, claudeOAuthClaimRejectedError,

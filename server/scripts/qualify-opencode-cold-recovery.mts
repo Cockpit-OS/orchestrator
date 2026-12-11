@@ -53,7 +53,7 @@ import {
   recordNativeProviderPackAdmission,
   rememberRecoveredNativeProviderPack,
 } from "../src/services/native-runtime/native-provider-pack-admission.js";
-import { captureLegacyDurablePrpCheckpoint } from "../../packages/paperclip-runner/src/control-plane/durable-prp-control-plane.js";
+import { captureLegacyDurablePrpCheckpoint } from "../../packages/orchestrator-runner/src/control-plane/durable-prp-control-plane.js";
 
 const exec = promisify(execFile),
   repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -151,8 +151,8 @@ await extract(
 );
 await extract(
   images.next,
-  "/app/server/dist/vendor/paperclip-runner/bin/paperclip-runnerd",
-  join(root, "paperclip-runnerd"),
+  "/app/server/dist/vendor/orchestrator-runner/bin/orchestrator-runnerd",
+  join(root, "orchestrator-runnerd"),
 );
 const manifest = JSON.parse(
   await readFile(join(root, "old-provider-pack.json"), "utf8"),
@@ -210,7 +210,7 @@ const create = async (first: boolean) => {
     "--mount",
     `type=bind,src=${passwd},dst=/etc/passwd,readonly`,
     "--mount",
-    `type=bind,src=${join(root, "paperclip-runnerd")},dst=/qualified-runnerd,readonly`,
+    `type=bind,src=${join(root, "orchestrator-runnerd")},dst=/qualified-runnerd,readonly`,
     "--mount",
     `type=bind,src=${fileURLToPath(new URL("./fixtures/opencode-cold-recovery.mjs", import.meta.url))},dst=/native-probe.mjs,readonly`,
     "--env",
@@ -348,7 +348,7 @@ const probe = async (id: string, input: any) => {
     "node",
     "/native-probe.mjs",
     JSON.stringify({
-      sdk: repo + "/packages/paperclip-runner/dist",
+      sdk: repo + "/packages/orchestrator-runner/dist",
       manifest,
       workspace,
       runtime,

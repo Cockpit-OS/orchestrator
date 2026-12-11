@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CompanyPortabilityPreviewResult } from "@paperclipai/shared";
+import type { CompanyPortabilityPreviewResult } from "@cockpit-orchestrator/shared";
 import {
   buildCompanyDashboardUrl,
   buildDefaultImportAdapterOverrides,

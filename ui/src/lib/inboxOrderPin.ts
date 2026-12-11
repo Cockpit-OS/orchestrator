@@ -1,4 +1,4 @@
-import type { Issue } from "@paperclipai/shared";
+import type { Issue } from "@cockpit-orchestrator/shared";
 import {
   getInboxWorkItemKey,
   type InboxGroupedSection,

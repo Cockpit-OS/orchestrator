@@ -1,4 +1,4 @@
-import type { HeartbeatRun } from "@paperclipai/shared";
+import type { HeartbeatRun } from "@cockpit-orchestrator/shared";
 
 export type SourceResolvedFoldCleanupOutcome =
   | "terminated"

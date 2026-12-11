@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { Agent, ProviderRateLimitSnapshot } from "@paperclipai/shared";
+import type { Agent, ProviderRateLimitSnapshot } from "@cockpit-orchestrator/shared";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { AgentRateLimitPropertyValue } from "@/components/AgentRateLimitGauge";
 import { IssueStatusBadge } from "@/components/StatusBadge";

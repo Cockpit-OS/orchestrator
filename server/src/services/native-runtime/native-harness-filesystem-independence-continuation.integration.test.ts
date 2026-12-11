@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, it, vi } from "vitest";
-import { completionContracts, heartbeatRuns, issues, nativeRunFinalizations, nativeRunResults } from "@paperclipai/db";
+import { completionContracts, heartbeatRuns, issues, nativeRunFinalizations, nativeRunResults } from "@cockpit-orchestrator/db";
 import { describeEmbeddedPostgres, nativeRestartFixture } from "../../__tests__/helpers/native-restart.js";
-import { DurablePrpControlPlane, parseNativeExecutionInput, QUALIFIED_ACPX_PROFILES, QUALIFIED_ACPX_VERSION, type NativeSessionBackend, type PersistedNativeSession } from "../../vendor/paperclip-runner/index.js";
+import { DurablePrpControlPlane, parseNativeExecutionInput, QUALIFIED_ACPX_PROFILES, QUALIFIED_ACPX_VERSION, type NativeSessionBackend, type PersistedNativeSession } from "../../vendor/orchestrator-runner/index.js";
 import { createNativeControllerRecovery } from "./native-controller-recovery.js";
 import { nativeRunnerCheckpointWriter } from "./native-runner-checkpoint.js";
 import { createRunnerdBackend, executePaperclipNativeSession, nativeControllerMigrationDescriptor, scopedRunnerdStateRoot } from "./native-session-executor.js";
@@ -20,8 +20,8 @@ const remoteBoundary = vi.hoisted(() => ({
   transport: vi.fn((_options: Record<string, unknown>) => ({ transport: {} })),
   packPath: "", binaryPath: "",
 }));
-vi.mock("../../vendor/paperclip-runner/index.js", async importOriginal => ({
-  ...await importOriginal<typeof import("../../vendor/paperclip-runner/index.js")>(),
+vi.mock("../../vendor/orchestrator-runner/index.js", async importOriginal => ({
+  ...await importOriginal<typeof import("../../vendor/orchestrator-runner/index.js")>(),
   createNativeSessionBackend: remoteBoundary.backend,
   createRunnerdCodexTransport: remoteBoundary.transport,
   bundledRemoteProviderPackManifestPath: () => remoteBoundary.packPath,
@@ -122,7 +122,7 @@ describeEmbeddedPostgres("legacy harness continuation without provider-home file
         await writeFile(remoteBoundary.packPath, JSON.stringify(pack)); await writeFile(remoteBoundary.binaryPath, elf);
         const remoteExecute = vi.fn(async (command: { args?: string[] }) => ({ exitCode: command.args?.[1]?.includes("base64") ? 1 : 0,
           timedOut: false, stderr: "", stdout: command.args?.[0] === "--build-metadata" ? JSON.stringify({
-            schema: "paperclip-runner/runnerd-build-metadata/v1", binaryName: "paperclip-runnerd", packageName: "@paperclipai/paperclip-runner",
+            schema: "orchestrator-runner/runnerd-build-metadata/v1", binaryName: "orchestrator-runnerd", packageName: "@cockpit-orchestrator/orchestrator-runner",
             binaryContractVersion: 2, durableSessionCapabilities: ["unlimited_runtime", "connection_lease_renewal"], prpTransportModes: ["listen_ws"],
             providerPacks: [{ root: "/opt/paperclip-runner/provider-pack", manifest: pack, immutable: true }],
           }) : command.args?.[0] === "--version" ? "codex-cli 0.160.0" : command.args?.[1] === "uname -s; uname -m" ? "Linux\nx86_64\n" : "" }));

@@ -2,7 +2,7 @@ import { notifyNativeResultCommit } from "../native-result-commit-notifications.
 import { notifyNativeWorkspaceFinalization } from "../native-workspace-finalization-notifications.js";
 import { createAgentIdentityRedactor } from "../agent-identity-redaction.js";
 import { and, asc, eq, gt, or, sql } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import {
   heartbeatRunEvents,
   heartbeatRuns,
@@ -10,7 +10,7 @@ import {
   nativeRunFinalizations,
   nativeRunResults,
   nativeRunnerCheckpoints,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   CompleteControlPlaneRunInput,
   ControlPlanePort,
@@ -21,12 +21,12 @@ import type {
   PrpEvent,
   PrpTerminalState,
   ReplayControlPlaneEventsInput,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import {
   normalizePrpResultSignals,
   validatePrpEvent,
   validatePrpStructuredRunResult,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import { appendHeartbeatRunEvent } from "../heartbeat-run-events.js";
 import { publishLiveEvent } from "../live-events.js";
 import { nativeSha256 } from "./canonical.js";
@@ -35,7 +35,7 @@ import { createNativeControllerRecovery, NATIVE_CONTROLLER_RECOVERY_MAX_BYTES, t
 import { eligibleNativeTaskSessionPublication, publishNativeTaskSessionInTransaction, NATIVE_TASK_SESSION_PUBLICATION_KEY,
   type NativeTaskSessionPublicationContext, type NativeTaskSessionPublicationIssue } from "./native-task-session-publication.js";
 import { lockNativeRunnerCheckpointOwner, nativeRunnerCheckpointOwnerLock, validateNativeRunnerCheckpointOwner, inspectNativeRunnerUpgradeHeader, type NativeRunnerCheckpointOwner } from "./native-runner-checkpoint.js";
-import { crashPoint } from "@paperclipai/shared/crash-points";
+import { crashPoint } from "@cockpit-orchestrator/shared/crash-points";
 
 export interface PaperclipControlPlaneBinding {
   companyId: string;

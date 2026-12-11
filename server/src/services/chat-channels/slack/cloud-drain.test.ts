@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 import { registerSlackCloudEnrollmentOwner } from "./cloud-enrollment.js";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import { afterEach, expect, it, vi } from "vitest";
 import { githubConnectionEventService } from "../../github-connection-events.js";
 import type { PaperclipCloudConnector } from "../../paperclip-cloud-connector.js";

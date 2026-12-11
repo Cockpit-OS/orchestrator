@@ -74,15 +74,15 @@ test('unmodelled workspace lifecycle scripts disable materialized reuse', () => 
 test('known Copilot hooks permit caching, track their helpers, and still run on restore', () => {
   const files = { ...entries,
     'server/package.json': JSON.stringify({ scripts: { postinstall: 'node scripts/install-copilot-assets.mjs' } }),
-    'packages/paperclip-runner/package.json': JSON.stringify({ scripts: { postinstall: 'node scripts/install-copilot-assets.mjs' } }),
+    'packages/orchestrator-runner/package.json': JSON.stringify({ scripts: { postinstall: 'node scripts/install-copilot-assets.mjs' } }),
     'server/scripts/install-copilot-assets.mjs': 'server bootstrap',
-    'packages/paperclip-runner/scripts/install-copilot-assets.mjs': 'runner bootstrap',
-    'packages/paperclip-runner/scripts/materialize-copilot-binary.mjs': 'native materializer',
-    'packages/paperclip-runner/scripts/copilot-inner-distribution.mjs': 'closure pins',
+    'packages/orchestrator-runner/scripts/install-copilot-assets.mjs': 'runner bootstrap',
+    'packages/orchestrator-runner/scripts/materialize-copilot-binary.mjs': 'native materializer',
+    'packages/orchestrator-runner/scripts/copilot-inner-distribution.mjs': 'closure pins',
   };
   const compute = (input) => cachePlan({ files: Object.keys(input),
     read: file => input[file] == null ? null : Buffer.from(input[file]), scope,
-    packageDirs: ['.', 'server', 'packages/paperclip-runner'],
+    packageDirs: ['.', 'server', 'packages/orchestrator-runner'],
   });
   const original = compute(files);
   assert.equal(original.cacheable, true);
@@ -108,7 +108,7 @@ test('cache restores are exact and only a frozen canonical master push can publi
   for (const restore of [installed, builds]) assert.doesNotMatch(restore, /restore-keys:/);
   for (const step of action.split('    - name: Save ').slice(1)) {
     assert.match(step, /inputs\.save-cache == 'true'/);
-    assert.match(step, /github\.repository == 'paperclipai\/paperclip'/);
+    assert.match(step, /github\.repository == 'cockpit-orchestrator\/paperclip'/);
     assert.match(step, /github\.event_name == 'push'/);
     assert.match(step, /github\.ref == 'refs\/heads\/master'/);
     assert.match(step, /steps\.install\.outputs\.frozen == 'true'/);
@@ -137,5 +137,5 @@ test('paired test timings remain available when lifecycle hooks disable material
     'server/src/__tests__/setup-supertest.ts', 'server/src/__tests__/workspace-runtime.test.ts',
     'server/src/services/workspace-git-snapshot-streaming.test.ts']) assert.ok(scope.includes(file));
   assert.doesNotMatch(scope, /scripts\/ci-dependency-cache|\.github\/actions\/setup-ci-dependencies/);
-  assert.match(step('Exercise restored dependencies for cache-only changes'), /pnpm exec vitest run --project @paperclipai\/shared/);
+  assert.match(step('Exercise restored dependencies for cache-only changes'), /pnpm exec vitest run --project @cockpit-orchestrator\/shared/);
 });

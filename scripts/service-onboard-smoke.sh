@@ -64,10 +64,10 @@ if [[ "$SMOKE_FORCE" != "true" ]]; then
   fi
 fi
 
-echo "==> Onboarding paperclipai@$PAPERCLIPAI_VERSION with --install-service"
+echo "==> Onboarding cockpit-orchestrator@$PAPERCLIPAI_VERSION with --install-service"
 echo "    Data dir: $DATA_DIR"
 if ! timeout "$ONBOARD_TIMEOUT_SECONDS" \
-  npx --yes "paperclipai@${PAPERCLIPAI_VERSION}" onboard --yes --install-service --data-dir "$DATA_DIR"; then
+  npx --yes "cockpit-orchestrator@${PAPERCLIPAI_VERSION}" onboard --yes --install-service --data-dir "$DATA_DIR"; then
   diagnostics
   fail "onboard exited non-zero"
 fi

@@ -1,4 +1,4 @@
-import type { AgentAppearance } from "@paperclipai/shared";
+import type { AgentAppearance } from "@cockpit-orchestrator/shared";
 import {
   createContext,
   useCallback,

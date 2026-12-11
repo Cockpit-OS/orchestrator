@@ -1,5 +1,5 @@
 import { installedDaytonaPluginKeys } from "./installed-daytona-plugin.js";
-import { QUALIFIED_ACPX_PROFILES } from "../../packages/paperclip-runner/src/drivers/acpx/qualified-profiles.js";
+import { QUALIFIED_ACPX_PROFILES } from "../../packages/orchestrator-runner/src/drivers/acpx/qualified-profiles.js";
 import { assertInstalledCliSelection, installedCliKeys, usesInstalledCli } from "./installed-cli.js";
 import path from "node:path";
 import { isEvalRemoteOrigin } from "./eval-remote-gateway.js";
@@ -95,7 +95,7 @@ export function resolvePaperclipRunnerBinaryForHarness(
     "runner",
     "target",
     "debug",
-    platform === "win32" ? "paperclip-runnerd.exe" : "paperclip-runnerd",
+    platform === "win32" ? "orchestrator-runnerd.exe" : "orchestrator-runnerd",
   );
 }
 

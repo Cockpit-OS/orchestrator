@@ -7,8 +7,8 @@ import type {
   InstanceFeatureKey,
   ManagedSettingMetadata,
   PatchInstanceExperimentalSettings,
-} from "@paperclipai/shared";
-import { experimentalSettingKey } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
+import { experimentalSettingKey } from "@cockpit-orchestrator/shared";
 import { instanceSettingsApi } from "@/api/instanceSettings";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { useHiddenSettings } from "@/hooks/useHiddenSettings";

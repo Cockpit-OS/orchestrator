@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import {
   agents, agentWakeupRequests, approvals, companies, createDb, heartbeatRuns,
   issueApprovals, issueRecoveryActions, issueRelations, issueThreadInteractions, issues, type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { collectDispositionRepairSourceState, readDispositionRepairDurableWaitingState } from "../services/recovery/disposition-repair.js";
 import { recoveryService } from "../services/recovery/service.js";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";

@@ -4,8 +4,8 @@ import { act, StrictMode } from "react";
 import { ONBOARDING_CONNECTION_TEST_TIMEOUT_MS } from "../lib/onboarding-connection-test";
 import { buildClaudeLocalConfig } from "../../../packages/adapters/claude-local/src/ui/build-config";
 import { buildCodexRunnerConfig } from "../adapters/codex-local/config-fields";
-import type { CreateConfigValues } from "@paperclipai/adapter-utils";
-import type { LocalAiLoginStatus } from "@paperclipai/shared";
+import type { CreateConfigValues } from "@cockpit-orchestrator/adapter-utils";
+import type { LocalAiLoginStatus } from "@cockpit-orchestrator/shared";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -79,7 +79,7 @@ const mockAgentsApi = vi.hoisted(() => ({
   update: vi.fn(async (_id: string, input: Record<string, unknown>) => input),
   adapterModels: vi.fn(async () => [] as Array<{ id: string; label: string }>),
   testEnvironment: vi.fn(
-    async (): Promise<import("@paperclipai/shared").AdapterEnvironmentTestResult> => ({
+    async (): Promise<import("@cockpit-orchestrator/shared").AdapterEnvironmentTestResult> => ({
       adapterType: "claude_local",
       status: "pass",
       checks: [],
@@ -98,7 +98,7 @@ const mockAgentsApi = vi.hoisted(() => ({
   // under test checks with `instanceof`.
   getClaudeOAuthTokenStatus: vi.fn(),
   getAdapterAuthSignal: vi.fn(
-    async (): Promise<import("@paperclipai/shared").AdapterAuthSignalResponse> => ({
+    async (): Promise<import("@cockpit-orchestrator/shared").AdapterAuthSignalResponse> => ({
       status: "present",
     }),
   ),
@@ -148,11 +148,11 @@ const mockAdapterBuild = vi.hoisted(() => ({
 // the probe dies on "Could not load environment settings" and the hire never
 // runs — which reads as a mysterious 0-call assertion, not an error.
 const mockEnvironmentsApi = vi.hoisted(() => ({
-  probe: vi.fn(async (): Promise<import("@paperclipai/shared").EnvironmentProbeResult> => ({ ok: true, driver: "sandbox", summary: "Measured image", details: { platformQualificationRecorded: true, leaseId: "platform-lease" } })),
+  probe: vi.fn(async (): Promise<import("@cockpit-orchestrator/shared").EnvironmentProbeResult> => ({ ok: true, driver: "sandbox", summary: "Measured image", details: { platformQualificationRecorded: true, leaseId: "platform-lease" } })),
   list: vi.fn(async () => [] as Array<Record<string, unknown>>),
   capabilities: vi.fn(
-    async (): Promise<import("@paperclipai/shared").EnvironmentCapabilities> =>
-      (await import("@paperclipai/shared")).getEnvironmentCapabilities([]),
+    async (): Promise<import("@cockpit-orchestrator/shared").EnvironmentCapabilities> =>
+      (await import("@cockpit-orchestrator/shared")).getEnvironmentCapabilities([]),
   ),
 }));
 const mockInstanceSettingsApi = vi.hoisted(() => ({
@@ -269,7 +269,7 @@ vi.mock("./AgentCapsule", () => ({ AgentCapsule: () => null }));
 
 import { ApiError } from "../api/client";
 import { queryKeys } from "../lib/queryKeys";
-import { ADAPTER_AUTH_MISSING_CHECK_CODE, getEnvironmentCapabilities } from "@paperclipai/shared";
+import { ADAPTER_AUTH_MISSING_CHECK_CODE, getEnvironmentCapabilities } from "@cockpit-orchestrator/shared";
 import { CLAUDE_OAUTH_TOKEN_ENV_KEY } from "./environment-variables-editor/model";
 import { ONBOARDING_STORAGE_KEY, OnboardingWizard } from "./OnboardingWizard";
 import { CONNECTED_HOLD_MS } from "./onboarding/onboarding-motion";
@@ -1371,7 +1371,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
                 testedAt: new Date().toISOString(),
               };
         }) as unknown as () => Promise<
-          import("@paperclipai/shared").AdapterEnvironmentTestResult
+          import("@cockpit-orchestrator/shared").AdapterEnvironmentTestResult
         >,
       );
       const { root } = await openConnectStep();
@@ -2206,7 +2206,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
 
     it.each(["completed", "before selection", "after selection", "failed response after selection"] as const)("selects the subscription again after a subscription to API to subscription round trip (API save: %s)", async completion => {
       const interrupted = completion !== "completed";
-      const accounts: import("@paperclipai/shared").AiConnectionList = { currentUserId: "user-1", canManageConnections: true, connections: [{
+      const accounts: import("@cockpit-orchestrator/shared").AiConnectionList = { currentUserId: "user-1", canManageConnections: true, connections: [{
         id: "subscription-account", grantId: "subscription-grant", companyId: "company-new", provider: "openai", method: "subscription",
         ownership: "personal", ownerUserId: "user-1", isDefault: true, status: "connected", name: "My subscription",
       }] };
@@ -2359,7 +2359,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
     });
 
     it.each([["successful refresh", false], ["failed refresh and retry", true]] as const)("saves a custom gateway without probing, then explicitly tests and hires with its selected model: %s", async (_scenario, failRefresh) => {
-      const gatewayAccounts: import("@paperclipai/shared").AiConnectionList = {
+      const gatewayAccounts: import("@cockpit-orchestrator/shared").AiConnectionList = {
         currentUserId: "user-1", canManageConnections: true, connections: [],
       };
       let lookupFails = false;
@@ -2530,7 +2530,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
       await act(async () => handles.queryClient.setQueryData(["ai-connections", "company-new"], {
         currentUserId: "user-1", connections: [{ id: "saved", grantId: "grant", companyId: "company-new", provider: "anthropic", method: "subscription", name: "My subscription", ownership: "personal", ownerUserId: "user-1", status: "connected", isDefault: true }],
       }));
-      let finish!: (value: import("@paperclipai/shared").EnvironmentProbeResult) => void;
+      let finish!: (value: import("@cockpit-orchestrator/shared").EnvironmentProbeResult) => void;
       mockEnvironmentsApi.probe.mockReturnValue(new Promise(resolve => { finish = resolve; }));
       try {
         await pickSource(/Claude/);
@@ -4429,7 +4429,7 @@ describe("OnboardingWizard restore-gate (stale localStorage across accounts)", (
       });
 
       it.each(["back", "environment-config"])("does not test or hire after a held probe is abandoned by %s", async change => {
-        let finish!: (value: import("@paperclipai/shared").EnvironmentProbeResult) => void;
+        let finish!: (value: import("@cockpit-orchestrator/shared").EnvironmentProbeResult) => void;
         const handles = await openManaged();
         mockEnvironmentsApi.probe.mockReturnValue(new Promise(resolve => { finish = resolve; }));
         try {

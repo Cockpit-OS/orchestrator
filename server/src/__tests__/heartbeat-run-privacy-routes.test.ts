@@ -22,8 +22,8 @@ import {
   toolApplications,
   toolConnections,
   workspaceOperations,
-} from "@paperclipai/db";
-import * as schema from "@paperclipai/db/schema/index";
+} from "@cockpit-orchestrator/db";
+import * as schema from "@cockpit-orchestrator/db/schema/index";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,

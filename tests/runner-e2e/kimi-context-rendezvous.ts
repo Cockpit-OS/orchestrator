@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { canonicalJson } from "../../packages/shared/src/portability-hash.js";
-import { getTaskContextAction } from "../../packages/paperclip-runner/src/protocol-actions/get-task-context.js";
+import { getTaskContextAction } from "../../packages/orchestrator-runner/src/protocol-actions/get-task-context.js";
 import { hasAcpxNativeOrigin } from "./acpx-native-origin.js";
 import { isValidNativePrpEnvelope } from "./native-event-envelope.js";
 import { bootstrapReadExecutionId } from "./native-bootstrap-read-proof.js";

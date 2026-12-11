@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { canonicalJson } from "../../packages/shared/src/portability-hash.js";
-import { inspectDurablePrpCheckpointHeader, type DurablePrpCheckpoint } from "../../packages/paperclip-runner/src/control-plane/durable-prp-control-plane.js";
-import { parseNativeExecutionInput } from "../../packages/paperclip-runner/src/contracts/native-execution.js";
+import { inspectDurablePrpCheckpointHeader, type DurablePrpCheckpoint } from "../../packages/orchestrator-runner/src/control-plane/durable-prp-control-plane.js";
+import { parseNativeExecutionInput } from "../../packages/orchestrator-runner/src/contracts/native-execution.js";
 import { hasAcpxNativeOrigin } from "./acpx-native-origin.js";
 import type { KimiContextPublication } from "./kimi-context-rendezvous.js";
 

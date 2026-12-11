@@ -3,13 +3,13 @@ import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sanitizeAntigravityCredential, verifyAntigravityCredential } from "../../vendor/paperclip-runner/index.js";
+import { sanitizeAntigravityCredential, verifyAntigravityCredential } from "../../vendor/orchestrator-runner/index.js";
 import { readLocalAiCredentialFile } from "../local-ai-credential-file.js";
 import { reconcileRetainedGoogleCleanupForHome, retainGoogleCredentialCleanupForHome, retainGoogleCredentialCleanup, type RetainedGoogleCleanupScope } from "../retained-google-credential-cleanup.js";
-import { withDirectoryMergeLock } from "@paperclipai/adapter-utils/workspace-restore-merge";
-import { withAccountHomeSecretMutationLock } from "@paperclipai/adapter-codex-local/server";
+import { withDirectoryMergeLock } from "@cockpit-orchestrator/adapter-utils/workspace-restore-merge";
+import { withAccountHomeSecretMutationLock } from "@cockpit-orchestrator/adapter-codex-local/server";
 import { openRunnerWorkspaceFile } from "./runner-api-files.js";
-import type { NativeSession, createRunnerdCodexTransport } from "../../vendor/paperclip-runner/index.js";
+import type { NativeSession, createRunnerdCodexTransport } from "../../vendor/orchestrator-runner/index.js";
 import { bindManagedNativeCredentialTurn } from "./managed-native-credentials.js";
 
 const AUTH_SECRET = "PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET";

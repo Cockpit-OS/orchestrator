@@ -6,9 +6,9 @@ import path from "node:path";
 import { and, eq, sql } from "drizzle-orm";
 import { createDb, companies, agents, companyMemberships, companyPromptInjectionPrevention, costEvents, costAdjustments, promptInjectionInvocations,
   connectionGrants, connectionGrantMembers, toolConnectionInstalls, toolConnections, budgetPolicies, budgetReservations,
-  issues, projects, secretAccessEvents, companySecrets, activityLog } from "@paperclipai/db";
-import { startEmbeddedPostgresTestDatabase } from "@paperclipai/db/test-embedded-postgres";
-import { PROMPT_INJECTION_DEFAULT_MODEL, updatePromptInjectionPreventionSchema } from "@paperclipai/shared";
+  issues, projects, secretAccessEvents, companySecrets, activityLog } from "@cockpit-orchestrator/db";
+import { startEmbeddedPostgresTestDatabase } from "@cockpit-orchestrator/db/test-embedded-postgres";
+import { PROMPT_INJECTION_DEFAULT_MODEL, updatePromptInjectionPreventionSchema } from "@cockpit-orchestrator/shared";
 import { aiConnectionService } from "../services/ai-connections.js";
 import { promptInjectionPreventionService, type PromptInjectionContext } from "../services/prompt-injection-prevention.js";
 import { type PromptInjectionProviderOutcome } from "../services/prompt-injection-provider.js";

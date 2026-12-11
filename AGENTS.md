@@ -43,7 +43,7 @@ heartbeat-prefixed sibling services, and heartbeat regression tests, read
 [`rules/heartbeat-execution-boundaries.mdc`](rules/heartbeat-execution-boundaries.mdc).
 For ACPX provider profiles, their release attestations and pins, the provider-pack
 contract registry, and ACPX driver and provider code under
-`packages/paperclip-runner/`, read
+`packages/orchestrator-runner/`, read
 [`rules/acpx-profile-identity.mdc`](rules/acpx-profile-identity.mdc).
 For native runtime, recovery, session preparation, runner, ACPX engine, and
 provider-pack or sandbox image code that persists or resumes run state, and for
@@ -60,8 +60,8 @@ See [`rules/README.md`](rules/README.md) for rule authoring and Greptile setup.
 - `packages/adapters/`: agent adapter implementations (Claude, Codex, Cursor, etc.)
 - `packages/adapter-utils/`: shared adapter utilities
 - `packages/plugins/`: plugin system packages
-- `packages/skills-catalog/`: app-shipped skills catalog (`@paperclipai/skills-catalog`)
-- `packages/teams-catalog/`: app-shipped teams catalog (`@paperclipai/teams-catalog`)
+- `packages/skills-catalog/`: app-shipped skills catalog (`@cockpit-orchestrator/skills-catalog`)
+- `packages/teams-catalog/`: app-shipped teams catalog (`@cockpit-orchestrator/teams-catalog`)
 - `cli/`: `paperclipai` CLI package (published bin, agent-facing commands)
 - `skills/`: Paperclip runtime/operational skills (not part of the app catalog)
 - `doc/`: operational and product docs

@@ -9,8 +9,8 @@ import {
   toolConnections,
   toolConnectionInstalls,
   type Db,
-} from "@paperclipai/db";
-import type { ProjectGitAuthorization } from "@paperclipai/shared";
+} from "@cockpit-orchestrator/db";
+import type { ProjectGitAuthorization } from "@cockpit-orchestrator/shared";
 import { forbidden, notFound } from "../errors.js";
 import { resolveManagedGitHubCredential } from "./git-credentials.js";
 import { resolveGitHubOperationCredentials } from "./github-operation-credentials.js";

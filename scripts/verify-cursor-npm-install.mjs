@@ -17,13 +17,13 @@ const env = { ...process.env, NODE_PATH: '', PAPERCLIP_RELEASE_REUSE_UI_DIST: '1
 for (const key of Object.keys(env)) if (/^(OPENAI|ANTHROPIC|OPENROUTER|DAYTONA|XAI|GROK|CURSOR|COPILOT|GITHUB|GH)(_|$)/.test(key) || /CANDIDATE/.test(key)) delete env[key];
 const run = (command, args, cwd = root) => execFileSync(command, args, { cwd, env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
 const sourceRevision = run('git', ['rev-parse', 'HEAD'], repo).toString().trim();
-const releaseBinaries = JSON.parse(readFileSync(join(repo, 'server/dist/vendor/paperclip-runner/bin/release-manifest.json'), 'utf8'));
+const releaseBinaries = JSON.parse(readFileSync(join(repo, 'server/dist/vendor/orchestrator-runner/bin/release-manifest.json'), 'utf8'));
 assert.equal(releaseBinaries.schema, 'paperclip.runner.release-binaries.v1');
 assert.match(releaseBinaries.sourceRevision, /^[a-f0-9]{40}$/);
 run('git', ['merge-base', '--is-ancestor', releaseBinaries.sourceRevision, sourceRevision], repo);
 // Controller and TypeScript admission may follow a frozen daemon. Keep its
 // exact provenance and require the Rust sources and protocol to remain identical.
-run('git', ['diff', '--quiet', releaseBinaries.sourceRevision, sourceRevision, '--', 'packages/paperclip-runner/runner', 'packages/paperclip-runner/protocol'], repo);
+run('git', ['diff', '--quiet', releaseBinaries.sourceRevision, sourceRevision, '--', 'packages/orchestrator-runner/runner', 'packages/orchestrator-runner/protocol'], repo);
 assert.deepEqual(Object.keys(releaseBinaries.platforms).sort(), ['darwin-arm64', 'darwin-x64', 'linux-x64']);
 assert.equal(releaseBinaries.remoteProviderPack?.target, 'linux-x64', 'Release assembly must include the expected ordinary Daytona image pack');
 const releaseVersion = `0.0.0-cursor-verify.${sourceRevision.slice(0, 12)}`;
@@ -33,15 +33,15 @@ const cliManifestPath = join(repo, 'cli/package.json'); const original = readFil
 const generatedManifest = join(root, 'cli-manifest.json');
 run(process.execPath, [join(repo, 'scripts/generate-npm-package-json.mjs'), '--output', generatedManifest], repo);
 const publishedCli = JSON.parse(readFileSync(generatedManifest));
-publishedCli.dependencies['@paperclipai/server'] = releaseVersion;
-packages.set('paperclipai', { dir: 'cli', manifest: publishedCli });
+publishedCli.dependencies['@cockpit-orchestrator/server'] = releaseVersion;
+packages.set('cockpit-orchestrator', { dir: 'cli', manifest: publishedCli });
 const needed = new Set();
 function visit(name) {
  if (needed.has(name)) return;
  const entry = packages.get(name); assert.ok(entry, `Missing public package ${name}`); needed.add(name);
- for (const [dependency, version] of Object.entries({...entry.manifest.dependencies, ...entry.manifest.optionalDependencies})) if (version.startsWith('workspace:') || dependency === '@paperclipai/server' && name === 'paperclipai') visit(dependency);
+ for (const [dependency, version] of Object.entries({...entry.manifest.dependencies, ...entry.manifest.optionalDependencies})) if (version.startsWith('workspace:') || dependency === '@cockpit-orchestrator/server' && name === 'cockpit-orchestrator') visit(dependency);
 }
-visit('paperclipai');
+visit('cockpit-orchestrator');
 // Run after the candidate build, including its required standalone adapters.
 for (const name of needed) assert.ok(existsSync(join(repo, packages.get(name).dir, 'dist')), `Missing built public package ${name}`);
 run('bash', [join(repo, 'scripts/prepare-server-ui-dist.sh')], repo);
@@ -76,7 +76,7 @@ const lock = readFileSync(join(consumer,'package-lock.json'),'utf8');
 // Cursor itself must still remain absent until its explicit setup command.
 isolated(GROK_PUBLIC_INSTALL_LIFECYCLE, { download: true });
 assert.equal(readFileSync(sentinel,'utf8'),'ok'); assert.equal(readFileSync(join(consumer,'package-lock.json'),'utf8'),lock);
-const installedRunner = join(consumer,'node_modules/@paperclipai/server/dist/vendor/paperclip-runner');
+const installedRunner = join(consumer,'node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner');
 assert.equal(existsSync(join(installedRunner,'provider-assets/cursor')),false,'npm must never download Cursor');
 assert.equal(existsSync(join(account.home,'.paperclip/runtimes/cursor')),false,'npm must not provision the account runtime cache');
 const setupOutput = isolated(['node','node_modules/paperclipai/dist/index.js','runtime','setup','cursor'],{download:true,readOnlyConsumer:true}).toString();
@@ -88,14 +88,14 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { userInfo } from 'node:os';
 import { join } from 'node:path';
-import { defaultCapabilityRunnerdBinary } from '/consumer/node_modules/@paperclipai/server/dist/vendor/paperclip-runner/live/runnerd-codex-transport.js';
-import { resolvePaperclipRunnerBinary } from '/consumer/node_modules/@paperclipai/server/dist/services/native-runtime/native-codex-runner.js';
-import { requireServerAdapter } from '/consumer/node_modules/@paperclipai/server/dist/adapters/registry.js';
-import { runnerBinaryTarget } from '/consumer/node_modules/@paperclipai/server/dist/vendor/paperclip-runner/live/runner-binary.js';
-import { bundledRemoteRunnerBinary, bundledRemoteProviderPackManifestPath } from '/consumer/node_modules/@paperclipai/server/dist/vendor/paperclip-runner/live/bundled-remote-provider-pack.js';
-import { verifyAcpxProfileInstallation } from '/consumer/node_modules/@paperclipai/server/dist/vendor/paperclip-runner/drivers/acpx/profile-installation.js';
-import { resolveQualifiedAcpxProfile } from '/consumer/node_modules/@paperclipai/server/dist/vendor/paperclip-runner/drivers/acpx/qualified-profiles.js';
-import { CURSOR_DISTRIBUTION_PINS } from '/consumer/node_modules/@paperclipai/server/dist/vendor/paperclip-runner/drivers/acpx/generated-profiles.js';
+import { defaultCapabilityRunnerdBinary } from '/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/live/runnerd-codex-transport.js';
+import { resolvePaperclipRunnerBinary } from '/consumer/node_modules/@cockpit-orchestrator/server/dist/services/native-runtime/native-codex-runner.js';
+import { requireServerAdapter } from '/consumer/node_modules/@cockpit-orchestrator/server/dist/adapters/registry.js';
+import { runnerBinaryTarget } from '/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/live/runner-binary.js';
+import { bundledRemoteRunnerBinary, bundledRemoteProviderPackManifestPath } from '/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/live/bundled-remote-provider-pack.js';
+import { verifyAcpxProfileInstallation } from '/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/drivers/acpx/profile-installation.js';
+import { resolveQualifiedAcpxProfile } from '/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/drivers/acpx/qualified-profiles.js';
+import { CURSOR_DISTRIBUTION_PINS } from '/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/drivers/acpx/generated-profiles.js';
 const profile = resolveQualifiedAcpxProfile('cursor', 'gpt-5.6-luna[context=272k,reasoning=medium,fast=false]');
 const installation = await verifyAcpxProfileInstallation(profile);
 assert.equal(userInfo().homedir, '/home/paperclip');
@@ -106,25 +106,25 @@ await (await installation.openCommand()).close();
 const readiness = await requireServerAdapter('paperclip_runner').testEnvironment({ companyId: 'installation-probe', adapterType: 'paperclip_runner', config: { provider: 'acpx', acpxAgent: 'cursor', model: profile.reportedModelId } });
 assert.equal(readiness.status, 'pass', JSON.stringify(readiness));
 assert.equal(readiness.checks[0]?.code, 'acpx_runtime_ready');
-const binaryRoot = '/consumer/node_modules/@paperclipai/server/dist/vendor/paperclip-runner/bin';
+const binaryRoot = '/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/bin';
 const manifest = JSON.parse(readFileSync(binaryRoot + '/release-manifest.json', 'utf8'));
 assert.equal(manifest.schema, 'paperclip.runner.release-binaries.v1');
 assert.deepEqual(Object.keys(manifest.platforms).sort(), ['darwin-arm64', 'darwin-x64', 'linux-x64']);
 for (const [target, artifact] of Object.entries(manifest.platforms)) {
-  assert.equal(artifact.path, target + '/paperclip-runnerd');
+  assert.equal(artifact.path, target + '/orchestrator-runnerd');
   const bytes = readFileSync(binaryRoot + '/' + artifact.path);
   assert.equal(runnerBinaryTarget(bytes), target);
   assert.equal('sha256:' + createHash('sha256').update(bytes).digest('hex'), artifact.sha256);
 }
 const binary = defaultCapabilityRunnerdBinary();
-assert.equal(binary, binaryRoot + '/linux-x64/paperclip-runnerd');
+assert.equal(binary, binaryRoot + '/linux-x64/orchestrator-runnerd');
 assert.equal(resolvePaperclipRunnerBinary(), binary, 'The installed server must use the same verified platform daemon');
 assert.equal(bundledRemoteRunnerBinary(), binary);
 const remotePack = JSON.parse(readFileSync(bundledRemoteProviderPackManifestPath(), 'utf8'));
 assert.equal(remotePack.digest, manifest.remoteProviderPack.digest);
 assert.equal(remotePack.payload.providers.cursor.qualification, 'qualified');
 const metadata = JSON.parse(execFileSync(binary, ['--build-metadata'], { encoding: 'utf8' }));
-assert.equal(metadata.schema, 'paperclip-runner/runnerd-build-metadata/v1');
+assert.equal(metadata.schema, 'orchestrator-runner/runnerd-build-metadata/v1');
 assert.equal(metadata.binaryContractVersion, 2);
 console.log('All three packaged daemon identities verified; the ordinary installed resolver launched Linux x64');
 console.log('Installed Cursor closure and command lease verified without credentials or candidate overrides');`;

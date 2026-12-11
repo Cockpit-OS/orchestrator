@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { adapterRegistrySchema, type AdapterRegistryEntryParsed } from "@paperclipai/shared";
+import { adapterRegistrySchema, type AdapterRegistryEntryParsed } from "@cockpit-orchestrator/shared";
 
 export type AdapterRegistryEnv = Record<string, string | undefined>;
 

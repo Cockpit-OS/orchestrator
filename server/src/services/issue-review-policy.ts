@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import { activityLog, type Db } from "@paperclipai/db";
-import type { IssueReviewPolicy } from "@paperclipai/shared";
+import { activityLog, type Db } from "@cockpit-orchestrator/db";
+import type { IssueReviewPolicy } from "@cockpit-orchestrator/shared";
 import { forbidden } from "../errors.js";
 
 export interface IssueReviewVerdictActor {

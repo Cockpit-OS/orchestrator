@@ -17,13 +17,13 @@ import {
   issues,
   nativeRunFinalizations,
   nativeRunResults,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   PrpEvent,
   PrpStructuredRunResult,
   PrpTerminalState,
-} from "@paperclipai/paperclip-runner";
-import { NativeSessionProtocolIntegrityError } from "../../vendor/paperclip-runner/index.js";
+} from "@cockpit-orchestrator/orchestrator-runner";
+import { NativeSessionProtocolIntegrityError } from "../../vendor/orchestrator-runner/index.js";
 
 import {
   getEmbeddedPostgresTestSupport,

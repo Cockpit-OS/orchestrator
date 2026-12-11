@@ -48,12 +48,12 @@ import {
   toolOauthStates,
   chatVoiceSessions, chatVoiceReplies, chatVoiceToolCalls,
   workspaceOperations,
-} from "@paperclipai/db";
-import { validatePrpStructuredRunResult } from "../../vendor/paperclip-runner/index.js";
+} from "@cockpit-orchestrator/db";
+import { validatePrpStructuredRunResult } from "../../vendor/orchestrator-runner/index.js";
 import type {
   PrpStructuredRunResult,
   PrpTerminalState,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 
 import { startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
 import { finalizeNativeRun, recoverCommittedNativeReviewResponse } from "./native-run-finalizer.js";
@@ -96,7 +96,7 @@ import { resolveExternalChatQuestionResponse } from "./external-chat-question-re
 import { listExternalReviewWaits } from "./external-review-wait.js";
 import { materializeExternalChatQuestionResponseInput } from "./external-chat-question-response-input.js";
 import * as nativeInteractionBridge from "./native-interaction-bridge.js";
-import { defaultGitHubReviewPolicy, type AskUserQuestionsInteraction } from "@paperclipai/shared";
+import { defaultGitHubReviewPolicy, type AskUserQuestionsInteraction } from "@cockpit-orchestrator/shared";
 import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.js";
 import { createLocalDiskStorageProvider } from "../../storage/local-disk-provider.js";
 import { createStorageService } from "../../storage/service.js";
@@ -5384,7 +5384,7 @@ describe("native external-chat response wait", () => {
       messageIds: acceptedSource ? [fixture.commentId] : [], cause: "retry_failed_run" });
     const authority = new PaperclipRunnerToolAuthority(db, fixture);
     const read = () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} });
-    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/paperclip-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
+    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const report = { ...fixture.result, continuation: undefined, completionClaim: {
       ...fixture.result.completionClaim, objectiveSatisfied: false,
       criteria: [{ criterionId: "response", status: "unknown" as const, evidenceRefs: [] }],
@@ -5434,7 +5434,7 @@ describe("native external-chat response wait", () => {
     const fixture = await seedInheritedReviewCompletionTurn(true);
     const authority = new PaperclipRunnerToolAuthority(db, fixture);
     const read = () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} });
-    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/paperclip-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
+    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const report = { ...fixture.result, continuation: absent === "malformed-first" ? "response_wake" : absent };
     if (absent === "malformed-first") {
       expect(await resolveCompletionContinuation(report, fixture.runId, read)).toEqual(report);
@@ -5470,7 +5470,7 @@ describe("native external-chat response wait", () => {
     const fixture = await seedInheritedReviewCompletionTurn(false);
     await seedCurrentAuthorReply(fixture);
     const authority = new PaperclipRunnerToolAuthority(db, fixture);
-    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/paperclip-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
+    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const resolved = await resolveCompletionContinuation({ ...fixture.result, continuation }, fixture.runId,
       () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} })) as PrpStructuredRunResult;
     expect(resolved).toMatchObject({ continuation: { kind: "response_wake" } });
@@ -5576,7 +5576,7 @@ describe("native external-chat response wait", () => {
     const fixture = await seedPublishedReviewCompletionTurn();
     const authority = new PaperclipRunnerToolAuthority(db, fixture);
     const read = () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} });
-    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/paperclip-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
+    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const report = { ...fixture.result, continuation: absent === "malformed-first" ? "response_wake" : absent };
     if (absent === "malformed-first") {
       // Explicit malformed input remains invalid; the next omitted report can
@@ -5625,7 +5625,7 @@ describe("native external-chat response wait", () => {
       if (gate === "ownership_changed") await db.update(issues).set({ executionRunId: null })
         .where(eq(issues.id, fixture.issueId));
       const authority = new PaperclipRunnerToolAuthority(db, fixture);
-      const { resolveCompletionContinuation } = await import(new URL("../../../../packages/paperclip-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
+      const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
       await expect(resolveCompletionContinuation({ ...fixture.result, continuation: undefined }, fixture.runId,
         () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} }))).rejects.toThrow();
       expect(await db.select().from(agentWakeupRequests).where(eq(agentWakeupRequests.companyId, fixture.companyId))).toHaveLength(0);
@@ -5635,7 +5635,7 @@ describe("native external-chat response wait", () => {
   it("serializes an actual connection disable against the final status committer proof", async () => {
     const fixture = await seedPublishedReviewCompletionTurn();
     const authority = new PaperclipRunnerToolAuthority(db, fixture);
-    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/paperclip-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
+    const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
     const result = await resolveCompletionContinuation({ ...fixture.result, continuation: null }, fixture.runId,
       () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} })) as PrpStructuredRunResult;
     await nativeCompletionFeedback(db, fixture.runId, result);
@@ -5689,7 +5689,7 @@ describe("native external-chat response wait", () => {
       const fixture = turn === "current" ? await seedPublishedReviewCompletionTurn() : await seedInheritedReviewCompletionTurn(turn === "resume");
       const reply = turn === "reply" ? await seedCurrentAuthorReply(fixture as Awaited<ReturnType<typeof seedInheritedReviewCompletionTurn>>) : null;
       const authority = new PaperclipRunnerToolAuthority(db, fixture);
-      const { resolveCompletionContinuation } = await import(new URL("../../../../packages/paperclip-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
+      const { resolveCompletionContinuation } = await import(new URL("../../../../packages/orchestrator-runner/src/drivers/completion-continuation.ts", import.meta.url).href);
       const result = await resolveCompletionContinuation({ ...fixture.result, continuation: null }, fixture.runId,
         () => authority.execute({ tool: "get_task_context", callId: randomUUID(), arguments: {} })) as PrpStructuredRunResult;
       const revoke = () => reply

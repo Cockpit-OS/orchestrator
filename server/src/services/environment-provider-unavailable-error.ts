@@ -1,5 +1,5 @@
-import { readEnvironmentAcquireErrorDiagnostic } from "@paperclipai/plugin-sdk";
-import type { ProviderFailure } from "@paperclipai/shared";
+import { readEnvironmentAcquireErrorDiagnostic } from "@cockpit-orchestrator/plugin-sdk";
+import type { ProviderFailure } from "@cockpit-orchestrator/shared";
 
 /**
  * Setup failure code for a lease acquisition that the environment provider

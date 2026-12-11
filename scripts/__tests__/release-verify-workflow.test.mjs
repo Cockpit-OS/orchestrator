@@ -118,7 +118,7 @@ test("chaos verification isolates callers that verify the same source commit", (
 test("canary can admit deferred exact-source checks while stable keeps full verification", () => {
   const releaseWorkflow = readWorkflow("release.yml");
   const canary = releaseWorkflow.match(/  verify_canary:\n[\s\S]*?(?=\n  [a-z_]+:)/)[0];
-  assert.match(canary, /github\.repository == 'paperclipai\/paperclip' && github\.repository_id == '1170821064' && github\.event_name == 'push' && github\.ref == 'refs\/heads\/master'/);
+  assert.match(canary, /github\.repository == 'cockpit-orchestrator\/paperclip' && github\.repository_id == '1170821064' && github\.event_name == 'push' && github\.ref == 'refs\/heads\/master'/);
   assert.match(canary, /actions: write # restart only an exact-source push deferred before admission/);
   assert.match(canary, /ref: \$\{\{ github\.sha \}\}/);
   assert.match(canary, /SOURCE_SHA: \$\{\{ github\.sha \}\}/);
@@ -500,7 +500,7 @@ test("release smoke workflow extends the container readiness budget for CI", () 
     "utf8",
   );
 
-  // CI containers cold-install paperclipai and embedded postgres, so the
+  // CI containers cold-install cockpit-orchestrator and embedded postgres, so the
   // workflow must extend the harness's local-default readiness budget.
   assert.match(smokeWorkflow, /SMOKE_READY_TIMEOUT_SECONDS=\d+/);
   const ciBudget = Number(
@@ -531,12 +531,12 @@ test("release verify workflow covers the same split test surface as stable PR ve
   );
   assert.match(verifyWorkflow, /pnpm -r typecheck/);
   assert.match(verifyWorkflow, /pnpm build/);
-  const runnerScripts = JSON.parse(readFileSync(path.join(repoRoot, "packages/paperclip-runner/package.json"), "utf8")).scripts;
+  const runnerScripts = JSON.parse(readFileSync(path.join(repoRoot, "packages/orchestrator-runner/package.json"), "utf8")).scripts;
   const runnerChecks = [...verifyWorkflow.matchAll(/^            checks: (.+)$/gm)]
     .flatMap(([, checks]) => checks.split(" "));
   assert.deepEqual(runnerChecks, runnerScripts["check:all"].split(" && ")
     .map((command) => command.replace(/^pnpm run /, "")));
-  assert.match(verifyWorkflow, /pnpm --filter @paperclipai\/paperclip-runner "\$check"/);
+  assert.match(verifyWorkflow, /pnpm --filter @cockpit-orchestrator\/paperclip-runner "\$check"/);
   assert.match(verifyWorkflow, /runner_workflow_evals:/);
   assert.match(verifyWorkflow, /runner_chaos_evals:/);
   assert.match(
@@ -591,7 +591,7 @@ test("release verification builds native test binaries in a required Rust-cached
   assert.match(runnerJob, /cache-bin: false/);
   assert.match(runnerJob, /save-if: \$\{\{ matrix\.lane == 'rust'/);
   assert.match(runnerJob, /Build native server test binaries\n\s+if: \$\{\{ matrix\.lane == 'server-integration' \}\}\n\s+timeout-minutes: 10/);
-  assert.match(runnerJob, /pnpm build:rust\n\s+cargo build --release --manifest-path runner\/Cargo\.toml --locked -p paperclip-runner-core --bin paperclip-runnerd --bin fake-codex-app-server/);
+  assert.match(runnerJob, /pnpm build:rust\n\s+cargo build --release --manifest-path runner\/Cargo\.toml --locked -p orchestrator-runner-core --bin orchestrator-runnerd --bin fake-codex-app-server/);
   assert.match(runnerJob, /Run native server integration suites\n\s+if: \$\{\{ matrix\.lane == 'server-integration' \}\}\n\s+run: pnpm test:run:general -- --group general-server-native-runner/);
   assert.ok(runnerJob.indexOf("Cache Runner Rust dependencies") < runnerJob.indexOf("Build native server test binaries"));
   assert.ok(runnerJob.indexOf("Build native server test binaries") < runnerJob.indexOf("Run native server integration suites"));
@@ -842,7 +842,7 @@ test("Runner eval workflows pin actions and gate paid live execution", () => {
   assert.ok(runnerBlock, "expected Runner chaos test command");
   assert.ok(serverBlock, "expected server chaos test command");
   for (const [base, block] of [
-    [path.join(repoRoot, "packages/paperclip-runner"), runnerBlock],
+    [path.join(repoRoot, "packages/orchestrator-runner"), runnerBlock],
     [path.join(repoRoot, "server"), serverBlock],
   ]) {
     const listedTestPaths =
@@ -866,8 +866,8 @@ test("Runner eval workflows pin actions and gate paid live execution", () => {
 test("direct Grok qualification installs the pinned binary and scopes the selected credential", () => {
   const workflow = readWorkflow("runner-protocol-live-evals.yml");
   assert.ok(workflow.includes("XAI_API_KEY: ${{ matrix.credentialName == 'XAI_API_KEY' && secrets.XAI_API_KEY || '' }}"));
-  assert.ok(workflow.includes("if [ -f packages/paperclip-runner/scripts/provision-grok.mjs ]; then"));
-  assert.ok(workflow.indexOf("sudo node packages/paperclip-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok") < workflow.indexOf("pnpm --filter @paperclipai/paperclip-runner deploy --prod"));
+  assert.ok(workflow.includes("if [ -f packages/orchestrator-runner/scripts/provision-grok.mjs ]; then"));
+  assert.ok(workflow.indexOf("sudo node packages/orchestrator-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok") < workflow.indexOf("pnpm --filter @cockpit-orchestrator/orchestrator-runner deploy --prod"));
   assert.ok(workflow.includes("PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET: ${{ matrix.credentialName == 'PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET' && secrets.GROK_AUTH_JSON || '' }}"));
   assert.equal((workflow.match(/secrets\.GROK_AUTH_JSON/gu) ?? []).length, 1);
 });
@@ -875,7 +875,7 @@ test("direct Grok qualification installs the pinned binary and scopes the select
 test("direct protocol concurrency override only lowers the configured ceiling", () => {
   const workflow = readWorkflow("runner-protocol-live-evals.yml");
   const start = workflow.indexOf('          if [ -n "${REQUESTED_MAX_PARALLEL:-}" ]; then');
-  const end = workflow.indexOf("          node packages/paperclip-runner/scripts/runner-protocol-eval-campaign.mjs catalog", start);
+  const end = workflow.indexOf("          node packages/orchestrator-runner/scripts/runner-protocol-eval-campaign.mjs catalog", start);
   assert.ok(start > 0 && end > start);
   const script = workflow.slice(start, end) + '\nprintf "%s" "$MAX_PARALLEL"\n';
   for (const [requested, expected] of [["", "8"], ["2", "2"], ["8", "8"], ["1", null], ["9", null], ["0", null], ["-1", null], ["2.5", null], ["garbage", null], ["9999999999999999999999", null]]) {
@@ -907,7 +907,7 @@ test("release daemon production uses exact-source native hosts and no publisher 
   assert.match(producer, /git rev-parse HEAD/);
   assert.match(producer, /process.platform \+ "-" \+ process.arch/);
   assert.match(producer, /\['native', \['build:binary'\]/);
-  const runner = JSON.parse(readFileSync(path.join(repoRoot, 'packages/paperclip-runner/package.json'), 'utf8'));
+  const runner = JSON.parse(readFileSync(path.join(repoRoot, 'packages/orchestrator-runner/package.json'), 'utf8'));
   assert.match(runner.scripts['build:binary'], /cargo build --release --manifest-path runner\/Cargo.toml --locked/);
   assert.match(runner.scripts['build:binary'], /&& node scripts\/stage-runner-binary.mjs$/);
   assert.match(producer, /stage-release-runner-binaries.mjs record/);
@@ -969,8 +969,8 @@ test('native dependency caches are target-bound and unmerged master callers cann
   assert.match(cache, /Swatinem\/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6/);
   assert.match(cache, /workspaces: \$\{\{ steps.native_rust_workspace.outputs.path \}\} -> target/);
   const key = cache.match(/^\s*shared-key: (.+)$/m)?.[1];
-  assert.ok(key?.startsWith("release-native-v2-${{ hashFiles('packages/paperclip-runner/runner/Cargo.toml', "));
-  assert.ok(key?.endsWith("-${{ matrix.host }}-${{ matrix.target }}-${{ hashFiles('packages/paperclip-runner/protocol/**', 'packages/paperclip-runner/src/**', 'packages/paperclip-runner/*.json') }}"));
+  assert.ok(key?.startsWith("release-native-v2-${{ hashFiles('packages/orchestrator-runner/runner/Cargo.toml', "));
+  assert.ok(key?.endsWith("-${{ matrix.host }}-${{ matrix.target }}-${{ hashFiles('packages/orchestrator-runner/protocol/**', 'packages/orchestrator-runner/src/**', 'packages/orchestrator-runner/*.json') }}"));
   for (const option of ['cache-workspace-crates', 'cache-bin', 'cache-on-failure']) {
     assert.match(cache, new RegExp(option + ': false'));
   }
@@ -1019,7 +1019,7 @@ async function withNativePreparationFixture(mode, check) {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'native-preparation-')));
   let controller;
   try {
-    for (const directory of ['scripts', 'tools', 'packages/paperclip-runner', 'logs']) {
+    for (const directory of ['scripts', 'tools', 'packages/orchestrator-runner', 'logs']) {
       mkdirSync(path.join(root, directory), { recursive: true });
     }
     for (const helper of ['prefetch-child.mjs', 'prefetch-supervisor.mjs']) {
@@ -1084,9 +1084,9 @@ test('native preparation overlaps independent outputs and joins both before reco
     const result = await completed;
     assert.equal(result.status, 0, result.stderr);
     for (const name of ['native', 'typescript']) assert.equal(readFileSync(path.join(root, name + '.finished'), 'utf8'), 'joined');
-    assert.equal(JSON.parse(readFileSync(path.join(root, 'native.started'), 'utf8')).cwd, path.join(root, 'packages/paperclip-runner'));
+    assert.equal(JSON.parse(readFileSync(path.join(root, 'native.started'), 'utf8')).cwd, path.join(root, 'packages/orchestrator-runner'));
     assert.deepEqual(JSON.parse(readFileSync(path.join(root, 'native.started'), 'utf8')).args, ['build:binary']);
-    assert.deepEqual(JSON.parse(readFileSync(path.join(root, 'typescript.started'), 'utf8')).args, ['--filter', '@paperclipai/paperclip-runner', 'build:typescript']);
+    assert.deepEqual(JSON.parse(readFileSync(path.join(root, 'typescript.started'), 'utf8')).args, ['--filter', '@cockpit-orchestrator/orchestrator-runner', 'build:typescript']);
     const results = result.stdout.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line));
     assert.deepEqual(results.map(item => [item.build, item.status, item.exitCode]), [['typescript', 'fulfilled', 0], ['native', 'fulfilled', 0]]);
   });
@@ -1256,8 +1256,8 @@ test("exact-source daemon matrices read inert data and never execute preview run
     };
     const template = path.join(root, 'empty-template'); mkdirSync(template);
     git(['init', '-q', '--template=' + template]);
-    const source = path.join(root, 'packages/paperclip-runner/scripts/stage-release-runner-binaries.mjs');
-    const dataFile = path.join(root, 'packages/paperclip-runner/release-runner-targets.json');
+    const source = path.join(root, 'packages/orchestrator-runner/scripts/stage-release-runner-binaries.mjs');
+    const dataFile = path.join(root, 'packages/orchestrator-runner/release-runner-targets.json');
     mkdirSync(path.dirname(source), { recursive: true });
     const output = path.join(root, 'outputs'), marker = path.join(root, 'candidate-executed');
     const historical = ['darwin-arm64', 'darwin-x64', 'linux-x64'];
@@ -1380,7 +1380,7 @@ test("canary startup refreshes an incomplete dependency publication, then onboar
   assert.equal(onboarding.length, 1);
   for (const call of installs) {
     assert.equal(call.args[0], "install");
-    assert.ok(call.args.includes("paperclipai@2026.1009.0-canary.1"));
+    assert.ok(call.args.includes("cockpit-orchestrator@2026.1009.0-canary.1"));
     assert.ok(call.args.includes("--no-package-lock"));
     assert.ok(call.args.includes("--no-save"));
   }
@@ -1461,18 +1461,18 @@ test("nested ETARGET output does not retry a final authentication or network fai
 });
 
 const exactCanary = "2026.1009.0-canary.1";
-const canaryTarball = `https://registry.npmjs.org/@paperclipai/server/-/server-${exactCanary}.tgz`;
-const tarballFailure = (url = canaryTarball, prefix = "npm error") => `${prefix} code E404\n${prefix} 404 Not Found - GET ${url} - Not found\n${prefix} 404\n${prefix} 404  The requested resource '@paperclipai/server@${url}' could not be found or you do not have permission to access it.\n`;
+const canaryTarball = `https://registry.npmjs.org/@cockpit-orchestrator/server/-/server-${exactCanary}.tgz`;
+const tarballFailure = (url = canaryTarball, prefix = "npm error") => `${prefix} code E404\n${prefix} 404 Not Found - GET ${url} - Not found\n${prefix} 404\n${prefix} 404  The requested resource '@cockpit-orchestrator/server@${url}' could not be found or you do not have permission to access it.\n`;
 
 function tarballProof({ config = {}, manifest = {}, status = 200, redirected = false, responseUrl, rawBody } = {}) {
   const calls = [];
   const dist = { tarball: canaryTarball, integrity: `sha512-${Buffer.alloc(64).toString("base64")}`, ...manifest.dist };
-  const data = { name: "@paperclipai/server", version: exactCanary, ...manifest, dist };
+  const data = { name: "@cockpit-orchestrator/server", version: exactCanary, ...manifest, dist };
   return { calls, options: {
     signal: new AbortController().signal, prefix: "/fixture/install", env: {},
     runConfig: async (command, args, options) => {
       calls.push({ kind: "config", command, args, options });
-      return { code: 0, stdout: "registry=https://registry.npmjs.org/\n@paperclipai:registry=undefined\n", ...config };
+      return { code: 0, stdout: "registry=https://registry.npmjs.org/\n@cockpit-orchestrator:registry=undefined\n", ...config };
     },
     fetchMetadata: async (url, options) => {
       calls.push({ kind: "metadata", url, options });
@@ -1486,7 +1486,7 @@ test("exact published tarball proof uses quiet effective config and fresh public
     const fixture = tarballProof();
     assert.equal(await canRetryPublishedTarball404(tarballFailure(canaryTarball, prefix), exactCanary, fixture.options), true);
     const [config, metadata] = fixture.calls;
-    assert.deepEqual(config.args, ["config", "get", "registry", "@paperclipai:registry", "--prefix", "/fixture/install"]);
+    assert.deepEqual(config.args, ["config", "get", "registry", "@cockpit-orchestrator:registry", "--prefix", "/fixture/install"]);
     assert.equal(config.options.env, fixture.options.env);
     assert.equal(config.options.quiet, true);
     assert.equal(config.options.captureStdout, true);
@@ -1511,10 +1511,10 @@ test("mixed npm errors and noncanonical or unreleased tarballs never read config
     ...[
       canaryTarball + "?token=fixture", canaryTarball + "#fragment", canaryTarball.replace("npmjs.org/", "npmjs.org:443/"),
       canaryTarball.replace("npmjs.org/", "npmjs.org.example.invalid/"), canaryTarball.replace("npmjs.org/", "fixture@npmjs.org/"),
-      canaryTarball.replace("https:", "http:"), canaryTarball.replace("@paperclipai/server", "%40paperclipai%2Fserver"),
-      canaryTarball.replace("@paperclipai/server", "@paperclipai/../server"), canaryTarball.replace(exactCanary, "2026.1009.0-canary.2"),
-      "https://registry.npmjs.org/@paperclipai/not-released/-/not-released-2026.1009.0-canary.1.tgz",
-      "https://registry.npmjs.org/@paperclipai/plugin-createos/-/plugin-createos-2026.1009.0-canary.1.tgz",
+      canaryTarball.replace("https:", "http:"), canaryTarball.replace("@cockpit-orchestrator/server", "%40paperclipai%2Fserver"),
+      canaryTarball.replace("@cockpit-orchestrator/server", "@cockpit-orchestrator/../server"), canaryTarball.replace(exactCanary, "2026.1009.0-canary.2"),
+      "https://registry.npmjs.org/@cockpit-orchestrator/not-released/-/not-released-2026.1009.0-canary.1.tgz",
+      "https://registry.npmjs.org/@cockpit-orchestrator/plugin-createos/-/plugin-createos-2026.1009.0-canary.1.tgz",
       "https://registry.npmjs.org/%40paperclipai%2Fserver/2026.1009.0-canary.1",
     ].map((url) => tarballFailure(url)),
   ];
@@ -1532,13 +1532,13 @@ test("mixed npm errors and noncanonical or unreleased tarballs never read config
 
 test("effective registry authority respects scope precedence and rejects unknown or private config", async () => {
   const configs = [
-    [{ stdout: "registry=https://registry.example.invalid/\n@paperclipai:registry=https://registry.npmjs.org/\n" }, true],
-    [{ stdout: "registry=undefined\n@paperclipai:registry=https://registry.npmjs.org/\n" }, true],
-    [{ stdout: "registry=https://registry.npmjs.org/\n@paperclipai:registry=https://registry.example.invalid/\n" }, false],
-    [{ stdout: "registry=https://registry.example.invalid/\n@paperclipai:registry=undefined\n" }, false],
-    [{ stdout: "registry=undefined\n@paperclipai:registry=undefined\n" }, false],
-    [{ stdout: "registry=https://registry.npmjs.org/\n@paperclipai:registry=\n" }, false],
-    [{ stdout: "registry=https://fixture:secret@registry.npmjs.org/\n@paperclipai:registry=undefined\n" }, false],
+    [{ stdout: "registry=https://registry.example.invalid/\n@cockpit-orchestrator:registry=https://registry.npmjs.org/\n" }, true],
+    [{ stdout: "registry=undefined\n@cockpit-orchestrator:registry=https://registry.npmjs.org/\n" }, true],
+    [{ stdout: "registry=https://registry.npmjs.org/\n@cockpit-orchestrator:registry=https://registry.example.invalid/\n" }, false],
+    [{ stdout: "registry=https://registry.example.invalid/\n@cockpit-orchestrator:registry=undefined\n" }, false],
+    [{ stdout: "registry=undefined\n@cockpit-orchestrator:registry=undefined\n" }, false],
+    [{ stdout: "registry=https://registry.npmjs.org/\n@cockpit-orchestrator:registry=\n" }, false],
+    [{ stdout: "registry=https://fixture:secret@registry.npmjs.org/\n@cockpit-orchestrator:registry=undefined\n" }, false],
     [{ stdout: "unexpected output\n" }, false], [{ code: 1 }, false], [{ signal: "SIGTERM" }, false], [{ outputTruncated: true }, false],
   ];
   for (const [config, expected] of configs) {
@@ -1552,7 +1552,7 @@ test("metadata must identify the exact published artifact with valid SHA512 synt
   const fixtures = [
     { status: 404 }, { status: 401 }, { status: 403 }, { status: 302 }, { redirected: true },
     { responseUrl: "https://registry.example.invalid/metadata" }, { rawBody: "not json" },
-    { manifest: { name: "@paperclipai/shared" } }, { manifest: { version: "2026.1009.0-canary.2" } },
+    { manifest: { name: "@cockpit-orchestrator/shared" } }, { manifest: { version: "2026.1009.0-canary.2" } },
     { manifest: { dist: { tarball: canaryTarball + "?query=1" } } },
     ...[undefined, "", "sha512-A===", `sha256-${Buffer.alloc(32).toString("base64")}`, `sha512-${Buffer.alloc(64).toString("base64")} extra`]
       .map((integrity) => ({ manifest: { dist: { integrity } } })),
@@ -1630,8 +1630,8 @@ test("real npm effective registry reads isolated prefix, user, and environment c
   try {
     for (const [user, project, override, expected] of [
       ["registry=https://registry.npmjs.org/\n", "", undefined, true],
-      ["registry=https://registry.example.invalid/\n", "@paperclipai:registry=https://registry.npmjs.org/\n", undefined, true],
-      ["registry=https://registry.npmjs.org/\n", "@paperclipai:registry=https://registry.example.invalid/\n", undefined, false],
+      ["registry=https://registry.example.invalid/\n", "@cockpit-orchestrator:registry=https://registry.npmjs.org/\n", undefined, true],
+      ["registry=https://registry.npmjs.org/\n", "@cockpit-orchestrator:registry=https://registry.example.invalid/\n", undefined, false],
       ["registry=https://registry.npmjs.org/\n", "", "https://registry.example.invalid/", false],
     ]) {
       writeFileSync(path.join(root, "user.npmrc"), user);

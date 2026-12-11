@@ -159,16 +159,16 @@ describe("plugin install and upgrade authz", () => {
     const byPackageName = new Map<string, { experimental: boolean; hasBuiltEntrypoints: boolean }>(
       res.body.map((plugin: { packageName: string; experimental: boolean; hasBuiltEntrypoints: boolean }) => [plugin.packageName, plugin]),
     );
-    expect(packageNames).toContain("@paperclipai/plugin-workspace-diff");
-    expect(packageNames).toContain("@paperclipai/plugin-llm-wiki");
-    expect(packageNames).toContain("@paperclipai/plugin-modal");
-    expect(packageNames).toContain("@paperclipai/plugin-authoring-smoke-example");
-    expect(packageNames).not.toContain("@paperclipai/plugin-sdk");
-    expect(byPackageName.get("@paperclipai/plugin-workspace-diff")?.experimental).toBe(true);
-    expect(byPackageName.get("@paperclipai/plugin-llm-wiki")?.experimental).toBe(true);
-    expect(byPackageName.get("@paperclipai/plugin-modal")?.experimental).toBe(true);
-    expect(byPackageName.get("@paperclipai/plugin-authoring-smoke-example")?.experimental).toBe(false);
-    expect(typeof byPackageName.get("@paperclipai/plugin-workspace-diff")?.hasBuiltEntrypoints).toBe("boolean");
+    expect(packageNames).toContain("@cockpit-orchestrator/plugin-workspace-diff");
+    expect(packageNames).toContain("@cockpit-orchestrator/plugin-llm-wiki");
+    expect(packageNames).toContain("@cockpit-orchestrator/plugin-modal");
+    expect(packageNames).toContain("@cockpit-orchestrator/plugin-authoring-smoke-example");
+    expect(packageNames).not.toContain("@cockpit-orchestrator/plugin-sdk");
+    expect(byPackageName.get("@cockpit-orchestrator/plugin-workspace-diff")?.experimental).toBe(true);
+    expect(byPackageName.get("@cockpit-orchestrator/plugin-llm-wiki")?.experimental).toBe(true);
+    expect(byPackageName.get("@cockpit-orchestrator/plugin-modal")?.experimental).toBe(true);
+    expect(byPackageName.get("@cockpit-orchestrator/plugin-authoring-smoke-example")?.experimental).toBe(false);
+    expect(typeof byPackageName.get("@cockpit-orchestrator/plugin-workspace-diff")?.hasBuiltEntrypoints).toBe("boolean");
   }, 20_000);
 
   it("rejects plugin installation for non-admin board users", async () => {
@@ -1208,7 +1208,7 @@ describe("operator-hidden plugin management floor", () => {
     readyPlugin();
 
     const attempts: Array<[string, request.Test]> = [
-      ["install", request(app).post("/api/plugins/install").send({ packageName: "@paperclipai/plugin-modal" })],
+      ["install", request(app).post("/api/plugins/install").send({ packageName: "@cockpit-orchestrator/plugin-modal" })],
       ["uninstall", request(app).delete(`/api/plugins/${pluginId}`)],
       ["enable", request(app).post(`/api/plugins/${pluginId}/enable`)],
       ["disable", request(app).post(`/api/plugins/${pluginId}/disable`).send({})],

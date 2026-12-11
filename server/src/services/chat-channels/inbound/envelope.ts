@@ -19,8 +19,8 @@ import {
 
 import type { ChatEndpointRuntime } from "../../voice/voice-runtime.js";
 
-import { chatGitHubConfigurations } from "@paperclipai/db";
-import type { GitHubReviewEventContext, GitHubIssueEventContext, GitHubReviewPolicy } from "@paperclipai/shared";
+import { chatGitHubConfigurations } from "@cockpit-orchestrator/db";
+import type { GitHubReviewEventContext, GitHubIssueEventContext, GitHubReviewPolicy } from "@cockpit-orchestrator/shared";
 
 import { photonReplyReference } from "../../photon/adapter.js";
 
@@ -29,14 +29,14 @@ import {
   eq,
 } from "drizzle-orm";
 
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 
 import {
   chatEndpointResources,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   ChatEventKind,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 import {
   normalizeContentType,

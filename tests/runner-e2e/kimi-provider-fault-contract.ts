@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { constants, closeSync, fstatSync, lstatSync, openSync, readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { KIMI_DISTRIBUTION_CLOSURE_SHA256, KIMI_NODE_DISTRIBUTIONS } from "../../packages/paperclip-runner/src/drivers/acpx/kimi-closure-pins.js";
+import { KIMI_DISTRIBUTION_CLOSURE_SHA256, KIMI_NODE_DISTRIBUTIONS } from "../../packages/orchestrator-runner/src/drivers/acpx/kimi-closure-pins.js";
 import type { RemoteNativeBinding, RemoteProcessIdentity } from "./remote-native-fixtures.js";
 
 export const KIMI_FAULT_ENTRY = "node_modules/@moonshot-ai/kimi-code/dist/main.mjs";
@@ -10,7 +10,7 @@ const sha = (bytes: string | Buffer) => `sha256:${createHash("sha256").update(by
 const requireValue = (value: unknown, code: string): void => { if (!value) throw new Error(`kimi_provider_fault:${code}`); };
 
 function compiledBuilders() {
-  const path = new URL("../../packages/paperclip-runner/dist/cli/acpx-runtime-sidecar.cjs", import.meta.url);
+  const path = new URL("../../packages/orchestrator-runner/dist/cli/acpx-runtime-sidecar.cjs", import.meta.url);
   const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   let source: string;
   try {

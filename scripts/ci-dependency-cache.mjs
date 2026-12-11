@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const postinstallHooks = new Map([
   [".", "node scripts/link-plugin-dev-sdk.mjs"],
   ["server", "node scripts/install-copilot-assets.mjs"],
-  ["packages/paperclip-runner", "node scripts/install-copilot-assets.mjs"],
+  ["packages/orchestrator-runner", "node scripts/install-copilot-assets.mjs"],
 ]);
 
 export function cachePlan({ files, read, scope, packageDirs }) {
@@ -19,7 +19,7 @@ export function cachePlan({ files, read, scope, packageDirs }) {
     || ["pnpm-lock.yaml", "pnpm-workspace.yaml", ".npmrc", ".pnpmfile.cjs", "pnpmfile.cjs"].includes(file)
     || file.startsWith("scripts/")
     || file.startsWith("server/scripts/")
-    || file.startsWith("packages/paperclip-runner/scripts/")
+    || file.startsWith("packages/orchestrator-runner/scripts/")
     || file.startsWith("patches/"));
   const digest = (inputs, salt) => {
     const hash = createHash("sha256").update(JSON.stringify(salt));

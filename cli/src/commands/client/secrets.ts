@@ -10,7 +10,7 @@ import type {
   EnvBinding,
   SecretProvider,
   SecretProviderDescriptor,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import {
   addCommonClientOptions,
   apiPath,

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { assertOnlineMigrationManifest, assertOnlineMigrationRuntime, assertOnlineMigrationSchema, onlineWorkspaceMigrationReceipt, parseOnlineWorkspaceMigrationRequest, runOnlineWorkspaceMigration } from "./online-workspace-migration.js";
-import type { Db } from "@paperclipai/db";
-import * as database from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
+import * as database from "@cockpit-orchestrator/db";
 import fs from "node:fs/promises";
 import * as buildCommit from "../build-commit.js";
 import type { StorageService } from "../storage/types.js";

@@ -4,18 +4,18 @@ import {
   createDb,
   heartbeatRunEvents,
   heartbeatRuns,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
 import {
   localIntegrityBoundaryGolden as fixture,
   localIntegrityEventsFor as eventsFor,
-} from "../../../packages/paperclip-runner/test-support/local-integrity-boundary-golden.js";
+} from "../../../packages/orchestrator-runner/test-support/local-integrity-boundary-golden.js";
 
 import { redactEventPayload } from "../redaction.js";
 import { appendHeartbeatRunEvent } from "../services/heartbeat-run-events.js";
-import { validatePrpEvent } from "../vendor/paperclip-runner/index.js";
+import { validatePrpEvent } from "../vendor/orchestrator-runner/index.js";
 import {
   getEmbeddedPostgresTestSupport,
   startEmbeddedPostgresTestDatabase,

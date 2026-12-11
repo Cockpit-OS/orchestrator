@@ -1,4 +1,4 @@
-import { legacyIssueThreadInteractionResolverPolicyAlias } from "@paperclipai/shared";
+import { legacyIssueThreadInteractionResolverPolicyAlias } from "@cockpit-orchestrator/shared";
 import type { LiveRunForIssue } from "../api/heartbeats";
 import type {
   IssueChatComment,

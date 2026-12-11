@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { authUsers, companyMemberships, type Db } from '@paperclipai/db';
+import { authUsers, companyMemberships, type Db } from '@cockpit-orchestrator/db';
 import { and, eq } from 'drizzle-orm';
 import { cloudTenantPrimaryCompanyId } from '../../../services/cloud-instance.js';
 import type { MaintenanceConfiguration, MaintenanceServerOptions, startMaintenanceServer } from './server-harness.js';

@@ -16,7 +16,7 @@ function testCase({ state = "passed", retryCount = 0, file = path.join(root, "se
   return {
     fullName: name,
     module: { moduleId: file },
-    project: { name: "@paperclipai/server" },
+    project: { name: "@cockpit-orchestrator/server" },
     location: line === undefined ? undefined : { line, column: 3 },
     result: () => ({ state }),
     diagnostic: () => ({ retryCount }),
@@ -56,7 +56,7 @@ test("only passes that needed a retry are flaky records", () => {
   assert.equal(flakyRecord(testCase({ state: "failed", retryCount: 1 })), null);
   assert.equal(flakyRecord(testCase({ state: "skipped", retryCount: 1 })), null);
   assert.deepEqual(flakyRecord(testCase({ retryCount: 1, line: 12 })), {
-    file: "server/src/a.test.ts", line: 12, name: "suite > case", project: "@paperclipai/server", retries: 1,
+    file: "server/src/a.test.ts", line: 12, name: "suite > case", project: "@cockpit-orchestrator/server", retries: 1,
   });
 });
 
@@ -165,11 +165,11 @@ test("run-vitest-stable passes --retry to vitest run only in the PR workflow", (
       return readFileSync(argsFile, "utf8").trim().split("\n");
     };
     assert.deepEqual(invoke({ ...pr, PAPERCLIP_VITEST_RETRY: "" }),
-      ["exec", "vitest", "run", "--exclude", "**/dist/**", "--retry=1", "--project", "@paperclipai/db"]);
+      ["exec", "vitest", "run", "--exclude", "**/dist/**", "--retry=1", "--project", "@cockpit-orchestrator/db"]);
     assert.deepEqual(invoke({ ...pr, PAPERCLIP_VITEST_RETRY: "0" }),
-      ["exec", "vitest", "run", "--exclude", "**/dist/**", "--project", "@paperclipai/db"]);
+      ["exec", "vitest", "run", "--exclude", "**/dist/**", "--project", "@cockpit-orchestrator/db"]);
     assert.deepEqual(invoke({ GITHUB_ACTIONS: "true", GITHUB_WORKFLOW: "Cloud readiness", PAPERCLIP_VITEST_RETRY: "" }),
-      ["exec", "vitest", "run", "--exclude", "**/dist/**", "--project", "@paperclipai/db"]);
+      ["exec", "vitest", "run", "--exclude", "**/dist/**", "--project", "@cockpit-orchestrator/db"]);
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 
@@ -179,7 +179,7 @@ test("the Runner package config retries only in the PR workflow", () => {
   const load = (env) => {
     const childEnv = { ...base, ...env };
     const result = spawnSync(process.execPath, ["--input-type=module", "-e",
-      "const { default: config } = await import('./packages/paperclip-runner/vitest.config.ts');"
+      "const { default: config } = await import('./packages/orchestrator-runner/vitest.config.ts');"
         + "process.stdout.write(JSON.stringify({ retry: config.test.retry ?? 0, reporters: config.test.reporters ?? [] }));"],
     { cwd: root, encoding: "utf8", env: childEnv, timeout: 60_000 });
     assert.equal(result.status, 0, result.stderr);

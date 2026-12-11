@@ -1,5 +1,5 @@
-import { agents, companies, type Db } from "@paperclipai/db";
-import { AGENT_STATUSES, COMPANY_STATUSES } from "@paperclipai/shared";
+import { agents, companies, type Db } from "@cockpit-orchestrator/db";
+import { AGENT_STATUSES, COMPANY_STATUSES } from "@cockpit-orchestrator/shared";
 import { eq, getTableColumns } from "drizzle-orm";
 import { evaluateAgentInvokability } from "../agent-invokability.js";
 import { supportsUnscopedTimerHeartbeat } from "../heartbeat-policy.js";

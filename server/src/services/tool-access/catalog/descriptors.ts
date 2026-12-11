@@ -1,11 +1,11 @@
 import { nativeProviderCatalogFor } from "../../native-provider-catalogs.js";
 import { restConnectorFor } from "../../connectors/rest-registry.js";
-import { googleWorkspaceToolTarget } from "@paperclipai/shared";
-import { BROWSER_USE_TOOLS } from "@paperclipai/shared";
-import { isMemoryConnectorId } from "@paperclipai/shared";
-import { toolConnections } from "@paperclipai/db";
-import type { ToolRiskLevel } from "@paperclipai/shared";
-import { GOOGLE_WORKSPACE_CONNECTOR_PROFILES, type GoogleWorkspaceConnectorProfileId } from "@paperclipai/shared";
+import { googleWorkspaceToolTarget } from "@cockpit-orchestrator/shared";
+import { BROWSER_USE_TOOLS } from "@cockpit-orchestrator/shared";
+import { isMemoryConnectorId } from "@cockpit-orchestrator/shared";
+import { toolConnections } from "@cockpit-orchestrator/db";
+import type { ToolRiskLevel } from "@cockpit-orchestrator/shared";
+import { GOOGLE_WORKSPACE_CONNECTOR_PROFILES, type GoogleWorkspaceConnectorProfileId } from "@cockpit-orchestrator/shared";
 import { connectorToolPolicy } from "../../connectors/tool-policy.js";
 
 function asRecord(value: unknown): Record<string, unknown> {

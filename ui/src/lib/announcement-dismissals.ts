@@ -1,4 +1,4 @@
-import { announcementIdSchema } from "@paperclipai/shared";
+import { announcementIdSchema } from "@cockpit-orchestrator/shared";
 
 const memory = new Map<string, boolean>();
 export function announcementStoragePrefix(userId: string) {

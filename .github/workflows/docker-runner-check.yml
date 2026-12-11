@@ -41,9 +41,9 @@ on:
       - Dockerfile
       - .dockerignore
       - scripts/check-docker-runner-cache.sh
-      - packages/paperclip-runner/rust-toolchain.toml
-      - packages/paperclip-runner/runner/**
-      - packages/paperclip-runner/protocol/**
+      - packages/orchestrator-runner/rust-toolchain.toml
+      - packages/orchestrator-runner/runner/**
+      - packages/orchestrator-runner/protocol/**
 
 permissions: {}
 
@@ -261,7 +261,7 @@ jobs:
             > remote-verification/image-provider-pack.json
           cmp remote-verification/release-context/provider-pack.json remote-verification/image-provider-pack.json
           test "$(docker run --rm --entrypoint id "$immutable" -un)" = daytona
-          docker run --rm --entrypoint sha256sum "$immutable" /usr/local/bin/paperclip-runnerd \
+          docker run --rm --entrypoint sha256sum "$immutable" /usr/local/bin/orchestrator-runnerd \
             > remote-verification/image-daemon.sha256
           expected="$(jq -r .daemonSha256 remote-verification/release-image-inputs.json)"
           test "$(cut -d ' ' -f 1 remote-verification/image-daemon.sha256)" = "$expected"
@@ -305,9 +305,9 @@ jobs:
         if: always() && (inputs.verify_source || inputs.build_eval_viewer)
         run: |
           set -euo pipefail
-          pnpm install --frozen-lockfile --ignore-scripts --filter '@paperclipai/paperclip-runner...'
-          pnpm --filter @paperclipai/paperclip-runner build:issue-thread > remote-verification/viewer-build.log 2>&1
-          tar -czf remote-verification/eval-viewer.tar.gz -C packages/paperclip-runner dist-issue-thread
+          pnpm install --frozen-lockfile --ignore-scripts --filter '@cockpit-orchestrator/orchestrator-runner...'
+          pnpm --filter @cockpit-orchestrator/orchestrator-runner build:issue-thread > remote-verification/viewer-build.log 2>&1
+          tar -czf remote-verification/eval-viewer.tar.gz -C packages/orchestrator-runner dist-issue-thread
           sha256sum remote-verification/eval-viewer.tar.gz > remote-verification/eval-viewer.sha256
       - name: Retain source, image and verification evidence
         if: always()

@@ -1,7 +1,7 @@
 /** Opt-in deterministic operator smoke against an isolated loopback server.
  * This scripts a synthetic external worker through production HTTP/native Runner
  * surfaces. It is not a registered Product E2E campaign or live Muse qualification.
- * pnpm --filter @paperclipai/server exec tsx scripts/muse-runner-smoke.ts --run --base http://127.0.0.1:3311 \
+ * pnpm --filter @cockpit-orchestrator/server exec tsx scripts/muse-runner-smoke.ts --run --base http://127.0.0.1:3311 \
  *   --auth-file /private/path/operator.json --company <uuid> --agent <uuid> \
  *   --instance <instance-id> --server-source-sha <40-char-sha> --evidence-dir /private/path/evidence
  */
@@ -12,7 +12,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { digestPaperclipSemanticContent } from "../src/vendor/paperclip-runner/index.js";
+import { digestPaperclipSemanticContent } from "../src/vendor/orchestrator-runner/index.js";
 
 type Json = Record<string, unknown>;
 function object(value: unknown): Json {

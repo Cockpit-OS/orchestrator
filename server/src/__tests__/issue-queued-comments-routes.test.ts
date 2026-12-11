@@ -26,7 +26,7 @@ import {
   nativeRunResults,
   issues,
   runIdentityContexts,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { errorHandler } from "../middleware/index.js";
 import { issueRoutes } from "../routes/issues.js";
 import { heartbeatService } from "../services/heartbeat.js";

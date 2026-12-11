@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PrpEvent } from "../../vendor/paperclip-runner/index.js";
+import type { PrpEvent } from "../../vendor/orchestrator-runner/index.js";
 import { createNativeDeliverableTextObservation } from "./native-deliverable-text.js";
 
 function event(eventType: string, payload: Record<string, unknown>, itemId?: string) {

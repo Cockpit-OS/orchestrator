@@ -9,7 +9,7 @@ import {
   createDb,
   heartbeatRuns,
   issues,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 
 import {
   getEmbeddedPostgresTestSupport,

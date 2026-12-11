@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
-import { heartbeatRunEvents } from "@paperclipai/db";
-import { parseCodexTurnDiff } from "../vendor/paperclip-runner/index.js";
+import type { Db } from "@cockpit-orchestrator/db";
+import { heartbeatRunEvents } from "@cockpit-orchestrator/db";
+import { parseCodexTurnDiff } from "../vendor/orchestrator-runner/index.js";
 import { appendHeartbeatRunEvent } from "./heartbeat-run-events.js";
 
 type WorkspaceDiffPayload = {

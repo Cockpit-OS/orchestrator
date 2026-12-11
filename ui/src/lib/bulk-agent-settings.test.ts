@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Agent } from "@paperclipai/shared";
+import type { Agent } from "@cockpit-orchestrator/shared";
 import { bulkAgentDisabledReason, mapBulkAgents, sameBinding } from "./bulk-agent-settings";
 
 describe("bulk agent writes", () => {

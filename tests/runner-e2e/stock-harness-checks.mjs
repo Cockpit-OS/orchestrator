@@ -9,7 +9,7 @@ import { readStockInstructionVariant } from "./stock-harness-instruction-variant
 
 const root = resolve(import.meta.dirname, "../..");
 export const stockHarnessGates = [
-  { id: "SH-1", name: "Native Codex additive instructions", cwd: "packages/paperclip-runner", files: [
+  { id: "SH-1", name: "Native Codex additive instructions", cwd: "packages/orchestrator-runner", files: [
     "src/drivers/codex/codex-app-server-driver.lifecycle.test.ts",
     "src/live/runnerd-codex-transport.test.ts",
     "src/live/live-session.test.ts",
@@ -92,24 +92,24 @@ export function sourceFingerprint() {
     "tests/runner-e2e/automatic-retry.ts", "tests/runner-e2e/types.ts",
     "packages/adapter-utils/src/acpx-engine/execute.ts", "packages/adapter-utils/src/acpx-engine/ephemeral-session-environment.ts",
     "tests/runner-e2e/context-integrity-cases.ts", "tests/runner-e2e/context-integrity-flow.ts", "tests/runner-e2e/context-integrity-scoring.ts",
-    "tests/runner-e2e/stock-harness-manifest.ts", "packages/paperclip-runner/scripts/generate-capability-contract.mjs",
-    "packages/paperclip-runner/spec/capability/source-contract.json",
-    "packages/paperclip-runner/scripts/check-capability-inventory.mjs", "packages/paperclip-runner/scripts/lib/capability-inventory.mjs",
-    "packages/paperclip-runner/spec/capability/capabilities.yaml", "packages/paperclip-runner/spec/capability/eval-traceability.yaml",
-    "packages/paperclip-runner/spec/capability/mcp-tool-map.yaml", "packages/paperclip-runner/spec/capability/inventory.schema.json",
-    "packages/paperclip-runner/src/generated/capability-contract.ts", "packages/paperclip-runner/docs/capability-contract.md",
+    "tests/runner-e2e/stock-harness-manifest.ts", "packages/orchestrator-runner/scripts/generate-capability-contract.mjs",
+    "packages/orchestrator-runner/spec/capability/source-contract.json",
+    "packages/orchestrator-runner/scripts/check-capability-inventory.mjs", "packages/orchestrator-runner/scripts/lib/capability-inventory.mjs",
+    "packages/orchestrator-runner/spec/capability/capabilities.yaml", "packages/orchestrator-runner/spec/capability/eval-traceability.yaml",
+    "packages/orchestrator-runner/spec/capability/mcp-tool-map.yaml", "packages/orchestrator-runner/spec/capability/inventory.schema.json",
+    "packages/orchestrator-runner/src/generated/capability-contract.ts", "packages/orchestrator-runner/docs/capability-contract.md",
     ...["capabilities.yaml", "mcp-tool-map.yaml", "eval-traceability.yaml", "capability-contract.md", "downstream-handoff.md"]
-      .map(file => `packages/paperclip-runner/generated/capability/${file}`),
+      .map(file => `packages/orchestrator-runner/generated/capability/${file}`),
     "packages/adapter-utils/src/server-utils.ts", "packages/shared/src/connection-intent-guidance.ts",
     "server/src/onboarding-assets/default/AGENTS.md", "server/src/routes/agents.ts", "scripts/ensure-plugin-build-deps.mjs",
-    "packages/paperclip-runner/src/drivers/codex/codex-app-server-driver-impl.ts",
-    "packages/paperclip-runner/src/live/runnerd-codex-transport.ts",
-    "packages/paperclip-runner/src/live/live-session.ts",
-    "packages/paperclip-runner/runner/crates/runner-core/src/codex_provider.rs",
-    "packages/paperclip-runner/runner/crates/runner-core/src/bin/fake-codex-app-server.rs",
-    "packages/paperclip-runner/runner/Cargo.toml", "packages/paperclip-runner/runner/Cargo.lock",
-    "packages/paperclip-runner/runner/crates/runner-core/Cargo.toml",
-    "packages/paperclip-runner/runner/crates/runner-core/tests/codex_provider.rs",
+    "packages/orchestrator-runner/src/drivers/codex/codex-app-server-driver-impl.ts",
+    "packages/orchestrator-runner/src/live/runnerd-codex-transport.ts",
+    "packages/orchestrator-runner/src/live/live-session.ts",
+    "packages/orchestrator-runner/runner/crates/runner-core/src/codex_provider.rs",
+    "packages/orchestrator-runner/runner/crates/runner-core/src/bin/fake-codex-app-server.rs",
+    "packages/orchestrator-runner/runner/Cargo.toml", "packages/orchestrator-runner/runner/Cargo.lock",
+    "packages/orchestrator-runner/runner/crates/runner-core/Cargo.toml",
+    "packages/orchestrator-runner/runner/crates/runner-core/tests/codex_provider.rs",
   ]);
   const sourceErrors = [];
   sources.add("skills/paperclip/SKILL.md");
@@ -163,9 +163,9 @@ export function main(args = process.argv.slice(2)) {
     const report = assertPreflightReceipt(JSON.parse(readFileSync(verify, "utf8")), {
       sha: git.stdout.trim(), fingerprint: source.fingerprint,
       runnerdSha256: createHash("sha256").update(readFileSync(join(root,
-        "packages/paperclip-runner/runner/target/debug", `paperclip-runnerd${process.platform === "win32" ? ".exe" : ""}`))).digest("hex"),
+        "packages/orchestrator-runner/runner/target/debug", `orchestrator-runnerd${process.platform === "win32" ? ".exe" : ""}`))).digest("hex"),
       fakeCodexSha256: createHash("sha256").update(readFileSync(join(root,
-        "packages/paperclip-runner/runner/target/debug/fake-codex-app-server"))).digest("hex"),
+        "packages/orchestrator-runner/runner/target/debug/fake-codex-app-server"))).digest("hex"),
     });
     const output = resolve(verify, "..");
     for (const gate of gates) {
@@ -195,7 +195,7 @@ export function main(args = process.argv.slice(2)) {
   const runnerd = setupRun.status === 0 ? spawnSync("cargo", ["build", "--locked",
     ...(args.includes("--allow-rust-network") ? [] : ["--offline"]),
     "--workspace", "--bins"], {
-    cwd: join(root, "packages/paperclip-runner/runner"), env, encoding: "utf8", timeout: 10 * 60_000,
+    cwd: join(root, "packages/orchestrator-runner/runner"), env, encoding: "utf8", timeout: 10 * 60_000,
   }) : null;
   writeFileSync(join(output, "runnerd-build.txt"), `${runnerd?.stdout ?? ""}\n${runnerd?.stderr ?? ""}`);
   const setup = { passed: setupRun.status === 0 && runnerd?.status === 0,
@@ -211,11 +211,11 @@ export function main(args = process.argv.slice(2)) {
     process.exitCode = 1;
     return;
   }
-  const runnerdBinary = join(root, "packages/paperclip-runner/runner/target/debug",
-    `paperclip-runnerd${process.platform === "win32" ? ".exe" : ""}`);
+  const runnerdBinary = join(root, "packages/orchestrator-runner/runner/target/debug",
+    `orchestrator-runnerd${process.platform === "win32" ? ".exe" : ""}`);
   setup.runnerdSha256 = createHash("sha256").update(readFileSync(runnerdBinary)).digest("hex");
   setup.fakeCodexSha256 = createHash("sha256").update(readFileSync(join(root,
-    "packages/paperclip-runner/runner/target/debug/fake-codex-app-server"))).digest("hex");
+    "packages/orchestrator-runner/runner/target/debug/fake-codex-app-server"))).digest("hex");
   const results = [];
   for (const gate of gates) {
     console.log(`Checking ${gate.id}: ${gate.name}`);
@@ -231,9 +231,9 @@ export function main(args = process.argv.slice(2)) {
     try { report = JSON.parse(readFileSync(file, "utf8")); } catch { /* missing evidence fails closed below */ }
     results.push(gradeGate(gate, report, run.status));
   }
-  const rust = spawnSync("cargo", ["test", ...(args.includes("--allow-rust-network") ? [] : ["--offline"]), "-p", "paperclip-runner-core", "--test", "codex_provider",
+  const rust = spawnSync("cargo", ["test", ...(args.includes("--allow-rust-network") ? [] : ["--offline"]), "-p", "orchestrator-runner-core", "--test", "codex_provider",
     "runtime_instructions_are_additive_for_codex_on_start_and_resume", "--", "--exact"],
-  { cwd: join(root, "packages/paperclip-runner/runner"), env, encoding: "utf8", timeout: 10 * 60_000 });
+  { cwd: join(root, "packages/orchestrator-runner/runner"), env, encoding: "utf8", timeout: 10 * 60_000 });
   const rustOutput = `${rust.stdout ?? ""}\n${rust.stderr ?? ""}`;
   writeFileSync(join(output, "rust.txt"), rustOutput);
   results.push({ id: "SH-1-rust", passed: rust.status === 0 && /test runtime_instructions_are_additive_for_codex_on_start_and_resume \.\.\. ok/.test(rustOutput), exitCode: rust.status });

@@ -6,7 +6,7 @@ import { writeToolReviewChange } from "../services/tool-review-work-notification
 import { deleteCompany } from "../services/company-deletion.js";
 import { subscribeDeliveryWork } from "../services/delivery-work-notifications.js";
 import { DELIVERY_QUEUES } from "../services/delivery-work-notifications.js";
-import type { RequestConfirmationPayload } from "@paperclipai/shared";
+import type { RequestConfirmationPayload } from "@cockpit-orchestrator/shared";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -42,7 +42,7 @@ import {
   toolInvocations,
   toolPolicies,
   toolRateLimitCounters,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type { PluginToolDispatcher } from "../services/plugin-tool-dispatcher.js";
 import type { VercelConnectClient } from "../services/vercel-connect.js";
 import { initializeRunIdentity, reserveSteeredIdentity, reconcileSteeredIdentity } from "../services/run-identity.js";

@@ -1,4 +1,4 @@
-import type { createDb } from '@paperclipai/db';
+import type { createDb } from '@cockpit-orchestrator/db';
 import { expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';

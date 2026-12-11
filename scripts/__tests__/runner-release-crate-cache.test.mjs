@@ -47,7 +47,7 @@ const RUST_RESTORE_STEP = "Restore Runner Rust dependencies (read only)";
 // one runs cargo through. The crate must be restored and marked before it.
 const READERS = [
   ["typecheck_release_registry", "run: pnpm run typecheck:build-gaps"],
-  ["verify_paperclip_runner", "run: pnpm --filter @paperclipai/paperclip-runner ${{ matrix.command }}"],
+  ["verify_paperclip_runner", "run: pnpm --filter @cockpit-orchestrator/orchestrator-runner ${{ matrix.command }}"],
   ["build", "run: pnpm build"],
   ["canary_dry_run", "- name: Release canary dry run via release.sh internal build"],
 ];
@@ -70,12 +70,12 @@ function assertCacheStep(body, name, { lookupOnly = false } = {}) {
 
 test("the script's path list and key inputs cover what the release build of the crate reads and writes", () => {
   assert.deepEqual(CACHED_PATHS, [
-    `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*`,
-    `${RELEASE_DIR}/deps/libpaperclip_runner_core-*`,
-    `${RELEASE_DIR}/deps/paperclip_runner_core-*.d`,
+    `${RELEASE_DIR}/.fingerprint/orchestrator-runner-core-*`,
+    `${RELEASE_DIR}/deps/liborchestrator_runner_core-*`,
+    `${RELEASE_DIR}/deps/orchestrator_runner_core-*.d`,
     `${RELEASE_DIR}/deps/paperclip_runnerd-*`,
-    `${RELEASE_DIR}/paperclip-runnerd`,
-    `${RELEASE_DIR}/paperclip-runnerd.d`,
+    `${RELEASE_DIR}/orchestrator-runnerd`,
+    `${RELEASE_DIR}/orchestrator-runnerd.d`,
     `${RELEASE_DIR}/.fingerprint/paperclip-process-table-*`,
     `${RELEASE_DIR}/deps/libpaperclip_process_table-*`,
     `${RELEASE_DIR}/deps/paperclip_process_table-*.d`,
@@ -99,7 +99,7 @@ test("the script's path list and key inputs cover what the release build of the 
   // The stage step copies the uplifted binary; it has to be in the set.
   const stage = readFileSync(path.join(repoRoot, RUNNER_PACKAGE, "scripts/stage-runner-binary.mjs"), "utf8");
   assert.match(stage, /"runner", "target", "release", executable/);
-  assert.ok(CACHED_PATHS.includes(`${RELEASE_DIR}/paperclip-runnerd`));
+  assert.ok(CACHED_PATHS.includes(`${RELEASE_DIR}/orchestrator-runnerd`));
 });
 
 // Every `include_str!` / `include_bytes!` in one Rust source, with the path
@@ -409,9 +409,9 @@ test("only the master Rust lane writes the crate, after a lookup, with the reade
   // cleaned of the test-profile variants the lane's checks built.
   const build = step(body, BUILD_STEP);
   assert.match(build, /working-directory: packages\/paperclip-runner\n/);
-  assert.match(build, /set -euo pipefail\n\s+cargo clean --release --manifest-path runner\/Cargo\.toml -p paperclip-runner-core\n\s+pnpm build:binary\n/);
+  assert.match(build, /set -euo pipefail\n\s+cargo clean --release --manifest-path runner\/Cargo\.toml -p orchestrator-runner-core\n\s+pnpm build:binary\n/);
   const runnerScripts = JSON.parse(readFileSync(path.join(repoRoot, RUNNER_PACKAGE, "package.json"), "utf8")).scripts;
-  assert.match(runnerScripts["build:binary"], /^cargo build --release --manifest-path runner\/Cargo\.toml --locked -p paperclip-runner-core --bin paperclip-runnerd && /);
+  assert.match(runnerScripts["build:binary"], /^cargo build --release --manifest-path runner\/Cargo\.toml --locked -p orchestrator-runner-core --bin orchestrator-runnerd && /);
 
   const save = step(body, SAVE_STEP);
   assert.match(save, /uses: actions\/cache\/save@/);
@@ -452,28 +452,28 @@ test("the scope names the platform, the compiler and the checkout root, and surv
 // with the mtimes GitHub's cache restores: older than a fresh checkout.
 function layRestoredCrate(root) {
   const release = path.join(root, RELEASE_DIR);
-  const lib = path.join(release, ".fingerprint/paperclip-runner-core-0b6c4654c2710743");
-  const bin = path.join(release, ".fingerprint/paperclip-runner-core-46cce78dbc4840c2");
+  const lib = path.join(release, ".fingerprint/orchestrator-runner-core-0b6c4654c2710743");
+  const bin = path.join(release, ".fingerprint/orchestrator-runner-core-46cce78dbc4840c2");
   const table = path.join(release, ".fingerprint/paperclip-process-table-5a1b2c3d4e5f6071");
   mkdirSync(path.join(release, "deps"), { recursive: true });
   mkdirSync(lib, { recursive: true });
   mkdirSync(bin, { recursive: true });
   mkdirSync(table, { recursive: true });
   const files = {
-    [path.join(lib, "lib-paperclip_runner_core")]: "0123456789abcdef",
-    [path.join(lib, "lib-paperclip_runner_core.json")]: "{}",
-    [path.join(lib, "dep-lib-paperclip_runner_core")]: "dep",
+    [path.join(lib, "lib-orchestrator_runner_core")]: "0123456789abcdef",
+    [path.join(lib, "lib-orchestrator_runner_core.json")]: "{}",
+    [path.join(lib, "dep-lib-orchestrator_runner_core")]: "dep",
     [path.join(lib, "invoked.timestamp")]: "t",
-    [path.join(bin, "bin-paperclip-runnerd")]: "fedcba9876543210",
-    [path.join(bin, "bin-paperclip-runnerd.json")]: "{}",
-    [path.join(bin, "dep-bin-paperclip-runnerd")]: "dep",
-    [path.join(release, "deps/libpaperclip_runner_core-0b6c4654c2710743.rlib")]: "rlib",
-    [path.join(release, "deps/libpaperclip_runner_core-0b6c4654c2710743.rmeta")]: "rmeta",
-    [path.join(release, "deps/paperclip_runner_core-0b6c4654c2710743.d")]: "d",
+    [path.join(bin, "bin-orchestrator-runnerd")]: "fedcba9876543210",
+    [path.join(bin, "bin-orchestrator-runnerd.json")]: "{}",
+    [path.join(bin, "dep-bin-orchestrator-runnerd")]: "dep",
+    [path.join(release, "deps/liborchestrator_runner_core-0b6c4654c2710743.rlib")]: "rlib",
+    [path.join(release, "deps/liborchestrator_runner_core-0b6c4654c2710743.rmeta")]: "rmeta",
+    [path.join(release, "deps/orchestrator_runner_core-0b6c4654c2710743.d")]: "d",
     [path.join(release, "deps/paperclip_runnerd-46cce78dbc4840c2")]: "ELF",
     [path.join(release, "deps/paperclip_runnerd-46cce78dbc4840c2.d")]: "d",
-    [path.join(release, "paperclip-runnerd")]: "ELF",
-    [path.join(release, "paperclip-runnerd.d")]: "d",
+    [path.join(release, "orchestrator-runnerd")]: "ELF",
+    [path.join(release, "orchestrator-runnerd.d")]: "d",
     // The process-table workspace library's lib unit.
     [path.join(table, "lib-paperclip_process_table")]: "1111222233334444",
     [path.join(table, "dep-lib-paperclip_process_table")]: "dep",
@@ -511,7 +511,7 @@ test("mark-current makes every restored artifact newer than the checkout and lea
       if (file.includes("libserde")) assert.equal(Math.floor(mtime / 1000), Math.floor(old.getTime() / 1000), "a dependency artifact must keep its mtime");
       else assert.ok(mtime > checkedOutAt, `${path.relative(release, file)} must be newer than the checkout`);
     }
-    for (const dir of [".fingerprint/paperclip-runner-core-0b6c4654c2710743", ".fingerprint/paperclip-runner-core-46cce78dbc4840c2"]) {
+    for (const dir of [".fingerprint/orchestrator-runner-core-0b6c4654c2710743", ".fingerprint/orchestrator-runner-core-46cce78dbc4840c2"]) {
       assert.ok(statSync(path.join(release, dir)).mtimeMs > checkedOutAt, `${dir} must be newer than the checkout`);
     }
     assert.ok(statSync(checkout).mtimeMs === checkedOutAt, "sources are never touched");
@@ -532,12 +532,12 @@ test("mark-current makes every restored artifact newer than the checkout and lea
 // file); without any of the files in NOT_NEEDED it reports the crate fresh
 // and recreates the uplifted binary from the one under deps.
 const REQUIRED_FILES = {
-  "the lib fingerprint hash": ".fingerprint/paperclip-runner-core-0b6c4654c2710743/lib-paperclip_runner_core",
-  "the lib dep-info": ".fingerprint/paperclip-runner-core-0b6c4654c2710743/dep-lib-paperclip_runner_core",
-  "the lib rlib": "deps/libpaperclip_runner_core-0b6c4654c2710743.rlib",
-  "the lib rmeta": "deps/libpaperclip_runner_core-0b6c4654c2710743.rmeta",
-  "the bin fingerprint hash": ".fingerprint/paperclip-runner-core-46cce78dbc4840c2/bin-paperclip-runnerd",
-  "the bin dep-info": ".fingerprint/paperclip-runner-core-46cce78dbc4840c2/dep-bin-paperclip-runnerd",
+  "the lib fingerprint hash": ".fingerprint/orchestrator-runner-core-0b6c4654c2710743/lib-orchestrator_runner_core",
+  "the lib dep-info": ".fingerprint/orchestrator-runner-core-0b6c4654c2710743/dep-lib-orchestrator_runner_core",
+  "the lib rlib": "deps/liborchestrator_runner_core-0b6c4654c2710743.rlib",
+  "the lib rmeta": "deps/liborchestrator_runner_core-0b6c4654c2710743.rmeta",
+  "the bin fingerprint hash": ".fingerprint/orchestrator-runner-core-46cce78dbc4840c2/bin-orchestrator-runnerd",
+  "the bin dep-info": ".fingerprint/orchestrator-runner-core-46cce78dbc4840c2/dep-bin-orchestrator-runnerd",
   "the bin under deps": "deps/paperclip_runnerd-46cce78dbc4840c2",
   "the process-table lib fingerprint hash": ".fingerprint/paperclip-process-table-5a1b2c3d4e5f6071/lib-paperclip_process_table",
   "the process-table lib dep-info": ".fingerprint/paperclip-process-table-5a1b2c3d4e5f6071/dep-lib-paperclip_process_table",
@@ -545,13 +545,13 @@ const REQUIRED_FILES = {
   "the process-table lib rmeta": "deps/libpaperclip_process_table-5a1b2c3d4e5f6071.rmeta",
 };
 const NOT_NEEDED = [
-  ".fingerprint/paperclip-runner-core-0b6c4654c2710743/lib-paperclip_runner_core.json",
-  ".fingerprint/paperclip-runner-core-0b6c4654c2710743/invoked.timestamp",
-  ".fingerprint/paperclip-runner-core-46cce78dbc4840c2/bin-paperclip-runnerd.json",
-  "deps/paperclip_runner_core-0b6c4654c2710743.d",
+  ".fingerprint/orchestrator-runner-core-0b6c4654c2710743/lib-orchestrator_runner_core.json",
+  ".fingerprint/orchestrator-runner-core-0b6c4654c2710743/invoked.timestamp",
+  ".fingerprint/orchestrator-runner-core-46cce78dbc4840c2/bin-orchestrator-runnerd.json",
+  "deps/orchestrator_runner_core-0b6c4654c2710743.d",
   "deps/paperclip_runnerd-46cce78dbc4840c2.d",
-  "paperclip-runnerd",
-  "paperclip-runnerd.d",
+  "orchestrator-runnerd",
+  "orchestrator-runnerd.d",
   "deps/paperclip_process_table-5a1b2c3d4e5f6071.d",
 ];
 

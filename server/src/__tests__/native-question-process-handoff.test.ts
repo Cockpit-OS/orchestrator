@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { setTimeout as delay } from "node:timers/promises";
 import { fork } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { createDb, companies, agents, issues, heartbeatRuns, authUsers, companyMemberships, issueQuestionResponseDeliveries } from "@paperclipai/db";
+import { createDb, companies, agents, issues, heartbeatRuns, authUsers, companyMemberships, issueQuestionResponseDeliveries } from "@cockpit-orchestrator/db";
 import { startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { questionResponseDeliveryService } from "../services/question-response-delivery.js";
 import { deliverNativeQuestionResponse, projectNativeRuntimeRequest } from "../services/native-runtime/native-question-bridge.js";

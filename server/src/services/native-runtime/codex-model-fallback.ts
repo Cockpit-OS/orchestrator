@@ -5,9 +5,9 @@ import {
   minimumCodexCliVersionForModel,
   models,
   normalizeCodexModel,
-} from "@paperclipai/adapter-codex-local";
-import type { AdapterExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
-import type { CommandManagedRuntimeRunner } from "@paperclipai/adapter-utils/command-managed-runtime";
+} from "@cockpit-orchestrator/adapter-codex-local";
+import type { AdapterExecutionTarget } from "@cockpit-orchestrator/adapter-utils/execution-target";
+import type { CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
 import { createNativeSshCommandRunner } from "./native-ssh-command-runner.js";
 import { isSupportedRemoteCodexVersion, parseCodexCliVersion } from "./codex-runtime-compatibility.js";
 
@@ -53,7 +53,7 @@ export function parseRemoteExecutableCandidate(stdout: string): string | null {
 export async function discoverRemoteExecutable(
   runner: CommandManagedRuntimeRunner,
   cwd: string,
-  name: "paperclip-runnerd" | "codex",
+  name: "orchestrator-runnerd" | "codex",
 ): Promise<string | null> {
   const result = await runner.execute({
     command: "sh",

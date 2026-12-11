@@ -1,4 +1,4 @@
-import type { IssueCreationSource } from "@paperclipai/shared";
+import type { IssueCreationSource } from "@cockpit-orchestrator/shared";
 import { GitBranch } from "lucide-react";
 import {
   createIssueDetailPath,

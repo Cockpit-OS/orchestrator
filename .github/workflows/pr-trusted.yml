@@ -351,7 +351,7 @@ jobs:
             pnpm install --frozen-lockfile
           fi
 
-      # typecheck:build-gaps builds @paperclipai/server, whose build script
+      # typecheck:build-gaps builds @cockpit-orchestrator/server, whose build script
       # rebuilds the Runner release binary; without the shared Rust cache that
       # is a ~3m40s cold compile of all third-party crates (run 35036001734,
       # 2026-09-15). Same restore-only contract as Verify Paperclip Runner.
@@ -374,11 +374,11 @@ jobs:
           pinned="$HOME/paperclip-runner-rust"
           # A symlink here is removed as a link, never followed into the checkout.
           rm -rf "$pinned"
-          ln -s "$GITHUB_WORKSPACE/packages/paperclip-runner/runner" "$pinned"
+          ln -s "$GITHUB_WORKSPACE/packages/orchestrator-runner/runner" "$pinned"
           echo "path=$pinned" >> "$GITHUB_OUTPUT"
 
       - name: Select the pinned Runner Rust toolchain
-        working-directory: packages/paperclip-runner
+        working-directory: packages/orchestrator-runner
         run: |
           set -uo pipefail
 
@@ -416,7 +416,7 @@ jobs:
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: ${{ steps.runner_rust_workspace.outputs.path }} -> target
-          shared-key: release-runner-v2-${{ hashFiles('packages/paperclip-runner/runner/Cargo.toml', '.cargo/config', '.cargo/config.toml', 'packages/.cargo/config', 'packages/.cargo/config.toml', 'packages/paperclip-runner/.cargo/config', 'packages/paperclip-runner/.cargo/config.toml', 'packages/paperclip-runner/runner/.cargo/config', 'packages/paperclip-runner/runner/.cargo/config.toml') }}
+          shared-key: release-runner-v2-${{ hashFiles('packages/orchestrator-runner/runner/Cargo.toml', '.cargo/config', '.cargo/config.toml', 'packages/.cargo/config', 'packages/.cargo/config.toml', 'packages/orchestrator-runner/.cargo/config', 'packages/orchestrator-runner/.cargo/config.toml', 'packages/orchestrator-runner/runner/.cargo/config', 'packages/orchestrator-runner/runner/.cargo/config.toml') }}
           # Mirror the master writer: these also feed the cache key.
           cache-workspace-crates: false
           cache-bin: false
@@ -426,7 +426,7 @@ jobs:
       # The Runner's own crate is the one thing the entry above leaves out:
       # rust-cache drops workspace crates when it saves, and a fresh checkout
       # would invalidate cargo's mtime fingerprints for them anyway. So this
-      # job compiled paperclip-runner-core in release mode on every run,
+      # job compiled orchestrator-runner-core in release mode on every run,
       # 28-49s (runs 38169436532 to 38183149920, 2026-10-11), while 221 of
       # the 239 master commits of the preceding week left its inputs alone.
       # The master Rust lane in release-verify.yml saves that crate's release
@@ -447,16 +447,16 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            packages/paperclip-runner/runner/target/release/.fingerprint/paperclip-runner-core-*
-            packages/paperclip-runner/runner/target/release/deps/libpaperclip_runner_core-*
-            packages/paperclip-runner/runner/target/release/deps/paperclip_runner_core-*.d
-            packages/paperclip-runner/runner/target/release/deps/paperclip_runnerd-*
-            packages/paperclip-runner/runner/target/release/paperclip-runnerd
-            packages/paperclip-runner/runner/target/release/paperclip-runnerd.d
-            packages/paperclip-runner/runner/target/release/.fingerprint/paperclip-process-table-*
-            packages/paperclip-runner/runner/target/release/deps/libpaperclip_process_table-*
-            packages/paperclip-runner/runner/target/release/deps/paperclip_process_table-*.d
-          key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/paperclip-runner/rust-toolchain.toml', 'packages/paperclip-runner/acpx-profiles.json', 'packages/paperclip-runner/antigravity-distributions.json', 'packages/paperclip-runner/runner/Cargo.toml', 'packages/paperclip-runner/runner/Cargo.lock', 'packages/paperclip-runner/runner/crates/**', 'packages/paperclip-runner/protocol/**', 'packages/paperclip-runner/test-fixtures/**', 'packages/paperclip-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
+            packages/orchestrator-runner/runner/target/release/.fingerprint/orchestrator-runner-core-*
+            packages/orchestrator-runner/runner/target/release/deps/liborchestrator_runner_core-*
+            packages/orchestrator-runner/runner/target/release/deps/orchestrator_runner_core-*.d
+            packages/orchestrator-runner/runner/target/release/deps/paperclip_runnerd-*
+            packages/orchestrator-runner/runner/target/release/orchestrator-runnerd
+            packages/orchestrator-runner/runner/target/release/orchestrator-runnerd.d
+            packages/orchestrator-runner/runner/target/release/.fingerprint/paperclip-process-table-*
+            packages/orchestrator-runner/runner/target/release/deps/libpaperclip_process_table-*
+            packages/orchestrator-runner/runner/target/release/deps/paperclip_process_table-*.d
+          key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/orchestrator-runner/rust-toolchain.toml', 'packages/orchestrator-runner/acpx-profiles.json', 'packages/orchestrator-runner/antigravity-distributions.json', 'packages/orchestrator-runner/runner/Cargo.toml', 'packages/orchestrator-runner/runner/Cargo.lock', 'packages/orchestrator-runner/runner/crates/**', 'packages/orchestrator-runner/protocol/**', 'packages/orchestrator-runner/test-fixtures/**', 'packages/orchestrator-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
 
       - name: Mark the restored Runner release crate current
         if: ${{ steps.runner_release_crate.outputs.cache-hit == 'true' }}
@@ -471,13 +471,13 @@ jobs:
       - name: Typecheck the server in low-memory layers
         env:
           PAPERCLIP_TYPECHECK_LOW_MEMORY: "1"
-        run: pnpm --filter @paperclipai/server typecheck
+        run: pnpm --filter @cockpit-orchestrator/server typecheck
 
       - name: Typecheck test projects against the server declarations
         run: node scripts/typecheck-test-projects.mjs --low-memory --reuse-declarations
 
       - name: Verify repository-wide CLI guidance safety
-        run: pnpm exec vitest run --project @paperclipai/server server/src/__tests__/cli-invocation-safety.test.ts
+        run: pnpm exec vitest run --project @cockpit-orchestrator/server server/src/__tests__/cli-invocation-safety.test.ts
 
       - name: Verify release registry test coverage
         run: pnpm run test:release-registry
@@ -924,11 +924,11 @@ jobs:
           pinned="$HOME/paperclip-runner-rust"
           # A symlink here is removed as a link, never followed into the checkout.
           rm -rf "$pinned"
-          ln -s "$GITHUB_WORKSPACE/packages/paperclip-runner/runner" "$pinned"
+          ln -s "$GITHUB_WORKSPACE/packages/orchestrator-runner/runner" "$pinned"
           echo "path=$pinned" >> "$GITHUB_OUTPUT"
 
       - name: Select the pinned Runner Rust toolchain
-        working-directory: packages/paperclip-runner
+        working-directory: packages/orchestrator-runner
         run: |
           set -uo pipefail
 
@@ -966,7 +966,7 @@ jobs:
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: ${{ steps.runner_rust_workspace.outputs.path }} -> target
-          shared-key: release-runner-v2-${{ hashFiles('packages/paperclip-runner/runner/Cargo.toml', '.cargo/config', '.cargo/config.toml', 'packages/.cargo/config', 'packages/.cargo/config.toml', 'packages/paperclip-runner/.cargo/config', 'packages/paperclip-runner/.cargo/config.toml', 'packages/paperclip-runner/runner/.cargo/config', 'packages/paperclip-runner/runner/.cargo/config.toml') }}
+          shared-key: release-runner-v2-${{ hashFiles('packages/orchestrator-runner/runner/Cargo.toml', '.cargo/config', '.cargo/config.toml', 'packages/.cargo/config', 'packages/.cargo/config.toml', 'packages/orchestrator-runner/.cargo/config', 'packages/orchestrator-runner/.cargo/config.toml', 'packages/orchestrator-runner/runner/.cargo/config', 'packages/orchestrator-runner/runner/.cargo/config.toml') }}
           # Mirror the master writer: these also feed the cache key.
           cache-workspace-crates: false
           cache-bin: false
@@ -976,7 +976,7 @@ jobs:
       # The Runner's own crate is the one thing the entry above leaves out:
       # rust-cache drops workspace crates when it saves, and a fresh checkout
       # would invalidate cargo's mtime fingerprints for them anyway. So this
-      # job compiled paperclip-runner-core in release mode on every run,
+      # job compiled orchestrator-runner-core in release mode on every run,
       # 28-49s (runs 38169436532 to 38183149920, 2026-10-11), while 221 of
       # the 239 master commits of the preceding week left its inputs alone.
       # The master Rust lane in release-verify.yml saves that crate's release
@@ -1004,16 +1004,16 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            packages/paperclip-runner/runner/target/release/.fingerprint/paperclip-runner-core-*
-            packages/paperclip-runner/runner/target/release/deps/libpaperclip_runner_core-*
-            packages/paperclip-runner/runner/target/release/deps/paperclip_runner_core-*.d
-            packages/paperclip-runner/runner/target/release/deps/paperclip_runnerd-*
-            packages/paperclip-runner/runner/target/release/paperclip-runnerd
-            packages/paperclip-runner/runner/target/release/paperclip-runnerd.d
-            packages/paperclip-runner/runner/target/release/.fingerprint/paperclip-process-table-*
-            packages/paperclip-runner/runner/target/release/deps/libpaperclip_process_table-*
-            packages/paperclip-runner/runner/target/release/deps/paperclip_process_table-*.d
-          key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/paperclip-runner/rust-toolchain.toml', 'packages/paperclip-runner/acpx-profiles.json', 'packages/paperclip-runner/antigravity-distributions.json', 'packages/paperclip-runner/runner/Cargo.toml', 'packages/paperclip-runner/runner/Cargo.lock', 'packages/paperclip-runner/runner/crates/**', 'packages/paperclip-runner/protocol/**', 'packages/paperclip-runner/test-fixtures/**', 'packages/paperclip-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
+            packages/orchestrator-runner/runner/target/release/.fingerprint/orchestrator-runner-core-*
+            packages/orchestrator-runner/runner/target/release/deps/liborchestrator_runner_core-*
+            packages/orchestrator-runner/runner/target/release/deps/orchestrator_runner_core-*.d
+            packages/orchestrator-runner/runner/target/release/deps/paperclip_runnerd-*
+            packages/orchestrator-runner/runner/target/release/orchestrator-runnerd
+            packages/orchestrator-runner/runner/target/release/orchestrator-runnerd.d
+            packages/orchestrator-runner/runner/target/release/.fingerprint/paperclip-process-table-*
+            packages/orchestrator-runner/runner/target/release/deps/libpaperclip_process_table-*
+            packages/orchestrator-runner/runner/target/release/deps/paperclip_process_table-*.d
+          key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/orchestrator-runner/rust-toolchain.toml', 'packages/orchestrator-runner/acpx-profiles.json', 'packages/orchestrator-runner/antigravity-distributions.json', 'packages/orchestrator-runner/runner/Cargo.toml', 'packages/orchestrator-runner/runner/Cargo.lock', 'packages/orchestrator-runner/runner/crates/**', 'packages/orchestrator-runner/protocol/**', 'packages/orchestrator-runner/test-fixtures/**', 'packages/orchestrator-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
 
       - name: Mark the restored Runner release crate current
         if: ${{ steps.runner_release_crate.outputs.cache-hit == 'true' }}
@@ -1051,7 +1051,7 @@ jobs:
         # so the vitest lanes' --shard lands on `vitest run`. Do not add a
         # `--` separator: pnpm forwards it literally and vitest would then
         # read the shard flag as a test filter.
-        run: pnpm --filter @paperclipai/paperclip-runner ${{ matrix.command }}
+        run: pnpm --filter @cockpit-orchestrator/orchestrator-runner ${{ matrix.command }}
 
       - name: Upload CI profile timings
         continue-on-error: true
@@ -1178,11 +1178,11 @@ jobs:
           pinned="$HOME/paperclip-runner-rust"
           # A symlink here is removed as a link, never followed into the checkout.
           rm -rf "$pinned"
-          ln -s "$GITHUB_WORKSPACE/packages/paperclip-runner/runner" "$pinned"
+          ln -s "$GITHUB_WORKSPACE/packages/orchestrator-runner/runner" "$pinned"
           echo "path=$pinned" >> "$GITHUB_OUTPUT"
 
       - name: Select the pinned Runner Rust toolchain
-        working-directory: packages/paperclip-runner
+        working-directory: packages/orchestrator-runner
         run: |
           set -uo pipefail
 
@@ -1220,7 +1220,7 @@ jobs:
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: ${{ steps.runner_rust_workspace.outputs.path }} -> target
-          shared-key: release-runner-v2-${{ hashFiles('packages/paperclip-runner/runner/Cargo.toml', '.cargo/config', '.cargo/config.toml', 'packages/.cargo/config', 'packages/.cargo/config.toml', 'packages/paperclip-runner/.cargo/config', 'packages/paperclip-runner/.cargo/config.toml', 'packages/paperclip-runner/runner/.cargo/config', 'packages/paperclip-runner/runner/.cargo/config.toml') }}
+          shared-key: release-runner-v2-${{ hashFiles('packages/orchestrator-runner/runner/Cargo.toml', '.cargo/config', '.cargo/config.toml', 'packages/.cargo/config', 'packages/.cargo/config.toml', 'packages/orchestrator-runner/.cargo/config', 'packages/orchestrator-runner/.cargo/config.toml', 'packages/orchestrator-runner/runner/.cargo/config', 'packages/orchestrator-runner/runner/.cargo/config.toml') }}
           # Mirror the master writer: these also feed the cache key.
           cache-workspace-crates: false
           cache-bin: false
@@ -1230,7 +1230,7 @@ jobs:
       # The Runner's own crate is the one thing the entry above leaves out:
       # rust-cache drops workspace crates when it saves, and a fresh checkout
       # would invalidate cargo's mtime fingerprints for them anyway. So this
-      # job compiled paperclip-runner-core in release mode on every run,
+      # job compiled orchestrator-runner-core in release mode on every run,
       # 28-49s (runs 38169436532 to 38183149920, 2026-10-11), while 221 of
       # the 239 master commits of the preceding week left its inputs alone.
       # The master Rust lane in release-verify.yml saves that crate's release
@@ -1251,23 +1251,23 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            packages/paperclip-runner/runner/target/release/.fingerprint/paperclip-runner-core-*
-            packages/paperclip-runner/runner/target/release/deps/libpaperclip_runner_core-*
-            packages/paperclip-runner/runner/target/release/deps/paperclip_runner_core-*.d
-            packages/paperclip-runner/runner/target/release/deps/paperclip_runnerd-*
-            packages/paperclip-runner/runner/target/release/paperclip-runnerd
-            packages/paperclip-runner/runner/target/release/paperclip-runnerd.d
-            packages/paperclip-runner/runner/target/release/.fingerprint/paperclip-process-table-*
-            packages/paperclip-runner/runner/target/release/deps/libpaperclip_process_table-*
-            packages/paperclip-runner/runner/target/release/deps/paperclip_process_table-*.d
-          key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/paperclip-runner/rust-toolchain.toml', 'packages/paperclip-runner/acpx-profiles.json', 'packages/paperclip-runner/antigravity-distributions.json', 'packages/paperclip-runner/runner/Cargo.toml', 'packages/paperclip-runner/runner/Cargo.lock', 'packages/paperclip-runner/runner/crates/**', 'packages/paperclip-runner/protocol/**', 'packages/paperclip-runner/test-fixtures/**', 'packages/paperclip-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
+            packages/orchestrator-runner/runner/target/release/.fingerprint/orchestrator-runner-core-*
+            packages/orchestrator-runner/runner/target/release/deps/liborchestrator_runner_core-*
+            packages/orchestrator-runner/runner/target/release/deps/orchestrator_runner_core-*.d
+            packages/orchestrator-runner/runner/target/release/deps/paperclip_runnerd-*
+            packages/orchestrator-runner/runner/target/release/orchestrator-runnerd
+            packages/orchestrator-runner/runner/target/release/orchestrator-runnerd.d
+            packages/orchestrator-runner/runner/target/release/.fingerprint/paperclip-process-table-*
+            packages/orchestrator-runner/runner/target/release/deps/libpaperclip_process_table-*
+            packages/orchestrator-runner/runner/target/release/deps/paperclip_process_table-*.d
+          key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/orchestrator-runner/rust-toolchain.toml', 'packages/orchestrator-runner/acpx-profiles.json', 'packages/orchestrator-runner/antigravity-distributions.json', 'packages/orchestrator-runner/runner/Cargo.toml', 'packages/orchestrator-runner/runner/Cargo.lock', 'packages/orchestrator-runner/runner/crates/**', 'packages/orchestrator-runner/protocol/**', 'packages/orchestrator-runner/test-fixtures/**', 'packages/orchestrator-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
 
       - name: Mark the restored Runner release crate current
         if: ${{ steps.runner_release_crate.outputs.cache-hit == 'true' }}
         run: node scripts/runner-release-crate-cache.mjs mark-current
 
       - name: Build Runner Evalbook viewer
-        run: pnpm --filter @paperclipai/paperclip-runner build:issue-thread
+        run: pnpm --filter @cockpit-orchestrator/orchestrator-runner build:issue-thread
 
       - name: Build
         run: pnpm build
@@ -1278,7 +1278,7 @@ jobs:
       # instance, and wait for /api/health to report ok.
       - name: Boot the production runtime bundle
         run: |
-          pnpm --filter @paperclipai/server build:runtime
+          pnpm --filter @cockpit-orchestrator/server build:runtime
           scripts/server-boot-smoke.sh node server/dist-runtime/index.mjs
 
       # This verification only needs `pnpm build` output (the verifier stages
@@ -1522,11 +1522,11 @@ jobs:
           pinned="$HOME/paperclip-runner-rust"
           # A symlink here is removed as a link, never followed into the checkout.
           rm -rf "$pinned"
-          ln -s "$GITHUB_WORKSPACE/packages/paperclip-runner/runner" "$pinned"
+          ln -s "$GITHUB_WORKSPACE/packages/orchestrator-runner/runner" "$pinned"
           echo "path=$pinned" >> "$GITHUB_OUTPUT"
 
       - name: Select the pinned Runner Rust toolchain
-        working-directory: packages/paperclip-runner
+        working-directory: packages/orchestrator-runner
         run: |
           set -uo pipefail
 
@@ -1564,7 +1564,7 @@ jobs:
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: ${{ steps.runner_rust_workspace.outputs.path }} -> target
-          shared-key: release-runner-v2-${{ hashFiles('packages/paperclip-runner/runner/Cargo.toml', '.cargo/config', '.cargo/config.toml', 'packages/.cargo/config', 'packages/.cargo/config.toml', 'packages/paperclip-runner/.cargo/config', 'packages/paperclip-runner/.cargo/config.toml', 'packages/paperclip-runner/runner/.cargo/config', 'packages/paperclip-runner/runner/.cargo/config.toml') }}
+          shared-key: release-runner-v2-${{ hashFiles('packages/orchestrator-runner/runner/Cargo.toml', '.cargo/config', '.cargo/config.toml', 'packages/.cargo/config', 'packages/.cargo/config.toml', 'packages/orchestrator-runner/.cargo/config', 'packages/orchestrator-runner/.cargo/config.toml', 'packages/orchestrator-runner/runner/.cargo/config', 'packages/orchestrator-runner/runner/.cargo/config.toml') }}
           # Mirror the master writer: these also feed the cache key.
           cache-workspace-crates: false
           cache-bin: false
@@ -1574,7 +1574,7 @@ jobs:
       # The Runner's own crate is the one thing the entry above leaves out:
       # rust-cache drops workspace crates when it saves, and a fresh checkout
       # would invalidate cargo's mtime fingerprints for them anyway. So this
-      # job compiled paperclip-runner-core in release mode on every run,
+      # job compiled orchestrator-runner-core in release mode on every run,
       # 28-49s (runs 38169436532 to 38183149920, 2026-10-11), while 221 of
       # the 239 master commits of the preceding week left its inputs alone.
       # The master Rust lane in release-verify.yml saves that crate's release
@@ -1595,16 +1595,16 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            packages/paperclip-runner/runner/target/release/.fingerprint/paperclip-runner-core-*
-            packages/paperclip-runner/runner/target/release/deps/libpaperclip_runner_core-*
-            packages/paperclip-runner/runner/target/release/deps/paperclip_runner_core-*.d
-            packages/paperclip-runner/runner/target/release/deps/paperclip_runnerd-*
-            packages/paperclip-runner/runner/target/release/paperclip-runnerd
-            packages/paperclip-runner/runner/target/release/paperclip-runnerd.d
-            packages/paperclip-runner/runner/target/release/.fingerprint/paperclip-process-table-*
-            packages/paperclip-runner/runner/target/release/deps/libpaperclip_process_table-*
-            packages/paperclip-runner/runner/target/release/deps/paperclip_process_table-*.d
-          key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/paperclip-runner/rust-toolchain.toml', 'packages/paperclip-runner/acpx-profiles.json', 'packages/paperclip-runner/antigravity-distributions.json', 'packages/paperclip-runner/runner/Cargo.toml', 'packages/paperclip-runner/runner/Cargo.lock', 'packages/paperclip-runner/runner/crates/**', 'packages/paperclip-runner/protocol/**', 'packages/paperclip-runner/test-fixtures/**', 'packages/paperclip-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
+            packages/orchestrator-runner/runner/target/release/.fingerprint/orchestrator-runner-core-*
+            packages/orchestrator-runner/runner/target/release/deps/liborchestrator_runner_core-*
+            packages/orchestrator-runner/runner/target/release/deps/orchestrator_runner_core-*.d
+            packages/orchestrator-runner/runner/target/release/deps/paperclip_runnerd-*
+            packages/orchestrator-runner/runner/target/release/orchestrator-runnerd
+            packages/orchestrator-runner/runner/target/release/orchestrator-runnerd.d
+            packages/orchestrator-runner/runner/target/release/.fingerprint/paperclip-process-table-*
+            packages/orchestrator-runner/runner/target/release/deps/libpaperclip_process_table-*
+            packages/orchestrator-runner/runner/target/release/deps/paperclip_process_table-*.d
+          key: runner-release-crate-v1-${{ steps.runner_release_crate_key.outputs.scope }}-${{ hashFiles('packages/orchestrator-runner/rust-toolchain.toml', 'packages/orchestrator-runner/acpx-profiles.json', 'packages/orchestrator-runner/antigravity-distributions.json', 'packages/orchestrator-runner/runner/Cargo.toml', 'packages/orchestrator-runner/runner/Cargo.lock', 'packages/orchestrator-runner/runner/crates/**', 'packages/orchestrator-runner/protocol/**', 'packages/orchestrator-runner/test-fixtures/**', 'packages/orchestrator-runner/test/fixtures/**', 'tests/runner-e2e/fixtures/**') }}
 
       - name: Mark the restored Runner release crate current
         if: ${{ steps.runner_release_crate.outputs.cache-hit == 'true' }}

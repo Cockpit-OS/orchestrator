@@ -16,7 +16,7 @@ import {
   sql,
 } from "drizzle-orm";
 
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 
 import {
   chatConversations,
@@ -25,7 +25,7 @@ import {
   chatEndpoints,
   chatExternalPrincipals,
   companyMemberships,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 
 import {
   conflict,

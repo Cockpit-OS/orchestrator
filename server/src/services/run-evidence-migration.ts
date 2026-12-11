@@ -8,7 +8,7 @@ import {
   nativeRunFinalizations,
   providerTraceRecords,
   type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { offlineMigrationExecutionWhere } from "./offline-migration-execution.js";
 import { resolvePaperclipInstanceRoot } from "../home-paths.js";
 import { createObjectByteJournal } from "./object-byte-journal.js";

@@ -5,13 +5,13 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
 import { eq } from "drizzle-orm";
-import { agents, companies, createDb, heartbeatRuns, issues } from "@paperclipai/db";
+import { agents, companies, createDb, heartbeatRuns, issues } from "@cockpit-orchestrator/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   createRunnerdCodexTransport,
   defaultCapabilityRunnerdBinary,
-} from "../../vendor/paperclip-runner/index.js";
+} from "../../vendor/orchestrator-runner/index.js";
 import { startEmbeddedPostgresTestDatabase } from "../../__tests__/helpers/embedded-postgres.js";
 import {
   registerRunnerPrpAuthority,
@@ -22,7 +22,7 @@ import { PaperclipRunnerToolAuthority } from "./paperclip-runner-tool-authority.
 
 const fakeCodexAppServer = resolve(
   import.meta.dirname,
-  "../../../../packages/paperclip-runner/runner/target/debug/fake-codex-app-server",
+  "../../../../packages/orchestrator-runner/runner/target/debug/fake-codex-app-server",
 );
 const runnerBinariesAvailable =
   existsSync(defaultCapabilityRunnerdBinary()) && existsSync(fakeCodexAppServer);

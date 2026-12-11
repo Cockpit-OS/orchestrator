@@ -5,7 +5,7 @@ import type {
   SmokeRun,
   SmokeRunStep,
   UpdateSmokeRun,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import { api } from "./client";
 
 /**

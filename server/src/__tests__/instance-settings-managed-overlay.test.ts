@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Db } from "@paperclipai/db";
-import { INSTANCE_FEATURE_CATALOG } from "@paperclipai/shared";
+import type { Db } from "@cockpit-orchestrator/db";
+import { INSTANCE_FEATURE_CATALOG } from "@cockpit-orchestrator/shared";
 import {
   applyManagedExperimentalOverlay,
   instanceSettingsService,

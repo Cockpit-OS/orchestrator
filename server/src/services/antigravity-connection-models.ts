@@ -1,6 +1,6 @@
-import type { Db } from "@paperclipai/db";
-import type { AiConnectionBinding } from "@paperclipai/shared";
-import { AntigravityModelDiscoveryCleanupError, discoverAntigravityModels } from "../vendor/paperclip-runner/index.js";
+import type { Db } from "@cockpit-orchestrator/db";
+import type { AiConnectionBinding } from "@cockpit-orchestrator/shared";
+import { AntigravityModelDiscoveryCleanupError, discoverAntigravityModels } from "../vendor/orchestrator-runner/index.js";
 import { unprocessable } from "../errors.js";
 import { logger } from "../middleware/logger.js";
 import { prepareManagedAiRuntime } from "./ai-connection-runtime.js";

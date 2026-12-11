@@ -1,12 +1,12 @@
-import { resolveGrokDisableWebSearch } from "../../vendor/paperclip-runner/index.js";
+import { resolveGrokDisableWebSearch } from "../../vendor/orchestrator-runner/index.js";
 import { randomUUID } from "node:crypto";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AdapterEnvironmentTestContext, AdapterEnvironmentTestResult } from "@paperclipai/adapter-utils";
-import { resolvePaperclipRunnerPiThinkingLevel } from "@paperclipai/adapter-utils";
-import { environmentTaskResultSchema } from "@paperclipai/plugin-sdk";
-import { NativeEnvironmentProbeCleanupError, probeNativeRunnerEnvironment, resolveClaudeEffort, resolveGrokEffort } from "../../vendor/paperclip-runner/index.js";
+import type { AdapterEnvironmentTestContext, AdapterEnvironmentTestResult } from "@cockpit-orchestrator/adapter-utils";
+import { resolvePaperclipRunnerPiThinkingLevel } from "@cockpit-orchestrator/adapter-utils";
+import { environmentTaskResultSchema } from "@cockpit-orchestrator/plugin-sdk";
+import { NativeEnvironmentProbeCleanupError, probeNativeRunnerEnvironment, resolveClaudeEffort, resolveGrokEffort } from "../../vendor/orchestrator-runner/index.js";
 import { preparePluginRunnerCredentials } from "./plugin-runner-credentials.js";
 import { createPluginRunnerTaskOwner } from "./plugin-runner-task.js";
 import { resolvePaperclipRunnerProviderProfile } from "./provider-profile.js";

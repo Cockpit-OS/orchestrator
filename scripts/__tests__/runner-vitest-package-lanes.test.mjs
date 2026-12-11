@@ -11,7 +11,7 @@ import test from "node:test";
 import { defaultSuiteWeight, loadShardDurations } from "../general-server-shard.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const runnerRoot = path.join(repoRoot, "packages/paperclip-runner");
+const runnerRoot = path.join(repoRoot, "packages/orchestrator-runner");
 const laneWrapper = path.join(runnerRoot, "scripts/run-pr-vitest-lane.mjs");
 const prepCommands = [
   { command: "pnpm", args: ["run", "ensure:eval-build-deps"], cwd: runnerRoot },
@@ -44,7 +44,7 @@ test("package lanes form a complete, non-overlapping, balanced cover of the Vite
   assert.ok(inventory.length > 100, `expected the full Runner package inventory, got ${inventory.length}`);
 
   const durations = loadShardDurations(path.join(runnerRoot, "scripts/vitest-lane-durations.json"));
-  const weight = (file) => durations[`packages/paperclip-runner/${file}`] ?? defaultSuiteWeight(durations);
+  const weight = (file) => durations[`packages/orchestrator-runner/${file}`] ?? defaultSuiteWeight(durations);
   const laneCount = 3;
   const lanes = Array.from({ length: laneCount }, (_, index) => {
     const plan = wrapperPlan([`--package-lane=${index + 1}/${laneCount}`], { GITHUB_WORKFLOW: "PR" });

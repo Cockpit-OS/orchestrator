@@ -4,18 +4,18 @@ import { chmod, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { createSanitizedAcpxSpawnInput } from "../../packages/paperclip-runner/src/drivers/acpx/environment.js";
-import { createCapabilityFixtureState } from "../../packages/paperclip-runner/src/mock-core/capability-control-plane-types.js";
-import type { CapabilityLiveSessionSnapshot } from "../../packages/paperclip-runner/src/live/live-session.js";
-import { parseEvalSessionRequest } from "../../packages/paperclip-runner/src/cli/eval-session-contract.js";
-import { prepareEvalGatewayRuntime } from "../../packages/paperclip-runner/src/cli/eval-gateway-runtime.js";
-import { prepareEvalObservabilityRuntime } from "../../packages/paperclip-runner/src/cli/eval-observability-runtime.js";
+import { createSanitizedAcpxSpawnInput } from "../../packages/orchestrator-runner/src/drivers/acpx/environment.js";
+import { createCapabilityFixtureState } from "../../packages/orchestrator-runner/src/mock-core/capability-control-plane-types.js";
+import type { CapabilityLiveSessionSnapshot } from "../../packages/orchestrator-runner/src/live/live-session.js";
+import { parseEvalSessionRequest } from "../../packages/orchestrator-runner/src/cli/eval-session-contract.js";
+import { prepareEvalGatewayRuntime } from "../../packages/orchestrator-runner/src/cli/eval-gateway-runtime.js";
+import { prepareEvalObservabilityRuntime } from "../../packages/orchestrator-runner/src/cli/eval-observability-runtime.js";
 import { buildProviderObservabilityLaunch } from "../../packages/adapter-utils/src/agent-observability.js";
 import { exportBraintrustAttemptParent } from "./braintrust.js";
 import { createRequire } from "node:module";
-import { parseEvalSessionCliArgs, runEvalSessionCli } from "../../packages/paperclip-runner/src/cli/eval-session.js";
+import { parseEvalSessionCliArgs, runEvalSessionCli } from "../../packages/orchestrator-runner/src/cli/eval-session.js";
 
-const { parse } = createRequire(new URL("../../packages/paperclip-runner/package.json", import.meta.url))("smol-toml") as { parse(text: string): Record<string, unknown> };
+const { parse } = createRequire(new URL("../../packages/orchestrator-runner/package.json", import.meta.url))("smol-toml") as { parse(text: string): Record<string, unknown> };
 const roots: string[] = [];
 afterEach(async () => {
   vi.unstubAllEnvs();

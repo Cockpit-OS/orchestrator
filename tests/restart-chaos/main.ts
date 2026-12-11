@@ -117,8 +117,8 @@ function preflight(plan: WavePlan) {
     ...(plan.options.env === "daytona" ? ["DAYTONA_API_KEY"] : [])])].filter(key => !process.env[key]);
   if (missing.length) throw new Error(`Missing credentials ${missing.join(", ")}. Run: set -a; source ~/.secrets; set +a`);
   const runner = process.env.PAPERCLIP_RUNNER_BINARY
-    ?? path.join(repositoryRoot, "packages/paperclip-runner/runner/target/debug/paperclip-runnerd");
-  if (!existsSync(runner)) throw new Error(`Runner binary missing at ${runner}. Run: pnpm --filter @paperclipai/paperclip-runner run build:runner-binaries`);
+    ?? path.join(repositoryRoot, "packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd");
+  if (!existsSync(runner)) throw new Error(`Runner binary missing at ${runner}. Run: pnpm --filter @cockpit-orchestrator/orchestrator-runner run build:runner-binaries`);
   // K14: the older checkout must be prepared (installed and built) before the wave, like this one.
   const upgradeFrom = plan.options.upgradeFrom;
   // One runner binary for both builds would not test the older runner's saved state.
@@ -126,19 +126,19 @@ function preflight(plan: WavePlan) {
     throw new Error("--upgrade-from runs each build's own runner; unset PAPERCLIP_RUNNER_BINARY");
   }
   if (upgradeFrom) {
-    for (const required of ["tests/runner-e2e/server-entry.ts", "node_modules", "packages/paperclip-runner/runner/target/debug/paperclip-runnerd"]) {
+    for (const required of ["tests/runner-e2e/server-entry.ts", "node_modules", "packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd"]) {
       if (!existsSync(path.join(upgradeFrom, required))) {
         throw new Error(`--upgrade-from ${upgradeFrom} is not a prepared checkout (missing ${required}). `
           + "Create it with `git worktree add <dir> <commit>`, then run `node scripts/agent-preflight.mjs` in it.");
       }
     }
     if (path.resolve(upgradeFrom) === repositoryRoot) throw new Error("--upgrade-from must be a different checkout than the one running the harness");
-    const oldBuild = spawnSync(process.execPath, [path.join(upgradeFrom, "packages/paperclip-runner/scripts/build-verified-provider-entrypoints.mjs")],
+    const oldBuild = spawnSync(process.execPath, [path.join(upgradeFrom, "packages/orchestrator-runner/scripts/build-verified-provider-entrypoints.mjs")],
       { cwd: upgradeFrom, stdio: "inherit" });
     if (oldBuild.status !== 0) throw new Error("Verified provider entrypoint build failed in the --upgrade-from checkout");
   }
   // Same provider bundle preparation as tests/runner-e2e/verified-provider-bundles.setup.mjs.
-  const build = spawnSync(process.execPath, [path.join(repositoryRoot, "packages/paperclip-runner/scripts/build-verified-provider-entrypoints.mjs")],
+  const build = spawnSync(process.execPath, [path.join(repositoryRoot, "packages/orchestrator-runner/scripts/build-verified-provider-entrypoints.mjs")],
     { cwd: repositoryRoot, stdio: "inherit" });
   if (build.status !== 0) throw new Error("Verified provider entrypoint build failed");
 }

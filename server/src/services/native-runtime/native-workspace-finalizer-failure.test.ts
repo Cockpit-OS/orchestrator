@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GitShallowMetadataError } from "@paperclipai/adapter-utils/git-workspace-sync";
-import type { Db } from "@paperclipai/db";
+import { GitShallowMetadataError } from "@cockpit-orchestrator/adapter-utils/git-workspace-sync";
+import type { Db } from "@cockpit-orchestrator/db";
 
 const sync = vi.hoisted(() => ({ resume: vi.fn(), save: vi.fn() }));
 vi.mock("./native-workspace-finalization-ownership.js", () => ({

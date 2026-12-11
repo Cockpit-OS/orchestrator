@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
-import type { Db } from "@paperclipai/db";
-import type { PrpEvent } from "../../vendor/paperclip-runner/index.js";
+import type { Db } from "@cockpit-orchestrator/db";
+import type { PrpEvent } from "../../vendor/orchestrator-runner/index.js";
 import { hasCompletedNativePermissionDecline, readCompletedNativePermissionDecline } from "./native-permission-decline.js";
 
 const provider = { kind: "acpx", agent: "cursor" };

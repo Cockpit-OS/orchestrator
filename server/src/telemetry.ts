@@ -4,7 +4,7 @@ import {
   resolveTelemetryConfig,
   loadOrCreateState,
   trackServerStarted,
-} from "@paperclipai/shared/telemetry";
+} from "@cockpit-orchestrator/shared/telemetry";
 import { resolvePaperclipInstanceRoot } from "./home-paths.js";
 import { serverVersion } from "./version.js";
 

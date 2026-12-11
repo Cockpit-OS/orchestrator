@@ -5,7 +5,7 @@ import {
   agents, companies, completionContracts, createDb, environments, environmentLeases, heartbeatRuns, issues, issueComments,
   nativeRunFinalizations, nativeRunResults, statusDecisionEffects, statusDecisions,
   workAssessments, workspaceOperations,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { readIdleSleepSafety } from "../services/idle-sleep-safety.js";
 import { beginIdleTrackedWork } from "../services/task-admission.js";

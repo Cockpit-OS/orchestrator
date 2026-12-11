@@ -1,4 +1,4 @@
-import { agents } from "@paperclipai/db";
+import { agents } from "@cockpit-orchestrator/db";
 import { asBoolean, parseObject } from "../adapters/utils.js";
 
 /** Runner work needs a task; generic interval heartbeats have no task owner.

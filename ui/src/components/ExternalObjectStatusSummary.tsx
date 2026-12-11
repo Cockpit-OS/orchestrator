@@ -1,4 +1,4 @@
-import type { ExternalObjectSummary } from "@paperclipai/shared";
+import type { ExternalObjectSummary } from "@cockpit-orchestrator/shared";
 import {
   dominantExternalObjectTone,
   externalObjectCategoryLabel,

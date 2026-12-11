@@ -1,8 +1,8 @@
 import { probeCopilotExecutionTarget } from "../services/copilot-connection-probe.js";
 import { HttpError } from "../errors.js";
-import { probeAcpxClaudeInstallation, probeAcpxCursorInstallation, probeAcpxPiInstallation } from "../vendor/paperclip-runner/live/index.js";
+import { probeAcpxClaudeInstallation, probeAcpxCursorInstallation, probeAcpxPiInstallation } from "../vendor/orchestrator-runner/live/index.js";
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
-import { buildSandboxNpmInstallCommand } from "@paperclipai/adapter-utils";
+import { buildSandboxNpmInstallCommand } from "@cockpit-orchestrator/adapter-utils";
 import type { ServerAdapterModule } from "../adapters/index.js";
 
 import {
@@ -26,7 +26,7 @@ vi.mock("../services/native-runtime/setup-readiness.js", () => ({
 }));
 vi.mock("../services/copilot-connection-probe.js",()=>({probeCopilotExecutionTarget:vi.fn(async()=>({status:"verified",models:[{id:"gpt-5.6-luna"}]}))}));
 
-vi.mock("../vendor/paperclip-runner/live/index.js", () => ({
+vi.mock("../vendor/orchestrator-runner/live/index.js", () => ({
   probeAcpxClaudeInstallation: vi.fn(async () => undefined),
   probeAcpxGrokInstallation: vi.fn(async () => undefined),
   probeAcpxPiInstallation: vi.fn(async () => undefined),
@@ -442,7 +442,7 @@ describe("server adapter registry", () => {
       installCommand: expectedRunnerOpenCodeInstall,
     });
     expect(findActiveServerAdapter("paperclip_runner")?.getRuntimeCommandSpec?.({ provider: "acpx" })).toEqual({
-      command: "paperclip-runnerd",
+      command: "orchestrator-runnerd",
       detectCommand: null,
       installCommand: null,
     });

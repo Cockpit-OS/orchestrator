@@ -1,4 +1,4 @@
-import { isProviderRateLimitNotice } from "@paperclipai/shared";
+import { isProviderRateLimitNotice } from "@cockpit-orchestrator/shared";
 
 /** Internal provider bookkeeping belongs in run logs, including older notice records. */
 export function isRunLogOnlyProviderEvent(

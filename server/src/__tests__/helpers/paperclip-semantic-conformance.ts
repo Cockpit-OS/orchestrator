@@ -14,7 +14,7 @@ import {
   issueRelations,
   issues,
   issueThreadInteractions,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   CapabilitySemanticDispatcher,
   createCapabilityFixtureState,
@@ -28,7 +28,7 @@ import {
   type SemanticConformanceAdapter,
   type SemanticConformanceObservation,
   type SemanticConformanceVector,
-} from "../../vendor/paperclip-runner/testing.js";
+} from "../../vendor/orchestrator-runner/testing.js";
 
 import { errorHandler } from "../../middleware/index.js";
 import { issueRoutes } from "../../routes/issues.js";

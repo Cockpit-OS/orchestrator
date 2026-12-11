@@ -9,7 +9,7 @@ vi.mock("@/hooks/useCoordinatorWorkspaceEnabled", () => ({
   useCoordinatorWorkspaceEnabled: () => ({ enabled: false, loaded: true }),
 }));
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { IssueDocument } from "@paperclipai/shared";
+import type { IssueDocument } from "@cockpit-orchestrator/shared";
 import type {
   IssueThreadInteraction,
   RequestConfirmationInteraction,
@@ -571,7 +571,7 @@ describe("TaskChatInteractionCard", () => {
       });
 
     render({ type: "custom", key: "github:paperclipai/paperclip-desktop:pull:16" });
-    expect(container.textContent).not.toContain("github:paperclipai");
+    expect(container.textContent).not.toContain("github:cockpit-orchestrator");
     const prompt = Array.from(container.querySelectorAll("p")).find((node) =>
       node.textContent?.startsWith("The change is open"),
     );
@@ -589,7 +589,7 @@ describe("TaskChatInteractionCard", () => {
       'a[href="https://github.com/paperclipai/paperclip-desktop/pull/16"]',
     );
     expect(link?.textContent).toBe("PR #16");
-    expect(container.textContent).not.toContain("github:paperclipai");
+    expect(container.textContent).not.toContain("github:cockpit-orchestrator");
   });
 
   it("stacks the checkbox confirmation prompt full-width and hides unlabeled custom target keys", () => {
@@ -615,7 +615,7 @@ describe("TaskChatInteractionCard", () => {
       });
 
     render({ type: "custom", key: "github:paperclipai/paperclip-desktop:pull:16" });
-    expect(container.textContent).not.toContain("github:paperclipai");
+    expect(container.textContent).not.toContain("github:cockpit-orchestrator");
     const prompt = Array.from(container.querySelectorAll("p")).find((node) =>
       node.textContent?.startsWith("Pick the drafts"),
     );
@@ -633,7 +633,7 @@ describe("TaskChatInteractionCard", () => {
       'a[href="https://github.com/paperclipai/paperclip-desktop/pull/16"]',
     );
     expect(link?.textContent).toBe("PR #16");
-    expect(container.textContent).not.toContain("github:paperclipai");
+    expect(container.textContent).not.toContain("github:cockpit-orchestrator");
   });
 
   it("keeps the plan revision in the header and hides the prompt while requesting changes", async () => {

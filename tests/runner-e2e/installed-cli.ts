@@ -73,10 +73,10 @@ export async function verifyInstalledCli(env: NodeJS.ProcessEnv, executions: rea
   if (!entry.endsWith("/dist/index.js")) throw new Error("Installed CLI proof requires published dist/index.js");
   const cliRoot = resolve(dirname(entry), "..");
   const cli = JSON.parse((await readOwned(join(cliRoot, "package.json"), 65536)).toString());
-  const manifest = findPackageJSON("@paperclipai/server", pathToFileURL(entry));
+  const manifest = findPackageJSON("@cockpit-orchestrator/server", pathToFileURL(entry));
   if (!manifest || await realpath(manifest) !== join(serverRoot, "package.json")) throw new Error("Installed CLI resolved a foreign server dependency");
   const server = JSON.parse((await readOwned(join(serverRoot, "package.json"), 65536)).toString());
-  if (cli.name !== "paperclipai" || cli.bin?.paperclipai !== "./dist/index.js" || server.name !== "@paperclipai/server" || typeof cli.version !== "string" || cli.version !== server.version || server.exports?.["."]?.import !== "./dist/index.js") throw new Error("Installed CLI/server public package identity differs");
+  if (cli.name !== "cockpit-orchestrator" || cli.bin?.paperclipai !== "./dist/index.js" || server.name !== "@cockpit-orchestrator/server" || typeof cli.version !== "string" || cli.version !== server.version || server.exports?.["."]?.import !== "./dist/index.js") throw new Error("Installed CLI/server public package identity differs");
   const serverEntry = join(serverRoot, "dist/index.js");
   if (await realpath(serverEntry) !== serverEntry) throw new Error("Installed server entrypoint escapes its package");
   const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -104,13 +104,13 @@ export async function probeInstalledCodexStartup(input: {
   }
   if (!inside(join(input.consumerRoot, "node_modules"), input.serverRoot) || !/^[a-f0-9]{64}$/.test(input.expectedRunnerSha256)) throw new Error("Installed Codex startup requires a contained server and reviewed daemon digest");
   const manifest = JSON.parse((await readOwned(join(input.serverRoot, "package.json"), 65536)).toString());
-  if (manifest.name !== "@paperclipai/server" || manifest.exports?.["."]?.import !== "./dist/index.js") throw new Error("Installed Codex startup requires the published server");
-  const vendorRoot = join(input.serverRoot, "dist/vendor/paperclip-runner");
+  if (manifest.name !== "@cockpit-orchestrator/server" || manifest.exports?.["."]?.import !== "./dist/index.js") throw new Error("Installed Codex startup requires the published server");
+  const vendorRoot = join(input.serverRoot, "dist/vendor/orchestrator-runner");
   const entries = [join(vendorRoot, "index.js"), join(input.serverRoot, "dist/services/native-runtime/native-codex-runner.js")];
   for (const filename of entries) if (await realpath(filename) !== filename) throw new Error("Installed Codex startup runtime escapes its package");
   const [runtime, production] = await Promise.all(entries.map(filename => import(pathToFileURL(filename).href)));
   const runnerBinary = await realpath(production.resolvePaperclipRunnerBinary());
-  if (runnerBinary !== join(vendorRoot, "bin", `${process.platform}-${process.arch}`, "paperclip-runnerd")) throw new Error("Installed Codex startup requires the normal platform daemon; no source or flat fallback");
+  if (runnerBinary !== join(vendorRoot, "bin", `${process.platform}-${process.arch}`, "orchestrator-runnerd")) throw new Error("Installed Codex startup requires the normal platform daemon; no source or flat fallback");
   const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
   const runnerSha256 = digest(await readOwned(runnerBinary, 512 * 1024 * 1024));
   if (runnerSha256 !== input.expectedRunnerSha256) throw new Error("Installed Codex startup daemon differs from its reviewed pin");

@@ -8,9 +8,9 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import express from "express";
 import { createDb, companies, companyMemberships, agents, issues, projects, heartbeatRuns, toolApplications, toolConnections, connectionGrants,
-  toolCatalogEntries, toolConnectionInstalls, toolPolicies, toolInvocations, toolCallEvents, toolActionRequests, promptInjectionInvocations, costEvents, budgetReservations } from "@paperclipai/db";
-import { startEmbeddedPostgresTestDatabase } from "@paperclipai/db/test-embedded-postgres";
-import { PROMPT_INJECTION_DEFAULT_MODEL } from "@paperclipai/shared";
+  toolCatalogEntries, toolConnectionInstalls, toolPolicies, toolInvocations, toolCallEvents, toolActionRequests, promptInjectionInvocations, costEvents, budgetReservations } from "@cockpit-orchestrator/db";
+import { startEmbeddedPostgresTestDatabase } from "@cockpit-orchestrator/db/test-embedded-postgres";
+import { PROMPT_INJECTION_DEFAULT_MODEL } from "@cockpit-orchestrator/shared";
 import { createToolGatewayService } from "../services/tool-gateway.js";
 import { toolGatewayRoutes } from "../routes/tool-gateway.js";
 import { initializeRunIdentity } from "../services/run-identity.js";

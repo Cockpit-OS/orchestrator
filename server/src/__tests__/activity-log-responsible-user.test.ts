@@ -10,7 +10,7 @@ import {
   heartbeatRuns,
   issues,
   type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import {
   logActivity,
   resolveResponsibleUserIdForActivity,

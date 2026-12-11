@@ -621,9 +621,9 @@
           ],
           "current": [
             "../../server/src/routes/secrets.ts",
-            "../../packages/paperclip-runner/src/cli/opencode-app-server-proxy.ts",
-            "../../packages/paperclip-runner/src/cli/opencode-proxy-finish-diagnostics.ts",
-            "../../packages/paperclip-runner/src/protocol-actions/request-human-input.ts",
+            "../../packages/orchestrator-runner/src/cli/opencode-app-server-proxy.ts",
+            "../../packages/orchestrator-runner/src/cli/opencode-proxy-finish-diagnostics.ts",
+            "../../packages/orchestrator-runner/src/protocol-actions/request-human-input.ts",
             "chat-catalog-domains/external-company-secret.ts",
             "chat-catalog-domains/external-company-secret-confirmation.ts",
             "chat-catalog-domains/external-secret-proposal.ts",
@@ -682,7 +682,7 @@
             "chat-scenarios/secrets.yaml"
           ],
           "current": [
-            "../../packages/paperclip-runner/src/protocol-actions/request-human-input.ts",
+            "../../packages/orchestrator-runner/src/protocol-actions/request-human-input.ts",
             "chat-catalog-domains/external-personal-secret.ts",
             "chat-catalog-domains/external-personal-secret-menu.ts",
             "../../ui/src/pages/secrets/MyUserSecretsTab.tsx",
@@ -995,7 +995,7 @@
             "chat-catalog-domains/internal-support.ts",
             "chat-catalog-domains/identity-questions-and-approvals.ts",
             "chat-scenarios/questions-and-approvals.yaml",
-            "../../packages/paperclip-runner/src/protocol-actions/request-human-input.ts",
+            "../../packages/orchestrator-runner/src/protocol-actions/request-human-input.ts",
             "chat-catalog-flow.ts",
             "chat-flow.ts",
             "cleanup-verification.ts",
@@ -1434,9 +1434,9 @@
           ],
           "current": [
             "../../server/src/routes/secrets.ts",
-            "../../packages/paperclip-runner/src/cli/opencode-app-server-proxy.ts",
-            "../../packages/paperclip-runner/src/cli/opencode-proxy-finish-diagnostics.ts",
-            "../../packages/paperclip-runner/src/protocol-actions/request-human-input.ts",
+            "../../packages/orchestrator-runner/src/cli/opencode-app-server-proxy.ts",
+            "../../packages/orchestrator-runner/src/cli/opencode-proxy-finish-diagnostics.ts",
+            "../../packages/orchestrator-runner/src/protocol-actions/request-human-input.ts",
             "chat-catalog-domains/external-company-secret.ts",
             "chat-catalog-domains/external-company-secret-confirmation.ts",
             "chat-catalog-domains/external-secret-proposal.ts",
@@ -1495,7 +1495,7 @@
             "chat-scenarios/secrets.yaml"
           ],
           "current": [
-            "../../packages/paperclip-runner/src/protocol-actions/request-human-input.ts",
+            "../../packages/orchestrator-runner/src/protocol-actions/request-human-input.ts",
             "chat-catalog-domains/external-personal-secret.ts",
             "chat-catalog-domains/external-personal-secret-menu.ts",
             "../../ui/src/pages/secrets/MyUserSecretsTab.tsx",
@@ -1857,7 +1857,7 @@
             "chat-catalog-domains/internal-support.ts",
             "chat-catalog-domains/identity-questions-and-approvals.ts",
             "chat-scenarios/questions-and-approvals.yaml",
-            "../../packages/paperclip-runner/src/protocol-actions/request-human-input.ts",
+            "../../packages/orchestrator-runner/src/protocol-actions/request-human-input.ts",
             "chat-catalog-flow.ts",
             "chat-flow.ts",
             "cleanup-verification.ts",
@@ -1908,7 +1908,7 @@
         "toolGuidance106": {
           "corePR": 18717,
           "corePRUnmerged": false,
-          "sourcePath": "packages/paperclip-runner/src/protocol-actions/create-skill.ts",
+          "sourcePath": "packages/orchestrator-runner/src/protocol-actions/create-skill.ts",
           "sourceSha256": "02738a3afec54d7d5f417c10efd96f428409da4748d58d9bd60c2c4a6457916e",
           "queryAndModelUnchanged": true,
           "condition": "Reviewed new-authoring versus existing-source-import guidance; source PR18717 is merged. Own catalog source bytes remain pinned without a master catalog transplant."
@@ -8624,7 +8624,7 @@
         "chat-scenarios/instance-operations.yaml",
         "chat-catalog-domains/privileged-installed.ts",
         "../../cli/src/commands/runtime.ts",
-        "../../packages/paperclip-runner/scripts/provision-pi.mjs"
+        "../../packages/orchestrator-runner/scripts/provision-pi.mjs"
       ],
       "screenshot": "final-state.png",
       "evidenceKind": "private-final-state-png",
@@ -10156,7 +10156,7 @@
         "chat-catalog-domains/internal-support.ts",
         "chat-catalog-domains/identity-questions-and-approvals.ts",
         "chat-scenarios/questions-and-approvals.yaml",
-        "../../packages/paperclip-runner/src/protocol-actions/request-human-input.ts",
+        "../../packages/orchestrator-runner/src/protocol-actions/request-human-input.ts",
         "chat-catalog-flow.ts",
         "chat-flow.ts",
         "cleanup-verification.ts",
@@ -10469,7 +10469,7 @@
         "chat-catalog-domains/runtime-busy-worker.ts",
         "chat-catalog-domains/runtime-support.ts",
         "../../server/src/services/hot-restart.ts",
-        "../../server/src/vendor/paperclip-runner/index.ts",
+        "../../server/src/vendor/orchestrator-runner/index.ts",
         "chat-scenarios/recovery.yaml"
       ],
       "screenshot": "final-state.png",
@@ -10519,9 +10519,9 @@
         "chat-native-stop-boundary.ts",
         "../../server/src/services/native-runtime/native-session-executor.ts",
         "../../server/src/services/explicit-native-continuation.ts",
-        "../../packages/paperclip-runner/src/live/runnerd-codex-transport.ts",
-        "../../packages/paperclip-runner/runner/crates/runner-core/src/codex_provider.rs",
-        "../../packages/paperclip-runner/runner/crates/runner-core/src/process_supervisor.rs",
+        "../../packages/orchestrator-runner/src/live/runnerd-codex-transport.ts",
+        "../../packages/orchestrator-runner/runner/crates/runner-core/src/codex_provider.rs",
+        "../../packages/orchestrator-runner/runner/crates/runner-core/src/process_supervisor.rs",
         "registered-artifact.ts",
         "chat-scenarios/recovery.yaml"
       ],
@@ -10568,7 +10568,7 @@
         "chat-catalog-domains/runtime-busy-worker.ts",
         "chat-catalog-domains/runtime-support.ts",
         "../../server/src/services/hot-restart.ts",
-        "../../server/src/vendor/paperclip-runner/index.ts",
+        "../../server/src/vendor/orchestrator-runner/index.ts",
         "chat-scenarios/recovery.yaml"
       ],
       "screenshot": "final-state.png",
@@ -10613,7 +10613,7 @@
         "chat-catalog-domains/runtime-busy-worker.ts",
         "chat-catalog-domains/runtime-support.ts",
         "../../server/src/services/hot-restart.ts",
-        "../../server/src/vendor/paperclip-runner/index.ts",
+        "../../server/src/vendor/orchestrator-runner/index.ts",
         "chat-scenarios/recovery.yaml"
       ],
       "screenshot": "final-state.png",
@@ -11379,9 +11379,9 @@
       "oracleVersion": "paperclip.chat-catalog.company-secret-controller-baseline.v17",
       "sourceFiles": [
         "../../server/src/routes/secrets.ts",
-        "../../packages/paperclip-runner/src/cli/opencode-app-server-proxy.ts",
-        "../../packages/paperclip-runner/src/cli/opencode-proxy-finish-diagnostics.ts",
-        "../../packages/paperclip-runner/src/protocol-actions/request-human-input.ts",
+        "../../packages/orchestrator-runner/src/cli/opencode-app-server-proxy.ts",
+        "../../packages/orchestrator-runner/src/cli/opencode-proxy-finish-diagnostics.ts",
+        "../../packages/orchestrator-runner/src/protocol-actions/request-human-input.ts",
         "chat-catalog-domains/external-company-secret.ts",
         "chat-catalog-domains/external-company-secret-confirmation.ts",
         "chat-catalog-domains/external-secret-proposal.ts",
@@ -11508,7 +11508,7 @@
       "checks": null,
       "oracleVersion": "paperclip.chat-catalog.personal-secret.v16",
       "sourceFiles": [
-        "../../packages/paperclip-runner/src/protocol-actions/request-human-input.ts",
+        "../../packages/orchestrator-runner/src/protocol-actions/request-human-input.ts",
         "chat-catalog-domains/external-personal-secret.ts",
         "chat-catalog-domains/external-personal-secret-menu.ts",
         "../../ui/src/pages/secrets/MyUserSecretsTab.tsx",

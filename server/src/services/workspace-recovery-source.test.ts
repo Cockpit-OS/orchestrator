@@ -1,4 +1,4 @@
-import { WORKSPACE_RESTORE_FAILURE_CODES } from "@paperclipai/shared";
+import { WORKSPACE_RESTORE_FAILURE_CODES } from "@cockpit-orchestrator/shared";
 import { createHeartbeatRunState } from "./heartbeat/run-state.js";
 import { activityService } from "./activity.js";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -7,7 +7,7 @@ import express from "express";
 import request from "supertest";
 import { eq, sql } from "drizzle-orm";
 import { activityLog, agents, agentWakeupRequests, applyPendingMigrations, companies, createDb, environmentLeases, environments,
-  heartbeatRuns, issueRecoveryActions, issues, workspaceOperations, completionContracts, nativeRunResults, nativeRunFinalizations } from "@paperclipai/db";
+  heartbeatRuns, issueRecoveryActions, issues, workspaceOperations, completionContracts, nativeRunResults, nativeRunFinalizations } from "@cockpit-orchestrator/db";
 import { startEmbeddedPostgresTestDatabase } from "../__tests__/helpers/embedded-postgres.js";
 import { lockWorkspaceRecoveryTestDatabase, WORKSPACE_RECOVERY_EXTERNAL_SETUP_TIMEOUT_MS } from "./__tests__/workspace-recovery-database-lock.js";
 import { resolveExternalTestDatabaseUrl } from "../__tests__/helpers/external-test-database.js";

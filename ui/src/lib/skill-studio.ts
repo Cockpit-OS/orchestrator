@@ -10,7 +10,7 @@ import type {
   CompanySkillTestRunTemplate,
   IssueAttachment,
   IssueDocument,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import {
   getIssueOutputs,
   getPromotedOutputAttachmentIds,

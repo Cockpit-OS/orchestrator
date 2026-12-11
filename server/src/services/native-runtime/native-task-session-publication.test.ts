@@ -4,10 +4,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { agents, agentTaskSessions, companies, completionContracts, createDb, heartbeatRuns, issues,
-  nativeRunFinalizations, nativeRunResults, type Db } from "@paperclipai/db";
+  nativeRunFinalizations, nativeRunResults, type Db } from "@cockpit-orchestrator/db";
 import { CONTROL_PLANE_CONFORMANCE_OPEN, CONTROL_PLANE_CONFORMANCE_RESULT,
-  CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../../vendor/paperclip-runner/testing.js";
-import type { PersistedNativeSession } from "../../vendor/paperclip-runner/index.js";
+  CONTROL_PLANE_CONFORMANCE_TERMINAL } from "../../vendor/orchestrator-runner/testing.js";
+import type { PersistedNativeSession } from "../../vendor/orchestrator-runner/index.js";
 import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external-test-database.js";
 import { startRecoveryPostgres } from "../../__tests__/helpers/recovery-postgres.js";
 import { redactRegisteredSecretValues } from "../run-secret-redaction.js";
@@ -29,7 +29,7 @@ describe("accepted native task session publication", () => {
     const url = external ?? temporary!.connectionString;
     db = createDb(url, { maxConnections: 2 });
     // Test-only wire observer. Production still uses the existing Db/pools.
-    const postgres = createRequire(import.meta.resolve("@paperclipai/db"))("postgres") as
+    const postgres = createRequire(import.meta.resolve("@cockpit-orchestrator/db"))("postgres") as
       (url: string, options: object) => Db["$client"];
     client = postgres(url, { max: 1, prepare: false, connection: { application_name: "native-publication-observer" },
       debug: (_id: number, query: string) => { statements.push(query); } });

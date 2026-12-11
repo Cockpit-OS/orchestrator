@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end proof of the paperclipai managed install lifecycle on a CLEAN machine.
+# End-to-end proof of the cockpit-orchestrator managed install lifecycle on a CLEAN machine.
 #
 # Exercises the real user journey against real GitHub + real npm:
 #   bootstrap build -> install (npm latest) -> install --ref (build-from-source)
@@ -51,7 +51,7 @@ echo "repo=$E2E_REPO ref=$E2E_REF home=$HOME"
 
 note "1. Bootstrap: build the new CLI from the GitHub tarball of $E2E_REF"
 # Nothing published on npm has the install/update/service commands yet, so the
-# bootstrap simulates what `npx paperclipai@<channel> install` will run post-release:
+# bootstrap simulates what `npx cockpit-orchestrator@<channel> install` will run post-release:
 # the same CLI code, built from the exact ref under test.
 BOOT="$HOME/e2e-bootstrap"
 mkdir -p "$BOOT"
@@ -101,7 +101,7 @@ if [ "${E2E_SKIP_NPM:-0}" != "1" ]; then
   esac
   [ -f "$STORE/install.json" ] && pass "2d install.json manifest present" || fail_ "2d install.json manifest present"
   NPM_VERSION="$("$SHIM" --version 2>/dev/null || true)"
-  [ -n "$NPM_VERSION" ] && pass "2e shim runs: paperclipai --version = $NPM_VERSION" || fail_ "2e shim runs paperclipai --version"
+  [ -n "$NPM_VERSION" ] && pass "2e shim runs: cockpit-orchestrator --version = $NPM_VERSION" || fail_ "2e shim runs cockpit-orchestrator --version"
 else
   skip_ "2 install (npm latest)" "E2E_SKIP_NPM=1"
 fi

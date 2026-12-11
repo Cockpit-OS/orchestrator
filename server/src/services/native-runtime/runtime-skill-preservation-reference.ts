@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
-import { heartbeatRuns, companySkillRepositorySnapshots } from "@paperclipai/db";
+import { heartbeatRuns, companySkillRepositorySnapshots } from "@cockpit-orchestrator/db";
 import { nativeSha256 } from "./canonical.js";
-import { parseNativeExecutionInput, type NativeRuntimeContextSnapshot } from "../../vendor/paperclip-runner/index.js";
+import { parseNativeExecutionInput, type NativeRuntimeContextSnapshot } from "../../vendor/orchestrator-runner/index.js";
 
 export const RUNTIME_SKILL_PRESERVATION_KEY = "nativeRuntimeSkillPreservation";
 export const RUNTIME_SKILL_PRESERVATION_SCHEMA = "paperclip.runtime-skill-preservation.v1";

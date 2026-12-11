@@ -19,7 +19,7 @@
       "baselineSha256": "a1f807c5d8fbdcb30e966ebf8a4789974f6a8a7086a0056d9351da6e9817e5f2"
     },
     {
-      "path": "packages/paperclip-runner/src/control-plane/durable-prp-control-plane.ts",
+      "path": "packages/orchestrator-runner/src/control-plane/durable-prp-control-plane.ts",
       "candidateSha256": "a8a8bed373cdd18397a762b9f67b04c789d9e5d63208f06c5ebe000faff090ac",
       "baselineSha256": "a8a8bed373cdd18397a762b9f67b04c789d9e5d63208f06c5ebe000faff090ac"
     },

@@ -1,6 +1,6 @@
 import { and, eq, gte, inArray, ne, or, sql } from "drizzle-orm";
 import { completionContracts, heartbeatRuns, issueRecoveryActions, issues, nativeRunFinalizations,
-  nativeRunResults, type Db } from "@paperclipai/db";
+  nativeRunResults, type Db } from "@cockpit-orchestrator/db";
 import { z } from "zod";
 import { issueTreeControlService } from "../issue-tree-control.js";
 import { remoteExecutionHasStopped } from "../remote-execution-termination.js";

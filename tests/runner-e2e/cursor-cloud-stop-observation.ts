@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { CursorCloudClient, CursorCloudSseEvent } from "../../packages/paperclip-runner/src/drivers/cursor-cloud/cloud-client.js";
+import type { CursorCloudClient, CursorCloudSseEvent } from "../../packages/orchestrator-runner/src/drivers/cursor-cloud/cloud-client.js";
 
 export interface CursorCloudPendingCommand { callId: string; toolName: string; commandSha256: string }
 type Row = Record<string, any>;

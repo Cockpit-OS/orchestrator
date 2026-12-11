@@ -171,18 +171,18 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
       - name: Build existing TypeScript and native Runner outputs
         run: |
-          pnpm --filter @paperclipai/paperclip-runner build:typescript
+          pnpm --filter @cockpit-orchestrator/orchestrator-runner build:typescript
       - name: Exercise the real workflow and pinned source host contract before model access
         run: node --import ./cli/node_modules/tsx/dist/loader.mjs .testops-trusted/tests/runner-e2e/chat-completion-testops-host-control.mjs
       - name: Build native Runner outputs
-        run: pnpm --filter @paperclipai/paperclip-runner build:runner-binaries
+        run: pnpm --filter @cockpit-orchestrator/orchestrator-runner build:runner-binaries
       - name: Package the resolved lock and exact source outputs
         env:
           TARGET_SHA: ${{ needs.authorize.outputs.target_sha }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$TARGET_SHA"
-          tar -czf chat-completion-build.tar.gz pnpm-lock.yaml packages/paperclip-eval-kernel/dist packages/paperclip-runner/dist packages/paperclip-runner/runner/target/debug/paperclip-runnerd packages/paperclip-runner/runner/target/debug/conformance-tracer packages/paperclip-runner/runner/target/debug/fake-harness packages/paperclip-runner/runner/target/debug/fake-codex-app-server packages/paperclip-runner/runner/target/debug/fake-acpx-sidecar
+          tar -czf chat-completion-build.tar.gz pnpm-lock.yaml packages/paperclip-eval-kernel/dist packages/orchestrator-runner/dist packages/orchestrator-runner/runner/target/debug/orchestrator-runnerd packages/orchestrator-runner/runner/target/debug/conformance-tracer packages/orchestrator-runner/runner/target/debug/fake-harness packages/orchestrator-runner/runner/target/debug/fake-codex-app-server packages/orchestrator-runner/runner/target/debug/fake-acpx-sidecar
           sha256sum chat-completion-build.tar.gz > chat-completion-build.tar.gz.sha256
       - name: Retain credential-free immutable outputs
         id: bundle

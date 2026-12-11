@@ -20,7 +20,7 @@
     "runnerArtifact": {
       "role": "admitted Runner artifact A, unchanged through every controller",
       "sourceRevision": "59ff89a18fe1312b5f0bb908439bbdb1237b0252",
-      "binary": "/private/tmp/native-controller-qualification-20261030-1833/installed-A/consumer/node_modules/@paperclipai/server/dist/vendor/paperclip-runner/bin/linux-arm64/paperclip-runnerd",
+      "binary": "/private/tmp/native-controller-qualification-20261030-1833/installed-A/consumer/node_modules/@cockpit-orchestrator/server/dist/vendor/orchestrator-runner/bin/linux-arm64/orchestrator-runnerd",
       "sha256": "b1f04caa1ce04e720dec7eb62ede170eb3621948c0849b8f305ea5c5116bced8",
       "bytes": 35345144,
       "installationReceipt": "/private/tmp/native-controller-qualification-20261030-1833/installed-A/receipt.json"

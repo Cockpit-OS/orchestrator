@@ -29,7 +29,7 @@ import {
   externalThreadIdentityCondition,
 } from "../chat-control-chronology.js";
 
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 
 import {
   chatConversations,
@@ -37,11 +37,11 @@ import {
   chatEndpointResources,
   chatMessageLinks,
   chatPublications,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   ChatEventKind,
   ChatProvider,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 import { logger } from "../../middleware/logger.js";
 

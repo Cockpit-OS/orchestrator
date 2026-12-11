@@ -33,7 +33,7 @@
     "manuallyScrolledToEnd": true,
     "manualApprovalReceiptVerified": true,
     "fixtureSource": "Canonical runtime_request.created fixture matches normalizeCursorPlanRequest output; the browser does not launch Cursor or execute its normalizer.",
-    "normalizerReference": "packages/paperclip-runner/src/drivers/acpx/cursor-extensions.ts (Cursor provider branch)"
+    "normalizerReference": "packages/orchestrator-runner/src/drivers/acpx/cursor-extensions.ts (Cursor provider branch)"
   },
   "storybookPlays": [
     {
@@ -139,7 +139,7 @@
     }
   ],
   "reproduce": {
-    "command": "pnpm --filter @paperclipai/ui storybook",
+    "command": "pnpm --filter @cockpit-orchestrator/ui storybook",
     "storyFile": "ui/storybook/stories/rich-acp-interactions.stories.tsx",
     "instructions": "Open each story ID listed below. Storybook play assertions run against production components. Inspect the Native Cursor plan pending story and scroll the Question context region to the final sentinel."
   },

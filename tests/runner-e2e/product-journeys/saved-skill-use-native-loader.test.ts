@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { canonicalProviderEventsFromOpenCodePart } from "../../../packages/paperclip-runner/src/provider-events.js";
-import { openCodeProxyToolNotification } from "../../../packages/paperclip-runner/src/cli/opencode-proxy-events.js";
-import { validatePrpEvent } from "../../../packages/paperclip-runner/src/protocol/replay-contract.js";
+import { canonicalProviderEventsFromOpenCodePart } from "../../../packages/orchestrator-runner/src/provider-events.js";
+import { openCodeProxyToolNotification } from "../../../packages/orchestrator-runner/src/cli/opencode-proxy-events.js";
+import { validatePrpEvent } from "../../../packages/orchestrator-runner/src/protocol/replay-contract.js";
 import { savedSkillFixture, savedSkillReadAssignment, savedSkillReadReceipts, savedSkillReadRuntimeName } from "./saved-skill-use-evidence.js";
 
 type Row = Record<string, any>;

@@ -6,7 +6,7 @@ import {
   heartbeatRuns,
   agentIdentityKeys,
   type Db,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   S3Client,
@@ -22,7 +22,7 @@ import { recoverSettledNativeRunLog, readRecoverableRunLog } from "./native-run-
 import { PaperclipControlPlanePort } from "./paperclip-control-plane-port.js";
 import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external-test-database.js";
 import { createNativeRunLogTestTables } from "../../__tests__/helpers/native-run-log-database.js";
-import type { PrpEvent } from "../../vendor/paperclip-runner/index.js";
+import type { PrpEvent } from "../../vendor/orchestrator-runner/index.js";
 import type { StorageProvider } from "../../storage/types.js";
 import { appendNativeCredentialUpdate } from "./native-credential-updates.js";
 import { appendRetainedNativeCleanupEvent } from "./native-session-executor.js";

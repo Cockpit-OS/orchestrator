@@ -1,7 +1,7 @@
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
-import { copyBackCodexAuth } from "@paperclipai/adapter-codex-local/server";
-import { environmentTaskCredentialSchema, type PluginEnvironmentTaskCredential } from "@paperclipai/plugin-sdk";
+import { copyBackCodexAuth } from "@cockpit-orchestrator/adapter-codex-local/server";
+import { environmentTaskCredentialSchema, type PluginEnvironmentTaskCredential } from "@cockpit-orchestrator/plugin-sdk";
 import { readLocalAiCredentialFile } from "../local-ai-credential-file.js";
 
 interface PreparedPluginRunnerCredentials {

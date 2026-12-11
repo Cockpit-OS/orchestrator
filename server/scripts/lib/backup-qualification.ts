@@ -1,6 +1,6 @@
 import { randomBytes, createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { createDb, runDatabaseBackup, runDatabaseRestore, type RunDatabaseBackupOptions } from "@paperclipai/db";
+import { createDb, runDatabaseBackup, runDatabaseRestore, type RunDatabaseBackupOptions } from "@cockpit-orchestrator/db";
 import { resolveExternalTestDatabaseUrl } from "../../src/lib/dedicated-test-database-url.js";
 import { verifyIdleDatabaseBackup } from "../../src/services/idle-database-backup.js";
 

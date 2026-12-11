@@ -1,1 +1,1 @@
-export * from "@paperclipai/shared/openrouter-attribution";
+export * from "@cockpit-orchestrator/shared/openrouter-attribution";

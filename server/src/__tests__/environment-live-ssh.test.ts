@@ -9,7 +9,7 @@ import {
   startSshEnvLabFixture,
   stopSshEnvLabFixture,
   type SshConnectionConfig,
-} from "@paperclipai/adapter-utils/ssh";
+} from "@cockpit-orchestrator/adapter-utils/ssh";
 
 async function readOptionalSecret(
   value: string | undefined,

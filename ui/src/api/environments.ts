@@ -11,7 +11,7 @@ import type {
   FinishEnvironmentCustomImageSetupSession,
   StartEnvironmentCustomImageSetupSession,
   CreateEnvironmentCustomImageTerminalSessionToken,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import { api, type RequestOptions } from "./client";
 
 export interface EnvironmentCustomImageOverview {

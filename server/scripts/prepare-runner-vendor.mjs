@@ -1,9 +1,9 @@
-// Makes sure packages/paperclip-runner/dist is a current build before the
+// Makes sure packages/orchestrator-runner/dist is a current build before the
 // server build vendors it, rebuilding the Runner only when that is needed.
 //
 // The server build used to run the Runner's full `build`
 // unconditionally here. That is what lets a standalone
-// `pnpm --filter @paperclipai/server build` produce a current vendored Runner
+// `pnpm --filter @cockpit-orchestrator/server build` produce a current vendored Runner
 // on its own, which the Dockerfile relies on. But inside `pnpm -r build` the
 // Runner has just been built by the same command, and repeating it cost
 // 12-16s on the CI Build job's critical path (six master runs, 2026-10-11)
@@ -11,7 +11,7 @@
 //
 // The Runner's `build` now records a digest of its inputs, captured before its
 // first step and confirmed after its last, together with a manifest of every
-// file it left under dist (packages/paperclip-runner/scripts/build-inputs.mjs).
+// file it left under dist (packages/orchestrator-runner/scripts/build-inputs.mjs).
 // This step recomputes the digest and reuses the build when the stamp matches
 // and every recorded output is still there at its recorded size; anything else
 // runs the full Runner build exactly as before. The standalone guarantee
@@ -30,10 +30,10 @@ import { fileURLToPath } from "node:url";
 import {
   assessRunnerBuild,
   removeBuildInputsStamp,
-} from "../../packages/paperclip-runner/scripts/build-inputs.mjs";
+} from "../../packages/orchestrator-runner/scripts/build-inputs.mjs";
 
 /** The command the server build has always run here; the rebuild path is unchanged. */
-export const RUNNER_VENDOR_BUILD_COMMAND = "pnpm --filter @paperclipai/paperclip-runner build";
+export const RUNNER_VENDOR_BUILD_COMMAND = "pnpm --filter @cockpit-orchestrator/orchestrator-runner build";
 export const FORCE_REBUILD_VARIABLE = "PAPERCLIP_RUNNER_VENDOR_REBUILD";
 export const TIMING_SCHEMA = "paperclip.runner-vendor.timing.v1";
 
@@ -92,7 +92,7 @@ export function prepareRunnerVendor({
   log = console.log,
   now = () => performance.now(),
 }) {
-  const packageRoot = path.join(repoRoot, "packages", "paperclip-runner");
+  const packageRoot = path.join(repoRoot, "packages", "orchestrator-runner");
   const checkStart = now();
   const assessment = assessRunnerBuild({ repoRoot, packageRoot });
   const decision = decideRunnerVendorAction({ env, assessment });

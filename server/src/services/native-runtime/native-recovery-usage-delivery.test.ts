@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DurableRecoveryIdentity, PrpEvent } from "../../vendor/paperclip-runner/index.js";
+import type { DurableRecoveryIdentity, PrpEvent } from "../../vendor/orchestrator-runner/index.js";
 import { buildNativeExecutionInput } from "./native-execution-input.js";
 import { nativeRuntimeContextFixture } from "./runtime-context.test-fixture.js";
 import { createNativeRecoveryUsageDelivery } from "./native-recovery-usage-delivery.js";

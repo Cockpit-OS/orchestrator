@@ -321,7 +321,7 @@ export function installedDaemonProbeSource(outputRoot, consumerRoot, sourceRevis
     assert.deepEqual(Object.keys(manifest.platforms).sort(), targets.sort());
     for (const target of targets) {
       const record = manifest.platforms[target];
-      assert.equal(record.path, target + '/paperclip-runnerd');
+      assert.equal(record.path, target + '/orchestrator-runnerd');
       const file = join(output, 'bin', record.path); assert.ok(inside(file));
       const bytes = readFileSync(file);
       assert.equal(runnerBinaryTarget(bytes), target);

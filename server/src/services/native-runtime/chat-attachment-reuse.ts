@@ -2,7 +2,7 @@ import { notifyIssueRecovery } from "../issue-recovery-notifications.js";
 import { createHash } from "node:crypto";
 
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import {
   assets,
   agents,
@@ -21,7 +21,7 @@ import {
   issues,
   issueWorkProducts,
   runIdentityContexts,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 
 import {
   isAllowedContentType,

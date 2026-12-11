@@ -3,7 +3,7 @@ import type {
   CompanySkillForkSummary,
   CompanySkillOriginalSummary,
   CompanySkillUsageAgent,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 import {
   agentUsageSentence,
   formatForkSourceName,

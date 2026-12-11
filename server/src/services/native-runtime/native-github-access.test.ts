@@ -2,15 +2,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import { spawn, execFile } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile, access } from "node:fs/promises";
 import { promisify } from "node:util";
-import type { CommandManagedDuplexChannel, CommandManagedRuntimeRunner } from "@paperclipai/adapter-utils/command-managed-runtime";
-import type { DuplexObservabilityRecorder } from "@paperclipai/adapter-utils/duplex-observability";
-import { startAdapterExecutionTargetPaperclipBridge } from "@paperclipai/adapter-utils/execution-target";
+import type { CommandManagedDuplexChannel, CommandManagedRuntimeRunner } from "@cockpit-orchestrator/adapter-utils/command-managed-runtime";
+import type { DuplexObservabilityRecorder } from "@cockpit-orchestrator/adapter-utils/duplex-observability";
+import { startAdapterExecutionTargetPaperclipBridge } from "@cockpit-orchestrator/adapter-utils/execution-target";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { createNativeGitHubAccess, type NativeGitHubAccess } from "./native-github-access.js";
-import { OpenCodeServerDriver } from "@paperclipai/paperclip-runner";
-import { createCapabilityRunnerdProviderEnvironment } from "@paperclipai/paperclip-runner/live";
+import { OpenCodeServerDriver } from "@cockpit-orchestrator/orchestrator-runner";
+import { createCapabilityRunnerdProviderEnvironment } from "@cockpit-orchestrator/orchestrator-runner/live";
 const scope = { companyId: "company-a", agentId: "agent-a", issueId: "task-a" };
 const run = (runId: string) => ({ ...scope, runId });
 const cleanups: (() => Promise<unknown>)[] = [];
@@ -86,7 +86,7 @@ function request(broker: NativeGitHubAccess, extra: RequestInit = {}, endpoint =
 it.each([false, true])("resolves managed GitHub credentials from OpenCode shell operations (runner projection: %s)", async throughRunner => {
   const b = await broker();
   const command = path.join(b.root, "fake-opencode-server.mjs");
-  const fixture = new URL("../../../../packages/paperclip-runner/test/fixtures/fake-opencode-server.mjs", import.meta.url);
+  const fixture = new URL("../../../../packages/orchestrator-runner/test/fixtures/fake-opencode-server.mjs", import.meta.url);
   await writeFile(command, await readFile(fixture), { mode: 0o700 });
   const source = { ...b.env, OPENROUTER_API_KEY: "fixture-provider-key", PAPERCLIP_API_KEY: "controller-must-not-cross" };
   const environment = throughRunner ? createCapabilityRunnerdProviderEnvironment({

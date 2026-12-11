@@ -3,7 +3,7 @@ import type {
   IssueBlockedInboxAttention,
   IssueBlockedInboxReason,
   IssueBlockedInboxSeverity,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 export type BlockedReasonVariant =
   | "needs_decision"

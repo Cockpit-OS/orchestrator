@@ -1,5 +1,5 @@
-import type { Db } from "@paperclipai/db";
-import type { NativeExecutionInput } from "../../vendor/paperclip-runner/index.js";
+import type { Db } from "@cockpit-orchestrator/db";
+import type { NativeExecutionInput } from "../../vendor/orchestrator-runner/index.js";
 import { dotRunnerBroker } from "../dot-runner-broker.js";
 import { museRunnerBroker } from "../muse-runner-broker.js";
 

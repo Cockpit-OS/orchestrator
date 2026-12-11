@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CompanySkillDetail } from "@paperclipai/shared";
+import type { CompanySkillDetail } from "@cockpit-orchestrator/shared";
 import {
   buildBlankSkillDraft,
   buildForkSkillDraft,

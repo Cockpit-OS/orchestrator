@@ -2,7 +2,7 @@ import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import express from "express";
 import request from "supertest";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { Db } from "@paperclipai/db";
+import type { Db } from "@cockpit-orchestrator/db";
 import { ephemeralEnrollmentRoutes } from "./ephemeral-enrollment.js";
 import { cloudControlMiddleware } from "../middleware/cloud-control.js";
 import { isSecretSensitiveHttpRequest } from "../middleware/http-log-policy.js";

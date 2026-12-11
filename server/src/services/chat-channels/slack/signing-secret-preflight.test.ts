@@ -1,7 +1,7 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import type { Db } from "@paperclipai/db";
-import type { ToolCredentialSecretRef } from "@paperclipai/shared";
+import type { Db } from "@cockpit-orchestrator/db";
+import type { ToolCredentialSecretRef } from "@cockpit-orchestrator/shared";
 import { createChatCredentials } from "../credentials.js";
 import type { EndpointRow } from "../runtime-types.js";
 import { createSlackWebhookCallbacks } from "./webhook-callbacks.js";

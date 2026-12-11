@@ -13,10 +13,10 @@ import {
 
 import {
   chatEndpointResources,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 import type {
   ChatProvider,
-} from "@paperclipai/shared";
+} from "@cockpit-orchestrator/shared";
 
 import type {
   Thread,

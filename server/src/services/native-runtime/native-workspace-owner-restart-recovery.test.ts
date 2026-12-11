@@ -23,7 +23,7 @@ import { and, eq } from "drizzle-orm";
 import {
   activityLog, agentWakeupRequests, agents, companies, completionContracts, createDb, heartbeatRuns,
   issueRecoveryActions, issues, nativeRunFinalizations, nativeRunResults,
-} from "@paperclipai/db";
+} from "@cockpit-orchestrator/db";
 
 // RC-47: a control-plane restart kills the controller mid-copyback, before the
 // completed-copyback barrier exists. The dead controller can never confirm its
