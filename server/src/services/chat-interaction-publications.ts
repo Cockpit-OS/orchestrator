@@ -405,7 +405,7 @@ export async function enqueueIssueInteractionChatPublications(
             : [];
     if (connectionDecline && taskUrl) actions.unshift({ type: "link", label: "Review connection", url: taskUrl });
     if (suggestions && taskUrl) actions.push({ type: "link", label: "Revise in Orchestrator", url: taskUrl });
-    const text = [presentation.title, presentation.body, taskUrl ? `Open the task in Paperclip to respond: ${taskUrl}` : "Open the task in Paperclip to respond."].join("\n\n");
+    const text = [presentation.title, presentation.body, taskUrl ? `Open the task in Orchestrator to respond: ${taskUrl}` : "Open the task in Orchestrator to respond."].join("\n\n");
     const payload = projectSafeChatPublication({
       classification: "external",
       source: "issue_interaction",

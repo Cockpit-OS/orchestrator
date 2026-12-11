@@ -738,9 +738,9 @@ function installDiscordNativeCommands(
   const snowflake = (value: unknown): value is string =>
     typeof value === "string" && /^[1-9][0-9]{16,19}$/.test(value);
   const denied =
-    "This command is not available here. Open the Paperclip task or ask an operator to check your chat access.";
+    "This command is not available here. Open the Orchestrator task or ask an operator to check your chat access.";
   const unconfirmed =
-    "This command could not be confirmed. Check the Paperclip task before trying again.";
+    "This command could not be confirmed. Check the Orchestrator task before trying again.";
   discord.handleGatewayInteraction = async (interaction) => {
     if (!interaction.isChatInputCommand()) return await original(interaction);
     const startedAt = Date.now();
