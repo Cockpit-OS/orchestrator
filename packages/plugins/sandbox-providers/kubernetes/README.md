@@ -1,4 +1,4 @@
-# @paperclipai/plugin-kubernetes (alpha)
+# @cockpit-orchestrator/plugin-kubernetes (alpha)
 
 First-party Orchestrator sandbox-provider plugin for Kubernetes.
 
@@ -20,7 +20,7 @@ First-party Orchestrator sandbox-provider plugin for Kubernetes.
 ## Installation
 
 ```bash
-paperclipai plugin install @paperclipai/plugin-kubernetes
+paperclipai plugin install @cockpit-orchestrator/plugin-kubernetes
 ```
 
 Or, for local development:

@@ -1,5 +1,5 @@
 export {
-  paperclipConfigSchema,
+  orchestratorConfigSchema,
   configMetaSchema,
   llmConfigSchema,
   databaseBackupConfigSchema,

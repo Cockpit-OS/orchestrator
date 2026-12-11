@@ -123,7 +123,7 @@ verification belongs to the isolated browser suite below.
 
 ```sh
 pnpm exec vitest run --project @paperclipai/ui ui/src/components/task-chat/TaskChatComposer.test.tsx ui/src/components/TaskChatThread.test.tsx ui/src/pages/IssueDetail.test.tsx ui/src/lib/wait-for-stopped-runs.test.ts
-pnpm exec vitest run --project @paperclipai/server server/src/__tests__/issue-tree-control-routes.test.ts
+pnpm exec vitest run --project @cockpit-orchestrator/server server/src/__tests__/issue-tree-control-routes.test.ts
 pnpm check:token-gates
 pnpm build-storybook
 pnpm -r typecheck
@@ -152,9 +152,9 @@ protocol fixture from this checkout, then point the suite at their absolute
 paths:
 
 ```sh
-cargo build --manifest-path packages/paperclip-runner/runner/Cargo.toml --bin paperclip-runnerd --bin fake-codex-app-server
-PAPERCLIP_STOP_FAKE_CODEX="$PWD/packages/paperclip-runner/runner/target/debug/fake-codex-app-server" \
-PAPERCLIP_RUNNER_BINARY="$PWD/packages/paperclip-runner/runner/target/debug/paperclip-runnerd" \
+cargo build --manifest-path packages/orchestrator-runner/runner/Cargo.toml --bin paperclip-runnerd --bin fake-codex-app-server
+PAPERCLIP_STOP_FAKE_CODEX="$PWD/packages/orchestrator-runner/runner/target/debug/fake-codex-app-server" \
+PAPERCLIP_RUNNER_BINARY="$PWD/packages/orchestrator-runner/runner/target/debug/paperclip-runnerd" \
 pnpm exec playwright test --config tests/e2e/playwright-composer-stop.config.ts
 ```
 

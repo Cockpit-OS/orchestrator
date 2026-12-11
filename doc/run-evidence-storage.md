@@ -311,7 +311,7 @@ and S3 backend. It kills the controller after Runner ACKs but before the S3
 cursor catches up, deletes that controller's directory, and restores sparse
 control state into a fresh controller. It checks exact source order, no duplicate
 records, the same surviving Runner PID, and control/Stop responsiveness. Build
-the example with `cargo build --locked --manifest-path packages/paperclip-runner/runner/Cargo.toml -p paperclip-runner-core --example recovery-fixture`.
+the example with `cargo build --locked --manifest-path packages/orchestrator-runner/runner/Cargo.toml -p paperclip-runner-core --example recovery-fixture`.
 It accepts the same two explicit loopback test endpoints and creates a private
 schema and bucket. This deterministic protocol experiment does not qualify a
 live provider, remote execution environment, or production S3 vendor.

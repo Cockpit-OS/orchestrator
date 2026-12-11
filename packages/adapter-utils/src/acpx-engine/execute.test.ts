@@ -858,7 +858,7 @@ describe("shared ACPX engine runtime behavior", () => {
     expect(prompt).toContain("PAPERCLIP_AGENT_ID");
     expect(prompt).toContain("PAPERCLIP_API_KEY");
     expect(prompt).not.toContain("PAPERCLIP_WAKE_PAYLOAD_JSON");
-    expect(prompt).toContain("## Paperclip Wake Payload");
+    expect(prompt).toContain("## Orchestrator Wake Payload");
     expect(prompt).toContain("TEST-1");
     expect(prompt).toContain("Orchestrator API access note:");
     expect(prompt).toContain('PAPERCLIP_API_BASE="${PAPERCLIP_API_URL%/}"; PAPERCLIP_API_BASE="${PAPERCLIP_API_BASE%/api}"');
@@ -1902,12 +1902,12 @@ describe("shared ACPX engine runtime behavior", () => {
   it.skipIf(process.platform === "win32")("replaces stale managed Codex auth files with source symlinks", async () => {
     const root = await makeTempRoot();
     const sourceCodexHome = path.join(root, "source-codex-home");
-    const paperclipHome = path.join(root, "paperclip-home");
-    const paperclipInstanceId = "test-instance";
+    const orchestratorHome = path.join(root, "paperclip-home");
+    const orchestratorInstanceId = "test-instance";
     const managedCodexHome = path.join(
-      paperclipHome,
+      orchestratorHome,
       "instances",
-      paperclipInstanceId,
+      orchestratorInstanceId,
       "companies",
       "company-1",
       "codex-home",
@@ -1924,8 +1924,8 @@ describe("shared ACPX engine runtime behavior", () => {
     const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     try {
       process.env.CODEX_HOME = sourceCodexHome;
-      process.env.PAPERCLIP_HOME = paperclipHome;
-      process.env.PAPERCLIP_INSTANCE_ID = paperclipInstanceId;
+      process.env.PAPERCLIP_HOME = orchestratorHome;
+      process.env.PAPERCLIP_INSTANCE_ID = orchestratorInstanceId;
       await runExecutor({
         agent: "codex",
         stateDir: path.join(root, "state"),
@@ -1951,12 +1951,12 @@ describe("shared ACPX engine runtime behavior", () => {
     async (keyName) => {
       const root = await makeTempRoot();
       const sourceCodexHome = path.join(root, "source-codex-home");
-      const paperclipHome = path.join(root, "paperclip-home");
+      const orchestratorHome = path.join(root, "paperclip-home");
       await fs.mkdir(sourceCodexHome, { recursive: true });
       const sourceAuth = path.join(sourceCodexHome, "auth.json");
       await fs.writeFile(sourceAuth, JSON.stringify({ tokens: "host-login" }), "utf8");
       const managedHome = path.join(
-        paperclipHome, "instances", "test-instance", "companies", "company-1",
+        orchestratorHome, "instances", "test-instance", "companies", "company-1",
         "acp-engine", "agents", "agent-1", "codex-home",
       );
       await fs.mkdir(managedHome, { recursive: true });
@@ -1968,7 +1968,7 @@ describe("shared ACPX engine runtime behavior", () => {
       }
 
       vi.stubEnv("CODEX_HOME", sourceCodexHome);
-      vi.stubEnv("PAPERCLIP_HOME", paperclipHome);
+      vi.stubEnv("PAPERCLIP_HOME", orchestratorHome);
       vi.stubEnv("PAPERCLIP_INSTANCE_ID", "test-instance");
       vi.stubEnv("OPENAI_API_KEY", "");
       vi.stubEnv("CODEX_API_KEY", "");
@@ -1997,11 +1997,11 @@ describe("shared ACPX engine runtime behavior", () => {
 
   it("sets GROK_HOME for a Grok run from the company Grok home, and leaves CODEX_HOME unchanged for a Codex run", async () => {
     const root = await makeTempRoot();
-    const paperclipHome = path.join(root, "paperclip-home");
+    const orchestratorHome = path.join(root, "paperclip-home");
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     try {
-      process.env.PAPERCLIP_HOME = paperclipHome;
+      process.env.PAPERCLIP_HOME = orchestratorHome;
       process.env.PAPERCLIP_INSTANCE_ID = "default";
 
       const grokRun = await runExecutor({
@@ -2012,7 +2012,7 @@ describe("shared ACPX engine runtime behavior", () => {
       expect(grokRun.sessionInputs[0]?.sessionOptions).toMatchObject({
         env: expect.objectContaining({
           GROK_HOME: path.join(
-            paperclipHome,
+            orchestratorHome,
             "instances",
             "default",
             "companies",
@@ -4232,12 +4232,12 @@ describe("ACPX engine remote sandbox staging seam (PR 1: workspace + cwd)", () =
     expect(stageArgs.installCommand ?? null).toBeNull();
 
     // Both bridges receive the real (non-null) runtimeRootDir from staging.
-    const paperclipArgs = vi.mocked(startAdapterExecutionTargetOrchestratorBridge).mock.calls[0]![0];
+    const orchestratorArgs = vi.mocked(startAdapterExecutionTargetOrchestratorBridge).mock.calls[0]![0];
     const processArgs = vi.mocked(startAdapterExecutionTargetProcessSessionBridge).mock.calls[0]![0];
-    expect(paperclipArgs.runtimeRootDir).toBeTruthy();
+    expect(orchestratorArgs.runtimeRootDir).toBeTruthy();
     expect(processArgs.runtimeRootDir).toBeTruthy();
-    expect(String(paperclipArgs.runtimeRootDir)).toContain(".paperclip-runtime");
-    expect(processArgs.runtimeRootDir).toBe(paperclipArgs.runtimeRootDir);
+    expect(String(orchestratorArgs.runtimeRootDir)).toContain(".paperclip-runtime");
+    expect(processArgs.runtimeRootDir).toBe(orchestratorArgs.runtimeRootDir);
 
     // The workspace really landed in the sandbox workspace dir.
     await expect(fs.readFile(path.join(remoteCwd, "hello.txt"), "utf8")).resolves.toBe("hi");
@@ -6899,10 +6899,10 @@ describe("ACPX engine run lifecycle corrections (F1: settle every failure after 
   it.each(["create_failure", "relay_respawn", "stalled_receipt"])(
     "keeps remote provider evidence unknown and releases the staging lease on %s", async (scenario) => {
       const { stateDir, localCwd, executionTarget } = await setupRemoteSandbox();
-      const paperclipStop = vi.fn(async () => {});
+      const orchestratorStop = vi.fn(async () => {});
       const processStop = vi.fn(async () => {});
       vi.mocked(startAdapterExecutionTargetOrchestratorBridge).mockImplementationOnce(
-        async () => ({ env: {}, stop: paperclipStop }) as never,
+        async () => ({ env: {}, stop: orchestratorStop }) as never,
       );
       vi.mocked(startAdapterExecutionTargetProcessSessionBridge).mockImplementationOnce(
         async () => ({ agentCommand: null, stop: processStop }) as never,
@@ -6969,7 +6969,7 @@ describe("ACPX engine run lifecycle corrections (F1: settle every failure after 
         layers: { provider_process: { state: "unknown", reason: "evidence_missing" } },
       });
       // Both live bridges stop exactly once.
-      expect(paperclipStop).toHaveBeenCalledTimes(1);
+      expect(orchestratorStop).toHaveBeenCalledTimes(1);
       expect(processStop).toHaveBeenCalledTimes(1);
       // The per-session staging lease released, so the lock map does not strand the
       // next same-session run.
@@ -7326,11 +7326,11 @@ describe("ACPX engine run lifecycle corrections (F3: one teardown error policy)"
   // Stub both sandbox bridges with stop spies collected per start, so a test can
   // assert the bridges stopped without running the real bridge transport.
   function stubBridges() {
-    const paperclipStops: Array<ReturnType<typeof vi.fn>> = [];
+    const orchestratorStops: Array<ReturnType<typeof vi.fn>> = [];
     const processStops: Array<ReturnType<typeof vi.fn>> = [];
     vi.mocked(startAdapterExecutionTargetOrchestratorBridge).mockImplementation(async () => {
       const stop = vi.fn(async () => {});
-      paperclipStops.push(stop);
+      orchestratorStops.push(stop);
       return { env: {}, stop } as never;
     });
     vi.mocked(startAdapterExecutionTargetProcessSessionBridge).mockImplementation(async () => {
@@ -7342,7 +7342,7 @@ describe("ACPX engine run lifecycle corrections (F3: one teardown error policy)"
       stops.some((stop) => stop.mock.calls.length > 0);
     const stoppedCount = (stops: Array<ReturnType<typeof vi.fn>>) =>
       stops.filter((stop) => stop.mock.calls.length > 0).length;
-    return { paperclipStops, processStops, anyStopped, stoppedCount };
+    return { paperclipStops: orchestratorStops, processStops, anyStopped, stoppedCount };
   }
 
   function throwingHandoffContext(): Record<string, unknown> {

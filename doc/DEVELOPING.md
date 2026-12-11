@@ -617,7 +617,7 @@ Primary-instance rebuilds that restart `paperclip.service` can request one-shot 
 
 ```sh
 old_main_pid="$(systemctl show paperclip.service -p MainPID --value)"
-pnpm --filter @paperclipai/server exec tsx ../scripts/request-hot-restart.ts --server-pid "$old_main_pid"
+pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/request-hot-restart.ts --server-pid "$old_main_pid"
 systemctl restart paperclip.service
 ```
 
@@ -659,7 +659,7 @@ drain-and-retry path:
 
 ```sh
 old_main_pid="$(systemctl show paperclip.service -p MainPID --value)"
-pnpm --filter @paperclipai/server exec tsx ../scripts/request-hot-restart.ts \
+pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/request-hot-restart.ts \
   --server-pid "$old_main_pid" --drain-required
 systemctl restart paperclip.service
 ```
@@ -974,7 +974,7 @@ database for each fixture, use:
 
 ```sh
 node cli/node_modules/tsx/dist/cli.mjs packages/db/src/test-postgres-command.ts
-node cli/node_modules/tsx/dist/cli.mjs packages/db/src/test-postgres-command.ts -- pnpm exec vitest run --project @paperclipai/db
+node cli/node_modules/tsx/dist/cli.mjs packages/db/src/test-postgres-command.ts -- pnpm exec vitest run --project @cockpit-orchestrator/db
 ```
 
 The command starts an embedded server, prepares a migrated database template,
@@ -1016,7 +1016,7 @@ removal. Large suites can leave many relation files; deleting them must not bloc
 the worker's event loop. The idle-sleep suite uses the existing 90-second fixture
 budget for its final directory cleanup after hundreds of table truncations.
 
-Suites that call `startEmbeddedPostgresTestDatabase` (from `@paperclipai/db`)
+Suites that call `startEmbeddedPostgresTestDatabase` (from `@cockpit-orchestrator/db`)
 without an administrative URL get their own embedded Postgres cluster. The first such suite on a host builds
 one fully migrated cluster and publishes its data directory under
 `$TMPDIR/paperclip-embedded-postgres-templates-<uid>/<key>`. Every later suite
@@ -1049,7 +1049,7 @@ TypeScript 7 is a native binary, so `NODE_OPTIONS=--max-old-space-size` does not
 limit `tsc`. Its peak memory depends on how much source one process checks and on
 the number of checkers, because each checker keeps its own copy of the types.
 
-`pnpm --filter @paperclipai/server typecheck` does not check one program.
+`pnpm --filter @cockpit-orchestrator/server typecheck` does not check one program.
 `server/scripts/typecheck-layers.mjs` reads the import graph and runs one `tsc`
 process per layer. Each layer reads the earlier layers as declarations:
 
@@ -1210,7 +1210,7 @@ stamp is for this platform, every recorded output is still there at its
 recorded size, and the current digest matches. Anything else (no stamp, a
 changed input, a deleted or truncated output, a stamp from another platform)
 runs `pnpm --filter @cockpit-orchestrator/orchestrator-runner build` exactly as before, so
-a standalone `pnpm --filter @paperclipai/server build` on a fresh checkout
+a standalone `pnpm --filter @cockpit-orchestrator/server build` on a fresh checkout
 still builds the Runner itself. Inside `pnpm build` the Runner has just been
 built by the same command, and the step skips a 12-16s rebuild. The step
 prints one `paperclip.runner-vendor.timing.v1` line saying which it did.
@@ -1240,7 +1240,7 @@ Measure native skill preparation through the production service, real PostgreSQL
 and an in-memory OpenTelemetry exporter:
 
 ```sh
-pnpm --filter @paperclipai/server exec tsx scripts/benchmark-native-skill-preparation.ts
+pnpm --filter @cockpit-orchestrator/server exec tsx scripts/benchmark-native-skill-preparation.ts
 ```
 
 The default fixture has a 208-file repository of about 10.8 MB. The report includes
@@ -1274,7 +1274,7 @@ not reuse an application database.
 Measure a fresh checkout with and without the repository object cache:
 
 ```sh
-pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-repository-object-cache.ts
+pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-repository-object-cache.ts
 ```
 
 This uses a synthetic 32 MiB repository and the real `file://` Git transport.
@@ -1286,8 +1286,8 @@ measurement.
 Measure cold sandbox staging with a disposable 10,000-file Git repository:
 
 ```sh
-pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-workspace-staging.ts --baseline-ref=origin/master
-pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-workspace-staging.ts --baseline-ref=origin/master --transfer-delay-ms=3000
+pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-workspace-staging.ts --baseline-ref=origin/master
+pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-workspace-staging.ts --baseline-ref=origin/master --transfer-delay-ms=3000
 ```
 
 The benchmark alternates the baseline and current implementations. Both pack,
@@ -1908,9 +1908,9 @@ Existing local task workspaces require an explicit import. Run from a source
 checkout with the deployment's database, S3, and key configuration loaded:
 
 ```sh
-pnpm --filter @paperclipai/server exec tsx scripts/migrate-remote-workspaces.ts \
+pnpm --filter @cockpit-orchestrator/server exec tsx scripts/migrate-remote-workspaces.ts \
   --company-id <company-uuid> --workspace-id <workspace-uuid> --dry-run
-pnpm --filter @paperclipai/server exec tsx scripts/migrate-remote-workspaces.ts \
+pnpm --filter @cockpit-orchestrator/server exec tsx scripts/migrate-remote-workspaces.ts \
   --company-id <company-uuid> --workspace-id <workspace-uuid> --apply
 ```
 
@@ -2189,7 +2189,7 @@ guards. Close readiness derives ancestry from its existing ahead/behind
 comparison, avoiding a second history walk with `merge-base`.
 
 Measure the avoided reads on synthetic workspaces with
-`pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-workspace-record-reads.ts`.
+`pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-workspace-record-reads.ts`.
 The benchmark checks identical persisted fields and reports wall time and actual
 Git command counts. Use `--resident-mib=1536` to exercise a large Node process on
 Linux. It measures workspace reads, not end-to-end agent latency.
@@ -2652,7 +2652,7 @@ and quarantined-cleanup proofs parse the exact saved execution input. Other run
 and dispatch paths retain their existing reads.
 
 Measure these two admission queries with
-`pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-continuation-run-reads.ts --baseline-ref=<pre-fix-commit>`.
+`pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-continuation-run-reads.ts --baseline-ref=<pre-fix-commit>`.
 The synthetic PostgreSQL fixture compares the admission result and reports exact
 text-format DataRow frame bytes, SQL samples, and execution plans. It excludes
 TLS and protocol metadata. To use an isolated external database, set
@@ -2664,7 +2664,7 @@ conversation/workspace recovery fields used to choose the prior terminal run.
 Every completed receipt keeps its full result. Receipt order, company/agent/task
 scope, and the complete retained history stay unchanged. Saved results remain
 available to detail, recovery, and execution paths.
-Use `pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-continuation-history.ts --baseline-ref=<pre-fix-commit>`
+Use `pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-continuation-history.ts --baseline-ref=<pre-fix-commit>`
 to compare generated SQL, complete continuation envelopes, and DataRow bytes.
 The benchmark includes a large required-receipt control. Its external database
 option is `PAPERCLIP_CONTINUATION_HISTORY_BENCHMARK_DATABASE_URL`, with the same
@@ -3415,7 +3415,7 @@ stored inputs remain complete.
 Run the synthetic HTTP comparison through the production skills router:
 
 ```sh
-pnpm --filter @paperclipai/server exec tsx scripts/benchmark-skill-list.ts --samples=5 --network-delay-ms=3.5
+pnpm --filter @cockpit-orchestrator/server exec tsx scripts/benchmark-skill-list.ts --samples=5 --network-delay-ms=3.5
 ```
 
 The harness starts disposable PostgreSQL, synthetic skills and agents, and a
@@ -3499,18 +3499,18 @@ still resolve their operational and feedback skills.
 Validate the catalog without writing the manifest:
 
 ```sh
-pnpm --filter @paperclipai/skills-catalog validate
+pnpm --filter @cockpit-orchestrator/skills-catalog validate
 ```
 
 Regenerate `generated/catalog.json` after editing any catalog `SKILL.md`,
 frontmatter, file inventory, category, or slug:
 
 ```sh
-pnpm --filter @paperclipai/skills-catalog build:manifest
+pnpm --filter @cockpit-orchestrator/skills-catalog build:manifest
 ```
 
 The package's `build` script runs `build:manifest` and then `tsc`; tests live
-under `pnpm --filter @paperclipai/skills-catalog test`. Validation fails when:
+under `pnpm --filter @cockpit-orchestrator/skills-catalog test`. Validation fails when:
 
 - a catalog entry is not under `catalog/bundled/<category>/<slug>` or
   `catalog/optional/<category>/<slug>`
@@ -3527,7 +3527,7 @@ only), `assets` (other non-script files), or `scripts_executables` (any
 executable script). The build contract is documented in
 `doc/plans/2026-05-26-skills-cli-catalog-contract.md`.
 
-CI runs `pnpm --filter @paperclipai/skills-catalog validate` and the package's
+CI runs `pnpm --filter @cockpit-orchestrator/skills-catalog validate` and the package's
 vitest suite, so always regenerate the manifest in the same commit as the
 catalog change.
 
@@ -3608,13 +3608,13 @@ packages/teams-catalog/
 Validate without writing the manifest:
 
 ```sh
-pnpm --filter @paperclipai/teams-catalog validate
+pnpm --filter @cockpit-orchestrator/teams-catalog validate
 ```
 
 Regenerate `generated/catalog.json` after editing catalog team files:
 
 ```sh
-pnpm --filter @paperclipai/teams-catalog build:manifest
+pnpm --filter @cockpit-orchestrator/teams-catalog build:manifest
 ```
 
 Team install/preview APIs enforce source policy. External skill sources require
@@ -4069,7 +4069,7 @@ filters linked issues without loading the run's prompt, output, or result.
 Run the deterministic native event replay with the normal server test runner:
 
 ```sh
-pnpm --filter @paperclipai/server exec vitest run src/__tests__/native-observer-replay.test.ts
+pnpm --filter @cockpit-orchestrator/server exec vitest run src/__tests__/native-observer-replay.test.ts
 ```
 
 The test uses disposable PostgreSQL and the production event persistence and
@@ -4493,7 +4493,7 @@ replaced with remote clones because of historical file ownership.
 The disposable workspace-preparation performance harness is:
 
 ```sh
-pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-workspace-preparation-history.ts --baseline-ref=df80616d98119cbf5abd40549794d9980a5fabf6
+pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-workspace-preparation-history.ts --baseline-ref=df80616d98119cbf5abd40549794d9980a5fabf6
 ```
 
 It compares actual preparation guards with synthetic history. Local timings are
@@ -4511,7 +4511,7 @@ still run in the service.
 Run the synthetic PostgreSQL comparison with a pinned pre-change revision:
 
 ```sh
-PAPERCLIP_LOG_LEVEL=error SIDEBAR_REQUIRE_BYTE_REDUCTION=1 pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-sidebar-badges.ts --baseline-ref=bf3ef12f3a78d0b15a32ad57f7e16520fbf6cd5e
+PAPERCLIP_LOG_LEVEL=error SIDEBAR_REQUIRE_BYTE_REDUCTION=1 pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-sidebar-badges.ts --baseline-ref=bf3ef12f3a78d0b15a32ad57f7e16520fbf6cd5e
 ```
 
 The harness starts disposable embedded PostgreSQL by default. To use an existing
@@ -4551,8 +4551,8 @@ policy controls admission until their terminal charge is known.
 Use a disposable real PostgreSQL database to compare cost evaluation and complete admission:
 
 ```sh
-pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-budget-enforcement.ts --baseline-ref=6c9b87d0922f1ebfc43e8b0c36889ac5ba7b9837 > /tmp/budget-forward.json
-pnpm --filter @paperclipai/server exec tsx ../scripts/benchmark-budget-enforcement.ts --baseline-ref=6c9b87d0922f1ebfc43e8b0c36889ac5ba7b9837 --reverse > /tmp/budget-reverse.json
+pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-budget-enforcement.ts --baseline-ref=6c9b87d0922f1ebfc43e8b0c36889ac5ba7b9837 > /tmp/budget-forward.json
+pnpm --filter @cockpit-orchestrator/server exec tsx ../scripts/benchmark-budget-enforcement.ts --baseline-ref=6c9b87d0922f1ebfc43e8b0c36889ac5ba7b9837 --reverse > /tmp/budget-reverse.json
 ```
 
 The cost comparison keeps one company policy and no active runs while adding 0,
@@ -4622,7 +4622,7 @@ From the app repository root:
 export NODE24=/absolute/path/to/node-v24.22.2/bin/node
 export PNPM9=/absolute/path/to/pnpm-9.15.4/bin/pnpm
 export PATH="$(dirname "$NODE24"):$(dirname "$PNPM9"):$PATH"
-"$PNPM9" --filter @paperclipai/server... install --frozen-lockfile --ignore-scripts
+"$PNPM9" --filter @cockpit-orchestrator/server... install --frozen-lockfile --ignore-scripts
 for package in packages/shared packages/plugins/sdk packages/orchestrator-eval-kernel packages/orchestrator-runner; do
   (cd "$package" && "$NODE24" node_modules/typescript/bin/tsc -p tsconfig.json)
 done

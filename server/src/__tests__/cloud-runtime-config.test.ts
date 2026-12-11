@@ -7,7 +7,7 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyPendingMigrations, closeRegisteredClients, createDb, instanceSettings, type Db } from "@cockpit-orchestrator/db";
 import { eq } from "drizzle-orm";
-import { paperclipConfigSchema } from "@cockpit-orchestrator/shared";
+import { orchestratorConfigSchema } from "@cockpit-orchestrator/shared";
 import { loadCloudBootstrapConfig, loadConfig } from "../config.js";
 import { readConfigFile } from "../config-file.js";
 import {
@@ -251,7 +251,7 @@ describePostgres("Cloud runtime configuration in PostgreSQL", () => {
   });
 
   it("keeps one committed seed when two clients propose different initial values", async () => {
-    const config = projectCloudRuntimeConfig(paperclipConfigSchema.parse(legacyConfig()));
+    const config = projectCloudRuntimeConfig(orchestratorConfigSchema.parse(legacyConfig()));
     const results = await Promise.all([
       cloudRuntimeConfigService(first).seedIfAbsent({ ...config, telemetry: { enabled: true } }),
       cloudRuntimeConfigService(second).seedIfAbsent({ ...config, telemetry: { enabled: false } }),
@@ -262,14 +262,14 @@ describePostgres("Cloud runtime configuration in PostgreSQL", () => {
   });
 
   it("rejects unknown or credential fields on the direct mutation path", async () => {
-    const config = projectCloudRuntimeConfig(paperclipConfigSchema.parse(legacyConfig()));
+    const config = projectCloudRuntimeConfig(orchestratorConfigSchema.parse(legacyConfig()));
     await cloudRuntimeConfigService(first).seedIfAbsent(config);
     await expect(cloudRuntimeConfigService(first).replace({ ...config, llm: { provider: "openai", apiKey: "must-not-store" } } as never, 0)).rejects.toThrow(/configuration is invalid/);
     expect((await cloudRuntimeConfigService(second).inspectStored())?.revision).toBe(0);
   });
 
   it("serializes revisions and rejects competing stale writes from two database clients", async () => {
-    const config = projectCloudRuntimeConfig(paperclipConfigSchema.parse(legacyConfig()));
+    const config = projectCloudRuntimeConfig(orchestratorConfigSchema.parse(legacyConfig()));
     await cloudRuntimeConfigService(first).seedIfAbsent(config);
     const results = await Promise.allSettled([
       cloudRuntimeConfigService(first).replace({ ...config, telemetry: { enabled: true } }, 0),
@@ -281,7 +281,7 @@ describePostgres("Cloud runtime configuration in PostgreSQL", () => {
   });
 
   it("composes a seed with the caller transaction and rolls back both on failure", async () => {
-    const config = projectCloudRuntimeConfig(paperclipConfigSchema.parse(legacyConfig()));
+    const config = projectCloudRuntimeConfig(orchestratorConfigSchema.parse(legacyConfig()));
     await expect(first.transaction(async tx => {
       await cloudRuntimeConfigService(first).seedIfAbsent(config, tx);
       await tx.insert(instanceSettings).values({ singletonKey: "runtime-config-test-receipt", general: {} });
@@ -292,7 +292,7 @@ describePostgres("Cloud runtime configuration in PostgreSQL", () => {
   });
 
   it.each([undefined, "", "   "])("rejects raw canonical S3 rows with missing or blank bucket %j", async bucket => {
-    const config = structuredClone(projectCloudRuntimeConfig(paperclipConfigSchema.parse(legacyConfig())));
+    const config = structuredClone(projectCloudRuntimeConfig(orchestratorConfigSchema.parse(legacyConfig())));
     const raw = config;
     if (bucket === undefined) Reflect.deleteProperty(raw.storage.s3, "bucket");
     else raw.storage.s3.bucket = bucket;
@@ -302,7 +302,7 @@ describePostgres("Cloud runtime configuration in PostgreSQL", () => {
   });
 
   it.each(["database-bucket", "paperclip"])("accepts canonical DB bucket %s without local configuration provenance", async bucket => {
-    const config = projectCloudRuntimeConfig(paperclipConfigSchema.parse(legacyConfig()));
+    const config = projectCloudRuntimeConfig(orchestratorConfigSchema.parse(legacyConfig()));
     config.storage.s3.bucket = bucket;
     await cloudRuntimeConfigService(first).seedIfAbsent(config);
     fs.writeFileSync(configPath, "invalid local file must not be consulted");

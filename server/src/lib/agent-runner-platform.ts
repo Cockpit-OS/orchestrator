@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { paperclipRunnerSupportsPlatform } from "@cockpit-orchestrator/shared";
+import { orchestratorRunnerSupportsPlatform } from "@cockpit-orchestrator/shared";
 
 type LocalRunnerTarget = {
   driver: "local";
@@ -38,5 +38,5 @@ export function localAgentRunnerTarget(): LocalRunnerTarget {
 
 export function localOrchestratorRunnerSupported(): boolean {
   const target = localAgentRunnerTarget();
-  return paperclipRunnerSupportsPlatform("codex_local", target.platform, target.architecture, target.libc, target.glibcVersion);
+  return orchestratorRunnerSupportsPlatform("codex_local", target.platform, target.architecture, target.libc, target.glibcVersion);
 }

@@ -107,11 +107,11 @@ describe("agent instructions service", () => {
   });
 
   it("copies the existing bundle into the managed root when switching to managed mode", async () => {
-    const paperclipHome = await makeTempDir("paperclip-agent-instructions-home-");
-    const externalRoot = await makeTempDir("paperclip-agent-instructions-external-");
-    cleanupDirs.add(paperclipHome);
+    const orchestratorHome = await makeTempDir("orchestrator-agent-instructions-home-");
+    const externalRoot = await makeTempDir("orchestrator-agent-instructions-external-");
+    cleanupDirs.add(orchestratorHome);
     cleanupDirs.add(externalRoot);
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = "test-instance";
 
     await fs.writeFile(path.join(externalRoot, "AGENTS.md"), "# External Agent\n", "utf8");
@@ -134,7 +134,7 @@ describe("agent instructions service", () => {
     expect(result.bundle.mode).toBe("managed");
     expect(result.bundle.managedRootPath).toBe(
       path.join(
-        paperclipHome,
+        orchestratorHome,
         "instances",
         "test-instance",
         "companies",
@@ -150,12 +150,12 @@ describe("agent instructions service", () => {
   });
 
   it("refuses an external root without the entry file when the entry must already exist", async () => {
-    const paperclipHome = await makeTempDir("paperclip-agent-instructions-home-");
-    const managedRoot = path.join(paperclipHome, "instances", "test-instance", "companies", "company-1", "agents", "agent-1", "instructions");
-    const externalRoot = await makeTempDir("paperclip-agent-instructions-existing-external-");
-    cleanupDirs.add(paperclipHome);
+    const orchestratorHome = await makeTempDir("orchestrator-agent-instructions-home-");
+    const managedRoot = path.join(orchestratorHome, "instances", "test-instance", "companies", "company-1", "agents", "agent-1", "instructions");
+    const externalRoot = await makeTempDir("orchestrator-agent-instructions-existing-external-");
+    cleanupDirs.add(orchestratorHome);
     cleanupDirs.add(externalRoot);
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = "test-instance";
     await fs.mkdir(managedRoot, { recursive: true });
     await fs.writeFile(path.join(managedRoot, "AGENTS.md"), "# Managed Agent\n", "utf8");
@@ -182,9 +182,9 @@ describe("agent instructions service", () => {
   });
 
   it("creates the target entry file when switching to a new external root", async () => {
-    const paperclipHome = await makeTempDir("paperclip-agent-instructions-home-");
+    const orchestratorHome = await makeTempDir("orchestrator-agent-instructions-home-");
     const managedRoot = path.join(
-      paperclipHome,
+      orchestratorHome,
       "instances",
       "test-instance",
       "companies",
@@ -193,10 +193,10 @@ describe("agent instructions service", () => {
       "agent-1",
       "instructions",
     );
-    const externalRoot = await makeTempDir("paperclip-agent-instructions-new-external-");
-    cleanupDirs.add(paperclipHome);
+    const externalRoot = await makeTempDir("orchestrator-agent-instructions-new-external-");
+    cleanupDirs.add(orchestratorHome);
     cleanupDirs.add(externalRoot);
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = "test-instance";
 
     await fs.mkdir(managedRoot, { recursive: true });
@@ -222,7 +222,7 @@ describe("agent instructions service", () => {
   });
 
   it("filters junk files, dependency bundles, and python caches from bundle listings and exports", async () => {
-    const externalRoot = await makeTempDir("paperclip-agent-instructions-ignore-");
+    const externalRoot = await makeTempDir("orchestrator-agent-instructions-ignore-");
     cleanupDirs.add(externalRoot);
 
     await fs.writeFile(path.join(externalRoot, "AGENTS.md"), "# External Agent\n", "utf8");
@@ -263,8 +263,8 @@ describe("agent instructions service", () => {
   });
 
   it.skipIf(process.platform === "win32")("rejects instruction symlinks for immutable runner snapshots without changing legacy exports", async () => {
-    const externalRoot = await makeTempDir("paperclip-agent-instructions-symlink-");
-    const outsideRoot = await makeTempDir("paperclip-agent-instructions-outside-");
+    const externalRoot = await makeTempDir("orchestrator-agent-instructions-symlink-");
+    const outsideRoot = await makeTempDir("orchestrator-agent-instructions-outside-");
     cleanupDirs.add(externalRoot);
     cleanupDirs.add(outsideRoot);
     await fs.writeFile(path.join(externalRoot, "AGENTS.md"), "Read sibling.md\n", "utf8");
@@ -286,13 +286,13 @@ describe("agent instructions service", () => {
   });
 
   it("recovers a managed bundle from disk when bundle config metadata is missing", async () => {
-    const paperclipHome = await makeTempDir("paperclip-agent-instructions-recover-");
-    cleanupDirs.add(paperclipHome);
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    const orchestratorHome = await makeTempDir("orchestrator-agent-instructions-recover-");
+    cleanupDirs.add(orchestratorHome);
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = "test-instance";
 
     const managedRoot = path.join(
-      paperclipHome,
+      orchestratorHome,
       "instances",
       "test-instance",
       "companies",
@@ -317,15 +317,15 @@ describe("agent instructions service", () => {
   });
 
   it("prefers the managed bundle on disk when managed metadata points at a stale root", async () => {
-    const paperclipHome = await makeTempDir("paperclip-agent-instructions-stale-managed-");
-    const staleRoot = await makeTempDir("paperclip-agent-instructions-stale-root-");
-    cleanupDirs.add(paperclipHome);
+    const orchestratorHome = await makeTempDir("orchestrator-agent-instructions-stale-managed-");
+    const staleRoot = await makeTempDir("orchestrator-agent-instructions-stale-root-");
+    cleanupDirs.add(orchestratorHome);
     cleanupDirs.add(staleRoot);
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = "test-instance";
 
     const managedRoot = path.join(
-      paperclipHome,
+      orchestratorHome,
       "instances",
       "test-instance",
       "companies",
@@ -359,15 +359,15 @@ describe("agent instructions service", () => {
   });
 
   it("heals stale managed metadata when writing bundle files", async () => {
-    const paperclipHome = await makeTempDir("paperclip-agent-instructions-heal-write-");
-    const staleRoot = await makeTempDir("paperclip-agent-instructions-heal-write-stale-");
-    cleanupDirs.add(paperclipHome);
+    const orchestratorHome = await makeTempDir("orchestrator-agent-instructions-heal-write-");
+    const staleRoot = await makeTempDir("orchestrator-agent-instructions-heal-write-stale-");
+    cleanupDirs.add(orchestratorHome);
     cleanupDirs.add(staleRoot);
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = "test-instance";
 
     const managedRoot = path.join(
-      paperclipHome,
+      orchestratorHome,
       "instances",
       "test-instance",
       "companies",
@@ -399,15 +399,15 @@ describe("agent instructions service", () => {
   });
 
   it("heals stale managed metadata when deleting bundle files", async () => {
-    const paperclipHome = await makeTempDir("paperclip-agent-instructions-heal-delete-");
-    const staleRoot = await makeTempDir("paperclip-agent-instructions-heal-delete-stale-");
-    cleanupDirs.add(paperclipHome);
+    const orchestratorHome = await makeTempDir("orchestrator-agent-instructions-heal-delete-");
+    const staleRoot = await makeTempDir("orchestrator-agent-instructions-heal-delete-stale-");
+    cleanupDirs.add(orchestratorHome);
     cleanupDirs.add(staleRoot);
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = "test-instance";
 
     const managedRoot = path.join(
-      paperclipHome,
+      orchestratorHome,
       "instances",
       "test-instance",
       "companies",
@@ -441,15 +441,15 @@ describe("agent instructions service", () => {
   });
 
   it("recovers the managed bundle when stale root metadata is present but mode is missing", async () => {
-    const paperclipHome = await makeTempDir("paperclip-agent-instructions-partial-managed-");
-    const staleRoot = await makeTempDir("paperclip-agent-instructions-partial-root-");
-    cleanupDirs.add(paperclipHome);
+    const orchestratorHome = await makeTempDir("orchestrator-agent-instructions-partial-managed-");
+    const staleRoot = await makeTempDir("orchestrator-agent-instructions-partial-root-");
+    cleanupDirs.add(orchestratorHome);
     cleanupDirs.add(staleRoot);
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = "test-instance";
 
     const managedRoot = path.join(
-      paperclipHome,
+      orchestratorHome,
       "instances",
       "test-instance",
       "companies",

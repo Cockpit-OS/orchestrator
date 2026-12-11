@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paperclipRunnerTransitionConfig } from "./orchestrator-runner-permissions.js";
+import { orchestratorRunnerTransitionConfig } from "./orchestrator-runner-permissions.js";
 import { normalizeOrchestratorRunnerAdapterConfig } from "./server-utils.js";
 
 const normalize = (config: Record<string, unknown>) => normalizeOrchestratorRunnerAdapterConfig("paperclip_runner", config);
@@ -25,10 +25,10 @@ describe("native runner lifecycle default on configuration writes", () => {
   });
 
   it("converts a local adapter without pinning the lifecycle for default providers", () => {
-    expect(paperclipRunnerTransitionConfig("codex_local", "gpt-5")).not.toHaveProperty("lifecycleMode");
-    expect(paperclipRunnerTransitionConfig("opencode_local", "openrouter/m")).not.toHaveProperty("lifecycleMode");
-    expect(paperclipRunnerTransitionConfig("claude_local", undefined)).not.toHaveProperty("lifecycleMode");
-    expect(paperclipRunnerTransitionConfig("grok_local", undefined)).toMatchObject({ lifecycleMode: "per_turn" });
-    expect(paperclipRunnerTransitionConfig("cursor_cloud", "m")).toMatchObject({ lifecycleMode: "per_turn" });
+    expect(orchestratorRunnerTransitionConfig("codex_local", "gpt-5")).not.toHaveProperty("lifecycleMode");
+    expect(orchestratorRunnerTransitionConfig("opencode_local", "openrouter/m")).not.toHaveProperty("lifecycleMode");
+    expect(orchestratorRunnerTransitionConfig("claude_local", undefined)).not.toHaveProperty("lifecycleMode");
+    expect(orchestratorRunnerTransitionConfig("grok_local", undefined)).toMatchObject({ lifecycleMode: "per_turn" });
+    expect(orchestratorRunnerTransitionConfig("cursor_cloud", "m")).toMatchObject({ lifecycleMode: "per_turn" });
   });
 });

@@ -433,14 +433,14 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     (canReuseSession && wakePrompt.length > 0) || isOrchestratorRecoveryWakePayload(context.paperclipWake)
       ? ""
       : renderTemplate(promptTemplate, templateData).trim();
-  const paperclipEnvNote = renderOrchestratorEnvNote(remoteEnv);
+  const orchestratorEnvNote = renderOrchestratorEnvNote(remoteEnv);
   const prompt = joinPromptSections([
     selectInitialCommunicationGuidance(context, { resumedSession: canReuseSession }),
     instructions.prefix,
     renderedBootstrapPrompt,
     wakePrompt,
     taskContextNote,
-    paperclipEnvNote,
+    orchestratorEnvNote,
     renderedPrompt,
   ]);
   const sessionHandoffNote = asString(context.paperclipSessionHandoffMarkdown, "").trim();

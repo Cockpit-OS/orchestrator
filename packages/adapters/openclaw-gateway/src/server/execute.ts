@@ -15,7 +15,7 @@ import {
   selectInitialCommunicationGuidance,
   joinPromptSections,
   stringifyOrchestratorWakePayload,
-  paperclipWakeCommentsArePromptOwned,
+  orchestratorWakeCommentsArePromptOwned,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import crypto, { randomUUID } from "node:crypto";
 import { WebSocket } from "ws";
@@ -347,28 +347,28 @@ export function resolveClaimedApiKeyPath(value: unknown): string {
 }
 
 function buildOrchestratorEnvForWake(ctx: AdapterExecutionContext, wakePayload: WakePayload): Record<string, string> {
-  const paperclipApiUrlOverride = resolveOrchestratorApiUrlOverride(ctx.config.paperclipApiUrl);
-  const paperclipEnv: Record<string, string> = {
+  const orchestratorApiUrlOverride = resolveOrchestratorApiUrlOverride(ctx.config.paperclipApiUrl);
+  const orchestratorEnv: Record<string, string> = {
     ...buildOrchestratorEnv(ctx.agent),
     ...buildRuntimeToolsEnv(ctx.runtimeTools),
     PAPERCLIP_RUN_ID: ctx.runId,
   };
 
-  if (paperclipApiUrlOverride) {
-    paperclipEnv.PAPERCLIP_API_URL = paperclipApiUrlOverride;
+  if (orchestratorApiUrlOverride) {
+    orchestratorEnv.PAPERCLIP_API_URL = orchestratorApiUrlOverride;
   }
-  if (wakePayload.taskId) paperclipEnv.PAPERCLIP_TASK_ID = wakePayload.taskId;
+  if (wakePayload.taskId) orchestratorEnv.PAPERCLIP_TASK_ID = wakePayload.taskId;
   const issueWorkMode = readOrchestratorIssueWorkModeFromContext(ctx.context);
-  if (issueWorkMode) paperclipEnv.PAPERCLIP_ISSUE_WORK_MODE = issueWorkMode;
-  if (wakePayload.wakeReason) paperclipEnv.PAPERCLIP_WAKE_REASON = wakePayload.wakeReason;
-  if (wakePayload.wakeCommentId) paperclipEnv.PAPERCLIP_WAKE_COMMENT_ID = wakePayload.wakeCommentId;
-  if (wakePayload.approvalId) paperclipEnv.PAPERCLIP_APPROVAL_ID = wakePayload.approvalId;
-  if (wakePayload.approvalStatus) paperclipEnv.PAPERCLIP_APPROVAL_STATUS = wakePayload.approvalStatus;
+  if (issueWorkMode) orchestratorEnv.PAPERCLIP_ISSUE_WORK_MODE = issueWorkMode;
+  if (wakePayload.wakeReason) orchestratorEnv.PAPERCLIP_WAKE_REASON = wakePayload.wakeReason;
+  if (wakePayload.wakeCommentId) orchestratorEnv.PAPERCLIP_WAKE_COMMENT_ID = wakePayload.wakeCommentId;
+  if (wakePayload.approvalId) orchestratorEnv.PAPERCLIP_APPROVAL_ID = wakePayload.approvalId;
+  if (wakePayload.approvalStatus) orchestratorEnv.PAPERCLIP_APPROVAL_STATUS = wakePayload.approvalStatus;
   if (wakePayload.issueIds.length > 0) {
-    paperclipEnv.PAPERCLIP_LINKED_ISSUE_IDS = wakePayload.issueIds.join(",");
+    orchestratorEnv.PAPERCLIP_LINKED_ISSUE_IDS = wakePayload.issueIds.join(",");
   }
 
-  return paperclipEnv;
+  return orchestratorEnv;
 }
 
 function buildWakeText(
@@ -1104,7 +1104,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const disableDeviceAuth = parseBoolean(ctx.config.disableDeviceAuth, false);
 
   const wakePayload = buildWakePayload(ctx);
-  const paperclipEnv = buildOrchestratorEnvForWake(ctx, wakePayload);
+  const orchestratorEnv = buildOrchestratorEnvForWake(ctx, wakePayload);
   // No heartbeat prompt template is sent over the gateway, so the wake prompt
   // must carry the execution contract itself.
   await hydrateFreshSessionHandoff(ctx, { resumedSession: Boolean(ctx.runtime?.sessionId) });
@@ -1113,14 +1113,14 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     includeExecutionContract: true,
     includeCommunicationGuidance: false,
   });
-  const structuredWakeJson = paperclipWakeCommentsArePromptOwned(ctx.context)
+  const structuredWakeJson = orchestratorWakeCommentsArePromptOwned(ctx.context)
     ? null
     : stringifyOrchestratorWakePayload(ctx.context.paperclipWake, {
         omitIssueDescription: Boolean(taskContextNote),
       });
   const wakeText = buildWakeText(
     wakePayload,
-    paperclipEnv,
+    orchestratorEnv,
     structuredWakeJson
       ? joinWakePayloadSections(structuredWakePrompt, structuredWakeJson)
       : structuredWakePrompt,

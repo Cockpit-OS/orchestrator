@@ -8,13 +8,13 @@ existing standalone devtool in `devtools/browser/`. It builds on the
 approved [interaction map](design/live-console-interaction-map.md) and
 [component decision record](design/live-console-component-decisions.md).
 
-Every file lives under `packages/paperclip-runner/`. The console does not
+Every file lives under `packages/orchestrator-runner/`. The console does not
 import or change Orchestrator server, UI, database, or control-plane code.
 
 ## Start it
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner console:live-console
+pnpm --filter @cockpit-orchestrator/orchestrator-runner console:live-console
 ```
 
 Then open `http://127.0.0.1:4180/` and choose **Live console**.
@@ -130,13 +130,13 @@ component file carries a raw colour, pixel, or font value.
 ## Verification
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner exec vitest run \
+pnpm --filter @cockpit-orchestrator/orchestrator-runner exec vitest run \
   src/mock-core/live-console-scripted-driver.test.ts \
   src/mock-core/live-console-demo-server.test.ts \
   devtools/browser/src/live/transcript-model.test.ts
-pnpm --filter @paperclipai/paperclip-runner test:browser
-pnpm --filter @paperclipai/paperclip-runner check:browser-tokens
-pnpm --filter @paperclipai/paperclip-runner check:forbidden-imports
+pnpm --filter @cockpit-orchestrator/orchestrator-runner test:browser
+pnpm --filter @cockpit-orchestrator/orchestrator-runner check:browser-tokens
+pnpm --filter @cockpit-orchestrator/orchestrator-runner check:forbidden-imports
 ```
 
 See the [tutorial](tutorials/live-console.md).

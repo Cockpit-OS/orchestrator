@@ -52,7 +52,7 @@ function zip(entries = files) {
 }
 
 async function fixture(t, { expectedFiles = files, expectedVendorFiles = files, archive = zip(), patchSuffix = "", baseDirectory = tmpdir(), changeParentDuringPatch = false } = {}) {
-  const root = await realpath(await mkdtemp(join(baseDirectory, "paperclip-antigravity-provision-test-")));
+  const root = await realpath(await mkdtemp(join(baseDirectory, "orchestrator-antigravity-provision-test-")));
   t.after(() => rm(root, { recursive: true, force: true }));
   const scripts = join(root, "scripts");
   await mkdir(scripts);

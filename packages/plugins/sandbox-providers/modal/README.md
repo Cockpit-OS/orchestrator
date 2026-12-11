@@ -1,4 +1,4 @@
-# `@paperclipai/plugin-modal`
+# `@cockpit-orchestrator/plugin-modal`
 
 First-party Modal sandbox provider plugin for Orchestrator.
 
@@ -9,7 +9,7 @@ Like the other sandbox-provider packages in this repo, it lives inside the Orche
 From an Orchestrator instance, install:
 
 ```text
-@paperclipai/plugin-modal
+@cockpit-orchestrator/plugin-modal
 ```
 
 The host plugin installer runs `npm install` into the managed plugin directory, so the `modal` SDK dependency is pulled in during installation.
@@ -55,7 +55,7 @@ pnpm test
 pnpm typecheck
 ```
 
-These commands assume the repo root has already been installed once so the local `@paperclipai/plugin-sdk` workspace package is available to the compiler during development.
+These commands assume the repo root has already been installed once so the local `@cockpit-orchestrator/plugin-sdk` workspace package is available to the compiler during development.
 
 ## Operator verification
 

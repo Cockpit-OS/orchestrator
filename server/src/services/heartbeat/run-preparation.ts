@@ -871,7 +871,7 @@ export function configuredOrchestratorApiBaseUrl(): string | null {
     : null;
 }
 
-export function paperclipApiBaseUrl(): string {
+export function orchestratorApiBaseUrl(): string {
   const configured = configuredOrchestratorApiBaseUrl();
   if (!configured) {
     throw new Error(
@@ -1215,7 +1215,7 @@ export async function buildOrchestratorRuntimeMcpServers(input: {
   return [
     {
       name: ASSIGNED_MCP_SERVER_NAME,
-      url: `${paperclipApiBaseUrl()}/mcp/gateways/${gateway!.gatewayPublicId}`,
+      url: `${orchestratorApiBaseUrl()}/mcp/gateways/${gateway!.gatewayPublicId}`,
       token: token.token,
       connectionId: `assignment:${assignmentDigest}`,
     },

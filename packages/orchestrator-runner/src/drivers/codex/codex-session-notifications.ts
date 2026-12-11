@@ -1,7 +1,7 @@
 import { observeCodexUsage, codexRunUsage } from "./codex-usage-baseline.js";
 import { codexRateLimitSnapshot, rateLimitNoticeEvent, rateLimitSnapshotChanged } from "../provider-rate-limits.js";
 import { classifyCodexNotification } from "./codex-notification-identity.js";
-import { paperclipWorkspaceFileReferencesFromText } from "../../live/workspace-file-reference.js";
+import { orchestratorWorkspaceFileReferencesFromText } from "../../live/workspace-file-reference.js";
 import { canonicalProviderEventsFromCodex, isCanonicalProviderEventType } from "../../provider-events.js";
 import { harnessRuntimeRequestOutcome } from "../../contracts/harness-driver.js";
 import { isNativeRestartInterruption, NativeSessionProtocolIntegrityError } from "../../contracts/native-session-backend.js";
@@ -646,7 +646,7 @@ async function mapNotificationBody(state: CodexSessionState, notification: Codex
         { turnId, itemId },
       );
       if (text(item.type) === "agentMessage") {
-        for (const reference of paperclipWorkspaceFileReferencesFromText(
+        for (const reference of orchestratorWorkspaceFileReferencesFromText(
           state.opened.context.workingDirectory,
           text(item.text),
           turnId,

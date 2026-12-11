@@ -94,7 +94,7 @@ describeEmbeddedPostgres("company skill import authorization routes", () => {
     // skill_workspace_boundary_denied.
     const managedRoot = path.join(paperclipHome, "instances", "default", "skills", companyId);
     await fs.mkdir(managedRoot, { recursive: true });
-    const skillDir = await fs.mkdtemp(path.join(managedRoot, "paperclip-import-authz-skill-"));
+    const skillDir = await fs.mkdtemp(path.join(managedRoot, "orchestrator-import-authz-skill-"));
     cleanupDirs.add(skillDir);
     await fs.writeFile(
       path.join(skillDir, "SKILL.md"),

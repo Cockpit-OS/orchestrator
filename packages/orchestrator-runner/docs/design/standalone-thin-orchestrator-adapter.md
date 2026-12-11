@@ -3,7 +3,7 @@
 > **Scope correction — 2026-08-09:** The board superseded real Orchestrator
 > installation and live-instance execution for the current checkpoint. Active
 > Standalone work is limited to the standalone demo runner and demo page under
-> `packages/paperclip-runner/`. Product/server/database sections below are
+> `packages/orchestrator-runner/`. Product/server/database sections below are
 > retained as historical design context, not current execution instructions.
 
 Status: design approved; remediation 8 documentation reconciliation complete; final CTO gate pending
@@ -32,12 +32,12 @@ The dependency direction is one way:
 ```text
 server heartbeat orchestration
   -> PaperclipNativeRuntimeAdapter (core seam)
-      -> @paperclipai/paperclip-runner public contracts
+      -> @cockpit-orchestrator/orchestrator-runner public contracts
           -> NativeSessionBackend -> package-owned driver/runner logic
           -> ControlPlanePort      -> server-bound Paperclip implementation
 ```
 
-`packages/paperclip-runner/` never imports `server/`, `packages/db/`,
+`packages/orchestrator-runner/` never imports `server/`, `packages/db/`,
 `packages/shared/`, or an Orchestrator service. The server may import the public
 package. The core seam may translate company-scoped Orchestrator records into the
 public input types, persist protocol records, and convert one terminal native
@@ -609,25 +609,25 @@ Required shared cases:
 ### Package-owned contract, implementation, tests, and evidence
 
 ```text
-packages/paperclip-runner/package.json
-packages/paperclip-runner/src/index.ts
-packages/paperclip-runner/src/contracts/control-plane-port.ts
-packages/paperclip-runner/src/contracts/native-session-backend.ts
-packages/paperclip-runner/src/contracts/types.ts
-packages/paperclip-runner/src/mock-core/mock-control-plane-adapter.ts
-packages/paperclip-runner/src/mock-core/mock-control-plane-adapter.test.ts
-packages/paperclip-runner/src/backends/harness-driver-backend.ts              (new)
-packages/paperclip-runner/src/backends/harness-driver-backend.test.ts         (new)
-packages/paperclip-runner/src/conformance/control-plane-port.ts               (new)
-packages/paperclip-runner/src/conformance/control-plane-port.test.ts          (new)
-packages/paperclip-runner/src/cli/orchestrator-adapter.ts                            (new)
-packages/paperclip-runner/protocol/fixtures/standalone/*                         (new)
-packages/paperclip-runner/docs/standalone-thin-paperclip-adapter.md              (new)
-packages/paperclip-runner/docs/tutorials/standalone-thin-paperclip-adapter.md
-packages/paperclip-runner/docs/tutorials/end-to-end.md
-packages/paperclip-runner/docs/index.md
-packages/paperclip-runner/docs/architecture.md
-packages/paperclip-runner/.paperclip-local/log.md
+packages/orchestrator-runner/package.json
+packages/orchestrator-runner/src/index.ts
+packages/orchestrator-runner/src/contracts/control-plane-port.ts
+packages/orchestrator-runner/src/contracts/native-session-backend.ts
+packages/orchestrator-runner/src/contracts/types.ts
+packages/orchestrator-runner/src/mock-core/mock-control-plane-adapter.ts
+packages/orchestrator-runner/src/mock-core/mock-control-plane-adapter.test.ts
+packages/orchestrator-runner/src/backends/harness-driver-backend.ts              (new)
+packages/orchestrator-runner/src/backends/harness-driver-backend.test.ts         (new)
+packages/orchestrator-runner/src/conformance/control-plane-port.ts               (new)
+packages/orchestrator-runner/src/conformance/control-plane-port.test.ts          (new)
+packages/orchestrator-runner/src/cli/orchestrator-adapter.ts                            (new)
+packages/orchestrator-runner/protocol/fixtures/standalone/*                         (new)
+packages/orchestrator-runner/docs/standalone-thin-orchestrator-adapter.md              (new)
+packages/orchestrator-runner/docs/tutorials/standalone-thin-orchestrator-adapter.md
+packages/orchestrator-runner/docs/tutorials/end-to-end.md
+packages/orchestrator-runner/docs/index.md
+packages/orchestrator-runner/docs/architecture.md
+packages/orchestrator-runner/.paperclip-local/log.md
 ```
 
 ### Orchestrator storage, adapter, finalizer, and read seam
@@ -701,12 +701,12 @@ The implementation review found four seam-local paths whose names differed
 from the provisional list above. They are added without expanding authority:
 
 ```text
-packages/paperclip-runner/src/native-session-runtime.ts
-packages/paperclip-runner/src/native-session-runtime.test.ts
-packages/paperclip-runner/src/contracts/native-execution.ts
-packages/paperclip-runner/src/contracts/native-execution.test.ts
-packages/paperclip-runner/src/backends/codex-native-backend.ts
-packages/paperclip-runner/spec/fixtures/status-authority-sdk.json
+packages/orchestrator-runner/src/native-session-runtime.ts
+packages/orchestrator-runner/src/native-session-runtime.test.ts
+packages/orchestrator-runner/src/contracts/native-execution.ts
+packages/orchestrator-runner/src/contracts/native-execution.test.ts
+packages/orchestrator-runner/src/backends/codex-native-backend.ts
+packages/orchestrator-runner/spec/fixtures/status-authority-sdk.json
 packages/adapter-utils/package.json
 packages/shared/src/index.ts
 packages/shared/src/types/index.ts
@@ -717,7 +717,7 @@ server/src/services/native-runtime/evidence-classifier.test.ts
 server/src/services/native-runtime/orchestrator-control-plane-port.test.ts
 server/src/services/native-runtime/status-arbiter.test.ts
 server/src/services/recovery/service.ts
-packages/paperclip-runner/docs/design/standalone-thin-paperclip-adapter.md
+packages/orchestrator-runner/docs/design/standalone-thin-orchestrator-adapter.md
 ```
 
 The package runtime, closed native-input contract, and Codex backend files own
@@ -953,28 +953,28 @@ packages/db/src/schema/native_run_results.ts
 packages/db/src/schema/status_decision_effects.ts
 packages/db/src/schema/status_decisions.ts
 packages/db/src/schema/work_assessments.ts
-packages/paperclip-runner/README.md
-packages/paperclip-runner/docs/design/standalone-thin-paperclip-adapter.md
-packages/paperclip-runner/docs/index.md
-packages/paperclip-runner/docs/standalone-thin-paperclip-adapter.md
-packages/paperclip-runner/docs/tutorials/standalone-thin-paperclip-adapter.md
-packages/paperclip-runner/.paperclip-local/log.md
-packages/paperclip-runner/package.json
-packages/paperclip-runner/spec/fixtures/status-authority-sdk.json
-packages/paperclip-runner/src/backends/codex-native-backend.ts
-packages/paperclip-runner/src/backends/harness-driver-backend.test.ts
-packages/paperclip-runner/src/backends/harness-driver-backend.ts
-packages/paperclip-runner/src/cli/standalone-paperclip.ts
-packages/paperclip-runner/src/conformance/control-plane-port.test.ts
-packages/paperclip-runner/src/conformance/control-plane-port.ts
-packages/paperclip-runner/src/contracts/control-plane-port.ts
-packages/paperclip-runner/src/contracts/native-execution.test.ts
-packages/paperclip-runner/src/contracts/native-execution.ts
-packages/paperclip-runner/src/contracts/native-session-backend.ts
-packages/paperclip-runner/src/index.ts
-packages/paperclip-runner/src/mock-core/mock-control-plane-adapter.ts
-packages/paperclip-runner/src/native-session-runtime.test.ts
-packages/paperclip-runner/src/native-session-runtime.ts
+packages/orchestrator-runner/README.md
+packages/orchestrator-runner/docs/design/standalone-thin-orchestrator-adapter.md
+packages/orchestrator-runner/docs/index.md
+packages/orchestrator-runner/docs/standalone-thin-orchestrator-adapter.md
+packages/orchestrator-runner/docs/tutorials/standalone-thin-orchestrator-adapter.md
+packages/orchestrator-runner/.paperclip-local/log.md
+packages/orchestrator-runner/package.json
+packages/orchestrator-runner/spec/fixtures/status-authority-sdk.json
+packages/orchestrator-runner/src/backends/codex-native-backend.ts
+packages/orchestrator-runner/src/backends/harness-driver-backend.test.ts
+packages/orchestrator-runner/src/backends/harness-driver-backend.ts
+packages/orchestrator-runner/src/cli/standalone-paperclip.ts
+packages/orchestrator-runner/src/conformance/control-plane-port.test.ts
+packages/orchestrator-runner/src/conformance/control-plane-port.ts
+packages/orchestrator-runner/src/contracts/control-plane-port.ts
+packages/orchestrator-runner/src/contracts/native-execution.test.ts
+packages/orchestrator-runner/src/contracts/native-execution.ts
+packages/orchestrator-runner/src/contracts/native-session-backend.ts
+packages/orchestrator-runner/src/index.ts
+packages/orchestrator-runner/src/mock-core/mock-control-plane-adapter.ts
+packages/orchestrator-runner/src/native-session-runtime.test.ts
+packages/orchestrator-runner/src/native-session-runtime.ts
 packages/shared/src/feature-catalog.ts
 packages/shared/src/index.ts
 packages/shared/src/types/index.ts
@@ -1033,11 +1033,11 @@ Deterministic package/mock proof:
 ```sh
 pnpm check:runner-sdk-spec
 
-pnpm --filter @paperclipai/paperclip-runner exec vitest run \
+pnpm --filter @cockpit-orchestrator/orchestrator-runner exec vitest run \
   src/conformance/control-plane-port.test.ts \
   src/backends/harness-driver-backend.test.ts
 
-pnpm --filter @paperclipai/paperclip-runner trace:standalone -- \
+pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:standalone -- \
   --target mock --scenario happy-path
 ```
 
@@ -1045,7 +1045,7 @@ First real Orchestrator tracer and inspection (against an isolated local dev
 instance with the five `PAPERCLIP_*` identifiers/auth variables already set):
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner trace:standalone -- \
+pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:standalone -- \
   --target paperclip --scenario happy-path
 
 PAPERCLIP_API_BASE="${PAPERCLIP_API_URL%/}"
@@ -1059,7 +1059,7 @@ curl -fsS \
 Targeted real integration proof:
 
 ```sh
-pnpm --filter @paperclipai/server exec vitest run \
+pnpm --filter @cockpit-orchestrator/server exec vitest run \
   src/__tests__/native-runner-standalone.integration.test.ts \
   src/services/native-runtime/runtime-mode.test.ts \
   src/__tests__/heartbeat-native-runner-cancellation.test.ts \
@@ -1072,11 +1072,11 @@ pnpm --filter @paperclipai/server exec vitest run \
   src/__tests__/native-finalization-migration.test.ts \
   src/__tests__/legacy-finalization-regression.test.ts
 
-pnpm --filter @paperclipai/server exec vitest run \
+pnpm --filter @cockpit-orchestrator/server exec vitest run \
   src/__tests__/heartbeat-run-event-sequencing.test.ts \
   -t "serializes concurrent lifecycle cancel native and log writers"
 
-pnpm --filter @paperclipai/server exec vitest run \
+pnpm --filter @cockpit-orchestrator/server exec vitest run \
   src/__tests__/native-status-arbiter-corpus.test.ts \
   -t "executes all 52 fixtures in their production consumers"
 ```
@@ -1084,10 +1084,10 @@ pnpm --filter @paperclipai/server exec vitest run \
 Legacy fallback proof after disabling the flag:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner trace:standalone -- \
+pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:standalone -- \
   --target paperclip --scenario legacy-fallback
 
-pnpm --filter @paperclipai/server exec vitest run \
+pnpm --filter @cockpit-orchestrator/server exec vitest run \
   src/__tests__/native-runner-standalone.integration.test.ts \
   -t "uses the unchanged legacy path when the kill switch is off"
 ```
@@ -1105,7 +1105,7 @@ host path.
 ## Tutorial outline
 
 The implementation fills in the package-local
-[Standalone tutorial](../tutorials/standalone-thin-paperclip-adapter.md) with:
+[Standalone tutorial](../tutorials/standalone-thin-orchestrator-adapter.md) with:
 
 1. prerequisites and an isolated local instance;
 2. mock conformance first;

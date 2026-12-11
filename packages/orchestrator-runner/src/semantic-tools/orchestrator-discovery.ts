@@ -52,7 +52,7 @@ const NAMESPACE: Readonly<Record<OrchestratorSemanticActionId, string>> =
     schedule_wake: "continuation",
   });
 
-export function paperclipSemanticActionNamespace(
+export function orchestratorSemanticActionNamespace(
   operationId: OrchestratorSemanticActionId,
 ): string {
   return NAMESPACE[operationId];
@@ -94,7 +94,7 @@ export function discoverOrchestratorSemanticTools(input: {
     .filter(
       (descriptor) =>
         namespace === undefined ||
-        paperclipSemanticActionNamespace(descriptor.operationId) === namespace,
+        orchestratorSemanticActionNamespace(descriptor.operationId) === namespace,
     )
     .map((descriptor) => ({
       descriptor,
@@ -150,7 +150,7 @@ function scoreDescriptor(
   tokens: readonly string[],
 ): number {
   const operationId = descriptor.operationId.toLowerCase();
-  const namespace = paperclipSemanticActionNamespace(descriptor.operationId);
+  const namespace = orchestratorSemanticActionNamespace(descriptor.operationId);
   const haystack =
     `${operationId} ${descriptor.title} ${descriptor.description} ${namespace}`.toLowerCase();
   let score = operationId === query ? 100 : namespace === query ? 50 : 0;

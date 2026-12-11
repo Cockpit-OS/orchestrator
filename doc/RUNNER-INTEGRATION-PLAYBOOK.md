@@ -57,10 +57,10 @@ Trace those responsibilities before copying an existing provider.
 
 | Integration responsibility | Owning boundary | Starting point |
 | --- | --- | --- |
-| Provider lifecycle and native session behavior | Harness driver and provider-owned translation | [Runner package](../packages/paperclip-runner/README.md) and the source map in section 3 |
-| ACP-based transport, when suitable | Existing ACPX driver plus provider-owned launch and extensions | [ACPX implementation](../packages/paperclip-runner/src/drivers/acpx/) |
+| Provider lifecycle and native session behavior | Harness driver and provider-owned translation | [Runner package](../packages/orchestrator-runner/README.md) and the source map in section 3 |
+| ACP-based transport, when suitable | Existing ACPX driver plus provider-owned launch and extensions | [ACPX implementation](../packages/orchestrator-runner/src/drivers/acpx/) |
 | Admission and product configuration | Shared contracts, server admission, and native Runner UI | Section 6 and the source map in section 3 |
-| Running this provider on an existing hosting target | Runtime distribution, execution-environment lifecycle, and networking | [RunnerExecutionDriver architecture](../packages/paperclip-runner/README.md#execution-environment-lifecycle) and section 11 |
+| Running this provider on an existing hosting target | Runtime distribution, execution-environment lifecycle, and networking | [RunnerExecutionDriver architecture](../packages/orchestrator-runner/README.md#execution-environment-lifecycle) and section 11 |
 
 Choose the richest stable interface that can meet the release contract. A native
 session API can be better than ACP when it exposes controls ACP cannot carry.
@@ -152,17 +152,17 @@ the Rust decoder or actual packaged sidecar.
 
 | Responsibility | Current source anchors |
 | --- | --- |
-| Public harness interfaces, capabilities, requests | [harness-driver.ts](../packages/paperclip-runner/src/contracts/harness-driver.ts), [native execution contracts](../packages/paperclip-runner/src/contracts/native-execution.ts) |
-| Canonical provider event inventory | [provider-events.ts](../packages/paperclip-runner/src/provider-events.ts), [protocol schemas](../packages/paperclip-runner/protocol/) |
-| ACPX capability and driver declarations | [driver-profile.ts](../packages/paperclip-runner/src/drivers/acpx/driver-profile.ts), [capability-profiles.ts](../packages/paperclip-runner/src/drivers/acpx/capability-profiles.ts) |
-| Provider-specific requests and activity | [profile-extensions.ts](../packages/paperclip-runner/src/drivers/acpx/profile-extensions.ts), [profile-activity.ts](../packages/paperclip-runner/src/drivers/acpx/profile-activity.ts) |
-| Actual ACPX manager and provider interaction | [codex-runtime-adapter.ts](../packages/paperclip-runner/src/drivers/acpx/codex-runtime-adapter.ts), [codex-acpx-driver.ts](../packages/paperclip-runner/src/drivers/acpx/codex-acpx-driver.ts) |
-| Model/mode and session identity | [model-verification.ts](../packages/paperclip-runner/src/drivers/acpx/model-verification.ts), [provider-mode.ts](../packages/paperclip-runner/src/drivers/acpx/provider-mode.ts), [recovery-identity.ts](../packages/paperclip-runner/src/drivers/acpx/recovery-identity.ts) |
-| TypeScript/Rust sidecar boundary | [sidecar schema](../packages/paperclip-runner/protocol/provider-schemas/acpx-sidecar.schema.json), [sidecar-protocol.ts](../packages/paperclip-runner/src/drivers/acpx/sidecar-protocol.ts), [sidecar CLI](../packages/paperclip-runner/src/cli/), [Rust core](../packages/paperclip-runner/runner/crates/runner-core/src/) |
-| Release identity | [acpx-profiles.json](../packages/paperclip-runner/acpx-profiles.json), [profile generator](../packages/paperclip-runner/scripts/generate-acpx-profiles.mjs), [qualified-profiles.ts](../packages/paperclip-runner/src/drivers/acpx/qualified-profiles.ts) |
+| Public harness interfaces, capabilities, requests | [harness-driver.ts](../packages/orchestrator-runner/src/contracts/harness-driver.ts), [native execution contracts](../packages/orchestrator-runner/src/contracts/native-execution.ts) |
+| Canonical provider event inventory | [provider-events.ts](../packages/orchestrator-runner/src/provider-events.ts), [protocol schemas](../packages/orchestrator-runner/protocol/) |
+| ACPX capability and driver declarations | [driver-profile.ts](../packages/orchestrator-runner/src/drivers/acpx/driver-profile.ts), [capability-profiles.ts](../packages/orchestrator-runner/src/drivers/acpx/capability-profiles.ts) |
+| Provider-specific requests and activity | [profile-extensions.ts](../packages/orchestrator-runner/src/drivers/acpx/profile-extensions.ts), [profile-activity.ts](../packages/orchestrator-runner/src/drivers/acpx/profile-activity.ts) |
+| Actual ACPX manager and provider interaction | [codex-runtime-adapter.ts](../packages/orchestrator-runner/src/drivers/acpx/codex-runtime-adapter.ts), [codex-acpx-driver.ts](../packages/orchestrator-runner/src/drivers/acpx/codex-acpx-driver.ts) |
+| Model/mode and session identity | [model-verification.ts](../packages/orchestrator-runner/src/drivers/acpx/model-verification.ts), [provider-mode.ts](../packages/orchestrator-runner/src/drivers/acpx/provider-mode.ts), [recovery-identity.ts](../packages/orchestrator-runner/src/drivers/acpx/recovery-identity.ts) |
+| TypeScript/Rust sidecar boundary | [sidecar schema](../packages/orchestrator-runner/protocol/provider-schemas/acpx-sidecar.schema.json), [sidecar-protocol.ts](../packages/orchestrator-runner/src/drivers/acpx/sidecar-protocol.ts), [sidecar CLI](../packages/orchestrator-runner/src/cli/), [Rust core](../packages/orchestrator-runner/runner/crates/runner-core/src/) |
+| Release identity | [acpx-profiles.json](../packages/orchestrator-runner/acpx-profiles.json), [profile generator](../packages/orchestrator-runner/scripts/generate-acpx-profiles.mjs), [qualified-profiles.ts](../packages/orchestrator-runner/src/drivers/acpx/qualified-profiles.ts) |
 | Server admission, permissions, finalization, recovery | [native-runtime services](../server/src/services/native-runtime/), including `acpx-qualification.ts`, `native-interaction-bridge.ts`, `native-run-finalizer.ts`, and `native-plan-wait-receipts.ts` |
 | Product selection and setup | [shared agent runner](../packages/shared/src/agent-runner.ts), [Runner UI adapter](../ui/src/adapters/paperclip-runner/), [runtime CLI](../cli/src/commands/runtime.ts) |
-| Packaging and image contents | [runner scripts](../packages/paperclip-runner/scripts/), [remote pack admission](../server/src/services/native-runtime/remote-provider-pack.ts), [Daytona image identity](../tests/runner-e2e/daytona-image-content.ts) |
+| Packaging and image contents | [runner scripts](../packages/orchestrator-runner/scripts/), [remote pack admission](../server/src/services/native-runtime/remote-provider-pack.ts), [Daytona image identity](../tests/runner-e2e/daytona-image-content.ts) |
 | Product acceptance | [runner-e2e](../tests/runner-e2e/README.md), [fixtures](../tests/runner-e2e/FIXTURES.md), [security](../tests/runner-e2e/SECURITY.md) |
 
 These are discovery anchors, not an exhaustive edit checklist. Search from the
@@ -298,8 +298,8 @@ For ACPX, `acpx-profiles.json` owns release declarations. Generate the language
 representations instead of maintaining handwritten TypeScript/Rust tuples:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner generate:acpx-profiles
-pnpm --filter @paperclipai/paperclip-runner check:acpx-profiles
+pnpm --filter @cockpit-orchestrator/orchestrator-runner generate:acpx-profiles
+pnpm --filter @cockpit-orchestrator/orchestrator-runner check:acpx-profiles
 ```
 
 The existing native Runner serialized field `qualificationModel` contains the selected
@@ -741,9 +741,9 @@ steps. Author new cases alongside the maintained test families instead of buildi
 a one-off qualification system.
 
 **Provider and transport contracts:** use
-[`packages/paperclip-runner/test/`](../packages/paperclip-runner/test/) and the
+[`packages/orchestrator-runner/test/`](../packages/orchestrator-runner/test/) and the
 co-located driver tests. For example, the
-[installed ACPX model-selection test](../packages/paperclip-runner/test/acpx-model-selection-package-contract.test.mjs)
+[installed ACPX model-selection test](../packages/orchestrator-runner/test/acpx-model-selection-package-contract.test.mjs)
 loads the actual installed manager and replaces only the provider process with
 a controlled peer. Its advertised model list omits the requested model; the
 peer records the exact selection and can accept, reject, or acknowledge a
@@ -763,8 +763,8 @@ Cover at least the fragile contracts the new implementation introduces:
 - Process shutdown with pending work, child cleanup, late callbacks, and asset
   integrity failures. Assert the intended native boundary was reached.
 
-Use the existing [mock control plane](../packages/paperclip-runner/src/mock-core/)
-and [conformance suite](../packages/paperclip-runner/src/conformance/) when a
+Use the existing [mock control plane](../packages/orchestrator-runner/src/mock-core/)
+and [conformance suite](../packages/orchestrator-runner/src/conformance/) when a
 semantic/protocol check needs Runner plus a controlled server peer. Label synthetic
 provider responses as synthetic. A deterministic pass cannot qualify model
 behavior. Any additional live protocol campaign is a separate evidence family;
@@ -821,9 +821,9 @@ complete even when a contributor has no access to earlier campaigns.
 Start with targeted checks. Existing command entry points include:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner check:acpx-profiles
-pnpm --filter @paperclipai/paperclip-runner typecheck
-pnpm --filter @paperclipai/paperclip-runner check:runner
+pnpm --filter @cockpit-orchestrator/orchestrator-runner check:acpx-profiles
+pnpm --filter @cockpit-orchestrator/orchestrator-runner typecheck
+pnpm --filter @cockpit-orchestrator/orchestrator-runner check:runner
 pnpm test:e2e:runner:typecheck
 pnpm test:e2e:runner:unit
 pnpm test:e2e:runner -- --list

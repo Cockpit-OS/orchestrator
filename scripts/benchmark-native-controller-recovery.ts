@@ -184,7 +184,7 @@ function observeLockWaits(monitor: any, intervalMs = 25) {
     await collect().catch((e: any) => errors.push(e.message));
     for (const episode of active.values()) episodes.push({ ...episode,
       observedLowerMs: Number(episode.wait_age_ms), estimatedUpperMs: null, rightCensored: true });
-    const byPool = Object.fromEntries(["benchmark-application", "paperclip-controller-lease", "paperclip-runner-checkpoint"].map(pool => {
+    const byPool = Object.fromEntries(["benchmark-application", "orchestrator-controller-lease", "orchestrator-runner-checkpoint"].map(pool => {
       const selected = episodes.filter(e => e.application_name === pool);
       return [pool, { observedEpisodes: selected.length,
         observedLowerMs: summary(selected.map(e => e.observedLowerMs)),
@@ -584,7 +584,7 @@ async function run(variant: string, n: number, trial: number, durationMs: number
     const observed = await calibration.stop();
     metrics.lockCalibration = { intentionalHoldMs: 250, releasedAtMs,
       transactionElapsedMs: performance.now() - waiterStarted, observed };
-    assert(observed.episodes.some((e: any) => e.application_name === "paperclip-runner-checkpoint" && e.observedLowerMs >= 100), "Lock observer did not detect the deliberate row wait");
+    assert(observed.episodes.some((e: any) => e.application_name === "orchestrator-runner-checkpoint" && e.observedLowerMs >= 100), "Lock observer did not detect the deliberate row wait");
   }
   await db.update(nativeRunFinalizations).set({ leaseExpiresAt: new Date(Date.now() + 60000) });
   await db.$client.unsafe("analyze");

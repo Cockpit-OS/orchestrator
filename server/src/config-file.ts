@@ -2,7 +2,7 @@ import fs from "node:fs";
 import {
   DEPLOYMENT_MODES,
   findOrchestratorConfigKeyWarnings,
-  paperclipConfigSchema,
+  orchestratorConfigSchema,
   type OrchestratorConfig,
   type DeploymentMode,
 } from "@cockpit-orchestrator/shared";
@@ -49,7 +49,7 @@ export function readConfigFile(options?: { includeProvenance: true }): Orchestra
   }
 
   try {
-    const config = paperclipConfigSchema.parse(raw);
+    const config = orchestratorConfigSchema.parse(raw);
     for (const warning of findOrchestratorConfigKeyWarnings(config)) {
       console.warn(
         `Unknown config key ${warning.path}; did you mean ${warning.suggestion}? It will be preserved.`,

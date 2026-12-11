@@ -12,7 +12,7 @@ async function makeTempDir(prefix: string): Promise<string> {
 }
 
 describe("gemini local skill sync", () => {
-  const paperclipKey = "paperclipai/paperclip/paperclip";
+  const orchestratorKey = "paperclipai/paperclip/paperclip";
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -21,7 +21,7 @@ describe("gemini local skill sync", () => {
   });
 
   it("defaults and installs the operational Orchestrator skill in the Gemini skills home", async () => {
-    const home = await makeTempDir("paperclip-gemini-skill-sync-");
+    const home = await makeTempDir("orchestrator-gemini-skill-sync-");
     cleanupDirs.add(home);
 
     const ctx = {
@@ -37,11 +37,11 @@ describe("gemini local skill sync", () => {
 
     const before = await listGeminiSkills(ctx);
     expect(before.mode).toBe("persistent");
-    expect(before.desiredSkills).toContain(paperclipKey);
-    expect(before.entries.find((entry) => entry.key === paperclipKey)?.state).toBe("missing");
+    expect(before.desiredSkills).toContain(orchestratorKey);
+    expect(before.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("missing");
 
-    const after = await syncGeminiSkills(ctx, [paperclipKey]);
-    expect(after.entries.find((entry) => entry.key === paperclipKey)?.state).toBe("installed");
+    const after = await syncGeminiSkills(ctx, [orchestratorKey]);
+    expect(after.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("installed");
     expect((await fs.lstat(path.join(home, ".gemini", "skills", "paperclip"))).isSymbolicLink()).toBe(true);
   });
 });

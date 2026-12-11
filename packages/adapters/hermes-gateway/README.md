@@ -1,6 +1,6 @@
 # Hermes Gateway Adapter Compatibility Shim
 
-`@paperclipai/adapter-hermes-gateway` is a deprecated compatibility shim.
+`@cockpit-orchestrator/adapter-hermes-gateway` is a deprecated compatibility shim.
 
 Use `@paperclipai/hermes-paperclip-adapter` for new installs and import gateway
 entrypoints from `@paperclipai/hermes-paperclip-adapter/gateway`. The adapter
@@ -20,6 +20,6 @@ The shim preserves the legacy exports for one release:
 - `./ui-parser`
 
 These exports forward to the unified Hermes package. Existing
-`@paperclipai/adapter-hermes-gateway` plugin installs should continue to load
+`@cockpit-orchestrator/adapter-hermes-gateway` plugin installs should continue to load
 during the compatibility window, but should migrate to
 `@paperclipai/hermes-paperclip-adapter` before the shim is removed.

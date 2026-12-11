@@ -31,7 +31,7 @@ async function open(handoffMs = 120_000) {
 }
 async function listenerCount() {
   const [row] = await b.execute<{ count: number }>(sql`select count(*)::int as count from pg_stat_activity
-    where datname = current_database() and application_name = 'paperclip-deployment-notifications'`);
+    where datname = current_database() and application_name = 'orchestrator-deployment-notifications'`);
   return row!.count;
 }
 
@@ -78,7 +78,7 @@ it("reconstructs on listener reconnect and scopes live refresh hints to the comp
     await eventually(async () => refreshed === 1);
     expect(other).toBe(0);
     await b.execute(sql`select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database()
-      and application_name = 'paperclip-deployment-notifications'`);
+      and application_name = 'orchestrator-deployment-notifications'`);
     await eventually(async () => reconstructed > 0);
     // Reconnect cannot know which hints were lost, so it refreshes both company
     // subscriptions and existing durable queue consumers once.

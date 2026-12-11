@@ -273,7 +273,7 @@ property. The reason must come from `WORKSPACE_OPERATION_FAILURE_REASONS`:
 | `storage_pending`, `runtime_unavailable`, `remote_incomplete`, `context_changed`, `deadline_exceeded` | Yes |
 
 ```ts
-import { PluginWorkspaceOperationError } from "@paperclipai/plugin-sdk";
+import { PluginWorkspaceOperationError } from "@cockpit-orchestrator/plugin-sdk";
 
 throw new PluginWorkspaceOperationError("storage_grant_unavailable", "Project mount grants unavailable");
 ```

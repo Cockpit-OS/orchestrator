@@ -91,7 +91,7 @@ Do not delete a quarantine or change database ownership to force continuation.
 
 Use a disposable Linux container with Node.js, `sh`, `tar`, `base64`, `ps`, and
 `setsid`. Build `paperclip-runnerd` and `fake-codex-app-server` from the checkout's
-`packages/paperclip-runner/runner/Cargo.toml` for that container's architecture.
+`packages/orchestrator-runner/runner/Cargo.toml` for that container's architecture.
 Keep the Linux runner binary on the host as well: the product hashes and stages
 that artifact. Put the fake provider at `/opt/continuity/fake-codex-app-server`
 inside the container. Do not put credentials in this container.
@@ -562,7 +562,7 @@ must close before a distinct parent session binds in that allocation. The child'
 accepted result stays unchanged.
 
 ```sh
-pnpm --filter @paperclipai/server exec vitest run \
+pnpm --filter @cockpit-orchestrator/server exec vitest run \
   src/services/native-runtime/native-session-executor.test.ts \
   -t 'retires the completed child listener'
 ```

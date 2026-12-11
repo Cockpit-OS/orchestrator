@@ -243,7 +243,7 @@ pnpm build
 
 ### CreateOS sandbox provider
 
-The in-repo [`@paperclipai/plugin-createos`](../../packages/plugins/sandbox-providers/createos/README.md)
+The in-repo [`@cockpit-orchestrator/plugin-createos`](../../packages/plugins/sandbox-providers/createos/README.md)
 package implements environment lifecycle hooks and incremental managed-process
 output and binary workspace transfers using CreateOS's public HTTP API. It does
 not advertise interactive login or template capture. Install
@@ -252,7 +252,7 @@ the built package by local path; its optional managed-image catalog key is
 
 ### boxd sandbox provider
 
-The in-repo [`@paperclipai/plugin-boxd`](../../packages/plugins/sandbox-providers/boxd/README.md)
+The in-repo [`@cockpit-orchestrator/plugin-boxd`](../../packages/plugins/sandbox-providers/boxd/README.md)
 package implements the environment lifecycle hooks on isolated boxd microVMs
 through the `@boxd-sh/sdk` package. It supports reusable leases: a released
 machine is suspended and the next run resumes it with its disk, memory and

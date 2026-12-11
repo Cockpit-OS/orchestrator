@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import {
   mergeOrchestratorConfig,
-  paperclipConfigSchema,
+  orchestratorConfigSchema,
   type OrchestratorConfig,
 } from "@cockpit-orchestrator/shared";
 import { updateEnvFileContents, writeEnvFileAtomicallyIfChanged } from "@cockpit-orchestrator/shared/env-file";
@@ -206,12 +206,12 @@ function atomicWriteFile(filePath: string, contents: string): void {
 
 function writeConfigFile(configPath: string, config: OrchestratorConfig): boolean {
   fs.mkdirSync(path.dirname(configPath), { recursive: true });
-  const update = paperclipConfigSchema.parse(config);
+  const update = orchestratorConfigSchema.parse(config);
   const source = fs.existsSync(configPath)
-    ? paperclipConfigSchema.parse(JSON.parse(fs.readFileSync(configPath, "utf8")))
+    ? orchestratorConfigSchema.parse(JSON.parse(fs.readFileSync(configPath, "utf8")))
     : null;
   const nextConfig = source
-    ? paperclipConfigSchema.parse(mergeOrchestratorConfig(source, update))
+    ? orchestratorConfigSchema.parse(mergeOrchestratorConfig(source, update))
     : update;
 
   if (source && isDeepStrictEqual(source, nextConfig)) return false;

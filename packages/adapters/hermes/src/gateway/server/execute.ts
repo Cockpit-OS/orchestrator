@@ -12,7 +12,7 @@ import {
   selectOrchestratorPromptSections,
   isOrchestratorRecoveryWakePayload,
   stringifyOrchestratorWakePayload,
-  paperclipWakeCommentsArePromptOwned,
+  orchestratorWakeCommentsArePromptOwned,
 } from "@cockpit-orchestrator/adapter-utils/server-utils";
 import {
   ADAPTER_TYPE,
@@ -347,7 +347,7 @@ function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null
     // gateway prompt shape and avoid adding a second contract on resume.
     includeExecutionContract: false,
   });
-  const wakePayloadJson = paperclipWakeCommentsArePromptOwned(ctx.context)
+  const wakePayloadJson = orchestratorWakeCommentsArePromptOwned(ctx.context)
     ? null
     : stringifyOrchestratorWakePayload(ctx.context.paperclipWake, {
         omitIssueDescription: Boolean(taskMarkdown),
@@ -391,12 +391,12 @@ function buildInput(ctx: AdapterExecutionContext, paperclipApiUrl: string | null
 }
 
 function buildRunBody(ctx: AdapterExecutionContext, sessionKey: string | null): Record<string, unknown> {
-  const paperclipApiUrl = nonEmpty(ctx.config.paperclipApiUrl);
+  const orchestratorApiUrl = nonEmpty(ctx.config.paperclipApiUrl);
   const payloadTemplate = parseObject(ctx.config.payloadTemplate);
   const configuredInput = nonEmpty(payloadTemplate.input);
   const input = configuredInput && ctx.context.conversationMode === true
-    ? `${configuredInput}\n\n${buildInput(ctx, paperclipApiUrl)}`
-    : configuredInput ?? buildInput(ctx, paperclipApiUrl);
+    ? `${configuredInput}\n\n${buildInput(ctx, orchestratorApiUrl)}`
+    : configuredInput ?? buildInput(ctx, orchestratorApiUrl);
   const instructions =
     nonEmpty(ctx.config.instructions) ??
     nonEmpty(payloadTemplate.instructions) ??

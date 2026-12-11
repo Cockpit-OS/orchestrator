@@ -204,13 +204,13 @@ export function resolveOrchestratorRunnerIdleTimeoutMs(value: unknown): number {
  * default (warm on a local target for Codex and OpenCode; per-turn for Claude
  * until its follow-up relaunch is removed). Others keep an explicit per_turn.
  */
-export function paperclipRunnerFollowsLifecycleDefault(config: Record<string, unknown>): boolean {
+export function orchestratorRunnerFollowsLifecycleDefault(config: Record<string, unknown>): boolean {
   return config.provider === "codex" || config.provider === "opencode"
     || (config.provider === "acpx" && config.acpxAgent === "claude");
 }
 
 /** Defaults for converting a local adapter; the operator may override the provider. */
-export function paperclipRunnerTransitionConfig(
+export function orchestratorRunnerTransitionConfig(
   previousAdapterType: string,
   previousModel: unknown,
   providerOverride?: unknown,
@@ -244,7 +244,7 @@ export function paperclipRunnerTransitionConfig(
     [PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES[provider].configKey]:
       PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES[provider].defaultMode,
   };
-  return paperclipRunnerFollowsLifecycleDefault(converted) ? converted : { ...converted, lifecycleMode: "per_turn" };
+  return orchestratorRunnerFollowsLifecycleDefault(converted) ? converted : { ...converted, lifecycleMode: "per_turn" };
 }
 
 /** Old ACPX Codex agent settings use native Codex on their next configuration write. */

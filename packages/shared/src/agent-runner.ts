@@ -6,7 +6,7 @@ export interface AgentRunnerAvailability {
   defaultRunner: AgentRunner;
 }
 
-export function paperclipRunnerProfileForHarness(harness: string): { provider: "codex" | "opencode" | "cursor_cloud" } | { provider: "acpx"; acpxAgent: "claude" | "pi" | "grok" } | undefined {
+export function orchestratorRunnerProfileForHarness(harness: string): { provider: "codex" | "opencode" | "cursor_cloud" } | { provider: "acpx"; acpxAgent: "claude" | "pi" | "grok" } | undefined {
   if (harness === "codex_local") return { provider: "codex" };
   if (harness === "claude_local") return { provider: "acpx", acpxAgent: "claude" };
   if (harness === "pi_local") return { provider: "acpx", acpxAgent: "pi" };
@@ -21,8 +21,8 @@ export function paperclipRunnerProfileForHarness(harness: string): { provider: "
  * none, so the server applies the product default (warm on a local target for
  * Codex and OpenCode). Other harnesses keep an explicit per_turn.
  */
-export function paperclipRunnerCreationLifecycle(
-  profile: NonNullable<ReturnType<typeof paperclipRunnerProfileForHarness>>,
+export function orchestratorRunnerCreationLifecycle(
+  profile: NonNullable<ReturnType<typeof orchestratorRunnerProfileForHarness>>,
 ): { lifecycleMode?: "per_turn" } {
   return profile.provider === "codex" || profile.provider === "opencode"
     || (profile.provider === "acpx" && profile.acpxAgent === "claude")
@@ -42,8 +42,8 @@ function supportsLinuxLibc(libc?: "glibc" | "musl" | "unknown", version?: string
   return major > requiredMajor! || (major === requiredMajor && minor >= requiredMinor!);
 }
 
-export function paperclipRunnerSupportsPlatform(harness: string, platform: string, architecture: string, libc?: "glibc" | "musl" | "unknown", glibcVersion?: string): boolean {
-  return !!paperclipRunnerProfileForHarness(harness)
+export function orchestratorRunnerSupportsPlatform(harness: string, platform: string, architecture: string, libc?: "glibc" | "musl" | "unknown", glibcVersion?: string): boolean {
+  return !!orchestratorRunnerProfileForHarness(harness)
     && (harness !== "grok_local" || (platform === "linux" && architecture === "x64") || (platform === "darwin" && architecture === "arm64"))
     && !(["opencode_local", "pi_local"].includes(harness) && platform === "linux" && architecture === "arm64")
     && ((platform === "linux" && supportsLinuxLibc(libc, glibcVersion) && (architecture === "x64" || architecture === "arm64"))

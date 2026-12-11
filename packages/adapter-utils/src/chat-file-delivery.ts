@@ -8,7 +8,7 @@ export interface OrchestratorChatFilePreparationDelivery {
 }
 
 /** Describe the transport contract, never a delivery receipt or new authority. */
-export function paperclipChatFilePreparationDelivery(
+export function orchestratorChatFilePreparationDelivery(
   authenticatedProvider: unknown,
 ): OrchestratorChatFilePreparationDelivery {
   const common = {

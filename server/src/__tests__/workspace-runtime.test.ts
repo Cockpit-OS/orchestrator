@@ -987,7 +987,7 @@ describe("realizeExecutionWorkspace", () => {
 
   it.each([false, true])("realizes a plain Paperclip checkout without a local seed instance (image default env: %s)", async (defaultConfigInEnv) => {
     const repoRoot = await createTempRepo();
-    const paperclipHome = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-env-only-home-")));
+    const orchestratorHome = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-env-only-home-")));
     const previousEnv = {
       PAPERCLIP_HOME: process.env.PAPERCLIP_HOME,
       PAPERCLIP_CONFIG: process.env.PAPERCLIP_CONFIG,
@@ -998,9 +998,9 @@ describe("realizeExecutionWorkspace", () => {
       await fs.copyFile(provisionWorktreeScriptPath, path.join(repoRoot, "scripts", "provision-worktree.sh"));
       await runGit(repoRoot, ["add", "scripts/provision-worktree.sh"]);
       await runGit(repoRoot, ["commit", "-m", "Add Paperclip worktree provisioner"]);
-      process.env.PAPERCLIP_HOME = paperclipHome;
+      process.env.PAPERCLIP_HOME = orchestratorHome;
       process.env.PAPERCLIP_INSTANCE_ID = "default";
-      if (defaultConfigInEnv) process.env.PAPERCLIP_CONFIG = path.join(paperclipHome, "instances", "default", "config.json");
+      if (defaultConfigInEnv) process.env.PAPERCLIP_CONFIG = path.join(orchestratorHome, "instances", "default", "config.json");
       else delete process.env.PAPERCLIP_CONFIG;
 
       const workspace = await realizeWorktreeForTest(repoRoot, "HEAD");
@@ -1011,14 +1011,14 @@ describe("realizeExecutionWorkspace", () => {
       for (const file of ["config.json", ".env", "seed-manifest.json", "seed-pending", "seed-complete"]) {
         expect(existsSync(path.join(workspace.cwd, ".paperclip", file))).toBe(false);
       }
-      expect(await fs.readdir(paperclipHome)).toEqual([]);
+      expect(await fs.readdir(orchestratorHome)).toEqual([]);
     } finally {
       for (const [key, value] of Object.entries(previousEnv)) {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;
       }
       await fs.rm(repoRoot, { recursive: true, force: true });
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
     }
   });
 
@@ -1962,15 +1962,15 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const previousHome = process.env.PAPERCLIP_HOME;
     const previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     const previousWorktreesDir = process.env.PAPERCLIP_WORKTREES_DIR;
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-home-"));
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-home-"));
     const isolatedWorktreeHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktrees-"));
     const isolatedBin = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-worktree-bin-"));
     const instanceId = "worktree-base";
-    const sharedConfigDir = path.join(paperclipHome, "instances", instanceId);
+    const sharedConfigDir = path.join(orchestratorHome, "instances", instanceId);
     const sharedConfigPath = path.join(sharedConfigDir, "config.json");
     const sharedEnvPath = path.join(sharedConfigDir, ".env");
 
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = instanceId;
     process.env.PAPERCLIP_WORKTREES_DIR = isolatedWorktreeHome;
     delete process.env.PAPERCLIP_CONFIG;
@@ -2497,17 +2497,17 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     const fakeBin = path.join(tempRoot, "bin");
     const fakePnpmPath = path.join(fakeBin, "pnpm");
     const scriptPath = path.join(worktreeRoot, "provision-worktree.sh");
-    const paperclipDir = path.join(worktreeRoot, ".paperclip");
+    const orchestratorDir = path.join(worktreeRoot, ".paperclip");
 
     try {
       await fs.mkdir(baseRoot, { recursive: true });
       await writeRegisteredSourceConfig(baseRoot);
-      await fs.mkdir(paperclipDir, { recursive: true });
+      await fs.mkdir(orchestratorDir, { recursive: true });
       await fs.mkdir(fakeBin, { recursive: true });
       await fs.copyFile(provisionWorktreeScriptPath, scriptPath);
       await fs.chmod(scriptPath, 0o755);
       await fs.writeFile(
-        path.join(paperclipDir, "config.json"),
+        path.join(orchestratorDir, "config.json"),
         JSON.stringify({
           database: {
             mode: "embedded-postgres",
@@ -2533,7 +2533,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         "utf8",
       );
       await fs.writeFile(
-        path.join(paperclipDir, ".env"),
+        path.join(orchestratorDir, ".env"),
         [
           "PAPERCLIP_HOME=/Users/example/.paperclip-worktrees",
           "PAPERCLIP_INSTANCE_ID=stale",
@@ -2573,10 +2573,10 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       });
 
       expect(result.stderr).toContain("Existing isolated Paperclip worktree config is stale for this host; regenerating.");
-      await expect(fs.readFile(path.join(paperclipDir, ".env"), "utf8")).resolves.toContain(
+      await expect(fs.readFile(path.join(orchestratorDir, ".env"), "utf8")).resolves.toContain(
         `PAPERCLIP_CONFIG=${worktreeRoot}/.paperclip/config.json`,
       );
-      await expect(fs.readFile(path.join(paperclipDir, "config.json"), "utf8")).resolves.toContain(worktreeRoot);
+      await expect(fs.readFile(path.join(orchestratorDir, "config.json"), "utf8")).resolves.toContain(worktreeRoot);
     } finally {
       await fs.rm(tempRoot, { recursive: true, force: true });
     }
@@ -5782,8 +5782,8 @@ describe("readLocalServicePortOwner", () => {
     const address = server.address();
     const port = typeof address === "object" && address ? address.port : null;
     const serviceKey = `unsupported-cwd-${randomUUID()}`;
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `unsupported-cwd-${randomUUID()}`;
     expect(port).toBeTypeOf("number");
 
@@ -5818,7 +5818,7 @@ describe("readLocalServicePortOwner", () => {
       await new Promise<void>((resolve, reject) => {
         server.close((error) => error ? reject(error) : resolve());
       });
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
     }
   });
 
@@ -5843,8 +5843,8 @@ describe("readLocalServicePortOwner", () => {
 
     const targetWorkspace = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-target-"));
     const ownerWorkspace = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-owner-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `cross-workspace-${randomUUID()}`;
     const serviceKey = `cross-workspace-${randomUUID()}`;
     const child = spawn(
@@ -5922,7 +5922,7 @@ describe("readLocalServicePortOwner", () => {
     } finally {
       child.kill("SIGTERM");
       await new Promise<void>((resolve) => child.once("exit", () => resolve()));
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
     }
   });
 
@@ -5935,8 +5935,8 @@ describe("readLocalServicePortOwner", () => {
     }
 
     const workspace = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-adopt-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `adopt-port-owner-${randomUUID()}`;
     const serviceKey = `adopt-port-owner-${randomUUID()}`;
     // Detach, because managed runtime services also start detached
@@ -5975,7 +5975,7 @@ describe("readLocalServicePortOwner", () => {
     } finally {
       child.kill("SIGTERM");
       await new Promise<void>((resolve) => child.once("exit", () => resolve()));
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
       await fs.rm(workspace, { recursive: true, force: true });
     }
   });
@@ -5994,8 +5994,8 @@ describe("readLocalServicePortOwner", () => {
     // adopted into the other.
     const lookalike = `${workspace} `;
     await fs.mkdir(lookalike, { recursive: true });
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `adopt-whitespace-${randomUUID()}`;
     const serviceKey = `adopt-whitespace-${randomUUID()}`;
     const child = spawn(
@@ -6028,7 +6028,7 @@ describe("readLocalServicePortOwner", () => {
     } finally {
       child.kill("SIGTERM");
       await new Promise<void>((resolve) => child.once("exit", () => resolve()));
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
       await fs.rm(lookalike, { recursive: true, force: true });
       await fs.rm(workspace, { recursive: true, force: true });
     }
@@ -6715,10 +6715,10 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
 
   it("persists provisioning before starting and excludes provision time from readiness timeout", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-slow-control-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-control-home-"));
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-control-home-"));
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-control-${randomUUID()}`;
 
     const companyId = randomUUID();
@@ -6929,7 +6929,7 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
         executionWorkspaceId,
         workspaceCwd: workspaceRoot,
       });
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
       if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
       else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
       if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
@@ -7060,17 +7060,17 @@ describeRuntimeControl("workspace runtime service control persistence", () => {
   }
 
   async function createRuntimeHome() {
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-port-home-"));
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-port-home-"));
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-ports-${randomUUID()}`;
     return async () => {
       if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
       else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
       if (previousOrchestratorInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
       else process.env.PAPERCLIP_INSTANCE_ID = previousOrchestratorInstanceId;
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
     };
   }
 
@@ -7787,8 +7787,8 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
   it("restores desired services when one row is stopped and a live registered service has no row", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-desired-reconcile-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-desired-reconcile-${randomUUID()}`;
 
     const reservePorts = async () => {
@@ -7967,7 +7967,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
         executionWorkspaceId,
         workspaceCwd: workspaceRoot,
       });
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
     }
   }, 20_000);
 
@@ -7976,11 +7976,11 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
     // forward on the *same* workspace/runtime-service row — not by recreating it
     // — and must never keep its HTTP URL as a healthy fallback.
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-https-backfill-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     const previousOrchestratorInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
     const previousHttpsMode = process.env.PAPERCLIP_MANAGED_RUNTIME_HTTPS;
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-https-backfill-${randomUUID()}`;
 
     const reservePort = async () => {
@@ -8173,7 +8173,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
         projectWorkspaceId,
       }).catch(() => undefined);
       await resetRuntimeServicesForTests();
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
       if (previousOrchestratorHome === undefined) delete process.env.PAPERCLIP_HOME;
       else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
@@ -8186,8 +8186,8 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
   it("re-adopts a request-logging service on the same auto port after supervisor stdio closes", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-reconcile-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-reconcile-${randomUUID()}`;
 
     const companyId = randomUUID();
@@ -8300,7 +8300,7 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
     await resetRuntimeServicesForTests({ terminateProcesses: true });
     leasedRunIds.delete(runId);
-    await fs.rm(paperclipHome, { recursive: true, force: true });
+    await fs.rm(orchestratorHome, { recursive: true, force: true });
     await fs.rm(workspaceRoot, { recursive: true, force: true });
 
     await expect(fetch(service!.url!)).rejects.toThrow();
@@ -8308,10 +8308,10 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
 
   it("re-adopts a live service whose shell command differs from the surviving process argv", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-pnpm-reconcile-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     const previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-pnpm-reconcile-${randomUUID()}`;
 
     // Reserve a port outside the runtime exposure app-port range (42000-42999).
@@ -8522,15 +8522,15 @@ describeEmbeddedPostgres("workspace runtime startup reconciliation", () => {
       else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
       if (previousInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
       else process.env.PAPERCLIP_INSTANCE_ID = previousInstanceId;
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
     }
   }, 20_000);
 
   it("does not reuse a stopped auto-port service port while another process owns it", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-unhealthy-adopt-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-home-"));
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `runtime-unhealthy-adopt-${randomUUID()}`;
 
     const portProbe = net.createServer();

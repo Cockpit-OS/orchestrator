@@ -12,12 +12,12 @@ import {
 } from "./local-process-sandbox.js";
 import { buildSshSpawnTarget, type SshRemoteExecutionSpec } from "./ssh.js";
 import { redactCommandText } from "./command-redaction.js";
-import { paperclipChatFilePreparationDelivery } from "./chat-file-delivery.js";
+import { orchestratorChatFilePreparationDelivery } from "./chat-file-delivery.js";
 import {
   PAPERCLIP_RUNNER_PERMISSION_CAPABILITIES,
   resolveOrchestratorRunnerModel,
   normalizeLegacyRunnerProvider,
-  paperclipRunnerFollowsLifecycleDefault,
+  orchestratorRunnerFollowsLifecycleDefault,
 } from "./orchestrator-runner-permissions.js";
 import type {
   AdapterExecutionContext,
@@ -1982,7 +1982,7 @@ export interface OrchestratorTurnContext {
 }
 
 /** True when the structured prompt owns current wake comments. */
-export function paperclipWakeCommentsArePromptOwned(value: unknown): boolean {
+export function orchestratorWakeCommentsArePromptOwned(value: unknown): boolean {
   const context = parseObject(value);
   const turn = parseObject(context.paperclipTurnContext);
   const events = parseObject(turn.events);
@@ -2456,7 +2456,7 @@ function renderOrchestratorWakePromptBody(
             ]
           : []),
         "If the user explicitly asks to keep this current chat task open and wait for their next provider message without scheduling more work, report `yielded` with continuation kind `response_wake`; do not report `done`. Use that wait only after completing this turn's requested response, and never use it to defer unfinished work or for an ordinary completed request. Paperclip independently verifies the current chat binding before preserving the task.",
-        `File-delivery contract: ${paperclipChatFilePreparationDelivery(normalized.externalChatProvider).guidance}`,
+        `File-delivery contract: ${orchestratorChatFilePreparationDelivery(normalized.externalChatProvider).guidance}`,
         "When the request genuinely requires files, investigation, external access, or mutations, use the appropriate tools and complete every required permission, approval, execution-policy, containment, budget, pause/cancel, and company-boundary check. This response shortcut grants no new authority.",
         "Keep the final response concise and provider-facing. Do not narrate Paperclip workflow, checkout, status, or completion bookkeeping. Keep wait and review dispositions in the semantic control fields rather than appending status boilerplate to the answer. Mention task state only when the user asks about it or must act on a real blocker.",
         "",
@@ -2520,7 +2520,7 @@ function renderOrchestratorWakePromptBody(
       : [];
   const lines = resumedSession
     ? [
-        "## Paperclip Resume Delta",
+        "## Orchestrator Resume Delta",
         "",
         "You are resuming an existing Orchestrator session.",
         "This heartbeat is scoped to the issue below. Do not switch to another issue until you have handled this wake.",
@@ -2536,7 +2536,7 @@ function renderOrchestratorWakePromptBody(
         ...wakeSummaryLines,
       ]
     : [
-        "## Paperclip Wake Payload",
+        "## Orchestrator Wake Payload",
         "",
         "Use this wake to continue the task, applying new user direction and preserving its approval gates.",
         "This heartbeat is scoped to the issue below. Do not switch to another issue until you have handled this wake.",
@@ -4369,7 +4369,7 @@ export function normalizeOrchestratorRunnerAdapterConfig(
   }
   // No stored lifecycle means the product default for these providers; never
   // write the old per_turn default back on a configuration write.
-  if (next.lifecycleMode === undefined && !paperclipRunnerFollowsLifecycleDefault(next)) next.lifecycleMode = "per_turn";
+  if (next.lifecycleMode === undefined && !orchestratorRunnerFollowsLifecycleDefault(next)) next.lifecycleMode = "per_turn";
   return normalizeOrchestratorOperationalSkillPreference(adapterType, next);
 }
 

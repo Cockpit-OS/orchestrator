@@ -4,7 +4,7 @@
 
 Local runner proves one native local session. It uses no Orchestrator service, database,
 network provider, or model. The TypeScript mock core, Rust runner, and Rust fake
-harness are all inside `packages/paperclip-runner/`.
+harness are all inside `packages/orchestrator-runner/`.
 
 ## Processes and transports
 

@@ -268,7 +268,7 @@ describe("gemini_local ACP lane", () => {
   });
 
   it("keeps ACP selected and reports unavailable prerequisites for default and explicit engines", async () => {
-    const root = await makeTempRoot("paperclip-gemini-acp-default-");
+    const root = await makeTempRoot("orchestrator-gemini-acp-default-");
     const commandPath = path.join(root, "bin", "gemini");
     await fs.mkdir(path.dirname(commandPath), { recursive: true });
     await fs.writeFile(commandPath, "#!/usr/bin/env sh\n", "utf8");
@@ -388,7 +388,7 @@ describe("gemini_local ACP lane", () => {
   });
 
   it("executes Gemini through the shared ACP runtime", async () => {
-    const root = await fs.realpath(await makeTempRoot("paperclip-gemini-acp-run-"));
+    const root = await fs.realpath(await makeTempRoot("orchestrator-gemini-acp-run-"));
     process.env.HOME = path.join(root, "home");
     const runtime = new FakeRuntime({});
     const metas: AdapterInvocationMeta[] = [];
@@ -435,7 +435,7 @@ describe("gemini_local ACP lane", () => {
   });
 
   it("creates the ACP session on the in-sandbox workspace cwd for runner-backed remote runs", async () => {
-    const root = await makeTempRoot("paperclip-gemini-acp-remote-cwd-");
+    const root = await makeTempRoot("orchestrator-gemini-acp-remote-cwd-");
     process.env.HOME = path.join(root, "home");
     const localCwd = path.join(root, "worktree");
     const remoteCwd = path.join(root, "remote-workspace");
@@ -485,7 +485,7 @@ describe("gemini_local ACP lane", () => {
   });
 
   it("seeds the managed Gemini home into the sandbox, repoints HOME, and keeps the key file-only", async () => {
-    const root = await makeTempRoot("paperclip-gemini-acp-home-seed-");
+    const root = await makeTempRoot("orchestrator-gemini-acp-home-seed-");
     const localCwd = path.join(root, "worktree");
     const remoteCwd = path.join(root, "remote-workspace");
     const hostHome = path.join(root, "home");
@@ -569,7 +569,7 @@ describe("gemini_local ACP lane", () => {
   });
 
   it("test_gemini_acp_seam_registers_workspace_sync_back", async () => {
-    const root = await makeTempRoot("paperclip-gemini-acp-syncback-");
+    const root = await makeTempRoot("orchestrator-gemini-acp-syncback-");
     const localCwd = path.join(root, "worktree");
     const remoteCwd = path.join(root, "remote-workspace");
     await fs.mkdir(localCwd, { recursive: true });
@@ -638,7 +638,7 @@ describe("gemini_local ACP lane", () => {
     // Clear the shared, hoisted mock first: earlier tests in this file also
     // call through it, and a leftover call could hide a real wiring bug.
     mockCreateWorkspaceRestoreTeardown.mockClear();
-    const root = await makeTempRoot("paperclip-gemini-acp-teardown-wiring-");
+    const root = await makeTempRoot("orchestrator-gemini-acp-teardown-wiring-");
     const localCwd = path.join(root, "worktree");
     const remoteCwd = path.join(root, "remote-workspace");
     await fs.mkdir(localCwd, { recursive: true });
@@ -681,7 +681,7 @@ describe("gemini_local ACP lane", () => {
   });
 
   it("does not persist an api-key auth selector from a host-only credential", async () => {
-    const root = await makeTempRoot("paperclip-gemini-acp-hostkey-");
+    const root = await makeTempRoot("orchestrator-gemini-acp-hostkey-");
     const localCwd = path.join(root, "worktree");
     const remoteCwd = path.join(root, "remote-workspace");
     const hostHome = path.join(root, "home");
@@ -767,7 +767,7 @@ describe("gemini_local ACP lane", () => {
   });
 
   it("reports Gemini ACP environment readiness", async () => {
-    const root = await makeTempRoot("paperclip-gemini-acp-env-");
+    const root = await makeTempRoot("orchestrator-gemini-acp-env-");
     const bin = path.join(root, "bin");
     await fs.mkdir(bin, { recursive: true });
     await fs.writeFile(path.join(bin, "gemini"), "#!/usr/bin/env sh\n", "utf8");

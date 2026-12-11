@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export function mapFixture(t) {
-  const root = mkdtempSync(path.join(os.tmpdir(), "paperclip-map-test-"));
+  const root = mkdtempSync(path.join(os.tmpdir(), "orchestrator-map-test-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   function write(file, content) {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });

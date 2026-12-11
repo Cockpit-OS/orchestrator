@@ -71,11 +71,11 @@ export function resolveInstallStorePaths(options: {
   paperclipHome?: string;
   homeDir?: string;
 } = {}): InstallStorePaths {
-  const paperclipHome = path.resolve(options.paperclipHome ?? resolveOrchestratorHomeDir());
-  const homeDir = path.resolve(options.homeDir ?? process.env.HOME ?? path.dirname(paperclipHome));
-  const cliRoot = path.join(paperclipHome, "cli");
+  const orchestratorHome = path.resolve(options.paperclipHome ?? resolveOrchestratorHomeDir());
+  const homeDir = path.resolve(options.homeDir ?? process.env.HOME ?? path.dirname(orchestratorHome));
+  const cliRoot = path.join(orchestratorHome, "cli");
   return {
-    paperclipHome,
+    paperclipHome: orchestratorHome,
     cliRoot,
     installsRoot: path.join(cliRoot, "installs"),
     manifestPath: path.join(cliRoot, "install.json"),

@@ -1781,7 +1781,7 @@ async function telegramWebhookUpdateId(
  * deliberately bypassed while subscriptions and all other adapter state stay
  * durable.
  */
-function paperclipAuthoritativeIngressState(
+function orchestratorAuthoritativeIngressState(
   state: StateAdapter,
   recordFailure: (error: unknown) => void,
 ): StateAdapter {
@@ -2188,7 +2188,7 @@ export class ChatSdkEndpointRuntime {
       persistence: options.persistence,
       maxValueBytes: options.maxStateValueBytes,
     });
-    const state = paperclipAuthoritativeIngressState(durableState, (error) => {
+    const state = orchestratorAuthoritativeIngressState(durableState, (error) => {
       const attempt = this.webhookIngress.getStore();
       if (attempt && attempt.callbackError === undefined) {
         attempt.callbackError = error;

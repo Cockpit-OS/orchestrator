@@ -35,7 +35,7 @@ export function runBoundIssueReference(run: Pick<HeartbeatRunRow, "nativeIssueId
   const context = run.contextSnapshot && typeof run.contextSnapshot === "object"
     ? (run.contextSnapshot as Record<string, unknown>)
     : null;
-  const paperclipIssue = context?.paperclipIssue && typeof context.paperclipIssue === "object"
+  const orchestratorIssue = context?.paperclipIssue && typeof context.paperclipIssue === "object"
     ? (context.paperclipIssue as Record<string, unknown>)
     : null;
   return (
@@ -43,7 +43,7 @@ export function runBoundIssueReference(run: Pick<HeartbeatRunRow, "nativeIssueId
     run.issueId ??
     readNonEmptyString(context?.issueId) ??
     readNonEmptyString(context?.taskId) ??
-    readNonEmptyString(paperclipIssue?.id) ??
+    readNonEmptyString(orchestratorIssue?.id) ??
     readNonEmptyString(context?.taskKey)
   );
 }

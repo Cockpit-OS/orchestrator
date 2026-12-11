@@ -34,7 +34,7 @@ Do this for every public package that Orchestrator publishes.
 At minimum that includes:
 
 - `paperclipai`
-- `@paperclipai/server`
+- `@cockpit-orchestrator/server`
 - `@paperclipai/ui`
 - public packages under `packages/`
 

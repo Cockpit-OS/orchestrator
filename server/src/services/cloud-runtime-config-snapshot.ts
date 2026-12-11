@@ -3,7 +3,7 @@ import {
   databaseBackupConfigSchema,
   llmConfigSchema,
   loggingConfigSchema,
-  paperclipConfigSchema,
+  orchestratorConfigSchema,
   secretsConfigSchema,
   secretsLocalEncryptedConfigSchema,
   serverConfigSchema,
@@ -50,7 +50,7 @@ export function parseStoredCloudRuntimeConfig(value: unknown): StoredCloudRuntim
   if (!parsed.success || Buffer.byteLength(JSON.stringify(parsed.data), "utf8") > 65_536) {
     throw new Error("Persisted Cloud runtime configuration is invalid");
   }
-  const full = parsed.data.config === null ? { success: true } : paperclipConfigSchema.safeParse(toOrchestratorConfig(parsed.data.config));
+  const full = parsed.data.config === null ? { success: true } : orchestratorConfigSchema.safeParse(toOrchestratorConfig(parsed.data.config));
   if (!full.success) throw new Error("Persisted Cloud runtime configuration is invalid");
   return parsed.data;
 }

@@ -164,14 +164,14 @@ describe("sandbox run site", () => {
   it("test_sandbox_site_preserves_bridge_overlap_and_callback_sequencing", async () => {
     const events: string[] = [];
     let releasePaperclip!: () => void;
-    const paperclipGate = new Promise<void>((resolve) => {
+    const orchestratorGate = new Promise<void>((resolve) => {
       releasePaperclip = resolve;
     });
     let processLaunchEnv: Record<string, string> | null = null;
     const { site } = makeSite({
       startPaperclipBridge: async () => {
         events.push("paperclip:start");
-        await paperclipGate;
+        await orchestratorGate;
         events.push("paperclip:env-ready");
         return { env: { PAPERCLIP_API_KEY: "run-token" }, stop: async () => {} } as never;
       },

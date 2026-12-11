@@ -1396,8 +1396,8 @@ without a test-name filter before handoff.
 Targeted type checks:
 
 ```sh
-pnpm --filter @paperclipai/shared typecheck
-pnpm --filter @paperclipai/server typecheck
+pnpm --filter @cockpit-orchestrator/shared typecheck
+pnpm --filter @cockpit-orchestrator/server typecheck
 pnpm --filter @paperclipai/ui typecheck
 ```
 

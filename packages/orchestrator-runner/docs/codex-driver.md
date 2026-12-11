@@ -4,7 +4,7 @@
 
 Codex implements a direct Codex app-server v2 driver behind the package's
 existing `HarnessDriver` contract. The driver, mock core, example CLI, tests,
-and evidence stay inside `packages/paperclip-runner/`. They do not import or
+and evidence stay inside `packages/orchestrator-runner/`. They do not import or
 change Orchestrator server, UI, database, or production control-plane behavior.
 
 The app-server process is local to the execution environment and uses newline

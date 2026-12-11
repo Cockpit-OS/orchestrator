@@ -19,7 +19,7 @@ async function createSkillDir(root: string, name: string) {
 }
 
 describe("cursor local skill sync", () => {
-  const paperclipKey = "paperclipai/paperclip/paperclip";
+  const orchestratorKey = "paperclipai/paperclip/paperclip";
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -28,7 +28,7 @@ describe("cursor local skill sync", () => {
   });
 
   it("defaults and installs the operational Orchestrator skill in the Cursor skills home", async () => {
-    const home = await makeTempDir("paperclip-cursor-skill-sync-");
+    const home = await makeTempDir("orchestrator-cursor-skill-sync-");
     cleanupDirs.add(home);
 
     const ctx = {
@@ -44,16 +44,16 @@ describe("cursor local skill sync", () => {
 
     const before = await listCursorSkills(ctx);
     expect(before.mode).toBe("persistent");
-    expect(before.desiredSkills).toContain(paperclipKey);
-    expect(before.entries.find((entry) => entry.key === paperclipKey)?.state).toBe("missing");
+    expect(before.desiredSkills).toContain(orchestratorKey);
+    expect(before.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("missing");
 
-    const after = await syncCursorSkills(ctx, [paperclipKey]);
-    expect(after.entries.find((entry) => entry.key === paperclipKey)?.state).toBe("installed");
+    const after = await syncCursorSkills(ctx, [orchestratorKey]);
+    expect(after.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("installed");
     expect((await fs.lstat(path.join(home, ".cursor", "skills", "paperclip"))).isSymbolicLink()).toBe(true);
   });
 
   it("keeps the operational skill installed after an explicit empty replacement", async () => {
-    const home = await makeTempDir("paperclip-cursor-required-skill-");
+    const home = await makeTempDir("orchestrator-cursor-required-skill-");
     cleanupDirs.add(home);
 
     const snapshot = await syncCursorSkills({
@@ -66,18 +66,18 @@ describe("cursor local skill sync", () => {
       },
     }, []);
 
-    expect(snapshot.desiredSkills).toEqual([paperclipKey, "paperclipai/paperclip/complain", "paperclipai/paperclip/suggestion-box"]);
-    expect(snapshot.entries.find((entry) => entry.key === paperclipKey)?.state).toBe("installed");
+    expect(snapshot.desiredSkills).toEqual([orchestratorKey, "paperclipai/paperclip/complain", "paperclipai/paperclip/suggestion-box"]);
+    expect(snapshot.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("installed");
     expect((await fs.lstat(path.join(home, ".cursor", "skills", "paperclip"))).isSymbolicLink()).toBe(true);
   });
 
   it("recognizes company-library runtime skills supplied outside the bundled Paperclip directory", async () => {
-    const home = await makeTempDir("paperclip-cursor-runtime-skills-home-");
-    const runtimeSkills = await makeTempDir("paperclip-cursor-runtime-skills-src-");
+    const home = await makeTempDir("orchestrator-cursor-runtime-skills-home-");
+    const runtimeSkills = await makeTempDir("orchestrator-cursor-runtime-skills-src-");
     cleanupDirs.add(home);
     cleanupDirs.add(runtimeSkills);
 
-    const paperclipDir = await createSkillDir(runtimeSkills, "paperclip");
+    const orchestratorDir = await createSkillDir(runtimeSkills, "paperclip");
     const asciiHeartDir = await createSkillDir(runtimeSkills, "ascii-heart");
 
     const ctx = {
@@ -92,7 +92,7 @@ describe("cursor local skill sync", () => {
           {
             key: "paperclip",
             runtimeName: "paperclip",
-            source: paperclipDir,
+            source: orchestratorDir,
           },
           {
             key: "ascii-heart",

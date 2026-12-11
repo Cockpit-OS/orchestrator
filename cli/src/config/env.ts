@@ -33,7 +33,7 @@ function emptyEnvFileContents() {
   ].join("\n");
 }
 
-function paperclipOwnedEntries(entries: Record<string, string>): Record<string, string> {
+function orchestratorOwnedEntries(entries: Record<string, string>): Record<string, string> {
   return Object.fromEntries(
     Object.entries(entries).filter(
       ([key, value]) => PAPERCLIP_OWNED_ENV_KEY_PATTERN.test(key) && value.trim().length > 0,
@@ -124,7 +124,7 @@ export function readOrchestratorEnvEntries(filePath = resolveEnvFilePath()): Rec
 
 export function writeOrchestratorEnvEntries(entries: Record<string, string>, filePath = resolveEnvFilePath()): void {
   const previousContents = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
-  const nextContents = updateEnvFileContents(previousContents ?? emptyEnvFileContents(), paperclipOwnedEntries(entries), {
+  const nextContents = updateEnvFileContents(previousContents ?? emptyEnvFileContents(), orchestratorOwnedEntries(entries), {
     valueEncoding: "minimal",
   });
   writeEnvFileAtomicallyIfChanged(filePath, previousContents, nextContents);
@@ -135,7 +135,7 @@ export function mergeOrchestratorEnvEntries(
   filePath = resolveEnvFilePath(),
 ): Record<string, string> {
   const current = readOrchestratorEnvEntries(filePath);
-  const managedEntries = paperclipOwnedEntries(entries);
+  const managedEntries = orchestratorOwnedEntries(entries);
   const next = {
     ...current,
     ...managedEntries,

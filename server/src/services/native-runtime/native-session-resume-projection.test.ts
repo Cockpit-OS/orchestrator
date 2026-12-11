@@ -19,8 +19,8 @@ const supported = Boolean(externalUrl) || (await getEmbeddedPostgresTestSupport(
   const input = { companyId, agentId, issueId, normalizedSessionId, currentRunId, beforeCreatedAt: at(30) };
   const checkpoint = { sessionId: "provider-session", identity: { runId: "prior" }, complete: [false, 0, "", null] };
   const nativeExecutionInput = { binding: { issueId }, task: { prompt: "Complete native input", description: "Description" }, runtimeContext: { nested: [1, 2] } };
-  const paperclipWake = { externalChatProvider: "slack", githubReviewConfigurations: [{ key: "configuration", nested: { retained: true } }], other: ["preserved"] };
-  const paperclipIssue = { id: issueId, title: "Saved canonical title", description: "Saved canonical description" };
+  const orchestratorWake = { externalChatProvider: "slack", githubReviewConfigurations: [{ key: "configuration", nested: { retained: true } }], other: ["preserved"] };
+  const orchestratorIssue = { id: issueId, title: "Saved canonical title", description: "Saved canonical description" };
   const profile = { nativeExecutionInput, sessionCheckpoint: checkpoint, nativeToolContractFingerprint: "fingerprint", unrelated: "Omit" };
   const run = (second: number, overrides: Partial<typeof heartbeatRuns.$inferInsert> = {}) => ({
     id: randomUUID(), companyId, agentId, nativeIssueId: issueId, nativeSessionId: normalizedSessionId,
@@ -29,7 +29,7 @@ const supported = Boolean(externalUrl) || (await getEmbeddedPostgresTestSupport(
   const select = () => findNativeSessionResumeRun(db, input);
   const source = () => run(0, { runnerInstanceId: randomUUID(), processPid: 17, processGroupId: 19, processStartedAt: at(0),
     errorCode: "native_session_interrupted",
-    runnerProfileJson: profile, contextSnapshot: { paperclipWake, paperclipIssue: { ...paperclipIssue, unrelated: "Omit" }, prompt: "Omit" } });
+    runnerProfileJson: profile, contextSnapshot: { paperclipWake: orchestratorWake, paperclipIssue: { ...orchestratorIssue, unrelated: "Omit" }, prompt: "Omit" } });
   const writeProfile = (id: string, value: unknown) => db.execute(sql`update ${heartbeatRuns}
     set runner_profile_json = ${JSON.stringify(value)}::jsonb where ${heartbeatRuns.id} = ${id}`);
 
@@ -61,7 +61,7 @@ const supported = Boolean(externalUrl) || (await getEmbeddedPostgresTestSupport(
     await db.insert(heartbeatRuns).values([saved, run(1), run(2)]);
     const result = await select();
     expect(result).toEqual({ ...saved, runnerProfileJson: { nativeExecutionInput, sessionCheckpoint: checkpoint, nativeToolContractFingerprint: "fingerprint", nativeControllerRecovery: null },
-      contextSnapshot: { paperclipWake, paperclipIssue } });
+      contextSnapshot: { paperclipWake: orchestratorWake, paperclipIssue: orchestratorIssue } });
     const stored = await db.select({ profile: heartbeatRuns.runnerProfileJson, context: heartbeatRuns.contextSnapshot }).from(heartbeatRuns).where(eq(heartbeatRuns.id, saved.id));
     expect(stored[0].profile).toEqual(profile);
     expect(stored[0].context).toEqual(saved.contextSnapshot);

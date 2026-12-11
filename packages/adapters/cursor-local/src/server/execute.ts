@@ -101,13 +101,13 @@ function normalizeMode(rawMode: string): "plan" | "ask" | null {
 }
 
 function renderOrchestratorEnvNote(env: Record<string, string>): string {
-  const paperclipKeys = Object.keys(env)
+  const orchestratorKeys = Object.keys(env)
     .filter((key) => key.startsWith("PAPERCLIP_"))
     .sort();
-  if (paperclipKeys.length === 0) return "";
+  if (orchestratorKeys.length === 0) return "";
   return [
     "Orchestrator runtime note:",
-    `The following PAPERCLIP_* environment variables are available in this run: ${paperclipKeys.join(", ")}`,
+    `The following PAPERCLIP_* environment variables are available in this run: ${orchestratorKeys.join(", ")}`,
     "Do not assume these variables are missing without checking your shell environment.",
     "",
     "",
@@ -570,14 +570,14 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       ? ""
       : renderTemplate(promptTemplate, templateData);
     const sessionHandoffNote = asString(context.paperclipSessionHandoffMarkdown, "").trim();
-    const paperclipEnvNote = renderOrchestratorEnvNote(env);
+    const orchestratorEnvNote = renderOrchestratorEnvNote(env);
     const basePrompt = joinPromptSections([
       instructionsPrefix,
       renderedBootstrapPrompt,
       wakePrompt,
       taskContextNote,
       sessionHandoffNote,
-      paperclipEnvNote,
+      orchestratorEnvNote,
       renderedPrompt,
     ]);
     return {
@@ -589,7 +589,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
         wakePromptChars: wakePrompt.length,
         taskContextChars: taskContextNote.length,
         sessionHandoffChars: sessionHandoffNote.length,
-        runtimeNoteChars: paperclipEnvNote.length,
+        runtimeNoteChars: orchestratorEnvNote.length,
         heartbeatPromptChars: renderedPrompt.length,
       },
     };

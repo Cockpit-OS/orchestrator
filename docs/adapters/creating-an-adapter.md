@@ -74,7 +74,7 @@ export { createServerAdapter } from "./server/index.js";
 
 Key responsibilities:
 
-1. Read config using safe helpers (`asString`, `asNumber`, etc.) from `@paperclipai/adapter-utils/server-utils`
+1. Read config using safe helpers (`asString`, `asNumber`, etc.) from `@cockpit-orchestrator/adapter-utils/server-utils`
 2. Build environment with `buildOrchestratorEnv(agent)` plus context vars
 3. Resolve session state from `runtime.sessionParams`
 4. Render prompt with `renderTemplate(template, data)`
@@ -86,11 +86,11 @@ Key responsibilities:
 
 | Helper | Source | Purpose |
 |--------|--------|---------|
-| `runChildProcess(cmd, opts)` | `@paperclipai/adapter-utils/server-utils` | Spawn with timeout, grace, streaming |
-| `buildOrchestratorEnv(agent)` | `@paperclipai/adapter-utils/server-utils` | Inject `PAPERCLIP_*` env vars |
-| `renderTemplate(tpl, data)` | `@paperclipai/adapter-utils/server-utils` | `{{variable}}` substitution |
-| `asString(v)` | `@paperclipai/adapter-utils` | Safe config value extraction |
-| `asNumber(v)` | `@paperclipai/adapter-utils` | Safe number extraction |
+| `runChildProcess(cmd, opts)` | `@cockpit-orchestrator/adapter-utils/server-utils` | Spawn with timeout, grace, streaming |
+| `buildOrchestratorEnv(agent)` | `@cockpit-orchestrator/adapter-utils/server-utils` | Inject `PAPERCLIP_*` env vars |
+| `renderTemplate(tpl, data)` | `@cockpit-orchestrator/adapter-utils/server-utils` | `{{variable}}` substitution |
+| `asString(v)` | `@cockpit-orchestrator/adapter-utils` | Safe config value extraction |
+| `asNumber(v)` | `@cockpit-orchestrator/adapter-utils` | Safe number extraction |
 
 ### AdapterExecutionContext
 

@@ -119,11 +119,11 @@ export async function assertKimiContextObserverConfig(env: NodeJS.ProcessEnv) {
 }
 export async function createKimiContextCheckpointObserver(p: KimiContextPublication) {
   const configPath = await assertKimiContextObserverConfig(process.env);
-  const [{ createDb }, { paperclipConfigSchema }, { loadNativeRunnerCheckpoint }, { createRequire }] = await Promise.all([
+  const [{ createDb }, { orchestratorConfigSchema }, { loadNativeRunnerCheckpoint }, { createRequire }] = await Promise.all([
     import("../../packages/db/src/index.js"), import("../../packages/shared/src/config-schema.js"), import("../../server/src/services/native-runtime/native-runner-checkpoint.js"), import("node:module"),
   ]);
   const { sql } = createRequire(new URL("../../packages/db/package.json", import.meta.url))("drizzle-orm");
-  const config = paperclipConfigSchema.parse(JSON.parse(await readFile(configPath, "utf8")));
+  const config = orchestratorConfigSchema.parse(JSON.parse(await readFile(configPath, "utf8")));
   const url = config.database.mode === "postgres" ? config.database.connectionString : `postgres://paperclip:paperclip@127.0.0.1:${config.database.embeddedPostgresPort}/paperclip`;
   demand(url); const db = createDb(url!, { maxConnections: 1, connectTimeoutSeconds: 5 }); let closed = false;
   return {

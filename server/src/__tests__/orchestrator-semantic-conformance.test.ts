@@ -15,12 +15,12 @@ import {
   OrchestratorProductionSemanticConformanceAdapter,
   seedOrchestratorSemanticConformance,
   type OrchestratorSemanticConformanceIds,
-} from "./helpers/paperclip-semantic-conformance.js";
+} from "./helpers/orchestrator-semantic-conformance.js";
 
 vi.hoisted(() => {
-  process.env.PAPERCLIP_HOME = "/tmp/paperclip-semantic-conformance-home";
+  process.env.PAPERCLIP_HOME = "/tmp/orchestrator-semantic-conformance-home";
   process.env.PAPERCLIP_INSTANCE_ID = "semantic-conformance";
-  process.env.PAPERCLIP_LOG_DIR = "/tmp/paperclip-semantic-conformance-home/logs";
+  process.env.PAPERCLIP_LOG_DIR = "/tmp/orchestrator-semantic-conformance-home/logs";
   process.env.PAPERCLIP_IN_WORKTREE = "false";
 });
 

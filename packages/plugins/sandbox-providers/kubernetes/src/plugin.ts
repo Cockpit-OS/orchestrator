@@ -49,7 +49,7 @@ import {
   deriveCompanySlug,
   deriveNamespaceName,
   newRunUlidDns,
-  paperclipLabels,
+  orchestratorLabels,
 } from "./utils.js";
 
 // The namespace paperclip-server itself runs in. Used when building
@@ -352,7 +352,7 @@ const plugin = definePlugin({
 
     // TODO: use params.runId as stand-in for agentId in labels; future
     // versions will have a dedicated agentId on AcquireLeaseParams.
-    const labels = paperclipLabels({
+    const labels = orchestratorLabels({
       runId: params.runId,
       agentId: params.runId,
       companyId: params.companyId,

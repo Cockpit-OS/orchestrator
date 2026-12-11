@@ -831,17 +831,17 @@ describeEmbeddedPostgres("companySkillService.list", () => {
 
     const initialList = await svc.list(companyId);
     await svc.list(companyId);
-    const paperclipSkill = initialList.find((skill) => skill.key === "paperclipai/paperclip/paperclip");
-    expect(paperclipSkill).toBeDefined();
-    if (!paperclipSkill) throw new Error("Expected bundled Paperclip skill");
+    const orchestratorSkill = initialList.find((skill) => skill.key === "paperclipai/paperclip/paperclip");
+    expect(orchestratorSkill).toBeDefined();
+    if (!orchestratorSkill) throw new Error("Expected bundled Paperclip skill");
 
-    const versions = await svc.listVersions(companyId, paperclipSkill.id);
+    const versions = await svc.listVersions(companyId, orchestratorSkill.id);
     expect(versions.flatMap(version => version.releaseId ? [version.releaseId] : []).sort()).toEqual(["v0", "v7-roster"]);
     expect(versions).toHaveLength(3);
     const storedSkill = await db
       .select({ currentVersionId: companySkills.currentVersionId })
       .from(companySkills)
-      .where(eq(companySkills.id, paperclipSkill.id))
+      .where(eq(companySkills.id, orchestratorSkill.id))
       .then((rows) => rows[0]);
     expect(versions.some(version => version.id === storedSkill?.currentVersionId)).toBe(true);
 
@@ -851,7 +851,7 @@ describeEmbeddedPostgres("companySkillService.list", () => {
       releasedAt: new Date("2026-07-21T00:00:00.000Z"),
     });
     if (!champion) throw new Error("Expected seeded v7-roster release");
-    const championVersion = (await svc.getVersion(companyId, paperclipSkill.id, champion.id))!;
+    const championVersion = (await svc.getVersion(companyId, orchestratorSkill.id, champion.id))!;
     const championHashes = Object.fromEntries(championVersion.fileInventory.map((entry) => [
       entry.path,
       createHash("sha256").update(entry.content).digest("hex"),
@@ -864,9 +864,9 @@ describeEmbeddedPostgres("companySkillService.list", () => {
     expect(championHashes).not.toHaveProperty("EDITS.md");
 
     const runtimeEntries = await svc.listRuntimeSkillEntries(companyId, {
-      versionSelections: new Map([[paperclipSkill.key, champion.id]]),
+      versionSelections: new Map([[orchestratorSkill.key, champion.id]]),
     });
-    const materialized = runtimeEntries.find((entry) => entry.key === paperclipSkill.key);
+    const materialized = runtimeEntries.find((entry) => entry.key === orchestratorSkill.key);
     expect(materialized).toMatchObject({ versionId: champion.id, sourceStatus: "available" });
     if (!materialized) throw new Error("Expected materialized release entry");
     const materializedHashes: Record<string, string> = {};

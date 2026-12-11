@@ -3177,7 +3177,7 @@
     },
     {
       "id": "rf-api-review-changes-01",
-      "title": "Reviewer requests changes with a non-done status and lets Paperclip reassign",
+      "title": "Reviewer requests changes with a non-done status and lets Orchestrator reassign",
       "fixture": "exec-participant",
       "operations": [
         "append_audit_record",

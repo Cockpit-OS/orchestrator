@@ -12,7 +12,7 @@ T-oracle.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @paperclipai/paperclip-runner run build:runner-binaries   # native runner (debug)
+pnpm --filter @cockpit-orchestrator/orchestrator-runner run build:runner-binaries   # native runner (debug)
 set -a; source ~/.secrets; set +a                                   # provider keys, process env only
 node cli/node_modules/tsx/dist/cli.mjs tests/restart-chaos/main.ts --env local \
   --adapters codex,claude,opencode --concurrency 4 --tasks 8 --faults K1,K2,K4 --seed 42
@@ -309,7 +309,7 @@ re-arms the task's own triggered faults instead of using their offsets.
 - Faults are serialized; each one hits every task running at that moment.
 - A `todo` or `in_progress` task with no live run and no named wait is not a rest. The observer keeps watching it until it resumes or passes the R5 stall limit.
 - R5 also fails a run that stays `running` with no live evidence (no new run event, `lastUsefulActionAt` or `execution.lastConfirmedActivityAt`, and no start) for more than 3 minutes after the server is ready. A `running` status alone is not proof of life. A quiet run is still live while a tool it started has not ended (for example a 4-minute `bench.sh`) or while its recorded local runner process still runs with the same PID and start time.
-- The wave fingerprints the checkout and `packages/paperclip-runner/dist` at start and after every fault. A build, install or branch switch during a wave would make later restarts run different code, so it fails the wave as a harness error (`worktree_changed_mid_wave`). The baseline is taken after the harness's own setup (preflight rebuilds provider entrypoints) and covers the tracked diff, untracked file contents, the runner `dist` and the runnerd binary. Build before the wave, never during it.
+- The wave fingerprints the checkout and `packages/orchestrator-runner/dist` at start and after every fault. A build, install or branch switch during a wave would make later restarts run different code, so it fails the wave as a harness error (`worktree_changed_mid_wave`). The baseline is taken after the harness's own setup (preflight rebuilds provider entrypoints) and covers the tracked diff, untracked file contents, the runner `dist` and the runnerd binary. Build before the wave, never during it.
 - `faults.json` and `task-faults.json` (each task's launch time and the faults that crossed it) are written after every fault, so `--replay` of a task in an interrupted or wedged wave, or a storm task, re-fires the faults that crossed it at the same offsets.
 - A fault that fails to complete fails the wave as a harness error (exit 2), even when recovery brings the server back.
 
@@ -410,7 +410,7 @@ and grades only (no server logs).
    it, the ownable kind ids it affects and the invariants at risk.
 2. Call `crashPoint("<name>")` at the gap: after the first durable write (or
    outside effect) returns and before the next one starts. Server code imports
-   `crashPoint` from `@paperclipai/shared/crash-points`. Controller code in
+   `crashPoint` from `@cockpit-orchestrator/shared/crash-points`. Controller code in
    `packages/paperclip-runner` uses `src/crash-point.ts` (add the name to its
    union too). Do not put a point inside a transaction; the gap is between
    commits.

@@ -1388,14 +1388,14 @@ export const askUserQuestionsQuestionSchema = z.object({
   options: z.array(askUserQuestionsQuestionOptionSchema).min(1).max(129),
 });
 
-const paperclipQuestionOptionSchema = z.object({
+const orchestratorQuestionOptionSchema = z.object({
   id: maxStringLength(z.string().min(1), 160),
   label: maxStringLength(z.string().min(1), 1000),
   description: maxStringLength(z.string(), 4000).optional(),
   recommended: z.boolean().optional(),
 });
 
-const paperclipQuestionSchema = z
+const orchestratorQuestionSchema = z
   .object({
     id: maxStringLength(z.string().min(1), 160),
     header: maxStringLength(z.string(), 1000).optional(),
@@ -1404,7 +1404,7 @@ const paperclipQuestionSchema = z
     required: z.boolean(),
     answerMode: z.enum(["single_select", "multi_select", "text"]),
     initialText: z.string().refine(value => value.length <= 200000 && Array.from(value).length <= 100000, "initial text exceeds 100000 Unicode code points").optional(),
-    options: z.array(paperclipQuestionOptionSchema).max(128).optional(),
+    options: z.array(orchestratorQuestionOptionSchema).max(128).optional(),
     customAnswer: z
       .object({
         enabled: z.literal(true),
@@ -1498,13 +1498,13 @@ const paperclipQuestionSchema = z
     }
   });
 
-export const paperclipQuestionSetPayloadSchema = z
+export const orchestratorQuestionSetPayloadSchema = z
   .object({
     schema: z.literal("paperclip.question_set.v1"),
     title: maxStringLength(z.string(), 1000).optional(),
     description: maxStringLength(z.string(), 100_000).optional(),
     submitLabel: maxStringLength(z.string(), 200).optional(),
-    questions: z.array(paperclipQuestionSchema).min(1).max(64),
+    questions: z.array(orchestratorQuestionSchema).min(1).max(64),
   })
   .superRefine((value, ctx) => {
     const questionIds = value.questions.map((question) => question.id);
@@ -1524,7 +1524,7 @@ const askUserQuestionsPayloadFields = {
   supersedeOnUserComment: z.boolean().optional(),
   questions: z.array(askUserQuestionsQuestionSchema).min(1).max(64),
   /** Exact canonical presentation retained for a recovered harness request. */
-  questionSet: paperclipQuestionSetPayloadSchema.optional(),
+  questionSet: orchestratorQuestionSetPayloadSchema.optional(),
   /** Stable correlation for draft handoff from a live runtime request. */
   runtimeRequestId: z.string().trim().min(1).max(255).nullable().optional(),
 };
@@ -2111,7 +2111,7 @@ const createAskUserQuestionsPayloadSchema = z.union([
     ...askUserQuestionsPayloadFields,
     // Do not discard an explicitly supplied conflicting compatibility form.
     questions: z.never().optional(),
-    questionSet: paperclipQuestionSetPayloadSchema,
+    questionSet: orchestratorQuestionSetPayloadSchema,
   }).transform(({ questions: _questions, ...value }): z.input<typeof createLegacyAskUserQuestionsPayloadSchema> => ({
     ...questionSetToAskUserQuestionsPayload(value.questionSet),
     ...value,

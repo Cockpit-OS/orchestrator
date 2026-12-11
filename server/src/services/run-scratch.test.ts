@@ -149,7 +149,7 @@ describe("orphaned run scratch sweep", () => {
     const killedA = await leave(root, "run-done");
     const killedB = await leave(root, "run-done");
     const active = await leave(root, "run-live");
-    const unmarked = await fs.mkdtemp(path.join(root, "paperclip-run-x-nomarker-"));
+    const unmarked = await fs.mkdtemp(path.join(root, "orchestrator-run-x-nomarker-"));
     const foreign = await fs.mkdtemp(path.join(root, "other-"));
 
     const result = await sweepOrphanedRunScratch({

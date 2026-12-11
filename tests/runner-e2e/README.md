@@ -494,7 +494,7 @@ For family selection, ownership, provenance, history, and failure taxonomy,
 see the [Paperclip evaluation guide](../../doc/evals.md). This README is the
 authoritative runbook for Product E2E runner cells; the separate Runner Evals
 protocol guide lives at
-`packages/paperclip-runner/docs/runner-protocol-live-evals.md`.
+`packages/orchestrator-runner/docs/runner-protocol-live-evals.md`.
 
 This is the billable browser acceptance campaign system for Paperclip runner
 profiles. It is deliberately separate from `tests/e2e`: every independently
@@ -839,7 +839,7 @@ runner binaries:
 ```bash
 pnpm install
 pnpm exec playwright install chromium
-pnpm --filter @paperclipai/paperclip-runner run build:runner-binaries
+pnpm --filter @cockpit-orchestrator/orchestrator-runner run build:runner-binaries
 ```
 
 List cells without loading credentials or starting Paperclip:
@@ -3089,7 +3089,7 @@ native binary overrides are removed from the server environment. Qualification
 admission is rejected, so this path requires production admission. Use the
 existing browser/API cases and encrypted company-secret fixture path.
 
-Install the public `@paperclipai/plugin-daytona` package separately for a Daytona
+Install the public `@cockpit-orchestrator/plugin-daytona` package separately for a Daytona
 smoke. Set `PAPERCLIP_RUNNER_E2E_INSTALLED_DAYTONA_PLUGIN` to its absolute installed
 package directory when it has its own dependency root. The fixture checks its
 compiled entries and release version before provisioning. The version must match

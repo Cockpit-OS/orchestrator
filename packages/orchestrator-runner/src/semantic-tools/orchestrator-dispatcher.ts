@@ -3,7 +3,7 @@ import type { ValidateFunction } from "ajv/dist/2020.js";
 
 import {
   PAPERCLIP_SEMANTIC_ACTION_CATALOG,
-  paperclipSemanticAction,
+  orchestratorSemanticAction,
 } from "../catalog/semantic-action-catalog.js";
 import type {
   OrchestratorJsonValue,
@@ -22,8 +22,8 @@ import {
   digestOrchestratorSemanticContent,
   isOrchestratorSemanticStableId,
   normalizeOrchestratorSemanticReferences,
-  paperclipSemanticAuthorizationBoundary,
-  paperclipSemanticOutcome,
+  orchestratorSemanticAuthorizationBoundary,
+  orchestratorSemanticOutcome,
 } from "./receipts.js";
 import {
   inspectOrchestratorSemanticValue,
@@ -95,7 +95,7 @@ export class OrchestratorSemanticDispatcher {
           `duplicate semantic action binding: ${binding.operationId}`,
         );
       }
-      if (paperclipSemanticAction(binding.operationId) === undefined) {
+      if (orchestratorSemanticAction(binding.operationId) === undefined) {
         throw new Error(
           `unknown semantic action binding: ${binding.operationId}`,
         );
@@ -159,7 +159,7 @@ export class OrchestratorSemanticDispatcher {
     if (!validCallIdentity(call)) {
       return this.#identityDenial(call);
     }
-    const descriptor = paperclipSemanticAction(call.operationId);
+    const descriptor = orchestratorSemanticAction(call.operationId);
     const binding = descriptor && this.#bindings.get(descriptor.operationId);
     if (descriptor === undefined || binding === undefined) {
       return this.#denial(call, "operation_absent", null, null);
@@ -445,10 +445,10 @@ export class OrchestratorSemanticDispatcher {
       content: safeValue,
       references,
       redacted: outputSafety.containsProtectedData,
-      outcome: paperclipSemanticOutcome({ ok: true, code }),
+      outcome: orchestratorSemanticOutcome({ ok: true, code }),
       code,
       retryable: false,
-      authorizationBoundary: paperclipSemanticAuthorizationBoundary(code),
+      authorizationBoundary: orchestratorSemanticAuthorizationBoundary(code),
       ...(validRevision(executed.stateRevision)
         ? { currentRevision: executed.stateRevision }
         : {}),
@@ -604,7 +604,7 @@ export class OrchestratorSemanticDispatcher {
       outcome: "duplicate",
       code: stored.code,
       retryable: false,
-      authorizationBoundary: paperclipSemanticAuthorizationBoundary(
+      authorizationBoundary: orchestratorSemanticAuthorizationBoundary(
         stored.code,
       ),
       operationReceiptId: stored.operationReceiptId,
@@ -688,10 +688,10 @@ export class OrchestratorSemanticDispatcher {
       idempotencyKey,
       content: { code },
       redacted,
-      outcome: paperclipSemanticOutcome({ ok: false, code }),
+      outcome: orchestratorSemanticOutcome({ ok: false, code }),
       code,
       retryable: denialRetryable(code),
-      authorizationBoundary: paperclipSemanticAuthorizationBoundary(code),
+      authorizationBoundary: orchestratorSemanticAuthorizationBoundary(code),
     });
     if (descriptor !== null && context !== null) {
       const finalDecision =

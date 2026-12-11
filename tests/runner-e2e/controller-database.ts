@@ -8,10 +8,10 @@ import { pathToFileURL } from "node:url";
 import { createEmbeddedPostgresLogBuffer, ensurePostgresDatabase, loadWithoutEmbeddedPostgresExitHooks,
   prepareEmbeddedPostgresNativeRuntime } from "../../packages/db/src/index.js";
 import { recordControllerDatabaseOwnership } from "./instance-isolation.js";
-import { paperclipConfigSchema } from "../../packages/shared/src/config-schema.js";
+import { orchestratorConfigSchema } from "../../packages/shared/src/config-schema.js";
 
 export async function prepareControllerDatabase(configPath: string, temporaryRoot: string) {
-  const config = paperclipConfigSchema.parse(JSON.parse(await readFile(configPath, "utf8")));
+  const config = orchestratorConfigSchema.parse(JSON.parse(await readFile(configPath, "utf8")));
   if (config.database.mode === "postgres") return { cleanup: async () => {} };
   const directory = path.resolve(config.database.embeddedPostgresDataDir);
   const relative = path.relative(path.resolve(temporaryRoot), directory);

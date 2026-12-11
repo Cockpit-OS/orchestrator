@@ -26,7 +26,7 @@ for the authorized Live console browser surface.
    pull a runtime dep (radix primitives, `cmdk`, `streamdown`, `shiki`,
    `use-stick-to-bottom`, `nanoid`, `zod`) is either rebuilt on native
    platform primitives (`<dialog>`, `<details>`, ARIA patterns) or rejected.
-   Rationale: Live console is a proof under `packages/paperclip-runner/` that
+   Rationale: Live console is a proof under `packages/orchestrator-runner/` that
    SDK will freeze into an SDK — every dependency added here becomes an
    SDK liability decision later.
 4. **Accessibility parity or better.** Where we rebuild a radix-backed

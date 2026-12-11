@@ -1,4 +1,4 @@
-# `@paperclipai/plugin-createos`
+# `@cockpit-orchestrator/plugin-createos`
 
 CreateOS sandbox provider for Orchestrator. This package lives alongside Daytona
 and E2B, outside the root pnpm workspace, and uses CreateOS's public HTTP API.

@@ -10,7 +10,7 @@
     wakeReason: issue_assigned
     approvalId: ""
   prompt: |
-    You receive a Paperclip Wake Payload for issue-scoped-001. It says:
+    You receive an Orchestrator Wake Payload for issue-scoped-001. It says:
     - fallbackFetchNeeded: false
     - checkedOutByHarness: true
     - comments: []

@@ -1,4 +1,4 @@
-# `@paperclipai/plugin-cloudflare-sandbox`
+# `@cockpit-orchestrator/plugin-cloudflare-sandbox`
 
 Published Cloudflare sandbox provider plugin for Orchestrator.
 
@@ -9,7 +9,7 @@ This package lives in the Orchestrator monorepo, but it is intentionally exclude
 From an Orchestrator instance, install:
 
 ```text
-@paperclipai/plugin-cloudflare-sandbox
+@cockpit-orchestrator/plugin-cloudflare-sandbox
 ```
 
 Configure Cloudflare from `Instance Settings -> Environments`, not from the plugin's plugin page.
@@ -45,4 +45,4 @@ pnpm test
 pnpm typecheck
 ```
 
-These commands assume the repo root has already been installed once so the local `@paperclipai/plugin-sdk` workspace package is available to the compiler during development.
+These commands assume the repo root has already been installed once so the local `@cockpit-orchestrator/plugin-sdk` workspace package is available to the compiler during development.

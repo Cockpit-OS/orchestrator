@@ -146,7 +146,7 @@ with `POST /v1/runs/{run_id}/stop`.
 
 ### Compatibility with the old gateway package
 
-`@paperclipai/adapter-hermes-gateway` remains as a deprecated compatibility shim
+`@cockpit-orchestrator/adapter-hermes-gateway` remains as a deprecated compatibility shim
 for one release. It re-exports the gateway entrypoints from
 `@paperclipai/hermes-paperclip-adapter/gateway` and preserves the legacy exports
 for existing plugin installs. New installs and built-in Orchestrator registrations

@@ -3,7 +3,7 @@
 Standalone currently proves the thin adapter boundary as a standalone package demo.
 It does not install or enable the runner in an Orchestrator instance. All active
 implementation, documentation, tutorial, and evidence work remains under
-`packages/paperclip-runner/`.
+`packages/orchestrator-runner/`.
 
 ## Selection and rollback
 
@@ -18,13 +18,13 @@ enabled and the kill switch is disabled. Both paths use the public
 
 ```sh
 # Default legacy path
-pnpm --filter @paperclipai/paperclip-runner trace:standalone
+pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:standalone
 
 # Native standalone path
-pnpm --filter @paperclipai/paperclip-runner trace:standalone -- --feature-flag enabled
+pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:standalone -- --feature-flag enabled
 
 # Kill-switch rollback
-pnpm --filter @paperclipai/paperclip-runner trace:standalone -- --feature-flag enabled --kill-switch enabled
+pnpm --filter @cockpit-orchestrator/orchestrator-runner trace:standalone -- --feature-flag enabled --kill-switch enabled
 ```
 
 ## Standalone page
@@ -32,7 +32,7 @@ pnpm --filter @paperclipai/paperclip-runner trace:standalone -- --feature-flag e
 Run:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner demo:standalone
+pnpm --filter @cockpit-orchestrator/orchestrator-runner demo:standalone
 ```
 
 Then open `http://127.0.0.1:4182/standalone-demo/`. The page exposes mode
@@ -54,4 +54,4 @@ not claimed by this standalone checkpoint. Testing those concerns in a real
 Orchestrator instance remains outside this package and requires a separately
 reviewed integration.
 
-See the [runnable tutorial](tutorials/standalone-thin-paperclip-adapter.md).
+See the [runnable tutorial](tutorials/standalone-thin-orchestrator-adapter.md).

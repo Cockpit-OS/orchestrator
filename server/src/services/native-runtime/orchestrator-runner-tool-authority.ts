@@ -54,7 +54,7 @@ import { connectionIntentService } from "../connection-intents.js";
 import { RUNTIME_CONNECTION_TOOL_DEFINITIONS } from "../connection-tool-definitions.js";
 import { connectionsSearchInputSchema, connectionRequestInputSchema, CONNECTION_INTENT_AGENT_GUIDANCE } from "@cockpit-orchestrator/shared";
 import { createHash, randomUUID } from "node:crypto";
-import { paperclipChatFilePreparationDelivery } from "@cockpit-orchestrator/adapter-utils/chat-file-delivery";
+import { orchestratorChatFilePreparationDelivery } from "@cockpit-orchestrator/adapter-utils/chat-file-delivery";
 import {
   isOrchestratorExternalChatContractTurn,
   normalizeOrchestratorWakePayload,
@@ -3009,7 +3009,7 @@ export class OrchestratorRunnerToolAuthority {
           if (!isFilePreparation) return result;
           return {
             ...record(result),
-            fileDelivery: paperclipChatFilePreparationDelivery(provider),
+            fileDelivery: orchestratorChatFilePreparationDelivery(provider),
           };
         };
         const resultJson = record(context.run.resultJson);

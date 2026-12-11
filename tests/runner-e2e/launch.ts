@@ -509,11 +509,11 @@ async function runAttempt(input: {
   let gateway: Awaited<ReturnType<EvalOperations["start"]>> | undefined;
   const rawCleanupResults: Array<{ cleanup: string; synthetic: boolean; status: string }> = [];
   try {
-    const paperclipHome = path.join(temporaryRoot, "paperclip-home");
+    const orchestratorHome = path.join(temporaryRoot, "paperclip-home");
     const workspace = path.join(temporaryRoot, "workspace");
     const instanceId = `runner-e2e-${randomBytes(8).toString("hex")}`;
     const configPath = path.join(
-      paperclipHome,
+      orchestratorHome,
       "instances",
       instanceId,
       "config.json",
@@ -525,7 +525,7 @@ async function runAttempt(input: {
       });
     }
     await Promise.all([
-      mkdir(paperclipHome, { recursive: true }),
+      mkdir(orchestratorHome, { recursive: true }),
       mkdir(workspace, { recursive: true }),
       mkdir(privateDir, { recursive: true }),
     ]);
@@ -598,7 +598,7 @@ async function runAttempt(input: {
           ),
         ),
       ),
-      PAPERCLIP_HOME: paperclipHome,
+      PAPERCLIP_HOME: orchestratorHome,
       PAPERCLIP_INSTANCE_ID: instanceId,
       PAPERCLIP_CONFIG: configPath,
       PAPERCLIP_AGENT_JWT_SECRET: agentJwtSecret,
@@ -715,7 +715,7 @@ async function runAttempt(input: {
       try {
         const expectedEphemeralCredentials = new Set<string>();
         for (const [label, directory] of [
-          ["Paperclip home", paperclipHome],
+          ["Paperclip home", orchestratorHome],
           ["workspace", workspace],
         ] as const) {
           while (true) {
@@ -724,16 +724,16 @@ async function runAttempt(input: {
             const leak = await findSecretLeakInDirectory(directory, credentials, {
               includeShapes: false,
               sources: credentialSources,
-              ...(label === "Paperclip home" ? { privateCodexRuntimeIdentityRoot: paperclipHome } : {}),
+              ...(label === "Paperclip home" ? { privateCodexRuntimeIdentityRoot: orchestratorHome } : {}),
               ignoreFile: (file) => expectedEphemeralCredentials.has(file),
               allowDisappearedFile: (file) =>
                 label === "Paperclip home" &&
-                isEphemeralPostgresScanFile(paperclipHome, file),
+                isEphemeralPostgresScanFile(orchestratorHome, file),
             });
             if (!leak) break;
             const isManagedCodexRuntimeAuth =
               label === "Paperclip home" &&
-              isEphemeralCodexRuntimeAuthFile(paperclipHome, leak.file);
+              isEphemeralCodexRuntimeAuthFile(orchestratorHome, leak.file);
             if (isManagedCodexRuntimeAuth) {
               const metadata = await lstat(leak.file);
               if (metadata.isFile() && (metadata.mode & 0o777) === 0o600) {

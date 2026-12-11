@@ -52,4 +52,4 @@ function contextIntegrityTask(id: ContextIntegrityCase): RunnerTaskFixture {
 }
 
 export const contextIntegrityTasks: readonly RunnerTaskFixture[] = CONTEXT_INTEGRITY_CASES.map(contextIntegrityTask);
-export const paperclipDocumentTask = contextIntegrityTask(PAPERCLIP_DOCUMENT_CASE);
+export const orchestratorDocumentTask = contextIntegrityTask(PAPERCLIP_DOCUMENT_CASE);

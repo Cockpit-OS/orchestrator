@@ -31,7 +31,7 @@ async function createCustomSkill(root: string, skillName: string) {
 }
 
 describe("codex local adapter skill injection", () => {
-  const paperclipKey = "paperclipai/paperclip/paperclip";
+  const orchestratorKey = "paperclipai/paperclip/paperclip";
   const createAgentKey = "paperclipai/paperclip/paperclip-create-agent";
   const cleanupDirs = new Set<string>();
 
@@ -41,9 +41,9 @@ describe("codex local adapter skill injection", () => {
   });
 
   it("repairs a Codex Orchestrator skill symlink that still points at another live checkout", async () => {
-    const currentRepo = await makeTempDir("paperclip-codex-current-");
-    const oldRepo = await makeTempDir("paperclip-codex-old-");
-    const skillsHome = await makeTempDir("paperclip-codex-home-");
+    const currentRepo = await makeTempDir("orchestrator-codex-current-");
+    const oldRepo = await makeTempDir("orchestrator-codex-old-");
+    const skillsHome = await makeTempDir("orchestrator-codex-home-");
     cleanupDirs.add(currentRepo);
     cleanupDirs.add(oldRepo);
     cleanupDirs.add(skillsHome);
@@ -62,7 +62,7 @@ describe("codex local adapter skill injection", () => {
         skillsHome,
         skillsEntries: [
           {
-            key: paperclipKey,
+            key: orchestratorKey,
             runtimeName: "paperclip",
             source: path.join(currentRepo, "skills", "paperclip"),
           },
@@ -96,9 +96,9 @@ describe("codex local adapter skill injection", () => {
   });
 
   it("preserves a custom Codex skill symlink outside Paperclip repo checkouts", async () => {
-    const currentRepo = await makeTempDir("paperclip-codex-current-");
-    const customRoot = await makeTempDir("paperclip-codex-custom-");
-    const skillsHome = await makeTempDir("paperclip-codex-home-");
+    const currentRepo = await makeTempDir("orchestrator-codex-current-");
+    const customRoot = await makeTempDir("orchestrator-codex-custom-");
+    const skillsHome = await makeTempDir("orchestrator-codex-home-");
     cleanupDirs.add(currentRepo);
     cleanupDirs.add(customRoot);
     cleanupDirs.add(skillsHome);
@@ -110,7 +110,7 @@ describe("codex local adapter skill injection", () => {
     await ensureCodexSkillsInjected(async () => {}, {
       skillsHome,
       skillsEntries: [{
-        key: paperclipKey,
+        key: orchestratorKey,
         runtimeName: "paperclip",
         source: path.join(currentRepo, "skills", "paperclip"),
       }],
@@ -122,9 +122,9 @@ describe("codex local adapter skill injection", () => {
   });
 
   it("prunes broken symlinks for unavailable Orchestrator repo skills before Codex starts", async () => {
-    const currentRepo = await makeTempDir("paperclip-codex-current-");
-    const oldRepo = await makeTempDir("paperclip-codex-old-");
-    const skillsHome = await makeTempDir("paperclip-codex-home-");
+    const currentRepo = await makeTempDir("orchestrator-codex-current-");
+    const oldRepo = await makeTempDir("orchestrator-codex-old-");
+    const skillsHome = await makeTempDir("orchestrator-codex-home-");
     cleanupDirs.add(currentRepo);
     cleanupDirs.add(oldRepo);
     cleanupDirs.add(skillsHome);
@@ -143,7 +143,7 @@ describe("codex local adapter skill injection", () => {
       {
         skillsHome,
         skillsEntries: [{
-          key: paperclipKey,
+          key: orchestratorKey,
           runtimeName: "paperclip",
           source: path.join(currentRepo, "skills", "paperclip"),
         }],
@@ -162,8 +162,8 @@ describe("codex local adapter skill injection", () => {
   });
 
   it("preserves other live Paperclip skill symlinks in the shared workspace skill directory", async () => {
-    const currentRepo = await makeTempDir("paperclip-codex-current-");
-    const skillsHome = await makeTempDir("paperclip-codex-home-");
+    const currentRepo = await makeTempDir("orchestrator-codex-current-");
+    const skillsHome = await makeTempDir("orchestrator-codex-home-");
     cleanupDirs.add(currentRepo);
     cleanupDirs.add(skillsHome);
 
@@ -177,7 +177,7 @@ describe("codex local adapter skill injection", () => {
     await ensureCodexSkillsInjected(async () => {}, {
       skillsHome,
       skillsEntries: [{
-        key: paperclipKey,
+        key: orchestratorKey,
         runtimeName: "paperclip",
         source: path.join(currentRepo, "skills", "paperclip"),
       }],

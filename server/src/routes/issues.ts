@@ -3865,13 +3865,13 @@ export function issueRoutes(
         : null;
     if (!context || !readNonEmptyString(context.executionWorkspaceId))
       return null;
-    const paperclipIssue =
+    const orchestratorIssue =
       context.paperclipIssue && typeof context.paperclipIssue === "object"
         ? (context.paperclipIssue as Record<string, unknown>)
         : null;
     return (
       readNonEmptyString(context.issueId) ??
-      readNonEmptyString(paperclipIssue?.id)
+      readNonEmptyString(orchestratorIssue?.id)
     );
   }
 
@@ -6912,13 +6912,13 @@ export function issueRoutes(
     if (!run) return null;
 
     const context = readObject(run.contextSnapshot);
-    const paperclipWake = readObject(context.paperclipWake);
-    const recovery = readObject(paperclipWake.recovery);
+    const orchestratorWake = readObject(context.paperclipWake);
+    const recovery = readObject(orchestratorWake.recovery);
     const wakeReason =
       typeof context.wakeReason === "string"
         ? context.wakeReason
-        : typeof paperclipWake.reason === "string"
-          ? paperclipWake.reason
+        : typeof orchestratorWake.reason === "string"
+          ? orchestratorWake.reason
           : null;
     if (wakeReason !== "source_scoped_recovery_action") return null;
 

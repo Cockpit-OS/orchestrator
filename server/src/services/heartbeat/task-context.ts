@@ -147,7 +147,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
         })
       : null;
   context.executionContinuation = executionContinuation;
-  const paperclipWakePayload = await buildOrchestratorWakePayload({
+  const orchestratorWakePayload = await buildOrchestratorWakePayload({
     db,
     companyId: agent.companyId,
     agentId: agent.id,
@@ -174,12 +174,12 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
       experimentalInstanceSettings.enableSimplifiedEnglishInteractions ===
       true,
   });
-  if (paperclipWakePayload) {
-    context[PAPERCLIP_WAKE_PAYLOAD_KEY] = paperclipWakePayload;
+  if (orchestratorWakePayload) {
+    context[PAPERCLIP_WAKE_PAYLOAD_KEY] = orchestratorWakePayload;
   } else {
     delete context[PAPERCLIP_WAKE_PAYLOAD_KEY];
   }
-  const safeWakeComments = (paperclipWakePayload?.comments ?? []).flatMap(
+  const safeWakeComments = (orchestratorWakePayload?.comments ?? []).flatMap(
     (comment) =>
       typeof comment.id === "string" && typeof comment.body === "string"
         ? [
@@ -260,8 +260,8 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
     ancestors: issueAncestors,
     wakeComment: safeWakeCommentContext,
     wakeComments: safeWakeComments,
-    attachmentOmissions: paperclipWakePayload?.attachmentOmissions,
-    externalChatProvider: paperclipWakePayload?.externalChatProvider,
+    attachmentOmissions: orchestratorWakePayload?.attachmentOmissions,
+    externalChatProvider: orchestratorWakePayload?.externalChatProvider,
     slackCommand: issueContext?.chatAssignedAgentId === agent.id
       ? issueContext.chatSlackCommand
       : null,
@@ -270,10 +270,10 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
       kind: readNonEmptyString(context.interactionKind),
       status: readNonEmptyString(context.interactionStatus),
     },
-    planReview: paperclipWakePayload?.planReviewContext?.interaction
+    planReview: orchestratorWakePayload?.planReviewContext?.interaction
       ? {
-          status: paperclipWakePayload.planReviewContext.interaction.status,
-          reason: paperclipWakePayload.planReviewContext.interaction.result?.reason,
+          status: orchestratorWakePayload.planReviewContext.interaction.status,
+          reason: orchestratorWakePayload.planReviewContext.interaction.result?.reason,
         }
       : null,
     acceptedPlanContinuation:
@@ -437,5 +437,5 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
   }
   const pinnedSkillTest = pinnedSkillTestContext
     ? { key: pinnedSkillTestContext.skillKey, versionId: pinnedSkillTestContext.skillVersionId } : null;
-  return { continuationSummary, executionContinuation, paperclipWakePayload, safeWakeComments, safeWakeCommentContext, pinnedSkillTest };
+  return { continuationSummary, executionContinuation, paperclipWakePayload: orchestratorWakePayload, safeWakeComments, safeWakeCommentContext, pinnedSkillTest };
 }

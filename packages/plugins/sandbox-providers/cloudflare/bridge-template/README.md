@@ -1,6 +1,6 @@
 # Cloudflare Sandbox Bridge Template
 
-This Worker is the operator-facing bridge used by `@paperclipai/plugin-cloudflare-sandbox`.
+This Worker is the operator-facing bridge used by `@cockpit-orchestrator/plugin-cloudflare-sandbox`.
 
 It exposes a small authenticated JSON API under `/api/paperclip-sandbox/v1` and translates Orchestrator lease and command requests into Cloudflare Sandbox SDK calls.
 

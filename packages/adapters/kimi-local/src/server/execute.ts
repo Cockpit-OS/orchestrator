@@ -146,13 +146,13 @@ function buildKimiRuntimeEnv(env: Record<string, string>): Record<string, string
 }
 
 function renderOrchestratorEnvNote(env: Record<string, string>): string {
-  const paperclipKeys = Object.keys(env)
+  const orchestratorKeys = Object.keys(env)
     .filter((key) => key.startsWith("PAPERCLIP_"))
     .sort();
-  if (paperclipKeys.length === 0) return "";
+  if (orchestratorKeys.length === 0) return "";
   return [
     "Orchestrator runtime note:",
-    `The following PAPERCLIP_* environment variables are available in this run: ${paperclipKeys.join(", ")}`,
+    `The following PAPERCLIP_* environment variables are available in this run: ${orchestratorKeys.join(", ")}`,
     "Do not assume these variables are missing without checking your shell environment.",
     "",
     "",
@@ -513,7 +513,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     context,
   };
   const sessionHandoffNote = asString(context.paperclipSessionHandoffMarkdown, "").trim();
-  const paperclipEnvNote = renderOrchestratorEnvNote(env);
+  const orchestratorEnvNote = renderOrchestratorEnvNote(env);
   const apiAccessNote = renderApiAccessNote(env);
 
   const buildArgs = (resumeSessionId: string | null, prompt: string) => {
@@ -560,7 +560,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       attemptWakePrompt,
       attemptSections.taskContextNote,
       sessionHandoffNote,
-      paperclipEnvNote,
+      orchestratorEnvNote,
       apiAccessNote,
       attemptRenderedPrompt,
     ]);
@@ -575,7 +575,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       wakePromptChars: attemptWakePrompt.length,
       taskContextChars: attemptSections.taskContextNote.length,
       sessionHandoffChars: sessionHandoffNote.length,
-      runtimeNoteChars: paperclipEnvNote.length + apiAccessNote.length,
+      runtimeNoteChars: orchestratorEnvNote.length + apiAccessNote.length,
       heartbeatPromptChars: attemptRenderedPrompt.length,
     };
     const args = buildArgs(resumeSessionId, prompt);

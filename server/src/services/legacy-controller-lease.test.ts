@@ -203,7 +203,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     try {
       await watch.assertOwned();
       const [{ name }] = await pool.execute<{ name: string }>(sql`select current_setting('application_name') as name`);
-      expect(name).toBe("paperclip-controller-lease");
+      expect(name).toBe("orchestrator-controller-lease");
     } finally { watch.stop(); }
     await closeLivenessDb(owner, 1);
     await expect(livenessDb(owner).execute(sql`select 1`)).rejects.toThrow();
@@ -249,7 +249,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
       let blocked: { pid: number } | undefined;
       for (let attempt = 0; !blocked && attempt < 100; attempt++) {
         [blocked] = await db.execute<{ pid: number }>(sql`select pid from pg_stat_activity
-          where application_name = 'paperclip-controller-lease' and wait_event_type = 'Lock'`);
+          where application_name = 'orchestrator-controller-lease' and wait_event_type = 'Lock'`);
         if (!blocked) await new Promise((resolve) => setTimeout(resolve, 20));
       }
       expect(blocked).toBeDefined();

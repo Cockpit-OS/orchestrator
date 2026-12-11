@@ -74,7 +74,7 @@ running as an HTTP/SSE API server and Orchestrator should call that server inste
 of spawning a process. Both type keys are stable built-ins.
 
 The unified Hermes package owns both built-in adapters. The older
-`@paperclipai/adapter-hermes-gateway` package remains only as a deprecated
+`@cockpit-orchestrator/adapter-hermes-gateway` package remains only as a deprecated
 compatibility shim that re-exports the gateway entrypoints for one release.
 New plugin overrides should target `@paperclipai/hermes-paperclip-adapter` and
 set the desired type key (`hermes_local` or `hermes_gateway`).

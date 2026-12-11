@@ -46,11 +46,11 @@ interface AdapterSettings {
 // ---------------------------------------------------------------------------
 
 function adapterPluginPaths(homeOverride?: string) {
-  const paperclipDir = resolveOrchestratorHomeDir(homeOverride);
+  const orchestratorDir = resolveOrchestratorHomeDir(homeOverride);
   return {
-    adapterPluginsDir: path.join(paperclipDir, "adapter-plugins"),
-    adapterPluginsStorePath: path.join(paperclipDir, "adapter-plugins.json"),
-    adapterSettingsPath: path.join(paperclipDir, "adapter-settings.json"),
+    adapterPluginsDir: path.join(orchestratorDir, "adapter-plugins"),
+    adapterPluginsStorePath: path.join(orchestratorDir, "adapter-plugins.json"),
+    adapterSettingsPath: path.join(orchestratorDir, "adapter-settings.json"),
   };
 }
 

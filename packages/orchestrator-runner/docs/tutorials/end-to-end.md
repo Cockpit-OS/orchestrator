@@ -48,7 +48,7 @@ flag while preserving server-owned workspace, governance, and status authority.
 16. Run the fake lifecycle in both consumers, then confirm the mini consumer
     reaches `Replay parity: match` after reconnect and replay.
 17. Run the safe real-Codex browser smoke.
-18. Follow [Standalone: Run the Thin Orchestrator Adapter](standalone-thin-paperclip-adapter.md).
+18. Follow [Standalone: Run the Thin Orchestrator Adapter](standalone-thin-orchestrator-adapter.md).
 19. Run the unchanged port conformance suite against mock and database-backed
     Orchestrator ports, then inspect one local feature-flagged task.
 20. Disable the flag and confirm a fresh task selects legacy while persisted
@@ -57,14 +57,14 @@ flag while preserving server-owned workspace, governance, and status authority.
 The one-command form after installation is:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner verify
+pnpm --filter @cockpit-orchestrator/orchestrator-runner verify
 ```
 
 On a minimal Debian or Ubuntu host without root access, use the rootless browser
 dependency path:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner verify:rootless
+pnpm --filter @cockpit-orchestrator/orchestrator-runner verify:rootless
 ```
 
 ## Cumulative guarantees
@@ -147,7 +147,7 @@ pnpm --filter @paperclipai/paperclip-runner verify:rootless
 ## Step 6: Chat with a live session in the browser
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner console:live-console
+pnpm --filter @cockpit-orchestrator/orchestrator-runner console:live-console
 ```
 
 Open `http://127.0.0.1:4180/` and press **Live console**. Work through the
@@ -159,7 +159,7 @@ Codex session.
 ## Step 7: Run the reusable SDK consumers
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner console:sdk
+pnpm --filter @cockpit-orchestrator/orchestrator-runner console:sdk
 ```
 
 Open `http://127.0.0.1:4181/reference-console/` and

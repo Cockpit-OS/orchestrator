@@ -20,13 +20,13 @@ Inside an active heartbeat, Orchestrator also injects `PAPERCLIP_RUNTIME_TOOLS_*
 ## Usage
 
 ```sh
-npx -y @paperclipai/mcp-server
+npx -y @cockpit-orchestrator/mcp-server
 ```
 
 Or locally in this repo:
 
 ```sh
-pnpm --filter @paperclipai/mcp-server build
+pnpm --filter @cockpit-orchestrator/mcp-server build
 node packages/mcp-server/dist/stdio.js
 ```
 

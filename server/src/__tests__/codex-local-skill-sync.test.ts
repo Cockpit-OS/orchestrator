@@ -12,7 +12,7 @@ async function makeTempDir(prefix: string): Promise<string> {
 }
 
 describe("codex local skill sync", () => {
-  const paperclipKey = "paperclipai/paperclip/paperclip";
+  const orchestratorKey = "paperclipai/paperclip/paperclip";
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -21,7 +21,7 @@ describe("codex local skill sync", () => {
   });
 
   it("defaults the operational Orchestrator skill for workspace injection on the next run", async () => {
-    const codexHome = await makeTempDir("paperclip-codex-skill-sync-");
+    const codexHome = await makeTempDir("orchestrator-codex-skill-sync-");
     cleanupDirs.add(codexHome);
 
     const ctx = {
@@ -37,9 +37,9 @@ describe("codex local skill sync", () => {
 
     const before = await listCodexSkills(ctx);
     expect(before.mode).toBe("ephemeral");
-    expect(before.desiredSkills).toContain(paperclipKey);
-    expect(before.entries.find((entry) => entry.key === paperclipKey)?.state).toBe("configured");
-    expect(before.entries.find((entry) => entry.key === paperclipKey)?.detail).toContain("CODEX_HOME/skills/");
+    expect(before.desiredSkills).toContain(orchestratorKey);
+    expect(before.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("configured");
+    expect(before.entries.find((entry) => entry.key === orchestratorKey)?.detail).toContain("CODEX_HOME/skills/");
   });
 
   it("does not apply the legacy operational skill default to the native runner", async () => {
@@ -52,11 +52,11 @@ describe("codex local skill sync", () => {
 
     expect(snapshot.adapterType).toBe("paperclip_runner");
     expect(snapshot.desiredSkills).toEqual([]);
-    expect(snapshot.entries.find((entry) => entry.key === paperclipKey)?.state).toBe("available");
+    expect(snapshot.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("available");
   });
 
   it("does not persist Orchestrator skills into CODEX_HOME during sync", async () => {
-    const codexHome = await makeTempDir("paperclip-codex-skill-prune-");
+    const codexHome = await makeTempDir("orchestrator-codex-skill-prune-");
     cleanupDirs.add(codexHome);
 
     const configuredCtx = {
@@ -68,21 +68,21 @@ describe("codex local skill sync", () => {
           CODEX_HOME: codexHome,
         },
         paperclipSkillSync: {
-          desiredSkills: [paperclipKey],
+          desiredSkills: [orchestratorKey],
         },
       },
     } as const;
 
-    const after = await syncCodexSkills(configuredCtx, [paperclipKey]);
+    const after = await syncCodexSkills(configuredCtx, [orchestratorKey]);
     expect(after.mode).toBe("ephemeral");
-    expect(after.entries.find((entry) => entry.key === paperclipKey)?.state).toBe("configured");
+    expect(after.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("configured");
     await expect(fs.lstat(path.join(codexHome, "skills", "paperclip"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });
 
   it("normalizes legacy flat Paperclip skill refs before reporting configured state", async () => {
-    const codexHome = await makeTempDir("paperclip-codex-legacy-skill-sync-");
+    const codexHome = await makeTempDir("orchestrator-codex-legacy-skill-sync-");
     cleanupDirs.add(codexHome);
 
     const snapshot = await listCodexSkills({
@@ -100,9 +100,9 @@ describe("codex local skill sync", () => {
     });
 
     expect(snapshot.warnings).toEqual([]);
-    expect(snapshot.desiredSkills).toContain(paperclipKey);
+    expect(snapshot.desiredSkills).toContain(orchestratorKey);
     expect(snapshot.desiredSkills).not.toContain("paperclip");
-    expect(snapshot.entries.find((entry) => entry.key === paperclipKey)?.state).toBe("configured");
+    expect(snapshot.entries.find((entry) => entry.key === orchestratorKey)?.state).toBe("configured");
     expect(snapshot.entries.find((entry) => entry.key === "paperclip")).toBeUndefined();
   });
 });

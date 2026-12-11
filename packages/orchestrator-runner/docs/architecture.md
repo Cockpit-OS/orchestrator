@@ -92,7 +92,7 @@ artifact.
 - Rust crates declared by the package-local Cargo workspace.
 - Node.js standard-library modules.
 - Third-party packages declared by this workspace.
-- Files within `packages/paperclip-runner/`.
+- Files within `packages/orchestrator-runner/`.
 - A future explicit generated-schema package only after architecture review and
   an allowlist change in the boundary checker.
 
@@ -101,10 +101,10 @@ artifact.
 The following imports and package dependencies are rejected:
 
 - `server/`, `ui/`, and `cli/` implementation paths;
-- `@paperclipai/db` and production database schema or client modules;
-- `@paperclipai/shared`, adapter utilities, and other Orchestrator workspace
+- `@cockpit-orchestrator/db` and production database schema or client modules;
+- `@cockpit-orchestrator/shared`, adapter utilities, and other Orchestrator workspace
   internals unless a boundary review explicitly allows a public contract;
-- relative or absolute imports that escape `packages/paperclip-runner/`.
+- relative or absolute imports that escape `packages/orchestrator-runner/`.
 
 This rule applies to type-only imports, exports, dynamic imports, CommonJS
 `require` calls, Rust include/path attributes, and Cargo path dependencies. The
@@ -114,9 +114,9 @@ must fail the checker.
 ## Enforcement
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner check:forbidden-imports
-pnpm --filter @paperclipai/paperclip-runner test
-pnpm --filter @paperclipai/paperclip-runner check:replay-parity
+pnpm --filter @cockpit-orchestrator/orchestrator-runner check:forbidden-imports
+pnpm --filter @cockpit-orchestrator/orchestrator-runner test
+pnpm --filter @cockpit-orchestrator/orchestrator-runner check:replay-parity
 ```
 
 The first command scans the package source, scripts, and manifest. The test
@@ -294,7 +294,7 @@ adapter, but this package must remain independently buildable, testable, and
 runnable against the mock adapter.
 
 The proposed Standalone seam is recorded in
-[Standalone Thin Orchestrator Adapter Boundary](design/standalone-thin-paperclip-adapter.md).
+[Standalone Thin Orchestrator Adapter Boundary](design/standalone-thin-orchestrator-adapter.md).
 It keeps one dependency direction, branches only after Orchestrator workspace and
 environment realization, composes a package-owned `NativeSessionBackend` with
 a server-bound `ControlPlanePort`, and returns to the existing Orchestrator

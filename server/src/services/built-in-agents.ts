@@ -8,7 +8,7 @@ import { readOrchestratorSkillSyncPreference, writeOrchestratorSkillSyncPreferen
 import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@cockpit-orchestrator/db";
 import { activityLog, agents, builtInManagedResources, companies, issueThreadInteractions, issues, routines, routineTriggers, fileStorageDb } from "@cockpit-orchestrator/db";
-import { agentHarnessType, paperclipRunnerProfileForHarness, agentRunner, syncRoutineVariablesWithTemplate, type AgentRunnerChoice } from "@cockpit-orchestrator/shared";
+import { agentHarnessType, orchestratorRunnerProfileForHarness, agentRunner, syncRoutineVariablesWithTemplate, type AgentRunnerChoice } from "@cockpit-orchestrator/shared";
 import type { Agent, Approval, CompanySkill, PermissionKey, Routine, RoutineTrigger, RoutineVariable } from "@cockpit-orchestrator/shared";
 import { conflict, HttpError, notFound, unprocessable } from "../errors.js";
 import { logActivity } from "./activity-log.js";
@@ -1765,7 +1765,7 @@ export function builtInAgentService(db: Db) {
         const adapterConfig = resolvedInput.adapterConfig ?? existing.adapterConfig;
         assertAdapterAllowed(definition, adapterType, adapterConfig);
         const selectedHarness = agentHarnessType(adapterType, adapterConfig);
-        const sameQualifiedHarness = Boolean(paperclipRunnerProfileForHarness(selectedHarness))
+        const sameQualifiedHarness = Boolean(orchestratorRunnerProfileForHarness(selectedHarness))
           && agentHarnessType(existing.adapterType, existing.adapterConfig) === selectedHarness;
         const runner = resolvedInput.runner ?? (sameQualifiedHarness && existing.metadata?.paperclipBuiltInSetupRequired !== true
           ? agentRunner(existing.adapterType) : undefined);

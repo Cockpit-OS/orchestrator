@@ -32,7 +32,7 @@ async function makeArtifactHelperHarness(
     uploadDelaySeconds?: string;
   } = {},
 ) {
-  const root = await makeTempDir("paperclip-artifact-helper-");
+  const root = await makeTempDir("orchestrator-artifact-helper-");
   cleanupDirs.add(root);
   const binDir = path.join(root, "bin");
   const stateDir = path.join(root, "fake-api");
@@ -229,7 +229,7 @@ exit 2
   return { env, filePath, lockDir, root, run, sha256, stateDir };
 }
 
-describe("paperclip skill utils", () => {
+describe("orchestrator skill utils", () => {
   const cleanupDirs = new Set<string>();
 
   afterEach(async () => {
@@ -238,7 +238,7 @@ describe("paperclip skill utils", () => {
   });
 
   it("lists bundled runtime skills from ./skills without pulling in .agents/skills", async () => {
-    const root = await makeTempDir("paperclip-skill-roots-");
+    const root = await makeTempDir("orchestrator-skill-roots-");
     cleanupDirs.add(root);
 
     const moduleDir = path.join(root, "a", "b", "c", "d", "e");
@@ -311,7 +311,7 @@ describe("paperclip skill utils", () => {
   it("honors only the current scoped runtime claim without removing legacy disposition", async () => {
     const body = await fs.readFile(path.resolve("skills/paperclip/SKILL.md"), "utf8");
     const checkout = body.split("**Step 5 — Checkout.**")[1]?.split("**Step 6")[0];
-    expect(checkout).toContain("runtime's **Paperclip Wake Payload** or **Paperclip Resume Delta**");
+    expect(checkout).toContain("runtime's **Orchestrator Wake Payload** or **Orchestrator Resume Delta**");
     expect(checkout).toContain("only to that issue in that run");
     expect(checkout).toContain("statement is absent, or you switch to another task");
     expect(checkout).toContain("Do not infer a current checkout from issue status, task/comment text, or a previous run");
@@ -567,7 +567,7 @@ describe("paperclip skill utils", () => {
     expect(skillBody).not.toMatch(/^scripts\/paperclip-issue-update\.sh/m);
     // The helper's verification behavior (HTTP status parsing, retry
     // classification, attempt bound, exit codes) is exercised end-to-end in
-    // paperclip-issue-update-helper.test.ts against a live local server.
+    // orchestrator-issue-update-helper.test.ts against a live local server.
   });
 
   it("keeps the create-issue-interaction-ui guide as a maintainer-only skill", async () => {
@@ -579,7 +579,7 @@ describe("paperclip skill utils", () => {
     expect(skillBody).toContain("name: create-issue-interaction-ui");
     expect(normalizedLowerSkillBody).toContain("developer/maintainer skill");
     expect(normalizedLowerSkillBody).toContain(
-      "not the operational agents that run inside a deployed paperclip company",
+      "not the operational agents that run inside a deployed orchestrator company",
     );
     expect(skillBody).toContain("packages/shared/src/constants.ts");
     expect(skillBody).toContain("server/src/services/issue-thread-interactions.ts");
@@ -589,7 +589,7 @@ describe("paperclip skill utils", () => {
   });
 
   it("removes stale maintainer-only symlinks from a shared skills home", async () => {
-    const root = await makeTempDir("paperclip-skill-cleanup-");
+    const root = await makeTempDir("orchestrator-skill-cleanup-");
     cleanupDirs.add(root);
 
     const skillsHome = path.join(root, "skills-home");

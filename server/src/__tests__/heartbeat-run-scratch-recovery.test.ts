@@ -116,7 +116,7 @@ describeEmbeddedPostgres("heartbeat recovery sweeps orphaned run scratch", () =>
     const queuedDir = await leaveScratch(queued);
     const malformedDir = await leaveScratch(terminal, "not-a-uuid");
     const unknownRunDir = await leaveScratch(terminal, randomUUID());
-    const unmarkedDir = await fs.mkdtemp(path.join(scratchRoot, "paperclip-run-x-unmarked-"));
+    const unmarkedDir = await fs.mkdtemp(path.join(scratchRoot, "orchestrator-run-x-unmarked-"));
 
     await heartbeatService(db).reapOrphanedRuns();
 

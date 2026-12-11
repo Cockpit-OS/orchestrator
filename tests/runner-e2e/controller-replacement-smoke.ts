@@ -13,7 +13,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { createDb, startEmbeddedPostgresTestDatabase } from "../../packages/db/src/index.js";
-import { paperclipConfigSchema } from "../../packages/shared/src/config-schema.js";
+import { orchestratorConfigSchema } from "../../packages/shared/src/config-schema.js";
 import { configuredControllerOutage, validControllerOutageReceipt, type ControllerOutage } from "./controller-outage.js";
 import { runnerE2EServerControlPaths } from "./harness-env.js";
 import { reserveRunnerE2EServerPort } from "./ports.js";
@@ -89,7 +89,7 @@ try {
   }
   const reservation = await prepareRunnerE2EServerConfig({ temporaryRoot, configPath, serverPort: port });
   await reservation?.close();
-  const config = paperclipConfigSchema.parse(JSON.parse(await readFile(configPath, "utf8")));
+  const config = orchestratorConfigSchema.parse(JSON.parse(await readFile(configPath, "utf8")));
   config.database = { ...config.database, mode: "postgres", connectionString: database.connectionString };
   await writeFile(configPath, JSON.stringify(config), { mode: 0o600 });
   if (rolling) {

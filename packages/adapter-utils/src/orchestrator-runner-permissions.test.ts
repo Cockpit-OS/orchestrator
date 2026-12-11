@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   PAPERCLIP_RUNNER_DEFAULT_MODELS,
   PAPERCLIP_RUNNER_ACPX_PROFILES,
-  paperclipRunnerTransitionConfig,
+  orchestratorRunnerTransitionConfig,
   isOrchestratorRunnerProvider,
   resolveOrchestratorRunnerModel,
   resolveOrchestratorRunnerPermissionMode,
@@ -50,21 +50,21 @@ describe("Orchestrator Runner permission defaults", () => {
     ["pi_local", "acpxPermissionMode", "approve-all"],
     ["grok_local", "acpxPermissionMode", "approve-all"],
   ])("uses full auto when converting %s to the new runner", (adapter, key, value) => {
-    expect(paperclipRunnerTransitionConfig(adapter, undefined)).toMatchObject({ [key]: value });
+    expect(orchestratorRunnerTransitionConfig(adapter, undefined)).toMatchObject({ [key]: value });
   });
 
   it("keeps Pi models explicit during conversion", () => {
-    expect(paperclipRunnerTransitionConfig("pi_local", undefined)).toMatchObject({ provider: "acpx", acpxAgent: "pi", model: "" });
-    expect(paperclipRunnerTransitionConfig("pi_local", "openrouter/provider/model")).toMatchObject({ provider: "acpx", acpxAgent: "pi", model: "openrouter/provider/model" });
+    expect(orchestratorRunnerTransitionConfig("pi_local", undefined)).toMatchObject({ provider: "acpx", acpxAgent: "pi", model: "" });
+    expect(orchestratorRunnerTransitionConfig("pi_local", "openrouter/provider/model")).toMatchObject({ provider: "acpx", acpxAgent: "pi", model: "openrouter/provider/model" });
   });
 
   it("keeps Grok's harness and model when converting its adapter", () => {
-    expect(paperclipRunnerTransitionConfig("grok_local", "grok-4.7"))
+    expect(orchestratorRunnerTransitionConfig("grok_local", "grok-4.7"))
       .toMatchObject({ provider: "acpx", acpxAgent: "grok", model: "grok-4.7" });
   });
 
   it.each([undefined, "", "grok-build"])("resolves Grok's legacy default %s to the native model", model => {
-    expect(paperclipRunnerTransitionConfig("grok_local", model)).toMatchObject({ model: "grok-4.7" });
+    expect(orchestratorRunnerTransitionConfig("grok_local", model)).toMatchObject({ model: "grok-4.7" });
   });
 
   it("recognizes only exact provider identifiers", () => {
@@ -87,8 +87,8 @@ describe("Orchestrator Runner permission defaults", () => {
   });
 
   it("converts Cursor Cloud without substituting an implicit model or adding command permission controls", () => {
-    expect(paperclipRunnerTransitionConfig("cursor_cloud", "custom-model")).toEqual({ provider: "cursor_cloud", model: "custom-model", lifecycleMode: "per_turn" });
-    expect(paperclipRunnerTransitionConfig("cursor_cloud", undefined)).toEqual({ provider: "cursor_cloud", model: "", lifecycleMode: "per_turn" });
+    expect(orchestratorRunnerTransitionConfig("cursor_cloud", "custom-model")).toEqual({ provider: "cursor_cloud", model: "custom-model", lifecycleMode: "per_turn" });
+    expect(orchestratorRunnerTransitionConfig("cursor_cloud", undefined)).toEqual({ provider: "cursor_cloud", model: "", lifecycleMode: "per_turn" });
   });
 
   it("uses the Codex default for missing or blank models", () => {

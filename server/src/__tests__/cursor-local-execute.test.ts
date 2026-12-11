@@ -278,7 +278,7 @@ describe("cursor execute", () => {
     await fs.mkdir(workspace, { recursive: true });
     await writeFakeCursorCommand(commandPath);
 
-    const paperclipDir = await createSkillDir(runtimeSkillsRoot, "paperclip");
+    const orchestratorDir = await createSkillDir(runtimeSkillsRoot, "paperclip");
     const asciiHeartDir = await createSkillDir(runtimeSkillsRoot, "ascii-heart");
 
     const previousHome = process.env.HOME;
@@ -308,7 +308,7 @@ describe("cursor execute", () => {
           paperclipRuntimeSkills: [
             {
               name: "paperclip",
-              source: paperclipDir,
+              source: orchestratorDir,
             },
             {
               name: "ascii-heart",

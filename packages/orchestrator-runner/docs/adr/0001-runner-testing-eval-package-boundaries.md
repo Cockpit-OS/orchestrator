@@ -34,9 +34,9 @@ Public runner exports are:
 
 | Export | Stability and purpose |
 |---|---|
-| `@paperclipai/paperclip-runner` | Runtime contracts, runner clients/backends, PRP validation/replay, canonical catalog/dispatcher, and compatibility preflight |
-| `@paperclipai/paperclip-runner/evals` | Versioned native-attempt/build metadata, compatibility negotiation, and explicit runnerd artifact resolution |
-| `@paperclipai/paperclip-runner/testing` | Deterministic mocks, PRP port conformance, and provider-neutral semantic conformance kit |
+| `@cockpit-orchestrator/orchestrator-runner` | Runtime contracts, runner clients/backends, PRP validation/replay, canonical catalog/dispatcher, and compatibility preflight |
+| `@cockpit-orchestrator/orchestrator-runner/evals` | Versioned native-attempt/build metadata, compatibility negotiation, and explicit runnerd artifact resolution |
+| `@cockpit-orchestrator/orchestrator-runner/testing` | Deterministic mocks, PRP port conformance, and provider-neutral semantic conformance kit |
 | `./browser`, `./react`, `./standalone`, `./styles.css` | Existing explicitly named UI/standalone consumers |
 
 Mock adapters and conformance constants are no longer package-root exports.
@@ -63,11 +63,11 @@ The dependency graph is acyclic:
 Paperclip App production binding
             |
             v
-@paperclipai/paperclip-runner (runtime contracts)
+@cockpit-orchestrator/orchestrator-runner (runtime contracts)
             ^
             |
-Eval consumers ----> @paperclipai/paperclip-runner/evals
-       |             @paperclipai/paperclip-runner/testing
+Eval consumers ----> @cockpit-orchestrator/orchestrator-runner/evals
+       |             @cockpit-orchestrator/orchestrator-runner/testing
        +-----------> @cockpit-orchestrator/eval-kernel
 ```
 
@@ -102,8 +102,8 @@ errors must not stand in for this preflight.
 Run:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner check:package-boundaries
-pnpm --filter @paperclipai/paperclip-runner check:clean-consumers
+pnpm --filter @cockpit-orchestrator/orchestrator-runner check:package-boundaries
+pnpm --filter @cockpit-orchestrator/orchestrator-runner check:clean-consumers
 ```
 
 The second command builds and packs the runner, installs its tarball into a
@@ -123,7 +123,7 @@ inputs are removed after success or failure; installed sources are not modified.
 Run the focused staging regression from the repository root:
 
 ```sh
-node --test packages/paperclip-runner/scripts/installed-package-pack.test.mjs
+node --test packages/orchestrator-runner/scripts/installed-package-pack.test.mjs
 ```
 
 This regression also runs in the Runner's `test:typescript:prep` gate.
@@ -131,7 +131,7 @@ This regression also runs in the Runner's `test:typescript:prep` gate.
 ## Consequences
 
 - Existing tests importing mock/conformance values from the package root must
-  migrate to `@paperclipai/paperclip-runner/testing`.
+  migrate to `@cockpit-orchestrator/orchestrator-runner/testing`.
 - `ajv` is a runtime dependency because the public dispatcher imports it.
 - The semantic conformance kit defines normalized comparison; real App service
   adapters and risk-weighted vectors may evolve behind its testkit version.

@@ -601,15 +601,15 @@ async function resolveCloudTenantActorOnce(
   const stackId = requiredCloudHeader(req, "x-paperclip-cloud-stack-id");
   const stackRole = stackMembershipRole(req.header("x-paperclip-cloud-stack-role"));
   const userName = req.header("x-paperclip-cloud-user-name")?.trim() || userEmail;
-  const paperclipCompanyId = req.header("x-paperclip-cloud-paperclip-company-id")?.trim();
-  const paperclipCompanyName = req
+  const orchestratorCompanyId = req.header("x-paperclip-cloud-paperclip-company-id")?.trim();
+  const orchestratorCompanyName = req
     .header("x-paperclip-cloud-paperclip-company-name")
     ?.trim();
   const companyId = cloudTenantCompanyId(stackId);
-  const companyName = paperclipCompanyName || humanizeCloudStackSlug(stackId);
+  const companyName = orchestratorCompanyName || humanizeCloudStackSlug(stackId);
   const membershipRole = stackRole === "owner" || stackRole === "admin" ? "owner" : stackRole;
   const syncFingerprint = JSON.stringify([
-    userEmail, userName, stackId, stackRole, paperclipCompanyId ?? "", paperclipCompanyName ?? "",
+    userEmail, userName, stackId, stackRole, orchestratorCompanyId ?? "", orchestratorCompanyName ?? "",
   ]);
   let effectiveMembership: { companyId: string; membershipRole: string | null; status: string } = {
     companyId,
@@ -648,11 +648,11 @@ async function resolveCloudTenantActorOnce(
       });
 
     await insertCloudTenantCompany(db, { companyId, companyName, now });
-    if (paperclipCompanyName) {
+    if (orchestratorCompanyName) {
       await repairCloudTenantCompanyName(db, {
         companyId,
-        paperclipCompanyId,
-        paperclipCompanyName,
+        paperclipCompanyId: orchestratorCompanyId,
+        paperclipCompanyName: orchestratorCompanyName,
         now,
       });
     }

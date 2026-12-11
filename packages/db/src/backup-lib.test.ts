@@ -54,7 +54,7 @@ if (!embeddedPostgresSupport.supported) {
 
 describe("createBufferedTextFileWriter", () => {
   it("preserves line boundaries across buffered flushes", async () => {
-    const tempDir = createTempDir("paperclip-buffered-writer-");
+    const tempDir = createTempDir("orchestrator-buffered-writer-");
     const outputPath = path.join(tempDir, "backup.sql");
     const writer = createBufferedTextFileWriter(outputPath, 16);
     const lines = [
@@ -140,7 +140,7 @@ describeEmbeddedPostgres("runDatabaseBackup", () => {
     "keeps the newest backup for each retained calendar month",
     async () => {
       const sourceConnectionString = await createTempDatabase();
-      const backupDir = createTempDir("paperclip-db-backup-retention-");
+      const backupDir = createTempDir("orchestrator-db-backup-retention-");
       const realDateNow = Date.now;
       Date.now = () => Date.UTC(2026, 2, 31, 12, 0, 0);
 
@@ -183,7 +183,7 @@ describeEmbeddedPostgres("runDatabaseBackup", () => {
         sourceConnectionString,
         "paperclip_restore_target",
       );
-      const backupDir = createTempDir("paperclip-db-backup-output-");
+      const backupDir = createTempDir("orchestrator-db-backup-output-");
       const sourceSql = postgres(sourceConnectionString, { max: 1, onnotice: () => {} });
       const restoreSql = postgres(restoreConnectionString, { max: 1, onnotice: () => {} });
 
@@ -317,7 +317,7 @@ describeEmbeddedPostgres("runDatabaseBackup", () => {
         sourceConnectionString,
         "paperclip_full_logical_restore_target",
       );
-      const backupDir = createTempDir("paperclip-db-full-logical-backup-");
+      const backupDir = createTempDir("orchestrator-db-full-logical-backup-");
       const sourceSql = postgres(sourceConnectionString, { max: 1, onnotice: () => {} });
       const restoreSql = postgres(restoreConnectionString, { max: 1, onnotice: () => {} });
 
@@ -445,7 +445,7 @@ describeEmbeddedPostgres("runDatabaseBackup", () => {
         sourceConnectionString,
         "paperclip_composite_fk_restore_target",
       );
-      const backupDir = createTempDir("paperclip-db-composite-fk-backup-");
+      const backupDir = createTempDir("orchestrator-db-composite-fk-backup-");
       const sourceSql = postgres(sourceConnectionString, { max: 1, onnotice: () => {} });
       const restoreSql = postgres(restoreConnectionString, { max: 1, onnotice: () => {} });
 
@@ -546,7 +546,7 @@ describeEmbeddedPostgres("runDatabaseBackup", () => {
         sourceConnectionString,
         "paperclip_copy_fk_restore_target",
       );
-      const backupDir = createTempDir("paperclip-db-copy-fk-backup-");
+      const backupDir = createTempDir("orchestrator-db-copy-fk-backup-");
       const sourceSql = postgres(sourceConnectionString, { max: 1, onnotice: () => {} });
       const restoreSql = postgres(restoreConnectionString, { max: 1, onnotice: () => {} });
       const originalPgDumpPath = process.env.PAPERCLIP_PG_DUMP_PATH;
@@ -624,7 +624,7 @@ describeEmbeddedPostgres("runDatabaseBackup", () => {
     async () => {
       const restoreConnectionString = await createTempDatabase();
       const restoreSql = postgres(restoreConnectionString, { max: 1, onnotice: () => {} });
-      const backupDir = createTempDir("paperclip-db-restore-manual-");
+      const backupDir = createTempDir("orchestrator-db-restore-manual-");
       const backupFile = path.join(backupDir, "manual.sql");
 
       try {

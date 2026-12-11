@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 
-const home = await mkdtemp(resolve(tmpdir(), "paperclip-speko-native-"));
+const home = await mkdtemp(resolve(tmpdir(), "orchestrator-speko-native-"));
 const port = Number(process.env.SPEKO_NATIVE_PORT ?? 3449);
 const origin = `http://127.0.0.1:${port}`;
 const callbackOrigin = process.env.SPEKO_NATIVE_CALLBACK_ORIGIN;

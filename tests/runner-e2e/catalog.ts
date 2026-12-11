@@ -35,7 +35,7 @@ import { CHAT_FEATURE_SUITE, CHAT_FEATURE_BUDGET_CENTS, CHAT_FEATURE_OPENCODE_MO
 import { blockerTasks, blockerProfile } from "./blocker-cases.js";
 import { accountingTasks } from "./accounting-cases.js";
 import { continuationTasks, questionResumeTask } from "./continuation-cases.js";
-import { contextIntegrityTasks, paperclipDocumentTask } from "./context-integrity-cases.js";
+import { contextIntegrityTasks, orchestratorDocumentTask } from "./context-integrity-cases.js";
 import { productionDefaultHireProfile, stockHarnessSourceDigest, stockHarnessSkillSources } from "./stock-harness.js";
 import { lifecycleLiveTasks, lifecycleLiveDefinitionDigest } from "./lifecycle-live-cases.js";
 import { publicMcpTasks, publicMcpExpandedDigest, publicMcpSetupDigest, publicMcpWorkflowDigest, publicMcpWorkerInstructions, publicMcpWorkerSkillDigest } from "./public-mcp-cases.js";
@@ -1823,11 +1823,11 @@ export const runnerSuites: readonly RunnerSuiteFixture[] = [
     profiles: [...contextIntegrityProfiles.filter(profile => !pendingContextIntegrityProfiles.includes(profile)),
       runnerProfiles.find(profile => profile.id === "legacy-opencode")!].map(productionDefaultHireProfile),
     environments: [localEnvironment],
-    tasks: [...contextIntegrityTasks, chatTasks.find(task => task.id === "continuity-restart")!, paperclipDocumentTask]
+    tasks: [...contextIntegrityTasks, chatTasks.find(task => task.id === "continuity-restart")!, orchestratorDocumentTask]
       .map(task => ({ ...task, automaticRetryPolicy: "single_attempt" as const })),
     expectedMatrixSize: 26,
     excludedExecutionIds: ["legacy-codex", "legacy-acp-codex", "legacy-acp-claude", "runner-codex", "runner-acpx-claude", "runner-opencode"]
-      .map(profile => `stock-harness.${profile}.local.${paperclipDocumentTask.id}`),
+      .map(profile => `stock-harness.${profile}.local.${orchestratorDocumentTask.id}`),
     definitionMetadata: {
       version: 2, instructions: "production-default-hire", scheduling: "explicit-only",
       automaticRetryPolicy: "single_attempt", maximumAttemptsPerCell: 1,

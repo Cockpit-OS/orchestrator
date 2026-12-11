@@ -25,10 +25,10 @@ describe("local service supervision", () => {
 
   it("keeps request-logging runtime stdio usable after the supervisor side closes", async () => {
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-service-stdio-"));
-    const paperclipHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-service-home-"));
+    const orchestratorHome = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-service-home-"));
     const previousOrchestratorHome = process.env.PAPERCLIP_HOME;
     const previousInstanceId = process.env.PAPERCLIP_INSTANCE_ID;
-    process.env.PAPERCLIP_HOME = paperclipHome;
+    process.env.PAPERCLIP_HOME = orchestratorHome;
     process.env.PAPERCLIP_INSTANCE_ID = `service-stdio-${randomUUID()}`;
 
     // The managed service uses a login shell, whose PATH can select a different
@@ -102,7 +102,7 @@ describe("local service supervision", () => {
       else process.env.PAPERCLIP_HOME = previousOrchestratorHome;
       if (previousInstanceId === undefined) delete process.env.PAPERCLIP_INSTANCE_ID;
       else process.env.PAPERCLIP_INSTANCE_ID = previousInstanceId;
-      await fs.rm(paperclipHome, { recursive: true, force: true });
+      await fs.rm(orchestratorHome, { recursive: true, force: true });
       await fs.rm(workspaceRoot, { recursive: true, force: true });
     }
   }, 15_000);

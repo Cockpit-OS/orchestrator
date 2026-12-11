@@ -3,7 +3,7 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
   mergeOrchestratorConfig,
-  paperclipConfigSchema,
+  orchestratorConfigSchema,
   type OrchestratorConfig,
 } from "./schema.js";
 import {
@@ -93,7 +93,7 @@ export function readConfig(configPath?: string): OrchestratorConfig | null {
   if (!fs.existsSync(filePath)) return null;
   const raw = parseJson(filePath);
   const migrated = migrateLegacyConfig(raw);
-  const parsed = paperclipConfigSchema.safeParse(migrated);
+  const parsed = orchestratorConfigSchema.safeParse(migrated);
   if (!parsed.success) {
     throw new Error(`Invalid config at ${filePath}: ${formatValidationError(parsed.error)}`);
   }
@@ -192,11 +192,11 @@ export function writeConfig(
   const dir = path.dirname(filePath);
   fs.mkdirSync(dir, { recursive: true });
 
-  let nextConfig = paperclipConfigSchema.parse(config);
+  let nextConfig = orchestratorConfigSchema.parse(config);
   if (fs.existsSync(filePath)) {
     try {
-      const source = paperclipConfigSchema.parse(migrateLegacyConfig(parseJson(filePath)));
-      nextConfig = paperclipConfigSchema.parse(mergeOrchestratorConfig(source, nextConfig));
+      const source = orchestratorConfigSchema.parse(migrateLegacyConfig(parseJson(filePath)));
+      nextConfig = orchestratorConfigSchema.parse(mergeOrchestratorConfig(source, nextConfig));
       if (isDeepStrictEqual(effectiveConfig(source), effectiveConfig(nextConfig))) {
         return false;
       }

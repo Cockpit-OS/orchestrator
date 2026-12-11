@@ -136,6 +136,6 @@ export const PAPERCLIP_PROTOCOL_ACTIONS = deepFreezeProtocolAction([
   writeDocumentAction,
 ] as const);
 
-export function paperclipProtocolAction(operationId: string) {
+export function orchestratorProtocolAction(operationId: string) {
   return PAPERCLIP_PROTOCOL_ACTIONS.find((action) => action.id === operationId);
 }

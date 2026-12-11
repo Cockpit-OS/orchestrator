@@ -1626,7 +1626,7 @@ describe("renderOrchestratorWakePrompt", () => {
       fallbackFetchNeeded: false,
     });
 
-    expect(prompt).toContain("## Paperclip Wake Payload");
+    expect(prompt).toContain("## Orchestrator Wake Payload");
     expect(prompt).not.toContain("Execution contract:");
     expect(DEFAULT_PAPERCLIP_AGENT_PROMPT_TEMPLATE).not.toContain(
       "Execution contract:",
@@ -1656,7 +1656,7 @@ describe("renderOrchestratorWakePrompt", () => {
         const prompt = renderOrchestratorWakePrompt(payload, {
           resumedSession, includeExecutionContract,
         });
-        expect(prompt).toContain(resumedSession ? "## Paperclip Resume Delta" : "## Paperclip Wake Payload");
+        expect(prompt).toContain(resumedSession ? "## Orchestrator Resume Delta" : "## Orchestrator Wake Payload");
         expect(prompt).toContain("- reason: issue_assigned");
         expect(prompt).toContain("- issue: PAP-1580 Update prompts");
         expect(prompt).toContain("- issue status: in_progress");
@@ -2195,7 +2195,7 @@ describe("renderOrchestratorWakePrompt", () => {
     const resumedPrompt = renderOrchestratorWakePrompt(payload, {
       resumedSession: true,
     });
-    expect(resumedPrompt).toContain("## Paperclip Resume Delta");
+    expect(resumedPrompt).toContain("## Orchestrator Resume Delta");
     expect(resumedPrompt).not.toContain("execution workspace branch");
 
     expect(

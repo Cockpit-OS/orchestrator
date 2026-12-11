@@ -74,7 +74,7 @@ guarded at the pack boundary by the provider pack's `contractDigest`, so the
 controller reuses an installed pack only when that digest matches and stages its
 current verified pack otherwise. Earlier profile versions decode for recovery,
 but they do not authorize a fresh launch. After changing the launcher, run
-`pnpm --filter @paperclipai/paperclip-runner generate:acpx-profiles`; the
+`pnpm --filter @cockpit-orchestrator/orchestrator-runner generate:acpx-profiles`; the
 `check:acpx-profiles` build gate refuses a stale digest.
 
 Provision Grok Build 1.0.13 at
@@ -82,7 +82,7 @@ Provision Grok Build 1.0.13 at
 The sandbox provisioning helper is explicit and is never run by npm:
 
 ```sh
-sudo node packages/paperclip-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok
+sudo node packages/orchestrator-runner/scripts/provision-grok.mjs /opt/paperclip/providers/grok/1.0.13/grok
 ```
 
 The standard Daytona image provisions it separately from the provider pack.
@@ -140,7 +140,7 @@ interactive sign-in UI. Authentication mode remains part of the profile identity
 After a subscription upgrade, a fresh `grok login` may be needed if the existing
 login still reports the previous entitlement through ACP.
 
-`packages/paperclip-runner/scripts/grok-native-smoke.mjs` records explicit auth,
+`packages/orchestrator-runner/scripts/grok-native-smoke.mjs` records explicit auth,
 model/binary identity, MCP outcome, durable resume and restrictive permissions.
 Pass `--auth subscription --auth-file /private/path/auth.json --output /private/report.json`
 or `--auth api --output /private/report.json` with an explicitly supplied key.

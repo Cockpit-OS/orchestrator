@@ -135,10 +135,10 @@ async function buildHermesSkillSnapshot(config: Record<string, unknown>): Promis
   const hermesSkillsHome = path.join(home, "skills");
 
   // 1. Scan Paperclip-managed skills (bundled with the adapter)
-  const paperclipEntries = await readOrchestratorRuntimeSkillEntries(config, __moduleDir);
-  const desiredSkills = resolveLegacyOrchestratorDesiredSkillNames(config, paperclipEntries);
+  const orchestratorEntries = await readOrchestratorRuntimeSkillEntries(config, __moduleDir);
+  const desiredSkills = resolveLegacyOrchestratorDesiredSkillNames(config, orchestratorEntries);
   const desiredSet = new Set(desiredSkills);
-  const availableByKey = new Map(paperclipEntries.map((e) => [e.key, e]));
+  const availableByKey = new Map(orchestratorEntries.map((e) => [e.key, e]));
 
   // 2. Scan Hermes's own skills from ~/.hermes/skills/
   const hermesSkillEntries = await scanHermesSkills(hermesSkillsHome);
@@ -149,7 +149,7 @@ async function buildHermesSkillSnapshot(config: Record<string, unknown>): Promis
   const warnings: string[] = [];
 
   // Paperclip-managed skills
-  for (const entry of paperclipEntries) {
+  for (const entry of orchestratorEntries) {
     const desired = desiredSet.has(entry.key);
     entries.push({
       key: entry.key,

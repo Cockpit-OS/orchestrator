@@ -1156,7 +1156,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
       await vi.waitFor(async () => {
         const [blocked] = await fixtures[0].db.execute(sql`select count(*)::int as count from pg_stat_activity
           where datname = current_database() and wait_event_type = 'Lock'
-            and application_name in ('paperclip-runner-checkpoint', 'checkpoint-pool-fixture')`);
+            and application_name in ('orchestrator-runner-checkpoint', 'checkpoint-pool-fixture')`);
         expect(Number(blocked.count)).toBeGreaterThan(0);
       });
       let deadline: ReturnType<typeof setTimeout> | undefined;
@@ -1168,7 +1168,7 @@ process.on("SIGTERM", () => child.kill("SIGTERM"));
         expect(responses.map(rows => rows[0])).toEqual([{ ok: 1 }, { ok: 1 }]);
       } finally { clearTimeout(deadline); }
       const [connections] = await fixtures[0].db.execute(sql`select count(*)::int as count from pg_stat_activity
-        where datname = current_database() and application_name = 'paperclip-runner-checkpoint'
+        where datname = current_database() and application_name = 'orchestrator-runner-checkpoint'
           and pid in (select pid from pg_locks where not granted)`);
       expect(Number(connections.count)).toBe(2);
       release(); await locked;

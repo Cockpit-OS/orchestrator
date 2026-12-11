@@ -3,7 +3,7 @@ import { open } from "node:fs/promises";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { instanceSettings, type Db } from "@cockpit-orchestrator/db";
-import { paperclipConfigSchema } from "@cockpit-orchestrator/shared";
+import { orchestratorConfigSchema } from "@cockpit-orchestrator/shared";
 import { resolveOrchestratorConfigPathForInstance } from "@cockpit-orchestrator/shared/home-paths";
 import { validateManagedCloudStoragePrerequisites } from "../managed-cloud-prerequisites.js";
 import { loadStorageConfig } from "../storage/config.js";
@@ -91,7 +91,7 @@ export async function readLegacyCloudRuntimeConfig(env: CloudInstanceEnv = proce
   if (typeof legacyStorage?.s3?.bucket !== "string" || !legacyStorage.s3.bucket.trim()) {
     throw new Error("Legacy Cloud runtime configuration requires an explicit nonblank storage.s3.bucket");
   }
-  const parsed = paperclipConfigSchema.safeParse(raw);
+  const parsed = orchestratorConfigSchema.safeParse(raw);
   if (!parsed.success) throw new Error("Legacy Cloud runtime configuration is invalid");
   if (parsed.data.llm?.provider === "openai" && parsed.data.llm.apiKey?.trim() && !env.OPENAI_API_KEY?.trim()) {
     throw new Error("Move the legacy OpenAI API key to OPENAI_API_KEY before initializing Cloud runtime configuration");

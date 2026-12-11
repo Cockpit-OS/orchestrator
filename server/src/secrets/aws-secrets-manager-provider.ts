@@ -631,13 +631,13 @@ function pathSegments(name: string) {
 function inferPathSignals(entry: AwsSecretsManagerListSecretEntry, tags: Map<string, string>) {
   const name = entry.Name?.trim() || entry.ARN?.trim() || "";
   const segments = pathSegments(name);
-  const paperclipDeploymentId = tagValue(tags, ["paperclip:deployment-id"]);
-  const paperclipManaged = tagValue(tags, ["paperclip:managed-by"])?.toLowerCase() === "paperclip";
+  const orchestratorDeploymentId = tagValue(tags, ["paperclip:deployment-id"]);
+  const orchestratorManaged = tagValue(tags, ["paperclip:managed-by"])?.toLowerCase() === "paperclip";
 
-  if (paperclipDeploymentId || paperclipManaged) {
+  if (orchestratorDeploymentId || orchestratorManaged) {
     return {
       prefix: segments[0] ?? DEFAULT_PREFIX,
-      namespace: paperclipDeploymentId ?? segments[1] ?? null,
+      namespace: orchestratorDeploymentId ?? segments[1] ?? null,
     };
   }
 
@@ -697,9 +697,9 @@ function discoverAwsProviderConfigCandidates(input: {
     const name = entry.Name?.trim() || entry.ARN?.trim();
     if (!name) continue;
     const tags = normalizeAwsTags(entry.Tags);
-    const paperclipManaged = tagValue(tags, ["paperclip:managed-by"])?.toLowerCase() === "paperclip";
-    const paperclipCompanyId = tagValue(tags, ["paperclip:company-id"]);
-    if (paperclipManaged && paperclipCompanyId !== input.companyId) {
+    const orchestratorManaged = tagValue(tags, ["paperclip:managed-by"])?.toLowerCase() === "paperclip";
+    const orchestratorCompanyId = tagValue(tags, ["paperclip:company-id"]);
+    if (orchestratorManaged && orchestratorCompanyId !== input.companyId) {
       skippedForeignPaperclipSampleCount += 1;
       continue;
     }
@@ -713,8 +713,8 @@ function discoverAwsProviderConfigCandidates(input: {
       environmentTag: tagValue(tags, ["paperclip:environment", "environment", "env", "stage"]),
       ownerTag: tagValue(tags, ["paperclip:provider-owner", "owner", "team", "service", "application"]),
       kmsKeyId: asOptionalNonEmptyString(entry.KmsKeyId),
-      paperclipManaged,
-      paperclipCompanyId,
+      paperclipManaged: orchestratorManaged,
+      paperclipCompanyId: orchestratorCompanyId,
     });
   }
 

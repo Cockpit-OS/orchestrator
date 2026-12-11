@@ -29,7 +29,7 @@ export function deploymentNotifications(db: Db, coordinator: ReturnType<typeof c
       if (!wanted()) { await close(); return; }
       if (client) return;
       const opened = createDb(input.directDatabaseUrl, { maxConnections: 1, connectTimeoutSeconds: 5,
-        applicationName: "paperclip-deployment-notifications" }).$client;
+        applicationName: "orchestrator-deployment-notifications" }).$client;
       client = opened;
       const abort = () => { void opened.end({ timeout: 0 }); };
       signal.addEventListener("abort", abort, { once: true });

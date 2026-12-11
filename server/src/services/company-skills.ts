@@ -1359,7 +1359,7 @@ function isOrchestratorBundledSkillKey(key: string) {
   return key.startsWith("paperclipai/paperclip/");
 }
 
-function paperclipBundledFolderCategory(key: string, metadata?: unknown) {
+function orchestratorBundledFolderCategory(key: string, metadata?: unknown) {
   const keyParts = key.split("/");
   if (keyParts[0] === "cockpit-orchestrator" && keyParts[1] === "bundled" && keyParts[2]) {
     return keyParts[2];
@@ -3127,8 +3127,8 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
   }
 
   async function ensureBundledSkillReleases(companyId: string, bundledSkills: CompanySkill[]) {
-    const paperclipSkill = bundledSkills.find((skill) => skill.key === "paperclipai/paperclip/paperclip");
-    if (!paperclipSkill) return;
+    const orchestratorSkill = bundledSkills.find((skill) => skill.key === "paperclipai/paperclip/paperclip");
+    if (!orchestratorSkill) return;
     for (const release of await readBundledSkillReleaseRegistry()) {
       const fileInventory = serializeVersionFileInventory(
         await collectVersionFileInventoryFromDirectory(release.releaseDir),
@@ -3137,7 +3137,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
         path: entry.path,
         sha256: sha256Buffer(entry.content),
       })));
-      if (await verifyExistingBundledSkillRelease({ db, companyId, skillId: paperclipSkill.id, releaseId: release.id,
+      if (await verifyExistingBundledSkillRelease({ db, companyId, skillId: orchestratorSkill.id, releaseId: release.id,
         expectedInventoryHash: registryHash, validateInventory: existing => {
           const existingInventory = toCompanySkillVersion(existing).fileInventory;
           const existingHash = buildInventoryContentHash(existingInventory.map((entry) => ({
@@ -3153,12 +3153,12 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       if (Number.isNaN(releasedAt.getTime())) {
         throw new Error(`Invalid bundled skill release date: ${release.releasedAt}`);
       }
-      await createVersion(companyId, paperclipSkill.id, { label: release.releaseName }, null, {
+      await createVersion(companyId, orchestratorSkill.id, { label: release.releaseName }, null, {
         fileInventory,
         release: { id: release.id, name: release.releaseName, releasedAt },
         updateCurrentVersion: false,
         skipInventoryRefresh: true,
-        skill: paperclipSkill,
+        skill: orchestratorSkill,
       });
     }
   }
@@ -3174,7 +3174,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       .from(companySkills)
       .where(eq(companySkills.companyId, companyId))
       .then((rows) => rows.flatMap((skill) => {
-        const category = paperclipBundledFolderCategory(skill.key, skill.metadata);
+        const category = orchestratorBundledFolderCategory(skill.key, skill.metadata);
         return category ? [{ ...skill, category }] : [];
       }));
     const foldersByCategory = new Map<string, Awaited<ReturnType<typeof folderSvc.ensureBundledCategory>>>();
@@ -5875,7 +5875,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       installedHash: candidateAudit.installedHash, auditVerdict: candidateAudit.verdict,
       auditCodes: candidateAudit.codes, auditScannedAt: candidateAudit.scannedAt, auditScanVersion: SKILL_AUDIT_SCAN_VERSION,
       userModifiedAt: null, updateHoldReason: null };
-    const bundledCategory = paperclipBundledFolderCategory(catalogSkill.key, metadata);
+    const bundledCategory = orchestratorBundledFolderCategory(catalogSkill.key, metadata);
     const bundledFolder = bundledCategory
       ? await folderSvc.ensureBundledCategory(companyId, bundledFolderLabel(bundledCategory))
       : null;
@@ -6413,7 +6413,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
       };
       const parsed = parseFrontmatterMarkdown(skill.markdown);
       const storeMetadata = readSkillStoreMetadata(parsed.frontmatter, metadata);
-      const bundledCategory = paperclipBundledFolderCategory(skill.key, incomingMeta);
+      const bundledCategory = orchestratorBundledFolderCategory(skill.key, incomingMeta);
       let bundledFolder = bundledCategory ? bundledFolders.get(bundledCategory) : undefined;
       if (bundledCategory && !bundledFolder) {
         bundledFolder = await folderSvc.ensureBundledCategory(companyId, bundledFolderLabel(bundledCategory));

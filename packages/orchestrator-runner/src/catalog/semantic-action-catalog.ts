@@ -666,7 +666,7 @@ export const PAPERCLIP_SEMANTIC_ACTION_CATALOG = Object.freeze([
   ...byId.values(),
 ]);
 
-export function paperclipSemanticAction(
+export function orchestratorSemanticAction(
   operationId: string,
 ): OrchestratorSemanticActionDescriptor | undefined {
   return byId.get(operationId as OrchestratorSemanticActionId);

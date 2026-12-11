@@ -107,7 +107,7 @@ export const updatesConfigSchema = z.object({
   checkEnabled: z.boolean().default(true),
 }).passthrough().prefault({});
 
-export const paperclipConfigSchema = z
+export const orchestratorConfigSchema = z
   .object({
     $meta: configMetaSchema,
     llm: llmConfigSchema.optional(),
@@ -189,7 +189,7 @@ export const paperclipConfigSchema = z
     }
   });
 
-export type OrchestratorConfig = z.infer<typeof paperclipConfigSchema>;
+export type OrchestratorConfig = z.infer<typeof orchestratorConfigSchema>;
 export type LlmConfig = z.infer<typeof llmConfigSchema>;
 export type DatabaseConfig = z.infer<typeof databaseConfigSchema>;
 export type LoggingConfig = z.infer<typeof loggingConfigSchema>;
@@ -263,7 +263,7 @@ export function mergeOrchestratorConfig(
   return mergeUnknownConfigKeys(
     source as Record<string, unknown>,
     update as Record<string, unknown>,
-    paperclipConfigSchema,
+    orchestratorConfigSchema,
   ) as OrchestratorConfig;
 }
 
@@ -344,6 +344,6 @@ function collectConfigKeyWarnings(
 export function findOrchestratorConfigKeyWarnings(config: unknown): ConfigKeyWarning[] {
   if (!isRecord(config)) return [];
   const warnings: ConfigKeyWarning[] = [];
-  collectConfigKeyWarnings(config, paperclipConfigSchema, "", warnings);
+  collectConfigKeyWarnings(config, orchestratorConfigSchema, "", warnings);
   return warnings;
 }

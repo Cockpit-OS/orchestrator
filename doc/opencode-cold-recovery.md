@@ -155,7 +155,7 @@ this transport has finished.
 Run the focused server suites with the repository's supported pnpm version:
 
 ```sh
-pnpm --filter @paperclipai/server exec vitest run --config vitest.config.ts \
+pnpm --filter @cockpit-orchestrator/server exec vitest run --config vitest.config.ts \
   src/services/native-runtime/native-harness-backup-storage.integration.test.ts \
   src/services/native-runtime/native-harness-backup-archive.test.ts \
   src/services/native-runtime/remote-opencode-artifacts.test.ts \
@@ -176,8 +176,8 @@ Build the current checkout's Runner TypeScript SDK first. Use the local Docker
 context that has the cached images:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner build:typescript
-pnpm --filter @paperclipai/server exec tsx scripts/qualify-opencode-cold-recovery.mts \
+pnpm --filter @cockpit-orchestrator/orchestrator-runner build:typescript
+pnpm --filter @cockpit-orchestrator/server exec tsx scripts/qualify-opencode-cold-recovery.mts \
   --context desktop-linux \
   --old-image "$OLD_IMAGE" \
   --new-image "$NEW_IMAGE" \

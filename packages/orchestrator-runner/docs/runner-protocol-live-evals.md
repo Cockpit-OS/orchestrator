@@ -17,7 +17,7 @@ the same dark theme. Static site styles live in
 colors and typography come from the Runner Lab token layer.
 Missing recordings show a notice in the same viewer; missing viewer builds
 fail generation. Build with
-`pnpm --filter @paperclipai/paperclip-runner build:issue-thread` and provide
+`pnpm --filter @cockpit-orchestrator/orchestrator-runner build:issue-thread` and provide
 `--viewer-root` or `PAPERCLIP_EVAL_VIEWER_ROOT` to the canonical Python renderer.
 
 Legacy manual runs place full evidence in Actions artifacts. These artifacts
@@ -48,7 +48,7 @@ In full-evidence reports, a tool's **View in Evidence** link selects the Evidenc
 tab and highlights its record, including when reopening that same record after
 switching tabs. The browser check exercises this cross-link too.
 Run the same check locally with
-`node packages/paperclip-runner/scripts/verify-runner-evalbook-viewer.mjs --report-root /path/to/report`.
+`node packages/orchestrator-runner/scripts/verify-runner-evalbook-viewer.mjs --report-root /path/to/report`.
 Add `--screenshots /path/to/proof` for visual evidence. Public screenshots are
 retained in the aggregate Actions artifact, not added to the public report's
 closed file allowlist.
@@ -65,10 +65,10 @@ completed campaign, not a separate report design:
 Download the aggregate Actions artifact, then:
 
 ```sh
-node packages/paperclip-runner/scripts/refresh-runner-protocol-eval-report.mjs \
+node packages/orchestrator-runner/scripts/refresh-runner-protocol-eval-report.mjs \
   --source /path/to/downloaded-aggregate \
   --evals-root /path/to/paperclip-evals \
-  --viewer-root packages/paperclip-runner/dist-issue-thread \
+  --viewer-root packages/orchestrator-runner/dist-issue-thread \
   --output /path/to/new-refresh-directory \
   --revision chat-v1
 ```
@@ -171,7 +171,7 @@ proves routing; it does not qualify live provider or Braintrust behavior.
 ## Controlled request budgets
 
 The source-checkout controller is
-`packages/paperclip-runner/scripts/controlled-evals/run.mjs`. Runner/evals owns
+`packages/orchestrator-runner/scripts/controlled-evals/run.mjs`. Runner/evals owns
 this orchestration. It reuses the existing eval request proxy and ledger from
 `tests/runner-e2e` through one import graph; it does not copy their reservation
 or provider-usage rules. It requires the workspace's installed `tsx` runtime.
@@ -228,7 +228,7 @@ its current default history publisher does not archive this separate directory.
 Do not infer receipt retention from that metadata alone.
 
 ```sh
-node packages/paperclip-runner/scripts/controlled-evals/report.mjs \
+node packages/orchestrator-runner/scripts/controlled-evals/report.mjs \
   /private/path/controller-manifest.json > /private/path/controller-report.json
 ```
 
@@ -286,7 +286,7 @@ still needs its own qualified controller integration.
 ## Controlled request budgets
 
 The source-checkout controller is
-`packages/paperclip-runner/scripts/controlled-evals/run.mjs`. Runner/evals owns
+`packages/orchestrator-runner/scripts/controlled-evals/run.mjs`. Runner/evals owns
 this orchestration. It reuses the existing eval request proxy and ledger from
 `tests/runner-e2e` through one import graph; it does not copy their reservation
 or provider-usage rules. It requires the workspace's installed `tsx` runtime.
@@ -375,17 +375,17 @@ It must use zero infrastructure retries. Older private programs do not capture
 this bundle; result metadata alone is not proof of retention.
 
 ```sh
-node packages/paperclip-runner/scripts/controlled-evals/report.mjs \
+node packages/orchestrator-runner/scripts/controlled-evals/report.mjs \
   /private/path/controller-manifest.json > /private/path/controller-report.json
 ```
 
 To retain or inspect the evidence independently of the original worker:
 
 ```sh
-node packages/paperclip-runner/scripts/controlled-evals/archive.mjs pack \
+node packages/orchestrator-runner/scripts/controlled-evals/archive.mjs pack \
   /private/path/controller-manifest.json attempt-id \
   /private/path/runs/attempt-id/controller-evidence.json
-node packages/paperclip-runner/scripts/controlled-evals/archive.mjs report-attempts \
+node packages/orchestrator-runner/scripts/controlled-evals/archive.mjs report-attempts \
   /private/path/runs/attempt-id
 ```
 
@@ -446,7 +446,7 @@ The controller can run from a copied artifact without a repository checkout,
 orchestration checkout after installing that checkout's pinned dependencies:
 
 ```sh
-node packages/paperclip-runner/scripts/controlled-evals/build-runtime.mjs \
+node packages/orchestrator-runner/scripts/controlled-evals/build-runtime.mjs \
   /private/new-controller-runtime-directory "$(git rev-parse HEAD)"
 ```
 
@@ -465,7 +465,7 @@ job output. Before a worker loads any copied code, invoke the verifier from its
 trusted orchestration checkout with that digest and the expected revision:
 
 ```sh
-node packages/paperclip-runner/scripts/controlled-evals/verify-runtime.mjs \
+node packages/orchestrator-runner/scripts/controlled-evals/verify-runtime.mjs \
   /private/copied-controller-runtime-directory \
   "$TRUSTED_CONTROLLER_REVISION" "$TRUSTED_CONTROLLER_RECEIPT_SHA256"
 ```
@@ -788,14 +788,14 @@ additive writes and reads for that prefix.
 These tests make no provider or AWS calls:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner test:runner-protocol-eval-publish
+pnpm --filter @cockpit-orchestrator/orchestrator-runner test:runner-protocol-eval-publish
 ```
 
 To inspect the catalog without executing it, point the command at a local
 evals checkout:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner \
+pnpm --filter @cockpit-orchestrator/orchestrator-runner \
   report:runner-protocol-eval:catalog -- \
   --evals-root /path/to/paperclip-evals \
   --campaign-id gha-1-1 \
@@ -862,7 +862,7 @@ The existing nightly enable gate and exact eval SHA pin remain required.
 This change does not set either variable or enable paid recurrence.
 
 Controlled runs derive their campaign policy from committed defaults in
-`packages/paperclip-runner/scripts/controlled-evals/hosted-defaults.json`.
+`packages/orchestrator-runner/scripts/controlled-evals/hosted-defaults.json`.
 Changing a price, allocation, overhead reservation or trace limit is a reviewed
 pull request, not a repository variable. The controller runtime packages the
 file, and `hosted.mjs prepare` reads that verified copy, never the workspace

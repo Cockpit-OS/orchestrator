@@ -70,8 +70,8 @@ const scopes = ["identity", "task_authorization", "token_broker"] as const;
       expect(narrow.run.contextSnapshot).toEqual({ ...snapshot, paperclipIssue: { id: value,
         projectId: value, responsibleUserId: value, responsible_user_id: value } });
     }
-    for (const paperclipIssue of [null, true, 42, "legacy", []]) {
-      await db.update(heartbeatRuns).set({ contextSnapshot: { paperclipIssue } }).where(eq(heartbeatRuns.id, f.runId));
+    for (const orchestratorIssue of [null, true, 42, "legacy", []]) {
+      await db.update(heartbeatRuns).set({ contextSnapshot: { paperclipIssue: orchestratorIssue } }).where(eq(heartbeatRuns.id, f.runId));
       expect((await captureRunIdentity(db, f, { readScope: "token_broker" })).run.contextSnapshot?.paperclipIssue).toBeNull();
     }
   });

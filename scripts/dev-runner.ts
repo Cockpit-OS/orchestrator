@@ -7,7 +7,7 @@ import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { createCapturedOutputBuffer, parseJsonResponseWithLimit } from "./dev-runner-output.ts";
 import {
-  paperclipRunnerBinaryNeedsBuild,
+  orchestratorRunnerBinaryNeedsBuild,
   resolveNativeRunnerDevBinary,
   resolveNativeRunnerRequirement,
 } from "./dev-runner-native-binary.mjs";
@@ -571,7 +571,7 @@ async function buildOrchestratorRunner() {
 
   const nativeRunnerRequired = await getNativeRunnerRequired();
   if (
-    paperclipRunnerBinaryNeedsBuild({
+    orchestratorRunnerBinaryNeedsBuild({
       repoRoot,
       nativeRunnerRequired,
       configuredBinary: configuredRunnerBinary,

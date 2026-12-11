@@ -100,13 +100,13 @@ describe("native status wake context provenance", () => {
   );
 
   it("does not preserve mismatched provider or payload-comment provenance", () => {
-    for (const paperclipWake of [
+    for (const orchestratorWake of [
       { ...reviewedContext.paperclipWake, externalChatProvider: "github" },
       { ...reviewedContext.paperclipWake, commentIds: ["different-comment"] },
       { ...reviewedContext.paperclipWake, externalChatExecutionBound: false },
     ]) {
       const merged = mergeCoalescedContextSnapshot(
-        { ...reviewedContext, paperclipWake },
+        { ...reviewedContext, paperclipWake: orchestratorWake },
         statusControl,
       );
       expect(merged.paperclipExternalChatExecutionBound).toBeUndefined();

@@ -94,7 +94,7 @@ export function createTokenBrokerAdmission(db: Db, now: () => Date) {
       throw forbidden("Agent run is not active");
     }
     const snapshot = asRecord(run.contextSnapshot);
-    const paperclipIssue = asRecord(snapshot.paperclipIssue);
+    const orchestratorIssue = asRecord(snapshot.paperclipIssue);
     const responsibleUserId = run.activeIdentityContextId
       ? run.responsibleUserId
       : (runSnapshotString(
@@ -103,7 +103,7 @@ export function createTokenBrokerAdmission(db: Db, now: () => Date) {
           "responsible_user_id",
         ) ??
         runSnapshotString(
-          paperclipIssue,
+          orchestratorIssue,
           "responsibleUserId",
           "responsible_user_id",
         ) ??
@@ -141,10 +141,10 @@ export function createTokenBrokerAdmission(db: Db, now: () => Date) {
       run,
       issueId:
         runSnapshotString(snapshot, "issueId") ??
-        runSnapshotString(paperclipIssue, "id"),
+        runSnapshotString(orchestratorIssue, "id"),
       projectId:
         runSnapshotString(snapshot, "projectId") ??
-        runSnapshotString(paperclipIssue, "projectId"),
+        runSnapshotString(orchestratorIssue, "projectId"),
       routineId: runSnapshotString(snapshot, "routineId"),
       responsibleUserId,
     };

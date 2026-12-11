@@ -178,7 +178,7 @@ export function buildPrompt(
   });
   // Keep the historical variable available to custom templates. Automatic
   // assembly uses the ownership-aware assignment variant below.
-  const paperclipTaskMarkdown = cfgString(context.paperclipTaskMarkdown)?.trim() || "";
+  const orchestratorTaskMarkdown = cfgString(context.paperclipTaskMarkdown)?.trim() || "";
   const sessionHandoffMarkdown = cfgString(context.paperclipSessionHandoffMarkdown)?.trim() || "";
   const wakePayloadJson = stringifyOrchestratorWakePayload(context.paperclipWake) || "";
 
@@ -200,8 +200,8 @@ export function buildPrompt(
     projectName,
     paperclipApiUrl,
     paperclipWakePrompt: wakePrompt,
-    paperclipTaskMarkdown,
-    taskContext: paperclipTaskMarkdown,
+    paperclipTaskMarkdown: orchestratorTaskMarkdown,
+    taskContext: orchestratorTaskMarkdown,
     taskContextMarkdown,
     paperclipWakeJson: wakePayloadJson,
     wakePayloadJson,

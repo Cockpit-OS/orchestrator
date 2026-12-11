@@ -1,7 +1,7 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
-import { paperclipSemanticAction } from "../catalog/semantic-action-catalog.js";
-import { paperclipSemanticActionNamespace } from "../semantic-tools/orchestrator-discovery.js";
+import { orchestratorSemanticAction } from "../catalog/semantic-action-catalog.js";
+import { orchestratorSemanticActionNamespace } from "../semantic-tools/orchestrator-discovery.js";
 import { createCaseAction, readCaseAction, updateCaseAction } from "./case-data.js";
 import { createWorkflowAction, listWorkflowsAction, readWorkflowAction, updateWorkflowAction } from "./workflows.js";
 
@@ -13,7 +13,7 @@ describe("production case data contracts", () => {
 
   it.each([listWorkflowsAction, readWorkflowAction, createWorkflowAction, updateWorkflowAction])(
     "$id has a strict company-scoped live and catalog contract", (action) => {
-      for (const schema of [action.live.descriptor.inputSchema, paperclipSemanticAction(action.id)!.inputSchema]) {
+      for (const schema of [action.live.descriptor.inputSchema, orchestratorSemanticAction(action.id)!.inputSchema]) {
         const validate = ajv.compile(schema);
         expect(validate(action.examples.call.input), JSON.stringify(validate.errors)).toBe(true);
         expect(validate({ ...action.examples.call.input, companyId: caseId })).toBe(false);
@@ -31,7 +31,7 @@ describe("production case data contracts", () => {
   it.each(actions.map(action => [action.id, action] as const))(
     "%s accepts its primary-case default and validates explicit scope on both live projections",
     (operationId, action) => {
-      const catalog = paperclipSemanticAction(operationId)!;
+      const catalog = orchestratorSemanticAction(operationId)!;
       expect(catalog.allowedModes).toEqual(["standard"]);
       expect(action.scenario).toBeNull();
       expect(action.canonical.realServiceBinding).not.toBe("unbound");
@@ -48,7 +48,7 @@ describe("production case data contracts", () => {
   );
 
   it("advertises bounded case JSON continuations without exposing arbitrary APIs", () => {
-    for (const schema of [readCaseAction.live.descriptor.inputSchema, paperclipSemanticAction("read_case")!.inputSchema]) {
+    for (const schema of [readCaseAction.live.descriptor.inputSchema, orchestratorSemanticAction("read_case")!.inputSchema]) {
       const validate = ajv.compile(schema);
       expect(validate({ section: "fields", offsetBytes: 8192, limitBytes: 8192, snapshot: "a".repeat(64) }), JSON.stringify(validate.errors)).toBe(true);
       for (const input of [{ offsetBytes: 1 }, { limitBytes: 8193 }, { limitBytes: 3 }, { snapshot: "forged" },
@@ -57,7 +57,7 @@ describe("production case data contracts", () => {
   });
 
   it("opens only explicitly selected case or linked-task documents through the bounded read contract", () => {
-    for (const schema of [readCaseAction.live.descriptor.inputSchema, paperclipSemanticAction("read_case")!.inputSchema]) {
+    for (const schema of [readCaseAction.live.descriptor.inputSchema, orchestratorSemanticAction("read_case")!.inputSchema]) {
       const validate = ajv.compile(schema);
       expect(validate({ section: "document", documentKey: "Research:v1.notes" }), JSON.stringify(validate.errors)).toBe(true);
       expect(validate({ section: "document", documentKey: "workflow", documentIssueId: caseId }), JSON.stringify(validate.errors)).toBe(true);
@@ -89,7 +89,7 @@ describe("production case data contracts", () => {
   });
 
   it("requires complete kickoff routing and accepts bounded initial task documents", () => {
-    for (const schema of [createCaseAction.live.descriptor.inputSchema, paperclipSemanticAction("create_case")!.inputSchema]) {
+    for (const schema of [createCaseAction.live.descriptor.inputSchema, orchestratorSemanticAction("create_case")!.inputSchema]) {
       const validate = ajv.compile(schema);
       const input = createCaseAction.examples.call.input;
       expect(validate(input), JSON.stringify(validate.errors)).toBe(true);
@@ -116,11 +116,11 @@ describe("production case data contracts", () => {
   });
 
   it("keeps case facts separate from ordinary task-document tools", () => {
-    for (const operationId of ["create_case", "read_case", "update_case", "list_workflows", "read_workflow", "create_workflow", "update_workflow"] as const) expect(paperclipSemanticActionNamespace(operationId)).toBe("delegation");
-    expect(paperclipSemanticAction("read_case")?.effect).toBe("read");
-    expect(paperclipSemanticAction("update_case")?.effect).toBe("write");
-    expect(paperclipSemanticAction("create_case")?.effect).toBe("write");
-    expect(paperclipSemanticAction("read_case_document" as any)).toBeUndefined();
-    expect(paperclipSemanticAction("write_case_document" as any)).toBeUndefined();
+    for (const operationId of ["create_case", "read_case", "update_case", "list_workflows", "read_workflow", "create_workflow", "update_workflow"] as const) expect(orchestratorSemanticActionNamespace(operationId)).toBe("delegation");
+    expect(orchestratorSemanticAction("read_case")?.effect).toBe("read");
+    expect(orchestratorSemanticAction("update_case")?.effect).toBe("write");
+    expect(orchestratorSemanticAction("create_case")?.effect).toBe("write");
+    expect(orchestratorSemanticAction("read_case_document" as any)).toBeUndefined();
+    expect(orchestratorSemanticAction("write_case_document" as any)).toBeUndefined();
   });
 });

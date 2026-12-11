@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("node:fs/promises", () => ({ mkdir: async () => {}, rename: async () => {}, writeFile: mocks.writeFile,
   readFile: async () => JSON.stringify({ database: { mode: "postgres", connectionString: "postgres://fixture" },
     secrets: { localEncrypted: { keyFilePath: "/fixture/secrets/master.key" } } }) }));
-vi.mock("../../packages/shared/src/config-schema.js", () => ({ paperclipConfigSchema: { parse: (value: unknown) => value } }));
+vi.mock("../../packages/shared/src/config-schema.js", () => ({ orchestratorConfigSchema: { parse: (value: unknown) => value } }));
 vi.mock("./rolling-deployment-process.js", () => ({ startRollingDeploymentProcess: mocks.start }));
 vi.mock("./rolling-deployment-proxy.js", () => ({ startRollingDeploymentProxy: async () => ({ origin: "http://127.0.0.1:1", routeTo() {}, close: mocks.close }) }));
 vi.mock("./controller-recovery-observer.js", () => ({ createControllerRecoveryObserver: mocks.observer }));

@@ -171,7 +171,7 @@ to the provider bridge and normal PRP/Core tool policy. It grants no board or
 cross-company access. Source/control evidence:
 [runtime helper](../../server/src/services/native-runtime/cursor-cloud-runtime.ts),
 [relay regressions](../../server/src/services/native-runtime/remote-mcp-relay.test.ts)
-and [provider client](../../packages/paperclip-runner/src/drivers/cursor-cloud/cloud-client.test.ts).
+and [provider client](../../packages/orchestrator-runner/src/drivers/cursor-cloud/cloud-client.test.ts).
 Live provider authorization and task qualification remain `not-run`; see the
 [acceptance ledger](../../doc/plans/2026-10-28-cursor-cloud-native-runner.md).
 
@@ -348,9 +348,9 @@ owner across the ordinary 30-second MCP deadline. The native MCP client uses
 a fixed one-hour ceiling; ordinary driver calls keep their deadline.
 Company, tool, run and Stop authority do not change. Unanswered effects still
 block run attachment, including after the client ceiling expires while the
-Runner lease remains valid. The [proxy regression](../../packages/paperclip-runner/src/live/runnerd-opencode-streaming-tools.test.ts)
+Runner lease remains valid. The [proxy regression](../../packages/orchestrator-runner/src/live/runnerd-opencode-streaming-tools.test.ts)
 checks delayed delivery, one tool call, and a settled next run with a deterministic
-provider. The [bridge suite](../../packages/paperclip-runner/src/drivers/opencode/mcp-bridge.test.ts)
+provider. The [bridge suite](../../packages/orchestrator-runner/src/drivers/opencode/mcp-bridge.test.ts)
 covers result replay, cancellation and teardown. These are local protocol checks;
 live provider and deployed access remain separate checks in the
 [session recipe](../feature-map/runs-adapters.md#session).
@@ -480,7 +480,7 @@ invalidation. Verify saved configuration, current versus historical run identity
 restart and follow-up without granting session-reset authority to an agent.
 
 Scoped Evidence: `source-only` — the
-[native transport](../../packages/paperclip-runner/src/live/runnerd-codex-transport.ts)
+[native transport](../../packages/orchestrator-runner/src/live/runnerd-codex-transport.ts)
 joins owned startup before certifying cleanup. Rejected duplicates cannot replace
 that owner or mutate recovery state. Unconfirmed preparation or registration
 retains recovery state; late registration may release only its own route and
