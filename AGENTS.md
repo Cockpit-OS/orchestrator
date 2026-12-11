@@ -54,7 +54,6 @@ See [`rules/README.md`](rules/README.md) for rule authoring and Greptile setup.
 ## 3. Repo Map
 
 - `server/`: Express REST API and orchestration services
-- `ui/`: React + Vite board UI
 - `packages/db/`: Drizzle schema, migrations, DB clients
 - `packages/shared/`: shared types, constants, validators, API path constants
 - `packages/adapters/`: agent adapter implementations (Claude, Codex, Cursor, etc.)
@@ -68,6 +67,8 @@ See [`rules/README.md`](rules/README.md) for rule authoring and Greptile setup.
 
 ## 4. Dev Setup (Auto DB)
 
+Cockpit provides the application UI. This fork runs the backend API.
+
 Use embedded PGlite in dev by leaving `DATABASE_URL` unset.
 
 ```sh
@@ -78,7 +79,6 @@ pnpm dev
 This starts:
 
 - API: `http://localhost:3100`
-- UI: `http://localhost:3100` (served by API server in dev middleware mode)
 
 Quick checks:
 

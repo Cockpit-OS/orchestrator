@@ -201,7 +201,7 @@ const root = mkdtempSync(join(tmpdir(), 'paperclip-grok-public-install-'));
 const prerequisite = join(root, 'native/grok');
 const cache = process.env.PAPERCLIP_PUBLIC_INSTALL_NPM_CACHE ? resolve(process.env.PAPERCLIP_PUBLIC_INSTALL_NPM_CACHE) : join(root, 'cache');
 mkdirSync(cache, { recursive: true });
-const env = { ...process.env, NODE_PATH: '', ...(process.env.PAPERCLIP_PUBLIC_INSTALL_NPM_CACHE ? { npm_config_cache: cache } : {}), PAPERCLIP_RELEASE_REUSE_UI_DIST: '1', npm_config_ignore_scripts: 'false', npm_config_audit: 'false', npm_config_fund: 'false' };
+const env = { ...process.env, NODE_PATH: '', ...(process.env.PAPERCLIP_PUBLIC_INSTALL_NPM_CACHE ? { npm_config_cache: cache } : {}), npm_config_ignore_scripts: 'false', npm_config_audit: 'false', npm_config_fund: 'false' };
 const run = (cmd, args, cwd = root) => execFileSync(cmd, args, { cwd, env, stdio: 'pipe', maxBuffer: 32 * 1024 * 1024 });
 const sourceRevision = run('git', ['rev-parse', 'HEAD'], repo).toString().trim();
 const releaseVersion = grokPublicInstallVersion(sourceRevision);
@@ -257,12 +257,6 @@ try {
     run(process.execPath, [join(repo, 'scripts/build-standalone-public-packages.mjs')], repo);
     timing.stage_standalone_build_ms = Math.round(performance.now() - standaloneStarted);
   }
-  // The server's `ui-dist` payload is prepared here; with the reuse flag set
-  // above, that copies the `ui/dist` that `pnpm build` produced instead of
-  // building the UI again.
-  const uiDistStarted = performance.now();
-  run('bash', [join(repo, 'scripts/prepare-server-ui-dist.sh')], repo);
-  timing.stage_ui_dist_ms = Math.round(performance.now() - uiDistStarted);
   // Match release.sh's unified versioning in temporary staging directories.
   // Source manifests remain untouched, including independently versioned SDKs.
   // Each package's published files are staged into `source-<index>` and its
@@ -449,7 +443,7 @@ try {
   // without re-running it. `*_prefetch_ms` runs from a download's start to its
   // last output, and `*_wait_ms` is how long the main flow waited for a
   // prefetch that had not finished yet; zero means the overlap hid it entirely.
-  // `stage_ui_dist_ms`, `stage_sources_ms`, `stage_bundled_ms` and
+  // `stage_sources_ms`, `stage_bundled_ms` and
   // `stage_pack_ms` split the staging phase, and `stage_bundled_<package>_ms`
   // is each concurrent install. `stage_standalone_build_ms` appears only when
   // qualification-package retention made the standalone build necessary.

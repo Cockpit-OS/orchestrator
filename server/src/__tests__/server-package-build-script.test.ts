@@ -20,21 +20,20 @@ const workspaceDiffReprojectionPath = fileURLToPath(
 );
 
 describe("server package build script", () => {
-  it("builds the compiled package entry during prepack", () => {
+  it("builds the compiled entry without a frontend", () => {
     const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
       scripts?: Record<string, string>;
     };
 
-    expect(packageJson.scripts?.prepack).toBe(
-      "pnpm run prepare:ui-dist && pnpm run build",
-    );
+    expect(packageJson.scripts?.build).toBe("pnpm run prepare:runner-vendor && pnpm run build:backend");
+    expect(Object.values(packageJson.scripts ?? {}).join("\n")).not.toContain("ui-dist");
   });
 
   it("copies static runtime asset directories into dist", () => {
     const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
       scripts?: Record<string, string>;
     };
-    const buildScript = packageJson.scripts?.build ?? "";
+    const buildScript = packageJson.scripts?.["build:backend"] ?? "";
 
     expect(buildScript).toContain(
       "mkdir -p dist/onboarding-assets dist/built-ins",
@@ -69,7 +68,7 @@ describe("server package build script", () => {
       "pnpm --filter @cockpit-orchestrator/orchestrator-runner build",
     );
     expect(packageJson.scripts?.build.startsWith("pnpm run prepare:runner-vendor && ")).toBe(true);
-    expect(packageJson.scripts?.build).toContain(
+    expect(packageJson.scripts?.["build:backend"]).toContain(
       "cp -Rf ../packages/orchestrator-runner/dist/. dist/vendor/orchestrator-runner/",
     );
   });
@@ -93,7 +92,7 @@ describe("server package build script", () => {
 
   it("replaces an existing read-only image manifest with the build's copy step", () => {
     const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-    const step = packageJson.scripts.build.split(" && ").find((command: string) =>
+    const step = packageJson.scripts["build:backend"].split(" && ").find((command: string) =>
       command.includes("../packages/orchestrator-runner/dist/."));
     expect(step).toBeDefined();
     const [command, ...args] = step.split(" ");
@@ -124,7 +123,7 @@ describe("server package build script", () => {
     // check derives that requirement from an esbuild scan of the vendored
     // entry points instead of relying on a human to have kept a hand-copied
     // list in sync (the smol-toml incident in #13110/#13116).
-    expect(packageJson.scripts?.build).toContain(
+    expect(packageJson.scripts?.["build:backend"]).toContain(
       "node scripts/verify-runner-vendor-dependencies.mjs",
     );
   });

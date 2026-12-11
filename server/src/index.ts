@@ -906,7 +906,7 @@ async function startServerWithDatabaseTeardown(
     throw err;
   }
 
-  const uiMode = config.uiDevMiddleware ? "vite-dev" : config.serveUi ? "static" : "none";
+  const uiMode = "none";
   const storageService = createStorageServiceFromConfig(config);
   const feedback = feedbackService(db as any, {
     shareClient: createFeedbackTraceShareClientFromConfig(config),
@@ -959,7 +959,6 @@ async function startServerWithDatabaseTeardown(
       ? async () => (await runServerDatabaseBackup("idle")) !== null
       : undefined,
     cloudWarmStandby: isWarmStandby,
-    uiMode,
     serverPort: listenPort,
     storageService,
     feedbackExportService: feedback,

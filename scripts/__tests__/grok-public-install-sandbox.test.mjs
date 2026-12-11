@@ -293,7 +293,7 @@ test('the bundled-dependency installs run together while the other packages are 
   assert.ok(source.includes("destination: join(root, `pack-${index}`)"), 'each pack writes into its own directory');
   // The timing line reports the split staging phase, each install, and the
   // pack step with what the packs would have cost one after another.
-  for (const key of ['stage_ui_dist_ms', 'stage_sources_ms', 'stage_bundled_ms', 'stage_pack_ms', 'stage_pack_check_ms']) assert.ok(source.includes(`timing.${key} =`));
+  for (const key of ['stage_sources_ms', 'stage_bundled_ms', 'stage_pack_ms', 'stage_pack_check_ms']) assert.ok(source.includes(`timing.${key} =`));
   assert.ok(source.includes('...bundledInstallTimings(installs)'));
   assert.ok(source.includes('Object.assign(timing, packTimings(packs, concurrency))'));
 });
@@ -326,14 +326,10 @@ test('the verifier stages only workspace packages, so it skips the standalone bu
   assert.ok(standalone.length > 0, 'the public package map must still carry standalone packages for this check to mean anything');
   assert.ok(standalone.includes('packages/plugins/sandbox-providers/daytona'), 'the Daytona plugin retention packs is a standalone package, so pnpm build alone cannot produce its dist');
   for (const name of needed) assert.ok(isWorkspacePackage(packages.get(name).dir, workspace), `${name} is staged by the verifier but is not a workspace package`);
-  // The server publishes `ui-dist`, so that copy stays, before any package is
-  // staged, reusing the UI that `pnpm build` produced, and it is timed. The
-  // gated standalone build keeps release.sh's order: after the closure is
-  // known and before the UI copy and any staged source.
-  assert.deepEqual(JSON.parse(readFileSync(new URL('server/package.json', repo), 'utf8')).files, ['dist', 'ui-dist', 'skills', 'scripts/install-copilot-assets.mjs']);
-  assert.ok(source.includes("PAPERCLIP_RELEASE_REUSE_UI_DIST: '1'"));
-  const uiDist = position("run('bash', [join(repo, 'scripts/prepare-server-ui-dist.sh')], repo)");
-  assert.ok(position('publicInstallClosure(repo)') < gate && gate < uiDist && uiDist < position('timing.stage_ui_dist_ms =') && uiDist < position('const stageSource = '));
+  const { files } = JSON.parse(readFileSync(new URL('server/package.json', repo), 'utf8'));
+  assert.ok(files.includes('dist'));
+  assert.ok(!files.includes('ui-dist'));
+  assert.ok(position('publicInstallClosure(repo)') < gate && gate < position('const stageSource = '));
 });
 
 test('the installed Codex probe exercises the public export and rejects incomplete or mismatched packages', () => {

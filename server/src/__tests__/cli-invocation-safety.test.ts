@@ -818,13 +818,6 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
     expect(source).not.toMatch(/allowed-hostname \$\{/);
   });
 
-  it("emits the safe form from the agent onboarding prompt", () => {
-    const source = read("ui/src/lib/agent-onboarding-prompt.ts");
-    expect(source).not.toContain("pnpm cockpit-orchestrator allowed-hostname");
-    expect(source).not.toContain("pnpm exec cockpit-orchestrator allowed-hostname");
-    expect(source).toContain("npx cockpit-orchestrator allowed-hostname <host>");
-  });
-
   it("emits the safe form in the generated company-export README", () => {
     const readme = generateReadme(
       { agents: [], projects: [], skills: [], issues: [] } as never,
@@ -833,13 +826,6 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
     expect(readme).toContain("npx cockpit-orchestrator company import this-github-url-or-folder");
     expect(readme).not.toContain("pnpm cockpit-orchestrator company import");
     expect(readme).not.toContain("pnpm exec cockpit-orchestrator company import");
-  });
-
-  it("emits the safe form in the company-export preview builder", () => {
-    const source = read("ui/src/pages/CompanyExport.tsx");
-    expect(source).not.toContain("pnpm cockpit-orchestrator company import");
-    expect(source).not.toContain("pnpm exec cockpit-orchestrator company import");
-    expect(source).toContain("npx cockpit-orchestrator company import");
   });
 
   // ── Runtime surfaces and their fixed literal lifecycle hints ─────────────
@@ -886,13 +872,6 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
     expect(source).not.toContain(
       "node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts env-lab down",
     );
-  });
-
-  it("emits the bootstrap fallback command from the UI", () => {
-    const source = read("ui/src/bootstrapSetup.ts");
-    expect(source).toContain("npx cockpit-orchestrator auth bootstrap-ceo");
-    expect(source).not.toContain("pnpm cockpit-orchestrator auth bootstrap-ceo");
-    expect(source).not.toContain("pnpm exec cockpit-orchestrator auth bootstrap-ceo");
   });
 
   it("emits the setup form from the board skill", () => {

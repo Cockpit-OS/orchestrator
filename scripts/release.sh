@@ -65,7 +65,6 @@ restore_publish_artifacts() {
   fi
 
   rm -f "$CLI_DIR/README.md"
-  rm -rf "$REPO_ROOT/server/ui-dist"
 
   for pkg_dir in server packages/adapters/claude-local packages/adapters/codex-local; do
     rm -rf "$REPO_ROOT/$pkg_dir/skills"
@@ -264,10 +263,6 @@ fi
 
 set_cleanup_trap
 
-# The release flow already prepares ui/dist before packaging. Reuse that output
-# so server prepack does not rebuild the UI a second time during preview/publish.
-export PAPERCLIP_RELEASE_REUSE_UI_DIST=1
-
 if [ "$skip_verify" = false ]; then
   release_info ""
   release_info "==> Step 1/7: Verification gate..."
@@ -299,7 +294,6 @@ elif [ "$dry_run" = false ]; then
   release_fail "Public releases require the four hosted runner daemon artifacts; use the supported Release workflow."
 fi
 node "$REPO_ROOT/scripts/build-standalone-public-packages.mjs"
-bash "$REPO_ROOT/scripts/prepare-server-ui-dist.sh"
 for pkg_dir in server packages/adapters/claude-local packages/adapters/codex-local; do
   rm -rf "$REPO_ROOT/$pkg_dir/skills"
   cp -r "$REPO_ROOT/skills" "$REPO_ROOT/$pkg_dir/skills"

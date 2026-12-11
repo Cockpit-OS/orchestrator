@@ -34,9 +34,7 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "dev:watch": "cross-env PAPERCLIP_MIGRATION_PROMPT=never PAPERCLIP_MIGRATION_AUTO_APPLY=true tsx ./scripts/dev-watch.ts",
-    "prepare:ui-dist": "bash ../scripts/prepare-server-ui-dist.sh",
     "build": "pnpm run prepare:runner-vendor && pnpm run build:backend",
-    "postpack": "rm -rf ui-dist",
     "clean": "rm -rf dist",
     "build:runtime": "node scripts/bundle-runtime.mjs",
     "start": "node dist/index.js",
@@ -148,7 +146,6 @@
     "supertest": "^7.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^8.2.2",
     "vitest": "^5.0.3",
     "protobufjs": "7.6.6"
   },

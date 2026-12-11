@@ -56,7 +56,6 @@ jobs:
           const lanes = JSON.parse(readFileSync('.github/ci-task-matrix.json', 'utf8'));
           const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
           for (const [file, project, related] of [
-            ['ui/src/pages/Inbox.tsx', '@cockpit-orchestrator/ui', 'ui/src/pages/Inbox.test.tsx'],
             ['server/src/middleware/auth.ts', '@cockpit-orchestrator/server', 'server/src/__tests__/agent-auth-middleware.test.ts'],
             ['server/src/storage/config.test.ts', '@cockpit-orchestrator/server', 'server/src/storage/config.test.ts'],
           ]) {

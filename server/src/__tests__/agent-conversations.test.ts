@@ -1030,9 +1030,7 @@ describe("chat prompt policy", () => {
     expect(AGENT_CHAT_DIRECTIVE).toContain("In Ask mode, discuss the plan without creating or revising documents or approval cards");
   });
 
-  it("tells chat how to link execution runs to the registered run route and name their agents", () => {
-    const app = readFileSync(new URL("../../../ui/src/App.tsx", import.meta.url), "utf8");
-    expect(app).toMatch(/<Route\s+path="agents\/:agentId\/runs\/:runId"/);
+  it("tells chat how to link execution runs to the run route and name their agents", () => {
     expect(AGENT_CHAT_DIRECTIVE).toContain("/<prefix>/agents/<agentId>/runs/<runId> using the run's returned agentId.");
     // Issue run listings expose the run ID as runId, not id; the guidance must name the field each response returns.
     const activity = readFileSync(new URL("../services/activity.ts", import.meta.url), "utf8");

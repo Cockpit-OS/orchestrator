@@ -42,7 +42,6 @@ const nonServerProjects = [
   "@cockpit-orchestrator/plugin-daytona",
   "@cockpit-orchestrator/plugin-sdk",
   "@cockpit-orchestrator/create-paperclip-plugin",
-  "@cockpit-orchestrator/ui",
   "cockpit-orchestrator",
 ];
 const routeTestPattern = /[^/]*(?:route|routes|authz)[^/]*\.test\.ts$/;
@@ -137,7 +136,7 @@ function excludedServerSuites(groupName) {
 const generalWorkspacesAGroupName = "general-workspaces-a";
 const generalWorkspacesBGroupName = "general-workspaces-b";
 const generalWorkspacesCGroupName = "general-workspaces-c";
-const generalWorkspacesAProjects = ["@cockpit-orchestrator/ui", "cockpit-orchestrator"];
+const generalWorkspacesAProjects = ["cockpit-orchestrator"];
 // The db project runs in its own lane. Its vitest invocation took 168-250s
 // of a 436-513s workspaces-b job (PR runs 38084171761, 38083084276 and
 // 38083020834, 2026-10-10), which made workspaces-b the slowest check once
@@ -592,10 +591,6 @@ async function runGeneralGroup(routeTests, groupName, shardIndex = null, shardCo
   }
 
   if (groupName === generalWorkspacesAGroupName) {
-    // The ui project dominates this lane (~224s of a 319s job in actions run
-    // 31371439296, 2026-08-10, where workspaces-a was the slowest PR check).
-    // Its 439 test files shard cleanly with Vitest's native --shard, so the
-    // lane splits across runners without a duration manifest.
     await runProjectGroup(generalWorkspacesAProjects, groupName, shardIndex, shardCount);
     return;
   }

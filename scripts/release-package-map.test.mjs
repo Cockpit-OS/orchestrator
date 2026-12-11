@@ -15,6 +15,7 @@ function pkg(name, { publishFromCi, ...deps } = {}) {
 test("release package manifest covers all public packages with explicit CI enrollment", () => {
   const packages = buildReleasePackagePlan();
   assert.ok(packages.length > 0);
+  assert.ok(packages.every((pkg) => pkg.dir !== "ui"));
   assert.ok(packages.every((pkg) => typeof pkg.publishFromCi === "boolean"));
 });
 

@@ -168,10 +168,5 @@
     "dir": "packages/plugins/sandbox-providers/novita",
     "name": "@cockpit-orchestrator/plugin-novita-sandbox",
     "publishFromCi": true
-  },
-  {
-    "dir": "ui",
-    "name": "@cockpit-orchestrator/ui",
-    "publishFromCi": true
   }
 ]

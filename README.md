@@ -3,7 +3,7 @@
 Cockpit Orchestrator supplies the backend, CLI, and native runner bundled with
 Cockpit. Cockpit provides the application UI.
 
-Build release packages from the checked-out revision using Node.js 24, the
+Build backend release packages from the checked-out revision using Node.js 24, the
 pinned pnpm version, and the Rust toolchain in `packages/orchestrator-runner`:
 
 ```sh
