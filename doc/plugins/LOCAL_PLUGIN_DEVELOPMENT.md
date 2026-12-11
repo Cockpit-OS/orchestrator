@@ -94,7 +94,7 @@ The CLI auto-detects local paths (anything that looks absolute, starts with `./`
 Before it installs, the CLI probes `GET /api/health` on the instance it is configured to talk to and prints the **target diagnostics** so you can confirm *which* Paperclip you are installing into. You will see a confirmation like:
 
 ```
-Target Paperclip: http://127.0.0.1:3100
+Target Orchestrator: http://127.0.0.1:3100
   health: status=ok  version=0.1.0  mode=local_trusted  exposure=private
 Installing plugin from local path: /Users/you/dev/paperclip-plugins/hello-plugin
 ✓ Installed acme.hello-plugin v0.1.0 (ready)
@@ -146,7 +146,7 @@ PAPERCLIP_SERVER_PORT=3120 pnpm dev          # or: pnpm paperclipai run
 
 # 2. Confirm the CLI will talk to that exact branch service before installing.
 paperclipai plugin target --api-base http://127.0.0.1:3120
-# Target Paperclip: http://127.0.0.1:3120
+# Target Orchestrator: http://127.0.0.1:3120
 #   health: status=ok  version=<branch-version>  mode=local_trusted  exposure=private
 
 # 3. Install the local-path plugin into that service (not the default host).
@@ -196,7 +196,7 @@ What that means in practice:
 - **Manifest:** save `src/manifest.ts` → `dist/manifest.js` rewrites → the worker restarts and the host re-reads the manifest.
 - **Plugin UI:** save a `.tsx` file → esbuild rewrites `dist/ui/` → Paperclip reloads the UI bundle on its next mount. To get HMR during UI iteration, run `pnpm dev:ui` and point at the dev server with `devUiUrl` in your manifest while developing.
 - **Without `pnpm dev`:** the watcher only fires on `dist/*` changes. If you stop the watch build, source edits do not reach Paperclip. Restart `pnpm dev` (or run `pnpm build` once) before expecting changes.
-- **`node_modules`, `.git`, `.paperclip-sdk`, and other dotfolders are ignored.** Adding a dependency requires the new code to actually be imported and rebuilt before the worker sees it.
+- **`node_modules`, `.git`, `.orchestrator-sdk`, and other dotfolders are ignored.** Adding a dependency requires the new code to actually be imported and rebuilt before the worker sees it.
 
 The package's own build scripts still own compilation. Paperclip does not compile arbitrary local-path plugins for you. The exceptions are bundled plugins inside the Paperclip repo under `packages/plugins/`: workspace packages auto-build once with `pnpm --filter <package> build`, and standalone sandbox-provider packages under `packages/plugins/sandbox-providers/` first bootstrap package-local dependencies with `pnpm install --ignore-workspace ...` and then run `pnpm build` in place. Set `PAPERCLIP_DISABLE_PLUGIN_AUTOBUILD=1` in the server environment to disable those fallbacks.
 

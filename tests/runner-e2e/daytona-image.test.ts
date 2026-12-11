@@ -177,7 +177,7 @@ describe("runner E2E Daytona image contract", () => {
     expect(dockerfile).toContain("--bin orchestrator-runnerd");
     expect(dockerfile).toContain("build-provider-pack.mjs /provider-pack");
     expect(normalizedDockerfile).not.toContain(
-      "COPY packages/paperclip-eval-kernel ./packages/paperclip-eval-kernel",
+      "COPY packages/orchestrator-eval-kernel ./packages/orchestrator-eval-kernel",
     );
     expect(normalizedDockerfile).not.toContain(
       "COPY packages/orchestrator-runner ./packages/orchestrator-runner",
@@ -348,7 +348,7 @@ describe("runner E2E Daytona image contract", () => {
       "docker/daytona-runner/Dockerfile",
       "pnpm-lock.yaml",
       "patches",
-      "packages/paperclip-eval-kernel/src",
+      "packages/orchestrator-eval-kernel/src",
       "packages/orchestrator-runner/package.json",
       "packages/orchestrator-runner/scripts/candidate-provider-pack.mjs",
       "packages/orchestrator-runner/scripts/build-copilot-distribution.mjs",
@@ -373,7 +373,7 @@ describe("runner E2E Daytona image contract", () => {
       expect(DAYTONA_IMAGE_INPUT_PATHS).toContain(requiredPath);
     }
     expect(DAYTONA_IMAGE_INPUT_PATHS).not.toContain(
-      "packages/paperclip-eval-kernel",
+      "packages/orchestrator-eval-kernel",
     );
     expect(DAYTONA_IMAGE_INPUT_PATHS).not.toContain(
       "packages/orchestrator-runner",

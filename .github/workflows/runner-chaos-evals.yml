@@ -47,7 +47,7 @@ jobs:
 
       - name: Build eval and Runner contracts
         run: |
-          pnpm --filter @cockpit-orchestrator/paperclip-eval-kernel build
+          pnpm --filter @cockpit-orchestrator/eval-kernel build
           pnpm --filter @cockpit-orchestrator/orchestrator-runner report:runner-chaos-evals
 
       - name: Run Runner fault and replay suites

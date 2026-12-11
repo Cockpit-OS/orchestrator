@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(process.cwd(), ".tmp-create-paperclip-plugin-"));
+  const dir = fs.mkdtempSync(path.join(process.cwd(), ".tmp-create-orchestrator-plugin-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -17,7 +17,7 @@ afterEach(() => {
   }
 });
 
-describe("create-paperclip-plugin entrypoints", () => {
+describe("create-orchestrator-plugin entrypoints", () => {
   it("keeps src/index.ts import-safe when process.argv points at another bundled CLI", async () => {
     const originalArgv = process.argv;
     const outputRoot = makeTempDir();
@@ -42,7 +42,7 @@ describe("create-paperclip-plugin entrypoints", () => {
     const result = runCli(
       [
         process.execPath,
-        "create-paperclip-plugin",
+        "create-orchestrator-plugin",
         "demo-plugin",
         "--output",
         outputRoot,
@@ -64,6 +64,8 @@ describe("create-paperclip-plugin entrypoints", () => {
     expect(stdout).toEqual([`Created plugin scaffold at ${outputDir}`]);
     expect(JSON.parse(fs.readFileSync(path.join(outputDir, "package.json"), "utf8"))).toMatchObject({
       name: "demo-plugin",
+      description: "An Orchestrator plugin",
+      keywords: ["orchestrator", "plugin", "connector"],
       paperclipPlugin: {
         manifest: "./dist/manifest.js",
         worker: "./dist/worker.js",

@@ -65,7 +65,7 @@ applyOrchestratorEnvironment();
 
 const program = new Command();
 const DATA_DIR_OPTION_HELP =
-  "Cockpit Orchestrator data directory root (isolates state from ~/.paperclip)";
+  "Cockpit Orchestrator data directory root";
 
 program.enablePositionalOptions();
 

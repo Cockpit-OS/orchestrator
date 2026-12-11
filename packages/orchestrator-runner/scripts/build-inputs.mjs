@@ -33,7 +33,7 @@
 //
 // Inputs: every file under packages/orchestrator-runner except its build outputs
 // (dist, dist-browser, runner/target, provider-assets), node_modules and dot-directories (tool
-// caches); every file under packages/paperclip-eval-kernel except dist and
+// caches); every file under packages/orchestrator-eval-kernel except dist and
 // node_modules, because build:typescript builds that package first; every
 // file under the root patches directory, because check:acpx-profiles hashes
 // the acpx patch and build-verified-provider-entrypoints.mjs copies the pi-acp
@@ -66,7 +66,7 @@ import { fileURLToPath } from "node:url";
 export const BUILD_INPUTS_SCHEMA = "paperclip.runner-build-inputs.v2";
 
 const RUNNER_PACKAGE_RELATIVE = "packages/orchestrator-runner";
-const EVAL_KERNEL_PACKAGE_RELATIVE = "packages/paperclip-eval-kernel";
+const EVAL_KERNEL_PACKAGE_RELATIVE = "packages/orchestrator-eval-kernel";
 const ROOT_INPUT_DIRECTORIES = ["patches"];
 const ROOT_INPUT_FILES = [
   "package.json",

@@ -10,7 +10,7 @@ const RUST_IMPORT_PATTERNS = [
   /\b(?:include|include_str|include_bytes)!\s*\(\s*["']([^"']+)["']\s*\)/g,
   /#\[path\s*=\s*["']([^"']+)["']\]/g,
 ];
-const REVIEWED_EVAL_KERNEL = "@cockpit-orchestrator/paperclip-eval-kernel";
+const REVIEWED_EVAL_KERNEL = "@cockpit-orchestrator/eval-kernel";
 const REVIEWED_EVAL_HARNESS = "src/eval/workflow-harness.ts";
 
 const libraryDirectory = dirname(fileURLToPath(import.meta.url));

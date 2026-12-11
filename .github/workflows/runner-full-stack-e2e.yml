@@ -792,7 +792,7 @@ jobs:
           if [ "$NEEDS_RUNNER_TYPESCRIPT" = true ]; then
             pnpm --filter @cockpit-orchestrator/orchestrator-runner build:typescript
           else
-            pnpm --filter @cockpit-orchestrator/paperclip-eval-kernel build
+            pnpm --filter @cockpit-orchestrator/eval-kernel build
           fi
           if [ "$NEEDS_NATIVE_BINARIES" = true ]; then
             pnpm --filter @cockpit-orchestrator/orchestrator-runner build:runner-binaries
@@ -813,7 +813,7 @@ jobs:
             fake-acpx-sidecar
           )
           archive_paths=(
-            packages/paperclip-eval-kernel/dist
+            packages/orchestrator-eval-kernel/dist
           )
           if [ "$NEEDS_RUNNER_TYPESCRIPT" = true ]; then
             test -d packages/orchestrator-runner/dist
@@ -943,7 +943,7 @@ jobs:
           tar --extract --gzip \
             --file runner-e2e-build/runner-e2e-build-bundle.tar.gz \
             --directory "$GITHUB_WORKSPACE"
-          test -d packages/paperclip-eval-kernel/dist
+          test -d packages/orchestrator-eval-kernel/dist
           test -d packages/orchestrator-runner/dist
 
       - name: Assemble native remote provider pack
@@ -1234,7 +1234,7 @@ jobs:
           tar --extract --gzip \
             --file runner-e2e-build/runner-e2e-build-bundle.tar.gz \
             --directory "$GITHUB_WORKSPACE"
-          test -d packages/paperclip-eval-kernel/dist
+          test -d packages/orchestrator-eval-kernel/dist
           if [ "$NEEDS_RUNNER_TYPESCRIPT" = true ]; then
             test -d packages/orchestrator-runner/dist
           fi

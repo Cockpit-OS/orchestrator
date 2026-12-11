@@ -120,8 +120,8 @@
     "publishFromCi": false
   },
   {
-    "dir": "packages/plugins/create-paperclip-plugin",
-    "name": "@cockpit-orchestrator/create-paperclip-plugin",
+    "dir": "packages/plugins/create-orchestrator-plugin",
+    "name": "@cockpit-orchestrator/create-orchestrator-plugin",
     "publishFromCi": true
   },
   {

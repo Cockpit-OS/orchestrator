@@ -8,10 +8,10 @@ const mocks = vi.hoisted(() => ({
   scaffoldPluginProject: vi.fn((options: { outputDir: string }) => options.outputDir),
 }));
 
-vi.mock("../../../packages/plugins/create-paperclip-plugin/src/index.js", async () => {
+vi.mock("../../../packages/plugins/create-orchestrator-plugin/src/index.js", async () => {
   const actual =
-    await vi.importActual<typeof import("../../../packages/plugins/create-paperclip-plugin/src/index.js")>(
-      "../../../packages/plugins/create-paperclip-plugin/src/index.js",
+    await vi.importActual<typeof import("../../../packages/plugins/create-orchestrator-plugin/src/index.js")>(
+      "../../../packages/plugins/create-orchestrator-plugin/src/index.js",
     );
   return {
     ...actual,
@@ -191,14 +191,14 @@ describe("plugin target diagnostics", () => {
 
   it("marks the target unreachable when the health probe throws", async () => {
     const get = vi.fn(async () => {
-      throw new Error("Could not reach the Paperclip API.\nRequest: GET ...");
+      throw new Error("Could not reach the Orchestrator API.\nRequest: GET ...");
     });
 
     const diag = await probeTargetDiagnostics({ apiBase: "http://other-host:9999", get });
 
     expect(diag.apiBase).toBe("http://other-host:9999");
     expect(diag.reachable).toBe(false);
-    expect(diag.error).toContain("Could not reach the Paperclip API.");
+    expect(diag.error).toContain("Could not reach the Orchestrator API.");
   });
 
   it("formats reachable diagnostics with version and mode", () => {

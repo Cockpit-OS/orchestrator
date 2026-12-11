@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const evalKernelRoot = resolve(packageRoot, "../paperclip-eval-kernel");
+const evalKernelRoot = resolve(packageRoot, "../orchestrator-eval-kernel");
 const runnerManifest = JSON.parse(await readFile(resolve(packageRoot, "package.json"), "utf8"));
 const evalKernelManifest = JSON.parse(await readFile(resolve(evalKernelRoot, "package.json"), "utf8"));
 const runtimeIndex = await readFile(resolve(packageRoot, "src/index.ts"), "utf8");

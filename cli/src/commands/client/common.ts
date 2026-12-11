@@ -29,11 +29,11 @@ export interface ResolvedClientContext {
 
 export function addCommonClientOptions(command: Command, opts?: { includeCompany?: boolean }): Command {
   command
-    .option("-c, --config <path>", "Path to Paperclip config file")
-    .option("-d, --data-dir <path>", "Paperclip data directory root (isolates state from ~/.paperclip)")
+    .option("-c, --config <path>", "Path to Orchestrator config file")
+    .option("-d, --data-dir <path>", "Orchestrator data directory root")
     .option("--context <path>", "Path to CLI context file")
     .option("--profile <name>", "CLI context profile name")
-    .option("--api-base <url>", "Base URL for the Paperclip API")
+    .option("--api-base <url>", "Base URL for the Orchestrator API")
     .option("--api-key <token>", "Bearer token for agent-authenticated calls")
     .option("--run-id <id>", "Heartbeat run id for agent-authenticated mutations (checkout/release/interactions/in-progress update); falls back to $PAPERCLIP_RUN_ID")
     .option("--json", "Output raw JSON");
@@ -71,7 +71,7 @@ export function resolveCommandContext(
   }
 
   // Agent-authenticated mutations (checkout, release, interactions, PATCH of an
-  // in-progress issue) require the X-Paperclip-Run-Id header (the server returns
+  // in-progress issue) require the X-Orchestrator-Run-Id header (the server returns
   // "401 Agent run id required" without it). Source it from --run-id, else the
   // PAPERCLIP_RUN_ID env the adapter/embodiment context already exports.
   const runId = options.runId?.trim() || process.env.PAPERCLIP_RUN_ID?.trim() || undefined;

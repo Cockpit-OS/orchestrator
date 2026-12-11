@@ -5,7 +5,7 @@ description: >
   with owners and real dependencies. Use when turning an authorized plan into work.
 ---
 
-# Plans to tasks
+# Orchestrator Plans to Tasks
 
 Keep small, cohesive work on its current ordinary task with one end-to-end owner.
 A plan's steps, files, and phases do not each need a task.

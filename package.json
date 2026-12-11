@@ -1,5 +1,5 @@
 {
-  "name": "paperclip",
+  "name": "cockpit-orchestrator-workspace",
   "private": true,
   "type": "module",
   "scripts": {
@@ -68,7 +68,7 @@
     "test:e2e:runner:stock-harness": "node tests/runner-e2e/stock-harness-checks.mjs",
     "test:e2e:runner:typecheck": "node scripts/typecheck-test-projects.mjs tests/runner-e2e",
     "test:e2e:runner:report": "node cli/node_modules/tsx/dist/cli.mjs tests/runner-e2e/report.ts",
-    "test:runner-workflow-evals": "pnpm --filter @cockpit-orchestrator/paperclip-eval-kernel build && pnpm --filter @cockpit-orchestrator/orchestrator-runner test:runner-workflow-evals",
+    "test:runner-workflow-evals": "pnpm --filter @cockpit-orchestrator/eval-kernel build && pnpm --filter @cockpit-orchestrator/orchestrator-runner test:runner-workflow-evals",
     "test:e2e:mcp-user-stories": "node scripts/e2e-mcp-user-stories.mjs",
     "evals:smoke": "cd evals/promptfoo && npx promptfoo@0.103.3 eval",
     "test:release-smoke": "npx playwright test --config tests/release-smoke/playwright.config.ts",

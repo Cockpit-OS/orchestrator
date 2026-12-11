@@ -121,7 +121,7 @@ async function fixtureBoundary(t, { manifest = {}, files = {} } = {}) {
   return checkForbiddenImports({ packageRoot: root, scanRoots: ["src"], cargoRoots: [] });
 }
 
-const kernel = "@cockpit-orchestrator/paperclip-eval-kernel";
+const kernel = "@cockpit-orchestrator/eval-kernel";
 const harness = "src/eval/workflow-harness.ts";
 const reviewedManifest = {
   exports: { "./evals": "./dist/evals.js" },

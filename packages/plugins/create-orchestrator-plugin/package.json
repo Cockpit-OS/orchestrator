@@ -1,19 +1,19 @@
 {
-  "name": "@cockpit-orchestrator/create-paperclip-plugin",
+  "name": "@cockpit-orchestrator/create-orchestrator-plugin",
   "version": "0.1.0",
   "license": "MIT",
-  "homepage": "https://github.com/paperclipai/paperclip",
+  "homepage": "https://github.com/Cockpit-OS/orchestrator",
   "bugs": {
-    "url": "https://github.com/paperclipai/paperclip/issues"
+    "url": "https://github.com/Cockpit-OS/orchestrator/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/paperclipai/paperclip",
-    "directory": "packages/plugins/create-paperclip-plugin"
+    "url": "https://github.com/Cockpit-OS/orchestrator",
+    "directory": "packages/plugins/create-orchestrator-plugin"
   },
   "type": "module",
   "bin": {
-    "create-paperclip-plugin": "./dist/bin.js"
+    "create-orchestrator-plugin": "./dist/bin.js"
   },
   "exports": {
     ".": "./src/index.ts"
@@ -21,7 +21,7 @@
   "publishConfig": {
     "access": "public",
     "bin": {
-      "create-paperclip-plugin": "./dist/bin.js"
+      "create-orchestrator-plugin": "./dist/bin.js"
     },
     "exports": {
       ".": {
@@ -38,7 +38,7 @@
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist",
-    "test": "pnpm -w exec vitest run --root packages/plugins/create-paperclip-plugin --config vitest.config.ts",
+    "test": "pnpm -w exec vitest run --root packages/plugins/create-orchestrator-plugin --config vitest.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

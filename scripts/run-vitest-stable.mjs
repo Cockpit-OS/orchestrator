@@ -41,7 +41,7 @@ const nonServerProjects = [
   "@cockpit-orchestrator/adapter-pi-local",
   "@cockpit-orchestrator/plugin-daytona",
   "@cockpit-orchestrator/plugin-sdk",
-  "@cockpit-orchestrator/create-paperclip-plugin",
+  "@cockpit-orchestrator/create-orchestrator-plugin",
   "cockpit-orchestrator",
 ];
 const routeTestPattern = /[^/]*(?:route|routes|authz)[^/]*\.test\.ts$/;

@@ -58,7 +58,7 @@ function makeRepo() {
     "packages/orchestrator-runner/dist/testing.js": "export {};\n",
     "packages/orchestrator-runner/dist/cli/acpx-runtime-sidecar.cjs": "module.exports = {};\n",
     [`packages/orchestrator-runner/dist/bin/${executable}`]: "binary\n",
-    "packages/paperclip-eval-kernel/src/index.ts": "export const kernel = 1;\n",
+    "packages/orchestrator-eval-kernel/src/index.ts": "export const kernel = 1;\n",
   });
   const packageRoot = path.join(repoRoot, "packages", "orchestrator-runner");
   return { repoRoot, packageRoot };

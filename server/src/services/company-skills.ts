@@ -2736,14 +2736,14 @@ function deriveSkillSourceInfo(skill: SkillSourceInfoTarget): {
 } {
   const metadata = getSkillMeta(skill);
   if (skill.sourceType === "managed") return {
-    editable: true, editableReason: null, sourceLabel: "Paperclip", sourceBadge: "paperclip", sourcePath: null,
+    editable: true, editableReason: null, sourceLabel: "Orchestrator", sourceBadge: "paperclip", sourcePath: null,
   };
   const localSkillDir = normalizeSkillDirectory(skill);
   if (metadata.sourceKind === "paperclip_bundled") {
     return {
       editable: false,
       editableReason: "Bundled Paperclip skills are read-only.",
-      sourceLabel: "Paperclip bundled",
+      sourceLabel: "Orchestrator bundled",
       sourceBadge: "paperclip",
       sourcePath: null,
     };
@@ -2792,7 +2792,7 @@ function deriveSkillSourceInfo(skill: SkillSourceInfoTarget): {
       return {
         editable: true,
         editableReason: null,
-        sourceLabel: "Paperclip workspace",
+        sourceLabel: "Orchestrator workspace",
         sourceBadge: "paperclip",
         sourcePath: managedRoot,
       };
@@ -3032,7 +3032,7 @@ export function companySkillService(db: Db, options: { actor?: AuthorizationActo
     if (!allowed) {
       throw forbidden("Local skill source is outside approved company workspace roots", {
         code: "skill_workspace_boundary_denied",
-        remediation: "Import from a configured Paperclip workspace or the company managed-skill directory.",
+        remediation: "Import from a configured Orchestrator workspace or the company managed-skill directory.",
       });
     }
     // A filesystem import cannot discard the provenance of installed private

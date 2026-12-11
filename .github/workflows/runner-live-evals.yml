@@ -157,7 +157,7 @@ jobs:
             runner-live-eval-history-${{ github.ref_name }}-
 
       - name: Build provider-neutral eval kernel
-        run: pnpm --filter @cockpit-orchestrator/paperclip-eval-kernel build
+        run: pnpm --filter @cockpit-orchestrator/eval-kernel build
 
       - name: Run trend-only live matrix
         env:

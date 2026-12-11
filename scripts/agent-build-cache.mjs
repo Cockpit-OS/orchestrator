@@ -46,7 +46,7 @@ import path from "node:path";
 
 export const CACHE_SCHEMA = "paperclip.agent-build-cache.v1";
 export const RUNNER_PACKAGE = "packages/orchestrator-runner";
-export const EVAL_KERNEL_PACKAGE = "packages/paperclip-eval-kernel";
+export const EVAL_KERNEL_PACKAGE = "packages/orchestrator-eval-kernel";
 // Entries are touched on every hit, so these keep the most recently used ones.
 // A seed is about 2 GB of mostly shared clone blocks; the others are 30-100 MB.
 const KEEP_ENTRIES = { "cargo-seed": 2, "runner-dist": 12, "runner-debug-bins": 12 };

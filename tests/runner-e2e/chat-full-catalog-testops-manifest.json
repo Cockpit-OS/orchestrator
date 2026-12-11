@@ -9285,7 +9285,7 @@
         "chat-catalog-domains/identity-support.ts",
         "../../cli/node_modules/tsx/dist/loader.mjs",
         "../../cli/src/index.ts",
-        "../../packages/plugins/create-paperclip-plugin/src/index.ts",
+        "../../packages/plugins/create-orchestrator-plugin/src/index.ts",
         "../../packages/plugins/sdk/src/index.ts",
         "../../packages/plugins/sdk/dist/index.js",
         "chat-scenarios/plugins.yaml"
@@ -9335,7 +9335,7 @@
         "chat-catalog-domains/identity-support.ts",
         "../../cli/node_modules/tsx/dist/loader.mjs",
         "../../cli/src/index.ts",
-        "../../packages/plugins/create-paperclip-plugin/src/index.ts",
+        "../../packages/plugins/create-orchestrator-plugin/src/index.ts",
         "../../packages/plugins/sdk/src/index.ts",
         "../../packages/plugins/sdk/dist/index.js",
         "chat-scenarios/plugins.yaml"
@@ -9384,7 +9384,7 @@
         "chat-catalog-domains/identity-support.ts",
         "../../cli/node_modules/tsx/dist/loader.mjs",
         "../../cli/src/index.ts",
-        "../../packages/plugins/create-paperclip-plugin/src/index.ts",
+        "../../packages/plugins/create-orchestrator-plugin/src/index.ts",
         "../../packages/plugins/sdk/src/index.ts",
         "../../packages/plugins/sdk/dist/index.js",
         "chat-scenarios/plugins.yaml"
@@ -9435,7 +9435,7 @@
         "chat-flow.ts",
         "../../cli/node_modules/tsx/dist/loader.mjs",
         "../../cli/src/index.ts",
-        "../../packages/plugins/create-paperclip-plugin/src/index.ts",
+        "../../packages/plugins/create-orchestrator-plugin/src/index.ts",
         "../../packages/plugins/sdk/src/index.ts",
         "../../packages/plugins/sdk/dist/index.js",
         "chat-scenarios/plugins.yaml"
@@ -10906,7 +10906,7 @@
         "chat-catalog-domains/integrator-support.ts",
         "../../cli/node_modules/tsx/dist/loader.mjs",
         "../../cli/src/index.ts",
-        "../../packages/plugins/create-paperclip-plugin/src/index.ts",
+        "../../packages/plugins/create-orchestrator-plugin/src/index.ts",
         "../../packages/plugins/sdk/src/index.ts",
         "../../packages/plugins/sdk/dist/index.js",
         "chat-scenarios/routines.yaml"
@@ -11466,7 +11466,7 @@
         "../../cli/node_modules/tsx/dist/loader.mjs",
         "chat-catalog-domains/external-plugin-sdk-mirror.ts",
         "../../packages/plugins/sdk/package.json",
-        "../../packages/plugins/create-paperclip-plugin/src/index.ts",
+        "../../packages/plugins/create-orchestrator-plugin/src/index.ts",
         "../../packages/plugins/sdk/src/index.ts",
         "../../packages/plugins/sdk/dist/index.js",
         "chat-scenarios/secrets.yaml"
