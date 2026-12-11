@@ -317,7 +317,7 @@ describeEmbeddedPostgres(
         expect(tokens.map(token => token.kind).sort()).toEqual(["question_answer", "question_answer", "question_form_open", "question_form_submit"].sort());
       }
       if (shape === "oversized") {
-        expect(publication.payload.card?.actions).toEqual([{ type: "link", label: "Open in Paperclip", url: expect.stringContaining(fixture.issueId) }]);
+        expect(publication.payload.card?.actions).toEqual([{ type: "link", label: "Open in Orchestrator", url: expect.stringContaining(fixture.issueId) }]);
       } else if (shape !== "multi_select") {
         expect(publication.payload.card?.actions?.every(action => action.type === "callback")).toBe(true);
       }
@@ -345,7 +345,7 @@ describeEmbeddedPostgres(
       } else {
         expect(publication.payload.card?.selection).toBeUndefined();
         expect(publication.payload.card?.actions).toEqual([
-          { type: "link", label: "Open in Paperclip", url: expect.stringContaining(fixture.issueId) },
+          { type: "link", label: "Open in Orchestrator", url: expect.stringContaining(fixture.issueId) },
         ]);
         expect(tokens).toEqual([]);
         await markInteractionCardsPublished(fixture.companyId, interaction.id);
@@ -528,7 +528,7 @@ describeEmbeddedPostgres(
       expect(original?.endpointId).toBe(fixture.endpointIds.slack);
       expect(original?.payload.card?.body).toContain(expected);
       expect(original?.payload.card?.body).toContain("Verify preserved configuration");
-      expect(original?.payload.card?.actions).toEqual(kind === "request_item_verdicts" ? [{ type: "callback", actionId: expect.any(String), label: "Review decisions", style: "primary" }] : [{ type: "callback", actionId: expect.any(String), label: "Create task", style: "primary" }, { type: "callback", actionId: expect.any(String), label: "Dismiss", style: "default" }, { type: "link", label: "Revise in Paperclip", url: expect.stringContaining(fixture.issueId) }]);
+      expect(original?.payload.card?.actions).toEqual(kind === "request_item_verdicts" ? [{ type: "callback", actionId: expect.any(String), label: "Review decisions", style: "primary" }] : [{ type: "callback", actionId: expect.any(String), label: "Create task", style: "primary" }, { type: "callback", actionId: expect.any(String), label: "Dismiss", style: "default" }, { type: "link", label: "Revise in Orchestrator", url: expect.stringContaining(fixture.issueId) }]);
       await markInteractionCardsPublished(fixture.companyId, interaction.id);
       if (kind === "request_item_verdicts") {
         await service.submitItemVerdicts(issue, interaction.id, { verdicts: [{ id: "docs", verdict: "approve" }] }, { userId: "board-user" });

@@ -149,7 +149,7 @@ GitHub Actions owns every managed pnpm lockfile:
   and opens one `chore/refresh-lockfile` pull request for all of them. See
   `doc/RELEASE-AUTOMATION-SETUP.md` for when the bot merges it.
 
-The Pi and Kimi distribution lockfiles under `packages/paperclip-runner/scripts/`
+The Pi and Kimi distribution lockfiles under `packages/orchestrator-runner/scripts/`
 are not on this list. They hold attested provider pins, so change them by hand
 (see `rules/acpx-profile-identity.mdc`).
 
@@ -426,7 +426,7 @@ package inventory, and one `--native-server` job runs the complete native server
 group. `run-pr-vitest-lane.mjs` asks `vitest list` for the inventory, so it
 follows the `vitest.config.ts` includes. It partitions the files with the general
 server partitioner, using the weights in
-`packages/paperclip-runner/scripts/vitest-lane-durations.json`. Files missing
+`packages/orchestrator-runner/scripts/vitest-lane-durations.json`. Files missing
 from that manifest get the median weight. The legacy `--shard=1/2` and
 `--shard=2/2` commands keep their earlier PR behavior: the first runs the whole
 package inventory and the second runs the native group. Other workflow names and
@@ -944,7 +944,7 @@ waits and assertions are unchanged. Run the complete
 family, including the separate deadline and settlement regressions, with:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner exec vitest run runnerd-codex-transport
+pnpm --filter @cockpit-orchestrator/orchestrator-runner exec vitest run runnerd-codex-transport
 ```
 
 #### PR Vitest retry
@@ -1065,7 +1065,7 @@ The generated configs and declarations go in
 `server/node_modules/.cache/paperclip-typecheck`. You do not maintain a layer list.
 `server/tsconfig.json` remains the single program for editors and `pnpm build`.
 The server typecheck builds only the Runner's TypeScript output. Use
-`pnpm --filter @paperclipai/paperclip-runner build` when a local check needs the
+`pnpm --filter @cockpit-orchestrator/orchestrator-runner build` when a local check needs the
 Runner binary.
 
 `src/__tests__/tsconfig.json` holds the options for the test-tree layers, so an
@@ -1127,7 +1127,7 @@ through separate programs, usually a `tsconfig.test.json` beside the package's
 
 ```sh
 node scripts/typecheck-test-programs.mjs --low-memory
-node scripts/typecheck-test-programs.mjs packages/paperclip-runner/tsconfig.test.json
+node scripts/typecheck-test-programs.mjs packages/orchestrator-runner/tsconfig.test.json
 ```
 
 The first form runs in the required `Typecheck + Release Registry` job. It checks
@@ -1188,12 +1188,12 @@ core dumps: a core file in an exported directory changes the transferred file co
 
 #### Reused Runner build in the server build
 
-The server build vendors `packages/paperclip-runner/dist`, so its
+The server build vendors `packages/orchestrator-runner/dist`, so its
 `prepare:runner-vendor` step has to make sure that directory is a current
 build. It used to run the Runner's full `build` every time. Now the Runner's
 `build` brackets itself with `scripts/record-build-inputs.mjs`: `--begin`, its
 first step, forgets the previous stamp and records a digest of the build's
-inputs (every file under `packages/paperclip-runner` except `dist`,
+inputs (every file under `packages/orchestrator-runner` except `dist`,
 `dist-browser`, `runner/target`, `provider-assets` (written by the build), `node_modules` and dot-directories; every
 file under `packages/orchestrator-eval-kernel` except `dist` and `node_modules`;
 every file under the root `patches` directory, which the acpx profile check
@@ -1201,7 +1201,7 @@ hashes and the provider entrypoint bundler copies into `dist`; and the root
 `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` and
 `tsconfig.base.json`). `--finish`, its last step, recomputes the digest and
 writes the stamp
-`packages/paperclip-runner/node_modules/.cache/paperclip-runner-build-inputs.json`
+`packages/orchestrator-runner/node_modules/.cache/paperclip-runner-build-inputs.json`
 only if the inputs are still the ones the build began with, together with the
 path and size of every file under `dist`. An edit that lands while the build
 runs leaves no stamp, so the next consumer rebuilds.
@@ -1209,7 +1209,7 @@ runs leaves no stamp, so the next consumer rebuilds.
 stamp is for this platform, every recorded output is still there at its
 recorded size, and the current digest matches. Anything else (no stamp, a
 changed input, a deleted or truncated output, a stamp from another platform)
-runs `pnpm --filter @paperclipai/paperclip-runner build` exactly as before, so
+runs `pnpm --filter @cockpit-orchestrator/orchestrator-runner build` exactly as before, so
 a standalone `pnpm --filter @paperclipai/server build` on a fresh checkout
 still builds the Runner itself. Inside `pnpm build` the Runner has just been
 built by the same command, and the step skips a 12-16s rebuild. The step
@@ -3330,9 +3330,9 @@ successful warm-session retention or admit another provider turn.
 Run the credential-free real-process restart suite with:
 
 ```sh
-pnpm --filter @paperclipai/paperclip-runner run build:runner-binaries
+pnpm --filter @cockpit-orchestrator/orchestrator-runner run build:runner-binaries
 pnpm exec vitest run server/src/services/native-runtime/native-runner-restart-recovery.integration.test.ts
-pnpm --filter @paperclipai/paperclip-runner exec vitest run src/live/runnerd-codex-transport-adoption.test.ts -t 'adopts a live runner'
+pnpm --filter @cockpit-orchestrator/orchestrator-runner exec vitest run src/live/runnerd-codex-transport-adoption.test.ts -t 'adopts a live runner'
 ```
 
 The suite uses isolated PostgreSQL state, isolated `PAPERCLIP_HOME` roots, real
@@ -4623,10 +4623,10 @@ export NODE24=/absolute/path/to/node-v24.22.2/bin/node
 export PNPM9=/absolute/path/to/pnpm-9.15.4/bin/pnpm
 export PATH="$(dirname "$NODE24"):$(dirname "$PNPM9"):$PATH"
 "$PNPM9" --filter @paperclipai/server... install --frozen-lockfile --ignore-scripts
-for package in packages/shared packages/plugins/sdk packages/orchestrator-eval-kernel packages/paperclip-runner; do
+for package in packages/shared packages/plugins/sdk packages/orchestrator-eval-kernel packages/orchestrator-runner; do
   (cd "$package" && "$NODE24" node_modules/typescript/bin/tsc -p tsconfig.json)
 done
-(cd packages/paperclip-runner && "$NODE24" node_modules/typescript/bin/tsc -p tsconfig.surfaces.json)
+(cd packages/orchestrator-runner && "$NODE24" node_modules/typescript/bin/tsc -p tsconfig.surfaces.json)
 export SKILL_SLEEP_RESULTS="$(mktemp -d "${TMPDIR:-/tmp}/paperclip-skill-sleep.XXXXXX")"
 export PAPERCLIP_SKILL_DEFAULT_CADENCE_GUARD_LOG="$SKILL_SLEEP_RESULTS/controls-guard.jsonl"
 "$NODE24" scripts/test-skill-default-cadence.mjs --controls

@@ -49121,7 +49121,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             actions: [
               {
                 type: "link",
-                label: "Open in Paperclip",
+                label: "Open in Orchestrator",
                 url: `https://paperclip.example/issues/${conversation!.issueId}`,
               },
             ],
@@ -49252,7 +49252,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           card: {
             actions: [
               expect.objectContaining({
-                label: "Open in Paperclip",
+                label: "Open in Orchestrator",
                 type: "link",
               }),
             ],
