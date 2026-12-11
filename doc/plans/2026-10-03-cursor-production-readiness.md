@@ -70,7 +70,7 @@ or `packages` relative to the frozen application. Historical results below retai
 their original source and artifact identities.
 
 The tested public version is `0.0.0-cursor-verify.3d0c9b7761c6`. Cursor CLI
-`2026.09.26-dd393fe`, profile v11, patch `orchestrator-cursor-usage-v4`, and explicit
+`2026.09.26-dd393fe`, profile v11, patch `paperclip-cursor-usage-v4`, and explicit
 model `gpt-5.6-luna[context=272k,reasoning=medium,fast=false]` stayed fixed.
 The native distribution/profile digest is
 `sha256:2feb50c7b0a317dff454c00115a5bbe4d5c757189691586577be9c80234d477e`.
@@ -295,7 +295,7 @@ remain gated. Production merge and deployment are separate actions; the PR must
 have green final-head checks before merge.
 
 The frozen native runtime is `d0b90756e3abe9e7516caded784036f01e76ad25`. Cursor
-profile v11, patch `orchestrator-cursor-usage-v4`, CLI and exact Luna model remain
+profile v11, patch `paperclip-cursor-usage-v4`, CLI and exact Luna model remain
 fixed. The native command digest is
 `sha256:2feb50c7b0a317dff454c00115a5bbe4d5c757189691586577be9c80234d477e`;
 the ACPX patch SHA-256 is `bd5393058a218040d217fa85449d59a6f30507de54cd645bf0ef21422823f85e`.
@@ -554,7 +554,7 @@ catalog fingerprints; the verification commit is an additional harness identity.
 
 Cursor profile v11 binds command digest
 `sha256:2feb50c7b0a317dff454c00115a5bbe4d5c757189691586577be9c80234d477e`.
-The native patch remains `orchestrator-cursor-usage-v4`.
+The native patch remains `paperclip-cursor-usage-v4`.
 The ordinary macOS ARM64 pack digest is
 `sha256:7443adb3ab1d2fbd7081532923bcc6eaf8d9f511aff22fac6836c647ac6a3c8e`.
 Both macOS targets were built with official standalone Node 24.21.0; the x64

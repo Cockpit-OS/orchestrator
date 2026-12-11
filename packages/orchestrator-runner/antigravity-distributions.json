@@ -1,5 +1,5 @@
 {
-  "schema": "orchestrator.antigravity_distribution.v1",
+  "schema": "paperclip.antigravity_distribution.v1",
   "version": "1.4.3",
   "platforms": {
     "darwin-arm64": {
@@ -38,7 +38,7 @@
         }
       ],
       "vendorClosureSha256": "023881d9f3b460adb22634c625725657358679e08c085156cc6de35e5f87b3c2",
-      "patchVersion": "1.4.3-orchestrator.5",
+      "patchVersion": "1.4.3-paperclip.5",
       "admissionSourceSha256": "d660759a424ddc27ac382ce4512e85ca4eb87e5ca446ea111e093d3ab257f7da"
     },
     "darwin-x64": {

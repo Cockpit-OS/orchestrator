@@ -80,7 +80,7 @@ assert.equal(existsSync(join(installedRunner,'provider-assets/cursor')),false,'n
 assert.equal(existsSync(join(account.home,'.orchestrator/runtimes/cursor')),false,'npm must not provision the account runtime cache');
 const setupOutput = isolated(['node','node_modules/cockpit-orchestrator/dist/index.js','runtime','setup','cursor'],{download:true,readOnlyConsumer:true}).toString();
 console.log(setupOutput.trim());
-assert.match(setupOutput,/Verified Cursor 2026\.09\.26-dd393fe \(linux-x64\), orchestrator-cursor-usage-v4/);
+assert.match(setupOutput,/Verified Cursor 2026\.09\.26-dd393fe \(linux-x64\), paperclip-cursor-usage-v4/);
 const probe = `import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';

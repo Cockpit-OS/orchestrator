@@ -1,6 +1,6 @@
 {
   "schema": "orchestrator.cursor.runtime-patch-proof.v1",
-  "patchVersion": "orchestrator-cursor-usage-v4",
+  "patchVersion": "paperclip-cursor-usage-v4",
   "providerCalls": 0,
   "qualification": "offline-only",
   "platforms": [

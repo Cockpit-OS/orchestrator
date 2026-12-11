@@ -2362,7 +2362,7 @@ describe("Grok launcher subscription refresh", () => {
     const executable = input.executable ?? "/private/verified/grok";
     return { fs, spawnSync, execve, executable, run: () => runInNewContext(script, {
       Buffer, Date,
-      process: { env: { ORCHESTRATOR_GROK_VERIFIED_EXECUTABLE: executable, GROK_HOME: "/isolated/grok", ...(input.apiKey ? { XAI_API_KEY: input.apiKey } : {}) }, getuid: () => 1000, execve },
+      process: { env: { PAPERCLIP_GROK_VERIFIED_EXECUTABLE: executable, GROK_HOME: "/isolated/grok", ...(input.apiKey ? { XAI_API_KEY: input.apiKey } : {}) }, getuid: () => 1000, execve },
       require: (name: string) => name === "node:path" ? { isAbsolute, join } : name === "node:fs" ? fs : name === "node:child_process" ? { spawnSync } : undefined,
     }) };
   }

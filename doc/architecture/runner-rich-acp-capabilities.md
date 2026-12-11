@@ -196,7 +196,7 @@ provider sequence remains permission-first.
 Historical source checkpoint (2026-09-30): **Cursor v9, Copilot v8 and Pi v10
 remain unqualified**. All three declarations bind shared ACPX patch SHA-256
 `bd5393058a218040d217fa85449d59a6f30507de54cd645bf0ef21422823f85e`.
-Cursor additionally binds newly materialized `orchestrator-cursor-usage-v4` closures;
+Cursor additionally binds newly materialized `paperclip-cursor-usage-v4` closures;
 Copilot and Pi native distribution bytes are unchanged. The new identities reject
 retained 7/7/9 sessions, plus Cursor v8 sessions. Claude, Codex and Grok profile declarations stay unchanged.
 The metadata is observation-only: native counters always remain partial, absent
