@@ -13228,7 +13228,7 @@ export function buildOpenApiDocument(): any {
     info: {
       title: "Orchestrator API",
       version: "1.0.0",
-      description: "REST API for the Paperclip AI agent management platform",
+      description: "REST API for Cockpit Orchestrator",
     },
     servers: [{ url: "/" }],
     components: registry.buildComponents(),

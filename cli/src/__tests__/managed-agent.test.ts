@@ -216,6 +216,8 @@ describe("managed-agent CLI setup", () => {
       (call) => call.url.endsWith("/v1/environments") && call.init.method === "POST",
     );
     expect(JSON.parse(String(environmentCreate?.init.body))).toMatchObject({
+      name: "Orchestrator · Primary Claude",
+      description: "Orchestrator remote-agent environment: no network or added packages.",
       config: {
         type: "cloud",
         networking: {
@@ -233,6 +235,9 @@ describe("managed-agent CLI setup", () => {
       (call) => call.url.endsWith("/v1/agents") && call.init.method === "POST",
     );
     expect(JSON.parse(String(agentCreate?.init.body))).toMatchObject({
+      name: "Orchestrator · Primary Claude",
+      description: "Versioned Orchestrator remote agent; runnerd supplies session tools.",
+      system: CLAUDE_MANAGED_SYSTEM_PROMPT,
       model: "claude-sonnet-5",
       tools: [],
       mcp_servers: [],

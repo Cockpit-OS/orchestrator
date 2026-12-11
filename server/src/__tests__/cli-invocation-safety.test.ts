@@ -876,7 +876,7 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
 
   it("emits the setup form from the board skill", () => {
     const source = read("skills/paperclip-board/SKILL.md");
-    expect(source).toContain("npx cockpit-orchestrator board setup");
+    expect(source).toContain("`cockpit-orchestrator board setup`");
     expect(source).not.toContain("pnpm cockpit-orchestrator board setup");
     expect(source).not.toContain("pnpm exec cockpit-orchestrator board setup");
   });
@@ -912,7 +912,7 @@ describe("cockpit-orchestrator CLI invocation safety", () => {
   it("documents the safe form in the agent-facing skill", () => {
     const skill = read("skills/paperclip/SKILL.md");
     expect(skill).toContain("CLI safety");
-    expect(skill).toContain("npx cockpit-orchestrator");
+    expect(skill).toContain("use `cockpit-orchestrator` for any argument");
     expect(skill).toContain("Do not use `pnpm cockpit-orchestrator`");
   });
 

@@ -1,4 +1,14 @@
-# Installing Paperclip
+# Installing Cockpit Orchestrator
+
+Cockpit installs Orchestrator as part of its backend runtime. For a source build,
+check out the pinned fork commit and follow the [build instructions](../README.md).
+Use the CLI bundled with Cockpit when following the [CLI reference](CLI.md).
+
+## Upstream Paperclip installations
+
+The commands below document the upstream Paperclip installer. Use them for an
+upstream Paperclip deployment, including recovery of a legacy installation.
+
 
 Paperclip supports a managed installation, an ephemeral `npx` tryout, a
 traditional global npm installation, and development from a source checkout.

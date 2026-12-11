@@ -24,14 +24,14 @@ pnpm test
 pnpm build
 ```
 
-## Install Into Paperclip
+## Install Into Orchestrator
 
 Use an absolute local path during development:
 
 ```bash
 curl -X POST http://127.0.0.1:3100/api/plugins/install \
   -H "Content-Type: application/json" \
-  -d '{"packageName":"/absolute/path/to/paperclip/packages/plugins/examples/plugin-orchestration-smoke-example","isLocalPath":true}'
+  -d '{"packageName":"/absolute/path/to/orchestrator/packages/plugins/examples/plugin-orchestration-smoke-example","isLocalPath":true}'
 ```
 
 ## Scoped Route Smoke
