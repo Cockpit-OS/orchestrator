@@ -6,7 +6,7 @@ import { KIMI_INSTRUCTION_RUNTIME_SOURCE } from "./kimi-instructions-runtime.mjs
 export const KIMI_RUNTIME_PATCH = Object.freeze({
   version: "paperclip-kimi-2.3.3-instructions-v6",
   vendorSha256: "f18b711e22947d473175126d0c2da437d641187963a3bc300d66e183060703e3",
-  patchedSha256: "79980aa95c54f325a05cbdf883f74443705db28f3e412a1b5ae22929d939eb66",
+  patchedSha256: "5d3d9041cb96d580bbad7ddcb684ef0dd729856c9fe81ed43fcbca8d4e7b508d",
 });
 
 const sha256 = value => createHash("sha256").update(value).digest("hex");

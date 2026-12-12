@@ -10,7 +10,8 @@ Container images for running coding-agent harnesses in sandboxed environments (f
 - **`agent-runtime-codex`**: Extends base with `@openai/codex`.
 - **`agent-runtime-gemini`**: Extends base with `@google/gemini-cli` plus headless auth-mode settings.
 - **`agent-runtime-claude`**: Extends base with `@anthropic-ai/claude-code` (symlinked as `claude-code`).
-- **`agent-runtime-hermes`**: Dockerfile included in the bake group, not in the default publish scope (stub until a CLI package exists).
+- **`agent-runtime-cursor`** includes Cursor CLI 2026.10.22-27dcf5f as `cursor-agent` and `agent` for amd64 and arm64.
+- **`agent-runtime-hermes`** runs Hermes Agent 0.19.0 in an isolated Python 3.12 environment.
 
 ## Base Image Contents
 

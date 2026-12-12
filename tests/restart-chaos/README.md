@@ -201,7 +201,7 @@ runs once per image. A copy that fails part-way, or stalls past its 20-minute bo
 (`RESTART_CHAOS_SKOPEO_ATTEMPT_TIMEOUT_MS`), retries from an empty directory.
 Run it alone with `node cli/node_modules/tsx/dist/cli.mjs tests/restart-chaos/daytona-image.ts <image>`.
 
-Before starting, the harness compares the image's `io.paperclip.runner.content-id`
+Before starting, the harness compares the image's `io.orchestrator.runner.content-id`
 label with the content ID of this checkout (`pnpm test:e2e:runner:image-id`,
 which hashes every runner input) and refuses to run on a mismatch. To get an
 image for the current master, dispatch a narrow image build and reject its paid

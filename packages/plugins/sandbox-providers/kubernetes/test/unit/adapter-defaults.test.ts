@@ -28,13 +28,25 @@ describe("adapter-defaults (built-in)", () => {
     expect(() => getAdapterDefaults("nonexistent_local")).toThrow(/unknown adapter type/i);
   });
 
-  it("KNOWN_ADAPTER_TYPES contains all 6 supported adapters", () => {
+  it("limits Cursor and Hermes to their own credentials", () => {
+    const env = {
+      CURSOR_API_KEY: "cursor",
+      OPENROUTER_API_KEY: "router",
+      ANTHROPIC_API_KEY: "anthropic",
+      OPENAI_API_KEY: "openai",
+    };
+    expect(buildAdapterEnv(getAdapterDefaults("cursor_local"), env)).toEqual({ CURSOR_API_KEY: "cursor" });
+    expect(buildAdapterEnv(getAdapterDefaults("hermes_local"), env)).toEqual({ OPENROUTER_API_KEY: "router" });
+  });
+
+  it("KNOWN_ADAPTER_TYPES contains all supported adapters", () => {
     expect(KNOWN_ADAPTER_TYPES).toEqual(
       new Set([
         "claude_local",
         "codex_local",
         "gemini_local",
         "cursor_local",
+        "hermes_local",
         "opencode_local",
         "pi_local",
       ]),

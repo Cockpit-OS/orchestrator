@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1.6
+ARG BASE_TAG=dev
+FROM cockpit-os/agent-runtime-base:${BASE_TAG}
+
+USER root
+ARG CURSOR_VERSION=2026.10.22-27dcf5f
+ARG CURSOR_SHA256_AMD64=85296944e4600a83c4b764f578d1502bf9c416db200d33a593e8f3ecabfdc294
+ARG CURSOR_SHA256_ARM64=22a36df9720830668ccd4d707e5190204ab9c8a0efb2f068cc914895f804d3ec
+ARG TARGETARCH
+RUN set -eu; \
+    case "$TARGETARCH" in \
+        amd64) arch=x64; checksum="$CURSOR_SHA256_AMD64" ;; \
+        arm64) arch=arm64; checksum="$CURSOR_SHA256_ARM64" ;; \
+        *) exit 1 ;; \
+    esac; \
+    dir="/opt/cursor/versions/${CURSOR_VERSION}"; mkdir -p "$dir"; \
+    curl -fsSL "https://downloads.cursor.com/lab/${CURSOR_VERSION}/linux/$arch/agent-cli-package.tar.gz" -o /tmp/cursor.tgz; \
+    printf '%s  /tmp/cursor.tgz\n' "$checksum" | sha256sum -c -; \
+    tar --strip-components=1 -xzf /tmp/cursor.tgz -C "$dir"; \
+    rm /tmp/cursor.tgz; \
+    ln -s "$dir/cursor-agent" /usr/local/bin/cursor-agent; \
+    ln -s /usr/local/bin/cursor-agent /usr/local/bin/agent; \
+    chmod -R a+rX /opt/cursor
+USER 1000:1000
+RUN cursor-agent --version

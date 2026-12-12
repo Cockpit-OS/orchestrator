@@ -26,7 +26,7 @@ const execFileAsync = promisify(execFile);
 
 export const RUNNERD_PATH = "usr/local/bin/orchestrator-runnerd";
 export const PROVIDER_PACK_PATH = "opt/orchestrator-runner/provider-pack";
-export const CONTENT_ID_LABEL = "io.paperclip.runner.content-id";
+export const CONTENT_ID_LABEL = "io.orchestrator.runner.content-id";
 export const REVISION_LABEL = "org.opencontainers.image.revision";
 const RECEIPT_SCHEMA = "orchestrator-restart-chaos/daytona-image-artifacts/v1";
 const IMMUTABLE_IMAGE = /^[a-z0-9.-]+(?::[0-9]+)?\/[a-z0-9._/-]+@sha256:([0-9a-f]{64})$/;

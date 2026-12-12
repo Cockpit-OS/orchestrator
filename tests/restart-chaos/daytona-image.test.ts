@@ -264,7 +264,7 @@ describe("prepareDaytonaImageArtifacts with a shared cache", () => {
       { path: `${PACK}/provider-pack.json`, type: "file", content: pack },
     ]);
     const config = Buffer.from(JSON.stringify({ os: "linux", architecture: "amd64",
-      config: { Labels: { "io.paperclip.runner.content-id": "c".repeat(64), "org.opencontainers.image.revision": revision } } }));
+      config: { Labels: { "io.orchestrator.runner.content-id": "c".repeat(64), "org.opencontainers.image.revision": revision } } }));
     await writeFile(path.join(source, sha(layerBytes)), layerBytes);
     await writeFile(path.join(source, sha(config)), config);
     await writeFile(path.join(source, "manifest.json"), JSON.stringify({ config: { digest: `sha256:${sha(config)}` },

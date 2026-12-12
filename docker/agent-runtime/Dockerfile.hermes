@@ -2,16 +2,12 @@
 ARG BASE_TAG=dev
 FROM cockpit-os/agent-runtime-base:${BASE_TAG}
 
-# hermes_local is in the legacy sessioned-adapter set but has no upstream
-# npm package wired into Orchestrator locally yet (see
-# packages/adapter-utils/src/session-compaction.ts vs the absent
-# packages/adapters/hermes-local/). This stub image preserves a cloud
-# runtime slot for hermes_local; whoever ports the hermes binary to
-# Orchestrator locally adds the `npm install -g <pkg>` and the PATH check
-# to this Dockerfile.
-#
-# Until then, runs targeting hermes_local on the cloud adapter will boot
-# the container but `agent-shim` will fail with "hermes not on PATH" when
-# it tries to invoke the CLI.
-
+USER root
+RUN --mount=from=ghcr.io/astral-sh/uv:0.9.18,source=/uv,target=/usr/local/bin/uv \
+    export UV_PYTHON_INSTALL_DIR=/opt/python UV_HTTP_RETRIES=5 UV_NO_CACHE=1 && \
+    uv venv --python 3.12.12 /opt/hermes
+RUN --mount=from=ghcr.io/astral-sh/uv:0.9.18,source=/uv,target=/usr/local/bin/uv \
+    UV_HTTP_RETRIES=5 uv pip install --no-cache --python /opt/hermes/bin/python hermes-agent==0.19.0 && \
+    ln -s /opt/hermes/bin/hermes /usr/local/bin/hermes
 USER 1000:1000
+RUN hermes --version

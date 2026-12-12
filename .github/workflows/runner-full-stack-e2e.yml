@@ -706,7 +706,7 @@ jobs:
           docker logout ghcr.io >/dev/null
           image_config="$(docker buildx imagetools inspect "$immutable" \
             --format '{{json .Image}}')"
-          published_content_id="$(jq -r '.config.Labels["io.paperclip.runner.content-id"] // empty' <<< "$image_config")"
+          published_content_id="$(jq -r '.config.Labels["io.orchestrator.runner.content-id"] // empty' <<< "$image_config")"
           source_revision="$(jq -r '.config.Labels["org.opencontainers.image.revision"] // empty' <<< "$image_config")"
           test "$published_content_id" = "$IMAGE_CONTENT_ID"
           [[ "$source_revision" =~ ^[0-9a-f]{40}$ ]]

@@ -30,9 +30,15 @@ const REGISTRY: Record<string, AdapterDefaults> = {
   },
   cursor_local: {
     runtimeImage: "ghcr.io/cockpit-os/agent-runtime-cursor:v1",
-    envKeys: ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"],
-    allowFqdns: ["api.anthropic.com", "api.openai.com"],
+    envKeys: ["CURSOR_API_KEY"],
+    allowFqdns: ["api2.cursor.sh", "api.cursor.com", "repo42.cursor.sh"],
     probeCommand: ["cursor-agent", "--version"],
+  },
+  hermes_local: {
+    runtimeImage: "ghcr.io/cockpit-os/agent-runtime-hermes:v1",
+    envKeys: ["OPENROUTER_API_KEY"],
+    allowFqdns: ["openrouter.ai"],
+    probeCommand: ["hermes", "--version"],
   },
   opencode_local: {
     runtimeImage: "ghcr.io/cockpit-os/agent-runtime-opencode:v1",

@@ -171,9 +171,11 @@ RUN /bin/sh -lc 'set -eu; \
     test "$(codex --version)" = "codex-cli 0.160.0"; \
     test "$(claude --version)" = "2.1.286 (Claude Code)"; \
     test "$(opencode --version)" = "1.18.34"; \
+    test "$(cursor-agent --version)" = "2026.10.22-27dcf5f"; \
+    hermes --version; \
     test "$(acpx --version)" = "0.13.1"; \
     test "$(claude-agent-acp --version)" = "0.73.0"; \
     test "$(codex-acp --version)" = "@agentclientprotocol/codex-acp 1.6.2"'
 
-LABEL io.paperclip.runner.content-id="${ORCHESTRATOR_RUNNER_CONTENT_ID}" \
+LABEL io.orchestrator.runner.content-id="${ORCHESTRATOR_RUNNER_CONTENT_ID}" \
       org.opencontainers.image.revision="${ORCHESTRATOR_RUNNER_SOURCE_REVISION}"

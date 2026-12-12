@@ -11,6 +11,8 @@ USER daytona
 RUN test -r /opt/orchestrator-runner/provider-pack/provider-pack.json \
     && test "$(claude --version)" = "2.1.286 (Claude Code)" \
     && test "$(codex --version)" = "codex-cli 0.160.0" \
+    && test "$(cursor-agent --version)" = "2026.10.22-27dcf5f" \
+    && hermes --version \
     && test "$(acpx --version)" = "0.13.1"
-LABEL io.paperclip.runner.content-id="release-${SOURCE_REVISION}" \
+LABEL io.orchestrator.runner.content-id="release-${SOURCE_REVISION}" \
       org.opencontainers.image.revision="${SOURCE_REVISION}"

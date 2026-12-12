@@ -201,7 +201,7 @@ describe("runner E2E Daytona image contract", () => {
       'metadata="$(orchestrator-runnerd --build-metadata)"',
     );
     expect(dockerfile).toContain("provider-pack.json");
-    expect(dockerfile).toContain("io.paperclip.runner.content-id");
+    expect(dockerfile).toContain("io.orchestrator.runner.content-id");
     expect(dockerfile).toContain("org.opencontainers.image.revision");
     expect(extractDaytonaDockerfileFrontendDigest(dockerfile)).toBe(
       "sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e",

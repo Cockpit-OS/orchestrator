@@ -41,7 +41,7 @@ export const QUALIFIED_ACPX_PROFILE_DATA = {
     "agentServerVersion": "0.0.33",
     "agentRuntimePackage": "@earendil-works/pi-coding-agent",
     "agentRuntimeVersion": "1.0.0",
-    "commandDigest": "sha256:42e186b921f36accf3087cf64986a88346dcdb0bdf78c2ef44a2c4f8abd3453a",
+    "commandDigest": "sha256:9c3abb4923065fa5c57a6cf1a0ba5ab8a369deeb257a3eca23a8245c650970df",
     "permissionPolicy": "interactive"
   },
   "cursor": {
@@ -106,7 +106,7 @@ export const QUALIFIED_ACPX_PROFILE_DATA = {
     "agentServerVersion": "2.3.3",
     "agentRuntimePackage": null,
     "agentRuntimeVersion": null,
-    "commandDigest": "sha256:6ee5fb7ac18c1361ac63effe9117d08ed129add8349756a140e73e0c86ba5da7",
+    "commandDigest": "sha256:1d4894d8ac5091c1f7ded84a6f496db48b19c4d60ddfc8520bac05de1952a662",
     "permissionPolicy": "interactive"
   }
 } as const;
