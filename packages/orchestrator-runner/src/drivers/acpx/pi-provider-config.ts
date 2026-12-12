@@ -14,7 +14,7 @@ export const PI_CREDENTIAL_NAMES = Object.freeze([
   "XIAOMI_TOKEN_PLAN_CN_API_KEY", "XIAOMI_TOKEN_PLAN_AMS_API_KEY", "XIAOMI_TOKEN_PLAN_SGP_API_KEY",
   "ANT_LING_API_KEY", "QWEN_TOKEN_PLAN_API_KEY", "QWEN_TOKEN_PLAN_CN_API_KEY",
   "TYPESAFE_API_KEY", "RADIUS_API_KEY", "COPILOT_GITHUB_TOKEN", "AWS_BEARER_TOKEN_BEDROCK",
-  "PAPERCLIP_PI_PROVIDERS",
+  "ORCHESTRATOR_PI_PROVIDERS",
 ]);
 
 // General IAM credentials authorize services beyond the model provider. Bedrock
@@ -71,7 +71,7 @@ const RESERVED_PI_CREDENTIAL_NAMES = new Set<string>([
 export function piProviderConfiguration(environment?: NodeJS.ProcessEnv): {
   json: string; digest: string; credentialNames: readonly string[];
 } | undefined {
-  const raw = environment?.PAPERCLIP_PI_PROVIDERS?.trim() || "{}";
+  const raw = environment?.ORCHESTRATOR_PI_PROVIDERS?.trim() || "{}";
   const invalid = () => new Error("Pi custom providers require a bounded JSON object with explicit credentials; command-based credentials are unsupported");
   if (Buffer.byteLength(raw) > 64 * 1024) throw invalid();
   let providers: unknown;

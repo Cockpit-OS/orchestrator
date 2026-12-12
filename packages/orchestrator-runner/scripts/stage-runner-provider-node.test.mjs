@@ -57,6 +57,6 @@ test('the workflow CLI records closed modes and hashes and exposes only the priv
   }
   execFileSync(process.execPath, args, { env: { PATH: process.env.PATH, GITHUB_PATH: output, ANTHROPIC_API_KEY: 'must-not-appear' }, stdio: 'pipe' });
   const raw = readFileSync(receiptPath, 'utf8'), receipt = JSON.parse(raw);
-  assert.equal(receipt.schema, 'paperclip.runner-provider-node/v1'); assert.equal(receipt.staged.mode, 0o500);
+  assert.equal(receipt.schema, 'orchestrator.runner-provider-node/v1'); assert.equal(receipt.staged.mode, 0o500);
   assert.equal(readFileSync(output, 'utf8'), `${directory}\n`); assert.doesNotMatch(raw, /must-not-appear|ANTHROPIC_API_KEY/u);
 });

@@ -112,7 +112,7 @@ setup and retains a blocked report.
   "candidate": {
     "platform": "darwin",
     "architecture": "arm64",
-    "nativeVersion": "1.4.3-paperclip.5",
+    "nativeVersion": "1.4.3-orchestrator.5",
     "profileDigest": "sha256:acf5f574b6b9ec4388ff9d081890caa330e66bf1ae3fe3b08e7f0fb0e851b9ce",
     "nativeClosureDigest": "sha256:044792d793e203bc8b4524a418f1816c4d34db67bb41fa4bae5947a050c49b4a"
   },

@@ -820,7 +820,7 @@ index d454fd7c5bf742b469be75eb8c3988b694a0ffaa..25d957b502a8680ff3e4d64356dc32bf
  	const tokenUsage = sourceToTokenUsage(usage);
 -	if (!tokenUsage) return false;
 -	applyTokenUsage(conversation, tokenUsage, promptMessageId);
-+	const receipt = parseOrchestratorPiReceipt(asRecord$4(asRecord$4(usage)?._meta)?.paperclipPi, "costUsd");
++	const receipt = parseOrchestratorPiReceipt(asRecord$4(asRecord$4(usage)?._meta)?.orchestratorPi, "costUsd");
 +	if (!tokenUsage && !receipt) return false;
 +	if (tokenUsage) applyTokenUsage(conversation, tokenUsage, promptMessageId);
 +	const userId = promptMessageId ?? lastUserMessageId(conversation);

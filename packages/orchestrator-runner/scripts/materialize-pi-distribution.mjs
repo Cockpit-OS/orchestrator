@@ -22,8 +22,8 @@ export const PI_BRACE_SECURITY_PATCH_SHA256 = "5273a195b952f233336122842faaf6501
 const supportedTargets = new Set(["darwin-arm64", "darwin-x64", "linux-x64"]);
 export const PI_DISTRIBUTION_PINS = Object.freeze({
   wrapper: "0.0.33", runtime: "1.0.0", sdk: "0.26.0", zod: "3.25.76", nodeVersion: PI_NODE_VERSION, undici: "8.10.2", nodeBundledUndici: "7.29.1",
-  wrapperSha256: "9d129b3d38772e93e97080aa6c4e574ac5df4e47ce5bc331a484a9fbf8188b36",
-  helperSha256: "41e0490b617da0d60e0c8ec58ef311236f945129d99f816cff6897f78da7f91d",
+  wrapperSha256: "a7bef4cdf26ab35c3f644f2d056088525c1990fe5160d7c882494adacf1cd822",
+  helperSha256: "b7c7dd77c8c83a686f754b190b5d997f68a4bb6a4a664218dabe48b984fbaa0e",
 });
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -95,7 +95,7 @@ export function assertPiNodeSystemDependencies(listing, platform) {
 
 export async function writePiDistributionManifest(runtimeRoot) {
   const manifest = {
-    schema: "paperclip.pi-runtime-files.v1",
+    schema: "orchestrator.pi-runtime-files.v1",
     node: "node/bin/node",
     piEntrypoint: "node_modules/@earendil-works/pi-coding-agent/dist/cli.js",
     extension: "extensions/orchestrator.js",
@@ -109,12 +109,12 @@ export async function writePiDistributionManifest(runtimeRoot) {
 export function piDistributionBootstrapSource() {
   return [
       'const path=require("node:path");',
-      'process.env.PAPERCLIP_PI_NODE_EXECUTABLE=path.join(__dirname,"node/bin/node");',
-      'process.env.PAPERCLIP_PI_ENTRYPOINT=path.join(__dirname,"node_modules/@earendil-works/pi-coding-agent/dist/cli.js");',
-      'process.env.PAPERCLIP_PI_EXTENSION_PATH=path.join(__dirname,"extensions/orchestrator.js");',
-      'process.env.PAPERCLIP_PI_MODULE_GUARD_PATH=path.join(__dirname,".paperclip-native-module-guard.cjs");',
-      'const protectedRoots=JSON.parse(process.env.PAPERCLIP_PI_PROTECTED_ROOTS??"[]");if(!Array.isArray(protectedRoots))throw new Error("Invalid Pi protected roots");',
-      'process.env.PAPERCLIP_PI_PROTECTED_ROOTS=JSON.stringify([...protectedRoots,__dirname]);',
+      'process.env.ORCHESTRATOR_PI_NODE_EXECUTABLE=path.join(__dirname,"node/bin/node");',
+      'process.env.ORCHESTRATOR_PI_ENTRYPOINT=path.join(__dirname,"node_modules/@earendil-works/pi-coding-agent/dist/cli.js");',
+      'process.env.ORCHESTRATOR_PI_EXTENSION_PATH=path.join(__dirname,"extensions/orchestrator.js");',
+      'process.env.ORCHESTRATOR_PI_MODULE_GUARD_PATH=path.join(__dirname,".orchestrator-native-module-guard.cjs");',
+      'const protectedRoots=JSON.parse(process.env.ORCHESTRATOR_PI_PROTECTED_ROOTS??"[]");if(!Array.isArray(protectedRoots))throw new Error("Invalid Pi protected roots");',
+      'process.env.ORCHESTRATOR_PI_PROTECTED_ROOTS=JSON.stringify([...protectedRoots,__dirname]);',
       'import(require("node:url").pathToFileURL(path.join(__dirname,"node_modules/pi-acp/dist/index.js")).href).catch(()=>{process.exitCode=1;});',
       '',
   ].join("\n");
@@ -244,7 +244,7 @@ export async function materializePiDistribution({ outputRoot, nodeExecutable, np
     await runOwned("git", ["apply", "--check", inputPatchPath], { cwd: wrapper, env: environment, timeout: 10_000 });
     await runOwned("git", ["apply", inputPatchPath], { cwd: wrapper, env: environment, timeout: 10_000 });
     const [wrapperBytes, helperBytes, helperSource] = await Promise.all([
-      readFile(join(wrapper, "dist/index.js")), readFile(join(wrapper, "dist/paperclip-runtime.js")),
+      readFile(join(wrapper, "dist/index.js")), readFile(join(wrapper, "dist/orchestrator-runtime.js")),
       readFile(helperSourcePath, "utf8"),
     ]);
     // Installed CLI users may run another supported Node patch. Generate the
@@ -255,7 +255,7 @@ export async function materializePiDistribution({ outputRoot, nodeExecutable, np
     const stripped = (await stripPinnedSource(helperSourcePath, helperSource)).split("\n").map((line) => line.trimEnd()).join("\n");
     if (hash(wrapperBytes) !== PI_DISTRIBUTION_PINS.wrapperSha256 || hash(helperBytes) !== PI_DISTRIBUTION_PINS.helperSha256 || helperBytes.toString("utf8") !== stripped) throw new Error("Pi wrapper patch does not match its qualified source");
     await mkdir(join(runtimeRoot, "extensions"));
-    await writeFile(join(runtimeRoot, "extensions/orchestrator.js"), (await stripPinnedSource(extensionSourcePath, await readFile(extensionSourcePath, "utf8"))).replace('from "./pi-acp-runtime.js"', 'from "../node_modules/pi-acp/dist/paperclip-runtime.js"'));
+    await writeFile(join(runtimeRoot, "extensions/orchestrator.js"), (await stripPinnedSource(extensionSourcePath, await readFile(extensionSourcePath, "utf8"))).replace('from "./pi-acp-runtime.js"', 'from "../node_modules/pi-acp/dist/orchestrator-runtime.js"'));
     await mkdir(join(runtimeRoot, "node/bin"), { recursive: true });
     const copiedNode = join(runtimeRoot, "node/bin/node");
     await copyFile(node, copiedNode); await chmod(copiedNode, 0o755);
@@ -287,7 +287,7 @@ export async function materializePiDistribution({ outputRoot, nodeExecutable, np
     if (nativeClosureSha256 !== PI_DISTRIBUTION_CLOSURE_SHA256[target]) throw new Error("Pi native closure differs from its trusted target pin");
     await writeFile(join(staging, "native-closure.json"), `${JSON.stringify({ entries })}\n`);
     const metadata = {
-      schema: "paperclip.pi-distribution.v1", pins: PI_DISTRIBUTION_PINS,
+      schema: "orchestrator.pi-distribution.v1", pins: PI_DISTRIBUTION_PINS,
       target: { platform: process.platform, architecture: process.arch, nodeVersion: version.slice(1) },
       packageCount, lockSha256: hash(await readFile(join(runtimeRoot, "package-lock.json"))), manifestDigest,
       runtimeRoot: "runtime", nativeClosureSha256, manifest,

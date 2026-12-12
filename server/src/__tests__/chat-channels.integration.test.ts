@@ -2318,9 +2318,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const url = String(input);
       const supplemental = await supplementalProviderFetch?.(input, init);
       if (supplemental) return supplemental;
-      const list = /\/repos\/cockpit-orchestrator\/orchestrator\/(issues|pulls)\/([1-9][0-9]*)\/comments(?:\?.*)?$/.exec(url);
-      const reply = /\/repos\/cockpit-orchestrator\/orchestrator\/pulls\/([1-9][0-9]*)\/comments\/[1-9][0-9]*\/replies$/.exec(url);
-      const item = /\/repos\/cockpit-orchestrator\/orchestrator\/(issues|pulls)\/comments\/([1-9][0-9]*)$/.exec(url);
+      const list = /\/repos\/Cockpit-OS\/orchestrator\/(issues|pulls)\/([1-9][0-9]*)\/comments(?:\?.*)?$/.exec(url);
+      const reply = /\/repos\/Cockpit-OS\/orchestrator\/pulls\/([1-9][0-9]*)\/comments\/[1-9][0-9]*\/replies$/.exec(url);
+      const item = /\/repos\/Cockpit-OS\/orchestrator\/(issues|pulls)\/comments\/([1-9][0-9]*)$/.exec(url);
       if (item) {
         const comment = responseComments.get(Number(item[2]));
         if (!comment) return Response.json({ message: "Not Found" }, { status: 404 });
@@ -2334,7 +2334,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         const id = ++nextResponseId;
         const thread = list ? `${list[1]}:${list[2]}` : `pulls:${reply![1]}`;
         const body = JSON.parse(String(init.body)).body;
-        const comment = { id, body, thread, html_url: `https://github.com/paperclipai/paperclip/issues/${list?.[2] ?? reply![1]}#issuecomment-${id}`,
+        const comment = { id, body, thread, html_url: `https://github.com/Cockpit-OS/orchestrator/issues/${list?.[2] ?? reply![1]}#issuecomment-${id}`,
           user: { login: `maya-${fixture.companyId.slice(0, 8)}[bot]` } };
         responseComments.set(id, comment);
         responseWrites.push({ method: "POST", id, body });
@@ -3366,7 +3366,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     });
     it.each([false, true])("closes a GitHub placeholder after a formal review (legacy receipt: %s)", async legacy => {
       const f = await publicationRetryFixture();
-      const formal = { id: 991, html_url: "https://github.com/paperclipai/paperclip/pull/418#pullrequestreview-991" };
+      const formal = { id: 991, html_url: "https://github.com/Cockpit-OS/orchestrator/pull/418#pullrequestreview-991" };
       if (legacy) {
         await db.insert(chatActions).values({ companyId: f.companyId, endpointId: f.endpoint.id, conversationId: f.conversation.id,
           kind: "github_review_publication", providerActionId: randomUUID(), status: "processed",
@@ -3400,7 +3400,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const duplicateId = 799999;
       f.responseComments.set(duplicateId, { ...original, id: duplicateId,
         body: original.body.replace(/<!-- orchestrator-pr-response:[^>]+ -->\n/, ""),
-        html_url: "https://github.com/paperclipai/paperclip/pull/418#issuecomment-799999" });
+        html_url: "https://github.com/Cockpit-OS/orchestrator/pull/418#issuecomment-799999" });
       await db.update(chatActions).set({ result: { ...first.result, id: String(duplicateId) } }).where(eq(chatActions.id, first.id));
       const links = await db.select().from(chatMessageLinks).where(and(eq(chatMessageLinks.endpointId, f.endpoint.id), eq(chatMessageLinks.direction, "inbound")));
       const latest = await chatWakeContext({ endpointId: f.endpoint.id, issueId: f.conversation.issueId, provider: "github", providerMessageId: "41802" });
@@ -3486,7 +3486,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const duplicateId = 799999;
       f.responseComments.set(duplicateId, { ...original, id: duplicateId,
         body: original.body.replace(/<!-- orchestrator-pr-response:[^>]+ -->\n/, ""),
-        html_url: "https://github.com/paperclipai/paperclip/pull/418#issuecomment-799999" });
+        html_url: "https://github.com/Cockpit-OS/orchestrator/pull/418#issuecomment-799999" });
       await db.update(chatActions).set({ status: "received", result: { ...first.result, id: String(duplicateId) } }).where(eq(chatActions.id, first.id));
       const thread = makeThread({ channelId: "Cockpit-OS/orchestrator", id: f.conversation.externalThreadId }).thread;
       await deliverMessage({ callbacks: f.callbacks, endpointId: f.endpoint.id, provider: "github", thread,
@@ -3791,7 +3791,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       await db.insert(chatConversations).values({
         ...conversation,
         externalThreadId: "github:Cockpit-OS/orchestrator:418:rc:41901",
-        providerUrl: "https://github.com/paperclipai/paperclip/pull/418#discussion_r41901",
+        providerUrl: "https://github.com/Cockpit-OS/orchestrator/pull/418#discussion_r41901",
       });
       const tools = await githubBotToolsForSession(db, f.session);
       expect(tools).toHaveLength(7);
@@ -3827,7 +3827,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         const threads = await Promise.all(["4332012267", "4332012626"].map(async (commentId) => {
           const thread = makeThread({ channelId: "Cockpit-OS/orchestrator", id: `${pr}:rc:${commentId}` }).thread;
           const [conversation] = await db.insert(chatConversations).values({ ...base, externalThreadId: thread.id,
-            providerUrl: `https://github.com/paperclipai/paperclip/pull/17044#discussion_r${commentId}` }).returning();
+            providerUrl: `https://github.com/Cockpit-OS/orchestrator/pull/17044#discussion_r${commentId}` }).returning();
           return { thread, conversation };
         }));
         // The review-request run still holds the task when the linked user replies.
@@ -5159,7 +5159,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         if (url.includes("/pulls/418/comments?")) return Response.json([]);
         if (url.endsWith("/pulls/418/comments") && init?.method === "POST") {
           inlineWrites.push(JSON.parse(String(init.body)));
-          return Response.json({ id: 420, html_url: "https://github.com/paperclipai/paperclip/pull/418#discussion_r420" });
+          return Response.json({ id: 420, html_url: "https://github.com/Cockpit-OS/orchestrator/pull/418#discussion_r420" });
         }
         return undefined;
       });
@@ -5176,7 +5176,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const comment = [...f.responseComments.values()][0];
       if (!deletedSibling) {
         expect(comment.body).toContain("Review complete.");
-        expect(comment.body).toContain("https://github.com/paperclipai/paperclip/pull/418");
+        expect(comment.body).toContain("https://github.com/Cockpit-OS/orchestrator/pull/418");
         expect(comment.body).not.toContain("Disabled summary");
         expect(comment.body).toContain("orchestrator-response-state:final");
       }
@@ -5263,7 +5263,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             status: scenario === "unsettled" ? "processing" : scenario === "denied" || scenario === "cancelled_after_ambiguous" ? "cancelled" : scenario === "ambiguous_exhausted" ? "failed" : "processed",
             result: scenario === "check_only" || scenario === "missing_receipt" ? {} : scenario === "denied" ? { code: "authorization_changed", attempts: 1 } : scenario === "cancelled_after_ambiguous" ? { code: "authorization_changed", attempts: 2 }
               : scenario === "ambiguous_exhausted" ? { code: "publication_failed", retryable: false, attempts: 8 }
-              : { id: "41802", url: "https://github.com/paperclipai/paperclip/issues/418#issuecomment-41802" },
+              : { id: "41802", url: "https://github.com/Cockpit-OS/orchestrator/issues/418#issuecomment-41802" },
           });
         }
         const unresolved = ["unsettled", "ambiguous_exhausted", "cancelled_after_ambiguous", "missing_receipt"].includes(scenario);
@@ -6377,15 +6377,15 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         },
         {
           id: 97532,
-          full_name: "paperclipai/later",
-          html_url: "https://github.com/paperclipai/later",
+          full_name: "cockpit-os/later",
+          html_url: "https://github.com/cockpit-os/later",
           owner: { id: 1357, login: "cockpit-orchestrator" },
           private: true,
         },
       ]);
       await context.service.refreshGitHubRepositories(current.id, "owner-user");
       const later = (await context.service.listResources(current.id)).find(
-        (resource) => resource.label === "paperclipai/later",
+        (resource) => resource.label === "cockpit-os/later",
       );
       expect(later?.enabled).toBe(false);
       await context.service.githubWizard.advance(current.id, "owner-user");
@@ -6665,7 +6665,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       // A saved narrower selection must never be included just because it is
       // present in the installation inventory.
       await db.insert(chatEndpointResources).values({ ...first, id: randomUUID(),
-        providerResourceId: "paperclipai/disabled", label: "paperclipai/disabled", enabled: false,
+        providerResourceId: "cockpit-os/disabled", label: "cockpit-os/disabled", enabled: false,
         metadata: { ...first.metadata, providerRepositoryId: 999_999 } });
       const batches: number[][] = [];
       let revoked = false;
@@ -7046,7 +7046,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         const [conversation] = await readChatConversationsByEndpointId(f.endpoint.id);
         expect(conversation.externalThreadId).toBe(`github:Orchestrator/Orchestrator:${event === "issues" || event === "issue_comment" ? "issue:" : ""}83${event === "pull_request_review_comment" ? ":rc:83000" : ""}`);
         expect(conversation.providerUrl).not.toContain("mention-event");
-        if (event === "issues") expect(conversation.providerUrl).toBe("https://github.com/paperclipai/paperclip/issues/83");
+        if (event === "issues") expect(conversation.providerUrl).toBe("https://github.com/Cockpit-OS/orchestrator/issues/83");
         const [task] = await readIssuesById(conversation.issueId!);
         expect(task).toMatchObject({ assigneeAgentId: f.assignedAgentId, responsibleUserId: "owner-user" });
         const comments = await readIssueCommentsByIssueId(task.id);
@@ -7193,7 +7193,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const [conversation] = await readChatConversationsByEndpointId(f.endpoint.id);
       const [task] = await readIssuesById(conversation.issueId!);
       expect(task).toMatchObject({ title: "GitHub issue #83: Say hello", assigneeAgentId: f.assignedAgentId, responsibleUserId: "owner-user", originKind: "chat_channel" });
-      expect(conversation.providerUrl).toBe("https://github.com/paperclipai/paperclip/issues/83");
+      expect(conversation.providerUrl).toBe("https://github.com/Cockpit-OS/orchestrator/issues/83");
       const comments = await readIssueCommentsByIssueId(task.id);
       expect(comments).toHaveLength(1);
       expect(comments[0].body).toContain(instruction);
@@ -7363,7 +7363,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         originKind: "chat_channel",
       });
       const [conversation] = await db.select().from(chatConversations).where(eq(chatConversations.issueId, task.id));
-      expect(conversation.providerUrl).toBe("https://github.com/paperclipai/paperclip/pull/81");
+      expect(conversation.providerUrl).toBe("https://github.com/Cockpit-OS/orchestrator/pull/81");
       expect(reviews[0].event.sender.id).toBe("77");
       expect(reviews[0].event.author.id).toBe("42");
       expect(reviews[0].policySnapshot.ratingThreshold).toBe(5);
@@ -9376,7 +9376,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       ...(event === "issue_comment"
         ? {
             issue_url:
-              "https://api.github.com/repos/paperclipai/paperclip/issues/91",
+              "https://api.github.com/repos/Cockpit-OS/orchestrator/issues/91",
           }
         : {
             pull_request_url:
@@ -28703,9 +28703,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         .spyOn(FakeEndpointRuntime.prototype, "resolveGitHubAttachmentComment")
         .mockResolvedValue({
           id: 93002,
-          url: "https://api.github.com/repos/paperclipai/paperclip/issues/comments/93002",
+          url: "https://api.github.com/repos/Cockpit-OS/orchestrator/issues/comments/93002",
           issue_url:
-            "https://api.github.com/repos/paperclipai/paperclip/issues/93",
+            "https://api.github.com/repos/Cockpit-OS/orchestrator/issues/93",
           body,
           body_html:
             `<a href="${["signed_anchor", "ambiguous_anchor"].includes(revokeAt) ? signedUrl : sourceUrl}"><img src="${signedUrl}"></a>`.repeat(
@@ -28854,7 +28854,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         if (receiptMutation) expect(await receiptMutation).toBeNull();
         expect(resolve).toHaveBeenCalledExactlyOnceWith(
           {
-            url: "https://api.github.com/repos/paperclipai/paperclip/issues/comments/93002",
+            url: "https://api.github.com/repos/Cockpit-OS/orchestrator/issues/comments/93002",
             accept: "application/vnd.github.full+json",
           },
           expect.any(AbortSignal),

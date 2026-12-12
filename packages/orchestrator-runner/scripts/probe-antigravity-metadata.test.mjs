@@ -68,7 +68,7 @@ process.stdin.on('end',()=>{if(behavior!=='ignore-stop')process.exit(0)});
   const entries = nativeFiles.map(file => ({ path: file.path, sha256: hash(file.content), size: file.content.length, executable: true }));
   const closureSha256 = hash(JSON.stringify(entries));
   const item = { url: "https://dl.google.com/agy-extensions/releases/macos/fixture.zip", archiveSha256: "a".repeat(64), closureSha256, vendorClosureSha256: closureSha256, vendorEntries: entries, patchVersion: "1.4.3-orchestrator.1", admissionSourceSha256, provisioning: "verified-closure", executable: "agy_acp_server.par", args: [], entries };
-  await writeFile(join(root, "antigravity-distributions.json"), JSON.stringify({ schema: "paperclip.antigravity_distribution.v1", version: "1.4.3", platforms: { "darwin-arm64": item } }));
+  await writeFile(join(root, "antigravity-distributions.json"), JSON.stringify({ schema: "orchestrator.antigravity_distribution.v1", version: "1.4.3", platforms: { "darwin-arm64": item } }));
   const home = join(root, "operator-home");
   const runtime = join(home, ".orchestrator/runtimes/antigravity/darwin-arm64", closureSha256);
   await mkdir(runtime, { recursive: true, mode: 0o700 });

@@ -79,7 +79,7 @@ function main() {
   const root = process.env.GITHUB_WORKSPACE || process.cwd();
   const contract = debugContract(root);
   if (process.argv[2] === "mark-current") {
-    console.log(JSON.stringify(markCurrent({ root, ...contract, schema: "paperclip.runner-debug-crate.v1" })));
+    console.log(JSON.stringify(markCurrent({ root, ...contract, schema: "orchestrator.runner-debug-crate.v1" })));
   } else if (process.argv[2] === "plan") {
     const key = debugKey(root);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT,

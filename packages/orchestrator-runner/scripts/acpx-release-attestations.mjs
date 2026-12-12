@@ -65,7 +65,7 @@ export async function acpxReleaseAttestation(agent, packageRoot) {
     }
     case "closure": {
       const declaration = {
-        schema: "paperclip.acpx-release-attestation.v1", agent,
+        schema: "orchestrator.acpx-release-attestation.v1", agent,
         agentProfileVersion: profile.agentProfileVersion,
         agentServerPackage: profile.agentServerPackage, agentServerVersion: profile.agentServerVersion,
         agentRuntimePackage: profile.agentRuntimePackage, agentRuntimeVersion: profile.agentRuntimeVersion,

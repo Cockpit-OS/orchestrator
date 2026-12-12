@@ -396,7 +396,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
   type: "paperclip_runner",
   runtimeToolDelivery: "environment",
   async execute(ctx) {
-    const message = "paperclip_runner requires the native runner coordinator";
+    const message = "Orchestrator Runner requires the native runner coordinator";
     await ctx.onLog("stderr", `${message}\n`);
     return {
       exitCode: 1,

@@ -27,7 +27,7 @@ async function verifyMacConsumer(packageDirectory, sourceRevision, receiptPath) 
   assert.match(sourceRevision, /^[a-f0-9]{40}$/);
   const packages = realpathSync(packageDirectory);
   const manifest = JSON.parse(readFileSync(join(packages, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.schema, 'paperclip.runner.public-packages/v1');
+  assert.equal(manifest.schema, 'orchestrator.runner.public-packages/v1');
   assert.equal(manifest.sourceRevision, sourceRevision);
   assert.ok(manifest.archives.some(entry => entry.name === '@cockpit-orchestrator/server'));
   assert.ok(manifest.archives.some(entry => entry.name === 'cockpit-orchestrator'));
@@ -105,7 +105,7 @@ async function verifyLinuxArmConsumer(packageDirectory, sourceRevision, receiptP
   assert.match(sourceRevision, /^[a-f0-9]{40}$/);
   const packages = realpathSync(packageDirectory);
   const manifest = JSON.parse(readFileSync(join(packages, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.schema, 'paperclip.runner.public-packages/v1');
+  assert.equal(manifest.schema, 'orchestrator.runner.public-packages/v1');
   assert.equal(manifest.sourceRevision, sourceRevision);
   assert.ok(manifest.archives.some(entry => entry.name === '@cockpit-orchestrator/server'));
   assert.ok(manifest.archives.some(entry => entry.name === 'cockpit-orchestrator'));
@@ -177,7 +177,7 @@ async function verifyLinuxArmConsumer(packageDirectory, sourceRevision, receiptP
     assertInstalledNativeConsumerContinuity(before, after);
     assert.equal(startup.runnerSha256, before.runnerSha256);
     assert.equal(startup.codexSha256, before.codexCommandSha256);
-    const receipt = { schema: 'paperclip.runner.linux-arm64-public-install.v1', sourceRevision, platform: process.platform, architecture: process.arch,
+    const receipt = { schema: 'orchestrator.runner.linux-arm64-public-install.v1', sourceRevision, platform: process.platform, architecture: process.arch,
       cleanNpmInstall: true, packageCount: manifest.archives.length, codexPackedPayloadsOmitted: true,
       consumerImage: GROK_PUBLIC_INSTALL_IMAGE, consumerImagePlatform: platform,
       consumerLockPreserved: true, lifecycleSentinelVerified: true, lifecycleNetwork: 'none',
@@ -328,7 +328,7 @@ try {
       return { name, file, sha256: createHash('sha256').update(readFileSync(tarballs[index])).digest('hex') };
     });
     writeFileSync(join(output, 'manifest.json'), JSON.stringify({
-      schema: 'paperclip.runner.public-packages/v1', sourceRevision, releaseVersion,
+      schema: 'orchestrator.runner.public-packages/v1', sourceRevision, releaseVersion,
       publicInstallationVerified: false, providerCalls: 0, archives,
     }, null, 2) + '\n');
   }

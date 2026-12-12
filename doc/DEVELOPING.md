@@ -1213,7 +1213,7 @@ runs `pnpm --filter @cockpit-orchestrator/orchestrator-runner build` exactly as 
 a standalone `pnpm --filter @cockpit-orchestrator/server build` on a fresh checkout
 still builds the Runner itself. Inside `pnpm build` the Runner has just been
 built by the same command, and the step skips a 12-16s rebuild. The step
-prints one `paperclip.runner-vendor.timing.v1` line saying which it did.
+prints one `orchestrator.runner-vendor.timing.v1` line saying which it did.
 
 Set `ORCHESTRATOR_RUNNER_VENDOR_REBUILD=1` to rebuild regardless of the stamp. A
 stamp is only written after a Runner build that passed every step, and both

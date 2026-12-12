@@ -45,7 +45,7 @@ describe("Pi installation factory", () => {
     const helper = stripTypeScriptTypes(await readFile(new URL("./pi-acp-runtime.ts", import.meta.url), "utf8")).split("\n").map(line => line.trimEnd()).join("\n");
     const materializer = await readFile(new URL("../../../scripts/materialize-pi-distribution.mjs", import.meta.url), "utf8");
     expect(materializer).toContain(`helperSha256: "${hash(helper)}"`);
-    expect(hash(await readFile(new URL("../../../../../patches/pi-acp@0.0.33.patch", import.meta.url)))).toBe("a7c63900b513490cceed9e41bc3bd06f03f2cd56265f434aa2c5dc7925fa76b4");
+    expect(hash(await readFile(new URL("../../../../../patches/pi-acp@0.0.33.patch", import.meta.url)))).toBe("4c232a1f07c7b987abd24bc14802cb54900cf70716156e8ca4deeffae25c0fc5");
   });
 
   it("admits only the exact current profile", () => {
@@ -64,7 +64,7 @@ describe("Pi installation factory", () => {
   it("never takes closure authority from installed metadata", () => withPiTestPlatform("x64", async () => {
     const { assets } = await fixture();
     await writeFile(join(assets, "pi-distribution.json"), JSON.stringify({
-      schema: "paperclip.pi-distribution.v1", runtimeRoot: "runtime", nativeClosureSha256: "0".repeat(64),
+      schema: "orchestrator.pi-distribution.v1", runtimeRoot: "runtime", nativeClosureSha256: "0".repeat(64),
       target: { platform: process.platform, architecture: process.arch, nodeVersion: "24.21.0" },
       pins: { nodeVersion: "24.21.0", wrapper: "0.0.33", runtime: "1.0.0", sdk: "0.26.0", zod: "3.25.76" },
     }));
@@ -83,9 +83,9 @@ describe("Pi installation factory", () => {
     const command = await installation.openCommand();
     const child = command.spawn([], { cwd: workspace, env: {
       PATH: "/usr/bin:/bin", HOME: agentHome, PI_CODING_AGENT_DIR: agentHome,
-      PAPERCLIP_ACPX_ISOLATED_CONTEXT: "1", PAPERCLIP_PI_READ_ONLY: "1",
-      PAPERCLIP_PI_READ_ROOTS: "[]", PAPERCLIP_PI_PROTECTED_ROOTS: JSON.stringify([agentHome]),
-      PAPERCLIP_PI_ENTRYPOINT: "/unverified/ignored.js", PI_TELEMETRY: "0",
+      ORCHESTRATOR_ACPX_ISOLATED_CONTEXT: "1", ORCHESTRATOR_PI_READ_ONLY: "1",
+      ORCHESTRATOR_PI_READ_ROOTS: "[]", ORCHESTRATOR_PI_PROTECTED_ROOTS: JSON.stringify([agentHome]),
+      ORCHESTRATOR_PI_ENTRYPOINT: "/unverified/ignored.js", PI_TELEMETRY: "0",
     } });
     let stderr = ""; child.stderr!.on("data", chunk => { stderr += String(chunk); });
     const pending = new Map<number, { resolve(value: any): void; reject(error: Error): void }>();
@@ -108,7 +108,7 @@ describe("Pi installation factory", () => {
     });
     try {
       const initialized = await call("initialize", { protocolVersion: 1, clientCapabilities: { elicitation: { form: {} } } });
-      expect(initialized.agentCapabilities._meta.paperclipPi.steering).toBe(true);
+      expect(initialized.agentCapabilities._meta.orchestratorPi.steering).toBe(true);
       expect(initialized.authMethods).toEqual([]);
       await expect(call("session/new", { cwd: workspace, mcpServers: [] })).rejects.toThrow("Bind the configured OpenRouter API credential");
     } finally {

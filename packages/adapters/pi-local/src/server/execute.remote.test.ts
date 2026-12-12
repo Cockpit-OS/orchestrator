@@ -229,7 +229,7 @@ describe("pi remote execution", () => {
     expect(restoreWorkspaceFromSshExecution).toHaveBeenCalledTimes(1);
   });
 
-  it("ships the managed Pi agent config and repoints PI_CODING_AGENT_DIR when PAPERCLIP_PI_PROVIDERS is set", async () => {
+  it("ships the managed Pi agent config and repoints PI_CODING_AGENT_DIR when ORCHESTRATOR_PI_PROVIDERS is set", async () => {
     const rootDir = await mkdtemp(path.join(os.tmpdir(), "orchestrator-pi-remote-providers-"));
     cleanupDirs.push(rootDir);
     const workspaceDir = path.join(rootDir, "workspace");
@@ -264,7 +264,7 @@ describe("pi remote execution", () => {
         command: "pi",
         model: "tensorix/deepseek/deepseek-chat-v3.1",
         env: {
-          PAPERCLIP_PI_PROVIDERS: JSON.stringify(providers),
+          ORCHESTRATOR_PI_PROVIDERS: JSON.stringify(providers),
           ANTHROPIC_API_KEY: "sk-bf-REALVK",
         },
       },

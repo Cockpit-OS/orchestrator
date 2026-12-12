@@ -252,7 +252,7 @@ const WORKSPACE_SENTINEL_RELATIVE_PATH = ".orchestrator-runtime/reusable-sandbox
 // - autoDelete: backstop reaper for sandboxes nobody resumes.
 const DEFAULT_AUTO_STOP_INTERVAL_MINUTES = 15;
 
-// The host keeps a warm paperclip_runner on a reusable sandbox for
+// The host keeps a warm Orchestrator Runner on a reusable sandbox for
 // `runnerIdleTimeoutMs` after a turn (host default 300000 ms). If Daytona's
 // idle auto-stop fires at the same moment, a follow-up that arrives at the end
 // of the warm window resumes a sandbox the provider is stopping and the resume

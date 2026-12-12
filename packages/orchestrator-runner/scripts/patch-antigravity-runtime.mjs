@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
 export const ANTIGRAVITY_PATCH_SCHEMA = "orchestrator.antigravity.native_patch.v1";
-export const ANTIGRAVITY_PATCH_VERSION = "1.4.3-paperclip.5";
+export const ANTIGRAVITY_PATCH_VERSION = "1.4.3-orchestrator.5";
 const SERVER_HASH = "1251927db3e21f3d693fd042d6890d82f65eb00587e97f1f3d8f0d798e7f0954";
 const HARNESS_HASH = "9e8fdc6e20a3262ca0a771850ca4a8414ca839a642cc964ec5c547cc2c33c200";
 const ACP_ROOT = "google3/cloud/developer_experience/antigravity_extensions/acp_server/";

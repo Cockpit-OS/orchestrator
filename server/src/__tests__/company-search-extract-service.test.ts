@@ -111,9 +111,9 @@ describeEmbeddedPostgres("companySearchExtractService", () => {
 
   it("expands and deduplicates URLs across issue, comment, and document sources", async () => {
     const companyId = await createCompany();
-    const firstUrl = "https://github.com/paperclipai/paperclip/pull/123";
-    const secondUrl = "https://github.com/paperclipai/paperclip/pull/456";
-    const thirdUrl = "https://github.com/paperclipai/paperclip/pull/789";
+    const firstUrl = "https://github.com/Cockpit-OS/orchestrator/pull/123";
+    const secondUrl = "https://github.com/Cockpit-OS/orchestrator/pull/456";
+    const thirdUrl = "https://github.com/Cockpit-OS/orchestrator/pull/789";
     const issueId = await createIssue(companyId, {
       description: `Primary ${firstUrl} and duplicate ${firstUrl}.`,
     });
@@ -154,10 +154,10 @@ describeEmbeddedPostgres("companySearchExtractService", () => {
 
   it("keeps URL sources selected by scheme-less queries", async () => {
     const companyId = await createCompany();
-    const titleUrl = "https://github.com/paperclipai/paperclip/pull/101";
-    const descriptionUrl = "https://github.com/paperclipai/paperclip/pull/102";
-    const documentTitleUrl = "https://github.com/paperclipai/paperclip/pull/103";
-    const documentBodyUrl = "https://github.com/paperclipai/paperclip/pull/104";
+    const titleUrl = "https://github.com/Cockpit-OS/orchestrator/pull/101";
+    const descriptionUrl = "https://github.com/Cockpit-OS/orchestrator/pull/102";
+    const documentTitleUrl = "https://github.com/Cockpit-OS/orchestrator/pull/103";
+    const documentBodyUrl = "https://github.com/Cockpit-OS/orchestrator/pull/104";
     const issueId = await createIssue(companyId, {
       title: `Review ${titleUrl}`,
       description: `Then merge ${descriptionUrl}`,
@@ -225,7 +225,7 @@ describeEmbeddedPostgres("companySearchExtractService", () => {
     const companyId = await createCompany();
     const urls = Array.from(
       { length: COMPANY_SEARCH_EXTRACT_DEFAULT_MATCHES_PER_ISSUE + 1 },
-      (_, index) => `https://github.com/paperclipai/paperclip/pull/${index + 1}`,
+      (_, index) => `https://github.com/Cockpit-OS/orchestrator/pull/${index + 1}`,
     );
     await createIssue(companyId, { description: urls.join(" ") });
 
@@ -244,7 +244,7 @@ describeEmbeddedPostgres("companySearchExtractService", () => {
     const companyId = await createCompany();
     const urls = Array.from(
       { length: COMPANY_SEARCH_EXTRACT_DEFAULT_MATCHES_PER_ISSUE + 1 },
-      (_, index) => `https://github.com/paperclipai/paperclip/pull/${index + 1}`,
+      (_, index) => `https://github.com/Cockpit-OS/orchestrator/pull/${index + 1}`,
     );
     await createIssue(companyId, { description: urls.join(" ") });
 

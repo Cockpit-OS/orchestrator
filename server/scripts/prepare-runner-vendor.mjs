@@ -35,7 +35,7 @@ import {
 /** The command the server build has always run here; the rebuild path is unchanged. */
 export const RUNNER_VENDOR_BUILD_COMMAND = "pnpm --filter @cockpit-orchestrator/orchestrator-runner build";
 export const FORCE_REBUILD_VARIABLE = "ORCHESTRATOR_RUNNER_VENDOR_REBUILD";
-export const TIMING_SCHEMA = "paperclip.runner-vendor.timing.v1";
+export const TIMING_SCHEMA = "orchestrator.runner-vendor.timing.v1";
 
 export function decideRunnerVendorAction({ env, assessment }) {
   if (env[FORCE_REBUILD_VARIABLE] === "1") {

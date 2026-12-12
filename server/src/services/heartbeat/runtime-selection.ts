@@ -833,7 +833,7 @@ export async function selectHeartbeatRuntime(db: Db, input: HeartbeatRuntimeSele
               conversationMode: context.conversationMode === true,
               agentId: agent.id,
               workspace: {
-                // Projectless paperclip_runner tasks still have a resolved local cwd. Bind that
+                // Projectless Orchestrator Runner tasks still have a resolved local cwd. Bind that
                 // transient workspace to the run id so the native input remains durable and replayable
                 // without fabricating a project-scoped execution_workspaces row.
                 id: nativeExecutionWorkspaceId,

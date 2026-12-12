@@ -408,7 +408,7 @@ export async function verifyChatUpload(api, env, selected, exported, { wait = ms
   }));
   const signature = rows => rows.map(row => JSON.stringify([row.name, row.contentType, row.contentLength])).sort();
   const runUrl = `https://github.com/Cockpit-OS/orchestrator/actions/runs/${context.runId}`;
-  const sourceUrl = `https://github.com/paperclipai/paperclip/commit/${context.targetSha}`;
+  const sourceUrl = `https://github.com/Cockpit-OS/orchestrator/commit/${context.targetSha}`;
   const deadline = now() + 120_000;
   const attachmentReadiness = [];
   const unverified = () => stopUpload('chat_testops_upload_unverified', 'attachment_readiness', () => ({
@@ -460,7 +460,7 @@ export async function verifyChatUpload(api, env, selected, exported, { wait = ms
           || result.jobRun.job.url != null && !publicJobUrl(result.jobRun.job.url, env))
         || !Array.isArray(result.links) || result.links.some(link => typeof link.url === 'string'
           && (link.url.startsWith('https://github.com/Cockpit-OS/orchestrator/actions/runs/') && link.url !== runUrl
-            || link.url.startsWith('https://github.com/paperclipai/paperclip/commit/') && link.url !== sourceUrl))) stopUpload('chat_testops_upload_mismatch', 'result', () => ({
+            || link.url.startsWith('https://github.com/Cockpit-OS/orchestrator/commit/') && link.url !== sourceUrl))) stopUpload('chat_testops_upload_mismatch', 'result', () => ({
         result_id: [result.id === row.id, result.id], project_id: [result.projectId === 1, result.projectId],
         launch_id: [result.launchId === selected.launchId, result.launchId], case_id: [result.testCaseId === selected.caseId, result.testCaseId],
         full_name: [result.fullName === selected.fullName, result.fullName], jobrun_id: [result.jobRun?.id === Number(selected.allureJobRunId), result.jobRun?.id],
@@ -470,7 +470,7 @@ export async function verifyChatUpload(api, env, selected, exported, { wait = ms
           || result.jobRun.job.url != null && !publicJobUrl(result.jobRun.job.url, env))), result.jobRun?.job],
         links_array: [Array.isArray(result.links), result.links], known_links: [Array.isArray(result.links) && !result.links.some(link => typeof link?.url === 'string'
           && (link?.url.startsWith('https://github.com/Cockpit-OS/orchestrator/actions/runs/') && link?.url !== runUrl
-            || link?.url.startsWith('https://github.com/paperclipai/paperclip/commit/') && link?.url !== sourceUrl))],
+            || link?.url.startsWith('https://github.com/Cockpit-OS/orchestrator/commit/') && link?.url !== sourceUrl))],
       }));
       if (!['passed', 'failed', 'broken', 'skipped', 'unknown'].includes(result.status)) stopUpload('chat_testops_upload_mismatch', 'result_status', () => ({
         status_supported: [['passed', 'failed', 'broken', 'skipped', 'unknown'].includes(result.status), result.status],

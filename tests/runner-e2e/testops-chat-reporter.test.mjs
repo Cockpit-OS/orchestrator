@@ -67,7 +67,7 @@ test('actual upload facade copies authenticated workspace bytes to owned temp be
       else if (route === '/api/launch/10') value = { id: 10, projectId: 1 };
       else if (route === '/api/testresult') value = { content: [{ id: 45, testCaseId: 91 }], totalElements: 1, totalPages: 1 };
       else if (route === '/api/testresult/45') value = { id: 45, projectId: 1, launchId: 10, testCaseId: 91, fullName, jobRun, status: 'passed',
-        links: [{ url: jobRun.url }, { url: `https://github.com/paperclipai/paperclip/commit/${context.GITHUB_SHA}` }] };
+        links: [{ url: jobRun.url }, { url: `https://github.com/Cockpit-OS/orchestrator/commit/${context.GITHUB_SHA}` }] };
       else if (route === '/api/testresult/attachment') value = { content: exported.attachmentMetadata.map((row, i) => ({ ...row, id: i + 1 })), totalElements: exported.attachmentMetadata.length, totalPages: 1 };
       else assert.fail(route);
     }

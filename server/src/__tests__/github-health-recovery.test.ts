@@ -34,7 +34,7 @@ const suspendedGitHub = vi.fn<typeof fetch>(async (input) => {
     ] });
   }
   if (url.pathname === "/user/installations/101/repositories") {
-    return json({ repositories: [{ id: 1, full_name: "paperclipai/a" }] });
+    return json({ repositories: [{ id: 1, full_name: "cockpit-os/a" }] });
   }
   throw new Error(`Unexpected GitHub path: ${url.pathname}`);
 });

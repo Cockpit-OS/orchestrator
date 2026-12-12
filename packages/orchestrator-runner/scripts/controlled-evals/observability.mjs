@@ -28,7 +28,7 @@ function rootTrace(manifest, attempt, identity, startedAt, finishedAt, cleanupVe
     'orchestrator.eval.grading': 'retained_artifact_separate',
   };
   return { resourceSpans: [{ resource: { attributes: [{ key: 'service.name', value: { stringValue: 'orchestrator-runner-evals' } }] },
-    scopeSpans: [{ scope: { name: 'paperclip.runner-eval-controller', version: '1' }, spans: [{ traceId: identity.traceId, spanId: identity.spanId,
+    scopeSpans: [{ scope: { name: 'orchestrator.runner-eval-controller', version: '1' }, spans: [{ traceId: identity.traceId, spanId: identity.spanId,
       name: 'paperclip.runner.eval.attempt', kind: 1, startTimeUnixNano: String(BigInt(Date.parse(startedAt)) * 1_000_000n),
       endTimeUnixNano: String(BigInt(Date.parse(finishedAt)) * 1_000_000n),
       attributes: Object.entries(attributes).map(([key, value]) => ({ key, value: { stringValue: value } })) }] }] }] };

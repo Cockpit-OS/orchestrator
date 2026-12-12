@@ -780,7 +780,7 @@ export function environmentRunOrchestrator(
     cancelActiveWork?: boolean;
 
     respectCleanupDeadlines?: boolean;
-    /** Explicit paperclip_runner resource lifecycle. Omitted for legacy adapters. */
+    /** Explicit Orchestrator Runner resource lifecycle. Omitted for legacy adapters. */
     providerResourceDisposition?: ProviderResourceDisposition;
     nativeLifecycleTelemetry?: {
       provider: string;

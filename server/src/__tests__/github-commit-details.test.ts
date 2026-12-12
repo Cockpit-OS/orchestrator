@@ -7,10 +7,10 @@ import {
 describe("GitHub commit details", () => {
   it("extracts commit references from URLs and metadata shorthand", () => {
     expect(extractGitHubCommitReference([
-      "https://github.com/paperclipai/paperclip/commit/9c12ae7b41e5",
+      "https://github.com/Cockpit-OS/orchestrator/commit/9c12ae7b41e5",
     ])).toEqual({
       host: "github.com",
-      owner: "cockpit-orchestrator",
+      owner: "Cockpit-OS",
       repo: "orchestrator",
       sha: "9c12ae7b41e5",
     });

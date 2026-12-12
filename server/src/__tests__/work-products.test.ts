@@ -81,7 +81,7 @@ describe("workProductService", () => {
   it("refreshes pull-request state without mutating the stored work product", async () => {
     const product = createWorkProductRow({
       companyId: "company-1",
-      url: "https://github.com/paperclipai/paperclip/pull/42",
+      url: "https://github.com/Cockpit-OS/orchestrator/pull/42",
       metadata: {
         repo: "Cockpit-OS/orchestrator",
         number: 42,
@@ -108,7 +108,7 @@ describe("workProductService", () => {
 
     expect(resolve).toHaveBeenCalledWith("company-1", {
       host: "github.com",
-      owner: "cockpit-orchestrator",
+      owner: "Cockpit-OS",
       repo: "orchestrator",
       number: 42,
     });
@@ -151,12 +151,12 @@ describe("workProductService", () => {
 
     await expect(svc.resolveCommitDiffSummary("company-1", {
       provider: "github",
-      url: "https://github.com/paperclipai/paperclip/commit/9c12ae7b41e5",
+      url: "https://github.com/Cockpit-OS/orchestrator/commit/9c12ae7b41e5",
       metadata: null,
     })).resolves.toEqual({ additions: 13, deletions: 2, changedFiles: 3 });
     expect(resolveCommitDetails).toHaveBeenCalledWith("company-1", {
       host: "github.com",
-      owner: "cockpit-orchestrator",
+      owner: "Cockpit-OS",
       repo: "orchestrator",
       sha: "9c12ae7b41e5",
     });

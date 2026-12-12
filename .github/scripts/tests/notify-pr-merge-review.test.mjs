@@ -197,7 +197,7 @@ test("sends only identifiers, a bearer header, and a stable head/base idempotenc
   assert.equal(calls[0].headers["Idempotency-Key"], calls[1].headers["Idempotency-Key"]);
   assert.equal(calls[0].body, calls[1].body);
   assert.deepEqual(JSON.parse(calls[0].body), { variables: {
-    pr_url: "https://github.com/paperclipai/paperclip/pull/42", pr_number: "42", head_sha: head, base_sha: base,
+    pr_url: "https://github.com/Cockpit-OS/orchestrator/pull/42", pr_number: "42", head_sha: head, base_sha: base,
   } });
   await deliver(candidate({ baseRefOid: "c".repeat(40) }), options);
   assert.notEqual(calls[0].headers["Idempotency-Key"], calls[2].headers["Idempotency-Key"]);
@@ -280,7 +280,7 @@ test("workflow skips non-final events before runner allocation and collapses bur
   assert.match(condition, /fromJSON\('\["success","skipped","neutral"\]'\), github\.event\.workflow_run\.conclusion/);
   assert.match(condition, /github\.event_name == 'status' && github\.event\.state == 'success'/);
   assert.match(condition, /github\.event\.workflow_run\.event == 'pull_request'/);
-  assert.match(condition, /github\.repository == 'cockpit-orchestrator\/orchestrator'/);
+  assert.match(condition, /github\.repository == 'Cockpit-OS\/orchestrator'/);
   // Evaluate the condition for real events so an operator change cannot reopen the flood.
   const schedules = jobCondition(condition.replace(/^ {4}if: >-/, ""));
   const repository = { full_name: "Cockpit-OS/orchestrator" };

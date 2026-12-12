@@ -28,7 +28,7 @@ describe("chat provider conversation links", () => {
         providerMessageId: "99",
       }),
     ).toBe(
-      "https://github.com/paperclipai/paperclip/issues/42#issuecomment-99",
+      "https://github.com/Cockpit-OS/orchestrator/issues/42#issuecomment-99",
     );
     expect(
       chatProviderConversationUrl({
@@ -36,14 +36,14 @@ describe("chat provider conversation links", () => {
         threadId: "github:Cockpit-OS/orchestrator:43",
         providerMessageId: "100",
       }),
-    ).toBe("https://github.com/paperclipai/paperclip/pull/43#issuecomment-100");
+    ).toBe("https://github.com/Cockpit-OS/orchestrator/pull/43#issuecomment-100");
     expect(
       chatProviderConversationUrl({
         provider: "github",
         threadId: "github:Cockpit-OS/orchestrator:43:rc:101",
         providerMessageId: "102",
       }),
-    ).toBe("https://github.com/paperclipai/paperclip/pull/43#discussion_r101");
+    ).toBe("https://github.com/Cockpit-OS/orchestrator/pull/43#discussion_r101");
   });
 
   it("links Teams channel threads and chats using verified activity IDs", () => {

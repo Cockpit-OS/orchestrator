@@ -15,7 +15,7 @@ async function recordReceipt(metadata, usage = { inputTokens: 12, outputTokens: 
   const conversation = createConversation();
   const promptMessageId = recordSubmission(conversation, "Fixture prompt");
   await runPromptTurn({
-    client: { prompt: async () => ({ stopReason: "end_turn", usage: { ...usage, _meta: { paperclipPi: metadata, secret: "DROP_ME" } } }) },
+    client: { prompt: async () => ({ stopReason: "end_turn", usage: { ...usage, _meta: { orchestratorPi: metadata, secret: "DROP_ME" } } }) },
     sessionId: "session-1", prompt: "Fixture prompt", conversation, promptMessageId,
   });
   return { conversation, promptMessageId };
@@ -48,7 +48,7 @@ test("terminal failures preserve billable Pi receipts for the failing request be
     await assert.rejects(runPromptTurn({
       client: { prompt: async () => ({
         stopReason: "end_turn",
-        usage: { inputTokens: 21, outputTokens: 8, _meta: { paperclipPi: { provenance, costUsd: 0.003 }, secret: "DROP_ME" } },
+        usage: { inputTokens: 21, outputTokens: 8, _meta: { orchestratorPi: { provenance, costUsd: 0.003 }, secret: "DROP_ME" } },
         _meta: { jetbrains: { air: { version: 1, sessionFailure: { severity: "error", category: "limit" } } } },
       }) },
       sessionId: "session-1", prompt: "Fail after paid work", conversation, promptMessageId,

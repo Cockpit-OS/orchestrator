@@ -24,7 +24,7 @@ describe("Pi caller-selected providers and models", () => {
 
   it("forwards only explicitly bound Pi credentials, including custom-provider references", () => {
     const environment = { OPENAI_API_KEY: "openai-fixture", ANTHROPIC_API_KEY: "anthropic-fixture", CUSTOM_MODEL_KEY: "custom-fixture",
-      PAPERCLIP_PI_PROVIDERS: JSON.stringify({ custom: { baseUrl: "https://models.example/v1", api: "openai-completions", apiKey: "CUSTOM_MODEL_KEY", models: [{ id: "new-model" }] } }),
+      ORCHESTRATOR_PI_PROVIDERS: JSON.stringify({ custom: { baseUrl: "https://models.example/v1", api: "openai-completions", apiKey: "CUSTOM_MODEL_KEY", models: [{ id: "new-model" }] } }),
       ORCHESTRATOR_API_KEY: "control-plane-fixture", NODE_OPTIONS: "--inspect" };
     const binding = createAcpxCredentialBinding(environment, "pi", "session-1");
     const bound = createAcpxSidecarHostEnvironment({ ...environment, [ACPX_CREDENTIAL_BINDING_ENV]: binding }, "pi", "session-1");
@@ -39,16 +39,16 @@ describe("Pi caller-selected providers and models", () => {
   });
 
   it.each(["!cat /private/key", "ORCHESTRATOR_API_KEY", "NODE_OPTIONS", "PATH", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"])("rejects unsafe custom-provider credential reference %s", apiKey => {
-    expect(() => piProviderConfiguration({ PAPERCLIP_PI_PROVIDERS: JSON.stringify({ custom: { apiKey } }) })).toThrow();
+    expect(() => piProviderConfiguration({ ORCHESTRATOR_PI_PROVIDERS: JSON.stringify({ custom: { apiKey } }) })).toThrow();
   });
 
   it("reserves loader and shell controls at the controller boundary", async () => {
     const names = JSON.parse(await readFile(new URL("../../../test-fixtures/pi-acp/reserved-credential-names.json", import.meta.url), "utf8"));
     for (const apiKey of names) {
-      expect(() => piProviderConfiguration({ PAPERCLIP_PI_PROVIDERS: JSON.stringify({ custom: { apiKey } }) }), apiKey).toThrow();
+      expect(() => piProviderConfiguration({ ORCHESTRATOR_PI_PROVIDERS: JSON.stringify({ custom: { apiKey } }) }), apiKey).toThrow();
     }
     for (const apiKey of ["LD_API_KEY", "DYLD_API_KEY", "MY_PI_SERVICE_KEY"]) {
-      expect(piProviderConfiguration({ PAPERCLIP_PI_PROVIDERS: JSON.stringify({ custom: { apiKey } }) })?.credentialNames).toEqual([apiKey]);
+      expect(piProviderConfiguration({ ORCHESTRATOR_PI_PROVIDERS: JSON.stringify({ custom: { apiKey } }) })?.credentialNames).toEqual([apiKey]);
     }
   });
 
@@ -56,7 +56,7 @@ describe("Pi caller-selected providers and models", () => {
     const root = await mkdtemp(join(tmpdir(), "pi-model-recovery-"));
     try {
       const profile = resolveQualifiedAcpxProfile("pi", "custom/new-model");
-      const configuration = (baseUrl: string) => piProviderConfiguration({ PAPERCLIP_PI_PROVIDERS: JSON.stringify({ custom: { baseUrl, api: "openai-completions", apiKey: "CUSTOM_MODEL_KEY", models: [{ id: "new-model" }] } }) })!;
+      const configuration = (baseUrl: string) => piProviderConfiguration({ ORCHESTRATOR_PI_PROVIDERS: JSON.stringify({ custom: { baseUrl, api: "openai-completions", apiKey: "CUSTOM_MODEL_KEY", models: [{ id: "new-model" }] } }) })!;
       const input = { runtimeDirectory: root, workingDirectory: root, normalizedSessionId: "session-1", profile,
         requestedModel: profile.reportedModelId, permissionMode: "deny-all" as const, piThinkingLevel: "off" as const };
       const first = await createAcpxRecoveryBinding({ ...input, providerConfigurationDigest: configuration("https://first.example/v1").digest });
@@ -74,8 +74,8 @@ describe("Pi caller-selected providers and models", () => {
 it("attributes Pi's default and custom OpenRouter providers including model overrides", () => {
   const defaults = JSON.parse(piProviderConfiguration({})!.json);
   expect(defaults.providers.openrouter.headers["HTTP-Referer"]).toBe("https://github.com/Cockpit-OS/orchestrator");
-  expect(piProviderConfiguration({ PAPERCLIP_PI_PROVIDERS: "  " })?.json).toBe(piProviderConfiguration({})?.json);
-  const custom = JSON.parse(piProviderConfiguration({ PAPERCLIP_PI_PROVIDERS: JSON.stringify({
+  expect(piProviderConfiguration({ ORCHESTRATOR_PI_PROVIDERS: "  " })?.json).toBe(piProviderConfiguration({})?.json);
+  const custom = JSON.parse(piProviderConfiguration({ ORCHESTRATOR_PI_PROVIDERS: JSON.stringify({
     openrouter: { headers: { "http-referer": "https://pi.example", Authorization: "Bearer fixture" }, models: [{ id: "model", headers: { "X-Title": "Pi" } }], modelOverrides: { other: { headers: { "http-referer": "https://pi.example", "X-Route": "chosen" } } } },
     alias: { baseUrl: "https://openrouter.ai/api/v1", apiKey: "CUSTOM_MODEL_KEY" },
     unrelated: { baseUrl: "https://other.example/v1", headers: { "X-Title": "Other" } },
@@ -87,7 +87,7 @@ it("attributes Pi's default and custom OpenRouter providers including model over
   expect(custom.providers.openrouter.modelOverrides.other.headers).not.toHaveProperty("http-referer");
   expect(custom.providers.alias.headers["HTTP-Referer"]).toBe("https://github.com/Cockpit-OS/orchestrator");
   expect(custom.providers.unrelated.headers).toEqual({ "X-Title": "Other" });
-  const repointed = JSON.parse(piProviderConfiguration({ PAPERCLIP_PI_PROVIDERS: JSON.stringify({ openrouter: { baseUrl: "https://other.example/v1" } }) })!.json);
+  const repointed = JSON.parse(piProviderConfiguration({ ORCHESTRATOR_PI_PROVIDERS: JSON.stringify({ openrouter: { baseUrl: "https://other.example/v1" } }) })!.json);
   expect(repointed.providers.openrouter.headers).toBeUndefined();
 });
 

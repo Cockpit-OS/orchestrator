@@ -425,7 +425,7 @@ describe("company portability", () => {
         description: "Orchestrator coordination skill",
         markdown: "---\nname: orchestrator\ndescription: Orchestrator coordination skill\n---\n\n# Orchestrator\n",
         sourceType: "github",
-        sourceLocator: "https://github.com/Cockpit-OS/orchestrator/tree/master/skills/paperclip",
+        sourceLocator: "https://github.com/Cockpit-OS/orchestrator/tree/master/skills/orchestrator",
         sourceRef: "0123456789abcdef0123456789abcdef01234567",
         trustLevel: "markdown_only",
         compatibility: "compatible",
@@ -435,7 +435,7 @@ describe("company portability", () => {
         ],
         metadata: {
           sourceKind: "github",
-          owner: "cockpit-orchestrator",
+          owner: "cockpit-os",
           repo: "orchestrator",
           ref: "0123456789abcdef0123456789abcdef01234567",
           trackingRef: "master",
@@ -565,10 +565,10 @@ describe("company portability", () => {
 
   it("parses canonical GitHub import URLs with explicit ref and package path", () => {
     expect(
-      parseGitHubSourceUrl("https://github.com/paperclipai/companies?ref=feature%2Fdemo&path=gstack"),
+      parseGitHubSourceUrl("https://github.com/cockpit-os/companies?ref=feature%2Fdemo&path=gstack"),
     ).toEqual({
       hostname: "github.com",
-      owner: "cockpit-orchestrator",
+      owner: "cockpit-os",
       repo: "companies",
       ref: "feature/demo",
       basePath: "gstack",
@@ -579,11 +579,11 @@ describe("company portability", () => {
   it("parses canonical GitHub import URLs with explicit companyPath", () => {
     expect(
       parseGitHubSourceUrl(
-        "https://github.com/paperclipai/companies?ref=abc123&companyPath=gstack%2FCOMPANY.md",
+        "https://github.com/cockpit-os/companies?ref=abc123&companyPath=gstack%2FCOMPANY.md",
       ),
     ).toEqual({
       hostname: "github.com",
-      owner: "cockpit-orchestrator",
+      owner: "cockpit-os",
       repo: "companies",
       ref: "abc123",
       basePath: "gstack",
@@ -610,9 +610,9 @@ describe("company portability", () => {
     expect(asTextFile(exported.files["agents/claudecoder/AGENTS.md"])).toContain("skills:");
     expect(asTextFile(exported.files["agents/claudecoder/AGENTS.md"])).toContain(`- "${orchestratorKey}"`);
     expect(asTextFile(exported.files["agents/cmo/AGENTS.md"])).not.toContain("skills:");
-    expect(asTextFile(exported.files["skills/Cockpit-OS/orchestrator/orchestrator/SKILL.md"])).toContain("metadata:");
-    expect(asTextFile(exported.files["skills/Cockpit-OS/orchestrator/orchestrator/SKILL.md"])).toContain('kind: "github-dir"');
-    expect(exported.files["skills/Cockpit-OS/orchestrator/orchestrator/references/api.md"]).toBeUndefined();
+    expect(asTextFile(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"])).toContain("metadata:");
+    expect(asTextFile(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"])).toContain('kind: "github-dir"');
+    expect(exported.files["skills/cockpit-os/orchestrator/orchestrator/references/api.md"]).toBeUndefined();
     expect(asTextFile(exported.files["skills/company/PAP/company-playbook/SKILL.md"])).toContain("# Company Playbook");
     expect(asTextFile(exported.files["skills/company/PAP/company-playbook/references/checklist.md"])).toContain("# Checklist");
 
@@ -944,9 +944,9 @@ describe("company portability", () => {
       expandReferencedSkills: true,
     });
 
-    expect(asTextFile(exported.files["skills/Cockpit-OS/orchestrator/orchestrator/SKILL.md"])).toContain("# Orchestrator");
-    expect(asTextFile(exported.files["skills/Cockpit-OS/orchestrator/orchestrator/SKILL.md"])).toContain("metadata:");
-    expect(asTextFile(exported.files["skills/Cockpit-OS/orchestrator/orchestrator/references/api.md"])).toContain("# API");
+    expect(asTextFile(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"])).toContain("# Orchestrator");
+    expect(asTextFile(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"])).toContain("metadata:");
+    expect(asTextFile(exported.files["skills/cockpit-os/orchestrator/orchestrator/references/api.md"])).toContain("# API");
   });
 
   it("exports catalog skill provenance in portable Orchestrator frontmatter", async () => {
@@ -1064,7 +1064,7 @@ describe("company portability", () => {
 
     expect(exported.files["skills/company/PAP/company-playbook/SKILL.md"]).toBeDefined();
     expect(asTextFile(exported.files["skills/company/PAP/company-playbook/SKILL.md"])).toContain("# Company Playbook");
-    expect(exported.files["skills/Cockpit-OS/orchestrator/orchestrator/SKILL.md"]).toBeUndefined();
+    expect(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"]).toBeUndefined();
   });
 
   it("warns and exports all skills when skills filter matches nothing", async () => {
@@ -1082,7 +1082,7 @@ describe("company portability", () => {
 
     expect(exported.warnings).toContainEqual(expect.stringContaining("nonexistent-skill"));
     expect(exported.files["skills/company/PAP/company-playbook/SKILL.md"]).toBeDefined();
-    expect(exported.files["skills/Cockpit-OS/orchestrator/orchestrator/SKILL.md"]).toBeDefined();
+    expect(exported.files["skills/cockpit-os/orchestrator/orchestrator/SKILL.md"]).toBeDefined();
   });
 
   it.each(["namespace", "reservation"])("excludes a private API snapshot used as a company logo (%s)", async kind => {
@@ -1204,7 +1204,7 @@ describe("company portability", () => {
         fileInventory: [{ path: "SKILL.md", kind: "skill" }],
         metadata: {
           sourceKind: "paperclip_bundled",
-          owner: "cockpit-orchestrator",
+          owner: "cockpit-os",
           repo: "orchestrator",
           ref: "0123456789abcdef0123456789abcdef01234567",
           trackingRef: "master",
@@ -1224,8 +1224,8 @@ describe("company portability", () => {
     });
 
     expect(asTextFile(exported.files["skills/local/release-changelog/SKILL.md"])).toContain("# Local Release Changelog");
-    expect(asTextFile(exported.files["skills/Cockpit-OS/orchestrator/release-changelog/SKILL.md"])).toContain("metadata:");
-    expect(asTextFile(exported.files["skills/Cockpit-OS/orchestrator/release-changelog/SKILL.md"])).toContain("cockpit-os/orchestrator/release-changelog");
+    expect(asTextFile(exported.files["skills/cockpit-os/orchestrator/release-changelog/SKILL.md"])).toContain("metadata:");
+    expect(asTextFile(exported.files["skills/cockpit-os/orchestrator/release-changelog/SKILL.md"])).toContain("cockpit-os/orchestrator/release-changelog");
   });
 
   it("builds export previews without tasks by default", async () => {

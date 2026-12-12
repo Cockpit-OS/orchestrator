@@ -49,7 +49,7 @@ export async function verifyKimiInstallation(profile: AcpxReleaseProfile): Promi
   }
   const metadata = await readMetadata(join(assets, "kimi-distribution.json"));
   const entrypoint = "node_modules/@moonshot-ai/kimi-code/dist/main.mjs";
-  if (metadata.schema !== "paperclip.kimi-distribution.v1" || metadata.version !== KIMI_RUNTIME_VERSION || metadata.target !== target || metadata.nodeVersion !== KIMI_NODE_VERSION || metadata.runtimeRoot !== "runtime" || metadata.entrypoint !== entrypoint || metadata.lockSha256 !== KIMI_DISTRIBUTION_LOCK_SHA256 || metadata.nativeClosureSha256 !== expectedClosureSha256) throw new Error("Kimi distribution metadata differs from its source-owned pin");
+  if (metadata.schema !== "orchestrator.kimi-distribution.v1" || metadata.version !== KIMI_RUNTIME_VERSION || metadata.target !== target || metadata.nodeVersion !== KIMI_NODE_VERSION || metadata.runtimeRoot !== "runtime" || metadata.entrypoint !== entrypoint || metadata.lockSha256 !== KIMI_DISTRIBUTION_LOCK_SHA256 || metadata.nativeClosureSha256 !== expectedClosureSha256) throw new Error("Kimi distribution metadata differs from its source-owned pin");
   const native = await verifyNativeAcpxInstallation({
     distributionRoot,
     manifestPath: join(assets, "native-closure.json"),

@@ -64,7 +64,7 @@ export function main(argv = process.argv.slice(2), log = console.log) {
 
   const record = recordRunnerBuild({ repoRoot, packageRoot });
   if (!record.recorded) {
-    log(`${record.code === "inputs_changed_during_build" ? "paperclip.runner-build-inputs" : record.code} not recorded: ${record.detail}`);
+    log(`${record.code === "inputs_changed_during_build" ? "orchestrator.runner-build-inputs" : record.code} not recorded: ${record.detail}`);
     return record;
   }
   log(

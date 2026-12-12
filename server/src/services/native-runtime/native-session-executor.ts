@@ -15400,7 +15400,7 @@ async function createRunnerdBackendWithinSessionClaim(
       command: "sh",
       args: ["-c",
         'set -eu; for directory in "$1" "$2" "$3"; do test -d "$directory" && test ! -L "$directory" || exit 1; done; mv -- "$3" "$4"',
-        "paperclip-runner-bootstrap-restart", remoteRuntimeRoot, posix.dirname(remoteSessionRoot), remoteSessionRoot,
+        "orchestrator-runner-bootstrap-restart", remoteRuntimeRoot, posix.dirname(remoteSessionRoot), remoteSessionRoot,
         `${remoteSessionRoot}.bootstrap-restart-${Date.now()}-${randomUUID()}`],
       bypassSession: true,
       timeoutMs: 30_000,
@@ -16042,7 +16042,7 @@ async function createRunnerdBackendWithinSessionClaim(
             args: [
               "-c",
               REMOTE_RUNNER_AUTHORITY_ARCHIVE_SCRIPT,
-              "paperclip-runner-authority-archive",
+              "orchestrator-runner-authority-archive",
               sourcePath,
               archiveDirectory,
               archivedStatePath,

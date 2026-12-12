@@ -1,19 +1,19 @@
 {
-  "schema": "paperclip.antigravity_distribution.v1",
+  "schema": "orchestrator.antigravity_distribution.v1",
   "version": "1.4.3",
   "platforms": {
     "darwin-arm64": {
       "url": "https://dl.google.com/agy-extensions/releases/macos/agy-acp-server-1.4.3-darwin-arm64.zip",
       "archiveSha256": "c57db0a9b8b712daa9c3c17cdb990a61842ea569f279e8bd79d7aa85a303b20b",
-      "closureSha256": "044792d793e203bc8b4524a418f1816c4d34db67bb41fa4bae5947a050c49b4a",
+      "closureSha256": "acb93681896373f9135dd0c15f48d1eaa45cd0d223be7d10c1c16953fd62f6fd",
       "provisioning": "verified-closure",
       "executable": "agy_acp_server.par",
       "args": [],
       "entries": [
         {
           "path": "agy_acp_server.par",
-          "sha256": "c5231c13eeb6a9fd554567e5ce6411d95fe8c2fe952302bbd52d7b81a4e63f15",
-          "size": 280804016,
+          "sha256": "cdeab6734d6b6444ecd483f584c6dca6cdf4e7f41d832e8119b16f504a53e184",
+          "size": 280786016,
           "executable": true
         },
         {
@@ -38,8 +38,8 @@
         }
       ],
       "vendorClosureSha256": "023881d9f3b460adb22634c625725657358679e08c085156cc6de35e5f87b3c2",
-      "patchVersion": "1.4.3-paperclip.5",
-      "admissionSourceSha256": "d660759a424ddc27ac382ce4512e85ca4eb87e5ca446ea111e093d3ab257f7da"
+      "patchVersion": "1.4.3-orchestrator.5",
+      "admissionSourceSha256": "4aa9b2918acaa41b0849c45bf8f7422b584ca55c21dcbc129b4d084e814391af"
     },
     "darwin-x64": {
       "url": "https://dl.google.com/agy-extensions/releases/macos/agy-acp-server-1.4.3-darwin-x86_64.zip",

@@ -576,7 +576,7 @@ export class AcpxRuntimeHost {
         ]) : null;
       if (agentFiles) {
         launchEnvironment = Object.freeze({ ...launchEnvironment, AGENT_HOME: agentFiles.root,
-          ...(options.agent === "pi" ? { PAPERCLIP_PI_AGENT_HOME: agentFiles.root } : {}),
+          ...(options.agent === "pi" ? { ORCHESTRATOR_PI_AGENT_HOME: agentFiles.root } : {}),
         });
       }
       if (options.agent === "copilot") {
@@ -610,7 +610,7 @@ export class AcpxRuntimeHost {
           },
         };
         launchEnvironment = Object.freeze({ ...launchEnvironment,
-          PAPERCLIP_PI_READ_ROOTS: JSON.stringify([...(options.providerPolicy?.readRoots ?? []), ...skills.readRoots]),
+          ORCHESTRATOR_PI_READ_ROOTS: JSON.stringify([...(options.providerPolicy?.readRoots ?? []), ...skills.readRoots]),
         });
       }
       if (!preconfigured && !preparedHome && (options.agent === "claude" || options.agent === "grok" || options.agent === "kimi")) {
@@ -697,7 +697,7 @@ export class AcpxRuntimeHost {
             ...(options.signal === undefined ? {} : { signal: options.signal }),
             mcpServers: [
               ...(options.providerPolicy?.readOnly ? [] : prepareStdioMcpBindings(options.environment ?? {}, sandbox.root)),
-              ...(toolBridge ? [{ name: preconfigured ? `paperclip_runner_${binding.profileSessionKey.slice(-16)}` : "orchestrator", url: toolBridge.url,
+              ...(toolBridge ? [{ name: preconfigured ? `orchestrator_runner_${binding.profileSessionKey.slice(-16)}` : "orchestrator", url: toolBridge.url,
                 bearerToken: toolBridge.secret, runnerOwned: true }] : []),
               // This is Orchestrator's authenticated gateway, not a direct upstream
               // binding. Its existing grants and approval checks remain authoritative.

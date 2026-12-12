@@ -126,7 +126,7 @@ export async function exportChatAllure({ root, output, expected, selected }) {
       { name: 'framework', value: 'Orchestrator Evals' }, { name: 'tag', value: 'chat-feature-testops' }],
     parameters: [{ name: 'canonicalScenario', value: 'tasks.create-backlog' }, { name: 'model', value: model }, { name: 'environment', value: 'GitHub Actions / AWS' }],
     links: [{ name: 'GitHub Actions run', type: 'custom', url: `https://github.com/Cockpit-OS/orchestrator/actions/runs/${expected.runId}` },
-      { name: 'Evaluated source', type: 'custom', url: `https://github.com/paperclipai/paperclip/commit/${expected.targetSha}` }],
+      { name: 'Evaluated source', type: 'custom', url: `https://github.com/Cockpit-OS/orchestrator/commit/${expected.targetSha}` }],
     steps: result.matcherResults.map(check => ({ name: check.matcher.path, status: check.passed ? 'passed' : 'failed', stage: 'finished' })), attachments };
   for (const [key, time] of [['start', result.startedAt], ['stop', result.finishedAt]]) if (Number.isFinite(Date.parse(time))) value[key] = Date.parse(time);
   await writeFile(path.join(output, `${value.uuid}-result.json`), JSON.stringify(value), { flag: 'wx', mode: 0o600 });

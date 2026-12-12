@@ -188,7 +188,7 @@ test("authentication rejects invalid isolated environments without host fallback
 
 test("the Codex patch enforces isolated instructions, tools, and skills", () => {
   for (const token of [
-    "PAPERCLIP_ACPX_ISOLATED_CONTEXT",
+    "ORCHESTRATOR_ACPX_ISOLATED_CONTEXT",
     "baseInstructions",
     "rawInput: { serverName: params.serverName }",
     '"features.apps": false',
@@ -210,7 +210,7 @@ test("the Codex patch keeps MCP tool approvals on the governed permission channe
 
 test("the Claude patch removes ambient project and local configuration", () => {
   for (const token of [
-    "PAPERCLIP_ACPX_ISOLATED_CONTEXT",
+    "ORCHESTRATOR_ACPX_ISOLATED_CONTEXT",
     'settingSources: ["user"]',
     "userProvidedOptions?.mcpServers",
   ]) {
@@ -233,7 +233,7 @@ test("Claude preserves user permission modes when its working directory is home"
   const userFile = join(home, ".claude/settings.json");
   const env = { ...process.env, HOME: home };
   delete env.CLAUDE_CONFIG_DIR;
-  delete env.PAPERCLIP_ACPX_ISOLATED_CONTEXT;
+  delete env.ORCHESTRATOR_ACPX_ISOLATED_CONTEXT;
   const inspect = (cwd) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", `
     import { SettingsManager } from ${JSON.stringify(settingsModule)};
     const manager = new SettingsManager(${JSON.stringify(cwd)});

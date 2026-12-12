@@ -120,7 +120,7 @@ describe("Kimi installed runtime admission", () => {
     await expect(verifyKimiInstallation(QUALIFIED_ACPX_PROFILES.kimi)).rejects.toThrow(/cockpit-orchestrator runtime setup kimi/);
     const assets = join(root, "provider-assets/kimi", `${process.platform}-${process.arch}`);
     await mkdir(join(assets, "runtime"), { recursive: true });
-    await writeFile(join(assets, "kimi-distribution.json"), JSON.stringify({ schema: "paperclip.kimi-distribution.v1", nativeClosureSha256: "f".repeat(64) }));
+    await writeFile(join(assets, "kimi-distribution.json"), JSON.stringify({ schema: "orchestrator.kimi-distribution.v1", nativeClosureSha256: "f".repeat(64) }));
     await expect(verifyKimiInstallation(QUALIFIED_ACPX_PROFILES.kimi)).rejects.toThrow(/source-owned pin/);
   });
 });

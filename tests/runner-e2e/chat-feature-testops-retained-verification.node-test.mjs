@@ -109,7 +109,7 @@ test('actual three-way attachment row refusal retains the precise current protec
 test('authoritative wrong job, wrong result jobrun and contradictory source remain failures during historical replay', async () => {
   for (const [mutate, expected] of [[values => { values[0].job.id = 35; }, 'chat_testops_jobrun_mismatch'],
     [values => { values[3].jobRun.id = 1032; }, 'chat_testops_upload_mismatch'],
-    [values => { values[3].links = [{ url: 'https://github.com/paperclipai/paperclip/commit/' + 'b'.repeat(40) }]; }, 'chat_testops_upload_mismatch']]) {
+    [values => { values[3].links = [{ url: 'https://github.com/Cockpit-OS/orchestrator/commit/' + 'b'.repeat(40) }]; }, 'chat_testops_upload_mismatch']]) {
     const values = responses(); mutate(values);
     const result = await snapshotAndReplay(async route => values[routes.indexOf(route)], selection, receipt);
     assert.equal(result.verification, undefined);

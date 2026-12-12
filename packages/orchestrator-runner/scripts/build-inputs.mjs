@@ -63,7 +63,7 @@ import {
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const BUILD_INPUTS_SCHEMA = "paperclip.runner-build-inputs.v2";
+export const BUILD_INPUTS_SCHEMA = "orchestrator.runner-build-inputs.v2";
 
 const RUNNER_PACKAGE_RELATIVE = "packages/orchestrator-runner";
 const EVAL_KERNEL_PACKAGE_RELATIVE = "packages/orchestrator-eval-kernel";

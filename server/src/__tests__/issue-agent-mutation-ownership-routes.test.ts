@@ -1238,7 +1238,7 @@ describe("agent issue mutation checkout ownership", () => {
       type: "pull_request",
       provider: "github",
       title: "PR 42",
-      url: "https://github.com/paperclipai/paperclip/pull/42",
+      url: "https://github.com/Cockpit-OS/orchestrator/pull/42",
       metadata: { repo: "Cockpit-OS/orchestrator", number: 42 },
     }).expect(201);
 
@@ -1269,7 +1269,7 @@ describe("agent issue mutation checkout ownership", () => {
       type: "commit",
       provider: "github",
       title: "Commit 9c12ae7",
-      url: "https://github.com/paperclipai/paperclip/commit/9c12ae7b41e5",
+      url: "https://github.com/Cockpit-OS/orchestrator/commit/9c12ae7b41e5",
       metadata: { repo: "Cockpit-OS/orchestrator", sha: "9c12ae7b41e5" },
     }).expect(201);
 

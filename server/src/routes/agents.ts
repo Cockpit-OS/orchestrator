@@ -4532,7 +4532,7 @@ export function agentRoutes(
         throw forbidden("The caller agent is not in this company");
       }
       if (caller.adapterType !== "paperclip_runner") {
-        throw unprocessable("The caller must use the paperclip_runner adapter");
+        throw unprocessable("The caller must use the Orchestrator Runner adapter");
       }
       hireInput.adapterConfig = inheritNativeRunnerAdapterConfig(caller.adapterConfig);
       hireInput.defaultEnvironmentId = caller.defaultEnvironmentId ?? null;

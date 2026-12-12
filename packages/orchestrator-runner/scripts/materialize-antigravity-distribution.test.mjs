@@ -81,7 +81,7 @@ export async function patchAntigravityRuntime({source,destination}) {
   // The code is copied into an isolated package so its normal fixed manifest
   // read uses a tiny trusted fixture. Production has no manifest-path override.
   await writeFile(join(root, "antigravity-distributions.json"), JSON.stringify({
-    schema: "paperclip.antigravity_distribution.v1", version: "1.4.3",
+    schema: "orchestrator.antigravity_distribution.v1", version: "1.4.3",
     platforms: { "darwin-arm64": {
       url: "https://dl.google.com/agy-extensions/releases/macos/fixture.zip",
       archiveSha256: hash(archive), closureSha256, vendorEntries, vendorClosureSha256: hash(JSON.stringify(vendorEntries)), patchVersion: "1.4.3-orchestrator.1", admissionSourceSha256, provisioning: "verified-closure",

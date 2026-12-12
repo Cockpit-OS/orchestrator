@@ -14,7 +14,7 @@ export const QUALIFIED_ACPX_PROFILE_DATA = {
     "agentServerVersion": "1.4.3",
     "agentRuntimePackage": "native:antigravity-localharness",
     "agentRuntimeVersion": "1.4.3",
-    "commandDigest": "sha256:acf5f574b6b9ec4388ff9d081890caa330e66bf1ae3fe3b08e7f0fb0e851b9ce",
+    "commandDigest": "sha256:5bb212b6b821dc56c51a77739cdb0f3b7062d9b20df8fda35fea18304716ca9f",
     "qualificationStatus": "pending",
     "permissionPolicy": "interactive"
   },
@@ -28,7 +28,7 @@ export const QUALIFIED_ACPX_PROFILE_DATA = {
     "agentServerVersion": "1",
     "agentRuntimePackage": "native:grok",
     "agentRuntimeVersion": "1.0.13",
-    "commandDigest": "sha256:f0b698395a3704ed2ffaf84ea19bdb20c36c8a0a70b7c629c7b6ffe144e59e55",
+    "commandDigest": "sha256:8cc930efd4bbcc4074bd7e2c35af67592d4fbbdeb1009daae8ebde986d815eab",
     "permissionPolicy": "interactive"
   },
   "pi": {
@@ -41,7 +41,7 @@ export const QUALIFIED_ACPX_PROFILE_DATA = {
     "agentServerVersion": "0.0.33",
     "agentRuntimePackage": "@earendil-works/pi-coding-agent",
     "agentRuntimeVersion": "1.0.0",
-    "commandDigest": "sha256:9c3abb4923065fa5c57a6cf1a0ba5ab8a369deeb257a3eca23a8245c650970df",
+    "commandDigest": "sha256:41eeb2b9076556451c0773fceb9d9046f0fe236141e8f3f199be82eee895ebe5",
     "permissionPolicy": "interactive"
   },
   "cursor": {
@@ -54,7 +54,7 @@ export const QUALIFIED_ACPX_PROFILE_DATA = {
     "agentServerVersion": "2026.09.26-dd393fe",
     "agentRuntimePackage": null,
     "agentRuntimeVersion": null,
-    "commandDigest": "sha256:c2e39f931fdb89eb226ddee17bdcd16ad14c80fe4d311a41df89f2947d72103d",
+    "commandDigest": "sha256:6a6e8a93c068acf3afed560f327b06960ddfa553adbbc4e1f1dd3362ffa16530",
     "permissionPolicy": "interactive"
   },
   "copilot": {
@@ -67,7 +67,7 @@ export const QUALIFIED_ACPX_PROFILE_DATA = {
     "agentServerVersion": "1.0.88",
     "agentRuntimePackage": null,
     "agentRuntimeVersion": null,
-    "commandDigest": "sha256:4ec9c9d399e0f97d3addd9ac3333a69588a8103d5e534e206c02604432d89f9b",
+    "commandDigest": "sha256:7493686729fcfe7b25c8636c235fa8ee680c7a4106698bcab9540a3334011f77",
     "permissionPolicy": "interactive"
   },
   "claude": {
@@ -93,7 +93,7 @@ export const QUALIFIED_ACPX_PROFILE_DATA = {
     "agentServerVersion": "1.6.2",
     "agentRuntimePackage": "@openai/codex",
     "agentRuntimeVersion": "0.160.0",
-    "commandDigest": "sha256:443491f4e814501a5dc47347e4510e84faeec9c9382e2d4e53bfe69386d5aabc",
+    "commandDigest": "sha256:a7d0698077d80f98afd2c0e12c419ad76c45d8b4fe5ce9a17b594845732e8657",
     "permissionPolicy": "interactive"
   },
   "kimi": {
@@ -106,24 +106,24 @@ export const QUALIFIED_ACPX_PROFILE_DATA = {
     "agentServerVersion": "2.3.3",
     "agentRuntimePackage": null,
     "agentRuntimeVersion": null,
-    "commandDigest": "sha256:5a5983580e357ff12dee7c0dc8a3e9e34704d31ebfd1552c303fcf18b801b05a",
+    "commandDigest": "sha256:dc05c3c9bdb5eb1f2b887d82b61e41af90fad8949e0a272611788d82c642605a",
     "permissionPolicy": "interactive"
   }
 } as const;
 
 export const CURSOR_DISTRIBUTION_PINS = {
   "darwin-arm64": {
-    "closureSha256": "257424bd48e35412091c6adfc61e4648e836757ec1d240d890bba81a24918c30",
+    "closureSha256": "182e7ebfd69b03a00f24f64207f97df5e0e859728f3256dd7aff8a61091b0a38",
     "executable": "node",
     "entrypoint": "index.js"
   },
   "darwin-x64": {
-    "closureSha256": "6f28c799c5afdc64fbdff8a2157f565f17ae7615efe014ac389d63bf70cf2be2",
+    "closureSha256": "d6567a03606886b84e0c445bffff386328e0f16df0a254dd5d7b4e84c649420f",
     "executable": "node",
     "entrypoint": "index.js"
   },
   "linux-x64": {
-    "closureSha256": "eadb8bb8ffb0450455b15b88c9b230307a9e149958a0c452d16dd157b4633d74",
+    "closureSha256": "a5e0bf56863a1f78e5230665def645814d1d83ae4aed13ca39ad8d6bfe157bf6",
     "executable": "node",
     "entrypoint": "index.js"
   }
@@ -131,7 +131,7 @@ export const CURSOR_DISTRIBUTION_PINS = {
 
 export const ANTIGRAVITY_DISTRIBUTION_PINS = {
   "darwin-arm64": {
-    "closureSha256": "044792d793e203bc8b4524a418f1816c4d34db67bb41fa4bae5947a050c49b4a",
+    "closureSha256": "acb93681896373f9135dd0c15f48d1eaa45cd0d223be7d10c1c16953fd62f6fd",
     "executable": "agy_acp_server.par",
     "args": []
   }

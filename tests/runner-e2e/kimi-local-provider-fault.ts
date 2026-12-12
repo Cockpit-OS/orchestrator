@@ -166,7 +166,7 @@ export function terminateKimiLocalProvider(input: { authority: RunProcessAuthori
   const entries = parseNativeAcpxDistributionEntries(metadata, contract.closureSha256);
   const node = sealedFile(join(before.distribution, "node/bin/node"), 256 * 1024 * 1024);
   const entry = sealedFile(join(before.distribution, KIMI_FAULT_ENTRY), 256 * 1024 * 1024);
-  const guard = sealedFile(join(before.distribution, ".paperclip-native-module-guard.cjs"), 4 * 1024 * 1024);
+  const guard = sealedFile(join(before.distribution, ".orchestrator-native-module-guard.cjs"), 4 * 1024 * 1024);
   const bootstrap = sealedFile(join(before.distribution, ".orchestrator-native-entry.cjs"), 65536);
   demand(node.dev === before.target.executableDev && node.ino === before.target.executableIno
     && node.digest === contract.nodeSha256 && node.digest === `sha256:${entries.find(row => row.path === "node/bin/node")?.sha256}`

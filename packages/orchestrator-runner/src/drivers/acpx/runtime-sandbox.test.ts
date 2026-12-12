@@ -74,7 +74,7 @@ describe("ACPX runtime sandbox", () => {
       const sandbox = await prepareAcpxRuntimeSandbox({ binding: fixture.binding, agent, environment });
       expect(sandbox.homeDirectory).toBe(await realpath(home));
       expect(sandbox.agentHomeDirectory).toBe(await realpath(providerHome));
-      expect(sandbox.launchEnvironment.PAPERCLIP_ACPX_ISOLATED_CONTEXT).toBeUndefined();
+      expect(sandbox.launchEnvironment.ORCHESTRATOR_ACPX_ISOLATED_CONTEXT).toBeUndefined();
       expect(sandbox.protectedPaths).not.toContain(home);
       expect(await readFile(config, "utf8")).toBe(contents);
       expect((await stat(home)).mode & 0o777).toBe(0o755);
@@ -98,7 +98,7 @@ describe("ACPX runtime sandbox", () => {
     expect(first.agentHomeDirectory).toBe(profile);
     expect(first.launchEnvironment.CLAUDE_CONFIG_DIR).toBe(profile);
     expect(first.persistedEnvironment.CLAUDE_CONFIG_DIR).toBe(profile);
-    expect(first.launchEnvironment.PAPERCLIP_ACPX_ISOLATED_CONTEXT).toBe("1");
+    expect(first.launchEnvironment.ORCHESTRATOR_ACPX_ISOLATED_CONTEXT).toBe("1");
     expect(first.protectedPaths).toContain(profile);
     const settings = JSON.parse(await readFile(join(profile, "settings.json"), "utf8"));
     expect(settings.agentOwned).toBeUndefined();
@@ -248,7 +248,7 @@ describe("ACPX runtime sandbox", () => {
           UNRELATED_SECRET: "must-not-enter",
           HOME: "/ambient/home", XDG_CONFIG_HOME: "/ambient/config", CURSOR_CONFIG_DIR: "/ambient/cursor",
           COPILOT_HOME: "/ambient/copilot", COPILOT_PKG_CACHE_HOME: "/ambient/extraction-cache", COPILOT_ALLOW_ALL: "true",
-          PAPERCLIP_PI_READ_ONLY: "1", PAPERCLIP_PI_READ_ROOTS: '["/"]', PAPERCLIP_PI_ENTRYPOINT: "/ambient/pi.js",
+          ORCHESTRATOR_PI_READ_ONLY: "1", ORCHESTRATOR_PI_READ_ROOTS: '["/"]', ORCHESTRATOR_PI_ENTRYPOINT: "/ambient/pi.js",
           HTTPS_PROXY: "https://proxy-user:proxy-password@example.test",
           ORCHESTRATOR_NATIVE_MCP_URL:
             "https://mcp.example.test/connect?ticket=secret",
@@ -309,7 +309,7 @@ describe("ACPX runtime sandbox", () => {
         );
       }
       expect(sandbox.protectedPaths).toEqual([dirname(dirname(sandbox.root))]);
-      expect(sandbox.launchEnvironment.PAPERCLIP_PI_ENTRYPOINT).toBeUndefined();
+      expect(sandbox.launchEnvironment.ORCHESTRATOR_PI_ENTRYPOINT).toBeUndefined();
       expect(sandbox.launchEnvironment.COPILOT_PKG_CACHE_HOME).toBeUndefined();
       if (agent === "cursor") {
         expect(sandbox.launchEnvironment).toMatchObject({
@@ -329,11 +329,11 @@ describe("ACPX runtime sandbox", () => {
       }
       if (agent === "pi") {
         expect(sandbox.launchEnvironment).toMatchObject({
-          PAPERCLIP_PI_READ_ONLY: "0", PAPERCLIP_PI_READ_ROOTS: "[]",
-          PAPERCLIP_PI_PROTECTED_ROOTS: JSON.stringify(sandbox.protectedPaths),
-          PAPERCLIP_PI_SYSTEM_INSTRUCTIONS: "bound instructions",
+          ORCHESTRATOR_PI_READ_ONLY: "0", ORCHESTRATOR_PI_READ_ROOTS: "[]",
+          ORCHESTRATOR_PI_PROTECTED_ROOTS: JSON.stringify(sandbox.protectedPaths),
+          ORCHESTRATOR_PI_SYSTEM_INSTRUCTIONS: "bound instructions",
         });
-        expect(sandbox.persistedEnvironment.PAPERCLIP_PI_SYSTEM_INSTRUCTIONS).toBeUndefined();
+        expect(sandbox.persistedEnvironment.ORCHESTRATOR_PI_SYSTEM_INSTRUCTIONS).toBeUndefined();
         await expect(
           readFile(join(sandbox.agentHomeDirectory, "settings.json"), "utf8"),
         ).resolves.toContain('"defaultProjectTrust":"never"');
@@ -350,8 +350,8 @@ describe("ACPX runtime sandbox", () => {
       binding: { ...fixture.binding, permissionMode: "approve-all" }, agent: "pi",
       providerPolicy: { readOnly: true, readRoots: [readRoot], protectedPaths: ["/verified/provider-pack"] },
     });
-    expect(sandbox.launchEnvironment.PAPERCLIP_PI_READ_ONLY).toBe("1");
-    expect(JSON.parse(sandbox.launchEnvironment.PAPERCLIP_PI_READ_ROOTS!)).toHaveLength(1);
+    expect(sandbox.launchEnvironment.ORCHESTRATOR_PI_READ_ONLY).toBe("1");
+    expect(JSON.parse(sandbox.launchEnvironment.ORCHESTRATOR_PI_READ_ROOTS!)).toHaveLength(1);
     expect(sandbox.protectedPaths).toContain("/verified/provider-pack");
     for (const readRoots of [["/"], ["relative"], ["/missing/assigned-skills"]]) {
       await expect(prepareAcpxRuntimeSandbox({ binding: fixture.binding, agent: "pi", providerPolicy: { readOnly: false, readRoots } })).rejects.toThrow();

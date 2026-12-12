@@ -12,7 +12,7 @@ import sys
 PACK = '/opt/orchestrator-runner/provider-pack'
 ENTRY = 'node_modules/@moonshot-ai/kimi-code/dist/main.mjs'
 NODE = 'node/bin/node'
-GUARD = '.paperclip-native-module-guard.cjs'
+GUARD = '.orchestrator-native-module-guard.cjs'
 BOOTSTRAP = '.orchestrator-native-entry.cjs'
 PLACEHOLDER = '/__orchestrator_kimi_fault_snapshot__/distribution'
 

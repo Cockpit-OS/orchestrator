@@ -16,10 +16,10 @@ overrides:
 
 patchedDependencies:
   '@agentclientprotocol/claude-agent-acp@0.73.0':
-    hash: tz3y2p2m35yr7jrejweezjtbk4
+    hash: glji4znfux7bmd632gmkghjy74
     path: patches/@agentclientprotocol__claude-agent-acp@0.73.0.patch
   '@agentclientprotocol/codex-acp@1.6.2':
-    hash: 4m73tycxtxuj7rrri6daoqmrtq
+    hash: sgpay6fgk35v2s4juzb52ohp6q
     path: patches/@agentclientprotocol__codex-acp@1.6.2.patch
   '@chat-adapter/discord@4.39.0':
     hash: 3rft2mlk5tq2khskvv4fk66n54
@@ -43,7 +43,7 @@ patchedDependencies:
     hash: 6st5fzvttegjv64llnfegwwpca
     path: patches/acpx@0.12.0.patch
   acpx@0.13.1:
-    hash: 6prasupta5jtd2n6gziwdyfugq
+    hash: fbstbrotokzknvdjnbdd6zjs7y
     path: patches/acpx@0.13.1.patch
   embedded-postgres@18.1.0-beta.16:
     hash: 55uhvnotpqyiy37rn3pqpukhei
@@ -189,7 +189,7 @@ importers:
     dependencies:
       '@agentclientprotocol/claude-agent-acp':
         specifier: ^0.73.0
-        version: 0.73.0(patch_hash=tz3y2p2m35yr7jrejweezjtbk4)(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.31.0(zod@4.6.7))
+        version: 0.73.0(patch_hash=glji4znfux7bmd632gmkghjy74)(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.31.0(zod@4.6.7))
       '@anthropic-ai/sdk':
         specifier: 0.129.0
         version: 0.129.0(zod@4.6.7)
@@ -214,7 +214,7 @@ importers:
     dependencies:
       '@agentclientprotocol/codex-acp':
         specifier: ^1.6.2
-        version: 1.6.2(patch_hash=4m73tycxtxuj7rrri6daoqmrtq)
+        version: 1.6.2(patch_hash=sgpay6fgk35v2s4juzb52ohp6q)
       '@cockpit-orchestrator/adapter-utils':
         specifier: workspace:*
         version: link:../../adapter-utils
@@ -514,16 +514,16 @@ importers:
     dependencies:
       '@agentclientprotocol/claude-agent-acp':
         specifier: 0.73.0
-        version: 0.73.0(patch_hash=tz3y2p2m35yr7jrejweezjtbk4)(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.31.0(zod@4.6.7))
+        version: 0.73.0(patch_hash=glji4znfux7bmd632gmkghjy74)(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.31.0(zod@4.6.7))
       '@agentclientprotocol/codex-acp':
         specifier: 1.6.2
-        version: 1.6.2(patch_hash=4m73tycxtxuj7rrri6daoqmrtq)
+        version: 1.6.2(patch_hash=sgpay6fgk35v2s4juzb52ohp6q)
       '@openai/codex':
         specifier: 0.160.0
         version: 0.160.0
       acpx:
         specifier: 0.13.1
-        version: 0.13.1(patch_hash=6prasupta5jtd2n6gziwdyfugq)
+        version: 0.13.1(patch_hash=fbstbrotokzknvdjnbdd6zjs7y)
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -904,10 +904,10 @@ importers:
         version: 0.5.0
       '@agentclientprotocol/claude-agent-acp':
         specifier: 0.73.0
-        version: 0.73.0(patch_hash=tz3y2p2m35yr7jrejweezjtbk4)(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.31.0(zod@4.6.7))
+        version: 0.73.0(patch_hash=glji4znfux7bmd632gmkghjy74)(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.31.0(zod@4.6.7))
       '@agentclientprotocol/codex-acp':
         specifier: 1.6.2
-        version: 1.6.2(patch_hash=4m73tycxtxuj7rrri6daoqmrtq)
+        version: 1.6.2(patch_hash=sgpay6fgk35v2s4juzb52ohp6q)
       '@ai-sdk/amazon-bedrock':
         specifier: 5.0.113
         version: 5.0.113(zod@4.6.7)
@@ -1021,7 +1021,7 @@ importers:
         version: 8.18.0
       acpx:
         specifier: 0.13.1
-        version: 0.13.1(patch_hash=6prasupta5jtd2n6gziwdyfugq)
+        version: 0.13.1(patch_hash=fbstbrotokzknvdjnbdd6zjs7y)
       ai:
         specifier: 7.0.130
         version: 7.0.130(zod@4.6.7)
@@ -6299,7 +6299,7 @@ snapshots:
     dependencies:
       '@1password/sdk-core': 0.5.0
 
-  '@agentclientprotocol/claude-agent-acp@0.73.0(patch_hash=tz3y2p2m35yr7jrejweezjtbk4)(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.31.0(zod@4.6.7))':
+  '@agentclientprotocol/claude-agent-acp@0.73.0(patch_hash=glji4znfux7bmd632gmkghjy74)(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.31.0(zod@4.6.7))':
     dependencies:
       '@agentclientprotocol/sdk': 1.4.0(zod@4.4.3)
       '@anthropic-ai/claude-agent-sdk': 0.3.286(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.31.0(zod@4.6.7))(zod@4.4.3)
@@ -6308,7 +6308,7 @@ snapshots:
       - '@anthropic-ai/sdk'
       - '@modelcontextprotocol/sdk'
 
-  '@agentclientprotocol/codex-acp@1.6.2(patch_hash=4m73tycxtxuj7rrri6daoqmrtq)':
+  '@agentclientprotocol/codex-acp@1.6.2(patch_hash=sgpay6fgk35v2s4juzb52ohp6q)':
     dependencies:
       '@agentclientprotocol/sdk': 1.4.0(zod@4.4.3)
       '@openai/codex': 0.160.0
@@ -8625,7 +8625,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  acpx@0.13.1(patch_hash=6prasupta5jtd2n6gziwdyfugq):
+  acpx@0.13.1(patch_hash=fbstbrotokzknvdjnbdd6zjs7y):
     dependencies:
       '@agentclientprotocol/sdk': 1.4.0(zod@4.6.7)
       commander: 15.0.0

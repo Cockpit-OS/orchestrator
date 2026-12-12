@@ -143,7 +143,7 @@ fn pi_credential_environment_keys(binding: Option<&str>) -> Result<Vec<String>, 
                 .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == b'_');
         // Match pi-provider-config.ts: prefixes such as LD_API_KEY are valid
         // credentials; only the reserved process controls are rejected.
-        let protected_name = (name.starts_with("ORCHESTRATOR_") && name != "PAPERCLIP_PI_PROVIDERS")
+        let protected_name = (name.starts_with("ORCHESTRATOR_") && name != "ORCHESTRATOR_PI_PROVIDERS")
             || name.starts_with("NODE_")
             || name.starts_with("NPM_")
             || matches!(

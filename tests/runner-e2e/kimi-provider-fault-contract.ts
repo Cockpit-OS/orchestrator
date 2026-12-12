@@ -49,7 +49,7 @@ export function expectedNativeBootstrap(distribution: string, nodeSha256: string
   const digest = nodeSha256.replace(/^sha256:/u, "");
   requireValue(/^[a-f0-9]{64}$/u.test(digest), "node_digest");
   return compiledBuilders().nativeBootstrap(`${distribution}/node/bin/node`, digest,
-    ["--require", `${distribution}/.paperclip-native-module-guard.cjs`, `${distribution}/${KIMI_FAULT_ENTRY}`, "acp"]);
+    ["--require", `${distribution}/.orchestrator-native-module-guard.cjs`, `${distribution}/${KIMI_FAULT_ENTRY}`, "acp"]);
 }
 
 export function expectedNativeModuleGuard(distribution: string, entries: readonly { path: string; sha256: string }[]): string {

@@ -569,14 +569,14 @@ fresh attempt for a retryable failure.
 
 The reviewable sources live in this repository's `.agents/skills`. For a
 multi-repository workspace, install the three skills at
-`~/paperclipai/.agents/skills` (not `~/paperclipai/skills`). From the Orchestrator
+`~/orchestrator/.agents/skills` (not `~/orchestrator/skills`). From the Orchestrator
 checkout, run:
 
 ```sh
 for skill in orchestrator-evals add-runner-eval add-product-e2e-eval; do
-  install -d "$HOME/paperclipai/.agents/skills/$skill"
+  install -d "$HOME/orchestrator/.agents/skills/$skill"
   install -m 644 ".agents/skills/$skill/SKILL.md" \
-    "$HOME/paperclipai/.agents/skills/$skill/SKILL.md"
+    "$HOME/orchestrator/.agents/skills/$skill/SKILL.md"
 done
 ```
 

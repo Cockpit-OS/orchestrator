@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { lstat, open, readdir, readlink, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
-export const PI_RUNTIME_MANIFEST_SCHEMA = "paperclip.pi-runtime-files.v1" as const;
+export const PI_RUNTIME_MANIFEST_SCHEMA = "orchestrator.pi-runtime-files.v1" as const;
 export interface PiRuntimeFile {
   path: string;
   kind: "file" | "symlink";
@@ -152,9 +152,9 @@ async function bindPiRuntimeManifestPaths(root: string, manifest: PiRuntimeManif
   await boundPath(manifest.wrapperEntrypoint);
   return {
     environment: {
-      PAPERCLIP_PI_NODE_EXECUTABLE: await boundPath(manifest.node),
-      PAPERCLIP_PI_ENTRYPOINT: await boundPath(manifest.piEntrypoint),
-      PAPERCLIP_PI_EXTENSION_PATH: await boundPath(manifest.extension),
+      ORCHESTRATOR_PI_NODE_EXECUTABLE: await boundPath(manifest.node),
+      ORCHESTRATOR_PI_ENTRYPOINT: await boundPath(manifest.piEntrypoint),
+      ORCHESTRATOR_PI_EXTENSION_PATH: await boundPath(manifest.extension),
     },
     manifestDigest: hash(JSON.stringify({ ...manifest, files: sorted })),
   };

@@ -19,13 +19,13 @@ describe("GitHub grant metadata", () => {
       if (url.pathname === "/user/installations") {
         return json({ installations: secondPage
           ? [{ id: 102, repository_selection: "all", account: { login: "octocat" } }]
-          : [{ id: 101, repository_selection: "selected", html_url: "https://github.com/settings/installations/101", account: { login: "cockpit-orchestrator" } }],
+          : [{ id: 101, repository_selection: "selected", html_url: "https://github.com/settings/installations/101", account: { login: "cockpit-os" } }],
         }, !secondPage);
       }
       if (url.pathname === "/user/installations/101/repositories") {
         return json({ total_count: 2, repositories: secondPage
-          ? [{ id: 2, full_name: "paperclipai/b", owner: { type: "Organization" }, private: true, description: "must-not-persist", clone_url: "must-not-persist" }]
-          : [{ id: 1, full_name: "paperclipai/a", owner: { type: "Organization" }, private: false }],
+          ? [{ id: 2, full_name: "cockpit-os/b", owner: { type: "Organization" }, private: true, description: "must-not-persist", clone_url: "must-not-persist" }]
+          : [{ id: 1, full_name: "cockpit-os/a", owner: { type: "Organization" }, private: false }],
         }, !secondPage);
       }
       if (url.pathname === "/user/installations/102/repositories") {
@@ -42,18 +42,18 @@ describe("GitHub grant metadata", () => {
       repositoryCount: 3,
       repositorySelection: "mixed",
       installationIds: ["101", "102"],
-      installationOwnerLogins: ["cockpit-orchestrator", "octocat"],
+      installationOwnerLogins: ["cockpit-os", "octocat"],
       repositories: [
+        { id: "1", fullName: "cockpit-os/a", installationId: "101", ownerType: "organization", private: false },
+        { id: "2", fullName: "cockpit-os/b", installationId: "101", ownerType: "organization", private: true },
         { id: "3", fullName: "octocat/c", installationId: "102", ownerType: "personal" },
-        { id: "1", fullName: "paperclipai/a", installationId: "101", ownerType: "organization", private: false },
-        { id: "2", fullName: "paperclipai/b", installationId: "101", ownerType: "organization", private: true },
       ],
       installationUrl: "https://github.com/apps/orchestrator-development/installations/new",
       managementUrl: "https://github.com/settings/installations/101",
       appSlug: "orchestrator-development",
       webhookHealth: "pending",
     });
-    expect(metadata.repositories[0]).not.toHaveProperty("private");
+    expect(metadata.repositories[2]).not.toHaveProperty("private");
     expect(JSON.stringify(metadata)).not.toContain("must-not-persist");
     expect(request).toHaveBeenCalledTimes(6);
     for (const [input, init] of request.mock.calls) {
@@ -90,12 +90,12 @@ describe("GitHub grant metadata", () => {
       if (url.pathname === "/user") return json({ id: 42, login: "octocat" });
       if (url.pathname === "/user/installations") {
         return json({ installations: [
-          { id: 101, repository_selection: "all", suspended_at: "2026-10-22T01:33:41Z", html_url: "https://github.com/organizations/cockpit-orchestrator/settings/installations/101", account: { login: "cockpit-orchestrator" } },
+          { id: 101, repository_selection: "all", suspended_at: "2026-10-22T01:33:41Z", html_url: "https://github.com/organizations/cockpit-os/settings/installations/101", account: { login: "cockpit-os" } },
           { id: 102, repository_selection: "selected", suspended_at: null, account: { login: "octocat" } },
         ] });
       }
       if (url.pathname === "/user/installations/101/repositories") {
-        return json({ repositories: [{ id: 1, full_name: "paperclipai/a" }] });
+        return json({ repositories: [{ id: 1, full_name: "cockpit-os/a" }] });
       }
       if (url.pathname === "/user/installations/102/repositories") {
         return json({ repositories: [{ id: 2, full_name: "octocat/b" }] });
@@ -118,11 +118,11 @@ describe("GitHub grant metadata", () => {
       if (url.pathname === "/user") return json({ id: 42, login: "octocat" });
       if (url.pathname === "/user/installations") {
         return json({ installations: [
-          { id: 101, app_slug: "orchestrator-staging", repository_selection: "all", suspended_at: "2026-10-22T01:33:41Z", html_url: "https://github.com/organizations/cockpit-orchestrator/settings/installations/101" },
+          { id: 101, app_slug: "orchestrator-staging", repository_selection: "all", suspended_at: "2026-10-22T01:33:41Z", html_url: "https://github.com/organizations/cockpit-os/settings/installations/101" },
         ] });
       }
       if (url.pathname === "/user/installations/101/repositories") {
-        return json({ repositories: [{ id: 1, full_name: "paperclipai/a" }] });
+        return json({ repositories: [{ id: 1, full_name: "cockpit-os/a" }] });
       }
       throw new Error(`Unexpected GitHub path: ${url.pathname}`);
     });
@@ -131,7 +131,7 @@ describe("GitHub grant metadata", () => {
       details: {
         code: "github_installation_required",
         installationUrl: "https://github.com/apps/orchestrator-staging/installations/new",
-        managementUrl: "https://github.com/organizations/cockpit-orchestrator/settings/installations/101",
+        managementUrl: "https://github.com/organizations/cockpit-os/settings/installations/101",
       },
     });
   });

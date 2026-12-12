@@ -113,7 +113,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
     const [issue] = await db.insert(issues).values({ companyId, title: "Merge release", status: "in_progress" }).returning();
     const [confirmation] = await db.insert(issueThreadInteractions).values({ companyId, issueId: issue!.id,
       kind: "request_confirmation", title: "Confirm pull request merged", continuationPolicy: "none",
-      payload: { version: 1, prompt: "Confirm https://github.com/paperclipai/paperclip/pull/123 is merged" } }).returning();
+      payload: { version: 1, prompt: "Confirm https://github.com/Cockpit-OS/orchestrator/pull/123 is merged" } }).returning();
     const externalObjectId = randomUUID();
     await db.insert(externalObjects).values({
       id: externalObjectId,
@@ -142,7 +142,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
         merged: true,
         mergedAt: "2026-09-04T11:59:00.000Z",
         updatedAt: "2026-09-04T11:59:01.000Z",
-        url: "https://github.com/paperclipai/paperclip/pull/123",
+        url: "https://github.com/Cockpit-OS/orchestrator/pull/123",
         headRef: "feature",
         headSha: "a".repeat(40),
         baseRef: "master",
@@ -234,7 +234,7 @@ describeEmbeddedPostgres("GitHub connection event delivery", () => {
         merged: true,
         mergedAt: "2026-09-04T11:59:00.000Z",
         updatedAt: "2026-09-04T11:59:01.000Z",
-        url: "https://github.com/paperclipai/paperclip/pull/123",
+        url: "https://github.com/Cockpit-OS/orchestrator/pull/123",
         headRef: "feature",
         headSha: "a".repeat(40),
         baseRef: "master",

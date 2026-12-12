@@ -57,10 +57,10 @@ describe("merged pull-request confirmation extraction", () => {
   it("extracts and deduplicates full GitHub URLs and owner/repo#N shorthand", () => {
     expect(extractGitHubPullRequestReferences([
       "Merge https://github.com/Orchestrator/orchestrator/pull/39.",
-      "Also Cockpit-OS/orchestrator#40 and COCKPIT_ORCHESTRATOR/orchestrator#40.",
+      "Also Cockpit-OS/orchestrator#40 and COCKPIT-OS/orchestrator#40.",
     ])).toEqual([
       { host: "github.com", owner: "Orchestrator", repo: "orchestrator", number: 39 },
-      { host: "github.com", owner: "cockpit-orchestrator", repo: "orchestrator", number: 40 },
+      { host: "github.com", owner: "Cockpit-OS", repo: "orchestrator", number: 40 },
     ]);
   });
 
@@ -98,12 +98,12 @@ describe("merged pull-request confirmation extraction", () => {
         target: {
           type: "custom",
           key: "github-pr-40",
-          href: "https://github.com/paperclipai/paperclip/pull/40",
+          href: "https://github.com/Cockpit-OS/orchestrator/pull/40",
         },
       },
     })).toEqual([
-      { host: "github.com", owner: "cockpit-orchestrator", repo: "orchestrator", number: 39 },
-      { host: "github.com", owner: "cockpit-orchestrator", repo: "orchestrator", number: 40 },
+      { host: "github.com", owner: "Cockpit-OS", repo: "orchestrator", number: 39 },
+      { host: "github.com", owner: "Cockpit-OS", repo: "orchestrator", number: 40 },
     ]);
   });
 
@@ -130,7 +130,7 @@ describe("merged pull-request confirmation extraction", () => {
           type: "custom",
           key: "github-pr-39",
           label: "Release to production",
-          href: "https://github.com/paperclipai/paperclip/pull/39",
+          href: "https://github.com/Cockpit-OS/orchestrator/pull/39",
         },
       },
     })).toEqual([]);
@@ -237,7 +237,7 @@ describeEmbeddedPostgres("merged pull-request confirmation sweep", () => {
       {
         ...common,
         id: interactionIds.merged,
-        title: "Merge https://github.com/paperclipai/paperclip/pull/39?",
+        title: "Merge https://github.com/Cockpit-OS/orchestrator/pull/39?",
         payload: { version: 1, prompt: "Merge the PR?" },
       },
       {
@@ -293,7 +293,7 @@ describeEmbeddedPostgres("merged pull-request confirmation sweep", () => {
 
     await expect(service.sweepMergedPullRequestConfirmations([{
       companyId,
-      owner: "cockpit-orchestrator",
+      owner: "Cockpit-OS",
       repo: "orchestrator",
       number: 39,
     }])).resolves.toEqual({

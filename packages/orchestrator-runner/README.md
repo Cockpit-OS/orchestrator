@@ -137,7 +137,7 @@ Pi credentials are selected from the explicit run environment and remain session
 The native Rust launcher forwards the controller-bound credential names, including
 custom provider references, without restricting Pi to an OpenRouter credential.
 Built-in providers can use their usual API-key environment variables. Custom Pi
-providers are supported through `PAPERCLIP_PI_PROVIDERS`: a JSON object containing
+providers are supported through `ORCHESTRATOR_PI_PROVIDERS`: a JSON object containing
 the native `models.json` provider entries (without the outer `providers` key).
 The runner writes that configuration to the private Pi agent directory and binds
 its digest to recovery. API-key and header environment references are forwarded

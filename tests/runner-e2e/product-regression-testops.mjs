@@ -195,7 +195,7 @@ export function projectProductResults(campaign, selection, sourceSha) {
           { name: 'sourceSha', value: sourceSha }],
         links: [{ name: 'Full-stack execution and retained diagnostics', type: 'custom',
           url: `https://github.com/Cockpit-OS/orchestrator/actions/runs/${selection.runId}` },
-        { name: 'Evaluated source', type: 'custom', url: `https://github.com/paperclipai/paperclip/commit/${sourceSha}` }],
+        { name: 'Evaluated source', type: 'custom', url: `https://github.com/Cockpit-OS/orchestrator/commit/${sourceSha}` }],
         attachments: [{ name: 'Bound execution provenance and assertions', source: attachment, type: 'application/json' }],
         steps: provenance.checks.map(check => ({ name: `${check.ordinal}. ${check.name}`, status: check.passed ? 'passed' : 'failed', stage: 'finished' })),
       };

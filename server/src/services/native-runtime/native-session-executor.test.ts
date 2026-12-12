@@ -17017,7 +17017,7 @@ describe("runnerd provider runtime wiring", () => {
         await writeFile(target, archived);
       }
       const result = spawnSync("sh", ["-c", REMOTE_RUNNER_AUTHORITY_ARCHIVE_SCRIPT,
-        "paperclip-runner-authority-archive", source, archiveDirectory, target], { encoding: "utf8" });
+        "orchestrator-runner-authority-archive", source, archiveDirectory, target], { encoding: "utf8" });
       expect(result.status).toBe(exitCode);
       if (printed === null) {
         // A refused archive leaves both sides untouched.
@@ -19777,7 +19777,7 @@ describe("runnerd provider runtime wiring", () => {
       if (command.args?.[2] === "orchestrator-runner-launch") {
         throw new Error("fixture_stop_after_launch_staging");
       }
-      if (command.args?.[2] === "paperclip-runner-bootstrap-restart") {
+      if (command.args?.[2] === "orchestrator-runner-bootstrap-restart") {
         try { execFileSync("sh", command.args, { stdio: "pipe" }); return { exitCode: 0, timedOut: false, stdout: "", stderr: "" }; }
         catch { return { exitCode: 1, timedOut: false, stdout: "", stderr: "" }; }
       }
@@ -19947,7 +19947,7 @@ describe("runnerd provider runtime wiring", () => {
         expect((await readdir(symlinkTarget)).some(name => name.includes(".bootstrap-restart-"))).toBe(false);
         expect((await lstat(sessionRoot)).isDirectory()).toBe(true);
       } else {
-        expect(remoteExecute.mock.calls.some(([command]) => command.args?.[2] === "paperclip-runner-bootstrap-restart")).toBe(false);
+        expect(remoteExecute.mock.calls.some(([command]) => command.args?.[2] === "orchestrator-runner-bootstrap-restart")).toBe(false);
       }
       takeRemoteBootstrapRestartProof(execution.binding.runId);
     }

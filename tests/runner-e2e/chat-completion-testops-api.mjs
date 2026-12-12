@@ -62,7 +62,7 @@ function validatedResultStatus(result, id, expected, selection, context, runUrl)
       || result.jobRun.job.url != null && !isWorkflowUrl(result.jobRun.job.url, context.workflowId, context))
     || result.links != null && (!Array.isArray(result.links) || result.links.some(link => !link || typeof link.url === 'string'
       && (link.url.startsWith('https://github.com/Cockpit-OS/orchestrator/actions/runs/') && link.url !== runUrl
-        || link.url.startsWith('https://github.com/paperclipai/paperclip/commit/') && link.url !== `https://github.com/paperclipai/paperclip/commit/${targetSha}`)))) reject('result_mismatch');
+        || link.url.startsWith('https://github.com/Cockpit-OS/orchestrator/commit/') && link.url !== `https://github.com/Cockpit-OS/orchestrator/commit/${targetSha}`)))) reject('result_mismatch');
   if (!Object.hasOwn(result, 'status')) return undefined;
   if (!['failed', 'broken', 'passed', 'skipped', 'unknown'].includes(result.status)) reject('result_mismatch');
   return result.status;

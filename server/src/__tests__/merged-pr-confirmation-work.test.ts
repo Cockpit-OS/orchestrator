@@ -215,7 +215,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
   it("honors terminal issues, pure merge URL targets and continuationPolicy none", async () => {
     await start(); await quiet();
     const target = await service().create({ id: issueId, companyId }, { ...input(), title: "Merge the linked PR?", continuationPolicy: "none",
-      payload: { version: 1, prompt: "Merge the PR?", target: { type: "custom", key: "github-pr-39", href: "https://github.com/paperclipai/paperclip/pull/39" } } }, { agentId });
+      payload: { version: 1, prompt: "Merge the PR?", target: { type: "custom", key: "github-pr-39", href: "https://github.com/Cockpit-OS/orchestrator/pull/39" } } }, { agentId });
     await waitFor(async () => expect((await stored(target.id)).status).toBe("accepted")); await quiet();
     expect(wakeup).not.toHaveBeenCalled();
     provider.mockClear();
@@ -435,7 +435,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     await db.insert(issues).values({ id: foreignIssue, companyId: foreignCompany, title: "Other", status: "todo" });
     const foreign = await service().create({ id: foreignIssue, companyId: foreignCompany }, input(), { userId: "board" });
     const local = service();
-    const hint = [{ companyId, owner: "COCKPIT_ORCHESTRATOR", repo: "orchestrator", number: 39 }];
+    const hint = [{ companyId, owner: "COCKPIT-OS", repo: "orchestrator", number: 39 }];
     expect((await local.sweepMergedPullRequestConfirmations(hint)).accepted).toBe(1);
     expect((await stored(own.id)).status).toBe("accepted"); expect((await stored(foreign.id)).status).toBe("pending");
     expect(provider).not.toHaveBeenCalled();

@@ -27,7 +27,7 @@ OAuth flow and no Orchestrator callback.
 ```mermaid
 sequenceDiagram
     actor A as Administrator
-    participant P as Paperclip
+    participant P as Orchestrator
     participant T as mcp.telem.ai
 
     A->>P: Paste a Telem API key and optional settings

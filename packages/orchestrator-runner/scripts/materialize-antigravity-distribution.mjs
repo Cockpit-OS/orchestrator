@@ -112,7 +112,7 @@ async function ownedDestination(destination) {
 export async function antigravityDistribution(platform = process.platform, architecture = process.arch) {
   const manifest = JSON.parse((await readOwnedFile(MANIFEST_PATH, 64 * 1024)).toString("utf8"));
   const item = manifest.platforms?.[`${platform}-${architecture}`];
-  if (manifest.schema !== "paperclip.antigravity_distribution.v1" || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error("Invalid Antigravity distribution declaration");
+  if (manifest.schema !== "orchestrator.antigravity_distribution.v1" || !/^\d+\.\d+\.\d+$/.test(manifest.version)) throw new Error("Invalid Antigravity distribution declaration");
   if (!item) throw new Error(`Antigravity has no pinned distribution for ${platform}/${architecture}`);
   if (item.provisioning !== "verified-closure") throw new Error(`Antigravity ${platform}/${architecture} is inventory-only; its complete runtime closure is not verified`);
   const url = new URL(item.url);

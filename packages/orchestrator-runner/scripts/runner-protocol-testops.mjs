@@ -193,7 +193,7 @@ export function projectResults({ selection, campaign, payloads = new Map() }) {
           { name: "accountingMode", value: selection.accountingMode }, { name: "source.sha", value: selection.sourceSha },
           { name: "evals.sha", value: selection.evalsSha }],
         links: [{ name: "CI execution", url: campaignUrl, type: "custom" },
-          { name: "Tested source", url: `https://github.com/paperclipai/paperclip/commit/${selection.sourceSha}`, type: "custom" }],
+          { name: "Tested source", url: `https://github.com/Cockpit-OS/orchestrator/commit/${selection.sourceSha}`, type: "custom" }],
         steps: checks.map(check => ({ name: check.id, status: check.passed ? "passed" : "failed", stage: "finished", steps: [], attachments: [] })),
         attachments: [{ name: "Current-run protocol evidence and source binding", source: `${uuid}-attachment.json`, type: "application/json" }],
       } };
