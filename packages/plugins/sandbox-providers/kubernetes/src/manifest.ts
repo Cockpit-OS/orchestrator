@@ -47,7 +47,7 @@ const manifest: OrchestratorPluginManifestV1 = {
           },
           imageRegistry: {
             type: "string",
-            description: "Override the default registry for agent runtime images (default: ghcr.io/cockpit-orchestrator).",
+            description: "Override the default registry for agent runtime images (default: ghcr.io/cockpit-os).",
           },
           imageAllowList: {
             type: "array",

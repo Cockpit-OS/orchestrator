@@ -34,7 +34,7 @@ export function selectReleaseArtifacts(artifacts, runId, attempt) {
 }
 
 export function validateReleaseImageBase(base) {
-  if (!/^ghcr\.io\/cockpit-orchestrator\/orchestrator-daytona-runner@sha256:[a-f0-9]{64}$/.test(base)) {
+  if (!/^ghcr\.io\/cockpit-os\/orchestrator-daytona-runner@sha256:[a-f0-9]{64}$/.test(base)) {
     throw Error('Release image base must be an immutable Orchestrator Daytona image');
   }
   return base;

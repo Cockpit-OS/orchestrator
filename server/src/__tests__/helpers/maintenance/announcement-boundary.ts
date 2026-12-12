@@ -1,5 +1,7 @@
 import { mock } from 'node:test';
-import { DEFAULT_ANNOUNCEMENT_FEED_URL, announcementManifestSchema } from '@cockpit-orchestrator/shared';
+import { announcementManifestSchema } from '@cockpit-orchestrator/shared';
+
+const fixtureFeedUrl = 'https://announcements.example.test/announcements/v1/current.json';
 
 /** Test-child transport seam: actual route/feed/cache, no DNS or HTTPS claim. */
 export async function installMaintenanceAnnouncementBoundary() {
@@ -12,12 +14,12 @@ export async function installMaintenanceAnnouncementBoundary() {
   } });
   const wrapped: typeof actual.createApp = (db, options) => {
     const announcements = options.announcements;
-    if (!announcements?.enabled || announcements.feedUrl !== DEFAULT_ANNOUNCEMENT_FEED_URL) {
-      throw new Error('Configured announcement boundary requires the exact enabled default feed');
+    if (!announcements?.enabled || announcements.feedUrl !== fixtureFeedUrl) {
+      throw new Error('Configured announcement boundary requires the exact enabled fixture feed');
     }
     intercepted = true;
     const fetch = async (url: URL, init: RequestInit) => {
-      if (url.href !== DEFAULT_ANNOUNCEMENT_FEED_URL || init.method !== 'GET') {
+      if (url.href !== fixtureFeedUrl || init.method !== 'GET') {
         unmatched.push(url.href);
         throw new Error('Unmatched announcement transport is forbidden');
       }

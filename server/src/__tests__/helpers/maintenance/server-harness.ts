@@ -177,7 +177,7 @@ export async function startMaintenanceServer(databaseUrl: string, options: Maint
         ORCHESTRATOR_AGENT_JWT_SECRET: runtimeSecrets?.ORCHESTRATOR_AGENT_JWT_SECRET ?? randomUUID(), ORCHESTRATOR_DECISION_SIGNING_SECRET: runtimeSecrets?.ORCHESTRATOR_DECISION_SIGNING_SECRET ?? randomUUID(),
         ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET: runtimeSecrets?.ORCHESTRATOR_TOOL_ACTION_SIGNING_SECRET ?? randomUUID(), BETTER_AUTH_SECRET: runtimeSecrets?.BETTER_AUTH_SECRET ?? randomUUID(),
         CODEX_HOME: path.join(directory, "codex"), ORCHESTRATOR_ANNOUNCEMENTS_ENABLED: String(configuration?.announcements ?? false),
-        ...(configuration?.announcements ? { ORCHESTRATOR_MAINTENANCE_ANNOUNCEMENT_FIXTURE: '1' } : {}),
+        ...(configuration?.announcements ? { ORCHESTRATOR_MAINTENANCE_ANNOUNCEMENT_FIXTURE: '1', ORCHESTRATOR_ANNOUNCEMENTS_FEED_URL: 'https://announcements.example.test/announcements/v1/current.json' } : {}),
         ORCHESTRATOR_DB_BACKUP_ENABLED: String(Boolean(configuration?.automaticBackups)), ORCHESTRATOR_UI_DEV_MIDDLEWARE: "false",
         ...(configuration?.automaticBackups ? { ORCHESTRATOR_DB_BACKUP_IDLE_CHECKPOINT_ENABLED: configuration.automaticBackups.idleCheckpoint ? "1" : "0" } : {}),
         ...(configuration?.telemetryOrigin ? { ORCHESTRATOR_TELEMETRY_ENDPOINT: configuration.telemetryOrigin } : {}),

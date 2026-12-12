@@ -205,7 +205,7 @@ jobs:
           SOURCE_SHA: ${{ needs.authorize_manual.outputs.target_sha }}
         run: |
           set -euo pipefail
-          image="ghcr.io/paperclipai/paperclip-daytona-runner:qualification-${SOURCE_SHA}-${GITHUB_RUN_ID}"
+          image="ghcr.io/cockpit-os/orchestrator-daytona-runner:qualification-${SOURCE_SHA}-${GITHUB_RUN_ID}"
           lock_sha="$(sha256sum pnpm-lock.yaml | cut -d ' ' -f 1)"
           content_id="$(node cli/node_modules/tsx/dist/cli.mjs tests/runner-e2e/daytona-image-content.ts)"
           [[ "$content_id" =~ ^[0-9a-f]{64}$ ]]
@@ -219,7 +219,7 @@ jobs:
             --build-arg "ORCHESTRATOR_RUNNER_SOURCE_REVISION=$SOURCE_SHA" \
             --build-arg "ORCHESTRATOR_RUNNER_CONTENT_ID=$content_id" \
             --build-arg "ORCHESTRATOR_RUNNER_LOCK_SHA256=$lock_sha" \
-            --cache-from type=registry,ref=ghcr.io/paperclipai/paperclip-daytona-runner:e2e-buildcache-amd64 \
+            --cache-from type=registry,ref=ghcr.io/cockpit-os/orchestrator-daytona-runner:e2e-buildcache-amd64 \
             --tag "$image" --metadata-file remote-verification/image.json "${output_args[@]}" .
           digest="$(jq -r '."containerimage.digest"' remote-verification/image.json)"
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
@@ -248,7 +248,7 @@ jobs:
           git rev-parse HEAD > remote-verification/tooling-source.txt
           printf '%s\n' "$SOURCE_SHA" > remote-verification/source.txt
           node scripts/prepare-runner-release-image.mjs remote-verification/release-context
-          image="ghcr.io/paperclipai/paperclip-daytona-runner:qualification-${SOURCE_SHA}-${GITHUB_RUN_ID}"
+          image="ghcr.io/cockpit-os/orchestrator-daytona-runner:qualification-${SOURCE_SHA}-${GITHUB_RUN_ID}"
           docker buildx build --platform linux/amd64 \
             --build-arg "BASE_IMAGE=$RELEASE_BASE_IMAGE" \
             --build-arg "SOURCE_REVISION=$SOURCE_SHA" \

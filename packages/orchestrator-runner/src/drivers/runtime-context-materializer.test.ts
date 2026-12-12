@@ -192,7 +192,7 @@ command = "untrusted-command"
     expect(config).toContain('model_provider = "orchestrator"');
     expect(config).toContain('base_url = "https://openrouter.ai/api/v1"');
     expect(config).toContain('env_key = "ORCHESTRATOR_AI_PROVIDER_KEY"');
-    expect(config).toContain('"HTTP-Referer" = "https://paperclip.ing"');
+    expect(config).toContain('"HTTP-Referer" = "https://github.com/Cockpit-OS/orchestrator"');
     expect(config).toContain('"X-OpenRouter-Title" = "Orchestrator"');
     expect(config).toContain("shell_snapshot = false");
     expect(config).not.toMatch(/unrelated|untrusted|unassigned/);

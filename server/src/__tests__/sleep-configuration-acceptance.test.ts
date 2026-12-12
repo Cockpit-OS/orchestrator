@@ -75,7 +75,7 @@ describe.skipIf(!enabled)('configured assembled sleep qualification (explicit ow
         expect(await server.api('GET', '/announcements/current')).toMatchObject({ id: 'new-projects' });
         const announcement = (await server.snapshot()).announcement;
         expect(announcement?.intercepted).toBe(true);
-        expect(announcement?.requests).toEqual(['https://pages.paperclip.ing/announcements/v1/current.json']);
+        expect(announcement?.requests).toEqual(['https://announcements.example.test/announcements/v1/current.json']);
         expect(announcement?.unmatched).toEqual([]);
         const agent = await server.api<{ id: string }>('POST', `/companies/${company.id}/agents`, { name: 'Owned process worker', role: 'general', adapterType: 'process',
           adapterConfig: { command: process.execPath, args: ['-e', "console.log('sleep-acceptance-useful-work')"], cwd: server.directory }, runtimeConfig: { heartbeat: { enabled: true, intervalSec: 0, wakeOnDemand: true } } });

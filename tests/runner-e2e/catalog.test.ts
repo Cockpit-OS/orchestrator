@@ -848,17 +848,17 @@ describe("runner E2E catalog", () => {
   it("accepts only complete immutable Daytona digests", () => {
     expect(
       isImmutableDaytonaImage(
-        `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:${"a".repeat(64)}`,
+        `ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:${"a".repeat(64)}`,
       ),
     ).toBe(true);
     expect(
       isImmutableDaytonaImage(
-        "ghcr.io/paperclipai/paperclip-daytona-runner@sha256:REPLACE_ME",
+        "ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:REPLACE_ME",
       ),
     ).toBe(false);
     expect(
       isImmutableDaytonaImage(
-        "ghcr.io/paperclipai/paperclip-daytona-runner:e2e-latest",
+        "ghcr.io/cockpit-os/orchestrator-daytona-runner:e2e-latest",
       ),
     ).toBe(false);
   });

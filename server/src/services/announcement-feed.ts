@@ -133,7 +133,7 @@ export function announcementFeedService(options: AnnouncementFeedOptions) {
   }
 
   async function current() {
-    if (options.enabled === false) return null;
+    if (options.enabled === false || !options.feedUrl) return null;
     if (pending) await pending;
     else if (now() >= nextCheck) {
       pending = refresh().finally(() => { pending = null; });

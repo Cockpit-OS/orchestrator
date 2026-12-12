@@ -467,7 +467,7 @@ describe("fast response provider", () => {
 function expectAttribution(url: string, init: RequestInit) {
   const headers = new Headers(init.headers);
   const expected = new URL(url).hostname === "openrouter.ai";
-  expect(headers.get("http-referer")).toBe(expected ? "https://paperclip.ing" : null);
+  expect(headers.get("http-referer")).toBe(expected ? "https://github.com/Cockpit-OS/orchestrator" : null);
   expect(headers.get("x-openrouter-title")).toBe(expected ? "Orchestrator" : null);
   expect(headers.get("x-openrouter-categories")).toBe(expected ? "cloud-agent,programming-app" : null);
 }

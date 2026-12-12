@@ -1244,7 +1244,7 @@ or publish the current source locally:
 content_id="$(pnpm --silent test:e2e:runner:image-id)"
 source_revision="$(git rev-parse HEAD)"
 lock_sha="$(shasum -a 256 pnpm-lock.yaml | cut -d ' ' -f 1)"
-image="ghcr.io/paperclipai/paperclip-daytona-runner:e2e-content-${content_id}"
+image="ghcr.io/cockpit-os/orchestrator-daytona-runner:e2e-content-${content_id}"
 if ! docker buildx imagetools inspect "$image" >/dev/null 2>&1; then
   docker buildx build \
     --platform linux/amd64 \
@@ -1273,7 +1273,7 @@ reused image when it builds the controller-side provider pack, preserving the
 exact manifest match required to avoid restaging the pack into Daytona.
 
 Resolve the manifest digest and set `ORCHESTRATOR_E2E_DAYTONA_IMAGE` to
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:...`. The repository
+`ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:...`. The repository
 workflow signs that digest with Cosign/OIDC and verifies that it is publicly
 pullable, includes the provider pack, and advertises `dial_ws_loopback`,
 `dial_wss`, and `listen_ws`. The GHCR package must be configured as public;

@@ -744,7 +744,7 @@ describe("git workspace sync", () => {
     const parents = (await git(repo, ["rev-list", "--parents", "-1", "HEAD"])).split(" ");
     expect(parents.slice(1)).toEqual([currentHead, importedHead]);
     expect(await git(repo, ["log", "-1", "--format=%an|%ae|%cn|%ce"]))
-      .toBe("Orchestrator|noreply@paperclip.ing|Orchestrator|noreply@paperclip.ing");
+      .toBe("Orchestrator|noreply@orchestrator.invalid|Orchestrator|noreply@orchestrator.invalid");
     expect(await git(repo, ["log", "-1", "--format=%s"]))
       .toBe(`Orchestrator remote git sync merge ${importedHead.slice(0, 12)}`);
     const mergedTree = await git(repo, ["ls-tree", "--name-only", "HEAD"]);

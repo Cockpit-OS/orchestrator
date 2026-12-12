@@ -166,7 +166,7 @@ immutable runner image. No Docker is needed.
 ```sh
 set -a; source ~/.secrets; set +a        # DAYTONA_API_KEY plus provider keys, process env only
 node cli/node_modules/tsx/dist/cli.mjs tests/restart-chaos/main.ts --env daytona \
-  --daytona-image ghcr.io/paperclipai/paperclip-daytona-runner@sha256:<digest> \
+  --daytona-image ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:<digest> \
   --adapters codex,claude --tasks 3 --concurrency 2 --faults K1 --seed 11
 ```
 

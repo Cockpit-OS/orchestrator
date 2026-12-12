@@ -80,7 +80,7 @@ ${options.brokerFile ? String.raw`
     fs.chmodSync(configDirectory, 0o700);
     configReady = true;
     process.once('exit', () => { try { fs.rmSync(configDirectory, { recursive: true, force: true }); } catch {} });
-    fs.writeFileSync(path.join(configDirectory, 'gitconfig'), '[user]\n\tname = Orchestrator\n\temail = noreply@paperclip.ing\n', { mode: 0o600 });
+    fs.writeFileSync(path.join(configDirectory, 'gitconfig'), '[user]\n\tname = Orchestrator\n\temail = noreply@orchestrator.invalid\n', { mode: 0o600 });
     authorReady = true;
   } catch { diagnostic('configuration_directory_unavailable'); }
   {

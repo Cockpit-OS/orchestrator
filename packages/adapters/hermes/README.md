@@ -1,6 +1,6 @@
 # Orchestrator Adapters for Hermes Agent
 
-A [Orchestrator](https://paperclip.ing) adapter package that lets you run [Hermes Agent](https://github.com/NousResearch/hermes-agent) as a managed employee in a Orchestrator company.
+A [Orchestrator](https://github.com/Cockpit-OS/orchestrator) adapter package that lets you run [Hermes Agent](https://github.com/NousResearch/hermes-agent) as a managed employee in a Orchestrator company.
 
 Hermes Agent is a full-featured AI agent by [Nous Research](https://nousresearch.com) with 30+ native tools, persistent memory, session persistence, 80+ skills, MCP support, and multi-provider model access.
 

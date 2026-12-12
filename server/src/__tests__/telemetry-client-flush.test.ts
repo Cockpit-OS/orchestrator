@@ -76,19 +76,11 @@ describe("TelemetryClient periodic flush", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("falls back to the api gateway ingest url when the default hostname fails", async () => {
-    vi.mocked(fetch)
-      .mockRejectedValueOnce(new TypeError("getaddrinfo ENOTFOUND telemetry.paperclip.ing"))
-      .mockResolvedValueOnce({ ok: true } as Response);
-
+  it("does not fall back to an external ingest service without an endpoint", async () => {
     const client = makeClient({ endpoint: undefined });
     client.track("install.started");
-
     await client.flush();
-
-    expect(fetch).toHaveBeenCalledTimes(2);
-    expect(vi.mocked(fetch).mock.calls[0]?.[0]).toBe("https://telemetry.paperclip.ing/ingest");
-    expect(vi.mocked(fetch).mock.calls[1]?.[0]).toBe("https://rusqrrg391.execute-api.us-east-1.amazonaws.com/ingest");
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("startPeriodicFlush is idempotent", () => {

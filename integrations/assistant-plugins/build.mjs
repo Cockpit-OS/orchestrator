@@ -10,7 +10,7 @@ if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash |
   throw new Error("Supply a deployed HTTPS /mcp/orchestrator URL, or HTTP loopback for development.");
 }
 const root = path.dirname(fileURLToPath(import.meta.url));
-const identity = { name: "orchestrator", version: "0.1.0", description: "Review your team, delegate work and retrieve durable results in Orchestrator.", author: { name: "Orchestrator", url: "https://paperclip.ing" }, homepage: "https://paperclip.ing", repository: "https://github.com/Cockpit-OS/orchestrator", license: "MIT" };
+const identity = { name: "orchestrator", version: "0.1.0", description: "Review your team, delegate work and retrieve durable results in Orchestrator.", author: { name: "Orchestrator", url: "https://github.com/Cockpit-OS/orchestrator" }, homepage: "https://github.com/Cockpit-OS/orchestrator", repository: "https://github.com/Cockpit-OS/orchestrator", license: "MIT" };
 const presentation = { displayName: "Orchestrator", shortDescription: "Your persistent team behind your assistant.", longDescription: "Use your Orchestrator team as yourself. Review tasks, delegate work to agents, add feedback and retrieve documents. Delegation can start autonomous work using your team's configured execution capacity and budget.", developerName: "Orchestrator", category: "Productivity", capabilities: ["Read", "Write"], defaultPrompt: "Review my Orchestrator team and show what needs my attention." };
 const json = (file, data) => writeFile(file, JSON.stringify(data, null, 2) + "\n");
 for (const vendor of ["openai", "claude"]) {

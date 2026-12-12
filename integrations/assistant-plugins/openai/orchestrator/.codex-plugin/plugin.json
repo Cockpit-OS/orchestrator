@@ -4,9 +4,9 @@
   "description": "Review your team, delegate work and retrieve durable results in Orchestrator.",
   "author": {
     "name": "Orchestrator",
-    "url": "https://paperclip.ing"
+    "url": "https://github.com/Cockpit-OS/orchestrator"
   },
-  "homepage": "https://paperclip.ing",
+  "homepage": "https://github.com/Cockpit-OS/orchestrator",
   "repository": "https://github.com/Cockpit-OS/orchestrator",
   "license": "MIT",
   "skills": "./skills/",

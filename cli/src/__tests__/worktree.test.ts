@@ -136,7 +136,7 @@ async function seedValidWorktreeSource(
     VALUES (
       ${userId},
       ${userId === "local-board" ? "Board" : "Existing User"},
-      ${userId === "local-board" ? "local@orchestrator.local" : "existing@paperclip.ing"},
+      ${userId === "local-board" ? "local@orchestrator.local" : "existing@orchestrator.invalid"},
       true, ${now.toISOString()}, ${now.toISOString()}
     )
   `;
@@ -145,7 +145,7 @@ async function seedValidWorktreeSource(
       id: "credential-existing",
       // The issuer Better Auth stamps on an email/password account.
       issuer: "local:credential",
-      accountId: "existing@paperclip.ing",
+      accountId: "existing@orchestrator.invalid",
       providerId: "credential",
       userId,
       password: "fixture-password-hash",
@@ -1821,7 +1821,7 @@ describe("worktree helpers", () => {
         `postgres://orchestrator:orchestrator@127.0.0.1:${targetConfig.database.embeddedPostgresPort}/orchestrator`,
       );
       const seededUsers = await targetDb.select().from(authUsers);
-      expect(seededUsers.some((row) => row.email === "existing@paperclip.ing")).toBe(true);
+      expect(seededUsers.some((row) => row.email === "existing@orchestrator.invalid")).toBe(true);
       const restoredEvents = await targetDb.$client`
         SELECT id, action FROM resource_lifecycle_events WHERE resource_id = ${legacyAgentId} AND resource_type = 'agent' ORDER BY id
       `;

@@ -33,7 +33,7 @@ describe("preparePiRuntimeConfig", () => {
     }) } });
     cleanupPaths.add(prepared.env.PI_CODING_AGENT_DIR);
     const { providers } = await readModelsJson(prepared.env.PI_CODING_AGENT_DIR) as { providers: Record<string, any> };
-    expect(providers.router).toMatchObject({ apiKey: "fixture-key", headers: { "HTTP-Referer": "https://paperclip.ing", "X-Route": "selected" } });
+    expect(providers.router).toMatchObject({ apiKey: "fixture-key", headers: { "HTTP-Referer": "https://github.com/Cockpit-OS/orchestrator", "X-Route": "selected" } });
     expect(providers.router.headers).not.toHaveProperty("http-referer");
     expect(providers.router.modelOverrides.model.headers["X-Title"]).toBe("Orchestrator");
     expect(providers.router.modelOverrides.model.headers).not.toHaveProperty("x-title");

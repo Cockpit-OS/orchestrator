@@ -104,12 +104,12 @@ test("accepts only credential-free HTTPS destinations and the dedicated prefix",
     validateProtocolEvalHistoryDestination({
       bucket: "orchestrator-public-reports",
       prefix: "/runner-protocol-evals/",
-      publicBaseUrl: "https://reports.paperclip.ing/",
+      publicBaseUrl: "https://reports.example.test/",
     }),
     {
       bucket: "orchestrator-public-reports",
       prefix: "runner-protocol-evals",
-      publicBaseUrl: "https://reports.paperclip.ing",
+      publicBaseUrl: "https://reports.example.test",
     },
   );
   assert.throws(

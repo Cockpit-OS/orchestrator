@@ -9,7 +9,7 @@ const baseInput = {
   namespace: "orchestrator-acme",
   jobName: "r-01h00000000000000000000000",
   adapterType: "claude_local",
-  image: "ghcr.io/paperclipai/agent-runtime-claude:v1",
+  image: "ghcr.io/cockpit-os/agent-runtime-claude:v1",
   envSecretName: "r-01h00000000000000000000000-env",
   serviceAccountName: "orchestrator-tenant-sa",
   labels: { "orchestrator.io/run-id": "r1" },

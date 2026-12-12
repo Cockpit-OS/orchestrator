@@ -35,8 +35,8 @@ for (const [name, values] of [
 ]) test('rejects ' + name, () => assert.throws(() => selectReleaseArtifacts(values, '123', 2)));
 
 test('base image must be immutable and repository-owned', () => {
-  assert.equal(validateReleaseImageBase('ghcr.io/paperclipai/paperclip-daytona-runner@sha256:' + source + 'b'.repeat(24)), 'ghcr.io/paperclipai/paperclip-daytona-runner@sha256:' + source + 'b'.repeat(24));
-  for (const base of ['ghcr.io/paperclipai/paperclip-daytona-runner:latest', 'ghcr.io/fork/orchestrator-daytona-runner@sha256:' + 'a'.repeat(64), 'ubuntu:latest']) {
+  assert.equal(validateReleaseImageBase('ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:' + source + 'b'.repeat(24)), 'ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:' + source + 'b'.repeat(24));
+  for (const base of ['ghcr.io/cockpit-os/orchestrator-daytona-runner:latest', 'ghcr.io/fork/orchestrator-daytona-runner@sha256:' + 'a'.repeat(64), 'ubuntu:latest']) {
     assert.throws(() => validateReleaseImageBase(base));
   }
 });

@@ -2292,7 +2292,7 @@ export function validateRunnerCatalog(): MatrixExecution[] {
     const payload = environment.buildEnvironment({
       secretRefs: sampleRefs,
       daytonaImage:
-        "ghcr.io/paperclipai/paperclip-daytona-runner@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       executionId: "schema-validation",
     });
     createEnvironmentSchema.parse(payload);

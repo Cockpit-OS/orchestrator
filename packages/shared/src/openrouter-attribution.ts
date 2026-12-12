@@ -1,6 +1,6 @@
 /** Public product identity only: never include company, user, run, or credential data. */
 export const OPENROUTER_ATTRIBUTION_HEADERS = Object.freeze({
-  "HTTP-Referer": "https://paperclip.ing",
+  "HTTP-Referer": "https://github.com/Cockpit-OS/orchestrator",
   "X-Title": "Orchestrator",
   "X-OpenRouter-Title": "Orchestrator",
   "X-OpenRouter-Categories": "cloud-agent,programming-app",

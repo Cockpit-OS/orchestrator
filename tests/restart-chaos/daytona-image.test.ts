@@ -286,7 +286,7 @@ cp -R "${source}/." "$dest/"
     const root = await mkdtemp(path.join(os.tmpdir(), "daytona-cache-"));
     directories.push(root);
     const skopeo = await fakeImage(root);
-    const image = `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:${"d".repeat(64)}`;
+    const image = `ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:${"d".repeat(64)}`;
     const cacheRoot = path.join(root, "cache");
     const [first, second] = await Promise.all([
       prepareDaytonaImageArtifacts({ image, cacheRoot, skopeo }),
@@ -304,7 +304,7 @@ cp -R "${source}/." "$dest/"
     directories.push(root);
     const skopeo = await fakeImage(root);
     await writeFile(path.join(root, "barrier", "other"), "");
-    const image = `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:${"e".repeat(64)}`;
+    const image = `ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:${"e".repeat(64)}`;
     const cacheRoot = path.join(root, "cache");
     await mkdir(path.join(cacheRoot, "e".repeat(64)), { recursive: true });
     await writeFile(path.join(cacheRoot, "e".repeat(64), "junk"), "partial");
@@ -318,7 +318,7 @@ cp -R "${source}/." "$dest/"
     const root = await mkdtemp(path.join(os.tmpdir(), "daytona-cache-"));
     directories.push(root);
     const skopeo = await fakeImage(root);
-    const image = `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:${"f".repeat(64)}`;
+    const image = `ghcr.io/cockpit-os/orchestrator-daytona-runner@sha256:${"f".repeat(64)}`;
     const cacheRoot = path.join(root, "cache");
     await mkdir(path.join(cacheRoot, "f".repeat(64)), { recursive: true });
     await writeFile(path.join(cacheRoot, "f".repeat(64), "junk"), "partial");
