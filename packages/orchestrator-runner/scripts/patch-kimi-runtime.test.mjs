@@ -88,21 +88,21 @@ test("pinned native package binds new/load and rejects failed turns", {
       "installed bundled patcher produces exactly the same pinned native bytes");
   } finally { await rm(bundledRoot, { recursive: true, force: true }); }
   const content = " Exact ${cwd} instructions\n日本語\n";
-  const env = { PAPERCLIP_KIMI_INSTRUCTIONS: binding(content) };
+  const env = { ORCHESTRATOR_KIMI_INSTRUCTIONS: binding(content) };
   const helper = segment(patched, "let orchestratorKimiInstructionSnapshot;", "import { fileURLToPath");
   const context = { process: { env }, Buffer, orchestratorKimiCreateHash: createHash };
   const state = runInNewContext(`${helper};orchestratorKimiInstructionState()`, context);
-  assert.equal(env.PAPERCLIP_KIMI_INSTRUCTIONS, undefined);
-  env.PAPERCLIP_KIMI_INSTRUCTIONS = binding("replacement");
+  assert.equal(env.ORCHESTRATOR_KIMI_INSTRUCTIONS, undefined);
+  env.ORCHESTRATOR_KIMI_INSTRUCTIONS = binding("replacement");
   assert.equal(runInNewContext("orchestratorKimiInstructionState()", context), state);
   env.KIMI_API_KEY = "fake-provider-key";
   env.ORCHESTRATOR_TASK_SCOPED = "assigned-task-value";
   const childEnvironment = segment(patched, "function buildEnv(overrides) {", "function waitForSpawn(child)");
   const buildEnvironment = runInNewContext(`${childEnvironment};buildEnv`, context);
-  for (const overrides of [undefined, { KIMI_API_KEY: "override-key", PAPERCLIP_KIMI_INSTRUCTIONS: "private", EXTRA: "assigned" }]) {
+  for (const overrides of [undefined, { KIMI_API_KEY: "override-key", ORCHESTRATOR_KIMI_INSTRUCTIONS: "private", EXTRA: "assigned" }]) {
     const child = buildEnvironment(overrides);
     assert.equal(child.KIMI_API_KEY, undefined);
-    assert.equal(child.PAPERCLIP_KIMI_INSTRUCTIONS, undefined);
+    assert.equal(child.ORCHESTRATOR_KIMI_INSTRUCTIONS, undefined);
     assert.equal(child.ORCHESTRATOR_TASK_SCOPED, "assigned-task-value");
     assert.equal(child.EXTRA, overrides?.EXTRA);
   }
@@ -280,7 +280,7 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
   await writeFile(notificationEnvironment.ORCHESTRATOR_RUNTIME_NOTIFICATION_HELPER, "controlled path fixture\n", { flag: "wx", mode: 0o700 });
   const shellQuote = value => "'" + value.replaceAll("'", "'\\''") + "'";
   const notificationChecks = Object.entries(notificationEnvironment).map(([key, value]) => `if test "$${key}" != ${shellQuote(value)}; then printf "NOTIFICATION_DISCOVERY_CHANGED"; exit 1; fi; `).join("");
-  const bashArguments = { command: 'if test -n "${KIMI_API_KEY+x}"; then printf "PROVIDER_KEY_PRESENT"; exit 1; fi; if test -n "${PAPERCLIP_KIMI_INSTRUCTIONS+x}"; then printf "PRIVATE_BINDING_PRESENT"; exit 1; fi; if test "$ORCHESTRATOR_TASK_SCOPED" != "assigned-task-canary"; then printf "TASK_VARIABLE_MISSING"; exit 1; fi; ' + notificationChecks + 'printf "KIMI_CHILD_CREDENTIAL_FENCE_OK"', timeout: 5 };
+  const bashArguments = { command: 'if test -n "${KIMI_API_KEY+x}"; then printf "PROVIDER_KEY_PRESENT"; exit 1; fi; if test -n "${ORCHESTRATOR_KIMI_INSTRUCTIONS+x}"; then printf "PRIVATE_BINDING_PRESENT"; exit 1; fi; if test "$ORCHESTRATOR_TASK_SCOPED" != "assigned-task-canary"; then printf "TASK_VARIABLE_MISSING"; exit 1; fi; ' + notificationChecks + 'printf "KIMI_CHILD_CREDENTIAL_FENCE_OK"', timeout: 5 };
   const modelRequests = [], mcpCalls = [], permissions = [], deliveries = [], nativeMessages = [], owners = [];
   let scenario = "echo", modelStep = 0, peerFailure, permissionGate;
   const complete = (response, chunks) => {
@@ -408,7 +408,7 @@ test("real pinned Kimi and ACPX exchange instructions/tools/denial/errors with a
       const child = lease.spawn([], { cwd: workspace, stdio: "pipe", env: { ...launchEnvironment, HOME: home,
         CI: "1", NO_COLOR: "1", TERM: "dumb", KIMI_CODE_HOME: home,
         KIMI_CODE_NO_AUTO_UPDATE: "1", KIMI_DISABLE_TELEMETRY: "1",
-        KIMI_CODE_WATCH: "0", KIMI_DISABLE_CRON: "1", PAPERCLIP_KIMI_INSTRUCTIONS: binding.payload,
+        KIMI_CODE_WATCH: "0", KIMI_DISABLE_CRON: "1", ORCHESTRATOR_KIMI_INSTRUCTIONS: binding.payload,
         ...(selectorPeer ? { ORCHESTRATOR_FAULT_ENV_CANARY: "must-not-appear-in-observed-argv" } : {}) } },
       owner.fence ? { credentialFenceFds: owner.fence.lifetimeFenceFds, activateCredentialFenceOwner: pid => owner.fence.activateLifetimeOwner(pid) } : undefined);
       owner.children.push(child);

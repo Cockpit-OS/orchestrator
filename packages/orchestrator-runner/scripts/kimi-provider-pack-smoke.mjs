@@ -52,7 +52,7 @@ export async function smokeKimiProviderPack(directory) {
       const child = lease.spawn([], { cwd: workspace, stdio: "pipe", env: {
         PATH: "/usr/bin:/bin", LANG: "C.UTF-8", KIMI_CODE_HOME: home,
         KIMI_CODE_NO_AUTO_UPDATE: "1", KIMI_API_KEY: "orchestrator-offline-placeholder",
-        PAPERCLIP_KIMI_INSTRUCTIONS: binding.payload, CI: "1", NO_COLOR: "1", TERM: "dumb",
+        ORCHESTRATOR_KIMI_INSTRUCTIONS: binding.payload, CI: "1", NO_COLOR: "1", TERM: "dumb",
       } });
       const closed = once(child, "close"), pending = new Map();
       let buffer = "", bytes = 0;

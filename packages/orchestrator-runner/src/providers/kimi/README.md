@@ -30,7 +30,7 @@ npm `dist/main.mjs` SHA-256 before matching each unique source anchor. The
 materializer verifies the complete patched output hash. The embedded helper
 uses a single canonical owned source string so the raw patcher and installed
 esbuild provisioner produce identical native bytes. The patch reads one
-bounded process-owned `PAPERCLIP_KIMI_INSTRUCTIONS` JSON snapshot, validates its
+bounded process-owned `ORCHESTRATOR_KIMI_INSTRUCTIONS` JSON snapshot, validates its
 content digest and byte length, then removes that variable from the environment
 inherited by tools. Exact literal bytes are appended after native profile
 composition through `AgentProfileService.systemPrompt`.
@@ -96,7 +96,7 @@ keep-alive-on-exit stays off. Removing TaskList/TaskOutput/TaskStop makes native
 Native `HostProcessService.buildEnv()` otherwise inherits the complete provider
 environment, including `KIMI_API_KEY`; Bash supplies only noninteractive
 overrides. The patch always builds an explicit child environment and removes
-`KIMI_API_KEY` and `PAPERCLIP_KIMI_INSTRUCTIONS` after merging overrides. The
+`KIMI_API_KEY` and `ORCHESTRATOR_KIMI_INSTRUCTIONS` after merging overrides. The
 native PTY path uses the same filter. Assigned task variables remain available;
 the provider process retains its key for model authentication. This is a child
 environment boundary, not an operating-system sandbox for arbitrary native

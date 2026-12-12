@@ -602,7 +602,7 @@ The published Pi package has a shrinkwrap and a nested dependency graph. Provide
 pack creation must copy the complete installed graph and use the same pinned Pi
 family dependencies, rather than reconstructing the graph from `cli.js` imports.
 The emitted owned extension must be included in every macOS arm64/x64 and Linux
-x64 pack; the candidate materializer emits it at `runtime/extensions/paperclip.js`. The wrapper's `dist/paperclip-runtime.js` is
+x64 pack; the candidate materializer emits it at `runtime/extensions/orchestrator.js`. The wrapper's `dist/paperclip-runtime.js` is
 part of its verified package and must never be omitted from a copy or hash.
 
 ## Verification and maintenance
@@ -713,7 +713,7 @@ configuration and an environment without npm or provider credentials. The builde
 checks every locked installed version and upstream shrinkwrap entry (with the
 exact security exception below), applies the
 owned ACP patch, verifies the helper matches its TypeScript source, and compiles
-the owned extension to `runtime/extensions/paperclip.js`.
+the owned extension to `runtime/extensions/orchestrator.js`.
 
 Profile v5 replaces only the nested `undici@8.9.0` with `8.10.2`. Both an
 existing-lock resolution and a fresh resolution ignore npm's scoped override

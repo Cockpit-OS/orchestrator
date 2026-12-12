@@ -37,7 +37,7 @@ test("real installed Kimi acknowledges instructions/model/create/load and exits 
       const child = lease.spawn([], { cwd: workspace, env: {
         PATH: "/usr/bin:/bin", LANG: "C.UTF-8", KIMI_CODE_HOME: home,
         KIMI_CODE_NO_AUTO_UPDATE: "1", KIMI_API_KEY: "orchestrator-offline-placeholder",
-        PAPERCLIP_KIMI_INSTRUCTIONS: binding.payload, CI: "1", NO_COLOR: "1", TERM: "dumb",
+        ORCHESTRATOR_KIMI_INSTRUCTIONS: binding.payload, CI: "1", NO_COLOR: "1", TERM: "dumb",
       }, stdio: "pipe" });
       let buffer = "", total = 0;
       const pending = new Map();

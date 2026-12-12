@@ -17,7 +17,7 @@ import sys
 PACK = '/opt/orchestrator-runner/provider-pack'
 ENTRY = 'node_modules/@earendil-works/pi-coding-agent/dist/cli.js'
 NODE = 'node/bin/node'
-EXTENSION = 'extensions/paperclip.js'
+EXTENSION = 'extensions/orchestrator.js'
 GUARD = '.paperclip-native-module-guard.cjs'
 
 
