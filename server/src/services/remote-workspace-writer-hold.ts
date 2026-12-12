@@ -73,7 +73,7 @@ export async function readRemoteWorkspaceWriterHold(tx: Db, input: {
       .from(issueRecoveryActions).where(and(
         eq(issueRecoveryActions.companyId, companyId), eq(issueRecoveryActions.sourceIssueId, writerIssue.id),
         sql`${issueRecoveryActions.evidence}->>'runId' = ${authority.writerRunId}`,
-        sql`${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'`,
+        sql`${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'`,
         sql`coalesce(${issueRecoveryActions.evidence}#>>'{systemRecovery,state}', 'scheduled') in ('scheduled', 'running', 'awaiting_evidence')`,
         sql`${issueRecoveryActions.evidence}#>>'{workspaceRecovery,status}' is distinct from 'recovered'`));
     const saving = save?.progressedAt ? new Date(save.progressedAt) : null;

@@ -149,7 +149,7 @@ suite("task project repository provisioning", () => {
     }, { timeout: 15_000 });
     await drainHeartbeatRunsToQuiescence(db, sandboxHeartbeat);
     const reassignedCall = execute.mock.calls.find(([input]) => input.runId === reassignedRun!.id)![0];
-    expect(reassignedCall.context.paperclipWorkspace.cwd).toBe(directories[0]);
+    expect(reassignedCall.context.orchestratorWorkspace.cwd).toBe(directories[0]);
     expect(await readFile(path.join(directories[0], "email.txt"), "utf8")).toBe("private email 0");
   }, 40_000);
 
@@ -199,7 +199,7 @@ suite("task project repository provisioning", () => {
     const calls = execute.mock.calls.filter(([input]) => input.runId === run!.id);
     expect(calls).toHaveLength(explicitIsolation ? 0 : 1);
     if (!explicitIsolation) {
-      const workspace = calls[0]![0].context.paperclipWorkspace;
+      const workspace = calls[0]![0].context.orchestratorWorkspace;
       expect(workspace.mode).toBe(configuredWorkspace ? "isolated_workspace" : "shared_workspace");
       if (configuredWorkspace) {
         expect(workspace.strategy).toBe("git_worktree");
@@ -236,7 +236,7 @@ suite("task project repository provisioning", () => {
     for (let admission = 0; admission < 2; admission++) {
       const defaultExecute = execute.getMockImplementation()!;
       execute.mockImplementationOnce(async (input) => {
-        const cwd = input.context.paperclipWorkspace.cwd;
+        const cwd = input.context.orchestratorWorkspace.cwd;
         expect(await realpath(cwd)).toBe(await realpath(expectedCwd));
         if (!taskDirectory) expect(await readFile(path.join(cwd, "input.txt"), "utf8")).toBe(overrideCwd);
         if (admission === 1) expect(await readFile(path.join(cwd, "output.txt"), "utf8")).toBe("first admission");
@@ -281,7 +281,7 @@ suite("task project repository provisioning", () => {
       if (bindingId) expect(workspace.id).toBe(bindingId);
       bindingId = workspace.id;
       const scope = await findNativeChatWorkspaceScope(db, { companyId, agentId, issueId, instanceRoot: root,
-        adapterType: "paperclip_runner", environmentDriver: "local" });
+        adapterType: "orchestrator_runner", environmentDriver: "local" });
       expect(scope?.projectId).toBeNull();
     }
   }, 40_000);
@@ -310,7 +310,7 @@ suite("task project repository provisioning", () => {
     expect(call.config.env).toMatchObject({ PROJECT_VALUE: "task", TASK_ONLY: "present" });
     expect(call.config.env.SOURCE_ONLY).toBeUndefined();
     expect(call.context.projectId).toBe(projectId);
-    if (kind === "configured_source") expect(await realpath(call.context.paperclipWorkspace.cwd)).toBe(await realpath(cwd));
+    if (kind === "configured_source") expect(await realpath(call.context.orchestratorWorkspace.cwd)).toBe(await realpath(cwd));
   }, 25_000);
 
   it.each([
@@ -419,7 +419,7 @@ suite("task project repository provisioning", () => {
     await drainHeartbeatRunsToQuiescence(db, heartbeat);
     const calls = execute.mock.calls.filter(([input]) => input.runId === run!.id);
     expect(calls).toHaveLength(1);
-    expect(await realpath(calls[0]![0].context.paperclipWorkspace.cwd)).toBe(await realpath(cwd));
+    expect(await realpath(calls[0]![0].context.orchestratorWorkspace.cwd)).toBe(await realpath(cwd));
     expect(await readFile(path.join(cwd, "work.txt"), "utf8")).toBe("Existing assignment files");
   }, 30_000);
 
@@ -454,7 +454,7 @@ suite("task project repository provisioning", () => {
     const calls = execute.mock.calls.filter(([input]) => input.runId === run!.id);
     expect(result).toMatchObject({ status: "succeeded", error: null });
     expect(calls).toHaveLength(1);
-    const workspace = calls[0]![0].context.paperclipWorkspace;
+    const workspace = calls[0]![0].context.orchestratorWorkspace;
     if (strategy === "git_worktree") {
       expect(workspace.strategy).toBe("git_worktree");
       expect(await realpath(workspace.cwd)).not.toBe(await realpath(cwd));
@@ -542,8 +542,8 @@ suite("task project repository provisioning", () => {
       } else {
         expect(allowed).toMatchObject({ status: "succeeded", error: null });
         expect(calls).toHaveLength(1);
-        expect(calls[0]![0].context.paperclipWorkspace.strategy).toBe("git_worktree");
-        copiedCwd = calls[0]![0].context.paperclipWorkspace.cwd;
+        expect(calls[0]![0].context.orchestratorWorkspace.strategy).toBe("git_worktree");
+        copiedCwd = calls[0]![0].context.orchestratorWorkspace.cwd;
         if (scenario === "copy_only_provision") {
           await expect(readFile(path.join(copiedCwd, "provision-ran"), "utf8")).rejects.toMatchObject({ code: "ENOENT" });
           const [bound] = await db.select().from(issues).where(eq(issues.id, issueId));
@@ -608,7 +608,7 @@ suite("task project repository provisioning", () => {
     if (bound) {
       expect(result).toMatchObject({ status: "succeeded", error: null });
       expect(calls).toHaveLength(1);
-      expect(await realpath(calls[0]![0].context.paperclipWorkspace.cwd)).toBe(await realpath(cwd));
+      expect(await realpath(calls[0]![0].context.orchestratorWorkspace.cwd)).toBe(await realpath(cwd));
       const [task] = await db.select().from(issues).where(eq(issues.id, issueId));
       const [workspace] = await db.select().from(executionWorkspaces).where(eq(executionWorkspaces.id, bindingId!));
       expect(task.executionWorkspaceId).toBe(bindingId);
@@ -775,7 +775,7 @@ suite("task project repository provisioning", () => {
       const initial = await admit();
       expect(initial).toMatchObject({ status: "succeeded", error: null });
       const binding = (await db.select().from(issues).where(eq(issues.id, issueId)))[0].executionWorkspaceId!;
-      const taskCwd = execute.mock.calls.find(([input]) => input.runId === initial.id)![0].context.paperclipWorkspace.cwd as string;
+      const taskCwd = execute.mock.calls.find(([input]) => input.runId === initial.id)![0].context.orchestratorWorkspace.cwd as string;
       await db.insert(issues).values({ id: privateIssueId, companyId, title: "Private source task", status: "todo", visibility: "private", responsibleUserId: "private-owner" });
       await db.insert(executionWorkspaces).values({ companyId, projectId: null, sourceIssueId: privateIssueId, name: "Private source files",
         mode: "shared_workspace", strategyType: "project_primary", cwd: sibling, providerType: "local_fs", status: "active" });
@@ -885,7 +885,7 @@ suite("task project repository provisioning", () => {
       const managedCwd = resolveManagedProjectWorkspaceDir({ companyId, projectId, repoName: "private-anchor" });
       const authorized = await admit();
       expect(authorized).toMatchObject({ status: "succeeded", error: null });
-      const copiedCwd = execute.mock.calls.find(([input]) => input.runId === authorized.id)![0].context.paperclipWorkspace.cwd;
+      const copiedCwd = execute.mock.calls.find(([input]) => input.runId === authorized.id)![0].context.orchestratorWorkspace.cwd;
       expect(await realpath(copiedCwd)).toBe(await realpath(managedCwd));
       expect(await readFile(path.join(copiedCwd, "secret.txt"), "utf8")).toBe("PRIVATE_ANCHOR_COMMITTED_BYTES");
       await expect(readFile(path.join(copiedCwd, "dirty.txt"))).rejects.toMatchObject({ code: "ENOENT" });

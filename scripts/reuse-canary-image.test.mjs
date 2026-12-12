@@ -14,13 +14,13 @@ test("reuses only an exact-source, master-signed multi-platform image by digest"
   });
   assert.equal(reused, true);
   assert.deepEqual(calls, [
-    ["gh", ["attestation", "verify", `oci://ghcr.io/Cockpit-OS/orchestrator@${digest}`,
+    ["gh", ["attestation", "verify", `oci://ghcr.io/cockpit-os/orchestrator@${digest}`,
       "--repo", "Cockpit-OS/orchestrator", "--bundle-from-oci",
       "--signer-workflow", "Cockpit-OS/orchestrator/.github/workflows/docker.yml",
       "--source-ref", "refs/heads/master", "--source-digest", sha,
       "--signer-digest", sha, "--deny-self-hosted-runners"]],
     ["docker", ["buildx", "imagetools", "create", "-t",
-      "ghcr.io/Cockpit-OS/orchestrator:sha-aaaaaaa", `ghcr.io/Cockpit-OS/orchestrator@${digest}`]],
+      "ghcr.io/cockpit-os/orchestrator:sha-aaaaaaa", `ghcr.io/cockpit-os/orchestrator@${digest}`]],
   ]);
 });
 

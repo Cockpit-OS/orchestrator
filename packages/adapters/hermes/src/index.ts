@@ -2,7 +2,7 @@
  * Hermes Agent adapter for Orchestrator.
  *
  * Runs Hermes Agent (https://github.com/NousResearch/hermes-agent)
- * as a managed employee in a Orchestrator company. Hermes Agent is a
+ * as a managed employee in an Orchestrator company. Hermes Agent is a
  * full-featured AI agent with 30+ native tools, persistent memory,
  * skills, session persistence, and MCP support.
  *

@@ -302,7 +302,7 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
         name: "Codex One",
         role: "engineer",
         status: "idle",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         adapterConfig: { provider: "codex", model: "gpt-5.4" },
         runtimeConfig: {},
         permissions: {},
@@ -334,13 +334,13 @@ describeEmbeddedPostgres("plugin-managed agents", () => {
     const created = await services.agents.managedReconcile({ companyId, agentKey: "wiki-maintainer" });
 
     expect(created.status).toBe("created");
-    expect(created.agent).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex" } });
+    expect(created.agent).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" } });
     const reconciled = await services.agents.managedReconcile({ companyId, agentKey: "wiki-maintainer" });
     expect(reconciled.agent?.adapterConfig).toEqual(created.agent?.adapterConfig);
     runnerTarget.platform = "win32";
     runnerTarget.architecture = "x64";
     const reset = await services.agents.managedReset({ companyId, agentKey: "wiki-maintainer" });
-    expect(reset.agent).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex" } });
+    expect(reset.agent).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" } });
   });
 
   it("materializes declared managed agent instructions with local folder paths", async () => {

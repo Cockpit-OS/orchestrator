@@ -58,7 +58,7 @@ export async function trustedViewerFiles(viewerRoot) {
 
 export function validatePublicChatPayload(payload) {
   if (
-    payload?.publication?.schema !== PUBLIC_CHAT_SCHEMA ||
+    !(payload?.publication?.schema === PUBLIC_CHAT_SCHEMA) ||
     payload.view?.sessionId !== "public-report" ||
     payload.view?.composer?.state !== "disabled" ||
     payload.view?.connection?.state !== "closed" ||

@@ -99,7 +99,7 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
     const workProductAttachmentId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
     await db.insert(companies).values([
-      { id: companyId, name: "Orchestrator", issuePrefix: "PAP", requireBoardApprovalForNewAgents: false },
+      { id: companyId, name: "Orchestrator", issuePrefix: "ORC", requireBoardApprovalForNewAgents: false },
       { id: otherCompanyId, name: "OtherCo", issuePrefix: "OTH", requireBoardApprovalForNewAgents: false },
     ]);
     await db.insert(agents).values([
@@ -112,7 +112,7 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
         id: issueId,
         companyId,
         projectId,
-        identifier: "PAP-1",
+        identifier: "ORC-1",
         title: "Make the reel",
         status: "done",
         priority: "medium",
@@ -120,7 +120,7 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
       {
         id: secondIssueId,
         companyId,
-        identifier: "PAP-2",
+        identifier: "ORC-2",
         title: "Write the plan",
         status: "done",
         priority: "medium",
@@ -729,16 +729,16 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
       href: group.href,
     }))).toEqual([
       {
-        issue: "PAP-2",
+        issue: "ORC-2",
         count: 1,
         mediaKinds: ["document"],
-        href: "/PAP/artifacts?groupBy=task&groupIssueId=77777777-7777-4777-8777-777777777777",
+        href: "/ORC/artifacts?groupBy=task&groupIssueId=77777777-7777-4777-8777-777777777777",
       },
       {
-        issue: "PAP-1",
+        issue: "ORC-1",
         count: 3,
         mediaKinds: ["video", "text"],
-        href: "/PAP/artifacts?groupBy=task&groupIssueId=66666666-6666-4666-8666-666666666666",
+        href: "/ORC/artifacts?groupBy=task&groupIssueId=66666666-6666-4666-8666-666666666666",
       },
     ]);
     expect(grouped.groups?.find((group) => group.issue.id === issueId)?.previewArtifacts.map((artifact) => artifact.title))
@@ -756,10 +756,10 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
       href: group.href,
     }))).toEqual([
       {
-        issue: "PAP-1",
+        issue: "ORC-1",
         count: 2,
         href:
-          "/PAP/artifacts?groupBy=task&groupIssueId=66666666-6666-4666-8666-666666666666&kind=video&projectId=55555555-5555-4555-8555-555555555555",
+          "/ORC/artifacts?groupBy=task&groupIssueId=66666666-6666-4666-8666-666666666666&kind=video&projectId=55555555-5555-4555-8555-555555555555",
       },
     ]);
 
@@ -769,7 +769,7 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
       limit: 10,
     });
     expect(search.groups?.map((group) => ({ issue: group.issue.identifier, count: group.count }))).toEqual([
-      { issue: "PAP-2", count: 1 },
+      { issue: "ORC-2", count: 1 },
     ]);
   });
 
@@ -780,7 +780,7 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
       groupBy: "task",
       limit: 1,
     });
-    expect(firstPage.groups?.map((group) => group.issue.identifier)).toEqual(["PAP-2"]);
+    expect(firstPage.groups?.map((group) => group.issue.identifier)).toEqual(["ORC-2"]);
     expect(firstPage.nextCursor).toEqual(expect.any(String));
 
     const secondPage = await companyArtifactsService(db, createStorageService()).list(companyId, {
@@ -788,7 +788,7 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
       limit: 10,
       cursor: firstPage.nextCursor ?? undefined,
     });
-    expect(secondPage.groups?.map((group) => group.issue.identifier)).toEqual(["PAP-1"]);
+    expect(secondPage.groups?.map((group) => group.issue.identifier)).toEqual(["ORC-1"]);
     expect(secondPage.nextCursor).toBeNull();
   });
 
@@ -802,7 +802,7 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
       id: grandchildIssueId,
       companyId,
       parentId: secondIssueId,
-      identifier: "PAP-3",
+      identifier: "ORC-3",
       title: "Grandchild render",
       status: "done",
       priority: "medium",
@@ -838,7 +838,7 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
       previewTitles: group.previewArtifacts.map((artifact) => artifact.title),
     }))).toEqual([
       {
-        issue: "PAP-1",
+        issue: "ORC-1",
         count: 5,
         previewTitles: ["grandchild.txt", "Review Notes", "direct-video.mp4"],
       },
@@ -857,7 +857,7 @@ describeEmbeddedPostgres("companyArtifactsService", () => {
     expect(selected.selectedGroup).toMatchObject({
       id: `task:${issueId}`,
       groupBy: "task",
-      issue: { identifier: "PAP-1" },
+      issue: { identifier: "ORC-1" },
       count: 3,
     });
     expect(selected.artifacts.map((artifact) => artifact.title)).toEqual(["direct-video.mp4", "Primary Cut"]);

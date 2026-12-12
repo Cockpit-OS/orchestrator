@@ -102,7 +102,7 @@ describe("heartbeat queue module boundary", () => {
   it("uses the same policy limits for dispatch and execution", () => {
     const database = guardedDatabase();
     const queue = createHeartbeatQueue(database.db, callbacks(database.db));
-    const agent = { adapterType: "paperclip_runner", adapterConfig: { provider: "openai_dot" }, runtimeConfig: { heartbeat: { maxConcurrentRuns: 20, maxDailyRuns: 3.8 } } } as unknown as typeof agents.$inferSelect;
+    const agent = { adapterType: "orchestrator_runner", adapterConfig: { provider: "openai_dot" }, runtimeConfig: { heartbeat: { maxConcurrentRuns: 20, maxDailyRuns: 3.8 } } } as unknown as typeof agents.$inferSelect;
     expect(queue.parseHeartbeatPolicy(agent)).toMatchObject({ maxConcurrentRuns: 1, maxDailyRuns: 3 });
     expect(queue.parseHeartbeatPolicy({ ...agent, adapterConfig: { provider: "codex" } })).toMatchObject({ maxConcurrentRuns: 20, maxDailyRuns: 3 });
     expect(database.access).not.toHaveBeenCalled();
@@ -132,7 +132,7 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
   ])("rejects direct taskless timer wakes for $provider before a run or request can be persisted", async adapterConfig => {
     const [company] = await db.insert(companies).values({ name: "Timer scope", issuePrefix: "TS" }).returning();
     const [agent] = await db.insert(agents).values({ companyId: company.id, name: "Ready for a task", status: "idle",
-      adapterType: "paperclip_runner", adapterConfig, runtimeConfig: { heartbeat: { enabled: true, intervalSec: 60 } } }).returning();
+      adapterType: "orchestrator_runner", adapterConfig, runtimeConfig: { heartbeat: { enabled: true, intervalSec: 60 } } }).returning();
     const deps = callbacks(db);
     deps.getAgent.mockResolvedValue(agent);
     const queue = createHeartbeatQueue(db, deps);
@@ -233,7 +233,7 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
 
   async function waitingCompactionFixture() {
     const f = await waitingConversationFixture();
-    const [agent] = await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex" } })
+    const [agent] = await db.update(agents).set({ adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" } })
       .where(eq(agents.id, f.agent.id)).returning();
     if (!agent) throw new Error("Missing compaction agent");
     f.deps.getAgent.mockResolvedValue(agent);
@@ -568,9 +568,9 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
     expect((await db.select().from(issues).where(eq(issues.id, f.issue.id)))[0].executionRunId).toBe(f.source.id);
   });
 
-  it.each((["process", "paperclip_runner"] as const).flatMap(adapterType => (["coalesced", "claimed-primary", "legacy-envelope", "delete-old", "delete-new", "stopped", "running", "system-primary", "foreign-primary", "same-named-agent", "mixed-author"] as const).map(scenario => ({ adapterType, scenario }))))("protects a queued comment batch across $adapterType/$scenario", async ({ adapterType, scenario }) => {
+  it.each((["process", "orchestrator_runner"] as const).flatMap(adapterType => (["coalesced", "claimed-primary", "legacy-envelope", "delete-old", "delete-new", "stopped", "running", "system-primary", "foreign-primary", "same-named-agent", "mixed-author"] as const).map(scenario => ({ adapterType, scenario }))))("protects a queued comment batch across $adapterType/$scenario", async ({ adapterType, scenario }) => {
     const f = await fixture("queued");
-    let admissionAgent: typeof agents.$inferSelect = { ...f.agent, adapterType, adapterConfig: adapterType === "paperclip_runner" ? { provider: "codex" } : {} };
+    let admissionAgent: typeof agents.$inferSelect = { ...f.agent, adapterType, adapterConfig: adapterType === "orchestrator_runner" ? { provider: "codex" } : {} };
     await db.update(agents).set({ adapterType, adapterConfig: admissionAgent.adapterConfig }).where(eq(agents.id, f.agent.id));
     if (scenario === "same-named-agent") [admissionAgent] = await db.insert(agents).values({ companyId: f.company.id,
       name: f.agent.name.toUpperCase(), role: "engineer", status: "idle", adapterType, adapterConfig: admissionAgent.adapterConfig,
@@ -1001,7 +1001,7 @@ describe.skipIf(!support.supported)("heartbeat queue database wiring", () => {
     const { run, agent, issue, wake } = await fixture("queued");
     await db.update(heartbeatRuns).set({ responsibleUserId: "queue-test-user" }).where(eq(heartbeatRuns.id, run.id));
     const deps = { ...callbacks(db), canStartNewExternalBotWork: vi.fn(async () => false) };
-    deps.getAgent.mockResolvedValue({ ...agent, adapterType: "paperclip_runner", adapterConfig: { provider: "grok_bot" } });
+    deps.getAgent.mockResolvedValue({ ...agent, adapterType: "orchestrator_runner", adapterConfig: { provider: "grok_bot" } });
     const queue = createHeartbeatQueue(db, deps);
     for (let attempt = 0; attempt < 3; attempt++) {
       if (path === "direct") expect(await queue.claimQueuedRun({ ...run, responsibleUserId: "queue-test-user" })).toBeNull();

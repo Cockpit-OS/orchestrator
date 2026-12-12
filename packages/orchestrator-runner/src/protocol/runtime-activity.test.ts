@@ -3,7 +3,7 @@ import { validatePrpEvent, type PrpEvent } from "./replay-contract.js";
 
 function event(version: 1 | 2 | 3, activityKey: string): PrpEvent {
   return {
-    schema: `paperclip.prp.event.v${version}`, schemaVersion: version,
+    schema: `orchestrator.prp.event.v${version}`, schemaVersion: version,
     sourceEventId: "activity-1", sourceSeq: 1, sourceInstanceId: "runner", sourceKind: "runner",
     runId: "run", normalizedSessionId: "session", eventType: "runtime.activity.recorded", priority: 1,
     emittedAt: "2099-01-01T00:00:00.000Z", payload: { namespace: "example.runtime", activityKey },

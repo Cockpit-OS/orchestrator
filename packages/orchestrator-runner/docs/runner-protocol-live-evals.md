@@ -87,7 +87,7 @@ Refreshes also recover retry-inclusive estimated and provider-list costs from th
 retained attempt records. They never add another model-cost measurement.
 
 This is the provider-backed, one-turn protocol qualification layer in
-`paperclipai/paperclip-evals/evals/orchestrator-runner`. It is intentionally
+`Cockpit-OS/orchestrator-evals/evals/orchestrator-runner`. It is intentionally
 separate from both the browser full-stack model E2E and the stress-derived
 workflow schedule in `runner-workflow-evals.md`.
 
@@ -543,7 +543,7 @@ from the default branch and provide:
 
 - `target_branch`: the Orchestrator branch to build and test;
 - `evals_sha`: an exact 40-character commit from
-  `paperclipai/paperclip-evals`;
+  `Cockpit-OS/orchestrator-evals`;
 - `rosters`: `all` for every enabled lane in the canonical
   `live-direct-full.json` campaign, or a comma-separated diagnostic subset.
   Disabled lanes remain available only through an explicit diagnostic

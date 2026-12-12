@@ -1115,7 +1115,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   });
   const structuredWakeJson = orchestratorWakeCommentsArePromptOwned(ctx.context)
     ? null
-    : stringifyOrchestratorWakePayload(ctx.context.paperclipWake, {
+    : stringifyOrchestratorWakePayload(ctx.context.orchestratorWake, {
         omitIssueDescription: Boolean(taskContextNote),
       });
   const wakeText = buildWakeText(

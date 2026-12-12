@@ -18,7 +18,7 @@ export async function readNativeControllerRecoveryInventory(db: Db, input: { aft
       pending: boolean;
     }>(sql`with selected as (
       select id, company_id, agent_id, last_run_id from agent_task_sessions
-      where adapter_type = 'paperclip_runner' ${input.afterId ? sql`and id > ${input.afterId}::uuid` : sql``}
+      where adapter_type = 'orchestrator_runner' ${input.afterId ? sql`and id > ${input.afterId}::uuid` : sql``}
       order by id limit ${limit + 1}
     ) select s.id, s.company_id as "companyId", r.id as "runId", r.native_issue_id as "issueId",
       r.native_session_id as "sessionId", r.runner_instance_id as "runnerId",

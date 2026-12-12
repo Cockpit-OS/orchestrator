@@ -3,7 +3,7 @@
 ## Current qualification and repair checkpoint — 2026-10-13
 
 Canonical branch: `codex/codex-runner-default`. Delivery:
-[#15683](https://github.com/paperclipai/paperclip/pull/15683).
+#15683.
 The published baseline `ea6c8eb5e16d61111968f633a66748b397b64a3e` has
 53 successful hosted checks, two conditional Storybook skips, required verify
 and E2E passes, fresh 5/5 review and 30 resolved threads. Its
@@ -133,7 +133,7 @@ turn its failed oracle green. All paid work remains bounded by the new $100
 allowance, 180-second runs and single-provider concurrency, with prior holds kept.
 
 Canonical branch: `codex/codex-runner-default`. Delivery PR:
-[#15683](https://github.com/paperclipai/paperclip/pull/15683).
+#15683.
 The runtime/install prerequisite #16028 and release repair #16149 are merged.
 The finish line remains ordinary native Codex onboarding, checked task/follow-up,
 saved-agent preservation, exact-candidate installation and required checks, then
@@ -303,7 +303,7 @@ checkpoints are retained history, not the current merge state.
 
 ## Production preparation checkpoint — 2026-10-13
 
-The runtime prerequisite [#16028](https://github.com/paperclipai/paperclip/pull/16028)
+The runtime prerequisite #16028
 is ready for review at `271d434c170e74bdedde65d0b13059a55419c943`.
 [CI attempt 2](https://github.com/Cockpit-OS/orchestrator/actions/runs/38346601686)
 passes 54 checks with four conditional skips; fresh Greptile is 5/5 and all four
@@ -323,7 +323,7 @@ GitHub's normal ready-PR gate still requires a code-owner review. On 2026-10-13,
 normal protected squash auto-merge was enabled for exact `271d434c`; approval
 remains pending and no slice was merged. The user authorizes normal protected sequential merges,
 not admin bypasses, production deployment or provisioning-default promotion.
-[Codex #15683](https://github.com/paperclipai/paperclip/pull/15683) remains clean
+Codex #15683 remains clean
 at `1a0ca66242121e39d88455aa2b52a07acc4a07d9`, based on the historical `5a9ce11`.
 The parent has advanced and GitHub reports conflicts. Reconcile with the actual
 merged parent before publishing prepared fixes or claiming final checks. The
@@ -618,7 +618,7 @@ deployed, and the stack is not production-ready.
 
 Runtime prerequisite behavior is `ce23716503a2c9158b5a7ab74ab61571ff4ee7a3`
 on `codex/runner-native-platform-prerequisites`, in
-[#16028](https://github.com/paperclipai/paperclip/pull/16028). Final qualification
+#16028. Final qualification
 reproduced close returning before credential preparation drained, followed by
 registration and launch. Both direct close and real driver cancellation failed
 on literal `5a9ce11`. The initial shared repair from Claude commit `463ebb` is
@@ -644,7 +644,7 @@ records source-only scope, bringing the prerequisite review to 63 files after th
 catalog review below.
 
 Codex remains `1a0ca66242121e39d88455aa2b52a07acc4a07d9` in
-[#15683](https://github.com/paperclipai/paperclip/pull/15683), based on the previous
+#15683, based on the previous
 prerequisite. The Claude owner retains its branches, cached guided-setup fix,
 verification and separate $50 allowance. Coordinate reconciliation of the common
 repair before rewriting those branches; don't duplicate it in a leaf slice.
@@ -739,7 +739,7 @@ deployment has occurred. Managed onboarding/task/follow-up remain pending.
 
 ## Codex configuration review closure checkpoint
 
-Runtime prerequisite [#16028](https://github.com/paperclipai/paperclip/pull/16028)
+Runtime prerequisite #16028
 advances to `d16eccf109b524778ceb896f79ccb3881bc61a9b`, with 57 files. Its small
 shared builder correction preserves saved or selected Codex reasoning effort
 without adding Codex settings to other providers. All 52 existing builder tests
@@ -747,7 +747,7 @@ pass in the actual prerequisite checkout. The earlier `cae179` fresh 5/5 review
 is retained historical evidence; this new source requires fresh checks/review.
 
 Codex behavior source is `b63b779fe141ffe8db6d200580335de84ee78651`, on
-`codex/codex-runner-default`; [#15683](https://github.com/paperclipai/paperclip/pull/15683)
+`codex/codex-runner-default`; #15683
 retains 99 changed files. Review reproduced eight selection failures and six
 import/builder failures before correction. All six actual ACP aliases now follow
 Legacy precedence before native compatibility checks. Unsupported settings name
@@ -852,8 +852,8 @@ or production deployment has occurred at this checkpoint.
 ## Final review checkpoint: shared fixes and sandbox qualification
 
 The user authorizes normal sequential merges after the applicable gates pass.
-Runtime prerequisite [#16028](https://github.com/paperclipai/paperclip/pull/16028)
-and Codex defaults [#15683](https://github.com/paperclipai/paperclip/pull/15683)
+Runtime prerequisite #16028
+and Codex defaults #15683
 remain draft. Their pre-fix sources are `00ac509b0a` and `8de43be4cd`.
 The shared SSH argv and verified cold-resume corrections are already composed.
 Six argv controls, fourteen recovery controls, and actual SSH subprocess checks
@@ -922,7 +922,7 @@ runtime, installed-package and hosted-build changes onto
 `7d9b93aee2b79b2f035c5838741ce0b94168ec83`. This prerequisite contains 39 source
 files and this record. Creation policy and experimental gates remain identical
 to that master. README activation text and eight existing default-selection
-controls stay in the dependent [Codex PR #15683](https://github.com/paperclipai/paperclip/pull/15683),
+controls stay in the dependent Codex PR #15683,
 whose expected review is 98 files. Preserve all work and both branches.
 
 The isolated extraction passes 276 existing focused controls. Runner no-emit
@@ -943,14 +943,14 @@ Cargo caches and overlapping JavaScript/native preparation use existing hosted
 workflows. No local Docker/Rust builds or bundled Codex payloads are introduced.
 
 Merge order is runtime prerequisite, Codex defaults, then the existing Claude
-[protocol #15994](https://github.com/paperclipai/paperclip/pull/15994),
-[default #15993](https://github.com/paperclipai/paperclip/pull/15993), and
-[platform #15997](https://github.com/paperclipai/paperclip/pull/15997) PRs.
+protocol #15994,
+default #15993, and
+platform #15997 PRs.
 The authorized Claude chat owns its verification and fixes; this task coordinates
 normal squash merges after applicable gates. The older Grok Cloud PR is an
 independent lane, with its own missing snapshot-cleanup access and live proof.
 
-The extracted [runtime prerequisite #16028](https://github.com/paperclipai/paperclip/pull/16028)
+The extracted runtime prerequisite #16028
 is open at `ddcd746eb6a01f2bbe9b4adeec238ba35bde5adb`. The default branch is
 composed on it with all 134 owned implementation/test files identical to
 `bb7591dfd0`; this record retains every historical checkpoint.
@@ -1161,7 +1161,7 @@ fails loopback `RTM_NEWADDR` with `Operation not permitted`. No successful
 native session or after-start continuity is claimed. Docker/host installation
 identity passed. Exact upstream Codex 0.160 source places namespace creation
 before its own seccomp filter and always restricts networking for filesystem
-helpers. A Orchestrator network-mode change would not solve this. Prepare one
+helpers. An Orchestrator network-mode change would not solve this. Prepare one
 temporary same-policy direct Codex control plus read-only host namespace facts
 to distinguish host enforcement from native mediation. Do not alter kernel,
 Docker, or product permission policy. Receipts:
@@ -1357,7 +1357,7 @@ acceptance is required on this Apple Silicon Mac. Intel builds must be attempted
 an attended Intel provider journey is not required. Reuse the healthy test drive
 and the existing Product E2E helpers rather than create another test system.
 
-Keep the current PR and branch: [#15683](https://github.com/paperclipai/paperclip/pull/15683),
+Keep the current PR and branch: #15683,
 `codex/codex-runner-default`. The Mac qualification source is
 `d522822a5daeb72d124360b576b82a8bb52b43f4`; its
 [ordinary CI](https://github.com/Cockpit-OS/orchestrator/actions/runs/38259205327)
@@ -1424,7 +1424,7 @@ and an independently checked useful file plus revision.
 The real [Apple Silicon task and follow-up](http://127.0.0.1:3125/COD/issues/COD-2)
 passed at runtime source `f4abdc2cfcd779d5ad9b9c0ea8b63114c1a18a9b`.
 The ordinary picker submitted `codex_local` without a runner override and saved
-`paperclip_runner` / `codex`. Saved subscription reuse and native setup passed.
+`orchestrator_runner` / `codex`. Saved subscription reuse and native setup passed.
 Both task runs succeeded with driver `codex_app_server`, observed model
 `gpt-5.6-sol`, and the same provider session. Independent attachment downloads
 verified exact 61-byte and 102-byte Markdown files, including preservation of
@@ -1528,7 +1528,7 @@ that an earlier workflow ran on a later development/UI commit.
 Managed staging execution/access renewal, code-owner approval and actual
 post-merge Cloud composition remain unverified. Prior staging preflight evidence
 is retained at [37962635959](https://github.com/Cockpit-OS/orchestrator/actions/runs/37962635959)
-and [37965658123](https://github.com/paperclipai/paperclip-cloud/actions/runs/37965658123).
+and 37965658123.
 
 ## Outcome and ownership
 
@@ -1539,7 +1539,7 @@ Merging and deployment require separate authorization.
 
 The original implementation is preserved on `codex/default-agent-runner` at
 `171d841295808ca185a258aaeb10b3dee68bb2b9`. Its public review is
-[PR #15422](https://github.com/paperclipai/paperclip/pull/15422).
+PR #15422.
 The user approved splitting that work into four useful steps:
 
 1. Packaged runtime reliability and Codex prerequisites, without changing defaults.
@@ -1549,12 +1549,12 @@ The user approved splitting that work into four useful steps:
 
 ## Completed prerequisite
 
-[PR #15555](https://github.com/paperclipai/paperclip/pull/15555) merged at
+PR #15555 merged at
 `6f9d0a56ba3c2f0059a723b7de434320eed7eb22`. Its final candidate `dde37d7`
 passed 47 ordinary CI jobs and fresh 5/5 automated review. The actual clean Linux
 npm consumer checked all 17 tarballs for absent Codex native payloads and official
 npm host dependencies. Actual Codex 0.156.1 startup passed on macOS ARM64.
-[Bot lockfile refresh #15673](https://github.com/paperclipai/paperclip/pull/15673)
+Bot lockfile refresh #15673
 is merged. These checks did not qualify onboarding or cloud rollout.
 
 Removed prerequisite work remains on `codex/runner-packaging-full-snapshot` at
@@ -1565,7 +1565,7 @@ Docker materialization, Git installer, or extra login isolation wholesale.
 
 Authorized 2026-10-09. Canonical branch: `codex/codex-runner-default`.
 Integration base: master `2dd9811e8be1dab59cccd86cdb25e8953b02fe07`.
-Canonical PR: [draft #15683](https://github.com/paperclipai/paperclip/pull/15683).
+Canonical PR: draft #15683.
 Last pushed candidate: `ad5d8826ad18f72d672fcafbdd9fec24ef8c9fef`.
 It integrates the current agent lifecycle boundary. The next narrow follow-up
 restores the native Codex sign-in action and settles an existing chat test's
@@ -1721,7 +1721,7 @@ npm. The merge and generated-lock CI stamps are recorded separately from source.
 
 The existing Linux Product E2E campaign [37950165589](https://github.com/Cockpit-OS/orchestrator/actions/runs/37950165589)
 passed its only selected case on attempt one, without a retry. The ordinary
-onboarding picker saved `paperclip_runner` / `codex`. All 13 assertions passed,
+onboarding picker saved `orchestrator_runner` / `codex`. All 13 assertions passed,
 including an independently checked nonce-bearing document and follow-up with
 recorded native execution and the same workspace. Four runs succeeded with
 observed model `gpt-5.6-sol`; cleanup passed. Target source is exactly `38199ea8`.
@@ -1790,7 +1790,7 @@ deployment remain outside authorization.
 
 ### 2026-10-09 Current-master lifecycle integration
 
-Master merged [#15631](https://github.com/paperclipai/paperclip/pull/15631) during
+Master merged #15631 during
 qualification. GitHub blocked the new candidate on nine real merge conflicts.
 The integration preserves master's agent lifecycle ownership. Common runner
 resolution now runs in `prepareAgentHire`; approval activation retains the frozen
@@ -1853,7 +1853,7 @@ The ordinary first-task interaction is open; task, artifact and follow-up are
 not yet proven. No task provider call was made during these corrections.
 
 The dedicated staging tenant's old release remains unchanged. Read-only
-immutable preparation [37959487896](https://github.com/paperclipai/paperclip-cloud/actions/runs/37959487896)
+immutable preparation 37959487896
 matched the intended QA target and reported a matching DB package/migrations
 artifact gap. Rollout and serving verification were skipped. Build the frozen
 candidate's isolated preview image and packages through the existing trusted
@@ -1921,7 +1921,7 @@ The human approved a separate $25 ceiling: $15 for one owned QA stack/sandbox in
 
 Ordinary authenticated staging signup created `stack-pool-7998e841ace7` at https://runner-canary-d67-qa-oct-13.staging.orchestrator.app. It reached fresh first-agent onboarding with zero agents or provider turns. Its user-managed pin is verified. Initial distribution `cloud-38355190192-1` is old source and has observed schema drift; it is baseline only. Exact d67 signed standard image, source gate and signed migrator have passed. Matching private composition is building through the existing canonical workflow, without a duplicate dispatch.
 
-The public d67 release38389963483 ended successfully but skipped native production, publication and canary onboarding. Registry canary.5 provenance binds it to old4a641d, so local acceptance remains blocked. The focused repair [PR #16149](https://github.com/paperclipai/paperclip/pull/16149), exact `ab99d3f7604cb2ac8d8a45c81276797af834e325`, adds explicit cancellation/source-result guards to the existing producer and canary smoke. Its existing contract cases reproduce two missing guards before treatment. All70 release controls and20 source-verification neighbors pass after treatment; independent source review is clear. All required hosted gates passed with fresh5/5 and actual code-owner approval. PR #16149 merged at `60bc0d5fee9a6e48db08fc016521fee3d9f57d67`; its new master-push release38395574681 is running. Concurrent master changes include Storybook indexing and verification-skill docs; npm and staging source identities remain separate. Source predicate tests support the diagnosis but do not establish actual GitHub scheduling or publication.
+The public d67 release38389963483 ended successfully but skipped native production, publication and canary onboarding. Registry canary.5 provenance binds it to old4a641d, so local acceptance remains blocked. The focused repair PR #16149, exact `ab99d3f7604cb2ac8d8a45c81276797af834e325`, adds explicit cancellation/source-result guards to the existing producer and canary smoke. Its existing contract cases reproduce two missing guards before treatment. All70 release controls and20 source-verification neighbors pass after treatment; independent source review is clear. All required hosted gates passed with fresh5/5 and actual code-owner approval. PR #16149 merged at `60bc0d5fee9a6e48db08fc016521fee3d9f57d67`; its new master-push release38395574681 is running. Concurrent master changes include Storybook indexing and verification-skill docs; npm and staging source identities remain separate. Source predicate tests support the diagnosis but do not establish actual GitHub scheduling or publication.
 
 The native-runner QA override is applied and converged through one-target feature campaign1791869766576, with zero failed targets. Literal d67 private distribution `cloud:38392212140:1` is qualified. Supported one-target deployment request `f7cb6751-91f8-49a4-9ab8-6092ecb27e7c` passed exact-source/private-artifact preflight38395788220; deployment38395855695 succeeded with authenticated serving verification and `set_default=false`. The pin and current private distribution remain verified.
 
@@ -2033,7 +2033,7 @@ Before merge, actual master advances to875943ac83e730fd4cfbe1e1860b3f4d7bf0ac78 
 
 The resolved composition passes226 cases across the five existing runtime/display/mounted/selection/heartbeat suites. Direct server and UI no-emit checks pass after JavaScript-only Runner SDK declaration preparation and isolated installation of the exact declared Speko0.0.13 dependency with lifecycle scripts disabled. Initial missing-dependency/stale-declaration diagnostics remain setup limitations; no production workaround or dependency/lockfile change is made. All three existing token checks and staged diff checks pass. Fresh hosted full checks/review and remote native/package qualification remain required.
 
-Current inspectable QA results remain on local3136/3137 with preserved data. The normal board context publishes the sanitized qualification checklist as an attachment-backed primary work product on NPM-3; Done/unassigned status remains and no agent is woken. Canonical PR: https://github.com/paperclipai/paperclip/pull/15683; branch codex/codex-runner-default. Test login/owned target, refreshed reconciled-head gates/artifacts and real Test onboarding/task/file/manual follow-up remain the next action. No timer, merge, production deployment or provisioning-default promotion is performed in this checkpoint.
+Current inspectable QA results remain on local3136/3137 with preserved data. The normal board context publishes the sanitized qualification checklist as an attachment-backed primary work product on NPM-3; Done/unassigned status remains and no agent is woken. Canonical PR: upstream #15683; branch codex/codex-runner-default. Test login/owned target, refreshed reconciled-head gates/artifacts and real Test onboarding/task/file/manual follow-up remain the next action. No timer, merge, production deployment or provisioning-default promotion is performed in this checkpoint.
 
 #### 2026-10-14 current Test deployment and native cleanup failure
 

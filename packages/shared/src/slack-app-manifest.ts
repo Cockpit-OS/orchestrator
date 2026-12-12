@@ -25,7 +25,7 @@ export function buildSlackAppManifest(input: {
     display_information: { name: input.app.appName, description: `Talk to ${input.agentName} and manage work in Orchestrator.`.slice(0, 140) },
     features: {
       app_home: { home_tab_enabled: false, messages_tab_enabled: true, messages_tab_read_only_enabled: false },
-      agent_view: { agent_description: "Work with a Orchestrator agent in a task-backed conversation." },
+      agent_view: { agent_description: "Work with an Orchestrator agent in a task-backed conversation." },
       bot_user: { display_name: input.app.botName },
       slash_commands: [{ command: input.app.command, description: `Start or manage work with ${input.agentName}`,
         usage_hint: "status | new | close | <task>", should_escape: false, url: input.webhookUrl }],

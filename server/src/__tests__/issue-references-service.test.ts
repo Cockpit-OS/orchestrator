@@ -96,11 +96,11 @@ describeEmbeddedPostgres("issueReferenceService", () => {
       {
         id: sourceIssueId,
         companyId,
-        title: "Coordinate PAP-2",
-        description: "Review /issues/pap-3 and ignore PAP-1 self references.",
+        title: "Coordinate ORC-2",
+        description: "Review /issues/orc-3 and ignore ORC-1 self references.",
         status: "todo",
         priority: "medium",
-        identifier: "PAP-1",
+        identifier: "ORC-1",
       },
       {
         id: targetTwoId,
@@ -108,7 +108,7 @@ describeEmbeddedPostgres("issueReferenceService", () => {
         title: "Target two",
         status: "todo",
         priority: "medium",
-        identifier: "PAP-2",
+        identifier: "ORC-2",
       },
       {
         id: targetThreeId,
@@ -116,16 +116,16 @@ describeEmbeddedPostgres("issueReferenceService", () => {
         title: "Target three",
         status: "todo",
         priority: "medium",
-        identifier: "PAP-3",
+        identifier: "ORC-3",
       },
       {
         id: inboundIssueId,
         companyId,
         title: "Inbound reference",
-        description: "This one depends on PAP-1.",
+        description: "This one depends on ORC-1.",
         status: "in_progress",
         priority: "high",
-        identifier: "PAP-4",
+        identifier: "ORC-4",
       },
     ]);
 
@@ -136,7 +136,7 @@ describeEmbeddedPostgres("issueReferenceService", () => {
       id: commentId,
       companyId,
       issueId: sourceIssueId,
-      body: "Follow up in https://orchestrator.test/issues/pap-2 after the document lands.",
+      body: "Follow up in https://orchestrator.test/issues/orc-2 after the document lands.",
     });
     await refs.syncComment(commentId);
 
@@ -145,7 +145,7 @@ describeEmbeddedPostgres("issueReferenceService", () => {
       companyId,
       title: "Plan",
       format: "markdown",
-      latestBody: "Spec note: /PAP/issues/PAP-3",
+      latestBody: "Spec note: /ORC/issues/ORC-3",
       latestRevisionNumber: 1,
     });
     await db.insert(issueDocuments).values({
@@ -159,20 +159,20 @@ describeEmbeddedPostgres("issueReferenceService", () => {
 
     const summary = await refs.listIssueReferenceSummary(sourceIssueId);
 
-    expect(summary.outbound.map((item) => item.issue.identifier)).toEqual(["PAP-2", "PAP-3"]);
+    expect(summary.outbound.map((item) => item.issue.identifier)).toEqual(["ORC-2", "ORC-3"]);
     expect(summary.outbound[0]?.mentionCount).toBe(2);
     expect(summary.outbound[0]?.sources.map((source) => source.label)).toEqual(["title", "comment"]);
     expect(summary.outbound[1]?.mentionCount).toBe(2);
     expect(summary.outbound[1]?.sources.map((source) => source.label)).toEqual(["description", "plan"]);
-    expect(summary.inbound.map((item) => item.issue.identifier)).toEqual(["PAP-4"]);
+    expect(summary.inbound.map((item) => item.issue.identifier)).toEqual(["ORC-4"]);
 
     await refs.deleteDocumentSource(documentId);
 
     const withoutDocument = await refs.listIssueReferenceSummary(sourceIssueId);
-    const pap3 = withoutDocument.outbound.find((item) => item.issue.identifier === "PAP-3");
+    const orc3 = withoutDocument.outbound.find((item) => item.issue.identifier === "ORC-3");
 
-    expect(pap3?.mentionCount).toBe(1);
-    expect(pap3?.sources.map((source) => source.label)).toEqual(["description"]);
+    expect(orc3?.mentionCount).toBe(1);
+    expect(orc3?.sources.map((source) => source.label)).toEqual(["description"]);
   });
 
   it("serializes concurrent syncs for a description with repeated references", async () => {
@@ -240,7 +240,7 @@ describeEmbeddedPostgres("issueReferenceService", () => {
         title: "Legacy issue",
         status: "todo",
         priority: "medium",
-        identifier: "PAP-10",
+        identifier: "ORC-10",
       },
       {
         id: targetIssueId,
@@ -248,7 +248,7 @@ describeEmbeddedPostgres("issueReferenceService", () => {
         title: "Referenced legacy issue",
         status: "todo",
         priority: "medium",
-        identifier: "PAP-20",
+        identifier: "ORC-20",
       },
     ]);
 
@@ -256,7 +256,7 @@ describeEmbeddedPostgres("issueReferenceService", () => {
       id: commentId,
       companyId,
       issueId: sourceIssueId,
-      body: "Legacy comment points at PAP-20.",
+      body: "Legacy comment points at ORC-20.",
     });
 
     await db.insert(documents).values({
@@ -264,7 +264,7 @@ describeEmbeddedPostgres("issueReferenceService", () => {
       companyId,
       title: "Legacy plan",
       format: "markdown",
-      latestBody: "Legacy plan also links /issues/PAP-20.",
+      latestBody: "Legacy plan also links /issues/ORC-20.",
       latestRevisionNumber: 1,
     });
     await db.insert(issueDocuments).values({
@@ -280,7 +280,7 @@ describeEmbeddedPostgres("issueReferenceService", () => {
     const summary = await refs.listIssueReferenceSummary(sourceIssueId);
 
     expect(summary.outbound).toHaveLength(1);
-    expect(summary.outbound[0]?.issue.identifier).toBe("PAP-20");
+    expect(summary.outbound[0]?.issue.identifier).toBe("ORC-20");
     expect(summary.outbound[0]?.mentionCount).toBe(2);
     expect(summary.outbound[0]?.sources.map((source) => source.label)).toEqual(["plan", "comment"]);
   });

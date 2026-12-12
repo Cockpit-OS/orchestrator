@@ -315,7 +315,7 @@ describe.skipIf(!endpoint || !databaseUrl)("run evidence migration (Postgres and
         normalizedSessionId = randomUUID();
       runs.push(runId);
       const events: PrpEvent[] = [1, 2].map((sourceSeq) => ({
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         schemaVersion: 1,
         runId,
         sourceInstanceId,
@@ -392,7 +392,7 @@ describe.skipIf(!endpoint || !databaseUrl)("run evidence migration (Postgres and
       const runId = randomUUID(),
         sourceInstanceId = randomUUID();
       const event: PrpEvent = {
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         schemaVersion: 1,
         runId,
         sourceInstanceId,

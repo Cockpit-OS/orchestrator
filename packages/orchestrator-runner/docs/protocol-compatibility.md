@@ -129,7 +129,7 @@ not yet emitted them.
 
 ## Provider-neutral structured input
 
-Harness-initiated forms cross PRP as `paperclip.runtime_request.v2` with
+Harness-initiated forms cross PRP as `orchestrator.runtime_request.v2` with
 `requestKind: "runtime"`, `type: "input"`, and an embedded
 `orchestrator.question_set.v1`. A submission is always
 `{ "action": "submit", "response": orchestrator.question_response.v1 }`.
@@ -237,8 +237,8 @@ two surfaces.
 
 ## Local envelope rules
 
-- Mock-core commands use `paperclip.prp.command.v1` over stdin JSONL.
-- Runner output uses `paperclip.runner.stream.v1` over stdout JSONL.
+- Mock-core commands use `orchestrator.prp.command.v1` over stdin JSONL.
+- Runner output uses `orchestrator.runner.stream.v1` over stdout JSONL.
 - Fake-harness commands use `orchestrator.fake_harness.command.v1`.
 - Fake-harness output uses `orchestrator.fake_harness.message.v1`.
 - An equivalent repeated `commandId` returns a duplicate receipt and has no

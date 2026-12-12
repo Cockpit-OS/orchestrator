@@ -231,7 +231,7 @@ export async function buildProtocolEvalCatalog({
     );
   }
   return {
-    schema: "paperclip.runner-protocol-eval.catalog/v1",
+    schema: "orchestrator.runner-protocol-eval.catalog/v1",
     campaignId,
     source,
     selection: { kind: requested === null ? "maintained_full" : "subset", rosters: rosterSelection, grokAuthenticationMode },
@@ -402,7 +402,7 @@ export async function aggregateProtocolEvalCampaign({
 }) {
   const controllerArchive = () => import(controllerArchiveCli ? pathToFileURL(resolve(controllerArchiveCli)).href : "./controlled-evals/archive.mjs");
   const catalog = await loadObject(catalogPath);
-  if (catalog.schema !== "paperclip.runner-protocol-eval.catalog/v1") {
+  if (!["orchestrator.runner-protocol-eval.catalog/v1"].includes(catalog.schema)) {
     throw new Error("Unsupported protocol eval catalog");
   }
   await rm(runsOut, { recursive: true, force: true });
@@ -562,7 +562,7 @@ export async function aggregateProtocolEvalCampaign({
   }
   const generatedAt = new Date().toISOString();
   const campaign = {
-    schema: "paperclip.runner-protocol-eval.campaign/v1",
+    schema: "orchestrator.runner-protocol-eval.campaign/v1",
     campaignId: catalog.campaignId,
     generatedAt,
     selection: catalog.selection,
@@ -805,7 +805,7 @@ async function main() {
           ref: process.env.ORCHESTRATOR_PROTOCOL_EVAL_SOURCE_REF,
         },
         evals: {
-          repository: "paperclipai/paperclip-evals",
+          repository: "Cockpit-OS/orchestrator-evals",
           sha: process.env.ORCHESTRATOR_PROTOCOL_EVALS_SHA,
         },
         workflowRunUrl: process.env.ORCHESTRATOR_PROTOCOL_EVAL_WORKFLOW_URL,

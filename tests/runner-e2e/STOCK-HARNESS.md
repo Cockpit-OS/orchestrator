@@ -147,7 +147,7 @@ coverage.
 ## GitHub qualification and matched comparison
 
 The instruction reductions and coverage are under review in
-[PR #14948](https://github.com/paperclipai/paperclip/pull/14948).
+PR #14948.
 The first diagnostic native Codex skill cell
 [passed on GitHub](https://github.com/Cockpit-OS/orchestrator/actions/runs/37034213743)
 at `a63437069de58d22ee5adbcb6a6202c007dcf037`. All seven independent skill/task

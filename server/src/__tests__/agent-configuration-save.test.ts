@@ -44,14 +44,14 @@ describePostgres("agent configuration save latency", () => {
     const companyId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Configuration save", issuePrefix: `CS${++fixtureNumber}` });
     await db.insert(companyMemberships).values({ companyId, principalId: userId, principalType: "user", status: "active", membershipRole: "member" });
-    [agent] = await db.insert(agents).values({ companyId, name: "Configuration agent", adapterType: "paperclip_runner",
+    [agent] = await db.insert(agents).values({ companyId, name: "Configuration agent", adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex", model: "gpt-5.6-sol" } }).returning();
     account = await aiConnectionService(db).save(companyId, userId, {
       provider: "openai", method: "api_key", ownership: "personal", name: "Saved account", apiKey: "fixture-save-key", agentIds: [agent.id], allAgents: false,
     }, "fixture-save-key");
     await aiConnectionService(db).setDefault(companyId, userId, account.grantId);
     allocate.mockReset().mockRejectedValue(new Error("A save must not allocate a remote computer"));
-    probe.mockReset().mockResolvedValue({ adapterType: "paperclip_runner", status: "pass", testedAt: new Date().toISOString(),
+    probe.mockReset().mockResolvedValue({ adapterType: "orchestrator_runner", status: "pass", testedAt: new Date().toISOString(),
       checks: [{ code: "codex_hello_probe_passed", level: "info", message: "Fixture probe passed" }] });
     release.mockClear();
     vi.spyOn(environmentTests, "agentEnvironmentTestService").mockImplementation((database, manager) => ({
@@ -157,7 +157,7 @@ describePostgres("agent configuration save latency", () => {
     const [connection] = await db.select().from(toolConnections).where(eq(toolConnections.id, account.connectionId));
     await db.update(toolConnections).set({ healthStatus: "unknown", config: { ...connection.config, aiLegacyAdoption: true } }).where(eq(toolConnections.id, account.connectionId));
     allocate.mockResolvedValue({ executionTarget: null, environmentName: "Fixture computer", fallbackChecks: [], release });
-    probe.mockResolvedValueOnce({ adapterType: "paperclip_runner", status: "fail", testedAt: new Date().toISOString(),
+    probe.mockResolvedValueOnce({ adapterType: "orchestrator_runner", status: "fail", testedAt: new Date().toISOString(),
       checks: [{ code: "codex_hello_probe_auth_required", level: "error", message: "Fixture login rejected" }] });
     const failed = await request(app).patch(`/api/agents/${agent.id}`).send({ runtimeConfig: { aiConnection: binding } });
     expect(failed.status, JSON.stringify(failed.body)).toBe(422);

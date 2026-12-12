@@ -110,7 +110,7 @@ describe.skipIf(!support.supported)("covered historical prepared-source preserva
     const issue = descendant ? (await db.insert(issues).values({ companyId: f.companyId, projectId: f.projectId,
       parentId: f.aliases[0].issue.id, title: "Descendant prepared recovery", executionWorkspaceId: f.workspaceId }).returning())[0]
       : f.aliases[0].issue;
-    const [agent] = await db.insert(agents).values({ companyId: f.companyId, name: "Terminal native worker", adapterType: "paperclip_runner" }).returning();
+    const [agent] = await db.insert(agents).values({ companyId: f.companyId, name: "Terminal native worker", adapterType: "orchestrator_runner" }).returning();
     const reference = { schema: "orchestrator.native-workspace-sync/v3", state: "prepared", workspaceId: f.workspaceId,
       leaseId: randomUUID(), providerLeaseId: randomUUID(), remoteCwd: "/workspaces/retained",
       descriptorSha256: "12".repeat(32), baselineSha256: "34".repeat(32), resourceDisposition: "destroy" };
@@ -186,7 +186,7 @@ describe.skipIf(!support.supported)("covered historical prepared-source preserva
       status: "released", releasedAt: new Date("2026-01-01T00:00:00Z"), leasePolicy: "retain_on_failure",
       metadata: { remoteCwd: "/workspaces/additional-retained" } }).returning() : [];
     if (additionalLease) await db.update(heartbeatRuns).set({ resultJson: { retained: "original failed export",
-      workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1",
+      workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1",
         leaseIds: [f.lease.id, additionalLease.id] } } }).where(eq(heartbeatRuns.id, f.run.id));
     await adoptHistoricalWorkspaceRecoveries(db);
     const [warning] = await db.select().from(issueRecoveryActions).where(eq(issueRecoveryActions.id, f.warning.id));

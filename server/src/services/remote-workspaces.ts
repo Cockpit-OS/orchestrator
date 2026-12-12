@@ -82,12 +82,12 @@ export function shouldUseRemoteWorkspaces(input: {
   adapterType: string; environmentDriver: string | null; experimentalEnabled: boolean; existingWorkspace?: { metadata?: Record<string, unknown> | null } | null;
 }) {
   const enrolled = readRemoteWorkspaceAuthority(input.existingWorkspace?.metadata) !== null;
-  if (enrolled && (input.adapterType !== "paperclip_runner" || input.environmentDriver !== "sandbox")) {
+  if (enrolled && (input.adapterType !== "orchestrator_runner" || input.environmentDriver !== "sandbox")) {
     throw conflict("This workspace requires its native sandbox execution environment.", { code: "remote_workspace_execution_required" });
   }
   if (enrolled) return true;
   // Existing host authority changes only through the explicit import workflow.
-  if (input.existingWorkspace || !input.experimentalEnabled || input.adapterType !== "paperclip_runner"
+  if (input.existingWorkspace || !input.experimentalEnabled || input.adapterType !== "orchestrator_runner"
     || input.environmentDriver !== "sandbox") return false;
   return configuredRemoteWorkspacePersistence() !== null;
 }
@@ -98,7 +98,7 @@ export function assertEphemeralWorkspaceExecution(input: {
 }) {
   if (process.env.ORCHESTRATOR_EPHEMERAL_SERVER !== "true" || input.externalConversation) return;
   // Runtime selection has not promoted a fresh run yet. Validate storage here;
-  if (input.adapterType !== "paperclip_runner"
+  if (input.adapterType !== "orchestrator_runner"
     || (!input.pluginTaskWorkspace && !input.remoteAuthority)) {
     throw unprocessable("Volume-free servers require native Orchestrator Runner execution with remote workspace storage.",
       { code: "ephemeral_execution_configuration_required" });

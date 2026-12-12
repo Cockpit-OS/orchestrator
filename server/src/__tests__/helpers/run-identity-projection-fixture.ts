@@ -9,7 +9,7 @@ export async function seedIdentityProjection(db: Db) {
   await db.insert(issues).values({ id: issueId, companyId, title: "Identity task", assigneeAgentId: agentId,
     conversationAgentId: agentId, conversationUserId: "operator", conversationState: "active", conversationSessionGeneration: 3, workMode: "standard" });
   const payloads = { contextSnapshot: { issueId, conversationSessionGeneration: 3, orchestratorSkillTest: false,
-    projectId: randomUUID(), routineId: randomUUID(), paperclipIssue: { id: issueId, projectId: randomUUID(),
+    projectId: randomUUID(), routineId: randomUUID(), orchestratorIssue: { id: issueId, projectId: randomUUID(),
       responsibleUserId: "nested-user", document: randomBytes(8_192).toString("base64") },
     savedInput: randomBytes(96 * 1_024).toString("base64") },
     runnerProfileJson: { nativeExecutionInput: { savedInput: randomBytes(48 * 1_024).toString("base64") },

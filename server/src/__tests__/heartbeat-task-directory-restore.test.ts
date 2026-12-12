@@ -111,7 +111,7 @@ describe.skipIf(!support.supported)("heartbeat resume of a removed task director
     await heartbeat.waitForRunExecutionDrain(runId);
     expect(run).toMatchObject({ status: "succeeded" });
     expect(adapterExecute).toHaveBeenCalledTimes(1);
-    expect(adapterExecute.mock.calls[0]?.[0]).toMatchObject({ context: { executionWorkspaceId: workspaceId, paperclipWorkspace: { cwd } } });
+    expect(adapterExecute.mock.calls[0]?.[0]).toMatchObject({ context: { executionWorkspaceId: workspaceId, orchestratorWorkspace: { cwd } } });
     expect(await fs.readFile(path.join(cwd, "out", "report.md"), "utf8")).toBe("only copy of the report\n");
     const restored = await workspace();
     expect(restored.status).not.toBe("archived");

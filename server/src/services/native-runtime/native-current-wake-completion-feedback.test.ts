@@ -30,13 +30,13 @@ describe.skipIf(!support.supported)("current-wake completion feedback", () => {
   async function seed(bodies = ["Read this complete accepted message."], fallbackFetchNeeded = true) {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Wake feedback", issuePrefix: `WF${companyId.slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Reader", adapterType: "paperclip_runner", status: "running" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Reader", adapterType: "orchestrator_runner", status: "running" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Answer the accepted message", status: "in_progress", assigneeAgentId: agentId });
     const comments = await db.insert(issueComments).values(bodies.map(body => ({ companyId, issueId, body, authorType: "user" as const, authorUserId: "local-board" }))).returning();
     const commentIds = comments.map(comment => comment.id);
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, nativeIssueId: issueId,
       runtimeMode: "native", status: "running", resultJson: { existingEvidence: "keep" }, contextSnapshot: {
-        issueId, orchestratorExternalChatExecutionBound: true, paperclipWake: {
+        issueId, orchestratorExternalChatExecutionBound: true, orchestratorWake: {
           externalChatProvider: "github", checkedOutByHarness: false, externalChatExecutionBound: true,
           fallbackFetchNeeded, truncated: fallbackFetchNeeded, commentIds, latestCommentId: commentIds.at(-1),
           commentWindow: { requestedCount: commentIds.length, includedCount: commentIds.length, missingCount: 0 },

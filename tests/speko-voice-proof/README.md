@@ -1,7 +1,7 @@
 # Speko delayed voice feasibility probe
 
 This isolated harness implements the first gate in the approved Speko connection
-plan. It does **not** implement a Orchestrator connection, touch Orchestrator tasks,
+plan. It does **not** implement an Orchestrator connection, touch Orchestrator tasks,
 or qualify browser/phone acceptance on its own. A hosted Speko agent must keep
 retrieving a result for at least 60 seconds, accept an interruption and follow-up,
 then speak the result without another request from the caller.
@@ -34,7 +34,7 @@ polling, that its media runtime supports interruptions, or that audio plays.
    to overwrite an existing run. The signing secret is generated locally.
 3. Run `npm run serve`; it listens only on `127.0.0.1:3198` (override with
    `SPEKO_PROOF_PORT`). It stops after 15 minutes. Only `/health` and the signed
-   `POST /speko-proof/tool` exist. Do not expose a Orchestrator development server.
+   `POST /speko-proof/tool` exist. Do not expose an Orchestrator development server.
 4. Configure an explicitly scoped HTTPS reverse proxy to this receiver. Verify
    `POST /speko-proof/tool` with an unsigned JSON body returns 401. Set
    `SPEKO_PROOF_PUBLIC_ORIGIN` to that HTTPS origin, with no path or credentials.

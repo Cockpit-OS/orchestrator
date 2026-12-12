@@ -255,7 +255,7 @@ export async function resolveEnvironmentExecutionTarget(input: {
     };
   }
 
-  if (input.environment.driver === "plugin" && input.adapterType === "paperclip_runner") {
+  if (input.environment.driver === "plugin" && input.adapterType === "orchestrator_runner") {
     const lease = input.lease;
     const runtime = input.environmentRuntime;
     if (!lease || !runtime || lease.companyId !== input.companyId ||

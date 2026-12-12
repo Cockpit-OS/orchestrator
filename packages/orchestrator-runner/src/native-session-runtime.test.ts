@@ -74,7 +74,7 @@ const result: PrpStructuredRunResult = {
 };
 
 const terminal: PrpTerminalState = {
-  schema: "paperclip.prp.terminal.v1",
+  schema: "orchestrator.prp.terminal.v1",
   turnTerminalState: "completed",
   runTerminalState: "succeeded",
   reportedWorkDisposition: "done",
@@ -119,10 +119,10 @@ const input: NativeExecutionInputV1 = {
     executionWorkspaceId: "workspace-recovery",
   },
   task: {
-    identifier: "PAP-RECOVERY",
+    identifier: "ORC-RECOVERY",
     title: "Recover native work",
     description: null,
-    prompt: "# PAP-RECOVERY: Recover native work",
+    prompt: "# ORC-RECOVERY: Recover native work",
     workMode: "standard",
   },
   workspace: {
@@ -182,7 +182,7 @@ function controlEvent(
   payload: Record<string, unknown>,
 ): PrpEvent {
   return {
-    schema: "paperclip.prp.event.v1",
+    schema: "orchestrator.prp.event.v1",
     sourceEventId: `control-recovery:${identity.runId}:${sourceSeq}`,
     sourceSeq,
     sourceInstanceId: "control-recovery",
@@ -217,7 +217,7 @@ function canonicalTestJson(value: unknown): string {
 const RESTART_LOST_PROCESS_GUIDANCE = "may no longer be running";
 function expectRestartContinuationGuidance(text: string) {
   const events = String(JSON.parse(text).events);
-  expect(events).toContain("This is a resumed session after a Orchestrator control-plane restart.");
+  expect(events).toContain("This is a resumed session after an Orchestrator control-plane restart.");
   expect(events).toContain("Shell commands and background processes started in earlier turns " + RESTART_LOST_PROCESS_GUIDANCE);
   expect(events).toContain("check the workspace for the outputs or artifacts");
   expect(events).toContain("If the expected output is missing, re-run the command.");
@@ -232,7 +232,7 @@ function runnerEvent(
   payload: Record<string, unknown> = {},
 ): PrpEvent {
   return {
-    schema: "paperclip.prp.event.v1",
+    schema: "orchestrator.prp.event.v1",
     sourceEventId: `runner-recovery:${identity.runId}:${sourceSeq}`,
     sourceSeq,
     sourceInstanceId: "runner-recovery",
@@ -648,7 +648,7 @@ describe("executeNativeSession recovery", () => {
     const checkpoint: PersistedNativeSession = {
       backendKind: "runner", driverKind: "codex_app_server", sessionId: "thread-recovery", identity,
       providerSessionId: "provider-recovery", cursor: "0", activeTurnId: "turn-continuation",
-      terminal: { schema: "paperclip.prp.terminal.v1", runTerminalState: "failed", turnTerminalState: "failed", reportedWorkDisposition: "yielded" },
+      terminal: { schema: "orchestrator.prp.terminal.v1", runTerminalState: "failed", turnTerminalState: "failed", reportedWorkDisposition: "yielded" },
       terminalTurns: [{ turnId: "turn-recovery", fingerprint: JSON.stringify({ terminalState: "failed", error: failure, result: null }) }],
       semanticResult: null, pendingRuntimeRequests: [], lineage: [],
       dispositionOnlyRecoveryConsumed: true, dispositionOnlyRecoveryTurnId: "turn-continuation",
@@ -7338,7 +7338,7 @@ describe("executeNativeSession recovery", () => {
       activeTurnId: "turn-recovery",
     };
     const terminalEvent: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "provider-recovery:1",
       sourceSeq: 1,
       sourceInstanceId: "provider-recovery",
@@ -7711,7 +7711,7 @@ describe("executeNativeSession recovery", () => {
       activeTurnId: null,
       semanticResult: null,
       terminal: {
-        schema: "paperclip.prp.terminal.v1",
+        schema: "orchestrator.prp.terminal.v1",
         turnTerminalState: "failed",
         runTerminalState: "failed",
         reportedWorkDisposition: "yielded",
@@ -7842,7 +7842,7 @@ describe("executeNativeSession recovery", () => {
       activeTurnId: null,
       semanticResult: null,
       terminal: {
-        schema: "paperclip.prp.terminal.v1",
+        schema: "orchestrator.prp.terminal.v1",
         turnTerminalState: "failed",
         runTerminalState: "failed",
         reportedWorkDisposition: "yielded",
@@ -8002,7 +8002,7 @@ describe("executeNativeSession recovery", () => {
       dispositionOnlyRecoveryTurnId: null,
     };
     const terminalEvent: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "provider-recovery:2",
       sourceSeq: 2,
       sourceInstanceId: "provider-recovery",
@@ -8298,7 +8298,7 @@ describe("executeNativeSession recovery", () => {
         dispositionOnlyRecoveryConsumed: dispositionRecovery,
       };
       const terminalEvent: PrpEvent = {
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         sourceEventId: "provider-recovery:2",
         sourceSeq: 2,
         sourceInstanceId: "provider-recovery",
@@ -8482,7 +8482,7 @@ describe("executeNativeSession recovery", () => {
       lineage: [],
     };
     const terminalEvent: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "runner-recovery:run-native:4",
       sourceSeq: 4,
       sourceInstanceId: "runner-recovery",
@@ -9047,7 +9047,7 @@ describe("executeNativeSession recovery", () => {
 
   it("accepts a control-plane governed wait when a completed turn omitted its semantic result", async () => {
     const terminalEvent: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "provider-recovery:1",
       sourceSeq: 1,
       sourceInstanceId: "provider-recovery",
@@ -9640,7 +9640,7 @@ describe("executeNativeSession recovery", () => {
         ],
       };
       const request = {
-        schema: "paperclip.runtime_request.v2",
+        schema: "orchestrator.runtime_request.v2",
         requestKind: "runtime",
         requestId: "input-1",
         type: "input",
@@ -9818,7 +9818,7 @@ describe("executeNativeSession recovery", () => {
 
   it("aborts and bounds a durable handoff that never settles", async () => {
     const request = {
-      schema: "paperclip.runtime_request.v2",
+      schema: "orchestrator.runtime_request.v2",
       requestKind: "runtime",
       requestId: "input-stalled",
       type: "input",
@@ -10051,7 +10051,7 @@ describe("executeNativeSession recovery", () => {
 
   it("preserves terminal success while quarantining stalled handoff cleanup", async () => {
     const request = {
-      schema: "paperclip.runtime_request.v2",
+      schema: "orchestrator.runtime_request.v2",
       requestKind: "runtime",
       requestId: "input-terminal",
       type: "input",
@@ -10192,7 +10192,7 @@ describe("executeNativeSession recovery", () => {
 
   it("keeps a settling structured input in the original turn while its append crosses expiry", async () => {
     const request = {
-      schema: "paperclip.runtime_request.v2",
+      schema: "orchestrator.runtime_request.v2",
       requestKind: "runtime",
       requestId: "input-live",
       type: "input",

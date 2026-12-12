@@ -15,11 +15,11 @@ it("preserves provider refusal evidence instead of calling it a workflow asserti
 });
 
 it("admits only the explicitly selected fixture case for public screenshots", () => {
-  const target = { issuePrefix: "PAP", issueId: "task", issueIdentifier: "PAP-1", caseId: "case", caseIdentifier: "PAP-C1" };
-  expect(isPublicRunnerScreenshotRoute("http://127.0.0.1:3100/PAP/cases/PAP-C1", target)).toBe(true);
-  expect(isPublicRunnerScreenshotRoute("http://127.0.0.1:3100/PAP/cases/PAP-C2", target)).toBe(false);
-  expect(isPublicRunnerScreenshotRoute("https://example.test/PAP/cases/PAP-C1", target)).toBe(false);
-  expect(isPublicRunnerScreenshotRoute("http://127.0.0.1:3100/PAP/cases/PAP-C1", { ...target, caseId: undefined })).toBe(false);
+  const target = { issuePrefix: "ORC", issueId: "task", issueIdentifier: "ORC-1", caseId: "case", caseIdentifier: "ORC-C1" };
+  expect(isPublicRunnerScreenshotRoute("http://127.0.0.1:3100/ORC/cases/ORC-C1", target)).toBe(true);
+  expect(isPublicRunnerScreenshotRoute("http://127.0.0.1:3100/ORC/cases/ORC-C2", target)).toBe(false);
+  expect(isPublicRunnerScreenshotRoute("https://example.test/ORC/cases/ORC-C1", target)).toBe(false);
+  expect(isPublicRunnerScreenshotRoute("http://127.0.0.1:3100/ORC/cases/ORC-C1", { ...target, caseId: undefined })).toBe(false);
 });
 
 function valid(): CaseHandoffObservation {
@@ -104,7 +104,7 @@ describe("same-task case handoff Product E2E", () => {
   });
   it("requires correlated native tool lifecycle, never model prose", () => {
     const event = (seq: number, eventType: string, payload: unknown) => ({ seq, eventType, protocolSchemaVersion: 2,
-      payload: { prpEvent: { schema: "paperclip.prp.event.v2", schemaVersion: 2, sourceKind: "runner", payload } } });
+      payload: { prpEvent: { schema: "orchestrator.prp.event.v2", schemaVersion: 2, sourceKind: "runner", payload } } });
     const events = [event(1, "tool.execution.started", { name: "handoff_case", executionId: "call" }),
       event(2, "tool.execution.completed", { name: "handoff_case", executionId: "call", status: "completed" })];
     expect(hasNativeHandoffReceipt(events)).toBe(true);

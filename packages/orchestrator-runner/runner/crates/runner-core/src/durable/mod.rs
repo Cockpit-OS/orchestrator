@@ -26,9 +26,8 @@ pub use state::{
 pub(crate) use transport::current_unix_ms;
 
 // The stored outbox format remains readable by retained daemons.
-pub const PROTOCOL: &str = "paperclip.runner";
+pub const PROTOCOL: &str = ORCHESTRATOR_PRP_PROTOCOL;
 pub const ORCHESTRATOR_PRP_PROTOCOL: &str = "orchestrator.runner";
-const ORCHESTRATOR_PRP_NAME_ENV: &str = "ORCHESTRATOR_RUNNER_PRP_NAME";
 pub const PROTOCOL_MIN_VERSION: u64 = 1;
 pub const PROTOCOL_VERSION: u64 = 3;
 pub const BOOTSTRAP_TICKET_ENV: &str = "ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET";
@@ -174,7 +173,7 @@ impl AcpxLaunchProfile {
         let mut artifacts = self.artifacts.iter().collect::<Vec<_>>();
         artifacts.sort_by(|left, right| left.path.cmp(&right.path));
         let mut digest = Sha256::new();
-        update(&mut digest, b"paperclip.runner.acpx-launch-profile.v1");
+        update(&mut digest, b"orchestrator.runner.acpx-launch-profile.v1");
         update(&mut digest, self.authority_digest.as_bytes());
         update(
             &mut digest,

@@ -3699,7 +3699,7 @@ function resolveWorktreeEndpointFromSelector(
     );
   }
   if (!matched.hasOrchestratorConfig && !matched.isCurrent) {
-    throw new Error(`Resolved worktree "${selector}" does not look like a Orchestrator worktree.`);
+    throw new Error(`Resolved worktree "${selector}" does not look like an Orchestrator worktree.`);
   }
   return resolveEndpointFromChoice(matched);
 }

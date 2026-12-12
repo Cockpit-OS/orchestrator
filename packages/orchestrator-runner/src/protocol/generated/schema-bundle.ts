@@ -61,7 +61,7 @@ export const identitySchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.identity.v1"
+      "const": "orchestrator.prp.identity.v1"
     },
     "companyId": {
       "$ref": "#/$defs/stableId"
@@ -117,7 +117,7 @@ export const capabilitiesSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.capabilities.v1"
+      "const": "orchestrator.prp.capabilities.v1"
     },
     "sessionReusePolicy": {
       "enum": [
@@ -211,7 +211,7 @@ export const capabilitiesSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.prp.semantic_tools.v1"
+          "const": "orchestrator.prp.semantic_tools.v1"
         },
         "schemaVersion": {
           "const": 1
@@ -299,7 +299,7 @@ export const capabilitiesV2Schema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.capabilities.v2"
+      "const": "orchestrator.prp.capabilities.v2"
     },
     "sessionReusePolicy": {
       "enum": [
@@ -380,7 +380,7 @@ export const capabilitiesV3Schema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.capabilities.v3"
+      "const": "orchestrator.prp.capabilities.v3"
     },
     "sessionReusePolicy": {
       "enum": [
@@ -460,7 +460,7 @@ export const commandSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.command.v1"
+      "const": "orchestrator.prp.command.v1"
     },
     "commandId": {
       "type": "string",
@@ -554,7 +554,7 @@ export const commandV2Schema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.command.v2"
+      "const": "orchestrator.prp.command.v2"
     },
     "commandId": {
       "type": "string",
@@ -695,7 +695,7 @@ export const commandV3Schema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.command.v3"
+      "const": "orchestrator.prp.command.v3"
     },
     "commandId": {
       "type": "string",
@@ -3287,7 +3287,7 @@ export const semanticToolSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.semantic_tool.v1"
+      "const": "orchestrator.prp.semantic_tool.v1"
     },
     "schemaVersion": {
       "const": 1
@@ -3760,7 +3760,7 @@ export const stopReasonSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.stop_reason.v1"
+      "const": "orchestrator.prp.stop_reason.v1"
     },
     "schemaVersion": {
       "const": 1
@@ -3861,7 +3861,7 @@ export const terminalSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.terminal.v1"
+      "const": "orchestrator.prp.terminal.v1"
     },
     "turnTerminalState": {
       "enum": [
@@ -4237,7 +4237,7 @@ export const requestSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.runtime_request.v2"
+          "const": "orchestrator.runtime_request.v2"
         },
         "requestKind": {
           "const": "permission_approval"
@@ -4410,7 +4410,7 @@ export const requestSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.runtime_request.v2"
+          "const": "orchestrator.runtime_request.v2"
         },
         "requestKind": {
           "const": "runtime"
@@ -4488,7 +4488,7 @@ export const requestSchema = {
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.runtime_request.v1"
+          "const": "orchestrator.runtime_request.v1"
         },
         "requestKind": {
           "const": "runtime"
@@ -4948,7 +4948,7 @@ export const eventSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.event.v1"
+      "const": "orchestrator.prp.event.v1"
     },
     "sourceEventId": {
       "type": "string",
@@ -5737,7 +5737,7 @@ export const eventV2Schema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.event.v2"
+      "const": "orchestrator.prp.event.v2"
     },
     "sourceEventId": {
       "type": "string",
@@ -6078,7 +6078,7 @@ export const eventV3Schema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.event.v3"
+      "const": "orchestrator.prp.event.v3"
     },
     "sourceEventId": {
       "type": "string",
@@ -6985,7 +6985,7 @@ export const fixtureSchema = {
   ],
   "properties": {
     "schema": {
-      "const": "paperclip.prp.fixture.v1"
+      "const": "orchestrator.prp.fixture.v1"
     },
     "fixtureVersion": {
       "const": 1

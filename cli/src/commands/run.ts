@@ -233,7 +233,7 @@ async function importServerEntry(): Promise<StartedServer> {
     const missingServerEntrypoint = !missingSpecifier || missingSpecifier === "@cockpit-orchestrator/server";
     if (isModuleNotFoundError(err) && missingServerEntrypoint) {
       throw new Error(
-        `Could not locate a Orchestrator server entrypoint.\n` +
+        `Could not locate an Orchestrator server entrypoint.\n` +
           `Tried: ${devEntry}, @cockpit-orchestrator/server\n` +
           `${formatError(err)}`,
       );

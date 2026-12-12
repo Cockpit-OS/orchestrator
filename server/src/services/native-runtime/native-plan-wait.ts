@@ -86,7 +86,7 @@ function planWaitFromFacts(facts: PlanWaitFacts, committedSource?: NativePlanWai
       const event = record(record(row.payload).prpEvent);
       if (!event.schema) continue; // Non-PRP aggregate rows are not native evidence.
       if (row.companyId !== b.companyId || row.runId !== b.runId || row.agentId !== b.agentId || row.seq <= lastRowSeq ||
-        event.schema !== "paperclip.prp.event.v1" || event.schemaVersion !== 1 || event.sourceInstanceId !== run.runnerInstanceId || event.sourceKind !== "runner" || event.runId !== b.runId || event.normalizedSessionId !== sessionId ||
+        (event.schema !== "orchestrator.prp.event.v1") || event.schemaVersion !== 1 || event.sourceInstanceId !== run.runnerInstanceId || event.sourceKind !== "runner" || event.runId !== b.runId || event.normalizedSessionId !== sessionId ||
         row.eventType !== event.eventType || row.sourceEventId !== event.sourceEventId || row.sourceInstanceId !== event.sourceInstanceId || row.sourceSeq !== event.sourceSeq || row.protocolSchemaVersion !== event.schemaVersion ||
         typeof event.sourceInstanceId !== "string" || !event.sourceInstanceId || typeof event.sourceEventId !== "string" || !event.sourceEventId || !Number.isSafeInteger(event.sourceSeq) || event.sourceSeq < 1 || row.sourcePayloadSha256 !== nativeSha256(event) ||
         (lastSourceSeq.get(event.sourceInstanceId) ?? 0) >= event.sourceSeq || ids.has(event.sourceEventId) || seqs.has(`${event.sourceInstanceId}:${event.sourceSeq}`)) return null;
@@ -99,7 +99,7 @@ function planWaitFromFacts(facts: PlanWaitFacts, committedSource?: NativePlanWai
     if (turn.some(e => e.sourceInstanceId !== terminal.sourceInstanceId) || turn.filter(e => ["turn.completed", "turn.failed", "turn.cancelled"].includes(e.eventType)).length !== 1) return null;
     const requests = turn.filter(e => e.eventType === "runtime_request.created");
     const created = requests.at(-1), request = record(record(created?.payload).request);
-    if (!created || request.schema !== "paperclip.runtime_request.v2" || request.type !== "input" || request.requestKind !== "runtime" || request.status !== "pending" || request.turnId !== terminal.turnId ||
+    if (!created || (request.schema !== "orchestrator.runtime_request.v2") || request.type !== "input" || request.requestKind !== "runtime" || request.status !== "pending" || request.turnId !== terminal.turnId ||
       !adapter.isRequest(request) || typeof request.requestId !== "string") return null;
     if (new Set(requests.map(e => record(record(e.payload).request).requestId)).size !== requests.length) return null;
     // No unresolved earlier input or later work is disguised as an accepted plan boundary.
@@ -228,7 +228,7 @@ export async function hasCommittedNativePlanWait(db: Db, binding: Binding): Prom
   const envelope = record(receipt.result.resultJson), terminal = record(envelope.terminal);
   const acceptedIdentity = committed.identity;
   if (!proof || receipt.result.completionContractId !== proof.source.contractId || receipt.result.turnId !== proof.source.turnId || acceptedIdentity.resultId !== receipt.result.id || acceptedIdentity.resultSha256 !== receipt.result.canonicalSha256 || !same(committedSource, proof.source) || !same(envelope.result, proof.result) ||
-    terminal.schema !== "paperclip.prp.terminal.v1" || terminal.runTerminalState !== "succeeded" || terminal.turnTerminalState !== "completed" || terminal.reportedWorkDisposition !== "yielded") return false;
+    (terminal.schema !== "orchestrator.prp.terminal.v1") || terminal.runTerminalState !== "succeeded" || terminal.turnTerminalState !== "completed" || terminal.reportedWorkDisposition !== "yielded") return false;
   const [run] = await db.select().from(heartbeatRuns).where(and(eq(heartbeatRuns.id, binding.runId), eq(heartbeatRuns.companyId, binding.companyId))).limit(1);
   if (!run || run.status !== "succeeded") return false;
   // Settings for future runs cannot authorize work on this accepted plan.

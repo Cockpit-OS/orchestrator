@@ -20,7 +20,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
   });
 
   it("asks for early naming only while an ordinary task has a provisional title", () => {
-    const issue = { id: "task-id", identifier: "PAP-1", title: "Please investigate", description: "Please investigate sign-in failures", titleNeedsGeneration: true };
+    const issue = { id: "task-id", identifier: "ORC-1", title: "Please investigate", description: "Please investigate sign-in failures", titleNeedsGeneration: true };
     const markdown = buildOrchestratorTaskMarkdown({ issue });
     expect(markdown).toContain("As one of your first tool calls");
     expect(markdown).toContain("Check the title tool result before claiming the title was saved");
@@ -56,7 +56,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const markdown = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-overlap",
-        identifier: "PAP-5002",
+        identifier: "ORC-5002",
         title: "Current comment overlap",
         description: "Assignment brief.",
       },
@@ -67,7 +67,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
       reason: "issue_commented",
       issue: {
         id: "issue-overlap",
-        identifier: "PAP-5002",
+        identifier: "ORC-5002",
         title: "Current comment overlap",
         description: "Assignment brief.",
       },
@@ -83,7 +83,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
 
   it("keeps attachment descriptors and follow-up rules when assignment markdown omits wake bodies", () => {
     const markdown = buildOrchestratorTaskMarkdown({
-      issue: { id: "issue-files", identifier: "PAP-5003", title: "Files", description: "Brief" },
+      issue: { id: "issue-files", identifier: "ORC-5003", title: "Files", description: "Brief" },
       wakeComments: [{
         id: "comment-files",
         body: "Inspect the file.",
@@ -106,7 +106,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
 
   it("preserves repeated same-body wake events as distinct ordered comments", () => {
     const markdown = buildOrchestratorTaskMarkdown({
-      issue: { id: "issue-order", identifier: "PAP-5004", title: "Order", description: null },
+      issue: { id: "issue-order", identifier: "ORC-5004", title: "Order", description: null },
       wakeComments: [
         { id: "comment-a", body: "Repeat me." },
         { id: "comment-b", body: "Repeat me." },
@@ -189,7 +189,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const markdown = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-burst",
-        identifier: "PAP-5000",
+        identifier: "ORC-5000",
         title: "Handle a chat burst",
         workMode: "standard",
         description: "Original request",
@@ -222,7 +222,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const markdown = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-attachments",
-        identifier: "PAP-5001",
+        identifier: "ORC-5001",
         title: "Inspect provider files",
         workMode: "standard",
         description: null,
@@ -445,7 +445,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const markdown = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-github-chat",
-        identifier: "PAP-5002",
+        identifier: "ORC-5002",
         title: "Inspect a GitHub comment",
         workMode: "standard",
         description: null,
@@ -478,7 +478,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const assignment = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-1",
-        identifier: "PAP-3404",
+        identifier: "ORC-3404",
         title: "Plan first",
         workMode: "planning",
         description: null,
@@ -491,7 +491,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const commentWake = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-1",
-        identifier: "PAP-3404",
+        identifier: "ORC-3404",
         title: "Plan first",
         workMode: "planning",
         description: null,
@@ -507,7 +507,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const acceptedConfirmation = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-1",
-        identifier: "PAP-3404",
+        identifier: "ORC-3404",
         title: "Plan first",
         workMode: "planning",
         description: null,
@@ -528,7 +528,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const acceptedConfirmation = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-2",
-        identifier: "PAP-415",
+        identifier: "ORC-415",
         title: "Implement the fix",
         workMode: "standard",
         description: null,
@@ -547,7 +547,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const assignment = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-ask",
-        identifier: "PAP-416",
+        identifier: "ORC-416",
         title: "Explain the tradeoff",
         workMode: "ask",
         description: null,
@@ -565,7 +565,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const assignment = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-skill-test",
-        identifier: "PAP-417",
+        identifier: "ORC-417",
         title: "Test skill draft",
         workMode: "skill_test",
         description: null,
@@ -582,7 +582,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const input = {
       issue: {
         id: "issue-1",
-        identifier: "PAP-3404",
+        identifier: "ORC-3404",
         title: "Ship the fix",
         workMode: "standard",
         description: "Full multi-paragraph brief that the session already received.",
@@ -600,7 +600,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const compact = buildOrchestratorTaskMarkdown({ ...input, includeDescription: false });
     expect(compact).not.toContain("Issue description:");
     expect(compact).not.toContain("Full multi-paragraph brief");
-    expect(compact).toContain("- Issue: \"PAP-3404\"");
+    expect(compact).toContain("- Issue: \"ORC-3404\"");
     expect(compact).toContain("Please also update the changelog.");
   });
 
@@ -608,7 +608,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const commentWake = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-follow-up",
-        identifier: "PAP-418",
+        identifier: "ORC-418",
         title: "Original task",
         workMode: "standard",
         description: "Reply with the original answer.",
@@ -630,7 +630,7 @@ describe("buildOrchestratorTaskMarkdown", () => {
     const commentWake = buildOrchestratorTaskMarkdown({
       issue: {
         id: "issue-1",
-        identifier: "PAP-3404",
+        identifier: "ORC-3404",
         title: "Plan first",
         workMode: "planning",
         description: null,
@@ -775,13 +775,13 @@ describe("summarizeHeartbeatRunContextSnapshot", () => {
     const summarized = summarizeHeartbeatRunContextSnapshot({
       issueId: "issue-1",
       taskId: "task-1",
-      taskKey: "PAP-1",
+      taskKey: "ORC-1",
       commentId: "comment-1",
       wakeCommentId: "comment-2",
       wakeReason: "retry_failed_run",
       wakeSource: "on_demand",
       wakeTriggerDetail: "manual",
-      paperclipWake: {
+      orchestratorWake: {
         comments: [
           {
             body: "x".repeat(50_000),
@@ -796,7 +796,7 @@ describe("summarizeHeartbeatRunContextSnapshot", () => {
     expect(summarized).toEqual({
       issueId: "issue-1",
       taskId: "task-1",
-      taskKey: "PAP-1",
+      taskKey: "ORC-1",
       commentId: "comment-1",
       wakeCommentId: "comment-2",
       wakeReason: "retry_failed_run",
@@ -808,7 +808,7 @@ describe("summarizeHeartbeatRunContextSnapshot", () => {
   it("returns null when no allowed fields are present", () => {
     expect(
       summarizeHeartbeatRunContextSnapshot({
-        paperclipWake: { comments: [{ body: "hello" }] },
+        orchestratorWake: { comments: [{ body: "hello" }] },
       }),
     ).toBeNull();
   });

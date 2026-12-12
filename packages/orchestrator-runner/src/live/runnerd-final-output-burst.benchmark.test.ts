@@ -210,7 +210,7 @@ it.skipIf(!enabled).each(cases)(
         );
         expect(durable).toMatchObject({
           ...identity,
-          schema: "paperclip.runner.durable.state.v1",
+          schema: "orchestrator.runner.durable.state.v1",
           lifecycle: "suspended",
         });
         const control = await json(

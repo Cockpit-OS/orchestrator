@@ -155,7 +155,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
       normalizedSessionId: sessionId, runnerSourceInstanceId: runnerId,
       completionContractRevision: "1", completionContractCriterionIds: [],
     };
-    const source: PrpEvent = { schema: "paperclip.prp.event.v1", schemaVersion: 1,
+    const source: PrpEvent = { schema: "orchestrator.prp.event.v1", schemaVersion: 1,
       sourceEventId: "event-1", sourceSeq: 1, sourceInstanceId: runnerId, sourceKind: "runner",
       runId, normalizedSessionId: sessionId, turnId: "turn-1", itemId: "item-1",
       eventType: "item.completed", priority: 1, emittedAt: new Date().toISOString(), payload: {},

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document defines the V1 design for a Orchestrator adapter that integrates with
+This document defines the V1 design for an Orchestrator adapter that integrates with
 Cursor Background Agents via the Cursor REST API.
 
 Primary references:

@@ -131,7 +131,7 @@ async function writeEvidence() {
   ]);
   const runEvidence = runs.map(({ contextSnapshot, ...row }) => {
     const context = (contextSnapshot ?? {}) as Record<string, unknown>;
-    const wake = (context.paperclipWake ?? {}) as Record<string, unknown>;
+    const wake = (context.orchestratorWake ?? {}) as Record<string, unknown>;
     return { ...row, context: { source: context.source, issueId: context.issueId, wakeCommentIds: context.wakeCommentIds,
       orchestratorTaskCommunicationGuidance: context.orchestratorTaskCommunicationGuidance, orchestratorHarnessCheckedOut: context.orchestratorHarnessCheckedOut, orchestratorExternalChatExecutionBound: context.orchestratorExternalChatExecutionBound,
       wake: { externalChatProvider: wake.externalChatProvider, checkedOutByHarness: wake.checkedOutByHarness, externalChatExecutionBound: wake.externalChatExecutionBound } } };

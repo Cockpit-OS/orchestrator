@@ -96,7 +96,7 @@ export function gradeHiringCompletionActions(notifications: JsonRecord[], readRu
     const terminalEnvelope = eventEnvelope(terminals[0] ?? {}), terminal = object(terminalEnvelope.payload);
     const acceptedEnvelope = eventEnvelope(acceptedResults[0] ?? {});
     if (!events.length || terminals.length !== 1 || acceptedResults.length !== 1
-      || terminalEnvelope.sourceKind !== "control_plane" || terminal.schema !== "paperclip.prp.terminal.v1"
+      || terminalEnvelope.sourceKind !== "control_plane" || terminal.schema !== "orchestrator.prp.terminal.v1"
       || terminal.runTerminalState !== "succeeded" || terminal.turnTerminalState !== "completed"
       || acceptedEnvelope.sourceKind !== "control_plane" || object(object(acceptedEnvelope.payload).result).schema !== "orchestrator.run_result.v1"
       || !events.every((event, i) => Number.isSafeInteger(event.seq) && event.seq === i + 1)) { unresolved(); continue; }
@@ -116,7 +116,7 @@ export function gradeHiringCompletionActions(notifications: JsonRecord[], readRu
         } else if (["tool.execution.failed", "tool.execution.cancelled", "tool.execution.interrupted"].includes(String(event.eventType))) violation();
       }
       if (item.type !== "tool_use" && item.type !== "tool_result") continue;
-      if (envelope.schema !== "paperclip.prp.event.v1" || envelope.schemaVersion !== 1 || envelope.sourceKind !== "runner"
+      if (envelope.schema !== "orchestrator.prp.event.v1" || envelope.schemaVersion !== 1 || envelope.sourceKind !== "runner"
         || !present(item.id) || errored(item)) { unresolved(); continue; }
       if (event.eventType === "item.started" && item.type === "tool_use") {
         if (nativeStarts.has(item.id)) violation();
@@ -237,7 +237,7 @@ function evaluate(evidence: unknown, apiState: unknown): HiringTemplateTurnAccou
       && task.projectId === e.projectId && !task.parentId && task.status === "done" && task.responsibleUserId === user
       && Number.isFinite(date(task.completedAt)) && date(task.completedAt) >= date(run.startedAt)
       && run.invocationSource === "assignment" && run.triggerDetail === "system"
-      && c.source === "paperclip_runner.create_task" && c.wakeSource === "assignment" && c.wakeTriggerDetail === "system"
+      && c.source === "orchestrator_runner.create_task" && c.wakeSource === "assignment" && c.wakeTriggerDetail === "system"
       && noList(c.chatCompletionDeliveryIds) && noList(c.chatCompletionUpdates)
       && dispatchIdentity(run, "issue_assigned", user);
   }));

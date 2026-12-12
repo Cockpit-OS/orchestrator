@@ -14,14 +14,22 @@ import type { StorageService } from "../storage/types.js";
 import { notifyRemoteWorkspaceSnapshots, REMOTE_WORKSPACE_SNAPSHOT_GRACE_MS } from "./remote-workspace-snapshot-retention.js";
 import { WORKSPACE_ARCHIVE_IO_BUFFER_BYTES } from "./remote-workspace-archive-io.js";
 
-const SCHEMA = "orchestrator.workspace-snapshot.v1";
-const KEY_SCHEMA = "orchestrator.workspace-snapshot-key.v1";
+const current = {
+  format: "orchestrator.remote-workspace-archive.v1",
+  schema: "orchestrator.workspace-snapshot.v1",
+  key: "orchestrator.workspace-snapshot-key.v1",
+} as const;
+
+export function snapshotProtocol(format: string) {
+  if (format === current.format) return current;
+  return failure("unsupported_format");
+}
+
 const MAGIC = Buffer.from("PCWSE1\n");
-const FORMAT = "paperclip.remote-workspace-archive.v1";
 const DOWNLOAD_IDLE_TIMEOUT_MS = 5 * 60_000;
 type SnapshotRow = typeof executionWorkspaceSnapshots.$inferSelect;
 export interface WorkspaceSnapshotRef {
-  schema: typeof SCHEMA;
+  schema: typeof current.schema;
   id: string;
   companyId: string;
   workspaceId: string;
@@ -34,21 +42,21 @@ export interface WorkspaceSnapshotRef {
 }
 type UploadAttempt = Omit<WorkspaceSnapshotRef, "schema" | "companyId" | "workspaceId" | "generation" | "id">;
 function failure(reason: string): never { throw new Error(`remote_workspace_snapshot_${reason}`); }
-const aad = (ref: Pick<WorkspaceSnapshotRef, "companyId" | "workspaceId" | "id" | "generation">) =>
-  Buffer.from(JSON.stringify([SCHEMA, ref.companyId, ref.workspaceId, ref.id, ref.generation]));
+const aad = (ref: Pick<WorkspaceSnapshotRef, "companyId" | "workspaceId" | "id" | "generation">, schema: WorkspaceSnapshotRef["schema"]) =>
+  Buffer.from(JSON.stringify([schema, ref.companyId, ref.workspaceId, ref.id, ref.generation]));
 const scope = (input: { companyId: string; workspaceId: string; snapshotId: string }) => and(
   eq(executionWorkspaceSnapshots.id, input.snapshotId), eq(executionWorkspaceSnapshots.companyId, input.companyId),
   eq(executionWorkspaceSnapshots.executionWorkspaceId, input.workspaceId),
 );
 function reference(row: SnapshotRow): WorkspaceSnapshotRef {
   if (!row.objectKey || !row.sha256 || !row.byteSize || !row.key || !row.manifestDigest) failure("not_uploaded");
-  const value = { schema: SCHEMA, id: row.id, companyId: row.companyId, workspaceId: row.executionWorkspaceId,
+  const value = { schema: snapshotProtocol(row.format).schema, id: row.id, companyId: row.companyId, workspaceId: row.executionWorkspaceId,
     generation: row.generation, objectKey: row.objectKey!, sha256: row.sha256!, byteSize: row.byteSize!, key: row.key!, manifestDigest: row.manifestDigest! } as WorkspaceSnapshotRef;
   validateReference(value);
   return value;
 }
 function validateReference(ref: WorkspaceSnapshotRef) {
-  if (ref.schema !== SCHEMA || !Number.isSafeInteger(ref.generation) || ref.generation < 1
+  if ((ref.schema !== current.schema) || !Number.isSafeInteger(ref.generation) || ref.generation < 1
     || !ref.objectKey.startsWith(`${ref.companyId}/workspace-snapshots/${ref.workspaceId}/${ref.id}/`)
     || !/^[a-f0-9]{64}$/.test(ref.sha256) || !/^[a-f0-9]{64}$/.test(ref.manifestDigest)
     || !Number.isSafeInteger(ref.byteSize) || ref.byteSize < MAGIC.length + 12 + 16
@@ -85,7 +93,7 @@ export async function beginWorkspaceSnapshot(db: Db, input: {
     await notifyRemoteWorkspaceSnapshots(tx, `workspace:${input.workspaceId}`);
     await tx.insert(executionWorkspaceSnapshots).values({ companyId: input.companyId, executionWorkspaceId: input.workspaceId,
       sourceOperationId: input.operationId, sourceRunId: input.runId ?? null, parentSnapshotId: input.parentSnapshotId ?? null,
-      generation: input.generation, epoch: input.epoch, format: FORMAT,
+      generation: input.generation, epoch: input.epoch, format: current.format,
       deleteAfter: new Date(Date.now() + REMOTE_WORKSPACE_SNAPSHOT_GRACE_MS) }).onConflictDoNothing();
   });
   const [row] = await db.select().from(executionWorkspaceSnapshots).where(and(
@@ -117,7 +125,7 @@ export async function recoverWorkspaceSnapshotArchive(input: {
   const attempts = Array.isArray(row!.metadata?.uploads) ? row!.metadata!.uploads as UploadAttempt[] : [];
   for (const attempt of attempts) {
     input.signal?.throwIfAborted();
-    const ref: WorkspaceSnapshotRef = { schema: SCHEMA, ...attempt, id: row!.id, companyId: row!.companyId,
+    const ref: WorkspaceSnapshotRef = { schema: snapshotProtocol(row!.format).schema, ...attempt, id: row!.id, companyId: row!.companyId,
       workspaceId: row!.executionWorkspaceId, generation: row!.generation };
     validateReference(ref);
     if (!(await input.storage.headObject(ref.companyId, ref.objectKey, { signal: input.signal })).exists) continue;
@@ -206,6 +214,7 @@ async function uploadVerifiedWorkspaceSnapshot(input: WorkspaceSnapshotUpload, v
       || current.key !== null || current.manifestDigest !== null) failure("not_unpublished");
   };
   if (recapture) requireUnpublished(row!);
+  const protocol = snapshotProtocol(row!.format);
   const identity = { id: row!.id, companyId: row!.companyId, workspaceId: row!.executionWorkspaceId, generation: row!.generation };
   const publish = async (attempt: UploadAttempt) => {
     const updated = await input.db.transaction(async tx => {
@@ -226,7 +235,7 @@ async function uploadVerifiedWorkspaceSnapshot(input: WorkspaceSnapshotUpload, v
     for (const attempt of attempts) {
       input.signal?.throwIfAborted();
       if (!recapture && attempt.manifestDigest !== input.manifestDigest) failure("operation_content_changed");
-      const ref = { schema: SCHEMA, ...identity, ...attempt } as WorkspaceSnapshotRef;
+      const ref = { schema: protocol.schema, ...identity, ...attempt } as WorkspaceSnapshotRef;
       validateReference(ref);
       if ((await input.storage.headObject(ref.companyId, ref.objectKey, { signal: input.signal })).exists) {
         await verify(ref); return attempt;
@@ -240,7 +249,7 @@ async function uploadVerifiedWorkspaceSnapshot(input: WorkspaceSnapshotUpload, v
   const scratch = await mkdtemp(path.join(os.tmpdir(), "pc-workspace-encrypt-"));
   try {
     const encrypted = path.join(scratch, "archive.encrypted"), dataKey = randomBytes(32), iv = randomBytes(12);
-    const cipher = createCipheriv("aes-256-gcm", dataKey, iv); cipher.setAAD(aad(identity));
+    const cipher = createCipheriv("aes-256-gcm", dataKey, iv); cipher.setAAD(aad(identity, protocol.schema));
     const header = await open(encrypted, "wx", 0o600);
     try { await header.writeFile(Buffer.concat([MAGIC, iv])); } finally { await header.close(); }
     // One read of the archive both digests and encrypts it. An unchanged file
@@ -254,7 +263,7 @@ async function uploadVerifiedWorkspaceSnapshot(input: WorkspaceSnapshotUpload, v
       || after.size !== before.size || after.mtimeMs !== before.mtimeMs || after.ctimeMs !== before.ctimeMs) failure("archive_changed");
     const plaintext = { sha256: incomingDigest.digest("hex"), byteSize: incomingBytes };
     const footer = await open(encrypted, "a"); try { await footer.writeFile(cipher.getAuthTag()); } finally { await footer.close(); }
-    const { material } = await localEncryptedProvider.createVersion({ value: JSON.stringify({ schema: KEY_SCHEMA,
+    const { material } = await localEncryptedProvider.createVersion({ value: JSON.stringify({ schema: protocol.key,
       ...identity, dataKey: dataKey.toString("base64"), plaintextSha256: plaintext.sha256, plaintextBytes: plaintext.byteSize }) });
     dataKey.fill(0);
     // Digest the encrypted file as stored: upload parts are read from these bytes.
@@ -290,7 +299,7 @@ async function uploadVerifiedWorkspaceSnapshot(input: WorkspaceSnapshotUpload, v
     const stored = await input.storage.putFile({ companyId: identity.companyId, namespace: "workspace-snapshots", objectKey: attempt.objectKey,
       originalFilename: null, contentType: "application/octet-stream", body: createReadStream(encrypted, { highWaterMark: WORKSPACE_ARCHIVE_IO_BUFFER_BYTES }),
       byteSize: attempt.byteSize, sha256: attempt.sha256, sourceFile: encrypted, signal: input.signal });
-    const uploaded = { schema: SCHEMA, ...identity, ...attempt } as WorkspaceSnapshotRef;
+    const uploaded = { schema: protocol.schema, ...identity, ...attempt } as WorkspaceSnapshotRef;
     // The backend checked every part of this upload against digests of these
     // exact bytes, so only its size needs confirming. Any other provider, and
     // a caller that needs the bytes back, still reads the object back.
@@ -307,7 +316,7 @@ async function uploadVerifiedWorkspaceSnapshot(input: WorkspaceSnapshotUpload, v
 async function snapshotKey(ref: WorkspaceSnapshotRef) {
   validateReference(ref);
   const wrapped = JSON.parse(await localEncryptedProvider.resolveVersion({ material: ref.key, externalRef: null }));
-  if (wrapped.schema !== KEY_SCHEMA || wrapped.companyId !== ref.companyId || wrapped.workspaceId !== ref.workspaceId
+  if ((wrapped.schema !== current.key) || wrapped.companyId !== ref.companyId || wrapped.workspaceId !== ref.workspaceId
     || wrapped.id !== ref.id || wrapped.generation !== ref.generation || !/^[a-f0-9]{64}$/.test(wrapped.plaintextSha256 ?? "")
     || !Number.isSafeInteger(wrapped.plaintextBytes) || wrapped.plaintextBytes < 0) failure("key_binding_invalid");
   return wrapped;
@@ -348,7 +357,7 @@ export async function loadWorkspaceSnapshotArchive(input: {
     if (!header.subarray(0, MAGIC.length).equals(MAGIC)) failure("ciphertext_header_invalid");
     const key = Buffer.from(wrapped.dataKey, "base64"); if (key.length !== 32) failure("key_invalid");
     const decipher = createDecipheriv("aes-256-gcm", key, header.subarray(MAGIC.length));
-    decipher.setAAD(aad(ref)); decipher.setAuthTag(tag);
+    decipher.setAAD(aad(ref, current.schema)); decipher.setAuthTag(tag);
     try {
       await pipeline(createReadStream(ciphertext, { start: header.length, end: ref.byteSize - tag.length - 1, signal: input.signal, highWaterMark: WORKSPACE_ARCHIVE_IO_BUFFER_BYTES }),
         decipher, createWriteStream(plaintext, { flags: "wx", mode: 0o600, highWaterMark: WORKSPACE_ARCHIVE_IO_BUFFER_BYTES }), { signal: input.signal });

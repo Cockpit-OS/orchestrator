@@ -140,7 +140,7 @@ fn exercise_hosted_loop(blocked_work: Option<bool>) {
             },
         );
         let forbidden = json!({
-            "schema":"paperclip.prp.command.v1", "commandId":"premature-turn",
+            "schema":"orchestrator.prp.command.v1", "commandId":"premature-turn",
             "controllerSeq":1, "type":"turn.start", "issuedAt":"2026-01-01T00:00:00Z", "payload":{}
         });
         send_secure(

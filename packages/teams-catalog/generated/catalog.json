@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packageName": "@cockpit-orchestrator/teams-catalog",
   "packageVersion": "0.1.0",
-  "generatedAt": "2026-12-11T23:13:04.665Z",
+  "generatedAt": "2026-12-12T22:47:35.431Z",
   "teams": [
     {
       "id": "cockpit-orchestrator:bundled:company-defaults:core-exec-team",
@@ -337,8 +337,8 @@
         {
           "path": ".orchestrator.yaml",
           "kind": "extension",
-          "sizeBytes": 81,
-          "sha256": "54babf05ba130ec54a143abf01581d99c0ac2936fd0d929bf0e0edd00e29d861"
+          "sizeBytes": 84,
+          "sha256": "58df9ec13d490bb17b78723e0211f25f8307641bdd3e87985eb842d87ffb7a6a"
         },
         {
           "path": "agents/cto/AGENTS.md",
@@ -373,7 +373,7 @@
       ],
       "trustLevel": "assets",
       "compatibility": "compatible",
-      "contentHash": "sha256:d180ef95047eab0d4e99355a6560ffbbb29e341a74dd7a8d83bd2120e9b52e26"
+      "contentHash": "sha256:becf829634e7527e60f9990cd6844af081e3915d073e68de5ae6008107991fe1"
     },
     {
       "id": "cockpit-orchestrator:optional:communications:speko-company-phone-agent",

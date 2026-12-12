@@ -11,7 +11,7 @@ from urllib.request import urlopen
 
 ORIGIN = "https://d1p6rlowie26tp.cloudfront.net"
 SYSTEMS = {
-    "runner": ("runner-protocol-evals", "paperclip.runner-protocol-eval.history/v1"),
+    "runner": ("runner-protocol-evals", "orchestrator.runner-protocol-eval.history/v1"),
     "product": ("runner-e2e", "orchestrator.runner-e2e.history/v1"),
 }
 

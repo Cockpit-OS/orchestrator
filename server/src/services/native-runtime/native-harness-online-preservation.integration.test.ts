@@ -50,7 +50,7 @@ describeEmbeddedPostgres("online preservation of settled legacy harness backups"
     await f.db.update(nativeRunFinalizations).set({ phase: "terminal_failure", leaseOwner: null, leaseExpiresAt: null,
       recoveryState: "original_failure_retained" }).where(eq(nativeRunFinalizations.runId, f.runId));
     await f.db.update(issues).set({ status: "done", executionRunId: null, checkoutRunId: null }).where(eq(issues.id, f.issueId));
-    await f.db.insert(agentTaskSessions).values({ companyId, agentId, adapterType: "paperclip_runner", taskKey: f.issueId, lastRunId: f.runId });
+    await f.db.insert(agentTaskSessions).values({ companyId, agentId, adapterType: "orchestrator_runner", taskKey: f.issueId, lastRunId: f.runId });
     await f.db.insert(environmentLeases).values({ companyId, issueId: f.issueId, heartbeatRunId: f.runId, providerLeaseId,
       status: "expired", metadata: { nativeHarnessBackup: stamp } });
     const storage = createStorageService(createLocalDiskStorageProvider(join(runtimeRoot, "durable-objects")));

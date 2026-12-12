@@ -1,7 +1,7 @@
 /**
  * Builds the complete environment visible to runnerd for Claude Managed
  * execution. Remote providers receive governed inline tool definitions in the
- * durable descriptor, never a Orchestrator MCP URL or capability token.
+ * durable descriptor, never an Orchestrator MCP URL or capability token.
  */
 export function createSanitizedClaudeManagedEnvironment(
   environment: NodeJS.ProcessEnv | undefined,

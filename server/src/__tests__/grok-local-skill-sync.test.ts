@@ -32,7 +32,7 @@ describe("grok local skill sync", () => {
       adapterType: "grok_local",
       config: {
         orchestratorRuntimeSkills: [],
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: ["unknown-skill"],
         },
       },

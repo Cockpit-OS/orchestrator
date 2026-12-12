@@ -437,7 +437,7 @@ describe("shared ACPX engine runtime behavior", () => {
         agent: dimension === "fastMode" ? "codex" : "custom", agentCommand: "node ./fake-acp.js",
         stateDir: path.join(root, "state"), cwd: root,
         env: { CODEX_HOME: path.join(root, "codex-home") },
-        orchestratorRuntimeSkills: [], paperclipSkillSync: { desiredSkills: [] },
+        orchestratorRuntimeSkills: [], orchestratorSkillSync: { desiredSkills: [] },
       };
       const changed: Record<string, unknown> = {
         agentCommand: "node ./other-acp.js", cwd: path.join(root, "other-workspace"), model: "test-model",
@@ -556,7 +556,7 @@ describe("shared ACPX engine runtime behavior", () => {
     };
     const context = {
       taskId: "issue-1",
-      paperclipWorkspace: { cwd: root },
+      orchestratorWorkspace: { cwd: root },
     };
     const firstOnSpawn = vi.fn(async (meta: unknown) => {
       expect(meta).toEqual({ pid: processPid, processGroupId: null, startedAt });
@@ -629,7 +629,7 @@ describe("shared ACPX engine runtime behavior", () => {
     const run = await runExecutor({
       agent: "codex", agentCommand: "node ./fake-acp.js", cwd: root, stateDir: path.join(root, "state"),
       env: { CODEX_HOME: home }, managedAiConnection: { provider: "openai", method: "api_key", identity: "server-resolved-credential" },
-      orchestratorRuntimeSkills: [], paperclipSkillSync: { desiredSkills: [] },
+      orchestratorRuntimeSkills: [], orchestratorSkillSync: { desiredSkills: [] },
     }, { observability: { kind: "codex", compatibilityKey: enabled ? "enabled" : "disabled", otelConfig, environment: {} } });
     expect(run.result.exitCode).toBe(0);
     const env = (run.sessionInputs[0]!.sessionOptions as { env: Record<string, string> }).env;
@@ -650,7 +650,7 @@ describe("shared ACPX engine runtime behavior", () => {
     vi.stubEnv("ORCHESTRATOR_HOME", path.join(root, "orchestrator"));
     vi.stubEnv("CODEX_HOME", path.join(root, "source"));
     try {
-      const config = { agent: "codex", agentCommand: "node ./fake-acp.js", cwd: root, stateDir: path.join(root, "state"), orchestratorRuntimeSkills: [], paperclipSkillSync: { desiredSkills: [] } };
+      const config = { agent: "codex", agentCommand: "node ./fake-acp.js", cwd: root, stateDir: path.join(root, "state"), orchestratorRuntimeSkills: [], orchestratorSkillSync: { desiredSkills: [] } };
       const launch = (key: string) => ({ kind: "codex" as const, compatibilityKey: key, otelConfig: { exporter: "none", trace_exporter: "none", metrics_exporter: "none" }, environment: {} });
       const first = await runExecutor(config, { observability: launch("first") });
       const second = await runExecutor(config, { observability: launch("second"), runtime: { sessionParams: first.result.sessionParams } });
@@ -844,7 +844,7 @@ describe("shared ACPX engine runtime behavior", () => {
         context: {
           taskId: "issue-1",
           wakeReason: "issue_assigned",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "issue_assigned",
             issue: { id: "issue-1", identifier: "TEST-1" },
           },
@@ -896,14 +896,14 @@ describe("shared ACPX engine runtime behavior", () => {
       completedActions, coverage: { kind: "full_task_history", throughCommentId: messages[49]!.id, summaryThroughCommentId: null },
     };
     expect(Buffer.byteLength(JSON.stringify(continuation))).toBeGreaterThan(128 * 1024);
-    const context = { taskId: "issue-1", paperclipWake: {
+    const context = { taskId: "issue-1", orchestratorWake: {
       reason: "issue_commented", issue: { id: "issue-1" }, executionContinuation: continuation,
     } };
     const fresh = await runExecutor(config, { context });
     const changedMessage = { ...messages[49]!, body: "Updated direction: preserve approval gates." };
     const resumed = await runExecutor(config, {
       runtime: { sessionParams: fresh.result.sessionParams },
-      context: { ...context, paperclipWake: { ...context.paperclipWake, executionContinuation: {
+      context: { ...context, orchestratorWake: { ...context.orchestratorWake, executionContinuation: {
         ...continuation, resumeDelta: { baseRunId: "run-1", messages: [changedMessage] },
       } } },
     });
@@ -937,7 +937,7 @@ describe("shared ACPX engine runtime behavior", () => {
       orchestratorTaskMarkdown: chatDirective,
       orchestratorTaskMarkdownCompact: chatDirective,
       orchestratorTaskCommunicationGuidance: "Frozen Slack communication preference.",
-      paperclipWake: {
+      orchestratorWake: {
         reason: "issue_commented",
         issue: { id: "chat-1", workMode: "planning", status: "in_progress" },
         interactionKind: "request_confirmation",
@@ -982,7 +982,7 @@ describe("shared ACPX engine runtime behavior", () => {
         context: {
           taskId: "issue-chat-1",
           orchestratorTaskMarkdown: "# CHAT-1 — Answer the provider message",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "External chat message received",
             externalChatProvider: "discord",
             checkedOutByHarness: true,
@@ -1037,7 +1037,7 @@ describe("shared ACPX engine runtime behavior", () => {
         context: {
           taskId: "issue-chat-overflow",
           orchestratorTaskMarkdown: "# CHAT-2 — Answer every queued message",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "External chat message received",
             externalChatProvider: "slack",
             checkedOutByHarness: true,
@@ -1085,7 +1085,7 @@ describe("shared ACPX engine runtime behavior", () => {
       {
         context: {
           taskId: "issue-chat-1",
-          paperclipWake: {
+          orchestratorWake: {
             reason: "External chat message received",
             externalChatProvider: "telegram",
             checkedOutByHarness: true,
@@ -1788,7 +1788,7 @@ describe("shared ACPX engine runtime behavior", () => {
       agent: "claude",
       stateDir,
       orchestratorRuntimeSkills: [skill],
-      paperclipSkillSync: { desiredSkills: [skill.key] },
+      orchestratorSkillSync: { desiredSkills: [skill.key] },
     });
 
     const mountedRoot = await onlyChildDir(path.join(stateDir, "runtime-skills", "claude"));
@@ -1821,13 +1821,13 @@ describe("shared ACPX engine runtime behavior", () => {
 
     await runExecutor({
       ...baseConfig,
-      paperclipSkillSync: { desiredSkills: [keep.key, remove.key] },
+      orchestratorSkillSync: { desiredSkills: [keep.key, remove.key] },
     });
     expect(await pathExists(path.join(codexHome, "skills", remove.runtimeName, "SKILL.md"))).toBe(true);
 
     await runExecutor({
       ...baseConfig,
-      paperclipSkillSync: { desiredSkills: [keep.key] },
+      orchestratorSkillSync: { desiredSkills: [keep.key] },
     });
 
     expect(await pathExists(path.join(codexHome, "skills", keep.runtimeName, "SKILL.md"))).toBe(true);
@@ -1850,7 +1850,7 @@ describe("shared ACPX engine runtime behavior", () => {
       stateDir: path.join(root, "state"),
       env: { CODEX_HOME: codexHome },
       orchestratorRuntimeSkills: [operational],
-      paperclipSkillSync: { desiredSkills: [] },
+      orchestratorSkillSync: { desiredSkills: [] },
     });
 
     expect(await pathExists(path.join(codexHome, "skills", operational.runtimeName, "SKILL.md"))).toBe(true);
@@ -1869,7 +1869,7 @@ describe("shared ACPX engine runtime behavior", () => {
         stateDir: path.join(root, "state"),
         env: agent === "codex" ? { CODEX_HOME: home } : { HOME: home },
         orchestratorRuntimeSkills: [operational],
-        paperclipSkillSync: { desiredSkills: [] },
+        orchestratorSkillSync: { desiredSkills: [] },
       });
       const skillsHome = agent === "codex" ? path.join(home, "skills") : path.join(home, ".gemini", "skills");
       expect(String(meta[0]?.prompt ?? "")).toContain(`Skill root for this run: ${skillsHome}`);
@@ -1893,7 +1893,7 @@ describe("shared ACPX engine runtime behavior", () => {
       stateDir: path.join(root, "state"),
       env: { CODEX_HOME: codexHome },
       orchestratorRuntimeSkills: [legacy],
-      paperclipSkillSync: { desiredSkills: [] },
+      orchestratorSkillSync: { desiredSkills: [] },
     });
 
     expect(await pathExists(path.join(skillsHome, legacy.runtimeName))).toBe(false);
@@ -1930,7 +1930,7 @@ describe("shared ACPX engine runtime behavior", () => {
         agent: "codex",
         stateDir: path.join(root, "state"),
         orchestratorRuntimeSkills: [],
-        paperclipSkillSync: { desiredSkills: [] },
+        orchestratorSkillSync: { desiredSkills: [] },
       });
     } finally {
       if (previousCodexHome === undefined) delete process.env.CODEX_HOME;
@@ -1978,7 +1978,7 @@ describe("shared ACPX engine runtime behavior", () => {
           stateDir: path.join(root, "state"),
           env: { [keyName]: "sk-acp-test-key" },
           orchestratorRuntimeSkills: [],
-          paperclipSkillSync: { desiredSkills: [] },
+          orchestratorSkillSync: { desiredSkills: [] },
         });
         const sessionEnv = (sessionInputs[0]!.sessionOptions as { env: Record<string, string> }).env;
         expect(sessionEnv.CODEX_HOME).toBe(managedHome);
@@ -2028,7 +2028,7 @@ describe("shared ACPX engine runtime behavior", () => {
         stateDir: path.join(root, "state-codex"),
         env: { CODEX_HOME: codexHome },
         orchestratorRuntimeSkills: [],
-        paperclipSkillSync: { desiredSkills: [] },
+        orchestratorSkillSync: { desiredSkills: [] },
       });
       const codexEnv = (codexRun.sessionInputs[0]?.sessionOptions as { env: Record<string, string> })
         .env;
@@ -2118,7 +2118,7 @@ describe("shared ACPX engine runtime behavior", () => {
           [apiKeyName]: "sk-acp-test-key",
         },
         orchestratorRuntimeSkills: [],
-        paperclipSkillSync: { desiredSkills: [] },
+        orchestratorSkillSync: { desiredSkills: [] },
       });
 
       const env = (sessionInputs[0]!.sessionOptions as { env: Record<string, string> }).env;
@@ -2144,7 +2144,7 @@ describe("shared ACPX engine runtime behavior", () => {
           stateDir: path.join(root, "state"),
           env: { CODEX_HOME: codexHome },
           orchestratorRuntimeSkills: [],
-          paperclipSkillSync: { desiredSkills: [] },
+          orchestratorSkillSync: { desiredSkills: [] },
         });
 
         const env = (sessionInputs[0]!.sessionOptions as { env: Record<string, string> }).env;
@@ -2241,7 +2241,7 @@ describe("shared ACPX engine runtime behavior", () => {
       context: {
         taskId: "issue-1",
         wakeReason: "issue_assigned",
-        paperclipWorkspace: { cwd, realization: { additional } },
+        orchestratorWorkspace: { cwd, realization: { additional } },
       },
     });
     const projectA = {
@@ -2302,7 +2302,7 @@ describe("shared ACPX engine runtime behavior", () => {
         context: {
           taskId: "issue-1",
           wakeReason: "issue_assigned",
-          paperclipWorkspace: {
+          orchestratorWorkspace: {
             cwd,
             realization: {
               additional: projectPaths.map((localPath, index) => ({
@@ -2349,7 +2349,7 @@ describe("shared ACPX engine runtime behavior", () => {
       context: {
         taskId: "issue-1",
         wakeReason: "issue_assigned",
-        paperclipWorkspace: { cwd, realization: { additional: [referencedProject] } },
+        orchestratorWorkspace: { cwd, realization: { additional: [referencedProject] } },
       },
     });
     const fp = (r: { result: { sessionParams?: unknown } }) =>
@@ -2401,7 +2401,7 @@ describe("shared ACPX engine runtime behavior", () => {
       context: {
         taskId: "issue-1",
         wakeReason: "issue_assigned",
-        paperclipWorkspace: { cwd, realization: { additional: [referencedProject] } },
+        orchestratorWorkspace: { cwd, realization: { additional: [referencedProject] } },
       },
     });
     const fp = (r: { result: { sessionParams?: unknown } }) =>
@@ -2505,7 +2505,7 @@ describe("shared ACPX engine runtime behavior", () => {
     const remoteCwd = "/workspace/remote";
     const { sessionInputs, runtimeOptions } = await runExecutor(
       { agent: "custom", agentCommand: "node ./fake-acp.js", cwd: localCwd, stateDir: path.join(root, "state") },
-      { context: { paperclipWorkspace: { cwd: localCwd, workspaceWorktreePath: localCwd } }, executionTarget: { kind: "remote", transport: "ssh", remoteCwd } },
+      { context: { orchestratorWorkspace: { cwd: localCwd, workspaceWorktreePath: localCwd } }, executionTarget: { kind: "remote", transport: "ssh", remoteCwd } },
     );
     const env = (sessionInputs[0]!.sessionOptions as { env: Record<string, string> }).env;
     expect(env.ORCHESTRATOR_WORKSPACE_CWD).toBe(localCwd);
@@ -2947,7 +2947,7 @@ describe("shared ACPX engine runtime behavior", () => {
 
     const { meta } = await runExecutor(
       { agent: "claude", stateDir, cwd },
-      { context: { paperclipWorkspace: { cwd, agentHome: path.join(root, "agent-home") } } },
+      { context: { orchestratorWorkspace: { cwd, agentHome: path.join(root, "agent-home") } } },
     );
 
     const settingsPath = path.join(cwd, ".claude", "settings.local.json");
@@ -2998,7 +2998,7 @@ describe("shared ACPX engine runtime behavior", () => {
 
     await runExecutor(
       { agent: "claude", stateDir, cwd },
-      { context: { paperclipWorkspace: { cwd } } },
+      { context: { orchestratorWorkspace: { cwd } } },
     );
 
     const written = JSON.parse(
@@ -3032,7 +3032,7 @@ describe("shared ACPX engine runtime behavior", () => {
 
     const { meta } = await runExecutor(
       { agent: "claude", stateDir, cwd },
-      { context: { paperclipWorkspace: { cwd } } },
+      { context: { orchestratorWorkspace: { cwd } } },
     );
 
     const written = JSON.parse(
@@ -3068,7 +3068,7 @@ describe("shared ACPX engine runtime behavior", () => {
           agent === "custom"
             ? { agent, agentCommand: "node ./fake-acp.js", stateDir: path.join(root, `state-${agent}`), cwd }
             : { agent, stateDir: path.join(root, `state-${agent}`), cwd },
-        context: { paperclipWorkspace: { cwd } },
+        context: { orchestratorWorkspace: { cwd } },
         onLog: async () => {},
         onMeta: async () => {},
       } as never);
@@ -3089,7 +3089,7 @@ describe("shared ACPX engine runtime behavior", () => {
 
     await runExecutor(
       { agent: "codex", stateDir, cwd },
-      { context: { paperclipWorkspace: { cwd } } },
+      { context: { orchestratorWorkspace: { cwd } } },
     );
 
     expect(await pathExists(path.join(cwd, ".claude", "settings.local.json"))).toBe(false);
@@ -3147,7 +3147,7 @@ describe("shared ACPX engine runtime behavior", () => {
     const root = await makeTempRoot();
     // This fixture injects its runtime. Keep session identity independent of
     // host CLI discovery/version probes while testing MCP credential changes.
-    const config = { agent, agentCommand: "node ./fake-acp.js", cwd: root, stateDir: path.join(root, "state"), orchestratorRuntimeSkills: [], paperclipSkillSync: { desiredSkills: [] } };
+    const config = { agent, agentCommand: "node ./fake-acp.js", cwd: root, stateDir: path.join(root, "state"), orchestratorRuntimeSkills: [], orchestratorSkillSync: { desiredSkills: [] } };
     const first = await runExecutor(config);
     const server = { name: "github", url: "https://example.test/github/mcp", connectionId: "github", token: "current-token" };
     const second = await runExecutor(config, {
@@ -4323,7 +4323,7 @@ describe("ACPX engine remote sandbox staging seam (PR 1: workspace + cwd)", () =
         context: {
           taskId: "issue-1",
           wakeReason: "issue_assigned",
-          paperclipWorkspace: {
+          orchestratorWorkspace: {
             cwd: localCwd,
             realization: {
               additional: [
@@ -4769,7 +4769,7 @@ describe("ACPX engine Claude skill bundle staging (remote ACP lane)", () => {
     ].join("\n"));
     const { meta, result } = await runExecutor({
       agent: "claude", agentCommand: "node ./fake-acp.js", stateDir, cwd,
-      orchestratorRuntimeSkills: [skill], paperclipSkillSync: { desiredSkills: [skill.key] },
+      orchestratorRuntimeSkills: [skill], orchestratorSkillSync: { desiredSkills: [skill.key] },
     });
     const bundle = await onlyChildDir(path.join(stateDir, "runtime-skills", "claude"));
     const stagedFile = path.join(bundle, ".claude", "skills", skill.runtimeName, "SKILL.md");
@@ -4793,7 +4793,7 @@ describe("ACPX engine Claude skill bundle staging (remote ACP lane)", () => {
     const skills = [bounded, absent, malformed];
     const { meta } = await runExecutor({
       agent: "claude", agentCommand: "node ./fake-acp.js", stateDir, cwd,
-      orchestratorRuntimeSkills: skills, paperclipSkillSync: { desiredSkills: skills.map((skill) => skill.key) },
+      orchestratorRuntimeSkills: skills, orchestratorSkillSync: { desiredSkills: skills.map((skill) => skill.key) },
     });
     const prompt = String(meta[0]?.prompt ?? "");
     expect(prompt).toContain(`- bounded: ${"x".repeat(512)} (file: `);
@@ -4814,7 +4814,7 @@ describe("ACPX engine Claude skill bundle staging (remote ACP lane)", () => {
         stateDir,
         cwd: localCwd,
         orchestratorRuntimeSkills: [skill],
-        paperclipSkillSync: { desiredSkills: [skill.key] },
+        orchestratorSkillSync: { desiredSkills: [skill.key] },
       },
       { authToken: "real-run-jwt", executionTarget, prepareRemoteManagedHome: stagingClaudeSeam() },
     );
@@ -4850,7 +4850,7 @@ describe("ACPX engine Claude skill bundle staging (remote ACP lane)", () => {
       stateDir,
       cwd: localCwd,
       orchestratorRuntimeSkills: [skill],
-      paperclipSkillSync: { desiredSkills: [skill.key] },
+      orchestratorSkillSync: { desiredSkills: [skill.key] },
     };
     const seamWithOverriddenSkillsDir = (
       overridePath: string,
@@ -4893,7 +4893,7 @@ describe("ACPX engine Claude skill bundle staging (remote ACP lane)", () => {
         stateDir,
         cwd: localCwd,
         orchestratorRuntimeSkills: [],
-        paperclipSkillSync: { desiredSkills: [] },
+        orchestratorSkillSync: { desiredSkills: [] },
       },
       { authToken: "real-run-jwt", executionTarget, prepareRemoteManagedHome: stagingClaudeSeam() },
     );
@@ -4931,7 +4931,7 @@ describe("ACPX engine Claude skill bundle staging (remote ACP lane)", () => {
         stateDir,
         cwd: localCwd,
         orchestratorRuntimeSkills: [review, broken],
-        paperclipSkillSync: { desiredSkills: [review.key, broken.key] },
+        orchestratorSkillSync: { desiredSkills: [review.key, broken.key] },
       },
       { authToken: "real-run-jwt", executionTarget, prepareRemoteManagedHome: stagingClaudeSeam() },
     );
@@ -4970,7 +4970,7 @@ describe("ACPX engine Claude skill bundle staging (remote ACP lane)", () => {
         stateDir,
         cwd: localCwd,
         orchestratorRuntimeSkills: [broken],
-        paperclipSkillSync: { desiredSkills: [broken.key] },
+        orchestratorSkillSync: { desiredSkills: [broken.key] },
       },
       { authToken: "real-run-jwt", executionTarget, prepareRemoteManagedHome: stagingClaudeSeam() },
     );
@@ -5019,7 +5019,7 @@ describe("ACPX engine Claude skill bundle staging (remote ACP lane)", () => {
         stateDir,
         cwd: localCwd,
         orchestratorRuntimeSkills: [review, symlinkedSkillMd, noSkillMd],
-        paperclipSkillSync: { desiredSkills: [review.key, symlinkedSkillMd.key, noSkillMd.key] },
+        orchestratorSkillSync: { desiredSkills: [review.key, symlinkedSkillMd.key, noSkillMd.key] },
       },
       { authToken: "real-run-jwt", executionTarget, prepareRemoteManagedHome: stagingClaudeSeam() },
     );

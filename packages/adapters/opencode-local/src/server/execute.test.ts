@@ -67,7 +67,7 @@ describe("OpenCode local skill injection", () => {
       context: {
         conversationMode: true,
         orchestratorTaskMarkdown: directive,
-        paperclipWake: {
+        orchestratorWake: {
           reason: "issue_commented", issue: { id: "chat-1", status: "in_progress", workMode: "planning" },
           interactionKind: "request_confirmation", interactionStatus: "accepted",
         },

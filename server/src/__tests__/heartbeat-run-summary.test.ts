@@ -1035,13 +1035,13 @@ describe("resolveHeartbeatRunResponse", () => {
     ).toBe(true);
     expect(
       isExternalChatPresentationContext({
-        paperclipWake: { externalInteractionContinuation: true },
+        orchestratorWake: { externalInteractionContinuation: true },
       }),
     ).toBe(true);
     expect(
       isExternalChatPresentationContext({
         externalChatContinuation: false,
-        paperclipWake: { externalInteractionContinuation: false },
+        orchestratorWake: { externalInteractionContinuation: false },
       }),
     ).toBe(false);
     expect(isExternalChatPresentationContext({ source: "chatty:github" })).toBe(

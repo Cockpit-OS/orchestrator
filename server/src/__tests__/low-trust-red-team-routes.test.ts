@@ -888,7 +888,7 @@ describeEmbeddedPostgres(
         .then((rows) => rows[0] ?? null);
       const context = run?.contextSnapshot;
       const wake = context && typeof context === "object" && !Array.isArray(context)
-        ? (context as Record<string, unknown>).paperclipWake
+        ? (context as Record<string, unknown>).orchestratorWake
         : null;
       if (!wake || typeof wake !== "object" || Array.isArray(wake)) {
         throw new Error("Gateway payload omitted JSON without a structured wake context");

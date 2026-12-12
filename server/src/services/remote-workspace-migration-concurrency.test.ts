@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -40,7 +41,7 @@ describe.skipIf(!support.supported)("legacy workspace publication ownership cont
   async function fixture() {
     const companyId = randomUUID(), runId = randomUUID(), workspaceId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Legacy publication", issuePrefix: `L${companyId.slice(0, 6)}` });
-    const [agent] = await db.insert(agents).values({ companyId, name: "Historical worker", adapterType: "paperclip_runner" }).returning();
+    const [agent] = await db.insert(agents).values({ companyId, name: "Historical worker", adapterType: "orchestrator_runner" }).returning();
     const [issue] = await db.insert(issues).values({ companyId, title: "Retain local work", status: "blocked" }).returning();
     const cwd = path.join(root, workspaceId); await mkdir(cwd);
     await writeFile(path.join(cwd, "saved.txt"), "original local work\n");
@@ -135,7 +136,7 @@ describe.skipIf(!support.supported)("legacy workspace publication ownership cont
         status: "released", metadata: { remoteCwd: f.reference.remoteCwd } });
       f.expectedProfile = {}; f.expectedPhase = "observed";
       await db.update(heartbeatRuns).set({ runnerProfileJson: {}, resultJson: { workspaceRestoreRecovery: {
-        schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.reference.leaseId] } } }).where(eq(heartbeatRuns.id, f.runId));
+        schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [f.reference.leaseId] } } }).where(eq(heartbeatRuns.id, f.runId));
       await db.update(nativeRunFinalizations).set({ phase: "observed" }).where(eq(nativeRunFinalizations.runId, f.runId));
     }
     const ready = deferred(), release = deferred();

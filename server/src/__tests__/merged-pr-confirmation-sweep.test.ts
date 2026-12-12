@@ -56,10 +56,10 @@ describe("merged pull-request confirmation extraction", () => {
 
   it("extracts and deduplicates full GitHub URLs and owner/repo#N shorthand", () => {
     expect(extractGitHubPullRequestReferences([
-      "Merge https://github.com/Orchestrator/orchestrator/pull/39.",
+      "Merge https://github.com/Cockpit-OS/orchestrator/pull/39.",
       "Also Cockpit-OS/orchestrator#40 and COCKPIT-OS/orchestrator#40.",
     ])).toEqual([
-      { host: "github.com", owner: "Orchestrator", repo: "orchestrator", number: 39 },
+      { host: "github.com", owner: "Cockpit-OS", repo: "orchestrator", number: 39 },
       { host: "github.com", owner: "Cockpit-OS", repo: "orchestrator", number: 40 },
     ]);
   });
@@ -67,7 +67,7 @@ describe("merged pull-request confirmation extraction", () => {
   it("requires merge intent and excludes document and tool-action confirmations", () => {
     const base = {
       kind: "request_confirmation",
-      title: "Merge Orchestrator/orchestrator#39?",
+      title: "Merge Cockpit-OS/orchestrator#39?",
       summary: null,
       payload: { version: 1, prompt: "Merge the pull request?" },
     } as const;

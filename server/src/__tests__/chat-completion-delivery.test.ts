@@ -293,7 +293,7 @@ import { createHeartbeatQueueTestDependencies } from "./helpers/heartbeat-queue.
       // The real controller claim records preparation before terminal status
       // records completion. The delivery fixture otherwise leaves both unset.
       executionStage: "preparing", finishedAt: new Date(),
-      errorCode: "server_shutdown_interrupted", runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      errorCode: "server_shutdown_interrupted", runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
     } });
     expect(await getExecutionBlocker(db, f.companyId, f.sourceId)).toMatchObject({ runId: run.id });
     return { f, run: interrupted! };

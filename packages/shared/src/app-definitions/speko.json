@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "slug": "speko",
   "name": "Speko",
-  "description": "Talk with a Orchestrator agent through an experimental hosted voice connection.",
+  "description": "Talk with an Orchestrator agent through an experimental hosted voice connection.",
   "categories": [
     "communication"
   ],

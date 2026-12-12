@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -15,15 +14,13 @@ export function expandHomePrefix(value: string): string {
 }
 
 export function resolveOrchestratorHomeDir(homeOverride?: string): string {
-  const raw = homeOverride?.trim() || process.env.ORCHESTRATOR_HOME?.trim() || process.env.PAPERCLIP_HOME?.trim();
+  const raw = homeOverride?.trim() || process.env.ORCHESTRATOR_HOME?.trim();
   if (raw) return path.resolve(expandHomePrefix(raw));
-  const home = path.resolve(os.homedir(), ".orchestrator");
-  const previousHome = path.resolve(os.homedir(), ".paperclip");
-  return !existsSync(home) && existsSync(previousHome) ? previousHome : home;
+  return path.resolve(os.homedir(), ".orchestrator");
 }
 
 export function resolveOrchestratorInstanceId(instanceIdOverride?: string): string {
-  const raw = instanceIdOverride?.trim() || process.env.ORCHESTRATOR_INSTANCE_ID?.trim() || process.env.PAPERCLIP_INSTANCE_ID?.trim() || DEFAULT_ORCHESTRATOR_INSTANCE_ID;
+  const raw = instanceIdOverride?.trim() || process.env.ORCHESTRATOR_INSTANCE_ID?.trim() || DEFAULT_ORCHESTRATOR_INSTANCE_ID;
   if (!PATH_SEGMENT_RE.test(raw)) {
     throw new Error(`Invalid ORCHESTRATOR_INSTANCE_ID '${raw}'.`);
   }
@@ -93,11 +90,3 @@ export function resolveDefaultBackupDir(input: {
 export function resolveHomeAwarePath(value: string): string {
   return path.resolve(expandHomePrefix(value));
 }
-
-// The archived workspace protocol imports these names from the installed shared package.
-export {
-  resolveOrchestratorConfigPathForInstance as resolvePaperclipConfigPathForInstance,
-  resolveOrchestratorHomeDir as resolvePaperclipHomeDir,
-  resolveOrchestratorInstanceId as resolvePaperclipInstanceId,
-  resolveOrchestratorInstanceRoot as resolvePaperclipInstanceRoot,
-};

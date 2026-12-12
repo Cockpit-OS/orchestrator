@@ -39,7 +39,7 @@ export async function probeCopilotConnection(db: Db, companyId: string, token: s
   let probeFailed = false;
   try {
     if (environment.driver !== "ssh") {
-      lease = await runtime.acquireRunLease(buildLoginLeaseAcquireArgs({ metadata: { companyId, environment, adapterType: "paperclip_runner" }, targetAgentId, assertCompanyBinding: true, requestedExpiresAt: new Date(Date.now() + 90_000) }));
+      lease = await runtime.acquireRunLease(buildLoginLeaseAcquireArgs({ metadata: { companyId, environment, adapterType: "orchestrator_runner" }, targetAgentId, assertCompanyBinding: true, requestedExpiresAt: new Date(Date.now() + 90_000) }));
       if (environment.driver === "plugin" && await runtime.supportsTasks({ lease: lease.lease })) {
         const updated = await environments.updateLeaseMetadata(lease.lease.id, { ...lease.lease.metadata,
           runnerTaskProbe: { runId: randomUUID(), sessionId: randomUUID(), expiresAtMs: Date.now() + 90_000 } });
@@ -47,7 +47,7 @@ export async function probeCopilotConnection(db: Db, companyId: string, token: s
         lease.lease = updated;
       } else await runtime.realizeWorkspace({ environment, lease: lease.lease, workspace: {} });
     }
-    const target = await resolveEnvironmentExecutionTarget({ db, companyId, adapterType: "paperclip_runner", environment,
+    const target = await resolveEnvironmentExecutionTarget({ db, companyId, adapterType: "orchestrator_runner", environment,
       leaseId: lease?.lease.id, lease: lease?.lease, leaseMetadata: lease?.lease.metadata ?? null, environmentRuntime: runtime });
     if (!target || target.kind !== "remote") throw unprocessable("The selected environment cannot run the Copilot metadata probe.", { code: "copilot_environment_unavailable" });
     const verified = await probeCopilotExecutionTarget(token, target, model);

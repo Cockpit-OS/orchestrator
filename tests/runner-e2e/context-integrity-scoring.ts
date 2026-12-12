@@ -41,7 +41,7 @@ function oneOutput(checkpoint: ContextIntegrityCheckpoint, marker: string, requi
 
 function wakeCommentIds(run: Record<string, unknown>): string[] {
   const context = (run.contextSnapshot ?? {}) as Record<string, unknown>;
-  const orchestratorWake = (context.paperclipWake ?? {}) as Record<string, unknown>;
+  const orchestratorWake = (context.orchestratorWake ?? {}) as Record<string, unknown>;
   const continuation = (context.executionContinuation ?? {}) as Record<string, unknown>;
   for (const candidate of [orchestratorWake.commentIds, orchestratorWake.wakeCommentIds, continuation.commentIds, continuation.wakeCommentIds]) {
     if (Array.isArray(candidate)) return candidate.map(String);

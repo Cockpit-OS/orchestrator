@@ -1,6 +1,6 @@
 # Connection review verification — 2026-09-08
 
-Implementation workspace: `/Users/dotta/paperclipai/branches/codex/reviews-in-task`.
+Implementation workspace: `/Users/dotta/cockpit-orchestrator/branches/codex/reviews-in-task`.
 Branch: `codex/reviews-in-task`, rebased on `master` at `8f099c3f8`.
 The original verification below predates that rebase; final checks are recorded in the PR.
 

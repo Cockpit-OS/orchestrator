@@ -10,8 +10,8 @@ Target: a reviewable PR with experimental, local-first native Runner support.
 Merge, package publication, production rollout, and automatic conversion of
 existing agents are separate actions, not completed or implied by this record.
 
-Current delivery: [Runner core PR #18068](https://github.com/paperclipai/paperclip/pull/18068)
-and dependent [product PR #18069](https://github.com/paperclipai/paperclip/pull/18069).
+Current delivery: Runner core PR #18068
+and dependent product PR #18069.
 Neither PR is merged. Product PR #18069's Verification section owns the latest
 candidate, check status and final acceptance decision.
 
@@ -161,7 +161,7 @@ credential isolation, Stop fencing, result acceptance, or existing budget gates.
 Native Cursor permission requests, native questions, native plan decisions, and
 fixed per-run dollar enforcement are unsupported in this release. Orchestrator
 semantic tools remain a distinct contract. Cursor-native tools are not governed
-by a Orchestrator per-command approval callback.
+by an Orchestrator per-command approval callback.
 
 Authentication uses an explicitly bound Cursor user/service-account API key.
 Authenticated catalog, repository access and real hosted execution were observed
@@ -828,7 +828,7 @@ The saved local test-drive was restarted on `abb79acfb016` and returned healthy.
 The ordinary UI retained the explicit Sonnet model and organization-secret
 reference, passed the account/catalog Test with its expected experimental
 warning, and completed Finish setup. Independent API state confirms
-`paperclip_runner`, provider `cursor_cloud`, model `claude-sonnet-4-5`,
+`orchestrator_runner`, provider `cursor_cloud`, model `claude-sonnet-4-5`,
 `secret_ref`, lifecycle `ready` and idle status. Setup sent no provider prompt.
 The callback-only tunnel again returned 404 for root/API and 401 for an
 unauthenticated native-run request. This validates C1's saved setup on the

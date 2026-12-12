@@ -92,7 +92,7 @@ test('selection refuses missing correlation, a different case, broad plan, forei
   for (const [route, value] of [
     ['/api/testcase/91', { ...caseRow, projectId: 2 }],
     ['/api/testplan/8', { ...plan, testCasesCount: 2 }],
-    ['/api/job/7', { id: 7, type: 'github', url: 'https://github.com/paperclipai/paperclip-cloud/actions/workflows/qa-staging-smoke.yml' }],
+    ['/api/job/7', { id: 7, type: 'github', url: 'https://github.com/Cockpit-OS/orchestrator-cloud/actions/workflows/qa-staging-smoke.yml' }],
     ['/api/testplan/8/job', [{ job: { id: 70 }, testCasesCount: 1 }]],
     ['/api/jobrun/9', { id: 9, job: { id: 70, type: 'github' }, stage: 'scheduled', launchId: 10 }],
     ['/api/jobrun/9', { id: 9, job: { id: 7, type: 'github' }, stage: 'scheduled', launchId: 10, url: 'https://github.com/Cockpit-OS/orchestrator/actions/runs/456' }],

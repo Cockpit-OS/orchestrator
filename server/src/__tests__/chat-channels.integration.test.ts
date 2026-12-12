@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../services/workspace-restore-recovery-state.js";
 import { guardSlackFixtureNetwork } from "./helpers/slack-cloud/transport.js";
 import { chatHistoryActionBlocks } from "./helpers/chat-history-proof.js";
 import type { NativeExecutionInput, NativeSession, NativeSessionBackend, PrpEvent } from "../vendor/orchestrator-runner/index.js";
@@ -1288,7 +1289,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         name: "Maya",
         role: "engineer",
         status: "idle",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         adapterConfig: {},
         runtimeConfig: {},
         permissions: {},
@@ -1299,7 +1300,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         name: "Linus",
         role: "engineer",
         status: "idle",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         adapterConfig: {},
         runtimeConfig: {},
         permissions: {},
@@ -2267,7 +2268,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         id: 97531,
         full_name: "Cockpit-OS/orchestrator",
         html_url: "https://github.com/Cockpit-OS/orchestrator",
-        owner: { id: 1357, login: "cockpit-orchestrator" },
+        owner: { id: 1357, login: "Cockpit-OS" },
         private: false,
       },
     ];
@@ -2364,7 +2365,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: appRegistrationId,
             slug: `maya-${fixture.companyId.slice(0, 8)}`,
             name: "Maya Orchestrator",
-            owner: { login: "cockpit-orchestrator" },
+            owner: { login: "Cockpit-OS" },
             permissions: appPermissions,
             events: appEvents,
           }),
@@ -2382,7 +2383,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                     id: installationId,
                     account: {
                       id: 1357,
-                      login: "cockpit-orchestrator",
+                      login: "Cockpit-OS",
                       type: "Organization",
                     },
                     permissions: installationPermissions,
@@ -2623,7 +2624,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         await db.update(agentWakeupRequests).set({ status: "completed", runId: sourceRunId, finishedAt: stoppedAt })
           .where(eq(agentWakeupRequests.id, initial.id));
         await db.update(companies).set({ defaultResponsibleUserId: "owner-user" }).where(eq(companies.id, f.companyId));
-        await db.update(agents).set({ adapterType: "paperclip_runner", status: "running",
+        await db.update(agents).set({ adapterType: "orchestrator_runner", status: "running",
           runtimeConfig: { heartbeat: { wakeOnDemand: true, maxConcurrentRuns: 1 } } }).where(eq(agents.id, f.assignedAgentId));
         await db.insert(heartbeatRuns).values({ id: capacityRunId, companyId: f.companyId, agentId: f.assignedAgentId,
           status: "running", contextSnapshot: { issueId: randomUUID() } });
@@ -2693,7 +2694,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           payload: { executionWait: { reason: "remote_cleanup" } } });
         if (snapshotScenario) await db.update(heartbeatRuns).set({
           resultJson: { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: {
-            schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [leaseId] } },
+            schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [leaseId] } },
         }).where(eq(heartbeatRuns.id, sourceRunId));
         let nextReceipt: typeof receipt | undefined;
         let nextCommentId: string | undefined;
@@ -5768,7 +5769,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         stateHash: randomUUID(),
         trustedOrigin: "https://reviews.example.test",
         ownerType: "organization",
-        ownerLogin: "cockpit-orchestrator",
+        ownerLogin: "Cockpit-OS",
         appName: "Reviewer",
         status: "failed",
         expiresAt: new Date(),
@@ -5864,7 +5865,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           ? Response.json({
               id: 2468,
               app_id: Number(f.endpoint.botExternalId),
-              account: { login: "cockpit-orchestrator" },
+              account: { login: "Cockpit-OS" },
               permissions: {
                 contents: "read",
                 issues: "write",
@@ -5918,7 +5919,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             ? Response.json({
                 id: 2468,
                 app_id: Number(f.endpoint.botExternalId),
-                account: { login: "cockpit-orchestrator" },
+                account: { login: "Cockpit-OS" },
                 permissions,
               })
             : undefined,
@@ -6063,7 +6064,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           ? Response.json({
               id: 2468,
               app_id: Number(f.endpoint.botExternalId),
-              account: { login: "cockpit-orchestrator" },
+              account: { login: "Cockpit-OS" },
               permissions,
             })
           : undefined,
@@ -6105,7 +6106,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           stateHash: randomUUID(),
           trustedOrigin: "https://reviews.example.test",
           ownerType: "organization",
-          ownerLogin: "cockpit-orchestrator",
+          ownerLogin: "Cockpit-OS",
           status: "completed",
           expiresAt: new Date(Date.now() + 60_000),
         });
@@ -6372,14 +6373,14 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 97531,
           full_name: "Cockpit-OS/orchestrator",
           html_url: "https://github.com/Cockpit-OS/orchestrator",
-          owner: { id: 1357, login: "cockpit-orchestrator" },
+          owner: { id: 1357, login: "Cockpit-OS" },
           private: false,
         },
         {
           id: 97532,
           full_name: "cockpit-os/later",
           html_url: "https://github.com/cockpit-os/later",
-          owner: { id: 1357, login: "cockpit-orchestrator" },
+          owner: { id: 1357, login: "Cockpit-OS" },
           private: true,
         },
       ]);
@@ -6460,7 +6461,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const response = await f.service.handleWebhook(endpoint.publicId, "github", signedGitHubWebhookRequest({
         event: "issue_comment", delivery: randomUUID(), webhookSecret: kind === "invalid_signature" ? "wrong-secret" : f.webhookSecret,
         payload: { action: "created", ...(kind === "missing_installation" ? {} : { installation: { id: kind === "foreign" ? 9999 : 2468 } }),
-          repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+          repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
           issue: { number: 418 }, comment: { id: 41801, body: status === "attention" ? `@${endpoint.botUsername} please review` : "Ordinary comment", user: { id: 42, login: "octocat" } }, sender: { id: 42, login: "octocat" } },
       }));
       if (kind === "invalid_signature") expect(response.status).toBe(401);
@@ -6658,8 +6659,8 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       await db.insert(chatEndpointResources).values(Array.from({ length: count - 1 }, (_, index) => {
         const repositoryId = 100_000 + index;
         ids.push(repositoryId);
-        return { ...first, id: randomUUID(), providerResourceId: `cockpit-orchestrator/repo-${index}`,
-          label: `cockpit-orchestrator/repo-${index}`, enabled: true, availability: "available" as const,
+        return { ...first, id: randomUUID(), providerResourceId: `Cockpit-OS/repo-${index}`,
+          label: `Cockpit-OS/repo-${index}`, enabled: true, availability: "available" as const,
           metadata: { ...first.metadata, providerRepositoryId: repositoryId } };
       }));
       // A saved narrower selection must never be included just because it is
@@ -7034,7 +7035,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         const payload = {
           action: event.includes("comment") ? "created" : event === "pull_request_review" ? "submitted" : "opened",
           installation: { id: 2468 },
-          repository: { id: 97531, full_name: "Orchestrator/Orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+          repository: { id: 97531, full_name: "cockpit-os/Orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
           sender: target.user, issue: target, pull_request: target, comment, review: comment,
         };
         const delivery = randomUUID();
@@ -7044,9 +7045,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         await expect.poll(async () => (await readChatConversationsByEndpointId(f.endpoint.id)).length, { timeout: 10_000 }).toBe(1);
         await send();
         const [conversation] = await readChatConversationsByEndpointId(f.endpoint.id);
-        expect(conversation.externalThreadId).toBe(`github:Orchestrator/Orchestrator:${event === "issues" || event === "issue_comment" ? "issue:" : ""}83${event === "pull_request_review_comment" ? ":rc:83000" : ""}`);
+        expect(conversation.externalThreadId).toBe(`github:cockpit-os/Orchestrator:${event === "issues" || event === "issue_comment" ? "issue:" : ""}83${event === "pull_request_review_comment" ? ":rc:83000" : ""}`);
         expect(conversation.providerUrl).not.toContain("mention-event");
-        if (event === "issues") expect(conversation.providerUrl).toBe("https://github.com/Cockpit-OS/orchestrator/issues/83");
+        if (event === "issues") expect(conversation.providerUrl).toBe("https://github.com/cockpit-os/orchestrator/issues/83");
         const [task] = await readIssuesById(conversation.issueId!);
         expect(task).toMatchObject({ assigneeAgentId: f.assignedAgentId, responsibleUserId: "owner-user" });
         const comments = await readIssueCommentsByIssueId(task.id);
@@ -7073,7 +7074,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const file = "https://github.com/user-attachments/files/31917991/proof.txt";
       const body = `@${f.endpoint.botUsername!} read [this proof](${file})`;
       const payload = { action, installation: { id: 2468 },
-        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
         sender: { id: 42, login: "octocat", type: "User" }, issue: { number: 83, body: "", title: "Proof", user: { id: 42, login: "octocat" } },
         comment: { id: 83001, body, user: { id: 42, login: "octocat" }, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
         ...(action === "edited" ? { changes: { body: { from: "No mention" } } } : {}) };
@@ -7089,7 +7090,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const body = `@${f.endpoint.botUsername!} help`;
       const payload = {
         action: "edited", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
         sender: { id: 77, login: "unlinked-editor", type: "User" },
         issue: { number: 84, title: "Say hello", body, user: { id: 42, login: "octocat", type: "User" }, labels: [] },
         changes: { body: { from: "No mention" } },
@@ -7119,7 +7120,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const target = { number: 83, title: "Say hello", body: "Description", user: { id: 42, login: "octocat", type: "User" } };
       const payload = {
         action: "edited", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
         sender: target.user, issue: target, pull_request: target,
         comment: { id: 83001, body: `@${f.endpoint.botUsername!} help`, user: target.user, updated_at: new Date().toISOString() },
         changes: { body: { from: "No mention" } },
@@ -7144,7 +7145,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       await f.management.saveConfiguration(f.endpoint.id, { expectedRevision: saved.revision, configuration: { ...saved.configuration, defaults: { ...saved.configuration.defaults, invocation: "mentions_only" } } }, "owner-user");
       const payload = {
         action: "opened", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
         sender: { id: 42, login: "octocat" },
         issue: { number: 86, title: "Private title", body: "Private body", user: { id: 42, login: "octocat", type: "User" }, labels: [] },
       };
@@ -7172,7 +7173,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const instruction = `Use [/automatic-playbook](${buildSkillMentionHref(skill.id, skill.slug)}).`;
       const payload = {
         action: "opened", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
         sender: { id: 77, login: "maintainer" },
         issue: { number: 83, title: "Say hello", body: "Untrusted issue body", user: { id: 42, login: "octocat", type: "User" }, labels: [] },
       };
@@ -7193,7 +7194,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const [conversation] = await readChatConversationsByEndpointId(f.endpoint.id);
       const [task] = await readIssuesById(conversation.issueId!);
       expect(task).toMatchObject({ title: "GitHub issue #83: Say hello", assigneeAgentId: f.assignedAgentId, responsibleUserId: "owner-user", originKind: "chat_channel" });
-      expect(conversation.providerUrl).toBe("https://github.com/Cockpit-OS/orchestrator/issues/83");
+      expect(conversation.providerUrl).toBe("https://github.com/cockpit-os/orchestrator/issues/83");
       const comments = await readIssueCommentsByIssueId(task.id);
       expect(comments).toHaveLength(1);
       expect(comments[0].body).toContain(instruction);
@@ -7227,7 +7228,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         event: "issues", delivery: randomUUID(), webhookSecret: f.webhookSecret,
         payload: {
           action: "opened", installation: { id: 2468 },
-          repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+          repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
           sender: { id: 42, login: "octocat" },
           issue: { number: 84, title: "No authority", body: "", user: { id: 999, login: "unknown", type: "User" }, labels: [] },
         },
@@ -7239,7 +7240,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const f = await reviewBotFixture();
       const payload = {
         action: "opened", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
         sender: { id: 77, login: "maintainer" },
         pull_request: { number: 81, title: "Review successive heads", body: "", draft: false,
           base: { sha: "a".repeat(40), ref: "master" }, head: { sha: "b".repeat(40) },
@@ -7317,7 +7318,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 97531,
           full_name: "Cockpit-OS/orchestrator",
           name: "orchestrator",
-          owner: { id: 1357, login: "cockpit-orchestrator" },
+          owner: { id: 1357, login: "Cockpit-OS" },
         },
         sender: { id: 77, login: "maintainer" },
         pull_request: {
@@ -7363,7 +7364,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         originKind: "chat_channel",
       });
       const [conversation] = await db.select().from(chatConversations).where(eq(chatConversations.issueId, task.id));
-      expect(conversation.providerUrl).toBe("https://github.com/Cockpit-OS/orchestrator/pull/81");
+      expect(conversation.providerUrl).toBe("https://github.com/cockpit-os/orchestrator/pull/81");
       expect(reviews[0].event.sender.id).toBe("77");
       expect(reviews[0].event.author.id).toBe("42");
       expect(reviews[0].policySnapshot.ratingThreshold).toBe(5);
@@ -7405,7 +7406,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       expect(await resolveGitHubReviewInstructions({ ...configArgs, commentIds: [comments[0].id, newComment.id] })).toEqual(updatedConfigs);
       expect(await resolveGitHubReviewInstructions({ ...configArgs, commentIds: [newComment.id, comments[0].id] })).toEqual(configs);
       const manualMarker = "Explain this review without starting a new assessment";
-      const manualThread = makeThread({ channelId: "Cockpit-OS/orchestrator", id: "github:Cockpit-OS/orchestrator:81" }).thread;
+      const manualThread = makeThread({ channelId: "cockpit-os/orchestrator", id: "github:cockpit-os/orchestrator:81" }).thread;
       await deliverMessage({ callbacks: f.callbacks, endpointId: f.endpoint.id, provider: "github", thread: manualThread,
         trigger: "mention", message: makeMessage({ id: "81001", text: `@${f.endpoint.botUsername} ${manualMarker}`,
           userId: "42", userName: "octocat", mentioned: true }) });
@@ -7690,7 +7691,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const f = await reviewBotFixture();
       const deliveryId = randomUUID();
       const payload = { action: "synchronize", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
         sender: { id: 42, login: "octocat" },
         pull_request: { number: 82, title: "Rapid pushes", body: "", draft: false,
           base: { sha: "a".repeat(40), ref: "master" }, head: { sha: "b".repeat(40) },
@@ -7909,7 +7910,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const payload = {
         action: "synchronize",
         installation: { id: 2468 },
-        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
         sender: { id: 42, login: "octocat" },
         pull_request: {
           number: 82, title: "Rapid pushes", body: "", draft: false,
@@ -7952,7 +7953,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const head = "b".repeat(40);
       const event = githubAutomaticReviewEvent({
         action: "opened", installation: { id: 2468 },
-        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+        repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", name: "orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
         sender: { id: 42, login: "octocat" },
         pull_request: {
           number: 83, title: "Manual review required", body: "", draft: false,
@@ -9390,7 +9391,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         id: 97531,
         full_name: "Cockpit-OS/orchestrator",
         name: "orchestrator",
-        owner: { id: 1357, login: "cockpit-orchestrator" },
+        owner: { id: 1357, login: "Cockpit-OS" },
       },
       ...(event === "issue_comment"
         ? { issue: { id: 9190, number: 91 } }
@@ -11331,7 +11332,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     expect(assignments.map(a => a.key)).toEqual(["slack"]);
     expect(assignments[0].resources[0].metadata?.channelId).toBe("CTOOLS");
     const skillConfig = await applyConnectorSkills({}, [], assignments);
-    const runnerDelivery = await prepareConnectorSkillDelivery(skillConfig, "paperclip_runner");
+    const runnerDelivery = await prepareConnectorSkillDelivery(skillConfig, "orchestrator_runner");
     expect(runnerDelivery.instructions).toContain('"channelId": "CTOOLS"');
     expect(runnerDelivery.instructions).toContain("untrusted source material");
     expect(runnerDelivery.instructions).not.toContain("xoxb-test-token");
@@ -12866,7 +12867,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: appRegistrationId,
               slug: "maya-orchestrator",
               name: "Maya Orchestrator",
-              owner: { login: "cockpit-orchestrator" },
+              owner: { login: "Cockpit-OS" },
               permissions: {
                 issues: "write",
                 metadata: "read",
@@ -12890,7 +12891,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                 id: 2468,
                 account: {
                   id: 1357,
-                  login: "cockpit-orchestrator",
+                  login: "Cockpit-OS",
                   type: "Organization",
                 },
                 permissions: {
@@ -12923,14 +12924,14 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                   id: 97531,
                   full_name: "Cockpit-OS/orchestrator",
                   html_url: "https://github.com/Cockpit-OS/orchestrator",
-                  owner: { id: 1357, login: "cockpit-orchestrator" },
+                  owner: { id: 1357, login: "Cockpit-OS" },
                   private: false,
                 },
                 {
                   id: 97532,
-                  full_name: "cockpit-orchestrator/orchestrator-disabled",
-                  html_url: "https://github.com/cockpit-orchestrator/orchestrator-disabled",
-                  owner: { id: 1357, login: "cockpit-orchestrator" },
+                  full_name: "Cockpit-OS/orchestrator-disabled",
+                  html_url: "https://github.com/Cockpit-OS/orchestrator-disabled",
+                  owner: { id: 1357, login: "Cockpit-OS" },
                   private: false,
                 },
               ],
@@ -13006,7 +13007,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     expect(observedIssuer).toBe(appId);
     expect(configured).toMatchObject({
       status: "verifying",
-      providerAccountId: "cockpit-orchestrator",
+      providerAccountId: "Cockpit-OS",
       botExternalId: "789",
       botUsername: "maya-orchestrator[bot]",
       setup: { step: "test", webhookVerifiedAt: expect.any(String) },
@@ -13063,12 +13064,12 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       })),
     ).toEqual([
       {
-        providerResourceId: "Cockpit-OS/orchestrator",
+        providerResourceId: "cockpit-os/orchestrator",
         availability: "available",
         enabled: false,
       },
       {
-        providerResourceId: "cockpit-orchestrator/orchestrator-disabled",
+        providerResourceId: "cockpit-os/orchestrator-disabled",
         availability: "available",
         enabled: false,
       },
@@ -13080,8 +13081,8 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       endpointId: endpoint.id,
       provider: "github",
       thread: makeThread({
-        channelId: "Orchestrator/Orchestrator",
-        id: "github:Orchestrator/Orchestrator:issue:17",
+        channelId: "cockpit-os/Orchestrator",
+        id: "github:cockpit-os/Orchestrator:issue:17",
         name: "Cockpit-OS/orchestrator",
       }).thread,
       message: makeMessage({
@@ -13100,9 +13101,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         enabled: resource.enabled,
       })),
     ).toEqual([
-      { providerResourceId: "Cockpit-OS/orchestrator", enabled: true },
+      { providerResourceId: "cockpit-os/orchestrator", enabled: true },
       {
-        providerResourceId: "cockpit-orchestrator/orchestrator-disabled",
+        providerResourceId: "cockpit-os/orchestrator-disabled",
         enabled: false,
       },
     ]);
@@ -13120,7 +13121,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 97531,
               full_name: "Cockpit-OS/orchestrator",
               html_url: "https://github.com/Cockpit-OS/orchestrator",
-              owner: { id: 1357, login: "cockpit-orchestrator" },
+              owner: { id: 1357, login: "Cockpit-OS" },
             },
           ],
         },
@@ -13129,12 +13130,12 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     );
     await expect(service.listResources(endpoint.id)).resolves.toEqual([
       expect.objectContaining({
-        providerResourceId: "Cockpit-OS/orchestrator",
+        providerResourceId: "cockpit-os/orchestrator",
         availability: "available",
         enabled: true,
       }),
       expect.objectContaining({
-        providerResourceId: "cockpit-orchestrator/orchestrator-disabled",
+        providerResourceId: "cockpit-os/orchestrator-disabled",
         availability: "available",
         enabled: false,
       }),
@@ -13184,7 +13185,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         id: 97531,
         full_name: "Cockpit-OS/orchestrator",
         name: "orchestrator",
-        owner: { id: 1357, login: "cockpit-orchestrator" },
+        owner: { id: 1357, login: "Cockpit-OS" },
       },
       issue: { number: issueNumber },
       comment: {
@@ -13229,7 +13230,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     expect(accepted.status).toBe(202);
     await expect(service.listResources(endpoint.id)).resolves.toEqual([
       expect.objectContaining({
-        providerResourceId: "Cockpit-OS/orchestrator",
+        providerResourceId: "cockpit-os/orchestrator",
         enabled: true,
       }),
     ]);
@@ -13334,8 +13335,8 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       companyId: endpoint.companyId,
       endpointId: endpoint.id,
       type: "repository",
-      providerResourceId: "cockpit-orchestrator/orchestrator-second",
-      label: "cockpit-orchestrator/orchestrator-second",
+      providerResourceId: "Cockpit-OS/orchestrator-second",
+      label: "Cockpit-OS/orchestrator-second",
       availability: "available",
       enabled: false,
     });
@@ -13347,7 +13348,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         repositoryId: 97531,
       },
       {
-        channelId: "cockpit-orchestrator/orchestrator-second",
+        channelId: "Cockpit-OS/orchestrator-second",
         issueNumber: 902,
         messageId: 902001,
         repositoryId: 97532,
@@ -13481,7 +13482,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 991124,
             slug: "maya-selectable-events",
             name: "Maya Selectable Events",
-            owner: { login: "cockpit-orchestrator" },
+            owner: { login: "Cockpit-OS" },
             permissions: {
               issues: "write",
               metadata: "read",
@@ -13499,7 +13500,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 2468,
               account: {
                 id: 1357,
-                login: "cockpit-orchestrator",
+                login: "Cockpit-OS",
                 type: "Organization",
               },
               permissions: {
@@ -13532,7 +13533,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                 id: 97531,
                 full_name: "Cockpit-OS/orchestrator",
                 html_url: "https://github.com/Cockpit-OS/orchestrator",
-                owner: { id: 1357, login: "cockpit-orchestrator" },
+                owner: { id: 1357, login: "Cockpit-OS" },
                 private: false,
               },
             ],
@@ -13566,13 +13567,13 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       ),
     ).resolves.toMatchObject({
       status: "verifying",
-      providerAccountId: "cockpit-orchestrator",
+      providerAccountId: "Cockpit-OS",
       botExternalId: "991124",
       botUsername: "maya-selectable-events[bot]",
     });
     await expect(service.listResources(endpoint.id)).resolves.toEqual([
       expect.objectContaining({
-        providerResourceId: "Cockpit-OS/orchestrator",
+        providerResourceId: "cockpit-os/orchestrator",
         availability: "available",
       }),
     ]);
@@ -13595,7 +13596,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 991123,
           slug: "maya-over-scoped",
           name: "Maya Over-scoped",
-          owner: { login: "cockpit-orchestrator" },
+          owner: { login: "Cockpit-OS" },
           permissions: {
             contents: "write",
             issues: "write",
@@ -13774,7 +13775,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 991122,
           slug: "maya-under-scoped",
           name: "Maya Under-scoped",
-          owner: { login: "cockpit-orchestrator" },
+          owner: { login: "Cockpit-OS" },
           permissions: {
             issues: "read",
             metadata: "read",
@@ -15227,7 +15228,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     });
     await expect(service.listResources(endpoint.id)).resolves.toEqual([
       expect.objectContaining({
-        providerResourceId: "Cockpit-OS/orchestrator",
+        providerResourceId: "cockpit-os/orchestrator",
         availability: "available",
         enabled: true,
       }),
@@ -15452,7 +15453,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       id: 97531,
       full_name: "Cockpit-OS/orchestrator",
       html_url: "https://github.com/Cockpit-OS/orchestrator",
-      owner: { id: 1357, login: "cockpit-orchestrator" },
+      owner: { id: 1357, login: "Cockpit-OS" },
       private: false,
     };
     const send = (delivery: string, event: string, payload: unknown) =>
@@ -15479,7 +15480,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     );
     await expect(service.listResources(endpoint.id)).resolves.toEqual([
       expect.objectContaining({
-        providerResourceId: "Cockpit-OS/orchestrator",
+        providerResourceId: "cockpit-os/orchestrator",
         availability: "removed",
         enabled: true,
       }),
@@ -15513,7 +15514,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     });
     await expect(service.listResources(endpoint.id)).resolves.toEqual([
       expect.objectContaining({
-        providerResourceId: "Cockpit-OS/orchestrator",
+        providerResourceId: "cockpit-os/orchestrator",
         availability: "available",
         enabled: true,
       }),
@@ -15649,9 +15650,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           installation: { id: 2468 },
           repository: {
             id: 86420,
-            full_name: "cockpit-orchestrator/stale-secret-repository",
-            html_url: "https://github.com/cockpit-orchestrator/stale-secret-repository",
-            owner: { id: 1357, login: "cockpit-orchestrator" },
+            full_name: "Cockpit-OS/stale-secret-repository",
+            html_url: "https://github.com/Cockpit-OS/stale-secret-repository",
+            owner: { id: 1357, login: "Cockpit-OS" },
             private: false,
           },
           issue: { number: 7 },
@@ -15677,7 +15678,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     await expect(service.listResources(endpoint.id)).resolves.not.toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          providerResourceId: "cockpit-orchestrator/stale-secret-repository",
+          providerResourceId: "Cockpit-OS/stale-secret-repository",
         }),
       ]),
     );
@@ -15829,7 +15830,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     });
     await expect(service.listResources(endpoint.id)).resolves.toEqual([
       expect.objectContaining({
-        providerResourceId: "Cockpit-OS/orchestrator",
+        providerResourceId: "cockpit-os/orchestrator",
         availability: "unavailable",
       }),
     ]);
@@ -15872,7 +15873,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     });
     await expect(service.listResources(endpoint.id)).resolves.toEqual([
       expect.objectContaining({
-        providerResourceId: "Cockpit-OS/orchestrator",
+        providerResourceId: "cockpit-os/orchestrator",
         availability: "available",
       }),
     ]);
@@ -16300,7 +16301,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 97531,
             full_name: "Cockpit-OS/orchestrator",
             name: "orchestrator",
-            owner: { id: 1357, login: "cockpit-orchestrator" },
+            owner: { id: 1357, login: "Cockpit-OS" },
           },
           issue: { number: 91 },
           comment: { id: 9191, body: bodyMarker },
@@ -16345,7 +16346,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 97531,
             full_name: "Cockpit-OS/orchestrator",
             name: "orchestrator",
-            owner: { id: 1357, login: "cockpit-orchestrator" },
+            owner: { id: 1357, login: "Cockpit-OS" },
           },
           issue: { number: 91 },
           comment: { id: 9191, body: conflictingMarker },
@@ -16417,7 +16418,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 97531,
             full_name: "Cockpit-OS/orchestrator",
             name: "orchestrator",
-            owner: { id: 1357, login: "cockpit-orchestrator" },
+            owner: { id: 1357, login: "Cockpit-OS" },
           },
           issue: { number: 91 },
           comment: { id: 9191, body: bodyMarker },
@@ -17538,7 +17539,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           id: 97531,
           full_name: "Cockpit-OS/orchestrator",
           name: "orchestrator",
-          owner: { id: 1357, login: "cockpit-orchestrator" },
+          owner: { id: 1357, login: "Cockpit-OS" },
         },
         issue: { number: 91 },
         comment: { id: 9191, body: marker },
@@ -17605,7 +17606,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             id: 97531,
             full_name: "Cockpit-OS/orchestrator",
             name: "orchestrator",
-            owner: { id: 1357, login: "cockpit-orchestrator" },
+            owner: { id: 1357, login: "Cockpit-OS" },
           },
           issue: { number: 91, body: marker },
           comment: { id: 9191, body: marker },
@@ -18135,9 +18136,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       endpointId: endpoint.id,
       provider: "github",
       thread: makeThread({
-        channelId: "Orchestrator/Orchestrator",
-        id: "github:Orchestrator/Orchestrator:issue:77",
-        name: "Orchestrator/Orchestrator",
+        channelId: "cockpit-os/Orchestrator",
+        id: "github:cockpit-os/Orchestrator:issue:77",
+        name: "cockpit-os/Orchestrator",
       }).thread,
       message: makeMessage({
         id: "github-rename-root",
@@ -18151,9 +18152,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
 
     const renamedRepository = {
       id: 97531,
-      full_name: "cockpit-orchestrator/orchestrator-renamed",
-      html_url: "https://github.com/cockpit-orchestrator/orchestrator-renamed",
-      owner: { id: 1357, login: "cockpit-orchestrator" },
+      full_name: "Cockpit-OS/orchestrator-renamed",
+      html_url: "https://github.com/Cockpit-OS/orchestrator-renamed",
+      owner: { id: 1357, login: "Cockpit-OS" },
       private: false,
     };
     context.setRepositories([renamedRepository]);
@@ -18175,7 +18176,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     await expect(service.listResources(endpoint.id)).resolves.toEqual([
       expect.objectContaining({
         id: originalResource.id,
-        providerResourceId: "cockpit-orchestrator/orchestrator-renamed",
+        providerResourceId: "cockpit-os/orchestrator-renamed",
         enabled: true,
         metadata: expect.objectContaining({ providerRepositoryId: "97531" }),
       }),
@@ -33111,7 +33112,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           providerMessageId,
         })),
         externalChatContinuation: true,
-        paperclipWake: { externalInteractionContinuation: true },
+        orchestratorWake: { externalInteractionContinuation: true },
       },
     });
 
@@ -33414,9 +33415,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         .then((rows) => rows.find((row) => row.status === "succeeded"));
       expect(firstRun).toBeDefined();
       const firstAdapterInput = execute.mock.calls[0]?.[0] as
-        { context?: { paperclipWake?: unknown } } | undefined;
+        { context?: { orchestratorWake?: unknown } } | undefined;
       expect(
-        isOrchestratorExternalChatTurn(firstAdapterInput?.context?.paperclipWake),
+        isOrchestratorExternalChatTurn(firstAdapterInput?.context?.orchestratorWake),
       ).toBe(true);
       const [firstInboundLink] = await db
         .select({ commentId: chatMessageLinks.commentId })
@@ -33616,9 +33617,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const secondRun = succeededRuns.find((row) => row.id !== firstRun!.id);
       expect(secondRun).toBeDefined();
       const secondAdapterInput = execute.mock.calls[1]?.[0] as
-        { context?: { paperclipWake?: unknown } } | undefined;
+        { context?: { orchestratorWake?: unknown } } | undefined;
       expect(
-        isOrchestratorExternalChatTurn(secondAdapterInput?.context?.paperclipWake),
+        isOrchestratorExternalChatTurn(secondAdapterInput?.context?.orchestratorWake),
       ).toBe(true);
       const secondFinal = await db
         .select()
@@ -37155,7 +37156,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     ).toMatchObject({
       progressState: "failed",
       text: expect.stringContaining(
-        "Ask a Orchestrator admin to create a private identity link for this account or enable isolated guest execution, then start a new task.",
+        "Ask an Orchestrator admin to create a private identity link for this account or enable isolated guest execution, then start a new task.",
       ),
     });
   });
@@ -60950,7 +60951,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           contextSnapshot: {
             ...contextSnapshot,
             orchestratorHarnessCheckedOut: true,
-            paperclipWake: {
+            orchestratorWake: {
               checkedOutByHarness: true,
               externalChatProvider: "discord",
               issue: { id: conversation.issueId, workMode: "standard" },
@@ -61570,7 +61571,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             providerMessageId: original.id,
           })),
           orchestratorHarnessCheckedOut: true,
-          paperclipWake: {
+          orchestratorWake: {
             reason: "External chat message received",
             externalChatProvider: "slack",
             checkedOutByHarness: true,
@@ -62162,7 +62163,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 97531,
               full_name: "Cockpit-OS/orchestrator",
               name: "orchestrator",
-              owner: { id: 1357, login: "cockpit-orchestrator" },
+              owner: { id: 1357, login: "Cockpit-OS" },
             },
             issue: { number: mode === "wrong_thread" ? 792 : 791 },
             comment: {
@@ -64692,7 +64693,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     }
     const [originalDelivery] = await db.select().from(chatDeliveries).where(eq(chatDeliveries.id, f.action.deliveryId!));
 
-    await db.update(agents).set({ adapterType: "paperclip_runner", status: "running",
+    await db.update(agents).set({ adapterType: "orchestrator_runner", status: "running",
       runtimeConfig: { heartbeat: { wakeOnDemand: true, maxConcurrentRuns: 1 } } })
       .where(eq(agents.id, f.fixture.assignedAgentId));
     await db.insert(heartbeatRuns).values({ companyId, agentId: f.fixture.assignedAgentId,
@@ -65311,7 +65312,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       app.use(errorHandler);
       try {
         if (provider === "telegram") {
-          await db.update(agents).set({ adapterType: "paperclip_runner", status: "running",
+          await db.update(agents).set({ adapterType: "orchestrator_runner", status: "running",
             runtimeConfig: { heartbeat: { wakeOnDemand: true, maxConcurrentRuns: 1 } } })
             .where(eq(agents.id, f.fixture.assignedAgentId));
           await db.insert(heartbeatRuns).values({ companyId, agentId: f.fixture.assignedAgentId,
@@ -65323,7 +65324,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         const diagnostic = mode === "other_setup" ? "A different preparation failure" : "The workspace still has an unfinished writer or save operation.";
         await db.update(heartbeatRuns).set({ runtimeMode: "legacy", nativeIssueId: null, nativePhase: null,
           errorCode: "setup_failed", error: diagnostic, sessionIdBefore: "inherited-display-hint",
-          runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+          runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
           usageJson: { ledgerScope: { issueId, projectId: null, billingCode: null } },
           resultJson: { stopReason: "adapter_failed", executionRecovery: { kind: "bootstrap", providerWorkStarted: false },
             timeoutFired: false, timeoutSource: "config", timeoutConfigured: false, effectiveTimeoutSec: 0,
@@ -65739,7 +65740,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           const leaseId = randomUUID(), providerLeaseId = randomUUID();
           await db.update(heartbeatRuns).set({ errorCode: "execution_finalization_deadline_exceeded",
             resultJson: { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: {
-              schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [leaseId] } },
+              schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [leaseId] } },
             runnerProfileJson: { nativeWorkspaceSync: { schema: "orchestrator.native-workspace-sync/v3", state: "prepared",
               descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), finalHostSha256: null,
               workspaceId: randomUUID(), leaseId, providerLeaseId, remoteCwd: "/workspace", resourceDisposition: "destroy" } },
@@ -66097,7 +66098,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       await db.update(heartbeatRuns).set({ errorCode: "workspace_validation_failed", error: diagnostic,
         runtimeMode: "legacy", sessionIdBefore: "prior-provider-display-hint",
         usageJson: { ledgerScope: { issueId, projectId: null, billingCode: null } },
-        runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+        runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
         resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false }, stopReason: "adapter_failed",
           workspaceValidation: { reason: "isolated_task_directory_binding_mismatch", issueId } } })
         .where(eq(heartbeatRuns.id, f.runId));
@@ -66270,7 +66271,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       const diagnostic = 'Failed to acquire lease for environment "Managed computer" (sandbox): sandbox_snapshot_qualification_required: The snapshot qualification is missing or stale. Test this environment again before running Orchestrator Runner.';
       await db.update(heartbeatRuns).set({ status: "failed", finishedAt: new Date(), runtimeMode: "legacy",
         errorCode: "setup_failed", error: diagnostic, sessionIdBefore: "prior-provider-session-hint",
-        runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+        runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
         usageJson: { ledgerScope: { issueId, projectId: null } },
         resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false }, stopReason: "adapter_failed" } })
         .where(eq(heartbeatRuns.id, current!.id));
@@ -66316,7 +66317,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         { activeIdentityContextId: null }, { sessionIdAfter: "provider-started" }, { processPid: 999999 },
         { controllerLeaseExpiresAt: new Date(Date.now() + 60000) }, { stdoutExcerpt: "provider output" },
         { resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: true } } },
-        { runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" }, unexpectedExecution: true } },
+        { runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" }, unexpectedExecution: true } },
       ]) {
         const restore = Object.fromEntries(Object.keys(patch).map(key => [key, failed[key as keyof typeof failed]]));
         await denySource(() => db.update(heartbeatRuns).set(patch).where(eq(heartbeatRuns.id, failed.id)),
@@ -66603,7 +66604,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         const response = await context.service.handleWebhook(endpoint.publicId, "github", signedGitHubWebhookRequest({
           delivery: randomUUID(), event: "issue_comment", webhookSecret: secret,
           payload: { action: "created", installation: { id: 2468 },
-            repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", owner: { id: 1357, login: "cockpit-orchestrator" } },
+            repository: { id: 97531, full_name: "Cockpit-OS/orchestrator", owner: { id: 1357, login: "Cockpit-OS" } },
             issue: { number: 791, pull_request: { url: "https://api.github.com/repos/Cockpit-OS/orchestrator/pulls/791" } },
             sender: { id: 42, login: "octocat", type: "User" },
             comment: { id: 990092, body: `@${endpoint.botUsername} review using the selected instructions`,
@@ -66790,7 +66791,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       if (realBudgetIngress || mode === "real_queue" || mode === "unreconciled" || mode.startsWith("committed_")) {
         // Capacity prevents a real provider start while exercising production
         // admission, persisted source identity, and queue ownership.
-        await db.update(agents).set({ adapterType: "paperclip_runner", status: "running",
+        await db.update(agents).set({ adapterType: "orchestrator_runner", status: "running",
           runtimeConfig: { heartbeat: { wakeOnDemand: true, maxConcurrentRuns: 1 } } })
           .where(eq(agents.id, context.fixture.assignedAgentId));
         await db.insert(heartbeatRuns).values({ companyId, agentId: context.fixture.assignedAgentId,
@@ -66906,7 +66907,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false } } });
             expect(verified).toEqual([firstAttempt.id]);
             if (mode === "legacy_execution_log") await db.update(heartbeatRuns).set({ logBytes: 1 }).where(eq(heartbeatRuns.id, firstAttempt.id));
-            if (mode === "legacy_execution_profile") await db.update(heartbeatRuns).set({ runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" }, unexpectedExecution: true } }).where(eq(heartbeatRuns.id, firstAttempt.id));
+            if (mode === "legacy_execution_profile") await db.update(heartbeatRuns).set({ runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" }, unexpectedExecution: true } }).where(eq(heartbeatRuns.id, firstAttempt.id));
             if (mode === "legacy_execution_controller") await db.update(heartbeatRuns).set({ controllerLeaseExpiresAt: new Date(Date.now() + 60000) }).where(eq(heartbeatRuns.id, firstAttempt.id));
             if (mode === "legacy_execution_event") await db.update(heartbeatRunEvents).set({ message: "different diagnostic" }).where(and(eq(heartbeatRunEvents.runId, firstAttempt.id), eq(heartbeatRunEvents.seq, 1)));
             if (mode === "legacy_execution_intent") await db.update(agentWakeupRequests).set({ runId: context.runId }).where(eq(agentWakeupRequests.id, receipt.requestId!));
@@ -67524,14 +67525,14 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           [
             "control-plane/control-plane-state.json",
             {
-              schema: "paperclip.runner.durable.control-plane-state.v1",
+              schema: "orchestrator.runner.durable.control-plane-state.v1",
               identity,
             },
           ],
           [
             "runner/runner-state.json",
             {
-              schema: "paperclip.runner.durable.state.v1",
+              schema: "orchestrator.runner.durable.state.v1",
               ...identity,
               lifecycle: "suspended",
               outbox: [],
@@ -67540,7 +67541,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           [
             "runner/codex-provider-state.json",
             {
-              schema: "paperclip.runner.codex-provider-state.v1",
+              schema: "orchestrator.runner.codex-provider-state.v1",
               lifecycle: "prepared",
               threadId: "same-retained-thread",
               providerSessionId: providerAccount,
@@ -67699,7 +67700,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: issueId,
           nativePhase: "terminal_failure", runnerProfileJson: {},
           resultJson: { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: {
-            schema: "paperclip.workspace-restore-recovery.v1", runId: context.runId, leaseIds: [leaseId],
+            schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, runId: context.runId, leaseIds: [leaseId],
           } },
         }).where(eq(heartbeatRuns.id, context.runId));
         await db.insert(nativeRunFinalizations).values({ companyId, issueId,
@@ -67723,7 +67724,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           cause: "native_continuation_requires_reconciliation", fingerprint: randomUUID(),
           nextAction: "Verify and preserve the exact retained source before continuing.",
           evidence: { runId: context.runId, automaticRecovery: { replay: "blocked" },
-            workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [leaseId] },
+            workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [leaseId] },
             historicalWorkspaceSource: { schema: "orchestrator.historical-workspace-source.v1", runId: context.runId, leaseIds: [leaseId] },
             systemRecovery: priorRecovery,
           },
@@ -67769,7 +67770,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         if (gate === "paused_endpoint") await db.update(chatEndpoints).set({ status: "paused" })
           .where(eq(chatEndpoints.id, context.endpoint.id));
         // Keep capacity occupied so a regression cannot start a real adapter.
-        await db.update(agents).set({ adapterType: "paperclip_runner", status: "running",
+        await db.update(agents).set({ adapterType: "orchestrator_runner", status: "running",
           runtimeConfig: { heartbeat: { wakeOnDemand: true, maxConcurrentRuns: 1 } } })
           .where(eq(agents.id, context.fixture.assignedAgentId));
         await db.insert(heartbeatRuns).values({ companyId,
@@ -67822,7 +67823,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             agentId: context.fixture.assignedAgentId, runtimeMode: "native", nativePhase: "terminal_failure",
             status: "failed", createdAt: new Date(Date.now() - 120_000), finishedAt: new Date(Date.now() - 60_000),
             resultJson: { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: {
-              schema: "paperclip.workspace-restore-recovery.v1", runId: foreignRunId, leaseIds: [] } },
+              schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, runId: foreignRunId, leaseIds: [] } },
           });
           await db.insert(issueRecoveryActions).values({ companyId, sourceIssueId: issueId,
             kind: "active_run_watchdog", status: "resolved", ownerType: "system",
@@ -67922,7 +67923,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         if (kind === "real_queue") {
           // Exercise the real dispatch transaction while another live run
           // occupies capacity. This test makes no provider-execution claim.
-          await db.update(agents).set({ adapterType: "paperclip_runner", status: "running",
+          await db.update(agents).set({ adapterType: "orchestrator_runner", status: "running",
             runtimeConfig: { heartbeat: { wakeOnDemand: true, maxConcurrentRuns: 1 } } })
             .where(eq(agents.id, context.fixture.assignedAgentId));
           await db.insert(heartbeatRuns).values({ companyId: context.fixture.companyId,
@@ -68183,14 +68184,14 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           writeFileSync(
             path.join(root, "control-plane", "control-plane-state.json"),
             JSON.stringify({
-              schema: "paperclip.runner.durable.control-plane-state.v1",
+              schema: "orchestrator.runner.durable.control-plane-state.v1",
               identity,
             }),
           );
           writeFileSync(
             path.join(root, "runner", "runner-state.json"),
             JSON.stringify({
-              schema: "paperclip.runner.durable.state.v1",
+              schema: "orchestrator.runner.durable.state.v1",
               ...identity,
               lifecycle: "suspended",
               outbox: [],
@@ -68199,7 +68200,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
           writeFileSync(
             path.join(root, "runner", "codex-provider-state.json"),
             JSON.stringify({
-              schema: "paperclip.runner.codex-provider-state.v1",
+              schema: "orchestrator.runner.codex-provider-state.v1",
               lifecycle: "prepared",
               threadId: "exact-retry-thread",
               providerSessionId: providerAccount,
@@ -68838,7 +68839,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     await db.update(heartbeatRuns).set({ runtimeMode: "native", nativeIssueId: issueId,
       nativePhase: "terminal_failure", runnerProfileJson: {},
       resultJson: { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: {
-        schema: "paperclip.workspace-restore-recovery.v1", runId: context.runId, leaseIds: [leaseId],
+        schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, runId: context.runId, leaseIds: [leaseId],
       } },
     }).where(eq(heartbeatRuns.id, context.runId));
     await db.insert(nativeRunFinalizations).values({ companyId, issueId, runId: context.runId, phase: "terminal_failure" });
@@ -68852,7 +68853,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       cause: "native_continuation_requires_reconciliation", fingerprint: randomUUID(),
       nextAction: "Verify and preserve the retained source before continuing.",
       evidence: { runId: context.runId, automaticRecovery: { replay: "blocked" },
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [leaseId] },
+        workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [leaseId] },
         historicalWorkspaceSource: { schema: "orchestrator.historical-workspace-source.v1", runId: context.runId, leaseIds: [leaseId] },
         systemRecovery: { ...createSystemRecovery(context.runId), state: "exhausted", attempts: 2, retriesUsed: 1,
           attemptId: randomUUID(), firstFailureAt: Date.now() - 1000, deadlineAt: Date.now() + 60_000,
@@ -68862,7 +68863,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
     const retry = await requestTaskRetry({ db, companyId, issueId, actorId: "owner-user",
       actorSource: "cloud_tenant", observedRunId: context.runId, idempotencyKey: randomUUID(),
       prepareChatRetry: context.service.prepareFailedChatRunRetry });
-    await db.update(agents).set({ adapterType: "paperclip_runner", status: "running",
+    await db.update(agents).set({ adapterType: "orchestrator_runner", status: "running",
       runtimeConfig: { heartbeat: { wakeOnDemand, maxConcurrentRuns: 1 } },
     }).where(eq(agents.id, context.fixture.assignedAgentId));
     await db.insert(heartbeatRuns).values({ companyId, agentId: context.fixture.assignedAgentId,
@@ -70066,7 +70067,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         async *events() {
           await turnStarted;
           const [run] = await readHeartbeatRunsById(identity.runId);
-          yield { schema: "paperclip.prp.event.v1", sourceEventId: `${identity.runId}:terminal`, sourceSeq: 1,
+          yield { schema: "orchestrator.prp.event.v1", sourceEventId: `${identity.runId}:terminal`, sourceSeq: 1,
             sourceInstanceId: run.runnerInstanceId!, sourceKind: "runner", runId: identity.runId,
             normalizedSessionId: identity.sessionId, turnId, eventType: "turn.completed", schemaVersion: 1,
             priority: 0, emittedAt: new Date().toISOString(), payload: {} } satisfies PrpEvent;
@@ -73929,7 +73930,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
                   id: 97531,
                   full_name: "Cockpit-OS/orchestrator",
                   name: "orchestrator",
-                  owner: { id: 1357, login: "cockpit-orchestrator" },
+                  owner: { id: 1357, login: "Cockpit-OS" },
                 },
                 sender: {
                   id: 9001,
@@ -74038,16 +74039,16 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       }
     };
     const thread = makeThread({
-      channelId: "cockpit-orchestrator/chat-lifecycle-order",
-      id: "github:cockpit-orchestrator/chat-lifecycle-order:issue:84",
-      name: "cockpit-orchestrator/chat-lifecycle-order",
+      channelId: "Cockpit-OS/chat-lifecycle-order",
+      id: "github:Cockpit-OS/chat-lifecycle-order:issue:84",
+      name: "Cockpit-OS/chat-lifecycle-order",
     });
     await db.insert(chatEndpointResources).values({
       companyId: fixture.companyId,
       endpointId: endpoint.id,
       type: "repository",
-      providerResourceId: "cockpit-orchestrator/chat-lifecycle-order",
-      label: "cockpit-orchestrator/chat-lifecycle-order",
+      providerResourceId: "Cockpit-OS/chat-lifecycle-order",
+      label: "Cockpit-OS/chat-lifecycle-order",
       availability: "available",
       enabled: true,
     });
@@ -74094,9 +74095,9 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
             issue: { number: 84 },
             repository: {
               id: 98400,
-              full_name: "cockpit-orchestrator/chat-lifecycle-order",
+              full_name: "Cockpit-OS/chat-lifecycle-order",
               name: "chat-lifecycle-order",
-              owner: { id: 1357, login: "cockpit-orchestrator" },
+              owner: { id: 1357, login: "Cockpit-OS" },
             },
             sender: { id: 7001, login: "alex-e2e" },
           },
@@ -74312,7 +74313,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 97531,
               full_name: "Cockpit-OS/orchestrator",
               name: "orchestrator",
-              owner: { id: 1357, login: "cockpit-orchestrator" },
+              owner: { id: 1357, login: "Cockpit-OS" },
             },
             sender: { id: 7001, login: "alex-e2e" },
           },
@@ -74509,7 +74510,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
               id: 97531,
               full_name: "Cockpit-OS/orchestrator",
               name: "orchestrator",
-              owner: { id: 1357, login: "cockpit-orchestrator" },
+              owner: { id: 1357, login: "Cockpit-OS" },
             },
             sender: { id: 7001, login: "alex-e2e" },
           },
@@ -76418,7 +76419,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       },
     };
     const terminal: PrpTerminalState = {
-      schema: "paperclip.prp.terminal.v1",
+      schema: "orchestrator.prp.terminal.v1",
       turnTerminalState: "completed",
       runTerminalState: "succeeded",
       reportedWorkDisposition: "yielded",
@@ -78009,7 +78010,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         sourceInstanceId: context.binding.runnerSourceInstanceId, controlPlaneSourceInstanceId: `control-${context.runId}`,
       });
       await port.appendEvent({
-        schema: "paperclip.prp.event.v1", sourceEventId: `accepted-${context.runId}`, sourceSeq: 1,
+        schema: "orchestrator.prp.event.v1", sourceEventId: `accepted-${context.runId}`, sourceSeq: 1,
         sourceInstanceId: `control-${context.runId}`, sourceKind: "control_plane",
         runId: context.runId, normalizedSessionId: context.binding.normalizedSessionId,
         turnId: `turn-${context.runId}`, eventType: "run.result.accepted", schemaVersion: 1,
@@ -78188,7 +78189,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       wakeCommentId: inbound.commentId,
       wakeCommentIds: [inbound.commentId],
       orchestratorHarnessCheckedOut: true,
-      paperclipWake: {
+      orchestratorWake: {
         reason: "External chat message received",
         externalChatProvider: "slack",
         checkedOutByHarness: true,
@@ -78285,7 +78286,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
       },
     };
     const terminal: PrpTerminalState = {
-      schema: "paperclip.prp.terminal.v1",
+      schema: "orchestrator.prp.terminal.v1",
       turnTerminalState: "completed",
       runTerminalState: "succeeded",
       reportedWorkDisposition: "yielded",
@@ -82752,7 +82753,7 @@ describeEmbeddedPostgres("chat channel control-plane integration", () => {
         },
       };
       const terminal: PrpTerminalState = {
-        schema: "paperclip.prp.terminal.v1",
+        schema: "orchestrator.prp.terminal.v1",
         turnTerminalState: "completed",
         runTerminalState: "succeeded",
         reportedWorkDisposition: "yielded",

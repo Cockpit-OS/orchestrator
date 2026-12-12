@@ -189,7 +189,7 @@ Sources checked 2026-09-11:
 - [Hosted session credentials and duration limits](https://docs.speko.ai/api-reference/sessions)
 - [Telephony and number requirements](https://docs.speko.ai/guides/phone-agents)
 - [Lifecycle webhook delivery behavior](https://docs.speko.ai/guides/webhooks)
-- [Original catalog PR #11418](https://github.com/paperclipai/paperclip/pull/11418)
+- Original catalog PR #11418
 
 PR #11418 describes the general-purpose Speko MCP catalog connection; it is
 research input, not the live voice runtime. Keep general MCP tools separate.
@@ -423,7 +423,7 @@ New calls admitted with **Let callers start new low-trust tasks without sign-in*
 
 For E09, configure an active sandbox on the incoming line (or use the selected agent's sandbox), enable isolated workspaces, and supply an approved agent-scoped model connection. This affects only new low-trust incoming tasks; it does not change the agent/instance default environment or historical task assignments. Missing isolation fails closed. Browser/outgoing task conversations keep their existing authenticated authority.
 
-1. Call the configured company number from a telephone. Verify the greeting asks what to work on without a Orchestrator code or sign-in. Confirm exactly one new task/session/admission.
+1. Call the configured company number from a telephone. Verify the greeting asks what to work on without an Orchestrator code or sign-in. Confirm exactly one new task/session/admission.
 2. Submit work, interrupt playback, and add a follow-up. Verify both requests and approved agent replies remain on that task, in order. A playback interruption does not cancel work.
 3. Ask for another private task or a governed approval. Verify the low-trust boundary refuses it. Do not expand privileges or copy a caller-ID identity to make the test pass.
 4. End the call. The task and already accepted work survive hangup; new call requests fail. When Speko's report arrives, verify the task's **Phone conversation transcript** document contains both caller and voice-agent turns, interruptions included, with quarantined source trust. Repeated reports must not create duplicate documents or revisions. No recording is downloaded.

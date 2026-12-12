@@ -7,7 +7,7 @@ Historical viewer and wireframes: [Git archive](./wireframes-archive.md); genera
 ## Permission model
 
 - **Provider availability:** Slack, Teams, and Telegram decide where the bot is installed or invited. GitHub decides which repositories belong to the App installation.
-- **Orchestrator enablement:** Orchestrator responds only in provider resources that a Orchestrator administrator has enabled for this connection. Invitation or installation alone is not permission to create a task.
+- **Orchestrator enablement:** Orchestrator responds only in provider resources that an Orchestrator administrator has enabled for this connection. Invitation or installation alone is not permission to create a task.
 - **Effective reach:** A message is eligible only when the provider delivers it, its resource is enabled in Orchestrator, the connection is active, and the sender has authority for the requested action.
 - **Safe default:** The destination used for the successful setup test becomes the first enabled resource. Resources discovered later start disabled.
 
@@ -150,7 +150,7 @@ Purpose: Decide how people are identified when they message Maya.
 
 1. The only guest-policy choice is whether unlinked people may participate.
 2. The restricted profile permits task conversation but never Orchestrator governance.
-3. Linked accounts map a stable Slack workspace ID + user ID to a Orchestrator user and can be revoked.
+3. Linked accounts map a stable Slack workspace ID + user ID to an Orchestrator user and can be revoked.
 
 Rationale: Settings controls where the bot works; Access controls who external people represent and which authority model applies.
 
@@ -222,7 +222,7 @@ Purpose: Decide how people are identified when they mention Maya.
 
 1. The only guest-policy choice is whether unlinked people may participate.
 2. The restricted profile permits task conversation but never Orchestrator governance.
-3. Linked accounts map a stable GitHub host + numeric user ID to a Orchestrator user and can be revoked.
+3. Linked accounts map a stable GitHub host + numeric user ID to an Orchestrator user and can be revoked.
 
 Rationale: Settings controls where the bot works; Access controls who external people represent and which authority model applies.
 
@@ -325,7 +325,7 @@ Purpose: Decide how people are identified when they message Maya.
 
 1. The only guest-policy choice is whether unlinked people may participate.
 2. The restricted profile permits task conversation but never Orchestrator governance.
-3. Linked accounts map a stable Microsoft tenant ID + Entra object ID to a Orchestrator user and can be revoked.
+3. Linked accounts map a stable Microsoft tenant ID + Entra object ID to an Orchestrator user and can be revoked.
 
 Rationale: Settings controls where the bot works; Access controls who external people represent and which authority model applies.
 
@@ -396,7 +396,7 @@ Purpose: Decide how people are identified when they message Maya.
 
 1. The only guest-policy choice is whether unlinked people may participate.
 2. The restricted profile permits task conversation but never Orchestrator governance.
-3. Linked accounts map a stable Telegram bot ID + numeric user ID to a Orchestrator user and can be revoked.
+3. Linked accounts map a stable Telegram bot ID + numeric user ID to an Orchestrator user and can be revoked.
 
 Rationale: Settings controls where the bot works; Access controls who external people represent and which authority model applies.
 

@@ -15,7 +15,7 @@
  * Env (all optional except a reachable BASE):
  *   SMOKE_BASE=http://127.0.0.1:3211   target local_trusted, non-prod instance
  *   SMOKE_COMPANY_ID=<uuid>            reuse a company (else creates one)
- *   SMOKE_SHOT_DIR=/tmp/pap13350-shots screenshot output dir
+ *   SMOKE_SHOT_DIR=/tmp/orc13350-shots screenshot output dir
  *   SMOKE_ONLY=P1,P3                   restrict to a subset of catalog paths
  *                                      (budget-bounding for the daily D5 routine;
  *                                      selects scenarios, does NOT fork the steps)
@@ -30,7 +30,7 @@ import { chromium } from "playwright";
 import { ciSmokeLabScenarios } from "./smoke-lab.catalog.ts";
 
 const BASE = (process.env.SMOKE_BASE ?? "http://127.0.0.1:3211").replace(/\/$/, "");
-const SHOT_DIR = process.env.SMOKE_SHOT_DIR ?? "/tmp/pap13350-shots";
+const SHOT_DIR = process.env.SMOKE_SHOT_DIR ?? "/tmp/orc13350-shots";
 const CHROMIUM_PATH = process.env.SMOKE_CHROMIUM_PATH?.trim() || null;
 const DEMO_EMAIL = "smoke@orchestrator.test";
 const DEMO_PASSWORD = "smoke-password";

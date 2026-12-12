@@ -45,7 +45,7 @@ describe("native workspace recovery with a queued answer wake", () => {
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-queued-wake-recovery-");
     db = createDb(external ?? temporary!.connectionString, { maxConnections: 6 });
     await db.insert(companies).values({ id: companyId, name: "Queued wake recovery", issuePrefix: "QWR" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Native workspace agent", adapterType: "paperclip_runner", status: "running" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Native workspace agent", adapterType: "orchestrator_runner", status: "running" });
     await db.insert(projects).values({ id: projectId, companyId, name: "Native workspace project", status: "active" });
   }, 30_000);
 
@@ -130,7 +130,7 @@ describe("native workspace recovery with a queued answer wake", () => {
     if (changed === "requeued started wake") await queueAnswerWake(seed, { startedAt: new Date() });
     if (changed === "recovery action wake") await queueAnswerWake(seed, { contextSnapshot: { issueId: seed.issueId, wakeReason: "source_scoped_recovery_action" } });
     if (changed === "other agent's queued run") {
-      const [other] = await db.insert(agents).values({ companyId, name: "Mentioned agent", adapterType: "paperclip_runner", status: "running" }).returning();
+      const [other] = await db.insert(agents).values({ companyId, name: "Mentioned agent", adapterType: "orchestrator_runner", status: "running" }).returning();
       await queueAnswerWake(seed, { agentId: other.id });
     }
     const probe = proveStopped(seed);
@@ -160,7 +160,7 @@ describe("native workspace recovery with a queued answer wake", () => {
           remainingWork: [{ description: "Continue after the answer.", blocksCompletion: true }] },
         continuation: { kind: "response_wake", summary: "Wait for the answer.", idempotencyKey: "saved-wait" },
         evidence: [], verification: [], attentionRequests: [], artifacts: [] },
-      terminal: { schema: "paperclip.prp.terminal.v1", turnTerminalState: "completed",
+      terminal: { schema: "orchestrator.prp.terminal.v1", turnTerminalState: "completed",
         runTerminalState: "succeeded", reportedWorkDisposition: "yielded" },
     } }).where(eq(nativeRunResults.runId, seed.runId));
     const wake = await queueAnswerWake(seed);

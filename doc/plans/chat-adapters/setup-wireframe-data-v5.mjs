@@ -802,7 +802,7 @@ export const setupWizards = [
           {
             title: "What the command does",
             intro:
-              "The copied command contains Maya's name and Orchestrator endpoint; it never contains a Orchestrator secret.",
+              "The copied command contains Maya's name and Orchestrator endpoint; it never contains an Orchestrator secret.",
             rows: [
               [
                 "Microsoft sign-in",
@@ -1265,7 +1265,7 @@ export const setupWizards = [
           "Privacy remains on and admin rights are intentionally excluded from initial setup.",
         ],
         rationale:
-          "People choose Telegram reach by adding the bot in Telegram, not by configuring a Orchestrator allowlist before any chat IDs exist.",
+          "People choose Telegram reach by adding the bot in Telegram, not by configuring an Orchestrator allowlist before any chat IDs exist.",
       },
       {
         id: "52",

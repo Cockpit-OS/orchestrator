@@ -26,7 +26,7 @@ it("never connects the listener with migration privileges, another tenant, or th
 });
 it("requires remote workspace authority and native execution independently of provider lifecycle", () => {
   vi.stubEnv("ORCHESTRATOR_EPHEMERAL_SERVER", "true");
-  const remote = { externalConversation: false, adapterType: "paperclip_runner", pluginTaskWorkspace: false, remoteAuthority: true };
+  const remote = { externalConversation: false, adapterType: "orchestrator_runner", pluginTaskWorkspace: false, remoteAuthority: true };
   expect(() => assertEphemeralWorkspaceExecution(remote)).not.toThrow();
   expect(() => assertEphemeralWorkspaceExecution({ ...remote, remoteAuthority: false, pluginTaskWorkspace: true })).not.toThrow();
   for (const patch of [{ remoteAuthority: false }, { adapterType: "process" }]) {

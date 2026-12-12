@@ -139,7 +139,7 @@ async function deleteHeartbeatRowsAfterActivityLogDrains(db: Db) {
 
 function readAdapterWorkspace(input: unknown) {
   const context = (input as { context?: Record<string, unknown> }).context ?? {};
-  const workspace = context.paperclipWorkspace as Record<string, unknown> | undefined;
+  const workspace = context.orchestratorWorkspace as Record<string, unknown> | undefined;
   const cwd = typeof workspace?.cwd === "string" ? workspace.cwd : null;
   const branchName = typeof workspace?.branchName === "string" ? workspace.branchName : null;
   const executionWorkspaceId =
@@ -217,7 +217,7 @@ async function seedRunTarget(db: Db, repoRoot: string) {
     workMode: "standard",
     priority: "medium",
     assigneeAgentId: agentId,
-    identifier: `PAP-${issueId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
+    identifier: `ORC-${issueId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
     executionWorkspaceSettings: {
       mode: "isolated_workspace",
     },

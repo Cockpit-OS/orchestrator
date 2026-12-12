@@ -140,14 +140,14 @@ export function verifyRetainedMaintenanceNoLaunch(
             .digest("hex"),
       );
       requireProof(
-        snapshot.control.schema ===
-          "paperclip.runner.durable.control-plane-state.v1",
+        snapshot.control.schema === "orchestrator.runner.durable.control-plane-state.v1" ||
+          snapshot.control.schema === "orchestrator.runner.durable.control-plane-state.v1",
       );
       requireProof(
-        snapshot.runner.schema === "paperclip.runner.durable.state.v1",
+        (snapshot.runner.schema === "orchestrator.runner.durable.state.v1"),
       );
       requireProof(
-        snapshot.provider.schema === "paperclip.runner.codex-provider-state.v1",
+        (snapshot.provider.schema === "orchestrator.runner.codex-provider-state.v1"),
       );
       requireProof(same(snapshot.control.identity, identity));
       for (const key of KEYS)
@@ -431,7 +431,7 @@ export function verifyRetainedMaintenanceNoLaunch(
       const raw = record(envelope.payload);
       requireProof(
         same(envelope, {
-          protocol: "paperclip.runner",
+          protocol: "orchestrator.runner",
           version: 1,
           kind: "event",
           ...identity,

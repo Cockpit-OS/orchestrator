@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const BASE = "http://localhost:6102/iframe.html";
 const PREFIX = "chat-comments-issue-thread-interactions";
-const OUT_DIR = process.argv[2] || "screenshots/pap-13249";
+const OUT_DIR = process.argv[2] || "screenshots/orc-13249";
 
 const stories = [
   { id: "item-verdicts-pending", label: "s1-s2-pending" },

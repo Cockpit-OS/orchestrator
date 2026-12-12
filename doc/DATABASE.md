@@ -319,7 +319,7 @@ authorization, and selected-answer protections. Full execution history stays in
 storage.
 
 Run-context lookups use expression indexes for both `context_snapshot.issueId`
-and `context_snapshot.paperclipIssue.id`. Task creation provenance has its own
+and `context_snapshot.orchestratorIssue.id`. Task creation provenance has its own
 company-scoped expression index that follows the query's native issue ID and
 legacy `issueId`/`taskId`/`taskKey` precedence. Migration 0345 builds the two new
 indexes concurrently and can resume an interrupted build without blocking run
@@ -1595,7 +1595,7 @@ instance storage as other workspaces. `agent_instruction_revisions` and
 `agent_instruction_heads` are retained as read-only upgrade input. Their heads
 are adopted once into the managed directory; new saves never append revisions.
 `agent_instruction_working_copies` holds per-run baseline hashes, state, and
-capture receipts. New receipts identify `paperclip.agent-files.v1`; historical
+capture receipts. New receipts identify `orchestrator.agent-files.v1`; historical
 rows retain the instruction-only format. Completed directory runs discard their
 baseline and private copies. See [Persistent agent files](agent-files.md).
 
@@ -1897,7 +1897,7 @@ Migration 0347 adds the opt-in `agent_runtime` resource stream. Database trigger
 record content-free configuration invalidations and managed file audit events in
 `resource_lifecycle_events`. They share the mutation transaction and fail the
 mutation if journal insertion fails. An INSERT trigger sends an empty PostgreSQL
-notification on `paperclip_plugin_lifecycle` after commit. The host subscribes
+notification on `orchestrator_plugin_lifecycle` after commit. The host subscribes
 only when a ready runtime subscriber is installed. This feature requires a
 session-compatible database connection; do not enable it through a transaction
 pooler. Reconnection scans the durable journal. Existing process-local work

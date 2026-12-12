@@ -11,8 +11,8 @@ import { managedProviderRouting } from "../services/ai-provider-routing.js";
 describe("provider routing", () => {
   it("routes managed OpenRouter accounts to direct and native Pi without OpenCode configuration", () => {
     const routing = aiProviderRoutingSchema.parse({ kind: "openrouter", protocol: "chat" });
-    expect(aiRoutingHarness("paperclip_runner", "acpx", "pi")).toBe("pi_local");
-    for (const adapterType of ["pi_local", "paperclip_runner"]) {
+    expect(aiRoutingHarness("orchestrator_runner", "acpx", "pi")).toBe("pi_local");
+    for (const adapterType of ["pi_local", "orchestrator_runner"]) {
       expect(isAiConnectionCompatible({ provider: "openrouter", method: "api_key", routing }, adapterType, "openrouter/anthropic/model", "acpx", "pi")).toBe(true);
     }
     expect(aiRoutingModel(routing, "pi_local", "anthropic/model")).toBe("openrouter/anthropic/model");
@@ -23,7 +23,7 @@ describe("provider routing", () => {
     expect(isAiConnectionCompatible({ provider: "openai", method: "api_key", routing: aiProviderRoutingSchema.parse({ kind: "gateway", protocol: "chat", baseUrl: "https://gateway.example/v1" }) }, "pi_local", "custom/model")).toBe(false);
   });
   it.each(["openai", "anthropic", "google", "openrouter"] as const)("accepts Pi %s API keys only for matching models", provider => {
-    expect(isAiConnectionCompatible({ provider, method: "api_key" }, "paperclip_runner", `${provider}/model`, "acpx", "pi")).toBe(true);
+    expect(isAiConnectionCompatible({ provider, method: "api_key" }, "orchestrator_runner", `${provider}/model`, "acpx", "pi")).toBe(true);
     expect(isAiConnectionCompatible({ provider, method: "subscription" }, "pi_local", `${provider}/model`)).toBe(false);
     expect(isAiConnectionCompatible({ provider, method: "subscription", mode: "responsible_user" }, "pi_local", `${provider}/model`)).toBe(true);
     expect(isAiConnectionCompatible({ provider, method: "api_key" }, "pi_local", "different/model")).toBe(false);
@@ -99,7 +99,7 @@ describe("provider routing", () => {
     expect(
       isAiConnectionCompatible(
         { provider: "openai", method: "api_key", routing },
-        "paperclip_runner",
+        "orchestrator_runner",
         "model",
         "aws_agentcore",
       ),

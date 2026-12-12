@@ -34,7 +34,7 @@ function result(): RunnerE2EResult {
 function connectReceipt(): OnboardingConnectEvidence {
   return {
     version: 1, checkpoint: "hire",
-    validation: { state: "json", httpStatus: 200, requestedAdapter: "paperclip_runner", adapter: "paperclip_runner", outcome: "fail", serverCode: null, checks: [{ code: "adapter_auth_missing", level: "error" }], truncatedChecks: false },
+    validation: { state: "json", httpStatus: 200, requestedAdapter: "orchestrator_runner", adapter: "orchestrator_runner", outcome: "fail", serverCode: null, checks: [{ code: "adapter_auth_missing", level: "error" }], truncatedChecks: false },
     hire: { state: "json", httpStatus: 422, requestedAdapter: null, adapter: null, outcome: null, serverCode: "agent_runner_unavailable", checks: [], truncatedChecks: false },
   };
 }
@@ -102,7 +102,7 @@ describe("deployment journey contracts", () => {
     const retained = result();
     retained.productJourney!.onboardingConnect = connectReceipt();
     const output = renderCaseOutcome(retained, true, []);
-    for (const text of ["Onboarding Connect diagnostics", "Last checkpoint", "Native validation", "Agent hire", "HTTP status", "Test endpoint adapter", "Returned adapter", "200", "422", "paperclip_runner", "adapter_auth_missing", "agent_runner_unavailable", "error", "Unavailable"]) expect(output).toContain(text);
+    for (const text of ["Onboarding Connect diagnostics", "Last checkpoint", "Native validation", "Agent hire", "HTTP status", "Test endpoint adapter", "Returned adapter", "200", "422", "orchestrator_runner", "adapter_auth_missing", "agent_runner_unavailable", "error", "Unavailable"]) expect(output).toContain(text);
     retained.productJourney!.onboardingConnect.validation.truncatedChecks = true;
     expect(renderCaseOutcome(retained, true, [])).toContain("Only the first 32 validation checks were retained");
     Object.assign(retained.productJourney!.onboardingConnect.validation, { body: "<script>must-not-render</script>" });

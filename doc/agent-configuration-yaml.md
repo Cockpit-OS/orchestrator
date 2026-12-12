@@ -32,7 +32,7 @@ credential values. AgentMail provisioning remains owned by its connection flow.
 ## Document contract
 
 ```yaml
-apiVersion: paperclip/v1
+apiVersion: orchestrator/v1
 kind: Agent
 spec:
   name: Codie
@@ -120,7 +120,7 @@ the current version. An empty list unassigns skills through the normal sync
 API. These keys are organization-library references, not embedded skill source.
 
 The `instructionsBundleMode`, `instructionsRootPath`, `instructionsEntryFile`,
-`instructionsFilePath`, and `paperclipSkillSync` adapter keys are represented by
+`instructionsFilePath`, and `orchestratorSkillSync` adapter keys are represented by
 the dedicated sections. Direct edits to those adapter keys are rejected so two
 sections cannot disagree about the same setting.
 

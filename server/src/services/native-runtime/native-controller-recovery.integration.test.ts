@@ -35,7 +35,7 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
     database = await startRecoveryPostgres("native-controller-discovery-");
     db = createDb(database.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Controller discovery", issuePrefix: "NCD" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Runner", adapterType: "paperclip_runner", adapterConfig: { provider: "codex" } });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Runner", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" } });
   }, 60_000);
   afterAll(async () => {
     await database?.cleanup();
@@ -353,7 +353,7 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native controller durable d
     const fixture = await seed();
     await importNativeControllerRecovery(db, { ...fixture.scope, expectedConfigDigest: compatibility.configDigest, supervisor: fixture.supervisor });
     await db.insert(agentTaskSessions).values([0, 1].map(index => ({ companyId, agentId, taskKey: `${fixture.scope.issueId}-${index}`,
-      adapterType: "paperclip_runner", lastRunId: fixture.scope.runId })));
+      adapterType: "orchestrator_runner", lastRunId: fixture.scope.runId })));
     const first = await readNativeControllerRecoveryInventory(db, { limit: 1 });
     expect(first).toMatchObject({ inspected: 1, coverage: "partial", truncated: true, selectedRetainedEvidence: 1, fullPayloadsValidated: false });
     const next = await readNativeControllerRecoveryInventory(db, { limit: 1, afterId: first.nextAfterId! });

@@ -553,7 +553,7 @@ describe("Codex app-server Codex driver", () => {
   it("adds Orchestrator developer instructions without replacing the Codex base and enables selected skills", async () => {
     const transport = new FakeCodexTransport();
     const baseInstructions = [
-      "You are running as a Orchestrator agent.",
+      "You are running as an Orchestrator agent.",
       "Follow the attached AGENTS.md instructions.",
       "Read-only instruction sibling root: /orchestrator/context/instructions",
     ].join("\n\n");
@@ -821,7 +821,7 @@ describe("Codex app-server Codex driver", () => {
     );
 
     const capabilities: PrpCapabilities = {
-      schema: "paperclip.prp.capabilities.v1",
+      schema: "orchestrator.prp.capabilities.v1",
       sessionReusePolicy: "reuse_per_issue",
       driver: { kind: descriptor.kind, version: descriptor.version },
       steer: true,
@@ -834,7 +834,7 @@ describe("Codex app-server Codex driver", () => {
     const metadata = {
       fixtureName: "codex-conformance",
       identity: {
-        schema: "paperclip.prp.identity.v1" as const,
+        schema: "orchestrator.prp.identity.v1" as const,
         companyId: "company-1",
         issueId: "issue-1",
         runId: "run-1",

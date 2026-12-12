@@ -202,7 +202,7 @@ Agent: Maya E2E
 `Maya E2E` is a dedicated test agent assigned to no production work. For live
 qualification it must use the new Orchestrator Runner with Codex, initially
 `gpt-5.6-luna`. Verify actual admitted run records show `adapterType:
-paperclip_runner`, `runtimeMode: native`, `driverKind: codex_app_server`, and
+orchestrator_runner`, `runtimeMode: native`, `driverKind: codex_app_server`, and
 the explicit model; the agent's display name or saved configuration alone is
 insufficient. Terra is an allowed fallback only when necessary; record the
 reason and exact model, and do not present it as Luna evidence. Preserve the
@@ -455,7 +455,7 @@ visibility setting is never presented as runtime pause or removal.
 ### Slack prerequisites
 
 - Dedicated Slack developer workspace containing Dana, Ari, and Jules.
-- Permission to install a Orchestrator Slack app and invite it to the two test channels.
+- Permission to install an Orchestrator Slack app and invite it to the two test channels.
 - Direct-message access enabled for the test workspace.
 - The prepared customer-owned App Manifest path is the required baseline and is qualified for every stable release and after any manifest/scope change. Managed **Add to Slack** is optional when available and is not a prerequisite.
 
@@ -726,7 +726,7 @@ Run C3, C5, and C6, then verify specifically:
   bytes and 1024 × 1024). Other channel/group files, unsupported images, or a
   personal conversation without sufficient recipient proof retain the truthful
   private-task/task-link fallback. A consent-card receipt is not a delivered file;
-- denials use targeted activity when supported, otherwise DM or concise text plus a Orchestrator link;
+- denials use targeted activity when supported, otherwise DM or concise text plus an Orchestrator link;
 - tenant ID plus Entra object ID, not display name/email, determines identity;
 - edit a source message, soft-delete it, restore it, then edit it again; verify
   Orchestrator records exactly one correction, tombstone, restoration, and later
@@ -836,7 +836,7 @@ Run C3, C5, and C6, then verify specifically:
 
 - Telegram shows typing/reaction acknowledgement where allowed;
 - long output uses throttled post/edit, and private draft preview only when explicitly supported by the adapter/account. Already-complete approved text has no artificial generation pause; provider pacing and awaited final receipts still apply;
-- `FORM` uses inline keyboard buttons; fields that require a modal fall back to a Orchestrator link or sequential prompts;
+- `FORM` uses inline keyboard buttons; fields that require a modal fall back to an Orchestrator link or sequential prompts;
 - `/task <request>`, `/new`, `/status`, and `/close` are parsed as the documented small command vocabulary, and Orchestrator registers that menu automatically;
 - image/document/media ingestion is bounded and type checked;
 - send a rich quotation beside ordinary paragraphs, then rich documents mixed
@@ -1049,7 +1049,7 @@ Run only after the relay is shipped. Until then, record D2 as **NOT SHIPPED — 
 4. Send a provider message and verify relay heartbeat, verified provider signature, task creation, output publication, reconnect after a brief offline period, and fenced single-consumer behavior.
 5. Rotate the relay key from instance administration and verify endpoint continuity.
 
-**Pass:** the provider journey is unchanged; relay is instance transport, not endpoint configuration. The relay cannot act as a Orchestrator user or invoke arbitrary APIs.
+**Pass:** the provider journey is unchanged; relay is instance transport, not endpoint configuration. The relay cannot act as an Orchestrator user or invoke arbitrary APIs.
 
 ### D3 — Provider developer escape hatches
 

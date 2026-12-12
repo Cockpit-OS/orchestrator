@@ -83,7 +83,7 @@ const DEFAULT_MANAGED_SKILLS = WIKI_MANAGED_SKILL_KEYS.map((skillKey, index) => 
       },
 }));
 
-let mockPathname = "/PAP/wiki";
+let mockPathname = "/ORC/wiki";
 let mockSearch = "";
 let mockAutoSelectFile: string | null = null;
 let mockNavigatedTo: string | null = null;
@@ -110,7 +110,7 @@ beforeEach(() => {
   } else {
     process.env.ORCHESTRATOR_DEPLOYMENT_EXPOSURE = ORIGINAL_DEPLOYMENT_EXPOSURE;
   }
-  mockPathname = "/PAP/wiki";
+  mockPathname = "/ORC/wiki";
   mockSearch = "";
   mockAutoSelectFile = null;
   mockNavigatedTo = null;
@@ -346,10 +346,10 @@ beforeEach(() => {
       usePluginAction: () => async () => ({}),
       usePluginToast: () => () => null,
       useHostNavigation: () => ({
-        resolveHref: (to: string) => `/PAP${to.startsWith("/") ? to : `/${to}`}`,
+        resolveHref: (to: string) => `/ORC${to.startsWith("/") ? to : `/${to}`}`,
         navigate: (to: string) => { mockNavigatedTo = to; },
         linkProps: (to: string) => ({
-          href: `/PAP${to.startsWith("/") ? to : `/${to}`}`,
+          href: `/ORC${to.startsWith("/") ? to : `/${to}`}`,
           onClick: () => undefined,
         }),
       }),
@@ -441,7 +441,7 @@ beforeEach(() => {
             "div",
             { key: routine.key },
             createElement("span", null, routine.title),
-            routine.href ? createElement("a", { href: `/PAP${routine.href}` }, "Configure") : null,
+            routine.href ? createElement("a", { href: `/ORC${routine.href}` }, "Configure") : null,
             routine.defaultDrift?.changedFields.length
               ? createElement("span", null, `Plugin defaults changed: ${routine.defaultDrift.changedFields.join(", ")}`)
               : null,
@@ -555,7 +555,7 @@ function existingProject(): Project {
   };
 }
 
-function paperclipIssue(overrides: Partial<Issue> = {}): Issue {
+function orchestratorIssue(overrides: Partial<Issue> = {}): Issue {
   const now = new Date();
   return {
     id: "66666666-6666-4666-8666-666666666666",
@@ -582,7 +582,7 @@ function paperclipIssue(overrides: Partial<Issue> = {}): Issue {
     createdByAgentId: null,
     createdByUserId: null,
     issueNumber: 3204,
-    identifier: "PAP-3204",
+    identifier: "ORC-3204",
     originId: null,
     originRunId: null,
     originFingerprint: null,
@@ -656,7 +656,7 @@ function mockPersistedWikiSpace(harness: ReturnType<typeof createTestHarness>, s
 
 function renderWikiPage(): string {
   return renderToStaticMarkup(createElement(WikiPage, {
-    context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+    context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
   } as never));
 }
 
@@ -700,6 +700,10 @@ describe("LLM Wiki plugin scaffold", () => {
     expect(manifest.entrypoints.worker).toBe("./dist/worker.js");
     expect(manifest.entrypoints.ui).toBe("./dist/ui");
     expect(manifest.database?.namespaceSlug).toBe("llm_wiki");
+    expect(manifest.skills).toContainEqual(expect.objectContaining({
+      skillKey: "orchestrator-distill",
+      displayName: "Orchestrator Distill",
+    }));
     expect(manifest.localFolders?.[0]?.requiredDirectories).toContain("wiki/projects");
     expect(manifest.localFolders?.[0]?.requiredDirectories).not.toContain("projects");
     expect(manifest.localFolders?.[0]?.requiredFiles).toEqual([
@@ -779,10 +783,10 @@ describe("LLM Wiki plugin scaffold", () => {
 
   it("renders a host-aligned sidebar link with an open-book icon", () => {
     const markup = renderToStaticMarkup(createElement(SidebarLink, {
-      context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
     } as never));
 
-    expect(markup).toContain('href="/PAP/wiki"');
+    expect(markup).toContain('href="/ORC/wiki"');
     expect(markup).toContain("gap-2.5 px-3 py-2 text-[13px] font-medium");
     expect(markup).toContain("hover:bg-accent/50 hover:text-foreground");
     expect(markup).toContain("<svg");
@@ -808,7 +812,7 @@ describe("LLM Wiki plugin scaffold", () => {
     expect(DEFAULT_AGENT_INSTRUCTIONS).not.toContain("skills/<name>/SKILL.md");
     expect(DEFAULT_AGENT_INSTRUCTION_FILES["skills/wiki-ingest/SKILL.md"]).toBeUndefined();
     expect(manifest.skills?.map((skill) => skill.skillKey)).toEqual([...WIKI_MANAGED_SKILL_KEYS]);
-    expect(manifest.agents?.[0]?.adapterConfig?.paperclipSkillSync).toEqual({
+    expect(manifest.agents?.[0]?.adapterConfig?.orchestratorSkillSync).toEqual({
       desiredSkills: WIKI_MANAGED_SKILL_CANONICAL_KEYS,
     });
     expect(QUERY_PROMPT).toContain("wiki-query skill");
@@ -821,18 +825,18 @@ describe("LLM Wiki plugin scaffold", () => {
 
   it("renders the route-scoped Wiki sidebar with tool actions, page navigation, and a back link", () => {
     const markup = renderToStaticMarkup(createElement(WikiRouteSidebar, {
-      context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
     } as never));
 
-    expect(markup).toContain('href="/PAP/dashboard"');
-    expect(markup).toContain("PAP");
-    expect(markup).toContain('href="/PAP/wiki/query"');
-    expect(markup).not.toContain('href="/PAP/wiki/lint"');
-    expect(markup).toContain('href="/PAP/wiki/history"');
-    expect(markup).toContain('href="/PAP/wiki/settings"');
-    expect(markup).not.toContain('href="/PAP/wiki/operations"');
+    expect(markup).toContain('href="/ORC/dashboard"');
+    expect(markup).toContain("ORC");
+    expect(markup).toContain('href="/ORC/wiki/query"');
+    expect(markup).not.toContain('href="/ORC/wiki/lint"');
+    expect(markup).toContain('href="/ORC/wiki/history"');
+    expect(markup).toContain('href="/ORC/wiki/settings"');
+    expect(markup).not.toContain('href="/ORC/wiki/operations"');
     // Add Content reuses the legacy /wiki/ingest route so deep links still work.
-    expect(markup).toContain('href="/PAP/wiki/ingest"');
+    expect(markup).toContain('href="/ORC/wiki/ingest"');
     expect(markup).toContain('aria-label="Wiki primary"');
     expect(markup).toContain('aria-label="Wiki secondary"');
     for (const label of ["Ask", "Add Content", "History", "Settings", "Shared Spaces", "default", "raw", "wiki", "AGENTS.md", "IDEA.md"]) {
@@ -851,7 +855,7 @@ describe("LLM Wiki plugin scaffold", () => {
   });
 
   it("routes legacy Wiki operations URLs to the History issue table", () => {
-    mockPathname = "/PAP/wiki/operations";
+    mockPathname = "/ORC/wiki/operations";
     const markup = renderWikiPage();
 
     expect(markup).toContain("Issues table · project-1 · plugin:cockpit-orchestrator.plugin-llm-wiki:operation");
@@ -860,7 +864,7 @@ describe("LLM Wiki plugin scaffold", () => {
   });
 
   it("loads AGENTS.md from the Wiki page and exposes an edit affordance", () => {
-    mockPathname = "/PAP/wiki/page/templates/AGENTS.md";
+    mockPathname = "/ORC/wiki/page/templates/AGENTS.md";
     const markup = renderWikiPage();
 
     expect(markup).toContain("AGENTS");
@@ -878,11 +882,11 @@ describe("LLM Wiki plugin scaffold", () => {
   });
 
   it("does not render page footer sources and backlinks", () => {
-    mockPathname = "/PAP/wiki/page/wiki/projects/control-plane/index.md";
+    mockPathname = "/ORC/wiki/page/wiki/projects/control-plane/index.md";
     mockPageContentsByPath["wiki/projects/control-plane/index.md"] = "# Control plane\n\nCurrent project state.";
     mockPageMetadataByPath["wiki/projects/control-plane/index.md"] = {
       backlinks: ["wiki/backlinks/hidden-footer-link.md"],
-      sourceRefs: [{ kind: "issue", issueIdentifier: "PAP-FOOTER-1" }],
+      sourceRefs: [{ kind: "issue", issueIdentifier: "ORC-FOOTER-1" }],
     };
 
     const markup = renderWikiPage();
@@ -890,12 +894,12 @@ describe("LLM Wiki plugin scaffold", () => {
     expect(markup).toContain("Current project state.");
     expect(markup).not.toContain(">Sources</");
     expect(markup).not.toContain(">Backlinks</");
-    expect(markup).not.toContain("PAP-FOOTER-1");
+    expect(markup).not.toContain("ORC-FOOTER-1");
     expect(markup).not.toContain("hidden-footer-link");
   });
 
   it("renders YAML frontmatter as foldable properties without duplicating title", () => {
-    mockPathname = "/PAP/wiki/page/wiki/concepts/sidebar-navigation.md";
+    mockPathname = "/ORC/wiki/page/wiki/concepts/sidebar-navigation.md";
     mockPageContentsByPath["wiki/concepts/sidebar-navigation.md"] = `---
 title: Sidebar navigation
 type: concept
@@ -928,7 +932,7 @@ Route sidebar state stays attached to the selected wiki page.
   });
 
   it("renders a foldable on-this-page pane from wiki page headings", () => {
-    mockPathname = "/PAP/wiki/page/wiki/concepts/sidebar-navigation.md";
+    mockPathname = "/ORC/wiki/page/wiki/concepts/sidebar-navigation.md";
     mockPageContentsByPath["wiki/concepts/sidebar-navigation.md"] = `# Sidebar navigation
 
 ## Why it matters
@@ -968,7 +972,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("shows folder repair instead of reading pages when the wiki root is stale", () => {
-    mockPathname = "/PAP/wiki/page/AGENTS.md";
+    mockPathname = "/ORC/wiki/page/AGENTS.md";
     mockOverviewFolder = {
       configured: true,
       path: "/tmp/deleted-wiki-root",
@@ -1000,29 +1004,29 @@ Duplicate headings receive stable suffixes.
   it("serializes root template pages as regular path segments", () => {
     mockAutoSelectFile = "AGENTS.md";
     renderToStaticMarkup(createElement(WikiRouteSidebar, {
-      context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
     } as never));
 
     expect(mockNavigatedTo).toBe("/wiki/page/AGENTS.md");
   });
 
   it("highlights Settings for legacy lint links after lint moved under Settings", () => {
-    mockPathname = "/PAP/wiki/lint";
+    mockPathname = "/ORC/wiki/lint";
     const markup = renderToStaticMarkup(createElement(WikiRouteSidebar, {
-      context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
     } as never));
 
-    expect(markup).not.toContain('href="/PAP/wiki/lint"');
-    const settingsAnchor = markup.match(/<a[^>]*href="\/PAP\/wiki\/settings"[^>]*>/);
+    expect(markup).not.toContain('href="/ORC/wiki/lint"');
+    const settingsAnchor = markup.match(/<a[^>]*href="\/ORC\/wiki\/settings"[^>]*>/);
     expect(settingsAnchor?.[0]).toContain('aria-current="page"');
     expect(settingsAnchor?.[0]).toContain("text-foreground");
     expect(settingsAnchor?.[0]).not.toContain("bg-accent");
-    const askAnchor = markup.match(/<a[^>]*href="\/PAP\/wiki\/query"[^>]*>/);
+    const askAnchor = markup.match(/<a[^>]*href="\/ORC\/wiki\/query"[^>]*>/);
     expect(askAnchor?.[0]).not.toContain('aria-current="page"');
   });
 
   it("renders the maintainer settings without plugin metadata or inline AGENTS.md editing", () => {
-    mockPathname = "/PAP/wiki/settings/maintainer";
+    mockPathname = "/ORC/wiki/settings/maintainer";
     const markup = renderWikiPage();
 
     expect(markup).toContain("Wiki Maintainer");
@@ -1039,7 +1043,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("recommends approval when the wiki maintainer is pending board approval", () => {
-    mockPathname = "/PAP/wiki/settings/maintainer";
+    mockPathname = "/ORC/wiki/settings/maintainer";
     mockSettingsManagedAgent = {
       status: "created",
       source: "managed",
@@ -1056,7 +1060,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("renders root settings as a compact health checklist with the shared path picker", () => {
-    mockPathname = "/PAP/wiki/settings";
+    mockPathname = "/ORC/wiki/settings";
     const markup = renderWikiPage();
 
     expect(markup).toContain(">Setup</");
@@ -1107,7 +1111,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("shows a top-level fix-all banner when settings configuration has errors", () => {
-    mockPathname = "/PAP/wiki/settings";
+    mockPathname = "/ORC/wiki/settings";
     mockSettingsFolder = {
       configured: true,
       path: "/tmp/company-wiki",
@@ -1138,7 +1142,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("shows missing managed skills in setup health with a re-sync action", () => {
-    mockPathname = "/PAP/wiki/settings";
+    mockPathname = "/ORC/wiki/settings";
     mockSettingsManagedSkills = [{
       status: "missing",
       skillId: null,
@@ -1159,7 +1163,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("shows managed skill default drift in setup health", () => {
-    mockPathname = "/PAP/wiki/settings";
+    mockPathname = "/ORC/wiki/settings";
     mockSettingsManagedSkills = [{
       status: "resolved",
       skillId: "skill-1",
@@ -1181,7 +1185,7 @@ Duplicate headings receive stable suffixes.
 
   it("renders host settings directly as the Setup page without an extra plugin heading", () => {
     const markup = renderToStaticMarkup(createElement(SettingsPage, {
-      context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      context: { companyId: COMPANY_ID, companyPrefix: "ORC" },
     } as never));
 
     expect(markup).toContain(">Setup</h1>");
@@ -1191,7 +1195,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("renders project settings as a project picker without managed-resource metadata", () => {
-    mockPathname = "/PAP/wiki/settings/project";
+    mockPathname = "/ORC/wiki/settings/project";
     const markup = renderWikiPage();
 
     expect(markup).toContain("Use existing project");
@@ -1209,7 +1213,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("renders space settings with health line styling and disabled access controls", () => {
-    mockPathname = "/PAP/wiki/settings/spaces/default";
+    mockPathname = "/ORC/wiki/settings/spaces/default";
 
     const markup = renderWikiPage();
 
@@ -1226,7 +1230,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("renders distillation settings with assigned-agent execution without budget controls", () => {
-    mockPathname = "/PAP/wiki/settings/distillation";
+    mockPathname = "/ORC/wiki/settings/distillation";
     mockDistillationOverviewData = {
       counts: { cursors: 1, runningRuns: 0, failedRuns24h: 0, reviewRequired: 0 },
       cursors: [{
@@ -1257,7 +1261,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("passes managed routine titles, bindings, and configuration links to the host list", () => {
-    mockPathname = "/PAP/wiki/settings/routines";
+    mockPathname = "/ORC/wiki/settings/routines";
     mockSettingsManagedRoutines = [{
       status: "resolved",
       routineId: "routine-1",
@@ -1278,11 +1282,11 @@ Duplicate headings receive stable suffixes.
     expect(markup).toContain("Run LLM Wiki lint");
     expect(markup).toContain("Configure");
     expect(markup).toContain("LLM Wiki · Wiki Maintainer");
-    expect(markup).toContain("href=\"/PAP/routines/routine-1\"");
+    expect(markup).toContain("href=\"/ORC/routines/routine-1\"");
   });
 
   it("alerts when managed routine defaults changed and offers a reset path", () => {
-    mockPathname = "/PAP/wiki/settings/routines";
+    mockPathname = "/ORC/wiki/settings/routines";
     mockSettingsManagedRoutines = [{
       status: "resolved",
       routineId: "routine-1",
@@ -1311,7 +1315,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("shows managed agent instruction drift in the setup health check", () => {
-    mockPathname = "/PAP/wiki/settings";
+    mockPathname = "/ORC/wiki/settings";
     mockSettingsManagedAgent = {
       status: "resolved",
       source: "managed",
@@ -1328,7 +1332,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("shows one routine repair warning instead of per-routine reconcile controls", () => {
-    mockPathname = "/PAP/wiki/settings/routines";
+    mockPathname = "/ORC/wiki/settings/routines";
     mockSettingsManagedRoutines = [{
       status: "resolved",
       routineId: "routine-1",
@@ -1355,7 +1359,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("renders legacy lint routes inside the Wiki settings section", () => {
-    mockPathname = "/PAP/wiki/lint";
+    mockPathname = "/ORC/wiki/lint";
     const markup = renderWikiPage();
 
     expect(markup).toContain("Run lint now");
@@ -1364,7 +1368,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("does not expose IDEA.md pattern editing as a settings section", () => {
-    mockPathname = "/PAP/wiki/settings";
+    mockPathname = "/ORC/wiki/settings";
     const markup = renderWikiPage();
 
     expect(markup).toContain("LLM Wiki settings sections");
@@ -1374,7 +1378,7 @@ Duplicate headings receive stable suffixes.
   });
 
   it("does not expose plugin capabilities as a settings section", () => {
-    mockPathname = "/PAP/wiki/settings";
+    mockPathname = "/ORC/wiki/settings";
     const markup = renderWikiPage();
 
     expect(markup).toContain("LLM Wiki settings sections");
@@ -1637,7 +1641,7 @@ Duplicate headings receive stable suffixes.
 
   it("does not ingest Orchestrator events until operator controls enable them", async () => {
     const harness = createTestHarness({ manifest });
-    const issue = paperclipIssue();
+    const issue = orchestratorIssue();
     harness.seed({ issues: [issue] });
     const writes = captureWikiWrites(harness);
 
@@ -1656,7 +1660,7 @@ Duplicate headings receive stable suffixes.
 
   it("records enabled Orchestrator issue events as cursor observations without creating ingest operations", async () => {
     const harness = createTestHarness({ manifest });
-    const issue = paperclipIssue();
+    const issue = orchestratorIssue();
     harness.seed({ issues: [issue] });
     const writes = captureWikiWrites(harness);
 
@@ -1733,14 +1737,14 @@ Duplicate headings receive stable suffixes.
 
   it("keeps Orchestrator event cursor observations company scoped and ignores plugin-operation issues", async () => {
     const harness = createTestHarness({ manifest });
-    const visibleIssue = paperclipIssue({ projectId: "77777777-7777-4777-8777-777777777777" });
-    const otherCompanyIssue = paperclipIssue({
+    const visibleIssue = orchestratorIssue({ projectId: "77777777-7777-4777-8777-777777777777" });
+    const otherCompanyIssue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777778",
       companyId: OTHER_COMPANY_ID,
       projectId: "77777777-7777-4777-8777-777777777779",
-      identifier: "PAP-9999",
+      identifier: "ORC-9999",
     });
-    const operationIssue = paperclipIssue({
+    const operationIssue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777780",
       originKind: `${OPERATION_ORIGIN_KIND}:ingest`,
     });
@@ -1784,7 +1788,7 @@ Duplicate headings receive stable suffixes.
 
   it("routes Orchestrator issue, comment, and document event cursors only to the default space", async () => {
     const harness = createTestHarness({ manifest });
-    const issue = paperclipIssue({ projectId: "77777777-7777-4777-8777-777777777777" });
+    const issue = orchestratorIssue({ projectId: "77777777-7777-4777-8777-777777777777" });
     harness.seed({ issues: [issue] });
 
     await plugin.definition.setup(harness.ctx);
@@ -1831,7 +1835,7 @@ Duplicate headings receive stable suffixes.
   it("routes Orchestrator events into an explicitly enabled shared non-default space", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const issue = paperclipIssue({ projectId: project.id });
+    const issue = orchestratorIssue({ projectId: project.id });
     harness.seed({ projects: [project], issues: [issue] });
 
     await plugin.definition.setup(harness.ctx);
@@ -1872,7 +1876,7 @@ Duplicate headings receive stable suffixes.
   it("stops new non-default observations after the per-space profile is disabled", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const issue = paperclipIssue({ projectId: project.id });
+    const issue = orchestratorIssue({ projectId: project.id });
     harness.seed({ projects: [project], issues: [issue] });
 
     await plugin.definition.setup(harness.ctx);
@@ -1924,16 +1928,16 @@ Duplicate headings receive stable suffixes.
 
   it("assembles deterministic Orchestrator source bundles with issue, document, and comment provenance", async () => {
     const harness = createTestHarness({ manifest });
-    const root = paperclipIssue({
+    const root = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777781",
-      identifier: "PAP-4000",
+      identifier: "ORC-4000",
       title: "Root distillation issue",
       projectId: "77777777-7777-4777-8777-777777777777",
       updatedAt: new Date("2026-05-01T10:00:00Z"),
     });
-    const child = paperclipIssue({
+    const child = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777782",
-      identifier: "PAP-4001",
+      identifier: "ORC-4001",
       title: "Child source issue",
       parentId: root.id,
       projectId: root.projectId,
@@ -1989,7 +1993,7 @@ Duplicate headings receive stable suffixes.
     expect(first.markdown).toContain("Document evidence for the source bundle.");
     expect(first.markdown).toContain("Comment evidence for the source bundle.");
     expect(first.sourceRefs).toEqual(expect.arrayContaining([
-      expect.objectContaining({ kind: "issue", issueIdentifier: "PAP-4001" }),
+      expect.objectContaining({ kind: "issue", issueIdentifier: "ORC-4001" }),
       expect.objectContaining({ kind: "document", documentKey: "plan" }),
       expect.objectContaining({ kind: "comment", commentId: "77777777-7777-4777-8777-777777777783" }),
     ]));
@@ -1998,9 +2002,9 @@ Duplicate headings receive stable suffixes.
 
   it("suppresses secret-like comment and document bodies before storing distillation snapshots", async () => {
     const harness = createTestHarness({ manifest });
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777784",
-      identifier: "PAP-4002",
+      identifier: "ORC-4002",
       title: "Sensitive source issue",
       projectId: "77777777-7777-4777-8777-777777777777",
       description: "Keep the project page current without copying credential material into the wiki.",
@@ -2068,7 +2072,7 @@ Duplicate headings receive stable suffixes.
 
   it("creates source snapshots and only advances cursors after successful distillation outcomes", async () => {
     const harness = createTestHarness({ manifest });
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       projectId: "77777777-7777-4777-8777-777777777777",
       updatedAt: new Date("2026-05-02T10:00:00Z"),
     });
@@ -2125,9 +2129,9 @@ Duplicate headings receive stable suffixes.
   it("uses the existing distillation cursor id after an upsert conflict", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777800",
-      identifier: "PAP-4099",
+      identifier: "ORC-4099",
       title: "Existing cursor target",
       projectId: project.id,
       status: "in_progress",
@@ -2205,9 +2209,9 @@ Duplicate headings receive stable suffixes.
       },
     });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777795",
-      identifier: "PAP-4104",
+      identifier: "ORC-4104",
       title: "Large source bundle",
       description: `Accepted plan. ${"Detailed implementation note. ".repeat(160)}`,
       projectId: project.id,
@@ -2246,9 +2250,9 @@ Duplicate headings receive stable suffixes.
   it("queues visible manual distill operation issues for a company-wide stale cursor scan", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777796",
-      identifier: "PAP-4105",
+      identifier: "ORC-4105",
       title: "Manual distillation target",
       description: "Implemented enough evidence to manually distill into the wiki.",
       status: "done",
@@ -2366,27 +2370,27 @@ Duplicate headings receive stable suffixes.
   it("backfills only the selected Orchestrator project and date window", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const inWindow = paperclipIssue({
+    const inWindow = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777797",
-      identifier: "PAP-4106",
+      identifier: "ORC-4106",
       title: "Backfill in-window decision",
       description: "Accepted historical decision that should appear in the backfill page.",
       status: "done",
       projectId: project.id,
       updatedAt: new Date("2026-04-15T12:00:00Z"),
     });
-    const outOfWindow = paperclipIssue({
+    const outOfWindow = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777798",
-      identifier: "PAP-4107",
+      identifier: "ORC-4107",
       title: "Backfill out-of-window decision",
       description: "This old decision must not be included in the selected date window.",
       status: "done",
       projectId: project.id,
       updatedAt: new Date("2026-03-01T12:00:00Z"),
     });
-    const otherProject = paperclipIssue({
+    const otherProject = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777799",
-      identifier: "PAP-4108",
+      identifier: "ORC-4108",
       title: "Other project decision",
       description: "This issue belongs to a different project and must not be included.",
       status: "done",
@@ -2414,9 +2418,9 @@ Duplicate headings receive stable suffixes.
     expect(result.workItem.kind).toBe("backfill");
     expect(result.operation.issue.originKind).toBe(`${OPERATION_ORIGIN_KIND}:backfill`);
     const projectPatch = result.patches.find((patch) => patch.operationType === "project_page_distill");
-    expect(projectPatch?.proposedContents).toContain("PAP-4106");
-    expect(projectPatch?.proposedContents).not.toContain("PAP-4107");
-    expect(projectPatch?.proposedContents).not.toContain("PAP-4108");
+    expect(projectPatch?.proposedContents).toContain("ORC-4106");
+    expect(projectPatch?.proposedContents).not.toContain("ORC-4107");
+    expect(projectPatch?.proposedContents).not.toContain("ORC-4108");
     const workItemInsert = harness.dbExecutes.find((execute) =>
       execute.sql.includes("orchestrator_distillation_work_items") && execute.params?.[3] === "backfill");
     expect(String(workItemInsert?.params?.[9])).toContain('"backfillStartAt":"2026-04-01T00:00:00Z"');
@@ -2425,9 +2429,9 @@ Duplicate headings receive stable suffixes.
   it("generates review-required Orchestrator project page patches with provenance, index, and log updates", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777791",
-      identifier: "PAP-4100",
+      identifier: "ORC-4100",
       title: "Approved project page distillation plan",
       description: "Accepted plan: write stable project overview sections with source provenance.",
       status: "in_progress",
@@ -2480,8 +2484,8 @@ Duplicate headings receive stable suffixes.
     expect(projectPatch.currentHash).toBeNull();
     expect(projectPatch.pagePath).toBe("wiki/projects/existing-wiki-project/index.md");
     expect(projectPatch.proposedContents).toContain("## Workstreams");
-    expect(projectPatch.proposedContents).toContain("PAP-4100");
-    expect(projectPatch.sourceRefs).toEqual([expect.objectContaining({ issueIdentifier: "PAP-4100" })]);
+    expect(projectPatch.proposedContents).toContain("ORC-4100");
+    expect(projectPatch.sourceRefs).toEqual([expect.objectContaining({ issueIdentifier: "ORC-4100" })]);
     expect(result.patches[2].proposedContents).toContain("[[wiki/projects/existing-wiki-project/index.md]]");
     expect(result.patches[2].proposedContents).toContain("[[wiki/projects/existing-wiki-project/standup.md]]");
     expect(result.patches[3].proposedContents).toContain("orchestrator-distill | proposed");
@@ -2491,9 +2495,9 @@ Duplicate headings receive stable suffixes.
   it("keeps suppressed secret-like source content out of generated wiki patches", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777796",
-      identifier: "PAP-4104",
+      identifier: "ORC-4104",
       title: "Distill sanitized provenance",
       description: "Publish enough project state for a reviewable project page without leaking credentials.",
       status: "in_progress",
@@ -2562,9 +2566,9 @@ Duplicate headings receive stable suffixes.
   it("auto-applies Orchestrator project page patches by default when policy allows and records page bindings", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777792",
-      identifier: "PAP-4101",
+      identifier: "ORC-4101",
       title: "Implement project page writer",
       description: "Implementation completed enough to publish the generated project page.",
       status: "done",
@@ -2628,9 +2632,9 @@ Duplicate headings receive stable suffixes.
     process.env.ORCHESTRATOR_DEPLOYMENT_EXPOSURE = "public";
     const harness = createTestHarness({ manifest, config: { autoApplyIngestPatches: true } });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-77777777779a",
-      identifier: "PAP-4101",
+      identifier: "ORC-4101",
       title: "Implement project page writer",
       description: "Implementation completed enough to publish the generated project page.",
       status: "done",
@@ -2678,9 +2682,9 @@ Duplicate headings receive stable suffixes.
   it("refuses stale project page hashes before writing generated Orchestrator pages", async () => {
     const harness = createTestHarness({ manifest, config: { autoApplyIngestPatches: true } });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777793",
-      identifier: "PAP-4102",
+      identifier: "ORC-4102",
       title: "Publish project page",
       description: "Ready to publish.",
       status: "done",
@@ -2718,9 +2722,9 @@ Duplicate headings receive stable suffixes.
   it("skips low-signal Orchestrator source windows without proposing wiki writes", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-777777777794",
-      identifier: "PAP-4103",
+      identifier: "ORC-4103",
       title: "Routine heartbeat",
       description: "",
       status: "todo",
@@ -3103,9 +3107,9 @@ Duplicate headings receive stable suffixes.
   it("re-checks Orchestrator ingestion policy at execution time for queued work", async () => {
     const harness = createTestHarness({ manifest });
     const project = existingProject();
-    const issue = paperclipIssue({
+    const issue = orchestratorIssue({
       id: "77777777-7777-4777-8777-7777777777b0",
-      identifier: "PAP-4111",
+      identifier: "ORC-4111",
       title: "Queued distillation source",
       description: "Accepted queued work should not run after policy changes.",
       projectId: project.id,

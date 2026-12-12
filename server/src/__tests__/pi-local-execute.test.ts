@@ -132,7 +132,7 @@ describe("pi_local execute", () => {
           orchestratorRuntimeSkills: [
             { key: "demo-skill", runtimeName: "demo-skill", source: skillDir },
           ],
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: ["demo-skill"],
           },
         },

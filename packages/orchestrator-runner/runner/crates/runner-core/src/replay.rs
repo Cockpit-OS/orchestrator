@@ -9,10 +9,9 @@ pub const PRP_PROTOCOL_MIN_VERSION: u64 = 1;
 pub const PRP_PROTOCOL_VERSION: u64 = 3;
 const PRP_FIXTURE_VERSION: u64 = 1;
 const PRP_FIXTURE_SCHEMA: &str = "orchestrator.prp.fixture.v1";
-const PREVIOUS_PRP_FIXTURE_SCHEMA: &str = "paperclip.prp.fixture.v1";
-const PRP_SEMANTIC_TOOL_SCHEMA: &str = "paperclip.prp.semantic_tool.v1";
-const PRP_STOP_REASON_SCHEMA: &str = "paperclip.prp.stop_reason.v1";
-const PRP_SEMANTIC_TOOLS_CAPABILITY_SCHEMA: &str = "paperclip.prp.semantic_tools.v1";
+const PRP_SEMANTIC_TOOL_SCHEMA: &str = "orchestrator.prp.semantic_tool.v1";
+const PRP_STOP_REASON_SCHEMA: &str = "orchestrator.prp.stop_reason.v1";
+const PRP_SEMANTIC_TOOLS_CAPABILITY_SCHEMA: &str = "orchestrator.prp.semantic_tools.v1";
 const MAX_EXACT_JSON_INTEGER: u64 = 9_007_199_254_740_991;
 const MAX_RECORDED_MISSING_SEQUENCES: u64 = 256;
 
@@ -103,7 +102,7 @@ pub fn reduce_replay_fixture(input: &str) -> Result<ReplayParitySummary, ReplayE
             fixture.fixture_version
         )));
     }
-    if fixture.schema != PRP_FIXTURE_SCHEMA && fixture.schema != PREVIOUS_PRP_FIXTURE_SCHEMA {
+    if fixture.schema != PRP_FIXTURE_SCHEMA {
         return Err(ReplayError::invalid(format!(
             "unsupported required fixture schema {}; expected {PRP_FIXTURE_SCHEMA}",
             fixture.schema
@@ -143,7 +142,7 @@ pub fn reduce_replay_fixture(input: &str) -> Result<ReplayParitySummary, ReplayE
                 event.source_seq
             )));
         }
-        let expected_schema = format!("paperclip.prp.event.v{}", event.schema_version);
+        let expected_schema = format!("orchestrator.prp.event.v{}", event.schema_version);
         if event.schema != expected_schema {
             return Err(ReplayError::invalid(format!(
                 "unsupported required event schema {}; expected {expected_schema}",
@@ -321,13 +320,11 @@ mod tests {
     parity_case!(replay_fixture_parity_happy_path, "happy-path", "happy-path");
 
     #[test]
-    fn replay_fixture_parity_accepts_orchestrator_schema() {
-        let previous = include_str!("../../../../protocol/fixtures/replay/happy-path.json");
-        let current = previous.replacen(super::PREVIOUS_PRP_FIXTURE_SCHEMA, super::PRP_FIXTURE_SCHEMA, 1);
-        assert_eq!(
-            reduce_replay_fixture(previous).unwrap(),
-            reduce_replay_fixture(&current).unwrap()
-        );
+    fn replay_fixture_rejects_unknown_schema() {
+        let current = include_str!("../../../../protocol/fixtures/replay/happy-path.json");
+        let mut unknown: Value = serde_json::from_str(current).unwrap();
+        unknown["schema"] = Value::from("unknown.prp.fixture.v1");
+        assert!(reduce_replay_fixture(&unknown.to_string()).is_err());
     }
 
     parity_case!(replay_fixture_parity_failed_run, "failed-run", "failed-run");

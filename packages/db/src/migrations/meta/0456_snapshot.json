@@ -1,6 +1,6 @@
 {
-  "id": "b5699366-77c2-48c8-b7dc-658a75de7658",
-  "prevId": "b8f43f1a-3230-4cda-991d-0e7b6323114b",
+  "id": "c089e8f5-9b60-4e5e-8f59-d49fa29e3560",
+  "prevId": "8ef37778-f8dc-4ea0-ab66-b29a8d59d512",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2789,7 +2789,7 @@
             }
           ],
           "isUnique": false,
-          "where": "NOT (coalesce(\"agent_instruction_working_copies\".\"receipt\", '{}'::jsonb) ? 'retainedByRunId') AND (\n      (\"agent_instruction_working_copies\".\"attempts\" < 3 AND (\"agent_instruction_working_copies\".\"state\" IN ('prepared', 'pending_collection', 'unchanged_turn', 'warm_saved')\n        OR (\"agent_instruction_working_copies\".\"state\" = 'preparing' AND \"agent_instruction_working_copies\".\"receipt\"->>'schema' = 'paperclip.agent-files.v1')))\n      OR (\"agent_instruction_working_copies\".\"state\" = 'unavailable' AND \"agent_instruction_working_copies\".\"process_stopped_at\" IS NULL\n        AND \"agent_instruction_working_copies\".\"location\" LIKE 'remote:%' AND \"agent_instruction_working_copies\".\"receipt\"->>'schema' = 'paperclip.agent-files.v1'))",
+          "where": "NOT (coalesce(\"agent_instruction_working_copies\".\"receipt\", '{}'::jsonb) ? 'retainedByRunId') AND (\n      (\"agent_instruction_working_copies\".\"attempts\" < 3 AND (\"agent_instruction_working_copies\".\"state\" IN ('prepared', 'pending_collection', 'unchanged_turn', 'warm_saved')\n        OR (\"agent_instruction_working_copies\".\"state\" = 'preparing' AND \"agent_instruction_working_copies\".\"receipt\"->>'schema' = 'orchestrator.agent-files.v1')))\n      OR (\"agent_instruction_working_copies\".\"state\" = 'unavailable' AND \"agent_instruction_working_copies\".\"process_stopped_at\" IS NULL\n        AND \"agent_instruction_working_copies\".\"location\" LIKE 'remote:%' AND \"agent_instruction_working_copies\".\"receipt\"->>'schema' = 'orchestrator.agent-files.v1'))",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -2811,7 +2811,7 @@
             }
           ],
           "isUnique": false,
-          "where": "\"agent_instruction_working_copies\".\"state\" IN ('saved', 'unchanged', 'resolved', 'unavailable')\n      AND \"agent_instruction_working_copies\".\"process_stopped_at\" IS NOT NULL\n      AND \"agent_instruction_working_copies\".\"receipt\"->>'schema' = 'paperclip.agent-files.v1'\n      AND coalesce(\"agent_instruction_working_copies\".\"receipt\"->>'retainedByRunId', '') = ''\n      AND \"agent_instruction_working_copies\".\"receipt\"->>'cleanupPending' IS DISTINCT FROM 'false'\n      AND (\"agent_instruction_working_copies\".\"receipt\" ? 'baseline' OR \"agent_instruction_working_copies\".\"receipt\"->>'cleanupPending' = 'true')",
+          "where": "\"agent_instruction_working_copies\".\"state\" IN ('saved', 'unchanged', 'resolved', 'unavailable')\n      AND \"agent_instruction_working_copies\".\"process_stopped_at\" IS NOT NULL\n      AND \"agent_instruction_working_copies\".\"receipt\"->>'schema' = 'orchestrator.agent-files.v1'\n      AND coalesce(\"agent_instruction_working_copies\".\"receipt\"->>'retainedByRunId', '') = ''\n      AND \"agent_instruction_working_copies\".\"receipt\"->>'cleanupPending' IS DISTINCT FROM 'false'\n      AND (\"agent_instruction_working_copies\".\"receipt\" ? 'baseline' OR \"agent_instruction_working_copies\".\"receipt\"->>'cleanupPending' = 'true')",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -4404,6 +4404,28 @@
         }
       },
       "indexes": {
+        "agents_company_built_in_agent_key_unique_idx": {
+          "name": "agents_company_built_in_agent_key_unique_idx",
+          "columns": [
+            {
+              "expression": "company_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "(\"metadata\" -> 'orchestratorBuiltInAgent' ->> 'key')",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "(\"agents\".\"metadata\" -> 'orchestratorBuiltInAgent' ->> 'key') IS NOT NULL AND \"agents\".\"status\" <> 'terminated'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "agents_lifecycle_work_idx": {
           "name": "agents_lifecycle_work_idx",
           "columns": [
@@ -12147,8 +12169,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "paperclip_user_id": {
-          "name": "paperclip_user_id",
+        "orchestrator_user_id": {
+          "name": "orchestrator_user_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -12210,7 +12232,7 @@
               "nulls": "last"
             },
             {
-              "expression": "paperclip_user_id",
+              "expression": "orchestrator_user_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -17997,7 +18019,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'paperclip_managed'"
+          "default": "'orchestrator_managed'"
         },
         "external_ref": {
           "name": "external_ref",
@@ -29263,7 +29285,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"environments\".\"driver\" = 'sandbox' AND (\"environments\".\"metadata\" ->> 'managedByPaperclip')::boolean = true",
+          "where": "\"environments\".\"driver\" = 'sandbox' AND (\"environments\".\"metadata\" ->> 'managedByOrchestrator')::boolean = true",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -30651,7 +30673,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'paperclip.remote-workspace-archive.v1'"
+          "default": "'orchestrator.remote-workspace-archive.v1'"
         },
         "object_key": {
           "name": "object_key",
@@ -32402,21 +32424,21 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'paperclip-feedback-envelope-v2'"
+          "default": "'orchestrator-feedback-envelope-v2'"
         },
         "bundle_version": {
           "name": "bundle_version",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'paperclip-feedback-bundle-v2'"
+          "default": "'orchestrator-feedback-bundle-v2'"
         },
         "payload_version": {
           "name": "payload_version",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'paperclip-feedback-v1'"
+          "default": "'orchestrator-feedback-v1'"
         },
         "payload_digest": {
           "name": "payload_digest",
@@ -35356,7 +35378,7 @@
             }
           ],
           "isUnique": false,
-          "where": "\"heartbeat_runs\".\"runtime_mode\" = 'native' AND \"heartbeat_runs\".\"status\" = 'cancelled'\n        AND \"heartbeat_runs\".\"runner_profile_json\"->'nativeWorkspaceSync'->>'state' = 'prepared'\n        AND \"heartbeat_runs\".\"result_json\"->'nativeCancellation'->>'dispatchState' = 'acknowledged'\n        AND (\"heartbeat_runs\".\"result_json\"->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'\n          AND \"heartbeat_runs\".\"result_json\"->>'workspaceRestoreFailure' IN ('restore_permission_denied', 'restore_lock_timeout', 'restore_unsafe_archive', 'restore_invalid_metadata', 'restore_failed')) IS NOT TRUE",
+          "where": "\"heartbeat_runs\".\"runtime_mode\" = 'native' AND \"heartbeat_runs\".\"status\" = 'cancelled'\n        AND \"heartbeat_runs\".\"runner_profile_json\"->'nativeWorkspaceSync'->>'state' = 'prepared'\n        AND \"heartbeat_runs\".\"result_json\"->'nativeCancellation'->>'dispatchState' = 'acknowledged'\n        AND (\"heartbeat_runs\".\"result_json\"->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'\n          AND \"heartbeat_runs\".\"result_json\"->>'workspaceRestoreFailure' IN ('restore_permission_denied', 'restore_lock_timeout', 'restore_unsafe_archive', 'restore_invalid_metadata', 'restore_failed')) IS NOT TRUE",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -35372,7 +35394,7 @@
             }
           ],
           "isUnique": false,
-          "where": "\"heartbeat_runs\".\"result_json\"->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'\n        and not (coalesce(\"heartbeat_runs\".\"result_json\", '{}'::jsonb) ? 'systemRecoveryAdoption')\n        and \"heartbeat_runs\".\"status\" in ('failed', 'interrupted', 'timed_out', 'cancelled', 'succeeded')",
+          "where": "\"heartbeat_runs\".\"result_json\"->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'\n        and not (coalesce(\"heartbeat_runs\".\"result_json\", '{}'::jsonb) ? 'systemRecoveryAdoption')\n        and \"heartbeat_runs\".\"status\" in ('failed', 'interrupted', 'timed_out', 'cancelled', 'succeeded')",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -35799,8 +35821,8 @@
           "method": "btree",
           "with": {}
         },
-        "heartbeat_runs_company_ctx_paperclip_issue_created_idx": {
-          "name": "heartbeat_runs_company_ctx_paperclip_issue_created_idx",
+        "heartbeat_runs_company_ctx_orchestrator_issue_created_idx": {
+          "name": "heartbeat_runs_company_ctx_orchestrator_issue_created_idx",
           "columns": [
             {
               "expression": "company_id",
@@ -35809,7 +35831,7 @@
               "nulls": "last"
             },
             {
-              "expression": "(\"context_snapshot\" -> 'paperclipIssue' ->> 'id')",
+              "expression": "(\"context_snapshot\" -> 'orchestratorIssue' ->> 'id')",
               "asc": true,
               "isExpression": true,
               "nulls": "last"
@@ -40123,7 +40145,7 @@
             }
           ],
           "isUnique": false,
-          "where": "not (\"issue_recovery_actions\".\"evidence\" ? 'systemRecovery') and (\n        \"issue_recovery_actions\".\"evidence\"->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'\n        or \"issue_recovery_actions\".\"cause\" in ('native_workspace_sync_out_unrecoverable', 'native_workspace_sync_out_retry_exhausted')\n      )",
+          "where": "not (\"issue_recovery_actions\".\"evidence\" ? 'systemRecovery') and (\n        \"issue_recovery_actions\".\"evidence\"->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'\n        or \"issue_recovery_actions\".\"cause\" in ('native_workspace_sync_out_unrecoverable', 'native_workspace_sync_out_retry_exhausted')\n      )",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -40139,7 +40161,7 @@
             }
           ],
           "isUnique": false,
-          "where": "\n      (\"issue_recovery_actions\".\"evidence\"->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'\n        or \"issue_recovery_actions\".\"cause\" in ('native_workspace_sync_out_unrecoverable', 'native_workspace_sync_out_retry_exhausted'))\n      and (\"issue_recovery_actions\".\"evidence\"->'executionReconciliation' is null\n        or \"issue_recovery_actions\".\"evidence\"#>>'{workspaceRecovery,status}' = 'recovered')\n    ",
+          "where": "\n      (\"issue_recovery_actions\".\"evidence\"->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'\n        or \"issue_recovery_actions\".\"cause\" in ('native_workspace_sync_out_unrecoverable', 'native_workspace_sync_out_retry_exhausted'))\n      and (\"issue_recovery_actions\".\"evidence\"->'executionReconciliation' is null\n        or \"issue_recovery_actions\".\"evidence\"#>>'{workspaceRecovery,status}' = 'recovered')\n    ",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -57871,7 +57893,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'paperclip_vault'"
+          "default": "'orchestrator_vault'"
         },
         "external_credential": {
           "name": "external_credential",
@@ -58148,11 +58170,11 @@
         },
         "tool_connections_credential_source_check": {
           "name": "tool_connections_credential_source_check",
-          "value": "\"tool_connections\".\"credential_source\" in ('paperclip_vault', 'vercel_connect')"
+          "value": "\"tool_connections\".\"credential_source\" in ('orchestrator_vault', 'vercel_connect')"
         },
         "tool_connections_credential_source_one_of_check": {
           "name": "tool_connections_credential_source_one_of_check",
-          "value": "(\n      (\"tool_connections\".\"credential_source\" = 'paperclip_vault' and \"tool_connections\".\"external_credential\" is null)\n      or\n      (\"tool_connections\".\"credential_source\" = 'vercel_connect' and \"tool_connections\".\"external_credential\" is not null and jsonb_array_length(\"tool_connections\".\"credential_refs\") = 0 and jsonb_array_length(\"tool_connections\".\"credential_secret_refs\") = 0)\n    )"
+          "value": "(\n      (\"tool_connections\".\"credential_source\" = 'orchestrator_vault' and \"tool_connections\".\"external_credential\" is null)\n      or\n      (\"tool_connections\".\"credential_source\" = 'vercel_connect' and \"tool_connections\".\"external_credential\" is not null and jsonb_array_length(\"tool_connections\".\"credential_refs\") = 0 and jsonb_array_length(\"tool_connections\".\"credential_secret_refs\") = 0)\n    )"
         },
         "tool_connections_credential_policy_check": {
           "name": "tool_connections_credential_policy_check",
@@ -62321,7 +62343,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'paperclip_managed'"
+          "default": "'orchestrator_managed'"
         },
         "provider_config_id": {
           "name": "provider_config_id",

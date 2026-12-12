@@ -557,7 +557,7 @@ export class CodexSessionState {
   ): void {
     const sourceSeq = ++this.sourceSequence;
     this.eventQueue.push({
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: `${this.runnerInstanceId}:${this.runId}:${sourceSeq}`,
       sourceSeq,
       sourceInstanceId: this.runnerInstanceId,
@@ -632,7 +632,7 @@ export class CodexSessionState {
   ): void {
     const sourceSeq = ++this.sourceSequence;
     this.eventQueue.push({
-      schema: "paperclip.prp.event.v2",
+      schema: "orchestrator.prp.event.v2",
       sourceEventId: `${this.runnerInstanceId}:${this.runId}:${sourceSeq}`,
       sourceSeq,
       sourceInstanceId: this.runnerInstanceId,

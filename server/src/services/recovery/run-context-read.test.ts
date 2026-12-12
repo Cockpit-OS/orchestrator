@@ -50,10 +50,10 @@ describe.skipIf(!support.supported)("recovery context PostgreSQL projection", ()
       wakeCommentIds: [randomUUID(), randomUUID()], wakeCommentId: randomUUID(), commentId: randomUUID(),
       externalChatContinuation: true,
     };
-    const context = { ...evidence, paperclipWake: { externalInteractionContinuation: true, prompt: payload },
-      paperclipWorkspace: { mode: "shared_workspace", instructions: payload }, executionContinuation: { prompt: payload }, orchestratorTaskMarkdown: payload };
+    const context = { ...evidence, orchestratorWake: { externalInteractionContinuation: true, prompt: payload },
+      orchestratorWorkspace: { mode: "shared_workspace", instructions: payload }, executionContinuation: { prompt: payload }, orchestratorTaskMarkdown: payload };
     const { run, selected } = await read(context);
-    expect(selected.context).toEqual({ ...evidence, paperclipWake: { externalInteractionContinuation: true }, paperclipWorkspace: { mode: "shared_workspace" } });
+    expect(selected.context).toEqual({ ...evidence, orchestratorWake: { externalInteractionContinuation: true }, orchestratorWorkspace: { mode: "shared_workspace" } });
     expect(Buffer.byteLength(JSON.stringify(selected))).toBeLessThan(4096);
     expect(isExternalChatPresentationContext(selected.context)).toBe(isExternalChatPresentationContext(context));
     expect(legacyDispositionEpisode({ ...run, contextSnapshot: selected.context })).toEqual(legacyDispositionEpisode(run));
@@ -67,7 +67,7 @@ describe.skipIf(!support.supported)("recovery context PostgreSQL projection", ()
     expect(changed.version).not.toBe(selected.version);
   });
 
-  it.each([null, [], ["unexpected"], "scalar", 42, { issueId: 42, taskId: false, paperclipWake: [], paperclipWorkspace: null }].map(context => ({ context })))("preserves decisions for malformed context $context", async ({ context }) => {
+  it.each([null, [], ["unexpected"], "scalar", 42, { issueId: 42, taskId: false, orchestratorWake: [], orchestratorWorkspace: null }].map(context => ({ context })))("preserves decisions for malformed context $context", async ({ context }) => {
     const { selected } = await read(context);
     expect(isExternalChatPresentationContext(selected.context)).toBe(isExternalChatPresentationContext(context));
     expect(legacyDispositionEpisode({ id: "run", contextSnapshot: selected.context })).toEqual(legacyDispositionEpisode({ id: "run", contextSnapshot: context }));

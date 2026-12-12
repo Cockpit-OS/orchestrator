@@ -9,7 +9,7 @@ interface LaunchPreparation {
   prepared: PreparedRunnerProviderLaunch;
 }
 
-const schema = "paperclip.runner.launch-preparation-store.v1";
+const schema = "orchestrator.runner.launch-preparation-store.v1";
 const sameIdentity = (left: DurableRecoveryIdentity, right: DurableRecoveryIdentity) =>
   Object.keys(right).every(key => left[key as keyof DurableRecoveryIdentity] === right[key as keyof DurableRecoveryIdentity]);
 
@@ -22,7 +22,7 @@ export class RunnerLaunchPreparationStore {
     const contents = readPrivateFile(this.#path);
     if (contents === null) return [];
     const value = JSON.parse(contents);
-    if (value?.schema !== schema || !Array.isArray(value.entries) || value.entries.length > 2) {
+    if ((value?.schema !== schema) || !Array.isArray(value.entries) || value.entries.length > 2) {
       throw new Error("runner_launch_recovery_requirements_unavailable");
     }
     for (const entry of value.entries) {

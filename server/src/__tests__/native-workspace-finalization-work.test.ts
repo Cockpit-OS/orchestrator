@@ -45,7 +45,7 @@ describe("workspace finalization scheduled lifecycle", () => {
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("workspace-finalization-work-");
     db = createDb(external ?? temporary!.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Workspace finalization", issuePrefix: `WF${randomUUID().slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Workspace worker", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Workspace worker", adapterType: "orchestrator_runner" });
   }, 30_000);
   beforeEach(() => {
     admitted = true; errors.length = 0; settled.mockClear();

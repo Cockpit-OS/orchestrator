@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import type { PrpEvent } from "../../protocol/replay-contract.js";
 import { OpenCodeServerDriver } from "./opencode-server-driver.js";
 
-// Operator Stop while the provider waits inside a Orchestrator MCP tool call.
+// Operator Stop while the provider waits inside an Orchestrator MCP tool call.
 // runnerd settles the pending call before it asks the driver to interrupt, and
 // OpenCode 1.18 can then report the abort as a bare idle. That idle closes the
 // stopped turn. It must not count as an empty answer that earns a corrective

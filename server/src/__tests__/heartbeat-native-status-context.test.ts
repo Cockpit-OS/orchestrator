@@ -43,7 +43,7 @@ describe("native status wake context provenance", () => {
     wakeReason: "External chat message received",
     wakeCommentIds: ["comment-1"],
     orchestratorExternalChatExecutionBound: true,
-    paperclipWake: {
+    orchestratorWake: {
       issue: { id: "issue-1", status: "in_review" },
       commentIds: ["comment-1"],
       externalChatProvider: "telegram",
@@ -65,7 +65,7 @@ describe("native status wake context provenance", () => {
     );
     expect(merged).toMatchObject(reviewedContext);
     expect(merged.statusDecisionSource).toBe("native_status_decision");
-    expect(merged.paperclipWake).toBe(reviewedContext.paperclipWake);
+    expect(merged.orchestratorWake).toBe(reviewedContext.orchestratorWake);
     expect(merged.orchestratorHarnessCheckedOut).toBeUndefined();
   });
 
@@ -74,14 +74,14 @@ describe("native status wake context provenance", () => {
       ...reviewedContext,
       orchestratorExternalChatExecutionBound: false,
       orchestratorHarnessCheckedOut: true,
-      paperclipWake: {
-        ...reviewedContext.paperclipWake,
+      orchestratorWake: {
+        ...reviewedContext.orchestratorWake,
         checkedOutByHarness: true,
         externalChatExecutionBound: false,
       },
     };
     const merged = mergeCoalescedContextSnapshot(checkedOut, statusControl);
-    expect(merged.paperclipWake).toBe(checkedOut.paperclipWake);
+    expect(merged.orchestratorWake).toBe(checkedOut.orchestratorWake);
     expect(merged.orchestratorExternalChatExecutionBound).toBeUndefined();
   });
 
@@ -95,28 +95,28 @@ describe("native status wake context provenance", () => {
     (incoming) => {
       const merged = mergeCoalescedContextSnapshot(reviewedContext, incoming);
       expect(merged.orchestratorExternalChatExecutionBound).toBeUndefined();
-      expect(merged.paperclipWake).toBeUndefined();
+      expect(merged.orchestratorWake).toBeUndefined();
     },
   );
 
   it("does not preserve mismatched provider or payload-comment provenance", () => {
     for (const orchestratorWake of [
-      { ...reviewedContext.paperclipWake, externalChatProvider: "github" },
-      { ...reviewedContext.paperclipWake, commentIds: ["different-comment"] },
-      { ...reviewedContext.paperclipWake, externalChatExecutionBound: false },
+      { ...reviewedContext.orchestratorWake, externalChatProvider: "github" },
+      { ...reviewedContext.orchestratorWake, commentIds: ["different-comment"] },
+      { ...reviewedContext.orchestratorWake, externalChatExecutionBound: false },
     ]) {
       const merged = mergeCoalescedContextSnapshot(
-        { ...reviewedContext, paperclipWake: orchestratorWake },
+        { ...reviewedContext, orchestratorWake: orchestratorWake },
         statusControl,
       );
       expect(merged.orchestratorExternalChatExecutionBound).toBeUndefined();
-      expect(merged.paperclipWake).toBeUndefined();
+      expect(merged.orchestratorWake).toBeUndefined();
     }
   });
 
   it("never adopts an attestation supplied only by an incoming wake", () => {
     const merged = mergeCoalescedContextSnapshot({}, reviewedContext);
     expect(merged.orchestratorExternalChatExecutionBound).toBeUndefined();
-    expect(merged.paperclipWake).toBeUndefined();
+    expect(merged.orchestratorWake).toBeUndefined();
   });
 });

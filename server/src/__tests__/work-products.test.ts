@@ -63,7 +63,7 @@ describe("workProductService", () => {
     });
 
     const prpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       payload: { totals: { files: 2, additions: 9, deletions: 4 } },
     };
     expect(workProductDiffSummaryFromEventPayload({ prpEvent })).toEqual({

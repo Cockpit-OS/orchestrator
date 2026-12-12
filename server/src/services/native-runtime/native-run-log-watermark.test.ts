@@ -91,7 +91,7 @@ describe.skipIf(!support.supported)("native run log source watermarks", () => {
       assertWriterAuthority: async (input) => { await input.assertWriterAuthority?.(); },
     });
     const event = (seq: number): PrpEvent => ({
-      schema: "paperclip.prp.event.v1", schemaVersion: 1,
+      schema: "orchestrator.prp.event.v1", schemaVersion: 1,
       runId: binding.runId, sourceInstanceId: "fixture-source", sourceEventId: `source:${seq}`,
       sourceSeq: seq, sourceKind: "runner", normalizedSessionId: "fixture-session",
       eventType: seq === 2 ? "turn.interrupted" : "item.delta", priority: 2,
@@ -591,7 +591,7 @@ describe.skipIf(!support.supported)("native run log source watermarks", () => {
       await f.persist(f.event(2), 2);
       const chunk = kind === "conflicting"
         ? formatNativeRunLogEvent({ ...f.event(1), payload: { text: "different" } })
-        : kind === "malformed" ? '{"type":"paperclip.prp.event","event":broken\n'
+        : kind === "malformed" ? '{"type":"orchestrator.prp.event","event":broken\n'
         : formatNativeRunLogEvent(f.event(1));
       await store.append(handle, { stream: "stdout", ts: "original", seq: 1, chunk });
       if (kind === "duplicate") await store.append(handle, { stream: "stdout", ts: "original", seq: 2, chunk });

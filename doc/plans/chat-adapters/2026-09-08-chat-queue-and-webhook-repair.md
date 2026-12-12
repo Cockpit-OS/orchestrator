@@ -3,7 +3,7 @@
 ## Execution target
 
 The isolated live agent remains Maya E2E, `31f56712-3944-423e-b7c7-404bb8fbb993`,
-using `paperclip_runner` and `gpt-5.6-luna`. The initial live runner binary was
+using `orchestrator_runner` and `gpt-5.6-luna`. The initial live runner binary was
 `af19f64dfdf7e2e4efb5b41275e26cd873338315207c36fd4d108bdb69bae3c1`.
 Actual Codex app-server source/continuation evidence and measured Slack,
 Discord, and Telegram timings are recorded in the
@@ -282,7 +282,7 @@ Browser input became responsive again. The earlier prepared drafts were not
 counted; the following are newly submitted, provider-visible requests on the
 `84a601459` server and staged `a0fd2789…` runner. All four active endpoints
 (Slack, Discord, GitHub, Telegram) still bind to Maya E2E with adapter
-`paperclip_runner` and configured model `gpt-5.6-luna`. Each run below also
+`orchestrator_runner` and configured model `gpt-5.6-luna`. Each run below also
 independently records `driver_kind=codex_app_server` and the same model in its
 native execution profile. No Terra substitution or legacy adapter was used.
 
@@ -501,7 +501,7 @@ and provider lifecycles were unchanged.
 
 ## Landing CI and fresh native shutdown regression
 
-PR [#13038](https://github.com/paperclipai/paperclip/pull/13038) is open as one
+PR #13038 is open as one
 review, currently 473 changed files. Merge `1a442f5a0` also incorporates
 upstream `b97101893`; a later fetch found no further master commits.
 Workspace typecheck and build passed after that merge. The corrected browser
@@ -840,7 +840,7 @@ errors and objects that merely resemble its code stay on their existing
 paths. A database-confirmed replay conflict now uses the typed class after
 the existing authorization and exact-run lock. The server's recovery decision
 is permanent/operator-owned, and external chat receives only a safe request
-to have a Orchestrator admin review the run.
+to have an Orchestrator admin review the run.
 
 Initial verification passed **130/130** controller/staged-transport tests,
 **238/238** Codex-driver/backend tests, **78/78** runtime tests, and **183/183**
@@ -1828,7 +1828,7 @@ that the separate Discord restart crash was fixed.
 
 The existing 115-reply Slack thread remained at **Loading replies…** without a
 reply composer after normal refresh/reopen attempts. No continuation was sent
-there; this is not a Orchestrator ingress failure. A fresh root mention in the
+there; this is not an Orchestrator ingress failure. A fresh root mention in the
 same authorized QA channel is the bounded post-patch alternate journey.
 
 Server 56 loaded the frozen patch at **20:13:21.244 UTC**, became ready at
@@ -4915,7 +4915,7 @@ The Mac became available and the user restored Eigenjoy's Discord login.
 Root operated the signed-in in-app browser for every provider action below;
 parallel agents correlated only the exact fresh tasks, receipts and files.
 These observations are on **server 78**, loaded `ea528f44c`, with the retained
-qualified runner and Maya's native `paperclip_runner` / Codex / Luna path.
+qualified runner and Maya's native `orchestrator_runner` / Codex / Luna path.
 They supersede the earlier locked-browser state, not the historical failures.
 
 ### Slack: one thread, FIFO, real files, actual Stop and continuation
@@ -5107,7 +5107,7 @@ provider results do not satisfy its live qualification.
 
 All provider actions used the already signed-in in-app browser, Eigenjoy's
 account and the existing Maya bot. The live process still loaded server 78
-(`ea528f44c`), with `paperclip_runner` / Codex / `gpt-5.6-luna`.
+(`ea528f44c`), with `orchestrator_runner` / Codex / `gpt-5.6-luna`.
 
 DM command attempts at 13:20 and 13:25 were rejected before Orchestrator because
 Discord required a shared guild with DMs enabled. They later appeared as
@@ -5213,7 +5213,7 @@ Stop/restart group passed 34/34; do not combine these partial suites into a
 fictional full green result. All databases were newly created per attempt.
 
 `e67df56fa` also corrects close wording and provider command descriptions:
-closing a chat conversation does not claim a Orchestrator task status change,
+closing a chat conversation does not claim an Orchestrator task status change,
 nor does it imply physical Discord-thread or Telegram-topic archival. Six
 fresh-database control tests and 62 focused unit tests passed; task status is
 explicitly checked unchanged. These words are not yet deployed. The causal
@@ -7402,7 +7402,7 @@ Integration PR #13038 head `2148ea2f50cdc547cc33456b91c7ad2095bfa676` contains
 completed successfully at 21:53:03 UTC, all 24 jobs green. The isolated chat
 suite passes 985/985 with no skips, 591.97s test time / 604.32s total, within
 its 10m55s job. The slowest general shard takes 14m53s with unchanged limits.
-Exact-head [Greptile review](https://github.com/paperclipai/paperclip/pull/13038#issuecomment-5587250594)
+Exact-head Greptile review
 completed 5/5 at 21:41:57 UTC, accepting the official lock and measured shard
 allocation. Human CODEOWNER approval remains missing. This supersedes the
 earlier cancelled run, not its recorded outcome. No bypass, self-approval or

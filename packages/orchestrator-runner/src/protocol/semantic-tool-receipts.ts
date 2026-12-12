@@ -79,15 +79,17 @@ export interface CreatePrpSemanticToolResultInput extends SemanticEnvelopeBaseIn
   causalRefs?: readonly PrpSemanticSafeReference[];
 }
 
+type CurrentSemanticToolEnvelope = PrpSemanticToolEnvelope & { schema: "orchestrator.prp.semantic_tool.v1" };
+
 /**
  * Creates a safe input envelope: raw content is reduced to a canonical digest,
  * while callers may add only typed, non-secret references.
  */
 export function createPrpSemanticToolInputEnvelope(
   input: SemanticEnvelopeBaseInput,
-): PrpSemanticToolEnvelope {
+): CurrentSemanticToolEnvelope {
   return {
-    schema: "paperclip.prp.semantic_tool.v1",
+    schema: "orchestrator.prp.semantic_tool.v1",
     schemaVersion: 1,
     phase: "input",
     operationId: input.operationId,
@@ -95,30 +97,30 @@ export function createPrpSemanticToolInputEnvelope(
     correlation: { ...input.correlation },
     idempotencyKey: input.idempotencyKey ?? null,
     content: safeContent(input),
-  } as PrpSemanticToolEnvelope;
+  } as CurrentSemanticToolEnvelope;
 }
 
 /** Creates the provider-neutral semantic result receipt carried on PRP. */
 export function createPrpSemanticToolResultEnvelope(
   input: CreatePrpSemanticToolResultInput,
-): PrpSemanticToolEnvelope {
+): CurrentSemanticToolEnvelope {
   return createPrpSemanticToolTerminalEnvelope(input, "result");
 }
 
 /** Creates a complete terminal receipt for an outcome recovered after restart. */
 export function createPrpSemanticToolReconciledEnvelope(
   input: CreatePrpSemanticToolResultInput,
-): PrpSemanticToolEnvelope {
+): CurrentSemanticToolEnvelope {
   return createPrpSemanticToolTerminalEnvelope(input, "reconciled");
 }
 
 function createPrpSemanticToolTerminalEnvelope(
   input: CreatePrpSemanticToolResultInput,
   phase: "result" | "reconciled",
-): PrpSemanticToolEnvelope {
+): CurrentSemanticToolEnvelope {
   const operationReceiptId = input.operationReceiptId ?? derivedReceiptId(input);
   return {
-    schema: "paperclip.prp.semantic_tool.v1",
+    schema: "orchestrator.prp.semantic_tool.v1",
     schemaVersion: 1,
     phase,
     operationId: input.operationId,
@@ -139,7 +141,7 @@ function createPrpSemanticToolTerminalEnvelope(
     ...(input.artifactRefs === undefined ? {} : { artifactRefs: [...input.artifactRefs] }),
     ...(input.targets === undefined ? {} : { targets: [...input.targets] }),
     ...(input.causalRefs === undefined ? {} : { causalRefs: [...input.causalRefs] }),
-  } as PrpSemanticToolEnvelope;
+  } as CurrentSemanticToolEnvelope;
 }
 
 export function createPrpBudgetStopReason(input: {
@@ -158,7 +160,7 @@ export function createPrpBudgetStopReason(input: {
   relatedReceiptIds?: readonly string[];
 }): PrpStopReason {
   return {
-    schema: "paperclip.prp.stop_reason.v1",
+    schema: "orchestrator.prp.stop_reason.v1",
     schemaVersion: 1,
     receiptId: input.receiptId,
     kind: input.kind,
@@ -182,7 +184,7 @@ export function prpSemanticToolResultReceipts(
     const payload = asRecord(event.payload);
     const envelope = asRecord(payload?.semantic_tool);
     if (
-      envelope?.schema !== "paperclip.prp.semantic_tool.v1"
+      (envelope?.schema !== "orchestrator.prp.semantic_tool.v1")
       || envelope.schemaVersion !== 1
       || envelope.phase !== "result"
     ) return [];

@@ -9,7 +9,7 @@ const payload: PrpAuthCredentialsUpdated = {
 
 function event(version: 1 | 2 | 3): PrpEvent {
   return {
-    schema: `paperclip.prp.event.v${version}`,
+    schema: `orchestrator.prp.event.v${version}`,
     schemaVersion: version, sourceEventId: "credential-update-1", sourceSeq: 1,
     sourceInstanceId: "runner", sourceKind: "runner", runId: "run", normalizedSessionId: "session",
     eventType: "auth.credentials.updated", priority: 0, emittedAt: "2026-10-15T12:00:00.000Z", payload,

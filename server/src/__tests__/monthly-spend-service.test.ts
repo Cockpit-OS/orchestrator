@@ -31,7 +31,7 @@ describe("monthly spend hydration", () => {
         name: "Orchestrator",
         description: null,
         status: "active",
-        issuePrefix: "PAP",
+        issuePrefix: "ORC",
         issueCounter: 1,
         budgetMonthlyCents: 5000,
         spentMonthlyCents: 999999,

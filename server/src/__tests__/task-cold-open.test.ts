@@ -156,7 +156,7 @@ const support = externalDatabase ? { supported: true } : await getEmbeddedPostgr
 
   it("pages conversation events without ordinary tools, including identity-less deltas and requests", async () => {
     const event = (seq: number, eventType: string, payload: Record<string, unknown>, itemId?: string) => ({
-      companyId, runId, agentId, seq, eventType, payload: { prpEvent: { schema: "paperclip.prp.event.v1", eventType, itemId, payload } },
+      companyId, runId, agentId, seq, eventType, payload: { prpEvent: { schema: "orchestrator.prp.event.v1", eventType, itemId, payload } },
     });
     await db.insert(heartbeatRunEvents).values([
       event(1, "item.started", { kind: "toolCall", arguments: "large tool arguments" }, "tool"),
@@ -194,7 +194,7 @@ const support = externalDatabase ? { supported: true } : await getEmbeddedPostgr
     await db.insert(heartbeatRuns).values({ id: planRunId, companyId, agentId, issueId, runtimeMode: "native", status: "succeeded" });
     const event = (seq: number, eventType: string, item: Record<string, unknown>, turnId = "turn-1", sourceKind = "runner") => ({
       companyId, runId: planRunId, agentId, seq, eventType, message: "private tool message",
-      payload: { extra: "private outer payload", prpEvent: { schema: "paperclip.prp.event.v1", runId: planRunId,
+      payload: { extra: "private outer payload", prpEvent: { schema: "orchestrator.prp.event.v1", runId: planRunId,
         sourceKind, turnId, eventType, sourceSeq: seq, itemId: item.id, payload: { kind: item.type, item } } },
     });
     const call = (id: string, key = "plan") => ({ id, type: "tool_use", name: "write_document", input: { key, body: "private plan input" } });

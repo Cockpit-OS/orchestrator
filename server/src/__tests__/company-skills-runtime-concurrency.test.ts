@@ -41,7 +41,7 @@ describeDatabase("concurrent runtime skill preparation", () => {
     const select = vi.spyOn(db, "select");
     try {
       const selections = await Promise.all(Array.from({ length: 6 }, () => companySkillService(db).listRuntimeSkillEntries(companyId, {
-        selectionConfig: { paperclipSkillSync: { desiredSkills: [] } }, includeLegacy: true, snapshotLatest: true,
+        selectionConfig: { orchestratorSkillSync: { desiredSkills: [] } }, includeLegacy: true, snapshotLatest: true,
       })));
       for (const entries of selections) {
         expect(entries.map(entry => entry.key).sort()).toEqual([ORCHESTRATOR_OPERATIONAL_SKILL_KEY, ...ORCHESTRATOR_FEEDBACK_SKILL_KEYS].sort());
@@ -49,7 +49,7 @@ describeDatabase("concurrent runtime skill preparation", () => {
       }
       expect(select.mock.calls.filter(([fields]) => fields && Object.keys(fields).length === 1 && fields.id === companies.id)).toHaveLength(1);
       await companySkillService(db).listRuntimeSkillEntries(companyId, {
-        selectionConfig: { paperclipSkillSync: { desiredSkills: [] } }, includeLegacy: true, snapshotLatest: true,
+        selectionConfig: { orchestratorSkillSync: { desiredSkills: [] } }, includeLegacy: true, snapshotLatest: true,
       });
       expect(select.mock.calls.filter(([fields]) => fields && Object.keys(fields).length === 1 && fields.id === companies.id)).toHaveLength(2);
     } finally { select.mockRestore(); }

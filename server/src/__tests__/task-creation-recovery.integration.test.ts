@@ -30,7 +30,7 @@ async function fixture(version = true, inspector = true) {
   const { company, agent } = await database.fixture();
   const companyId = company.id, agentId = agent.id, runId = randomUUID(), issueId = randomUUID();
   const pluginId = randomUUID(), environmentId = randomUUID(), leaseId = randomUUID(), taskId = randomUUID(), leaseOwner = randomUUID();
-  await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, agentId));
+  await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, agentId));
   await db.insert(issues).values({ id: issueId, companyId, title: "Recover task creation", status: "in_progress", assigneeAgentId: agentId });
   const [run] = await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, issueId, nativeIssueId: issueId,
     runtimeMode: "native", invocationSource: "manual", status: "running", contextSnapshot: { issueId } }).returning();

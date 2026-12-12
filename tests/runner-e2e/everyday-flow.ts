@@ -1369,7 +1369,7 @@ export async function runEverydayFlow(input: Input) {
       check(
         "hire-native-connection",
         hires.length === 1 &&
-          hires[0]!.adapterType === "paperclip_runner" &&
+          hires[0]!.adapterType === "orchestrator_runner" &&
           hires[0]!.adapterConfig?.model === lead?.adapterConfig?.model &&
           isDeepStrictEqual(
             hires[0]!.runtimeConfig?.aiConnection,
@@ -1652,7 +1652,7 @@ export async function runEverydayFlow(input: Input) {
         .every(
           (r) =>
             (r.resultJson?.nativeTerminal as Row | undefined)?.schema ===
-            "paperclip.prp.terminal.v1",
+            "orchestrator.prp.terminal.v1",
         ),
       "Successful runs retain the native terminal contract.",
     );

@@ -97,7 +97,7 @@ export async function runRepositoryVerificationFlow(input: {
     const before = await api.get<Row>(`/api/agents/${fixtures.agent.id}`);
     const company = await api.get<Row>(`/api/companies/${fixtures.company.id}`);
     if (before.budgetMonthlyCents !== 1000 || company.budgetMonthlyCents !== 1000) throw new Error("Repository proof hard-stop budgets were not retained");
-    if (before.adapterType !== (conversion ? expectedLegacyAdapter : "paperclip_runner")) throw new Error("Initial adapter does not match the requested journey");
+    if (before.adapterType !== (conversion ? expectedLegacyAdapter : "orchestrator_runner")) throw new Error("Initial adapter does not match the requested journey");
     observation.originalAdapter = before.adapterType;
     observation.configurationBefore = repositoryConfigurationDigest(before);
     observation.instructionsBefore = await instructionsDigest();
@@ -109,7 +109,7 @@ export async function runRepositoryVerificationFlow(input: {
     observation.permissionsPreserved = (conversion ? before.adapterConfig?.dangerouslySkipPermissions === true : true) &&
       (execution.profile.provider === "codex" ? after.adapterConfig?.codexPermissionMode === "never" : after.adapterConfig?.acpxPermissionMode === "approve-all");
     if (after.defaultEnvironmentId !== fixtures.environment.id || observation.configurationBefore !== observation.configurationAfter ||
-        observation.instructionsBefore !== observation.instructionsAfter || !observation.permissionsPreserved || after.adapterType !== "paperclip_runner")
+        observation.instructionsBefore !== observation.instructionsAfter || !observation.permissionsPreserved || after.adapterType !== "orchestrator_runner")
       throw new Error("Production runner selection did not retain the configured agent context");
     await save("configured");
     const created = await createTaskThroughUi({ page, issuePrefix: fixtures.company.issuePrefix!, agentName: fixtures.agent.name,

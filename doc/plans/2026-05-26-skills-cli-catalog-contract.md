@@ -25,7 +25,7 @@ contract, not a full product spec.
   first release. No separate marketplace, tap, or source registry is part of this
   phase.
 - Agent desired skills continue to live in
-  `adapterConfig.paperclipSkillSync.desiredSkills` for the first release. Do not
+  `adapterConfig.orchestratorSkillSync.desiredSkills` for the first release. Do not
   add a normalized `agent_skills` table unless later implementation evidence
   requires it.
 

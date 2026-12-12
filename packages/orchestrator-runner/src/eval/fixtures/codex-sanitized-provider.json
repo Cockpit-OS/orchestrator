@@ -1,5 +1,5 @@
 {
-  "schema": "paperclip.runner.sanitized-provider-fixture.v1",
+  "schema": "orchestrator.runner.sanitized-provider-fixture.v1",
   "provider": "codex",
   "records": [
     {

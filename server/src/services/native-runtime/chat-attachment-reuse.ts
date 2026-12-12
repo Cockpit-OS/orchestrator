@@ -54,12 +54,12 @@ const responseWaitRun = {
     then (select coalesce(jsonb_object_agg(field.key, field.value), '{}'::jsonb)
       from jsonb_each(${heartbeatRuns.contextSnapshot}) as field(key, value)
       where field.key in (${sql.join(responseWaitContextKeys.map(key => sql`${key}`), sql`, `)}))
-      || jsonb_build_object('paperclipWake', jsonb_build_object(
-        'checkedOutByHarness', ${heartbeatRuns.contextSnapshot}#>'{paperclipWake,checkedOutByHarness}',
-        'externalChatExecutionBound', ${heartbeatRuns.contextSnapshot}#>'{paperclipWake,externalChatExecutionBound}',
-        'externalChatProvider', ${heartbeatRuns.contextSnapshot}#>'{paperclipWake,externalChatProvider}',
-        'issue', jsonb_build_object('id', ${heartbeatRuns.contextSnapshot}#>'{paperclipWake,issue,id}'),
-        'commentIds', ${heartbeatRuns.contextSnapshot}#>'{paperclipWake,commentIds}'))
+      || jsonb_build_object('orchestratorWake', jsonb_build_object(
+        'checkedOutByHarness', ${heartbeatRuns.contextSnapshot}#>'{orchestratorWake,checkedOutByHarness}',
+        'externalChatExecutionBound', ${heartbeatRuns.contextSnapshot}#>'{orchestratorWake,externalChatExecutionBound}',
+        'externalChatProvider', ${heartbeatRuns.contextSnapshot}#>'{orchestratorWake,externalChatProvider}',
+        'issue', jsonb_build_object('id', ${heartbeatRuns.contextSnapshot}#>'{orchestratorWake,issue,id}'),
+        'commentIds', ${heartbeatRuns.contextSnapshot}#>'{orchestratorWake,commentIds}'))
     else null end`,
 };
 
@@ -641,7 +641,7 @@ function externalChatWaitCandidate(
   const source = typeof context.source === "string" ? context.source : "";
   const provider = boundExternalChatProvider(source);
   const commentIds = wakeCommentIds(context);
-  const wake = record(context.paperclipWake);
+  const wake = record(context.orchestratorWake);
   const wakeIssue = record(wake.issue);
   const payloadCommentIds = Array.isArray(wake.commentIds)
     ? wake.commentIds.filter(

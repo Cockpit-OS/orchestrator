@@ -262,7 +262,7 @@ describe.skipIf(!support.supported)("heartbeat environment selection boundary", 
     const { input, issue, workspace } = await fixture();
     const source = await workspace();
     const [sandbox] = await db.insert(environments).values({ name: `External controller ${provider}`, driver: "sandbox", status: "active", config: { provider: "fake" } }).returning();
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.agent.adapterConfig = { provider };
     input.agent.defaultEnvironmentId = sandbox.id;
     input.task.issueRef!.executionWorkspaceId = source.id;
@@ -301,7 +301,7 @@ describe.skipIf(!support.supported)("heartbeat environment selection boundary", 
   it("returns the task-owned local chat root before workspace realization", async () => {
     const { input, issue } = await fixture();
     await db.update(issues).set({ originKind: "chat_channel", projectId: null }).where(eq(issues.id, issue.id));
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.task.executionProjectId = null;
     input.task.workspaceProjectContext = null;
     const result = await selectHeartbeatEnvironment(db, input);
@@ -320,7 +320,7 @@ describe.skipIf(!support.supported)("heartbeat environment selection boundary", 
     input.task.workspaceProjectContext = { hasWorkspace: true };
     input.task.hasSelectedWorkspaceSource = true;
     input.task.taskWorkspaceIntent = intent;
-    input.agent.adapterType = "paperclip_runner";
+    input.agent.adapterType = "orchestrator_runner";
     input.policy.requestedExecutionWorkspaceMode = "isolated_workspace";
     input.config.sourceWorkspaceConfig = { workspaceStrategy: { type: strategy } };
     if (strategy === "project_primary") {

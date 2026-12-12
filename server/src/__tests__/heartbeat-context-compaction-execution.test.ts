@@ -61,7 +61,7 @@ describe.skipIf(!support.supported)("heartbeat context compaction execution", ()
       async *events() {
         const turn = await nextTurn.promise;
         const event = (sourceSeq: number, eventType: PrpEvent["eventType"], payload: Record<string, unknown>): PrpEvent => ({
-          schema: "paperclip.prp.event.v1", sourceKind: "runner", sourceInstanceId,
+          schema: "orchestrator.prp.event.v1", sourceKind: "runner", sourceInstanceId,
           sourceEventId: `${sourceInstanceId}:${identity.runId}:${sourceSeq}`, sourceSeq,
           runId: identity.runId, normalizedSessionId: identity.sessionId, turnId: turn.turnId,
           schemaVersion: 1, priority: 0, emittedAt: new Date().toISOString(), eventType, payload,

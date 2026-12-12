@@ -2,7 +2,7 @@
 
 ## Scope and parent
 
-This change owns only `server/src/__tests__/pipelines-routes.test.ts` and this receipt. Its exact parent is `e09990e009b1042c9fff212e24429a732853c324`, the current head of [PR #16175](https://github.com/paperclipai/paperclip/pull/16175), on `codex/test-audit-r19-adapter-utils-upload-case`. The dedicated branch is `codex/test-audit-pipeline-bulk-fixture`. No production file, lockfile, workflow, or held audit branch is changed. Do not merge this PR.
+This change owns only `server/src/__tests__/pipelines-routes.test.ts` and this receipt. Its exact parent is `e09990e009b1042c9fff212e24429a732853c324`, the current head of PR #16175, on `codex/test-audit-r19-adapter-utils-upload-case`. The dedicated branch is `codex/test-audit-pipeline-bulk-fixture`. No production file, lockfile, workflow, or held audit branch is changed. Do not merge this PR.
 
 ## Repeated fixture and retained proof
 
@@ -14,7 +14,7 @@ This removes 90 setup HTTP mutations and 45 per-item review service calls. The n
 
 ## Historical intent and limits
 
-Commit `43b005b704f80aea3ce37cab8136920749c73ee6` introduced the same fixture in [PR #7903](https://github.com/paperclipai/paperclip/pull/7903). Its title and assertions describe partial success. The introduction records no stress-test requirement or timing target. Both the original schema and current `server/src/routes/pipelines-schemas.ts:134` limit bulk review to 100 items. The 50-row fixture is not that limit.
+Commit `43b005b704f80aea3ce37cab8136920749c73ee6` introduced the same fixture in PR #7903. Its title and assertions describe partial success. The introduction records no stress-test requirement or timing target. Both the original schema and current `server/src/routes/pipelines-schemas.ts:134` limit bulk review to 100 items. The 50-row fixture is not that limit.
 
 The current route at `server/src/routes/pipelines.ts:827` processes each item independently and catches each item's error. `reviewCase` receives no batch-size input. Cases in this fixture have no parent, blocker, or linked execution relationships. Rows 5–49 differ only in unique case key/title/id and repeat row 4's approval input state.
 

@@ -89,7 +89,7 @@ describe("native same-conversation chat attachment reuse", () => {
       id: agentId,
       companyId,
       name: "Native chat agent",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex" },
       runtimeConfig: {},
       status: "active",
@@ -284,7 +284,7 @@ describe("native same-conversation chat attachment reuse", () => {
           orchestratorHarnessCheckedOut: true,
           wakeCommentIds: [currentCommentId],
           commentId: currentCommentId,
-          paperclipWake: {
+          orchestratorWake: {
             reason: "External chat message received",
             externalChatProvider: "discord",
             checkedOutByHarness: true,
@@ -468,7 +468,7 @@ describe("native same-conversation chat attachment reuse", () => {
       const spoofedContext = {
         ...((run?.contextSnapshot as Record<string, unknown> | null) ?? {}),
       };
-      delete spoofedContext.paperclipWake;
+      delete spoofedContext.orchestratorWake;
       await db
         .update(heartbeatRuns)
         .set({

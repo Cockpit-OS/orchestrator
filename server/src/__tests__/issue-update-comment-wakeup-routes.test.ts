@@ -267,7 +267,7 @@ function makeIssue(overrides: Record<string, unknown> = {}) {
     assigneeAgentId: null,
     assigneeUserId: "local-board",
     createdByUserId: "local-board",
-    identifier: "PAP-999",
+    identifier: "ORC-999",
     title: "Wake test",
     executionPolicy: null,
     executionState: null,
@@ -860,13 +860,13 @@ describe("issue update comment wakeups", () => {
       executionRunId: selfComment ? SOURCE_RUN_ID : null,
     });
     const child = makeIssue({
-      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", identifier: "PAP-1000", parentId: existing.id,
+      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", identifier: "ORC-1000", parentId: existing.id,
       assigneeAgentId: MENTIONED_AGENT_ID, assigneeUserId: null,
       status: scenario === "done_parent" ? "done" : "in_progress",
       executionRunId: "55555555-5555-4555-8555-555555555555",
     });
     const body = ["blocked_parent", "done_parent"].includes(scenario)
-      ? `[@QA](agent://${MENTIONED_AGENT_ID}) is relevant; see [${child.identifier}](/PAP/issues/${child.identifier}).`
+      ? `[@QA](agent://${MENTIONED_AGENT_ID}) is relevant; see [${child.identifier}](/ORC/issues/${child.identifier}).`
       : `Finished the task. [@QA](agent://${MENTIONED_AGENT_ID}) has relevant context.`;
     const originalComment = {
       id: "context-note", issueId: existing.id, companyId: existing.companyId, body,

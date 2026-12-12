@@ -2306,14 +2306,14 @@ for (const execution of executions) {
 
       const context = record(run.contextSnapshot);
       const environmentContext = record(context.orchestratorEnvironment);
-      const workspaceContext = record(context.paperclipWorkspace);
+      const workspaceContext = record(context.orchestratorWorkspace);
       const environmentDriver =
         environmentContext.driver ?? persistedEnvironment.driver;
       const observedEnvironment =
         environmentDriver === "sandbox" ? "daytona" : environmentDriver;
       const observedRuntimeMode =
         run.runtimeMode ??
-        (persistedAgent.adapterType === "paperclip_runner"
+        (persistedAgent.adapterType === "orchestrator_runner"
           ? "native"
           : "legacy");
       const matcherObservation = {
@@ -2471,7 +2471,7 @@ for (const execution of executions) {
         );
         const projectWorkspaceIds = selectedRuns.map(
           (candidate) =>
-            record(record(candidate.contextSnapshot).paperclipWorkspace)
+            record(record(candidate.contextSnapshot).orchestratorWorkspace)
               .workspaceId,
         );
         const executionWorkspaceIds = selectedRuns.map(

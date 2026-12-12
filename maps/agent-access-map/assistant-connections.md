@@ -18,7 +18,7 @@ Review: `baseline`.
 
 API: `present` — GET /api/mcp/setup for authenticated setup metadata; GET /mcp/setup and GET /mcp/setup.md for enabled public instructions.
 
-Agent access: `restricted` — an external assistant can read enabled public setup instructions, but authenticated setup management requires a signed-in human session/cloud_tenant source. A Orchestrator agent, personal MCP bearer, local implicit board, or human board bearer does not supply that browser identity.
+Agent access: `restricted` — an external assistant can read enabled public setup instructions, but authenticated setup management requires a signed-in human session/cloud_tenant source. An Orchestrator agent, personal MCP bearer, local implicit board, or human board bearer does not supply that browser identity.
 
 Policy: The instance enablePublicMcp gate and configured MCP/authorization origin govern public setup and transport. Authenticated management requires an actual board user from session or cloud_tenant. The copied company hint does not grant membership, scopes, or execution authority. HTTPS is required apart from the defined loopback development exception.
 
@@ -54,7 +54,7 @@ Review: `baseline`.
 
 API: `present` — POST /mcp/oauth/device_authorization; GET /api/mcp/device with user_code; POST /api/mcp/device/consent; POST /mcp/oauth/token with the device grant.
 
-Agent access: `restricted` — the device flow lets a configured client wait for human authorization. Its CLI transport does not let a Orchestrator agent approve the browser decision or reuse another person’s saved credential.
+Agent access: `restricted` — the device flow lets a configured client wait for human authorization. Its CLI transport does not let an Orchestrator agent approve the browser decision or reuse another person’s saved credential.
 
 Policy: Human consent retains the same company membership, viewer/read-only, requested scope, browser-origin, resource, and gate constraints as browser consent. Codes expire and are single-use; polling backoff is persisted. The CLI validates issuer/resource and requires the verification URI at the issuer’s /mcp-device, so its current journey needs matching MCP and authorization origins. It calls orchestrator_connection to confirm the approved company before accepting working credentials.
 

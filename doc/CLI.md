@@ -410,7 +410,7 @@ npx cockpit-orchestrator company delete <company-id-or-prefix> --yes --confirm <
 Examples:
 
 ```sh
-npx cockpit-orchestrator company delete PAP --yes --confirm PAP
+npx cockpit-orchestrator company delete ORC --yes --confirm ORC
 npx cockpit-orchestrator company delete 5cbe79ee-acb3-4597-896e-7662742593cd --yes --confirm 5cbe79ee-acb3-4597-896e-7662742593cd
 ```
 
@@ -577,7 +577,7 @@ npx cockpit-orchestrator agent instructions-file:delete <agent-id> --path AGENTS
 
 Agent config, instructions, skills, project env, environment, secret, and workspace edits affect the next run. Active runs finish with the config they started with. When a saved session, reused workspace, or sandbox lease no longer matches the effective next-run config, Orchestrator may start fresh execution and records non-sensitive freshness categories in run result JSON and workspace operation logs.
 
-`agent local-cli` is the quickest way to run local Claude/Codex manually as a Orchestrator agent:
+`agent local-cli` is the quickest way to run local Claude/Codex manually as an Orchestrator agent:
 
 - creates a new long-lived agent API key
 - installs missing Orchestrator skills into `~/.codex/skills` and `~/.claude/skills`

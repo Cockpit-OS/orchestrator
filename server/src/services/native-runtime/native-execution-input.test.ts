@@ -603,7 +603,7 @@ describe("native completion references", () => {
   const source = nativeCompletionSource("description", "task", "Repeat. Repeat.");
   const args: Parameters<typeof buildNativeExecutionInput>[0] = {
     companyId: "company", runId: "run", agentId: "agent",
-    issue: { id: "task", identifier: "PAP-1", title: "Brief", description: "Repeat. Repeat.", workMode: "standard" },
+    issue: { id: "task", identifier: "ORC-1", title: "Brief", description: "Repeat. Repeat.", workMode: "standard" },
     taskPrompt: "Issue description:\nRepeat. Repeat.",
     workspace: { id: "workspace", cwd: "/workspace", repoUrl: null, repoRef: null, branchName: null },
     normalizedSessionId: null,

@@ -245,7 +245,7 @@ describe("issue attachment routes", () => {
       status: "todo",
       assigneeAgentId: null,
       assigneeUserId: null,
-      identifier: "PAP-1",
+      identifier: "ORC-1",
     });
     mockCompanyService.getById.mockResolvedValue({
       id: "company-1",
@@ -260,7 +260,7 @@ describe("issue attachment routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
     });
     mockIssueService.createAttachment.mockResolvedValue(makeAttachment("application/zip", "bundle.zip"));
 
@@ -345,7 +345,7 @@ describe("issue attachment routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
     });
     mockIssueService.createAttachment.mockResolvedValue(makeAttachment("video/mp4", "clip.mp4"));
 
@@ -372,7 +372,7 @@ describe("issue attachment routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
     });
     mockIssueService.createAttachment.mockResolvedValue(makeAttachment("application/x-msdownload", "payload.exe"));
 
@@ -401,7 +401,7 @@ describe("issue attachment routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
     });
     mockIssueService.createAttachment.mockResolvedValue(makeAttachment(contentType, "raw-data.xlsx"));
 
@@ -429,7 +429,7 @@ describe("issue attachment routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
     });
     mockIssueService.createAttachment.mockResolvedValue(makeAttachment(contentType, "raw-data.xlsx"));
 
@@ -459,7 +459,7 @@ describe("issue attachment routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
     });
     mockIssueService.createAttachment.mockResolvedValue(makeAttachment("application/octet-stream", "payload.bin"));
 
@@ -487,7 +487,7 @@ describe("issue attachment routes", () => {
     mockIssueService.getById.mockResolvedValue({
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
     });
     mockIssueService.createAttachment.mockResolvedValue(makeAttachment("application/octet-stream", "large.bin"));
 
@@ -730,7 +730,7 @@ describe("issue attachment routes", () => {
     const issue = {
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
       projectId: null,
     };
     mockIssueService.getById.mockResolvedValue(issue);
@@ -793,7 +793,7 @@ describe("issue attachment routes", () => {
     const issue = {
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
       projectId: null,
     };
     mockIssueService.getById.mockResolvedValue(issue);
@@ -825,7 +825,7 @@ describe("issue attachment routes", () => {
     const issue = {
       id: "11111111-1111-4111-8111-111111111111",
       companyId: "company-1",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
       projectId: null,
     };
     mockWorkProductService.getById.mockResolvedValue({

@@ -28,7 +28,7 @@ describe("native accepted confirmation replay", () => {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID();
     const sourceRunId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Confirmation replay", issuePrefix: `R${companyId.slice(0, 6).toUpperCase()}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Operator", adapterType: "paperclip_runner", status: "active" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Operator", adapterType: "orchestrator_runner", status: "active" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Create the approved artifact", status: "in_progress",
       workMode: "standard", originKind: ONBOARDING_FIRST_TASK_ORIGIN_KIND, assigneeAgentId: agentId });
     await db.insert(heartbeatRuns).values({ id: sourceRunId, companyId, agentId, runtimeMode: "native", nativeIssueId: issueId,
@@ -153,7 +153,7 @@ describe("native accepted confirmation replay", () => {
 
   it("keeps a different creating agent from replaying another agent's acceptance", async () => {
     const f = await fixture(), otherAgentId = randomUUID();
-    await db.insert(agents).values({ id: otherAgentId, companyId: f.companyId, name: "Other operator", adapterType: "paperclip_runner", status: "active" });
+    await db.insert(agents).values({ id: otherAgentId, companyId: f.companyId, name: "Other operator", adapterType: "orchestrator_runner", status: "active" });
     const execution = structuredClone(f.execution); execution.binding.agentId = otherAgentId;
     await db.update(heartbeatRuns).set({ agentId: otherAgentId, runnerProfileJson: { nativeExecutionInput: execution } }).where(eq(heartbeatRuns.id, f.runId));
     await db.update(issues).set({ assigneeAgentId: otherAgentId }).where(eq(issues.id, f.issueId));

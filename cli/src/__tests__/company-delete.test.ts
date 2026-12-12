@@ -39,17 +39,17 @@ describe("resolveCompanyForDeletion", () => {
     makeCompany({
       id: "22222222-2222-2222-2222-222222222222",
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
     }),
   ];
 
   it("resolves by ID in auto mode", () => {
     const result = resolveCompanyForDeletion(companies, "22222222-2222-2222-2222-222222222222", "auto");
-    expect(result.issuePrefix).toBe("PAP");
+    expect(result.issuePrefix).toBe("ORC");
   });
 
   it("resolves by prefix in auto mode", () => {
-    const result = resolveCompanyForDeletion(companies, "pap", "auto");
+    const result = resolveCompanyForDeletion(companies, "orc", "auto");
     expect(result.id).toBe("22222222-2222-2222-2222-222222222222");
   });
 
@@ -58,7 +58,7 @@ describe("resolveCompanyForDeletion", () => {
   });
 
   it("respects explicit id mode", () => {
-    expect(() => resolveCompanyForDeletion(companies, "PAP", "id")).toThrow(/No company found by ID/);
+    expect(() => resolveCompanyForDeletion(companies, "ORC", "id")).toThrow(/No company found by ID/);
   });
 
   it("respects explicit prefix mode", () => {
@@ -70,15 +70,15 @@ describe("resolveCompanyForDeletion", () => {
 describe("assertDeleteConfirmation", () => {
   const company = makeCompany({
     id: "22222222-2222-2222-2222-222222222222",
-    issuePrefix: "PAP",
+    issuePrefix: "ORC",
   });
 
   it("requires --yes", () => {
-    expect(() => assertDeleteConfirmation(company, { confirm: "PAP" })).toThrow(/requires --yes/);
+    expect(() => assertDeleteConfirmation(company, { confirm: "ORC" })).toThrow(/requires --yes/);
   });
 
   it("accepts matching prefix confirmation", () => {
-    expect(() => assertDeleteConfirmation(company, { yes: true, confirm: "pap" })).not.toThrow();
+    expect(() => assertDeleteConfirmation(company, { yes: true, confirm: "orc" })).not.toThrow();
   });
 
   it("accepts matching id confirmation", () => {

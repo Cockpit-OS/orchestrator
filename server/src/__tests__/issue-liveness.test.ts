@@ -11,7 +11,7 @@ function issue(overrides: Record<string, unknown> = {}) {
   return {
     id: blockedId,
     companyId,
-    identifier: "PAP-1703",
+    identifier: "ORC-1703",
     title: "Parent work",
     status: "blocked",
     assigneeAgentId: coderId,
@@ -52,7 +52,7 @@ describe("issue graph liveness classifier", () => {
         issue(),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Missing unblock work",
           status: "todo",
           assigneeAgentId: null,
@@ -65,7 +65,7 @@ describe("issue graph liveness classifier", () => {
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({
       issueId: blockedId,
-      identifier: "PAP-1703",
+      identifier: "ORC-1703",
       state: "blocked_by_unassigned_issue",
       recoveryIssueId: blockerId,
       recommendedOwnerAgentId: managerId,
@@ -89,7 +89,7 @@ describe("issue graph liveness classifier", () => {
         }),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Missing unblock work",
           status: "todo",
           assigneeAgentId: null,
@@ -134,7 +134,7 @@ describe("issue graph liveness classifier", () => {
         issue(),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Live unblock work",
           status: "todo",
           assigneeAgentId: "blocker-agent",
@@ -158,7 +158,7 @@ describe("issue graph liveness classifier", () => {
         issue(),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Parked assigned unblock work",
           status: "backlog",
           assigneeAgentId: "blocker-agent",
@@ -175,7 +175,7 @@ describe("issue graph liveness classifier", () => {
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({
       issueId: blockedId,
-      identifier: "PAP-1703",
+      identifier: "ORC-1703",
       state: "blocked_by_assigned_backlog_issue",
       recoveryIssueId: blockerId,
       recommendedOwnerAgentId: "blocker-agent",
@@ -190,7 +190,7 @@ describe("issue graph liveness classifier", () => {
   it("does not flag an assigned backlog blocker that has an explicit waiting path", () => {
     const backlogBlocker = issue({
       id: blockerId,
-      identifier: "PAP-1704",
+      identifier: "ORC-1704",
       title: "Explicitly parked unblock work",
       status: "backlog",
       assigneeAgentId: "blocker-agent",
@@ -225,7 +225,7 @@ describe("issue graph liveness classifier", () => {
         issue(),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Unassigned but already running",
           status: "todo",
           assigneeAgentId: null,
@@ -245,7 +245,7 @@ describe("issue graph liveness classifier", () => {
         issue(),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Cancelled unblock work",
           status: "cancelled",
           assigneeAgentId: "blocker-agent",
@@ -261,7 +261,7 @@ describe("issue graph liveness classifier", () => {
         issue(),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Paused unblock work",
           status: "todo",
           assigneeAgentId: "blocker-agent",
@@ -279,7 +279,7 @@ describe("issue graph liveness classifier", () => {
         issue({ status: "todo" }),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Cancelled unblock work",
           status: "cancelled",
           assigneeAgentId: "blocker-agent",
@@ -303,7 +303,7 @@ describe("issue graph liveness classifier", () => {
         issue({ status: "in_review" }),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Cancelled unblock work",
           status: "cancelled",
           assigneeAgentId: "blocker-agent",
@@ -323,7 +323,7 @@ describe("issue graph liveness classifier", () => {
         issue(),
         issue({
           id: blockerId,
-          identifier: "PAP-1704",
+          identifier: "ORC-1704",
           title: "Invalid tree unblock work",
           status: "todo",
           assigneeAgentId: "qa-2",
@@ -342,7 +342,7 @@ describe("issue graph liveness classifier", () => {
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({
       state: "blocked_by_uninvokable_assignee",
-      reason: "PAP-1703 is blocked by PAP-1704, but its assignee is in an invalid org chain.",
+      reason: "ORC-1703 is blocked by ORC-1704, but its assignee is in an invalid org chain.",
       recommendedOwnerAgentId: managerId,
     });
   });
@@ -383,21 +383,21 @@ describe("issue graph liveness classifier", () => {
     const findings = classifyIssueGraphLiveness({
       issues: [
         issue({
-          id: "pap-2239",
-          identifier: "PAP-2239",
+          id: "orc-2239",
+          identifier: "ORC-2239",
           title: "External object reference project",
           status: "blocked",
         }),
         issue({
           id: phaseIssueId,
-          identifier: "PAP-2276",
+          identifier: "ORC-2276",
           title: "UX acceptance review phase",
           status: "blocked",
           assigneeAgentId: coderId,
         }),
         issue({
           id: reviewLeafId,
-          identifier: "PAP-2279",
+          identifier: "ORC-2279",
           title: "Screenshot acceptance review",
           status: "in_review",
           assigneeAgentId: coderId,
@@ -405,7 +405,7 @@ describe("issue graph liveness classifier", () => {
         }),
       ],
       relations: [
-        { companyId, blockerIssueId: phaseIssueId, blockedIssueId: "pap-2239" },
+        { companyId, blockerIssueId: phaseIssueId, blockedIssueId: "orc-2239" },
         { companyId, blockerIssueId: reviewLeafId, blockedIssueId: phaseIssueId },
       ],
       agents: [agent(), manager],
@@ -413,17 +413,17 @@ describe("issue graph liveness classifier", () => {
 
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({
-      issueId: "pap-2239",
-      identifier: "PAP-2239",
+      issueId: "orc-2239",
+      identifier: "ORC-2239",
       state: "in_review_without_action_path",
       recoveryIssueId: reviewLeafId,
       recommendedOwnerAgentId: coderId,
       dependencyPath: [
-        expect.objectContaining({ issueId: "pap-2239" }),
+        expect.objectContaining({ issueId: "orc-2239" }),
         expect.objectContaining({ issueId: phaseIssueId }),
         expect.objectContaining({ issueId: reviewLeafId }),
       ],
-      incidentKey: `harness_liveness:${companyId}:pap-2239:in_review_without_action_path:${reviewLeafId}`,
+      incidentKey: `harness_liveness:${companyId}:orc-2239:in_review_without_action_path:${reviewLeafId}`,
     });
   });
 
@@ -434,7 +434,7 @@ describe("issue graph liveness classifier", () => {
       issues: [
         issue({
           id: reviewIssueId,
-          identifier: "PAP-2279",
+          identifier: "ORC-2279",
           title: "Screenshot acceptance review",
           status: "in_review",
           assigneeAgentId: coderId,
@@ -463,7 +463,7 @@ describe("issue graph liveness classifier", () => {
     const reviewIssueId = "review-1";
     const baseReviewIssue = issue({
       id: reviewIssueId,
-      identifier: "PAP-2279",
+      identifier: "ORC-2279",
       title: "Screenshot acceptance review",
       status: "in_review",
       assigneeAgentId: coderId,
@@ -545,7 +545,7 @@ describe("issue graph liveness classifier", () => {
       issues: [
         issue({
           id: reviewIssueId,
-          identifier: "PAP-2279",
+          identifier: "ORC-2279",
           title: "Screenshot acceptance review",
           status: "in_review",
           assigneeAgentId: coderId,
@@ -574,7 +574,7 @@ describe("issue graph liveness classifier", () => {
       issues: [
         issue({
           id: reviewIssueId,
-          identifier: "PAP-2279",
+          identifier: "ORC-2279",
           title: "Screenshot acceptance review",
           status: "in_review",
           assigneeAgentId: coderId,
@@ -582,7 +582,7 @@ describe("issue graph liveness classifier", () => {
         }),
         issue({
           id: activeBlockerId,
-          identifier: "PAP-2280",
+          identifier: "ORC-2280",
           title: "Active blocker",
           status: "in_progress",
           assigneeAgentId: coderId,
@@ -608,7 +608,7 @@ describe("issue graph liveness classifier", () => {
       issues: [
         issue({
           id: reviewIssueId,
-          identifier: "PAP-2279",
+          identifier: "ORC-2279",
           title: "Screenshot acceptance review",
           status: "in_review",
           assigneeAgentId: coderId,

@@ -32,7 +32,7 @@ afterEach(() => vi.unstubAllEnvs());
     expectedRunnerVersion: "observer-fixture", expectedRunnerDigest: `sha256:${"a".repeat(64)}` });
   try {
     await db.insert(companies).values({ id: binding.companyId, name: "Qualification observer" });
-    await db.insert(agents).values({ id: agentId, companyId: binding.companyId, name: "Observer fixture", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId: binding.companyId, name: "Observer fixture", adapterType: "orchestrator_runner" });
     await db.insert(issues).values({ id: binding.issueId, companyId: binding.companyId, title: "Observe original execution" });
     await db.insert(heartbeatRuns).values({ id: binding.runId, companyId: binding.companyId, agentId,
       invocationSource: "manual", status: "running", runtimeMode: "native", nativeIssueId: binding.issueId,

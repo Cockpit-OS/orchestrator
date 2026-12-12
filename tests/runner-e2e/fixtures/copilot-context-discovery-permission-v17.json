@@ -19,7 +19,7 @@
         "prpEvent": {
           "runId": "975a7c7e-6a92-4907-afc7-aee73203f469",
           "itemId": "item-975a7c7e-6a92-4907-afc7-aee73203f469",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_61222317c2304f13ab1e4fca31b8d578",
           "payload": {
             "request": {
@@ -32,7 +32,7 @@
                 "provider": "acpx"
               },
               "prompt": "search_api",
-              "schema": "paperclip.runtime_request.v2",
+              "schema": "orchestrator.runtime_request.v2",
               "status": "pending",
               "turnId": "turn_lab_61222317c2304f13ab1e4fca31b8d578",
               "choices": [
@@ -119,7 +119,7 @@
         "prpEvent": {
           "runId": "975a7c7e-6a92-4907-afc7-aee73203f469",
           "itemId": "item-975a7c7e-6a92-4907-afc7-aee73203f469",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_61222317c2304f13ab1e4fca31b8d578",
           "payload": {
             "scope": "turn",
@@ -184,7 +184,7 @@
         "prpEvent": {
           "runId": "975a7c7e-6a92-4907-afc7-aee73203f469",
           "itemId": "item-975a7c7e-6a92-4907-afc7-aee73203f469",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_61222317c2304f13ab1e4fca31b8d578",
           "payload": {
             "name": "orchestrator-search_api",
@@ -238,7 +238,7 @@
         "prpEvent": {
           "runId": "975a7c7e-6a92-4907-afc7-aee73203f469",
           "itemId": "item-975a7c7e-6a92-4907-afc7-aee73203f469",
-          "schema": "paperclip.prp.event.v1",
+          "schema": "orchestrator.prp.event.v1",
           "turnId": "turn_lab_61222317c2304f13ab1e4fca31b8d578",
           "payload": {
             "scope": "turn",

@@ -88,7 +88,7 @@ async function setup(change: (kind: string, row: any) => any = (_kind, row) => r
           return semantic.map((value, i) => change("event", { runId: "run", companyId: "company", agentId: "agent",
             seq: i + 1, sourceSeq: i + 1, sourceEventId: `event-${i}`, sourceInstanceId: "instance", protocolSchemaVersion: 1,
             eventType: `semantic_tool.${value.phase}`, payload: { prpEvent: { ...correlation,
-              schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceSeq: i + 1,
+              schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceSeq: i + 1,
               sourceEventId: `event-${i}`, sourceInstanceId: "instance", eventType: `semantic_tool.${value.phase}`,
               payload: { semantic_tool: value } } } }));
         }
@@ -112,7 +112,7 @@ async function setup(change: (kind: string, row: any) => any = (_kind, row) => r
           }
           return change("event", { runId: "run", companyId: "company", agentId: "agent", seq: i + 1, eventType: p.eventType,
             sourceEventId: `event-${i}`, sourceInstanceId: "instance", sourceSeq: i + 1, protocolSchemaVersion: 1,
-            payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", runId: "run", turnId: "turn",
+            payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", runId: "run", turnId: "turn",
               eventType: p.eventType, sourceEventId: `event-${i}`, sourceInstanceId: "instance", sourceSeq: i + 1, payload: p.payload } } });
         });
       }

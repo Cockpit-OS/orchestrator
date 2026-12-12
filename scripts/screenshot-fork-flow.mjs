@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 
-const OUT = process.argv[2] || "screenshots/pap-13112";
+const OUT = process.argv[2] || "screenshots/orc-13112";
 const BASE = "http://localhost:6006/iframe.html";
 await fs.mkdir(path.resolve(OUT), { recursive: true });
 

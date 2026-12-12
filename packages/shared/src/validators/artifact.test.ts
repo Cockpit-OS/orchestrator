@@ -3,7 +3,7 @@ import { companyArtifactsQuerySchema, companyArtifactsResponseSchema } from "./a
 
 const issue = {
   id: "11111111-1111-4111-8111-111111111111",
-  identifier: "PAP-1",
+  identifier: "ORC-1",
   title: "Build artifacts",
 };
 
@@ -21,7 +21,7 @@ const artifact = {
   project: null,
   createdByAgent: null,
   updatedAt: "2026-06-06T12:00:00.000Z",
-  href: "/PAP/issues/PAP-1#document-plan",
+  href: "/ORC/issues/ORC-1#document-plan",
 };
 
 describe("companyArtifactsQuerySchema", () => {
@@ -51,7 +51,7 @@ describe("companyArtifactsQuerySchema", () => {
 
   it("rejects invalid grouped artifact query parameters", () => {
     expect(() => companyArtifactsQuerySchema.parse({ groupBy: "agent" })).toThrow();
-    expect(() => companyArtifactsQuerySchema.parse({ groupIssueId: "PAP-1" })).toThrow();
+    expect(() => companyArtifactsQuerySchema.parse({ groupIssueId: "ORC-1" })).toThrow();
   });
 });
 
@@ -66,7 +66,7 @@ describe("companyArtifactsResponseSchema", () => {
       mediaKinds: ["document"],
       previewArtifacts: [artifact],
       updatedAt: "2026-06-06T12:00:00.000Z",
-      href: `/PAP/artifacts?groupBy=task&groupIssueId=${issue.id}`,
+      href: `/ORC/artifacts?groupBy=task&groupIssueId=${issue.id}`,
     };
 
     expect(

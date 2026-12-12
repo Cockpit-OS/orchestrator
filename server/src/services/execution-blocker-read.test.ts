@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "./workspace-restore-recovery-state.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { agents, companies, createDb, heartbeatRuns, issueRecoveryActions, issues, type Db } from "@cockpit-orchestrator/db";
 import { eq } from "drizzle-orm";
@@ -24,7 +25,7 @@ describe.skipIf(!support.supported)("execution blocker PostgreSQL read projectio
     const [run] = await db.insert(heartbeatRuns).values({ companyId, agentId, status: "failed", runtimeMode: "legacy",
       startedAt: new Date("2020-01-01T00:00:00Z"), finishedAt: new Date("2020-01-01T00:01:00Z"),
       errorCode: "adapter_failed", error: "Fixture failure", contextSnapshot: { issueId, prompt: payload },
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner", adapterConfig: { instructions: payload } }, instructions: payload },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner", adapterConfig: { instructions: payload } }, instructions: payload },
       stdoutExcerpt: payload, ...patch,
     }).returning();
     await db.insert(issueRecoveryActions).values({ companyId, sourceIssueId: issueId, kind: "active_run_watchdog",
@@ -96,7 +97,7 @@ describe.skipIf(!support.supported)("execution blocker PostgreSQL read projectio
   it.each([true, false])("preserves native no-workspace evidence and cwd presence (%s)", async hasCwd => {
     const f = await fixture({ runtimeMode: "native", driverKind: "grok_bot_mcp" }, {
       workspaceRestoreFailure: "restore_unsafe_archive",
-      workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [] },
+      workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [] },
     });
     const input = { schema: "orchestrator.native-execution-input.v6",
       binding: { runId: f.run.id, companyId: f.companyId, agentId: f.agentId, issueId: f.issueId },
@@ -115,7 +116,7 @@ describe.skipIf(!support.supported)("execution blocker PostgreSQL read projectio
     "does not relax native workspace recovery for invalid input (%s)", async kind => {
       const f = await fixture({ runtimeMode: "native", driverKind: "grok_bot_mcp" }, {
         workspaceRestoreFailure: "restore_unsafe_archive",
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [] },
+        workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [] },
       });
       const input: Record<string, unknown> = {
         schema: "orchestrator.native-execution-input.v6",

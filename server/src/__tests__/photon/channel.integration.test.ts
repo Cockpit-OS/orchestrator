@@ -142,7 +142,7 @@ describe("iMessage Photon channel control plane", () => {
       name: "Photon Agent",
       role: "engineer",
       status: "idle",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: {},
       runtimeConfig: {},
       permissions: {},
@@ -1191,7 +1191,7 @@ describe("iMessage Photon channel control plane", () => {
         wakeCommentId: sourceCommentId,
         wakeCommentIds: [sourceCommentId],
         orchestratorExternalChatExecutionBound: true,
-        paperclipWake: {
+        orchestratorWake: {
           externalChatProvider: "imessage-photon",
           externalChatExecutionBound: true,
         },

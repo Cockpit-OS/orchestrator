@@ -1,6 +1,6 @@
 # Durable PRP transport
 
-Core uses durable PRP v1 for a selected, flag-enabled `paperclip_runner`
+Core uses durable PRP v1 for a selected, flag-enabled `orchestrator_runner`
 agent or recovery of its persisted run. On a fresh launch or restart,
 `orchestrator-runnerd` selects durable mode from its connection arguments.
 

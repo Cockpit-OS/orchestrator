@@ -93,7 +93,7 @@ const support = externalDatabaseUrl
         companyId,
         name: "Executor",
         role: "engineer",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
       });
       await db.insert(issues).values({
         id: issueId,
@@ -112,7 +112,7 @@ const support = externalDatabaseUrl
         contextSnapshot: {
           issueId,
           preservedRecoveryContext: true,
-          paperclipWake: { comments: [{ id: "stale-comment" }] },
+          orchestratorWake: { comments: [{ id: "stale-comment" }] },
           orchestratorWakeComment: { id: "stale-comment" },
           orchestratorTaskMarkdown: "stale historical task",
           orchestratorTaskMarkdownCompact: "stale historical compact task",
@@ -196,7 +196,7 @@ const support = externalDatabaseUrl
               preservedRecoveryContext: true,
             });
             for (const key of [
-              "paperclipWake",
+              "orchestratorWake",
               "orchestratorWakeComment",
               "orchestratorTaskMarkdown",
               "orchestratorTaskMarkdownCompact",

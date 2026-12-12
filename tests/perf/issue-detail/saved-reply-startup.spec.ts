@@ -20,7 +20,7 @@ test.beforeAll(async ({ request }) => {
   expect(companyResponse.ok(), await companyResponse.text()).toBeTruthy();
   const company = await companyResponse.json();
   const agentResponse = await request.post(`/api/companies/${company.id}/agents`, { data: {
-    name: "Saved investigation author", role: "engineer", status: "paused", adapterType: "paperclip_runner", adapterConfig: { provider: "codex" },
+    name: "Saved investigation author", role: "engineer", status: "paused", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" },
   } });
   expect(agentResponse.ok(), await agentResponse.text()).toBeTruthy();
   const agent = await agentResponse.json();
@@ -57,7 +57,7 @@ test.beforeAll(async ({ request }) => {
     for (let offset = 0; offset < comments.length; offset += 100) await db.insert(issueComments).values(comments.slice(offset, offset + 100));
     for (let offset = 0; offset < activity.length; offset += 100) await db.insert(activityLog).values(activity.slice(offset, offset + 100));
     await db.insert(heartbeatRunEvents).values({ companyId: company.id, agentId: agent.id, runId, seq: 1, eventType: "item.completed", createdAt: last.createdAt,
-      payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, eventType: "item.completed", runId,
+      payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, eventType: "item.completed", runId,
         emittedAt: last.createdAt!.toISOString(), itemId: `answer-${runId}`, payload: { kind: "agentMessage", text: last.body } } } });
   } finally { await closeRegisteredClients(databaseUrl); }
   fixture = { prefix: company.issuePrefix, identifier: issue.identifier, runId, lastCommentId: last.id! };

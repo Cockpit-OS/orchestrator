@@ -145,7 +145,7 @@ describe("native workspace finalization recovery", () => {
       id: agentId,
       companyId,
       name: "Native workspace agent",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       status: "running",
     });
     await db.insert(projects).values([
@@ -271,7 +271,7 @@ describe("native workspace finalization recovery", () => {
     const seed = await seedAbandonedCopyback();
     const reviewerId = randomUUID(), sourceRunId = randomUUID(), sourceResultId = randomUUID(), assessmentId = randomUUID();
     const decisionId = randomUUID(), interactionId = randomUUID();
-    await db.insert(agents).values({ id: reviewerId, companyId, name: "Review agent", adapterType: "paperclip_runner", status: "running" });
+    await db.insert(agents).values({ id: reviewerId, companyId, name: "Review agent", adapterType: "orchestrator_runner", status: "running" });
     const [actingRun] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, seed.runId));
     await db.insert(heartbeatRuns).values({ id: sourceRunId, companyId, agentId, nativeIssueId: seed.issueId, runtimeMode: "native", status: "succeeded", completionContractId: actingRun.completionContractId, createdAt: new Date(actingRun.createdAt.getTime() - 60_000) });
     await db.insert(nativeRunResults).values({ id: sourceResultId, companyId, issueId: seed.issueId, runId: sourceRunId, completionContractId: actingRun.completionContractId!, serverFingerprint: sourceResultId, schemaStatus: "accepted", resultJson: {}, canonicalSha256: sourceResultId });
@@ -326,7 +326,7 @@ describe("native workspace finalization recovery", () => {
         continuation: { kind: wait === "monitor" ? "monitor" : "response_wake",
           summary: "Wait for the existing continuation.", idempotencyKey: "saved-wait" },
         evidence: [], verification: [], attentionRequests: [], artifacts: [] },
-      terminal: { schema: "paperclip.prp.terminal.v1", turnTerminalState: "completed",
+      terminal: { schema: "orchestrator.prp.terminal.v1", turnTerminalState: "completed",
         runTerminalState: "succeeded", reportedWorkDisposition: "yielded" },
     };
     await db.update(nativeRunResults).set({ resultJson }).where(eq(nativeRunResults.runId, seed.runId));

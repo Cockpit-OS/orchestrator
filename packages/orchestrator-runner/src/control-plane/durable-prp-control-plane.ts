@@ -36,6 +36,7 @@ import { ACPX_CREDENTIAL_BINDING_ENV, ACPX_CREDENTIAL_NAMES, CLAUDE_ROUTING_ENV_
 import { piCredentialNames } from "../drivers/acpx/pi-provider-config.js";
 import { githubCredentialEnvironment } from "../github-credential-environment.js";
 import {
+  PRP_PROTOCOL_NAME, RUNNER_PRP_NAME_ENV,
   validatePrpEvent,
   type PrpEvent,
 } from "../protocol/replay-contract.js";
@@ -47,19 +48,19 @@ import {
 } from "./prp-transport-types.js";
 import { crashPoint } from "../crash-point.js";
 
-const protocol = "paperclip.runner";
 export const RUNNER_PRP_PROTOCOL_MIN = 1;
 const protocolMinVersion = RUNNER_PRP_PROTOCOL_MIN;
 export const RUNNER_PRP_PROTOCOL_MAX = 3;
 const protocolVersion = RUNNER_PRP_PROTOCOL_MAX;
-const secureFrameSchema = "paperclip.runner.secure-frame.v1";
+const secureFrameSchema = "orchestrator.runner.secure-frame.v1";
 const websocketGuid = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
-const legacyCoreStateSchema = "paperclip.runner.durable.control-plane-state.v1";
-const coreStateSchema = "paperclip.runner.durable.control-plane-state.v2";
-const stagedCoreStateSchema = "paperclip.runner.durable.control-plane-state.staged-attachment.v1";
-const externalCoreStateSchema = "paperclip.runner.external-control-plane-state.v1";
+const legacyCoreStateSchema = "orchestrator.runner.durable.control-plane-state.v1";
+const coreStateSchema = "orchestrator.runner.durable.control-plane-state.v2";
+const stagedCoreStateSchema = "orchestrator.runner.durable.control-plane-state.staged-attachment.v1";
+const externalCoreStateSchema = "orchestrator.runner.external-control-plane-state.v1";
 const transitionCoreStateSchema =
-  "paperclip.runner.durable.control-plane-state.warm-transition.v1";
+  "orchestrator.runner.durable.control-plane-state.warm-transition.v1";
+const readableCoreSchemas = new Set<unknown>([coreStateSchema, legacyCoreStateSchema, transitionCoreStateSchema, stagedCoreStateSchema]);
 const maxFrameBytes = 1024 * 1024;
 // Secure frames hex-encode ciphertext. Reserve envelope/tag space as well.
 const maxCommandBytes = Math.floor((maxFrameBytes - 4 * 1024) / 2);
@@ -162,7 +163,7 @@ interface StoredCoreState {
   /** External checkpoints contain control state, not a duplicate output log. */
   checkpointEventPolicy?: "control-v1";
   bootstrapHistory?: {
-    schema: "paperclip.runner.bootstrap-history.v1";
+    schema: "orchestrator.runner.bootstrap-history.v1";
     originIdentity: DurableRecoveryIdentity;
     credentialsIssued: number;
     adopted: boolean;
@@ -334,7 +335,7 @@ export interface DurablePrpCheckpoint {
 }
 
 type CheckpointHeader = {
-  schema: "paperclip.runner.controller-checkpoint.v2";
+  schema: "orchestrator.runner.controller-checkpoint.v2";
   runnerVersion: string;
   runnerDigest: string;
   state: Omit<StoredCoreState, "commands" | "committedEvents" | "ackedSourceSeq" | "replayDeliveries" | "stagedRunAttachment">
@@ -345,7 +346,7 @@ function checkpointRunId(state: StoredCoreState): string {
   if (state.stagedRunAttachment) return state.stagedRunAttachment.targetIdentity.runId;
   if (state.warmTransition) return state.warmTransition.receipt.newIdentity.runId;
   const attachment = state.commands.findLast(command => command.type === "run.attach");
-  const next = attachment?.payload.paperclipNextAuthority as { identity?: { runId?: string } } | undefined;
+  const next = (attachment?.payload.orchestratorNextAuthority) as { identity?: { runId?: string } } | undefined;
   return next?.identity?.runId ?? state.identity.runId;
 }
 
@@ -382,7 +383,7 @@ function captureCheckpoint(state: StoredCoreState, runnerVersion: string, runner
   const recoveryEvents = committedEvents.filter(event => !isStreamingEvent(event) || event === latestUsage);
   for (const command of commands) records.set(`command:${command.controllerSeq}`, JSON.stringify(command));
   for (const event of recoveryEvents) records.set(`event:${event.sourceSeq}`, JSON.stringify(event));
-  const header: CheckpointHeader = { schema: "paperclip.runner.controller-checkpoint.v2",
+  const header: CheckpointHeader = { schema: "orchestrator.runner.controller-checkpoint.v2",
     runnerVersion, runnerDigest, state: { ...metadata, ...(stagedDescriptor ? { stagedRunAttachment: stagedDescriptor } : {}), checkpointEventPolicy: "control-v1" } };
   records.set("header", JSON.stringify(header));
   records.set("cursor", JSON.stringify({ ackedSourceSeq: state.ackedSourceSeq, replayDeliveries: state.replayDeliveries,
@@ -439,7 +440,7 @@ function parseCheckpointHeader(contents: string): Record<string, unknown> & {
   state: Record<string, unknown> & { identity: DurableRecoveryIdentity };
 } {
   const header: unknown = JSON.parse(contents);
-  if (!isRecord(header) || !["paperclip.runner.controller-checkpoint.v1", "paperclip.runner.controller-checkpoint.v2"].includes(String(header.schema))
+  if (!isRecord(header) || !["orchestrator.runner.controller-checkpoint.v1", "orchestrator.runner.controller-checkpoint.v2"].includes(String(header.schema))
     || typeof header.runnerVersion !== "string" || !header.runnerVersion
     || typeof header.runnerDigest !== "string" || !runnerDigestPattern.test(header.runnerDigest)
     || !isRecord(header.state) || !exactIdentity(header.state.identity)) throw new Error("native_runner_checkpoint_invalid");
@@ -452,10 +453,10 @@ function parseCheckpointHeader(contents: string): Record<string, unknown> & {
 export function inspectDurablePrpCheckpointHeader(contents: string): DurableRecoveryIdentity | null {
   try {
     const header = parseCheckpointHeader(contents);
-    if (header.schema !== "paperclip.runner.controller-checkpoint.v2"
+    if ((header.schema !== "orchestrator.runner.controller-checkpoint.v2")
       || header.state.checkpointEventPolicy !== "control-v1"
-      || ![coreStateSchema, legacyCoreStateSchema, transitionCoreStateSchema, stagedCoreStateSchema].includes(String(header.state.schema))
-      || (header.state.schema === stagedCoreStateSchema && !validStagedRunAttachment(header.state as unknown as StoredCoreState, true))) return null;
+      || !readableCoreSchemas.has(header.state.schema)
+      || ((header.state.schema === stagedCoreStateSchema) && !validStagedRunAttachment(header.state as unknown as StoredCoreState, true))) return null;
     return { ...header.state.identity };
   } catch { return null; }
 }
@@ -470,7 +471,7 @@ export function inspectStagedRunAttachmentHeader(contents: string): {
   try {
     if (Buffer.byteLength(contents) > maxStateBytes) return null;
     const header = parseCheckpointHeader(contents), state = header.state as unknown as StoredCoreState;
-    if (header.schema !== "paperclip.runner.controller-checkpoint.v2"
+    if ((header.schema !== "orchestrator.runner.controller-checkpoint.v2")
       || state.checkpointEventPolicy !== "control-v1" || !validStagedRunAttachment(state, true)
       || !state.stagedRunAttachment) return null;
     const transition = state.warmTransition;
@@ -498,7 +499,7 @@ function checkpointState(records: ReadonlyMap<string, string>) {
     if (value === undefined) throw new Error("native_runner_checkpoint_incomplete");
     return JSON.parse(value);
   };
-  const v2 = header.schema === "paperclip.runner.controller-checkpoint.v2";
+  const v2 = header.schema === "orchestrator.runner.controller-checkpoint.v2";
   const keys = (prefix: string) => [...records.keys()].filter(key => key.startsWith(prefix))
     .sort((a, b) => Number(a.slice(prefix.length)) - Number(b.slice(prefix.length)));
   const commandKeys = v2 ? keys("command:") : header.commands;
@@ -540,9 +541,9 @@ export function decodeDurablePrpCheckpoint(records: ReadonlyMap<string, string>)
 
 function isUnclaimedBootstrapState(state: StoredCoreState, expected: DurableRecoveryIdentity): boolean {
   const history = state.bootstrapHistory;
-  return !(state.schema !== coreStateSchema || state.checkpointEventPolicy !== "control-v1"
+  return !((state.schema !== coreStateSchema) || state.checkpointEventPolicy !== "control-v1"
       || canonicalJson(state.identity) !== canonicalJson(expected)
-      || history?.schema !== "paperclip.runner.bootstrap-history.v1"
+      || (history?.schema !== "orchestrator.runner.bootstrap-history.v1")
       || canonicalJson(history.originIdentity) !== canonicalJson(expected)
       || history.credentialsIssued !== 0 || history.adopted !== false
       || state.warmTransition || state.completedWarmTransition || state.stagedRunAttachment
@@ -655,8 +656,8 @@ function credentialMaterial(token: string): {
 } {
   const bytes = Buffer.from(token);
   return {
-    credentialId: `sha256:${domainDigest("paperclip-runner-credential-id-v1", [bytes]).toString("hex")}`,
-    authKey: domainDigest("paperclip-runner-auth-key-v1", [bytes]),
+    credentialId: `sha256:${domainDigest("orchestrator-runner-credential-id-v1", [bytes]).toString("hex")}`,
+    authKey: domainDigest("orchestrator-runner-auth-key-v1", [bytes]),
   };
 }
 
@@ -765,7 +766,7 @@ function warmTransitionReceipt(
   runnerVersion: string,
   runnerDigest: string,
 ): DurableWarmRunTransition {
-  const boundary = command.payload.paperclipNextAuthority;
+  const boundary = command.payload.orchestratorNextAuthority;
   if (
     !exactIdentity(identity) ||
     !isRecord(boundary) ||
@@ -794,7 +795,7 @@ function warmTransitionReceipt(
   }
   const { status: _status, result: _result, ...wire } = command;
   const body = {
-    schema: "paperclip.runner.warm-transition.v1" as const,
+    schema: "orchestrator.runner.warm-transition.v1" as const,
     oldIdentity: structuredClone(identity),
     newIdentity: structuredClone(boundary.identity),
     commandId: command.commandId,
@@ -819,9 +820,9 @@ function warmTransitionReceipt(
 
 function validStoredWarmTransition(state: StoredCoreState): boolean {
   const transition = state.warmTransition;
-  if (!transition) return state.schema === coreStateSchema || state.schema === legacyCoreStateSchema || (state.schema === stagedCoreStateSchema && validStagedRunAttachment(state));
+  if (!transition) return state.schema === coreStateSchema || state.schema === legacyCoreStateSchema || ((state.schema === stagedCoreStateSchema) && validStagedRunAttachment(state));
   if (
-    (state.schema !== transitionCoreStateSchema && state.schema !== stagedCoreStateSchema) ||
+    ((state.schema !== transitionCoreStateSchema) && (state.schema !== stagedCoreStateSchema)) ||
     !["awaiting_result", "prepared", "activated"].includes(transition.phase) ||
     !isRecord(transition.receipt) ||
     !isRecord(transition.command) ||
@@ -940,9 +941,9 @@ function unsettledSemanticInput(
 
 function stagedCommandMatches(staged: Pick<StagedRunAttachment, "targetIdentity" | "templateDigest" | "commandId">, command: DurableRecoveryCoreCommand): boolean {
   if (command.type !== "run.attach" || command.commandId !== staged.commandId) return false;
-  const { paperclipNextAuthority, ...template } = command.payload;
-  return isRecord(paperclipNextAuthority)
-    && canonicalJson(paperclipNextAuthority.identity) === canonicalJson(staged.targetIdentity)
+  const { orchestratorNextAuthority, ...template } = command.payload;
+  return isRecord(orchestratorNextAuthority)
+    && canonicalJson(orchestratorNextAuthority.identity) === canonicalJson(staged.targetIdentity)
     && `sha256:${canonicalDigest(template)}` === staged.templateDigest;
 }
 
@@ -953,7 +954,7 @@ function stagedAttachmentTemplate(state: StoredCoreState): Record<string, unknow
   const command = state.commands?.find(command => command.commandId === staged.commandId)
     ?? state.warmTransition?.command ?? state.completedWarmTransition?.command;
   if (!command || !stagedCommandMatches(staged, command)) return null;
-  const { paperclipNextAuthority: _authority, ...template } = command.payload;
+  const { orchestratorNextAuthority: _authority, ...template } = command.payload;
   return template;
 }
 
@@ -969,8 +970,8 @@ function stagedTargetActivated(state: StoredCoreState): boolean {
 
 function validStagedRunAttachment(state: StoredCoreState, headerOnly = false): boolean {
   const staged = state.stagedRunAttachment;
-  if (staged === undefined) return state.schema !== stagedCoreStateSchema;
-  if (!(state.schema === stagedCoreStateSchema && isRecord(staged)
+  if (staged === undefined) return (state.schema !== stagedCoreStateSchema);
+  if (!((state.schema === stagedCoreStateSchema) && isRecord(staged)
     && Object.keys(staged).sort().join(",") === (headerOnly || staged.commandId !== null ? "commandId,sourceIdentity,targetIdentity,templateDigest" : "commandId,runAttachTemplate,sourceIdentity,targetIdentity,templateDigest")
     && exactIdentity(staged.sourceIdentity) && exactIdentity(staged.targetIdentity)
     && staged.sourceIdentity.runId !== staged.targetIdentity.runId
@@ -978,7 +979,7 @@ function validStagedRunAttachment(state: StoredCoreState, headerOnly = false): b
       staged.sourceIdentity[key as keyof DurableRecoveryIdentity] === staged.targetIdentity[key as keyof DurableRecoveryIdentity])
     && /^sha256:[0-9a-f]{64}$/.test(staged.templateDigest)
     && (headerOnly || staged.commandId !== null || (isRecord(staged.runAttachTemplate) && isRecord(staged.runAttachTemplate.provider)
-      && staged.runAttachTemplate.paperclipNextAuthority === undefined
+      && staged.runAttachTemplate.orchestratorNextAuthority === undefined
       && `sha256:${canonicalDigest(staged.runAttachTemplate)}` === staged.templateDigest
       && Buffer.byteLength(JSON.stringify(staged.runAttachTemplate)) <= maxCommandBytes))
     && (staged.commandId === null || (typeof staged.commandId === "string" && stableIdPattern.test(staged.commandId))))) return false;
@@ -1036,8 +1037,7 @@ function isStoredCoreState(
   const commands = value.commands;
   const events = value.committedEvents;
   if (
-    (value.schema !== coreStateSchema && value.schema !== legacyCoreStateSchema &&
-      value.schema !== transitionCoreStateSchema && value.schema !== stagedCoreStateSchema) ||
+    !readableCoreSchemas.has(value.schema) ||
     canonicalJson(value.identity) !== canonicalJson(identity) ||
     (value.checkpointEventPolicy !== undefined && value.checkpointEventPolicy !== "control-v1") ||
     !isRecord(value.tickets) ||
@@ -1059,7 +1059,7 @@ function isStoredCoreState(
     const history = value.bootstrapHistory;
     if (!isRecord(history)) return false;
     const origin = history.originIdentity;
-    if (history.schema !== "paperclip.runner.bootstrap-history.v1" || !isRecord(origin)
+    if ((history.schema !== "orchestrator.runner.bootstrap-history.v1") || !isRecord(origin)
       || !["runnerInstanceId", "environmentLeaseId", "runId", "normalizedSessionId", "turnId", "itemId"]
         .every(key => typeof origin[key] === "string" && stableIdPattern.test(origin[key]))
       || !Number.isSafeInteger(history.credentialsIssued) || (history.credentialsIssued as number) < 0
@@ -1123,8 +1123,8 @@ function isStoredCoreState(
     !commands.every(
       (command, index) =>
         isRecord(command) &&
-        (command.schema === "paperclip.prp.command.v1" ||
-          command.schema === "paperclip.prp.command.v2" || command.schema === "paperclip.prp.command.v3") &&
+        (command.schema === "orchestrator.prp.command.v1" ||
+          command.schema === "orchestrator.prp.command.v2" || command.schema === "orchestrator.prp.command.v3") &&
         typeof command.commandId === "string" &&
         stableIdPattern.test(command.commandId) &&
         command.commandId.length <= 160 &&
@@ -1208,7 +1208,7 @@ function warmTransitionRecoveryProof(input: WarmTransitionInspectionInput): {
       !exactIdentity(state.identity) ||
       !isStoredCoreState(state, state.identity) ||
       !isRecord(runner) ||
-      runner.schema !== "paperclip.runner.durable.state.warm-transition.v1"
+      (runner.schema !== "orchestrator.runner.durable.state.warm-transition.v1")
     )
       return null;
     const pending = runner.warmTransition;
@@ -1397,7 +1397,7 @@ function createSecureChannel(
     Buffer.from(serverProof),
     Buffer.from(clientProof),
   ];
-  const binding = domainDigest("paperclip-runner-session-binding-v1", parts);
+  const binding = domainDigest("orchestrator-runner-session-binding-v1", parts);
   return {
     sendKey: domainHmac(authKey, "orchestrator-runner-core-to-client-key-v1", [
       binding,
@@ -1496,7 +1496,7 @@ function initialCoreState(identity: DurableRecoveryIdentity): StoredCoreState {
   return {
     schema: coreStateSchema,
     identity,
-    bootstrapHistory: { schema: "paperclip.runner.bootstrap-history.v1", originIdentity: structuredClone(identity), credentialsIssued: 0, adopted: false },
+    bootstrapHistory: { schema: "orchestrator.runner.bootstrap-history.v1", originIdentity: structuredClone(identity), credentialsIssued: 0, adopted: false },
     runAttachTemplate: null,
     tickets: {},
     leases: {},
@@ -1644,7 +1644,7 @@ class DurableCoreStore {
     const stored = readPrivateFile(this.path);
     if (stored !== null) {
       const parsed = JSON.parse(stored) as unknown;
-      if (isRecord(parsed) && parsed.schema === externalCoreStateSchema) {
+      if (isRecord(parsed) && (parsed.schema === externalCoreStateSchema)) {
         throw new Error("Restore the external checkpoint before opening this controller.");
       }
       if (!isStoredCoreState(parsed, identity)) {
@@ -1953,6 +1953,7 @@ class RawWebSocketWireConnection implements PrpWireConnection {
 }
 
 class AuthorityConnection {
+  protocol: typeof PRP_PROTOCOL_NAME | null = null;
   pendingChallenge: PendingChallenge | null = null;
   secureChannel: SecureChannel | null = null;
   lease: ConnectionLeaseRecord | null = null;
@@ -2452,7 +2453,7 @@ export class DurablePrpControlPlane {
       canonicalJson(identity) === canonicalJson(this.#identity) &&
       canonicalJson(identity) === canonicalJson(completed.receipt.newIdentity)
     ) {
-      const { paperclipNextAuthority: _boundary, ...template } =
+      const { orchestratorNextAuthority: _boundary, ...template } =
         completed.command.payload;
       if (
         runAttachTemplate !== undefined &&
@@ -2479,7 +2480,7 @@ export class DurablePrpControlPlane {
       // The new authenticated peer, not an attach-result observer, owns the
       // activation boundary. Keep the old credential and command replay lane.
       if (runAttachTemplate !== undefined) {
-        const { paperclipNextAuthority: _boundary, ...expectedTemplate } =
+        const { orchestratorNextAuthority: _boundary, ...expectedTemplate } =
           transition.command.payload;
         if (
           canonicalJson(runAttachTemplate) !== canonicalJson(expectedTemplate)
@@ -2742,11 +2743,12 @@ export class DurablePrpControlPlane {
     const authorityRunId = this.#authorityRunId();
     const retainedSource = this.#semanticInputSourceRunId ?? this.#identity.runId;
     const prior = commandId ? this.#getCommand(commandId) : undefined;
+    const nextAuthority = payload.orchestratorNextAuthority;
     if (authorityRunId !== undefined && retainedSource !== authorityRunId
       && !isRunnerRecoveryMaintenanceCommand(type)
-      && !(type === "run.attach" && isRecord(payload.paperclipNextAuthority)
-        && isRecord(payload.paperclipNextAuthority.identity)
-        && payload.paperclipNextAuthority.identity.runId === authorityRunId)
+      && !(type === "run.attach" && isRecord(nextAuthority)
+        && isRecord(nextAuthority.identity)
+        && nextAuthority.identity.runId === authorityRunId)
       && !(prior && prior.status !== "pending" && prior.type === type && canonicalJson(prior.payload) === canonicalJson(payload))) {
       throw new Error("native_runner_source_attachment_pending");
     }
@@ -2756,9 +2758,9 @@ export class DurablePrpControlPlane {
         && !["runner.drain", "session.snapshot", "turn.stop", "runner.suspend", "session.close"].includes(type)));
     if (staged && !retireStaged) {
       if (type === "run.attach") {
-        const { paperclipNextAuthority, ...template } = payload;
-        if (!isRecord(paperclipNextAuthority)
-          || canonicalJson(paperclipNextAuthority.identity) !== canonicalJson(staged.targetIdentity)
+        const { orchestratorNextAuthority, ...template } = payload;
+        if (!isRecord(orchestratorNextAuthority)
+          || canonicalJson(orchestratorNextAuthority.identity) !== canonicalJson(staged.targetIdentity)
           || `sha256:${canonicalDigest(template)}` !== staged.templateDigest
           || (staged.commandId !== null && staged.commandId !== commandId)) throw new Error("Staged run attachment command conflicts.");
       } else if (!stagedTargetActivated(this.#store.state) && !["runner.drain", "session.open", "session.snapshot", "turn.stop", "runner.suspend", "session.close", "semantic_tool.result"].includes(type)) {
@@ -2779,7 +2781,7 @@ export class DurablePrpControlPlane {
     }
     if (
       type === "run.attach" &&
-      payload.paperclipNextAuthority !== undefined &&
+      nextAuthority !== undefined &&
       ![...this.#connections].some(
         (connection) =>
           connection.secureChannel !== null &&
@@ -2822,9 +2824,9 @@ export class DurablePrpControlPlane {
     }
     const controllerSeq = this.#store.state.commands.length + 1;
     const command: DurableRecoveryCoreCommand = {
-      schema: type === "external_provider.operation" ? "paperclip.prp.command.v3" : type.startsWith("session.goal.")
-        ? "paperclip.prp.command.v2"
-        : "paperclip.prp.command.v1",
+      schema: type === "external_provider.operation" ? "orchestrator.prp.command.v3" : type.startsWith("session.goal.")
+        ? "orchestrator.prp.command.v2"
+        : "orchestrator.prp.command.v1",
       commandId:
         commandId ?? `command_prp_${controllerSeq.toString().padStart(8, "0")}`,
       controllerSeq,
@@ -2926,7 +2928,7 @@ export class DurablePrpControlPlane {
     wire.acceptInitialData(head);
   }
 
-  /** Attach either an accepted inbound WebSocket or a Orchestrator-opened peer. */
+  /** Attach either an accepted inbound WebSocket or an Orchestrator-opened peer. */
   attachWireConnection(wire: PrpWireConnection): PrpWireAttachment {
     let connection!: AuthorityConnection;
     let processing = Promise.resolve();
@@ -3044,12 +3046,16 @@ export class DurablePrpControlPlane {
     envelope: Record<string, unknown>,
   ): boolean {
     const envelopeVersion = envelope.version;
+    if (connection.protocol === null && envelope.kind === "auth_hello" &&
+        (envelope.protocol === PRP_PROTOCOL_NAME)) {
+      connection.protocol = envelope.protocol;
+    }
     const expectedVersion =
       connection.lease?.protocolVersion ??
       connection.pendingChallenge?.selectedVersion ??
       null;
     if (
-      envelope.protocol !== protocol ||
+      connection.protocol === null || envelope.protocol !== connection.protocol ||
       !Number.isInteger(envelopeVersion) ||
       (expectedVersion === null
         ? (envelopeVersion as number) < protocolMinVersion ||
@@ -3373,7 +3379,7 @@ export class DurablePrpControlPlane {
           (command) =>
             command.status === "pending" &&
             command.type === "run.attach" &&
-            command.payload.paperclipNextAuthority !== undefined,
+            (command.payload.orchestratorNextAuthority !== undefined),
         )
       )
         return null;
@@ -3503,6 +3509,7 @@ export class DurablePrpControlPlane {
         ? authorization.protocolVersion
         : Math.min(protocolVersion, payload.protocolMax as number);
     const challengePayload: Record<string, unknown> = {
+      ...(connection.protocol === PRP_PROTOCOL_NAME ? { protocolName: PRP_PROTOCOL_NAME } : {}),
       credentialId: authorization.credentialId,
       credentialKind: authorization.kind,
       clientNonce: payload.clientNonce,
@@ -3559,7 +3566,7 @@ export class DurablePrpControlPlane {
       acknowledgedSourceSeq,
     };
     this.#sendJson(connection, {
-      protocol,
+      protocol: connection.protocol,
       version: selectedVersion,
       kind: "auth_challenge",
       payload: { ...challengePayload, serverProof },
@@ -3721,7 +3728,7 @@ export class DurablePrpControlPlane {
           phase: "activated",
         };
         candidate.leases = { [lease.credentialId]: structuredClone(lease) };
-        const { paperclipNextAuthority: _authority, ...runAttachTemplate } = transition.command.payload;
+        const { orchestratorNextAuthority: _authority, ...runAttachTemplate } = transition.command.payload;
         candidate.runAttachTemplate = structuredClone(runAttachTemplate);
         this.#store.commit(candidate);
         this.#identity = structuredClone(candidate.identity);
@@ -3795,7 +3802,7 @@ export class DurablePrpControlPlane {
     }
     this.#store.save();
     this.#sendJson(connection, {
-      protocol,
+      protocol: connection.protocol,
       version: lease.protocolVersion,
       envelopeId: `welcome_${this.#store.state.connectionCount}`,
       kind: "welcome",
@@ -3873,7 +3880,7 @@ export class DurablePrpControlPlane {
       );
     }
     return {
-      protocol,
+      protocol: connection.protocol,
       version: connection.lease.protocolVersion,
       envelopeId,
       kind,
@@ -3997,7 +4004,7 @@ export class DurablePrpControlPlane {
     }
     if (
       command.type === "run.attach" &&
-      command.payload.paperclipNextAuthority !== undefined &&
+      (command.payload.orchestratorNextAuthority !== undefined) &&
       status === "completed"
     ) {
       if (connection.warmTransitionVersion !== 1 || connection.lease === null) {
@@ -4502,6 +4509,7 @@ function runnerEnvironment(
   const platformSource = explicitSource ?? process.env;
   const environment: NodeJS.ProcessEnv = {
     ORCHESTRATOR_RUNNER_BOOTSTRAP_TICKET: ticket,
+    [RUNNER_PRP_NAME_ENV]: PRP_PROTOCOL_NAME,
   };
   for (const key of runnerPlatformEnvironmentKeys) {
     const value = platformSource[key];

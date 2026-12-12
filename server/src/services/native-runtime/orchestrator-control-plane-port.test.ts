@@ -371,7 +371,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
     const yielded = nativeGovernedWaitResult({ interaction: { id: interaction.id,
       title: interaction.title ?? null, summary: interaction.summary ?? null }, completionContract: contract });
     const event = (sourceSeq: number, eventType: PrpEvent["eventType"], payload: Record<string, unknown>): PrpEvent => ({
-      schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:${sourceSeq}`, sourceInstanceId: runnerId, sourceSeq,
+      schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:${sourceSeq}`, sourceInstanceId: runnerId, sourceSeq,
       sourceKind: "runner", runId: identity.runId, normalizedSessionId: identity.sessionId, ...(mode === "unscoped terminal" ? {} : { turnId: "park-turn" }),
       eventType, schemaVersion: 1, priority: 0, emittedAt: new Date().toISOString(), payload,
     });
@@ -456,7 +456,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       sourceInstanceId: runnerId, controlPlaneSourceInstanceId: "observer-control" };
     const port = new OrchestratorControlPlanePort(db, binding, options);
     await port.openRun({ identity, backendKind: "mock", sourceInstanceId: runnerId });
-    const event: PrpEvent = { schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceInstanceId: runnerId,
+    const event: PrpEvent = { schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceInstanceId: runnerId,
       sourceSeq: 1, sourceKind: "runner", runId: identity.runId, normalizedSessionId: identity.sessionId,
       turnId: "observer-turn", eventType: "turn.interrupted", schemaVersion: 1, priority: 0,
       emittedAt: new Date().toISOString(), payload: { status: "interrupted", error: null } };
@@ -743,7 +743,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
     });
     await port.openRun({ identity, backendKind: "mock", sourceInstanceId: runnerId });
     const mutate = () => operation === "event" || operation === "deferred event" ? port.appendEvent({
-      schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
+      schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
       sourceInstanceId: runnerId, sourceKind: "runner", runId: identity.runId,
       normalizedSessionId: identity.sessionId, eventType: "turn.interrupted", schemaVersion: 1,
       turnId: "revoked-turn",
@@ -798,7 +798,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
     const binding = { ...identity, completionContractId: contractId, completionContractSha256: contractSha,
       sourceInstanceId: runnerId, controlPlaneSourceInstanceId: `panel-${identity.runId}` };
     const event: PrpEvent = {
-      schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
+      schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
       sourceInstanceId: runnerId, sourceKind: "runner", runId: identity.runId,
       normalizedSessionId: identity.sessionId, eventType: "runtime.activity.recorded", schemaVersion: 1,
       priority: 1, emittedAt: new Date().toISOString(),
@@ -843,7 +843,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       status: 200, ok: true, data: { credentials: "private-history-fixture-value" } };
     const wireResult = { success: true, contentItems: [{ type: "inputText", text: JSON.stringify(result) }] };
     const event: PrpEvent = {
-      schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
+      schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
       sourceInstanceId: runnerId, sourceKind: "runner", runId: identity.runId,
       normalizedSessionId: identity.sessionId, eventType: "item.completed", schemaVersion: 1,
       priority: 0, emittedAt: new Date().toISOString(),
@@ -892,7 +892,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       inputSchemaGuidance: "Invalid tool arguments. Check these input schema locations: /required (missing title).",
     };
     const event: PrpEvent = {
-      schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
+      schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
       sourceInstanceId: runnerId, sourceKind: "runner", runId: identity.runId,
       normalizedSessionId: identity.sessionId, eventType: "harness.diagnostic", schemaVersion: 1,
       priority: 0, emittedAt: new Date().toISOString(), payload,
@@ -932,7 +932,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
     }, { privateKeyPem, onCommittedEvent: async event => { observed.push(event); } });
     await port.openRun({ identity, backendKind: "mock", sourceInstanceId: runnerId });
     await port.appendEvent({
-      schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
+      schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:1`, sourceSeq: 1,
       sourceInstanceId: runnerId, sourceKind: "runner", runId: identity.runId,
       normalizedSessionId: identity.sessionId, eventType: "tool.execution.started", schemaVersion: 1,
       priority: 0, emittedAt: new Date().toISOString(), payload: {
@@ -953,7 +953,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
     ] as const) {
       for (const [index, chunk] of chunks.entries()) {
         const event: PrpEvent = {
-          schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:${sourceSeq}`, sourceSeq: sourceSeq++,
+          schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:${sourceSeq}`, sourceSeq: sourceSeq++,
           sourceInstanceId: runnerId, sourceKind: "runner", runId: identity.runId,
           normalizedSessionId: identity.sessionId, turnId: "identity-turn", itemId,
           eventType: "item.delta", schemaVersion: 1, priority: 1, emittedAt: new Date().toISOString(),
@@ -968,14 +968,14 @@ describe("OrchestratorControlPlanePort conformance", () => {
       }
     }
     await port.appendEvent({
-      schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:${sourceSeq}`, sourceSeq: sourceSeq++,
+      schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:${sourceSeq}`, sourceSeq: sourceSeq++,
       sourceInstanceId: runnerId, sourceKind: "runner", runId: identity.runId,
       normalizedSessionId: identity.sessionId, turnId: "tail-turn", itemId: "reasoning-item",
       eventType: "item.delta", schemaVersion: 1, priority: 1, emittedAt: new Date().toISOString(),
       payload: { kind: "reasoning", text: "Thinking-" },
     });
     const terminal: PrpEvent = {
-      schema: "paperclip.prp.event.v1", sourceEventId: `${runnerId}:${sourceSeq}`, sourceSeq: sourceSeq++,
+      schema: "orchestrator.prp.event.v1", sourceEventId: `${runnerId}:${sourceSeq}`, sourceSeq: sourceSeq++,
       sourceInstanceId: runnerId, sourceKind: "runner", runId: identity.runId,
       normalizedSessionId: identity.sessionId, turnId: "tail-turn",
       eventType: "turn.completed", schemaVersion: 1, priority: 0, emittedAt: new Date().toISOString(),
@@ -1155,7 +1155,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       sourceInstanceId: runnerInstanceId,
     });
     const progressEvent: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "safe-progress-signal:1",
       sourceSeq: 1,
       sourceInstanceId: runnerInstanceId,
@@ -1313,7 +1313,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
       controlPlaneSourceInstanceId: "runtime-question-recovery-control",
     };
     const questionEvent: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "runtime-question-recovery:1",
       sourceSeq: 1,
       sourceInstanceId: runnerInstanceId,
@@ -1332,7 +1332,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
         reason: "provider_process_lost",
         replayAllowed: false,
         request: {
-          schema: "paperclip.runtime_request.v2",
+          schema: "orchestrator.runtime_request.v2",
           requestKind: "runtime",
           requestId: "runtime-question-recovery-request",
           type: "input",
@@ -1411,7 +1411,7 @@ describe("OrchestratorControlPlanePort conformance", () => {
     taskResult.evidence = [{ kind: "work_product", ref: evidenceRef }];
     taskResult.verification[0]!.artifactRef = evidenceRef;
     const event = (sourceSeq: number, eventType: PrpEvent["eventType"], payload: Record<string, unknown>): PrpEvent => ({
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: `phase6-task:${sourceSeq}`,
       sourceSeq,
       sourceInstanceId: taskRunnerId,

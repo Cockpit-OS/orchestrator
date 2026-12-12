@@ -177,7 +177,7 @@ describeDatabase("GitHub coordinator with PostgreSQL and controlled Cloud HTTP (
   it("rereads unchanged access on a scheduled refresh without advancing agent runtime revisions", async () => {
     const f = await fixture(["101"]);
     const agentId = randomUUID();
-    await db.insert(agents).values({ id: agentId, companyId: f.company.id, name: "Runtime fixture", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId: f.company.id, name: "Runtime fixture", adapterType: "orchestrator_runner" });
     vi.spyOn(globalThis, "fetch").mockImplementation((url, init) => String(url).startsWith("https://api.github.com")
       ? realFetch(`${origin}${new URL(String(url)).pathname}${new URL(String(url)).search}`, init) : realFetch(url, init));
     const actor = { actorType: "system", actorId: "tool_health_sweep" } as const;
@@ -338,7 +338,7 @@ describeDatabase("GitHub coordinator with PostgreSQL and controlled Cloud HTTP (
       const saved = await writeConnectionCredential(db, { companyId: f.company.id, connectionName: "GitHub", configPath: path, label: path, value: path, ownerUserId: "owner" });
       refs.push({ configPath: path, secretId: saved.secret.id, versionSelector: "latest" as const });
     }
-    const [connection] = await db.update(toolConnections).set({ credentialSource: "paperclip_vault", config: { ...f.connection.config,
+    const [connection] = await db.update(toolConnections).set({ credentialSource: "orchestrator_vault", config: { ...f.connection.config,
       oauth: { strategy: "orchestrator_cloud_connector", connectorProfile: "github.code" } } }).where(eq(toolConnections.id, f.connection.id)).returning();
     const [grant] = await db.update(connectionGrants).set({ credentialSecretRefs: refs }).where(eq(connectionGrants.id, f.grant.id)).returning();
     const getConnection = async () => (await db.select().from(toolConnections).where(eq(toolConnections.id, connection!.id)))[0]!;
@@ -553,7 +553,7 @@ describeDatabase("GitHub coordinator with PostgreSQL and controlled Cloud HTTP (
           value: path === "oauth.refresh_token" ? "saved-refresh" : "expired-access" });
         refs.push({ configPath: path, secretId: saved.secret.id, versionSelector: "latest" as const });
       }
-      await db.update(toolConnections).set({ credentialSource: "paperclip_vault", credentialPolicy: "shared", config: { oauth: {
+      await db.update(toolConnections).set({ credentialSource: "orchestrator_vault", credentialPolicy: "shared", config: { oauth: {
         provider: "fixture", tokenUrl: `${origin}/oauth/token`, clientId: "fixture-client", clientRegistrationSource: "dcr", clientTokenEndpointAuthMethod: "none",
         expiresAt: new Date(Date.now() - 60_000).toISOString(),
       } } }).where(eq(toolConnections.id, f.connection.id));

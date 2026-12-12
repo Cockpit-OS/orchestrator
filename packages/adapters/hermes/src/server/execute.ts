@@ -180,7 +180,7 @@ export function buildPrompt(
   // assembly uses the ownership-aware assignment variant below.
   const orchestratorTaskMarkdown = cfgString(context.orchestratorTaskMarkdown)?.trim() || "";
   const sessionHandoffMarkdown = cfgString(context.orchestratorSessionHandoffMarkdown)?.trim() || "";
-  const wakePayloadJson = stringifyOrchestratorWakePayload(context.paperclipWake) || "";
+  const wakePayloadJson = stringifyOrchestratorWakePayload(context.orchestratorWake) || "";
 
   const vars: Record<string, unknown> = {
     agentId: ctx.agent?.id || "",
@@ -209,7 +209,7 @@ export function buildPrompt(
     orchestratorRunIdEnv: "ORCHESTRATOR_RUN_ID",
   };
 
-  const rendered = template && !isOrchestratorRecoveryWakePayload(context.paperclipWake)
+  const rendered = template && !isOrchestratorRecoveryWakePayload(context.orchestratorWake)
     ? renderTemplate(renderConditionalSections(template, vars), vars)
     : "";
   return joinPromptSections([
@@ -534,7 +534,7 @@ export async function execute(
   if (envCommentId) env.ORCHESTRATOR_WAKE_COMMENT_ID = envCommentId;
 
   // ── Resolve working directory ──────────────────────────────────────────
-  const workspace = ctx.context?.paperclipWorkspace;
+  const workspace = ctx.context?.orchestratorWorkspace;
   const workspaceCwd = workspace && typeof workspace === "object"
     ? cfgString((workspace as Record<string, unknown>).cwd)
     : undefined;

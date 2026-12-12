@@ -19,7 +19,7 @@ describePostgres("execution admission migration", () => {
     const sql = postgres(database.connectionString, { max: 1, onnotice: () => {} });
     try {
       await sql`DROP TABLE execution_admission_project_charges, execution_admissions, project_task_execution_policies`;
-      await sql`DROP FUNCTION paperclip_execution_admission_project_set_immutable`;
+      await sql`DROP FUNCTION orchestrator_execution_admission_project_set_immutable`;
       await sql`DELETE FROM drizzle.__drizzle_migrations WHERE hash IN (${migrationHash}, ${await hashMigration(retainedSetMigration)})`;
       const companyId = randomUUID(), agentId = randomUUID(), projectId = randomUUID();
       await sql`INSERT INTO companies (id, name, issue_prefix) VALUES (${companyId}, 'Upgrade', 'UPG')`;
@@ -58,8 +58,8 @@ describePostgres("execution admission migration", () => {
     const database = await startEmbeddedPostgresTestDatabase("orchestrator-execution-admission-sets-");
     const sql = postgres(database.connectionString, { max: 1, onnotice: () => {} });
     try {
-      await sql`DROP TRIGGER paperclip_execution_admission_project_set_immutable ON execution_admissions`;
-      await sql`DROP FUNCTION paperclip_execution_admission_project_set_immutable`;
+      await sql`DROP TRIGGER orchestrator_execution_admission_project_set_immutable ON execution_admissions`;
+      await sql`DROP FUNCTION orchestrator_execution_admission_project_set_immutable`;
       await sql`ALTER TABLE execution_admissions DROP CONSTRAINT execution_admissions_project_set_check, DROP COLUMN admitted_project_ids`;
       await sql`DELETE FROM drizzle.__drizzle_migrations WHERE hash = ${await hashMigration(retainedSetMigration)}`;
       const companyId = randomUUID(), agentId = randomUUID();

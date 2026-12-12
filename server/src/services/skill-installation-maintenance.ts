@@ -18,7 +18,7 @@ type Conversion = Page & { apply?: boolean; writersStopped?: boolean };
 const limit = (options: Page) => Math.min(50, Math.max(1, options.limit ?? 10));
 const legacyManaged = (skill: typeof companySkills.$inferSelect) => skill.sourceType === "local_path" && skill.metadata?.sourceKind === "managed_local";
 const linkedLocal = (skill: typeof companySkills.$inferSelect) => skill.sourceType === "local_path"
-  && !legacyManaged(skill) && skill.metadata?.sourceKind !== "paperclip_bundled";
+  && !legacyManaged(skill) && skill.metadata?.sourceKind !== "orchestrator_bundled";
 function coversInstalledInventory(skill: typeof companySkills.$inferSelect, files: Array<{ path: string }>) {
   const paths = new Set(files.map(file => file.path));
   return paths.has("SKILL.md") && skill.fileInventory.every(file => typeof file.path === "string" && paths.has(file.path));

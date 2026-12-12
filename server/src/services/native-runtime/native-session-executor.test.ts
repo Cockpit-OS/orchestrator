@@ -215,14 +215,14 @@ type RunnerTransportOptions = {
 };
 
 const durableControlPlaneState = (identity: Record<string, unknown>) => ({
-  schema: "paperclip.runner.durable.control-plane-state.v1",
+  schema: "orchestrator.runner.durable.control-plane-state.v1",
   identity,
 });
 const durableRunnerState = (
   identity: Record<string, unknown>,
   lifecycle: string,
 ) => ({
-  schema: "paperclip.runner.durable.state.v1",
+  schema: "orchestrator.runner.durable.state.v1",
   ...identity,
   lifecycle,
 });
@@ -1848,7 +1848,7 @@ describe("native incomplete-bootstrap evidence", () => {
     await mkdir(controlPlaneRoot, { recursive: true });
     const statePath = join(controlPlaneRoot, "control-plane-state.json");
     const base = {
-      schema: "paperclip.runner.durable.control-plane-state.v1",
+      schema: "orchestrator.runner.durable.control-plane-state.v1",
       connectionCount: 0,
       committedEvents: [],
       commands: [
@@ -1885,9 +1885,9 @@ describe("native incomplete-bootstrap evidence", () => {
   // provider session or turn exists, so recovery may bootstrap again.
   const connectedBeforeSessionOpen = () => ({
     controlPlane: {
-      schema: "paperclip.runner.durable.control-plane-state.v2",
+      schema: "orchestrator.runner.durable.control-plane-state.v2",
       identity: { runId: "run-1", normalizedSessionId: "session-1" },
-      bootstrapHistory: { schema: "paperclip.runner.bootstrap-history.v1", credentialsIssued: 1, adopted: false },
+      bootstrapHistory: { schema: "orchestrator.runner.bootstrap-history.v1", credentialsIssued: 1, adopted: false },
       commands: [
         { type: "run.prepare", status: "completed", result: { status: "completed" } },
         { type: "session.open", status: "pending", result: null },
@@ -1898,7 +1898,7 @@ describe("native incomplete-bootstrap evidence", () => {
       freshBootstraps: 1,
     } as Record<string, unknown>,
     runner: {
-      schema: "paperclip.runner.durable.state.v1",
+      schema: "orchestrator.runner.durable.state.v1",
       lifecycle: "ready",
       nextSourceSeq: 1,
       ackedSourceSeq: 0,
@@ -2351,7 +2351,7 @@ describe("remote provider pack manifest", () => {
     const launchRoot = `/home/runtime-account/.orchestrator-runtime/orchestrator-runner/provider-artifacts/${installed.digest.slice(7)}`;
     const newReceipt = { schema: "orchestrator.native-provider-artifacts.v1" as const, artifactId: randomUUID(),
       closureDigest: "sha256:" + "9".repeat(64), providerPackDigest: installed.digest, manifest: installed, launchRoot, accountUid: 1000 };
-    const providerState = { schema: "paperclip.runner.codex-provider-state.v1", lifecycle: "prepared", threadId: "new-opencode-thread",
+    const providerState = { schema: "orchestrator.runner.codex-provider-state.v1", lifecycle: "prepared", threadId: "new-opencode-thread",
       providerSessionId: null, activeProviderTurnId: null, config: { provider: "opencode", driver: "opencode_server" } };
     const suspendedState = durableRunnerState({ runId: remoteExecution.binding.runId, runnerInstanceId: "bundled-image-runner",
       environmentLeaseId: "lease", normalizedSessionId: remoteExecution.session.normalizedSessionId }, "suspended");
@@ -2748,7 +2748,7 @@ describe("remote provider pack manifest", () => {
         claude:
           "sha256:9d73d1f0f121fb96cc8badb28c22d5bff02d8582eb2e40360a81c189e1b9422a",
         codex:
-          "sha256:443491f4e814501a5dc47347e4510e84faeec9c9382e2d4e53bfe69386d5aabc",
+          "sha256:a7d0698077d80f98afd2c0e12c419ad76c45d8b4fe5ce9a17b594845732e8657",
       },
       artifacts: {
         grokLauncher: { path: "dist/providers/grok/launcher.cjs", sha256: digest(grokLauncher) },
@@ -3663,7 +3663,7 @@ describe("split durable provider checkpoint identity", () => {
       providerLifetimeFenceCandidates: [53001, 53002, 53003],
     };
     const state = {
-      schema: "paperclip.runner.acpx-provider-state.v3", lifecycle: "suspended",
+      schema: "orchestrator.runner.acpx-provider-state.v3", lifecycle: "suspended",
       activeTurnId: null, providerExitUnconfirmed: false,
       descriptor: { kind: "acpx", provider: "acpx", driver: "acpx_runtime", agent: "cursor",
         model: "explicit-model", commandDigest: profileDigest, normalizedSessionId: "native-session", mode: mode },
@@ -3710,7 +3710,7 @@ describe("split durable provider checkpoint identity", () => {
           "acpx_runtime",
         ),
         providerState: {
-          schema: "paperclip.runner.acpx-provider-state.v3",
+          schema: "orchestrator.runner.acpx-provider-state.v3",
           lifecycle: "suspended",
           activeTurnId: null,
           providerExitUnconfirmed: false,
@@ -3737,7 +3737,7 @@ describe("split durable provider checkpoint identity", () => {
     const profileDigest = `sha256:${"a".repeat(64)}`;
     const input = execution({ kind: "acpx", agent: "cursor", model: "explicit-model", permissionMode: "deny-all", mode: "plan" }, "acpx_runtime");
     const providerState = {
-      schema: "paperclip.runner.acpx-provider-state.v3", lifecycle: "suspended", activeTurnId: null, providerExitUnconfirmed: false,
+      schema: "orchestrator.runner.acpx-provider-state.v3", lifecycle: "suspended", activeTurnId: null, providerExitUnconfirmed: false,
       descriptor: { kind: "acpx", provider: "acpx", driver: "acpx_runtime", agent: "cursor", model: "explicit-model", commandDigest: profileDigest, normalizedSessionId: "native-session", mode: "plan" },
       identity: { kind: "acpx", normalizedSessionId: "native-session", acpxRecordId: "record-1", backendSessionId: "backend-1", agentSessionId: "agent-1", profileDigest,
         workspaceDigest: `sha256:${"b".repeat(64)}`, requestedModel: "explicit-model", effectiveModel: "explicit-model", permissionMode: "deny-all", mode: "plan", providerLifetimeFenceCandidates: [53001, 53002, 53003] },
@@ -3764,7 +3764,7 @@ describe("split durable provider checkpoint identity", () => {
         providerSessionIdentityFromDurableProviderState({
           execution: execution({ kind: provider }, driverKind),
           providerState: {
-            schema: "paperclip.runner.codex-provider-state.v1",
+            schema: "orchestrator.runner.codex-provider-state.v1",
             lifecycle: "prepared",
             config: { provider, driver: driverKind },
             threadId: "driver-session-1",
@@ -3794,7 +3794,7 @@ describe("split durable provider checkpoint identity", () => {
     );
     for (const providerState of [
       {
-        schema: "paperclip.runner.acpx-provider-state.v3",
+        schema: "orchestrator.runner.acpx-provider-state.v3",
         lifecycle: "turn_active",
         activeTurnId: "turn-1",
         providerExitUnconfirmed: false,
@@ -3822,7 +3822,7 @@ describe("split durable provider checkpoint identity", () => {
         },
       },
       {
-        schema: "paperclip.runner.acpx-provider-state.v3",
+        schema: "orchestrator.runner.acpx-provider-state.v3",
         lifecycle: "suspended",
         activeTurnId: null,
         providerExitUnconfirmed: false,
@@ -3870,7 +3870,7 @@ describe("split durable provider checkpoint identity", () => {
         providerSessionIdentityFromDurableProviderState({
           execution: execution({ kind: provider }, `${provider}_driver`),
           providerState: {
-            schema: "paperclip.runner.managed-provider-state.v1",
+            schema: "orchestrator.runner.managed-provider-state.v1",
             lifecycle: "suspended",
             normalizedSessionId: "native-session",
             descriptor: { kind: provider, config: {} },
@@ -4773,7 +4773,7 @@ describe("runtime question fallback", () => {
           reason,
           replayAllowed: false,
           request: {
-            schema: "paperclip.runtime_request.v2",
+            schema: "orchestrator.runtime_request.v2",
             requestKind: "runtime",
             requestId: "elicitation-1",
             type: "input",
@@ -4831,7 +4831,7 @@ describe("runtime question fallback", () => {
             reason,
             replayAllowed,
             request: {
-              schema: "paperclip.runtime_request.v2",
+              schema: "orchestrator.runtime_request.v2",
               requestKind: "runtime",
               requestId: "elicitation-1",
               type: "input",
@@ -4982,7 +4982,7 @@ const execution = {
     executionWorkspaceId: "workspace",
   },
   task: {
-    identifier: "PAP-NATIVE",
+    identifier: "ORC-NATIVE",
     title: "Exercise the native session",
     description: null,
     prompt: "Complete the native session test task.",
@@ -5199,7 +5199,7 @@ describe("retained native cleanup activation", () => {
       ? "exact-account"
       : "exact-thread";
     const event = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       schemaVersion: 1,
       sourceKind: "runner",
       sourceSeq: 1,
@@ -5252,7 +5252,7 @@ describe("retained native cleanup activation", () => {
       resultJson: {
         result: validatedResult.result,
         terminal: {
-          schema: "paperclip.prp.terminal.v1",
+          schema: "orchestrator.prp.terminal.v1",
           turnTerminalState: "completed",
           runTerminalState: "succeeded",
           reportedWorkDisposition: "yielded",
@@ -6625,7 +6625,7 @@ describe("stopped native conversation physical cleanup", () => {
       provider: { driverKind: input.session.driverKind, identity: providerScope }, normalizedSessionId: input.session.normalizedSessionId }));
     const identity = { runId: input.binding.runId, normalizedSessionId: input.session.normalizedSessionId,
       runnerInstanceId: "runner-crashed", environmentLeaseId: "lease", turnId: "turn", itemId: "item" };
-    const event = { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceSeq: 1,
+    const event = { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceSeq: 1,
       sourceEventId: "provider-identity", sourceInstanceId: identity.runnerInstanceId, runId: identity.runId,
       normalizedSessionId: identity.normalizedSessionId, turnId: identity.turnId, itemId: identity.itemId,
       priority: 0, emittedAt: new Date().toISOString(), eventType: "session.started",
@@ -6635,7 +6635,7 @@ describe("stopped native conversation physical cleanup", () => {
     const providerEvents = mode.startsWith("replacement") ? [event, replacement] : [event];
     if (mode === "diagnostic_owner_alive") providerEvents.push({ ...event, eventType: "harness.diagnostic",
       payload: { providerMethod: "acpx/process", role: "acp_agent", pid: process.pid } } as unknown as typeof event);
-    const providerState = { schema: mode === "wrong_schema" ? "unknown" : `paperclip.runner.${provider}-provider-state.${provider === "codex" ? "v1" : "v3"}`, lifecycle: "turn_active",
+    const providerState = { schema: mode === "wrong_schema" ? "unknown" : `orchestrator.runner.${provider}-provider-state.${provider === "codex" ? "v1" : "v3"}`, lifecycle: "turn_active",
       ...(mode === "startup_intent" ? { startupAttempt: { phase: "intent" } } : {}),
       ...(mode === "pending_identity" ? { pendingEvents: [{ eventType: "session.started" }] } : {}),
     };
@@ -6792,7 +6792,7 @@ describe("explicit failed native retry physical evidence", () => {
         await writeFile(
           join(root, "runner", "codex-provider-state.json"),
           JSON.stringify({
-            schema: "paperclip.runner.codex-provider-state.v1",
+            schema: "orchestrator.runner.codex-provider-state.v1",
             lifecycle: "prepared",
             threadId: "exact-thread",
             providerSessionId: providerAccount,
@@ -7058,7 +7058,7 @@ describe("provider plan synchronization", () => {
 
 describe("native conversation replies", () => {
   const reply: PrpEvent = {
-    schema: "paperclip.prp.event.v1", sourceInstanceId: "runner-1",
+    schema: "orchestrator.prp.event.v1", sourceInstanceId: "runner-1",
     sourceEventId: "runner-1:run-1:8", sourceSeq: 8, sourceKind: "runner",
     runId: "run-1", normalizedSessionId: "session-1", turnId: "turn-1",
     eventType: "item.completed", schemaVersion: 1, priority: 1,
@@ -7211,7 +7211,7 @@ describe("native governed waits", () => {
       async () => waitResult,
     );
     const replayedEvent: PrpEvent = {
-      schema: "paperclip.prp.event.v1" as const,
+      schema: "orchestrator.prp.event.v1" as const,
       sourceInstanceId: "runner-recovered",
       sourceEventId: "runner-recovered:item:7",
       sourceSeq: 7,
@@ -7967,7 +7967,7 @@ describe("native startup restart detachment", () => {
     await healthyPublished;
     if (mode === "active") await cancelNativeSession(stoppingExecution.binding.runId, "operator Stop after active admission");
     const snapshotRows = [stoppingExecution, healthyExecution].map(item => ({
-      adapterType: "paperclip_runner", adapterConfig: {},
+      adapterType: "orchestrator_runner", adapterConfig: {},
       run: { id: item.binding.runId, companyId: item.binding.companyId, agentId: item.binding.agentId,
         runtimeMode: "native", nativeSessionId: item.session.normalizedSessionId, status: "running", contextSnapshot: {} },
     }));
@@ -8341,7 +8341,7 @@ describe("native terminal-turn accounting", () => {
         const proven = !["missing", "foreign-turn", "unproven"].includes(scenario);
         const ready = proven && !["capture-failed", "replaced"].includes(scenario);
         await db.insert(tables.companies).values({ id: companyId, name: "Cursor accounting", issuePrefix: `CA${String.fromCharCode(65 + scenarioIndex++)}` });
-        await db.insert(tables.agents).values({ id: agentId, companyId, name: "Cloud", adapterType: "paperclip_runner", status: "active" });
+        await db.insert(tables.agents).values({ id: agentId, companyId, name: "Cloud", adapterType: "orchestrator_runner", status: "active" });
         await db.insert(tables.issues).values({ id: issueId, companyId, title: "Cloud accounting", status: "in_progress", assigneeAgentId: agentId });
         await db.insert(tables.completionContracts).values({ id: contractId, companyId, issueId, revision: 1, schemaVersion: "orchestrator.completion-contract.v1",
           policyVersion: "v1", risk: "low", completionAuthority: "agent", incompleteCriteriaPolicy: "block", contractJson: {},
@@ -8352,8 +8352,8 @@ describe("native terminal-turn accounting", () => {
         await db.insert(tables.budgetPolicies).values(["company", "agent"].map(scopeType => ({ companyId,
           scopeType, scopeId: scopeType === "company" ? companyId : agentId, metric: "billed_cents", windowKind: "calendar_month_utc",
           amount: 1000, hardStopEnabled: true, isActive: true, unpricedUsagePolicy: policy })));
-        const recorder = await createRunUsageRecorder(db, { companyId, runId, adapterType: "paperclip_runner" }, join(directory, runId));
-        if (scenario === "replaced") await createRunUsageRecorder(db, { companyId, runId, adapterType: "paperclip_runner" }, join(directory, `${runId}-replacement`));
+        const recorder = await createRunUsageRecorder(db, { companyId, runId, adapterType: "orchestrator_runner" }, join(directory, runId));
+        if (scenario === "replaced") await createRunUsageRecorder(db, { companyId, runId, adapterType: "orchestrator_runner" }, join(directory, `${runId}-replacement`));
         const current = { ...execution, binding: { ...execution.binding, companyId, agentId, runId, issueId },
           provider: { kind: "cursor_cloud", model: "explicit-cloud-model", cursorCloud: {
             schema: "orchestrator.cursor-cloud.config.v1", repos: [{ url: "https://github.com/acme/fixture" }],
@@ -8747,7 +8747,7 @@ describe("native terminal-turn accounting", () => {
     const database = leaseDb(execution, {}, {}, updates);
     await executeOrchestratorNativeSession({ db: database, execution, runnerInstanceId: "runner" });
     expect(usageRecorder.create).toHaveBeenCalledExactlyOnceWith(database, {
-      companyId: execution.binding.companyId, runId: execution.binding.runId, adapterType: "paperclip_runner",
+      companyId: execution.binding.companyId, runId: execution.binding.runId, adapterType: "orchestrator_runner",
     });
     expect(usageRecorder.capture).toHaveBeenNthCalledWith(1, expect.objectContaining({
       complete: false, costStatus: "unpriced", costUsd: 0.25, usageBasis: "per_run",
@@ -11495,7 +11495,7 @@ describe("native warm session supervision", () => {
           if (scenario === "foreign-company") {
             options.companyId = randomUUID(); options.agentId = randomUUID();
             await f.db.insert(tables.companies).values({ id: options.companyId, name: "Foreign tenant", issuePrefix: `F${options.companyId.slice(0, 7)}` });
-            await f.db.insert(tables.agents).values({ id: options.agentId, companyId: options.companyId, name: "Foreign worker", adapterType: "paperclip_runner" });
+            await f.db.insert(tables.agents).values({ id: options.agentId, companyId: options.companyId, name: "Foreign worker", adapterType: "orchestrator_runner" });
           }
           await f.db.insert(tables.executionWorkspaces).values({ id: options.workspaceId, companyId: options.companyId ?? f.companyId,
             name: "Other workspace", mode: "shared_workspace", strategyType: "project_primary", providerType: "cloud_sandbox", cwd: child.execution.workspace.cwd });
@@ -15272,7 +15272,7 @@ describe("runnerd provider runtime wiring", () => {
         persistedController.setCheckpointPersistence(async checkpoint => { saved.set(checkpoint.runId, checkpoint); });
         await persistedController.flushCheckpoint();
         expect(JSON.parse(await readFile(join(root, "control-plane/control-plane-state.json"), "utf8")).schema)
-          .toBe("paperclip.runner.external-control-plane-state.v1");
+          .toBe("orchestrator.runner.external-control-plane-state.v1");
       }
       return result;
     }).mockImplementationOnce(async options => {
@@ -16323,7 +16323,7 @@ describe("runnerd provider runtime wiring", () => {
       await mkdir(join(scoped, "control-plane"), { recursive: true });
       const journal = JSON.stringify({ ...durableControlPlaneState(identity), commands: [{ status: mode.endsWith("pending-command") ? "pending" : "completed" }],
         committedEvents: mode.endsWith("missing-terminal") ? [] : [{ eventType: "run.terminal", envelope: { ...identity, payload: { reportedWorkDisposition: "blocked" } } },
-          ...(mode === "local-receipt-late-notice" ? [{ eventType: "provider.notice.recorded", envelope: { ...identity, payload: { schema: "paperclip.prp.event.v1", eventType: "provider.notice.recorded",
+          ...(mode === "local-receipt-late-notice" ? [{ eventType: "provider.notice.recorded", envelope: { ...identity, payload: { schema: "orchestrator.prp.event.v1", eventType: "provider.notice.recorded",
             runId: identity.runId, normalizedSessionId: identity.normalizedSessionId, sourceInstanceId: identity.runnerInstanceId, sourceKind: "runner",
             payload: { schema: "orchestrator.provider.notice.v1", noticeId: "codex-warning", severity: "warning", category: "warning", scope: "turn", recoverable: true, userActionable: true,
               summary: "ignored a notification for a settled Codex turn" } } } }] : []),
@@ -16568,7 +16568,7 @@ describe("runnerd provider runtime wiring", () => {
       }
       expect(owner.mock.calls.at(-1)![0]).not.toHaveProperty("assets");
       const identity: Record<string, unknown> = options.prpIdentity!;
-      await owner.mock.calls.at(-1)![0].onSessionRetained!({ schema: "paperclip.runner.durable.state.v1", lifecycle: "suspended", ...identity });
+      await owner.mock.calls.at(-1)![0].onSessionRetained!({ schema: "orchestrator.runner.durable.state.v1", lifecycle: "suspended", ...identity });
       const metadata = updates.find(update => update.values.metadata)?.values.metadata as SQL;
       expect(JSON.parse(new PgDialect().sqlToQuery(metadata).params[0] as string)).toMatchObject({
         runnerTaskIdentity: { turnId: identity.turnId, itemId: identity.itemId },
@@ -16885,7 +16885,7 @@ describe("runnerd provider runtime wiring", () => {
           register = transport.controlPlaneRegistration;
           await register(authority, source);
           expect(JSON.parse(await readFile(join(root, "control-plane/control-plane-state.json"), "utf8")).schema)
-            .toBe("paperclip.runner.external-control-plane-state.v1");
+            .toBe("orchestrator.runner.external-control-plane-state.v1");
         } else {
           expect(options.existingSession).toBe(session);
           await owners.mock.calls[0]![0].onResumed!(source);
@@ -17085,7 +17085,7 @@ describe("runnerd provider runtime wiring", () => {
     await mkdir(join(remoteSession, "filesystem/codex-home"), { recursive: true });
     await writeFile(join(remoteSession, "runner/runner-state.json"), JSON.stringify(runnerState));
     await writeFile(join(remoteSession, "runner/codex-provider-state.json"), JSON.stringify({
-      schema: "paperclip.runner.codex-provider-state.v1", lifecycle: "prepared", threadId: "retained-provider-thread",
+      schema: "orchestrator.runner.codex-provider-state.v1", lifecycle: "prepared", threadId: "retained-provider-thread",
       providerSessionId: null, activeProviderTurnId: null, config: { provider: "codex", driver: "codex_app_server" },
     }));
     // A retained failover backup makes a missing live state a hard failure.
@@ -17147,7 +17147,7 @@ describe("runnerd provider runtime wiring", () => {
       itemId: "item-authority-archive",
     };
     const archivedState = {
-      schema: "paperclip.runner.durable.state.v1",
+      schema: "orchestrator.runner.durable.state.v1",
       ...archiveIdentity,
       lifecycle: "suspended",
     };
@@ -17411,7 +17411,7 @@ describe("runnerd provider runtime wiring", () => {
         eventType: "item.delta",
         priority: 1,
         envelope: {
-          schema: "paperclip.prp.event.v1",
+          schema: "orchestrator.prp.event.v1",
           schemaVersion: 1,
           sourceKind: "runner",
           sourceInstanceId: identity.runnerInstanceId,
@@ -17780,7 +17780,7 @@ describe("runnerd provider runtime wiring", () => {
         runnerInstanceId: "runner-next", runnerExecutionTarget: remote as never }))
         .rejects.toThrow("runner_state_identity_mismatch: prior_owner_active");
       const projected = JSON.parse(await readFile(join(root, "control-plane/control-plane-state.json"), "utf8"));
-      expect(projected).toMatchObject({ schema: "paperclip.runner.durable.control-plane-state.v2", commands: [] });
+      expect(projected).toMatchObject({ schema: "orchestrator.runner.durable.control-plane-state.v2", commands: [] });
       expect(projected.runAttachTemplate).toBeNull();
       const template = { provider: prior.provider, normalizedSessionId: identity.normalizedSessionId };
       controller.persistRunAttachTemplate(template);
@@ -17903,14 +17903,14 @@ describe("runnerd provider runtime wiring", () => {
     controller.setCheckpointPersistence(async checkpoint => { saved = checkpoint; });
     await controller.flushCheckpoint();
     expect(JSON.parse(await readFile(join(root, "control-plane/control-plane-state.json"), "utf8")).schema)
-      .toBe("paperclip.runner.external-control-plane-state.v1");
+      .toBe("orchestrator.runner.external-control-plane-state.v1");
     if (["file-projection", "legacy-file-no-checkpoint", "file-checkpoint-binding-error"].includes(scenario))
       saved!.restoreSessionDirectory(root);
     if (scenario === "foreign-marker-session" || scenario === "unknown-marker-schema") {
       const path = join(root, "control-plane/control-plane-state.json");
       const marker = JSON.parse(await readFile(path, "utf8"));
       if (scenario === "foreign-marker-session") marker.identity.normalizedSessionId = "another-session";
-      else marker.schema = "paperclip.runner.external-control-plane-state.v999";
+      else marker.schema = "orchestrator.runner.external-control-plane-state.v999";
       await writeFile(path, JSON.stringify(marker));
     }
     if (scenario === "missing-marker") await rm(join(root, "control-plane/control-plane-state.json"));
@@ -17953,7 +17953,7 @@ describe("runnerd provider runtime wiring", () => {
       if (["suspended", "backup", "codex", "file-projection", "legacy-file-no-checkpoint"].includes(scenario)) {
         await expect(resume).rejects.toBe(admitted);
         const restored = JSON.parse(await readFile(join(root, "control-plane/control-plane-state.json"), "utf8"));
-        expect(restored).toMatchObject({ schema: "paperclip.runner.durable.control-plane-state.v2", identity });
+        expect(restored).toMatchObject({ schema: "orchestrator.runner.durable.control-plane-state.v2", identity });
       } else {
         const reason = ["missing-checkpoint", "foreign-task"].includes(scenario) ? "native_runner_checkpoint_missing"
           : ["checkpoint-binding-error", "file-checkpoint-binding-error"].includes(scenario) ? "native_runner_checkpoint_binding_mismatch"
@@ -18177,7 +18177,7 @@ describe("runnerd provider runtime wiring", () => {
           await writeFile(
             join(root, "runner", "codex-provider-state.json"),
             JSON.stringify({
-              schema: "paperclip.runner.codex-provider-state.v1",
+              schema: "orchestrator.runner.codex-provider-state.v1",
               lifecycle: "session_open",
               config: { provider: "codex", driver: "codex_app_server" },
               threadId: "recovery-thread",
@@ -18213,7 +18213,7 @@ describe("runnerd provider runtime wiring", () => {
                       envelope: {
                         ...identity,
                         payload: {
-                          schema: "paperclip.prp.event.v1",
+                          schema: "orchestrator.prp.event.v1",
                           eventType: "provider.notice.recorded",
                           runId: identity.runId,
                           normalizedSessionId: identity.normalizedSessionId,
@@ -18468,7 +18468,7 @@ describe("runnerd provider runtime wiring", () => {
         eventType: "item.delta",
         priority: 1,
         envelope: {
-          schema: "paperclip.prp.event.v1",
+          schema: "orchestrator.prp.event.v1",
           schemaVersion: 1,
           sourceKind: "runner",
           sourceInstanceId: identity.runnerInstanceId,
@@ -18569,7 +18569,7 @@ describe("runnerd provider runtime wiring", () => {
       const pending = {
         phase: variant === "awaiting_result" ? "awaiting_result" : "prepared",
         receipt: {
-          schema: "paperclip.runner.warm-transition.v1",
+          schema: "orchestrator.runner.warm-transition.v1",
           newIdentity: {
             ...identity,
             runId:
@@ -18586,7 +18586,7 @@ describe("runnerd provider runtime wiring", () => {
           : {
               ...durableControlPlaneState(identity),
               schema:
-                "paperclip.runner.durable.control-plane-state.warm-transition.v1",
+                "orchestrator.runner.durable.control-plane-state.warm-transition.v1",
               ...(variant === "schema_only"
                 ? {}
                 : { warmTransition: pending }),
@@ -18599,12 +18599,12 @@ describe("runnerd provider runtime wiring", () => {
             };
       const runner = {
         ...durableRunnerState(identity, "ready"),
-        schema: "paperclip.runner.durable.state.warm-transition.v1",
+        schema: "orchestrator.runner.durable.state.warm-transition.v1",
         warmTransition: pending,
       };
       const coreBytes =
         variant === "malformed"
-          ? '{"schema":"paperclip.runner.durable.control-plane-state.warm-transition.v1",'
+          ? '{"schema":"orchestrator.runner.durable.control-plane-state.warm-transition.v1",'
           : JSON.stringify(core);
       const runnerBytes = JSON.stringify(runner);
       const corePath = join(
@@ -18669,7 +18669,7 @@ describe("runnerd provider runtime wiring", () => {
           caseName === "unknown_schema"
             ? {
                 ...runnerState,
-                schema: "paperclip.runner.durable.state.v999",
+                schema: "orchestrator.runner.durable.state.v999",
               }
             : runnerState,
         ),
@@ -18723,7 +18723,7 @@ describe("runnerd provider runtime wiring", () => {
                     environmentLeaseId:
                       scopedExecution.binding.executionWorkspaceId,
                   }),
-                  schema: "paperclip.runner.durable.control-plane-state.v999",
+                  schema: "orchestrator.runner.durable.control-plane-state.v999",
                 })
               : JSON.stringify(
                   durableControlPlaneState({
@@ -19527,7 +19527,7 @@ describe("runnerd provider runtime wiring", () => {
       runnerInstanceId, environmentLeaseId: "lease-created" }, "suspended");
     await writeFile(join(backupRoot, "runner/runner-state.json"), JSON.stringify(runnerState));
     await writeFile(join(backupRoot, "runner/codex-provider-state.json"), JSON.stringify({
-      schema: "paperclip.runner.codex-provider-state.v1", lifecycle: "prepared", threadId: "retained-provider-thread",
+      schema: "orchestrator.runner.codex-provider-state.v1", lifecycle: "prepared", threadId: "retained-provider-thread",
       providerSessionId: null, activeProviderTurnId: null, config: { provider: "codex", driver: "codex_app_server" },
     }));
     await writeFile(join(backupRoot, "codex-home/sentinel.txt"), "retained provider home");
@@ -19578,7 +19578,7 @@ describe("runnerd provider runtime wiring", () => {
         nativeHarnessBackup: { schema: "orchestrator.native-harness-backup-stamp.v2", normalizedSessionId: current.session.normalizedSessionId,
           runnerInstanceId, sessionScopeSha256: "a".repeat(64), sourceProviderLeaseId: "prior-sandbox",
           authorizedProviderLeaseId: "prior-sandbox", manifestSha256, completedAt },
-        remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId: current.binding.companyId,
+        remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId: current.binding.companyId,
           runId: "source-run", leaseId: "source-lease", provider: "daytona", providerLeaseId: "prior-sandbox",
           state: terminationState, confirmedAt: new Date().toISOString() },
       },
@@ -19635,7 +19635,7 @@ describe("runnerd provider runtime wiring", () => {
       runnerInstanceId, environmentLeaseId: "lease-created" }, "suspended");
     await writeFile(join(backupRoot, "runner/runner-state.json"), JSON.stringify(runnerState));
     await writeFile(join(backupRoot, "runner/codex-provider-state.json"), JSON.stringify({
-      schema: "paperclip.runner.codex-provider-state.v1", lifecycle: "prepared", threadId: "retained-provider-thread",
+      schema: "orchestrator.runner.codex-provider-state.v1", lifecycle: "prepared", threadId: "retained-provider-thread",
       providerSessionId: null, activeProviderTurnId: null, config: { provider: "codex", driver: "codex_app_server" },
     }));
     await writeFile(join(backupRoot, "codex-home/sentinel.txt"), "retained provider home");
@@ -19850,7 +19850,7 @@ describe("runnerd provider runtime wiring", () => {
       await controller.flushCheckpoint();
       expect(persisted.has("header")).toBe(true);
       expect(JSON.parse(await readFile(join(options.stateDirectory!, "control-plane", "control-plane-state.json"), "utf8")).schema)
-        .toBe("paperclip.runner.external-control-plane-state.v1");
+        .toBe("orchestrator.runner.external-control-plane-state.v1");
       if (scenario === "external_pending_turn") {
         controller.queueCommand("turn.start", {});
         await controller.flushCheckpoint();
@@ -19858,7 +19858,7 @@ describe("runnerd provider runtime wiring", () => {
     } else {
       await mkdir(join(options.stateDirectory!, "control-plane"), { recursive: true });
       await writeFile(join(options.stateDirectory!, "control-plane", "control-plane-state.json"), JSON.stringify({
-      schema: "paperclip.runner.durable.control-plane-state.v1",
+      schema: "orchestrator.runner.durable.control-plane-state.v1",
       identity: { ...options.prpIdentity,
         ...(scenario === "wrong_identity" ? { runId: "other-run" } : {}),
         ...(scenario === "wrong_runner" ? { runnerInstanceId: "other-runner" } : {}),
@@ -19954,11 +19954,11 @@ describe("runnerd provider runtime wiring", () => {
   });
 
   it.each([
-    { backup: "stale", nextSourceSeq: 120, controlSchema: "paperclip.runner.durable.control-plane-state.v1", registered: false },
-    { backup: "stale", nextSourceSeq: 120, controlSchema: "paperclip.runner.durable.control-plane-state.v2", registered: false },
-    { backup: "current", nextSourceSeq: 1518, controlSchema: "paperclip.runner.durable.control-plane-state.v2", registered: false },
-    { backup: "stale", nextSourceSeq: 120, controlSchema: "paperclip.runner.durable.control-plane-state.v2", registered: true },
-    { backup: "current", nextSourceSeq: 1518, controlSchema: "paperclip.runner.durable.control-plane-state.v2", registered: true },
+    { backup: "stale", nextSourceSeq: 120, controlSchema: "orchestrator.runner.durable.control-plane-state.v1", registered: false },
+    { backup: "stale", nextSourceSeq: 120, controlSchema: "orchestrator.runner.durable.control-plane-state.v2", registered: false },
+    { backup: "current", nextSourceSeq: 1518, controlSchema: "orchestrator.runner.durable.control-plane-state.v2", registered: false },
+    { backup: "stale", nextSourceSeq: 120, controlSchema: "orchestrator.runner.durable.control-plane-state.v2", registered: true },
+    { backup: "current", nextSourceSeq: 1518, controlSchema: "orchestrator.runner.durable.control-plane-state.v2", registered: true },
   ])("checks the controller cursor before restoring a $backup failover backup ($controlSchema, registered=$registered)", async ({ backup, nextSourceSeq, controlSchema, registered }) => {
     const remoteCwd = join(isolatedStateDirectory, "remote");
     await mkdir(join(remoteCwd, ".orchestrator-runtime", "orchestrator-runner"), { recursive: true });
@@ -20022,7 +20022,7 @@ describe("runnerd provider runtime wiring", () => {
     await mkdir(join(current, "runner"), { recursive: true });
     await mkdir(join(current, "codex-home", "sessions"), { recursive: true });
     await writeFile(join(current, "runner", "runner-state.json"), JSON.stringify({
-      schema: "paperclip.runner.durable.state.v1", ...options.prpIdentity, runnerInstanceId,
+      schema: "orchestrator.runner.durable.state.v1", ...options.prpIdentity, runnerInstanceId,
       lifecycle: "suspended", nextSourceSeq, ackedSourceSeq: nextSourceSeq - 1, outbox: [],
     }));
     await writeFile(join(current, "codex-home", "sessions", "thread.jsonl"), "thread-state");
@@ -20042,7 +20042,7 @@ describe("runnerd provider runtime wiring", () => {
       expect(checkpointRegistration).toHaveBeenCalled();
       expect(checkpointSink).toHaveBeenCalled();
       const marker = JSON.parse(await readFile(join(root, "control-plane", "control-plane-state.json"), "utf8"));
-      expect(marker.schema).toBe("paperclip.runner.external-control-plane-state.v1");
+      expect(marker.schema).toBe("orchestrator.runner.external-control-plane-state.v1");
       expect(marker.ackedSourceSeq).toBeUndefined();
       syncIn.mockClear();
     }

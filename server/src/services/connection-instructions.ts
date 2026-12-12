@@ -38,9 +38,9 @@ export async function prepareConnectionInstructionDelivery(input: {
   native: boolean;
 }): Promise<Record<string, unknown>> {
   const snapshot = await input.resolve();
-  const wake = input.context.paperclipWake;
+  const wake = input.context.orchestratorWake;
   input.context.connectionInstructions = snapshot;
-  input.context.paperclipWake = {
+  input.context.orchestratorWake = {
     ...(wake && typeof wake === "object" && !Array.isArray(wake) ? wake : {}),
     connectionInstructions: input.native ? null : snapshot,
   };

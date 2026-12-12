@@ -6,10 +6,10 @@ install.
 
 | Channel | What it is | Updates | npm | Docker |
 | --- | --- | --- | --- | --- |
-| `stable` | The recommended release | every week or two | `cockpit-orchestrator@latest` | `ghcr.io/Cockpit-OS/orchestrator:latest` |
-| `beta` | Release candidates soaking before stable | when promoted | `cockpit-orchestrator@beta` | `ghcr.io/Cockpit-OS/orchestrator:beta` |
-| `nightly` | Yesterday's merges, smoke-tested as a unit | once a night | `cockpit-orchestrator@nightly` | `ghcr.io/Cockpit-OS/orchestrator:nightly` |
-| `canary` | Every merge to `master`, as it happens | many times a day | `cockpit-orchestrator@canary` | `ghcr.io/Cockpit-OS/orchestrator:canary` |
+| `stable` | The recommended release | every week or two | `cockpit-orchestrator@latest` | `ghcr.io/cockpit-os/orchestrator:latest` |
+| `beta` | Release candidates soaking before stable | when promoted | `cockpit-orchestrator@beta` | `ghcr.io/cockpit-os/orchestrator:beta` |
+| `nightly` | Yesterday's merges, smoke-tested as a unit | once a night | `cockpit-orchestrator@nightly` | `ghcr.io/cockpit-os/orchestrator:nightly` |
+| `canary` | Every merge to `master`, as it happens | many times a day | `cockpit-orchestrator@canary` | `ghcr.io/cockpit-os/orchestrator:canary` |
 
 ## Choosing a channel
 
@@ -47,10 +47,10 @@ npx cockpit-orchestrator@canary onboard
 Docker:
 
 ```bash
-docker pull ghcr.io/Cockpit-OS/orchestrator:latest    # stable
-docker pull ghcr.io/Cockpit-OS/orchestrator:beta
-docker pull ghcr.io/Cockpit-OS/orchestrator:nightly
-docker pull ghcr.io/Cockpit-OS/orchestrator:canary
+docker pull ghcr.io/cockpit-os/orchestrator:latest    # stable
+docker pull ghcr.io/cockpit-os/orchestrator:beta
+docker pull ghcr.io/cockpit-os/orchestrator:nightly
+docker pull ghcr.io/cockpit-os/orchestrator:canary
 ```
 
 Every image is also published as `:sha-<short-sha>` for exact pinning, and

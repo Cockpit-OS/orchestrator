@@ -31,7 +31,7 @@ describe.skipIf(!support.supported)("failed native recovery preparation", () => 
     const leaseOwner = `boot:2:${randomUUID()}`;
     await db.insert(companies).values({ id: companyId, name: "Recovery preparation", defaultResponsibleUserId: "board",
       issuePrefix: `P${companyId.replaceAll("-", "").slice(0, 8)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Native", role: "engineer", adapterType: "paperclip_runner",
+    await db.insert(agents).values({ id: agentId, companyId, name: "Native", role: "engineer", adapterType: "orchestrator_runner",
       status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
     await db.insert(issues).values({ id: issueId, companyId, title: "Write the report", status: "blocked", assigneeAgentId: agentId });
     // The restart claimed the run (bootstrap_incomplete); its re-preparation then failed.

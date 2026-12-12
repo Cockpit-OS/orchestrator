@@ -126,7 +126,7 @@ describeEmbeddedPostgres("native harness backup expiration", () => {
     await db.insert(agentTaskSessions).values({
       companyId,
       agentId: agent!.id,
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       taskKey: issue!.id,
       sessionParamsJson: { sessionId },
       lastRunId: run!.id,

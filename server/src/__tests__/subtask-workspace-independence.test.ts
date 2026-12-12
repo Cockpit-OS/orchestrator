@@ -87,7 +87,7 @@ describeEmbeddedPostgres("subtasks never share an ancestor's execution workspace
   const parentSettings = {
     mode: "isolated_workspace",
     workspaceRuntime: { profile: "agent" },
-    workspaceStrategy: { type: "git_worktree", baseRef: "origin/main", existingBranch: "pap-1-parent" },
+    workspaceStrategy: { type: "git_worktree", baseRef: "origin/main", existingBranch: "orc-1-parent" },
   };
 
   async function seedParentWithRealizedWorkspace() {
@@ -113,7 +113,7 @@ describeEmbeddedPostgres("subtasks never share an ancestor's execution workspace
     await db.insert(executionWorkspaces).values({
       id: parentWorkspaceId, companyId, projectId, projectWorkspaceId, sourceIssueId: parentIssueId,
       mode: "isolated_workspace", strategyType: "git_worktree", name: "Parent worktree", status: "active",
-      branchName: "pap-1-parent", providerType: "git_worktree", providerRef: `/tmp/${parentWorkspaceId}`,
+      branchName: "orc-1-parent", providerType: "git_worktree", providerRef: `/tmp/${parentWorkspaceId}`,
     });
     await db.update(issues).set({
       executionWorkspaceId: parentWorkspaceId,
@@ -132,7 +132,7 @@ describeEmbeddedPostgres("subtasks never share an ancestor's execution workspace
     expect(child.projectId).toBe(fixture.projectId);
     // The project base, not the parent's checkout.
     expect(child.projectWorkspaceId).toBe(fixture.projectWorkspaceId);
-    expect(JSON.stringify(child.executionWorkspaceSettings ?? {})).not.toContain("pap-1-parent");
+    expect(JSON.stringify(child.executionWorkspaceSettings ?? {})).not.toContain("orc-1-parent");
     expect(JSON.stringify(child.executionWorkspaceSettings ?? {})).not.toContain("reuse_existing");
   }
 

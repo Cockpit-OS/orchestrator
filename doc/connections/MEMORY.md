@@ -193,7 +193,7 @@ tool permissions.
 ### Daytona sandbox verification (September 24, 2026)
 
 Browser-created **MEM-6** runs the same three connected providers through a
-native `paperclip_runner` Codex agent in a real Daytona Linux x86_64 sandbox.
+native `orchestrator_runner` Codex agent in a real Daytona Linux x86_64 sandbox.
 The acceptance task uses only synthetic data and managed tools: a Mem0 copper
 lantern fact, a dedicated Cognee dataset, and Supermemory searches inside and
 outside the existing read-only consent. This first run predates Zep and Honcho
@@ -201,7 +201,7 @@ account setup; their subsequent local proof appears above. This is a manual
 Product E2E attempt, not a full eval campaign.
 
 The immutable sandbox image is
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:b782947dc9738038570308686858dfb37fd731aba2f82944b6bb665a419e2f24`.
+`ghcr.io/Cockpit-OS/orchestrator-daytona-runner@sha256:b782947dc9738038570308686858dfb37fd731aba2f82944b6bb665a419e2f24`.
 The remote runner binary was extracted from that image (SHA-256
 `5067194e4a4eff0946e312b162e78a46184dae49c29f5699be81fec6cfd0b9d7`).
 The first attempt failed before provider startup because a macOS host needs

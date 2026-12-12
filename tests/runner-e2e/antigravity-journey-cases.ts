@@ -11,8 +11,8 @@ export function buildAntigravityJourneySuite(environments: readonly EnvironmentF
   const profile: RunnerProfileFixture = { id: "runner-antigravity", label: "Google Antigravity candidate", generation: "native", groups: [],
     // The catalog's legacy required field is never resolved for this flow;
     // requiredCredentials is empty and the saved product connection is verified.
-    adapterType: "paperclip_runner", provider: "acpx", model: ANTIGRAVITY_JOURNEY_MODEL, credential: "GEMINI_API_KEY",
-    supportedEnvironments: ["local"], expectedRuntimeMode: "native", expectedRuntimeMetadata: { adapterType: "paperclip_runner", provider: "acpx" },
+    adapterType: "orchestrator_runner", provider: "acpx", model: ANTIGRAVITY_JOURNEY_MODEL, credential: "GEMINI_API_KEY",
+    supportedEnvironments: ["local"], expectedRuntimeMode: "native", expectedRuntimeMetadata: { adapterType: "orchestrator_runner", provider: "acpx" },
     modelQualification: { source: "candidate_runner_profile", qualificationId: "antigravity:operator-admitted-darwin-arm64-saved-subscription" },
     buildAgent: () => { throw new Error("The measured Antigravity agent must be created through the ordinary UI"); } };
   const hash = createHash("sha256");

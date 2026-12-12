@@ -39,7 +39,7 @@ function completionRecording(id = "multi-repository", ordinaryRunCount = 2) {
     body: "[RUN-2](/issues/RUN-2) is complete. Its requested document is saved on the task." }];
   const events: ChatCompletionEvidence["runEvidence"][number]["events"] = ["tool.execution.started", "tool.execution.completed", "run.result.accepted"].map((eventType, index) => ({
     companyId, runId: notification.id, agentId, eventType, seq: index + 1,
-    payload: { prpEvent: { schema: "paperclip.prp.event.v1", runId: notification.id, eventType,
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v1", runId: notification.id, eventType,
       payload: eventType.startsWith("tool.") ? { schema: "orchestrator.tool.execution.v1", name: "orchestrator_finish",
         executionId: "finish", status: index === 0 ? "running" : "completed" } : {} } },
   }));
@@ -87,7 +87,7 @@ describe("delegated chat completion provider accounting", () => {
     const recorded = input.completionEvidence.runEvidence[0]!;
     const native = (eventType: string, payload: Record<string, unknown>) => ({ companyId: "company", agentId: "agent",
       runId: input.notification.id, eventType,
-      payload: { prpEvent: { schema: "paperclip.prp.event.v1", runId: input.notification.id, eventType, payload } } });
+      payload: { prpEvent: { schema: "orchestrator.prp.event.v1", runId: input.notification.id, eventType, payload } } });
     // The native item/tool shapes come from the retained completion stream.
     // Use the actual collector, including its complete paged-event read.
     recorded.events = [
@@ -132,11 +132,11 @@ describe("delegated chat completion provider accounting", () => {
     ["item.completed", { kind: "unknown_provider_work" }],
     ["item.completed", { kind: "agentMessage", item: { type: "fileChange" } }],
     ["unrecognized.provider.work", {}],
-  ] as const) it(`rejects native work without a Orchestrator tool event: ${eventType}/${"kind" in payload ? payload.kind : "event"}`, () => {
+  ] as const) it(`rejects native work without an Orchestrator tool event: ${eventType}/${"kind" in payload ? payload.kind : "event"}`, () => {
     const input = completionRecording();
     input.completionEvidence.runEvidence[0]!.events.push({ companyId: "company", agentId: "agent",
       runId: input.notification.id, eventType, seq: 4,
-      payload: { prpEvent: { schema: "paperclip.prp.event.v1", runId: input.notification.id, eventType, payload } } });
+      payload: { prpEvent: { schema: "orchestrator.prp.event.v1", runId: input.notification.id, eventType, payload } } });
     expect(() => verifyChatCompletion(input.runs, input.completionEvidence)).toThrow(/Chat completion proof:/);
   });
 

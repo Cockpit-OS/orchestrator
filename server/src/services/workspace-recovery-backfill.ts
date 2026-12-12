@@ -9,7 +9,7 @@ export async function adoptHistoricalWorkspaceRecoveries(db: Db) {
   const rows = await db.select().from(issueRecoveryActions).where(and(
     sql`not (${issueRecoveryActions.evidence} ? 'systemRecovery')`,
     sql`${issueRecoveryActions.evidence}->>'runId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'`,
-    sql`(${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'
+    sql`(${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'
       or ${inArray(issueRecoveryActions.cause, workspaceExportCauses)})`,
   )).orderBy(asc(issueRecoveryActions.id)).limit(50);
   for (const action of rows) await adoptSystemRecovery(db, {
@@ -21,7 +21,7 @@ export async function adoptHistoricalWorkspaceRecoveries(db: Db) {
   // covers old runs which predate the run-level restore descriptor. It never
   // searches for a replacement allocation or consults today's agent config.
   const candidates = sql`(
-    select id from ${heartbeatRuns} where result_json->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'
+    select id from ${heartbeatRuns} where result_json->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'
       and not (coalesce(result_json, '{}'::jsonb) ? 'systemRecoveryAdoption')
       and status in ('failed', 'interrupted', 'timed_out', 'cancelled', 'succeeded')
     union
@@ -44,7 +44,7 @@ export async function adoptHistoricalWorkspaceRecoveries(db: Db) {
     const [existing] = await tx.select().from(issueRecoveryActions).where(and(
       eq(issueRecoveryActions.companyId, run.companyId), eq(issueRecoveryActions.sourceIssueId, issue.id),
       sql`${issueRecoveryActions.evidence}->>'runId' = ${run.id}`,
-      sql`(${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'
+      sql`(${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'
         or ${inArray(issueRecoveryActions.cause, [...workspaceExportCauses,
           "legacy_execution_requires_reconciliation", "native_continuation_requires_reconciliation"])})`)).limit(1);
     const [active] = await tx.select({ id: issueRecoveryActions.id }).from(issueRecoveryActions).where(and(

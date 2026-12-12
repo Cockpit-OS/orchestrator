@@ -373,7 +373,7 @@ export async function installPiRuntimeExtension(
   const questions = new Map<string, Promise<{ content: Array<Record<string, unknown>>; details: unknown }>>();
   pi.registerTool({
     name: PI_NATIVE_QUESTION_TOOL, label: "Ask a native question",
-    description: "Ask the human a native Pi select, confirm, input, or editor question. Select is single-choice and returns the supplied stable option ID. This cannot approve tools or a Orchestrator Plan. For durable task questions or Plan approval use the assigned Orchestrator semantic tools. Cancellation is not an answer; confirm false means No or dismissal.",
+    description: "Ask the human a native Pi select, confirm, input, or editor question. Select is single-choice and returns the supplied stable option ID. This cannot approve tools or an Orchestrator Plan. For durable task questions or Plan approval use the assigned Orchestrator semantic tools. Cancellation is not an answer; confirm false means No or dismissal.",
     // Model gateways may render only the root properties when describing a
     // tool. Expose the field types there as well as in the strict method
     // branches, so an array of options cannot be mistaken for JSON text.

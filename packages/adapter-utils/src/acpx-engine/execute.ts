@@ -1865,7 +1865,7 @@ async function buildRuntime(input: {
   // first instrumented boundary (step 1 `workspace.resolve`, below) so every
   // `measureStartupStep` call in this function shares one deterministic clock.
   const nowMs = input.deps.now ?? (() => Date.now());
-  const workspaceContext = parseObject(context.paperclipWorkspace);
+  const workspaceContext = parseObject(context.orchestratorWorkspace);
   const secretsContext = parseObject(context.orchestratorSecrets);
   const secretManifest = Array.isArray(secretsContext.manifest) ? secretsContext.manifest : [];
   const workspaceCwd = asString(workspaceContext.cwd, "");
@@ -3157,7 +3157,7 @@ async function buildPrompt(ctx: AdapterExecutionContext, resumedSession: boolean
       : "";
   await hydrateFreshSessionHandoff(ctx, { resumedSession });
   const { taskContextNote, wakePrompt } = selectOrchestratorPromptSections(context, { resumedSession, includeCommunicationGuidance: false });
-  const externalChatTurn = isOrchestratorExternalChatTurn(context.paperclipWake);
+  const externalChatTurn = isOrchestratorExternalChatTurn(context.orchestratorWake);
   const shouldUseResumeDeltaPrompt = resumedSession && wakePrompt.length > 0;
   const promptInstructionsPrefix = shouldUseResumeDeltaPrompt ? "" : instructionsPrefix;
   const renderedPrompt =

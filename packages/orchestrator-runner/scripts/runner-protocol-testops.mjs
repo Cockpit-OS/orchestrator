@@ -65,7 +65,7 @@ export function selectCases(planned, context) {
   if (!["legacy", "controlled"].includes(context.accountingMode)) fail("accounting_mode");
   const { runId, workflowSha, sourceSha, evalsSha, allureJobRunId, launchId, jobId, accountingMode } = context;
   return { runId, workflowSha, sourceSha, evalsSha, allureJobRunId, launchId, jobId, accountingMode,
-    schema: "paperclip.runner-protocol-testops-selection/v1",
+    schema: "orchestrator.runner-protocol-testops-selection/v1",
     projectId: contract.projectId, planId: contract.planId, rosterId: contract.rosterId,
     fullPlan: cases.length === contract.cases.length, cases };
 }
@@ -122,7 +122,7 @@ function publicUsage(usage) {
 
 export function filterCatalog(catalog, selection) {
   selection = validateSelection(selection);
-  if (catalog.schema !== "paperclip.runner-protocol-eval.catalog/v1" || catalog.rosters?.length !== 1
+  if (catalog.schema !== "orchestrator.runner-protocol-eval.catalog/v1" || catalog.rosters?.length !== 1
     || catalog.source?.orchestratorSha !== selection.sourceSha || catalog.source?.evalsSha !== selection.evalsSha) fail("catalog_binding");
   const roster = catalog.rosters[0];
   if (roster.rosterId !== contract.rosterId || roster.model !== contract.model || roster.provider !== contract.provider
@@ -142,7 +142,7 @@ export function filterCatalog(catalog, selection) {
 export function payloadFromSanitizedRun(score, artifact, cell) {
   if (score?.schema !== "orchestrator-runner/eval-score/v1" || artifact?.schema !== "orchestrator-runner/eval-session-artifact/v1"
     || score.attemptId !== cell.finalAttemptId || artifact.attemptId !== cell.finalAttemptId || score.caseId !== cell.caseId
-    || typeof score.passed !== "boolean" || artifact.publication?.schema !== "paperclip.runner-protocol-eval.public-chat/v1"
+    || typeof score.passed !== "boolean" || artifact.publication?.schema !== "orchestrator.runner-protocol-eval.public-chat/v1"
     || artifact.requestedModel !== contract.model || artifact.provider !== contract.provider || artifact.driver !== contract.driver) fail("sanitized_payload_binding");
   return { attemptId: score.attemptId, caseId: score.caseId, disposition: score.disposition, passed: score.passed,
     publication: { schema: artifact.publication.schema }, checks: score.checks };
@@ -151,7 +151,7 @@ export function payloadFromSanitizedRun(score, artifact, cell) {
 export function projectResults({ selection, campaign, payloads = new Map() }) {
   validateSelection(selection);
   const campaignUrl = runUrl(selection.runId);
-  if (campaign && (campaign.schema !== "paperclip.runner-protocol-eval.campaign/v1"
+  if (campaign && (campaign.schema !== "orchestrator.runner-protocol-eval.campaign/v1"
     || campaign.source?.orchestrator?.sha !== selection.sourceSha || campaign.source?.evals?.sha !== selection.evalsSha
     || campaign.source?.workflowRunUrl !== campaignUrl || !Array.isArray(campaign.results)
     || new Set(campaign.results.map(row => row.caseId)).size !== campaign.results.length
@@ -163,7 +163,7 @@ export function projectResults({ selection, campaign, payloads = new Map() }) {
     const cell = campaign?.results.find(row => row.caseId === expected.caseId);
     const payload = cell ? payloads.get(cell.finalAttemptId) : undefined;
     if (payload && (payload.attemptId !== cell.finalAttemptId || payload.caseId !== expected.caseId
-      || payload.publication?.schema !== "paperclip.runner-protocol-eval.public-chat/v1"
+      || payload.publication?.schema !== "orchestrator.runner-protocol-eval.public-chat/v1"
       || payload.disposition !== cell.disposition || payload.passed !== cell.passed)) fail("payload_binding");
     const rawChecks = payload?.checks ?? [];
     if (!Array.isArray(rawChecks) || rawChecks.some(check => !check || typeof check.id !== "string"
@@ -174,7 +174,7 @@ export function projectResults({ selection, campaign, payloads = new Map() }) {
     const status = cell?.passed ? "passed" : !recorded || cell.disposition === "infrastructure_failure" ? "broken" : "failed";
     const checks = rawChecks.map(check => ({ id: check.id, kind: expected.checks[check.id], passed: check.passed === true }));
     const uuid = randomUUID();
-    const evidence = { ...selection, schema: "paperclip.runner-protocol-testops-evidence/v1",
+    const evidence = { ...selection, schema: "orchestrator.runner-protocol-testops-evidence/v1",
       cases: undefined, caseId: expected.caseId, model: contract.model, provider: contract.provider, driver: contract.driver,
       attemptId: cell?.finalAttemptId ?? null, disposition: cell?.disposition ?? "infrastructure_failure", checks,
       recorded: Boolean(recorded), usage: publicUsage(cell?.usage) };

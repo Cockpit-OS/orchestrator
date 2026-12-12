@@ -281,7 +281,7 @@ export async function resolveCanonicalEvalProgram(packageRoot, environment) {
   ]);
   if (program !== null) return program;
   throw new Error(
-    `Canonical Evalbook generator not found. Set ORCHESTRATOR_EVALBOOK_PROGRAM to ${EVAL_PROGRAM_RELATIVE_PATH} in a orchestrator-evals checkout.`,
+    `Canonical Evalbook generator not found. Set ORCHESTRATOR_EVALBOOK_PROGRAM to ${EVAL_PROGRAM_RELATIVE_PATH} in an orchestrator-evals checkout.`,
   );
 }
 
@@ -345,7 +345,7 @@ export async function renderRunnerWorkflowWithCanonicalEvalbook({
   ]);
   const programBytes = await readFile(program);
   const manifest = {
-    schema: "paperclip.runner.workflow-evalbook-render.v1",
+    schema: "orchestrator.runner.workflow-evalbook-render.v1",
     generatedAt: report.generatedAt,
     generator: {
       path: program,

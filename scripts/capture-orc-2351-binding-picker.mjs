@@ -17,7 +17,7 @@ const repoRoot = path.resolve(__dirname, "..");
 const storybookRoot = path.join(repoRoot, "ui", "storybook-static");
 const outDir = process.argv[2]
   ? path.resolve(process.argv[2])
-  : path.join(repoRoot, "screenshots", "pap-2351");
+  : path.join(repoRoot, "screenshots", "orc-2351");
 
 const MIME = {
   ".html": "text/html",

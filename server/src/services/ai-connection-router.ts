@@ -40,7 +40,7 @@ export function poolMemberRuntimeConfig(member: AiConnectionPoolMember, adapterT
   const config: Record<string, unknown> = { provider: profile.provider, ...(profile.acpxAgent ? { acpxAgent: profile.acpxAgent } : {}), model: profile.model };
   const validate = () => {
     if (!isAiConnectionCompatible(member.binding, adapterType, config.model, config.provider, config.acpxAgent)) throw unprocessable("Pool member is incompatible with this harness");
-    if (adapterType === "paperclip_runner") {
+    if (adapterType === "orchestrator_runner") {
       const resolved = resolveOrchestratorRunnerProviderProfile(config);
       resolveOrchestratorRunnerNativeProviderInput({ backend: resolved.backend, adapterConfig: config });
     }
@@ -56,7 +56,7 @@ export function poolMemberRuntimeConfig(member: AiConnectionPoolMember, adapterT
   const efforts = provider === "openai" ? codexLocalReasoningEffortsForModel(model)
     : provider === "anthropic" ? claudeLocalReasoningEffortsForModel(model)
     : provider === "xai" ? grokLocalReasoningEffortsForModel(model) : [];
-  const effortKey = adapterType === "paperclip_runner" ? profile.provider === "codex" || (profile.provider === "acpx" && profile.acpxAgent === "claude") ? "modelReasoningEffort" : null
+  const effortKey = adapterType === "orchestrator_runner" ? profile.provider === "codex" || (profile.provider === "acpx" && profile.acpxAgent === "claude") ? "modelReasoningEffort" : null
     : provider === "anthropic" ? "effort" : provider === "xai" ? "reasoningEffort" : provider === "openai" ? "modelReasoningEffort" : "variant";
   const requested = overrides.modelReasoningEffort ?? overrides.reasoningEffort ?? overrides.effort ?? overrides.variant;
   const effort = typeof requested === "string" && efforts.includes(requested) && effortKey ? requested
@@ -125,7 +125,7 @@ export function aiConnectionRouterService(db: Db, workerManager?: PluginWorkerMa
     const visible = await aiConnectionService(db).list(input.companyId, userId);
     for (const member of config.members) {
       if (!visible.some((v) => v.id === member.binding.connectionId && v.grantId === member.binding.grantId)) throw forbidden("Choose an account you may use in this company");
-      poolMemberRuntimeConfig(member, "paperclip_runner");
+      poolMemberRuntimeConfig(member, "orchestrator_runner");
     }
     const id = input.id ?? randomUUID();
     await managementContext?.reauthorize();
@@ -140,7 +140,7 @@ export function aiConnectionRouterService(db: Db, workerManager?: PluginWorkerMa
         await tx.update(toolConnections).set({ name: config.name, enabled: config.enabled, updatedAt: new Date() }).where(and(eq(toolConnections.id, id), eq(toolConnections.companyId, input.companyId)));
       } else {
         const key = `plugin:${pluginKey}:ai-router`;
-        await tx.insert(toolApplications).values({ companyId: input.companyId, applicationKey: key, name: plugin.manifestJson.aiConnectionRouter?.name ?? plugin.manifestJson.displayName, metadata: { sourceTemplateKey: aiConnectionRouterSlug(pluginKey) }, type: "paperclip_plugin", pluginId: plugin.id }).onConflictDoNothing();
+        await tx.insert(toolApplications).values({ companyId: input.companyId, applicationKey: key, name: plugin.manifestJson.aiConnectionRouter?.name ?? plugin.manifestJson.displayName, metadata: { sourceTemplateKey: aiConnectionRouterSlug(pluginKey) }, type: "orchestrator_plugin", pluginId: plugin.id }).onConflictDoNothing();
         const [application] = await tx.select().from(toolApplications).where(and(eq(toolApplications.companyId, input.companyId), eq(toolApplications.applicationKey, key)));
         if (!application) throw new Error("Router application could not be created");
         await tx.insert(toolConnections).values({ id, companyId: input.companyId, applicationId: application.id, name: config.name, uid: id, connectionPurpose: "ai", transport: "runtime_auth", enabled: config.enabled, status: "active", healthStatus: "ok", config: { aiRouter: { pluginKey }, sourceTemplateKey: aiConnectionRouterSlug(pluginKey) }, createdByUserId: userId });

@@ -1000,7 +1000,7 @@ under one OS user are not a credential isolation boundary.
 
 ## Preconfigured home
 
-Set `homeMode: "preconfigured"` in a `paperclip_runner` agent's adapter config
+Set `homeMode: "preconfigured"` in an `orchestrator_runner` agent's adapter config
 (or the runnerd transport options) to use the execution account's existing home.
 The default is `"isolated"`. The initial supported providers are native Codex
 and ACPX Claude. Preconfigured ACPX Codex fails before launch until its session

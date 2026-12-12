@@ -684,8 +684,8 @@ describeEmbeddedPostgres("feedbackService.saveIssueVote", () => {
 
     expect(trace?.status).toBe("pending");
     expect(trace?.exportId).toMatch(/^fbexp_/);
-    expect(trace?.schemaVersion).toBe("paperclip-feedback-envelope-v2");
-    expect(trace?.bundleVersion).toBe("paperclip-feedback-bundle-v2");
+    expect(trace?.schemaVersion).toBe("orchestrator-feedback-envelope-v2");
+    expect(trace?.bundleVersion).toBe("orchestrator-feedback-bundle-v2");
     expect(trace?.payloadDigest).toMatch(/^[a-f0-9]{64}$/);
     expect(primaryContent?.createdByRunId).toBe(runId);
     expect(String(primaryContent?.body)).toContain("[REDACTED]");
@@ -748,11 +748,11 @@ describeEmbeddedPostgres("feedbackService.saveIssueVote", () => {
 
     expect(localTrace?.status).toBe("local_only");
     expect(localTrace?.exportId).toBeNull();
-    expect(localTrace?.payloadVersion).toBe("paperclip-feedback-v1");
+    expect(localTrace?.payloadVersion).toBe("orchestrator-feedback-v1");
     expect(localTrace?.payloadSnapshot?.bundle).toBeNull();
     expect(sharedTrace?.status).toBe("pending");
     expect(sharedTrace?.exportId).toMatch(/^fbexp_/);
-    expect(sharedTrace?.payloadVersion).toBe("paperclip-feedback-v1");
+    expect(sharedTrace?.payloadVersion).toBe("orchestrator-feedback-v1");
   });
 
   it("captures Claude project session artifacts as full traces", async () => {

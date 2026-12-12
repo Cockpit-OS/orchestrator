@@ -211,7 +211,7 @@ describe("automatic retained workspace recovery", () => {
         const continuation = await buildExecutionContinuation({ db, companyId: f.companyId, issueId: f.issueId,
           agentId: agent.id, runId: successor.id, context: successor.contextSnapshot!, summary: null, exposeLowTrustRaw: false });
         const providerContext: Record<string, unknown> = { ...successor.contextSnapshot,
-          executionContinuation: continuation, paperclipWake: { issue: { id: f.issueId }, executionContinuation: continuation } };
+          executionContinuation: continuation, orchestratorWake: { issue: { id: f.issueId }, executionContinuation: continuation } };
         const workspaces = executionWorkspaceService(db);
         const current = (await workspaces.getStoredById(f.companyId, placeholder.id))!;
         const currentIssue = (await db.select().from(issues).where(eq(issues.id, f.issueId)))[0];
@@ -245,7 +245,7 @@ describe("automatic retained workspace recovery", () => {
           const paths = providerContext.recoveredWorkspaceFiles as Array<{ sourceRunId: string; path: string }>;
           const newest = paths?.find(item => item.sourceRunId === source.id);
           expect(newest).toBeDefined();
-          const prompt = renderOrchestratorWakePrompt(providerContext.paperclipWake);
+          const prompt = renderOrchestratorWakePrompt(providerContext.orchestratorWake);
           expect(prompt).toContain(newest!.path);
           const readback = await new Promise<string>((resolve, reject) => execFile(process.execPath, ["-e",
             "const fs=require('node:fs');const p=JSON.parse(process.argv[1]);const text=fs.readFileSync(require('node:path').join(p.cwd,p.path,'files/ticks.log'),'utf8');const lines=text.trimEnd().split('\\n');process.stdout.write(JSON.stringify({count:lines.length,first:lines[0],last:lines.at(-1)}));",
@@ -641,7 +641,7 @@ describe("automatic retained workspace recovery", () => {
       sessionIdBefore: source.sessionIdBefore,
       startedAt: new Date(), finishedAt: new Date(), executionStage: "preparing", errorCode: "setup_failed",
       error: "The workspace still has an unfinished writer or save operation.",
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       contextSnapshot: { issueId: f.issueId, source: "issue.continuation_recovery" },
       resultJson: { stopReason: "adapter_failed", executionRecovery: { kind: "bootstrap", providerWorkStarted: false } },
     }).returning();
@@ -742,7 +742,7 @@ describe("automatic retained workspace recovery", () => {
         }
         const agentId = gate === "foreign_company" || gate === "foreign_agent" ? randomUUID() : f.source.agentId;
         if (agentId !== f.source.agentId) await db.insert(agents).values({ id: agentId, companyId,
-          name: "Other owner", adapterType: "paperclip_runner" });
+          name: "Other owner", adapterType: "orchestrator_runner" });
         const issueId = gate === "foreign_company" || gate === "foreign_task" || gate === "conflicting_binding" ? randomUUID() : f.issueId;
         if (issueId !== f.issueId) await db.insert(issues).values({ id: issueId, companyId, title: "Other work" });
         const [bridge] = await db.insert(heartbeatRuns).values({ companyId, agentId, issueId,

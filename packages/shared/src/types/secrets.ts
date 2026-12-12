@@ -376,7 +376,7 @@ export interface SecretProposalAgentRef {
 /** Provenance link to the issue a proposal originated from. */
 export interface SecretProposalIssueRef {
   id: string;
-  /** Human key, e.g. `PAP-14743`. */
+  /** Human key, e.g. `ORC-14743`. */
   key: string;
   title: string;
 }

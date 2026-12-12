@@ -217,7 +217,7 @@ describe("buildNativeRunnerPreparePayload", () => {
         providerSessionId: "thread-1",
       },
       authorizedTools: {
-        schema: "paperclip.runner.authorized-tools.v1",
+        schema: "orchestrator.runner.authorized-tools.v1",
         schemaVersion: 1,
         catalogDigest:
           "sha256:4e0332535c9e2ff1f5e43089517ee1b46654bfc9cb2ed51efbea4be50db21009",

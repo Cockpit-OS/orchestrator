@@ -123,7 +123,7 @@ Daytona campaigns (39613279281 and 39616972414) stopped before sandbox launch
 because the trusted image builder exhausted disk. That live acceptance gap
 remains; this boundary revision does not change fleet settings or image workflows.
 
-Implementation is in draft PR https://github.com/paperclipai/paperclip/pull/17097.
+Implementation is in draft PR upstream #17097.
 No production deployment has been performed.
 
 Verified locally with real PostgreSQL and the Rust runner, using a scripted Codex

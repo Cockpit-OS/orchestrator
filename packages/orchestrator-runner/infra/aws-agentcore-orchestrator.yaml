@@ -271,7 +271,7 @@ Resources:
           MaxTokens: 4096
       SystemPrompt:
         - Text: >-
-            You are a Orchestrator-governed remote agent. Use only caller-supplied inline
+            You are an Orchestrator-governed remote agent. Use only caller-supplied inline
             functions. Never claim access to Orchestrator, a local workspace, shell,
             filesystem, browser, network, MCP, skills, or other agents. Follow the
             current turn's completion contract and use its finish or block function.

@@ -24,7 +24,7 @@ describe("HTTP body limits", () => {
     expect(CHAT_WEBHOOK_BODY_LIMIT_BYTES).toBe(1024 * 1024);
   });
 
-  it("allows PAP-scale portable import JSON payloads", () => {
+  it("allows large portable import JSON payloads", () => {
     expect(PORTABLE_JSON_BODY_LIMIT).toBe("64mb");
     expect(PORTABLE_JSON_BODY_LIMIT_BYTES).toBe(64 * 1024 * 1024);
     expect(PORTABLE_JSON_BODY_LIMIT_BYTES).toBeGreaterThan(10 * 1024 * 1024);

@@ -14,7 +14,7 @@ export function readCursorCloudRemoteIdentity(events: readonly unknown[], ownerR
   for (const value of events) {
     const row = record(value), event = record(record(row.payload).prpEvent), payload = record(event.payload);
     if (row.runId !== ownerRunId || row.protocolSchemaVersion !== 1 || event.sourceKind !== "runner"
-      || event.schema !== "paperclip.prp.event.v1" || event.schemaVersion !== 1 || event.runId !== ownerRunId
+      || event.schema !== "orchestrator.prp.event.v1" || event.schemaVersion !== 1 || event.runId !== ownerRunId
       || event.eventType !== "provider.notice.recorded" || typeof payload.summary !== "string" || payload.summary.length > 4096) continue;
     let identity: Row; try { identity = record(JSON.parse(payload.summary)); } catch { continue; }
     if (identity.schema !== "orchestrator.cursor-cloud.remote-identity.v1") continue;

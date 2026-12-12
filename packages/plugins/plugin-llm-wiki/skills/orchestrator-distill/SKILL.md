@@ -51,9 +51,9 @@ The deterministic templating this skill replaces produced these failure modes �
 
 1. **Datestamp-as-section-header.** Lines like `## [2026-04-15] orchestrator-distill | proposed` belong in `wiki/log.md`, not in the project page. The project page is durable knowledge; the log is the audit trail.
 2. **Procedural status lists.** `Issue mix: 3 todo, 5 in_progress, 2 done` tells the reader nothing they could not read off Orchestrator directly. State *what is happening and why it matters*, then cite the issues that constitute the evidence.
-3. **One-line-per-issue dumps.** A page that is mostly `- PAP-1234: title (in_progress, updated 2026-...)` is an issue list, not a wiki page. Group issues by what they are *about* (a decision, a risk, a workstream) and cite multiple issues per bullet when they share a story.
+3. **One-line-per-issue dumps.** A page that is mostly `- ORC-1234: title (in_progress, updated 2026-...)` is an issue list, not a wiki page. Group issues by what they are *about* (a decision, a risk, a workstream) and cite multiple issues per bullet when they share a story.
 4. **Mechanical "Current as of" timestamps everywhere.** One `current_as_of` in frontmatter is enough.
-5. **No interpretation.** "Active issues: PAP-A, PAP-B, PAP-C" is bookkeeping. "The team is concentrating on the schema migration ([PAP-A], [PAP-B]) and has parked the index work pending capacity ([PAP-C])." is wiki-insightful.
+5. **No interpretation.** "Active issues: ORC-A, ORC-B, ORC-C" is bookkeeping. "The team is concentrating on the schema migration ([ORC-A], [ORC-B]) and has parked the index work pending capacity ([ORC-C])." is wiki-insightful.
 6. **Opaque identifiers in prose.** UUIDs, cursor ids, source hashes, run ids, and raw metadata belong in logs or frontmatter when needed, not in executive-facing project narrative.
 
 ## Workflow
@@ -88,14 +88,14 @@ The deterministic templating this skill replaces produced these failure modes �
    - page: wiki/projects/<slug>/index.md
    - source hash: `<hash>`
    - cursor window: <start> → <end>
-   - notes: <one line on what changed in this distill, e.g. "decisions section grew with PAP-X reversal", "low-signal window, no page changes">
+   - notes: <one line on what changed in this distill, e.g. "decisions section grew with ORC-X reversal", "low-signal window, no page changes">
    ```
 10. **Surface bundle warnings** (clipped sources, low signal, stale hash). Bundle warnings → `human_review_required: true` on the patch. Do not paper over them.
 
 ## Voice
 
 - Past-tense for completed work, present-tense for current state, future-tense only with citation ("the team plans to … per [[…]]").
-- Cite Orchestrator source refs inline using their issue identifier (e.g. `PAP-3179`), not opaque UUIDs.
+- Cite Orchestrator source refs inline using their issue identifier (e.g. `ORC-3179`), not opaque UUIDs.
 - Use issue links as evidence, not as the shape of the page. Headings and paragraphs should be organized by concepts, workstreams, decisions, and blockers.
 - Wiki voice: terse, factual, neutral. No "the team is excited to" or "this initiative aims to".
 - Headings are about *content*, not metadata. `## Schema migration` not `## Active Issues`.

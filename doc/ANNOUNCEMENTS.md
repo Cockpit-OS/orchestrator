@@ -1,13 +1,11 @@
 # In-app announcements
 
-Orchestrator displays one optional announcement card in the board UI. Its feed is
-`https://pages.paperclip.ing/announcements/v1/current.json`. The instance fetches
-JSON on demand and renders it with native components.
+The Orchestrator backend can fetch an optional announcement manifest for connected clients. Fetching is disabled by default and no feed URL is bundled.
 
 ## Operator configuration
 
-- `ORCHESTRATOR_ANNOUNCEMENTS_ENABLED=false` disables fetching and display.
-- `ORCHESTRATOR_ANNOUNCEMENTS_FEED_URL` overrides the public HTTPS manifest URL.
+- `ORCHESTRATOR_ANNOUNCEMENTS_ENABLED=true` enables fetching.
+- `ORCHESTRATOR_ANNOUNCEMENTS_FEED_URL` sets the public HTTPS manifest URL.
   Credentials, query strings, private destinations and redirects are rejected.
 
 Announcements are independent of telemetry. Feed/media requests originate from
@@ -27,7 +25,7 @@ The shared `announcementManifestSchema` defines the format:
     "eyebrow": "New in Orchestrator",
     "title": "Your next idea starts here",
     "description": "Bring your agents and work together in a project.",
-    "secondaryLink": { "kind": "external", "label": "Learn more", "url": "https://paperclip.ing" },
+    "secondaryLink": { "kind": "external", "label": "Learn more", "url": "https://github.com/Cockpit-OS/orchestrator" },
     "primaryAction": { "kind": "route", "label": "Open projects", "path": "/projects" }
   }
 }

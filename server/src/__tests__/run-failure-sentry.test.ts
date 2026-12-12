@@ -206,7 +206,7 @@ describe("captureRunFailure", () => {
   it("separates setup failures without a usable root code by the root exception", async () => {
     const { sentryModule, captureException } = await importFreshSentryWithGateOpen();
     const setupFailure = (exceptions: NonNullable<RunFailureEvent["diagnostics"]>["exceptions"]) => baseEvent({
-      errorCode: "setup_failed", agentAdapter: "paperclip_runner",
+      errorCode: "setup_failed", agentAdapter: "orchestrator_runner",
       diagnostics: { execution: { failurePhase: "setup" }, adapter: {}, provider: {}, exceptions, truncatedFields: [] },
     });
 
@@ -221,7 +221,7 @@ describe("captureRunFailure", () => {
     sentryModule.captureRunFailure(setupFailure([{ name: "Error", message: "plain failure" }]));
 
     const fingerprints = captureException.mock.calls.map(([, context]) => context?.fingerprint);
-    const prefix = ["setup_failed", "paperclip_runner", "setup"];
+    const prefix = ["setup_failed", "orchestrator_runner", "setup"];
     expect(fingerprints).toEqual([
       [...prefix, "exception:LegacyControllerLeaseLostError"],
       [...prefix, "exception:Error", "status:409"],
@@ -237,24 +237,24 @@ describe("captureRunFailure", () => {
     const { sentryModule, captureException } = await importFreshSentryWithGateOpen();
 
     sentryModule.captureRunFailure(baseEvent({
-      errorCode: "setup_failed", agentAdapter: "paperclip_runner",
+      errorCode: "setup_failed", agentAdapter: "orchestrator_runner",
       diagnostics: { execution: { failurePhase: "setup" }, adapter: {}, provider: {},
         exceptions: [{ name: "Error", code: "ECONNRESET", status: 503 }], truncatedFields: [] },
     }));
 
-    expect(captureException.mock.calls[0]![1]?.fingerprint).toEqual(["setup_failed", "paperclip_runner", "setup", "ECONNRESET"]);
+    expect(captureException.mock.calls[0]![1]?.fingerprint).toEqual(["setup_failed", "orchestrator_runner", "setup", "ECONNRESET"]);
   });
 
   it("drops unbounded root exception names and codes from the fallback", async () => {
     const { sentryModule, captureException } = await importFreshSentryWithGateOpen();
 
     sentryModule.captureRunFailure(baseEvent({
-      errorCode: "setup_failed", agentAdapter: "paperclip_runner",
+      errorCode: "setup_failed", agentAdapter: "orchestrator_runner",
       diagnostics: { execution: { failurePhase: "setup" }, adapter: {}, provider: {},
         exceptions: [{ name: "Error: token=secret value", code: "not a code 123" }], truncatedFields: [] },
     }));
 
-    expect(captureException.mock.calls[0]![1]?.fingerprint).toEqual(["setup_failed", "paperclip_runner", "setup"]);
+    expect(captureException.mock.calls[0]![1]?.fingerprint).toEqual(["setup_failed", "orchestrator_runner", "setup"]);
   });
 
   it("sets the fingerprint element \"unknown\" when the error code is absent", async () => {

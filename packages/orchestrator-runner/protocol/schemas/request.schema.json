@@ -18,7 +18,7 @@
       ],
       "properties": {
         "schema": {
-          "const": "paperclip.runtime_request.v2"
+          "const": "orchestrator.runtime_request.v2"
         },
         "requestKind": {
           "const": "permission_approval"
@@ -182,7 +182,7 @@
       "type": "object",
       "required": ["schema", "requestKind", "requestId", "type", "status", "prompt", "input"],
       "properties": {
-        "schema": { "const": "paperclip.runtime_request.v2" },
+        "schema": { "const": "orchestrator.runtime_request.v2" },
         "requestKind": { "const": "runtime" },
         "requestId": { "type": "string", "minLength": 1, "maxLength": 160 },
         "type": { "const": "input" },
@@ -208,7 +208,7 @@
       "type": "object",
       "required": ["schema", "requestKind", "requestId", "type", "status", "prompt"],
       "properties": {
-        "schema": { "const": "paperclip.runtime_request.v1" },
+        "schema": { "const": "orchestrator.runtime_request.v1" },
         "requestKind": { "const": "runtime" },
         "requestId": { "type": "string", "minLength": 1, "maxLength": 160 },
         "type": { "enum": ["permission", "input"] },

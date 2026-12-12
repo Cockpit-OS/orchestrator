@@ -134,7 +134,7 @@ describe("claude remote execution", () => {
         },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
           strategy: "git_worktree",
@@ -260,7 +260,7 @@ describe("claude remote execution", () => {
         command: "claude",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -350,7 +350,7 @@ describe("claude remote execution", () => {
         command: "claude",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -418,7 +418,7 @@ describe("claude remote execution", () => {
         command: "claude",
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -469,7 +469,7 @@ describe("claude remote execution", () => {
           ...config,
         },
         context: {
-          paperclipWorkspace: {
+          orchestratorWorkspace: {
             cwd: workspaceDir,
             source: "project_primary",
           },
@@ -626,7 +626,7 @@ describe("claude remote execution", () => {
       },
       context: {
         ...createPromptContextFixture(),
-        paperclipWorkspace: { cwd: workspaceDir, source: "project_primary" },
+        orchestratorWorkspace: { cwd: workspaceDir, source: "project_primary" },
       },
       onLog: async () => {},
     });

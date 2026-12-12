@@ -762,7 +762,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
       lineage: [],
     };
     const providerTerminalEvent: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: `${runnerInstanceId}:provider-terminal`,
       sourceSeq: 1,
       sourceInstanceId: runnerInstanceId,
@@ -885,7 +885,7 @@ describe.each(["unchanged", "newer_active", "stale_idle"] as const)(
         id: agentId,
         companyId,
         name: "Native recovery agent",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         // Match the persisted fixture workspace's strategy explicitly. A
         // metadata-free workspace is not proof of the current config; an actual
         // strategy change correctly refuses immutable native-input rebinding.
@@ -1583,7 +1583,7 @@ describe("goal-less native task-session publication", () => {
         async *events() {
           await turnStarted;
           const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, currentRunId));
-          yield { schema: "paperclip.prp.event.v1", sourceEventId: `${currentRunId}:terminal`, sourceSeq: 1,
+          yield { schema: "orchestrator.prp.event.v1", sourceEventId: `${currentRunId}:terminal`, sourceSeq: 1,
             sourceInstanceId: run.runnerInstanceId!, sourceKind: "runner", runId: currentRunId,
             normalizedSessionId: identity.sessionId, turnId, eventType: "turn.completed", schemaVersion: 1,
             priority: 0, emittedAt: new Date().toISOString(), payload: {} } satisfies PrpEvent;
@@ -1611,7 +1611,7 @@ describe("goal-less native task-session publication", () => {
       await db.insert(companyMemberships).values({ companyId, principalType: "user", principalId: "pointer-user", status: "active", membershipRole: "member" });
       await db.insert(projects).values({ id: projectId, companyId, name: "Pointer project", status: "active" });
       await db.insert(projectWorkspaces).values({ id: projectWorkspaceId, companyId, projectId, name: "Pointer workspace", cwd: repoRoot, isPrimary: true });
-      await db.insert(agents).values({ id: agentId, companyId, name: "Pointer agent", adapterType: "paperclip_runner", status: "active",
+      await db.insert(agents).values({ id: agentId, companyId, name: "Pointer agent", adapterType: "orchestrator_runner", status: "active",
         // This scenario is per-turn publication: each run closes its session.
         // An unset lifecycle now resolves to warm for local Codex.
         adapterConfig: { provider: "codex", lifecycleMode: "per_turn", workspaceStrategy: { type: "project_primary" } },

@@ -98,10 +98,10 @@ test("resolves both repositories immutably and bounds total matrix concurrency",
   assert.match(authorize, /\^\[0-9a-f\]\{40\}\$/u);
   assert.match(
     authorize,
-    /repos\/cockpit-orchestrator\/orchestrator-evals\/commits\/\$EVALS_SHA/u,
+    /repos\/Cockpit-OS\/orchestrator-evals\/commits\/\$EVALS_SHA/u,
   );
   assert.match(authorize, /COMMITPERCLIP_KEY/u);
-  assert.match(authorize, /GH_REPO: cockpit-orchestrator\/orchestrator-evals/u);
+  assert.match(authorize, /GH_REPO: Cockpit-OS\/orchestrator-evals/u);
   assert.match(
     authorize,
     /GH_TOKEN: \$\{\{ steps\.evals_token\.outputs\.value \}\}/u,
@@ -119,7 +119,7 @@ test("resolves both repositories immutably and bounds total matrix concurrency",
   assert.match(catalog, /max_parallel_per_shard/u);
   const privateCheckouts = [
     ...workflow.matchAll(
-      /repository: cockpit-orchestrator\/orchestrator-evals[\s\S]*?persist-credentials: false/gmu,
+      /repository: Cockpit-OS\/orchestrator-evals[\s\S]*?persist-credentials: false/gmu,
     ),
   ];
   assert.equal(privateCheckouts.length, 4);
@@ -132,7 +132,7 @@ test("resolves both repositories immutably and bounds total matrix concurrency",
   for (const tokenStep of privateTokenSteps) {
     assert.match(
       tokenStep.groups.body,
-      /^ {10}GH_REPO: cockpit-orchestrator\/orchestrator-evals$/mu,
+      /^ {10}GH_REPO: Cockpit-OS\/orchestrator-evals$/mu,
       "every private-eval token must be minted from the eval repository installation",
     );
   }
@@ -200,7 +200,7 @@ test("publishes only the separately sanitized Evalbook through trusted OIDC code
   assert.match(publisher, /url: \$\{\{ steps\.publish\.outputs\.report_url \}\}/u);
   assert.match(publisher, /Publish versioned report and refresh the root index\n\s+id: publish/u);
   assert.doesNotMatch(publisher, /(?:OPENAI|ANTHROPIC|OPENROUTER)_API_KEY/u);
-  assert.doesNotMatch(publisher, /cockpit-orchestrator\/orchestrator-evals/u);
+  assert.doesNotMatch(publisher, /Cockpit-OS\/orchestrator-evals/u);
   assert.doesNotMatch(publisher, /downloaded-runner-protocol-evals/u);
 });
 

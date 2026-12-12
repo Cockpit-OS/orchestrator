@@ -110,7 +110,7 @@ export function resolveNativeRuntimeMode(input: {
   target: { kind?: string } | null | undefined;
   workspaceId: string | null;
 }): NativeRuntimeResolution {
-  const runnerAdapterSelected = input.agent.adapterType === "paperclip_runner";
+  const runnerAdapterSelected = input.agent.adapterType === "orchestrator_runner";
   // Fresh direct-adapter runs never enter the native control plane, even if an
   // obsolete runtimeConfig.nativeRunner value is still present. Persisted
   // native runs are handled by resolveHeartbeatNativeRuntimeMode above this
@@ -149,7 +149,7 @@ export function resolveNativeRuntimeMode(input: {
     );
   }
   if (
-    input.agent.adapterType !== "paperclip_runner"
+    input.agent.adapterType !== "orchestrator_runner"
     || input.agent.status !== "active" && input.agent.status !== "running"
   ) {
     throw ineligible(
@@ -304,7 +304,7 @@ export function resolveHeartbeatNativeRuntimeMode(input: {
 }): NativeRuntimeResolution {
   if (input.persisted.runtimeModeResolvedAt) {
     if (input.persisted.runtimeMode === "native") {
-      if (input.agent.adapterType !== "paperclip_runner") {
+      if (input.agent.adapterType !== "orchestrator_runner") {
         throw ineligible(
           "orchestrator_runner_adapter_binding_mismatch",
           "A persisted native run must remain bound to the Orchestrator Runner adapter.",

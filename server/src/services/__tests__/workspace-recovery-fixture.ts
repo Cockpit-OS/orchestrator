@@ -8,6 +8,7 @@
 //
 // vi.mock() only applies to the file that declares it, so each suite keeps its
 // own environment-execution-target mock and passes its `targets` map in.
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../workspace-restore-recovery-state.js";
 import { appendHeartbeatRunEvent } from "../heartbeat-run-events.js";
 import { recordRequiredWorkspaceRestoreFailure, terminalizeLegacyExecution } from "../legacy-execution-recovery.js";
 import { resolveExternalTestDatabaseUrl } from "../../__tests__/helpers/external-test-database.js";
@@ -119,7 +120,7 @@ export async function seed(mode = "native", nativeDescriptor = true, resourceDis
   const companyId = randomUUID(), issueId = randomUUID(), agentId = randomUUID(), runId = randomUUID(), actionId: string = randomUUID();
   await db.insert(companies).values({ id: companyId, name: "Workspace recovery", defaultResponsibleUserId: "board", issuePrefix: `R${companyId.slice(0, 6)}` });
   fixtureCompanyIds.add(companyId);
-  await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "paperclip_runner", status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
+  await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "orchestrator_runner", status: "idle", runtimeConfig: { heartbeat: { maxConcurrentRuns: 1 } } });
   await db.insert(issues).values({ id: issueId, companyId, assigneeAgentId: agentId, status: "blocked", title: "Recover existing work" });
   await db.insert(heartbeatRuns).values({ id: runId, companyId, issueId, nativeIssueId: mode === "native" ? issueId : null,
     agentId, runtimeMode: mode, status: "failed", finishedAt: new Date(), errorCode: "execution_interrupted", contextSnapshot: { issueId } });
@@ -164,7 +165,7 @@ export async function seed(mode = "native", nativeDescriptor = true, resourceDis
   }
   await writeFile(path.join(remote, "saved.txt"), "finished work\n");
   await writeFile(path.join(host, "newer.txt"), "newer local work\n");
-  const recovery = { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [lease.id] };
+  const recovery = { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [lease.id] };
   await db.update(heartbeatRuns).set({ resultJson: { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: recovery,
     conversationContinuation: "continue_conversation_v1" } }).where(eq(heartbeatRuns.id, runId));
   await db.update(environmentLeases).set({ metadata: { ...lease.metadata,
@@ -301,7 +302,7 @@ export async function acceptedRemoteExport(sourceLayout: RecoverySourceLayout = 
       objective: "Complete the work", criteria: [{ id: "objective", requirement: "Complete the task" }] },
     canonicalSha256: "contract", createdByActorType: "system", createdByActorId: "test" });
   await db.update(heartbeatRuns).set({ completionContractId: contractId, resultJson: {}, runnerProfileJson: {
-    adapterDispatch: { adapterType: "paperclip_runner" },
+    adapterDispatch: { adapterType: "orchestrator_runner" },
     remoteWorkspace: preparedReference ?? { schema: "orchestrator.remote-workspace-run.v1", workspaceId, leaseId: lease.id,
       providerLeaseId: f.providerLeaseId, remoteCwd, epoch: 1, state: "prepared", snapshotId: null },
   } }).where(eq(heartbeatRuns.id, f.runId));
@@ -320,7 +321,7 @@ export async function interruptedRemotePreparation(interruption: "shutdown" | "l
   const f = await acceptedRemoteExport(sourceLayout);
   await db.delete(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, f.runId));
   await db.delete(nativeRunResults).where(eq(nativeRunResults.runId, f.runId));
-  const recovery = { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [f.lease.id] };
+  const recovery = { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [f.lease.id] };
   await db.update(heartbeatRuns).set({ runtimeMode: "legacy", nativeIssueId: null, completionContractId: null,
     status: interruption === "process_lost" ? "failed" : "interrupted", executionStage: "preparing",
     errorCode: interruption === "process_lost" ? "process_lost" : interruption === "lease" ? "lease_released_before_terminal" : "server_shutdown_interrupted",

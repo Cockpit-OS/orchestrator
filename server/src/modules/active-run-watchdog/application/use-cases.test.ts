@@ -56,7 +56,7 @@ describe("application", () => {
       const reader = makeReader({
         findOpenStaleRunEvaluation: async () => ({
           id: "eval-1",
-          identifier: "PAP-9",
+          identifier: "ORC-9",
           status: "todo",
           assigneeAgentId: "agent-2",
           companyId: "company-1",
@@ -79,7 +79,7 @@ describe("application", () => {
         suspicionThresholdMs: SUSPICION_THRESHOLD_MS,
         criticalThresholdMs: CRITICAL_THRESHOLD_MS,
         evaluationIssueId: "eval-1",
-        evaluationIssueIdentifier: "PAP-9",
+        evaluationIssueIdentifier: "ORC-9",
         evaluationIssueAssigneeAgentId: "agent-2",
       });
     });
@@ -122,7 +122,7 @@ describe("application", () => {
 
   const foldSourceIssue = {
     id: "issue-1",
-    identifier: "PAP-1",
+    identifier: "ORC-1",
     status: "done",
     originKind: "manual",
     isRecoveryOriginKind: false,
@@ -308,7 +308,7 @@ describe("application", () => {
         findRunForCompany: async () => makeRun(),
         findEvaluationIssueById: async () => ({
           id: "eval-1",
-          identifier: "PAP-2",
+          identifier: "ORC-2",
           status: "todo",
           assigneeAgentId: "agent-1",
           companyId: "company-1",
@@ -338,7 +338,7 @@ describe("application", () => {
         findRunForCompany: async () => makeRun(),
         findEvaluationIssueById: async () => ({
           id: "eval-1",
-          identifier: "PAP-2",
+          identifier: "ORC-2",
           status: "todo",
           assigneeAgentId: "agent-1",
           companyId: "company-1",
@@ -491,7 +491,7 @@ describe("application", () => {
         findRunningAgent: async () => ({ id: "agent-1", companyId: "company-1", adapterType: "codex_local" }),
         findSourceIssue: async () => ({
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           status: "done",
           originKind: "manual",
           isRecoveryOriginKind: false,

@@ -41,7 +41,7 @@ describe("native case tools through authenticated production routes", () => {
 
   async function saveCaseDocument(f: CaseFixture, key: string, body: string, baseRevisionId?: string) {
     const response = await fetch(`${server.apiUrl}/api/cases/${f.record.id}/documents/${key}`, {
-      method: "PUT", headers: { Authorization: `Bearer ${createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId)}`,
+      method: "PUT", headers: { Authorization: `Bearer ${createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId)}`,
         "Content-Type": "application/json" }, body: JSON.stringify({ title: `Case ${key}`, format: "markdown", body, baseRevisionId }),
     });
     expect(response.status).toBe(200);
@@ -472,18 +472,18 @@ describe("native case tools through authenticated production routes", () => {
     expect(saved).toMatchObject({ ok: true, status: 200, artifact: { artifactId: expect.any(String) } });
     const asset = (await f.snapshot()).assets.find(asset => asset.id === saved.artifact.artifactId)!;
     expect(asset.objectKey).toContain(`/cases/${f.record.id}/runner-api/`);
-    const headers = { Authorization: `Bearer ${createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId)}` };
+    const headers = { Authorization: `Bearer ${createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId)}` };
     const readable = await fetch(`${server.apiUrl}${saved.artifact.url}`, { headers });
     expect(readable.status).toBe(200); await readable.body?.cancel();
     const readerId = randomUUID(), readerRunId = randomUUID();
     await server.db.insert(agents).values({ id: readerId, companyId: f.companyId, name: "Another case reader", status: "active",
-      adapterType: "paperclip_runner", adapterConfig: { provider: "codex" }, runtimeConfig: { heartbeat: { enabled: false } } });
+      adapterType: "orchestrator_runner", adapterConfig: { provider: "codex" }, runtimeConfig: { heartbeat: { enabled: false } } });
     const [readerTask] = await server.db.insert(issues).values({ companyId: f.companyId, title: "Another task",
       status: "in_progress", assigneeAgentId: readerId }).returning();
     await server.db.insert(heartbeatRuns).values({ id: readerRunId, companyId: f.companyId, agentId: readerId,
       nativeIssueId: readerTask!.id, status: "running", runtimeMode: "native", contextSnapshot: { issueId: readerTask!.id } });
     await server.db.update(issues).set({ executionRunId: readerRunId }).where(eq(issues.id, readerTask!.id));
-    const readerHeaders = { Authorization: `Bearer ${createLocalAgentJwt(readerId, f.companyId, "paperclip_runner", readerRunId)}` };
+    const readerHeaders = { Authorization: `Bearer ${createLocalAgentJwt(readerId, f.companyId, "orchestrator_runner", readerRunId)}` };
     const sameCase = await fetch(`${server.apiUrl}/api/cases/${f.record.id}`, { headers: readerHeaders });
     expect(sameCase.status).toBe(200); await sameCase.body?.cancel();
     const otherRunCapture = await fetch(`${server.apiUrl}${saved.artifact.url}`, { headers: readerHeaders });

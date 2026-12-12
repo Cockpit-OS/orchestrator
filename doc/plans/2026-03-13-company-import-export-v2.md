@@ -13,7 +13,7 @@ This document defines the next-stage plan for Orchestrator company import/export
 
 The core shift is:
 
-- move from a Orchestrator-specific JSON-first portability package toward a markdown-first package format
+- move from an Orchestrator-specific JSON-first portability package toward a markdown-first package format
 - make GitHub repositories first-class package sources
 - treat the company package model as an extension of the existing Agent Skills ecosystem instead of inventing a separate skill format
 - support company, team, agent, and skill reuse without requiring a central registry
@@ -75,7 +75,7 @@ The new direction is:
   - what is referenced externally
   - what needs secrets or approvals
 - Export preserves attribution, licensing, and pinned upstream references.
-- Export produces a clean vendor-neutral package plus a Orchestrator sidecar.
+- Export produces a clean vendor-neutral package plus an Orchestrator sidecar.
 - `companies.sh` can later act as a discovery/index layer over repos implementing this format.
 
 ### 3.2 Non-Goals
@@ -135,7 +135,7 @@ Rules:
 - the company package model is an extension of Agent Skills
 - the base package is vendor-neutral and intended for any agent-company runtime
 - Orchestrator-specific fidelity lives in `.orchestrator.yaml`
-- Orchestrator may resolve and install `SKILL.md` packages, but it must not require a Orchestrator-only skill format
+- Orchestrator may resolve and install `SKILL.md` packages, but it must not require an Orchestrator-only skill format
 - `skills.sh` compatibility is a V1 requirement, not a future nice-to-have
 
 ### 5.3 Agent-To-Skill Association
@@ -391,7 +391,7 @@ Projects and issues should not be exported by default.
 They should be opt-in through selectors such as:
 
 - `--projects project-shortname-1,project-shortname-2`
-- `--issues PAP-1,PAP-3`
+- `--issues ORC-1,ORC-3`
 - `--project-issues project-shortname-1,project-shortname-2`
 
 This supports “clean public company package” workflows where a maintainer exports a follower-facing company package without bundling active work items every time.

@@ -32,7 +32,7 @@ export async function authorizeExternalBotBinding(db: Db, principal: McpPrincipa
   const access = grant ? await boardAuthService(db).resolveBoardAccess(grant.userId) : null;
   const membership = access?.memberships.find(m => m.companyId === binding.companyId && m.status === "active");
   if (!access?.user || !membership || membership.membershipRole === "viewer" || !grant || grant.agentId !== binding.agentId || !agent
-      || agent.adapterType !== "paperclip_runner" || agent.adapterConfig.provider !== binding.providerKind
+      || agent.adapterType !== "orchestrator_runner" || agent.adapterConfig.provider !== binding.providerKind
       || ["terminated", "pending_approval"].includes(agent.status)
       || (!options.allowPaused && (requireReady ? agent.status === "paused" : !canConfigureAgentConnection(agent)))) {
     throw new McpOAuthError("access_denied", "Agent connection authority is unavailable.", 409);

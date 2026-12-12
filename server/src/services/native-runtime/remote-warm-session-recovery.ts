@@ -76,7 +76,7 @@ export function isSettledRemoteWarmControlState(control: Record<string, unknown>
         (payload.workingNow !== false || record(payload.goal).status === "active"));
     return !live && matchesSession(event) &&
       Object.entries(identity).every(([key, value]) => envelope[key] === value) &&
-      (notification.schema === "paperclip.prp.event.v1" || notification.schema === "paperclip.prp.event.v2") &&
+      ((notification.schema === "orchestrator.prp.event.v1") || (notification.schema === "orchestrator.prp.event.v2")) &&
       notification.eventType === eventType &&
       notification.sourceInstanceId === identity.runnerInstanceId && notification.sourceKind === "runner" &&
       notification.runId === identity.runId && notification.normalizedSessionId === identity.normalizedSessionId;

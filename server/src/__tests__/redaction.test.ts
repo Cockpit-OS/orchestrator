@@ -42,14 +42,14 @@ const receiptSchemaValue = (notice: Record<string, any>) => notice.details.find(
 
 describe("redaction", () => {
   it.each([1, 2, 3] as const)("preserves structured panel activation and redacts adjacent secrets in PRP v%s", version => {
-    const event = { schema: `paperclip.prp.event.v${version}`, schemaVersion: version,
+    const event = { schema: `orchestrator.prp.event.v${version}`, schemaVersion: version,
       eventType: "runtime.activity.recorded", payload: { namespace: "example.runtime", activityKey: "desktop.used" } };
     expect(redactEventPayload({ prpEvent: event })).toEqual({ prpEvent: event });
     expect(redactEventPayload({ prpEvent: { ...event, payload: { ...event.payload, apiKey: "secret-sentinel" } } }))
       .toEqual({ prpEvent: { ...event, payload: { ...event.payload, apiKey: REDACTED_EVENT_VALUE } } });
   });
   it.each([1, 2, 3] as const)("preserves credential update metadata and masks adjacent secrets in PRP v%s", version => {
-    const event = { schema: `paperclip.prp.event.v${version}`, schemaVersion: version,
+    const event = { schema: `orchestrator.prp.event.v${version}`, schemaVersion: version,
       eventType: "auth.credentials.updated", payload: { schema: "orchestrator.auth.credentials.updated.v1",
         provider: "codex", bindingId: "harness-auth", revision: 1, detection: "credential_store" } };
     expect(redactEventPayload({ prpEvent: event })).toEqual({ prpEvent: event });
@@ -68,7 +68,7 @@ describe("redaction", () => {
     expect(events).toHaveLength(1);
     expect(events[0]!.payload.category).toBe("orchestrator_semantic_tool_receipt_v2");
     expect(events[0]!.payload.details).toHaveLength(8);
-    const input = { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1,
+    const input = { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1,
       eventType: "provider.notice.recorded", payload: events[0]!.payload } };
     expect(redactEventPayload(input)).toEqual(input);
     expect(redactEventPayload(redactEventPayload(input))).toEqual(input);
@@ -166,7 +166,7 @@ describe("redaction", () => {
     )) as { properties: { eventType: { enum: string[] } } };
     for (const eventType of schema.properties.eventType.enum) {
       const event = {
-        schema: "paperclip.prp.event.v2",
+        schema: "orchestrator.prp.event.v2",
         schemaVersion: 2,
         eventType,
         payload: { safe: true },
@@ -179,7 +179,7 @@ describe("redaction", () => {
   it("preserves diagnostic PRP discriminators while redacting their credential payloads", () => {
     const unknown = redactEventPayload({
       prpEvent: {
-        schema: "paperclip.prp.event.v2",
+        schema: "orchestrator.prp.event.v2",
         schemaVersion: 2,
         eventType: "session.not-a-real.event",
       },
@@ -190,7 +190,7 @@ describe("redaction", () => {
 
     const mismatched = redactEventPayload({
       prpEvent: {
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         schemaVersion: 2,
         eventType: "session.capabilities.updated",
       },
@@ -201,7 +201,7 @@ describe("redaction", () => {
 
     const secretPayload = redactEventPayload({
       prpEvent: {
-        schema: "paperclip.prp.event.v2",
+        schema: "orchestrator.prp.event.v2",
         schemaVersion: 2,
         eventType: "session.capabilities.updated",
         payload: { authorization: "Bearer secret-value" },
@@ -289,7 +289,7 @@ describe("redaction", () => {
         schema: "orchestrator.question_set.v1",
         nested: {
           schema: "orchestrator.question_response.v1",
-          runtimeSchema: "paperclip.runtime_request.v2",
+          runtimeSchema: "orchestrator.runtime_request.v2",
           arbitraryProviderValue: "orchestrator.question_set.v1",
         },
       }),
@@ -297,7 +297,7 @@ describe("redaction", () => {
       schema: "orchestrator.question_set.v1",
       nested: {
         schema: "orchestrator.question_response.v1",
-        runtimeSchema: "paperclip.runtime_request.v2",
+        runtimeSchema: "orchestrator.runtime_request.v2",
         arbitraryProviderValue: "orchestrator.question_set.v1",
       },
     });
@@ -332,7 +332,7 @@ describe("redaction", () => {
   it("preserves only known PRP v1 event discriminators inside validated envelopes", () => {
     const payload = {
       prpEvent: {
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         schemaVersion: 1,
         eventType: "tool.execution.started",
         payload: {
@@ -349,7 +349,7 @@ describe("redaction", () => {
 
     expect(sanitized).toEqual({
       prpEvent: {
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         schemaVersion: 1,
         eventType: "tool.execution.started",
         payload: {
@@ -367,7 +367,7 @@ describe("redaction", () => {
   it("preserves unknown dotted event values instead of treating them as JWTs", () => {
     expect(
       redactEventPayload({
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         schemaVersion: 1,
         eventType: "attacker.supplied.token",
       })?.eventType,

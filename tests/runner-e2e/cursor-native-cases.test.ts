@@ -7,7 +7,7 @@ import { cursorNativeCaseDesigns, cursorNativePrompt, hasDeliveredCursorNativeRe
 
 const proof = (adapter = "acpx-runtime") => {
   const wrap = (eventType: string, sourceSeq: number, payload: unknown) => ({ runId: "run", protocolSchemaVersion: 1, payload: { prpEvent: {
-    schema: "paperclip.prp.event.v1", schemaVersion: 1, runId: "run", turnId: "turn", eventType, sourceSeq, payload,
+    schema: "orchestrator.prp.event.v1", schemaVersion: 1, runId: "run", turnId: "turn", eventType, sourceSeq, payload,
   } } });
   return [wrap("runtime_request.created", 1, { request: { requestId: "request", turnId: "turn", type: "input", status: "pending", origin: { adapter, provider: "cursor", method: "cursor/ask_question" } } }),
     wrap("runtime_request.resolved", 2, { requestId: "request", turnId: "turn", action: "submit" })];

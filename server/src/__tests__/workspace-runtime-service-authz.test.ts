@@ -58,7 +58,7 @@ describeEmbeddedPostgres("workspace runtime service authz helper", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: `PAP-${companyId.slice(0, 8)}`,
+      issuePrefix: `ORC-${companyId.slice(0, 8)}`,
       requireBoardApprovalForNewAgents: false,
     });
     return companyId;

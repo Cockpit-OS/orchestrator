@@ -9,7 +9,7 @@ Archived wireframes: [v6 SVG snapshot](https://github.com/Cockpit-OS/orchestrato
 
 A setup screen may show only something the operator must do during that step:
 
-- click a Orchestrator or provider action;
+- click an Orchestrator or provider action;
 - choose something in the provider's UI;
 - copy, paste, or upload a required value;
 - run a required command;
@@ -17,7 +17,7 @@ A setup screen may show only something the operator must do during that step:
 
 Do not show the selected agent again after selection. Do not show automatic credential storage, delivery selection, capability lists, successful checks, resource inventories, or explanatory status rows. Those belong in implementation, Activity diagnostics, or contextual repair states. Show errors and missing prerequisites only when they occur.
 
-The persistent step rail is sufficient context. **Save & exit** preserves the draft. Completing the real provider test activates the connection and treats the explicitly tested destination as its first enabled resource. Any channel, chat, topic, or repository discovered later starts disabled until a Orchestrator administrator enables it in Settings.
+The persistent step rail is sufficient context. **Save & exit** preserves the draft. Completing the real provider test activates the connection and treats the explicitly tested destination as its first enabled resource. Any channel, chat, topic, or repository discovered later starts disabled until an Orchestrator administrator enables it in Settings.
 
 ## Slack
 

@@ -98,7 +98,7 @@ describe("Board upload receipt to native wake staging", () => {
         id,
         companyId,
         name: id,
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         adapterConfig: { provider: "codex" },
         runtimeConfig: {},
         status: "active",
@@ -218,7 +218,7 @@ describe("Board upload receipt to native wake staging", () => {
         nativeIssueId: issueId,
         invocationSource: "assignment",
         triggerDetail: "system",
-        contextSnapshot: { ...contextSnapshot, paperclipWake: orchestratorWake },
+        contextSnapshot: { ...contextSnapshot, orchestratorWake: orchestratorWake },
       });
       await db
         .update(issues)

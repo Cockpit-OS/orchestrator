@@ -37,7 +37,7 @@ use crate::provider_events::{
 };
 
 pub const MANAGED_PROVIDER_STATE_FILE: &str = "managed-provider-state.json";
-const MANAGED_PROVIDER_STATE_SCHEMA: &str = "paperclip.runner.managed-provider-state.v1";
+const MANAGED_PROVIDER_STATE_SCHEMA: &str = "orchestrator.runner.managed-provider-state.v1";
 const MAX_PROVIDER_STATE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_PENDING_EVENTS: usize = 8_320;
 const MAX_EVENTS_PER_POLL: usize = 128;
@@ -575,7 +575,7 @@ impl ManagedDurableState {
                         && self.claude_managed_skill_cleanup.is_some())
             }
         };
-        if self.schema != MANAGED_PROVIDER_STATE_SCHEMA
+        if (self.schema != MANAGED_PROVIDER_STATE_SCHEMA)
             || self.run_id != config.run_id
             || self.normalized_session_id != config.normalized_session_id
             || !matches!(
@@ -1023,7 +1023,7 @@ impl ManagedProviderCommandExecutor {
                 ));
             }
             let next_run_id =
-                if let Some(identity) = payload.pointer("/paperclipNextAuthority/identity") {
+                if let Some(identity) = payload.pointer("/orchestratorNextAuthority/identity") {
                     if identity.get("normalizedSessionId").and_then(Value::as_str)
                         != Some(self.config.normalized_session_id.as_str())
                     {
@@ -1715,7 +1715,7 @@ impl ManagedProviderCommandExecutor {
                     priority: EventPriority::P0,
                     payload: json!({
                         "request": {
-                            "schema": "paperclip.runtime_request.v2",
+                            "schema": "orchestrator.runtime_request.v2",
                             "requestKind": request_kind,
                             "requestId": request_id,
                             "turnId": self.config.turn_id,
@@ -1893,7 +1893,7 @@ fn authorized_tool_set(payload: &Value) -> Result<AuthorizedToolSet, DurableRunn
                     "run.prepare authorizedTools is invalid: {error}"
                 ))
             })?;
-        if tool_set.schema != TOOL_SET_SCHEMA
+        if (tool_set.schema != TOOL_SET_SCHEMA)
             || tool_set.schema_version != 1
             || tool_set.operations.len() > MAX_PENDING_CALLS
             || authorized_tool_catalog_digest(&tool_set.operations)
@@ -1929,7 +1929,7 @@ fn semantic_input_event(
         priority: EventPriority::P0,
         payload: json!({
             "semantic_tool": {
-                "schema": "paperclip.prp.semantic_tool.v1",
+                "schema": "orchestrator.prp.semantic_tool.v1",
                 "schemaVersion": 1,
                 "phase": "input",
                 "operationId": operation_id,
@@ -2023,7 +2023,7 @@ fn terminal_events(state: &ManagedDurableState, event_type: &str) -> Vec<Normali
             event_type: "run.terminal".to_owned(),
             priority: EventPriority::P0,
             payload: json!({
-                "schema": "paperclip.prp.terminal.v1",
+                "schema": "orchestrator.prp.terminal.v1",
                 "provider": provider,
                 "turnTerminalState": turn_terminal_state,
                 "runTerminalState": if succeeded { "succeeded" } else if cancelled { "cancelled" } else { "failed" },
@@ -2622,7 +2622,7 @@ mod tests {
 
     fn test_command(sequence: u64, command_type: &str, payload: Value) -> Command {
         Command {
-            schema: "paperclip.prp.command.v1".to_owned(),
+            schema: "orchestrator.prp.command.v1".to_owned(),
             command_id: format!("command-{sequence}"),
             controller_seq: sequence,
             command_type: command_type.to_owned(),
@@ -2809,7 +2809,7 @@ mod tests {
         invalid["provider"]["instructions"] = json!("different instructions");
         assert!(executor.attach(&invalid).is_err());
         let mut invalid_identity = payload.clone();
-        invalid_identity["paperclipNextAuthority"] = json!({"identity": {
+        invalid_identity["orchestratorNextAuthority"] = json!({"identity": {
             "normalizedSessionId": "another-session", "runId": "next-run"
         }});
         assert!(executor.attach(&invalid_identity).is_err());
@@ -2827,7 +2827,7 @@ mod tests {
         };
         executor.project_event(usage(21, "25")).unwrap();
         executor.state.as_mut().unwrap().pending_events.clear();
-        payload["paperclipNextAuthority"] = json!({"identity": {
+        payload["orchestratorNextAuthority"] = json!({"identity": {
             "normalizedSessionId": config.normalized_session_id, "runId": "next-run"
         }});
         executor.attach(&payload).unwrap();
@@ -2895,7 +2895,7 @@ mod tests {
             })
             .unwrap();
         executor.state.as_mut().unwrap().pending_events.clear();
-        payload["paperclipNextAuthority"]["identity"]["runId"] = json!("third-run");
+        payload["orchestratorNextAuthority"]["identity"]["runId"] = json!("third-run");
         executor.attach(&payload).unwrap();
         assert!(executor
             .state

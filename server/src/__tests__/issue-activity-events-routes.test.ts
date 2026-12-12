@@ -179,7 +179,7 @@ function makeIssue() {
     assigneeAgentId: "22222222-2222-4222-8222-222222222222",
     assigneeUserId: null,
     createdByUserId: "local-board",
-    identifier: "PAP-580",
+    identifier: "ORC-580",
     title: "Activity event issue",
     description: null as string | null,
     priority: "medium",
@@ -284,7 +284,7 @@ describe("issue activity event routes", () => {
     const relationSummaries = () => ({
       blockedBy: blockedByIssueIds.map((id) => ({
         id,
-        identifier: "PAP-10",
+        identifier: "ORC-10",
         title: "Blocker",
         status: "todo",
         priority: "medium",
@@ -402,7 +402,7 @@ describe("issue activity event routes", () => {
         "executionPolicy": null,
         "executionState": null,
         "id": "11111111-1111-4111-8111-111111111111",
-        "identifier": "PAP-580",
+        "identifier": "ORC-580",
         "priority": "high",
         "status": "todo",
         "title": "Activity event issue",
@@ -418,7 +418,7 @@ describe("issue activity event routes", () => {
       blockedBy: [
         {
           id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-          identifier: "PAP-10",
+          identifier: "ORC-10",
           title: "Old blocker",
           status: "todo",
           priority: "medium",
@@ -432,7 +432,7 @@ describe("issue activity event routes", () => {
       blockedBy: [
         {
           id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-          identifier: "PAP-11",
+          identifier: "ORC-11",
           title: "New blocker",
           status: "todo",
           priority: "medium",
@@ -469,14 +469,14 @@ describe("issue activity event routes", () => {
             addedBlockedByIssues: [
               {
                 id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-                identifier: "PAP-11",
+                identifier: "ORC-11",
                 title: "New blocker",
               },
             ],
             removedBlockedByIssues: [
               {
                 id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-                identifier: "PAP-10",
+                identifier: "ORC-10",
                 title: "Old blocker",
               },
             ],
@@ -605,7 +605,7 @@ describe("issue activity event routes", () => {
           action: "issue.successful_run_handoff_resolved",
           entityId: issue.id,
           details: expect.objectContaining({
-            identifier: "PAP-580",
+            identifier: "ORC-580",
             sourceRunId: "run-1",
             correctiveRunId: "run-2",
             resolvedByStatus: "done",

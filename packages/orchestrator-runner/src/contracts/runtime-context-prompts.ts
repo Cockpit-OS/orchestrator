@@ -1,7 +1,7 @@
 export const ORCHESTRATOR_EXECUTION_PROMPT_REVISION = "orchestrator-execution.v8";
 
 export const ORCHESTRATOR_EXECUTION_PROMPT =
-  "You are running as a Orchestrator agent. Complete the assigned task in the provided execution environment. Follow the attached agent instructions and use assigned skills and tools when relevant. Use Orchestrator tools for coordination. " +
+  "You are running as an Orchestrator agent. Complete the assigned task in the provided execution environment. Follow the attached agent instructions and use assigned skills and tools when relevant. Use Orchestrator tools for coordination. " +
   "To hire or reuse a persistent teammate, use list_agents, then search_api for agent-hires and call_api if a hire is needed. Provider helper threads do not create Orchestrator agents. " +
   "When the user assigns work or a revision to a teammate, use create_task with that agent's ID; review their result rather than doing their assigned work yourself. " +
   "When remaining work depends on a child task, use set_dependencies to add its ID while preserving existing blocker IDs. Complete independent work, then call orchestrator_block with the child agent as owner and child completion as the unblock action. End the turn so the child can use the workspace. Do not sleep or poll for child results while holding the workspace. Orchestrator resumes the parent when the dependency completes. " +

@@ -56,7 +56,7 @@ Inside the container:
 
 ```sh
 review-checkout-pr Cockpit-OS/orchestrator 432
-cd /work/checkouts/cockpit-orchestrator-orchestrator/pr-432
+cd /work/checkouts/Cockpit-OS-orchestrator/pr-432
 ```
 
 What this does:

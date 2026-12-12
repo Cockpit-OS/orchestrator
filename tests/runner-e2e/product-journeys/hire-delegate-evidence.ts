@@ -106,7 +106,7 @@ export function assertHireBinding(scope: HireScope, agents: Row[], hiredId?: str
   if (agents.length !== 1 || hires.length !== 1) throw new JourneyError("failed", "exactly_one_native_hire_required");
   const hired = hires[0]!;
   if (hired.id === scope.leadId || hiredId && hired.id !== hiredId || hired.companyId !== scope.companyId
-    || hired.reportsTo !== scope.leadId || hired.adapterType !== "paperclip_runner" || hired.adapterConfig?.model !== scope.model
+    || hired.reportsTo !== scope.leadId || hired.adapterType !== "orchestrator_runner" || hired.adapterConfig?.model !== scope.model
     || !scope.connectionBinding || (!isDeepStrictEqual(hired.runtimeConfig?.aiConnection, scope.connectionBinding)
       && !approvedFallback(scope, hired.runtimeConfig?.aiConnection))) {
     throw new JourneyError("failed", "hire_native_binding_mismatch");

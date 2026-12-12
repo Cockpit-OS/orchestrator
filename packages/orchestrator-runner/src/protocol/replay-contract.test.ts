@@ -68,6 +68,27 @@ describe("PRP v1 JSON Schema contract", () => {
     });
   }
 
+  it("checks PRP schemas without rewriting the signed payload", async () => {
+    const fixture = await readFixture("semantic-tool-artifact-happy-path.json");
+    fixture.schema = "orchestrator.prp.fixture.v1";
+    const identity = fixture.identity as Record<string, unknown>;
+    identity.schema = "orchestrator.prp.identity.v1";
+    const events = fixture.events as Array<{ schema: string; payload: Record<string, unknown> }>;
+    events[0]!.schema = "orchestrator.prp.event.v1";
+    const tool = events[0]!.payload.semantic_tool as Record<string, unknown>;
+    tool.schema = "orchestrator.prp.semantic_tool.v1";
+    events.at(-1)!.payload.schema = "orchestrator.prp.terminal.v1";
+    const result = parsePrpFixtureText(JSON.stringify(fixture));
+    expect(result.ok && result.fixture).toEqual(fixture);
+    events[0]!.schema = "unrecognized.prp.event.v1";
+    expect(parsePrpFixtureText(JSON.stringify(fixture)).ok).toBe(false);
+    events[0]!.schema = "orchestrator.prp.event.v2";
+    expect(parsePrpFixtureText(JSON.stringify(fixture)).ok).toBe(false);
+    events[0]!.schema = "orchestrator.prp.event.v1";
+    tool.schema = "orchestrator.prp.semantic_tool.v9";
+    expect(parsePrpFixtureText(JSON.stringify(fixture)).ok).toBe(false);
+  });
+
   it("preserves unknown optional fields for forward compatibility", async () => {
     const result = parsePrpFixtureText(
       await readFile(new URL("unknown-optional-fields.json", fixtureDirectory), "utf8"),

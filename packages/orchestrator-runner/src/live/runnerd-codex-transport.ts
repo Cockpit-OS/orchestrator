@@ -217,7 +217,7 @@ function assertSuspendedRunnerState(
   expected: DurableRecoveryIdentity,
 ): void {
   if (
-    state.schema !== "paperclip.runner.durable.state.v1" ||
+    (state.schema !== "orchestrator.runner.durable.state.v1") ||
     !recoveryIdentityMatches(state, expected) ||
     state.lifecycle !== "suspended"
   ) {
@@ -1282,7 +1282,7 @@ export function liveAcpxRuntimeRequests(snapshot: Record<string, unknown>, threa
     const request = record(value), origin = record(request.origin);
     const id = request.requestId, method = origin.method;
     if (typeof id !== "string" || !id || id.length > 160 || ids.has(id)
-      || request.schema !== "paperclip.runtime_request.v2" || request.status !== "pending"
+      || (request.schema !== "orchestrator.runtime_request.v2") || request.status !== "pending"
       || request.turnId !== durableTurnId || typeof method !== "string") {
       throw new Error("ACPX pending request snapshot request is invalid");
     }
@@ -2637,8 +2637,8 @@ function assertMaintenanceBinding(
   if (
     !recoveryIdentityMatches(record(state.control.identity), identity) ||
     !recoveryIdentityMatches(state.runner, identity) ||
-    state.runner.schema !== "paperclip.runner.durable.state.v1" ||
-    state.provider.schema !== "paperclip.runner.codex-provider-state.v1" ||
+    (state.runner.schema !== "orchestrator.runner.durable.state.v1") ||
+    (state.provider.schema !== "orchestrator.runner.codex-provider-state.v1") ||
     record(state.provider.config).provider !== "codex" ||
     state.provider.threadId !== providerSessionId ||
     !Array.isArray(state.runner.outbox) ||
@@ -3518,7 +3518,7 @@ function acpxRunnerLaunchProfile(
     return {
       ...(candidateAdmission ? { candidateAdmission } : {}),
       authorityDigest: commandDigest({
-        schema: "paperclip.runner.local-acpx-authority.v1",
+        schema: "orchestrator.runner.local-acpx-authority.v1",
         commandSha256,
         sidecarScriptSha256,
       }),
@@ -3617,7 +3617,7 @@ function authorizedToolSet(
           : 0,
     );
   return {
-    schema: "paperclip.runner.authorized-tools.v1",
+    schema: "orchestrator.runner.authorized-tools.v1",
     schemaVersion: 1,
     catalogDigest: commandDigest(operations),
     operations,
@@ -4892,7 +4892,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       }
       const payload = {
         ...runAttachTemplate,
-        paperclipNextAuthority: { identity: desired, connection,
+        orchestratorNextAuthority: { identity: desired, connection,
           ...(this.options.acpxCandidateAdmission?.agent === "kimi"
             ? { candidateAdmission: bindAcpxCandidateAdmission(this.options.acpxCandidateAdmission, desired) } : {}),
         },
@@ -5480,7 +5480,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
             "ready", "suspended", "closed", "recoverable_failure",
           ].includes(String(state.lifecycle)) ? String(state.lifecycle) : null,
           runnerIdentityMatches: state === null ? null
-            : state.schema === "paperclip.runner.durable.state.v1"
+            : (state.schema === "orchestrator.runner.durable.state.v1")
               && recoveryIdentityMatches(state, this.#core.store.state.identity),
         };
         this.#diagnostic(
@@ -5632,7 +5632,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       conversationMode: prior.conversationMode,
       config: { include_collaboration_mode_instructions: prior.includeCollaborationModeInstructions !== false },
     }, runtimeContext, instructions);
-    if (requirements.schema !== "orchestrator.runner.launch-requirements.v1"
+    if ((requirements.schema !== "orchestrator.runner.launch-requirements.v1")
       || commandDigest(requirements.identity) !== commandDigest(identity)) {
       throw new Error("runner_launch_recovery_requirements_unavailable");
     }
@@ -5692,7 +5692,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       this.#authorizedTools = authorizedToolSetForProvider(provider, dynamicTools);
       const requirements = runnerProviderLaunchRequirements(this.options, identity, params,
         this.options.runtimeContext ?? null,
-        String(params.developerInstructions ?? params.baseInstructions ?? "You are a Orchestrator agent."));
+        String(params.developerInstructions ?? params.baseInstructions ?? "You are an Orchestrator agent."));
       const prepared = await this.options.prepareLaunch(requirements);
       validatePreparedRunnerLaunch(requirements, prepared);
       this.#recordPreparedWorkingDirectory(prepared);
@@ -5847,7 +5847,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
     const acpxAgent =
       provider === "acpx" ? (this.options.acpxAgent ?? "codex") : null;
     const unboundBaseInstructions = String(
-      params.developerInstructions ?? params.baseInstructions ?? "You are a Orchestrator agent.",
+      params.developerInstructions ?? params.baseInstructions ?? "You are an Orchestrator agent.",
     );
     const baseInstructions =
       sourceRuntimeContext && runtimeContext
@@ -6185,7 +6185,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
     const hasRunnerWarmBoundary =
       candidateRunnerState?.warmTransition !== undefined ||
       candidateRunnerState?.schema ===
-        "paperclip.runner.durable.state.warm-transition.v1";
+        "orchestrator.runner.durable.state.warm-transition.v1";
     let controlPlaneState: Record<string, unknown> | null;
     // Set when the active control plane was a restored copy of authority that
     // an earlier attempt already rotated away from (see takeCommittedRotation).
@@ -6228,7 +6228,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
     const hasControlPlaneWarmBoundary =
       controlPlaneState?.warmTransition !== undefined ||
       controlPlaneState?.schema ===
-        "paperclip.runner.durable.control-plane-state.warm-transition.v1";
+        "orchestrator.runner.durable.control-plane-state.warm-transition.v1";
     const hasPendingWarmAttachment =
       Array.isArray(controlPlaneState?.commands) &&
       controlPlaneState.commands.some((entry) => {
@@ -6236,7 +6236,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
         return (
           command.type === "run.attach" &&
           command.status === "pending" &&
-          record(command.payload).paperclipNextAuthority !== undefined
+          (record(command.payload).orchestratorNextAuthority !== undefined)
         );
       });
     if (
@@ -6268,7 +6268,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       hasRunnerWarmBoundary ||
       candidateRunnerState?.warmTransition !== undefined ||
       candidateRunnerState?.schema ===
-        "paperclip.runner.durable.state.warm-transition.v1";
+        "orchestrator.runner.durable.state.warm-transition.v1";
     if (hasWarmBoundary) {
       // This lane must precede ordinary archive/identity-rebinding recovery.
       // No malformed or unsupported transition is reinterpreted as legacy.
@@ -6575,7 +6575,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
       if ((exactAuthority || warmRecovery !== null) && !saved) {
         throw new Error("runner_launch_recovery_requirements_unavailable");
       }
-      const { paperclipNextAuthority: _authority, ...savedAttachment } =
+      const { orchestratorNextAuthority: _authority, ...savedAttachment } =
         warmRecovery ? core.getCommand(warmRecovery.commandId)!.payload : {};
       const template = warmRecovery ? structuredClone(savedAttachment)
         : rotatedRunAttachPayload(controlPlaneState!, desiredIdentity, this.#authorizedTools,
@@ -6748,7 +6748,7 @@ class DurablePrpCodexTransport implements CodexAppServerTransport {
     const recoveringAttachment = warmRecovery || queuedSourceAttachment;
     const queuedCommand = queuedSourceAttachment ? core.getCommand(queuedSourceAttachment.commandId!) : undefined;
     const expectedRecoveryConnection = (warmRecovery?.proof.receipt.connection
-      ?? record(queuedCommand?.payload.paperclipNextAuthority).connection) as RunnerProcessConnection | undefined;
+      ?? record(queuedCommand?.payload.orchestratorNextAuthority).connection) as RunnerProcessConnection | undefined;
     const recoverySource = warmRecovery?.proof.receipt.oldIdentity ?? queuedSourceAttachment?.sourceIdentity;
     const recoveryTarget = warmRecovery?.proof.receipt.newIdentity ?? queuedSourceAttachment?.targetIdentity;
     if (recoveringAttachment && this.options.controlPlaneRegistration) {

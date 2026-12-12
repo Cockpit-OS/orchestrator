@@ -1,6 +1,6 @@
 # Orchestrator Adapters for Hermes Agent
 
-A [Orchestrator](https://github.com/Cockpit-OS/orchestrator) adapter package that lets you run [Hermes Agent](https://github.com/NousResearch/hermes-agent) as a managed employee in a Orchestrator company.
+A [Orchestrator](https://github.com/Cockpit-OS/orchestrator) adapter package that lets you run [Hermes Agent](https://github.com/NousResearch/hermes-agent) as a managed employee in an Orchestrator company.
 
 Hermes Agent is a full-featured AI agent by [Nous Research](https://nousresearch.com) with 30+ native tools, persistent memory, session persistence, 80+ skills, MCP support, and multi-provider model access.
 
@@ -193,8 +193,8 @@ commands:
 ```bash
 node ./orchestrator-task.mjs list-assigned
 node ./orchestrator-task.mjs create-task --parent-id "<approved-parent-issue-id>" --title "Investigate checkout failures" --description "Capture failing request and root cause."
-node ./orchestrator-task.mjs comment --issue PAP-123 --body "Found the failing request path."
-node ./orchestrator-task.mjs update-status --issue PAP-123 --status in_review --comment "Ready for review."
+node ./orchestrator-task.mjs comment --issue ORC-123 --body "Found the failing request path."
+node ./orchestrator-task.mjs update-status --issue ORC-123 --status in_review --comment "Ready for review."
 ```
 
 The helper reads credentials from environment variables and prints only JSON
@@ -377,4 +377,4 @@ MIT — see [LICENSE](LICENSE)
 - [Hermes Agent](https://github.com/NousResearch/hermes-agent) — The AI agent this adapter runs
 - [Orchestrator](https://github.com/Cockpit-OS/orchestrator) — The orchestration platform
 - [Nous Research](https://nousresearch.com) — The team behind Hermes
-- [Orchestrator Docs](https://docs.paperclip.ing) — Orchestrator documentation
+- [Orchestrator Docs](../../../doc/DEVELOPING.md) — Orchestrator documentation

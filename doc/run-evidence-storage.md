@@ -139,7 +139,7 @@ Native PRP events have a surviving source: the control port already commits
 validated, redacted events before acknowledging them. The S3 head checkpoints
 the highest exported database event cursor with the batch's bytes. A replacement
 replays later native source rows in bounded 16-row pages, checks their identity
-and canonical hash, and exports the same `paperclip.prp.event` representation
+and canonical hash, and exports the same `orchestrator.prp.event` representation
 through normal log redaction/compaction. Late callbacks and duplicate delivery
 cannot append the same source record again. This is a canonical native export;
 generic stdout, stderr, and raw provider traces are not reconstructed from event

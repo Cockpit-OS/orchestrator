@@ -51,7 +51,7 @@ describe("committed native recovery notice lifecycle", () => {
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("native-recovery-notice-");
     db = createDb(external ?? temporary!.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Result commits", issuePrefix: `RC${randomUUID().slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Result worker", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Result worker", adapterType: "orchestrator_runner" });
   }, 30_000);
   beforeEach(() => {
     admitted = true; errors.length = 0; vi.mocked(emitAgentTaskRun).mockClear();

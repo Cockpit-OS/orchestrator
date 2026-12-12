@@ -90,7 +90,7 @@ suite("retained orphan sandbox on the shared ownership path", () => {
       acquiredAt: new Date(now.getTime() - 60_000), releasedAt: now, expiresAt: extra.expiresAt ?? null,
       metadata: {
         [ORPHANED_SANDBOX_RECOVERY_KEY]: { recoveredOrphanedRunLease: true, ownerProof: "pid_dead", runId },
-        remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId, runId, leaseId: id,
+        remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId, runId, leaseId: id,
           provider: "fake", providerLeaseId, state: "stopped", confirmedAt: now.toISOString() },
         sandboxStopAndRetainReceipt: { schema: "orchestrator.sandbox-stop-and-retain-receipt.v1", requestId: randomUUID(),
           companyId, runId, leaseId: id, provider: "fake", providerLeaseId, builtinProvider: "fake",
@@ -316,7 +316,7 @@ suite("retained orphan sandbox on the shared ownership path", () => {
       leasePolicy: "reuse_by_environment", provider: "fake", providerLeaseId, acquiredAt: now, releasedAt: now,
       createdAt: now, updatedAt: now,
       metadata: { agentId, reuseLease: true, ...(input.receipt === false ? {} : { remoteExecutionTermination: {
-        schema: "paperclip.remote-termination.v1", companyId, runId, leaseId: id, provider: "fake", providerLeaseId,
+        schema: "orchestrator.remote-termination.v1", companyId, runId, leaseId: id, provider: "fake", providerLeaseId,
         state: "stopped", confirmedAt: now.toISOString() } }) } });
     return id;
   }
@@ -399,7 +399,7 @@ suite("retained orphan sandbox on the shared ownership path", () => {
       await db.insert(environmentLeases).values({ id, companyId, environmentId, issueId, heartbeatRunId: runId,
         executionWorkspaceId: current, status: "failed", cleanupStatus: "success", leasePolicy: "reuse_by_environment",
         provider: "fake", providerLeaseId, acquiredAt: createdAt, releasedAt: createdAt, createdAt, updatedAt: createdAt,
-        metadata: { agentId, remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId, runId,
+        metadata: { agentId, remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId, runId,
           leaseId: id, provider: "fake", providerLeaseId, state: "stopped", confirmedAt: createdAt.toISOString() } } });
     }
     const listed = await db.select({ id: environmentLeases.id }).from(environmentLeases)

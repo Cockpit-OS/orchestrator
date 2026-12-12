@@ -1,6 +1,6 @@
 # Plugin Authoring Smoke Example
 
-A Orchestrator plugin
+An Orchestrator plugin
 
 ## Development
 

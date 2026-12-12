@@ -1,6 +1,6 @@
 {
   "declaration": {
-    "schema": "paperclip.kimi-profile-identity.v1",
+    "schema": "orchestrator.kimi-profile-identity.v1",
     "agent": "kimi",
     "agentProfileVersion": 11,
     "agentServerPackage": "@moonshot-ai/kimi-code",

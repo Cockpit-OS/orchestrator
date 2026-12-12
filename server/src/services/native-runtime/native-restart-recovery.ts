@@ -948,7 +948,7 @@ export async function claimNativeRestartRecoveries(input: {
       and(
         eq(heartbeatRuns.runtimeMode, "native"),
         legacyWorkspaceRecoveryNotMigrated(),
-        eq(agents.adapterType, "paperclip_runner"),
+        eq(agents.adapterType, "orchestrator_runner"),
         or(inArray(heartbeatRuns.status, ["running", "failed"]), and(
           eq(heartbeatRuns.status, "interrupted"), eq(nativeRunFinalizations.phase, "observed"),
           sql`${heartbeatRuns.resultJson}->'nativeCancellation'->>'dispatchState' = 'pending'`,

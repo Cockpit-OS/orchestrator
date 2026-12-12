@@ -129,7 +129,7 @@ jobs:
       - name: Checkout canonical Evalbook reporter
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: paperclipai/paperclip-evals
+          repository: Cockpit-OS/orchestrator-evals
           ref: 0c8dfea0ef71a73e909b59a5c0484554cbee199b
           path: .orchestrator-evals
           token: ${{ steps.evals_token.outputs.value }}

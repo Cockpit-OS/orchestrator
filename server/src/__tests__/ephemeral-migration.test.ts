@@ -291,9 +291,9 @@ describe.skipIf(!process.env.ORCHESTRATOR_TEST_S3_ENDPOINT)("existing-volume enr
     await db.insert(agentInstructionWorkingCopies).values({ runId: run!.id, companyId, agentId: row.id,
       responsibleUserId: "fixture", entryFile: "AGENTS.md", baseHash: "fixture", localRoot: path.join(home, "rejected-copy"),
       executionRoot: path.join(home, "rejected-copy"), location: "local", state: "unavailable",
-      errorCode: "AGENT_FILES_LIMIT_EXCEEDED", receipt: { schema: "paperclip.agent-files.v1", cleanupPending: true } });
+      errorCode: "AGENT_FILES_LIMIT_EXCEEDED", receipt: { schema: "orchestrator.agent-files.v1", cleanupPending: true } });
     await expect(migrate()).rejects.toThrow("local_instruction_copies_require_settlement");
-    await db.update(agentInstructionWorkingCopies).set({ receipt: { schema: "paperclip.agent-files.v1", cleanupPending: false } })
+    await db.update(agentInstructionWorkingCopies).set({ receipt: { schema: "orchestrator.agent-files.v1", cleanupPending: false } })
       .where(eq(agentInstructionWorkingCopies.runId, run!.id));
     await expect(migrate()).rejects.toThrow("local_instruction_copies_require_settlement");
     await db.update(agentInstructionWorkingCopies).set({ processStoppedAt: new Date() })

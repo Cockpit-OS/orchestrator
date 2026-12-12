@@ -177,10 +177,14 @@ describe("heartbeat run-log chunk formatting", () => {
 });
 
 describe("complete canonical native log privacy", () => {
-  it.each([false, true])("keeps structured bytes and applies complete-value secrets, images, and username masking: %s", enabled => {
+  it.each([
+    [false, "orchestrator.prp.event", "orchestrator.prp.event.v1"],
+    [true, "orchestrator.prp.event", "orchestrator.prp.event.v1"],
+    [true, "orchestrator.prp.event", "orchestrator.prp.event.v1"],
+  ] as const)("keeps structured bytes and applies complete-value secrets, images, and username masking: %s %s", (enabled, type, schema) => {
     const identity = createAgentIdentityRedactor("fixture-configured-private-canary");
-    const envelope = { type: "paperclip.prp.event", event: {
-      schema: "paperclip.prp.event.v1", schemaVersion: 1, eventType: "item.delta",
+    const envelope = { type, event: {
+      schema, schemaVersion: 1, eventType: "item.delta",
       payload: { header: 'Authorization: Bearer fixture-bearer-canary', api_key: "fixture-api-canary",
         text: 'quoted "fixture-configured-private-canary" by fixture-operator',
         image: { source: { data: "A".repeat(70000), type: "base64" }, type: "image" },
@@ -207,8 +211,8 @@ describe("complete canonical native log privacy", () => {
 
   it("rejects malformed owned envelopes instead of treating them as coverage-preserving diagnostics", () => {
     const options = { redactIdentity: <T>(value: T) => value, currentUser: { enabled: false } };
-    for (const chunk of ['{"type":"paperclip.prp.event",', '{"type":"diagnostic","event":{}}',
-      '{"type":"paperclip.prp.event","event":[]}'])
+    for (const chunk of ['{"type":"orchestrator.prp.event",', '{"type":"diagnostic","event":{}}',
+      '{"type":"orchestrator.prp.event","event":[]}'])
       expect(() => redactCanonicalNativeRunLogChunk(chunk, options)).toThrow();
   });
 });

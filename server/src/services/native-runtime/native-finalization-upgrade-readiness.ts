@@ -45,7 +45,7 @@ export async function readNativeFinalizationUpgradeReadiness(db: Db, input: {
       .where(and(eq(heartbeatRuns.id, input.runId), eq(heartbeatRuns.companyId, input.companyId))).limit(1);
     if (!row) return false;
     const { run, coordinator, issue } = row;
-    if (run.runtimeMode !== "native" || run.status !== "running" || row.adapter !== "paperclip_runner"
+    if (run.runtimeMode !== "native" || run.status !== "running" || row.adapter !== "orchestrator_runner"
       || isNativeRunnerOwnershipHeld(run) || !coordinator.resultId || run.nativeIssueId !== issue.id
       || coordinator.controllerBootId !== input.controller.bootId || coordinator.controllerPid !== input.controller.pid
       || coordinator.controllerProcessStartedAt?.getTime() !== input.controller.processStartedAt.getTime()

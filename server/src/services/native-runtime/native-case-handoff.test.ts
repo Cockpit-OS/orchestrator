@@ -36,7 +36,7 @@ describe("native persisted case handoff runtime", () => {
   it("uses persisted intent to yield after the accepted tool response, without a finish call", async () => {
     const f = await fixture();
     const observation = createGovernedWaitEventObservation(() => nativeCaseHandoffResult(db, f.input));
-    const event = { schema: "paperclip.prp.event.v1", sourceEventId: "tool-result", sourceInstanceId: "provider", sourceSeq: 2,
+    const event = { schema: "orchestrator.prp.event.v1", sourceEventId: "tool-result", sourceInstanceId: "provider", sourceSeq: 2,
       runId: f.runId, eventType: "item.completed", itemId: "handoff-tool", payload: { kind: "dynamicToolCall" },
       sourceKind: "provider", normalizedSessionId: "session", schemaVersion: 1, priority: "normal", emittedAt: new Date().toISOString() } as unknown as PrpEvent;
     await observation.observe(event, true);

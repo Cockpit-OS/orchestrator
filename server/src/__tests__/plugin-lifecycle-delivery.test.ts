@@ -130,7 +130,7 @@ describePostgres("durable plugin lifecycle delivery", () => {
       vi.mocked(db.$client.listen).mockResolvedValueOnce(subscription as never);
       const d = delivery();
       await d.worker.ready;
-      expect(db.$client.listen).toHaveBeenCalledWith("paperclip_plugin_lifecycle", expect.any(Function), expect.any(Function));
+      expect(db.$client.listen).toHaveBeenCalledWith("orchestrator_plugin_lifecycle", expect.any(Function), expect.any(Function));
       await db.insert(pluginCompanySettings).values({ pluginId: managedId, companyId, enabled: false });
       d.applied();
       await vi.waitFor(() => expect(listenerOwners[0]!.close).toHaveBeenCalledTimes(1));
@@ -717,7 +717,7 @@ describePostgres("durable plugin lifecycle delivery", () => {
     try {
       await expiry.ready; await worker.ready;
       await vi.waitFor(() => expect(idleWorkSnapshot().active).toBe(0));
-      const identity = () => db.execute(sql`SELECT pid, backend_start::text AS started, client_port FROM pg_stat_activity WHERE datname = current_database() AND query = 'listen "paperclip_plugin_lifecycle"'`);
+      const identity = () => db.execute(sql`SELECT pid, backend_start::text AS started, client_port FROM pg_stat_activity WHERE datname = current_database() AND query = 'listen "orchestrator_plugin_lifecycle"'`);
       const [before] = await identity(); expect(before).toBeDefined();
       startTaskDrain({ purpose: "idle", ttlMs: 1_000 });
       await vi.waitFor(() => expect(idleWorkSnapshot().active).toBe(0));
@@ -743,7 +743,7 @@ describePostgres("durable plugin lifecycle delivery", () => {
     try {
       await d.worker.ready; await d.run(); await d.run();
       const identity = async (channel: string) => db.execute(sql`SELECT pid, backend_start::text AS started, client_port FROM pg_stat_activity WHERE datname = current_database() AND query = ${'listen "' + channel + '"'}`);
-      const [owned] = await identity("paperclip_plugin_lifecycle");
+      const [owned] = await identity("orchestrator_plugin_lifecycle");
       const [other] = await identity("fixture_other_lifecycle");
       expect(owned).toBeDefined(); expect(other).toBeDefined(); expect(owned!.pid).not.toBe(other!.pid);
       startTaskDrain({ purpose: "idle", ttlMs: 30_000 });
@@ -753,7 +753,7 @@ describePostgres("durable plugin lifecycle delivery", () => {
       expect(await d.worker.prepareForIdleSleep({ canRetire: () => true })).toBe("none");
       stopTaskDrain();
       await d.run(); await d.run();
-      const [resumed] = await identity("paperclip_plugin_lifecycle");
+      const [resumed] = await identity("orchestrator_plugin_lifecycle");
       expect(resumed).toBeDefined(); expect(resumed!.pid).not.toBe(owned!.pid);
       const [agent] = await db.insert(agents).values({ companyId, name: "Useful resumed runtime", adapterType: "process" }).returning();
       const foreignCompany = randomUUID();

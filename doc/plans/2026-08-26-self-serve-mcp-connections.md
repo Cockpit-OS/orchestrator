@@ -369,7 +369,7 @@ The code paths and catalog definitions are complete. The unchecked work is delib
 
 ## Operating rules
 
-- “Self-serve” allows normal accounts, subscriptions, tenant-admin policies, and OAuth consent, but excludes a Orchestrator/provider partnership.
+- “Self-serve” allows normal accounts, subscriptions, tenant-admin policies, and OAuth consent, but excludes an Orchestrator/provider partnership.
 - Provider documentation and working live OAuth metadata are both required for production verification.
 - Preview and early-access providers retain warnings until their live proof passes.
 - This program covers hosted remote MCP connections and credential custody. Generic REST execution and Orchestrator-ID-managed shared OAuth registrations remain separate follow-up programs.

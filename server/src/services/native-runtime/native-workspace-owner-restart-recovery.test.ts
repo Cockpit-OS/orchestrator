@@ -45,7 +45,7 @@ describe("native workspace owner recovery after a restart", () => {
     if (!external) temporary = await startEmbeddedPostgresTestDatabase("orchestrator-native-owner-restart-");
     db = createDb(external ?? temporary!.connectionString, { maxConnections: 6 });
     await db.insert(companies).values({ id: companyId, name: "Native owner restart", issuePrefix: "NOR" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Native owner agent", adapterType: "paperclip_runner", status: "running" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Native owner agent", adapterType: "orchestrator_runner", status: "running" });
   }, 30_000);
 
   afterAll(async () => {

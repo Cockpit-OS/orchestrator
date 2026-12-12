@@ -62,7 +62,7 @@ Renders one `StatusDecision` plus its `WorkAssessment` summary from `GET /api/is
 
 1. **Claim vs decision strip** — two cells side by side: left `“UXDesigner reported done”` (claim chip style), right authoritative `StatusBadge` + reason sentence. Only rendered when they disagree; this is the Von Restorff element of the card.
 2. **Criterion table** — one row per `criterionAssessments` entry: criterion description · claim (`satisfied`/`unknown`) · arbiter classification (`accepted` green check / `missing` amber dash / `rejected` red x / `unverifiable` slate ?) · reason code · evidence links. Reuses Cost-table styling (`text-xs`, `bg-accent/20` header).
-3. **What happens next** — side-effects list as actionable links, one per `sideEffects` entry: "Queued continuation for UXDesigner", "Created review interaction → open", "Bound blocker PAP-XXXX". This is the liveness answer to "who owns the next move" (Goal-Gradient; Nielsen #1).
+3. **What happens next** — side-effects list as actionable links, one per `sideEffects` entry: "Queued continuation for UXDesigner", "Created review interaction → open", "Bound blocker ORC-XXXX". This is the liveness answer to "who owns the next move" (Goal-Gradient; Nielsen #1).
 4. **Audit footer** — `text-xs font-mono text-muted-foreground`: reason code, decision id, policy version, contract revision, supersession chain ("superseded by decision …" links both directions).
 
 ### 2.3 `AttentionRequestCard` (new — canonical attention record)

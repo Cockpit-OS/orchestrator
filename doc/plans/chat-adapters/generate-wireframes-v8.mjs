@@ -784,7 +784,7 @@ for (const provider of providers) {
     annotations: [
       "The only guest-policy choice is whether unlinked people may participate.",
       "The restricted profile permits task conversation but never Orchestrator governance.",
-      `Linked accounts map a stable ${data.identityHint} to a Orchestrator user and can be revoked.`,
+      `Linked accounts map a stable ${data.identityHint} to an Orchestrator user and can be revoked.`,
     ],
     rationale:
       "Settings controls where the bot works; Access controls who external people represent and which authority model applies.",

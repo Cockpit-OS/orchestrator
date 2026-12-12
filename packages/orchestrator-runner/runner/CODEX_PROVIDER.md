@@ -2,7 +2,7 @@
 
 `orchestrator-runnerd` supports one provider in this layer: Codex app-server as a
 local supervised process. The Orchestrator server selects this path only for the
-default-off `paperclip_runner` adapter. Every direct adapter keeps its existing
+default-off `orchestrator_runner` adapter. Every direct adapter keeps its existing
 execution and finalization path.
 
 ## Command lifecycle

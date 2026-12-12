@@ -18,7 +18,7 @@ export async function verifyPluginRunnerTaskReattachment(
     throw new Error("Plugin Runner is not running");
   }
   const result = environmentTaskResultSchema.parse(await task(operation));
-  if (result.kind !== "state" || result.state.schema !== "paperclip.runner.durable.state.v1"
+  if (result.kind !== "state" || (result.state.schema !== "orchestrator.runner.durable.state.v1")
     || Object.entries(operation.identity).some(([key, value]) => result.state[key] !== value)) {
     throw new Error("Plugin Runner adoption identity mismatch");
   }
@@ -322,7 +322,7 @@ export function createPluginRunnerTaskOwner(input: {
         }
         if (settlement === "settled" && stoppedState?.sessionStateAvailable === true && input.onSessionRetained) {
           const state = await readRunnerState();
-          if (state.schema !== "paperclip.runner.durable.state.v1" || state.lifecycle !== "suspended"
+          if ((state.schema !== "orchestrator.runner.durable.state.v1") || state.lifecycle !== "suspended"
             || !preparedIdentity || Object.entries(preparedIdentity).some(([key, value]) => state[key] !== value)) {
             throw new Error("Plugin Runner suspended state identity mismatch");
           }

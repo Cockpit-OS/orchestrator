@@ -173,7 +173,7 @@ describe.skipIf(!support.supported)("external skill packages", () => {
     const f = await fixture();
     const original = f.skills[0]!.skill;
     const [agent] = await db.insert(agents).values({ companyId: f.companyId, name: "Fork user", adapterType: "codex_local",
-      adapterConfig: { paperclipSkillSync: { desiredSkills: [{ key: original.key }] } } }).returning();
+      adapterConfig: { orchestratorSkillSync: { desiredSkills: [{ key: original.key }] } } }).returning();
     await expect(f.service.forkSkill(f.companyId, original.id, { slug: "atomic-fork", reassignAgentIds: [agent!.id] }, null,
       { afterPublish: async () => { throw new Error("audit rollback"); } })).rejects.toThrow("audit rollback");
     expect(await f.service.getByKey(f.companyId, `company/${f.companyId}/atomic-fork`)).toBeNull();

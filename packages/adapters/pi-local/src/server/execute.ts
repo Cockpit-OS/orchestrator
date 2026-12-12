@@ -250,7 +250,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const provider = parseModelProvider(model);
   const modelId = parseModelId(model);
 
-  const workspaceContext = parseObject(context.paperclipWorkspace);
+  const workspaceContext = parseObject(context.orchestratorWorkspace);
   const workspaceCwd = asString(workspaceContext.cwd, "");
   const workspaceSource = asString(workspaceContext.source, "");
   const workspaceId = asString(workspaceContext.workspaceId, "");
@@ -693,7 +693,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
         : "";
       const attemptWakePrompt = attemptSections.wakePrompt;
       const attemptRenderedHeartbeatPrompt = attemptResumedSession && attemptWakePrompt.length > 0
-        || isOrchestratorRecoveryWakePayload(context.paperclipWake)
+        || isOrchestratorRecoveryWakePayload(context.orchestratorWake)
         || !hasCustomPromptTemplate
         ? ""
         : renderTemplate(promptTemplate, templateData);

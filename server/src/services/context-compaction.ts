@@ -55,7 +55,7 @@ export function isContextCompactionRun(context: unknown): boolean {
  */
 export function contextCompactionSupport(agent: AgentBinding): { supported: true } | { supported: false; reason: string } {
   const unsupported = { supported: false as const, reason: "This agent's harness can't compact on request." };
-  if (agent.adapterType !== "paperclip_runner") return unsupported;
+  if (agent.adapterType !== "orchestrator_runner") return unsupported;
   const config = asRecord(agent.adapterConfig);
   const provider = typeof config.provider === "string" ? config.provider : "codex";
   if (provider === "codex") return { supported: true };

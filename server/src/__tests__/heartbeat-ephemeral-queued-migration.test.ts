@@ -88,7 +88,7 @@ describe.skipIf(!process.env.ORCHESTRATOR_TEST_S3_ENDPOINT)("queued turn after p
     const instructions = "Preserved instructions: read saved.txt before completing this turn.";
     const instructionsRoot = resolveManagedInstructionsRoot({ id: agentId, companyId, name: "Queued worker", adapterConfig: {} });
     await materializeInstructionBytes(instructionsRoot, "AGENTS.md", Buffer.from(instructions));
-    await db.insert(agents).values({ id: agentId, companyId, name: "Queued worker", adapterType: "paperclip_runner", status: "idle",
+    await db.insert(agents).values({ id: agentId, companyId, name: "Queued worker", adapterType: "orchestrator_runner", status: "idle",
       defaultEnvironmentId: environment.id, adapterConfig: { provider: "codex", instructionsBundleMode: "managed", instructionsRootPath: instructionsRoot },
       runtimeConfig: { heartbeat: { wakeOnDemand: true, maxConcurrentRuns: 1 } } });
     await db.insert(issues).values({ id: issueId, companyId, title: "Continue saved work", issueNumber: 1, identifier: "QEM-1",
@@ -171,7 +171,7 @@ describe.skipIf(!process.env.ORCHESTRATOR_TEST_S3_ENDPOINT)("queued turn after p
         async *events() {
           await turnStarted;
           const [run] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, queued.id));
-          yield { schema: "paperclip.prp.event.v1", sourceEventId: `${queued.id}:terminal`, sourceSeq: 1, sourceInstanceId: run.runnerInstanceId!,
+          yield { schema: "orchestrator.prp.event.v1", sourceEventId: `${queued.id}:terminal`, sourceSeq: 1, sourceInstanceId: run.runnerInstanceId!,
             sourceKind: "runner", runId: queued.id, normalizedSessionId: identity.sessionId, turnId, eventType: "turn.completed",
             schemaVersion: 1, priority: 0, emittedAt: new Date().toISOString(), payload: {} } satisfies PrpEvent;
         },

@@ -44,9 +44,9 @@ export function createPromptContextFixture() {
       events: { owner: "wake_prompt", comments: messages.map(({ id, updatedAt }) => ({ id, revision: updatedAt })) },
     },
     executionContinuation,
-    paperclipWake: {
+    orchestratorWake: {
       reason: "issue_commented",
-      issue: { id: "issue-1", identifier: "PAP-1", title: "Release ledger", description, status: "in_progress", workMode: "standard" },
+      issue: { id: "issue-1", identifier: "ORC-1", title: "Release ledger", description, status: "in_progress", workMode: "standard" },
       comments: messages,
       commentWindow: { requestedCount: 3, includedCount: 3, missingCount: 0 },
       fallbackFetchNeeded: false,

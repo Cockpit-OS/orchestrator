@@ -132,9 +132,9 @@ describe("agent-created hires use managed AI connections", () => {
   it("keeps an inherited pool when copying the caller's native runtime settings", async () => {
     const f = await fixture("openai");
     const p = await poolFixture(f);
-    await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol", lifecycleMode: "per_turn" }, runtimeConfig: { aiConnection: p.binding } }).where(eq(agents.id, f.agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol", lifecycleMode: "per_turn" }, runtimeConfig: { aiConnection: p.binding } }).where(eq(agents.id, f.agentId));
     const agent = hired(await request(f.app).post(`/api/companies/${f.companyId}/agent-hires`).send({
-      name: "Native pool teammate", role: "engineer", adapterType: "paperclip_runner", inheritRuntimeFrom: "caller",
+      name: "Native pool teammate", role: "engineer", adapterType: "orchestrator_runner", inheritRuntimeFrom: "caller",
     }));
     expect(agent.runtimeConfig.aiConnection).toEqual(p.binding);
     expect(agent.adapterConfig).toMatchObject({ provider: "codex", model: "gpt-5.6-sol", lifecycleMode: "per_turn" });
@@ -164,7 +164,7 @@ describe("agent-created hires use managed AI connections", () => {
   it.each([
     ["opencode_local", { model: "anthropic/claude-sonnet-5" }, "ORCHESTRATOR_OPENCODE_PROVIDERS"],
     ["opencode_local", { model: "anthropic/claude-sonnet-5" }, "OPENCODE_AUTH_JSON"],
-    ["paperclip_runner", { provider: "opencode", model: "anthropic/claude-sonnet-5" }, "OPENCODE_CONFIG_CONTENT"],
+    ["orchestrator_runner", { provider: "opencode", model: "anthropic/claude-sonnet-5" }, "OPENCODE_CONFIG_CONTENT"],
   ] as const)("%s hires with %j apply the host boundary to explicit %s auth", async (adapterType, config, key) => {
     const f = await fixture("openai");
     const p = await poolFixture(f);
@@ -176,7 +176,7 @@ describe("agent-created hires use managed AI connections", () => {
     const response = await request(f.app).post(`/api/companies/${f.companyId}/agent-hires`).send({
       name: "Independent OpenCode teammate", role: "engineer", adapterType, adapterConfig: { ...config, env: { [key]: value } },
     });
-    if (adapterType === "paperclip_runner") {
+    if (adapterType === "orchestrator_runner") {
       expect(response.status).toBe(403);
       expect(response.body.error).toContain("host-executed local adapter settings");
       const savedAgents = await db.select({ id: agents.id }).from(agents).where(eq(agents.companyId, f.companyId));
@@ -226,9 +226,9 @@ describe("agent-created hires use managed AI connections", () => {
     const binding = mode === "router" ? (await poolFixture(f)).binding
       : mode === "responsible_user" ? f.binding
         : { provider: "openai", method: "api_key", mode, ...account };
-    const adapterType = mode === "shared" ? "paperclip_runner" : f.adapterType;
+    const adapterType = mode === "shared" ? "orchestrator_runner" : f.adapterType;
     await db.update(agents).set({ adapterType,
-      ...(adapterType === "paperclip_runner" ? { adapterConfig: { provider: "codex", model: "gpt-5.6-sol" } } : {}),
+      ...(adapterType === "orchestrator_runner" ? { adapterConfig: { provider: "codex", model: "gpt-5.6-sol" } } : {}),
       runtimeConfig: { aiConnection: binding },
     }).where(eq(agents.id, f.agentId));
     const [before] = await db.select().from(agents).where(eq(agents.id, f.agentId));
@@ -268,7 +268,7 @@ describe("agent-created hires use managed AI connections", () => {
     if (legacy) await markLegacyAdoption(f.account.connectionId);
     await db.insert(principalPermissionGrants).values({ companyId: f.companyId, principalType: "user", principalId: f.userId, permissionKey: "agents:configure" });
     const [environment] = await db.select().from(environments).where(eq(environments.driver, "local"));
-    const adapterType = selection === "harness" ? "paperclip_runner" : f.adapterType;
+    const adapterType = selection === "harness" ? "orchestrator_runner" : f.adapterType;
     const original = getServerAdapter(adapterType);
     const probe = vi.fn(async () => ({ adapterType, status: "fail" as const, testedAt: new Date().toISOString(),
       checks: [{ code: "fixture_runtime_unavailable", level: "error" as const, message: "The selected runtime is unavailable" }],
@@ -481,8 +481,8 @@ describe("agent-created hires use managed AI connections", () => {
     it.each([
       ["anthropic", "codex_local", {}, "ANTHROPIC_API_KEY"],
       ["openai", "claude_local", {}, "OPENAI_API_KEY"],
-      ["anthropic", "paperclip_runner", { provider: "codex" }, "ANTHROPIC_API_KEY"],
-      ["openai", "paperclip_runner", { provider: "acpx", acpxAgent: "claude" }, "OPENAI_API_KEY"],
+      ["anthropic", "orchestrator_runner", { provider: "codex" }, "ANTHROPIC_API_KEY"],
+      ["openai", "orchestrator_runner", { provider: "acpx", acpxAgent: "claude" }, "OPENAI_API_KEY"],
     ] as const)(`${endpoint}: rejects host env settings for a %s caller hiring %s`, async (provider, adapterType, config, key) => {
       const f = await fixture(provider);
       const response = await request(f.app).post(`/api/companies/${f.companyId}/${endpoint}`).send({
@@ -510,7 +510,7 @@ describe("agent-created hires use managed AI connections", () => {
 
   it.each(["anthropic", "openai"] as const)("inherits %s when the hire uses the native runner", async (provider) => {
     const f = await fixture(provider, "subscription");
-    const agent = hired(await request(f.app).post(`/api/companies/${f.companyId}/agent-hires`).send({ name: "Native teammate", role: "engineer", adapterType: "paperclip_runner", adapterConfig: provider === "anthropic" ? { provider: "acpx", acpxAgent: "claude" } : { provider: "codex" } }));
+    const agent = hired(await request(f.app).post(`/api/companies/${f.companyId}/agent-hires`).send({ name: "Native teammate", role: "engineer", adapterType: "orchestrator_runner", adapterConfig: provider === "anthropic" ? { provider: "acpx", acpxAgent: "claude" } : { provider: "codex" } }));
     expect(agent.runtimeConfig.aiConnection).toEqual(f.binding);
     const runtime = await prepareManagedAiRuntime(db, { companyId: f.companyId, agentId: agent.id, responsibleUserId: f.userId, adapterType: agent.adapterType, binding: agent.runtimeConfig.aiConnection, config: agent.adapterConfig });
     try { expect(runtime.attribution.connectionId).toBe(f.account.connectionId); } finally { await runtime.cleanup(); }
@@ -522,7 +522,7 @@ describe("agent-created hires use managed AI connections", () => {
   ] as const)("caller runtime inheritance preserves safe %s settings only", async (_name, parentConfig) => {
     const f = await fixture("anthropic", "subscription");
     await db.update(agents).set({
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: {
         ...parentConfig,
         cwd: "/private/parent-workspace",
@@ -532,7 +532,7 @@ describe("agent-created hires use managed AI connections", () => {
       },
     }).where(eq(agents.id, f.agentId));
     const agent = hired(await request(f.app).post(`/api/companies/${f.companyId}/agent-hires`).send({
-      name: "Inherited teammate", role: "engineer", adapterType: "paperclip_runner", inheritRuntimeFrom: "caller",
+      name: "Inherited teammate", role: "engineer", adapterType: "orchestrator_runner", inheritRuntimeFrom: "caller",
     }));
     expect(agent.adapterConfig).toMatchObject(parentConfig);
     expect(agent.adapterConfig).not.toHaveProperty("cwd");
@@ -547,9 +547,9 @@ describe("agent-created hires use managed AI connections", () => {
 
   it("rejects caller inheritance when the request supplies competing runtime settings", async () => {
     const f = await fixture("anthropic", "subscription");
-    await db.update(agents).set({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude" } }).where(eq(agents.id, f.agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude" } }).where(eq(agents.id, f.agentId));
     const response = await request(f.app).post(`/api/companies/${f.companyId}/agent-hires`).send({
-      name: "Conflicting teammate", role: "engineer", adapterType: "paperclip_runner", inheritRuntimeFrom: "caller",
+      name: "Conflicting teammate", role: "engineer", adapterType: "orchestrator_runner", inheritRuntimeFrom: "caller",
       adapterConfig: { model: "caller.override" },
     });
     expect(response.status).toBe(422);

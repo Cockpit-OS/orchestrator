@@ -18,7 +18,7 @@ if (!support.supported) console.warn(`Skipping native routine status tests: ${su
   beforeAll(async () => {
     if (!external) database = await startEmbeddedPostgresTestDatabase("native-routine-status-"); db = createDb(external ?? database.connectionString, { maxConnections: 6 });
     await db.insert(companies).values({ id: companyId, name: "Routine status fixture", issuePrefix: "NRS" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Routine worker", adapterType: "paperclip_runner", status: "running" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Routine worker", adapterType: "orchestrator_runner", status: "running" });
   }, 60_000);
   afterAll(async () => { await db?.$client.end(); await database?.cleanup(); });
   async function seed(mode = "matching") {

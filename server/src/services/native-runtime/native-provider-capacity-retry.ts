@@ -36,7 +36,7 @@ export async function materializeNativeProviderCapacityRetry(input: {
   for (const key of [
     "explicitUserContinuation", "wakeCommentId", "wakeCommentIds", "commentId",
     "commentIds", "latestCommentId", "resumeIntent", "followUpRequested",
-    "paperclipWake", "orchestratorWakeComment", "orchestratorTaskMarkdown", "orchestratorTaskMarkdownCompact",
+    "orchestratorWake", "orchestratorWakeComment", "orchestratorTaskMarkdown", "orchestratorTaskMarkdownCompact",
     "orchestratorTaskMarkdownAssignment", "orchestratorTaskMarkdownAssignmentCompact", "orchestratorTurnContext",
   ]) delete predecessorContext[key];
   const contextSnapshot = {

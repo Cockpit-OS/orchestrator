@@ -1054,7 +1054,7 @@ async function blockedWorkCountMap(db: Db, companyId: string, blockerIssueIds: s
  *
  * Both blocker_attention call sites used to fall back to the blocked task's own
  * identity when no `blocks` relation was loaded, so every such row reported
- * "PAP-23 — Blocked by PAP-23". The UI renders that as a real dependency, which
+ * "ORC-23 — Blocked by ORC-23". The UI renders that as a real dependency, which
  * tells an operator nothing and reads as a bug.
  *
  * Order: the loaded `blocks` relation, then an identifier sampled by

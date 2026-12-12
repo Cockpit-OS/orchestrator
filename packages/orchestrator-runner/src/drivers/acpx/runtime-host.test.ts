@@ -672,7 +672,7 @@ describe("ACPX runtime host", () => {
           schema: "orchestrator.native-model-envelope.v3",
           requestedSkills: ["assigned"],
           task: {
-            identifier: "PAP-1",
+            identifier: "ORC-1",
             title: "Assigned task",
             prompt: "A prepared direct user request",
             workMode: "standard",
@@ -706,7 +706,7 @@ describe("ACPX runtime host", () => {
         schema: "orchestrator.native-model-envelope.v3",
         requestedSkills: [],
         task: {
-          identifier: "PAP-2",
+          identifier: "ORC-2",
           title: "An ordinary task",
           prompt: "Mention /assigned in a note",
           workMode: "standard",
@@ -956,7 +956,7 @@ describe("ACPX runtime host", () => {
       dependencies,
     );
     expect(host.identity()).toMatchObject({
-      schema: "paperclip.runner.acpx-identity.v2",
+      schema: "orchestrator.runner.acpx-identity.v2",
       acpxRecordId: "record-1",
       requestedModel: "gpt-5.6-sol",
       permissionMode: "approve-reads",

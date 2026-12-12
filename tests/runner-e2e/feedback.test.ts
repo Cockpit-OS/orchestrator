@@ -110,7 +110,7 @@ function workspaceDeferral(): Record<string, unknown> {
     runtimeModeResolvedAt: null, processStartedAt: null, processPid: null, processStartTicks: null,
     runnerInstanceId: null, nativeSessionId: null, sessionIdAfter: null, lastOutputSeq: 0, costUsd: null,
     usageJson: { ledgerScope: { issueId: "child" } },
-    runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+    runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
     resultJson: {
       executionRecovery: { kind: "workspace_wait", providerWorkStarted: false },
       cancellation: { source: "control_plane", expected: true, initiator: { type: "system" } },

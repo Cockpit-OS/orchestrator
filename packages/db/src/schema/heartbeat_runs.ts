@@ -139,10 +139,10 @@ export const heartbeatRuns = pgTable(
       .where(sql`${table.runtimeMode} = 'native' AND ${table.status} = 'cancelled'
         AND ${table.runnerProfileJson}->'nativeWorkspaceSync'->>'state' = 'prepared'
         AND ${table.resultJson}->'nativeCancellation'->>'dispatchState' = 'acknowledged'
-        AND (${table.resultJson}->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'
+        AND (${table.resultJson}->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'
           AND ${table.resultJson}->>'workspaceRestoreFailure' IN (${workspaceRestoreFailureCodesSql})) IS NOT TRUE`),
     retainedRecoveryAdoptionIdx: index("heartbeat_runs_retained_recovery_adoption_idx")
-      .on(table.id).where(sql`${table.resultJson}->'workspaceRestoreRecovery'->>'schema' = 'paperclip.workspace-restore-recovery.v1'
+      .on(table.id).where(sql`${table.resultJson}->'workspaceRestoreRecovery'->>'schema' = 'orchestrator.workspace-restore-recovery.v1'
         and not (coalesce(${table.resultJson}, '{}'::jsonb) ? 'systemRecoveryAdoption')
         and ${table.status} in ('failed', 'interrupted', 'timed_out', 'cancelled', 'succeeded')`),
     scopeBindingCheck: check(
@@ -234,8 +234,8 @@ export const heartbeatRuns = pgTable(
       sql`(${table.contextSnapshot} ->> 'taskKey')`,
       table.createdAt.desc(),
     ),
-    companyCtxOrchestratorIssueCreatedIdx: index("heartbeat_runs_company_ctx_paperclip_issue_created_idx")
-      .on(table.companyId, sql`(${table.contextSnapshot} -> 'paperclipIssue' ->> 'id')`, table.createdAt.desc())
+    companyCtxOrchestratorIssueCreatedIdx: index("heartbeat_runs_company_ctx_orchestrator_issue_created_idx")
+      .on(table.companyId, sql`(${table.contextSnapshot} -> 'orchestratorIssue' ->> 'id')`, table.createdAt.desc())
       .concurrently(),
     // Match creation provenance precedence, including empty legacy IDs.
     companyOriginIssueIdx: index("heartbeat_runs_company_origin_issue_idx")

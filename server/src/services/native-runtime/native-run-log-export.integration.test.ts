@@ -104,7 +104,7 @@ describe.skipIf(!url || !endpoint)("native run log source recovery", () => {
     const begin = { companyId: binding.companyId, agentId: binding.agentId, runId: binding.runId };
     const port = new OrchestratorControlPlanePort(db, binding);
     const event = (seq: number): PrpEvent => ({
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       schemaVersion: 1,
       sourceInstanceId: binding.sourceInstanceId,
       sourceEventId: `${binding.sourceInstanceId}:${seq}`,
@@ -241,7 +241,7 @@ describe.skipIf(!url || !endpoint)("native run log source recovery", () => {
     await f.port.appendEvent(f.event(1));
     const credential = (sourceSeq: number): PrpEvent => ({
       ...f.event(sourceSeq),
-      schema: "paperclip.prp.event.v3",
+      schema: "orchestrator.prp.event.v3",
       schemaVersion: 3,
       priority: 0,
       eventType: "auth.credentials.updated",

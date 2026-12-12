@@ -9,7 +9,7 @@ const run = { id: "run", companyId: "company", agentId: "agent", nativeIssueId: 
 function event(seq: number, eventType: string, payload = {}, turnId = "turn"): Row {
   return { seq, eventType, runId: run.id, companyId: run.companyId, agentId: run.agentId,
     protocolSchemaVersion: 1, sourceEventId: `event-${seq}`, sourceInstanceId: "runner", sourceSeq: seq,
-    payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, eventType, runId: run.id, turnId,
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, eventType, runId: run.id, turnId,
       sourceKind: "runner", sourceEventId: `event-${seq}`, sourceInstanceId: "runner", sourceSeq: seq, payload: structuredClone(payload) } } };
 }
 const command = { schema: "orchestrator.tool.execution.v1", executionId: "sleep", transport: "builtin", operation: "unknown",
@@ -128,7 +128,7 @@ describe("Stop work and redirect admission evidence", () => {
       : { kind: "usage", usage: { ...usage.usage, runDeltaComplete: kind === "complete" } };
     const row = event(5, "item.completed", payload);
     row.protocolSchemaVersion = version;
-    Object.assign(row.payload.prpEvent, { schema: `paperclip.prp.event.v${version}`, schemaVersion: version });
+    Object.assign(row.payload.prpEvent, { schema: `orchestrator.prp.event.v${version}`, schemaVersion: version });
     expect(nativeCancellationHasNoLaterWork([...stopped, row], before())).toBe(true);
     expect(nativeWorkEvents([...stopped, row], before())).toEqual(nativeWorkEvents(stopped, before()));
   });

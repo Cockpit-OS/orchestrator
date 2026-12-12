@@ -7,8 +7,8 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-pub const TOOL_SET_SCHEMA: &str = "paperclip.runner.authorized-tools.v1";
-pub const TOOL_CALL_SCHEMA: &str = "paperclip.prp.semantic_tool.v1";
+pub const TOOL_SET_SCHEMA: &str = "orchestrator.runner.authorized-tools.v1";
+pub const TOOL_CALL_SCHEMA: &str = "orchestrator.prp.semantic_tool.v1";
 pub const TOOL_RESULT_COMMAND: &str = "semantic_tool.result";
 const MAX_AUTHORIZED_TOOLS: usize = 256;
 const MAX_DESCRIPTION_BYTES: usize = 16 * 1024;
@@ -66,13 +66,8 @@ pub(crate) fn durable_completion_tool_name(provider_name: &str) -> Option<&'stat
         .find_map(|&(durable, current)| (provider_name == current).then_some(durable))
 }
 
-// Pending remote creates and persisted instruction references reuse their
-// original label. New prompt snapshots select the current companion name.
-pub(crate) fn managed_instruction_skill_prefix(runtime_context: &Value) -> &'static str {
-    match runtime_context.pointer("/prompt/revision").and_then(Value::as_str) {
-        Some("orchestrator-execution.v10") => "orchestrator-instructions",
-        _ => "orchestrator-instructions",
-    }
+pub(crate) fn managed_instruction_skill_prefix(_runtime_context: &Value) -> &'static str {
+    "orchestrator-instructions"
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
@@ -1156,7 +1151,7 @@ fn validate_tool_result_contract(
 }
 
 fn validate_authorized_tool_set(tool_set: &AuthorizedToolSet) -> Result<(), ProviderBridgeError> {
-    if tool_set.schema != TOOL_SET_SCHEMA || tool_set.schema_version != 1 {
+    if (tool_set.schema != TOOL_SET_SCHEMA) || tool_set.schema_version != 1 {
         return Err(ProviderBridgeError::invalid(
             "unsupported authorized tool-set contract",
         ));
@@ -1619,10 +1614,10 @@ mod tests {
         assert_eq!(authorized_tool_catalog_digest(std::slice::from_ref(&tool)).unwrap(), digest);
         let external = AuthorizedTool {
             operation_id: "customer_tool".to_owned(),
-            description: "Orchestrator AI is the customer name.".to_owned(),
+            description: "Cockpit Orchestrator is the customer name.".to_owned(),
             ..tool
         };
-        assert_eq!(external.provider_description(), "Orchestrator AI is the customer name.");
+        assert_eq!(external.provider_description(), "Cockpit Orchestrator is the customer name.");
         assert_eq!(external.provider_input_schema(), external.input_schema);
     }
     use super::*;

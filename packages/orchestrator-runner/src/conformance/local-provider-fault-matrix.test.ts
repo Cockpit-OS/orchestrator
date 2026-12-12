@@ -198,7 +198,7 @@ function prpIdentity(
   runnerInstanceId: string,
 ): PrpIdentity {
   return {
-    schema: "paperclip.prp.identity.v1",
+    schema: "orchestrator.prp.identity.v1",
     companyId: identity.companyId,
     issueId: identity.issueId,
     runId: identity.runId,
@@ -216,7 +216,7 @@ function prpCapabilities(
   capabilities: NativeSessionCapabilities,
 ): PrpCapabilities {
   return {
-    schema: "paperclip.prp.capabilities.v1",
+    schema: "orchestrator.prp.capabilities.v1",
     sessionReusePolicy: "reuse_per_issue",
     driver: { kind: driverKind, version: driverVersion },
     steer: capabilities.steering,

@@ -35,7 +35,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   it("shows a pending native same-run resume instead of a competing Retry", async () => {
     const companyId = randomUUID(), agentId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Resuming task", issuePrefix: `R${companyId.slice(0, 7)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Resuming agent", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Resuming agent", adapterType: "orchestrator_runner" });
     const [issue] = await db.insert(issues).values({ companyId, title: "Resume after attach failure",
       status: "in_progress", assigneeAgentId: agentId }).returning();
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, nativeIssueId: issue.id, scopeKind: "issue",
@@ -50,7 +50,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
     // The coordinator also pushes nextAttemptAt while it defers an ineligible
     // candidate. Those deferrals, or one far past the failure, never hide Retry.
     const otherAgentId = randomUUID();
-    await db.insert(agents).values({ id: otherAgentId, companyId, name: "Other agent", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: otherAgentId, companyId, name: "Other agent", adapterType: "orchestrator_runner" });
     const admission = async () => {
       const [currentIssue] = await db.select().from(issues).where(eq(issues.id, issue.id));
       const [currentRun] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
@@ -63,7 +63,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
       finishedAt: new Date(Date.now() - 60_000), createdAt: new Date(Date.now() - 60 * 60_000) });
     const terminatedManagerId = randomUUID();
     await db.insert(agents).values({ id: terminatedManagerId, companyId, name: "Former manager",
-      adapterType: "paperclip_runner", status: "terminated" });
+      adapterType: "orchestrator_runner", status: "terminated" });
     for (const [table, change, restore] of [
       ["issue", { assigneeAgentId: otherAgentId }, { assigneeAgentId: agentId }],
       ["issue", { status: "blocked" }, { status: "in_progress" }],
@@ -100,7 +100,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   it("explains a saved Retry held by unfinished blockers instead of offering Retry again (restart chaos t05)", async () => {
     const companyId = randomUUID(), agentId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Waiting parent", issuePrefix: `W${companyId.slice(0, 7)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Parent agent", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Parent agent", adapterType: "orchestrator_runner" });
     const [parent] = await db.insert(issues).values({ companyId, title: "Write the brief", identifier: "CHA-5",
       status: "blocked", assigneeAgentId: agentId }).returning();
     const [child] = await db.insert(issues).values({ companyId, title: "Part 2", identifier: "CHA-10", parentId: parent.id,
@@ -127,7 +127,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   it("shows a queued-message Interrupt as handing off, not as a failed attempt", async () => {
     const companyId = randomUUID(), agentId = randomUUID(), runId = randomUUID(), userId = "board-user";
     await db.insert(companies).values({ id: companyId, name: "Interrupted task", issuePrefix: `Q${companyId.slice(0, 7)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Researcher", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Researcher", adapterType: "orchestrator_runner" });
     const [issue] = await db.insert(issues).values({ companyId, title: "Creative brief",
       status: "todo", assigneeAgentId: agentId }).returning();
     // The message was queued well before the user clicked Interrupt.
@@ -174,8 +174,8 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   it("decides several pending native resumes in one list read", async () => {
     const companyId = randomUUID(), agentId = randomUUID(), otherAgentId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Resuming list", issuePrefix: `L${companyId.slice(0, 7)}` });
-    await db.insert(agents).values([{ id: agentId, companyId, name: "Resuming agent", adapterType: "paperclip_runner" },
-      { id: otherAgentId, companyId, name: "Other agent", adapterType: "paperclip_runner" }]);
+    await db.insert(agents).values([{ id: agentId, companyId, name: "Resuming agent", adapterType: "orchestrator_runner" },
+      { id: otherAgentId, companyId, name: "Other agent", adapterType: "orchestrator_runner" }]);
     const resumeAt = new Date(Date.now() + 30_000);
     const list = [];
     for (let index = 0; index < 6; index++) {
@@ -219,7 +219,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   it.each(["valid", "numeric_user", "numeric_audit"] as const)("retains bounded typed Stop evidence in the real batched projection (%s)", async variant => {
     const companyId = randomUUID(), agentId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Stopped task", issuePrefix: `S${companyId.slice(0, 7)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Stopped agent", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Stopped agent", adapterType: "orchestrator_runner" });
     const [issue] = await db.insert(issues).values({ companyId, title: "Keep this task in progress",
       status: "in_progress", assigneeAgentId: agentId }).returning();
     const nativeCancellation = { schema: "orchestrator.native-cancellation.v1", companyId, runId, issueId: issue.id,
@@ -469,7 +469,7 @@ describe.skipIf(!support.supported)("task interruption latest run query", () => 
   it("reports a native resume that is newly exhausted on an old run once, then treats it as retained", async () => {
     const companyId = randomUUID(), agentId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Old native run", issuePrefix: `N${companyId.slice(0, 7)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Native worker", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Native worker", adapterType: "orchestrator_runner" });
     const [issue] = await db.insert(issues).values({ companyId, title: "Native resume", status: "in_progress",
       assigneeAgentId: agentId }).returning();
     const old = new Date(Date.now() - 22 * 60 * 60_000);

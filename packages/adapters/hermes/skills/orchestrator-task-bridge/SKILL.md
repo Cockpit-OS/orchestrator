@@ -12,14 +12,14 @@ Use this skill when a Hermes-originated request needs to create or update Orches
 Configure these in Hermes env/profile secrets, not in prompt text:
 
 - `ORCHESTRATOR_API_URL` - Orchestrator base URL, with or without `/api`.
-- `ORCHESTRATOR_BRIDGE_API_KEY` - a Orchestrator agent API key created with `scope.kind = "task_bridge"`.
+- `ORCHESTRATOR_BRIDGE_API_KEY` - an Orchestrator agent API key created with `scope.kind = "task_bridge"`.
 
 Optional:
 
 - `ORCHESTRATOR_API_KEY` - fallback env var for older profiles; it must still contain a `task_bridge` scoped key, never a full agent key.
 - `ORCHESTRATOR_COMPANY_ID` - skips one identity lookup when set.
 - `ORCHESTRATOR_AGENT_ID` - skips one identity lookup when set.
-- `ORCHESTRATOR_RUN_ID` - sent as `X-Orchestrator-Run-Id` on mutating requests when Hermes is running inside a Orchestrator heartbeat.
+- `ORCHESTRATOR_RUN_ID` - sent as `X-Orchestrator-Run-Id` on mutating requests when Hermes is running inside an Orchestrator heartbeat.
 
 Never print or paste API keys. The helper reads credentials from environment variables and only prints response summaries. Do not put a normal claimed agent API key in an internet-facing Hermes runtime; normal keys can use broad same-company Orchestrator routes.
 
@@ -55,8 +55,8 @@ Commands:
 ```sh
 node ./orchestrator-task.mjs list-assigned
 node ./orchestrator-task.mjs create-task --parent-id "00000000-0000-4000-8000-000000000000" --title "Investigate checkout failures" --description "Capture failing request and root cause."
-node ./orchestrator-task.mjs comment --issue PAP-123 --body "Found the failing request path."
-node ./orchestrator-task.mjs update-status --issue PAP-123 --status in_review --comment "Ready for review."
+node ./orchestrator-task.mjs comment --issue ORC-123 --body "Found the failing request path."
+node ./orchestrator-task.mjs update-status --issue ORC-123 --status in_review --comment "Ready for review."
 ```
 
 `create-task` defaults to assigning the task to the authenticated Hermes agent so the work is immediately actionable. Use `--unassigned` to create backlog work instead. Use `--assignee-agent-id <uuid>` only when the Orchestrator API key has permission to assign work to that agent.
@@ -65,7 +65,7 @@ For multiline bodies, prefer files or stdin:
 
 ```sh
 node ./orchestrator-task.mjs create-task --title "Write rollout note" --description-file ./task.md
-node ./orchestrator-task.mjs comment --issue PAP-123 --body-file -
+node ./orchestrator-task.mjs comment --issue ORC-123 --body-file -
 ```
 
 ## Workflow Expectations

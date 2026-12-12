@@ -53,8 +53,8 @@ describe.skipIf(!support.supported)("native completion after reassignment", () =
     const runId = randomUUID(), sessionId = randomUUID(), runnerId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Stale owner fixture", issuePrefix: companyId.slice(0, 8) });
     await db.insert(agents).values([
-      { id: agentId, companyId, name: "Original owner", adapterType: "paperclip_runner" },
-      { id: successorId, companyId, name: "New owner", adapterType: "paperclip_runner" },
+      { id: agentId, companyId, name: "Original owner", adapterType: "orchestrator_runner" },
+      { id: successorId, companyId, name: "New owner", adapterType: "orchestrator_runner" },
     ]);
     await db.insert(issues).values({ id: issueId, companyId, title: "FizzBuzz variants", status: "in_progress",
       assigneeAgentId: agentId, description: "Write fizzbuzz with tests and mark done." });
@@ -79,7 +79,7 @@ describe.skipIf(!support.supported)("native completion after reassignment", () =
         criteria: [{ criterionId: "objective", status: "satisfied", evidenceRefs: [evidenceRef] }], remainingWork: [] },
       evidence: [{ ref: evidenceRef }],
       verification: [{ commandOrCheck: "pytest -q", status: "passed", detail: "6 passed", artifactRef: evidenceRef }], attentionRequests: [], artifacts: [] },
-    terminal: { schema: "paperclip.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed",
+    terminal: { schema: "orchestrator.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed",
       reportedWorkDisposition: "done" }, turnId: "fizzbuzz-turn" });
     return { companyId, agentId, successorId, issueId, runId, workProductId };
   }

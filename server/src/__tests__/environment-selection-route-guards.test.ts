@@ -287,7 +287,7 @@ describe("execution environment route guards", () => {
       companyId: "company-1",
       title: "Sandboxed Issue",
       status: "todo",
-      identifier: "PAPA-999",
+      identifier: "ORCH-999",
     });
     const app = createIssueApp();
 
@@ -362,7 +362,7 @@ describe("execution environment route guards", () => {
       companyId: "company-1",
       title: "Plugin Sandbox Issue",
       status: "todo",
-      identifier: "PAPA-999",
+      identifier: "ORCH-999",
     });
     const app = createIssueApp();
 
@@ -387,7 +387,7 @@ describe("execution environment route guards", () => {
       assigneeAgentId: null,
       assigneeUserId: null,
       createdByUserId: null,
-      identifier: "PAPA-999",
+      identifier: "ORCH-999",
     });
     mockEnvironmentService.getById.mockResolvedValue({
       id: sandboxEnvironmentId,
@@ -399,7 +399,7 @@ describe("execution environment route guards", () => {
       id: "issue-1",
       companyId: "company-1",
       status: "todo",
-      identifier: "PAPA-999",
+      identifier: "ORCH-999",
     });
     const app = createIssueApp();
 

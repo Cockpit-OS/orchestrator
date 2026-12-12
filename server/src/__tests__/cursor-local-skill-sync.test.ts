@@ -62,7 +62,7 @@ describe("cursor local skill sync", () => {
       adapterType: "cursor",
       config: {
         env: { HOME: home },
-        paperclipSkillSync: { desiredSkills: [] },
+        orchestratorSkillSync: { desiredSkills: [] },
       },
     }, []);
 
@@ -100,7 +100,7 @@ describe("cursor local skill sync", () => {
             source: asciiHeartDir,
           },
         ],
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: ["ascii-heart"],
         },
       },

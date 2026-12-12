@@ -93,7 +93,7 @@ it("delivers a B-to-A native answer promptly after a competing claim and becomes
       id: agentId,
       companyId,
       name: "Handoff fixture",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       status: "running",
       adapterConfig: {
         provider: "codex"
@@ -132,7 +132,7 @@ it("delivers a B-to-A native answer promptly after a competing claim and becomes
         runnerSourceInstanceId: runnerId
       },
       event: {
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         sourceEventId: requestId,
         sourceSeq: 1,
         sourceInstanceId: runnerId,
@@ -145,7 +145,7 @@ it("delivers a B-to-A native answer promptly after a competing claim and becomes
         emittedAt: new Date().toISOString(),
         payload: {
           request: {
-            schema: "paperclip.runtime_request.v2",
+            schema: "orchestrator.runtime_request.v2",
             requestKind: "runtime",
             requestId,
             type: "input",

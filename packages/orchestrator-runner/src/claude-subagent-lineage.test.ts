@@ -7,7 +7,7 @@ import {
 } from "./provider-events.js";
 import { validatePrpEvent } from "./protocol/replay-contract.js";
 
-const SLASH_VECTOR = "acpx-tool-65b834e51b2f923abbb92966fc162e52736b1f0bc7675c8170cf08df837ec5d4";
+const SLASH_VECTOR = "acpx-tool-144b882195d3ef19977d860156e906d00f95a86c0542aba4e458df9ccb4d463e";
 
 function pipeline() {
   const normalize = createAcpxToolEventNormalizer<AcpRuntimeEventShape>();
@@ -18,7 +18,7 @@ function pipeline() {
 
 function valid(event: ReturnType<typeof canonicalProviderEventsFromAcpxRuntimeEvent>[number]) {
   return validatePrpEvent({
-    schema: "paperclip.prp.event.v1",
+    schema: "orchestrator.prp.event.v1",
     sourceEventId: "validation:1", sourceSeq: 1, sourceInstanceId: "validation",
     sourceKind: "runner", runId: "validation", normalizedSessionId: "validation",
     turnId: "turn-1", itemId: event.itemId, eventType: event.eventType,

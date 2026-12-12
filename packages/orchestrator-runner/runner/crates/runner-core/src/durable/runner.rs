@@ -135,7 +135,7 @@ pub(crate) fn next_authority_config(
     if command.command_type != "run.attach" {
         return Ok(None);
     }
-    let Some(boundary) = command.payload.get("paperclipNextAuthority") else {
+    let Some(boundary) = command.payload.get("orchestratorNextAuthority") else {
         return Ok(None);
     };
     let identity = boundary
@@ -829,7 +829,7 @@ pub fn run_durable_runner_with_host_control<E: CommandExecutor>(
                 }
                 let mut activated = state.clone();
                 activated.warm_transition = None;
-                activated.schema = "paperclip.runner.durable.state.v1".to_owned();
+                activated.schema = "orchestrator.runner.durable.state.v1".to_owned();
                 store.save(&activated)?;
                 state = activated;
                 executor.rotate_authority(&config);
@@ -2490,7 +2490,7 @@ fn event_envelope_for_protocol(event: &StoredOutboxEvent, protocol_version: u64)
         // Preserve the source sequence on a v1 connection so its cumulative
         // ACK can advance past an event family that only exists in PRP v2.
         // Never copy the v2 payload because it can include a goal objective.
-        envelope["payload"]["schema"] = json!("paperclip.prp.event.v1");
+        envelope["payload"]["schema"] = json!("orchestrator.prp.event.v1");
         envelope["payload"]["eventType"] = json!("runner.diagnostic");
         envelope["payload"]["schemaVersion"] = json!(1);
         envelope["payload"]["payload"] = json!({
@@ -3048,7 +3048,7 @@ mod tests {
 
     fn command(command_type: &str) -> Command {
         Command {
-            schema: "paperclip.prp.command.v1".to_owned(),
+            schema: "orchestrator.prp.command.v1".to_owned(),
             command_id: "command_1".to_owned(),
             controller_seq: 1,
             command_type: command_type.to_owned(),
@@ -3499,7 +3499,7 @@ mod tests {
         );
         assert_eq!(
             downgraded.pointer("/payload/schema"),
-            Some(&json!("paperclip.prp.event.v1")),
+            Some(&json!("orchestrator.prp.event.v1")),
         );
         assert_eq!(
             downgraded.pointer("/payload/eventType"),
@@ -3927,7 +3927,7 @@ mod tests {
         current.runner_digest = format!("sha256:{}", "a".repeat(64));
         let mut attach = command("run.attach");
         attach.payload = json!({
-            "paperclipNextAuthority": {
+            "orchestratorNextAuthority": {
                 "identity": {
                     "runnerInstanceId": current.runner_instance_id,
                     "environmentLeaseId": current.environment_lease_id,
@@ -4499,7 +4499,7 @@ mod tests {
         let (mut state, _) = store.load_or_create(&current).unwrap();
         for run in 2..=3 {
             let mut attach = command("run.attach");
-            attach.payload = json!({"paperclipNextAuthority":{
+            attach.payload = json!({"orchestratorNextAuthority":{
                 "identity":{"runnerInstanceId":current.runner_instance_id,"environmentLeaseId":current.environment_lease_id,
                     "runId":format!("run_{run}"),"normalizedSessionId":current.normalized_session_id,
                     "turnId":format!("turn_{run}"),"itemId":format!("item_{run}")},
@@ -4547,7 +4547,7 @@ mod tests {
                 _ => panic!("external attachment must preserve the listener"),
             }
             state.warm_transition = None;
-            state.schema = "paperclip.runner.durable.state.v1".to_owned();
+            state.schema = "orchestrator.runner.durable.state.v1".to_owned();
         }
         fs::remove_dir_all(directory).unwrap();
     }
@@ -6053,7 +6053,7 @@ mod tests {
                 let mut bridge = ProviderToolBridge::default();
                 bridge
                     .prepare(AuthorizedToolSet {
-                        schema: "paperclip.runner.authorized-tools.v1".into(),
+                        schema: "orchestrator.runner.authorized-tools.v1".into(),
                         schema_version: 1,
                         catalog_digest: authorized_tool_catalog_digest(&operations).unwrap(),
                         operations,
@@ -6389,11 +6389,14 @@ mod tests {
         let mut next_grant = grant.clone();
         next_grant.run_id = "run_2".to_owned();
         let mut attach = command("run.attach");
-        attach.payload = json!({"paperclipNextAuthority":{
+        attach.payload = json!({"orchestratorNextAuthority":{
             "identity":{"runnerInstanceId":current.runner_instance_id,"environmentLeaseId":current.environment_lease_id,
                 "runId":"run_2","normalizedSessionId":current.normalized_session_id,"turnId":"turn_2","itemId":"item_2"},
             "connection":{"mode":"external"}
         }});
+        let mut invalid = attach.clone();
+        invalid.payload = json!({"orchestratorNextAuthority": {}});
+        assert!(next_authority_config(&invalid, &current).is_err());
         let next = next_authority_config(&attach, &current).unwrap().unwrap();
         assert!(next
             .acpx_launch_profile
@@ -6406,7 +6409,7 @@ mod tests {
         assert_eq!(next.turn_id, "turn_2");
         assert_eq!(next.item_id, "item_2");
         let mut injected = attach.clone();
-        injected.payload["paperclipNextAuthority"]["candidateAdmission"] = json!(next_grant);
+        injected.payload["orchestratorNextAuthority"]["candidateAdmission"] = json!(next_grant);
         assert!(next_authority_config(&injected, &current).is_err());
         assert_eq!(next.runner_instance_id, current.runner_instance_id);
         assert_eq!(next.environment_lease_id, current.environment_lease_id);
@@ -6425,7 +6428,7 @@ mod tests {
             ("normalizedSessionId", json!("foreign-session")),
         ] {
             let mut changed = injected.clone();
-            changed.payload["paperclipNextAuthority"]["candidateAdmission"][field] = value;
+            changed.payload["orchestratorNextAuthority"]["candidateAdmission"][field] = value;
             assert!(
                 next_authority_config(&changed, &current).is_err(),
                 "{field}"
@@ -6437,14 +6440,14 @@ mod tests {
             "normalizedSessionId",
         ] {
             let mut changed = attach.clone();
-            changed.payload["paperclipNextAuthority"]["identity"][field] = json!("foreign");
+            changed.payload["orchestratorNextAuthority"]["identity"][field] = json!("foreign");
             assert!(
                 next_authority_config(&changed, &current).is_err(),
                 "{field}"
             );
         }
         let mut missing = injected.clone();
-        missing.payload["paperclipNextAuthority"]
+        missing.payload["orchestratorNextAuthority"]
             .as_object_mut()
             .unwrap()
             .remove("candidateAdmission");

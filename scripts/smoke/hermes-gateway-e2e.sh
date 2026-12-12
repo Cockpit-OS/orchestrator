@@ -654,7 +654,7 @@ assert_direct_gateway_run() {
   payload="$(jq -nc \
     --arg marker "$marker" \
     --arg session "orchestrator-smoke-direct-${RUN_SUFFIX}" \
-    '{input: ("Reply with exactly " + $marker + " and no other text."), instructions: "You are running a Orchestrator Hermes gateway smoke direct API assertion.", session_id: $session}')"
+    '{input: ("Reply with exactly " + $marker + " and no other text."), instructions: "You are running an Orchestrator Hermes gateway smoke direct API assertion.", session_id: $session}')"
 
   log "asserting POST /v1/runs and SSE events"
   gateway_request "POST" "/v1/runs" "$payload" "${HERMES_SMOKE_DIAG_DIR}/direct-run-create.json"
@@ -807,7 +807,7 @@ create_smoke_issue() {
   local marker="HERMES_ORCHESTRATOR_E2E_OK_${RUN_SUFFIX}"
   local title="[Hermes Gateway Smoke] ${RUN_SUFFIX}"
   local description
-  description="Hermes gateway full Docker e2e smoke.\n\n1. Read this issue.\n2. Post a Orchestrator issue comment containing exactly: ${marker}\n3. Mark this issue done.\n\nUse the Orchestrator API URL and key provided in your run instructions. Do not reveal secrets."
+  description="Hermes gateway full Docker e2e smoke.\n\n1. Read this issue.\n2. Post an Orchestrator issue comment containing exactly: ${marker}\n3. Mark this issue done.\n\nUse the Orchestrator API URL and key provided in your run instructions. Do not reveal secrets."
 
   local payload
   payload="$(jq -nc \

@@ -302,15 +302,15 @@ describe("first-task public result projection", () => {
     e.instructions[0].content = sentinel;
     e.instructions[0].path = `/private/${sentinel}/AGENTS.md`;
     e.runtimeSettings = {
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex", model: "gpt-5.6-sol", env: { OPENAI_API_KEY: sentinel }, codexHome: sentinel },
       runtimeConfig: { accountId: sentinel }, permissions: { privateTrace: sentinel },
-      onboardingRuntime: { mode: "production-wizard", originalAdapterType: "paperclip_runner", testedAdapterType: "paperclip_runner", accountId: sentinel },
+      onboardingRuntime: { mode: "production-wizard", originalAdapterType: "orchestrator_runner", testedAdapterType: "orchestrator_runner", accountId: sentinel },
       onboardingRuntimeBound: { timeoutSec: 180, maxConcurrentRuns: 1, before: { runtimeConfig: { accountId: sentinel } }, after: { runtimeConfig: { accountId: sentinel } } },
     };
     for (const checkpoint of e.checkpoints) {
       checkpoint.tasks.forEach(t => Object.assign(t, { executionState: { sessionId: sentinel }, responsibleUserId: sentinel }));
-      checkpoint.agents.forEach(a => Object.assign(a, { accountId: sentinel, metadata: { auth: sentinel }, adapterType: "paperclip_runner",
+      checkpoint.agents.forEach(a => Object.assign(a, { accountId: sentinel, metadata: { auth: sentinel }, adapterType: "orchestrator_runner",
         adapterConfig: { provider: "codex", model: "gpt-5.6-sol", env: { TOKEN: sentinel }, home: sentinel } }));
       checkpoint.comments.forEach(c => Object.assign(c, { hiddenReasoning: sentinel, metadata: { sessionId: sentinel },
         ...(c.authorUserId ? { authorUserId: sentinel } : {}) }));
@@ -341,7 +341,7 @@ describe("first-task public result projection", () => {
       .toEqual(e.checks.map(c => ({ id: c.id, passed: c.passed, notReached: Boolean(c.notReached) })));
     expect(projected.matcherResults!.map(c => ({ matcher: c.matcher, passed: c.passed })))
       .toEqual(raw.matcherResults.map(c => ({ matcher: c.matcher, passed: c.passed })));
-    expect(projected.firstTask!.runtimeSettings).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" } });
+    expect(projected.firstTask!.runtimeSettings).toMatchObject({ adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: "gpt-5.6-sol" } });
     expect(projected.usage).toMatchObject({ runs: [{ runId: "parent-run", usage: { inputTokens: 100, outputTokens: 20,
       cachedInputTokens: 30, costUsdExact: "0.499592800", costStatus: "estimated", accountingReceiptReady: true,
       pricingProvenance: { source: "rate_card", version: "openai-standard-2026-09-30" } } }] });
@@ -896,9 +896,9 @@ Accept the card above and I write it. This task stays in review until then.`;
     function harness(environment = "local", profile = "runner-codex") {
       const execution = runnerMatrix.find(entry => entry.task.flow === "first_task" && entry.profile.id === profile && entry.environment.id === environment)!;
       const original = {
-        id: "agent", companyId: "company", adapterType: "paperclip_runner",
+        id: "agent", companyId: "company", adapterType: "orchestrator_runner",
         adapterConfig: { provider: "codex", timeoutSec: 0, model: "gpt-5.6-sol", modelReasoningEffort: "high", codexPermissionMode: "readOnly",
-          env: { OPENAI_API_KEY: { type: "secret_ref", secretId: "encrypted-key", version: "latest" } }, paperclipSkillSync: { desiredSkills: ["cockpit-os/orchestrator/first-task"] } },
+          env: { OPENAI_API_KEY: { type: "secret_ref", secretId: "encrypted-key", version: "latest" } }, orchestratorSkillSync: { desiredSkills: ["cockpit-os/orchestrator/first-task"] } },
         runtimeConfig: { aiConnection: { provider: "openai", method: "api_key", mode: "responsible_user" },
           heartbeat: { maxConcurrentRuns: 20, enabled: false, intervalSec: 0, wakeOnAssignment: true, customHeartbeatSetting: "retained" }, customSetting: "retained" },
         permissions: { canCreateAgents: true }, defaultEnvironmentId: environment, budgetMonthlyCents: 500, metadata: { ownerUserId: "qa-user" },
@@ -976,7 +976,7 @@ Accept the card above and I write it. This task stays in review until then.`;
       if (field === "account") altered.runtimeConfig.aiConnection.mode = "fixed";
       if (field === "permissions") altered.permissions.canCreateAgents = false;
       if (field === "environment") altered.defaultEnvironmentId = "another-environment";
-      if (field === "instructions") altered.adapterConfig.paperclipSkillSync.desiredSkills = [];
+      if (field === "instructions") altered.adapterConfig.orchestratorSkillSync.desiredSkills = [];
       if (field === "heartbeat-policy") altered.runtimeConfig.heartbeat.wakeOnAssignment = false;
       if (field === "other-runtime") altered.runtimeConfig.customSetting = "lost";
       if (field === "missing-heartbeat") delete (altered.runtimeConfig as Partial<typeof altered.runtimeConfig>).heartbeat;
@@ -1017,7 +1017,7 @@ Accept the card above and I write it. This task stays in review until then.`;
       const original = {
         adapterConfig: {
           instructionsFilePath: "/managed/AGENTS.md",
-          paperclipSkillSync: { desiredSkills: ["first-task"] },
+          orchestratorSkillSync: { desiredSkills: ["first-task"] },
           model: null,
         },
         permissions: { canCreateAgents: true },
@@ -1027,16 +1027,16 @@ Accept the card above and I write it. This task stays in review until then.`;
         "adapterConfig",
         "adapterType",
       ]);
-      expect(patch.adapterType).toBe("paperclip_runner");
+      expect(patch.adapterType).toBe("orchestrator_runner");
       expect(patch.adapterConfig).toMatchObject({
         instructionsFilePath: "/managed/AGENTS.md",
-        paperclipSkillSync: original.adapterConfig.paperclipSkillSync,
+        orchestratorSkillSync: original.adapterConfig.orchestratorSkillSync,
         provider: execution.profile.provider,
       });
       expect(patch.adapterConfig).not.toHaveProperty("model");
       const withOperational = firstTaskNativeRuntimePatch(execution, fixtures, {
         adapterConfig: {
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: [
               "cockpit-os/orchestrator/orchestrator",
               "cockpit-os/orchestrator/first-task",
@@ -1046,7 +1046,7 @@ Accept the card above and I write it. This task stays in review until then.`;
       });
       expect(
         (
-          withOperational.adapterConfig.paperclipSkillSync as {
+          withOperational.adapterConfig.orchestratorSkillSync as {
             desiredSkills: string[];
           }
         ).desiredSkills,
@@ -1901,7 +1901,7 @@ describe("managed onboarding through the production wizard", () => {
     h.emit("platform", { ok: true, details: { platformQualificationRecorded: true, leaseId: "platform" } });
     const request = h.start("adapter");
     h.fail(request);
-    h.respond(request, { adapterType: "paperclip_runner", status: "pass", checks: [{ code: "sandbox_test_identity", detail: "orchestratorLeaseId=adapter" }] });
+    h.respond(request, { adapterType: "orchestrator_runner", status: "pass", checks: [{ code: "sandbox_test_identity", detail: "orchestratorLeaseId=adapter" }] });
     await stop(false);
     expect(h.fixtures.setupLeases!.map(row => row.leaseId)).toEqual(["platform", "adapter"]);
     expect(h.fixtures.setupLeaseAccountingIncomplete).toBe(true);
@@ -1914,7 +1914,7 @@ describe("managed onboarding through the production wizard", () => {
     h.emit("platform", platform);
     if (mode === "duplicate") h.emit("platform", platform);
     if (mode !== "missing-discovery") h.emit("discovery", [{ type: "codex_local", defaultRunner: "orchestrator", supportedRunners: ["orchestrator", "legacy"] }]);
-    h.emit("adapter", { adapterType: "paperclip_runner", status: "pass", checks: [{ code: "sandbox_test_identity", detail: "paperclipLeaseId=adapter; providerLeaseId=private-provider" }] }, mode === "explicit-runner" ? "orchestrator" : undefined);
+    h.emit("adapter", { adapterType: "orchestrator_runner", status: "pass", checks: [{ code: "sandbox_test_identity", detail: "orchestratorLeaseId=adapter; providerLeaseId=private-provider" }] }, mode === "explicit-runner" ? "orchestrator" : undefined);
     if (mode === "success") { await stop(true); expect(h.fixtures.setupLeases!.map(row => row.leaseId)).toEqual(["platform", "adapter"]); }
     else await expect(stop(true)).rejects.toThrow();
     expect(h.fixtures.setupLeases!.some(row => row.leaseId === "unrelated")).toBe(false);
@@ -1945,7 +1945,7 @@ describe("managed onboarding through the production wizard", () => {
     const h = setupHarness();
     const stop = await observeManagedFirstTaskSetup(h.page, h.api, h.fixtures, Date.now() + 1000);
     h.emit("platform", { ok: true, details: { leaseId: "platform", platformQualificationRecorded: true } });
-    h.emit("adapter", { adapterType: "paperclip_runner", status: "fail", checks: [{ code: "sandbox_test_identity", detail: "orchestratorLeaseId=adapter; providerLeaseId=private-provider" }] });
+    h.emit("adapter", { adapterType: "orchestrator_runner", status: "fail", checks: [{ code: "sandbox_test_identity", detail: "orchestratorLeaseId=adapter; providerLeaseId=private-provider" }] });
     await stop(false);
     expect(h.fixtures.setupLeases!.map(row => row.leaseId)).toEqual(["platform", "adapter"]);
     expect(h.fixtures.setupQualification!.adapterType).toBeNull();

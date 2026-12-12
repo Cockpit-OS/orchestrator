@@ -11,7 +11,7 @@
             "prpEvent": {
               "runId": "fixture",
               "itemId": "codex-write-plan",
-              "schema": "paperclip.prp.event.v1",
+              "schema": "orchestrator.prp.event.v1",
               "turnId": "fixture",
               "payload": {
                 "item": {
@@ -48,7 +48,7 @@
             "prpEvent": {
               "runId": "fixture",
               "itemId": "codex-write-plan",
-              "schema": "paperclip.prp.event.v1",
+              "schema": "orchestrator.prp.event.v1",
               "turnId": "fixture",
               "payload": {
                 "name": "write_document",
@@ -87,7 +87,7 @@
             "prpEvent": {
               "runId": "fixture",
               "itemId": "codex-write-plan",
-              "schema": "paperclip.prp.event.v1",
+              "schema": "orchestrator.prp.event.v1",
               "turnId": "fixture",
               "payload": {
                 "item": {
@@ -142,7 +142,7 @@
             "prpEvent": {
               "runId": "fixture",
               "itemId": "codex-write-plan",
-              "schema": "paperclip.prp.event.v1",
+              "schema": "orchestrator.prp.event.v1",
               "turnId": "fixture",
               "payload": {
                 "name": "write_document",
@@ -186,7 +186,7 @@
             "prpEvent": {
               "runId": "fixture",
               "itemId": "claude-write-plan",
-              "schema": "paperclip.prp.event.v1",
+              "schema": "orchestrator.prp.event.v1",
               "turnId": "fixture",
               "payload": {
                 "name": "write_document",
@@ -226,7 +226,7 @@
             "prpEvent": {
               "runId": "fixture",
               "itemId": "claude-write-plan",
-              "schema": "paperclip.prp.event.v1",
+              "schema": "orchestrator.prp.event.v1",
               "turnId": "fixture",
               "payload": {
                 "item": {
@@ -262,7 +262,7 @@
             "prpEvent": {
               "runId": "fixture",
               "itemId": "claude-write-plan",
-              "schema": "paperclip.prp.event.v1",
+              "schema": "orchestrator.prp.event.v1",
               "turnId": "fixture",
               "payload": {
                 "item": {
@@ -317,7 +317,7 @@
             "prpEvent": {
               "runId": "fixture",
               "itemId": "claude-write-plan",
-              "schema": "paperclip.prp.event.v1",
+              "schema": "orchestrator.prp.event.v1",
               "turnId": "fixture",
               "payload": {
                 "name": "write_document",

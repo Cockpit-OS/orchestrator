@@ -71,7 +71,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       id: agentId,
       companyId,
       name: "Runner agent",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex", apiKey: "must-not-leak" },
       runtimeConfig: { token: "must-not-leak" },
       status: "active",
@@ -161,7 +161,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
 
   it("names a missing agent id and its closest real agent instead of a bare code (restart chaos t06)", async () => {
     const claudeId = "0cb62ac2-742d-442c-abb4-edfcc60defe4";
-    await db.insert(agents).values({ id: claudeId, companyId, name: "Chaos claude", adapterType: "paperclip_runner",
+    await db.insert(agents).values({ id: claudeId, companyId, name: "Chaos claude", adapterType: "orchestrator_runner",
       adapterConfig: { provider: "claude" }, runtimeConfig: {}, status: "active" });
     const authority = new OrchestratorRunnerToolAuthority(db, { companyId, agentId, issueId, runId });
     const spliced = "0cb62ac2-742d-442c-acc9-d21dd936e716";
@@ -361,8 +361,8 @@ describe("OrchestratorRunnerToolAuthority", () => {
     const payload = "retained-launch-rendering🙂".repeat(8192);
     const context = { ...original.contextSnapshot, executionContinuation: { savedInput: payload }, orchestratorTaskMarkdown: payload,
       orchestratorTaskMarkdownCompact: payload, orchestratorTaskMarkdownAssignment: payload, orchestratorTaskMarkdownAssignmentCompact: payload,
-      paperclipWorkspace: { savedInput: payload }, orchestratorEnvironment: { savedInput: payload },
-      orchestratorContinuationSummary: payload, orchestratorWakeComment: payload, paperclipWake: { retainedPayload: payload } };
+      orchestratorWorkspace: { savedInput: payload }, orchestratorEnvironment: { savedInput: payload },
+      orchestratorContinuationSummary: payload, orchestratorWakeComment: payload, orchestratorWake: { retainedPayload: payload } };
     await db.update(heartbeatRuns).set({ contextSnapshot: context }).where(eq(heartbeatRuns.id, runId));
     const [expanded] = await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
     const observed = createDb(temporary!.connectionString), events: Array<Record<string, unknown>> = [], now = Date.now();
@@ -403,7 +403,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
     };
     const call = { tool: name, callId: "current-mail-wake", arguments: {} };
     try {
-      await db.update(heartbeatRuns).set({ contextSnapshot: { issueId, paperclipWake: wake } }).where(eq(heartbeatRuns.id, runId));
+      await db.update(heartbeatRuns).set({ contextSnapshot: { issueId, orchestratorWake: wake } }).where(eq(heartbeatRuns.id, runId));
       await expect(authority.execute(call)).rejects.toThrow("Restricted chat runs cannot use email actions");
       expect(dispatch).not.toHaveBeenCalled();
       await expect(authority.execute({ tool: "get_task_context", callId: "chat-task-context", arguments: {} }))
@@ -411,7 +411,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       await db.update(heartbeatRuns).set({ contextSnapshot: { issueId } }).where(eq(heartbeatRuns.id, runId));
       await expect(authority.execute(call)).resolves.toEqual({ outcome: "mail-dispatched" });
       expect(dispatch).toHaveBeenCalledTimes(1);
-      await db.update(heartbeatRuns).set({ contextSnapshot: { issueId, paperclipWake: { ...wake, checkedOutByHarness: false,
+      await db.update(heartbeatRuns).set({ contextSnapshot: { issueId, orchestratorWake: { ...wake, checkedOutByHarness: false,
         externalChatExecutionBound: true, issue: { ...wake.issue, status: "in_review" } } } }).where(eq(heartbeatRuns.id, runId));
       await expect(authority.execute(call)).rejects.toThrow("Restricted chat runs cannot use email actions");
       expect(dispatch).toHaveBeenCalledTimes(1);
@@ -735,7 +735,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
         role: "qa",
         title: "Quality lead",
         capabilities: "Test native workflows",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         inheritRuntimeFrom: "caller",
         reportsTo: agentId,
         sourceIssueId: issueId,
@@ -874,7 +874,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       id: binding.agentId,
       companyId: binding.companyId,
       name: "Question agent",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       status: "active",
     });
     await db.insert(issues).values({
@@ -1714,7 +1714,7 @@ describe("OrchestratorRunnerToolAuthority", () => {
       id: foreignAgentId,
       companyId: foreignCompanyId,
       name: "Foreign agent",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex" },
       runtimeConfig: {},
       status: "active",

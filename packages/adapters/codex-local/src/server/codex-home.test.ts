@@ -1153,7 +1153,7 @@ process.stdin.on("end", () => {
       const result = await executeCodex({
         runId: randomUUID(), agent: { id: randomUUID(), companyId, adapterType: "codex_local", name: "Profile fixture", adapterConfig: {} },
         runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null }, context: {}, config: { engine: "cli", command, cwd: root, extraArgs, args,
-          env: { CODEX_HOME: home, OPENAI_API_KEY: "fake-provider-key" }, paperclipSkillSync: { desiredSkills: [] } },
+          env: { CODEX_HOME: home, OPENAI_API_KEY: "fake-provider-key" }, orchestratorSkillSync: { desiredSkills: [] } },
         observability: buildProviderObservabilityLaunch({ kind: "codex", companyId, agentId: "fixture-agent", revision: "revision", compatibilityKey: "fixture",
           enabled: true, capture: { userPrompts: true, assistantResponses: true, toolDetails: true, toolContent: true },
           logsEndpoint: "https://collector.example/v1/logs", tracesEndpoint: "https://collector.example/v1/traces", headers: {} }),

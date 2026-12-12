@@ -33,7 +33,7 @@ fn canonical_request_branch(request_kind: &str, request_type: &str) -> Value {
         .unwrap()
         .iter()
         .find(|branch| {
-            branch["properties"]["schema"]["const"] == "paperclip.runtime_request.v2"
+            branch["properties"]["schema"]["enum"][0] == "orchestrator.runtime_request.v2"
                 && branch["properties"]["requestKind"]["const"] == request_kind
                 && branch["properties"]["type"]["const"] == request_type
         })

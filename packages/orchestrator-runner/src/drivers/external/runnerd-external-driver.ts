@@ -49,17 +49,17 @@ export interface ExternalProviderCodec {
 }
 export const DOT_EXTERNAL_CODEC: ExternalProviderCodec = {
   provider: "openai_dot", driverKind: "openai_dot_mcp", displayName: "OpenAI Dot", revision: "dot-mcp-v1",
-  checkpointFile: "dot-provider-state.json", checkpointSchema: "paperclip.runner.dot-provider-state.v1", commandPrefix: "dot",
+  checkpointFile: "dot-provider-state.json", checkpointSchema: "orchestrator.runner.dot-provider-state.v1", commandPrefix: "dot",
   completionGuidance: "orchestrator_dot_finish", runtimeRequestResolution: false,
 };
 export const GROK_EXTERNAL_CODEC: ExternalProviderCodec = {
   provider: "grok_bot", driverKind: "grok_bot_mcp", displayName: "Grok Bot", revision: "grok-bot-mcp-v1",
-  checkpointFile: "dot-provider-state.json", checkpointSchema: "paperclip.runner.dot-provider-state.v1", commandPrefix: "dot",
+  checkpointFile: "dot-provider-state.json", checkpointSchema: "orchestrator.runner.dot-provider-state.v1", commandPrefix: "dot",
   completionGuidance: "orchestrator_grok_finish", runtimeRequestResolution: false,
 };
 export const MUSE_EXTERNAL_CODEC: ExternalProviderCodec = {
   provider: "muse", driverKind: "muse_external", displayName: "Muse", revision: "muse-v1",
-  checkpointFile: "muse-provider-state.json", checkpointSchema: "paperclip.runner.muse-provider-state.v1", commandPrefix: "muse",
+  checkpointFile: "muse-provider-state.json", checkpointSchema: "orchestrator.runner.muse-provider-state.v1", commandPrefix: "muse",
   completionGuidance: "the private client's finish command", runtimeRequestResolution: true,
 };
 const capabilities = {
@@ -109,7 +109,7 @@ export class RunnerdExternalDriver implements HarnessDriver {
 }
 
 function checkpointMatchesProvider(state: Record<string, unknown>, codec: ExternalProviderCodec): boolean {
-  return state.schema === codec.checkpointSchema && runtimeRequestPayload(state.descriptor)?.kind === codec.provider;
+  return (state.schema === codec.checkpointSchema) && runtimeRequestPayload(state.descriptor)?.kind === codec.provider;
 }
 
 export function externalRunnerExitMessage(result: Awaited<RunnerProcessHandle["completion"]>, commandPrefix: ExternalProviderCodec["commandPrefix"] = "dot"): string {

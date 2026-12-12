@@ -315,7 +315,7 @@ describe("cursor execute", () => {
               source: asciiHeartDir,
             },
           ],
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: ["ascii-heart"],
           },
           promptTemplate: "Follow the orchestrator heartbeat.",

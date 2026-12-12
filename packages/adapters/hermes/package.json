@@ -4,7 +4,6 @@
   "description": "Orchestrator adapters for Hermes Agent local CLI and Hermes Gateway HTTP/SSE runs",
   "type": "module",
   "license": "MIT",
-  "author": "Paperclip",
   "repository": {
     "type": "git",
     "url": "https://github.com/Cockpit-OS/orchestrator",

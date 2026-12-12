@@ -53,7 +53,7 @@ describeEmbeddedPostgres("changeConsentGateService", () => {
     await db.insert(companies).values({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       defaultResponsibleUserId: "board-user",
     });
     await db.insert(agents).values({
@@ -78,7 +78,7 @@ describeEmbeddedPostgres("changeConsentGateService", () => {
       title: "Review Reflection Coach proposal",
       status: "in_review",
       priority: "medium",
-      identifier: "PAP-1",
+      identifier: "ORC-1",
       issueNumber: 1,
       createdByAgentId: coachId,
     });

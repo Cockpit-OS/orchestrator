@@ -57,7 +57,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
   const { issuesSvc, getPinnedSkillTestContext } = input.services;
   const admittedScope = parseObject(context.orchestratorAgentJwtScope);
   if (!input.policy.recovering || (admittedScope.kind !== "standard" && admittedScope.kind !== "skill_test")) {
-    const savedIssue = parseObject(context.paperclipIssue);
+    const savedIssue = parseObject(context.orchestratorIssue);
     const skillTest = input.policy.recovering
       ? savedIssue.workMode === "skill_test" || Boolean(context.orchestratorSkillTest)
       : issueRef?.workMode === "skill_test";
@@ -232,7 +232,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
       : null;
   // Use the standing chat owner's saved presentation choice, never worker text.
   // Recovery retains the admitted choice instead of silently changing its prompt.
-  const coordinatorWorkspace = agent.adapterType === "paperclip_runner" && isConversation(issueContext)
+  const coordinatorWorkspace = agent.adapterType === "orchestrator_runner" && isConversation(issueContext)
     && issueContext?.conversationUserId
     ? input.policy.recovering
       ? context.orchestratorCoordinatorWorkspaceEnabled === true
@@ -265,7 +265,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
     slackCommand: issueContext?.chatAssignedAgentId === agent.id
       ? issueContext.chatSlackCommand
       : null,
-    nativeRunner: agent.adapterType === "paperclip_runner",
+    nativeRunner: agent.adapterType === "orchestrator_runner",
     interaction: {
       kind: readNonEmptyString(context.interactionKind),
       status: readNonEmptyString(context.interactionStatus),
@@ -334,7 +334,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
     includeWakeComments: false,
   }) + chatCompletionInstruction(context);
   if (issueRef) {
-    context.paperclipIssue = {
+    context.orchestratorIssue = {
       id: issueRef.id,
       identifier: issueRef.identifier,
       title: issueRef.title,
@@ -342,7 +342,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
       workMode: issueRef.workMode,
     };
   } else {
-    delete context.paperclipIssue;
+    delete context.orchestratorIssue;
   }
   if (wakeCommentContext) {
     context.orchestratorWakeComment = safeWakeCommentContext;
@@ -374,7 +374,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
     const redactedWakeContext = await createRunSecretRedactionRegistry(
       db,
     ).redactForIssue(agent.companyId, issueRef.id, {
-      paperclipIssue: context.paperclipIssue,
+      orchestratorIssue: context.orchestratorIssue,
       orchestratorCase: context.orchestratorCase,
       orchestratorWakeComment: context.orchestratorWakeComment,
       orchestratorTaskCommunicationGuidance: context.orchestratorTaskCommunicationGuidance,
@@ -383,7 +383,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
       orchestratorTaskMarkdownAssignment: context.orchestratorTaskMarkdownAssignment,
       orchestratorTaskMarkdownAssignmentCompact: context.orchestratorTaskMarkdownAssignmentCompact,
     });
-    context.paperclipIssue = redactedWakeContext.paperclipIssue;
+    context.orchestratorIssue = redactedWakeContext.orchestratorIssue;
     if (redactedWakeContext.orchestratorCase) context.orchestratorCase = redactedWakeContext.orchestratorCase;
     context.orchestratorTaskCommunicationGuidance = redactedWakeContext.orchestratorTaskCommunicationGuidance;
     if (redactedWakeContext.orchestratorWakeComment) {
@@ -414,7 +414,7 @@ export async function prepareHeartbeatTaskContext(db: Db, input: HeartbeatTaskCo
             .update(value.trim().replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ""))
             .digest("hex")
         : null;
-    const redactedIssue = parseObject(context.paperclipIssue);
+    const redactedIssue = parseObject(context.orchestratorIssue);
     context.orchestratorTurnContext = {
       version: 1,
       assignment: {

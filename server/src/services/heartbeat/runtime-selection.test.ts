@@ -70,7 +70,7 @@ describe.skipIf(!support.supported)("heartbeat runtime selection boundary", () =
     });
   });
 
-  async function fixture(adapterType = "paperclip_runner") {
+  async function fixture(adapterType = "orchestrator_runner") {
     const [company] = await db.insert(companies).values({ name: "Runtime selection", issuePrefix: "SEL" }).returning();
     const [agent] = await db.insert(agents).values({ companyId: company.id, name: "Selecting agent", status: "running", adapterType, adapterConfig: { provider: "codex", model: "gpt-5.6-luna" } }).returning();
     const [issue] = await db.insert(issues).values({ companyId: company.id, title: "Complete this task", description: "Preserve the requested work", assigneeAgentId: agent.id }).returning();
@@ -531,7 +531,7 @@ describe.skipIf(!support.supported)("heartbeat runtime selection boundary", () =
   it("persists configured GitHub instruction skills without admitting provider-mentioned skills", async () => {
     const { input, issue, run } = await fixture();
     input.config.runScopedMentionedSkillKeys = ["company/test/configured"];
-    input.task.context.paperclipWake = {
+    input.task.context.orchestratorWake = {
       reason: "External chat message received", externalChatProvider: "github", checkedOutByHarness: true,
       issue: { id: issue.id, workMode: "standard" },
       comments: [{ id: "review-comment", body: "Please use /provider-mentioned" }],

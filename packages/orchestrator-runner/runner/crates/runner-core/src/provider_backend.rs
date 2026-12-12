@@ -36,7 +36,7 @@ use crate::provider_events::{
 };
 use crate::stable_identity::{is_stable_id, DURABLE_STABLE_ID_CHARS, SHORT_STABLE_ID_CHARS};
 
-const PROVIDER_STATE_SCHEMA: &str = "paperclip.runner.codex-provider-state.v1";
+const PROVIDER_STATE_SCHEMA: &str = "orchestrator.runner.codex-provider-state.v1";
 pub const CODEX_PROVIDER_STATE_FILE: &str = "codex-provider-state.json";
 const MAX_PROVIDER_STATE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_EVENTS_PER_POLL: usize = 128;
@@ -163,9 +163,9 @@ impl ProviderStartupAttempt {
             // wire request. Goal commands require v2; reconstructing every
             // summary as v1 rejects a legitimate provider restart on goal/get.
             let schema = if command.command_type.starts_with("session.goal.") {
-                "paperclip.prp.command.v2"
+                "orchestrator.prp.command.v2"
             } else {
-                "paperclip.prp.command.v1"
+                "orchestrator.prp.command.v1"
             };
             Command {
                 schema: schema.to_owned(),
@@ -341,7 +341,7 @@ fn mcp_permission_event(
         event_type: "runtime_request.created".to_owned(),
         priority: EventPriority::P0,
         payload: json!({"request":{
-            "schema":"paperclip.runtime_request.v2", "requestKind":"permission_approval", "type":"permission",
+            "schema":"orchestrator.runtime_request.v2", "requestKind":"permission_approval", "type":"permission",
             "requestId":request_id, "status":"pending", "turnId":identity.turn_id, "itemId":identity.item_id,
             "prompt":params["message"],
             "choices":[{"key":"accept","label":"Allow once"},{"key":"decline","label":"Deny"},{"key":"cancel","label":"Cancel"}],
@@ -370,7 +370,7 @@ fn semantic_input_event(
         priority: EventPriority::P0,
         payload: json!({
             "semantic_tool": {
-                "schema": "paperclip.prp.semantic_tool.v1",
+                "schema": "orchestrator.prp.semantic_tool.v1",
                 "schemaVersion": 1,
                 "phase": "input",
                 "operationId": call.operation_id,
@@ -396,8 +396,10 @@ fn semantic_result_event(
     let envelope = safe_result
         .get("resultReceipt")
         .filter(|receipt| {
-            receipt.get("schema").and_then(Value::as_str)
-                == Some("paperclip.prp.semantic_tool.v1")
+            matches!(
+                receipt.get("schema").and_then(Value::as_str),
+                Some("orchestrator.prp.semantic_tool.v1")
+            )
                 && receipt.get("phase").and_then(Value::as_str) == Some("result")
                 && receipt.get("operationId").and_then(Value::as_str)
                     == Some(result.operation_id.as_str())
@@ -407,7 +409,7 @@ fn semantic_result_event(
         .cloned()
         .unwrap_or_else(|| {
             json!({
-                "schema": "paperclip.prp.semantic_tool.v1",
+                "schema": "orchestrator.prp.semantic_tool.v1",
                 "schemaVersion": 1,
                 "phase": "result",
                 "operationId": result.operation_id,
@@ -907,7 +909,7 @@ fn terminal_events(
                 event_type: "run.terminal".to_owned(),
                 priority: EventPriority::P0,
                 payload: json!({
-                    "schema": "paperclip.prp.terminal.v1",
+                    "schema": "orchestrator.prp.terminal.v1",
                     "provider": state.config.provider,
                     "turnTerminalState": "failed",
                     "runTerminalState": "failed",
@@ -997,7 +999,7 @@ fn terminal_events(
         "failed"
     };
     let terminal = json!({
-        "schema": "paperclip.prp.terminal.v1",
+        "schema": "orchestrator.prp.terminal.v1",
         "provider": provider,
         "turnTerminalState": turn_terminal_state,
         "runTerminalState": if succeeded { "succeeded" } else if cancelled || disposition == "yielded" { "cancelled" } else { "failed" },
@@ -1573,7 +1575,7 @@ impl CodexProviderState {
                 .descendant_thread_ids
                 .iter()
                 .any(|id| id.is_empty() || id.len() > 240)
-            || self.schema != PROVIDER_STATE_SCHEMA
+            || (self.schema != PROVIDER_STATE_SCHEMA)
             || !matches!(
                 self.lifecycle.as_str(),
                 "prepared"
@@ -2037,7 +2039,7 @@ impl CodexCommandExecutor {
             ));
         }
         let mut digest = Sha256::new();
-        digest.update(b"paperclip.runner.opencode-launch-profile.v1\0");
+        digest.update(b"orchestrator.runner.opencode-launch-profile.v1\0");
         for artifact in [&profile.command, &profile.proxy_script, &profile.executable] {
             digest.update(artifact.path.to_string_lossy().as_bytes());
             digest.update(b"\0");
@@ -2113,7 +2115,7 @@ impl CodexCommandExecutor {
             ));
         }
         let mut digest = Sha256::new();
-        digest.update(b"paperclip.runner.cursor-cloud-launch-profile.v1\0");
+        digest.update(b"orchestrator.runner.cursor-cloud-launch-profile.v1\0");
         for artifact in [&profile.command, &profile.proxy_script] {
             digest.update(artifact.path.to_string_lossy().as_bytes());
             digest.update(b"\0");
@@ -5551,7 +5553,7 @@ impl CodexCommandExecutor {
                         priority: EventPriority::P0,
                         payload: json!({
                             "request": {
-                                "schema": "paperclip.runtime_request.v2",
+                                "schema": "orchestrator.runtime_request.v2",
                                 "requestKind": "runtime",
                                 "requestId": request_id,
                                 "type": "input",

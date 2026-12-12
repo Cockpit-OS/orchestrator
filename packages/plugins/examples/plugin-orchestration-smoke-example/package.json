@@ -23,7 +23,6 @@
     "plugin",
     "connector"
   ],
-  "author": "Paperclip",
   "license": "MIT",
   "dependencies": {
     "@cockpit-orchestrator/plugin-sdk": "workspace:*"

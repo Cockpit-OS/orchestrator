@@ -29,7 +29,7 @@ const support = await getEmbeddedPostgresTestSupport();
       repository: { kind: "url", url: "https://github.com/public/example" }, requestKey: "local-board-native" } }))
       .resolves.toMatchObject({ kind: "requires_next_admission" });
     await server.db.delete(companyMemberships).where(and(eq(companyMemberships.companyId, f.companyId), eq(companyMemberships.principalId, "local-board")));
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, "local-board");
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, "local-board");
     const denied = await fetch(`${server.apiUrl}/api/issues/${f.issueId}/workspace/repositories`, {
       method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify({ repository: { kind: "url", url: "https://github.com/public/other" }, requestKey: "different-sponsor" }),
@@ -47,7 +47,7 @@ const support = await getEmbeddedPostgresTestSupport();
     await server.db.update(projects).set({ executionWorkspacePolicy: policy }).where(eq(projects.id, f.projectId));
     await server.db.update(issues).set({ executionPolicy: policy, executionWorkspaceId: workspace.id }).where(eq(issues.id, f.issueId));
     await server.db.update(heartbeatRuns).set({ contextSnapshot: { issueId: f.issueId, executionPolicy: policy } }).where(eq(heartbeatRuns.id, f.runId));
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.userId);
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.userId);
     const create = (parentId: string) => fetch(`${server.apiUrl}/api/companies/${f.companyId}/issues`, {
       method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify({ title: `Review child ${randomUUID()}`, parentId, projectId: f.projectId,
@@ -225,7 +225,7 @@ const support = await getEmbeddedPostgresTestSupport();
       expect(page.workspaces.every(row => row.name === "🦀\\\"".repeat(4_000))).toBe(true);
     }
     expect(seen).toEqual(rows.map(row => row.id).sort());
-    const token = createLocalAgentJwt(f.agentId, f.companyId, "paperclip_runner", f.runId, f.userId);
+    const token = createLocalAgentJwt(f.agentId, f.companyId, "orchestrator_runner", f.runId, f.userId);
     const detail = await fetch(`${server.apiUrl}/api/execution-workspaces/${giantId}`, { headers: { authorization: `Bearer ${token}` } });
     expect(detail.status).toBe(200);
     expect((await detail.json()).name).toBe(giantName);

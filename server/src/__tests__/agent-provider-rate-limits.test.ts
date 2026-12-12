@@ -65,7 +65,7 @@ describePostgres("agent provider rate limits", () => {
   async function seed() {
     const companyId = randomUUID(), agentId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Rate limit fixture", issuePrefix: `R${companyId.slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Codex planner", adapterType: "paperclip_runner", status: "idle", adapterConfig: {} });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Codex planner", adapterType: "orchestrator_runner", status: "idle", adapterConfig: {} });
     return { companyId, agentId };
   }
 

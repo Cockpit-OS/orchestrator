@@ -82,7 +82,7 @@ describe("legacy recovery after an explicit user continuation", () => {
     const f = await fixture();
     await terminalizeLegacyExecution({ db, run: f.source, status: "failed", fromStatuses: ["failed"], patch: {
       resultJson: { workspaceRestoreFailure: "restore_failed", workspaceRestoreRecovery: {
-        schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [],
+        schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [],
       } },
     } });
 

@@ -69,7 +69,7 @@ postgresTests("upgrade readiness persisted execution evidence", () => {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID();
     const owner = await currentNativeControllerIdentity();
     await db.insert(companies).values({ id: companyId, name: "Retained preparation", issuePrefix: `R${companyId.slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Retained preparation", role: "engineer", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Retained preparation", role: "engineer", adapterType: "orchestrator_runner" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Interrupted preparation", status: "in_progress", assigneeAgentId: agentId });
     await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, issueId, nativeIssueId: issueId,
       status: "running", runtimeMode: "native", nativePhase: "observed", runnerInstanceId: randomUUID(), nativeSessionId: randomUUID() });
@@ -125,7 +125,7 @@ postgresTests("upgrade readiness persisted execution evidence", () => {
       await db.delete(nativeRunnerCheckpoints).where(eq(nativeRunnerCheckpoints.runId, runId));
       await db.update(agents).set({ adapterType: "process" }).where(eq(agents.id, agentId));
       expect(await readUpgradeReadiness(db, input)).toMatchObject({ ready: false, blockingRuns: 1, retainedBlockedRuns: 0 });
-      await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, agentId));
+      await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, agentId));
       input.activeRunIds.add(runId);
       expect(await readUpgradeReadiness(db, { ...input, counters: () => ({ ...idle, activeRuns: 1 }) }))
         .toMatchObject({ ready: false, activeRuns: 1, blockingRuns: 1, retainedBlockedRuns: 0 });
@@ -143,7 +143,7 @@ postgresTests("upgrade readiness persisted execution evidence", () => {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID();
     const owner = await currentNativeControllerIdentity();
     await db.insert(companies).values({ id: companyId, name: "Upgrade", issuePrefix: `U${companyId.slice(0, 6)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Upgrade", role: "engineer", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Upgrade", role: "engineer", adapterType: "orchestrator_runner" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Synthetic upgrade", status: "in_progress", assigneeAgentId: agentId });
     const workspace = { schema: "orchestrator.native-workspace-sync/v1", state: "prepared",
       descriptorSha256: "a".repeat(64), baselineSha256: "b".repeat(64), workspaceId: randomUUID(),
@@ -179,7 +179,7 @@ postgresTests("upgrade readiness persisted execution evidence", () => {
     await db.update(nativeRunnerCheckpoints).set({ material: cipher.encrypt(JSON.stringify({ ...binding, part: "header", contents: representativeHeader })) })
       .where(eq(nativeRunnerCheckpoints.runId, runId));
     expect((await readUpgradeReadiness(db, input)).ready).toBe(true);
-    for (const contents of ["{", "{}", JSON.stringify({ ...JSON.parse(header), schema: "paperclip.runner.controller-checkpoint.v1" }),
+    for (const contents of ["{", "{}", JSON.stringify({ ...JSON.parse(header), schema: "orchestrator.runner.controller-checkpoint.v1" }),
       JSON.stringify({ ...JSON.parse(header), padding: "x".repeat(1_100_000) }),
       JSON.stringify({ ...JSON.parse(header), state: { ...JSON.parse(header).state, identity: { ...JSON.parse(header).state.identity, runId: randomUUID() } } })]) {
       await db.update(nativeRunnerCheckpoints).set({ material: cipher.encrypt(JSON.stringify({ ...binding, part: "header", contents })) })
@@ -253,7 +253,7 @@ postgresTests("upgrade readiness persisted execution evidence", () => {
       .where(eq(nativeRunnerCheckpoints.runId, runId));
     await db.update(agents).set({ adapterType: "process" }).where(eq(agents.id, agentId));
     expect((await readUpgradeReadiness(db, input)).ready).toBe(false);
-    await db.update(agents).set({ adapterType: "paperclip_runner" }).where(eq(agents.id, agentId));
+    await db.update(agents).set({ adapterType: "orchestrator_runner" }).where(eq(agents.id, agentId));
     expect((await readUpgradeReadiness(db, input)).ready).toBe(true);
     await db.update(heartbeatRuns).set({ status: "succeeded" }).where(eq(heartbeatRuns.id, runId));
     expect((await readUpgradeReadiness(db, input)).ready).toBe(false); // the in-flight local tail is still unknown

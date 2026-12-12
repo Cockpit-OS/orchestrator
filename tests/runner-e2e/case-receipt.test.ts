@@ -133,7 +133,7 @@ describe("receipt smoke fixture", () => {
 describe("persisted case document read evidence", () => {
   const operation = "GET /api/cases/{id}/documents/{key}";
   const event = (seq: number, eventType: string, payload: Record<string, any>) => ({ seq, eventType, protocolSchemaVersion: 2,
-    payload: { prpEvent: { schema: "paperclip.prp.event.v2", schemaVersion: 2, sourceKind: "runner", payload } } });
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v2", schemaVersion: 2, sourceKind: "runner", payload } } });
   function read() {
     return [event(1, "item.started", { item: { type: "tool_use", name: "call_api", id: "read", input: { operationId: operation, pathParams: { id: "case", key: "receipt" } } } }),
       event(2, "item.completed", { item: { type: "tool_result", id: "read", tool_use_id: "read", result: { ok: true, status: 200, apiOperationId: operation,
@@ -349,7 +349,7 @@ describe("persisted case document read evidence", () => {
 
 describe("ordinary task document read evidence", () => {
   const event = (seq: number, eventType: string, payload: Record<string, any>) => ({ seq, eventType, protocolSchemaVersion: 2,
-    payload: { prpEvent: { schema: "paperclip.prp.event.v2", schemaVersion: 2, sourceKind: "runner", payload } } });
+    payload: { prpEvent: { schema: "orchestrator.prp.event.v2", schemaVersion: 2, sourceKind: "runner", payload } } });
   const document = (key: string) => ({ id: `${key}-id`, issueId: "task", key, latestRevisionId: `${key}-revision`,
     latestRevisionNumber: 1, latestBody: "{}" });
   function evidence() {

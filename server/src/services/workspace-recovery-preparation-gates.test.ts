@@ -111,7 +111,7 @@ describe("automatic retained workspace recovery", () => {
     await db.update(heartbeatRuns).set({ runtimeMode: "legacy", status: "interrupted", executionStage: "preparing",
       startedAt: new Date(Date.now() - 60_000), finishedAt: new Date(), controllerBootId: randomUUID(),
       errorCode: "lease_released_before_terminal", error: "Lease released before preparation settled",
-      runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: { cancellation: { source: "unknown", expected: false, initiator: { type: "system" },
         reason: "Lease released before preparation settled", recordedAt: new Date().toISOString() } },
     }).where(eq(heartbeatRuns.id, interruptedId));
@@ -149,7 +149,7 @@ describe("automatic retained workspace recovery", () => {
 
   it.each(["local", "none"])("continues verified interrupted preparation with %s leases", async provider => {
     const f = await interruptedRemotePreparation();
-    await db.update(heartbeatRuns).set({ runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+    await db.update(heartbeatRuns).set({ runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: null }).where(eq(heartbeatRuns.id, f.runId));
     if (provider === "none") await db.delete(environmentLeases).where(eq(environmentLeases.id, f.lease.id));
     else await db.update(environmentLeases).set({ provider: "local", metadata: {} }).where(eq(environmentLeases.id, f.lease.id));
@@ -597,7 +597,7 @@ describe("automatic retained workspace recovery", () => {
       } }).where(eq(environmentLeases.id, f.lease.id));
       const [later] = await db.insert(heartbeatRuns).values({ companyId: f.companyId, agentId: before.agentId,
         issueId: f.issueId, runtimeMode: "legacy", status: "failed", errorCode: "setup_failed", finishedAt: new Date(),
-        executionStage: "preparing", runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+        executionStage: "preparing", runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
         createdAt: new Date(before.createdAt.getTime() + 1), contextSnapshot: { issueId: f.issueId },
         resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false } },
       }).returning();

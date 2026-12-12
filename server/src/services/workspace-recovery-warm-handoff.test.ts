@@ -166,7 +166,7 @@ describe("automatic retained workspace recovery", () => {
         await db.update(environmentLeases).set({ issueId: other.id }).where(eq(environmentLeases.id, previous.id));
       }
       if (fault === "agent") {
-        const [other] = await db.insert(agents).values({ companyId: f.companyId, name: "Other agent", adapterType: "paperclip_runner" }).returning();
+        const [other] = await db.insert(agents).values({ companyId: f.companyId, name: "Other agent", adapterType: "orchestrator_runner" }).returning();
         await db.update(heartbeatRuns).set({ agentId: other.id }).where(eq(heartbeatRuns.id, f.priorRunId));
       }
       if (fault === "unfinalized") {

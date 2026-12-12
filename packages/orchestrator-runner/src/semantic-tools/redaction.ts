@@ -21,7 +21,7 @@ const ORCHESTRATOR_SECRET_VALUE =
   /(?:\bBearer\s+(?!(?:tokens?|authentication|authorization|credentials?|schemes?|flows?)[.,;:!?]?(?:\s|$))[A-Za-z0-9._~+/=-]{8,}|\b(?:sk|pk|pcgw|ghp|github_pat)_[A-Za-z0-9_-]{8,}|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})/gi;
 const ORCHESTRATOR_SECRET_QUERY =
   /([?&](?:code|key|secret|state|token|api[_-]?key|access[_-]?token)=)[^&#\s]+/gi;
-const ORCHESTRATOR_ORCHESTRATOR_SECRET_QUERY_DETECT =
+const ORCHESTRATOR_SECRET_QUERY_DETECT =
   /[?&](?:code|key|secret|state|token|api[_-]?key|access[_-]?token)=[^&#\s]+/i;
 
 const ORCHESTRATOR_MAX_DEPTH = 16;
@@ -93,7 +93,7 @@ function inspect(
     ORCHESTRATOR_SECRET_VALUE.lastIndex = 0;
     if (
       state.detectCredentials &&
-      (ORCHESTRATOR_SECRET_VALUE.test(value) || ORCHESTRATOR_ORCHESTRATOR_SECRET_QUERY_DETECT.test(value))
+      (ORCHESTRATOR_SECRET_VALUE.test(value) || ORCHESTRATOR_SECRET_QUERY_DETECT.test(value))
     ) {
       state.protected = true;
     }

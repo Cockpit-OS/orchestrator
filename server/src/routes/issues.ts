@@ -3866,8 +3866,8 @@ export function issueRoutes(
     if (!context || !readNonEmptyString(context.executionWorkspaceId))
       return null;
     const orchestratorIssue =
-      context.paperclipIssue && typeof context.paperclipIssue === "object"
-        ? (context.paperclipIssue as Record<string, unknown>)
+      context.orchestratorIssue && typeof context.orchestratorIssue === "object"
+        ? (context.orchestratorIssue as Record<string, unknown>)
         : null;
     return (
       readNonEmptyString(context.issueId) ??
@@ -6912,7 +6912,7 @@ export function issueRoutes(
     if (!run) return null;
 
     const context = readObject(run.contextSnapshot);
-    const orchestratorWake = readObject(context.paperclipWake);
+    const orchestratorWake = readObject(context.orchestratorWake);
     const recovery = readObject(orchestratorWake.recovery);
     const wakeReason =
       typeof context.wakeReason === "string"
@@ -8416,7 +8416,7 @@ export function issueRoutes(
     };
   }
 
-  // Resolve issue identifiers (e.g. "PAP-39") to UUIDs for all /issues/:id routes
+  // Resolve issue identifiers (e.g. "ORC-39") to UUIDs for all /issues/:id routes
   router.param("id", async (req, res, next, rawId) => {
     try {
       req.params.id = await resolveIssueRouteId(rawId);
@@ -8426,7 +8426,7 @@ export function issueRoutes(
     }
   });
 
-  // Resolve issue identifiers (e.g. "PAP-39") to UUIDs for company-scoped attachment routes.
+  // Resolve issue identifiers (e.g. "ORC-39") to UUIDs for company-scoped attachment routes.
   router.param("issueId", async (req, res, next, rawId) => {
     try {
       req.params.issueId = await resolveIssueRouteId(rawId);
@@ -17302,7 +17302,7 @@ export function issueRoutes(
         await tx.update(agentWakeupRequests).set({
           payload: { ...readObject(locked.wake.payload), queuedCommentInterrupt: {
             actorId: actor.actorId, requestedAt: new Date().toISOString(),
-            ...(locked.queue.protocol === "paperclip_runner_v1" && locked.activeRun?.status === "running"
+            ...(locked.queue.protocol === "orchestrator_runner_v1" && locked.activeRun?.status === "running"
               ? { targetRunId: locked.activeRun.id } : {}),
           } },
           updatedAt: new Date(),
@@ -17488,7 +17488,7 @@ export function issueRoutes(
             queueId: req.body.queueId,
             revision: req.body.revision,
           });
-          if (locked.queue.protocol !== "paperclip_runner_v1") {
+          if (locked.queue.protocol !== "orchestrator_runner_v1") {
             throw conflict("This runner does not support same-turn steering", {
               code: "steering_unsupported",
             });

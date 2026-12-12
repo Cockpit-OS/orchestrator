@@ -43,7 +43,7 @@ If the flag is off you'll see the tab say *"Smoke Lab is turned off"*. If you're
 (non-public) deployments"` — move to a private instance.
 
 Throughout this tutorial, `{PREFIX}` is your company's short issue prefix (shown in
-the URL bar, e.g. `PAP`). Replace it in the example paths.
+the URL bar, e.g. `ORC`). Replace it in the example paths.
 
 ---
 

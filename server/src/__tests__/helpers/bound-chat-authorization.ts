@@ -26,7 +26,7 @@ export async function seedBoundChatAuthorization(db: Db) {
       id: agentId,
       companyId,
       name: "Chat runner",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex" },
       status: "active",
     });

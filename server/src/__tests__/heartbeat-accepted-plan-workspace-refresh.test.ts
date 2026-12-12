@@ -374,7 +374,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
       priority: "medium",
       responsibleUserId: "responsible-user",
       assigneeAgentId: agentId,
-      identifier: "PAP-9122",
+      identifier: "ORC-9122",
       executionWorkspaceId: sharedExecutionWorkspaceId,
       executionWorkspaceSettings: {
         mode: "isolated_workspace",
@@ -437,11 +437,11 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
     };
     expect(adapterInput.runtime.sessionId).toBeNull();
     expect(adapterInput.runtime.sessionParams).toBeNull();
-    expect(adapterInput.context.paperclipWorkspace).toEqual(expect.objectContaining({
+    expect(adapterInput.context.orchestratorWorkspace).toEqual(expect.objectContaining({
       mode: "isolated_workspace",
       strategy: "git_worktree",
     }));
-    expect((adapterInput.context.paperclipWorkspace as { cwd: string }).cwd).not.toBe(repoRoot);
+    expect((adapterInput.context.orchestratorWorkspace as { cwd: string }).cwd).not.toBe(repoRoot);
 
     const refreshedIssue = await db
       .select({
@@ -539,7 +539,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
       priority: "medium",
       responsibleUserId: "responsible-user",
       assigneeAgentId: agentId,
-      identifier: "PAP-1584",
+      identifier: "ORC-1584",
       executionWorkspaceSettings: {
         mode: "isolated_workspace",
         workspaceStrategy: {
@@ -655,7 +655,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
       | null;
     adapterExecute.mockImplementationOnce(async (input) => {
       const context = (input as { context?: Record<string, unknown> }).context ?? {};
-      const workspace = context.paperclipWorkspace as Record<string, unknown> | undefined;
+      const workspace = context.orchestratorWorkspace as Record<string, unknown> | undefined;
       const cwd = typeof workspace?.cwd === "string" ? workspace.cwd : null;
       const branchName = typeof workspace?.branchName === "string" ? workspace.branchName : null;
       const executionWorkspaceId =
@@ -772,7 +772,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
         priority: "medium",
         responsibleUserId: "responsible-user",
         assigneeAgentId: agentId,
-        identifier: "PAP-9301",
+        identifier: "ORC-9301",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -787,7 +787,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
         priority: "medium",
         responsibleUserId: "responsible-user",
         assigneeAgentId: agentId,
-        identifier: "PAP-9302",
+        identifier: "ORC-9302",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -860,7 +860,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
     expect(adapterInput.context.acceptedPlanWakeRouting).toEqual(expect.objectContaining({
       reason: "other_issue_claim_in_flight",
       otherActiveClaimIssueId: otherPlanningIssueId,
-      otherActiveClaimIdentifier: "PAP-9302",
+      otherActiveClaimIdentifier: "ORC-9302",
     }));
     expect(adapterInput.context.orchestratorTaskMarkdown).toContain("Make the plan only.");
     expect(adapterInput.context.orchestratorTaskMarkdown).not.toContain("Create child issues from the approved plan only");
@@ -932,7 +932,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
         priority: "medium",
         responsibleUserId: "responsible-user",
         assigneeAgentId: agentId,
-        identifier: "PAP-9401",
+        identifier: "ORC-9401",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -947,7 +947,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
         priority: "medium",
         responsibleUserId: "responsible-user",
         assigneeAgentId: agentId,
-        identifier: "PAP-9402",
+        identifier: "ORC-9402",
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -1022,9 +1022,9 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
     expect(adapterInput.context.acceptedPlanWakeRouting).toEqual(expect.objectContaining({
       reason: "other_issue_claim_in_flight",
       otherActiveClaimIssueId: otherPlanningIssueId,
-      otherActiveClaimIdentifier: "PAP-9402",
+      otherActiveClaimIdentifier: "ORC-9402",
     }));
-    expect(adapterInput.context.orchestratorTaskMarkdown).toContain("Issue: \"PAP-9401\"");
+    expect(adapterInput.context.orchestratorTaskMarkdown).toContain("Issue: \"ORC-9401\"");
     expect(adapterInput.context.orchestratorTaskMarkdown).not.toContain("Create child issues from the approved plan only");
   }, 20_000);
 
@@ -1092,7 +1092,7 @@ describeEmbeddedPostgres("accepted plan workspace refresh", () => {
       priority: "medium",
       responsibleUserId: "responsible-user",
       assigneeAgentId: agentId,
-      identifier: "PAP-9303",
+      identifier: "ORC-9303",
       createdAt: new Date(),
       updatedAt: new Date(),
     });

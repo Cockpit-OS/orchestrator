@@ -162,7 +162,7 @@ describe("codex execute — outbound auth copy-back restore contribution", () =>
         env: { CODEX_HOME: sharedHostHome, ...input.env },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },

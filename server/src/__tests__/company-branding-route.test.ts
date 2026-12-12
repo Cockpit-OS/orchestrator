@@ -64,7 +64,7 @@ function createCompany() {
     name: "Orchestrator",
     description: null,
     status: "active",
-    issuePrefix: "PAP",
+    issuePrefix: "ORC",
     issueCounter: 568,
     budgetMonthlyCents: 0,
     spentMonthlyCents: 0,

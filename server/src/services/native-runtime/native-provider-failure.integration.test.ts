@@ -45,8 +45,8 @@ describe("native completed failure diagnostics", () => {
     temporary = await startEmbeddedPostgresTestDatabase("native-model-failure-");
     db = createDb(temporary.connectionString);
     await db.insert(companies).values({ id: companyId, name: "Native failure regression", issuePrefix: "NMF" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Native failure agent", status: "active", adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model } });
-    await db.insert(agents).values({ id: workerId, companyId, name: "Review source worker", status: "active", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Native failure agent", status: "active", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model } });
+    await db.insert(agents).values({ id: workerId, companyId, name: "Review source worker", status: "active", adapterType: "orchestrator_runner" });
   });
   afterAll(async () => { await temporary?.cleanup(); });
 
@@ -97,7 +97,7 @@ describe("native completed failure diagnostics", () => {
         else expect(review?.interaction.status).toBe(scenario === "resolved-review" ? "accepted" : "pending");
       }
       const event: PrpEvent = {
-        schema: "paperclip.prp.event.v1", runId, normalizedSessionId: native.normalizedSessionId,
+        schema: "orchestrator.prp.event.v1", runId, normalizedSessionId: native.normalizedSessionId,
         turnId: native.turnId, sourceInstanceId: native.runnerInstanceId, sourceEventId: "model-terminal", sourceSeq: 1,
         sourceKind: "runner", eventType: "turn.failed", schemaVersion: 1, priority: 0, emittedAt: new Date().toISOString(),
         payload: opencode ? { status: "failed", providerTerminalObserved: false, error: {
@@ -115,7 +115,7 @@ describe("native completed failure diagnostics", () => {
       }
       const turnId = scenario === "different-turn" ? "later-turn" : native.turnId;
       const terminal: PrpTerminalState = {
-        schema: "paperclip.prp.terminal.v1", turnTerminalState: scenario === "succeeded" ? "completed" : scenario === "cancelled" ? "cancelled" : "failed",
+        schema: "orchestrator.prp.terminal.v1", turnTerminalState: scenario === "succeeded" ? "completed" : scenario === "cancelled" ? "cancelled" : "failed",
         runTerminalState: scenario === "succeeded" ? "succeeded" : scenario === "cancelled" ? "cancelled" : "failed", reportedWorkDisposition: "blocked",
       };
       const result = { ...CONTROL_PLANE_CONFORMANCE_RESULT, reportedWorkDisposition: "blocked" as const,

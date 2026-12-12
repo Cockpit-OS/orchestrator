@@ -336,7 +336,7 @@ describe.skipIf(!runControlPostgresSupport.supported)("scoped budget cancellatio
       const leaseId = randomUUID(), providerLeaseId = randomUUID();
       await db.insert(environmentLeases).values({ id: leaseId, companyId: company.id, heartbeatRunId: run.id,
         provider: "daytona", providerLeaseId, status: "released", releasedAt: new Date(), cleanupStatus: "success",
-        metadata: { remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId: company.id,
+        metadata: { remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId: company.id,
           runId: run.id, leaseId, provider: "daytona", providerLeaseId, state: "stopped", confirmedAt: new Date().toISOString() } },
       });
     }

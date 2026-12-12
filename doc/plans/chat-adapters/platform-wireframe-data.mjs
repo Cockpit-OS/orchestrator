@@ -7,7 +7,7 @@ export const providerScreens = [
       "The selected Orchestrator agent and derived Slack bot identity stay fixed throughout setup.",
       "Direct webhook is the default; relay and Socket Mode are advanced alternatives for private deployments.",
       "The generated manifest owns the exact scopes, events, interactivity URL, and optional command configuration.",
-      "Secrets are masked references; workspace install or OAuth happens in Slack, not inside a Orchestrator imitation.",
+      "Secrets are masked references; workspace install or OAuth happens in Slack, not inside an Orchestrator imitation.",
       "Verification separates identity, signature, scopes, events, and workspace membership so failures are actionable."
     ]
   },
@@ -66,7 +66,7 @@ export const providerScreens = [
     annotations: [
       "A user mentions the bot in an issue, PR conversation, or inline review comment.",
       "Webhook signature and delivery ID are verified before principal, repository, and activation checks.",
-      "The existing GitHub object/thread maps once to a Orchestrator issue; an inline review thread remains separate from the PR conversation.",
+      "The existing GitHub object/thread maps once to an Orchestrator issue; an inline review thread remains separate from the PR conversation.",
       "Maya reacts, posts or edits one GFM progress comment, and publishes the final answer without token streaming.",
       "Buttons, modals, ephemeral replies, DMs, and uploads fall back to text plus authenticated Orchestrator URLs."
     ]
@@ -140,7 +140,7 @@ export const providerScreens = [
       "In a privacy-on group, @maya activates and a reply to Maya continues; unrelated group traffic is not consumed.",
       "In a forum, message_thread_id provides a stable topic-to-issue boundary when the bot is present.",
       "Orchestrator deduplicates update_id, enforces actor/chat scope, then uses typing/reaction and throttled output.",
-      "Inline callbacks carry opaque IDs; unsupported or governed interactions return concise text/DM plus a Orchestrator link."
+      "Inline callbacks carry opaque IDs; unsupported or governed interactions return concise text/DM plus an Orchestrator link."
     ]
   }
 ];

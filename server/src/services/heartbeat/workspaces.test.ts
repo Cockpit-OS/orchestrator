@@ -135,7 +135,7 @@ describe("heartbeat workspace module", () => {
     const stat = vi.spyOn(fs, "stat"); const mkdir = vi.spyOn(fs, "mkdir");
     try {
       const result = await createHeartbeatWorkspaceResolver(database.db).resolveWorkspaceForRun(
-        { ...agent(), adapterType: "paperclip_runner" }, { projectId: "project-one" }, null,
+        { ...agent(), adapterType: "orchestrator_runner" }, { projectId: "project-one" }, null,
         { executionEnvironmentDriver: "plugin" });
       expect(result).toMatchObject({ cwd: "/workspaces/selected", projectId: "project-one", workspaceId: "selected", repoUrl,
         source: "project_primary", baseCwdFallback: false, additionalWorkspaces: [] });
@@ -146,7 +146,7 @@ describe("heartbeat workspace module", () => {
     const mkdir = vi.spyOn(fs, "mkdir");
     try {
       const result = await createHeartbeatWorkspaceResolver(databaseWithResults().db).resolveWorkspaceForRun(
-        { ...agent(), adapterType: "paperclip_runner" }, {}, null, { executionEnvironmentDriver: "plugin" });
+        { ...agent(), adapterType: "orchestrator_runner" }, {}, null, { executionEnvironmentDriver: "plugin" });
       expect(result).toMatchObject({ cwd: "/workspaces/agent-one", projectId: null, workspaceId: null });
       expect(mkdir).not.toHaveBeenCalled();
     } finally { mkdir.mockRestore(); }
@@ -154,7 +154,7 @@ describe("heartbeat workspace module", () => {
   it("rejects plugin project scope outside the company", async () => {
     const database = databaseWithResults([], []);
     await expect(createHeartbeatWorkspaceResolver(database.db).resolveWorkspaceForRun(
-      { ...agent(), adapterType: "paperclip_runner" }, { projectId: "foreign" }, null,
+      { ...agent(), adapterType: "orchestrator_runner" }, { projectId: "foreign" }, null,
       { executionEnvironmentDriver: "plugin" })).rejects.toMatchObject({ code: "workspace_validation_failed" });
   });
 

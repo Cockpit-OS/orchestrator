@@ -22,7 +22,7 @@ Orchestrator already has useful primitives:
 - Issues, comments, issue documents, interactions, approvals, and work products.
 - Secret-backed environment bindings and secret access events.
 - Plugin tool discovery/execution routes that accept board and agent actors.
-- A Orchestrator MCP server package that exposes Orchestrator REST operations outward as MCP tools.
+- An Orchestrator MCP server package that exposes Orchestrator REST operations outward as MCP tools.
 - Execution workspaces and runtime service concepts.
 
 The gap is the governed access layer between agents and external tool/application capabilities. Current plugin/MCP surfaces are useful, but they do not provide a single default-deny policy engine, durable invocation ledger, runtime-slot supervisor, redacted audit model, or approval-safe tool execution path.
@@ -48,7 +48,7 @@ The CTO accepts the default-deny gateway architecture from PAP-10341 with these 
 
 `Tool Application`
 
-A company-visible tool source. MVP types are `mcp_http`, `mcp_stdio`, `paperclip_plugin`, and `orchestrator_self`. Future types such as `a2a` can be added behind the same concepts.
+A company-visible tool source. MVP types are `mcp_http`, `mcp_stdio`, `orchestrator_plugin`, and `orchestrator_self`. Future types such as `a2a` can be added behind the same concepts.
 
 `Connection`
 

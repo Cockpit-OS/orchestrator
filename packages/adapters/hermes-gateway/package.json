@@ -4,7 +4,6 @@
   "description": "Deprecated compatibility shim for Hermes Gateway; use @cockpit-orchestrator/hermes-orchestrator-adapter/gateway",
   "type": "module",
   "license": "MIT",
-  "author": "Paperclip",
   "repository": {
     "type": "git",
     "url": "https://github.com/Cockpit-OS/orchestrator",

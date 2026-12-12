@@ -167,13 +167,13 @@ describe("run liveness classifier", () => {
     const classification = classifyRunLiveness({
       ...baseInput,
       resultJson: {
-        summary: "PAP-1949 remains blocked until PAP-2000 is resolved.",
+        summary: "ORC-1949 remains blocked until ORC-2000 is resolved.",
       },
       issueCommentBodies: [
         [
           "Validation is ready for the next pass.",
           "",
-          "- Blocked chain context: PAP-1949 -> PAP-1999 -> PAP-2000",
+          "- Blocked chain context: ORC-1949 -> ORC-1999 -> ORC-2000",
           "- Next action: run npm test and report the row counts.",
         ].join("\n"),
       ],

@@ -8,8 +8,8 @@ import {
 
 describe("isSandboxProviderSupportedForAdapter", () => {
   it("treats Orchestrator Runner as a remote-managed adapter", () => {
-    expect(adapterSupportsRemoteManagedEnvironments("paperclip_runner")).toBe(true);
-    expect(supportedEnvironmentDriversForAdapter("paperclip_runner")).toEqual([
+    expect(adapterSupportsRemoteManagedEnvironments("orchestrator_runner")).toBe(true);
+    expect(supportedEnvironmentDriversForAdapter("orchestrator_runner")).toEqual([
       "local",
       "ssh",
       "sandbox",

@@ -38,13 +38,13 @@ describe("Orchestrator MCP tools", () => {
 
     const tool = getTool("orchestratorUpdateIssue");
     await tool.execute({
-      issueId: "PAP-1135",
+      issueId: "ORC-1135",
       status: "done",
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(String(url)).toBe("http://localhost:3100/api/issues/PAP-1135");
+    expect(String(url)).toBe("http://localhost:3100/api/issues/ORC-1135");
     expect(init.method).toBe("PATCH");
     expect((init.headers as Record<string, string>)["Authorization"]).toBe("Bearer token-123");
     expect((init.headers as Record<string, string>)["X-Orchestrator-Run-Id"]).toBe(
@@ -88,13 +88,13 @@ describe("Orchestrator MCP tools", () => {
 
   it("uses default agent id for checkout requests", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      mockJsonResponse({ id: "PAP-1135", status: "in_progress" }),
+      mockJsonResponse({ id: "ORC-1135", status: "in_progress" }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
     const tool = getTool("orchestratorCheckoutIssue");
     await tool.execute({
-      issueId: "PAP-1135",
+      issueId: "ORC-1135",
     });
 
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -140,7 +140,7 @@ describe("Orchestrator MCP tools", () => {
 
     const tool = getTool("orchestratorUpsertIssueDocument");
     await tool.execute({
-      issueId: "PAP-1135",
+      issueId: "ORC-1135",
       key: "plan",
       body: "# Updated",
     });
@@ -178,14 +178,14 @@ describe("Orchestrator MCP tools", () => {
 
     const tool = getTool("orchestratorControlIssueWorkspaceServices");
     await tool.execute({
-      issueId: "PAP-1135",
+      issueId: "ORC-1135",
       action: "restart",
       workspaceCommandId: "web",
     });
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const [lookupUrl, lookupInit] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(String(lookupUrl)).toBe("http://localhost:3100/api/issues/PAP-1135/heartbeat-context");
+    expect(String(lookupUrl)).toBe("http://localhost:3100/api/issues/ORC-1135/heartbeat-context");
     expect(lookupInit.method).toBe("GET");
 
     const [controlUrl, controlInit] = fetchMock.mock.calls[1] as [string, RequestInit];
@@ -218,7 +218,7 @@ describe("Orchestrator MCP tools", () => {
 
     const tool = getTool("orchestratorWaitForIssueWorkspaceService");
     const response = await tool.execute({
-      issueId: "PAP-1135",
+      issueId: "ORC-1135",
       serviceName: "web",
       timeoutSeconds: 1,
     });
@@ -235,7 +235,7 @@ describe("Orchestrator MCP tools", () => {
 
     const tool = getTool("orchestratorSuggestTasks");
     await tool.execute({
-      issueId: "PAP-1135",
+      issueId: "ORC-1135",
       idempotencyKey: "run-1:suggest",
       payload: {
         version: 1,
@@ -244,7 +244,7 @@ describe("Orchestrator MCP tools", () => {
     });
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(String(url)).toBe("http://localhost:3100/api/issues/PAP-1135/interactions");
+    expect(String(url)).toBe("http://localhost:3100/api/issues/ORC-1135/interactions");
     expect(init.method).toBe("POST");
     expect(JSON.parse(String(init.body))).toEqual({
       kind: "suggest_tasks",
@@ -265,8 +265,8 @@ describe("Orchestrator MCP tools", () => {
 
     const tool = getTool("orchestratorRequestConfirmation");
     await tool.execute({
-      issueId: "PAP-1135",
-      idempotencyKey: "confirmation:PAP-1135:plan:33333333-3333-4333-8333-333333333333",
+      issueId: "ORC-1135",
+      idempotencyKey: "confirmation:ORC-1135:plan:33333333-3333-4333-8333-333333333333",
       title: "Plan approval",
       payload: {
         version: 1,
@@ -286,12 +286,12 @@ describe("Orchestrator MCP tools", () => {
     });
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(String(url)).toBe("http://localhost:3100/api/issues/PAP-1135/interactions");
+    expect(String(url)).toBe("http://localhost:3100/api/issues/ORC-1135/interactions");
     expect(init.method).toBe("POST");
     expect(JSON.parse(String(init.body))).toEqual({
       kind: "request_confirmation",
       continuationPolicy: "none",
-      idempotencyKey: "confirmation:PAP-1135:plan:33333333-3333-4333-8333-333333333333",
+      idempotencyKey: "confirmation:ORC-1135:plan:33333333-3333-4333-8333-333333333333",
       title: "Plan approval",
       payload: {
         version: 1,
@@ -319,8 +319,8 @@ describe("Orchestrator MCP tools", () => {
 
     const tool = getTool("orchestratorRequestCheckboxConfirmation");
     await tool.execute({
-      issueId: "PAP-1135",
-      idempotencyKey: "confirmation:PAP-1135:files",
+      issueId: "ORC-1135",
+      idempotencyKey: "confirmation:ORC-1135:files",
       title: "Choose files",
       payload: {
         version: 1,
@@ -341,12 +341,12 @@ describe("Orchestrator MCP tools", () => {
     });
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(String(url)).toBe("http://localhost:3100/api/issues/PAP-1135/interactions");
+    expect(String(url)).toBe("http://localhost:3100/api/issues/ORC-1135/interactions");
     expect(init.method).toBe("POST");
     expect(JSON.parse(String(init.body))).toEqual({
       kind: "request_checkbox_confirmation",
       continuationPolicy: "wake_assignee",
-      idempotencyKey: "confirmation:PAP-1135:files",
+      idempotencyKey: "confirmation:ORC-1135:files",
       title: "Choose files",
       payload: {
         version: 1,
@@ -376,7 +376,7 @@ describe("Orchestrator MCP tools", () => {
     const tool = getTool("orchestratorCreateApproval");
     await tool.execute({
       type: "hire_agent",
-      payload: { branch: "pap-1167" },
+      payload: { branch: "orc-1167" },
       issueIds: ["44444444-4444-4444-4444-444444444444"],
     });
 
@@ -388,7 +388,7 @@ describe("Orchestrator MCP tools", () => {
     expect(init.method).toBe("POST");
     expect(JSON.parse(String(init.body))).toEqual({
       type: "hire_agent",
-      payload: { branch: "pap-1167" },
+      payload: { branch: "orc-1167" },
       issueIds: ["44444444-4444-4444-4444-444444444444"],
     });
   });

@@ -88,7 +88,7 @@ describeEmbeddedPostgres(
         id: agentId,
         companyId,
         name: "Native worker",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         status: "running",
       });
       await db.insert(issues).values({

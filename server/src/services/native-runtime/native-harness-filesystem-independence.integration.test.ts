@@ -117,7 +117,7 @@ describeEmbeddedPostgres("owner-verified native harness filesystem independence"
         identity: { companyId, agentId, issueId, runId, sessionId }, activeTurnId: null, cursor: "2", goal: null,
       } } });
     await db.insert(nativeRunFinalizations).values({ companyId, issueId, runId, phase: "terminal_failure", recoveryState: "blocked" });
-    const [selection] = await db.insert(agentTaskSessions).values({ companyId, agentId, adapterType: "paperclip_runner", taskKey: issueId,
+    const [selection] = await db.insert(agentTaskSessions).values({ companyId, agentId, adapterType: "orchestrator_runner", taskKey: issueId,
       lastRunId: runId, lastError: "existing provider failure" }).returning();
     const scopeDigest = basename(scopedRunnerdStateRoot(execution)), leaseId = randomUUID(), providerLeaseId = `destroyed-${randomUUID()}`;
     await db.insert(environmentLeases).values({ id: leaseId, companyId, issueId, heartbeatRunId: runId, provider: "daytona", providerLeaseId,
@@ -125,7 +125,7 @@ describeEmbeddedPostgres("owner-verified native harness filesystem independence"
         nativeHarnessBackup: { schema: "orchestrator.native-harness-backup-stamp.v2", normalizedSessionId: sessionId, runnerInstanceId: runnerId,
           sessionScopeSha256: scopeDigest, sourceProviderLeaseId: providerLeaseId, authorizedProviderLeaseId: providerLeaseId,
           manifestSha256: `sha256:${"f".repeat(64)}`, completedAt: new Date().toISOString() },
-        remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId, runId, leaseId, provider: "daytona", providerLeaseId,
+        remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId, runId, leaseId, provider: "daytona", providerLeaseId,
           state: "destroyed", confirmedAt: new Date().toISOString() },
       } });
     if (kind !== "none") {
@@ -523,7 +523,7 @@ describeEmbeddedPostgres("owner-verified native harness filesystem independence"
       }
       await writeFile(join(f.sourceRoot, path), contents, { mode: 0o600 });
       const runner = includeRunnerState ? { path: join("authority-epochs", epoch, "runner-state.json"), contents: JSON.stringify({
-        schema: "paperclip.runner.durable.state.v1", ...JSON.parse(contents).identity, lifecycle: "suspended",
+        schema: "orchestrator.runner.durable.state.v1", ...JSON.parse(contents).identity, lifecycle: "suspended",
         nextSourceSeq: 2, ackedSourceSeq: 1, lastControllerCommandSeq: 4, reconnectCount: 0,
         outbox: [{ sourceSeq: 2, sourceEventId: `retired-outbox-${index}`, eventType: "item.delta",
           payload: { text: `Suspended historical outbox ${index}` } }], processedCommands: {}, diagnostics: ["retained suspended authority"],
@@ -542,7 +542,7 @@ describeEmbeddedPostgres("owner-verified native harness filesystem independence"
       await db.insert(environmentLeases).values({ ...lease!, id: leaseId, heartbeatRunId: runId, providerLeaseId,
         metadata: { ...lease!.metadata, nativeHarnessBackup: { ...(lease!.metadata!.nativeHarnessBackup as Record<string, unknown>),
           sourceProviderLeaseId: providerLeaseId, authorizedProviderLeaseId: providerLeaseId },
-        remoteExecutionTermination: { schema: "paperclip.remote-termination.v1", companyId: f.input.companyId, runId, leaseId,
+        remoteExecutionTermination: { schema: "orchestrator.remote-termination.v1", companyId: f.input.companyId, runId, leaseId,
           provider: "daytona", providerLeaseId, state: "destroyed", confirmedAt: new Date().toISOString() } } });
       entries.push({ path, contents, runId, header: header!, runner });
     }

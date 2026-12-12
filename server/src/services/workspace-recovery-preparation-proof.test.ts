@@ -74,7 +74,7 @@ describe("automatic retained workspace recovery", () => {
       if (gate === "missing_error" || gate === "missing_measurement") await db.delete(heartbeatRunEvents).where(and(
         eq(heartbeatRunEvents.runId, f.runId), eq(heartbeatRunEvents.seq, gate === "missing_error" ? 1 : 2)));
       if (gate === "foreign_error") {
-        const [foreign] = await db.insert(agents).values({ companyId: f.companyId, name: "Other owner", adapterType: "paperclip_runner" }).returning();
+        const [foreign] = await db.insert(agents).values({ companyId: f.companyId, name: "Other owner", adapterType: "orchestrator_runner" }).returning();
         await db.update(heartbeatRunEvents).set({ agentId: foreign.id })
           .where(and(eq(heartbeatRunEvents.runId, f.runId), eq(heartbeatRunEvents.seq, 1)));
       }
@@ -157,7 +157,7 @@ describe("automatic retained workspace recovery", () => {
       successorRunId = randomUUID(), requestId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Preparation settlement", issuePrefix: `S${companyId.slice(0, 6)}` });
     fixtureCompanyIds.add(companyId);
-    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Worker", adapterType: "orchestrator_runner" });
     await db.insert(issues).values({ id: issueId, companyId, title: "Continue existing directory", status: "blocked", assigneeAgentId: agentId });
     const cwd = await materializeIsolatedTaskDirectory({ companyId, issueId });
     await writeFile(path.join(cwd, "saved.txt"), "existing task work\n");
@@ -167,7 +167,7 @@ describe("automatic retained workspace recovery", () => {
     const error = "The selected existing task directory has no Git checkout.";
     await db.insert(heartbeatRuns).values({ id: sourceRunId, companyId, agentId, issueId, runtimeMode: "legacy",
       status: "failed", finishedAt: new Date(), errorCode: "workspace_validation_failed", error, executionStage: "preparing",
-      contextSnapshot: { issueId }, runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      contextSnapshot: { issueId }, runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       usageJson: { ledgerScope: { issueId, projectId: null, billingCode: null } },
       resultJson: { stopReason: "adapter_failed", executionRecovery: { kind: "bootstrap", providerWorkStarted: false },
         workspaceValidation: { reason: "git_worktree_base_not_git_checkout", issueId,

@@ -49,7 +49,7 @@ describeDatabase("selected runtime skill reconciliation", () => {
       const started = performance.now();
       try {
         const entries = await companySkillService(db).listRuntimeSkillEntries(companyId, {
-          selectionConfig: { paperclipSkillSync: { desiredSkills: [] } },
+          selectionConfig: { orchestratorSkillSync: { desiredSkills: [] } },
           includeLegacy: true,
           snapshotLatest: true,
         });
@@ -144,7 +144,7 @@ describeDatabase("selected runtime skill reconciliation", () => {
     const runtimeStarted = performance.now();
     try {
       const entries = await withSkillActor(actor, () => companySkillService(db).listRuntimeSkillEntries(companyId, {
-        selectionConfig: { paperclipSkillSync: { desiredSkills: [] } }, includeLegacy: true, snapshotLatest: true,
+        selectionConfig: { orchestratorSkillSync: { desiredSkills: [] } }, includeLegacy: true, snapshotLatest: true,
       }));
       console.info(JSON.stringify({ phase: "actor-runtime", projects: 80, elapsedMs: performance.now() - runtimeStarted,
         selectBuilderCalls: select.mock.calls.length }));

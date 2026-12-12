@@ -176,12 +176,12 @@ function makeIssue() {
     assigneeAgentId: "22222222-2222-4222-8222-222222222222",
     assigneeUserId: null,
     executionRunId: "run-1",
-    identifier: "PAP-1353",
+    identifier: "ORC-1353",
     title: "Queued cancel",
   };
 }
 
-const finalDenial = "Only the author of a queued comment can discard it, from that queued message's menu on [PAP-1353](/PAP/issues/PAP-1353). "
+const finalDenial = "Only the author of a queued comment can discard it, from that queued message's menu on [ORC-1353](/ORC/issues/ORC-1353). "
   + "This denial is final: no board, admin or agent override exists, so do not try other routes. Tell the author to discard it there.";
 
 function makeComment(overrides: Record<string, unknown> = {}) {
@@ -401,7 +401,7 @@ describe("issue comment cancel routes", () => {
       .send({ queueId: "queue-1", revision: "revision-1" });
 
     expect(res.status).toBe(404);
-    expect(JSON.stringify(res.body)).not.toContain("PAP-1353");
+    expect(JSON.stringify(res.body)).not.toContain("ORC-1353");
   });
 
   it("points an author agent at the cancel route it can use instead of claiming no route exists", async () => {
@@ -440,7 +440,7 @@ describe("issue comment cancel routes", () => {
       .delete("/api/issues/11111111-1111-4111-8111-111111111111/comments/comment-1?mode=cancel");
 
     expect(res.status).not.toBe(403);
-    expect(JSON.stringify(res.body)).not.toContain("PAP-1353");
+    expect(JSON.stringify(res.body)).not.toContain("ORC-1353");
     expect(mockIssueService.removeComment).not.toHaveBeenCalled();
   });
 
@@ -452,7 +452,7 @@ describe("issue comment cancel routes", () => {
       .send({ queueId: "queue-1", revision: "revision-1" });
 
     expect(res.status).toBe(404);
-    expect(JSON.stringify(res.body)).not.toContain("PAP-1353");
+    expect(JSON.stringify(res.body)).not.toContain("ORC-1353");
   });
 
   it("deletes a normal authored comment as a tombstone without returning the original body", async () => {

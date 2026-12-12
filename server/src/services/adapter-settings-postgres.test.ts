@@ -16,7 +16,7 @@ vi.mock("./adapter-plugin-store.js", () => ({
   getAdapterPluginByType: () => undefined,
 }));
 vi.mock("../adapters/registry.js", () => ({
-  listServerAdapters: () => [{ type: "codex_local" }, { type: "claude_local" }, { type: "paperclip_runner" }, ...legacy.extraTypes.map(type => ({ type }))],
+  listServerAdapters: () => [{ type: "codex_local" }, { type: "claude_local" }, { type: "orchestrator_runner" }, ...legacy.extraTypes.map(type => ({ type }))],
   findServerAdapter: (type: string) => ({ type }),
   findActiveServerAdapter: (type: string) => ({ type }),
   isOverridePaused: () => false,
@@ -171,11 +171,11 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     await service().setDisabled("codex_local", true);
     const env = { ...managed.runtimeEnv, ORCHESTRATOR_ADAPTERS: JSON.stringify([{ adapterType: "codex_local", enabled: true }]) };
     const overlay = adapterSettingsService(peer, { runtimeEnv: env });
-    expect(await overlay.getDisabledTypes()).toEqual(["claude_local", "paperclip_runner"]);
+    expect(await overlay.getDisabledTypes()).toEqual(["claude_local", "orchestrator_runner"]);
     expect(await overlay.inspectStored()).toEqual(await service().inspectStored());
     await expect(overlay.setDisabled("claude_local", false)).rejects.toThrow("hosting operator");
     await expect(overlay.setDisabled("codex_local", true)).rejects.toThrow("hosting operator");
-    expect(await overlay.getDisabledTypes()).toEqual(["claude_local", "paperclip_runner"]);
+    expect(await overlay.getDisabledTypes()).toEqual(["claude_local", "orchestrator_runner"]);
     expect(await service().getDisabledTypes()).toEqual(["codex_local"]);
   });
 
@@ -197,17 +197,17 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
       .onConflictDoUpdate({ target: instanceSettings.singletonKey, set: { general: {},
         experimental: { enableManagedSandboxOnly: true, enableNativeRunner: true } } });
     const draft = { adapterType: "cursor_cloud", runner: "auto" as const, setupOnly: true, adapterConfig: {}, disabledTypes: [] };
-    const saved = { adapterType: "paperclip_runner", adapterConfig: { provider: "cursor_cloud", model: "caller-model", repoUrl: "https://github.com/acme/repo", lifecycleMode: "per_turn" } };
+    const saved = { adapterType: "orchestrator_runner", adapterConfig: { provider: "cursor_cloud", model: "caller-model", repoUrl: "https://github.com/acme/repo", lifecycleMode: "per_turn" } };
     const admitted = async (input = draft as typeof draft | typeof saved) => {
       expect(await resolveNewAgentRunnerForCompany(db, "company", input))
-        .toMatchObject({ adapterType: "paperclip_runner", defaultEnvironmentId: null, adapterConfig: { provider: "cursor_cloud" } });
+        .toMatchObject({ adapterType: "orchestrator_runner", defaultEnvironmentId: null, adapterConfig: { provider: "cursor_cloud" } });
     };
     const denied = async (input = draft as typeof draft | typeof saved) => {
       await expect(resolveNewAgentRunnerForCompany(db, "company", input))
         .rejects.toMatchObject({ status: 422, details: { code: "agent_runner_unavailable" } });
     };
     await admitted(); // The default managed tenant has no Computer or CLI probe.
-    for (const type of ["cursor_cloud", "paperclip_runner"]) {
+    for (const type of ["cursor_cloud", "orchestrator_runner"]) {
       await adapterSettingsService(peer, managed).setDisabled(type, true);
       await denied();
       await denied(saved);
@@ -217,16 +217,16 @@ const support = externalDatabaseUrl ? { supported: true } : await getEmbeddedPos
     await adapterSettingsService(peer, managed).setDisabled("cursor_cloud", true);
     const stored = await service().inspectStored();
     vi.stubEnv("ORCHESTRATOR_ADAPTERS", JSON.stringify([
-      { adapterType: "cursor_cloud", enabled: true }, { adapterType: "paperclip_runner", enabled: true },
+      { adapterType: "cursor_cloud", enabled: true }, { adapterType: "orchestrator_runner", enabled: true },
     ]));
     await admitted(); // Operator allowlist supersedes, rather than unions, saved disables.
     await admitted(saved);
     expect(await service().inspectStored()).toEqual(stored);
     for (const declaration of [
       [{ adapterType: "cursor_cloud", enabled: true }],
-      [{ adapterType: "paperclip_runner", enabled: true }],
-      [{ adapterType: "cursor_cloud", enabled: false }, { adapterType: "paperclip_runner", enabled: true }],
-      [{ adapterType: "cursor_cloud", enabled: true }, { adapterType: "paperclip_runner", enabled: false }],
+      [{ adapterType: "orchestrator_runner", enabled: true }],
+      [{ adapterType: "cursor_cloud", enabled: false }, { adapterType: "orchestrator_runner", enabled: true }],
+      [{ adapterType: "cursor_cloud", enabled: true }, { adapterType: "orchestrator_runner", enabled: false }],
     ]) {
       vi.stubEnv("ORCHESTRATOR_ADAPTERS", JSON.stringify(declaration));
       await denied();

@@ -1,5 +1,5 @@
 [Unit]
-Description=Orchestrator AI Agent Orchestrator
+Description=Cockpit Orchestrator
 Requires=orchestrator-db.service
 After=orchestrator-db.service
 

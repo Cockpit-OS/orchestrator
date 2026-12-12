@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../services/workspace-restore-recovery-state.js";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -56,7 +57,7 @@ describe.skipIf(!support.supported)("inherited remote workspace heartbeat wait",
     const [environment] = await db.insert(environments).values({ name: `Remote wait ${randomUUID()}`,
       driver: "sandbox", status: "active", config: { provider: "daytona" } }).returning();
     const [agent] = await db.insert(agents).values({ companyId: company.id, name: "Native worker", status: "idle",
-      adapterType: "paperclip_runner", defaultEnvironmentId: environment.id,
+      adapterType: "orchestrator_runner", defaultEnvironmentId: environment.id,
       adapterConfig: { provider: "codex", model: "gpt-6.1-sol" }, runtimeConfig: { heartbeat: { maxConcurrentRuns: 2 } } }).returning();
     const [parent] = await db.insert(issues).values({ companyId: company.id, title: "Running coordinator",
       status: "in_progress", assigneeAgentId: agent.id, responsibleUserId: userId }).returning();
@@ -126,7 +127,7 @@ describe.skipIf(!support.supported)("inherited remote workspace heartbeat wait",
     const [environment] = await db.insert(environments).values({ name: `Settling ${randomUUID()}`,
       driver: "sandbox", status: "active", config: { provider: "daytona" } }).returning();
     const [agent] = await db.insert(agents).values({ companyId: company.id, name: "Native worker", status: "idle",
-      adapterType: "paperclip_runner", defaultEnvironmentId: environment.id,
+      adapterType: "orchestrator_runner", defaultEnvironmentId: environment.id,
       adapterConfig: { provider: "codex", model: "gpt-6.1-sol" }, runtimeConfig: { heartbeat: { maxConcurrentRuns: 2 } } }).returning();
     const [issue] = await db.insert(issues).values({ companyId: company.id, title: "Continue after a failed save",
       status: "todo", assigneeAgentId: agent.id, responsibleUserId: userId }).returning();
@@ -239,7 +240,7 @@ describe.skipIf(!support.supported)("inherited remote workspace heartbeat wait",
       cause: "native_continuation_requires_reconciliation", fingerprint: `native-workspace:${f.writer.id}`,
       resolvedAt: new Date(), updatedAt: new Date(Date.now() - 60_000), nextAction: "Save the retained files.",
       evidence: { runId: f.writer.id, workspaceRestoreFailure: "restore_failed",
-        workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [randomUUID()] },
+        workspaceRestoreRecovery: { schema: LEGACY_WORKSPACE_RECOVERY_SCHEMA, leaseIds: [randomUUID()] },
         automaticRecovery: { policy: "preserve_without_replay_v1", runId: f.writer.id, replay: "blocked" },
         ...(state ? { systemRecovery: { state } } : {}) } });
     const checkAt = new Date(retry.scheduledRetryAt!.getTime() + 1_000);

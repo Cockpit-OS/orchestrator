@@ -55,7 +55,7 @@ describe("public runner browser client", () => {
       eventSourceFactory: (nextUrl) => { url = nextUrl; return source; },
     });
     const event: PrpEvent = {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: "event-9",
       sourceKind: "runner",
       sourceInstanceId: "driver",

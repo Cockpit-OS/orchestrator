@@ -86,7 +86,7 @@ describeEmbeddedPostgres("documentAnnotationService", () => {
     await db.insert(issues).values({
       id: issueId,
       companyId,
-      identifier: `PAP-${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
+      identifier: `ORC-${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       title: "Annotation race",
       description: "Validate annotation revision guards",
       status: "in_progress",
@@ -408,7 +408,7 @@ describeEmbeddedPostgres("documentAnnotationService", () => {
     await db.insert(issues).values({
       id: otherIssueId,
       companyId,
-      identifier: "PAP-9443",
+      identifier: "ORC-9443",
       title: "Other planning task",
       description: null,
       status: "in_progress",

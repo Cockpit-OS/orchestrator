@@ -111,9 +111,9 @@ describe("execution workspace policy helpers", () => {
       mode: "isolated_workspace",
       workspaceStrategy: {
         type: "git_worktree",
-        existingBranch: "PAP-14380-salvage-pap-9514",
+        existingBranch: "ORC-14380-salvage-orc-9514",
       },
-    }).workspaceStrategy?.existingBranch).toBe("PAP-14380-salvage-pap-9514");
+    }).workspaceStrategy?.existingBranch).toBe("ORC-14380-salvage-orc-9514");
 
     // Fail closed at the contract layer: an exact-branch pin outside an
     // isolated git worktree could silently land in the shared checkout.
@@ -149,9 +149,9 @@ describe("execution workspace policy helpers", () => {
     expect(
       parseIssueExecutionWorkspaceSettings({
         mode: "isolated_workspace",
-        workspaceStrategy: { type: "git_worktree", existingBranch: " PAP-14754-run-redaction " },
+        workspaceStrategy: { type: "git_worktree", existingBranch: " ORC-14754-run-redaction " },
       })?.workspaceStrategy,
-    ).toEqual({ type: "git_worktree", existingBranch: "PAP-14754-run-redaction" });
+    ).toEqual({ type: "git_worktree", existingBranch: "ORC-14754-run-redaction" });
   });
 
   it("centralizes unrunnable isolated worktree detection", () => {

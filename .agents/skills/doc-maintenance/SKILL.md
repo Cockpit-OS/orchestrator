@@ -127,7 +127,7 @@ git commit -m "docs: update documentation for accuracy
 
 - [list each fix briefly]
 
-Co-Authored-By: Orchestrator <noreply@paperclip.ing>"
+Co-Authored-By: Orchestrator <noreply@orchestrator.invalid>"
 
 git push -u origin "$BRANCH"
 

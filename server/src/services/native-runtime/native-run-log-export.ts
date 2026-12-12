@@ -8,7 +8,7 @@ import { compactRunLogChunk } from "../heartbeat/run-log.js";
 import { MAX_RUN_LOG_RECORD_BYTES } from "../run-log-record-limits.js";
 
 export function formatNativeRunLogEvent(event: PrpEvent) {
-  return `${JSON.stringify({ type: "paperclip.prp.event", event })}\n`;
+  return `${JSON.stringify({ type: "orchestrator.prp.event", event })}\n`;
 }
 export function nativeRunLogSourceWhere(companyId: string, runId: string) {
   return and(
@@ -146,7 +146,7 @@ function restoreCompactedEvent(chunk: string, source: unknown): unknown {
     if (compactRunLogChunk(restored) !== chunk) continue;
     try {
       const envelope = JSON.parse(restored);
-      if (envelope.type === "paperclip.prp.event" && matchesPublishedEvent(source, envelope.event))
+      if ((envelope.type === "orchestrator.prp.event") && matchesPublishedEvent(source, envelope.event))
         return envelope;
     } catch { /* Another candidate cannot make malformed evidence authoritative. */ }
   }
@@ -190,7 +190,7 @@ export function createNativeRunLogCoverageVerifier(
         let candidate;
         try { candidate = JSON.parse(form); }
         catch { continue; } // A malformed historical privacy projection proves nothing.
-        if (candidate?.type === "paperclip.prp.event" && candidate.event &&
+        if ((candidate?.type === "orchestrator.prp.event") && candidate.event &&
           typeof candidate.event === "object" && !Array.isArray(candidate.event))
           yield candidate.event;
       }
@@ -199,7 +199,7 @@ export function createNativeRunLogCoverageVerifier(
     try {
       envelope = JSON.parse(chunk);
     } catch {
-      if (!chunk.includes('"paperclip.prp.event"')) return;
+      if (!chunk.includes('"orchestrator.prp.event"')) return;
       let restored;
       for await (const form of sourceForms()) {
         restored = restoreCompactedEvent(chunk, form);
@@ -208,7 +208,7 @@ export function createNativeRunLogCoverageVerifier(
       if (!restored) throw unproven();
       envelope = restored;
     }
-    if (envelope?.type !== "paperclip.prp.event") return;
+    if ((envelope?.type !== "orchestrator.prp.event")) return;
     let event: PrpEvent;
     try {
       const parsed = validatePrpEvent(envelope.event);

@@ -171,7 +171,7 @@ describeEmbeddedPostgres("plugin access and authorization host services", () => 
   });
 
   it("uses persisted agent policy for plugin assignment preview and explanation", async () => {
-    const company = await createCompany(db, "PAP");
+    const company = await createCompany(db, "ORC");
     const [actorAgent, targetAgent] = await db
       .insert(agents)
       .values([

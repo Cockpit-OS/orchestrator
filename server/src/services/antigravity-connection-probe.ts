@@ -31,7 +31,7 @@ export function antigravityConnectionProbeFailure(companyId: string, error: unkn
     classification: admission?.[2] ?? "unclassified",
     ...(admission ? { retryable: admission[1] === "true" } : {}),
   }, installation ? "Antigravity installation check failed before account verification" : "Antigravity runtime admission check failed");
-  return { adapterType: "paperclip_runner", status: "fail", testedAt: new Date().toISOString(), checks: [{ code, level: "error",
+  return { adapterType: "orchestrator_runner", status: "fail", testedAt: new Date().toISOString(), checks: [{ code, level: "error",
     message: installation ? "Orchestrator could not complete the local Google Antigravity installation check."
       : "Google Antigravity could not complete its runtime check.",
     hint: installation ? "The instance operator needs to repair this runtime before Test can verify your Google connection."
@@ -84,7 +84,7 @@ export async function testAntigravityConnection(context: AdapterEnvironmentTestC
     || receipt.sessionAdmissionPassed !== true || receipt.admissionOnly !== true || receipt.helloProbePassed !== false) {
     throw new Error("The selected Google runtime returned no matching account and model admission receipt.");
   }
-  return { adapterType: "paperclip_runner", status: "pass", testedAt: new Date().toISOString(),
+  return { adapterType: "orchestrator_runner", status: "pass", testedAt: new Date().toISOString(),
     checks: [{ code: "antigravity_metadata_verified", level: "info",
       message: "The Google Antigravity candidate verified the selected account and exact model. No model prompt was sent." }] };
 }

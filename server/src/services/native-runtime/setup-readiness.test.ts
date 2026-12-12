@@ -25,7 +25,7 @@ vi.mock("../../vendor/orchestrator-runner/index.js", async original => ({ ...awa
 vi.mock("./native-session-executor.js", async original => ({ ...await original<typeof import("./native-session-executor.js")>(), createRemoteNativeArtifactPreparation: nativeArtifacts, createRemoteRunnerProcessLauncher: remoteLauncher }));
 import { testNativeRunnerAuthentication } from "./setup-readiness.js";
 const context = {
-  companyId: "company", adapterType: "paperclip_runner", config: { externallySandboxed: false, env: { ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "false" } },
+  companyId: "company", adapterType: "orchestrator_runner", config: { externallySandboxed: false, env: { ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "false" } },
   executionTarget: { kind: "remote" as const, transport: "sandbox" as const, providerKey: "test", remoteCwd: "/workspace", runner: { execute: vi.fn() } },
 };
 describe("Codex selected native account verification", () => {
@@ -55,7 +55,7 @@ describe("Codex selected native account verification", () => {
     vi.stubEnv(key, "ambient-account");
     vi.stubEnv("ANTHROPIC_API_KEY", "ambient-anthropic");
     nativeProbe.mockImplementation(async input => { await input.onCleanupConfirmed(); return receipt(provider, model); });
-    const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config: { externallySandboxed: true, env: { [key]: "bound-account", ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "true" }, modelReasoningEffort: "low" } }, provider, model);
+    const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", config: { externallySandboxed: true, env: { [key]: "bound-account", ORCHESTRATOR_RUNNER_EXTERNAL_SANDBOX: "true" }, modelReasoningEffort: "low" } }, provider, model);
     expect(result.status).toBe("pass");
     const input = nativeProbe.mock.calls[0][0];
     expect(input).toMatchObject({ provider, model, timeoutMs: 45_000, environment: { [key]: "bound-account" } });
@@ -76,7 +76,7 @@ describe("Codex selected native account verification", () => {
       await writeFile(join(home, "account-store.json"), auth, { mode: 0o600 });
       await symlink(join(home, "account-store.json"), join(home, "auth.json"));
       selectedRunner.mockImplementation(() => { throw new Error("native executable is missing"); });
-      const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", managedAiCredentialHome: home, config: {} }, "codex", "gpt-6.1-sol");
+      const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", managedAiCredentialHome: home, config: {} }, "codex", "gpt-6.1-sol");
       expect(result.status).toBe("fail");
       expect(result.checks[0].message).toBe("native executable is missing");
       expect(readCredential).toHaveBeenCalledOnce();
@@ -94,7 +94,7 @@ describe("Codex selected native account verification", () => {
       await writeFile(join(home, "account-store.json"), auth, { mode: 0o600 });
       await symlink(join(home, "account-store.json"), join(home, "auth.json"));
       await writeFile(join(home, "config.toml"), "x".repeat(1024 * 1024 + 1), { mode: 0o600 });
-      const selectedContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "paperclip_runner", config: {} };
+      const selectedContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "orchestrator_runner", config: {} };
       const result = await testNativeRunnerAuthentication({ ...selectedContext, managedAiCredentialHome: home }, "codex", "gpt-6.1-sol");
       expect(result.status).toBe("fail");
       expect(result.checks[0].message).toContain("configuration exceeds its size limit");
@@ -113,7 +113,7 @@ describe("Codex selected native account verification", () => {
     vi.stubEnv("OPENAI_API_KEY", "ambient-key-is-not-authorized");
     nativeProbe.mockResolvedValue(receipt("codex", "observed-model"));
     const config = mode === "configured-home" || mode === "managed-home" ? { env: { CODEX_HOME: "/configured-codex" } } : {};
-    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config,
+    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", config,
       ...(mode === "managed-home" ? { managedAiCredentialHome: "/managed-codex" } : {}) }, "codex", null)).status).toBe("pass");
     const input = nativeProbe.mock.calls[0][0];
     expect(input.transportOptions.sourceCodexHome).toBe({ "host-home": "/host-home/.codex", "host-codex-home": "/host-codex", "configured-home": "/configured-codex", "managed-home": "/managed-codex" }[mode]);
@@ -138,7 +138,7 @@ describe("Codex selected native account verification", () => {
         await input.onCleanupConfirmed();
         return receipt("codex", "gpt-6.1-sol");
       });
-      const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", managedAiCredentialHome: home, config: { env: { CODEX_HOME: home, ...(mode === "bound-key" ? { OPENAI_API_KEY: "selected-key" } : {}) } } }, "codex", "gpt-6.1-sol");
+      const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", managedAiCredentialHome: home, config: { env: { CODEX_HOME: home, ...(mode === "bound-key" ? { OPENAI_API_KEY: "selected-key" } : {}) } } }, "codex", "gpt-6.1-sol");
       expect(result.status).toBe(mode === "invalid-handoff" ? "fail" : "pass");
       expect(JSON.parse(await readFile(store, "utf8")).tokens.access_token).toBe(mode === "same-account" ? "access-new" : "access-old");
       expect((await stat(store)).mode & 0o777).toBe(0o600);
@@ -147,7 +147,7 @@ describe("Codex selected native account verification", () => {
       if (mode !== "invalid-handoff") await expect(stat(nativeProbe.mock.calls[0][0].runtimeDirectory)).rejects.toMatchObject({ code: "ENOENT" });
     } finally { await rm(home, { recursive: true, force: true }); }
   });
-  const sshContext = { companyId: "company", adapterType: "paperclip_runner", config: {}, executionTarget: {
+  const sshContext = { companyId: "company", adapterType: "orchestrator_runner", config: {}, executionTarget: {
     kind: "remote" as const, transport: "ssh" as const, remoteCwd: "/qa-workspace", spec: { host: "qa-host", username: "qa-user", port: 22, remoteCwd: "/qa-workspace", remoteWorkspacePath: "/qa-workspace", privateKey: null, knownHosts: null, strictHostKeyChecking: true },
   } };
   it.each(["local", "remote"].flatMap(transport => ["configured", "operator"].flatMap(source => [false, true].map(linked => ({ transport, source, linked })))))
@@ -170,7 +170,7 @@ describe("Codex selected native account verification", () => {
         await input.onCleanupConfirmed();
         return receipt("codex", "gpt-6.1-sol");
       });
-      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "paperclip_runner", config: {} };
+      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "orchestrator_runner", config: {} };
       const result = await testNativeRunnerAuthentication({ ...testContext, config: {
         managedAiCredentialHome: home,
         env: source === "configured" ? { CODEX_HOME: home } : {},
@@ -212,7 +212,7 @@ describe("Codex selected native account verification", () => {
         if (authState === "probe-error") throw new Error("authentication failed: configured-fixture-key");
         return receipt("codex", "gpt-6.1-sol");
       });
-      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "paperclip_runner", config: {} };
+      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "orchestrator_runner", config: {} };
       const result = await testNativeRunnerAuthentication({ ...testContext, config: { env: { CODEX_HOME: home, [key]: "configured-fixture-key" } } }, "codex", "gpt-6.1-sol");
       expect(result.status).toBe(authState === "probe-error" ? "fail" : "pass");
       if (authState === "probe-error") expect(result.checks[0]).toMatchObject({ code: "codex_hello_probe_auth_required", message: "authentication failed: [REDACTED]" });
@@ -264,7 +264,7 @@ describe("Codex selected native account verification", () => {
         await input.onCleanupConfirmed();
         return receipt("codex", "gpt-6.1-sol");
       });
-      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "paperclip_runner", config: {} };
+      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "orchestrator_runner", config: {} };
       const result = await testNativeRunnerAuthentication({ ...testContext, config: { env: { CODEX_HOME: "/untrusted-configured-home", _ORCHESTRATOR_NATIVE_SETUP_CODEX_AUTH_JSON_SECRET: "spoofed-auth" } }, managedAiCredentialHome: home }, "codex", "gpt-6.1-sol");
       expect(result.status).toBe("pass");
       expect(seeded).toBe(true);
@@ -285,7 +285,7 @@ describe("Codex selected native account verification", () => {
       if (mode === "unsafe-mode") await chmod(stored, 0o644);
       if (mode === "foreign-owner") owner = vi.spyOn(process, "getuid").mockReturnValue(process.getuid!() + 1);
       nativeProbe.mockResolvedValue(receipt("codex", "gpt-6.1-sol"));
-      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "paperclip_runner", config: {} };
+      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "orchestrator_runner", config: {} };
       const result = await testNativeRunnerAuthentication({ ...testContext, managedAiCredentialHome: home }, "codex", "gpt-6.1-sol");
       expect(result.status).toBe("fail");
       expect(nativeProbe).not.toHaveBeenCalled();
@@ -303,7 +303,7 @@ describe("Codex selected native account verification", () => {
         expect(input.environment._ORCHESTRATOR_NATIVE_SETUP_CODEX_AUTH_JSON_SECRET).toBeUndefined();
         throw new Error("authentication failed: " + auth + " fixture-access fixture-refresh");
       });
-      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "paperclip_runner", config: {} };
+      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "orchestrator_runner", config: {} };
       const result = await testNativeRunnerAuthentication({ ...testContext, managedAiCredentialHome: home }, "codex", "gpt-6.1-sol");
       expect(result.status).toBe("fail");
       expect(JSON.stringify(result)).not.toMatch(/fixture-account|fixture-access|fixture-refresh|fixture-id/);
@@ -322,7 +322,7 @@ describe("Codex selected native account verification", () => {
         if (confirmed) await input.onCleanupConfirmed();
         throw new Error("Native provider setup canceled");
       });
-      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "paperclip_runner", config: {} };
+      const testContext = transport === "remote" ? sshContext : { companyId: "company", adapterType: "orchestrator_runner", config: {} };
       expect((await testNativeRunnerAuthentication({ ...testContext, managedAiCredentialHome: home }, "codex", "gpt-6.1-sol")).status).toBe("fail");
       const root = nativeProbe.mock.calls[0][0].runtimeDirectory;
       if (confirmed) await expect(stat(root)).rejects.toMatchObject({ code: "ENOENT" });
@@ -424,7 +424,7 @@ describe("Codex selected native account verification", () => {
     ["Model is unavailable", "failed"], ["native executable is missing", "failed"], ["native provider returned no response", "failed"],
   ])("fails closed and redacts native failures (%s)", async (message, code) => {
     nativeProbe.mockRejectedValue(new Error(message));
-    const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config: { env: { OPENAI_API_KEY: "bound-account" } } }, "codex", "gpt-6.1-sol");
+    const result = await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", config: { env: { OPENAI_API_KEY: "bound-account" } } }, "codex", "gpt-6.1-sol");
     expect(result.status).toBe("fail");
     expect(result.checks[0]).toMatchObject({ code: `codex_hello_probe_${code}`, level: "error" });
     expect(result.checks.some(check => check.code === ADAPTER_AUTH_MISSING_CHECK_CODE)).toBe(code === "auth_required");
@@ -464,23 +464,23 @@ describe("Codex selected native account verification", () => {
     { helloProbePassed: undefined }, { effectiveModel: "another-model" }, { effectiveModel: null }, { effectiveModel: "" }, { provider: "opencode" }, { providerDriver: "codex_cli" },
   ])("rejects installation-only, legacy, or mismatched receipts", async override => {
     nativeProbe.mockResolvedValue({ ...receipt("codex", "gpt-6.1-sol"), ...override });
-    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config: {} }, "codex", "gpt-6.1-sol")).status).toBe("fail");
+    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", config: {} }, "codex", "gpt-6.1-sol")).status).toBe("fail");
   });
   it("accepts an automatic Codex model only when the native provider observed a nonempty model", async () => {
     nativeProbe.mockResolvedValue(receipt("codex", "gpt-6.1-sol"));
-    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config: {} }, "codex", null)).status).toBe("pass");
+    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", config: {} }, "codex", null)).status).toBe("pass");
     expect(nativeProbe.mock.calls[0][0].model).toBeNull();
     nativeProbe.mockResolvedValue(receipt("codex", null));
-    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config: {} }, "codex", null)).status).toBe("fail");
+    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", config: {} }, "codex", null)).status).toBe("fail");
     nativeProbe.mockResolvedValue(receipt("codex", "unknown"));
-    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config: {} }, "codex", null)).status).toBe("fail");
+    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", config: {} }, "codex", null)).status).toBe("fail");
   });
   it.each([true, false])("removes failed local probe state only after confirmed teardown (%s)", async confirmed => {
     nativeProbe.mockImplementation(async input => {
       if (confirmed) await input.onCleanupConfirmed();
       throw new Error("authentication failed");
     });
-    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "paperclip_runner", config: {} }, "codex", null)).status).toBe("fail");
+    expect((await testNativeRunnerAuthentication({ companyId: "company", adapterType: "orchestrator_runner", config: {} }, "codex", null)).status).toBe("fail");
     const root = nativeProbe.mock.calls[0][0].runtimeDirectory;
     if (confirmed) await expect(stat(root)).rejects.toThrow();
     else expect((await stat(root)).isDirectory()).toBe(true);

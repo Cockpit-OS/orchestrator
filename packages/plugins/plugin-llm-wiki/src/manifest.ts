@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { OrchestratorPluginManifestV1 } from "@cockpit-orchestrator/plugin-sdk";
 import { DEFAULT_AGENT_INSTRUCTION_FILES, DEFAULT_AGENT_INSTRUCTIONS } from "./templates.js";
 
+// The installed plugin ID selects its PostgreSQL namespace and migration history.
 export const PLUGIN_ID = "cockpit-orchestrator.plugin-llm-wiki";
 export const WIKI_ROOT_FOLDER_KEY = "wiki-root";
 export const WIKI_MAINTAINER_AGENT_KEY = "wiki-maintainer";
@@ -35,11 +36,11 @@ export const WIKI_MANAGED_SKILL_KEYS = [
 ] as const;
 
 function canonicalSkillKey(skillKey: string) {
-  return `plugin/cockpit-orchestrator-plugin-llm-wiki/${skillKey}`;
+  return `plugin/${PLUGIN_ID.replaceAll(".", "-")}/${skillKey}`;
 }
 
-function skillMarkdown(skillKey: (typeof WIKI_MANAGED_SKILL_KEYS)[number]) {
-  return readFileSync(new URL(`../skills/${skillKey}/SKILL.md`, import.meta.url), "utf8");
+function skillMarkdown(directory: (typeof WIKI_MANAGED_SKILL_KEYS)[number]) {
+  return readFileSync(new URL(`../skills/${directory}/SKILL.md`, import.meta.url), "utf8");
 }
 
 export const WIKI_MAINTAINER_SKILL_CANONICAL_KEY = canonicalSkillKey(WIKI_MAINTAINER_SKILL_KEY);
@@ -163,7 +164,7 @@ const manifest: OrchestratorPluginManifestV1 = {
         dangerouslySkipPermissions: false,
         dangerouslyBypassApprovalsAndSandbox: false,
         sandbox: true,
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: WIKI_MANAGED_SKILL_CANONICAL_KEYS
         }
       },

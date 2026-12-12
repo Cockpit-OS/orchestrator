@@ -31,7 +31,7 @@ function fixture() {
   const db = { select } as unknown as Db;
   const matchesExecution = vi.fn(() => true);
   const deliver = () => createNativeRecoveryUsageDelivery({ db, execution, sourceIdentity: { ...source }, matchesExecution });
-  const event: PrpEvent = { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceInstanceId: source.runnerInstanceId,
+  const event: PrpEvent = { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner", sourceInstanceId: source.runnerInstanceId,
     sourceEventId: "source-usage", sourceSeq: 1, runId: source.runId, normalizedSessionId: sessionId, turnId: source.turnId,
     eventType: "usage.reported", priority: 0, emittedAt: new Date().toISOString(), payload: {} };
   return { source, execution, previous, row, select, where, matchesExecution, deliver, event };

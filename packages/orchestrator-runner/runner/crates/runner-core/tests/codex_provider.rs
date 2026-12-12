@@ -442,7 +442,7 @@ fn ordinary_recovery_preserves_command_replay_and_collision_checks() {
         "recorded-attach",
         1,
         "run.attach",
-        json!({"paperclipNextAuthority":{}}),
+        json!({"orchestratorNextAuthority":{}}),
     );
     assert!(matches!(
         runner.begin_command(&recorded).unwrap(),
@@ -600,9 +600,9 @@ fn durable_config(directory: &Path) -> DurableRunnerConfig {
 fn command(id: &str, sequence: u64, command_type: &str, payload: Value) -> Command {
     Command {
         schema: if command_type.starts_with("session.goal.") {
-            "paperclip.prp.command.v2"
+            "orchestrator.prp.command.v2"
         } else {
-            "paperclip.prp.command.v1"
+            "orchestrator.prp.command.v1"
         }
         .to_owned(),
         command_id: id.to_owned(),
@@ -7347,7 +7347,7 @@ fn structured_question_round_trips_through_the_normalized_backend() {
             if event.event_type == "runtime_request.created" {
                 assert_eq!(
                     event.payload["request"]["schema"],
-                    "paperclip.runtime_request.v2"
+                    "orchestrator.runtime_request.v2"
                 );
                 question_set = event.payload.pointer("/request/input").cloned();
                 request_id = event

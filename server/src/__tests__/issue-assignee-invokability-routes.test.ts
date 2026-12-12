@@ -191,7 +191,7 @@ function makeIssue(overrides: Record<string, unknown> = {}) {
     assigneeAgentId: AGENT_ACTOR_ID,
     assigneeUserId: null,
     createdByUserId: "local-board",
-    identifier: "PAP-999",
+    identifier: "ORC-999",
     title: "Invokability test",
     executionPolicy: null,
     executionState: null,
@@ -288,7 +288,7 @@ describe("agent delegation cycle guard", () => {
     mockIssueService.getById.mockResolvedValue(parent);
     mockIssueService.findOpenAncestorCreatedByAgent.mockResolvedValue({
       id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-      identifier: "PAP-100",
+      identifier: "ORC-100",
       parentId: null,
       createdByAgentId: IDLE_AGENT_ID,
       status: "in_progress",

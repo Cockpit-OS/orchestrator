@@ -224,7 +224,7 @@ export const SLACK_TOOLS = [
     "files.completeUploadExternal",
     ["files:write"],
     "write",
-    "Upload an existing task attachment to an explicitly requested allowed Slack destination. Use a Orchestrator attachment ID, never a local path or arbitrary URL. For a file requested in the current chat, use its external-chat file-delivery contract instead of uploading a second copy.",
+    "Upload an existing task attachment to an explicitly requested allowed Slack destination. Use an Orchestrator attachment ID, never a local path or arbitrary URL. For a file requested in the current chat, use its external-chat file-delivery contract instead of uploading a second copy.",
     {
       channel,
       attachmentId: z.string().uuid(),

@@ -25,7 +25,7 @@ import { RUNNER_TOOL_RESULT_MAX_BYTES } from "./runner-tool-results.js";
 describe("runner API against real HTTP routes", () => {
   let server: Awaited<ReturnType<typeof startRunnerApiTestServer>>;
   const nativeAuthProbe = vi.fn<typeof nativeSetupReadiness.testNativeRunnerAuthentication>(async () => ({
-    adapterType: "paperclip_runner", status: "fail", testedAt: new Date().toISOString(),
+    adapterType: "orchestrator_runner", status: "fail", testedAt: new Date().toISOString(),
     checks: [{ code: "codex_hello_probe_auth_required", level: "error", message: "The API authority fixture has no provider credentials." }],
   }));
   let restoreNativeAuthProbe: (() => void) | undefined;
@@ -287,7 +287,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
 
   it("uses the current run identity when an agent JWT carries a stale user claim", async () => {
     const fixture = await server.fixture({ connectionScenario: "fresh", disableWakeOnDemand: true });
-    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "paperclip_runner", fixture.runId, "stale-user");
+    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "orchestrator_runner", fixture.runId, "stale-user");
     const response = await fetch(`${fixture.apiUrl}/api/companies/${fixture.companyId}/routines`, {
       method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ title: "Current identity routine", assigneeAgentId: fixture.agentId, status: "paused" }),
@@ -387,9 +387,9 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     } }) as any;
     expect(saved).toMatchObject({ ok: true, status: 201, artifact: { artifactId: expect.any(String) } });
     const url = `${fixture.apiUrl}/api/assets/${saved.artifact.artifactId}/content`;
-    const owner = createLocalAgentJwt(fixture.agentId, fixture.companyId, "paperclip_runner", fixture.runId);
+    const owner = createLocalAgentJwt(fixture.agentId, fixture.companyId, "orchestrator_runner", fixture.runId);
     expect((await fetch(url, { headers: { Authorization: `Bearer ${owner}` } })).status).toBe(200);
-    const [peer] = await server.db.insert(agents).values({ companyId: fixture.companyId, name: "Peer snapshot reader", status: "active", role: "ceo", adapterType: "paperclip_runner" }).returning();
+    const [peer] = await server.db.insert(agents).values({ companyId: fixture.companyId, name: "Peer snapshot reader", status: "active", role: "ceo", adapterType: "orchestrator_runner" }).returning();
     const [peerRun] = await server.db.insert(heartbeatRuns).values({ companyId: fixture.companyId, agentId: peer.id, status: "running", runtimeMode: "native", nativeIssueId: fixture.blockerId, contextSnapshot: { issueId: fixture.blockerId } }).returning();
     await server.db.update(issues).set({ assigneeAgentId: peer.id, status: "in_progress", executionRunId: peerRun.id,
       description: `![private](/api/assets/${saved.artifact.artifactId}/content)`,
@@ -445,7 +445,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
       const [image] = await server.db.insert(assets).values({ companyId: fixture.companyId, ...stored, createdByAgentId: fixture.agentId }).returning();
       imageIds.push(image.id);
     }
-    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "paperclip_runner", fixture.runId, null, keyScope);
+    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "orchestrator_runner", fixture.runId, null, keyScope);
     expect((await fetch(`${fixture.apiUrl}/api/assets/${imageIds[0]}/content`, { headers: { Authorization: `Bearer ${token}` } })).status).toBe(200);
     expect((await fetch(`${fixture.apiUrl}/api/assets/${imageIds[1]}/content`, { headers: { Authorization: `Bearer ${token}` } })).status).toBe(404);
     expect(await fixture.authority.execute({ tool: "call_api", callId: "scoped-image", arguments: {
@@ -580,7 +580,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     await server.db.insert(agents).values({ id: otherAgentId, companyId: fixture.companyId, name: "Unbound peer", status: "active" });
     const [peerRun] = await server.db.insert(heartbeatRuns).values({ companyId: fixture.companyId, agentId: otherAgentId, status: "running", runtimeMode: "native", nativeIssueId: fixture.blockerId, contextSnapshot: { issueId: fixture.blockerId } }).returning();
     await server.db.update(issues).set({ assigneeAgentId: otherAgentId, status: "in_progress", executionRunId: peerRun.id }).where(eq(issues.id, fixture.blockerId));
-    const token = createLocalAgentJwt(otherAgentId, fixture.companyId, "paperclip_runner", peerRun.id);
+    const token = createLocalAgentJwt(otherAgentId, fixture.companyId, "orchestrator_runner", peerRun.id);
     expect((await fetch(`${fixture.apiUrl}/api/agents/me/secrets/${secret.key}/value`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "X-Orchestrator-Run-Id": peerRun.id } })).status).toBe(403);
   });
 
@@ -644,7 +644,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     expect(prepared.contextSnapshot).toMatchObject({ orchestratorAgentJwtScope: { kind: "skill_test", issueId: fixture.issueId },
       orchestratorSkillTest: { skillKey: skill.key, skillVersionId: version.id } });
     const body = { kind: "secret", name: "parity/skill-test", value: "disposable-skill-test-value", justification: "Must remain denied" };
-    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "paperclip_runner", fixture.runId,
+    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "orchestrator_runner", fixture.runId,
       fixture.responsibleUserId, { kind: "skill_test", issueId: fixture.issueId });
     const direct = await fetch(`${fixture.apiUrl}/api/agents/me/secret-proposals`, {
       method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Orchestrator-Run-Id": fixture.runId }, body: JSON.stringify(body),
@@ -663,7 +663,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     } }).where(eq(heartbeatRuns.id, fixture.runId));
     await server.db.update(issues).set({ workMode: "skill_test" }).where(eq(issues.id, fixture.issueId));
     await reprepareRun(fixture);
-    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "paperclip_runner", fixture.runId, null, { kind: "standard" });
+    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "orchestrator_runner", fixture.runId, null, { kind: "standard" });
     const direct = await fetch(`${fixture.apiUrl}/api/companies/${fixture.companyId}/projects`, { headers: { Authorization: `Bearer ${token}` } });
     expect(direct.status).toBe(200);
     expect(await fixture.authority.execute({ tool: "call_api", callId: "standard-scope", arguments: {
@@ -717,7 +717,7 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
 
   it("matches direct agent REST authorization for formerly restricted routes", async () => {
     const fixture = await server.fixture({ disableWakeOnDemand: true });
-    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "paperclip_runner", fixture.runId);
+    const token = createLocalAgentJwt(fixture.agentId, fixture.companyId, "orchestrator_runner", fixture.runId);
     for (const [operationId, path, body] of [
       ["POST /api/agents/{id}/pause", `/api/agents/${fixture.agentId}/pause`, {}],
       ["POST /api/agents/{id}/resume", `/api/agents/${fixture.agentId}/resume`, {}],
@@ -1184,12 +1184,12 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
     try {
       const fixture = await localTrustedServer.fixture({
         disableWakeOnDemand: true,
-        contextSnapshot: { paperclipWake: { comments: [] } },
+        contextSnapshot: { orchestratorWake: { comments: [] } },
       });
       const sourceToken = createLocalAgentJwt(
         fixture.agentId,
         fixture.companyId,
-        "paperclip_runner",
+        "orchestrator_runner",
         fixture.runId,
       );
       expect(sourceToken).toBeTruthy();
@@ -1247,13 +1247,13 @@ else if(m.id!==undefined) send({id:m.id,result:{}});
         nativeIssueId: fixture.issueId,
         invocationSource: "continuation",
         triggerDetail: "comment",
-        contextSnapshot: { issueId: fixture.issueId, paperclipWake: { comments: [{ id: humanComment.id }] } },
+        contextSnapshot: { issueId: fixture.issueId, orchestratorWake: { comments: [{ id: humanComment.id }] } },
       });
       await localTrustedServer.db.update(issues).set({ executionRunId: successorRunId, checkoutRunId: successorRunId }).where(eq(issues.id, fixture.issueId));
       const successorToken = createLocalAgentJwt(
         fixture.agentId,
         fixture.companyId,
-        "paperclip_runner",
+        "orchestrator_runner",
         successorRunId,
       );
       expect(successorToken).toBeTruthy();

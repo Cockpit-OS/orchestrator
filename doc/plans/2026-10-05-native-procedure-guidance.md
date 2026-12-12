@@ -358,7 +358,7 @@ failed `workspace-git-snapshot-streaming.test.ts`: the four Git filename lanes
 over 32 MiB exceeded the 180-second timeout (707 tests passed, two skipped,
 one failed in that shard). The aggregate verify job therefore failed. The cause
 has not been established; this is not reclassified as an infrastructure pass.
-The [review summary](https://github.com/paperclipai/paperclip/pull/15218#issuecomment-5996723170)
+The review summary
 gave integrated `ee096aa23` 5/5 but noted project-discovery authorization work
 for actors with sparse visibility. Both inline measurement findings are
 resolved; the summary's separate concern is not erased by that count.

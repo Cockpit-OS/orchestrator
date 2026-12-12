@@ -108,7 +108,7 @@ describe("isSecretSensitiveHttpRequest", () => {
 describe("shouldSilenceHttpSuccessLog", () => {
   it("silences cached 304 responses", () => {
     expect(
-      shouldSilenceHttpSuccessLog("GET", "/api/issues/PAP-1383", 304),
+      shouldSilenceHttpSuccessLog("GET", "/api/issues/ORC-1383", 304),
     ).toBe(true);
   });
 
@@ -179,10 +179,10 @@ describe("shouldSilenceHttpSuccessLog", () => {
 
   it("keeps normal successful application requests", () => {
     expect(
-      shouldSilenceHttpSuccessLog("GET", "/api/issues/PAP-1383", 200),
+      shouldSilenceHttpSuccessLog("GET", "/api/issues/ORC-1383", 200),
     ).toBe(false);
     expect(
-      shouldSilenceHttpSuccessLog("PATCH", "/api/issues/PAP-1383", 200),
+      shouldSilenceHttpSuccessLog("PATCH", "/api/issues/ORC-1383", 200),
     ).toBe(false);
   });
 

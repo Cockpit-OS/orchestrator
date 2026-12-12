@@ -184,7 +184,7 @@ export async function onboardingFirstTask(input: OnboardingFirstTaskInput): Prom
     `Exact input bytes: ${Buffer.from(proof.input).toString("base64")}`,
     '2. Write connection-proof.json containing exactly {"nonce":string,"count":number,"total":number,"sha256":string}. Copy nonce, count the input values, sum them, and compute sha256 of the exact input bytes including the final newline.',
     '3. Publish connection-proof.json on this child using register_deliverable with filename "connection-proof.json", workspace-relative contentRef "connection-proof.json", and correct byteSize and SHA-256 for that file.',
-    "4. Use write_document to save a connection-proof document on this child including the filename connection-proof.json, input nonce, result, and the file link returned by register_deliverable. A Markdown workspace note is not a Orchestrator task document and does not replace this step.",
+    "4. Use write_document to save a connection-proof document on this child including the filename connection-proof.json, input nonce, result, and the file link returned by register_deliverable. A Markdown workspace note is not an Orchestrator task document and does not replace this step.",
     "5. Report completion with orchestrator_finish using the current completion contract. Include verification for checks actually run and omit optional schema. Use deliverable:<attachmentId> from register_deliverable in evidence and any file artifacts. Keep local input paths in verification details, not completion evidence or artifacts. Correct rejected arguments using the tool feedback and retry before declaring a blocker.",
     "Do not hire agents, create additional tasks, or access credentials or unrelated files.",
   ].join("\n");

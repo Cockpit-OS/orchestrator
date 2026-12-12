@@ -80,7 +80,7 @@ export async function acknowledgedNativeApiStopExecutionHasStopped(db: Db, run: 
   if (!terminal || !validated.ok || terminal.sourcePayloadSha256 !== nativeSha256(validated.event)) return false;
   const event = validated.event;
   return isConfirmedCursorCloudTerminalObservation({ eventType: terminal.eventType, payload: event.payload }) && terminal.agentId === run.agentId &&
-    event.schema === "paperclip.prp.event.v1" && [1, 2].includes(Number(event.schemaVersion)) &&
+    (event.schema === "orchestrator.prp.event.v1") && [1, 2].includes(Number(event.schemaVersion)) &&
     terminal.protocolSchemaVersion === event.schemaVersion && event.eventType === terminal.eventType &&
     event.sourceKind === "runner" && event.runId === run.id && event.normalizedSessionId === run.nativeSessionId &&
     event.sourceInstanceId === run.runnerInstanceId && terminal.sourceInstanceId === event.sourceInstanceId &&

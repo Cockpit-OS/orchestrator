@@ -451,7 +451,7 @@ describeEmbeddedPostgres("reportRunFailure", () => {
     resultJson?: Record<string, unknown>;
     retry?: Partial<typeof heartbeatRuns.$inferInsert> | null;
   } = {}) {
-    await seedCompanyAndAgent({ adapterType: "paperclip_runner" });
+    await seedCompanyAndAgent({ adapterType: "orchestrator_runner" });
     const run = buildRun({
       error: "Selected model is at capacity. Please try a different model.",
       errorCode: "native_provider_overloaded", runtimeMode: "native", nativePhase: "committed",
@@ -582,14 +582,14 @@ describeEmbeddedPostgres("reportRunFailure", () => {
   }
 
   it("keeps a retried restart interruption of legacy setup local", async () => {
-    await seedCompanyAndAgent({ adapterType: "paperclip_runner" });
+    await seedCompanyAndAgent({ adapterType: "orchestrator_runner" });
     await reportRunFailure(db, restartInterruptedSetupRun());
     expect(mockCaptureRunFailure).not.toHaveBeenCalled();
   });
 
   it("reports a retried restart interruption of legacy setup in all mode", async () => {
     vi.stubEnv("ORCHESTRATOR_SENTRY_RUN_FAILURES", "all");
-    await seedCompanyAndAgent({ adapterType: "paperclip_runner" });
+    await seedCompanyAndAgent({ adapterType: "orchestrator_runner" });
     await reportRunFailure(db, restartInterruptedSetupRun());
     expect(mockCaptureRunFailure).toHaveBeenCalledOnce();
   });
@@ -607,7 +607,7 @@ describeEmbeddedPostgres("reportRunFailure", () => {
       processLossDiagnostic: { localCheck: "no_identifiers", retryEligible: true, runPredatesObserver: false },
     } },
   ])("reports process loss without restart-before-dispatch evidence: %j", async (overrides) => {
-    await seedCompanyAndAgent({ adapterType: "paperclip_runner" });
+    await seedCompanyAndAgent({ adapterType: "orchestrator_runner" });
     await reportRunFailure(db, restartInterruptedSetupRun(overrides));
     expect(mockCaptureRunFailure).toHaveBeenCalledOnce();
   });
@@ -619,7 +619,7 @@ describeEmbeddedPostgres("reportRunFailure", () => {
     finalization?: boolean;
     offers?: number;
   }) {
-    await seedCompanyAndAgent({ adapterType: "paperclip_runner", adapterConfig: { provider: "grok_bot" } });
+    await seedCompanyAndAgent({ adapterType: "orchestrator_runner", adapterConfig: { provider: "grok_bot" } });
     const userId = randomUUID();
     await db.insert(authUsers).values({ id: userId, name: "Operator", email: `${userId}@example.test`, createdAt: new Date(), updatedAt: new Date() });
     await db.insert(mcpOauthClients).values({ id: userId, name: "Grok", redirectUris: ["https://client.example/callback"] });

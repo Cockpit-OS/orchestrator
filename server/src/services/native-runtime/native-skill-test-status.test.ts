@@ -23,7 +23,7 @@ describe.skipIf(!recoveryPostgresSupport.supported)("native Studio status public
     const skillId = randomUUID(), versionId = randomUUID(), testId = randomUUID(), documentId = randomUUID();
     const contractId = randomUUID(), resultId = randomUUID(), assessmentId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Studio status", issuePrefix: `S${companyId.slice(0, 7)}` });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Tester", adapterType: "paperclip_runner" });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Tester", adapterType: "orchestrator_runner" });
     await db.insert(companySkills).values({ id: skillId, companyId, key: "company/test", slug: "test", name: "Test", markdown: "# Test", sourceType: "managed" });
     await db.insert(companySkillVersions).values({ id: versionId, companyId, companySkillId: skillId, revisionNumber: 1 });
     // Task mode can change after admission; the saved Studio obligation survives.

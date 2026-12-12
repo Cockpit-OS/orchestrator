@@ -12,7 +12,7 @@ let db: ReturnType<typeof createDb>;
 const companyId = randomUUID(), agentId = randomUUID(), runId = randomUUID();
 const runnerInstanceId = randomUUID(), normalizedSessionId = randomUUID();
 const event: PrpEvent = {
-  schema: "paperclip.prp.event.v3", schemaVersion: 3, eventType: "auth.credentials.updated",
+  schema: "orchestrator.prp.event.v3", schemaVersion: 3, eventType: "auth.credentials.updated",
   sourceKind: "runner", sourceInstanceId: runnerInstanceId, sourceEventId: "credential_update_1", sourceSeq: 9,
   runId, normalizedSessionId, priority: 0, emittedAt: "2026-10-15T19:00:00.000Z",
   payload: { schema: "orchestrator.auth.credentials.updated.v1", provider: "codex",

@@ -364,7 +364,7 @@ export function fileResourceRoutes(db: Db, opts: {
   const listLimiter = opts.listLimiter ?? createFileResourceListLimiter();
   const availabilityLimiter = opts.availabilityLimiter ?? createFileResourceAvailabilityLimiter();
 
-  // Resolve issue identifiers (e.g. "PAP-39") to UUIDs, matching the issues router.
+  // Resolve issue identifiers (e.g. "ORC-39") to UUIDs, matching the issues router.
   // Only board actors can use these routes. Other actors keep the raw value so a
   // denied request's activity row never records the UUID behind a guessed identifier.
   router.param("issueId", async (req, _res, next, rawId) => {

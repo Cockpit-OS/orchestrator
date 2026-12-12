@@ -34,7 +34,7 @@ export class AcpxRuntimeHost {
 
   identity() {
     const { commandDigest: _command, ...binding } = this.binding();
-    return { schema: "paperclip.runner.acpx-identity.v2", ...binding,
+    return { schema: "orchestrator.runner.acpx-identity.v2", ...binding,
       acpxRecordId: "blocked-output-record", backendSessionId: "blocked-output-backend",
       agentSessionId: "blocked-output-agent", providerLifetimeFenceCandidates: [49152, 49153, 49154] };
   }

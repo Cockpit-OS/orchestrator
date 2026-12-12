@@ -1,7 +1,7 @@
 # Zero-downtime web deployments
 
 Current state (2026-11-02 18:31 UTC): cleanup recovery PR
-[#18633](https://github.com/paperclipai/paperclip/pull/18633) merged as
+#18633 merged as
 `60a99307b3bb1062078d35af6677e3f377d8bab8`. Its final head passed all PR CI,
 full local typecheck and build, and seven focused cleanup regressions. Greptile
 reviewed that head at 5/5; both review threads are resolved. The duplicate full
@@ -21,7 +21,7 @@ Git metadata. New regressions cover both available and unavailable OS birth time
 The two-second startup limit and release gates remain unchanged. Linux release
 verification must pass before the new source can enter hosted qualification.
 
-The follow-up is [#18649](https://github.com/paperclipai/paperclip/pull/18649).
+The follow-up is #18649.
 Its first head received two 5/5 reviews and passed every CI test shard except
 an existing voice-retention precision test. That test advances its fake clock
 automatically while asserting behavior across a one-millisecond boundary. A
@@ -523,8 +523,8 @@ Remaining gates: large cold directories, real Runner A/B overlap (including
 Stop/answer/follow-up), complete bounded shutdown, packaged-release overlap,
 existing-volume maintenance orchestration, exact staging/production targets,
 review/merge, ten staging deploys and production forward/rollback. Draft PRs are
-[Core #18518](https://github.com/paperclipai/paperclip/pull/18518) at `cf31fa7620` and
-[Cloud #1096](https://github.com/paperclipai/paperclip-cloud/pull/1096) at `387ebb37`.
+Core #18518 at `cf31fa7620` and
+Cloud #1096 at `387ebb37`.
 Cloud CI passed; Core CI and review corrections are underway. No merge or deployment yet. The same owned worktrees and acceptance remain.
 
 Migration must preserve the original `decision-signing.key` as the stable
@@ -588,7 +588,7 @@ No hosted mutation or paid model call has occurred for this task yet.
 Remaining: live overlap proof; released artifacts; migration/enrollment and
 compatible rollback; ten staging deployments; internal production canary.
 
-The active-overlap harness is a separate stacked PR [#18526](https://github.com/paperclipai/paperclip/pull/18526)
+The active-overlap harness is a separate stacked PR #18526
 on runtime PR #18518 to preserve the repository's review-size boundary. Its first
 review found that the checkpoint observer lacked the disposable encryption key
 and that forced process cleanup could pass graceful qualification. Both are

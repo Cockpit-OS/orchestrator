@@ -49,7 +49,7 @@ describe("claude local skill sync", () => {
       companyId: "company-1",
       adapterType: "claude_local",
       config: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: [orchestratorKey],
         },
       },
@@ -66,7 +66,7 @@ describe("claude local skill sync", () => {
       companyId: "company-1",
       adapterType: "claude_local",
       config: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: ["orchestrator"],
         },
       },

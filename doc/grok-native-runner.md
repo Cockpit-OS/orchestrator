@@ -1,7 +1,7 @@
 # Grok Build native runner
 
 Select **Grok Build** in the native runner provider selector. The stored contract is
-`adapterType: "paperclip_runner"` with `provider: "acpx"`, `acpxAgent: "grok"`,
+`adapterType: "orchestrator_runner"` with `provider: "acpx"`, `acpxAgent: "grok"`,
 and `model: "grok-4.7"`. Existing `grok_local` agents keep their legacy adapter
 until an explicit upgrade. On a qualified macOS ARM64 or Linux x64 computer,
 **Harness / Runtime → Upgrade runner** preserves the agent, model, account,

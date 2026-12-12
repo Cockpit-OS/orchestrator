@@ -50,7 +50,7 @@ describe("native Stop accounting after the last usage receipt", () => {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Stopped accounting", issuePrefix: randomUUID().slice(0, 8) });
     await db.insert(companyMemberships).values({ companyId, principalType: "user", principalId: "test-board", status: "active", membershipRole: "owner" });
-    await db.insert(agents).values({ id: agentId, companyId, name: "Stopped worker", status: "active", adapterType: "paperclip_runner", adapterConfig: { provider: "codex", model: "test-model", cwd: home.home } });
+    await db.insert(agents).values({ id: agentId, companyId, name: "Stopped worker", status: "active", adapterType: "orchestrator_runner", adapterConfig: { provider: "codex", model: "test-model", cwd: home.home } });
     const [issue] = await db.insert(issues).values({ id: issueId, companyId, title: "Resume after Stop", responsibleUserId: "test-board", status: "in_progress", assigneeAgentId: agentId }).returning();
     const [run] = await db.insert(heartbeatRuns).values({ id: runId, companyId, agentId, status: "running", runtimeMode: "native",
       nativeIssueId: issueId, issueId, scopeKind: "issue", contextSnapshot: { issueId }, invocationSource: "on_demand", costAccountingPending: true }).returning();
@@ -75,14 +75,14 @@ describe("native Stop accounting after the last usage receipt", () => {
 
   it.each([true, false])("wakes settlement after Stop closure while preserving incomplete receipt debt (complete=%s)", async complete => {
     const { companyId, agentId, issueId, runId, native, execution } = await fixture();
-    const usage = await createRunUsageRecorder(db, { companyId, runId, adapterType: "paperclip_runner" });
+    const usage = await createRunUsageRecorder(db, { companyId, runId, adapterType: "orchestrator_runner" });
     const reconcile = vi.fn(createCostAccountingReconciler(db));
     const coordinator = createDeliveryWorkCoordinator({ owner: db, canRun: () => true, onError: error => { throw error; } });
     const worker = registerCostAccountingWork(db, coordinator, reconcile);
     const readRun = () => db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId)).then(rows => rows[0]);
     await worker.ready;
     const event = (eventType: string, sourceSeq: number, payload: Record<string, unknown>): PrpEvent => ({
-      schema: "paperclip.prp.event.v1", runId, normalizedSessionId: native.normalizedSessionId, turnId: native.turnId,
+      schema: "orchestrator.prp.event.v1", runId, normalizedSessionId: native.normalizedSessionId, turnId: native.turnId,
       sourceInstanceId: native.runnerInstanceId, sourceEventId: `stop-accounting-${sourceSeq}`, sourceSeq,
       sourceKind: "runner", eventType, schemaVersion: 1, priority: 0, emittedAt: new Date().toISOString(), payload,
     } as PrpEvent);
@@ -198,7 +198,7 @@ describe("native Stop accounting after the last usage receipt", () => {
     }
     const reservation = entry === "dispatch" ? await reserveRunBudget(db, companyId, runId, null, {}, owner) : hold;
     if (entry === "dispatch") expect(reservation).toMatchObject({ id: hold.id, reused: true });
-    const usage = await createRunUsageRecorder(db, { companyId, runId, adapterType: "paperclip_runner" });
+    const usage = await createRunUsageRecorder(db, { companyId, runId, adapterType: "orchestrator_runner" });
     let completeCleanup!: () => void;
     const cleanup = new Promise<void>(resolve => { completeCleanup = resolve; });
     const startTurn = vi.fn(() => { throw new Error("Stop cleanup must not start a provider turn"); }), cancel = vi.fn(() => ({ cleanup }));
@@ -316,7 +316,7 @@ describe("native Stop accounting after the last usage receipt", () => {
     await reconcile();
     expect((await db.select().from(heartbeatRuns).where(eq(heartbeatRuns.id, runId)))[0].costAccountingPending).toBe(true);
     expect(await db.select().from(costEvents).where(eq(costEvents.heartbeatRunId, runId))).toHaveLength(0);
-    const finalUsage = entry === "heartbeat" ? await createRunUsageRecorder(db, { companyId, runId, adapterType: "paperclip_runner" }) : usage;
+    const finalUsage = entry === "heartbeat" ? await createRunUsageRecorder(db, { companyId, runId, adapterType: "orchestrator_runner" }) : usage;
     await finalUsage.capture({ complete: true, provider: "openai", model: "test-model", billingType: "metered_api",
       usageBasis: "per_run", usage: { inputTokens: 120, outputTokens: 10 }, costUsd: 0.25 });
     await reconcile();

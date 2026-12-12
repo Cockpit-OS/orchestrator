@@ -42,10 +42,10 @@ export function hiringNotificationActionEvents() {
       result: { apiOperationId: "GET /api/issues/{id}/documents", ok: true, status: 200 } } } },
     { eventType: "tool.execution.completed", payload: { ...payload, status: "completed" } },
     { eventType: "run.result.accepted", payload: { result: { schema: "orchestrator.run_result.v1" } } },
-    { eventType: "run.terminal", payload: { schema: "paperclip.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed" } },
+    { eventType: "run.terminal", payload: { schema: "orchestrator.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed" } },
   ];
   return items.map((event, i) => ({ seq: i + 1, eventType: event.eventType, payload: { prpEvent: {
-    schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: event.eventType.startsWith("run.") ? "control_plane" : "runner", payload: event.payload,
+    schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: event.eventType.startsWith("run.") ? "control_plane" : "runner", payload: event.payload,
   } } }));
 }
 
@@ -80,8 +80,8 @@ export function createHiringTemplateTurnFixture(notificationCount = 2) {
     return { id, companyId: company, issueId: chat, authorUserId: user, authorAgentId: null,
       body: `Fixture request ${i + 1}`, createdAt: timestamp([0, 20, 50][i]!) };
   });
-  const workers = [run("worker-first", coder, "first-task", "issue_assigned", 4, 12, "paperclip_runner.create_task"),
-    run("worker-reuse", coder, "second-task", "issue_assigned", 25, 40, "paperclip_runner.create_task")];
+  const workers = [run("worker-first", coder, "first-task", "issue_assigned", 4, 12, "orchestrator_runner.create_task"),
+    run("worker-reuse", coder, "second-task", "issue_assigned", 25, 40, "orchestrator_runner.create_task")];
   const tasks = workers.map((r, i) => ({ id: r.contextSnapshot.issueId, companyId: company, projectId: "project",
     title: r.contextSnapshot.issueId, parentId: null as string | null, status: "done", identifier: `RUN-${i + 2}`, responsibleUserId: user,
     assigneeAgentId: coder, createdByAgentId: lead, createdByUserId: null as string | null, originRunId: requested[i]!.id,

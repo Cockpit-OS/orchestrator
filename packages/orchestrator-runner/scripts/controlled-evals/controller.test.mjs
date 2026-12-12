@@ -444,7 +444,7 @@ test('campaign collection retains and audits private archives, while public proj
   await writeFile(join(program, 'cases/case-1.json'), JSON.stringify({ ...evalCase, id: 'case-1' }));
   await writeFile(join(program, 'configs/config.json'), JSON.stringify(config));
   const catalogPath = join(f.root, 'catalog.json');
-  await writeFile(catalogPath, JSON.stringify({ schema: 'paperclip.runner-protocol-eval.catalog/v1', campaignId: f.manifest.campaignId,
+  await writeFile(catalogPath, JSON.stringify({ schema: 'orchestrator.runner-protocol-eval.catalog/v1', campaignId: f.manifest.campaignId,
     selection: { kind: 'subset' }, cells: [cell, missingCell], rosters: [{ ...cell, cases: [evalCase.id, missingCell.caseId] }] }));
   await writeFile(join(download, 'cell.json'), JSON.stringify({ ...cell, exitCode: 0 }));
   await rm(f.manifest.outputDirectory, { recursive: true });

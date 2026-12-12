@@ -19,7 +19,7 @@ The provider handoff may have several resumable phases because Slack, GitHub, Mi
 
 After connection, the existing connector detail shell provides provider-specific **Settings**, **Access**, **Conversations**, and **Activity** tabs. The read-only Overview tab is removed. Settings contains only destination reach that an operator can plausibly change. Task boundaries, provider identities, delivery, credentials, installation drift, and response capabilities are product behavior or contextual Activity repairs—not settings.
 
-The runtime always uses the maximum safe provider capability set. Reactions, streaming, rich messages/cards, buttons, modals, commands, files, edits, DMs, and private-response fallbacks are not per-endpoint feature toggles. Availability is negotiated from the pinned adapter, provider installation and permission health, conversation type, safe-publication policy, and current Orchestrator authorization. In the first wave, agent-authored questions and confirmations may degrade to actionless text plus a Orchestrator URL when a safe native control is unavailable. Richer Orchestrator governance interactions remain Orchestrator-only until their complete partial-resolution, terminal-settlement, and recovery semantics are implemented; the connector never emits a provider card it cannot later settle.
+The runtime always uses the maximum safe provider capability set. Reactions, streaming, rich messages/cards, buttons, modals, commands, files, edits, DMs, and private-response fallbacks are not per-endpoint feature toggles. Availability is negotiated from the pinned adapter, provider installation and permission health, conversation type, safe-publication policy, and current Orchestrator authorization. In the first wave, agent-authored questions and confirmations may degrade to actionless text plus an Orchestrator URL when a safe native control is unavailable. Richer Orchestrator governance interactions remain Orchestrator-only until their complete partial-resolution, terminal-settlement, and recovery semantics are implemented; the connector never emits a provider card it cannot later settle.
 
 The current setup wireframes use the supplied reference image only for its persistent step rail, completed checkmarks, one active phase, and bottom actions. They do not copy its text or function. Provider settings remain ordinary full-width vertical sections and rows. Provider-native interaction models remain behavioral documentation below; the former standalone walkthrough screens are removed because they are not product pages.
 
@@ -28,7 +28,7 @@ The current setup wireframes use the supplied reference image only for its persi
 The provider and Orchestrator enforce different layers:
 
 1. **Provider availability ceiling:** Slack/Teams/Telegram/Discord decide where the bot is installed or invited; a GitHub App installation decides which repositories are available. Provider permissions and membership determine which events can reach Orchestrator at all.
-2. **Orchestrator resource enablement:** a Orchestrator administrator enables a subset of those available channels, chats, topics, or repositories in Settings. An invitation alone is not authorization to create or continue a task.
+2. **Orchestrator resource enablement:** an Orchestrator administrator enables a subset of those available channels, chats, topics, or repositories in Settings. An invitation alone is not authorization to create or continue a task.
 3. **Actor authorization:** after resource enforcement, a linked identity acts as its current Orchestrator user. If the Access toggle allows unlinked people, they receive only the fixed restricted external profile and cannot approve, change budgets, hire, manage permissions/connections, or reassign agents.
 
 The successful setup-test destination becomes the first enabled resource. Newly discovered provider resources appear disabled until explicitly enabled. Provider removal makes a resource unavailable and blocks new work without erasing its tasks or conversation history. Settings therefore answers **where may this bot work?** Access answers **who does this external person represent, and what authority applies?**
@@ -66,7 +66,7 @@ Direct callback versus relay is selected automatically from instance reachabilit
 
 ### Post-connect settings — screen 14
 
-- **Channels:** list channels where the installed bot is already a member and let a Orchestrator admin enable or disable each one. The workspace cannot change and appears only as context in channel labels. A later Slack invitation makes a channel available but leaves it disabled until enabled here.
+- **Channels:** list channels where the installed bot is already a member and let an Orchestrator admin enable or disable each one. The workspace cannot change and appears only as context in channel labels. A later Slack invitation makes a channel available but leaves it disabled until enabled here.
 - **Add Maya to another Slack channel:** opens the provider instructions; it changes Slack membership, not Orchestrator enablement.
 - **Allow direct messages:** one on/off toggle.
 - **Fixed behavior:** a root mention creates a Slack thread and one Orchestrator task. Replies in that thread continue the task without another mention. The first mention in an existing unbound thread binds that thread without importing earlier history. Fresh unmentioned roots are ignored.
@@ -98,7 +98,7 @@ New and existing GitHub Apps use the same manual credential path. Orchestrator g
 
 ### Post-connect settings — screen 17
 
-- **Repositories:** list repositories available to the GitHub App installation and let a Orchestrator admin enable or disable each one. A repository added to the installation appears disabled until enabled here.
+- **Repositories:** list repositories available to the GitHub App installation and let an Orchestrator admin enable or disable each one. A repository added to the installation appears disabled until enabled here.
 - **Manage GitHub installation:** opens GitHub's repository-selection UI; it changes provider availability, not Orchestrator enablement.
 - **Fixed behavior:** direct mention binds an issue, PR conversation, or inline review thread. Those three provider objects use distinct external keys. Label activation and trusted-author automation are omitted from the first release.
 - **Activity repairs:** suspended installations, invalid private keys, webhook failures, or permission drift expose contextual repair actions only when detected.
@@ -111,9 +111,9 @@ The current GitHub chat adapter is text-only for inbound content. A URL written 
 
 1. Ari mentions `@maya` in an allowed issue comment, PR conversation comment, or inline review thread.
 2. Orchestrator validates `X-Hub-Signature-256`, claims the delivery ID, resolves the GitHub principal and installation/repository, applies reach and permission checks, and ignores the app's own comments.
-3. The existing GitHub object/thread binds once to a Orchestrator issue. The PR conversation and an inline review-comment thread can therefore map to separate Orchestrator issues even inside the same PR.
+3. The existing GitHub object/thread binds once to an Orchestrator issue. The PR conversation and an inline review-comment thread can therefore map to separate Orchestrator issues even inside the same PR.
 4. Maya adds a receipt reaction and posts one GFM progress comment. Updates edit that comment at a coarse cadence; the final response replaces or completes it.
-5. Supported questions and confirmations become explanatory GFM plus a Orchestrator URL because GitHub has no native governed-action surface. Richer governance interactions remain Orchestrator-only. A request to inspect or modify code runs only if the separately granted GitHub tool connection permits it.
+5. Supported questions and confirmations become explanatory GFM plus an Orchestrator URL because GitHub has no native governed-action surface. Richer governance interactions remain Orchestrator-only. A request to inspect or modify code runs only if the separately granted GitHub tool connection permits it.
 
 ## 4. Microsoft Teams
 
@@ -132,7 +132,7 @@ The basic setup does not request organization-wide Graph directory or chat histo
 
 ### Post-connect settings — screen 20
 
-- **Channels:** list channels in teams where Maya is installed and let a Orchestrator admin enable or disable each one. Tenant and bot identity cannot change; the tenant appears only as channel context. A later Teams installation appears disabled until enabled here.
+- **Channels:** list channels in teams where Maya is installed and let an Orchestrator admin enable or disable each one. Tenant and bot identity cannot change; the tenant appears only as channel context. A later Teams installation appears disabled until enabled here.
 - **Add Maya to another team:** opens provider instructions; it changes Teams availability, not Orchestrator enablement. Channels in the newly installed team then appear disabled in Orchestrator.
 - **Allow direct messages:** one on/off toggle.
 - **Allow group chats:** a separate on/off toggle, off by default.
@@ -147,7 +147,7 @@ RSC, Graph history/directory access, task boundaries, delivery, identity strateg
 2. **DM/group chat:** the stable Teams conversation has one open Orchestrator task. After it completes, the next message starts another; **New task** starts another explicitly without pretending there is a channel-style thread.
 3. Orchestrator verifies the bot activity, tenant, resource, and member; resolves the external principal; checks current permission; then durably appends/wakes the issue.
 4. DM, channel, and group output use bounded post/edit behavior and may use Adaptive Cards and task modules. File references require a separate Microsoft Graph connection for ingestion; outbound files otherwise use a safe authenticated Orchestrator-link fallback on every Teams surface.
-5. Without RSC, unmentioned ambient channel/chat messages are ignored or not delivered. A denied action uses a targeted response when available, otherwise DM or text plus a Orchestrator link.
+5. Without RSC, unmentioned ambient channel/chat messages are ignored or not delivered. A denied action uses a targeted response when available, otherwise DM or text plus an Orchestrator link.
 
 The exact delivery of unmentioned replies in a bound Teams channel thread must be proven against the implementation SDK/manifest. If the bot cannot receive them without RSC, the UI must say **Mention Maya on each reply** or request resource-specific consent; it must not imply a subscription it does not have.
 
@@ -167,7 +167,7 @@ Orchestrator verifies that the token belongs to the declared Application ID, the
 
 ### Post-connect settings
 
-- **Channels:** list text channels visible to the installed bot and let a Orchestrator administrator enable a narrower subset. Newly visible channels remain disabled.
+- **Channels:** list text channels visible to the installed bot and let an Orchestrator administrator enable a narrower subset. Newly visible channels remain disabled.
 - **Allow direct messages:** one on/off toggle, off by default. Guild threads and DM task generations never share a binding.
 - **Fixed behavior:** a root mention creates one public Discord thread and one Orchestrator task; eligible replies continue inside it without another mention. A fresh unmentioned root is ignored.
 - **Activity repairs:** token rotation, lost server membership, missing Message Content Intent, missing effective channel permissions, Gateway retries, and rate-limit failures appear as contextual diagnostics rather than settings.
@@ -197,7 +197,7 @@ Public/relay production uses a verified webhook chosen by the deployment; local 
 
 ### Post-connect settings — screen 23
 
-- **Chats and topics:** list discovered destinations where the bot is present and let a Orchestrator admin enable or disable each one. A later Telegram chat/topic discovery appears disabled until enabled here.
+- **Chats and topics:** list discovered destinations where the bot is present and let an Orchestrator admin enable or disable each one. A later Telegram chat/topic discovery appears disabled until enabled here.
 - **Add Maya to another Telegram chat:** opens provider instructions; it changes Telegram membership, not Orchestrator enablement.
 - **Allow direct messages:** one on/off toggle.
 - **Fixed behavior:** a DM or ordinary group has one open task at a time; after completion, the next addressed message starts another. `/new` or **New task** starts another explicitly. A forum `message_thread_id` maps one topic to one task. Privacy-on unrelated group traffic is ignored.

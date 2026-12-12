@@ -564,7 +564,7 @@ describeEmbeddedPostgres("shared-workspace run serialization", () => {
     if (state === "archived") {
       await db.insert(environments).values({
         name: "Unavailable managed sandbox", driver: "sandbox", status: "archived",
-        config: { provider: "fake" }, metadata: { managedByPaperclip: true },
+        config: { provider: "fake" }, metadata: { managedByOrchestrator: true },
       });
     }
     await instanceSettingsService(db).updateExperimental({ enableManagedSandboxOnly: true });
@@ -585,7 +585,7 @@ describeEmbeddedPostgres("shared-workspace run serialization", () => {
     const fixture = await seedWorkspaceFixture({ agentEnvironmentDriver: "local" });
     await db.insert(environments).values({
       name: "Managed sandbox", driver: "sandbox", status: "active",
-      config: { provider: "fake" }, metadata: { managedByPaperclip: true },
+      config: { provider: "fake" }, metadata: { managedByOrchestrator: true },
     });
     await instanceSettingsService(db).updateExperimental({ enableManagedSandboxOnly: true });
 
@@ -760,7 +760,7 @@ describeEmbeddedPostgres("shared-workspace run serialization", () => {
 
       expect((await waitForRunToLeaveActiveStates(retryRun!.id))?.status).toBe("succeeded");
       expect(executedRunIds).toContain(retryRun!.id);
-      expect(executedInputs.get(retryRun!.id)?.context.paperclipWorkspace).toMatchObject({
+      expect(executedInputs.get(retryRun!.id)?.context.orchestratorWorkspace).toMatchObject({
         cwd: workspaceCwd,
         mode: "shared_workspace",
       });

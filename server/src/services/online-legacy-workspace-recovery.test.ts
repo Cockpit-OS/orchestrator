@@ -24,7 +24,7 @@ describe.skipIf(!support.supported)("online legacy source preservation", () => {
   async function fixture() {
     const companyId = randomUUID(), workspaceId = randomUUID(), runId = randomUUID();
     await db.insert(companies).values({ id: companyId, name: "Legacy preservation", issuePrefix: `P${companyId.slice(0, 6)}` });
-    const [agent] = await db.insert(agents).values({ companyId, name: "Historical native worker", adapterType: "paperclip_runner" }).returning();
+    const [agent] = await db.insert(agents).values({ companyId, name: "Historical native worker", adapterType: "orchestrator_runner" }).returning();
     const [issue] = await db.insert(issues).values({ companyId, title: "Preserve old files", status: "blocked" }).returning();
     const [workspace] = await db.insert(executionWorkspaces).values({ id: workspaceId, companyId,
       sourceIssueId: issue.id, providerType: "local_fs", mode: "isolated_workspace", strategyType: "project_primary", name: "Legacy files" }).returning();
@@ -35,7 +35,7 @@ describe.skipIf(!support.supported)("online legacy source preservation", () => {
       status: "failed", runtimeMode: "native", processPid: 4321, processGroupId: 4321,
       processStartedAt: new Date("2026-01-01T00:00:00Z"), runnerProfileJson: { nativeWorkspaceSync: reference },
       resultJson: { checkpoint: "preserve this result", workspaceRestoreRecovery: {
-        schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [reference.leaseId] } } });
+        schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [reference.leaseId] } } });
     await db.insert(nativeRunFinalizations).values({ companyId, issueId: issue.id, runId, phase: "terminal_failure",
       failureCode: "native_workspace_sync_out_retry_exhausted", recoveryHistory: [{ checkpoint: "preserve owner history" }] });
     const [environment] = await db.insert(environments).values({ name: runId, driver: "daytona" }).returning();
@@ -159,7 +159,7 @@ describe.skipIf(!support.supported)("online legacy source preservation", () => {
       heartbeatRunId: f.runId, environmentId: f.lease.environmentId, provider: "daytona", providerLeaseId: randomUUID(),
       leasePolicy: "retain_on_failure", status: "retained", metadata: { remoteCwd: "/workspaces/second" } }).returning();
     await db.update(heartbeatRuns).set({ runnerProfileJson: {}, resultJson: { checkpoint: "retain",
-      workspaceRestoreRecovery: { schema: "paperclip.workspace-restore-recovery.v1", leaseIds: [second.id, f.lease.id] } } }).where(eq(heartbeatRuns.id, f.runId));
+      workspaceRestoreRecovery: { schema: "orchestrator.workspace-restore-recovery.v1", leaseIds: [second.id, f.lease.id] } } }).where(eq(heartbeatRuns.id, f.runId));
     await db.update(nativeRunFinalizations).set({ phase: "observed" }).where(eq(nativeRunFinalizations.runId, f.runId));
     const before = await retained(f), source = await inspect(f);
     expect(source?.reference).toBeNull();

@@ -213,7 +213,7 @@ Future:
 
 V1 requirement:
 
-- importing from a `skills.sh`-compatible source should work without requiring a Orchestrator-specific package layout
+- importing from a `skills.sh`-compatible source should work without requiring an Orchestrator-specific package layout
 
 #### C. Skill detail drawer or page
 

@@ -125,7 +125,7 @@ vi.mock("../services/instance-settings.js", async (importOriginal) => ({
 
 vi.mock("../adapters/index.js", () => ({
   findServerAdapter: vi.fn(() => mockAdapter),
-  findActiveServerAdapter: vi.fn((adapterType: string) => adapterType === "paperclip_runner"
+  findActiveServerAdapter: vi.fn((adapterType: string) => adapterType === "orchestrator_runner"
     ? { ...mockAdapter, supportsInstructionsBundle: true }
     : mockAdapter),
   listAdapterModels: vi.fn(),
@@ -170,7 +170,7 @@ function registerModuleMocks() {
 
   vi.doMock("../adapters/index.js", () => ({
     findServerAdapter: vi.fn(() => mockAdapter),
-    findActiveServerAdapter: vi.fn((adapterType: string) => adapterType === "paperclip_runner"
+    findActiveServerAdapter: vi.fn((adapterType: string) => adapterType === "orchestrator_runner"
       ? { ...mockAdapter, supportsInstructionsBundle: true }
       : mockAdapter),
     listAdapterModels: vi.fn(),
@@ -423,7 +423,7 @@ describe("agent skill routes", () => {
     const resolvedVersionId = "22222222-2222-4222-8222-222222222222";
     mockAgentService.getById.mockResolvedValue({
       ...makeAgent("claude_local"),
-      adapterConfig: { paperclipSkillSync: { desiredSkills: [existing] } },
+      adapterConfig: { orchestratorSkillSync: { desiredSkills: [existing] } },
     });
     // Adapters describe the resolved runtime version. It is not an assignment pin.
     mockAdapter.listSkills.mockResolvedValue({
@@ -443,7 +443,7 @@ describe("agent skill routes", () => {
       .send({ desiredSkills: [...snapshot.body.desiredSkillEntries, { key: added, versionId: null }], mode: "replace" }));
     expect(saved.status, JSON.stringify(saved.body)).toBe(200);
     expect(saved.body.desiredSkillEntries).toEqual([{ key: existing, versionId: null }, { key: added, versionId: null }]);
-    expect(mockAgentService.update.mock.calls.at(-1)?.[1].adapterConfig.paperclipSkillSync.desiredSkills).toEqual([existing, added]);
+    expect(mockAgentService.update.mock.calls.at(-1)?.[1].adapterConfig.orchestratorSkillSync.desiredSkills).toEqual([existing, added]);
   });
 
   it("keeps explicit historical assignment pins in skill snapshots", async () => {
@@ -451,7 +451,7 @@ describe("agent skill routes", () => {
     const pinnedVersionId = "22222222-2222-4222-8222-222222222222";
     mockInstanceSettingsService.getExperimental.mockResolvedValue({ enableBetaSkills: true });
     mockAgentService.getById.mockResolvedValue({ ...makeAgent("claude_local"),
-      adapterConfig: { paperclipSkillSync: { desiredSkills: [{ key, versionId: pinnedVersionId }] } } });
+      adapterConfig: { orchestratorSkillSync: { desiredSkills: [{ key, versionId: pinnedVersionId }] } } });
     mockAdapter.listSkills.mockResolvedValue({ ...skillSnapshot(), desiredSkills: [key], desiredSkillEntries: [{ key, versionId: null }] });
     const snapshot = await requestApp(await createApp(), baseUrl => request(baseUrl)
       .get("/api/agents/11111111-1111-4111-8111-111111111111/skills?companyId=company-1"));
@@ -579,7 +579,7 @@ describe("agent skill routes", () => {
     mockSecretService.resolveAdapterConfigForRuntime.mockResolvedValueOnce({
       config: {
         agent: "codex",
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: ["cockpit-os/orchestrator/orchestrator"],
         },
       },
@@ -596,7 +596,7 @@ describe("agent skill routes", () => {
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
           agent: "codex",
-          paperclipSkillSync: expect.objectContaining({
+          orchestratorSkillSync: expect.objectContaining({
             desiredSkills: ["cockpit-os/orchestrator/orchestrator"],
           }),
         }),
@@ -630,7 +630,7 @@ describe("agent skill routes", () => {
     mockAgentService.getById.mockResolvedValue({
       ...makeAgent("claude_local"),
       adapterConfig: {
-        paperclipSkillSync: { desiredSkills: ["company-1/keep"] },
+        orchestratorSkillSync: { desiredSkills: ["company-1/keep"] },
       },
     });
 
@@ -643,7 +643,7 @@ describe("agent skill routes", () => {
       expect.any(String),
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: ["company-1/keep", "cockpit-os/orchestrator/orchestrator"],
           },
         }),
@@ -656,7 +656,7 @@ describe("agent skill routes", () => {
     mockAgentService.getById.mockResolvedValue({
       ...makeAgent("claude_local"),
       adapterConfig: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: ["company-1/keep", "cockpit-os/orchestrator/orchestrator"],
         },
       },
@@ -671,7 +671,7 @@ describe("agent skill routes", () => {
       expect.any(String),
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: { desiredSkills: ["company-1/keep"] },
+          orchestratorSkillSync: { desiredSkills: ["company-1/keep"] },
         }),
       }),
       expect.any(Object),
@@ -682,7 +682,7 @@ describe("agent skill routes", () => {
     mockAgentService.getById.mockResolvedValue({
       ...makeAgent("claude_local"),
       adapterConfig: {
-        paperclipSkillSync: { desiredSkills: ["company-1/keep"] },
+        orchestratorSkillSync: { desiredSkills: ["company-1/keep"] },
       },
     });
 
@@ -695,7 +695,7 @@ describe("agent skill routes", () => {
       expect.any(String),
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: {
+          orchestratorSkillSync: {
             desiredSkills: ["cockpit-os/orchestrator/orchestrator"],
           },
         }),
@@ -739,7 +739,7 @@ describe("agent skill routes", () => {
       expect.any(String),
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: expect.objectContaining({
+          orchestratorSkillSync: expect.objectContaining({
             desiredSkills: [{ key: "cockpit-os/orchestrator/orchestrator", versionId }],
           }),
         }),
@@ -786,7 +786,7 @@ describe("agent skill routes", () => {
       expect.any(String),
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: expect.objectContaining({
+          orchestratorSkillSync: expect.objectContaining({
             desiredSkills: ["cockpit-os/orchestrator/orchestrator", "stale/removed/skill"],
           }),
         }),
@@ -831,8 +831,8 @@ describe("agent skill routes", () => {
     expect(mockAdapter.syncSkills).toHaveBeenCalled();
   });
 
-  it("ignores the reserved legacy Orchestrator skill for paperclip_runner", async () => {
-    mockAgentService.getById.mockResolvedValue(makeAgent("paperclip_runner"));
+  it("ignores the reserved legacy Orchestrator skill for orchestrator_runner", async () => {
+    mockAgentService.getById.mockResolvedValue(makeAgent("orchestrator_runner"));
 
     const res = await requestApp(await createApp(), (baseUrl) => request(baseUrl)
       .post("/api/agents/11111111-1111-4111-8111-111111111111/skills/sync?companyId=company-1")
@@ -843,7 +843,7 @@ describe("agent skill routes", () => {
       expect.any(String),
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: { desiredSkills: [] },
+          orchestratorSkillSync: { desiredSkills: [] },
         }),
       }),
       expect.any(Object),
@@ -854,11 +854,11 @@ describe("agent skill routes", () => {
     );
   });
 
-  it("allows paperclip_runner to remove a pre-existing legacy Orchestrator skill", async () => {
+  it("allows orchestrator_runner to remove a pre-existing legacy Orchestrator skill", async () => {
     mockAgentService.getById.mockResolvedValue({
-      ...makeAgent("paperclip_runner"),
+      ...makeAgent("orchestrator_runner"),
       adapterConfig: {
-        paperclipSkillSync: {
+        orchestratorSkillSync: {
           desiredSkills: ["company-1/keep", "cockpit-os/orchestrator/orchestrator"],
         },
       },
@@ -873,7 +873,7 @@ describe("agent skill routes", () => {
       expect.any(String),
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: { desiredSkills: ["company-1/keep"] },
+          orchestratorSkillSync: { desiredSkills: ["company-1/keep"] },
         }),
       }),
       expect.any(Object),
@@ -962,7 +962,7 @@ describe("agent skill routes", () => {
       "company-1",
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: expect.objectContaining({
+          orchestratorSkillSync: expect.objectContaining({
             desiredSkills: ["cockpit-os/orchestrator/orchestrator"],
           }),
         }),
@@ -1088,7 +1088,7 @@ describe("agent skill routes", () => {
     expect(mockAgentInstructionsService.materializeManagedBundle).not.toHaveBeenCalled();
   });
 
-  it.each(["claude_local", "paperclip_runner"].flatMap((adapterType) =>
+  it.each(["claude_local", "orchestrator_runner"].flatMap((adapterType) =>
     ["agents", "agent-hires"].map((route) => ({ adapterType, route })),
   ))("materializes only the CEO entry file for $adapterType via $route", async ({ adapterType, route }) => {
     mockInstanceSettingsService.getExperimental.mockResolvedValue({
@@ -1102,7 +1102,7 @@ describe("agent skill routes", () => {
         role: "ceo",
         adapterType,
         ...(adapterType === "claude_local" ? { runner: "legacy" } : {}),
-        adapterConfig: adapterType === "paperclip_runner" ? { provider: "codex" } : {},
+        adapterConfig: adapterType === "orchestrator_runner" ? { provider: "codex" } : {},
       }));
 
     expect(res.status, JSON.stringify(res.body)).toBe(201);
@@ -1115,7 +1115,7 @@ describe("agent skill routes", () => {
     );
   });
 
-  it.each(["claude_local", "paperclip_runner"].flatMap((adapterType) =>
+  it.each(["claude_local", "orchestrator_runner"].flatMap((adapterType) =>
     ["agents", "agent-hires"].map((route) => ({ adapterType, route })),
   ))("preserves an explicit CEO instruction bundle for $adapterType via $route", async ({ adapterType, route }) => {
     mockInstanceSettingsService.getExperimental.mockResolvedValue({
@@ -1133,7 +1133,7 @@ describe("agent skill routes", () => {
         role: "ceo",
         adapterType,
         ...(adapterType === "claude_local" ? { runner: "legacy" } : {}),
-        adapterConfig: adapterType === "paperclip_runner" ? { provider: "codex" } : {},
+        adapterConfig: adapterType === "orchestrator_runner" ? { provider: "codex" } : {},
         instructionsBundle: { entryFile: "AGENTS.md", files: customFiles },
       }));
 
@@ -1208,21 +1208,21 @@ describe("agent skill routes", () => {
     const entrySeed = seededCalls.at(-1)?.[1] as Record<string, string> | undefined;
     expect(entrySeed?.["AGENTS.md"]).toContain("chief of staff");
     // The normal onboarding flow has beta skill version selection disabled.
-    expect(mockAgentService.create.mock.calls[0][1].adapterConfig.paperclipSkillSync.desiredSkills)
+    expect(mockAgentService.create.mock.calls[0][1].adapterConfig.orchestratorSkillSync.desiredSkills)
       .toContain("cockpit-os/orchestrator/first-task");
   });
 
   const codexRunnerCases = [
-    { adapterType: "codex_local", runner: "auto", platform: "linux", expectedType: "paperclip_runner" },
+    { adapterType: "codex_local", runner: "auto", platform: "linux", expectedType: "orchestrator_runner" },
     { adapterType: "codex_local", runner: "legacy", platform: "linux", expectedType: "codex_local" },
-    { adapterType: "codex_local", runner: "auto", platform: "darwin", expectedType: "paperclip_runner" },
+    { adapterType: "codex_local", runner: "auto", platform: "darwin", expectedType: "orchestrator_runner" },
     { adapterType: "codex_local", runner: "legacy", platform: "darwin", expectedType: "codex_local" },
     { adapterType: "codex_local", runner: "auto", platform: "win32", expectedType: "codex_local" },
   ];
   const creationRunnerCases = [...codexRunnerCases,
-    { adapterType: "claude_local", runner: "auto", platform: "linux", expectedType: "paperclip_runner" },
+    { adapterType: "claude_local", runner: "auto", platform: "linux", expectedType: "orchestrator_runner" },
     { adapterType: "claude_local", runner: "legacy", platform: "linux", expectedType: "claude_local" },
-    { adapterType: "claude_local", runner: "auto", platform: "darwin", expectedType: "paperclip_runner" },
+    { adapterType: "claude_local", runner: "auto", platform: "darwin", expectedType: "orchestrator_runner" },
     { adapterType: "claude_local", runner: "legacy", platform: "darwin", expectedType: "claude_local" },
   ];
   it.each(creationRunnerCases.flatMap((runnerCase) => [
@@ -1248,13 +1248,13 @@ describe("agent skill routes", () => {
     const input = mockAgentService.create.mock.calls[0][1];
     expect(input.role).toBe("general");
     expect(input.adapterType).toBe(expectedType);
-    const native = expectedType === "paperclip_runner";
+    const native = expectedType === "orchestrator_runner";
     if (native) expect(input.adapterConfig).toMatchObject(adapterType === "claude_local" ? { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5" } : { provider: "codex" });
     const canonicalKey = skill === "orchestrator" ? "cockpit-os/orchestrator/orchestrator" : skill;
     const expected = ["orchestrator", "orchestrator-board", "orchestrator-converting-plans-to-tasks", "orchestrator-create-agent", "para-memory-files", "first-task"]
       .filter((name) => !native || name !== "orchestrator")
       .map((name) => ({ key: `cockpit-os/orchestrator/${name}`, versionId: `cockpit-os/orchestrator/${name}` === canonicalKey ? versionId : null }));
-    const desiredSkills = input.adapterConfig.paperclipSkillSync.desiredSkills.map((entry: string | { key: string; versionId: string | null }) =>
+    const desiredSkills = input.adapterConfig.orchestratorSkillSync.desiredSkills.map((entry: string | { key: string; versionId: string | null }) =>
       typeof entry === "string" ? { key: entry, versionId: null } : entry);
     expect(desiredSkills).toEqual(expect.arrayContaining(expected));
     expect(desiredSkills).toHaveLength(expected.length);
@@ -1265,7 +1265,7 @@ describe("agent skill routes", () => {
       .post(`/api/companies/company-1/${route}`)
       .send({ name: "Biff", role: "general", adapterType: "codex_local" });
     expect(res.status, JSON.stringify(res.body)).toBe(201);
-    expect(mockAgentService.create.mock.calls[0][1].adapterConfig.paperclipSkillSync).toBeUndefined();
+    expect(mockAgentService.create.mock.calls[0][1].adapterConfig.orchestratorSkillSync).toBeUndefined();
   });
 
   it.each(creationRunnerCases.flatMap((runnerCase) => ["agents", "agent-hires"].map((route) => ({ ...runnerCase, route }))))("assigns core skills without first-task to ordinary CEOs via $route using $runner on $platform", async ({ route, runner, platform, expectedType, adapterType }) => {
@@ -1277,9 +1277,9 @@ describe("agent skill routes", () => {
     expect(res.status, JSON.stringify(res.body)).toBe(201);
     const input = mockAgentService.create.mock.calls[0][1];
     expect(input.adapterType).toBe(expectedType);
-    const native = expectedType === "paperclip_runner";
+    const native = expectedType === "orchestrator_runner";
     if (native) expect(input.adapterConfig).toMatchObject(adapterType === "claude_local" ? { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5" } : { provider: "codex" });
-    const desiredSkills = input.adapterConfig.paperclipSkillSync.desiredSkills;
+    const desiredSkills = input.adapterConfig.orchestratorSkillSync.desiredSkills;
     const expected = ["orchestrator", "orchestrator-board", "orchestrator-converting-plans-to-tasks", "orchestrator-create-agent", "para-memory-files"]
       .filter((name) => !native || name !== "orchestrator")
       .map((name) => `cockpit-os/orchestrator/${name}`);
@@ -1297,7 +1297,7 @@ describe("agent skill routes", () => {
       .send({ name: "Biff", role: "general", adapterType: "claude_local",
         runner: "legacy", onboardingFirstAgent: true });
     expect(res.status, JSON.stringify(res.body)).toBe(201);
-    expect(mockAgentService.create.mock.calls[0][1].adapterConfig.paperclipSkillSync).toBeUndefined();
+    expect(mockAgentService.create.mock.calls[0][1].adapterConfig.orchestratorSkillSync).toBeUndefined();
     await vi.waitFor(() => expect(mockAgentInstructionsService.materializeManagedBundle).toHaveBeenCalled());
     expect(mockAgentInstructionsService.materializeManagedBundle.mock.calls[0][1]["AGENTS.md"])
       .not.toContain("chief of staff");
@@ -1339,7 +1339,7 @@ describe("agent skill routes", () => {
       "company-1",
       expect.objectContaining({
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: expect.objectContaining({
+          orchestratorSkillSync: expect.objectContaining({
             desiredSkills: expect.arrayContaining([
               "cockpit-os/orchestrator/orchestrator",
               "cockpit-os/orchestrator/orchestrator-board",
@@ -1354,7 +1354,7 @@ describe("agent skill routes", () => {
     );
   });
 
-  it("omits the legacy operational skill from paperclip_runner CEO defaults", async () => {
+  it("omits the legacy operational skill from orchestrator_runner CEO defaults", async () => {
     mockInstanceSettingsService.getExperimental.mockResolvedValue({
       enableBetaSkills: false,
       enableNativeRunner: true,
@@ -1365,18 +1365,18 @@ describe("agent skill routes", () => {
       .send({
         name: "Native Lead",
         role: "ceo",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         adapterConfig: { provider: "codex" },
       });
 
     expect(res.status, JSON.stringify(res.body)).toBe(201);
     const createInput = mockAgentService.create.mock.calls[0]?.[1] as {
-      adapterConfig: { paperclipSkillSync: { desiredSkills: string[] } };
+      adapterConfig: { orchestratorSkillSync: { desiredSkills: string[] } };
     };
-    expect(createInput.adapterConfig.paperclipSkillSync.desiredSkills).not.toContain(
+    expect(createInput.adapterConfig.orchestratorSkillSync.desiredSkills).not.toContain(
       "cockpit-os/orchestrator/orchestrator",
     );
-    expect(createInput.adapterConfig.paperclipSkillSync.desiredSkills).toContain(
+    expect(createInput.adapterConfig.orchestratorSkillSync.desiredSkills).toContain(
       "cockpit-os/orchestrator/orchestrator-board",
     );
   });
@@ -1395,9 +1395,9 @@ describe("agent skill routes", () => {
 
     expect(res.status, JSON.stringify(res.body)).toBe(201);
     const createInput = mockAgentService.create.mock.calls[0]?.[1] as {
-      adapterConfig: { paperclipSkillSync: { desiredSkills: string[] } };
+      adapterConfig: { orchestratorSkillSync: { desiredSkills: string[] } };
     };
-    const desired = createInput.adapterConfig.paperclipSkillSync.desiredSkills;
+    const desired = createInput.adapterConfig.orchestratorSkillSync.desiredSkills;
     // "orchestrator" resolves to its canonical key and dedupes with the default.
     expect(desired).toHaveLength(5);
     expect(desired).toContain("cockpit-os/orchestrator/orchestrator");
@@ -1418,7 +1418,7 @@ describe("agent skill routes", () => {
     const createInput = mockAgentService.create.mock.calls[0]?.[1] as {
       adapterConfig: Record<string, unknown>;
     };
-    expect(createInput.adapterConfig.paperclipSkillSync).toBeUndefined();
+    expect(createInput.adapterConfig.orchestratorSkillSync).toBeUndefined();
   });
 
   it("rejects version pins in agent hires while beta skills are disabled", async () => {
@@ -1465,7 +1465,7 @@ describe("agent skill routes", () => {
       expect.objectContaining({
         icon: "crown",
         adapterConfig: expect.objectContaining({
-          paperclipSkillSync: expect.objectContaining({
+          orchestratorSkillSync: expect.objectContaining({
             desiredSkills: ["cockpit-os/orchestrator/orchestrator"],
           }),
         }),

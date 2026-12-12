@@ -454,7 +454,7 @@ describe("P6-19 native interaction bridge", () => {
           } : {}),
         },
         terminal: {
-          schema: "paperclip.prp.terminal.v1",
+          schema: "orchestrator.prp.terminal.v1",
           turnTerminalState: "completed",
           runTerminalState: "succeeded",
           reportedWorkDisposition: scenario.disposition,
@@ -618,7 +618,7 @@ describe("P6-19 native interaction bridge", () => {
           },
         },
         terminal: {
-          schema: "paperclip.prp.terminal.v1",
+          schema: "orchestrator.prp.terminal.v1",
           turnTerminalState: "completed",
           runTerminalState: "succeeded",
           reportedWorkDisposition: "yielded",

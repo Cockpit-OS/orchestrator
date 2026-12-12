@@ -22,7 +22,7 @@ async function campaign(t) {
     await cp(f.manifest[name].path, artifacts[name].path);
   }
   const cells = f.requests.map(({ request }, index) => ({ cellId: `execution-${index}`, provider: request.provider, driver: 'codex_app_server', model: request.model }));
-  const catalog = { schema: 'paperclip.runner-protocol-eval.catalog/v1', campaignId: `gha-${runId}-1`,
+  const catalog = { schema: 'orchestrator.runner-protocol-eval.catalog/v1', campaignId: `gha-${runId}-1`,
     source: { orchestratorSha: f.manifest.sourceRevision, evalsSha: f.manifest.definitionsRevision },
     cells, matrices: cells.map(cell => ({ include: [cell] })) };
   const catalogSha256 = sha256(canonical(catalog));

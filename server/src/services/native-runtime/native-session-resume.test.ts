@@ -214,7 +214,7 @@ function previousRun(overrides: Record<string, unknown> = {}) {
           summary: "old",
         },
         terminal: {
-          schema: "paperclip.prp.terminal.v1",
+          schema: "orchestrator.prp.terminal.v1",
           turnTerminalState: "completed",
           runTerminalState: "succeeded",
           reportedWorkDisposition: "done",
@@ -378,7 +378,7 @@ const recoveryFakeCodex = resolve(
           companyId,
           name: "Fixture",
           status: "active",
-          adapterType: "paperclip_runner",
+          adapterType: "orchestrator_runner",
         });
       await db
         .insert(issues)
@@ -665,7 +665,7 @@ const recoveryFakeCodex = resolve(
         companyId,
         name: "Recovery runner",
         status: "active",
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
       });
       await db.insert(issues).values({
         id: issueId,
@@ -763,7 +763,7 @@ const recoveryFakeCodex = resolve(
       // an unacknowledged input whose digest predates bounded sanitization.
       const badPayload = {
         semantic_tool: {
-          schema: "paperclip.prp.semantic_tool.v1",
+          schema: "orchestrator.prp.semantic_tool.v1",
           schemaVersion: 1,
           phase: "input",
           input: { summary: "bounded historical answer" },
@@ -771,7 +771,7 @@ const recoveryFakeCodex = resolve(
         },
       };
       const envelope = {
-        protocol: "paperclip.runner",
+        protocol: "orchestrator.runner",
         version: 1,
         kind: "event",
         runnerInstanceId: runner.runnerInstanceId,
@@ -781,7 +781,7 @@ const recoveryFakeCodex = resolve(
         turnId: runner.turnId,
         itemId: runner.itemId,
         payload: {
-          schema: "paperclip.prp.event.v1",
+          schema: "orchestrator.prp.event.v1",
           sourceEventId: "historical-bad-input-44",
           sourceSeq: 44,
           sourceInstanceId: runner.runnerInstanceId,

@@ -31,7 +31,7 @@ it("uses the selected account lifecycle and returns only its model catalog", asy
   mocks.discover.mockResolvedValue({ models, defaultModelId: "exact-google-model" });
   expect(await antigravityConnectionModels({} as never, input)).toEqual(models);
   expect(mocks.managed).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-    companyId: "company", responsibleUserId: "alice", adapterType: "paperclip_runner", binding: input.binding,
+    companyId: "company", responsibleUserId: "alice", adapterType: "orchestrator_runner", binding: input.binding,
     allowUninstalledPersonal: true, allowUninstalledShared: false, config: { provider: "acpx", acpxAgent: "antigravity" },
   }));
   expect(mocks.discover).toHaveBeenCalledWith("/private/selected-google-home");

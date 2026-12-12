@@ -213,7 +213,7 @@ export function buildNativeExecutionInput(input: BuildNativeExecutionInput): Nat
     ? caseMarkdown + input.taskPrompt : input.taskPrompt;
   const { taskContextNote, wakePrompt } = selectOrchestratorPromptSections({
     orchestratorTaskMarkdownAssignment: assignmentPrompt,
-    paperclipWake: bootstrapWakePayload,
+    orchestratorWake: bootstrapWakePayload,
     conversationMode: input.conversationMode,
   }, {
     resumedSession: false,

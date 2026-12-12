@@ -496,7 +496,7 @@ describe("releaseIssueExecution", () => {
             // not persist this alongside the current (unrelated) comment id.
             orchestratorTaskMarkdown: "queue-time markdown",
             orchestratorTaskMarkdownCompact: "queue-time compact markdown",
-            paperclipWake: { commentId: "comment-1" },
+            orchestratorWake: { commentId: "comment-1" },
             executionStage: { stage: "review" },
             planReviewInteraction: { acceptedTargetRevision: { revisionId: "revision-1" } },
             acceptedPlanWakeRouting: { targetAgentId: "agent-1" },
@@ -519,7 +519,7 @@ describe("releaseIssueExecution", () => {
     // the run dispatches.
     expect(promotedContextSnapshot.orchestratorTaskMarkdown).toBeUndefined();
     expect(promotedContextSnapshot.orchestratorTaskMarkdownCompact).toBeUndefined();
-    expect(promotedContextSnapshot.paperclipWake).toBeUndefined();
+    expect(promotedContextSnapshot.orchestratorWake).toBeUndefined();
     // The raw fields that render depends on are not dropped.
     expect(promotedContextSnapshot.issueId).toBe(ISSUE.id);
     expect(promotedContextSnapshot.executionStage).toEqual({ stage: "review" });

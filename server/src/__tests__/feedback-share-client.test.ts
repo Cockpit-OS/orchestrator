@@ -35,7 +35,7 @@ describe("feedback trace share client", () => {
       exportId: "export-1",
       companyId: "company-1",
       issueId: "issue-1",
-      issueIdentifier: "PAP-1",
+      issueIdentifier: "ORC-1",
       adapterType: "codex_local",
       captureStatus: "full",
       notes: [],

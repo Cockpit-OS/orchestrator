@@ -16,7 +16,7 @@ import type { StorageService } from "../storage/types.js";
 import { persistActivity, publishActivity } from "./activity-log.js";
 import { tryAcquireExecutionWorkspaceLifecycleLock, withExecutionWorkspaceLifecycleLock } from "./execution-workspace-lifecycle-lock.js";
 import { captureRemoteWorkspaceDirectory, restoreRemoteWorkspaceArchive } from "./remote-workspace-snapshot-archive.js";
-import { beginWorkspaceSnapshot, loadWorkspaceSnapshotArchive, recoverWorkspaceSnapshotArchive, uploadWorkspaceSnapshot } from "./remote-workspace-snapshot-storage.js";
+import { beginWorkspaceSnapshot, loadWorkspaceSnapshotArchive, recoverWorkspaceSnapshotArchive, snapshotProtocol, uploadWorkspaceSnapshot } from "./remote-workspace-snapshot-storage.js";
 import { notifyRemoteWorkspaceSnapshots } from "./remote-workspace-snapshot-retention.js";
 import { materializeTaskDirectorySnapshot, removeTaskDirectoryTree } from "./isolated-task-directory-snapshot.js";
 import { loadTaskDirectoryRestorePoint, mayBeIsolatedTaskDirectoryWorkspace, readTaskDirectoryRetention, validateTaskDirectoryRestorePointRef } from "./isolated-task-directory-retention.js";
@@ -435,6 +435,7 @@ async function captureMigration(input: MigrationInput, reserved: ReservedMigrati
   let operation = reserved.operation!;
   const snapshot = await beginWorkspaceSnapshot(input.db, { companyId: input.companyId, workspaceId: input.workspaceId,
     operationId: operation.id, generation: 1, epoch: 1 });
+  const { format } = snapshotProtocol(snapshot.format);
   const scratch = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "pc-workspace-migration-")));
   try {
     input.signal?.throwIfAborted();
@@ -467,7 +468,7 @@ async function captureMigration(input: MigrationInput, reserved: ReservedMigrati
       operation = saved;
     }
     const exclude = nested.map(child => child.relativePath);
-    const captured = recovered ?? await captureRemoteWorkspaceDirectory({ cwd: sourceRoot!, archivePath, exclude, requireNoGit: onlineSource?.kind === "ordinary", gitSourceRoots: onlineSource?.gitSourceRoots, signal: input.signal });
+    const captured = recovered ?? await captureRemoteWorkspaceDirectory({ format, cwd: sourceRoot!, archivePath, exclude, requireNoGit: onlineSource?.kind === "ordinary", gitSourceRoots: onlineSource?.gitSourceRoots, signal: input.signal });
     const restoredArchive = path.join(scratch, "verified.pcws"), restored = path.join(scratch, "restored");
     const verifiedArchivePath = process.platform === "win32" ? undefined : restoredArchive;
     const ref = await uploadWorkspaceSnapshot({ db: input.db, storage: input.storage, snapshotId: snapshot.id,
@@ -483,7 +484,7 @@ async function captureMigration(input: MigrationInput, reserved: ReservedMigrati
     await restoreRemoteWorkspaceArchive({ archivePath: restoredArchive, targetDir: restored, expectedManifestDigest: ref.manifestDigest, signal: input.signal });
     if (!recovered) {
       const currentArchive = path.join(scratch, "current.pcws");
-      const current = await captureRemoteWorkspaceDirectory({ cwd: sourceRoot!, archivePath: currentArchive, exclude, requireNoGit: onlineSource?.kind === "ordinary", gitSourceRoots: onlineSource?.gitSourceRoots, signal: input.signal });
+      const current = await captureRemoteWorkspaceDirectory({ format, cwd: sourceRoot!, archivePath: currentArchive, exclude, requireNoGit: onlineSource?.kind === "ordinary", gitSourceRoots: onlineSource?.gitSourceRoots, signal: input.signal });
       if (current.manifestDigest !== captured.manifestDigest) throw new Error("remote_workspace_migration_source_changed");
     }
     if (nested.length) {
@@ -564,7 +565,9 @@ type ValidatedPublication = NonNullable<Awaited<ReturnType<typeof validateMigrat
 
 async function publishMigration(tx: MigrationTransaction, reserved: ReservedMigration, captured: CapturedMigration, validated: ValidatedPublication) {
   const { operation, ref, nested } = captured, { workspace, uploaded, continuity } = validated;
-  const authority: RemoteWorkspaceAuthority = { schema: "orchestrator.remote-workspace.v1", epoch: 1, snapshotId: ref.id,
+  const authority: RemoteWorkspaceAuthority = {
+    schema: "orchestrator.remote-workspace.v1",
+    epoch: 1, snapshotId: ref.id,
     source: reserved.source, location: null, writerRunId: null, dirty: false };
   const metadata: Record<string, unknown> = { ...workspace.metadata, remoteWorkspace: authority }; delete metadata.remoteWorkspaceMigration;
   if (continuity) metadata.nativeWorkspaceMigration = nativeWorkspaceMigrationMarker(operation.id);

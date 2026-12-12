@@ -356,6 +356,8 @@ describe("ACPX recovery identity", () => {
 
   it("rejects malformed records and unsafe workspace roots", async () => {
     const fixture = await recoveryFixture();
+    const retained = { ...createAcpxIdentityRecord(fixture.expected, fixture.binding), schema: "unknown.runner.acpx-identity.v2" };
+    expect(() => verifyExpectedAcpxIdentity(fixture.expected, fixture.binding, retained)).toThrow(/Unsupported ACPX identity record schema/);
     expect(() =>
       verifyExpectedAcpxIdentity(fixture.expected, fixture.binding, {
         ...createAcpxIdentityRecord(fixture.expected, fixture.binding),
@@ -365,7 +367,7 @@ describe("ACPX recovery identity", () => {
     expect(() =>
       verifyExpectedAcpxIdentity(fixture.expected, fixture.binding, {
         ...createAcpxIdentityRecord(fixture.expected, fixture.binding),
-        schema: "paperclip.runner.acpx-identity.v1",
+        schema: "orchestrator.runner.acpx-identity.v1",
       }),
     ).toThrow(/Unsupported ACPX identity record schema/);
     const missingPermissionMode = createAcpxIdentityRecord(

@@ -6,7 +6,7 @@ import { resolveProviderApiPlacement } from "./provider-api-placement.js";
 import { evaluateExecutionAllowlist } from "../execution-allowlist.js";
 
 const placement = { kind: "provider_api", provider: "cursor_cloud", controller: "orchestrator" };
-const agent = { adapterType: "paperclip_runner", adapterConfig: {
+const agent = { adapterType: "orchestrator_runner", adapterConfig: {
   provider: "cursor_cloud", model: "caller-model", repoUrl: "https://github.com/example/qualification",
 } };
 function execution(provider: "cursor_cloud" | "codex") {

@@ -4,7 +4,7 @@ Orchestrator connects to Google's hosted Gmail MCP server at
 `https://gmailmcp.googleapis.com/mcp/v1`. Gmail authorization is separate from
 Google sign-in:
 
-- Google sign-in identifies a Orchestrator ID user and requests only
+- Google sign-in identifies an Orchestrator ID user and requests only
   `openid email profile`.
 - Gmail authorization lets that user's agents search and read mail and create
   drafts. It requests only `gmail.readonly` and `gmail.compose`.

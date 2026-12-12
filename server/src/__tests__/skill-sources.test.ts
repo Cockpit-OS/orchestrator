@@ -70,7 +70,7 @@ describe.skipIf(!support.supported)('skill source persistence', () => {
     const created = await skillSourceService(db).create(companyId, { repositoryUrl: 'https://github.com/acme/skills', trackingRef: 'main', commitSha: sha, selectedPaths: Object.keys(originals) }, sourceContext);
     const selected = await Promise.all(created.source.entries.map(entry => companySkillService(db).getById(companyId, entry.skillId!)));
     const second = selected.find(skill => skill!.name === 'b')!;
-    const [agent] = await db.insert(agents).values({ companyId, name: 'Uses both skills', adapterType: 'paperclip_runner', adapterConfig: { paperclipSkillSync: { desiredSkills: selected.map(skill => skill!.key) } } }).returning();
+    const [agent] = await db.insert(agents).values({ companyId, name: 'Uses both skills', adapterType: 'orchestrator_runner', adapterConfig: { orchestratorSkillSync: { desiredSkills: selected.map(skill => skill!.key) } } }).returning();
     const sourceDb = createDb(externalUrl ?? testDb.connectionString, { maxConnections: 1 });
     const versionDb = createDb(externalUrl ?? testDb.connectionString, { maxConnections: 1 });
     const [backend] = await sourceDb.execute(sql`SELECT pg_backend_pid() AS pid`);
@@ -414,7 +414,7 @@ describe.skipIf(!support.supported)('skill source persistence', () => {
     await db.insert(companies).values({ id: legacyCompany, name: 'Legacy', issuePrefix: 'LEG' });
     const [legacy, bundled] = await db.insert(companySkills).values([
       { companyId: legacyCompany, key: 'legacy/custom', slug: 'original-slug', name: 'Original name', markdown: md('legacy'), sourceType: 'github', sourceRef: sha, metadata: { hostname: 'github.com', owner: 'acme', repo: 'skills', trackingRef: 'legacy', repoSkillDir: 'legacy' } },
-      { companyId: legacyCompany, key: 'cockpit-os/orchestrator/bundled', slug: 'bundled', name: 'Bundled', markdown: md('bundled'), sourceType: 'github', metadata: { hostname: 'github.com', owner: 'acme', repo: 'skills', sourceKind: 'paperclip_bundled' } },
+      { companyId: legacyCompany, key: 'cockpit-os/orchestrator/bundled', slug: 'bundled', name: 'Bundled', markdown: md('bundled'), sourceType: 'github', metadata: { hostname: 'github.com', owner: 'acme', repo: 'skills', sourceKind: 'orchestrator_bundled' } },
     ]).returning();
     // Production runs 0291 before 0341. This harness uses the latest schema,
     // whose repository/ref uniqueness is partial; retain the same backfill
@@ -815,7 +815,7 @@ describe.skipIf(!support.supported)('skill source persistence', () => {
     const created = await removalFixture();
     const original = created.imported[0]!;
     const [agent] = await db.insert(agents).values({ companyId, name: 'Copy user', role: 'engineer',
-      adapterType: 'codex_local', adapterConfig: { paperclipSkillSync: { desiredSkills: [{ key: original.key }] } } }).returning();
+      adapterType: 'codex_local', adapterConfig: { orchestratorSkillSync: { desiredSkills: [{ key: original.key }] } } }).returning();
     const result = await service.disconnect(companyId, created.source.id, { ...context, read: () => { throw new Error('GitHub unavailable'); } }, { revision: created.source.revision, skills: 'copy' });
     expect(result).toMatchObject({ copiedCount: 2, deletedCount: 0 });
     await expect(service.detail(companyId, created.source.id)).rejects.toThrow(/not found/);
@@ -838,7 +838,7 @@ describe.skipIf(!support.supported)('skill source persistence', () => {
     const service = skillSourceService(db), skills = companySkillService(db);
     const created = await removalFixture();
     const [agent] = await db.insert(agents).values({ companyId, name: 'Needs this skill', role: 'engineer', adapterType: 'codex_local',
-      adapterConfig: { paperclipSkillSync: { desiredSkills: [{ key: created.imported[1]!.key }] } } }).returning();
+      adapterConfig: { orchestratorSkillSync: { desiredSkills: [{ key: created.imported[1]!.key }] } } }).returning();
     try {
       await expect(service.disconnect(companyId, created.source.id, context, { revision: created.source.revision, skills: 'delete' })).rejects.toThrow(/Needs this skill/);
       expect((await service.detail(companyId, created.source.id)).enabled).toBe(true);

@@ -1293,7 +1293,7 @@ export function heartbeatService(
 
   const heartbeatQueue = createHeartbeatQueue(db, {
     canStartNewExternalBotWork: async agent => {
-      if (agent.adapterType !== "paperclip_runner" || agent.adapterConfig.provider !== "grok_bot") return true;
+      if (agent.adapterType !== "orchestrator_runner" || agent.adapterConfig.provider !== "grok_bot") return true;
       const aiConnection = aiRuntimeConnectionBindingSchema.safeParse(agent.runtimeConfig?.aiConnection);
       if (aiConnection.success && aiConnection.data.mode === "router") return true;
       return dotRunnerBroker(db).canStartNewWork(agent.companyId, agent.id,
@@ -2569,12 +2569,12 @@ export function heartbeatService(
         : null;
       const savedRouterInput = parseObject(parseObject(run.runnerProfileJson).nativeExecutionInput);
       const routerHasPersistedInput = Object.keys(savedRouterInput).length > 0;
-      if (agent.adapterType === "paperclip_runner") {
+      if (agent.adapterType === "orchestrator_runner") {
         const homeConfig = bindHeartbeatRunnerHomeMode(config, savedRouterInput);
         if ("homeMode" in homeConfig) config = { ...config, homeMode: homeConfig.homeMode };
       }
       const persistedRouterPoolId = routerHasPersistedInput ? readNonEmptyString(parseObject(context.aiRouterSelection).poolId) : null;
-      const preconfiguredHome = agent.adapterType === "paperclip_runner" && config.homeMode === "preconfigured";
+      const preconfiguredHome = agent.adapterType === "orchestrator_runner" && config.homeMode === "preconfigured";
       const requestedAiBinding = preconfiguredHome ? undefined : persistedRouterPoolId ? { mode: "router" as const, connectionId: persistedRouterPoolId } : agent.runtimeConfig?.aiConnection ? aiRuntimeConnectionBindingSchema.parse(agent.runtimeConfig.aiConnection) : undefined;
       let aiBinding = requestedAiBinding?.mode === "router" ? undefined : requestedAiBinding;
       const originalAiIssueOverrides = issueAssigneeOverrides;
@@ -2587,7 +2587,7 @@ export function heartbeatService(
             await db.update(heartbeatRuns).set({ contextSnapshot: sql`coalesce(${heartbeatRuns.contextSnapshot}, '{}'::jsonb) || ${JSON.stringify({ aiRouterTaskKey: routerTaskKey })}::jsonb` }).where(and(eq(heartbeatRuns.id, run.id), eq(heartbeatRuns.companyId, agent.companyId)));
           }
           context.aiRouterTaskKey = routerTaskKey;
-          const savedIdentity = taskSession?.sessionParamsJson?.paperclipAiCredentialIdentity;
+          const savedIdentity = taskSession?.sessionParamsJson?.orchestratorAiCredentialIdentity;
           const selection = await aiConnectionRouterService(db, options.pluginWorkerManager).resolve({
             companyId: agent.companyId, poolId: requestedAiBinding.connectionId, agentId: agent.id,
             userId: responsibleUserId, adapterType: agent.adapterType, taskKey: String(context.aiRouterTaskKey),
@@ -3054,7 +3054,7 @@ export function heartbeatService(
       context.githubAuthenticationMode = useHostGitHub ? "host" : "managed";
       if (!useHostGitHub && !providerApiPlacement) {
         const githubLaunchers = await timePreparation("github_launchers", () => prepareHeartbeatGitHubLaunchers({
-          native: agent.adapterType === "paperclip_runner",
+          native: agent.adapterType === "orchestrator_runner",
           githubConfigured: githubSelection.configured,
           agentId: agent.id,
           runId: run.id,
@@ -3138,7 +3138,7 @@ export function heartbeatService(
             ]
           : []),
       ];
-      context.paperclipWorkspace = {
+      context.orchestratorWorkspace = {
         cwd: executionWorkspace.cwd,
         source: executionWorkspace.source,
         mode: effectiveExecutionWorkspaceMode,
@@ -3346,12 +3346,12 @@ export function heartbeatService(
           readNonEmptyString(context.goalControlRequestId) !== null ||
           context.resumeSessionGoalHeartbeat === true;
         // Compaction resumes a runner session; a direct adapter would run it as a prompt.
-        if (isContextCompactionRun(context) && agent.adapterType !== "paperclip_runner") {
+        if (isContextCompactionRun(context) && agent.adapterType !== "orchestrator_runner") {
           throw new Error("context_compaction_requires_orchestrator_runner");
         }
         // Goals must use the selected durable runner, never silently convert a
         // direct adapter or let an old goal-control wake become a normal prompt.
-        if (durableGoalControlRun && agent.adapterType !== "paperclip_runner") {
+        if (durableGoalControlRun && agent.adapterType !== "orchestrator_runner") {
           const requestId = readNonEmptyString(context.goalControlRequestId);
           if (issueRef && requestId) {
             await failRunnerGoalAction(

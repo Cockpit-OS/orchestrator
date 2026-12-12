@@ -31,7 +31,7 @@ Thread-capable providers use a Hermes-style activation model. A person mentions 
 11. Agent output is eligible for automatic publication. Board comments are Orchestrator-only unless their author explicitly chooses **Send to channel**.
 12. External agent-to-agent turns are disabled by default. Enabling them requires a directed route, endpoint allowlists, a bounded hop count, self-message suppression, causal fingerprints, and immutable audit events.
 13. Bring-your-own provider credentials is sufficient to ship. A managed Add to Slack path can be added later but cannot block the first release.
-14. Every active endpoint uses the maximum safe capability set available to its adapter, provider installation, current conversation type, and current Orchestrator permission check. Reactions, streaming, rich messages/cards, buttons, modals, commands, files, edits, DMs, and private-response fallbacks are implementation behavior, not per-endpoint on/off settings. Capability negotiation selects the best legal path and degrades unsupported behavior to safe text plus a Orchestrator URL; it never bypasses Orchestrator authorization.
+14. Every active endpoint uses the maximum safe capability set available to its adapter, provider installation, current conversation type, and current Orchestrator permission check. Reactions, streaming, rich messages/cards, buttons, modals, commands, files, edits, DMs, and private-response fallbacks are implementation behavior, not per-endpoint on/off settings. Capability negotiation selects the best legal path and degrades unsupported behavior to safe text plus an Orchestrator URL; it never bypasses Orchestrator authorization.
 
 ## 3. Ownership boundary
 
@@ -62,7 +62,7 @@ Chat adapters are part of Orchestrator itself, not a bundled or separately insta
 
 ### 3.2 Chat SDK
 
-Use Chat SDK for platform-specific normalization and presentation, not as Paperclip's authority. Chat SDK supplies:
+Use Chat SDK for platform-specific normalization and presentation, not as Orchestrator's authority. Chat SDK supplies:
 
 - provider adapters and signature helpers;
 - mentions, subscribed messages, reactions, slash commands, actions, and modals;
@@ -304,13 +304,13 @@ Thread creation is capability-driven, never inferred from provider name alone. T
 3. Re-read the target task/interaction and its current resolver audience or approval policy.
 4. Authorize as the linked Orchestrator user. An allowed unlinked principal may answer only non-governed interactions allowed by the restricted profile; it cannot approve, hire, spend, change permissions, change budgets, or reassign agents.
 5. Apply the Orchestrator mutation transactionally and exactly once. Resolution never implies authorization for its downstream effect.
-6. Return an ephemeral/card update where supported or a text result with a Orchestrator URL.
+6. Return an ephemeral/card update where supported or a text result with an Orchestrator URL.
 
 ## 8. Identity and permission model
 
 ### Linked principals
 
-A linked principal becomes a Orchestrator user actor only after explicit confirmation. Every action is reauthorized using current membership and permissions; a stale link conveys no cached authority. Activity includes provider/tenant/principal, Orchestrator user, endpoint, delivery/action id, and authorization result.
+A linked principal becomes an Orchestrator user actor only after explicit confirmation. Every action is reauthorized using current membership and permissions; a stale link conveys no cached authority. Activity includes provider/tenant/principal, Orchestrator user, endpoint, delivery/action id, and authorization result.
 
 ### Restricted external principals
 

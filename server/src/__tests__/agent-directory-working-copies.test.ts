@@ -15,7 +15,7 @@ import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
-import { agentFileStore, fileHash, inspectAgentFile, inspectAgentDirectory, snapshotAgentFiles, MAX_AGENT_FILE_BYTES, MAX_AGENT_DIRECTORY_BYTES, MAX_AGENT_DIRECTORY_ENTRIES } from "../services/agent-file-store.js";
+import { AGENT_FILES_CONTRACT, agentFileStore, fileHash, inspectAgentFile, inspectAgentDirectory, snapshotAgentFiles, MAX_AGENT_FILE_BYTES, MAX_AGENT_DIRECTORY_BYTES, MAX_AGENT_DIRECTORY_ENTRIES } from "../services/agent-file-store.js";
 import { agents, companies, issues, authUsers, companyMemberships, principalPermissionGrants, heartbeatRuns, environmentLeases, environments, agentInstructionWorkingCopies, agentInstructionRevisions, agentInstructionHeads, createDb, fileStorageDb } from "@cockpit-orchestrator/db";
 import { startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
 import { agentInstructionRevisionService } from "../services/agent-instruction-revisions.js";
@@ -88,7 +88,7 @@ describe("persistent agent directories", () => {
   describe("post-save directory cleanup worker", () => {
     afterEach(async () => {
       vi.useRealTimers(); vi.restoreAllMocks();
-      await db.update(agentInstructionWorkingCopies).set({ receipt: { schema: "paperclip.agent-files.v1", cleanupPending: false } })
+      await db.update(agentInstructionWorkingCopies).set({ receipt: { schema: AGENT_FILES_CONTRACT, cleanupPending: false } })
         .where(eq(agentInstructionWorkingCopies.companyId, companyId));
     });
     const clock = () => vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"], shouldAdvanceTime: true });
@@ -127,7 +127,7 @@ describe("persistent agent directories", () => {
     it("retires a stale retry on an already cleaned receipt after restart without filesystem work", async () => {
       const copy = await run();
       await db.update(agentInstructionWorkingCopies).set({ state: "unavailable", processStoppedAt: new Date(),
-        nextAttemptAt: new Date(), receipt: { schema: "paperclip.agent-files.v1", cleanupPending: false } })
+        nextAttemptAt: new Date(), receipt: { schema: AGENT_FILES_CONTRACT, cleanupPending: false } })
         .where(eq(agentInstructionWorkingCopies.runId, copy.runId));
       clock(); const worker = coordinator(), removes = vi.spyOn(fs, "rm");
       try {
@@ -147,7 +147,7 @@ describe("persistent agent directories", () => {
     it("honors a cleanup obligation published before stale-deadline settlement", async () => {
       const copy = await run(), dueAt = new Date(Date.now() + 30_000);
       await db.update(agentInstructionWorkingCopies).set({ state: "unavailable", processStoppedAt: new Date(),
-        nextAttemptAt: dueAt, receipt: { schema: "paperclip.agent-files.v1", cleanupPending: false } })
+        nextAttemptAt: dueAt, receipt: { schema: AGENT_FILES_CONTRACT, cleanupPending: false } })
         .where(eq(agentInstructionWorkingCopies.runId, copy.runId));
       const transact = db.transaction.bind(db);
       const race = vi.spyOn(db, "transaction").mockImplementationOnce(async (callback, config) => {
@@ -931,7 +931,7 @@ describe("persistent agent directories", () => {
     copy.mockRestore();
     const active = await run();
     for (const row of [interrupted, active]) {
-      await db.update(agentInstructionWorkingCopies).set({ state: "preparing", baseHash: "preparing", receipt: { schema: "paperclip.agent-files.v1" } }).where(eq(agentInstructionWorkingCopies.runId, row.runId));
+      await db.update(agentInstructionWorkingCopies).set({ state: "preparing", baseHash: "preparing", receipt: { schema: AGENT_FILES_CONTRACT } }).where(eq(agentInstructionWorkingCopies.runId, row.runId));
     }
     await db.update(heartbeatRuns).set({ status }).where(eq(heartbeatRuns.id, interrupted.runId));
     copies = agentInstructionWorkingCopyService(db);
@@ -1460,7 +1460,7 @@ describe("persistent agent directories", () => {
     copies = agentInstructionWorkingCopyService(db);
     await copies.recoverCaptured();
     const row = await copies.get(companyId, copy.runId);
-    expect(row?.receipt?.schema).toBe("paperclip.agent-files.v1");
+    expect(row?.receipt?.schema).toBe("orchestrator.agent-files.v1");
     expect(row?.receipt?.baseline).toBeUndefined();
     expect(await fs.readFile(path.join(root, "note.txt"), "utf8")).toBe("one write");
   });

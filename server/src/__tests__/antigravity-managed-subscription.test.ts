@@ -66,7 +66,7 @@ function database(): Db {
 async function prepare() {
   const runtime = await prepareManagedAiRuntime(database(), {
     companyId: "44444444-4444-4444-8444-444444444444", agentId: "55555555-5555-4555-8555-555555555555", responsibleUserId: "alice",
-    adapterType: "paperclip_runner", binding: { provider: "google", method: "subscription", mode: "responsible_user" },
+    adapterType: "orchestrator_runner", binding: { provider: "google", method: "subscription", mode: "responsible_user" },
     config: { provider: "acpx", acpxAgent: "antigravity", model: "caller-model", env: { GEMINI_API_KEY: "ambient", GEMINI_HOME: "/ambient" } },
   });
   homes.push(runtime.home!);
@@ -96,7 +96,7 @@ describe("managed Antigravity subscription projection and writeback", () => {
     let home = "", token = "";
     const result = await withManagedAiProbe(database(), {
       companyId: "44444444-4444-4444-8444-444444444444", agentId: "55555555-5555-4555-8555-555555555555", responsibleUserId: "alice",
-      adapterType: "paperclip_runner", binding: { provider: "google", method: "subscription", mode: "responsible_user" },
+      adapterType: "orchestrator_runner", binding: { provider: "google", method: "subscription", mode: "responsible_user" },
       config: { provider: "acpx", acpxAgent: "antigravity", model: "caller-model" },
     }, async runtime => {
       home = runtime.home!; homes.push(home);

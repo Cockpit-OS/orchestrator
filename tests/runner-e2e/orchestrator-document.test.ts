@@ -45,7 +45,7 @@ describe("explicit Orchestrator document delivery", () => {
       if (variant === "code-formatted-path") final.comments[0]!.body = "Saved `/DOC/issues/DOC-1#document-report`.";
       if (variant === "local-link") final.comments[0]!.body = "Saved [report](./report.md).";
       if (variant === "wrong-document-link") final.comments[0]!.body = "Saved [report](/DOC/issues/DOC-1#document-other).";
-      if (variant === "wrong-company-link") final.comments[0]!.body = "Saved [report](/PAP/issues/DOC-1#document-report).";
+      if (variant === "wrong-company-link") final.comments[0]!.body = "Saved [report](/ORC/issues/DOC-1#document-report).";
       if (variant === "other-app-link") final.comments[0]!.body = "Saved [report](https://other.example/DOC/issues/DOC-1#document-report).";
       if (variant === "user-link-only") { delete final.comments[0]!.authorAgentId; final.comments[0]!.authorUserId = "user"; }
       expect(gradeContextIntegrity({ ...scenario, checkpoints: [initial, final] }).some(row => !row.passed)).toBe(true);

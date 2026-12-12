@@ -109,7 +109,7 @@ Suggested body:
 
 ```markdown
 <!-- pr-gardening:Cockpit-OS/orchestrator#1234 -->
-Gardening: dispatched `/prepare-orchestrator-pr` for https://github.com/paperclipai/paperclip/pull/1234 via PAP-XXXX.
+Gardening: dispatched `/prepare-orchestrator-pr` for https://github.com/Cockpit-OS/orchestrator/pull/1234 via ORC-XXXX.
 
 Current-head verification at `abc123` found:
 - failing check: test
@@ -132,7 +132,7 @@ After a successful archive, leave a standard gardening marker comment on the ori
 
 ```markdown
 <!-- pr-gardening:Cockpit-OS/orchestrator#1234 -->
-Inbox tidy-up: archived [PAP-310](/PAP/issues/PAP-310) from the responsible user's inbox after confirming https://github.com/paperclipai/paperclip/pull/1234 merged at current head `abc123`.
+Inbox tidy-up: archived [ORC-310](/ORC/issues/ORC-310) from the responsible user's inbox after confirming https://github.com/Cockpit-OS/orchestrator/pull/1234 merged at current head `abc123`.
 
 This archive is audited and reversible; later issue activity may resurface the item.
 ```

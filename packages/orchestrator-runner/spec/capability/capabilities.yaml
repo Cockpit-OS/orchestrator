@@ -390,9 +390,9 @@
       ]
     },
     {
-      "id": "skill:skills/orchestrator/SKILL.md:comment-style-required:632",
+      "id": "skill:skills/orchestrator/SKILL.md:comment-style-required:631",
       "sourceKind": "skill_heading",
-      "sourceAnchor": "skills/orchestrator/SKILL.md:632",
+      "sourceAnchor": "skills/orchestrator/SKILL.md:631",
       "title": "Comment Style (Required)",
       "expectedSemantics": "Skill guidance headed “Comment Style (Required)”.",
       "primaryDisposition": "always_agent_tool",
@@ -401,13 +401,13 @@
         "control_plane_invariant"
       ],
       "evidenceIds": [
-        "skill:skills/orchestrator/SKILL.md:632"
+        "skill:skills/orchestrator/SKILL.md:631"
       ]
     },
     {
-      "id": "skill:skills/orchestrator/SKILL.md:update:668",
+      "id": "skill:skills/orchestrator/SKILL.md:update:667",
       "sourceKind": "skill_heading",
-      "sourceAnchor": "skills/orchestrator/SKILL.md:668",
+      "sourceAnchor": "skills/orchestrator/SKILL.md:667",
       "title": "Update",
       "expectedSemantics": "Skill guidance headed “Update”.",
       "primaryDisposition": "optional_agent_tool",
@@ -416,13 +416,13 @@
         "control_plane_invariant"
       ],
       "evidenceIds": [
-        "skill:skills/orchestrator/SKILL.md:668"
+        "skill:skills/orchestrator/SKILL.md:667"
       ]
     },
     {
-      "id": "skill:skills/orchestrator/SKILL.md:task-documents-and-deliverables:678",
+      "id": "skill:skills/orchestrator/SKILL.md:task-documents-and-deliverables:677",
       "sourceKind": "skill_heading",
-      "sourceAnchor": "skills/orchestrator/SKILL.md:678",
+      "sourceAnchor": "skills/orchestrator/SKILL.md:677",
       "title": "Task Documents and Deliverables",
       "expectedSemantics": "Skill guidance headed “Task Documents and Deliverables”.",
       "primaryDisposition": "always_agent_tool",
@@ -431,13 +431,13 @@
         "control_plane_invariant"
       ],
       "evidenceIds": [
-        "skill:skills/orchestrator/SKILL.md:678"
+        "skill:skills/orchestrator/SKILL.md:677"
       ]
     },
     {
-      "id": "skill:skills/orchestrator/SKILL.md:planning-required-when-planning-requested:692",
+      "id": "skill:skills/orchestrator/SKILL.md:planning-required-when-planning-requested:691",
       "sourceKind": "skill_heading",
-      "sourceAnchor": "skills/orchestrator/SKILL.md:692",
+      "sourceAnchor": "skills/orchestrator/SKILL.md:691",
       "title": "Planning (Required when planning requested)",
       "expectedSemantics": "Skill guidance headed “Planning (Required when planning requested)”.",
       "primaryDisposition": "optional_agent_tool",
@@ -446,13 +446,13 @@
         "control_plane_invariant"
       ],
       "evidenceIds": [
-        "skill:skills/orchestrator/SKILL.md:692"
+        "skill:skills/orchestrator/SKILL.md:691"
       ]
     },
     {
-      "id": "skill:skills/orchestrator/SKILL.md:key-endpoints-hot-routes:723",
+      "id": "skill:skills/orchestrator/SKILL.md:key-endpoints-hot-routes:722",
       "sourceKind": "skill_heading",
-      "sourceAnchor": "skills/orchestrator/SKILL.md:723",
+      "sourceAnchor": "skills/orchestrator/SKILL.md:722",
       "title": "Key Endpoints (Hot Routes)",
       "expectedSemantics": "Skill guidance headed “Key Endpoints (Hot Routes)”.",
       "primaryDisposition": "optional_agent_tool",
@@ -461,13 +461,13 @@
         "control_plane_invariant"
       ],
       "evidenceIds": [
-        "skill:skills/orchestrator/SKILL.md:723"
+        "skill:skills/orchestrator/SKILL.md:722"
       ]
     },
     {
-      "id": "skill:skills/orchestrator/SKILL.md:searching-issues:753",
+      "id": "skill:skills/orchestrator/SKILL.md:searching-issues:752",
       "sourceKind": "skill_heading",
-      "sourceAnchor": "skills/orchestrator/SKILL.md:753",
+      "sourceAnchor": "skills/orchestrator/SKILL.md:752",
       "title": "Searching Issues",
       "expectedSemantics": "Skill guidance headed “Searching Issues”.",
       "primaryDisposition": "optional_agent_tool",
@@ -476,13 +476,13 @@
         "control_plane_invariant"
       ],
       "evidenceIds": [
-        "skill:skills/orchestrator/SKILL.md:753"
+        "skill:skills/orchestrator/SKILL.md:752"
       ]
     },
     {
-      "id": "skill:skills/orchestrator/SKILL.md:full-reference:763",
+      "id": "skill:skills/orchestrator/SKILL.md:full-reference:762",
       "sourceKind": "skill_heading",
-      "sourceAnchor": "skills/orchestrator/SKILL.md:763",
+      "sourceAnchor": "skills/orchestrator/SKILL.md:762",
       "title": "Full Reference",
       "expectedSemantics": "Skill guidance headed “Full Reference”.",
       "primaryDisposition": "optional_agent_tool",
@@ -491,13 +491,13 @@
         "control_plane_invariant"
       ],
       "evidenceIds": [
-        "skill:skills/orchestrator/SKILL.md:763"
+        "skill:skills/orchestrator/SKILL.md:762"
       ]
     },
     {
-      "id": "skill:skills/orchestrator/SKILL.md:conversational-confirmation-answers:767",
+      "id": "skill:skills/orchestrator/SKILL.md:conversational-confirmation-answers:766",
       "sourceKind": "skill_heading",
-      "sourceAnchor": "skills/orchestrator/SKILL.md:767",
+      "sourceAnchor": "skills/orchestrator/SKILL.md:766",
       "title": "Conversational confirmation answers",
       "expectedSemantics": "Skill guidance headed “Conversational confirmation answers”.",
       "primaryDisposition": "always_agent_tool",
@@ -506,13 +506,13 @@
         "control_plane_invariant"
       ],
       "evidenceIds": [
-        "skill:skills/orchestrator/SKILL.md:767"
+        "skill:skills/orchestrator/SKILL.md:766"
       ]
     },
     {
-      "id": "skill:skills/orchestrator/SKILL.md:incidental-feedback:784",
+      "id": "skill:skills/orchestrator/SKILL.md:incidental-feedback:783",
       "sourceKind": "skill_heading",
-      "sourceAnchor": "skills/orchestrator/SKILL.md:784",
+      "sourceAnchor": "skills/orchestrator/SKILL.md:783",
       "title": "Incidental feedback",
       "expectedSemantics": "Skill guidance headed “Incidental feedback”.",
       "primaryDisposition": "optional_agent_tool",
@@ -521,7 +521,7 @@
         "control_plane_invariant"
       ],
       "evidenceIds": [
-        "skill:skills/orchestrator/SKILL.md:784"
+        "skill:skills/orchestrator/SKILL.md:783"
       ]
     },
     {

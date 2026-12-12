@@ -194,7 +194,7 @@ describe("opencode remote execution", () => {
         },
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },
@@ -342,7 +342,7 @@ describe("opencode remote execution", () => {
           model: "opencode/gpt-5-nano",
         },
         context: {
-          paperclipWorkspace: {
+          orchestratorWorkspace: {
             cwd: workspaceDir,
             source: "project_primary",
           },
@@ -406,7 +406,7 @@ describe("opencode remote execution", () => {
         extraArgs: ["--dir", "/operator-supplied"],
       },
       context: {
-        paperclipWorkspace: {
+        orchestratorWorkspace: {
           cwd: workspaceDir,
           source: "project_primary",
         },

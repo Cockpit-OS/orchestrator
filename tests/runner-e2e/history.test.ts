@@ -393,25 +393,25 @@ describe("historical publication security", () => {
 
   it("allows public capture only on an issue task route", () => {
     const target = {
-      issuePrefix: "PAP",
+      issuePrefix: "ORC",
       issueId: "issue-id",
-      issueIdentifier: "PAP-123",
+      issueIdentifier: "ORC-123",
     };
     expect(
       isPublicRunnerScreenshotRoute(
-        "http://127.0.0.1:3100/PAP/issues/PAP-123",
+        "http://127.0.0.1:3100/ORC/issues/ORC-123",
         target,
       ),
     ).toBe(true);
     expect(
       isPublicRunnerScreenshotRoute(
-        "http://127.0.0.1:3100/PAP/issues/PAP-999",
+        "http://127.0.0.1:3100/ORC/issues/ORC-999",
         target,
       ),
     ).toBe(false);
     expect(
       isPublicRunnerScreenshotRoute(
-        "http://127.0.0.1:3100/PAP/settings",
+        "http://127.0.0.1:3100/ORC/settings",
         target,
       ),
     ).toBe(false);
@@ -423,14 +423,14 @@ describe("historical publication security", () => {
     ).toBe(false);
     expect(
       isPublicRunnerScreenshotRoute(
-        "https://example.test/PAP/issues/PAP-123",
+        "https://example.test/ORC/issues/ORC-123",
         target,
       ),
     ).toBe(false);
     expect(isPublicRunnerScreenshotRoute("not a URL", target)).toBe(false);
     expect(
       isPublicRunnerScreenshotRoute(
-        "http://127.0.0.1:3100/PAP/issues/PAP-123",
+        "http://127.0.0.1:3100/ORC/issues/ORC-123",
         { ...target, issueId: null },
       ),
     ).toBe(false);
@@ -812,31 +812,31 @@ describe("historical publication security", () => {
       validateHistoryDestination({
         bucket: "orchestrator-runner-e2e-history",
         prefix: "/runner-e2e/",
-        publicBaseUrl: "https://history.paperclip.ai/",
+        publicBaseUrl: "https://history.orchestrator.example/",
       }),
     ).toEqual({
       prefix: "runner-e2e",
-      publicBaseUrl: "https://history.paperclip.ai",
+      publicBaseUrl: "https://history.orchestrator.example",
     });
     expect(() =>
       validateHistoryDestination({
         bucket: "orchestrator-runner-e2e-history",
         prefix: "../unsafe",
-        publicBaseUrl: "https://history.paperclip.ai/",
+        publicBaseUrl: "https://history.orchestrator.example/",
       }),
     ).toThrow("safe non-empty key prefix");
     expect(() =>
       validateHistoryDestination({
         bucket: "orchestrator-runner-e2e-history",
         prefix: "runner-e2e?other",
-        publicBaseUrl: "https://history.paperclip.ai/",
+        publicBaseUrl: "https://history.orchestrator.example/",
       }),
     ).toThrow("safe non-empty key prefix");
     expect(() =>
       validateHistoryDestination({
         bucket: "orchestrator-runner-e2e-history",
         prefix: "runner-e2e",
-        publicBaseUrl: "http://history.paperclip.ai/",
+        publicBaseUrl: "http://history.orchestrator.example/",
       }),
     ).toThrow("credential-free HTTPS");
   });

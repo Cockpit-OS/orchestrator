@@ -53,7 +53,7 @@ describe("native provider capacity failure persistence", () => {
       companyId,
       name: "Native capacity agent",
       status: "active",
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       adapterConfig: { provider: "codex", model: "gpt-5.6-luna" },
     });
   });
@@ -169,7 +169,7 @@ describe("native provider capacity failure persistence", () => {
         credentialBindings: [],
       };
       const event: PrpEvent = {
-        schema: "paperclip.prp.event.v1",
+        schema: "orchestrator.prp.event.v1",
         runId,
         normalizedSessionId: native.normalizedSessionId,
         turnId: native.turnId,

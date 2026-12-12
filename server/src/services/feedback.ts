@@ -52,9 +52,9 @@ import { isObjectJournalBusyError } from "./object-byte-journal.js";
 import { recoverSettledNativeRunLog } from "./native-runtime/native-run-log-recovery.js";
 import { getOperatorSettingDefaults } from "./setting-defaults.js";
 
-const FEEDBACK_SCHEMA_VERSION = "paperclip-feedback-envelope-v2";
-const FEEDBACK_BUNDLE_VERSION = "paperclip-feedback-bundle-v2";
-const FEEDBACK_PAYLOAD_VERSION = "paperclip-feedback-v1";
+const FEEDBACK_SCHEMA_VERSION = "orchestrator-feedback-envelope-v2";
+const FEEDBACK_BUNDLE_VERSION = "orchestrator-feedback-bundle-v2";
+const FEEDBACK_PAYLOAD_VERSION = "orchestrator-feedback-v1";
 const FEEDBACK_DESTINATION = "orchestrator_labs_feedback_v1";
 const FEEDBACK_CONTEXT_WINDOW = 3;
 const MAX_EXCERPT_CHARS = 200;

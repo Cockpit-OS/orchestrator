@@ -221,7 +221,7 @@ async function expectPersistedBranchMismatchRejected(input: {
       },
       issue: {
         id: input.issueId,
-        identifier: "PAP-459",
+        identifier: "ORC-459",
         title: "Reject unsafe forward branch reconciliation",
       },
       agent: {
@@ -319,7 +319,7 @@ function realizeWorktreeForTest(repoRoot: string, repoRef: string | null, resolv
     },
     issue: {
       id: "issue-1",
-      identifier: "PAP-447",
+      identifier: "ORC-447",
       title: "Add Worktree Support",
     },
     agent: {
@@ -872,7 +872,7 @@ describe("realizeExecutionWorkspace", () => {
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-447",
+        identifier: "ORC-447",
         title: "Add Worktree Support",
       },
       agent: {
@@ -906,7 +906,7 @@ describe("realizeExecutionWorkspace", () => {
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-447",
+        identifier: "ORC-447",
         title: "Add Worktree Support",
       },
       agent: {
@@ -921,7 +921,7 @@ describe("realizeExecutionWorkspace", () => {
     expect(first.strategy).toBe("git_worktree");
     expect(first.created).toBe(true);
     expect(first.branchCreatedByRuntime).toBe(true);
-    expect(first.branchName).toBe("PAP-447-add-worktree-support");
+    expect(first.branchName).toBe("ORC-447-add-worktree-support");
     expect(first.cwd).toContain(path.join(".orchestrator", "worktrees"));
     await expect(fs.stat(path.join(first.cwd, ".git"))).resolves.toBeTruthy();
 
@@ -1056,7 +1056,7 @@ describe("realizeExecutionWorkspace", () => {
       },
       issue: {
         id: "issue-default-provision",
-        identifier: "PAP-17684",
+        identifier: "ORC-17684",
         title: "Default worktree provisioning",
       },
       agent: {
@@ -1091,7 +1091,7 @@ describe("realizeExecutionWorkspace", () => {
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-447",
+        identifier: "ORC-447",
         title: "Add Worktree Support",
       },
       agent: {
@@ -1123,7 +1123,7 @@ describe("realizeExecutionWorkspace", () => {
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-447",
+        identifier: "ORC-447",
         title: "Add Worktree Support",
       },
       agent: {
@@ -1290,7 +1290,7 @@ describe("realizeExecutionWorkspace", () => {
     expect(readUnresolvedWorkspaceBaseRefDiagnostic(forged)).toBeNull();
     // No worktree directory was created for the fresh-create path.
     await expect(
-      fs.stat(path.join(repoRoot, ".orchestrator", "worktrees", "PAP-447-add-worktree-support")),
+      fs.stat(path.join(repoRoot, ".orchestrator", "worktrees", "ORC-447-add-worktree-support")),
     ).rejects.toThrow();
   });
 
@@ -1306,7 +1306,7 @@ describe("realizeExecutionWorkspace", () => {
     expect(unresolved.message).toContain("Check that the ref exists");
     expect(unresolved.message).not.toContain("authenticated fetch");
     await expect(
-      fs.stat(path.join(repoRoot, ".orchestrator", "worktrees", "PAP-447-add-worktree-support")),
+      fs.stat(path.join(repoRoot, ".orchestrator", "worktrees", "ORC-447-add-worktree-support")),
     ).rejects.toThrow();
 
     const workspace = await realizeWorktreeForTest(repoRoot, "master");
@@ -1457,7 +1457,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("rejects reusing an empty directory that only looks like a worktree because it sits inside the repo", async () => {
     const repoRoot = await createTempRepo();
-    const branchName = "PAP-447-add-worktree-support";
+    const branchName = "ORC-447-add-worktree-support";
     const poisonedPath = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
     await fs.mkdir(poisonedPath, { recursive: true });
 
@@ -1479,7 +1479,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         },
         issue: {
           id: "issue-1",
-          identifier: "PAP-447",
+          identifier: "ORC-447",
           title: "Add Worktree Support",
         },
         agent: {
@@ -1493,7 +1493,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("reuses the current linked worktree instead of nesting another worktree inside it", async () => {
     const repoRoot = await createTempRepo();
-    const branchName = "PAP-1355-worktree-reuse";
+    const branchName = "ORC-1355-worktree-reuse";
     const currentWorktree = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
 
     await fs.mkdir(path.dirname(currentWorktree), { recursive: true });
@@ -1516,7 +1516,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-1355",
+        identifier: "ORC-1355",
         title: "worktree reuse",
       },
       agent: {
@@ -1553,7 +1553,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-447",
+        identifier: "ORC-447",
         title: "Add Worktree Support",
       },
       agent: {
@@ -1582,7 +1582,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-447",
+        identifier: "ORC-447",
         title: "Add Worktree Support",
       },
       agent: {
@@ -1595,15 +1595,15 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
     expect(repaired.created).toBe(false);
     expect(repaired.cwd).toBe(initial.cwd);
-    await expect(readGit(initial.cwd, ["branch", "--show-current"])).resolves.toBe("PAP-447-add-worktree-support");
+    await expect(readGit(initial.cwd, ["branch", "--show-current"])).resolves.toBe("ORC-447-add-worktree-support");
     expect(operations).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           phase: "worktree_prepare",
-          command: "git checkout PAP-447-add-worktree-support",
+          command: "git checkout ORC-447-add-worktree-support",
           metadata: expect.objectContaining({
             branchIncoherenceRepair: true,
-            expectedBranchName: "PAP-447-add-worktree-support",
+            expectedBranchName: "ORC-447-add-worktree-support",
             actualBranchName: "unexpected-branch",
             sourceIssueId: "issue-1",
             fingerprint: expect.stringMatching(/^workspace_incoherence:v1:sha256:/),
@@ -1615,7 +1615,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("reuses an already checked out branch from git worktree metadata even when the target path differs", async () => {
     const repoRoot = await createTempRepo();
-    const branchName = "PAP-1355-worktree-reuse";
+    const branchName = "ORC-1355-worktree-reuse";
     const existingWorktree = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
     const { recorder, operations } = createWorkspaceOperationRecorderDouble();
 
@@ -1640,7 +1640,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-1355",
+        identifier: "ORC-1355",
         title: "worktree reuse",
       },
       agent: {
@@ -1685,7 +1685,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-unsafe",
-        identifier: "PAP-991",
+        identifier: "ORC-991",
         title: "there should be a setting for the allowance of thumbs up / thumbs down data; `rm -rf`",
       },
       agent: {
@@ -1696,7 +1696,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     });
 
     expect(realized.branchName).toBe(
-      "PAP-991-there-should-be-a-setting-for-the-allowance-of-thumbs-up-thumbs-down-data-rm-rf",
+      "ORC-991-there-should-be-a-setting-for-the-allowance-of-thumbs-up-thumbs-down-data-rm-rf",
     );
     expect(realized.branchName?.includes("/")).toBe(false);
     expect(path.basename(realized.cwd)).toBe(realized.branchName);
@@ -1722,7 +1722,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-template-safe",
-        identifier: "PAP-992",
+        identifier: "ORC-992",
         title: "Hotfix / April.1",
       },
       agent: {
@@ -1732,8 +1732,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
     });
 
-    expect(realized.branchName).toBe("release/PAP-992.hotfix-april-1");
-    expect(path.basename(realized.cwd)).toBe("PAP-992.hotfix-april-1");
+    expect(realized.branchName).toBe("release/ORC-992.hotfix-april-1");
+    expect(path.basename(realized.cwd)).toBe("ORC-992.hotfix-april-1");
   });
 
   it.each(["configured", "builtin"] as const)("skips %s host provisioning for fresh, reused and restored sandbox worktrees", async kind => {
@@ -1750,7 +1750,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       base: { baseCwd: repoRoot, source: "project_primary" as const, projectId: "project-1",
         workspaceId: "source-1", repoUrl: null, repoRef: "HEAD" },
       config: { workspaceStrategy: { type: "git_worktree", baseRef: "main", provisionCommand: command } },
-      issue: { id: "issue-sandbox", identifier: "PAP-449", title: "Sandbox files" },
+      issue: { id: "issue-sandbox", identifier: "ORC-449", title: "Sandbox files" },
       agent: { id: "agent-1", name: "Sandbox worker", companyId: "company-1" },
       skipHostProvision: true,
     };
@@ -1812,7 +1812,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-448",
+        identifier: "ORC-448",
         title: "Run provision command",
       },
       agent: {
@@ -1823,7 +1823,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     });
 
     await expect(fs.readFile(path.join(workspace.cwd, ".orchestrator-provision-branch"), "utf8")).resolves.toBe(
-      "PAP-448-run-provision-command\n",
+      "ORC-448-run-provision-command\n",
     );
     await expect(fs.readFile(path.join(workspace.cwd, ".orchestrator-provision-base"), "utf8")).resolves.toBe(
       `${repoRoot}\n`,
@@ -1850,7 +1850,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-448",
+        identifier: "ORC-448",
         title: "Run provision command",
       },
       agent: {
@@ -1896,7 +1896,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-449",
+        identifier: "ORC-449",
         title: "Reuse latest provision script",
       },
       agent: {
@@ -1940,7 +1940,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-449",
+        identifier: "ORC-449",
         title: "Reuse latest provision script",
       },
       agent: {
@@ -2070,7 +2070,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         },
         issue: {
           id: "issue-1",
-          identifier: "PAP-885",
+          identifier: "ORC-885",
           title: "Show worktree banner",
         },
         agent: {
@@ -2106,7 +2106,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       expect(envVars.ORCHESTRATOR_INSTANCE_ID).toBe(expectedInstanceId);
       expect(await fs.realpath(envVars.ORCHESTRATOR_CONFIG!)).toBe(await fs.realpath(configPath));
       expect(envVars.ORCHESTRATOR_IN_WORKTREE).toBe("true");
-      expect(envVars.ORCHESTRATOR_WORKTREE_NAME).toBe("PAP-885-show-worktree-banner");
+      expect(envVars.ORCHESTRATOR_WORKTREE_NAME).toBe("ORC-885-show-worktree-banner");
 
       process.chdir(workspace.cwd);
       expect(resolveOrchestratorConfigPath()).toBe(configPath);
@@ -2243,7 +2243,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-551",
+        identifier: "ORC-551",
         title: "Provision local workspace dependencies",
       },
       agent: {
@@ -2324,7 +2324,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-552",
+        identifier: "ORC-552",
         title: "Install without moved symlinks",
       },
       agent: {
@@ -2695,7 +2695,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-540",
+        identifier: "ORC-540",
         title: "Record workspace operations",
       },
       agent: {
@@ -2712,7 +2712,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
     ]);
     expect(operations[0]?.command).toContain("git worktree add");
     expect(operations[0]?.metadata).toMatchObject({
-      branchName: "PAP-540-record-workspace-operations",
+      branchName: "ORC-540-record-workspace-operations",
       created: true,
     });
     expect(operations[1]?.command).toBe("bash ./scripts/provision.sh");
@@ -2749,7 +2749,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-1142",
+        identifier: "ORC-1142",
         title: "Limit noisy provision output",
       },
       agent: {
@@ -2771,7 +2771,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("reuses an existing branch without resetting it when recreating a missing worktree", async () => {
     const repoRoot = await createTempRepo();
-    const branchName = "PAP-450-recreate-missing-worktree";
+    const branchName = "ORC-450-recreate-missing-worktree";
 
     await runGit(repoRoot, ["checkout", "-b", branchName]);
     await fs.writeFile(path.join(repoRoot, "feature.txt"), "preserve me\n", "utf8");
@@ -2797,7 +2797,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-450",
+        identifier: "ORC-450",
         title: "Recreate missing worktree",
       },
       agent: {
@@ -2815,7 +2815,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("reattaches a missing persisted git worktree before manual control starts it", async () => {
     const repoRoot = await createTempRepo();
-    const branchName = "PAP-451-restore-persisted-worktree";
+    const branchName = "ORC-451-restore-persisted-worktree";
     await fs.mkdir(path.join(repoRoot, "scripts"), { recursive: true });
     await fs.writeFile(
       path.join(repoRoot, "scripts", "restore.sh"),
@@ -2855,7 +2855,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-451",
+        identifier: "ORC-451",
         title: "Restore persisted worktree",
       },
       agent: {
@@ -2892,7 +2892,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-451",
+        identifier: "ORC-451",
         title: "Restore persisted worktree",
       },
       agent: {
@@ -2912,8 +2912,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("repairs a clean persisted git worktree branch mismatch when both branches point at the same commit", async () => {
     const repoRoot = await createTempRepo();
-    const expectedBranch = "PAP-454-repair-clean-branch-mismatch";
-    const actualBranch = "PAP-454-publish-head";
+    const expectedBranch = "ORC-454-repair-clean-branch-mismatch";
+    const actualBranch = "ORC-454-publish-head";
     const realWorktreeRoot = path.join(repoRoot, ".orchestrator", "real-worktrees");
     const symlinkedWorktreeRoot = path.join(repoRoot, ".orchestrator", "worktrees");
     const realWorktreePath = path.join(realWorktreeRoot, expectedBranch);
@@ -2948,7 +2948,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-454",
+        identifier: "ORC-454",
         title: "Repair clean branch mismatch",
       },
       agent: {
@@ -2965,7 +2965,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       expect.arrayContaining([
         expect.objectContaining({
           phase: "worktree_prepare",
-          command: "git checkout PAP-454-repair-clean-branch-mismatch",
+          command: "git checkout ORC-454-repair-clean-branch-mismatch",
           metadata: expect.objectContaining({
             branchIncoherenceRepair: true,
             expectedBranchName: expectedBranch,
@@ -2981,7 +2981,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("reattaches a clean forward detached HEAD to the recorded persisted git worktree branch", async () => {
     const repoRoot = await createTempRepo();
-    const branchName = "PAP-454-reattach-detached-head";
+    const branchName = "ORC-454-reattach-detached-head";
     const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", branchName);
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", branchName]);
@@ -3016,7 +3016,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-detached",
-        identifier: "PAP-454",
+        identifier: "ORC-454",
         title: "Repair detached branch mismatch",
       },
       agent: {
@@ -3036,8 +3036,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("rejects dirty persisted git worktree branch incoherence with bounded recovery evidence", async () => {
     const repoRoot = await createTempRepo();
-    const expectedBranch = "PAP-455-reject-dirty-branch-mismatch";
-    const actualBranch = "PAP-455-publish-head";
+    const expectedBranch = "ORC-455-reject-dirty-branch-mismatch";
+    const actualBranch = "ORC-455-publish-head";
     const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
     await runGit(repoRoot, ["branch", expectedBranch]);
@@ -3068,7 +3068,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-2",
-        identifier: "PAP-455",
+        identifier: "ORC-455",
         title: "Reject dirty branch mismatch",
       },
       agent: {
@@ -3084,7 +3084,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
           reason: "git_worktree_branch_incoherence",
           fingerprint: expect.stringMatching(/^workspace_incoherence:v1:sha256:/),
           sourceIssueId: "issue-2",
-          sourceIdentifier: "PAP-455",
+          sourceIdentifier: "ORC-455",
           executionWorkspaceId: "execution-workspace-2",
           expectedBranch,
           actualBranch,
@@ -3110,7 +3110,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("routes non-reusable persisted git worktrees through workspace validation recovery", async () => {
     const repoRoot = await createTempRepo();
-    const expectedBranch = "PAP-455-not-registered-worktree";
+    const expectedBranch = "ORC-455-not-registered-worktree";
     const detachedWorktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
     await fs.mkdir(path.dirname(detachedWorktreePath), { recursive: true });
     await execFileAsync("git", ["clone", repoRoot, detachedWorktreePath]);
@@ -3139,7 +3139,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-not-registered",
-        identifier: "PAP-455",
+        identifier: "ORC-455",
         title: "Reject unregistered persisted worktree",
       },
       agent: {
@@ -3180,7 +3180,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-456",
+        identifier: "ORC-456",
         title: "Keep persisted branch coherent",
       },
       agent: {
@@ -3190,7 +3190,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
     });
 
-    const actualBranch = "PAP-456-push-pr-head";
+    const actualBranch = "ORC-456-push-pr-head";
     await runGit(initial.cwd, ["checkout", "-b", actualBranch]);
     await fs.writeFile(path.join(initial.cwd, "publish.txt"), "publish\n", "utf8");
     await runGit(initial.cwd, ["add", "publish.txt"]);
@@ -3221,7 +3221,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-3",
-        identifier: "PAP-456",
+        identifier: "ORC-456",
         title: "Keep persisted branch coherent",
       },
       agent: {
@@ -3240,8 +3240,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("classifies persisted git worktree branch incoherence as diverged when the checked-out branch is not forward", async () => {
     const repoRoot = await createTempRepo();
-    const expectedBranch = "PAP-457-recorded-work";
-    const actualBranch = "PAP-457-sibling-work";
+    const expectedBranch = "ORC-457-recorded-work";
+    const actualBranch = "ORC-457-sibling-work";
     const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
@@ -3283,7 +3283,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         },
         issue: {
           id: "issue-diverged",
-          identifier: "PAP-457",
+          identifier: "ORC-457",
           title: "Classify diverged branch incoherence",
         },
         agent: {
@@ -3303,7 +3303,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         workspaceValidation: expect.objectContaining({
           reason: "git_worktree_branch_incoherence",
           sourceIssueId: "issue-diverged",
-          sourceIdentifier: "PAP-457",
+          sourceIdentifier: "ORC-457",
           executionWorkspaceId: "execution-workspace-diverged",
           expectedBranch,
           actualBranch,
@@ -3322,8 +3322,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("routes a deleted recorded branch with a clean worktree to forward adoption when reconcile-forward is enabled", async () => {
     const repoRoot = await createTempRepo();
-    const expectedBranch = "PAP-458-deleted-recorded-branch";
-    const actualBranch = "PAP-458-actual-work";
+    const expectedBranch = "ORC-458-deleted-recorded-branch";
+    const actualBranch = "ORC-458-actual-work";
     const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
@@ -3357,7 +3357,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         },
         issue: {
           id: "issue-deleted-branch",
-          identifier: "PAP-458",
+          identifier: "ORC-458",
           title: "Classify deleted branch ancestry",
         },
         agent: {
@@ -3379,7 +3379,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         workspaceValidation: expect.objectContaining({
           reason: "git_worktree_branch_incoherence",
           sourceIssueId: "issue-deleted-branch",
-          sourceIdentifier: "PAP-458",
+          sourceIdentifier: "ORC-458",
           executionWorkspaceId: "execution-workspace-deleted-branch",
           expectedBranch,
           actualBranch,
@@ -3404,8 +3404,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("keeps a deleted recorded branch fail-closed when reconcile-forward is disabled", async () => {
     const repoRoot = await createTempRepo();
-    const expectedBranch = "PAP-458-deleted-recorded-branch-flag-off";
-    const actualBranch = "PAP-458-actual-work-flag-off";
+    const expectedBranch = "ORC-458-deleted-recorded-branch-flag-off";
+    const actualBranch = "ORC-458-actual-work-flag-off";
     const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
@@ -3439,7 +3439,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         },
         issue: {
           id: "issue-deleted-branch-flag-off",
-          identifier: "PAP-458",
+          identifier: "ORC-458",
           title: "Classify deleted branch ancestry",
         },
         agent: {
@@ -3476,8 +3476,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("keeps forward reconciliation fail-closed for same-content rewritten history", async () => {
     const repoRoot = await createTempRepo();
-    const expectedBranch = "PAP-459-recorded-content";
-    const actualBranch = "PAP-459-rewritten-content";
+    const expectedBranch = "ORC-459-recorded-content";
+    const actualBranch = "ORC-459-rewritten-content";
     const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await runGit(repoRoot, ["checkout", "-b", expectedBranch]);
@@ -3506,8 +3506,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("keeps forward reconciliation fail-closed for an unrelated task branch", async () => {
     const repoRoot = await createTempRepo();
-    const expectedBranch = "PAP-459-recorded-task";
-    const actualBranch = "PAP-999-unrelated-task";
+    const expectedBranch = "ORC-459-recorded-task";
+    const actualBranch = "ORC-999-unrelated-task";
     const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await runGit(repoRoot, ["checkout", "-b", expectedBranch]);
@@ -3536,8 +3536,8 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
 
   it("keeps forward reconciliation fail-closed when the live branch is behind the recorded branch", async () => {
     const repoRoot = await createTempRepo();
-    const expectedBranch = "PAP-459-recorded-ahead";
-    const actualBranch = "PAP-459-live-behind";
+    const expectedBranch = "ORC-459-recorded-ahead";
+    const actualBranch = "ORC-459-live-behind";
     const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
 
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
@@ -3587,7 +3587,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-453",
+        identifier: "ORC-453",
         title: "Missing local workspace",
       },
       agent: {
@@ -3634,7 +3634,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-452",
+        identifier: "ORC-452",
         title: "Reprovision persisted worktree",
       },
       agent: {
@@ -3671,7 +3671,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-452",
+        identifier: "ORC-452",
         title: "Reprovision persisted worktree",
       },
       agent: {
@@ -3711,7 +3711,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         },
         issue: {
           id: "issue-1",
-          identifier: "PAP-461",
+          identifier: "ORC-461",
           title: "Empty base checkout path",
         },
         agent: {
@@ -3759,7 +3759,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
         },
         issue: {
           id: "issue-1",
-          identifier: "PAP-461",
+          identifier: "ORC-461",
           title: "Whitespace base checkout path",
         },
         agent: {
@@ -3811,7 +3811,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-460",
+        identifier: "ORC-460",
         title: "Auto detect default branch",
       },
       agent: {
@@ -3863,7 +3863,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-461",
+        identifier: "ORC-461",
         title: "Auto detect default branch via symref",
       },
       agent: {
@@ -3901,7 +3901,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-449",
+        identifier: "ORC-449",
         title: "Cleanup workspace",
       },
       agent: {
@@ -3966,7 +3966,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-reused-cleanup",
-        identifier: "PAP-17633",
+        identifier: "ORC-17633",
         title: "Preserve branch ownership across reuse",
       },
       agent: {
@@ -4044,7 +4044,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-450",
+        identifier: "ORC-450",
         title: "Race branch cleanup",
       },
       agent: {
@@ -4110,7 +4110,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-451",
+        identifier: "ORC-451",
         title: "Keep unmerged branch",
       },
       agent: {
@@ -4178,7 +4178,7 @@ process.stderr.write(${JSON.stringify(stderr)}, () => { process.exitCode = ${cod
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-541",
+        identifier: "ORC-541",
         title: "Cleanup recorder",
       },
       agent: {
@@ -4301,7 +4301,7 @@ describe("ensureRuntimeServicesForRun", () => {
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-16073",
+        identifier: "ORC-16073",
         title: "Lazy runtime provision",
       },
       workspace: input.workspace,
@@ -4679,14 +4679,14 @@ describe("ensureRuntimeServicesForRun", () => {
       ...buildWorkspace(firstRoot),
       source: "task_session",
       strategy: "git_worktree",
-      branchName: "pap-17121-first",
+      branchName: "orc-17121-first",
       worktreePath: firstRoot,
     };
     const secondWorkspace: RealizedExecutionWorkspace = {
       ...buildWorkspace(secondRoot),
       source: "task_session",
       strategy: "git_worktree",
-      branchName: "pap-17121-second",
+      branchName: "orc-17121-second",
       worktreePath: secondRoot,
     };
     const serviceScript =
@@ -4742,9 +4742,9 @@ describe("ensureRuntimeServicesForRun", () => {
 
       expect(first?.id).not.toBe(second?.id);
       await expect(fetch(`http://127.0.0.1:${first!.port}/origin`).then((response) => response.text()))
-        .resolves.toBe("https://pap-17121-first.tail29c1aa.ts.net");
+        .resolves.toBe("https://orc-17121-first.tail29c1aa.ts.net");
       await expect(fetch(`http://127.0.0.1:${second!.port}/origin`).then((response) => response.text()))
-        .resolves.toBe("https://pap-17121-second.tail29c1aa.ts.net");
+        .resolves.toBe("https://orc-17121-second.tail29c1aa.ts.net");
     } finally {
       await stopRuntimeServicesForExecutionWorkspace({
         executionWorkspaceId: "execution-workspace-first",
@@ -5050,7 +5050,7 @@ describe("ensureRuntimeServicesForRun", () => {
 
   it("does not reuse project-scoped shared services across different workspace launch contexts", async () => {
     const primaryWorkspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), "orchestrator-runtime-primary-"));
-    const worktreeWorkspaceRoot = path.join(primaryWorkspaceRoot, ".orchestrator", "worktrees", "PAP-874-chat-speed-issues");
+    const worktreeWorkspaceRoot = path.join(primaryWorkspaceRoot, ".orchestrator", "worktrees", "ORC-874-chat-speed-issues");
     await fs.mkdir(worktreeWorkspaceRoot, { recursive: true });
 
     const primaryWorkspace = buildWorkspace(primaryWorkspaceRoot);
@@ -5059,10 +5059,10 @@ describe("ensureRuntimeServicesForRun", () => {
       source: "task_session",
       strategy: "git_worktree",
       cwd: worktreeWorkspaceRoot,
-      branchName: "PAP-874-chat-speed-issues",
+      branchName: "ORC-874-chat-speed-issues",
       worktreePath: worktreeWorkspaceRoot,
     };
-    // A Orchestrator dev runtime must answer `/api/health` semantically before it may
+    // An Orchestrator dev runtime must answer `/api/health` semantically before it may
     // be published, so the fake serves the same shape a real one does.
     const serviceCommand =
       "node -e \"require('node:http').createServer((req,res)=>{if(req.url==='/api/health'){res.setHeader('content-type','application/json');res.end(JSON.stringify({status:'ok'}));return;}res.end(process.env.ORCHESTRATOR_HOME)}).listen(Number(process.env.PORT), '127.0.0.1')\"";
@@ -6142,7 +6142,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
       status: "in_progress",
       priority: "medium",
       assigneeAgentId: agentId,
-      identifier: input.sourceIdentifier ?? "PAP-455",
+      identifier: input.sourceIdentifier ?? "ORC-455",
     });
     await db.insert(executionWorkspaces).values({
       id: sourceWorkspaceId,
@@ -6179,7 +6179,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
       const claimantIssueId = randomUUID();
       const claimantWorkspaceId = randomUUID();
       const claimantRunId = input.claimant === "active" ? randomUUID() : null;
-      const claimantIdentifier = "PAP-999";
+      const claimantIdentifier = "ORC-999";
       await db.insert(issues).values({
         id: claimantIssueId,
         companyId,
@@ -6245,7 +6245,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
       sourceWorkspaceId,
       runId,
       claimant,
-      sourceIdentifier: input.sourceIdentifier ?? "PAP-455",
+      sourceIdentifier: input.sourceIdentifier ?? "ORC-455",
     };
   }
 
@@ -6298,8 +6298,8 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
   }
 
   it("quarantines dirty foreign-branch work into a rescue branch before restoring the recorded branch", async () => {
-    const expectedBranch = "PAP-455-recorded";
-    const actualBranch = "PAP-455-live";
+    const expectedBranch = "ORC-455-recorded";
+    const actualBranch = "ORC-455-live";
     const { repoRoot, worktreePath, actualBranchHead } = await createDirtyMismatchRepo({
       expectedBranch,
       actualBranch,
@@ -6309,7 +6309,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
       worktreePath,
       expectedBranch,
       actualBranch,
-      sourceIdentifier: "PAP-455",
+      sourceIdentifier: "ORC-455",
       claimant: "none",
     });
     const { recorder, operations } = createWorkspaceOperationRecorderDouble();
@@ -6327,7 +6327,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
     const warning = restored?.warnings.find((entry) => entry.includes("dirty worktree state was quarantined"));
     expect(warning).toBeTruthy();
     const rescueBranch = warning?.match(/"([^"]+)"/)?.[1] ?? "";
-    expect(rescueBranch).toMatch(/^orchestrator\/rescue\/PAP-455\/\d{8}T\d{6}Z$/);
+    expect(rescueBranch).toMatch(/^orchestrator\/rescue\/ORC-455\/\d{8}T\d{6}Z$/);
     const rescueCommitSha = await readGit(repoRoot, ["rev-parse", rescueBranch]);
     await expect(readGit(worktreePath, ["branch", "--show-current"])).resolves.toBe(expectedBranch);
     await expect(readGit(worktreePath, ["status", "--porcelain", "--untracked-files=all"])).resolves.toBe("");
@@ -6384,7 +6384,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
   }, 20_000);
 
   it("quarantines a worktree wedged mid-rebase and clears the interrupted rebase state", async () => {
-    const expectedBranch = "PAP-456-recorded";
+    const expectedBranch = "ORC-456-recorded";
     const repoRoot = await createTempRepo("master");
     const worktreePath = path.join(repoRoot, ".orchestrator", "worktrees", expectedBranch);
     await fs.mkdir(path.dirname(worktreePath), { recursive: true });
@@ -6404,8 +6404,8 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
       repoRoot,
       worktreePath,
       expectedBranch,
-      actualBranch: "PAP-456-live",
-      sourceIdentifier: "PAP-456",
+      actualBranch: "ORC-456-live",
+      sourceIdentifier: "ORC-456",
       claimant: "none",
     });
     const { recorder } = createWorkspaceOperationRecorderDouble();
@@ -6414,7 +6414,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
       repoRoot,
       worktreePath,
       expectedBranch,
-      actualBranch: "PAP-456-live",
+      actualBranch: "ORC-456-live",
       ids,
       recorder,
     });
@@ -6423,7 +6423,7 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
     const warning = restored?.warnings.find((entry) => entry.includes("dirty worktree state was quarantined"));
     expect(warning).toContain("An interrupted git rebase was also cleared");
     const rescueBranch = warning?.match(/"([^"]+)"/)?.[1] ?? "";
-    expect(rescueBranch).toMatch(/^orchestrator\/rescue\/PAP-456\/\d{8}T\d{6}Z$/);
+    expect(rescueBranch).toMatch(/^orchestrator\/rescue\/ORC-456\/\d{8}T\d{6}Z$/);
 
     await expect(readGit(worktreePath, ["branch", "--show-current"])).resolves.toBe(expectedBranch);
     await expect(readGit(worktreePath, ["status", "--porcelain", "--untracked-files=all"])).resolves.toBe("");
@@ -6440,15 +6440,15 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
   }, 20_000);
 
   it("refuses dirty quarantine repair when the live branch has an active claimant", async () => {
-    const expectedBranch = "PAP-456-recorded";
-    const actualBranch = "PAP-456-live";
+    const expectedBranch = "ORC-456-recorded";
+    const actualBranch = "ORC-456-live";
     const { repoRoot, worktreePath } = await createDirtyMismatchRepo({ expectedBranch, actualBranch });
     const ids = await seedDirtyQuarantineRecords({
       repoRoot,
       worktreePath,
       expectedBranch,
       actualBranch,
-      sourceIdentifier: "PAP-456",
+      sourceIdentifier: "ORC-456",
       claimant: "active",
     });
 
@@ -6486,15 +6486,15 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
   }, 20_000);
 
   it("refuses dirty quarantine repair when the live branch has an idle claimant", async () => {
-    const expectedBranch = "PAP-457-recorded";
-    const actualBranch = "PAP-457-live";
+    const expectedBranch = "ORC-457-recorded";
+    const actualBranch = "ORC-457-live";
     const { repoRoot, worktreePath } = await createDirtyMismatchRepo({ expectedBranch, actualBranch });
     const ids = await seedDirtyQuarantineRecords({
       repoRoot,
       worktreePath,
       expectedBranch,
       actualBranch,
-      sourceIdentifier: "PAP-457",
+      sourceIdentifier: "ORC-457",
       claimant: "idle",
     });
 
@@ -6528,15 +6528,15 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
   }, 20_000);
 
   it("refuses dirty quarantine repair while the execution workspace has an active runtime service", async () => {
-    const expectedBranch = "PAP-458-recorded";
-    const actualBranch = "PAP-458-live";
+    const expectedBranch = "ORC-458-recorded";
+    const actualBranch = "ORC-458-live";
     const { repoRoot, worktreePath } = await createDirtyMismatchRepo({ expectedBranch, actualBranch });
     const ids = await seedDirtyQuarantineRecords({
       repoRoot,
       worktreePath,
       expectedBranch,
       actualBranch,
-      sourceIdentifier: "PAP-458",
+      sourceIdentifier: "ORC-458",
       claimant: "none",
     });
     const runtimeServiceId = randomUUID();
@@ -6598,15 +6598,15 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
   }, 20_000);
 
   it("falls back to validation failure when git reports index-lock contention during quarantine", async () => {
-    const expectedBranch = "PAP-459-recorded";
-    const actualBranch = "PAP-459-live";
+    const expectedBranch = "ORC-459-recorded";
+    const actualBranch = "ORC-459-live";
     const { repoRoot, worktreePath } = await createDirtyMismatchRepo({ expectedBranch, actualBranch });
     const ids = await seedDirtyQuarantineRecords({
       repoRoot,
       worktreePath,
       expectedBranch,
       actualBranch,
-      sourceIdentifier: "PAP-459",
+      sourceIdentifier: "ORC-459",
       claimant: "none",
     });
     const lockPath = await readGit(worktreePath, ["rev-parse", "--git-path", "index.lock"]);
@@ -6638,15 +6638,15 @@ describeEmbeddedPostgres("workspace dirty quarantine branch repair", () => {
   }, 20_000);
 
   it("best-effort restores the recorded branch when the rescue commit fails", async () => {
-    const expectedBranch = "PAP-460-recorded";
-    const actualBranch = "PAP-460-live";
+    const expectedBranch = "ORC-460-recorded";
+    const actualBranch = "ORC-460-live";
     const { repoRoot, worktreePath } = await createDirtyMismatchRepo({ expectedBranch, actualBranch });
     const ids = await seedDirtyQuarantineRecords({
       repoRoot,
       worktreePath,
       expectedBranch,
       actualBranch,
-      sourceIdentifier: "PAP-460",
+      sourceIdentifier: "ORC-460",
       claimant: "none",
     });
     const commonDirRaw = await readGit(worktreePath, ["rev-parse", "--git-common-dir"]);
@@ -9334,7 +9334,7 @@ describe("normalizeAdapterManagedRuntimeServices", () => {
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-447",
+        identifier: "ORC-447",
         title: "Worktree support",
       },
       workspace,
@@ -9359,7 +9359,7 @@ describe("normalizeAdapterManagedRuntimeServices", () => {
       },
       issue: {
         id: "issue-1",
-        identifier: "PAP-447",
+        identifier: "ORC-447",
         title: "Worktree support",
       },
       workspace,
@@ -9785,7 +9785,7 @@ describe("realizeExecutionWorkspace with an exact existing branch", () => {
       },
       issue: {
         id: "issue-pr-prep",
-        identifier: "PAP-9001",
+        identifier: "ORC-9001",
         title: "Prepare pull request for an existing branch",
       },
       agent: {
@@ -9826,7 +9826,7 @@ describe("realizeExecutionWorkspace with an exact existing branch", () => {
       },
       issue: {
         id: "issue-pr-prep",
-        identifier: "PAP-9001",
+        identifier: "ORC-9001",
         title: "Restore an existing-branch pull request workspace",
       },
       agent: {
@@ -10091,7 +10091,7 @@ describe("realizeExecutionWorkspace with an exact existing branch", () => {
       },
       issue: {
         id: "issue-pr-prep",
-        identifier: "PAP-9002",
+        identifier: "ORC-9002",
         title: "Prepare pull request via a literal branch template",
       },
       agent: {
@@ -10163,7 +10163,7 @@ describe("realizeExecutionWorkspace with an exact existing branch", () => {
       },
       issue: {
         id: "issue-pr-prep",
-        identifier: "PAP-9004",
+        identifier: "ORC-9004",
         title: "Restore a missing operator-owned branch",
       },
       agent: {

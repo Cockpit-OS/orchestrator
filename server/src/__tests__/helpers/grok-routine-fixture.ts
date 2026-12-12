@@ -12,7 +12,7 @@ export async function grokRoutineFixture(db: ReturnType<typeof createDb>) {
   const [company] = await db.insert(companies).values({ name: "Grok test", issuePrefix: "GK" + randomBytes(3).toString("hex") }).returning();
   await db.insert(companyMemberships).values({ companyId: company!.id, principalType: "user", principalId: userId, membershipRole: "owner", status: "active" });
   await accessService(db).setPrincipalPermission(company!.id, "user", userId, "agents:create", true, userId);
-  const [agent] = await db.insert(agents).values({ companyId: company!.id, name: "Grok test", adapterType: "paperclip_runner", status: "active", adapterConfig: { provider: "grok_bot", allowUnmeteredProvider: true, lifecycleMode: "per_turn" } }).returning();
+  const [agent] = await db.insert(agents).values({ companyId: company!.id, name: "Grok test", adapterType: "orchestrator_runner", status: "active", adapterConfig: { provider: "grok_bot", allowUnmeteredProvider: true, lifecycleMode: "per_turn" } }).returning();
   const oauth = createPublicMcpOAuth(db, { origin: "https://orchestrator.example", resource: "https://orchestrator.example/mcp/runner" });
   const client = await oauth.register({ client_name: "Synthetic Grok client", redirect_uris: ["https://client.example/callback"] }, randomUUID());
   const verifier = randomBytes(32).toString("base64url");

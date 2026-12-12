@@ -56,7 +56,7 @@ export function pendingKimiContextPermission(events: readonly unknown[], scope: 
   if (!created.length) return undefined;
   requireProof(created.length === 1);
   const { row, event } = created[0]!, request = rec(rec(event.payload).request);
-  requireProof(request.schema === "paperclip.runtime_request.v2" && request.requestKind === "permission_approval" && request.type === "permission" && request.status === "pending"
+  requireProof(request.schema === "orchestrator.runtime_request.v2" && request.requestKind === "permission_approval" && request.type === "permission" && request.status === "pending"
     && request.prompt === "mcp__orchestrator__get_task_context" && request.method === "session/request_permission"
     && hasAcpxNativeOrigin(request.origin, "kimi", "session/request_permission") && request.turnId === event.turnId
     && typeof request.requestId === "string" && typeof request.details?.toolCallId === "string"

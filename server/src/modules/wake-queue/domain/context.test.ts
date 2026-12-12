@@ -6,7 +6,7 @@ describe("enrichPromotedWakeContext", () => {
     const contextSnapshot: Record<string, unknown> = {
       // Normalization already dropped the canonical wake comment ids upstream
       // of this function; no wakeCommentIds field remains on the snapshot.
-      paperclipWake: { commentId: "comment-2" },
+      orchestratorWake: { commentId: "comment-2" },
       orchestratorWakeComment: { id: "comment-2", body: "stale body" },
       orchestratorTaskMarkdown: "stale markdown",
       orchestratorTaskMarkdownCompact: "stale compact markdown",
@@ -27,7 +27,7 @@ describe("enrichPromotedWakeContext", () => {
     expect(result.contextSnapshot.wakeCommentIds).toBeUndefined();
     expect(result.contextSnapshot.commentId).toBeUndefined();
     expect(result.contextSnapshot.wakeCommentId).toBeUndefined();
-    expect(result.contextSnapshot.paperclipWake).toBeUndefined();
+    expect(result.contextSnapshot.orchestratorWake).toBeUndefined();
     expect(result.contextSnapshot.orchestratorWakeComment).toBeUndefined();
     expect(result.contextSnapshot.orchestratorTaskMarkdown).toBeUndefined();
     expect(result.contextSnapshot.orchestratorTaskMarkdownCompact).toBeUndefined();
@@ -39,7 +39,7 @@ describe("enrichPromotedWakeContext", () => {
   it("sets the canonical id and latest-id fields when the recomputed list has entries, and still clears the stale projections", () => {
     const contextSnapshot: Record<string, unknown> = {
       wakeCommentIds: ["comment-1"],
-      paperclipWake: { commentId: "comment-1" },
+      orchestratorWake: { commentId: "comment-1" },
       orchestratorWakeComment: { id: "comment-1", body: "will be rebuilt" },
       orchestratorTaskMarkdown: "will be rebuilt",
       orchestratorTaskMarkdownCompact: "will be rebuilt",
@@ -58,7 +58,7 @@ describe("enrichPromotedWakeContext", () => {
     expect(result.contextSnapshot.wakeCommentId).toBe("comment-1");
     // The derived projections are cleared so the run rebuilds them from the
     // canonical ids instead of carrying forward a queue-time snapshot.
-    expect(result.contextSnapshot.paperclipWake).toBeUndefined();
+    expect(result.contextSnapshot.orchestratorWake).toBeUndefined();
     expect(result.contextSnapshot.orchestratorWakeComment).toBeUndefined();
     expect(result.contextSnapshot.orchestratorTaskMarkdown).toBeUndefined();
     expect(result.contextSnapshot.orchestratorTaskMarkdownCompact).toBeUndefined();
@@ -87,7 +87,7 @@ describe("enrichPromotedWakeContext", () => {
   it("keeps the raw issue, execution-stage, and accepted-plan fields a dispatch rebuild needs, alongside the cleared text projections", () => {
     const contextSnapshot: Record<string, unknown> = {
       wakeCommentIds: ["comment-1"],
-      paperclipWake: { commentId: "comment-1" },
+      orchestratorWake: { commentId: "comment-1" },
       orchestratorTaskMarkdown: "stale markdown",
       orchestratorTaskMarkdownCompact: "stale compact markdown",
       // Raw context a dispatch-time rebuild reads directly off the promoted
@@ -109,7 +109,7 @@ describe("enrichPromotedWakeContext", () => {
     });
 
     // The rendered text is cleared; dispatch rebuilds it from the raw fields.
-    expect(result.contextSnapshot.paperclipWake).toBeUndefined();
+    expect(result.contextSnapshot.orchestratorWake).toBeUndefined();
     expect(result.contextSnapshot.orchestratorTaskMarkdown).toBeUndefined();
     expect(result.contextSnapshot.orchestratorTaskMarkdownCompact).toBeUndefined();
     // The raw fields the rebuild needs are untouched.

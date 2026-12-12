@@ -393,7 +393,7 @@ const codexLocalAdapter: ServerAdapterModule = {
 };
 
 const orchestratorRunnerAdapter: ServerAdapterModule = {
-  type: "paperclip_runner",
+  type: "orchestrator_runner",
   runtimeToolDelivery: "environment",
   async execute(ctx) {
     const message = "Orchestrator Runner requires the native runner coordinator";
@@ -429,7 +429,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
             "Orchestrator Runner provider configuration is invalid.",
           );
       return {
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         status: "fail" as const,
         testedAt: new Date().toISOString(),
         checks: [{
@@ -442,10 +442,10 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
     if (profile.provider !== "cursor_cloud" && context.executionTarget?.kind === "remote" && context.executionTarget.transport === "sandbox" && context.executionTarget.runnerTask) {
       // Managed connections probe through testManagedEnvironment. This path has
       // none, which a plugin Runner-task environment never runs.
-      return pluginRunnerAiConnectionRequiredTestResult("paperclip_runner");
+      return pluginRunnerAiConnectionRequiredTestResult("orchestrator_runner");
     }
     if (profile.provider === "cursor_cloud") {
-      const failure = (code: string, message: string) => ({ adapterType: "paperclip_runner", status: "fail" as const, testedAt: new Date().toISOString(), checks: [{ code, level: "error" as const, message }] });
+      const failure = (code: string, message: string) => ({ adapterType: "orchestrator_runner", status: "fail" as const, testedAt: new Date().toISOString(), checks: [{ code, level: "error" as const, message }] });
       if (context.executionTarget?.kind === "remote") return failure("cursor_cloud_local_controller_required", "Select a local Orchestrator controller. Cursor hosts the execution environment.");
       const configuredEnv = context.config.env;
       const binding = configuredEnv && typeof configuredEnv === "object" && !Array.isArray(configuredEnv)
@@ -466,7 +466,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
         const { CursorCloudClient } = await import("../vendor/orchestrator-runner/index.js");
         const { items } = await new CursorCloudClient({ apiKey }).listModels();
         const listed = items.some(item => item.id === profile.model || item.aliases?.includes(profile.model));
-        return { adapterType: "paperclip_runner", status: "warn" as const, testedAt: new Date().toISOString(), checks: [
+        return { adapterType: "orchestrator_runner", status: "warn" as const, testedAt: new Date().toISOString(), checks: [
           { code: "cursor_cloud_account_ready", level: "info" as const, message: "The bound Cursor Cloud API key can read its model catalog. No prompt was sent." },
           { code: listed ? "cursor_cloud_model_listed" : "cursor_cloud_model_unlisted", level: listed ? "info" as const : "warn" as const,
             message: listed ? "The selected model appears in this account's catalog." : "The selected model is absent from the recommended catalog. Cursor will decide whether this exact model is available when it runs." },
@@ -475,11 +475,11 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
       } catch { return failure("cursor_cloud_account_unavailable", "Cursor Cloud could not validate the bound key. Check its Cloud Agents access and retry."); }
     }
     if (profile.provider === "muse") {
-      return { adapterType: "paperclip_runner", status: "warn" as const, testedAt: new Date().toISOString(),
+      return { adapterType: "orchestrator_runner", status: "warn" as const, testedAt: new Date().toISOString(),
         checks: [{ code: "muse_background_test_required", level: "warn" as const, message: "Muse manages its model and billing. Verify the paired receiver and independent background reply in Orchestrator; this read-only check does not wake Muse." }] };
     }
     if (profile.provider === "openai_dot") {
-      return { adapterType: "paperclip_runner", status: "warn" as const, testedAt: new Date().toISOString(),
+      return { adapterType: "orchestrator_runner", status: "warn" as const, testedAt: new Date().toISOString(),
         checks: [{ code: "dot_event_test_required", level: "warn" as const, message: "Dot manages its model and billing. Validate the dedicated agent binding and event round trip in Orchestrator; this read-only check does not wake the Dot." }] };
     }
     if (profile.provider === "acpx") {
@@ -493,12 +493,12 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
           const token = configured && typeof configured === "object" && !Array.isArray(configured)
             ? (configured as Record<string, unknown>).COPILOT_GITHUB_TOKEN : undefined;
           if (typeof token !== "string" || !token) {
-            return { adapterType: "paperclip_runner", status: "fail" as const, testedAt: new Date().toISOString(),
+            return { adapterType: "orchestrator_runner", status: "fail" as const, testedAt: new Date().toISOString(),
               checks: [{ code: "COPILOT_AUTH_REQUIRED", level: "error" as const, message: "Select a saved Copilot token connection." }] };
           }
           const { probeCopilotExecutionTarget } = await import("../services/copilot-connection-probe.js");
           await probeCopilotExecutionTarget(token, context.executionTarget, profile.model);
-          return { adapterType: "paperclip_runner", status: "pass" as const, testedAt: new Date().toISOString(),
+          return { adapterType: "orchestrator_runner", status: "pass" as const, testedAt: new Date().toISOString(),
             checks: [{ code: "copilot_metadata_verified", level: "info" as const,
               message: "The verified Copilot runtime authenticated this account and accepted the selected model. No model prompt was sent." }] };
         }
@@ -506,7 +506,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
         if (profile.acpxAgent === "kimi") {
           const environment = context.config.env as Record<string, unknown> | undefined;
           if (typeof environment?.KIMI_API_KEY !== "string" || !environment.KIMI_API_KEY.trim()) {
-            return { adapterType: "paperclip_runner", status: "fail" as const, testedAt: new Date().toISOString(),
+            return { adapterType: "orchestrator_runner", status: "fail" as const, testedAt: new Date().toISOString(),
               checks: [{ code: "KIMI_AUTH_REQUIRED", level: "error" as const, message: "Bind a company secret to KIMI_API_KEY in the agent environment." }] };
           }
         }
@@ -514,7 +514,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
         if (profile.acpxAgent === "kimi") {
           const { probeKimiExecutionTarget } = await import("../services/kimi-connection-probe.js");
           await probeKimiExecutionTarget((context.config.env as Record<string, string>).KIMI_API_KEY, target, profile.model, { companyId: context.companyId });
-          return { adapterType: "paperclip_runner", status: "pass" as const, testedAt: new Date().toISOString(),
+          return { adapterType: "orchestrator_runner", status: "pass" as const, testedAt: new Date().toISOString(),
             checks: [{ code: "kimi_metadata_verified", level: "info" as const,
               message: "The selected environment verified the pinned Kimi Code runtime. Its Code model catalog accepted the credential and lists the exact selected model. No model prompt was sent." }] };
         }
@@ -529,7 +529,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
             throw new Error(`ACPX ${profile.acpxAgent} requires a qualified Linux ${profile.acpxAgent === "claude" ? "x64/ARM64" : "x64"} or macOS architecture.`);
           }
           return verifyNativeAcpxApiKey(context.config, {
-            adapterType: "paperclip_runner", status: "warn" as const, testedAt: new Date().toISOString(),
+            adapterType: "orchestrator_runner", status: "warn" as const, testedAt: new Date().toISOString(),
             checks: [{ code: "acpx_remote_runtime_unverified", level: "warn" as const,
               message: "The remote platform is supported. Runtime package integrity and readiness must still be verified by the remote runner before launch." }],
           });
@@ -537,7 +537,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
         const { probeAcpxClaudeInstallation, probeAcpxGrokInstallation, probeAcpxCursorInstallation, probeAcpxPiInstallation } = await import("../vendor/orchestrator-runner/live/index.js");
         await (profile.acpxAgent === "pi" ? probeAcpxPiInstallation : profile.acpxAgent === "grok" ? probeAcpxGrokInstallation : profile.acpxAgent === "cursor" ? probeAcpxCursorInstallation : probeAcpxClaudeInstallation)(profile.model);
         return verifyNativeAcpxApiKey(context.config, {
-          adapterType: "paperclip_runner", status: "pass" as const, testedAt: new Date().toISOString(),
+          adapterType: "orchestrator_runner", status: "pass" as const, testedAt: new Date().toISOString(),
           checks: [{ code: "acpx_runtime_ready", level: "info" as const, message: `ACPX ${profile.acpxAgent} runtime is installed and verified. Model access is checked when it runs.` }],
         });
       } catch (error) {
@@ -553,11 +553,11 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
             ? error.details as Record<string, unknown> : {};
           const codes = ["COPILOT_AUTH_REQUIRED", "COPILOT_ENTITLEMENT_DENIED", "COPILOT_MODEL_UNAVAILABLE", "COPILOT_INSTALLATION_INVALID", "COPILOT_REQUEST_FAILED"];
           const code = typeof details.code === "string" && codes.includes(details.code) ? details.code : "COPILOT_REQUEST_FAILED";
-          return { adapterType: "paperclip_runner", status: "fail" as const, testedAt: new Date().toISOString(),
+          return { adapterType: "orchestrator_runner", status: "fail" as const, testedAt: new Date().toISOString(),
             checks: [{ code, level: "error" as const, message: error instanceof HttpError ? error.message : "Copilot metadata verification failed." }] };
         }
         return {
-          adapterType: "paperclip_runner", status: "fail" as const, testedAt: new Date().toISOString(),
+          adapterType: "orchestrator_runner", status: "fail" as const, testedAt: new Date().toISOString(),
           checks: [{
             code: error instanceof Error && "code" in error && error.code === "ACPX_RUNTIME_PACKAGE_MISSING"
               ? "acpx_runtime_package_missing" : "acpx_runtime_unavailable",
@@ -569,7 +569,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
     }
     if (profile.provider === "claude_managed") {
       return {
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         status: "warn" as const,
         testedAt: new Date().toISOString(),
         checks: [{
@@ -585,7 +585,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
     }
     if (profile.provider === "aws_agentcore") {
       return {
-        adapterType: "paperclip_runner",
+        adapterType: "orchestrator_runner",
         status: "warn" as const,
         testedAt: new Date().toISOString(),
         checks: [{
@@ -604,7 +604,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
       return testNativeRunnerAuthentication(context, "codex", profile.model);
     }
     const result = await openCodeTestEnvironment(context);
-    return { ...result, adapterType: "paperclip_runner" };
+    return { ...result, adapterType: "orchestrator_runner" };
   },
   listSkills: listCodexSkills,
   syncSkills: syncCodexSkills,
@@ -644,7 +644,7 @@ const orchestratorRunnerAdapter: ServerAdapterModule = {
         )
       : buildNpmRuntimeCommandSpec(config, "codex", "@openai/codex@0.160.0"),
   agentConfigurationDoc:
-    "# Orchestrator Runner\n\nAdapter: paperclip_runner\n\nRuns Codex, OpenCode, Claude Managed, AWS AgentCore, or ACPX Claude/Grok Build/Cursor/Pi through the Rust Orchestrator runner and authenticated PRP transport. Pi accepts an explicit provider/model ID and uses the company credentials bound to the agent environment. GitHub Copilot requires a saved GitHub token and an explicitly selected available model. Managed providers use company-scoped qualified profiles, explicit retention acknowledgement, and spend limits. A board operator creates each Claude Managed (Anthropic managed agent) profile through POST /api/companies/{companyId}/managed-agent-profiles; agent credentials cannot create, qualify or list one.\n",
+    "# Orchestrator Runner\n\nAdapter: orchestrator_runner\n\nRuns Codex, OpenCode, Claude Managed, AWS AgentCore, or ACPX Claude/Grok Build/Cursor/Pi through the Rust Orchestrator runner and authenticated PRP transport. Pi accepts an explicit provider/model ID and uses the company credentials bound to the agent environment. GitHub Copilot requires a saved GitHub token and an explicitly selected available model. Managed providers use company-scoped qualified profiles, explicit retention acknowledgement, and spend limits. A board operator creates each Claude Managed (Anthropic managed agent) profile through POST /api/companies/{companyId}/managed-agent-profiles; agent credentials cannot create, qualify or list one.\n",
   getConfigSchema: () => ({
     fields: [
       {

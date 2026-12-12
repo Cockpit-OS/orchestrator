@@ -561,11 +561,10 @@ const ACPX_RUNTIME_CHECKPOINT_EXCLUDED_ENTRIES = [
   "home/.npm",
   "data/pnpm/store",
 ] as const;
-const RUNNERD_STATE_SCHEMA = "paperclip.runner.durable.state.v1";
-const CODEX_PROVIDER_STATE_SCHEMA = "paperclip.runner.codex-provider-state.v1";
-const ACPX_PROVIDER_STATE_SCHEMA = "paperclip.runner.acpx-provider-state.v3";
-const MANAGED_PROVIDER_STATE_SCHEMA =
-  "paperclip.runner.managed-provider-state.v1";
+const RUNNERD_STATE_SCHEMAS = new Set<unknown>(["orchestrator.runner.durable.state.v1"]);
+const CODEX_PROVIDER_STATE_SCHEMAS = new Set<unknown>(["orchestrator.runner.codex-provider-state.v1"]);
+const ACPX_PROVIDER_STATE_SCHEMAS = new Set<unknown>(["orchestrator.runner.acpx-provider-state.v3"]);
+const MANAGED_PROVIDER_STATE_SCHEMAS = new Set<unknown>(["orchestrator.runner.managed-provider-state.v1"]);
 const RUNNERD_STATE_LIFECYCLES = new Set([
   "connecting",
   "ready",
@@ -1140,7 +1139,7 @@ export function runtimeQuestionFallbackFromEvent(
   if (
     payload.requestKind !== "runtime" ||
     payload.requestType !== "input" ||
-    request.schema !== "paperclip.runtime_request.v2" ||
+    (request.schema !== "orchestrator.runtime_request.v2") ||
     request.requestKind !== "runtime" ||
     request.type !== "input" ||
     typeof request.requestId !== "string" ||
@@ -2387,7 +2386,7 @@ function migrateLegacyRunnerdStateRoot(input: {
 
 function savePluginRunnerCheckpoint(root: string, state: Record<string, unknown>, identity: Record<string, unknown>) {
   const fields = ["runnerInstanceId", "environmentLeaseId", "runId", "normalizedSessionId", "turnId", "itemId"];
-  if (state.schema !== RUNNERD_STATE_SCHEMA || !RUNNERD_STATE_LIFECYCLES.has(String(state.lifecycle))
+  if (!RUNNERD_STATE_SCHEMAS.has(state.schema) || !RUNNERD_STATE_LIFECYCLES.has(String(state.lifecycle))
     || fields.some(key => typeof identity[key] !== "string" || state[key] !== identity[key])) {
     throw new Error("Plugin Runner checkpoint identity mismatch");
   }
@@ -2423,7 +2422,7 @@ function pluginRunnerdAuthorityLifecycle(
   try {
     const state = record(JSON.parse(readBoundedNativeFile(resolve(root, "plugin-runner-state.json"),
       NATIVE_RUNNER_STATE_MAX_BYTES, "runner_state_too_large").toString("utf8")));
-    if (state.schema !== RUNNERD_STATE_SCHEMA || !RUNNERD_STATE_LIFECYCLES.has(String(state.lifecycle))
+    if (!RUNNERD_STATE_SCHEMAS.has(state.schema) || !RUNNERD_STATE_LIFECYCLES.has(String(state.lifecycle))
       || !Object.entries(identity).every(([key, value]) => state[key] === value)) return "indeterminate";
     return state.lifecycle === "suspended" ? "suspended" : "not_suspended";
   } catch (error) { return (error as NodeJS.ErrnoException).code === "ENOENT" ? "absent" : "indeterminate"; }
@@ -2459,7 +2458,7 @@ function runnerdAuthorityLifecycle(
       ),
     );
     if (
-      state.schema !== RUNNERD_STATE_SCHEMA ||
+      !RUNNERD_STATE_SCHEMAS.has(state.schema) ||
       typeof state.lifecycle !== "string" ||
       !RUNNERD_STATE_LIFECYCLES.has(state.lifecycle)
     ) {
@@ -2771,7 +2770,7 @@ export function retainedNativeCleanupJournalMatches(input: {
     !boundRaw(event) ||
     !result.ok ||
     canonicalJson(result.result) !== canonicalJson(envelope.result) ||
-    semantic.schema !== "paperclip.prp.semantic_tool.v1" ||
+    (semantic.schema !== "orchestrator.prp.semantic_tool.v1") ||
     semantic.schemaVersion !== 1 ||
     semantic.phase !== "input" ||
     typeof semantic.callId !== "string" ||
@@ -3223,8 +3222,8 @@ export async function verifyStoppedNativeSessionForContinuation(
     // An incomplete provider launch can own a process that never emitted its
     // session identity. It cannot be certified from an earlier owner's receipt.
     if (!RUNNERD_CONTROL_PLANE_STATE_SCHEMAS.has(String(snapshot.control.schema)) ||
-        snapshot.runner.schema !== RUNNERD_STATE_SCHEMA ||
-        snapshot.provider.schema !== (execution.provider.kind === "codex" ? "paperclip.runner.codex-provider-state.v1" : ACPX_PROVIDER_STATE_SCHEMA) ||
+        !RUNNERD_STATE_SCHEMAS.has(snapshot.runner.schema) ||
+        !(execution.provider.kind === "codex" ? CODEX_PROVIDER_STATE_SCHEMAS : ACPX_PROVIDER_STATE_SCHEMAS).has(snapshot.provider.schema) ||
         !["turn_active", "prepared", "suspended", "session_open"].includes(String(snapshot.provider.lifecycle)) ||
         snapshot.provider.startupAttempt != null) return null;
     const pending = JSON.stringify([snapshot.runner.outbox, snapshot.provider.pendingEvents, snapshot.provider.queuedEvents]);
@@ -4683,7 +4682,7 @@ export function nativeFailedRunRetryStateIsSafe(input: {
       ),
     );
     if (
-      runnerState.schema !== RUNNERD_STATE_SCHEMA ||
+      !RUNNERD_STATE_SCHEMAS.has(runnerState.schema) ||
       runnerState.lifecycle !== "suspended" ||
       runnerState.runId !== identity.runId ||
       runnerState.runnerInstanceId !== identity.runnerInstanceId ||
@@ -4925,8 +4924,8 @@ function hasRetainedWarmTransitionEvidence(root: string): boolean {
       if (
         Object.prototype.hasOwnProperty.call(state, "warmTransition") ||
         state.schema ===
-          "paperclip.runner.durable.control-plane-state.warm-transition.v1" ||
-        state.schema === "paperclip.runner.durable.state.warm-transition.v1"
+          "orchestrator.runner.durable.control-plane-state.warm-transition.v1" ||
+        state.schema === "orchestrator.runner.durable.state.warm-transition.v1"
       )
         return true;
     } catch {
@@ -5691,7 +5690,7 @@ function undeliveredAttachRotationSource(root: string, execution: NativeExecutio
     const digest = createHash("sha256").update(JSON.stringify(prior)).digest("hex").slice(0, 24);
     if (basename(latest) !== `epoch-${digest}` || prior.runId === identity.runId ||
         ["runnerInstanceId", "environmentLeaseId", "normalizedSessionId"].some(key => prior[key] !== identity[key]) ||
-        runner.schema !== RUNNERD_STATE_SCHEMA || runner.lifecycle !== "suspended" ||
+        !RUNNERD_STATE_SCHEMAS.has(runner.schema) || runner.lifecycle !== "suspended" ||
         ["runnerInstanceId", "environmentLeaseId", "runId", "normalizedSessionId"].some(key => runner[key] !== prior[key])) return null;
     return latest;
   } catch {
@@ -6043,7 +6042,7 @@ async function recoverQuiescentRunnerdState(input: {
       const graceExpired = runner.lifecycle === "recoverable_failure"
         && runner.recoverableFailure === "transport_reconnect_grace_exceeded";
       if (
-        runner.schema !== RUNNERD_STATE_SCHEMA ||
+        !RUNNERD_STATE_SCHEMAS.has(runner.schema) ||
         (!["ready", "suspended"].includes(String(runner.lifecycle)) && !graceExpired) ||
         (!currentEmpty && runner.lifecycle === "suspended") ||
         [
@@ -6269,7 +6268,7 @@ function readRunnerdBootstrapJournal(root: string): Record<string, unknown> | nu
   try {
     const state = record(JSON.parse(readBoundedNativeFile(statePath, NATIVE_RUNNER_STATE_MAX_BYTES,
       "runner_state_too_large").toString("utf8")));
-    return state.schema === "paperclip.runner.durable.state.v1" ? state : null;
+    return RUNNERD_STATE_SCHEMAS.has(state.schema) ? state : null;
   } catch {
     return null;
   }
@@ -6493,13 +6492,13 @@ function readRunnerdDurableIdentity(
         ).toString("utf8"),
       ),
     );
-    if (state.schema === "paperclip.runner.durable.control-plane-state.staged-attachment.v1") {
+    if ((state.schema === "orchestrator.runner.durable.control-plane-state.staged-attachment.v1")) {
       const staged = inspectStagedRunAttachment(state);
       if (!staged) throw new Error("native_runner_staged_attachment_binding_mismatch");
       return { ...staged.sourceIdentity };
     }
     if (!RUNNERD_CONTROL_PLANE_STATE_SCHEMAS.has(String(state.schema)) &&
-        !(allowExternal && state.schema === "paperclip.runner.external-control-plane-state.v1")) return null;
+        !(allowExternal && (state.schema === "orchestrator.runner.external-control-plane-state.v1"))) return null;
     return record(state.identity);
   } catch {
     return null;
@@ -6519,7 +6518,7 @@ function readStagedRunnerdAttachment(root: string) {
     return null;
   }
   if (state.stagedRunAttachment === undefined &&
-      state.schema !== "paperclip.runner.durable.control-plane-state.staged-attachment.v1") return null;
+      (state.schema !== "orchestrator.runner.durable.control-plane-state.staged-attachment.v1")) return null;
   const staged = inspectStagedRunAttachment(state);
   if (!staged) throw new Error("native_runner_staged_attachment_binding_mismatch");
   return staged;
@@ -6801,7 +6800,7 @@ async function refreshFinishedPerTurnRunnerdProjection(
       let projectedControlBytes: string | undefined;
       if (external) {
         const marker = record(JSON.parse(originalBytes));
-        if (marker.schema !== "paperclip.runner.external-control-plane-state.v1" ||
+        if ((marker.schema !== "orchestrator.runner.external-control-plane-state.v1") ||
           ["runId", "runnerInstanceId", "environmentLeaseId", "normalizedSessionId", "turnId", "itemId"]
             .some(key => record(marker.identity)[key] !== reference[key])) return refuse("prior_identity");
         if (sourceRunId === reference.runId) {
@@ -7148,7 +7147,7 @@ export function providerSessionIdentityFromDurableProviderState(input: {
         "effectiveModel",
       ] as const;
       if (
-        state.schema !== ACPX_PROVIDER_STATE_SCHEMA ||
+        !ACPX_PROVIDER_STATE_SCHEMAS.has(state.schema) ||
         state.lifecycle !== "suspended" ||
         state.providerExitUnconfirmed !== false ||
         state.activeTurnId !== null ||
@@ -7204,7 +7203,7 @@ export function providerSessionIdentityFromDurableProviderState(input: {
           ? "codex_app_server"
           : "opencode_server";
       if (
-        state.schema !== CODEX_PROVIDER_STATE_SCHEMA ||
+        !CODEX_PROVIDER_STATE_SCHEMAS.has(state.schema) ||
         !["prepared", "session_open", "provider_exited"].includes(
           String(state.lifecycle),
         ) ||
@@ -7229,7 +7228,7 @@ export function providerSessionIdentityFromDurableProviderState(input: {
     case "aws_agentcore": {
       const descriptor = record(state.descriptor);
       if (
-        state.schema !== MANAGED_PROVIDER_STATE_SCHEMA ||
+        !MANAGED_PROVIDER_STATE_SCHEMAS.has(state.schema) ||
         state.lifecycle !== "suspended" ||
         state.normalizedSessionId !== expectedSessionId ||
         descriptor.kind !== input.execution.provider.kind ||
@@ -7263,7 +7262,7 @@ function providerSessionIdentityIsPresent(value: unknown): boolean {
 export function durableProviderCheckpointFailureReason(execution: NativeExecutionInput, providerState: unknown): string {
   if (execution.provider.kind !== "acpx") return "identity_binding";
   const state = record(providerState);
-  if (state.schema !== ACPX_PROVIDER_STATE_SCHEMA) return "state_schema";
+  if (!ACPX_PROVIDER_STATE_SCHEMAS.has(state.schema)) return "state_schema";
   if (state.lifecycle !== "suspended") return "provider_not_suspended";
   if (state.providerExitUnconfirmed !== false) return "provider_exit_unconfirmed";
   if (state.activeTurnId !== null) return "provider_turn_unsettled";
@@ -10236,7 +10235,7 @@ async function executeOrchestratorNativeSessionAttempt(
         agentId: input.execution.binding.agentId,
         adapterType:
           input.adapterType ??
-          (input.useRunnerd ? "paperclip_runner" : "codex_local"),
+          (input.useRunnerd ? "orchestrator_runner" : "codex_local"),
       },
       {
         eventType: event.eventType,
@@ -10307,7 +10306,7 @@ async function executeOrchestratorNativeSessionAttempt(
     if (input.onUsage) await input.onUsage(checkpoint);
     else {
       fallbackUsageRecorder ??= createRunUsageRecorder(input.db, { companyId: input.execution.binding.companyId,
-        runId: input.execution.binding.runId, adapterType: "paperclip_runner" });
+        runId: input.execution.binding.runId, adapterType: "orchestrator_runner" });
       await (await fallbackUsageRecorder).capture(checkpoint);
     }
   };
@@ -10601,7 +10600,7 @@ async function executeOrchestratorNativeSessionAttempt(
         else if (input.onLog)
           await input.onLog(
             "stdout",
-            `${JSON.stringify({ type: "paperclip.prp.event", event })}\n`,
+            `${JSON.stringify({ type: "orchestrator.prp.event", event })}\n`,
           );
         if (
           input.onEvent &&
@@ -14356,7 +14355,7 @@ async function prepareRemoteExternalRunner({ input, target, runner, root, identi
 }) {
   const muse = input.execution.provider.kind === "muse";
   const checkpointFile = muse ? "muse-provider-state.json" : "dot-provider-state.json";
-  const checkpointSchema = muse ? "paperclip.runner.muse-provider-state.v1" : "paperclip.runner.dot-provider-state.v1";
+  const checkpointSchema = muse ? "orchestrator.runner.muse-provider-state.v1" : "orchestrator.runner.dot-provider-state.v1";
   const runnerBinary = input.runnerRemoteBinaryPath?.trim() || resolveOrchestratorRunnerBinary();
   const remoteRoot = posix.join(target.remoteCwd, ".orchestrator-runtime", "orchestrator-runner");
   const remoteBinary = posix.join(remoteRoot, "bin", "orchestrator-runnerd");
@@ -14394,7 +14393,7 @@ async function prepareRemoteExternalRunner({ input, target, runner, root, identi
     if (result.exitCode === 3 && !result.timedOut) return null;
     if (result.exitCode !== 0 || result.timedOut) throw new Error("dot_provider_checkpoint_unavailable");
     const state = record(JSON.parse(Buffer.from(result.stdout.replace(/\s+/g, ""), "base64").toString("utf8")));
-    if (state.schema !== checkpointSchema || state.runId !== identity.runId
+    if ((state.schema !== checkpointSchema) || state.runId !== identity.runId
       || state.sessionId !== identity.normalizedSessionId || state.turnId !== identity.turnId) throw new Error("dot_runner_checkpoint_authority_mismatch");
     // Retain inspectable recovery evidence on the controller without changing
     // which execution target is authoritative for replay.

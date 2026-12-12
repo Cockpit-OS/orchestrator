@@ -4622,7 +4622,7 @@ fn opencode_question_set(params: &Value) -> Result<QuestionSetMapping, LocalRunn
             "OpenCode runtime request contains an unknown field",
         ));
     }
-    if request.get("schema").and_then(Value::as_str) != Some("paperclip.runtime_request.v2")
+    if !matches!(request.get("schema").and_then(Value::as_str), Some("orchestrator.runtime_request.v2"))
         || request.get("requestKind").and_then(Value::as_str) != Some("runtime")
         || request.get("status").and_then(Value::as_str) != Some("pending")
     {
@@ -5246,12 +5246,12 @@ done
         let (facade, _) = codex_dynamic_tools([terminal.clone()], false).unwrap();
         assert_eq!(facade[0]["name"], "orchestrator_finish");
         let external = AuthorizedTool {
-            operation_id: "orchestrator_finish".to_owned(),
+            operation_id: "custom_finish".to_owned(),
             ..terminal.clone()
         };
         let (both, ids) = codex_dynamic_tools([terminal, external], true).unwrap();
         assert_eq!(both[0]["name"], "orchestrator_finish");
-        assert_eq!(both[1]["name"], "orchestrator_finish");
+        assert_eq!(both[1]["name"], "custom_finish");
         assert_eq!(ids.len(), 2);
     }
 
@@ -6436,7 +6436,7 @@ done
     fn preserves_canonical_opencode_questions_and_wraps_the_validated_resolution() {
         let params = json!({
             "request": {
-                "schema": "paperclip.runtime_request.v2",
+                "schema": "orchestrator.runtime_request.v2",
                 "requestKind": "runtime",
                 "requestId": "opencode-question-1",
                 "type": "input",
@@ -6501,7 +6501,7 @@ done
     fn rejects_non_input_and_malformed_opencode_runtime_requests() {
         let permission = json!({
             "request": {
-                "schema": "paperclip.runtime_request.v2",
+                "schema": "orchestrator.runtime_request.v2",
                 "requestKind": "runtime",
                 "requestId": "permission-1",
                 "type": "permission",
@@ -6517,7 +6517,7 @@ done
 
         let duplicate_options = json!({
             "request": {
-                "schema": "paperclip.runtime_request.v2",
+                "schema": "orchestrator.runtime_request.v2",
                 "requestKind": "runtime",
                 "requestId": "question-1",
                 "type": "input",

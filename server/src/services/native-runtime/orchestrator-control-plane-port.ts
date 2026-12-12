@@ -54,9 +54,9 @@ const IDENTITY_DELTA_RETRY_BYTES = 4 * 1024 * 1024;
 
 function isPrpEvent(value: NativeRunEvent | PrpEvent): value is PrpEvent {
   return "schema" in value && [
-    "paperclip.prp.event.v1",
-    "paperclip.prp.event.v2",
-    "paperclip.prp.event.v3",
+    "orchestrator.prp.event.v1",
+    "orchestrator.prp.event.v2",
+    "orchestrator.prp.event.v3",
   ].includes(value.schema);
 }
 
@@ -73,7 +73,7 @@ function record(value: unknown): Record<string, unknown> {
 function assertTerminal(value: unknown): asserts value is PrpTerminalState {
   const terminal = value as Partial<PrpTerminalState> | null;
   if (
-    terminal?.schema !== "paperclip.prp.terminal.v1"
+    (terminal?.schema !== "orchestrator.prp.terminal.v1")
     || !["completed", "failed", "interrupted", "cancelled"].includes(String(terminal.turnTerminalState))
     || !["succeeded", "failed", "cancelled"].includes(String(terminal.runTerminalState))
     || !["done", "blocked", "needs_review", "yielded"].includes(String(terminal.reportedWorkDisposition))

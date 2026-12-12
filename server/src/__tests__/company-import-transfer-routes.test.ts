@@ -746,7 +746,7 @@ describeEmbeddedPostgres("company import transfer routes", () => {
     mockCompanyService.getById.mockResolvedValue({
       id: companyId,
       name: "Orchestrator",
-      issuePrefix: "PAPA",
+      issuePrefix: "ORCH",
     });
     const redeclared = await request(app).post("/api/companies/import/transfers").send(body);
     expect(redeclared.status).toBe(200);
@@ -754,7 +754,7 @@ describeEmbeddedPostgres("company import transfer routes", () => {
     expect(redeclared.body.alreadyCompleted).toBe(true);
     expect(redeclared.body.missingParts).toEqual([]);
     expect(mockCompanyService.getById).toHaveBeenCalledWith(companyId);
-    expect(redeclared.body.company).toEqual({ id: companyId, name: "Orchestrator", issuePrefix: "PAPA" });
+    expect(redeclared.body.company).toEqual({ id: companyId, name: "Orchestrator", issuePrefix: "ORCH" });
 
     // A company deleted since the apply (or an attach that never happened)
     // degrades to company: null, never a 500.

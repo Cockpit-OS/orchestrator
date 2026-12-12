@@ -643,7 +643,7 @@ async function applyPendingMigrationsManually(
       // A partial concurrent index build can wait for that snapshot, forming a
       // deadlock with this lock. Each failed try ends its snapshot before sleep.
       while (!(await sql<{ locked: boolean }[]>`
-        SELECT pg_try_advisory_lock(hashtextextended('paperclip:migrations', 0)) AS locked`)[0]?.locked) {
+        SELECT pg_try_advisory_lock(hashtextextended('orchestrator:migrations', 0)) AS locked`)[0]?.locked) {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
       const { migrationTableSchema, columnNames } = await ensureMigrationJournalTable(sql);
@@ -705,7 +705,7 @@ async function applyPendingMigrationsManually(
       }
     } finally {
       try {
-        await sql`SELECT pg_advisory_unlock(hashtextextended('paperclip:migrations', 0))`;
+        await sql`SELECT pg_advisory_unlock(hashtextextended('orchestrator:migrations', 0))`;
       } catch {
         // Preserve the migration error if the session died; PostgreSQL releases
         // its lock on disconnect, and pool.end() closes any remaining connection.

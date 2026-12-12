@@ -41,7 +41,7 @@ function provider() {
       configurationId: "configuration", requirementsDigest: `sha256:${"a".repeat(64)}`, provider: { kind: "codex" },
     } };
     if (operation.kind === "read_state") return { kind: "state", taskId: "task", state: {
-      schema: "paperclip.runner.durable.state.v1", ...operation.identity, lifecycle: "suspended",
+      schema: "orchestrator.runner.durable.state.v1", ...operation.identity, lifecycle: "suspended",
     } };
     if (operation.kind === "stop") stopped = true;
     if (operation.kind === "status") return { kind: "status", taskId: "task", phase: stopped ? "cancelled" : "running", executionStopped: stopped, sessionStateAvailable: stopped };
@@ -822,7 +822,7 @@ it.each((["codex", "claude"] as const).flatMap(harness => ["prepared", "unprepar
     const source = launchRequirements(harness), target = { ...source, identity: { ...source.identity, runId: "successor", turnId: "next-turn", itemId: "next-item" } };
     let nativeIdentity = source.identity;
     task.mockImplementation(async operation => operation.kind === "read_state"
-      ? { kind: "state", taskId: "task", state: { schema: "paperclip.runner.durable.state.v1", lifecycle: "ready", ...nativeIdentity } }
+      ? { kind: "state", taskId: "task", state: { schema: "orchestrator.runner.durable.state.v1", lifecycle: "ready", ...nativeIdentity } }
       : perform(operation));
     const connect = vi.fn(() => ({ ready: Promise.resolve(), close: async () => {} }));
     ingress.connect.mockImplementation(connect);

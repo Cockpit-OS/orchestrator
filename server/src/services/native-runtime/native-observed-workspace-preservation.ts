@@ -8,7 +8,7 @@ import { recordRequiredWorkspaceRestoreFailure } from "../legacy-execution-recov
 import { notifyNativeEnvironmentSettlement } from "../native-environment-settlement-notifications.js";
 import { hasRemoteTerminationReceipt } from "../remote-execution-termination.js";
 import { hasConfirmedSandboxStopAndRetain, hasStopOnlyCleanup } from "../sandbox-stop-and-retain.js";
-import { hasRequiredWorkspaceRecovery } from "../workspace-restore-recovery-state.js";
+import { hasRequiredWorkspaceRecovery, LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../workspace-restore-recovery-state.js";
 import { nativeSha256 } from "./canonical.js";
 import { NATIVE_ADOPTED_RUNNER_AUTHENTICATION_TIMEOUT, NATIVE_OWNERSHIP_UNVERIFIED_ERROR_CODE } from "./native-runner-ownership.js";
 
@@ -146,9 +146,9 @@ function fenceMatches(fence: Fence, source: NonNullable<Awaited<ReturnType<typeo
   const recorded = run.resultJson?.workspaceRestoreRecovery as { schema?: unknown; leaseIds?: unknown } | undefined;
   const action = evidence?.workspaceRestoreRecovery as { schema?: unknown; leaseIds?: unknown } | undefined;
   const retained = lease.metadata?.workspaceRestoreRecovery as { schema?: unknown; runId?: unknown } | undefined;
-  const exact = (value: typeof recorded) => value?.schema === "paperclip.workspace-restore-recovery.v1"
+  const exact = (value: typeof recorded) => value?.schema === LEGACY_WORKSPACE_RECOVERY_SCHEMA
     && Array.isArray(value.leaseIds) && value.leaseIds.length === 1 && value.leaseIds[0] === lease.id;
-  return lease.leasePolicy === "retain_on_failure" && exact(recorded) && exact(action) && retained?.schema === "paperclip.workspace-restore-recovery.v1" && retained.runId === run.id
+  return lease.leasePolicy === "retain_on_failure" && exact(recorded) && exact(action) && retained?.schema === LEGACY_WORKSPACE_RECOVERY_SCHEMA && retained.runId === run.id
     && fence.runId === run.id && fence.sourceSha256 === sourceSha256(run) && fence.coordinatorSha256 === coordinatorSha256(coordinator)
     && fence.leaseOwner === coordinator.leaseOwner && fence.leaseExpiresAt === coordinator.leaseExpiresAt?.toISOString()
     && fence.controllerGeneration === coordinator.controllerGeneration && fence.providerAttempt === coordinator.attempt

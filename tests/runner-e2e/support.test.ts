@@ -672,7 +672,7 @@ describe("runner E2E run observations", () => {
       eventType: "run.result.accepted",
       payload: {
         prpEvent: {
-          schema: "paperclip.prp.event.v1",
+          schema: "orchestrator.prp.event.v1",
           eventType: "run.result.accepted",
           sourceKind: "control_plane",
           payload: {

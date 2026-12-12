@@ -399,7 +399,7 @@ class LiveConsoleScriptedSession implements HarnessSession {
   ): void {
     this.#sequence += 1;
     this.#queue.push({
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: `${this.#input.runId}:${this.#sequence}`,
       sourceSeq: this.#sequence,
       sourceInstanceId: `${DRIVER_KIND}:${this.#input.normalizedSessionId}`,

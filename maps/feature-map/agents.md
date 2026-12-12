@@ -206,7 +206,7 @@ Use the [portability recipe](./companies.md) for package preparation and boundar
 
 For Claude Code on qualified macOS or GNU/Linux x64/ARM64, submit without a
 runner override and inspect
-saved configuration: `paperclip_runner`, `provider: acpx`, `acpxAgent: claude`,
+saved configuration: `orchestrator_runner`, `provider: acpx`, `acpxAgent: claude`,
 and ordinary model `claude-opus-5-5`. Keep explicit model/account choices and saved runners on edits.
 Verify useful output and a follow-up after a controller restart; setup success
 alone does not establish session continuity. Unsupported architectures/libc and unknown environment qualification retain
@@ -317,7 +317,7 @@ Sources: [Managed-agent CLI](../../cli/src/commands/managed-agent.ts), [profile 
 
 ## Gotchas
 
-- Managed-agent probing is read-only at the provider and does not persist a Orchestrator profile. The explicit retention acknowledgement remains required even for probe.
+- Managed-agent probing is read-only at the provider and does not persist an Orchestrator profile. The explicit retention acknowledgement remains required even for probe.
 
 - Agent keys, human CLI tokens, and personal assistant OAuth grants are different credentials. Never include a key’s plaintext token in screenshots, logs, or verification artifacts.
 

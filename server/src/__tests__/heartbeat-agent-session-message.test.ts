@@ -24,7 +24,7 @@ describe("agent session wake messages", () => {
       },
       issueSummary: {
         id: "issue-1",
-        identifier: "PAP-15271",
+        identifier: "ORC-15271",
         title: "Preserve the task brief",
         description,
         status: "in_progress",

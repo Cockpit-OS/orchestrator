@@ -1074,7 +1074,7 @@ describe("chat prompt policy", () => {
   it("gives chat replies a usable route for both task and approval sources", () => {
     expect(AGENT_CHAT_DIRECTIVE).toContain("/<prefix>/issues/<identifier>");
     expect(AGENT_CHAT_DIRECTIVE).toContain("For approval links, use /<prefix>/approvals/<approvalId>");
-    expect(AGENT_CHAT_DIRECTIVE).toContain("Never invent a hostname for a Orchestrator link.");
+    expect(AGENT_CHAT_DIRECTIVE).toContain("Never invent a hostname for an Orchestrator link.");
     expect(AGENT_CHAT_DIRECTIVE).toContain("Write every company link as a Markdown link");
     expect(AGENT_CHAT_DIRECTIVE).toContain("a bare path or a path in inline code is not clickable");
     expect(AGENT_CHAT_DIRECTIVE).toContain("Start each link target with exactly one slash");

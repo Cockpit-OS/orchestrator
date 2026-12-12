@@ -1,4 +1,3 @@
-import { applyOrchestratorEnvironment } from "@cockpit-orchestrator/shared/orchestrator-environment";
 import { validateManagedCloudBootstrapPrerequisites, validateManagedCloudPrerequisites } from "./managed-cloud-prerequisites.js";
 import { readConfigFile, resolveDeploymentMode } from "./config-file.js";
 import { isCloudManagedInstance } from "./services/cloud-instance.js";
@@ -35,7 +34,6 @@ import {
 } from "./home-paths.js";
 import { loadStorageConfig, type StorageConfig } from "./storage/config.js";
 
-applyOrchestratorEnvironment();
 
 if (!isCloudManagedInstance()) {
   const ORCHESTRATOR_ENV_FILE_PATH = resolveOrchestratorEnvPath();
@@ -58,7 +56,6 @@ if (!isCloudManagedInstance()) {
   if (basename(dirname(ORCHESTRATOR_ENV_FILE_PATH)) === ".orchestrator") {
     applyEmptyWorktreeSigningSecrets(dirname(dirname(ORCHESTRATOR_ENV_FILE_PATH)));
   }
-  applyOrchestratorEnvironment();
   maybeRepairLegacyWorktreeConfigAndEnvFiles();
 }
 

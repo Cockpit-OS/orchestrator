@@ -58,7 +58,7 @@ export function compactChatContinuityFixture() {
     point.reply.nativeFinal = true;
     point.events = [{ seq: 1, runId: point.reply.runId, companyId: fixture.scope.companyId, agentId: fixture.scope.agentId,
       eventType: "item.completed", protocolSchemaVersion: 1, sourceEventId: "event", sourceInstanceId: "instance", sourceSeq: 1,
-      payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, runId: point.reply.runId, sourceKind: "runner",
+      payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, runId: point.reply.runId, sourceKind: "runner",
         eventType: "item.completed", sourceEventId: "event", sourceInstanceId: "instance", sourceSeq: 1,
         payload: { kind: "agentMessage", channel: "final", text: point.reply.body } } } }];
   }

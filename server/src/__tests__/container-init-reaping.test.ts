@@ -120,7 +120,7 @@ describe("deployment manifest parity", () => {
     // ECS-managed init in front of tini. Asserted rather than merely reviewed so
     // the parity decision survives the next edit to the task definition.
     const server = ecsTaskDefinition.containerDefinitions.find((c) => c.name === "orchestrator-server");
-    expect(server, "the task definition must define a orchestrator-server container").toBeDefined();
+    expect(server, "the task definition must define an orchestrator-server container").toBeDefined();
     expect(server?.linuxParameters?.initProcessEnabled).toBeUndefined();
   });
 });

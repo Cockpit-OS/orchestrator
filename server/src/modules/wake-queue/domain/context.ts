@@ -7,7 +7,7 @@
 import { extractWakeCommentIds, WAKE_COMMENT_IDS_KEY, wakeChatConversationsConflict } from "../../run-dispatch/index.js";
 import { parseObject, readNonEmptyString } from "./values.js";
 
-const ORCHESTRATOR_WAKE_PAYLOAD_KEY = "paperclipWake";
+const ORCHESTRATOR_WAKE_PAYLOAD_KEY = "orchestratorWake";
 const ORCHESTRATOR_WAKE_COMMENT_KEY = "orchestratorWakeComment";
 const ORCHESTRATOR_TASK_MARKDOWN_KEY = "orchestratorTaskMarkdown";
 const ORCHESTRATOR_TASK_MARKDOWN_COMPACT_KEY = "orchestratorTaskMarkdownCompact";

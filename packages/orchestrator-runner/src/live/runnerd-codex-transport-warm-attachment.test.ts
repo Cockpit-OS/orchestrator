@@ -1391,7 +1391,7 @@ it.each([false, true, "restart-before-bootstrap", "unknown-semantic", "accountin
       eventType: pendingTail === "unknown-semantic" ? "semantic_tool.input" : "usage.reported",
       priority: "p0",
       payload: pendingTail === "unknown-semantic" ? { semantic_tool: {
-        schema: "paperclip.prp.semantic_tool.v1", schemaVersion: 1, phase: "input",
+        schema: "orchestrator.prp.semantic_tool.v1", schemaVersion: 1, phase: "input",
         callId: "unknown-source-call", operationId: "get_task_context", input: {}, idempotencyKey: null,
         correlation: { runId: baseIdentity.runId, normalizedSessionId: baseIdentity.normalizedSessionId,
           turnId: baseIdentity.turnId, itemId: baseIdentity.itemId },

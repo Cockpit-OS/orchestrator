@@ -70,7 +70,7 @@ fn is_reserved_terminal_operation_id(operation_id: &str) -> bool {
 use crate::stable_identity::{is_stable_id, DURABLE_STABLE_ID_CHARS};
 
 pub const ACPX_PROVIDER_STATE_FILE: &str = "acpx-provider-state.json";
-const ACPX_PROVIDER_STATE_SCHEMA: &str = "paperclip.runner.acpx-provider-state.v3";
+const ACPX_PROVIDER_STATE_SCHEMA: &str = "orchestrator.runner.acpx-provider-state.v3";
 const MAX_PROVIDER_STATE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_PENDING_EVENTS: usize = 8_320;
 // Matches the bounded number of pending ACPX tool calls.
@@ -258,7 +258,7 @@ fn registered_asset_suffix(context: &Value) -> Option<String> {
         blocks.push(if copy.get("kind").and_then(Value::as_str) == Some("agent_files") {
             format!("Your persistent agent directory (AGENT_HOME) is {path}. This is the current turn's copy; its absolute path may change between turns. In shell commands, use the current $AGENT_HOME environment variable instead of an absolute agent-directory path from an earlier turn. Your instruction entry is {entry}, relative to that directory. All supported files and subfolders there are restored across tasks and sessions, and collected after this provider stops. Write task deliverables in the task working directory. Only changed or deleted files synchronize; the last sync wins for the same file. Temporary copies are cleaned up without retaining file history. Check the save receipt before claiming persistence.")
         } else {
-            format!("Your editable agent instruction file is {path}/{entry}. Edit this registered private copy normally. After this run stops, Cockpit Orchestrator saves changed content as a persistent revision if your responsible user still has permission and the baseline has not changed. Check the run's instruction-save receipt before claiming persistence. Conflicts are preserved for explicit resolution. Repository instruction files, skills, and this run's loaded prompt are separate and are not collected.")
+            format!("Your editable agent instruction file is {path}/{entry}. Edit this registered private copy normally. After this run stops, Orchestrator saves changed content as a persistent revision if your responsible user still has permission and the baseline has not changed. Check the run's instruction-save receipt before claiming persistence. Conflicts are preserved for explicit resolution. Repository instruction files, skills, and this run's loaded prompt are separate and are not collected.")
         });
     }
     blocks.push(format!("Read-only instruction sibling root: {root}"));
@@ -708,7 +708,7 @@ impl AcpxDurableState {
         }
         validate_pending_runtime_requests(&self.pending_runtime_requests)?;
         let mut ids = HashSet::new();
-        if self.schema != ACPX_PROVIDER_STATE_SCHEMA
+        if (self.schema != ACPX_PROVIDER_STATE_SCHEMA)
             || self.launch_profile_digest.len() != 71
             || !self.launch_profile_digest.starts_with("sha256:")
             || !matches!(
@@ -894,7 +894,7 @@ fn validate_pending_runtime_requests(
         let input = request.get("type").and_then(Value::as_str) == Some("input");
         if !is_stable_id(id, 160)
             || request.get("requestId").and_then(Value::as_str) != Some(id)
-            || request.get("schema").and_then(Value::as_str) != Some("paperclip.runtime_request.v2")
+            || !matches!(request.get("schema").and_then(Value::as_str), Some("orchestrator.runtime_request.v2"))
             || request.get("status").and_then(Value::as_str) != Some("pending")
             || request.get("requestKind").and_then(Value::as_str)
                 != Some(if input {
@@ -1260,7 +1260,7 @@ impl AcpxCommandExecutor {
                 event_type: "run.terminal".to_owned(),
                 priority: EventPriority::P0,
                 payload: json!({
-                    "schema": "paperclip.prp.terminal.v1",
+                    "schema": "orchestrator.prp.terminal.v1",
                     "status": "failed",
                     "turnTerminalState": "failed",
                     "runTerminalState": "failed",
@@ -1553,7 +1553,7 @@ impl AcpxCommandExecutor {
             DurableRunnerError::invalid(format!("run.attach ACPX provider is invalid: {error}"))
         })?;
         let mut attachment_context = self.context.clone();
-        if let Some(boundary) = payload.get("paperclipNextAuthority") {
+        if let Some(boundary) = payload.get("orchestratorNextAuthority") {
             // The durable runner validates this authority's immutable bindings
             // and PRP v2 handoff capability before dispatching run.attach. Its
             // activation follows our command result, so self.context must keep
@@ -1581,7 +1581,7 @@ impl AcpxCommandExecutor {
         let cold_candidate_attachment = self
             .candidate_admission()
             .is_some_and(|grant| grant.agent == "kimi")
-            && payload.get("paperclipNextAuthority").is_none()
+            && payload.get("orchestratorNextAuthority").is_none()
             && self
                 .state
                 .as_ref()
@@ -1607,7 +1607,7 @@ impl AcpxCommandExecutor {
                 let proposed: crate::acpx_candidate_admission::AcpxCandidateAdmission =
                     serde_json::from_value(
                         payload
-                            .pointer("/paperclipNextAuthority/candidateAdmission")
+                            .pointer("/orchestratorNextAuthority/candidateAdmission")
                             .cloned()
                             .ok_or_else(|| {
                                 DurableRunnerError::invalid(
@@ -2692,7 +2692,7 @@ impl AcpxCommandExecutor {
                                 "code":"acpx_provider_transport_failed","message":message,
                                 "error":{"code":"acpx_provider_transport_failed","message":message,"recoverable":false}}) })?;
                         state.push(NormalizedProviderEvent { event_type: "run.terminal".to_owned(), priority: EventPriority::P0,
-                            payload: json!({"schema":"paperclip.prp.terminal.v1","status":"failed","turnTerminalState":"failed","runTerminalState":"failed","reportedWorkDisposition":"needs_review","provider":"acpx"}) })?;
+                            payload: json!({"schema":"orchestrator.prp.terminal.v1","status":"failed","turnTerminalState":"failed","runTerminalState":"failed","reportedWorkDisposition":"needs_review","provider":"acpx"}) })?;
                     }
                     self.context.provider_turn_id = None;
                     // A failed transport cannot attest escaped provider cleanup.
@@ -2817,7 +2817,7 @@ impl AcpxCommandExecutor {
                         event_type: "run.terminal".to_owned(),
                         priority: EventPriority::P0,
                         payload: json!({
-                            "schema": "paperclip.prp.terminal.v1",
+                            "schema": "orchestrator.prp.terminal.v1",
                             "status": status,
                             "turnTerminalState": turn_terminal_state,
                             "runTerminalState": status,
@@ -2933,7 +2933,7 @@ impl CommandExecutor for AcpxCommandExecutor {
             .candidate_admission()
             .is_some_and(|admission| admission.agent == "antigravity")
             && command.command_type == "run.attach"
-            && command.payload.get("paperclipNextAuthority").is_some()
+            && (command.payload.get("orchestratorNextAuthority").is_some())
         {
             return Err(DurableRunnerError::invalid(
                 "ACPX candidate cannot rotate a live runner authority",
@@ -3342,7 +3342,7 @@ mod tests {
     }
 
     fn pending_input_request(id: &str) -> Value {
-        json!({"schema":"paperclip.runtime_request.v2","requestId":id,"requestKind":"runtime","type":"input","status":"pending",
+        json!({"schema":"orchestrator.runtime_request.v2","requestId":id,"requestKind":"runtime","type":"input","status":"pending",
             "turnId":"turn-1","itemId":"item-1","prompt":"Choose","input":{"schema":"orchestrator.question_set.v1","questions":[{"id":"q","prompt":"Choose","answerMode":"text","required":true}]},
             "origin":{"adapter":"acpx-runtime-sidecar","provider":"cursor","method":"cursor/ask_question"}})
     }
@@ -3678,7 +3678,7 @@ mod tests {
             }
             for command_type in ["request.resolve", "runner.drain", "runner.suspend"] {
                 let blocked = original.execute(&Command {
-                    schema: "paperclip.prp.command.v1".into(),
+                    schema: "orchestrator.prp.command.v1".into(),
                     command_id: "blocked-command".into(),
                     controller_seq: 1,
                     command_type: command_type.into(),
@@ -4476,7 +4476,7 @@ mod tests {
         assert!(!marker.exists());
         let non_attach_error = attached
             .execute(&Command {
-                schema: "paperclip.prp.command.v1".to_owned(),
+                schema: "orchestrator.prp.command.v1".to_owned(),
                 command_id: "command-before-attach".to_owned(),
                 controller_seq: 1,
                 command_type: "session.snapshot".to_owned(),
@@ -4571,7 +4571,7 @@ mod tests {
             .is_err());
         let warm_payload = json!({
             "provider": descriptor_value,
-            "paperclipNextAuthority": {
+            "orchestratorNextAuthority": {
                 "identity": {
                     "runnerInstanceId": original_config.runner_instance_id,
                     "environmentLeaseId": original_config.environment_lease_id,
@@ -4584,10 +4584,10 @@ mod tests {
             },
         });
         let mut wrong_run = warm_payload.clone();
-        wrong_run["paperclipNextAuthority"]["identity"]["runId"] = json!("run-3");
+        wrong_run["orchestratorNextAuthority"]["identity"]["runId"] = json!("run-3");
         assert!(original.attach_run(&wrong_run).is_err());
         let mut wrong_session = warm_payload.clone();
-        wrong_session["paperclipNextAuthority"]["identity"]["normalizedSessionId"] =
+        wrong_session["orchestratorNextAuthority"]["identity"]["normalizedSessionId"] =
             json!("other-session");
         assert!(original.attach_run(&wrong_session).is_err());
         let mut changed_profile = warm_payload.clone();
@@ -4797,7 +4797,7 @@ mod tests {
         assert!(!marker.exists());
         let non_attach_error = attached
             .execute(&Command {
-                schema: "paperclip.prp.command.v1".to_owned(),
+                schema: "orchestrator.prp.command.v1".to_owned(),
                 command_id: "command-before-attach".to_owned(),
                 controller_seq: 1,
                 command_type: "session.snapshot".to_owned(),
@@ -4918,7 +4918,7 @@ mod tests {
             .is_err());
         let warm_payload = json!({
             "provider": descriptor_value,
-            "paperclipNextAuthority": {
+            "orchestratorNextAuthority": {
                 "identity": {
                     "runnerInstanceId": original_config.runner_instance_id,
                     "environmentLeaseId": original_config.environment_lease_id,
@@ -4931,10 +4931,10 @@ mod tests {
             },
         });
         let mut wrong_run = warm_payload.clone();
-        wrong_run["paperclipNextAuthority"]["identity"]["runId"] = json!("run-3");
+        wrong_run["orchestratorNextAuthority"]["identity"]["runId"] = json!("run-3");
         assert!(original.attach_run(&wrong_run).is_err());
         let mut wrong_session = warm_payload.clone();
-        wrong_session["paperclipNextAuthority"]["identity"]["normalizedSessionId"] =
+        wrong_session["orchestratorNextAuthority"]["identity"]["normalizedSessionId"] =
             json!("other-session");
         assert!(original.attach_run(&wrong_session).is_err());
         let mut changed_profile = warm_payload.clone();
@@ -5119,7 +5119,7 @@ mod tests {
         assert!(!marker.exists());
         let non_attach_error = attached
             .execute(&Command {
-                schema: "paperclip.prp.command.v1".to_owned(),
+                schema: "orchestrator.prp.command.v1".to_owned(),
                 command_id: "command-before-attach".to_owned(),
                 controller_seq: 1,
                 command_type: "session.snapshot".to_owned(),
@@ -5194,7 +5194,7 @@ mod tests {
             .is_err());
         let warm_payload = json!({
             "provider": descriptor_value,
-            "paperclipNextAuthority": {
+            "orchestratorNextAuthority": {
                 "identity": {
                     "runnerInstanceId": original_config.runner_instance_id,
                     "environmentLeaseId": original_config.environment_lease_id,
@@ -5207,10 +5207,10 @@ mod tests {
             },
         });
         let mut wrong_run = warm_payload.clone();
-        wrong_run["paperclipNextAuthority"]["identity"]["runId"] = json!("run-3");
+        wrong_run["orchestratorNextAuthority"]["identity"]["runId"] = json!("run-3");
         assert!(original.attach_run(&wrong_run).is_err());
         let mut wrong_session = warm_payload.clone();
-        wrong_session["paperclipNextAuthority"]["identity"]["normalizedSessionId"] =
+        wrong_session["orchestratorNextAuthority"]["identity"]["normalizedSessionId"] =
             json!("other-session");
         assert!(original.attach_run(&wrong_session).is_err());
         let mut changed_profile = warm_payload.clone();
@@ -5322,7 +5322,7 @@ mod tests {
         let mut drifted = AcpxCommandExecutor::with_runner_config(&directory, &drifted_config);
         let drift_error = drifted
             .execute(&Command {
-                schema: "paperclip.prp.command.v1".to_owned(),
+                schema: "orchestrator.prp.command.v1".to_owned(),
                 command_id: "command-drift".to_owned(),
                 controller_seq: 1,
                 command_type: "session.snapshot".to_owned(),
@@ -5337,7 +5337,7 @@ mod tests {
             .contains("launch profile digest does not match runner startup"));
         let retry_error = drifted
             .execute(&Command {
-                schema: "paperclip.prp.command.v1".to_owned(),
+                schema: "orchestrator.prp.command.v1".to_owned(),
                 command_id: "command-drift-retry".to_owned(),
                 controller_seq: 2,
                 command_type: "session.snapshot".to_owned(),
@@ -5355,7 +5355,7 @@ mod tests {
         let mut recovered = AcpxCommandExecutor::with_runner_config(&directory, &config);
         let snapshot = recovered
             .execute(&Command {
-                schema: "paperclip.prp.command.v1".to_owned(),
+                schema: "orchestrator.prp.command.v1".to_owned(),
                 command_id: "command-1".to_owned(),
                 controller_seq: 1,
                 command_type: "session.snapshot".to_owned(),
@@ -5382,7 +5382,7 @@ mod tests {
         );
         assert_eq!(events[1].payload["error"]["recoverable"], false);
         assert_eq!(events[2].event_type, "run.terminal");
-        assert_eq!(events[2].payload["schema"], "paperclip.prp.terminal.v1");
+        assert_eq!(events[2].payload["schema"], "orchestrator.prp.terminal.v1");
         assert_eq!(events[2].payload["turnTerminalState"], "failed");
         assert_eq!(events[2].payload["reportedWorkDisposition"], "needs_review");
         assert_eq!(recovered.poll_events().unwrap(), events);
@@ -5716,7 +5716,7 @@ mod tests {
         let before = fs::read(executor.state_path()).unwrap();
         let mut provider = value;
         provider["runId"] = json!("run-2");
-        let payload = json!({"provider":provider,"paperclipNextAuthority":{
+        let payload = json!({"provider":provider,"orchestratorNextAuthority":{
             "identity":{"runId":"run-2","normalizedSessionId":"session-1"}
         }});
         let mut injected_profile = executor.launch_profile.as_ref().unwrap().clone();
@@ -5738,7 +5738,7 @@ mod tests {
             ("runId", json!("run-1")),
         ] {
             let mut invalid = payload.clone();
-            invalid["paperclipNextAuthority"]["identity"][field] = changed;
+            invalid["orchestratorNextAuthority"]["identity"][field] = changed;
             assert!(executor.attach_run(&invalid).is_err(), "{field}");
             assert_eq!(fs::read(executor.state_path()).unwrap(), before);
         }
@@ -5893,7 +5893,7 @@ mod tests {
 
     fn cold_attach_command(payload: Value) -> Command {
         Command {
-            schema: "paperclip.prp.command.v1".into(),
+            schema: "orchestrator.prp.command.v1".into(),
             command_id: "cold-attach".into(),
             controller_seq: 1,
             command_type: "run.attach".into(),

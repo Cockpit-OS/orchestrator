@@ -291,7 +291,7 @@ export function readCopilotDeniedEdit(input: { events: readonly unknown[]; reque
   const get = (row: Record<string, any>) => {
     const f = settlementRecord(settlementRecord(row.payload).prpEvent);
     if (row.runId !== request.runId || row.companyId !== companyId || !Number.isSafeInteger(row.seq) || row.seq <= 0
-      || f.schema !== "paperclip.prp.event.v1" || f.sourceKind !== "runner" || f.eventType !== row.eventType || f.runId !== request.runId || f.turnId !== request.turnId
+      || f.schema !== "orchestrator.prp.event.v1" || f.sourceKind !== "runner" || f.eventType !== row.eventType || f.runId !== request.runId || f.turnId !== request.turnId
       || !settlementId(f.normalizedSessionId) || !settlementId(f.sourceInstanceId) || !Number.isSafeInteger(f.sourceSeq) || f.sourceSeq <= 0
       || f.sourceEventId !== `${f.sourceInstanceId}:${request.runId}:${f.sourceSeq}` || !settlementTime(settlementDate(row.createdAt)) || !settlementTime(settlementDate(f.emittedAt))) throw invalid();
     return f;
@@ -442,7 +442,7 @@ export function copilotDenialSampleCursor(events: readonly unknown[], request: C
     || ![origin.normalizedSessionId, origin.sourceInstanceId].every(settlementId)) throw invalid();
   const seen = new Set<number>();
   for (const { row, f } of frames) {
-    if (row.runId !== request.runId || f.runId !== request.runId || f.schema !== "paperclip.prp.event.v1" || f.sourceKind !== "runner"
+    if (row.runId !== request.runId || f.runId !== request.runId || f.schema !== "orchestrator.prp.event.v1" || f.sourceKind !== "runner"
       || row.eventType !== f.eventType || f.normalizedSessionId !== origin.normalizedSessionId || f.sourceInstanceId !== origin.sourceInstanceId
       || !Number.isSafeInteger(f.sourceSeq) || f.sourceSeq <= 0 || seen.has(f.sourceSeq)
       || f.sourceEventId !== `${f.sourceInstanceId}:${f.runId}:${f.sourceSeq}`) throw invalid();

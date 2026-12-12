@@ -215,7 +215,7 @@ async function api<T>(baseUrl: string, pathname: string, init?: RequestInit): Pr
 }
 
 function isPortableAgent(agent: { metadata?: Record<string, unknown> | null }) {
-  const marker = agent.metadata?.paperclipBuiltInAgent;
+  const marker = agent.metadata?.orchestratorBuiltInAgent;
   return typeof marker !== "object" || marker === null;
 }
 
@@ -480,7 +480,7 @@ describeEmbeddedPostgres("cockpit-orchestrator company import/export e2e", () =>
     expect(exportResult.ok).toBe(true);
     expect(exportResult.filesWritten).toBeGreaterThan(0);
     expect(readFileSync(path.join(exportDir, "COMPANY.md"), "utf8")).toContain(sourceCompany.name);
-    expect(readFileSync(path.join(exportDir, ".orchestrator.yaml"), "utf8")).toContain('schema: "paperclip/v1"');
+    expect(readFileSync(path.join(exportDir, ".orchestrator.yaml"), "utf8")).toContain('schema: "orchestrator/v1"');
 
     const importedNew = await runCliJson<{
       company: { id: string; name: string; action: string };

@@ -375,7 +375,7 @@ try {
     id: ids.agent,
     companyId: ids.company,
     name: "Owned native worker",
-    adapterType: "paperclip_runner",
+    adapterType: "orchestrator_runner",
   });
   await db.insert(t.environments).values({
     id: ids.environment,

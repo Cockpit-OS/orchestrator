@@ -252,7 +252,7 @@ try {
       return event.eventType === "runtime_request.created" && object(object(event.payload).request).requestId === nativeRequestId;
     }) ?? {}, value => typeof value.id === "number");
   const nativeRequest = object(object(object(object(pendingEvent.payload).prpEvent).payload).request);
-  assert.equal(nativeRequest.schema, "paperclip.runtime_request.v2"); assert.equal(nativeRequest.status, "pending");
+  assert.equal(nativeRequest.schema, "orchestrator.runtime_request.v2"); assert.equal(nativeRequest.status, "pending");
   step("native-question-pending", { runId: runIds[0], interactionId: interaction.id, nativeRequestId });
   const answered = object(await board(`/api/issues/${issueId}/interactions/${interaction.id}/respond`, "POST", {
     answers: [{ questionId: "environment", optionIds: ["test"] }] })); assert.equal(answered.status, "answered");

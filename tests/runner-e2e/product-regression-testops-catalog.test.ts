@@ -46,7 +46,7 @@ it("runs every standing Product regression case through its existing full-stack 
       initial: null, checkpoints: [], projectCount: 0, runCount: 0, restarted: false, pendingInteractions: 0,
       activeOperations: 0, activeRecovery: false, artifact: null, remoteLeaseRunIds: [] });
     if (row.suite === "configured-repository") checks = gradeRepositoryProof({
-      conversion: false, expectedLegacyAdapter: "codex_local", originalAdapter: "paperclip_runner", finalAdapter: "paperclip_runner",
+      conversion: false, expectedLegacyAdapter: "codex_local", originalAdapter: "orchestrator_runner", finalAdapter: "orchestrator_runner",
       configurationBefore: "", configurationAfter: "", instructionsBefore: "", instructionsAfter: "", permissionsPreserved: false,
       expectedModel: execution.profile.model!, actualModel: null, actualProvider: null, expectedProvider: "codex", environmentRetained: false,
       issueDone: false, runCount: 0, committedRuns: 0, sourceBytes: "", currentSourceBytes: null, expectedCommit: "",

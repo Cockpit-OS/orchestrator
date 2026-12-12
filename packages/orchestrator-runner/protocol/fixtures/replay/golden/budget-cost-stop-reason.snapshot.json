@@ -1,8 +1,8 @@
 {
-  "schema": "paperclip.prp.session-snapshot.v1",
+  "schema": "orchestrator.prp.session-snapshot.v1",
   "fixtureName": "Budget cost stop reason",
   "identity": {
-    "schema": "paperclip.prp.identity.v1",
+    "schema": "orchestrator.prp.identity.v1",
     "companyId": "company_budget_stop",
     "issueId": "issue_budget_stop",
     "runId": "run_budget_stop",
@@ -12,7 +12,7 @@
     "driverSessionId": "driver_budget_stop"
   },
   "capabilities": {
-    "schema": "paperclip.prp.capabilities.v1",
+    "schema": "orchestrator.prp.capabilities.v1",
     "sessionReusePolicy": "new_per_run",
     "driver": {
       "kind": "provider-neutral",
@@ -71,14 +71,14 @@
     "artifacts": []
   },
   "terminal": {
-    "schema": "paperclip.prp.terminal.v1",
+    "schema": "orchestrator.prp.terminal.v1",
     "turnTerminalState": "cancelled",
     "runTerminalState": "cancelled",
     "reportedWorkDisposition": "blocked",
     "workAssessmentId": "assessment_budget_stop",
     "statusDecisionId": "decision_budget_stop",
     "stopReason": {
-      "schema": "paperclip.prp.stop_reason.v1",
+      "schema": "orchestrator.prp.stop_reason.v1",
       "schemaVersion": 1,
       "receiptId": "stop_receipt_budget",
       "kind": "budget",

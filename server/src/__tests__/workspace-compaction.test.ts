@@ -37,8 +37,8 @@ async function createRepoWithWorktree(gitignore: string[]) {
   await write(path.join(repoRoot, ".gitignore"), `${gitignore.join("\n")}\n`);
   await git(repoRoot, ["add", ".gitignore"]);
   await git(repoRoot, ["commit", "-m", "Initial commit"]);
-  const worktreePath = path.join(root, "worktrees", "PAP-1-task");
-  await git(repoRoot, ["worktree", "add", "-b", "PAP-1-task", worktreePath, "main"]);
+  const worktreePath = path.join(root, "worktrees", "ORC-1-task");
+  await git(repoRoot, ["worktree", "add", "-b", "ORC-1-task", worktreePath, "main"]);
   return { root, repoRoot, worktreePath };
 }
 

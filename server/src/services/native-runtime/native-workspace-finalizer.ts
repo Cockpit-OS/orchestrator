@@ -195,7 +195,7 @@ export async function attemptNativeWorkspaceFinalization(input: {
           return workspaceSyncFailure("workspace_sync_out_unrecoverable");
         }
         const target = await resolveEnvironmentExecutionTarget({
-          db: input.db, companyId: bound.companyId, adapterType: "paperclip_runner",
+          db: input.db, companyId: bound.companyId, adapterType: "orchestrator_runner",
           environment, leaseId: lease.id, leaseMetadata: lease.metadata, lease,
           environmentRuntime: input.environmentRuntime,
         });
@@ -254,7 +254,7 @@ export async function attemptNativeWorkspaceFinalization(input: {
         const target = await resolveEnvironmentExecutionTarget({
           db: input.db,
           companyId: bound.companyId,
-          adapterType: "paperclip_runner",
+          adapterType: "orchestrator_runner",
           environment,
           leaseId: lease.id,
           leaseMetadata: lease.metadata,

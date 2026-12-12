@@ -51,10 +51,10 @@ exist; HTTP readiness or a replacement task is insufficient evidence of continui
 
 ## Current execution evidence (2026-10-24)
 
-The review stack is [Runner #17097](https://github.com/paperclipai/paperclip/pull/17097)
-→ [Server #17439](https://github.com/paperclipai/paperclip/pull/17439)
-→ [Qualification #17455](https://github.com/paperclipai/paperclip/pull/17455)
-→ [Transcript delivery #17456](https://github.com/paperclipai/paperclip/pull/17456).
+The review stack is Runner #17097
+→ Server #17439
+→ Qualification #17455
+→ Transcript delivery #17456.
 None is deployed. The remaining acceptance gates below are not waived.
 
 The final security review found that cache-independent adoption skipped a

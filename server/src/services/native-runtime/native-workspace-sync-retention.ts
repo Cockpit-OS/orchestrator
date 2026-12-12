@@ -1,3 +1,4 @@
+import { LEGACY_WORKSPACE_RECOVERY_SCHEMA } from "../workspace-restore-recovery-state.js";
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -28,7 +29,6 @@ const DEADLINE_BATCH = 200;
 const SETTLED_RUN_STATUSES = ["succeeded", "failed", "cancelled", "timed_out", "interrupted"];
 const RETAINED_RECOVERY_STATES = ["scheduled", "running", "awaiting_evidence"];
 const RETAINED_WORKSPACE_RECOVERY_STATUSES = ["queued", "recovering"];
-const RESTORE_RECOVERY_SCHEMA = "paperclip.workspace-restore-recovery.v1";
 
 export type NativeWorkspaceSyncRetentionOptions = {
   retentionDays?: number;
@@ -197,13 +197,13 @@ async function retentionBlocker(
         select 1 from issue_recovery_actions
         where company_id = ${run.company_id} and evidence->>'runId' = ${runId}
           and not (evidence ? 'systemRecovery')
-          and (evidence->'workspaceRestoreRecovery'->>'schema' = ${RESTORE_RECOVERY_SCHEMA}
+          and (evidence->'workspaceRestoreRecovery'->>'schema' = ${LEGACY_WORKSPACE_RECOVERY_SCHEMA}
             or cause in (${sql.join(workspaceExportCauses.map((cause) => sql`${cause}`), sql`, `)}))
       ) or exists(
         select 1 from heartbeat_runs r
         where r.id = ${runId}
           and not (coalesce(r.result_json, '{}'::jsonb) ? 'systemRecoveryAdoption')
-          and (r.result_json->'workspaceRestoreRecovery'->>'schema' = ${RESTORE_RECOVERY_SCHEMA}
+          and (r.result_json->'workspaceRestoreRecovery'->>'schema' = ${LEGACY_WORKSPACE_RECOVERY_SCHEMA}
             or exists(
               select 1 from environment_leases l
               where l.heartbeat_run_id = r.id and l.lease_policy = 'retain_on_failure'

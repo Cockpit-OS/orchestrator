@@ -20,7 +20,7 @@ definitions that do not run from `master`.
 
 ## Outputs and reuse
 
-The image uses `ghcr.io/Cockpit-OS/orchestrator:sha-<FULL_SHA>-cloud`.
+The image uses `ghcr.io/cockpit-os/orchestrator:sha-<FULL_SHA>-cloud`.
 This explicit operator path is retained after retirement of the recurring public
 `-cloud` publisher. Existing images remain reusable; missing images still build
 the `cloud` Dockerfile target. It is separate from private image composition.

@@ -77,7 +77,7 @@ const result: PrpStructuredRunResult = {
 };
 
 const terminal: PrpTerminalState = {
-  schema: "paperclip.prp.terminal.v1",
+  schema: "orchestrator.prp.terminal.v1",
   turnTerminalState: "completed",
   runTerminalState: "succeeded",
   reportedWorkDisposition: "done",
@@ -85,7 +85,7 @@ const terminal: PrpTerminalState = {
 
 function runnerEvent(seed: SeededNativeRun, sourceSeq = 1): PrpEvent {
   return {
-    schema: "paperclip.prp.event.v1",
+    schema: "orchestrator.prp.event.v1",
     sourceEventId: `event-${sourceSeq}`,
     sourceSeq,
     sourceInstanceId: seed.runnerInstanceId,

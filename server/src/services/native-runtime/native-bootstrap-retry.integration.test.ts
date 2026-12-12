@@ -54,7 +54,7 @@ describeEmbeddedPostgres("unclaimed native bootstrap retry admission", () => {
       if (scenario === "issued and pruned credential") { core.issueBootstrapTicket(); core.store.state.tickets = {}; }
       if (scenario === "adopted authority") core.store.state.bootstrapHistory!.adopted = true;
       if (scenario === "legacy state") {
-        core.store.state.schema = "paperclip.runner.durable.control-plane-state.v1";
+        core.store.state.schema = "orchestrator.runner.durable.control-plane-state.v1";
         delete core.store.state.bootstrapHistory;
       }
       if (scenario === "hidden delivery") core.store.state.commandDeliveryCounts = { removedCommand: 1 };
@@ -73,7 +73,7 @@ describeEmbeddedPostgres("unclaimed native bootstrap retry admission", () => {
         expect(await admitUnclaimedNativeBootstrapRetry({ db, execution, leaseOwner, localStateContents })).toBe(true);
         if (scenario === "local missing event policy") delete original.checkpointEventPolicy;
         else {
-          const event = { schema: "paperclip.prp.event.v1", schemaVersion: 1, sourceKind: "runner",
+          const event = { schema: "orchestrator.prp.event.v1", schemaVersion: 1, sourceKind: "runner",
             sourceInstanceId: identity.runnerInstanceId, sourceEventId: "fixture-local-progress", sourceSeq: 1, runId,
             normalizedSessionId: identity.normalizedSessionId, turnId: identity.turnId, itemId: identity.itemId,
             eventType: "item.delta", priority: 2, emittedAt: "2026-01-01T00:00:00.000Z", payload: { delta: "Prior local progress" } };

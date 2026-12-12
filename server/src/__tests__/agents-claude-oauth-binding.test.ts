@@ -50,12 +50,12 @@ const withEnv = (env: Record<string, unknown>) => ({ env });
 describe("assertClaudeOAuthBindingInvariant", () => {
   it.each([undefined, "claude"])("enforces the fixed binding for native Claude (agent: %s)", acpxAgent => {
     const nextConfig = { provider: "acpx", ...(acpxAgent && { acpxAgent }), ...withEnv({ CLAUDE_CODE_OAUTH_TOKEN: FIXED_BINDING }) };
-    expect(assertClaudeOAuthBindingInvariant({ adapterType: "paperclip_runner", nextConfig }))
+    expect(assertClaudeOAuthBindingInvariant({ adapterType: "orchestrator_runner", nextConfig }))
       .toEqual({ introducesBinding: true, keepsBinding: false });
-    expect(() => assertClaudeOAuthBindingInvariant({ adapterType: "paperclip_runner", nextConfig: {
+    expect(() => assertClaudeOAuthBindingInvariant({ adapterType: "orchestrator_runner", nextConfig: {
       ...nextConfig, env: { ...nextConfig.env, ANTHROPIC_API_KEY: "fixture-api-key" },
     } })).toThrow(CLAUDE_OAUTH_CREDENTIAL_CONFLICT);
-    expect(assertClaudeOAuthBindingInvariant({ adapterType: "paperclip_runner", nextConfig: { ...nextConfig, acpxAgent: "codex" } }))
+    expect(assertClaudeOAuthBindingInvariant({ adapterType: "orchestrator_runner", nextConfig: { ...nextConfig, acpxAgent: "codex" } }))
       .toEqual({ introducesBinding: false, keepsBinding: false });
   });
   it("reports that a create introduces the fixed binding", () => {
@@ -374,7 +374,7 @@ describeEmbeddedPostgres("agent service Claude OAuth binding claim", () => {
     const scope = await seedScope();
     const sessionId = await seedStoredClaim(scope, Date.now() + 60_000);
     const legacyInput = createInput(scope);
-    const input = native ? { ...legacyInput, runner: undefined, adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", ...legacyInput.adapterConfig } } : legacyInput;
+    const input = native ? { ...legacyInput, runner: undefined, adapterType: "orchestrator_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", ...legacyInput.adapterConfig } } : legacyInput;
 
     const created = await createAgentLifecycle(db).requestHire(scope.companyId, input, {
       claudeLogin: { storedSessionId: sessionId, ownerUserId: scope.ownerUserId },

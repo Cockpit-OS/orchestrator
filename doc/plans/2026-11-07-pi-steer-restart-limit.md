@@ -1,7 +1,7 @@
 # Pi steering after a restart: known limit and follow-up
 
 Status: accepted limit, 2026-11-07. Follow-up planned for the next Pi re-qualification.
-Context: [#19962](https://github.com/paperclipai/paperclip/pull/19962) (restart recovery delivers unread steered messages) and [#19970](https://github.com/paperclipai/paperclip/pull/19970) (automatic steering).
+Context: #19962 (restart recovery delivers unread steered messages) and #19970 (automatic steering).
 
 ## Summary
 

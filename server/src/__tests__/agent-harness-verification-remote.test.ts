@@ -71,7 +71,7 @@ describe("Runner mismatch during verification", () => {
   it("waits for the Runner update instead of parking verification", async () => {
     const { runnerRevisionMismatchTestResult } = await import("../services/runner-revision-mismatch.js");
     let error: unknown;
-    try { assertHarnessTestPassed(runnerRevisionMismatchTestResult("paperclip_runner")); } catch (caught) { error = caught; }
+    try { assertHarnessTestPassed(runnerRevisionMismatchTestResult("orchestrator_runner")); } catch (caught) { error = caught; }
     expect(error).toMatchObject({ code: "runner_revision_mismatch" });
     expect(lifecycleVerificationNeedsRetry(context, error)).toBe(false);
     expect(lifecycleFailureMessage(context, error)).toContain("will check again automatically");

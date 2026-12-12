@@ -38,7 +38,7 @@ export function trackSkillStudioCreated(
   },
 ): void {
   client.track(
-    // @ts-expect-error -- proposed-telemetry(PAP-2411): measure Skill Studio create completion
+    // @ts-expect-error -- proposed-telemetry(https://github.com/Cockpit-OS/orchestrator/issues/123): measure Skill Studio create completion
     "skill_studio.skill_created",
     dims,
   );
@@ -85,7 +85,7 @@ test("extractor emits deterministic proposed-telemetry-extractor.v2 records", ()
     { name: "sharing_scope", type: "string" },
   ]);
   assert.deepEqual(created.rationale, {
-    issue: "PAP-2411",
+    issue: "https://github.com/Cockpit-OS/orchestrator/issues/123",
     text: "measure Skill Studio create completion",
     missingIssue: false,
     missingRationale: false,
@@ -145,7 +145,7 @@ export const trackWorkspaceArrow = (
   dims: { surface: string | null | undefined },
 ): void => {
   telemetry.track(
-    // @ts-expect-error -- proposed-telemetry(PAP-2463): exercise arrow wrapper extraction
+    // @ts-expect-error -- proposed-telemetry(https://github.com/Cockpit-OS/orchestrator/issues/123): exercise arrow wrapper extraction
     "workspace.arrow_opened",
     dims,
   );
@@ -156,7 +156,7 @@ export const trackWorkspaceFunctionExpression = function (
   dims: { accepted: true | false | null },
 ): void {
   tc.track(
-    // @ts-expect-error -- proposed-telemetry(PAP-2463): exercise function-expression wrapper extraction
+    // @ts-expect-error -- proposed-telemetry(https://github.com/Cockpit-OS/orchestrator/issues/123): exercise function-expression wrapper extraction
     "workspace.function_expression_opened",
     dims,
   );
@@ -240,7 +240,7 @@ declare const client: {
   track<K extends TelemetryEventName>(eventName: K, ...args: TrackArgs<K>): void;
 };
 client.track(
-  // @ts-expect-error -- proposed-telemetry(PAP-2411): TS2578 expiry fixture
+  // @ts-expect-error -- proposed-telemetry(https://github.com/Cockpit-OS/orchestrator/issues/123): TS2578 expiry fixture
   "skill_studio.skill_created",
   { sharing_scope: "team" },
 );

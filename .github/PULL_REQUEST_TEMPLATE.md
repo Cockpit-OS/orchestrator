@@ -26,8 +26,8 @@
       Include duplicates and closely related issues too.
 
   Only reference PUBLIC GitHub issues/PRs here. Do NOT paste internal,
-  instance-local Orchestrator references — ticket ids like PAPA-123 / PAP-224,
-  /PAP/issues/... or agent://... links, or localhost/tailnet URLs. Other
+  instance-local Orchestrator references — ticket ids like ORCH-123 / ORC-224,
+  /ORC/issues/... or agent://... links, or localhost/tailnet URLs. Other
   contributors cannot open them. See CONTRIBUTING.md → "No Internal Issue
   References".
 

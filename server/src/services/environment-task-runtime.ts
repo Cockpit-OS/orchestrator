@@ -21,7 +21,7 @@ import { pluginAgentRuntimeIdentity } from "./plugin-agent-runtime-state.js";
 
 export function isSettledReadyRunnerState(state: Record<string, unknown>): boolean {
   const commands = state.processedCommands;
-  return state.schema === "paperclip.runner.durable.state.v1" && state.lifecycle === "ready" &&
+  return (state.schema === "orchestrator.runner.durable.state.v1") && state.lifecycle === "ready" &&
     Array.isArray(state.outbox) && state.outbox.length === 0 && Number.isSafeInteger(state.nextSourceSeq) &&
     Number(state.nextSourceSeq) > 0 && state.ackedSourceSeq === Number(state.nextSourceSeq) - 1 &&
     state.pendingTerminalDelivery == null && state.pendingProviderCleanup == null && state.warmTransition == null &&
@@ -313,7 +313,7 @@ export async function executeEnvironmentTask(db: Db, workers: PluginWorkerManage
         }, async identity => {
           const params = { driverKey: replacementDriverKey, companyId: input.companyId, environmentId: environment!.id,
             issueId: lease.issueId, config: driverConfig, runId: identity.runId, creationOperationId: identity.id,
-            agentId: run!.agentId, adapterType: "paperclip_runner",
+            agentId: run!.agentId, adapterType: "orchestrator_runner",
             ...(typeof metadata.runnerTaskRequestedExpiresAt === "string" ? { requestedExpiresAt: metadata.runnerTaskRequestedExpiresAt } : {}) };
           if (!context) return workers.call(plugin.id, "environmentAcquireLease", params, 30_000);
           const settled = context.trackWorker();

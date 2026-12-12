@@ -131,7 +131,7 @@ function reportRetainedAcpxCleanupFailure(
   const errorName = input.error instanceof Error ? input.error.name : "Error";
   process.emitWarning(
     JSON.stringify({
-      schema: "paperclip.runner.retained_cleanup_failure.v1",
+      schema: "orchestrator.runner.retained_cleanup_failure.v1",
       resource: input.resource,
       attempt: input.attempt,
       errorName,

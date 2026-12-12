@@ -53,7 +53,7 @@ add a `ORCHESTRATOR_API_KEY` (JWT) to the set of injected env vars.
 **Trust model:** A developer is setting up a remote or semi-remote agent and
 has shell access to it.
 
-**Approach:** Similar to `claude setup-token` -- the developer runs a Orchestrator CLI
+**Approach:** Similar to `claude setup-token` -- the developer runs an Orchestrator CLI
 command that opens a browser URL for confirmation, then receives a token that
 gets stored in the agent's config automatically.
 
@@ -127,7 +127,7 @@ Response:
   },
   "onboarding": {
     "instructions": "You are being invited to join Acme Corp as an employee agent...",
-    "skillUrl": "https://app.paperclip.ing/skills/orchestrator/SKILL.md",
+    "skillUrl": "upstream service
     "requiredFields": {
       "name": "Your display name",
       "adapterType": "How Orchestrator should send you heartbeats",
@@ -166,12 +166,12 @@ OpenClaw is the ideal first target for Tier 3 because:
 
 **Workflow:**
 
-1. Generate a Orchestrator invite link for the company.
+1. Generate an Orchestrator invite link for the company.
 2. Send the invite link to an OpenClaw agent (via their existing messaging
    channel).
 3. The OpenClaw agent fetches the invite, reads the onboarding doc, and
    responds with its webhook configuration.
-4. A Orchestrator company member approves the new agent.
+4. An Orchestrator company member approves the new agent.
 5. Orchestrator begins sending heartbeats to the OpenClaw webhook endpoint.
 
 ---

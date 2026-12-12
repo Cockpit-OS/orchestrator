@@ -193,7 +193,7 @@ describe("adapter model refresh route", () => {
       delete process.env.ORCHESTRATOR_ACPX_CANDIDATE_ADMISSION;
       const app = await createApp();
       const res = await requestApp(app, baseUrl =>
-        request(baseUrl).get("/api/companies/company-1/adapters/paperclip_runner/models?provider=acpx&acpxAgent=kimi&refresh=1"),
+        request(baseUrl).get("/api/companies/company-1/adapters/orchestrator_runner/models?provider=acpx&acpxAgent=kimi&refresh=1"),
       );
 
       expect(res.status, JSON.stringify(res.body)).toBe(status);

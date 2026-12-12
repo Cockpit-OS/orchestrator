@@ -43,7 +43,7 @@ export async function acceptedNativeAdapterResult(db: Db, input: {
   if (!row) return null;
   const result = record(row.resultJson.result);
   const terminal = record(row.resultJson.terminal);
-  if (terminal.schema !== "paperclip.prp.terminal.v1" || !RUN_TERMINAL_STATES.has(String(terminal.runTerminalState))) return null;
+  if ((terminal.schema !== "orchestrator.prp.terminal.v1") || !RUN_TERMINAL_STATES.has(String(terminal.runTerminalState))) return null;
   const nativeTerminal = terminal as unknown as NativeFinalizationResult["terminal"];
   const succeeded = nativeTerminal.runTerminalState === "succeeded";
   const usage = await readAcceptedRunUsageCheckpoint(db, { companyId: input.companyId, runId: input.runId });

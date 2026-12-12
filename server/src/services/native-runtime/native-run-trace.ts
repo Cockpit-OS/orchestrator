@@ -297,7 +297,7 @@ export function createNativeRunTrace(input: {
       startTime: traceStartedAtMs,
       attributes: {
         "orchestrator.task.run.run_id": runIdHash,
-        "orchestrator.task.run.runtime": "paperclip_runner",
+        "orchestrator.task.run.runtime": "orchestrator_runner",
         "orchestrator.task.run.trace_schema_version":
           NATIVE_RUN_TRACE_SCHEMA_VERSION,
       },
@@ -676,7 +676,7 @@ export function createNativeRunTrace(input: {
       startedAtMs: traceStartedAtMs,
       endedAtMs,
       outcome,
-      attributes: { runtime: "paperclip_runner" },
+      attributes: { runtime: "orchestrator_runner" },
     });
   };
 

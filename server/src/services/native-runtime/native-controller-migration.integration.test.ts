@@ -87,7 +87,7 @@ describeEmbeddedPostgres.each(["archive_online", "archive_online_owned", "archiv
     const queuedId = randomUUID();
     await f.db.insert(heartbeatRuns).values({ id: queuedId, companyId, agentId, issueId: f.issueId, status: "queued" });
     await f.db.update(issues).set({ executionRunId: queuedId }).where(eq(issues.id, f.issueId));
-    const [session] = await f.db.insert(agentTaskSessions).values({ companyId, agentId, adapterType: "paperclip_runner",
+    const [session] = await f.db.insert(agentTaskSessions).values({ companyId, agentId, adapterType: "orchestrator_runner",
       taskKey: f.issueId, lastRunId: f.runId }).returning();
     return { ...f, companyId, agentId, orchestratorHome, runtimeRoot, paths, file, source, profile, session, queuedId, identity, snapshot };
   }

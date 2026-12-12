@@ -48,10 +48,10 @@ function localDisabledTypes(): string[] {
 function runnerAdaptersAvailable(harness: string, driver: string, disabledTypes: string[]): boolean {
   const disabled = new Set(disabledTypes);
   return !!orchestratorRunnerProfileForHarness(harness)
-    && !disabled.has(harness) && !disabled.has("paperclip_runner")
-    && !!findActiveServerAdapter(harness) && !!findActiveServerAdapter("paperclip_runner")
-    && !hasActiveAdapterOverride(harness) && !hasActiveAdapterOverride("paperclip_runner")
-    && isEnvironmentDriverSupportedForAdapter("paperclip_runner", driver);
+    && !disabled.has(harness) && !disabled.has("orchestrator_runner")
+    && !!findActiveServerAdapter(harness) && !!findActiveServerAdapter("orchestrator_runner")
+    && !hasActiveAdapterOverride(harness) && !hasActiveAdapterOverride("orchestrator_runner")
+    && isEnvironmentDriverSupportedForAdapter("orchestrator_runner", driver);
 }
 
 export function agentRunnerAvailability(harness: string, target: RunnerTarget = localAgentRunnerTarget(), disabledTypes: string[] = localDisabledTypes()): AgentRunnerAvailability {
@@ -179,7 +179,7 @@ function resolveClaudeRunnerConfig(config: Record<string, unknown>): Record<stri
 
 export function resolveNewAgentRunner(input: AgentRunnerSelection): { adapterType: string; adapterConfig: Record<string, unknown> } {
   const result = resolveAgentRunner(input);
-  if (result.adapterType === "paperclip_runner" && agentHarnessType(result.adapterType, result.adapterConfig) === "claude_local") {
+  if (result.adapterType === "orchestrator_runner" && agentHarnessType(result.adapterType, result.adapterConfig) === "claude_local") {
     const normalized = normalizeClaudeRunnerOptions(input.adapterConfig ?? {});
     result.adapterConfig = normalizeClaudeRunnerOptions(result.adapterConfig).config;
     input.onConfigurationWarnings?.(normalized.warnings);
@@ -192,7 +192,7 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
   let config = { ...input.adapterConfig };
   const disabledTypes = input.disabledTypes ?? localDisabledTypes();
   const harness = agentHarnessType(adapterType, config);
-  const native = adapterType === "paperclip_runner";
+  const native = adapterType === "orchestrator_runner";
   if (orchestratorRunnerProfileForHarness(adapterType) && disabledTypes.includes(adapterType)) throw unprocessable(`${adapterType === "grok_local" ? "Grok Build" : adapterType === "pi_local" ? "Pi" : adapterType === "opencode_local" ? "OpenCode" : adapterType === "claude_local" ? "Claude" : "Codex"} is disabled on this instance. Enable its adapter or choose another harness.`, { code: "agent_runner_unavailable" });
   if (native && (input.runner === undefined || input.runner === "orchestrator" || (harness !== "codex_local" && input.runner !== "legacy"))) return { adapterType, adapterConfig: normalizeLegacyRunnerProvider(config) };
   const availability = agentRunnerAvailability(harness, input.target, disabledTypes);
@@ -277,13 +277,13 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
       delete config[legacy];
     }
     config = { ...config, provider: "cursor_cloud", lifecycleMode: "per_turn" };
-    if (input.setupOnly && !config.model) return { adapterType: "paperclip_runner", adapterConfig: config };
+    if (input.setupOnly && !config.model) return { adapterType: "orchestrator_runner", adapterConfig: config };
     try { resolveOrchestratorRunnerNativeProviderInput({ backend: "cursor_cloud_api", adapterConfig: config }); }
     catch (error) {
       if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
-    return { adapterType: "paperclip_runner", adapterConfig: config };
+    return { adapterType: "orchestrator_runner", adapterConfig: config };
   }
   if (harness === "grok_local") {
     config = resolveGrokRunnerConfig(config);
@@ -292,28 +292,28 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
       if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
-    return { adapterType: "paperclip_runner", adapterConfig: config };
+    return { adapterType: "orchestrator_runner", adapterConfig: config };
   }
   if (harness === "pi_local") {
     config = resolvePiRunnerConfig(config);
-    if (input.setupOnly && !config.model) return { adapterType: "paperclip_runner", adapterConfig: config };
+    if (input.setupOnly && !config.model) return { adapterType: "orchestrator_runner", adapterConfig: config };
     if (typeof config.model !== "string" || !/^[^/\s]+\/\S+$/.test(config.model)) throw unprocessable("Pi requires an explicit provider/model. Select a model before testing or hiring.", { code: "agent_runner_config_incompatible", fields: ["model"] });
     try { resolveOrchestratorRunnerNativeProviderInput({ backend: "acpx_runtime", adapterConfig: config }); }
     catch (error) {
       if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
-    return { adapterType: "paperclip_runner", adapterConfig: config };
+    return { adapterType: "orchestrator_runner", adapterConfig: config };
   }
   if (harness === "opencode_local") {
     config = resolveOpenCodeRunnerConfig(config);
-    if (input.setupOnly && !config.model) return { adapterType: "paperclip_runner", adapterConfig: config };
+    if (input.setupOnly && !config.model) return { adapterType: "orchestrator_runner", adapterConfig: config };
     try { resolveOrchestratorRunnerNativeProviderInput({ backend: "opencode_server", adapterConfig: config }); }
     catch (error) {
       if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
-    return { adapterType: "paperclip_runner", adapterConfig: config };
+    return { adapterType: "orchestrator_runner", adapterConfig: config };
   }
   if (harness === "claude_local") {
     config = resolveClaudeRunnerConfig(config);
@@ -322,7 +322,7 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
       if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
       throw error;
     }
-    return { adapterType: "paperclip_runner", adapterConfig: config };
+    return { adapterType: "orchestrator_runner", adapterConfig: config };
   }
   const aliasSources = new Map<string, string>();
   for (const [canonical, alias] of [
@@ -375,7 +375,7 @@ function resolveAgentRunner(input: AgentRunnerSelection): { adapterType: string;
     if (error instanceof OrchestratorRunnerProviderProfileError) throw unprocessable(error.message, { code: error.code });
     throw error;
   }
-  return { adapterType: "paperclip_runner", adapterConfig: config };
+  return { adapterType: "orchestrator_runner", adapterConfig: config };
 }
 
 export async function resolveNewAgentRunnerForCompany(db: Db, companyId: string, input: AgentRunnerSelection & { defaultEnvironmentId?: string | null }) {
@@ -383,7 +383,7 @@ export async function resolveNewAgentRunnerForCompany(db: Db, companyId: string,
   input = { ...input, disabledTypes };
   const cursor = agentHarnessType(input.adapterType ?? "process", input.adapterConfig) === "cursor_cloud";
   const nativeCursor = cursor && input.runner !== "legacy"
-    && (input.adapterType === "paperclip_runner" || input.runner === "orchestrator");
+    && (input.adapterType === "orchestrator_runner" || input.runner === "orchestrator");
   const cursorSetupDefault = cursor && input.setupOnly === true
     && (input.runner === undefined || input.runner === "auto");
   if (nativeCursor || cursorSetupDefault) {
@@ -393,7 +393,7 @@ export async function resolveNewAgentRunnerForCompany(db: Db, companyId: string,
     // legacy agents still require an explicit conversion decision.
     const useSetupDefault = cursorSetupDefault && managedCursorApiDefaultEnabled(settings.experimental);
     if (nativeCursor || useSetupDefault) {
-      if (disabledTypes.includes("cursor_cloud") || disabledTypes.includes("paperclip_runner")) {
+      if (disabledTypes.includes("cursor_cloud") || disabledTypes.includes("orchestrator_runner")) {
         throw unprocessable("Cursor Cloud is disabled on this instance. Enable its adapter or choose another harness.", { code: "agent_runner_unavailable" });
       }
       assertProviderApiPlacementPolicy(settings.general ?? {});
@@ -407,7 +407,7 @@ export async function resolveNewAgentRunnerForCompany(db: Db, companyId: string,
     }
   }
   if (!orchestratorRunnerProfileForHarness(agentHarnessType(input.adapterType ?? "process", input.adapterConfig))
-    || input.runner === "legacy" || (input.adapterType === "paperclip_runner" && (input.runner === undefined || input.runner === "orchestrator"))) return resolveNewAgentRunner(input);
+    || input.runner === "legacy" || (input.adapterType === "orchestrator_runner" && (input.runner === undefined || input.runner === "orchestrator"))) return resolveNewAgentRunner(input);
   const target = await resolveAgentRunnerTargetForCompany(db, companyId, input.defaultEnvironmentId, input.disabledTypes);
   return resolveNewAgentRunner({ ...input, target });
 }

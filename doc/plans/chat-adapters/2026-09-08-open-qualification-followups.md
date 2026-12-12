@@ -972,9 +972,9 @@ the combined suite and next cutover. Telegram native draft Stop remains
 unobserved, and Teams still needs a work-tenant/admin installation.
 
 Two actual chat PRs now exist, in dependency order:
-[foundation #13100](https://github.com/paperclipai/paperclip/pull/13100),
+foundation #13100,
 136 files at `29c48d25…`, then
-[integration #13038](https://github.com/paperclipai/paperclip/pull/13038),
+integration #13038,
 366 files at `f9250078…`. Checks and fresh reviews are pending; no merge is
 claimed. Later live fixes must be included and exact-head gates renewed.
 
@@ -1274,7 +1274,7 @@ files/images, interactions, races, queues, reactions, retries and the quality
 of the experience. External chat is transport; Orchestrator owns tasks, runs,
 permissions and audit. Do not narrow completion to whichever tests pass.
 
-- Live stress work stays in `/Users/dotta/paperclipai/branches/chat-adapters`,
+- Live stress work stays in `/Users/dotta/cockpit-orchestrator/branches/chat-adapters`,
   branch `codex/chat-adapters`. Preserve user changes and protected runtime.
   The user explicitly authorized a separate landing worktree on September 9;
   this supersedes the earlier no-new-worktree/no-PR-tending restrictions for
@@ -1876,7 +1876,7 @@ has been sent during this code-only audit.
 
 Maya E2E `31f56712-3944-423e-b7c7-404bb8fbb993`, company
 `7ffa9799-0b1b-4a26-9b44-8e897f832f89`, uses native
-`paperclip_runner` / `codex_app_server` / `gpt-5.6-luna`. Terra was not
+`orchestrator_runner` / `codex_app_server` / `gpt-5.6-luna`. Terra was not
 substituted. Effective reasoning effort is not yet proved; the old configured
 low field is outside the native v4 contract. Do not claim it is running low effort.
 

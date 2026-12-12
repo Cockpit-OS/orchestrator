@@ -139,7 +139,7 @@ function commonAgent(
           "For ordinary planning tasks, publish or revise the canonical Plan document and its revision-bound request_confirmation, then wait. Only implement after that exact plan is accepted.",
           "Invoke assigned tools only through the runtime's real tool-call channel. Never print XML, DSML, JSON, or other tool-call markup as assistant text.",
           "Legacy adapters must use the public Orchestrator API and the injected ORCHESTRATOR_API_URL, ORCHESTRATOR_API_KEY, ORCHESTRATOR_TASK_ID, and ORCHESTRATOR_RUN_ID values for comments, documents, interactions, and status changes.",
-          ...(adapterType === "paperclip_runner"
+          ...(adapterType === "orchestrator_runner"
             ? []
             : [
                 "Read the assigned orchestrator skill before using the Orchestrator API. Use its documented request payloads rather than guessing fields from memory.",
@@ -214,7 +214,7 @@ function nativeProfile(input: {
 }): RunnerProfileFixture {
   return {
     ...input,
-    adapterType: "paperclip_runner",
+    adapterType: "orchestrator_runner",
     generation: "native",
     groups: ["native"],
     supportedEnvironments: input.supportedEnvironments ?? ENVIRONMENT_IDS,
@@ -231,7 +231,7 @@ function nativeProfile(input: {
     },
     ...(input.ranking ? { ranking: input.ranking } : {}),
     expectedRuntimeMetadata: {
-      adapterType: "paperclip_runner",
+      adapterType: "orchestrator_runner",
       provider: input.provider,
     },
     buildAgent(buildInput) {
@@ -244,7 +244,7 @@ function nativeProfile(input: {
           : input.provider === "opencode"
             ? { opencodePermissionMode: "allow" }
             : { acpxPermissionMode: "approve-all", acpxAgent: input.acpxAgent };
-      return commonAgent(buildInput, input.id, "paperclip_runner", {
+      return commonAgent(buildInput, input.id, "orchestrator_runner", {
         provider: input.provider,
         model: input.model,
         ...(input.qualificationCandidate ? { timeoutSec: 120 } : {}),
@@ -1170,12 +1170,12 @@ const repositoryModelProfiles = [
 
 export const cursorCloudProfile: RunnerProfileFixture = {
   id: "runner-cursor-cloud", label: "Native Cursor Cloud (experimental)", generation: "native", groups: [],
-  adapterType: "paperclip_runner", provider: "cursor_cloud", model: process.env.ORCHESTRATOR_CURSOR_CLOUD_ACCEPTANCE_MODEL?.trim() ?? "",
+  adapterType: "orchestrator_runner", provider: "cursor_cloud", model: process.env.ORCHESTRATOR_CURSOR_CLOUD_ACCEPTANCE_MODEL?.trim() ?? "",
   modelQualification: { source: "candidate_runner_profile", qualificationId: "cursor-cloud-explicit-acceptance-env" },
   credential: "CURSOR_API_KEY", supportedEnvironments: ["local"], expectedRuntimeMode: "native",
-  expectedRuntimeMetadata: { adapterType: "paperclip_runner", provider: "cursor_cloud" },
+  expectedRuntimeMetadata: { adapterType: "orchestrator_runner", provider: "cursor_cloud" },
   buildAgent(input) {
-    const agent = commonAgent(input, this.id, "paperclip_runner", {
+    const agent = commonAgent(input, this.id, "orchestrator_runner", {
       provider: "cursor_cloud", model: this.model, lifecycleMode: "per_turn", cloudEnvType: "cloud",
       repoUrl: process.env.ORCHESTRATOR_CURSOR_CLOUD_ACCEPTANCE_REPO?.trim() ?? "",
       ...(process.env.ORCHESTRATOR_CURSOR_CLOUD_ACCEPTANCE_REF?.trim() ? { repoRef: process.env.ORCHESTRATOR_CURSOR_CLOUD_ACCEPTANCE_REF.trim() } : {}),
@@ -2095,7 +2095,7 @@ export const runnerSuites: readonly RunnerSuiteFixture[] = [
     profiles: runnerProfiles.filter(profile => profile.id === "runner-codex").map(repositorySkillsProfile),
     environments: [localEnvironment, daytonaWarmEnvironment], tasks: [repositorySkillsTask], expectedMatrixSize: 2,
     definitionMetadata: { version: 1, scheduling: "explicit-only", maximumAttemptsPerCell: 1,
-      source: "paperclipai/poteto-stack", skills: ["architect", "bro"], grading: "independent-git-blob-hashes-and-file-modes-from-owned-runtime", budgetMonthlyCents: 1000 },
+      source: "ORCHESTRATOR_SKILL_TEST_REPOSITORY", skills: ["architect", "bro"], grading: "independent-git-blob-hashes-and-file-modes-from-owned-runtime", budgetMonthlyCents: 1000 },
   },
 ] as const;
 

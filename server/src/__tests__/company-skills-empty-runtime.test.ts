@@ -15,10 +15,10 @@ const db = new Proxy({} as Db, { get() { throw databaseAccess; } });
 
 it.each([
   { onlyKeys: new Set<string>() },
-  { onlyKeys: new Set<string>(), includeLegacy: true, selectionConfig: { paperclipSkillSync: { desiredSkills: ["selected"] } } },
+  { onlyKeys: new Set<string>(), includeLegacy: true, selectionConfig: { orchestratorSkillSync: { desiredSkills: ["selected"] } } },
   { selectionConfig: {} },
-  { selectionConfig: { paperclipSkillSync: { desiredSkills: [] } } },
-  { selectionConfig: { paperclipSkillSync: { desiredSkills: [" ", null, {}] } } },
+  { selectionConfig: { orchestratorSkillSync: { desiredSkills: [] } } },
+  { selectionConfig: { orchestratorSkillSync: { desiredSkills: [" ", null, {}] } } },
 ])("does no inventory work for an empty runtime selection: %o", async options => {
   await expect(companySkillService(db).listRuntimeSkillEntries(randomUUID(), options)).resolves.toEqual([]);
 });
@@ -26,8 +26,8 @@ it.each([
 it.each([
   {},
   { includeLegacy: true, selectionConfig: {} },
-  { includeLegacy: true, selectionConfig: { paperclipSkillSync: { desiredSkills: [] } } },
-  { selectionConfig: { paperclipSkillSync: { desiredSkills: ["selected"] } } },
+  { includeLegacy: true, selectionConfig: { orchestratorSkillSync: { desiredSkills: [] } } },
+  { selectionConfig: { orchestratorSkillSync: { desiredSkills: ["selected"] } } },
   { onlyKeys: new Set(["selected"]), selectionConfig: {} },
 ])("retains inventory resolution for a requested or legacy skill set: %o", async options => {
   await expect(companySkillService(db).listRuntimeSkillEntries(randomUUID(), options)).rejects.toBe(databaseAccess);

@@ -42,9 +42,9 @@ e2e config does (`tests/e2e/playwright.config.ts`):
 
 ```bash
 export NODE_ENV=test PORT=3211 \
-  ORCHESTRATOR_HOME=/tmp/pap-smoke-home \
-  ORCHESTRATOR_INSTANCE_ID=pap-smoke \
-  ORCHESTRATOR_CONFIG=/tmp/pap-smoke-home/instances/pap-smoke/config.json \
+  ORCHESTRATOR_HOME=/tmp/orc-smoke-home \
+  ORCHESTRATOR_INSTANCE_ID=orc-smoke \
+  ORCHESTRATOR_CONFIG=/tmp/orc-smoke-home/instances/orc-smoke/config.json \
   ORCHESTRATOR_BIND=loopback \
   ORCHESTRATOR_DEPLOYMENT_MODE=local_trusted \
   ORCHESTRATOR_DEPLOYMENT_EXPOSURE=private
@@ -133,7 +133,7 @@ screenshotting `/{PREFIX}/apps/advanced/smoke-lab` (matrix + run history) and
 node --experimental-strip-types tests/e2e/smoke-lab-browser-runner.mts
 #   SMOKE_BASE=http://127.0.0.1:3211  (default)
 #   SMOKE_COMPANY_ID=<uuid>           (optional; else a fresh company is created)
-#   SMOKE_SHOT_DIR=/tmp/pap13350-shots
+#   SMOKE_SHOT_DIR=/tmp/orc13350-shots
 ```
 
 The runner launches real Chromium via the ARM64 wrapper

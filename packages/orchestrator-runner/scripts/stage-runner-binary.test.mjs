@@ -12,9 +12,9 @@ import { orchestratorRunnerBinaryNeedsBuild, resolveNativeRunnerDevBinary } from
 import { resolvePackagedRunnerBinary } from "../src/live/runner-binary.ts";
 
 const contract = { package: { name: "@cockpit-orchestrator/orchestrator-runner", version: "0.0.0" },
-  contracts: { runnerdArtifact: 2, nativeExecution: 1, harnessDriver: 1 }, prp: { name: "paperclip.runner", minimumVersion: 1, maximumVersion: 3 } };
+  contracts: { runnerdArtifact: 2, nativeExecution: 1, harnessDriver: 1 }, prp: { name: "orchestrator.runner", minimumVersion: 1, maximumVersion: 3 } };
 const metadata = { binaryContractVersion: 2, nativeExecutionVersion: 1, harnessDriverVersion: 1,
-  packageName: "@cockpit-orchestrator/orchestrator-runner", packageVersion: "0.0.0", prp: { name: "paperclip.runner", minimumVersion: 1, maximumVersion: 2 } };
+  packageName: "@cockpit-orchestrator/orchestrator-runner", packageVersion: "0.0.0", prp: { name: "orchestrator.runner", minimumVersion: 1, maximumVersion: 2 } };
 
 test("release assembly uses the inert four-target contract and rejects unexpected selection data", async () => {
   const contract = JSON.parse(await readFile(new URL("../release-runner-targets.json", import.meta.url), "utf8"));

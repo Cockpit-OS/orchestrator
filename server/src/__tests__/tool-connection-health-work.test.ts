@@ -148,7 +148,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
       }
       expect(returnedRows).toBeLessThanOrEqual(10 * fixtureConnections.length);
       await writeToolConnectionHealthChange(db, { companyId, applicationId: application.id }, async tx => {
-        await tx.update(toolApplications).set({ type: "paperclip_plugin" }).where(eq(toolApplications.id, application.id));
+        await tx.update(toolApplications).set({ type: "orchestrator_plugin" }).where(eq(toolApplications.id, application.id));
       });
       await vi.advanceTimersByTimeAsync(31_000);
       await vi.waitFor(() => expect(excludedApplicationLoaded).toBe(true));
@@ -173,7 +173,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const gate = new Promise<void>(resolve => { unlock = resolve; });
     const admitted = new Promise<void>(resolve => { acquired = resolve; });
     const holder = db.transaction(async tx => {
-      await tx.update(toolApplications).set({ type: "paperclip_plugin" }).where(eq(toolApplications.id, installed.application.id));
+      await tx.update(toolApplications).set({ type: "orchestrator_plugin" }).where(eq(toolApplications.id, installed.application.id));
       acquired(); await gate;
     });
     await admitted;
@@ -215,7 +215,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const service = connectionHealthSchedule(db, probe), load = vi.spyOn(service, "load");
     await start(service); await idleAt(checkedAt.getTime() + 900_000); load.mockClear();
     await writeToolConnectionHealthChange(db, { companyId, applicationId }, async tx => {
-      await tx.update(toolApplications).set({ type: "paperclip_plugin" }).where(eq(toolApplications.id, applicationId));
+      await tx.update(toolApplications).set({ type: "orchestrator_plugin" }).where(eq(toolApplications.id, applicationId));
     });
     await idleAt(other.healthCheckedAt!.getTime() + 900_000);
     expect(load).toHaveBeenCalledWith(companyId, undefined, applicationId, expect.any(AbortSignal));
@@ -230,7 +230,7 @@ const support = external ? { supported: true } : await getEmbeddedPostgresTestSu
     const checkedAt = new Date();
     const first = await connection({ healthCheckedAt: checkedAt });
     const other = await connection({ healthCheckedAt: new Date(checkedAt.getTime() + 60_000) });
-    const [plugin] = await db.insert(toolApplications).values({ companyId, name: "Excluded app", type: "paperclip_plugin" }).returning();
+    const [plugin] = await db.insert(toolApplications).values({ companyId, name: "Excluded app", type: "orchestrator_plugin" }).returning();
     await start(); await idleAt(checkedAt.getTime() + 900_000);
     await writeToolConnectionHealthChange(db, first, async tx => {
       await tx.update(toolConnections).set({ applicationId: plugin.id }).where(eq(toolConnections.id, first.id));

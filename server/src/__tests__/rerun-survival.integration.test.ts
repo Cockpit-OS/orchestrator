@@ -72,7 +72,7 @@ function writerRoundTrip(configPath: string, update: unknown): void {
 
 describe("setup/sync rerun survival — cross-cutting", () => {
   it("preserves unknown top-level and nested config.json keys across a writer rerun", async () => {
-    const dir = await tmp("pap16587-config-");
+    const dir = await tmp("orc16587-config-");
     const configPath = path.join(dir, "config.json");
 
     // Seed a config that carries operator extension keys the schema does not know about.
@@ -93,7 +93,7 @@ describe("setup/sync rerun survival — cross-cutting", () => {
   });
 
   it("preserves comments, ordering, blank lines, and existing encodings in .env", async () => {
-    const dir = await tmp("pap16587-env-");
+    const dir = await tmp("orc16587-env-");
     const envPath = path.join(dir, ".env");
     const original = [
       "# top comment",
@@ -148,7 +148,7 @@ describe("setup/sync rerun survival — cross-cutting", () => {
   });
 
   it("keeps operator edits and additions when managed instructions reconciliation detects drift", async () => {
-    const home = await tmp("pap16587-instr-home-");
+    const home = await tmp("orc16587-instr-home-");
     process.env.ORCHESTRATOR_HOME = home;
     process.env.ORCHESTRATOR_INSTANCE_ID = "test-instance";
 

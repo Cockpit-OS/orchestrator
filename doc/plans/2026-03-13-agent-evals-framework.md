@@ -235,7 +235,7 @@ type EvalCase = {
 };
 ```
 
-The important part is that the case is about a Orchestrator scenario, not a standalone prompt string.
+The important part is that the case is about an Orchestrator scenario, not a standalone prompt string.
 
 ## 2. Canonical object: `EvalBundle`
 

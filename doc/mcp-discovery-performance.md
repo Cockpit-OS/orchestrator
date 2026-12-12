@@ -143,8 +143,8 @@ measure provider work, whole-run latency, or hosted performance.
 ## Local profile comparison on 2026-11-02
 
 The profile and app-attention paths were re-profiled together after
-[#18681](https://github.com/paperclipai/paperclip/pull/18681) and
-[#18673](https://github.com/paperclipai/paperclip/pull/18673). Both fixes replace
+#18681 and
+#18673. Both fixes replace
 nested selector scans with indexes that live for one computation.
 
 The comparison used Node 24.22.2 on macOS arm64. Service modules were compiled
@@ -184,7 +184,7 @@ the repository root in a disposable worktree. The compile step writes local
 contain the baseline and pending-fix commits named above.
 
 ```sh
-git fetch https://github.com/paperclipai/paperclip.git refs/pull/18681/head
+git fetch https://github.com/Cockpit-OS/orchestrator.git refs/pull/18681/head
 pnpm install --frozen-lockfile
 node server/scripts/profile-tool-projection/compile.mjs
 node --expose-gc --import ./server/scripts/profile-tool-projection/register.mjs server/scripts/profile-tool-projection/benchmark.mjs --output-dir /tmp/orchestrator-tool-projection --repeat 5

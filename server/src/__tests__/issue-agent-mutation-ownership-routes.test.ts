@@ -328,7 +328,7 @@ function makeIssue(overrides: Record<string, unknown> = {}) {
     assigneeAgentId: ownerAgentId,
     assigneeUserId: null,
     createdByUserId: "board-user",
-    identifier: "PAP-1649",
+    identifier: "ORC-1649",
     title: "Owned active issue",
     executionPolicy: null,
     executionState: null,
@@ -696,7 +696,7 @@ describe("agent issue mutation checkout ownership", () => {
       makeAgent(peerAgentId),
     ]);
     mockAgentService.resolveByReference.mockResolvedValue({ ambiguous: false, agent: null });
-    mockCompanyService.getById.mockResolvedValue({ id: companyId, issuePrefix: "PAP" });
+    mockCompanyService.getById.mockResolvedValue({ id: companyId, issuePrefix: "ORC" });
     mockIssueService.getById.mockResolvedValue(makeIssue());
     mockIssueService.getByIdForUpdate.mockImplementation(async () => mockIssueService.getById());
     mockIssueService.getByIdentifier.mockResolvedValue(null);

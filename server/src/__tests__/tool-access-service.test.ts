@@ -8267,7 +8267,7 @@ describeEmbeddedPostgres("tool access service", () => {
                 id: 101,
                 repository_selection: "selected",
                 html_url: "https://github.com/settings/installations/101",
-                account: { login: "cockpit-orchestrator" },
+                account: { login: "Cockpit-OS" },
                 ...(installationSuspended ? { suspended_at: new Date().toISOString() } : {}),
               },
             ],
@@ -8283,7 +8283,7 @@ describeEmbeddedPostgres("tool access service", () => {
             total_count: 3,
             repositories: [1, 2, 3].map((id) => ({
               id,
-              full_name: `cockpit-orchestrator/repo-${id}`,
+              full_name: `Cockpit-OS/repo-${id}`,
               description: "do-not-store",
             })),
           });
@@ -8443,8 +8443,8 @@ describeEmbeddedPostgres("tool access service", () => {
                 action: concurrentChange === "installation-webhook" ? "suspend" : "edited",
                 installationId: "101", repositoryId: "1", createdAt: webhookAt.toISOString(),
                 bindingIds: [`${grant!.id}_101`],
-                payload: { repository: "cockpit-orchestrator/repo-1", number: 1, state: "open", merged: false,
-                  updatedAt: webhookAt.toISOString(), url: "https://github.com/cockpit-orchestrator/repo-1/pull/1" },
+                payload: { repository: "Cockpit-OS/repo-1", number: 1, state: "open", merged: false,
+                  updatedAt: webhookAt.toISOString(), url: "https://github.com/Cockpit-OS/repo-1/pull/1" },
               }],
             });
             await expect(githubConnectionEventService(db, { connector, now: () => webhookAt })
@@ -8577,7 +8577,7 @@ describeEmbeddedPostgres("tool access service", () => {
               id: 101,
               repository_selection: "selected",
               html_url: "https://github.com/settings/installations/101",
-              account: { login: "cockpit-orchestrator" },
+              account: { login: "Cockpit-OS" },
             },
           ],
         });
@@ -8589,7 +8589,7 @@ describeEmbeddedPostgres("tool access service", () => {
       ) {
         return mcpHttpResponse({
           total_count: 1,
-          repositories: [{ id: 1, full_name: "cockpit-orchestrator/repo-1" }],
+          repositories: [{ id: 1, full_name: "Cockpit-OS/repo-1" }],
         });
       }
       if (href === GITHUB_CONNECTOR_PROFILES["github.code"].serverUrl) {
@@ -19766,7 +19766,7 @@ describeEmbeddedPostgres("tool access service", () => {
         companyId: company.id,
         title: "Fix app connection copy",
         status: "in_progress",
-        identifier: "PAP-10912",
+        identifier: "ORC-10912",
         assigneeAgentId: agent.id,
       })
       .returning();
@@ -19889,7 +19889,7 @@ describeEmbeddedPostgres("tool access service", () => {
       "call_completed",
     ]);
     expect(activity.issues[issue.id]).toEqual({
-      identifier: "PAP-10912",
+      identifier: "ORC-10912",
       title: "Fix app connection copy",
     });
     expect(activity.actionRequests[actionRequest.id]).toEqual({
@@ -20491,9 +20491,9 @@ describeEmbeddedPostgres("tool access service", () => {
       .returning();
     const [pluginApplication] = await db.insert(toolApplications).values({
       companyId: company.id,
-      applicationKey: `paperclip_plugin:fixture-${randomUUID()}`,
+      applicationKey: `orchestrator_plugin:fixture-${randomUUID()}`,
       name: "Plugin placeholder",
-      type: "paperclip_plugin",
+      type: "orchestrator_plugin",
       status: "active",
       metadata: { source: "plugin_backfill" },
     }).returning();
@@ -20506,8 +20506,8 @@ describeEmbeddedPostgres("tool access service", () => {
       transport: "mcp_remote",
       status: "active",
       enabled: true,
-      config: { type: "paperclip_plugin" },
-      transportConfig: { type: "paperclip_plugin" },
+      config: { type: "orchestrator_plugin" },
+      transportConfig: { type: "orchestrator_plugin" },
       healthStatus: "ok",
       healthCheckedAt: null,
     }).returning();

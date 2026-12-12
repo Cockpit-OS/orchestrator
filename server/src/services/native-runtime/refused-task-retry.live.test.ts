@@ -52,7 +52,7 @@ it.skipIf(process.env.ORCHESTRATOR_LIVE_REFUSED_RETRY !== "true")("completes wor
     const now = Date.now();
     await db.update(heartbeatRuns).set({ status: "failed", runtimeMode: "legacy", nativeIssueId: null,
       issueId: f.issueId, errorCode: "setup_failed", executionStage: "preparing", createdAt: new Date(now - 3000),
-      finishedAt: new Date(now - 2000), runnerProfileJson: { adapterDispatch: { adapterType: "paperclip_runner" } },
+      finishedAt: new Date(now - 2000), runnerProfileJson: { adapterDispatch: { adapterType: "orchestrator_runner" } },
       resultJson: { executionRecovery: { kind: "bootstrap", providerWorkStarted: false } },
     }).where(eq(heartbeatRuns.id, f.runId));
     const [hold] = await db.insert(issueRecoveryActions).values({ companyId: f.companyId, sourceIssueId: f.issueId,

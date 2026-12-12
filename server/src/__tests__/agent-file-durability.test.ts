@@ -8,7 +8,7 @@ import { beforeAll, beforeEach, afterEach, afterAll, describe, expect, it, vi } 
 import { eq } from "drizzle-orm";
 import { agents, agentFileRoots, agentInstructionWorkingCopies, authUsers, companies, companyMemberships, principalPermissionGrants, heartbeatRuns, createDb, closeFileStorageDb } from "@cockpit-orchestrator/db";
 import { startEmbeddedPostgresTestDatabase } from "./helpers/embedded-postgres.js";
-import { agentFileStore, adoptAgentFiles, fileHash } from "../services/agent-file-store.js";
+import { AGENT_FILES_CONTRACT, agentFileStore, adoptAgentFiles, fileHash } from "../services/agent-file-store.js";
 import { invalidateAgentFileProjection, persistDurableAgentFiles } from "../services/agent-file-durability.js";
 import { materializeInstructionBytes } from "../services/agent-instruction-files.js";
 import { agentInstructionsService, resolveManagedInstructionsRoot } from "../services/agent-instructions.js";
@@ -221,7 +221,7 @@ describe("durable agent file authority", () => {
     const [copy] = await db.insert(agentInstructionWorkingCopies).values({ companyId, agentId, runId: run!.id,
       responsibleUserId: userId, entryFile: "AGENTS.md", baseHash: "a".repeat(64), localRoot: path.join(home, "retained-copy"),
       executionRoot: "/retained/agent-files", location: "local", state,
-      errorCode: "INSTRUCTION_COLLECTION_UNAVAILABLE", receipt: { schema: "paperclip.agent-files.v1" } }).returning();
+      errorCode: "INSTRUCTION_COLLECTION_UNAVAILABLE", receipt: { schema: AGENT_FILES_CONTRACT } }).returning();
     expect(await migrateAgentFiles(db, { companyId, apply: true, writersStopped: false }))
       .toMatchObject({ results: [{ agentId, state: "working_copy_unsettled" }], pageReady: false });
     expect(await db.select().from(agentFileRoots).where(eq(agentFileRoots.agentId, agentId))).toEqual([]);

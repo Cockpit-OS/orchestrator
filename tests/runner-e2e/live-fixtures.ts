@@ -395,7 +395,7 @@ export async function setupLiveFixtures(input: {
         executionId: input.executionNonce,
       });
       const autoCodex = agent.adapterType === "codex_local" && (agent.runner === undefined || agent.runner === "auto");
-      const nativeCodex = agent.adapterType === "paperclip_runner" && (agent.adapterConfig as Record<string, unknown>).provider === "codex";
+      const nativeCodex = agent.adapterType === "orchestrator_runner" && (agent.adapterConfig as Record<string, unknown>).provider === "codex";
       if (environment.driver === "sandbox" && execution.profile.generation === "native"
         && execution.profile.provider === "codex" && agent.runner !== "legacy" && (autoCodex || nativeCodex)) {
         if (!isImmutableDaytonaImage(String(environment.config?.image ?? "")) || environment.config?.snapshot) {

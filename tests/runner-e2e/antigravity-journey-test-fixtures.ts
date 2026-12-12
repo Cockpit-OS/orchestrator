@@ -23,7 +23,7 @@ export function antigravityTurnFixture(second = false) {
   const event = (operation: string, seq: number, status = "completed", name = `client_${operation}_file`, execution = `call-${seq}`) => ({
     companyId: "company", runId, seq, sourceInstanceId: runnerInstanceId, sourceSeq: seq, sourceEventId: executorSourceEventId(runnerInstanceId, seq),
     protocolSchemaVersion: 1, eventType: status === "running" ? "tool.execution.started" : "tool.execution.completed", payload: { prpEvent: {
-      schema: "paperclip.prp.event.v1", schemaVersion: 1, eventType: status === "running" ? "tool.execution.started" : "tool.execution.completed", runId, sourceKind: "runner", sourceInstanceId: runnerInstanceId,
+      schema: "orchestrator.prp.event.v1", schemaVersion: 1, eventType: status === "running" ? "tool.execution.started" : "tool.execution.completed", runId, sourceKind: "runner", sourceInstanceId: runnerInstanceId,
       sourceSeq: seq, sourceEventId: executorSourceEventId(runnerInstanceId, seq), normalizedSessionId: "native-session", turnId: `turn-${runId}`,
       payload: { operation, status, name, target: "antigravity-proof.txt", executionId: execution } } } });
   const events = second ? [event("read", 1, "running", "client_read_file", "before-read"), event("read", 2, "completed", "client_read_file", "before-read"),
@@ -34,9 +34,9 @@ export function antigravityTurnFixture(second = false) {
   for (const eventType of ["run.result.accepted", "run.terminal"]) {
     const seq = events.length + 1, sourceInstanceId = `${runnerInstanceId}:control`;
     const payload = eventType === "run.result.accepted" ? { result: structuredClone(run.resultJson.nativeResult) }
-      : { schema: "paperclip.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed", reportedWorkDisposition: "done" };
+      : { schema: "orchestrator.prp.terminal.v1", runTerminalState: "succeeded", turnTerminalState: "completed", reportedWorkDisposition: "done" };
     events.push({ companyId: "company", runId, seq, sourceInstanceId, sourceSeq: seq, sourceEventId: `${sourceInstanceId}:${runId}:${seq}`,
-      protocolSchemaVersion: 1, eventType, payload: { prpEvent: { schema: "paperclip.prp.event.v1", schemaVersion: 1, eventType, runId,
+      protocolSchemaVersion: 1, eventType, payload: { prpEvent: { schema: "orchestrator.prp.event.v1", schemaVersion: 1, eventType, runId,
         sourceKind: "control_plane", sourceInstanceId, sourceSeq: seq, sourceEventId: `${sourceInstanceId}:${runId}:${seq}`,
         normalizedSessionId: "native-session", turnId: `turn-${runId}`, payload } } } as any);
   }

@@ -127,8 +127,8 @@ Create a document attached to the **reflection issue** (never the target's issue
 **Pattern (1 sentence, quotable):**
 **Root cause hypothesis:**
 **Evidence (≥2):**
-- [PAP-NNN](/PAP/issues/PAP-NNN) — "<verbatim fragment>"
-- [PAP-MMM](/PAP/issues/PAP-MMM) — "<verbatim fragment>"
+- [ORC-NNN](/ORC/issues/ORC-NNN) — "<verbatim fragment>"
+- [ORC-MMM](/ORC/issues/ORC-MMM) — "<verbatim fragment>"
 
 **Proposed change:**
 - Target surface: AGENTS.md | skill:<slug> | both | tool-description:<tool>
@@ -138,7 +138,7 @@ Create a document attached to the **reflection issue** (never the target's issue
     ```
 
 **Expected still-passes (replay):**
-- [PAP-XXX](/PAP/issues/PAP-XXX), [PAP-YYY](/PAP/issues/PAP-YYY)
+- [ORC-XXX](/ORC/issues/ORC-XXX), [ORC-YYY](/ORC/issues/ORC-YYY)
 
 **Why this change, not something bigger:**
 (1–2 sentences on why you didn't rewrite more.)

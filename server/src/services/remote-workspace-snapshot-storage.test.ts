@@ -62,6 +62,9 @@ suite("remote workspace snapshot storage", () => {
   }
   it("streams encrypted saved data through the real ledger and filesystem object backend", async () => {
     const f = await fixture(), ref = await uploadWorkspaceSnapshot(f.upload);
+    expect(f.captured.schema).toBe("orchestrator.remote-workspace-archive.v1");
+    expect(f.row.format).toBe(f.captured.schema);
+    expect(ref.schema).toBe("orchestrator.workspace-snapshot.v1");
     expect(ref.byteSize).toBeGreaterThan(f.captured.byteSize);
     const object = await storage.getObject(f.companyId, ref.objectKey); const parts: Buffer[] = [];
     for await (const part of object.stream) parts.push(part);

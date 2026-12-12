@@ -215,7 +215,7 @@ export function resolveNativeSandboxLifecycle(input: {
   } | null;
 }): NativeSandboxLifecycle | null {
   if (
-    input.adapterType !== "paperclip_runner" ||
+    input.adapterType !== "orchestrator_runner" ||
     input.target?.kind !== "remote" ||
     input.target.transport !== "sandbox"
   )
@@ -311,7 +311,7 @@ export async function selectHeartbeatRuntime(db: Db, input: HeartbeatRuntimeSele
     if (!issueRef) {
       throw new Error("native_runtime_ineligible: issue is required");
     }
-    if (run.runtimeMode !== "native" && agent.adapterType === "paperclip_runner"
+    if (run.runtimeMode !== "native" && agent.adapterType === "orchestrator_runner"
       && executionTarget?.kind !== "remote"
       && nativeRuntimeResolution.profile.backend !== "cursor_cloud_api"
       && nativeRuntimeResolution.profile.backend !== "claude_managed_agents_api"
@@ -760,7 +760,7 @@ export async function selectHeartbeatRuntime(db: Db, input: HeartbeatRuntimeSele
         backend: nativeRuntimeResolution.profile.backend,
         adapterConfig: nativeProviderConfig, managedProfile, agentCoreProfile, dotBinding, museBinding,
       });
-      const codexCliVersion = agent.adapterType === "paperclip_runner" && requestedNativeProvider.provider === "codex"
+      const codexCliVersion = agent.adapterType === "orchestrator_runner" && requestedNativeProvider.provider === "codex"
         ? await measureRunPhase("runtime_selection.codex_cli_version", () => readRemoteCodexModelCliVersion({
             model: requestedNativeProvider.model,
             target: executionTarget,
@@ -801,7 +801,7 @@ export async function selectHeartbeatRuntime(db: Db, input: HeartbeatRuntimeSele
                   : null,
               ].filter(Boolean).join("\n\n"),
               initialCommunicationGuidance: nativeReviewRequest ? null : readNonEmptyString(context.orchestratorTaskCommunicationGuidance),
-              wakePayload: context.paperclipWake,
+              wakePayload: context.orchestratorWake,
               caseContext: nativeReviewRequest ? null : context.orchestratorCase as CaseExecutionContext | undefined,
               turnContext: context.orchestratorTurnContext,
               githubInstructionSkillKeys: runScopedMentionedSkillKeys,
@@ -811,13 +811,13 @@ export async function selectHeartbeatRuntime(db: Db, input: HeartbeatRuntimeSele
                 try {
                   const previousInput = parseNativeExecutionInput(parseObject(previousNativeRun.runnerProfileJson).nativeExecutionInput);
                   const previousTask = previousInput.task;
-                  const previousWake = normalizeOrchestratorWakePayload(parseObject(previousNativeRun.contextSnapshot).paperclipWake);
+                  const previousWake = normalizeOrchestratorWakePayload(parseObject(previousNativeRun.contextSnapshot).orchestratorWake);
                   const githubReviewConfigurationKeys = previousWake?.githubReviewConfigurations.map((config) => config.key);
                   if (orchestratorWakePayload?.externalChatProvider || previousWake?.externalChatProvider) {
                     // External native inputs use a neutral task title. Compare
                     // the saved canonical brief so old provider text is not
                     // repeated as a change, while genuine edits still arrive.
-                    const savedIssue = parseObject(parseObject(previousNativeRun.contextSnapshot).paperclipIssue);
+                    const savedIssue = parseObject(parseObject(previousNativeRun.contextSnapshot).orchestratorIssue);
                     if (savedIssue.id !== issueRef.id || typeof savedIssue.title !== "string" ||
                       (savedIssue.description !== null && typeof savedIssue.description !== "string")) return null;
                     return { runId: previousNativeRun.id, task: { title: savedIssue.title, description: savedIssue.description },

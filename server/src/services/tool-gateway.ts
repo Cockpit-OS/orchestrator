@@ -305,7 +305,7 @@ export type ToolGatewayProviderType =
   | "mcp_remote_http"
   | "mcp_local_stdio"
   | "orchestrator_self"
-  | "paperclip_plugin"
+  | "orchestrator_plugin"
   | "orchestrator_virtual"
   | "orchestrator_github_chat"
   | "orchestrator_slack_chat"
@@ -1439,7 +1439,7 @@ export function createToolGatewayService(
   function pluginTools(): ToolGatewayDescriptor[] {
     return (pluginToolDispatcher?.listToolsForAgent() ?? []).map((tool) => ({
       ...tool,
-      providerType: "paperclip_plugin" as const,
+      providerType: "orchestrator_plugin" as const,
       risk: inferToolRisk(tool.name),
     }));
   }
@@ -2994,7 +2994,7 @@ export function createToolGatewayService(
         (candidate) =>
           session.agentId ||
           (candidate.providerType !== "orchestrator_self" &&
-            candidate.providerType !== "paperclip_plugin"),
+            candidate.providerType !== "orchestrator_plugin"),
       )
       .find((candidate) => candidate.name === toolName);
     if (!tool) {
@@ -3247,7 +3247,7 @@ export function createToolGatewayService(
       (tool) =>
         session.agentId ||
         (tool.providerType !== "orchestrator_self" &&
-          tool.providerType !== "paperclip_plugin"),
+          tool.providerType !== "orchestrator_plugin"),
     );
     const decisionCache = createToolAccessDecisionCache();
     const decisions = await measureRunPhase("connectors.discovery.policy", () => decideToolsForListing(
@@ -4361,7 +4361,7 @@ export function createToolGatewayService(
     }
     if (
       connection.authKind === "oauth" &&
-      connection.credentialSource === "paperclip_vault" &&
+      connection.credentialSource === "orchestrator_vault" &&
       options.oauthGrantRefresher
     ) {
       try {
@@ -6413,7 +6413,7 @@ export function createToolGatewayService(
       if (
         response.status === 401 &&
         connection.authKind === "oauth" &&
-        connection.credentialSource === "paperclip_vault" &&
+        connection.credentialSource === "orchestrator_vault" &&
         isOrchestratorCloudConnectorStrategy(oauth?.strategy)
       ) {
         credentialHeaders = {
@@ -6435,7 +6435,7 @@ export function createToolGatewayService(
       if (
         response.status === 401 &&
         connection.authKind === "oauth" &&
-        connection.credentialSource === "paperclip_vault" &&
+        connection.credentialSource === "orchestrator_vault" &&
         !isOrchestratorCloudConnectorStrategy(oauth?.strategy) &&
         options.oauthGrantRefresher
       ) {
@@ -7355,7 +7355,7 @@ export function createToolGatewayService(
     // The immutable native profile also identifies legacy assignments when an
     // update has cleared the gateway metadata. Missing metadata must fail closed.
     const nativeAssignment = Object.hasOwn(nativeMetadata ?? {}, "nativeRuntimeAssignmentDigest") ||
-      profile?.profileKey.startsWith("native:") || profile?.source === "paperclip_runner";
+      profile?.profileKey.startsWith("native:") || profile?.source === "orchestrator_runner";
     const nativeOwner = nativeMetadata?.agentId;
     if (nativeAssignment && (
       typeof nativeOwner !== "string" || !uuidPattern.test(nativeOwner) ||
@@ -7370,7 +7370,7 @@ export function createToolGatewayService(
       });
     }
     if (nativeAssignment) {
-      if (profile?.status !== "active" || profile.source !== "paperclip_runner" ||
+      if (profile?.status !== "active" || profile.source !== "orchestrator_runner" ||
           profile.agentId !== nativeOwner ||
           profile.assignmentDigest !== nativeMetadata!.nativeRuntimeAssignmentDigest) {
         return recordNamedGatewayAuthFailure({
@@ -8475,7 +8475,7 @@ export function createToolGatewayService(
             : null;
       const result = connectedMcpExecution
         ? connectedMcpExecution.result
-        : tool.providerType !== "paperclip_plugin"
+        : tool.providerType !== "orchestrator_plugin"
           ? await runWithTimeout(
               executeBuiltinTool(session, tool, parameters, invocation.id),
               executionTimeoutMs,
@@ -11161,7 +11161,7 @@ export function createToolGatewayService(
         await assertCurrentGatewayIssuer(session, tool, effectiveParameters, invocationId, !!input.approvedActionRequestId);
         const executionTimeoutMs = timeoutMs(input.timeoutMs, tool);
         if (
-          tool.providerType === "paperclip_plugin" &&
+          tool.providerType === "orchestrator_plugin" &&
           (!session.agentId || !session.runId)
         ) {
           throw new ToolGatewayHttpError(
@@ -11192,7 +11192,7 @@ export function createToolGatewayService(
               : null;
         const result = recoveredGitHubPublication ?? (connectedMcpExecution
           ? connectedMcpExecution.result
-          : tool.providerType === "paperclip_plugin"
+          : tool.providerType === "orchestrator_plugin"
             ? await runWithTimeout(
                 pluginToolDispatcher!.executeTool(
                   tool.name,
@@ -11510,7 +11510,7 @@ export function createToolGatewayService(
 
       const tool = findStaticTool(input.tool);
 
-      if (tool.providerType !== "paperclip_plugin") {
+      if (tool.providerType !== "orchestrator_plugin") {
         throw new ToolGatewayHttpError(
           404,
           `Tool "${input.tool}" is not a plugin tool`,

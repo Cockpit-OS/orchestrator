@@ -233,6 +233,6 @@ Mitigation:
 
 ## Recommendation
 
-Treat this as a Orchestrator executor ownership bug, not an `agent-browser` bug.
+Treat this as an Orchestrator executor ownership bug, not an `agent-browser` bug.
 
 `agent-browser` should remain a useful repro case, but the implementation should be shared across all local child-process adapters so any descendant process tree spawned by Codex, Claude, Cursor, Gemini, Pi, or OpenCode is owned and cleaned up consistently.

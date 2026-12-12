@@ -25,8 +25,8 @@ function makeCtx(config: Record<string, unknown>): AdapterExecutionContext {
     context: {
       issueId: "issue-1",
       wakeReason: "manual",
-      paperclipWake: {
-        issue: { identifier: "PAP-1", title: "Do the thing" },
+      orchestratorWake: {
+        issue: { identifier: "ORC-1", title: "Do the thing" },
       },
     },
     onLog: vi.fn(async () => undefined),
@@ -224,7 +224,7 @@ describe("execute", () => {
       issueId: "issue-1",
       orchestratorTaskMarkdown: directive,
       orchestratorTaskMarkdownCompact: directive,
-      paperclipWake: {
+      orchestratorWake: {
         reason: "issue_commented",
         issue: { id: "issue-1", workMode: "planning", status: "in_progress" },
         interactionKind: "request_confirmation",
@@ -247,14 +247,14 @@ describe("execute", () => {
     const description = "Update launch-card.svg and change the CTA to Try Team free.";
     const fullTaskMarkdown = [
       "Orchestrator task context:",
-      '- Issue: "PAP-1"',
+      '- Issue: "ORC-1"',
       "",
       "Issue description:",
       "```text",
       description,
       "```",
     ].join("\n");
-    const compactTaskMarkdown = ["Orchestrator task context:", '- Issue: "PAP-1"'].join("\n");
+    const compactTaskMarkdown = ["Orchestrator task context:", '- Issue: "ORC-1"'].join("\n");
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.endsWith("/v1/runs")) {
@@ -269,11 +269,11 @@ describe("execute", () => {
       wakeReason: reason,
       orchestratorTaskMarkdown: fullTaskMarkdown,
       orchestratorTaskMarkdownCompact: compactTaskMarkdown,
-      paperclipWake: {
+      orchestratorWake: {
         reason,
         issue: {
           id: "issue-1",
-          identifier: "PAP-1",
+          identifier: "ORC-1",
           title: "Do the thing",
           description,
           descriptionTruncated: false,
@@ -295,7 +295,7 @@ describe("execute", () => {
       sessionId: "session-1",
       sessionParams: null,
       sessionDisplayId: "session-1",
-      taskKey: "PAP-1",
+      taskKey: "ORC-1",
     };
     await execute(resumeCtx);
 
@@ -423,16 +423,16 @@ describe("execute", () => {
       issueId: "issue-1",
       orchestratorTaskMarkdown: [
         "Orchestrator task context:",
-        '- Issue: "PAP-1"',
+        '- Issue: "ORC-1"',
       ].join("\n"),
       orchestratorTurnContext: {
         version: 1,
         assignment: { owner: "task_markdown" },
         events: { owner: "wake_prompt", comments: [{ id: "comment-1", revision: "rev-1" }] },
       },
-      paperclipWake: {
+      orchestratorWake: {
         reason: "issue_commented",
-        issue: { id: "issue-1", identifier: "PAP-1", title: "Do the thing", status: "in_progress" },
+        issue: { id: "issue-1", identifier: "ORC-1", title: "Do the thing", status: "in_progress" },
         commentWindow: { requestedCount: 1, includedCount: 1, missingCount: 0 },
         comments: [{ id: "comment-1", body: commentBody }],
         fallbackFetchNeeded: false,

@@ -39,7 +39,7 @@ export function commandSelectsBindMode(command: string): boolean {
 }
 
 /**
- * A Orchestrator dev-runner invocation — the only shape that understands
+ * An Orchestrator dev-runner invocation — the only shape that understands
  * `--bind` / `--bind-host`.
  *
  * Deliberately keyed on the *command*, not the service name. `--bind` means
@@ -55,7 +55,7 @@ export function isOrchestratorDevRunnerCommand(command: string): boolean {
 }
 
 /**
- * Rewrite a Orchestrator dev-runner command so it explicitly requests the loopback
+ * Rewrite an Orchestrator dev-runner command so it explicitly requests the loopback
  * bind, replacing whatever bind selection it carried.
  *
  * A command that is not a dev-runner invocation is returned untouched — see

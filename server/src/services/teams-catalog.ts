@@ -484,7 +484,7 @@ async function renderCatalogProvenanceYaml(team: CatalogTeam, targetManager: Cat
   });
 
   const extension: Record<string, unknown> = {
-    schema: "paperclip/v1",
+    schema: "orchestrator/v1",
     agents: Object.fromEntries(agentSlugs.map((slug) => [
       slug,
       renderEntity(slug, {

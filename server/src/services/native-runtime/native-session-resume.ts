@@ -369,14 +369,14 @@ async function selectNativeSessionResumeBarrier(db: Db, input: NativeSessionResu
         'nativeControllerRecovery', ${heartbeatRuns.runnerProfileJson}->'nativeControllerRecovery'
       )`,
       contextSnapshot: sql<{
-        paperclipWake: unknown;
-        paperclipIssue: unknown;
+        orchestratorWake: unknown;
+        orchestratorIssue: unknown;
       }>`jsonb_build_object(
-        'paperclipWake', ${heartbeatRuns.contextSnapshot}->'paperclipWake',
-        'paperclipIssue', case when jsonb_typeof(${heartbeatRuns.contextSnapshot}->'paperclipIssue') = 'object'
+        'orchestratorWake', ${heartbeatRuns.contextSnapshot}->'orchestratorWake',
+        'orchestratorIssue', case when jsonb_typeof(${heartbeatRuns.contextSnapshot}->'orchestratorIssue') = 'object'
           then (select coalesce(jsonb_object_agg(brief.key, brief.value), '{}'::jsonb)
-            from jsonb_each(${heartbeatRuns.contextSnapshot}->'paperclipIssue') as brief
-            where brief.key in ('id', 'title', 'description')) else ${heartbeatRuns.contextSnapshot}->'paperclipIssue' end
+            from jsonb_each(${heartbeatRuns.contextSnapshot}->'orchestratorIssue') as brief
+            where brief.key in ('id', 'title', 'description')) else ${heartbeatRuns.contextSnapshot}->'orchestratorIssue' end
       )`,
     })
     .from(heartbeatRuns)

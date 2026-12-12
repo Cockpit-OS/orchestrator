@@ -2001,7 +2001,7 @@ describe("Codex ACPX harness driver", () => {
       turnId,
       payload: {
         request: {
-          schema: "paperclip.runtime_request.v2",
+          schema: "orchestrator.runtime_request.v2",
           requestKind: "runtime",
           type: "input",
           status: "pending",
@@ -3201,7 +3201,7 @@ function recoveryWorkspaceLease(
 function fakeHost(createTurn: () => AcpxRuntimeTurn, onClose: () => void) {
   return {
     identity: () => ({
-      schema: "paperclip.runner.acpx-identity.v2" as const,
+      schema: "orchestrator.runner.acpx-identity.v2" as const,
       normalizedSessionId: "session-1",
       acpxRecordId: "record-1",
       backendSessionId: "backend-1",

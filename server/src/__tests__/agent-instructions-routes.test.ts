@@ -1,3 +1,4 @@
+import { BUILT_IN_AGENT_METADATA_KEY } from "../lib/built-in-agent-metadata.js";
 import express from "express";
 import request from "supertest";
 import { Readable } from "node:stream";
@@ -178,7 +179,7 @@ function makeReflectionCoachAgent(overrides: Record<string, unknown> = {}) {
     id: "22222222-2222-4222-8222-222222222222",
     name: "Reflection Coach",
     metadata: {
-      paperclipBuiltInAgent: {
+      [BUILT_IN_AGENT_METADATA_KEY]: {
         key: "reflection-coach",
         featureKeys: ["reflection-coach"],
       },
@@ -706,7 +707,7 @@ describe("agent instructions bundle routes", () => {
 
   it("preserves orchestrator skill-sync selections when switching adapters", async () => {
     // Desired skills live inside the per-adapter config under
-    // `paperclipSkillSync`, yet they are adapter-agnostic company-level
+    // `orchestratorSkillSync`, yet they are adapter-agnostic company-level
     // selections. Switching adapter type must not silently wipe them — the
     // server carries them over from the existing config the same way it
     // preserves env/cwd and the instructions bundle.
@@ -715,7 +716,7 @@ describe("agent instructions bundle routes", () => {
       adapterType: "claude_local",
       adapterConfig: {
         model: "claude-sonnet-4",
-        paperclipSkillSync: { desiredSkills: ["research", "code-review"] },
+        orchestratorSkillSync: { desiredSkills: ["research", "code-review"] },
       },
     });
 
@@ -736,7 +737,7 @@ describe("agent instructions bundle routes", () => {
         adapterType: "codex_local",
         adapterConfig: expect.objectContaining({
           model: "gpt-5.4",
-          paperclipSkillSync: { desiredSkills: ["research", "code-review"] },
+          orchestratorSkillSync: { desiredSkills: ["research", "code-review"] },
         }),
       }),
       expect.any(Object),

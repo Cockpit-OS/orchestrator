@@ -396,7 +396,7 @@ class DeterministicHarnessSession implements HarnessSession {
   ): PrpEvent {
     const sourceSeq = this.#nextSourceSeq++;
     return {
-      schema: "paperclip.prp.event.v1",
+      schema: "orchestrator.prp.event.v1",
       sourceEventId: `event_${this.#input.runId}_${sourceSeq}`,
       sourceSeq,
       sourceInstanceId: `runner_${this.#input.runId}`,
@@ -440,7 +440,7 @@ function completedTerminal(
   disposition: PrpTerminalState["reportedWorkDisposition"] = "done",
 ): PrpTerminalState {
   return {
-    schema: "paperclip.prp.terminal.v1",
+    schema: "orchestrator.prp.terminal.v1",
     turnTerminalState: "completed",
     runTerminalState: "succeeded",
     reportedWorkDisposition: disposition,
@@ -475,7 +475,7 @@ function interruptedResult(runId: string, summary: string): PrpStructuredRunResu
 
 function cancelledTerminal(): PrpTerminalState {
   return {
-    schema: "paperclip.prp.terminal.v1",
+    schema: "orchestrator.prp.terminal.v1",
     turnTerminalState: "interrupted",
     runTerminalState: "cancelled",
     reportedWorkDisposition: "yielded",

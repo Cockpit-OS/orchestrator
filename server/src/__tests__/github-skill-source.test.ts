@@ -98,7 +98,7 @@ describe('GitHub skill repository discovery', () => {
 
   it('resolves repository scripts used by test-audit and ignores web routes and inline link examples', async () => {
     const scan = await scanGitHubSkills({ repositoryUrl: 'https://github.com/acme/skills' }, githubFixture({
-      '.agents/skills/test-audit/SKILL.md': md('test-audit') + '\n[Context](references/orchestrator.md) [Task](/PAP/issues/PAP-123) `[repo](repo-url)`',
+      '.agents/skills/test-audit/SKILL.md': md('test-audit') + '\n[Context](references/orchestrator.md) [Task](/ORC/issues/ORC-123) `[repo](repo-url)`',
       '.agents/skills/test-audit/references/orchestrator.md': 'Inspect `scripts/run-vitest-stable.mjs` and `scripts/general-server-shard.mjs`.',
       'scripts/run-vitest-stable.mjs': 'console.log("tests");',
       'scripts/general-server-shard.mjs': 'export const shard = 1;',

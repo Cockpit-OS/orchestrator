@@ -99,10 +99,10 @@ async function fixture(options: { wrongCode?: boolean; unsafeOverlay?: boolean; 
   const index = Buffer.from(JSON.stringify({ schemaVersion: 2, mediaType: "application/vnd.oci.image.index.v1+json", manifests: [{ digest: `sha256:${hash(manifest)}`, size: manifest.length, platform: { os: "linux", architecture: "amd64" } }] }));
   const routes = new Map<string, Buffer>([
     ["/token", Buffer.from(JSON.stringify({ token: "public-code-fixture-token" }))],
-    [`/v2/Cockpit-OS/orchestrator/manifests/sha-${selected.manifest.payload.runnerSourceRevision}`, index],
-    [`/v2/Cockpit-OS/orchestrator/manifests/sha256:${hash(manifest)}`, manifest],
-    [`/v2/Cockpit-OS/orchestrator/blobs/sha256:${hash(config)}`, config],
-    [`/v2/Cockpit-OS/orchestrator/blobs/sha256:${hash(layer)}`, layer],
+    [`/v2/cockpit-os/orchestrator/manifests/sha-${selected.manifest.payload.runnerSourceRevision}`, index],
+    [`/v2/cockpit-os/orchestrator/manifests/sha256:${hash(manifest)}`, manifest],
+    [`/v2/cockpit-os/orchestrator/blobs/sha256:${hash(config)}`, config],
+    [`/v2/cockpit-os/orchestrator/blobs/sha256:${hash(layer)}`, layer],
   ]);
   const requests: string[] = [];
   const stalled = new Set<string>();
@@ -144,7 +144,7 @@ async function fixture(options: { wrongCode?: boolean; unsafeOverlay?: boolean; 
     return { operations: [] };
   });
   return { root, selected, current, requests, routes, runner: { execute, syncIn }, targetPath: path.join(root, "target"),
-    temporary, layerRoute: `/v2/Cockpit-OS/orchestrator/blobs/sha256:${hash(layer)}`,
+    temporary, layerRoute: `/v2/cockpit-os/orchestrator/blobs/sha256:${hash(layer)}`,
     stall: (route: string) => { stalled.add(route); },
     observed: (route: string) => new Promise<void>(done => { if (requests.includes(route)) done(); else observers.set(route, done); }),
   };
@@ -203,7 +203,7 @@ it("rejects a changed controller code identity before looking up a historical so
 
 it("refuses an unknown historical source without clearing or falling back to the current image", async () => {
   const input = await fixture();
-  input.routes.delete(`/v2/Cockpit-OS/orchestrator/manifests/sha-${input.selected.manifest.payload.runnerSourceRevision}`);
+  input.routes.delete(`/v2/cockpit-os/orchestrator/manifests/sha-${input.selected.manifest.payload.runnerSourceRevision}`);
   await expect(upload(input)).rejects.toThrow("runner_remote_provider_source_unavailable: HTTP 404");
   expect(input.runner.execute).not.toHaveBeenCalled();
   expect(input.runner.syncIn).not.toHaveBeenCalled();

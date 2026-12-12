@@ -49,7 +49,7 @@ describe("Antigravity operator candidate admission", () => {
     expect(() => resolveOrchestratorRunnerProviderProfile({ ...config, model: "different-model" }, { companyId }))
       .toThrow(expect.objectContaining({ code: "orchestrator_runner_acpx_qualification_invalid" }));
     expect(resolveNativeRuntimeMode({ enabled: false, runtimeConfig: {}, adapterConfig: config,
-      agent: { id: "candidate-agent", companyId, adapterType: "paperclip_runner", status: "active" },
+      agent: { id: "candidate-agent", companyId, adapterType: "orchestrator_runner", status: "active" },
       issue: { id: "candidate-task", workMode: "standard" }, target: { kind: "local" }, workspaceId: null }))
       .toMatchObject({ kind: "native", profile: { backend: "acpx_runtime" } });
   });

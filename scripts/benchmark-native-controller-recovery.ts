@@ -212,7 +212,7 @@ async function setup() {
     id: agentId,
     companyId,
     name: "Benchmark fixture",
-    adapterType: "paperclip_runner",
+    adapterType: "orchestrator_runner",
     adapterConfig: { provider: "codex" },
     status: "active",
   });

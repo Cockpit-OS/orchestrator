@@ -324,9 +324,9 @@ describeEmbeddedPostgres("skill version snapshot retention", () => {
     const { skillId, key, versionIds } = await createSkill(companyId, 2);
     const directory = await writeSnapshot(companyId, skillId, versionIds[0]!);
     const [agent] = await db.insert(agents).values({ companyId, name: "Pinned", adapterType: "codex_local",
-      adapterConfig: { paperclipSkillSync: { desiredSkills: [{ key, versionId: versionIds[0] }] } } }).returning();
+      adapterConfig: { orchestratorSkillSync: { desiredSkills: [{ key, versionId: versionIds[0] }] } } }).returning();
     await startRetention(); await settled(); await quiet(); expect(await exists(directory)).toBe(true);
-    const patch = { adapterConfig: { paperclipSkillSync: { desiredSkills: [] } } };
+    const patch = { adapterConfig: { orchestratorSkillSync: { desiredSkills: [] } } };
     if (mode === "configuration") await createAgentLifecycle(db).updateConfiguration(agent!.id, patch);
     else await db.transaction(async tx => {
       const approved = await prepareAgentHireApproval(tx as unknown as typeof db, agent!, patch);
@@ -684,7 +684,7 @@ describeEmbeddedPostgres("skill version snapshot retention", () => {
     const { skillId, key, versionIds: v } = await createSkill(companyId, 7);
     const [agent] = await db.insert(agents).values({
       companyId, name: "Pinned agent",
-      adapterConfig: { paperclipSkillSync: { desiredSkills: [{ key, versionId: v[0] }] } },
+      adapterConfig: { orchestratorSkillSync: { desiredSkills: [{ key, versionId: v[0] }] } },
     }).returning({ id: agents.id });
     await db.insert(heartbeatRuns).values([
       { companyId, agentId: agent!.id, status: "running", contextSnapshot: { skillVersions: { [key]: v[1] } } },

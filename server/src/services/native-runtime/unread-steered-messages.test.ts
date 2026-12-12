@@ -53,7 +53,7 @@ describeEmbeddedPostgres("unread steered messages", () => {
     await db.insert(companies).values({ id: companyId, name: "Orchestrator", issuePrefix: prefix, requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({
       id: agentId, companyId, name: "Codex", role: "engineer", status: "running",
-      adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {},
+      adapterType: "orchestrator_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {},
     });
     const issueId = await seedIssue(companyId, agentId, 1, prefix);
     const otherIssueId = await seedIssue(companyId, agentId, 2, prefix);

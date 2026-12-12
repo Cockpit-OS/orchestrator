@@ -75,7 +75,7 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
  * Whether this environment row was provisioned by the platform: the
  * managed-config environment provisioner marker, the managed plugin
  * environment marker (`"<pluginKey>:<driverKey>"`, stamped next to
- * `managedByPaperclip` on a managed-config plugin entry's row), or the legacy
+ * `managedByOrchestrator` on a managed-config plugin entry's row), or the legacy
  * managed Kubernetes wrapper marker (rows created by builds that predate the
  * generalized provisioner and have not been adopted yet).
  */
@@ -83,7 +83,7 @@ export function isPlatformProvisionedEnvironment(environment: {
   metadata: Record<string, unknown> | null;
 }): boolean {
   return (
-    environment.metadata?.managedByPaperclip === true ||
+    environment.metadata?.managedByOrchestrator === true ||
     typeof environment.metadata?.[MANAGED_PLUGIN_ENVIRONMENT_MARKER_KEY] === "string" ||
     environment.metadata?.managedKubernetesSandbox === true
   );
@@ -150,13 +150,13 @@ function isTenantEditableManagedSandbox(environment: {
 }): boolean {
   return (
     environment.driver === "sandbox" &&
-    environment.metadata?.managedByPaperclip === true &&
+    environment.metadata?.managedByOrchestrator === true &&
     environment.metadata?.managedKubernetesSandbox !== true
   );
 }
 
 const PLATFORM_PROVISIONED_MARKER_KEYS = [
-  "managedByPaperclip",
+  "managedByOrchestrator",
   MANAGED_PLUGIN_ENVIRONMENT_MARKER_KEY,
   "managedKubernetesSandbox",
 ] as const;
@@ -239,7 +239,7 @@ async function isPlatformSlotEnvironment(
   }
   if (environment.driver !== "sandbox") return false;
   if (
-    environment.metadata?.managedByPaperclip === true &&
+    environment.metadata?.managedByOrchestrator === true &&
     isManagedSandboxProvisioningConfigured()
   ) {
     return true;
